@@ -261,10 +261,13 @@ describe('audioPlayer subtitles', () => {
         Object.defineProperty(HTMLElement.prototype, 'track', { configurable: true, get() { return fake(this); } });
         get = vi.fn(() => Promise.resolve({ results: [other('preview-image'), variant('de'), other('old-12'), variant('en', 'captions')] }));
         globalThis.humhubStubs.client.get = get;
+        // The accessibility option "Show subtitles automatically"; tests of the default remove it
+        document.documentElement.setAttribute('data-hh-subtitles', 'auto');
     });
 
     afterEach(() => {
         document.documentElement.lang = lang;
+        document.documentElement.removeAttribute('data-hh-subtitles');
         delete HTMLElement.prototype.track;
     });
 
@@ -290,7 +293,7 @@ describe('audioPlayer subtitles', () => {
         expect(trackEls()).toHaveLength(2);
     });
 
-    it('shows the page language, the others stay disabled; none when no language matches', async () => {
+    it('shows the page language, else the first track; the others stay disabled', async () => {
         document.documentElement.lang = 'en-GB';
         player.toggle(file('a'));
         await flush();
@@ -301,8 +304,29 @@ describe('audioPlayer subtitles', () => {
         player.toggle(file('b'));
         document.documentElement.lang = 'fr';
         await flush();
+        expect(player.state.trackLanguage).toBe('de');
+        expect(trackEls().map((el) => el.track.mode)).toEqual(['hidden', 'disabled']);
+    });
+
+    it('starts without subtitles unless the user wants them automatically', async () => {
+        document.documentElement.removeAttribute('data-hh-subtitles');
+        document.documentElement.lang = 'de';
+        player.toggle(file('a'));
+        await flush();
+
+        expect(player.state.tracks).toHaveLength(2);
         expect(player.state.trackLanguage).toBeNull();
         expect(trackEls().map((el) => el.track.mode)).toEqual(['disabled', 'disabled']);
+    });
+
+    it('names the best track: the page language, else the first', () => {
+        const tracks = [{ language: 'de' }, { language: 'en' }];
+
+        document.documentElement.lang = 'en-US';
+        expect(player.preferredLanguage(tracks)).toBe('en');
+        document.documentElement.lang = 'fr';
+        expect(player.preferredLanguage(tracks)).toBe('de');
+        expect(player.preferredLanguage([])).toBeNull();
     });
 
     it('switches the track with setTrack and off with null', async () => {

@@ -609,6 +609,11 @@ describe('ui.gallery', () => {
                 document.documentElement.lang = lang;
             });
 
+            // The accessibility option "Show subtitles automatically"
+            const autoSubtitles = () => {
+                globalThis.humhub.modules['ui.appearance'] = { autoSubtitles: () => true };
+            };
+
             it('asks once per url, until the file reports changed variants', async () => {
                 const get = vi.fn(() => Promise.resolve({ results: variants }));
                 globalThis.humhubStubs.client.get = get;
@@ -634,6 +639,7 @@ describe('ui.gallery', () => {
             it('adds a track per language and defaults the one of the page language', async () => {
                 const get = vi.fn(() => Promise.resolve({ results: variants }));
                 globalThis.humhubStubs.client.get = get;
+                autoSubtitles();
                 document.documentElement.lang = 'de-AT';
                 html(markup);
                 gallery.open(group(), 2);
@@ -649,9 +655,9 @@ describe('ui.gallery', () => {
                     ]);
             });
 
-            it('has no default track when no language matches', async () => {
+            it('has no default track unless the user wants subtitles automatically', async () => {
                 globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ results: variants }));
-                document.documentElement.lang = 'fr';
+                document.documentElement.lang = 'de';
                 html(markup);
                 gallery.open(group(), 2);
                 const { video } = loadVideo();
@@ -659,6 +665,32 @@ describe('ui.gallery', () => {
 
                 expect(video.querySelectorAll('track')).toHaveLength(2);
                 expect(video.querySelector('track[default]')).toBeNull();
+            });
+
+            it('defaults the first track when no language matches', async () => {
+                globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ results: variants }));
+                autoSubtitles();
+                document.documentElement.lang = 'fr';
+                html(markup);
+                gallery.open(group(), 2);
+                const { video } = loadVideo();
+                await flush();
+
+                expect([...video.querySelectorAll('track')].map((t) => [t.getAttribute('srclang'), t.default]))
+                    .toEqual([['de', true], ['en', false]]);
+            });
+
+            it('defaults the page language before the first track', async () => {
+                globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ results: variants }));
+                autoSubtitles();
+                document.documentElement.lang = 'en';
+                html(markup);
+                gallery.open(group(), 2);
+                const { video } = loadVideo();
+                await flush();
+
+                expect([...video.querySelectorAll('track')].map((t) => [t.getAttribute('srclang'), t.default]))
+                    .toEqual([['de', false], ['en', true]]);
             });
 
             it('logs a failed request and leaves the video alone', async () => {
