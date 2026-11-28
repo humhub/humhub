@@ -58,6 +58,7 @@ settings (`user` module), so `getInherit()` falls back to them:
 | Reduced motion | `a11y.motion` | `system`, `off`, `on` | `system` |
 | Readable font | `a11y.font` | `off`, `on` | `off` |
 | Keep messages open | `a11y.messages` | `off`, `on` | `off` |
+| Show subtitles automatically | `a11y.subtitles` | `off`, `on` | `off` |
 
 Below them, a setting of the richtext editor rather than a default of a user option:
 
@@ -109,6 +110,7 @@ A new entry in `AccountMenu`:
 | Reduce motion | user setting `a11y.motion` (`user` module) | Use system setting, Off, On |
 | Readable font | user setting `a11y.font` (`user` module) | switch |
 | Keep messages open | user setting `a11y.messages` (`user` module) | switch |
+| Show subtitles automatically | user setting `a11y.subtitles` (`user` module) | switch |
 
 Each control shows the instance default ("Default: Use system setting"). A user value equal to the
 default is deleted, so a changed admin default reaches every user who never chose. Reads use
@@ -129,10 +131,11 @@ it) sets them as attributes of `<html>` before the first paint:
 | High contrast | `data-hh-contrast` | `more`, `off` | no attribute; CSS applies the same rules under `@media (prefers-contrast: more)` on `:root:not([data-hh-contrast])` |
 | Reduced motion | `data-hh-motion` | `reduce`, `off` | as above with `prefers-reduced-motion: reduce` |
 | Font | `data-hh-font` | `readable` | – |
+| Subtitles | `data-hh-subtitles` | `auto` | – |
 
 The SCSS mixins `hh-high-contrast` and `hh-reduced-motion` (`_mixins.scss`) write both selectors.
 JS reads the effective values through the new JS module `humhub.modules.ui.appearance`
-(`colorMode()`, `reducedMotion()`, `highContrast()`); while motion is reduced, `$.fx.off` turns the
+(`colorMode()`, `reducedMotion()`, `highContrast()`, `autoSubtitles()`); while motion is reduced, `$.fx.off` turns the
 jQuery animations off. The module also keeps `data-hh-input-modality` on `<html>` (`keyboard` once
 Tab moves the focus, `pointer` after a click; `keyboardModality()`), which gates the focus ring of a
 text field (`_form.scss`).
@@ -160,3 +163,8 @@ their monospace font.
 **Keep messages open**: no message of the status bar (`StatusBar.vue`) closes by itself, the user
 closes it (WCAG 2.2.1). `humhub\widgets\StatusBar` hands the value to the island as its `keepOpen`
 prop; nothing is written to `<html>`.
+
+**Show subtitles automatically**: a video (media viewer) or audio file (audio player) starts with its
+subtitles in the page language, else with its first ones. Without the option it starts without
+subtitles, the user turns them on in the player. The audio player reads `data-hh-subtitles` itself,
+the media viewer through `autoSubtitles()`.

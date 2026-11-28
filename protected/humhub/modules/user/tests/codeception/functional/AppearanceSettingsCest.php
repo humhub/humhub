@@ -61,6 +61,7 @@ class AppearanceSettingsCest
             'AccessibilitySettings[motion]' => 'off',
             'AccessibilitySettings[font]' => 1,
             'AccessibilitySettings[messages]' => 1,
+            'AccessibilitySettings[subtitles]' => 1,
         ]);
         $I->seeResponseCodeIs(200);
 
@@ -70,6 +71,21 @@ class AppearanceSettingsCest
         Assert::assertSame(Appearance::OFF, $appearance->get(Appearance::MOTION, $user));
         Assert::assertSame(Appearance::ON, $appearance->get(Appearance::FONT, $user));
         Assert::assertSame(Appearance::ON, $appearance->get(Appearance::MESSAGES, $user));
+        Assert::assertSame(Appearance::ON, $appearance->get(Appearance::SUBTITLES, $user));
+    }
+
+    public function testSubtitlesAlwaysShownWhenTheUserChoseSo(FunctionalTester $I)
+    {
+        $I->amUser1();
+        $user = User::findOne(['username' => 'User1']);
+
+        $I->amOnRoute('/dashboard/dashboard');
+        $I->seeInSource('"subtitles":false');
+        $I->dontSeeInSource('"subtitles":true');
+
+        Yii::$app->appearance->set(Appearance::SUBTITLES, Appearance::ON, $user);
+        $I->amOnRoute('/dashboard/dashboard');
+        $I->seeInSource('"subtitles":true');
     }
 
     public function testMessagesStayOpenWhenTheUserChoseSo(FunctionalTester $I)

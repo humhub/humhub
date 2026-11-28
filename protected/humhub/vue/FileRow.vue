@@ -235,7 +235,7 @@ export default {
         },
         // What the select shows while the captions are off: the one a toggle would turn on
         selectedLanguage() {
-            return audioPlayer.state.trackLanguage ?? this.lastLanguage ?? this.tracks[0]?.language;
+            return audioPlayer.state.trackLanguage ?? this.lastLanguage ?? audioPlayer.preferredLanguage(this.tracks);
         },
         // A fixed name: `aria-pressed` tells whether they are on
         captionsLabel() {

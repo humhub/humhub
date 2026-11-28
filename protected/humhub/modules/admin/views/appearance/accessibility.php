@@ -21,6 +21,7 @@ use humhub\widgets\form\ActiveForm;
 <?= $form->field($model, 'motion')->dropDownList($model->getOptions()) ?>
 <?= $form->field($model, 'font')->checkbox() ?>
 <?= $form->field($model, 'messages')->checkbox() ?>
+<?= $form->field($model, 'subtitles')->checkbox() ?>
 
 <hr>
 <?= $form->field($model, 'imageAltText')->dropDownList($model->getImageAltTextOptions()) ?>

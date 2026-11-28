@@ -30,6 +30,7 @@ class AppearanceTest extends HumHubDbTestCase
         $this->assertSame(Appearance::SYSTEM, $appearance->getDefault(Appearance::MOTION));
         $this->assertSame(Appearance::OFF, $appearance->getDefault(Appearance::FONT));
         $this->assertSame(Appearance::OFF, $appearance->getDefault(Appearance::MESSAGES));
+        $this->assertSame(Appearance::OFF, $appearance->getDefault(Appearance::SUBTITLES));
     }
 
     public function testUserInheritsTheInstanceDefault()

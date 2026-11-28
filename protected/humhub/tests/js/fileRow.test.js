@@ -479,12 +479,28 @@ describe('FileRow subtitles', () => {
         });
         Object.defineProperty(HTMLElement.prototype, 'track', { configurable: true, get() { return textTrack(this); } });
         document.documentElement.lang = 'de';
+        // The accessibility option "Show subtitles automatically"; tests of the default remove it
+        document.documentElement.setAttribute('data-hh-subtitles', 'auto');
     });
 
     afterEach(() => {
         delete HTMLElement.prototype.track;
         document.documentElement.lang = lang;
+        document.documentElement.removeAttribute('data-hh-subtitles');
         vi.unstubAllGlobals();
+    });
+
+    it('starts without subtitles unless the user wants them automatically, and the toggle turns on the page language', async () => {
+        document.documentElement.removeAttribute('data-hh-subtitles');
+        const row = await play(['en', 'de']);
+
+        expect(audioPlayer.state.trackLanguage).toBeNull();
+        expect(row.find('.file-row-captions').attributes('aria-pressed')).toBe('false');
+        expect(row.find('select.file-row-track').element.value).toBe('de');
+
+        await row.find('.file-row-captions').trigger('click');
+        expect(audioPlayer.state.trackLanguage).toBe('de');
+        row.unmount();
     });
 
     it('shows nothing before the file plays or without subtitles', async () => {

@@ -11,7 +11,8 @@
  *
  * Subtitles: on the first play of a file the player fetches its variants (`GET /api/v2/file/{id}/variants`, once per
  * file) and adds a `<track>` per variant named `subtitles-<language>.vtt` or `captions-<language>.vtt`. `state.tracks` lists them, `state.trackLanguage` is the shown one
- * (by default the page language's, else null: off), `state.cue` the text of the active cue as plain text. Reset when
+ * (null: off; with the accessibility option "Show subtitles automatically", `<html data-hh-subtitles>`, the page language's,
+ * else the first), `state.cue` the text of the active cue as plain text. Reset when
  * the file stops or another one starts. The `humhub:file:variants-changed` event on `document` (`detail: {fileId}`, fired
  * by the subtitle manager) drops the list of that file and, if it is loaded, fetches its tracks again.
  *
@@ -219,6 +220,18 @@ document.addEventListener('humhub:file:variants-changed', (event) => {
 // The page language's primary subtag ("pt-BR" and "pt" are both "pt")
 const primaryLanguage = (language) => String(language || '').toLowerCase().split(/[-_]/)[0];
 
+/**
+ * The best track for the user: the one of the page language, else the first.
+ *
+ * @param {Array<{language: string}>} tracks
+ * @returns {?string} its language, null without tracks
+ */
+export function preferredLanguage(tracks) {
+    const page = primaryLanguage(document.documentElement.lang);
+
+    return (tracks.find((track) => primaryLanguage(track.language) === page) ?? tracks[0])?.language ?? null;
+}
+
 // Plain text of a cue: the tags go and the escapes of WebVTT are decoded; nothing here is ever HTML
 function plainText(text) {
     const entities = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&lrm;': '\u200e', '&rlm;': '\u200f' };
@@ -256,7 +269,7 @@ function addTracks(element, file) {
             return;
         }
 
-        const preferred = list.find((variant) => primaryLanguage(variant.language) === primaryLanguage(document.documentElement.lang));
+        const auto = document.documentElement.getAttribute('data-hh-subtitles') === 'auto';
 
         list.forEach((variant) => {
             const track = document.createElement('track');
@@ -271,7 +284,7 @@ function addTracks(element, file) {
         });
 
         state.tracks = list.map(({ language, kind }) => ({ language, label: languageLabel(language), kind }));
-        setTrack(preferred ? preferred.language : null);
+        setTrack(auto ? preferredLanguage(list) : null);
     });
 }
 
