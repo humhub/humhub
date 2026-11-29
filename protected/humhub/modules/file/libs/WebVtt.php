@@ -102,6 +102,39 @@ class WebVtt
     }
 
     /**
+     * The text of the cues, one line per cue, e.g. for the search: without the header, comments (`NOTE`), style and
+     * region blocks, cue identifiers, timings and the markup of the cue text
+     */
+    public static function toText(string $text): string
+    {
+        $lines = [];
+
+        foreach (preg_split('/\n{2,}/', trim(self::normalize($text))) as $block) {
+            $blockLines = explode("\n", $block);
+
+            // The timing line is the first line of a cue, or the second after an identifier
+            $timing = null;
+            foreach (array_slice($blockLines, 0, 2) as $i => $line) {
+                if (preg_match(self::TIMING, $line)) {
+                    $timing = $i;
+                    break;
+                }
+            }
+            if ($timing === null) {
+                continue;
+            }
+
+            $cue = preg_replace('/<[^>]*>/', '', implode(' ', array_slice($blockLines, $timing + 1)));
+            $cue = trim((string)preg_replace('/\s+/u', ' ', html_entity_decode($cue, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            if ($cue !== '') {
+                $lines[] = $cue;
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
      * Checks a WebVTT text
      *
      * @return string[] the errors, with the number of the line they refer to; empty when the text is valid

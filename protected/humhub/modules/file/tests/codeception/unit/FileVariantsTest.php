@@ -24,7 +24,7 @@ class FileVariantsTest extends HumHubDbTestCase
 
     public function testDefaultPersistentVariants()
     {
-        $this->assertSame(['old-*', 'subtitles-*', 'captions-*'], Yii::$app->getModule('file')->persistentVariants);
+        $this->assertSame(['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt'], Yii::$app->getModule('file')->persistentVariants);
     }
 
     public function testWritableNames()
@@ -102,6 +102,22 @@ class FileVariantsTest extends HumHubDbTestCase
         // Only the writable names
         $this->assertFalse($variants->delete('preview-image'));
         $this->assertTrue($file->store->has('preview-image'));
+    }
+
+    public function testRecognizedTextOfImagesAndPdfs()
+    {
+        $this->assertTrue(FileVariants::isWritable(FileVariants::RECOGNIZED_TEXT));
+        $this->assertSame('text/plain; charset=utf-8', FileVariants::getContentType(FileVariants::RECOGNIZED_TEXT));
+        $this->assertTrue(FileVariants::isPersistent(FileVariants::RECOGNIZED_TEXT), 'Paid for, nothing creates it again');
+
+        foreach (['image/png', 'application/pdf'] as $mimeType) {
+            $file = $this->prepareFile($mimeType);
+            $this->assertSame([], (new FileVariants($file))->put(FileVariants::RECOGNIZED_TEXT, "\r\n Protokoll\r\nZeile 2 \n"), $mimeType);
+            $this->assertSame("Protokoll\nZeile 2", $file->store->getContent(FileVariants::RECOGNIZED_TEXT));
+        }
+
+        $this->assertArrayHasKey('content', (new FileVariants($this->prepareFile('image/png')))->put(FileVariants::RECOGNIZED_TEXT, " \n "));
+        $this->assertArrayHasKey('name', (new FileVariants($this->prepareFile('video/mp4')))->put(FileVariants::RECOGNIZED_TEXT, 'Text'));
     }
 
     public function testVariantsSurviveNewContent()

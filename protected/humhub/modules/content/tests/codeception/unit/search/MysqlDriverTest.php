@@ -3,8 +3,11 @@
 namespace humhub\modules\content\tests\codeception\unit\search;
 
 use humhub\modules\content\models\Content;
+use humhub\modules\content\models\ContentFulltext;
 use humhub\modules\content\search\driver\AbstractDriver;
 use humhub\modules\content\search\driver\MysqlDriver;
+use humhub\modules\file\libs\FileVariants;
+use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use yii\base\Exception;
@@ -119,5 +122,24 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         $this->assertCount(1, $this->getSearchResultByKeyword('humhub@humhub.com')->results);
         $this->assertCount(0, $this->getSearchResultByKeyword('test@humhub.com')->results);
         $this->assertCount(0, $this->getSearchResultByKeyword('humhub@test.com')->results);
+    }
+
+    public function testALongTextIsCutToTheColumn()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A long recording']);
+        $post->save();
+        $file = new File(['file_name' => 'talk.mp4', 'mime_type' => 'video/mp4']);
+        $file->save();
+        $post->fileManager->attach($file);
+        $file->setStoredFileContent('V');
+
+        // About 1 MB of cues, more than a TEXT column takes
+        $vtt = "WEBVTT\n\n00:00.000 --> 00:01.000\nAnfangswort\n\n00:01.000 --> 00:02.000\n" . str_repeat('Füllwörter ', 50000) . "\n";
+        $this->assertSame([], (new FileVariants(File::findOne($file->id)))->put('subtitles-de.vtt', $vtt));
+
+        $this->assertCount(1, $this->getSearchResultByKeyword('Anfangswort')->results);
+        $this->assertLessThanOrEqual(65535, strlen(ContentFulltext::findOne(['content_id' => $post->content->id])->files));
     }
 }
