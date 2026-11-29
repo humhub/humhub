@@ -5987,6 +5987,11 @@
     }
   });
   const primaryLanguage = (language) => String(language || "").toLowerCase().split(/[-_]/)[0];
+  function preferredLanguage(tracks) {
+    var _a;
+    const page = primaryLanguage(document.documentElement.lang);
+    return ((_a = tracks.find((track) => primaryLanguage(track.language) === page) ?? tracks[0]) == null ? void 0 : _a.language) ?? null;
+  }
   function plainText(text) {
     const entities = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&nbsp;": " ", "&lrm;": "‎", "&rlm;": "‏" };
     return String(text ?? "").replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|nbsp|lrm|rlm);/g, (entity) => entities[entity]);
@@ -6012,7 +6017,7 @@
       if (current !== file || trackElements.size > 0 || list.length === 0) {
         return;
       }
-      const preferred = list.find((variant) => primaryLanguage(variant.language) === primaryLanguage(document.documentElement.lang));
+      const auto = document.documentElement.getAttribute("data-hh-subtitles") === "auto";
       list.forEach((variant) => {
         var _a;
         const track = document.createElement("track");
@@ -6025,7 +6030,7 @@
         trackElements.set(variant.language, track);
       });
       state.tracks = list.map(({ language, kind }) => ({ language, label: languageLabel(language), kind }));
-      setTrack(preferred ? preferred.language : null);
+      setTrack(auto ? preferredLanguage(list) : null);
     });
   }
   function start(element) {
@@ -6171,8 +6176,7 @@
       },
       // What the select shows while the captions are off: the one a toggle would turn on
       selectedLanguage() {
-        var _a;
-        return state.trackLanguage ?? this.lastLanguage ?? ((_a = this.tracks[0]) == null ? void 0 : _a.language);
+        return state.trackLanguage ?? this.lastLanguage ?? preferredLanguage(this.tracks);
       },
       // A fixed name: `aria-pressed` tells whether they are on
       captionsLabel() {

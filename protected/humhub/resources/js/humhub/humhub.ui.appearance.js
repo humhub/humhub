@@ -39,6 +39,13 @@ humhub.module('ui.appearance', function (module, require, $) {
     };
 
     /**
+     * @returns {boolean} whether videos and audio files start with subtitles (else the user turns them on)
+     */
+    var autoSubtitles = function () {
+        return root.getAttribute('data-hh-subtitles') === 'auto';
+    };
+
+    /**
      * @returns {boolean} whether the focus is moved by keyboard
      */
     var keyboardModality = function () {
@@ -65,6 +72,7 @@ humhub.module('ui.appearance', function (module, require, $) {
         colorMode: colorMode,
         reducedMotion: reducedMotion,
         highContrast: highContrast,
+        autoSubtitles: autoSubtitles,
         keyboardModality: keyboardModality,
     });
 });

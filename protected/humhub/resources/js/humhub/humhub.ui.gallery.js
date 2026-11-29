@@ -231,27 +231,37 @@ humhub.module('ui.gallery', function (module, require, $) {
         }
     };
 
-    // The subtitles of a file (the variants API) as tracks of the video. A failed request leaves the video without.
+    var autoSubtitles = function () {
+        var appearance = require('ui.appearance');
+        return !!(appearance && typeof appearance.autoSubtitles === 'function' && appearance.autoSubtitles());
+    };
+
+    // The subtitles of a file (the variants API) as tracks of the video. With the accessibility option "Show subtitles
+    // automatically" the track of the page language is shown, else the first; without, none. A failed request leaves the
+    // video without.
     var addTracks = function (video, url) {
         fetchVariants(url).then(function (response) {
             var pageLanguage = primaryLanguage(document.documentElement.lang);
-            var defaulted = false;
+            var tracks = [];
 
             $.each((response && response.results) || [], function (i, variant) {
                 var parsed = parseSubtitleName(variant.name);
-                if (!parsed || !variant.url) {
-                    return;
+                if (parsed && variant.url) {
+                    tracks.push($.extend({url: variant.url}, parsed));
                 }
+            });
 
+            var shown = autoSubtitles() ? (tracks.find(function (track) {
+                return pageLanguage && primaryLanguage(track.language) === pageLanguage;
+            }) || tracks[0]) : null;
+
+            tracks.forEach(function (item) {
                 var track = document.createElement('track');
-                track.kind = parsed.kind === 'captions' ? 'captions' : 'subtitles';
-                track.srclang = parsed.language;
-                track.label = languageLabel(parsed.language);
-                track.src = variant.url;
-                if (!defaulted && pageLanguage && primaryLanguage(parsed.language) === pageLanguage) {
-                    track.default = true;
-                    defaulted = true;
-                }
+                track.kind = item.kind === 'captions' ? 'captions' : 'subtitles';
+                track.srclang = item.language;
+                track.label = languageLabel(item.language);
+                track.src = item.url;
+                track.default = item === shown;
                 video.appendChild(track);
             });
         }).catch(function (e) {
