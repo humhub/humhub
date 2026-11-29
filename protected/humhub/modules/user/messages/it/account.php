@@ -99,6 +99,7 @@ return [
     'Reduce motion' => '',
     'Rich Text' => '',
     'Security & Privacy' => '',
+    'Show subtitles automatically' => '',
     'Stronger text and border colours, underlined links and a clearly visible focus.' => '',
     'The session has been logged out.' => '',
     'These devices are currently logged in to your account. Log out any session you do not recognize.' => '',
@@ -107,5 +108,6 @@ return [
     'Unknown browser' => '',
     'Unknown device' => '',
     'Use system setting' => '',
+    'Videos and audio files start with subtitles if they have some: in your language if available, otherwise the first ones. Without this, you turn them on in the player.' => '',
     'You will stay logged in on this device only.' => '',
 ];

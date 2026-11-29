@@ -1,10 +1,8 @@
 <?php
 
 return [
-    'Close' => 'Serriñ',
     'Download' => 'Pellgargañ',
     '<strong>Open</strong> file' => '',
-    '<strong>Upload</strong> error' => '',
     'A variant of this name can\'t be written.' => '',
     'Add language' => '',
     'Attach a video' => '',
@@ -14,7 +12,6 @@ return [
     'Captions (with sound descriptions)' => '',
     'Could not find requested file variant!' => '',
     'Could not find requested file!' => '',
-    'Could not upload File:' => '',
     'Could not upload {fileName}: {error}' => '',
     'Created by:' => '',
     'Current' => '',

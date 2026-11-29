@@ -14,7 +14,7 @@ return [
   'Active' => 'Attivo',
   'Add client' => '',
   'Additional app IDs (one per line)' => '',
-  'Administrator' => '',
+  'Administrator' => 'Amministratore',
   'Allow' => 'Consenti',
   'Allow clients created by administrators' => '',
   'Allow personal access tokens' => '',

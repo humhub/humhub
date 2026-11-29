@@ -2,7 +2,6 @@
 
 return [
     '<strong>Open</strong> file' => '',
-    '<strong>Upload</strong> error' => '',
     'A variant of this name can\'t be written.' => '',
     'Add language' => '',
     'Attach a video' => '',
@@ -10,10 +9,8 @@ return [
     'Attach an image' => '',
     'Captions' => '',
     'Captions (with sound descriptions)' => '',
-    'Close' => '',
     'Could not find requested file variant!' => '',
     'Could not find requested file!' => '',
-    'Could not upload File:' => '',
     'Could not upload {fileName}: {error}' => '',
     'Created by:' => '',
     'Current' => '',
