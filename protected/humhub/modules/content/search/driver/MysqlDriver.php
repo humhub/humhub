@@ -27,6 +27,11 @@ use yii\db\Expression;
 class MysqlDriver extends AbstractDriver
 {
     /**
+     * The bytes a column of the index (type TEXT) takes
+     */
+    private const MAX_COLUMN_BYTES = 65535;
+
+    /**
      * Minimum word length for "And Terms",
      * Words with less length are handled as "Or Terms"
      * NOTE: Using of the config value mysql.ft_min_word_len doesn't work properly.
@@ -65,6 +70,11 @@ class MysqlDriver extends AbstractDriver
 
         $record->comments .= (new ContentSearchService($content))->getCommentsAsText() . " \n";
         $record->files .= (new ContentSearchService($content))->getFileContentAsText() . " \n";
+
+        // The columns are of type TEXT: a longer text (e.g. the subtitles of a long recording) is cut
+        foreach (['contents', 'comments', 'files'] as $column) {
+            $record->$column = mb_strcut((string)$record->$column, 0, self::MAX_COLUMN_BYTES, 'UTF-8');
+        }
 
         $record->save();
     }

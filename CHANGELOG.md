@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8806: The search finds posts and comments by the subtitles of their videos and audio files and by the recognized text of images and PDFs (`recognized-text.txt`)
 - Enh #8805: Accessibility option "Show subtitles automatically": videos and audio files start with the subtitles of the user's language, else the first ones; off by default
 - Enh #8804: Export the audio track of a file, or a part of it, as WAV for speech-to-text servers (`AudioTrack::exportWav()`)
 - Enh #8803: Audio track of video and audio files for speech recognition (`AudioTrack` converter, ffmpeg) and the extension slot `file.subtitles` in the subtitles dialog

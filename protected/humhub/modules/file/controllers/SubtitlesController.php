@@ -91,7 +91,7 @@ class SubtitlesController extends Controller
         $name = $request->getBodyParam('name');
         $content = $request->getBodyParam('content');
 
-        if (!is_string($name)) {
+        if (!is_string($name) || !self::isSubtitles($name)) {
             $errors = ['name' => [Yii::t('FileModule.base', 'A variant of this name can\'t be written.')]];
         } elseif (!is_string($content)) {
             $errors = ['content' => [Yii::t('FileModule.base', 'The text is required.')]];
@@ -120,7 +120,7 @@ class SubtitlesController extends Controller
         $file = $this->findEditableMedia($guid);
         $name = Yii::$app->request->getBodyParam('name');
 
-        if (!is_string($name) || !FileVariants::isWritable($name)) {
+        if (!is_string($name) || !self::isSubtitles($name)) {
             Yii::$app->response->setStatusCode(422);
 
             return $this->asJson(['errors' => ['name' => [Yii::t('FileModule.base', 'A variant of this name can\'t be written.')]]]);
@@ -131,6 +131,14 @@ class SubtitlesController extends Controller
         }
 
         return $this->asJson([]);
+    }
+
+    /**
+     * Whether the name is that of subtitles or captions: the dialog writes no other variants
+     */
+    private static function isSubtitles(string $name): bool
+    {
+        return (bool)preg_match(FileVariants::getTypes()['subtitles']['pattern'], $name);
     }
 
     /**

@@ -128,7 +128,8 @@ class SubtitlesCest
             json_decode($I->grabPageSource(), true),
         );
 
-        foreach (['other.vtt', 'preview-image', 'old-1', 'subtitles-de.txt'] as $name) {
+        // Only subtitles: the dialog writes no other variant, e.g. the recognized text of a module
+        foreach (['other.vtt', 'preview-image', 'old-1', 'subtitles-de.txt', 'recognized-text.txt'] as $name) {
             $this->post($I, 'save', $file, ['name' => $name, 'content' => self::VTT]);
             $I->seeResponseCodeIs(422);
             Assert::assertArrayHasKey('name', json_decode($I->grabPageSource(), true)['errors']);

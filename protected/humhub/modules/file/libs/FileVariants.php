@@ -9,8 +9,10 @@
 namespace humhub\modules\file\libs;
 
 use humhub\modules\file\components\StorageManager;
+use humhub\modules\file\events\FileVariantEvent;
 use humhub\modules\file\models\File;
 use Yii;
+use yii\base\Event;
 use yii\base\Exception;
 
 /**
@@ -21,8 +23,8 @@ use yii\base\Exception;
  * {@see \humhub\modules\file\Module::$persistentVariants}). Variants are told apart by their name only; the storage
  * is the source of truth for what exists, with its size and time.
  *
- * Only names that match a writable type ({@see self::getTypes()}, the subtitles and captions for now) can be written
- * and deleted through this class.
+ * Only names that match a writable type ({@see self::getTypes()}: the subtitles and captions of video and audio files,
+ * the text recognized in an image or a scanned PDF) can be written and deleted through this class.
  *
  * ```php
  * $variants = new FileVariants($file);
@@ -38,6 +40,17 @@ use yii\base\Exception;
  */
 class FileVariants
 {
+    /**
+     * @event FileVariantEvent after a variant was stored or deleted through this class, e.g. to update the search
+     * index with the text of subtitles
+     */
+    public const EVENT_AFTER_CHANGE = 'afterChange';
+
+    /**
+     * The text recognized in an image or a scanned PDF (e.g. by a module with AI), for the search
+     */
+    public const RECOGNIZED_TEXT = 'recognized-text.txt';
+
     /**
      * @var array[]|null the writable types by key (see {@see self::getTypes()})
      */
@@ -70,6 +83,16 @@ class FileVariants
                     'contentType' => 'text/vtt; charset=utf-8',
                     'prepare' => WebVtt::prepare(...),
                     'validate' => WebVtt::validate(...),
+                ],
+                'recognizedText' => [
+                    'pattern' => '/^recognized-text\.txt$/',
+                    'mimeTypes' => ['image/', 'application/pdf'],
+                    'maxSize' => 1048576,
+                    'contentType' => 'text/plain; charset=utf-8',
+                    'prepare' => static fn(string $content): string => trim(WebVtt::normalize($content)),
+                    'validate' => static fn(string $content): array => $content === ''
+                        ? [Yii::t('FileModule.base', 'The text is empty.')]
+                        : [],
                 ],
             ];
         }
@@ -216,6 +239,8 @@ class FileVariants
             throw new Exception('Could not store the variant ' . $name . ' of file ' . $this->file->id);
         }
 
+        $this->afterChange($name);
+
         return [];
     }
 
@@ -231,8 +256,18 @@ class FileVariants
         }
 
         $this->file->getStore()->delete($name);
+        $this->afterChange($name);
 
         return true;
+    }
+
+    private function afterChange(string $name): void
+    {
+        Event::trigger(self::class, self::EVENT_AFTER_CHANGE, new FileVariantEvent([
+            'sender' => $this->file,
+            'file' => $this->file,
+            'variant' => $name,
+        ]));
     }
 
     private function isMediaFor(array $type): bool

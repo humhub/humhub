@@ -92,4 +92,16 @@ class WebVttTest extends HumHubDbTestCase
         $this->assertSame("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi\n", WebVtt::prepare("1\n00:00:01,000 --> 00:00:02,000\nHi"));
         $this->assertSame(self::VALID, WebVtt::prepare(str_replace("\n", "\r\n", self::VALID)));
     }
+
+    public function testToTextKeepsTheCueTextOnly()
+    {
+        $vtt = "\xEF\xBB\xBFWEBVTT Title\r\nKind: captions\r\n\r\n"
+            . "NOTE Created automatically by AI Media\n\n"
+            . "STYLE\n::cue { color: red }\n\n"
+            . "intro\n00:01.000 --> 00:02.500 align:start\n<v Erika>Guten <i>Tag</i>,\nzusammen &amp; willkommen</v>\n\n"
+            . "00:03.000 --> 00:04.000\n<00:03.500>Zweite   Zeile\n";
+
+        $this->assertSame("Guten Tag, zusammen & willkommen\nZweite Zeile", WebVtt::toText($vtt));
+        $this->assertSame('', WebVtt::toText("WEBVTT\n\nNOTE nothing else\n"));
+    }
 }
