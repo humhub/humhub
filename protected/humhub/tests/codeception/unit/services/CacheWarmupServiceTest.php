@@ -9,10 +9,12 @@
 namespace humhub\tests\codeception\unit\services;
 
 use humhub\assets\AppAsset;
+use humhub\assets\JuiBootstrapBridgeAsset;
 use humhub\modules\comment\assets\CommentAsset;
 use humhub\services\CacheWarmupService;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\jui\JuiAsset;
 
 /**
  * @see CacheWarmupService
@@ -33,6 +35,21 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
 
         $this->assertContains(AppAsset::class, $classes);
         $this->assertContains(CommentAsset::class, $classes);
+    }
+
+    public function testReportsAFailingDependencyUnderItsOwnClass()
+    {
+        $bundles = Yii::$app->assetManager->bundles;
+        Yii::$app->assetManager->bundles[JuiAsset::class] = ['sourcePath' => '@humhub/does-not-exist'];
+
+        try {
+            $errors = (new CacheWarmupService())->warmAssetBundles();
+        } finally {
+            Yii::$app->assetManager->bundles = $bundles;
+        }
+
+        $this->assertArrayHasKey(JuiAsset::class, $errors);
+        $this->assertArrayNotHasKey(JuiBootstrapBridgeAsset::class, $errors);
     }
 
     public function testPublishesAllBundles()
@@ -74,6 +91,7 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
     {
         $assetManager = Yii::$app->assetManager;
 
-        return (fn() => $this->hash(Yii::getAlias($path)))->call($assetManager);
+        // Like AssetManager::publish(), which hashes the resolved path
+        return (fn() => $this->hash(realpath(Yii::getAlias($path))))->call($assetManager);
     }
 }

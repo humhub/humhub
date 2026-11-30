@@ -48,7 +48,15 @@ class CacheController extends \yii\console\controllers\CacheController
         // Publish with the asset manager of the web application: the console configuration
         // lacks its asset bundle overrides, and a directory published with other options
         // would never be republished.
-        Yii::$app->set('assetManager', (new BootstrapService())->getConfig('web')['components']['assetManager']);
+        $assetManager = (new BootstrapService())->getConfig('web')['components']['assetManager'];
+
+        // Page requests reuse the cached publish state. URLs below `@web` would carry the base URL
+        // setting instead of the address of the request, so the first page request caches them.
+        if (str_starts_with(Yii::$app->fs->getAssetsMountConfig()->getBaseUrl() . '/', '@web/')) {
+            $assetManager['cachePublishState'] = false;
+        }
+
+        Yii::$app->set('assetManager', $assetManager);
 
         $service = new CacheWarmupService();
         $failed = false;
@@ -58,10 +66,10 @@ class CacheController extends \yii\console\controllers\CacheController
 
         $theme = $service->warmTheme();
         if (is_string($theme)) {
-            $this->stdout('Theme CSS: ' . $theme . "\n", Console::FG_RED);
+            $this->stderr('Theme CSS: ' . $theme . "\n", Console::FG_RED);
             $failed = true;
         } else {
-            $this->stdout('Theme CSS (' . Yii::$app->view->theme->name . '): ' . ($theme ? 'built' : 'up to date') . "\n");
+            $this->stdout('Theme CSS (' . Yii::$app->view->theme->name . '): ' . ($theme ? 'built' : 'already built') . "\n");
         }
 
         $tables = $service->warmSchemaCache();
@@ -81,9 +89,9 @@ class CacheController extends \yii\console\controllers\CacheController
             return false;
         }
 
-        $this->stdout($label . ': ' . count($errors) . " failed\n", Console::FG_RED);
+        $this->stderr($label . ': ' . count($errors) . " failed\n", Console::FG_RED);
         foreach ($errors as $name => $error) {
-            $this->stdout('  ' . $name . ': ' . $error . "\n", Console::FG_RED);
+            $this->stderr('  ' . $name . ': ' . $error . "\n", Console::FG_RED);
         }
 
         return true;

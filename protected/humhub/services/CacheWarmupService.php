@@ -83,19 +83,16 @@ class CacheWarmupService
      * Publishes the asset bundles of the core and of the enabled modules, together with
      * the bundles they depend on - as registering them on a page would.
      *
-     * @return string[] the errors, indexed by asset bundle class
+     * @return string[] the errors, indexed by asset bundle class, or by module ID if the
+     *                  asset bundles of a module cannot be loaded
      */
     public function warmAssetBundles(): array
     {
         $errors = [];
         $done = [];
 
-        foreach ($this->getAssetBundleClasses() as $class) {
-            try {
-                $this->publishAssetBundle($class, $done);
-            } catch (\Throwable $e) {
-                $errors[$class] = $e->getMessage();
-            }
+        foreach ($this->getAssetBundleClasses($errors) as $class) {
+            $this->publishAssetBundle($class, $done, $errors);
         }
 
         return $errors;
@@ -114,10 +111,12 @@ class CacheWarmupService
     }
 
     /**
+     * @param string[] $errors receives the errors of the modules whose asset bundles cannot be
+     *                         loaded, e.g. one that extends a removed core class, indexed by module ID
      * @return string[] the asset bundle classes of the core (`humhub\assets`) and of the
      *                  enabled modules (their `assets` directory)
      */
-    public function getAssetBundleClasses(): array
+    public function getAssetBundleClasses(array &$errors = []): array
     {
         $classes = [];
 
@@ -126,7 +125,11 @@ class CacheWarmupService
         }
 
         foreach ($this->getEnabledModules() as $module) {
-            array_push($classes, ...$module->getAssetClasses());
+            try {
+                array_push($classes, ...$module->getAssetClasses());
+            } catch (\Throwable $e) {
+                $errors[$module->id] = $e->getMessage();
+            }
         }
 
         return array_values(array_filter(
@@ -137,16 +140,24 @@ class CacheWarmupService
 
     /**
      * @param array<string, true> $done the bundles already published
+     * @param string[] $errors receives the error of a bundle that cannot be published, indexed by its class
      */
-    private function publishAssetBundle(string $class, array &$done): void
+    private function publishAssetBundle(string $class, array &$done, array &$errors): void
     {
         if (isset($done[$class])) {
             return;
         }
         $done[$class] = true;
 
-        foreach (Yii::$app->assetManager->getBundle($class)->depends as $dependency) {
-            $this->publishAssetBundle($dependency, $done);
+        try {
+            $bundle = Yii::$app->assetManager->getBundle($class);
+        } catch (\Throwable $e) {
+            $errors[$class] = $e->getMessage();
+            return;
+        }
+
+        foreach ($bundle->depends as $dependency) {
+            $this->publishAssetBundle($dependency, $done, $errors);
         }
     }
 

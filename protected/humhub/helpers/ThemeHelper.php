@@ -11,6 +11,7 @@ namespace humhub\helpers;
 use Exception;
 use humhub\components\Theme;
 use humhub\modules\admin\models\forms\ThemeSettingsForm;
+use League\Flysystem\FilesystemException;
 use RuntimeException;
 use ScssPhp\ScssPhp\Compiler;
 use ScssPhp\ScssPhp\Exception\SassException;
@@ -563,6 +564,8 @@ class ThemeHelper
             Yii::$app->assetManager->fileWrite($mapFilePath, $map);
         } catch (SassException $e) {
             return static::logAndGetError('Saas compiler error: ' . $e->getMessage());
+        } catch (FilesystemException $e) {
+            return static::logAndGetError('Could not write the CSS: ' . $e->getMessage());
         }
 
         return true;
