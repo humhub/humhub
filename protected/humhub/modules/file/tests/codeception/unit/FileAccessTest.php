@@ -9,6 +9,7 @@
 namespace tests\codeception\unit\modules\file;
 
 use humhub\modules\content\models\Content;
+use humhub\modules\file\actions\DownloadAction;
 use humhub\modules\file\Events;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
@@ -131,6 +132,23 @@ class FileAccessTest extends HumHubDbTestCase
 
         $this->assertNotNull(File::findOne(['id' => $standalone->id]));
         $this->assertNull(File::findOne(['id' => $unassigned->id]));
+    }
+
+    public function testDownloadTokenOnlyResolvesEnabledUsers()
+    {
+        $file = $this->createFile(['created_by' => 2]);
+        $user = User::findOne(2);
+        $token = DownloadAction::generateDownloadToken($file, $user);
+
+        $this->assertEquals($user->id, DownloadAction::getUserByDownloadToken($token, $file)?->id);
+
+        foreach ([User::STATUS_DEACTIVATED, User::STATUS_NEED_APPROVAL, User::STATUS_SOFT_DELETED] as $status) {
+            $user->updateAttributes(['status' => $status]);
+            $this->assertNull(DownloadAction::getUserByDownloadToken($token, $file));
+        }
+
+        $user->updateAttributes(['status' => User::STATUS_ENABLED]);
+        $this->assertEquals($user->id, DownloadAction::getUserByDownloadToken($token, $file)?->id);
     }
 
     private function createFile(array $attributes = []): File

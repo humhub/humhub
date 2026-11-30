@@ -245,6 +245,8 @@ class DownloadAction extends Action
     /**
      * Returns the User model by given JWT token
      *
+     * Only enabled users are returned, since the tokens do not expire.
+     *
      * @param string $token
      * @param File $file
      * @return User|null
@@ -257,7 +259,7 @@ class DownloadAction extends Action
             Yii::warning('Could not decode provided JWT token. ' . $ex->getMessage());
         }
         if (!empty($decoded->sub) && !empty($decoded->aud) && $decoded->aud == $file->id) {
-            return User::findOne(['id' => $decoded->sub]);
+            return User::findOne(['id' => $decoded->sub, 'status' => User::STATUS_ENABLED]);
         }
 
         return null;
