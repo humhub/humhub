@@ -12,8 +12,10 @@ use humhub\commands\CronController;
 use humhub\commands\IntegrityController;
 use humhub\components\Event;
 use humhub\modules\content\components\ContentActiveRecord;
+use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\services\ContentSearchService;
+use humhub\modules\file\events\FileVariantEvent;
 use humhub\modules\file\models\File;
 use humhub\modules\user\events\UserEvent;
 use Yii;
@@ -140,9 +142,29 @@ class Events extends BaseObject
         /* @var File $file */
         $file = $event->sender;
 
+        self::updateSearchOfFile($file);
+    }
+
+    /**
+     * A variant of a file was stored or deleted (e.g. subtitles): the search index takes its text
+     *
+     * @since 1.20
+     */
+    public static function onFileVariantChange(FileVariantEvent $event): void
+    {
+        self::updateSearchOfFile($event->file);
+    }
+
+    /**
+     * Updates the search index of the content a file is attached to, also through a comment
+     */
+    private static function updateSearchOfFile(File $file): void
+    {
         $record = $file->getPolymorphicRelation();
-        if ($record instanceof ContentActiveRecord && $record->content instanceof Content) {
-            (new ContentSearchService($record->content))->update();
+        $content = $record instanceof ContentActiveRecord || $record instanceof ContentAddonActiveRecord ? $record->content : null;
+
+        if ($content instanceof Content) {
+            (new ContentSearchService($content))->update();
         }
     }
 

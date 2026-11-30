@@ -1,7 +1,8 @@
 # Video and audio files — ffprobe and ffmpeg
 
-HumHub shows attached videos as tiles and audio files as playable rows, and keeps subtitles with them. For most of
-this it needs nothing on the server. Two optional programs of the [FFmpeg](https://ffmpeg.org/) project add to it:
+HumHub shows attached videos as tiles and audio files as playable rows, and keeps subtitles with them. The text of
+the subtitles is part of the search: a search finds a post or a comment by what is said in its videos and recordings.
+For most of this it needs nothing on the server. Two optional programs of the [FFmpeg](https://ffmpeg.org/) project add to it:
 
 | Program | What HumHub uses it for | Without it |
 |---|---|---|

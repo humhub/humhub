@@ -5,6 +5,8 @@ namespace humhub\modules\content\services;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\file\converter\TextConverter;
+use humhub\modules\file\libs\FileVariants;
+use humhub\modules\file\libs\WebVtt;
 use humhub\modules\file\models\File;
 use humhub\modules\user\models\User;
 use Yii;
@@ -36,18 +38,78 @@ class ContentSearchService
         (new SearchDriverService())->delete($this->content->id, $asActiveJob);
     }
 
+    /**
+     * The text of the files of the content and of its comments: what a text converter extracts (e.g. of a PDF, see
+     * {@see TextConverter}), the subtitles of video and audio files and the text recognized in images and scanned PDFs
+     * ({@see FileVariants::RECOGNIZED_TEXT})
+     */
     public function getFileContentAsText(): string
     {
         $result = '';
         $textConverter = new TextConverter();
 
-        foreach (File::findAll(['object_model' => $this->content->object_model, 'object_id' => $this->content->object_id]) as $file) {
+        foreach ($this->getFiles() as $file) {
+            $texts = [];
             if ($textConverter->applyFile($file)) {
-                $result .= $file->file_name . ': ' . $textConverter->getContentAsText() . "\n\n\n\n";
+                $texts[] = $textConverter->getContentAsText();
+            }
+
+            $subtitles = self::getSubtitlesAsText($file);
+            if ($subtitles !== '') {
+                $texts[] = $subtitles;
+            }
+
+            if ($file->store->has(FileVariants::RECOGNIZED_TEXT)) {
+                $texts[] = (string)$file->store->getContent(FileVariants::RECOGNIZED_TEXT);
+            }
+
+            if ($texts !== []) {
+                $result .= $file->file_name . ': ' . implode("\n\n", $texts) . "\n\n\n\n";
             }
         }
 
         return $result;
+    }
+
+    /**
+     * The files of the content and of its comments
+     *
+     * @return File[]
+     */
+    private function getFiles(): array
+    {
+        $files = File::findAll(['object_model' => $this->content->object_model, 'object_id' => $this->content->object_id]);
+
+        $commentIds = Comment::find()->select('id')->where(['content_id' => $this->content->id])->column();
+        if ($commentIds !== []) {
+            array_push($files, ...File::findAll(['object_model' => Comment::class, 'object_id' => $commentIds]));
+        }
+
+        return $files;
+    }
+
+    /**
+     * The text of the subtitles and captions of a video or audio file, all languages
+     *
+     * @since 1.20
+     */
+    public static function getSubtitlesAsText(File $file): string
+    {
+        $mimeType = (string)$file->mime_type;
+        if (!str_starts_with($mimeType, 'video/') && !str_starts_with($mimeType, 'audio/')) {
+            return '';
+        }
+
+        $pattern = FileVariants::getTypes()['subtitles']['pattern'];
+        $texts = [];
+
+        foreach ((new FileVariants($file))->getAll() as $variant) {
+            if (preg_match($pattern, $variant['name'])) {
+                $texts[] = WebVtt::toText((string)$file->store->getContent($variant['name']));
+            }
+        }
+
+        return implode("\n\n", array_filter($texts));
     }
 
     public function getCommentsAsText(): string
