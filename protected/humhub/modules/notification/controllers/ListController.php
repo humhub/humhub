@@ -27,6 +27,11 @@ use yii\web\HttpException;
 class ListController extends Controller
 {
     /**
+     * Number of notifications per request, see also `humhub.notification.js`
+     */
+    private const PAGE_SIZE = 6;
+
+    /**
      * @inheritdoc
      */
     protected function getAccessRules()
@@ -42,34 +47,49 @@ class ListController extends Controller
      */
     public function actionIndex()
     {
-        $notifications = Notification::loadMore(Yii::$app->request->get('from', 0));
-        $lastEntryId = 0;
-
+        $user = Yii::$app->user->getIdentity();
+        $lastEntryId = (int) Yii::$app->request->get('from', 0);
+        $shownCount = 0;
         $output = "";
-        foreach ($notifications as $notification) {
-            try {
-                $baseModel = $notification->getBaseModel();
 
-                if (!$baseModel || !$baseModel->validate()) {
-                    throw new IntegrityException('Invalid base model found for notification');
+        // Load further batches if entries are skipped, otherwise the list may stay too short to be scrollable
+        do {
+            $from = $lastEntryId;
+            $notifications = Notification::loadMore($from, self::PAGE_SIZE);
+
+            foreach ($notifications as $notification) {
+                try {
+                    $baseModel = $notification->getBaseModel();
+
+                    if (!$baseModel || !$baseModel->validate()) {
+                        throw new IntegrityException('Invalid base model found for notification');
+                    }
+
+                    // Keep hidden notifications, the user may regain access
+                    if ($baseModel->isSourceViewableBy($user)) {
+                        $output .= $baseModel->render();
+                        $notification->update();
+                        $shownCount++;
+                    }
+
+                    $lastEntryId = $notification->id;
+                } catch (IntegrityException $ie) {
+                    $notification->delete();
+                    Yii::warning('Deleted inconsistent notification with id ' . $notification->id . '. ' . $ie->getMessage());
+                } catch (Exception $e) {
+                    Yii::error('Could not display notification: ' . $notification->id . '(' . $e . ')');
                 }
-
-                $output .= $baseModel->render();
-                $lastEntryId = $notification->id;
-                $notification->update();
-            } catch (IntegrityException $ie) {
-                $notification->delete();
-                Yii::warning('Deleted inconsistent notification with id ' . $notification->id . '. ' . $ie->getMessage());
-            } catch (Exception $e) {
-                Yii::error('Could not display notification: ' . $notification->id . '(' . $e . ')');
             }
-        }
+
+            $hasMore = count($notifications) === self::PAGE_SIZE;
+        } while ($hasMore && $shownCount < self::PAGE_SIZE && $lastEntryId !== $from);
 
         $this->asJson([
             'newNotifications' => Notification::findUnseen()->count(),
             'lastEntryId' => $lastEntryId,
             'output' => $output,
-            'counter' => count($notifications),
+            // A counter lower than the page size tells the client that there are no further entries
+            'counter' => $hasMore ? self::PAGE_SIZE : min($shownCount, self::PAGE_SIZE - 1),
         ]);
     }
 

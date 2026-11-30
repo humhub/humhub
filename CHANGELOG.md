@@ -15,6 +15,7 @@ HumHub Changelog
 - Fix #8810: The user picker search now applies the same visibility rules as the mention search
 - Fix #8819: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
 - Fix #8811: Space member and invite searches respect user visibility and "Hide Members"; Member search requires login
+- Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
 
 1.19.5 (November 25, 2026)
 --------------------------

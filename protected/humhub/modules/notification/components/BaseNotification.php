@@ -284,19 +284,41 @@ abstract class BaseNotification extends SocialActivity
      */
     public function isBlockedForUser(User $user): bool
     {
+        return !$this->isSourceViewableBy($user);
+    }
+
+    /**
+     * Checks if the given $user can (still) view the source of this notification.
+     * This is also checked on rendering, since the $user may lose access after the
+     * notification was sent, e.g. by being removed from a private Space.
+     *
+     * Unlike [[isBlockedForUser()]] this method must not contain rules which only
+     * apply when sending the notification, e.g. notification settings.
+     *
+     * @param User $user
+     * @return bool
+     * @since 1.19.6
+     */
+    public function isSourceViewableBy(User $user): bool
+    {
+        if (!$this->hasContent()) {
+            return true;
+        }
+
+        $content = $this->getContent();
+        if ($content === null) {
+            return false;
+        }
+
         if ($this->isSpaceContent()) {
             /* @var Space $space */
             $space = $this->source->content->container;
             if ($space->visibility === Space::VISIBILITY_NONE && !$space->isMember($user)) {
-                return true;
+                return false;
             }
         }
 
-        if ($this->hasContent() && !$this->getContent()->canView($user)) {
-            return true;
-        }
-
-        return false;
+        return $content->canView($user);
     }
 
     /**
