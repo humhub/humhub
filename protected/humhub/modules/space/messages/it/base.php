@@ -118,7 +118,7 @@ return [
   'Show topic widget in Stream sidebar' => '',
   'Shown on About Page.' => 'Mostrato nella pagina di informazioni.',
   'Sorry, you are not allowed to leave this space!' => 'Spiacente, non sei autorizzato a lasciare questo spazio!',
-  'Sort' => '',
+  'Sort' => 'Ordina',
   'Space' => 'Spazio',
   'Space Name' => '',
   'Space Visibility' => 'Visibilità spazio',
