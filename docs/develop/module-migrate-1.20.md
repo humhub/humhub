@@ -7,6 +7,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.
   - `#[WithoutModuleAutoload]` takes the actions that load the modules nevertheless:
     `#[WithoutModuleAutoload(except: ['warm'])]`.
+- **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
+  are not installed, so neither bundle could be published.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
