@@ -86,7 +86,7 @@ class ModuleAutoLoader implements BootstrapInterface
 
     /**
      * Returns true if the current console command's controller class is annotated
-     * with {@see WithoutModuleAutoload}.
+     * with {@see WithoutModuleAutoload} and the action is not one of its exceptions.
      *
      * Only returns true when the database exists — broken module configs can only
      * occur on an installed system, not during initial setup or CI.
@@ -98,7 +98,7 @@ class ModuleAutoLoader implements BootstrapInterface
         }
 
         $route = $_SERVER['argv'][1] ?? '';
-        $controllerId = explode('/', (string) $route)[0];
+        [$controllerId, $actionId] = array_pad(explode('/', (string) $route, 2), 2, '');
 
         if (empty($controllerId)) {
             return false;
@@ -113,6 +113,17 @@ class ModuleAutoLoader implements BootstrapInterface
             return false;
         }
 
-        return !empty((new ReflectionClass($controllerClass))->getAttributes(WithoutModuleAutoload::class));
+        $reflection = new ReflectionClass($controllerClass);
+        $attribute = $reflection->getAttributes(WithoutModuleAutoload::class)[0] ?? null;
+
+        if ($attribute === null) {
+            return false;
+        }
+
+        if ($actionId === '') {
+            $actionId = $reflection->getDefaultProperties()['defaultAction'] ?? '';
+        }
+
+        return !in_array($actionId, $attribute->newInstance()->except, true);
     }
 }

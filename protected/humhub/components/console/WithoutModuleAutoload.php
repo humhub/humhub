@@ -25,9 +25,22 @@ namespace humhub\components\console;
  * class SettingsController extends Controller { ... }
  * ```
  *
+ * Actions that need the modules nevertheless are listed in `except`:
+ * ```php
+ * #[WithoutModuleAutoload(except: ['warm'])]
+ * class CacheController extends Controller { ... }
+ * ```
+ *
  * @since 1.19
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 class WithoutModuleAutoload
 {
+    /**
+     * @param string[] $except IDs of the actions that load all modules
+     * @since 1.20
+     */
+    public function __construct(public array $except = [])
+    {
+    }
 }
