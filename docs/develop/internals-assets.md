@@ -25,6 +25,8 @@ The view then emits `<link>`/`<script>` tags using `baseUrl + filename`.
 
 `AssetManager::clear()` (invoked from *Admin → Flush caches*) wipes the published directories so the next request republishes. The `_published` cache is cleared at the same time.
 
+`php yii cache/warm` does that work in advance, e.g. after a deployment: it publishes the `resources` directory and the asset bundles (`assets/*.php`) of the core and of every enabled module, builds the theme CSS when it is missing, and caches the database schema. It only adds what is missing and never invalidates anything; `php yii cache/flush-all` does not clear the published assets either, only *Admin → Flush caches* does. Run it as the web server's user, so the web server can update the published files later.
+
 ### Dev vs production mode
 
 - **Dev mode** (`HUMHUB_DEBUG=true` → `YII_ENV='dev'`) loads `assets-dev.php`. Bundles register their individual `$js`/`$css` files; the browser fetches dozens of small files. Source maps and original filenames stay intact.

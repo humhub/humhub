@@ -2,6 +2,11 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **`php yii cache/warm`** publishes the `resources` directory and the asset bundles in `assets/` of every enabled
+  module and builds the theme CSS ([Asset building](internals-assets.md#runtime-flow)). A bundle that cannot be
+  published, e.g. because its `sourcePath` is missing, is reported and fails the command.
+  - `#[WithoutModuleAutoload]` takes the actions that load the modules nevertheless:
+    `#[WithoutModuleAutoload(except: ['warm'])]`.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
