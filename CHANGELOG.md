@@ -5,6 +5,8 @@ HumHub Changelog
 -------------------
 
 - Fix #8794: Files in a Space's about text were accessible to users who cannot view the Space
+- Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
+- Fix #8799: Deleting a file version (e.g. in the Files module) deleted the file's content and all its other versions
 
 1.19.5 (November 25, 2026)
 --------------------------
