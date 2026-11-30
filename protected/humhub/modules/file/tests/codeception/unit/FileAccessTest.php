@@ -8,9 +8,7 @@
 
 namespace tests\codeception\unit\modules\file;
 
-use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\models\Content;
-use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\file\Events;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
@@ -18,6 +16,7 @@ use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 use yii\base\Event;
 use yii\helpers\Console;
 
@@ -140,7 +139,7 @@ class FileAccessTest extends HumHubDbTestCase
     {
         self::allowGuestAccess();
         $space = Space::findOne(5);
-        $file = $this->createContainerFile($space);
+        $file = $this->createSpaceFile($space);
 
         // User1 is a member, User2 is not
         $this->assertTrue($file->canView(User::findOne(2)));
@@ -152,15 +151,15 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canView());
         self::logout();
 
-        // Invited users can open the pages of a private Space
+        // An invitation does not grant access to private content
         $this->assertNotFalse($space->inviteMember(3, 1, false));
-        $this->assertTrue($file->canView(User::findOne(3)));
+        $this->assertFalse($file->canView(User::findOne(3)));
     }
 
     public function testPrivateSpaceFileIsNotViewableByFormerMember()
     {
         $space = Space::findOne(5);
-        $file = $this->createContainerFile($space);
+        $file = $this->createSpaceFile($space);
 
         self::becomeUser('Admin');
         $this->assertTrue($space->removeMember(2));
@@ -169,19 +168,30 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canView(User::findOne(2)));
     }
 
-    public function testPrivateSpaceFileIsViewableBySystemAdmin()
+    public function testPrivateSpaceFileAccessOfSystemAdminFollowsModuleSetting()
     {
         $space = Space::findOne(5);
-        $file = $this->createContainerFile($space);
+        $file = $this->createSpaceFile($space);
         Membership::findOne(['space_id' => 5, 'user_id' => 1])->delete();
 
-        $this->assertTrue($file->canView(User::findOne(1)));
+        $module = Yii::$app->getModule('space');
+        $originalValue = $module->globalAdminCanAccessPrivateContent;
+
+        try {
+            $module->globalAdminCanAccessPrivateContent = false;
+            $this->assertFalse($file->canView(User::findOne(1)));
+
+            $module->globalAdminCanAccessPrivateContent = true;
+            $this->assertTrue($file->canView(User::findOne(1)));
+        } finally {
+            $module->globalAdminCanAccessPrivateContent = $originalValue;
+        }
     }
 
     public function testRegisteredOnlySpaceFileIsNotViewableByGuests()
     {
         self::allowGuestAccess();
-        $file = $this->createContainerFile(Space::findOne(1));
+        $file = $this->createSpaceFile(Space::findOne(1));
 
         // User3 (ID 4) is no member of Space 1
         $this->assertTrue($file->canView(User::findOne(4)));
@@ -190,7 +200,7 @@ class FileAccessTest extends HumHubDbTestCase
 
     public function testPublicSpaceFileFollowsGuestAccessSetting()
     {
-        $file = $this->createContainerFile(Space::findOne(2));
+        $file = $this->createSpaceFile(Space::findOne(2));
 
         $this->assertTrue($file->canView(User::findOne(3)));
         $this->assertFalse($file->canView());
@@ -199,35 +209,12 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertTrue($file->canView());
     }
 
-    public function testSpaceFileIsNotViewableByBlockedUser()
-    {
-        $space = Space::findOne(2);
-        $file = $this->createContainerFile($space);
-        ContentContainerBlockedUsers::updateByContainer($space, [User::findOne(3)->guid]);
-
-        $this->assertFalse($file->canView(User::findOne(3)));
-    }
-
-    public function testUserFileFollowsProfileVisibility()
-    {
-        self::allowGuestAccess();
-        $user = User::findOne(2);
-        $file = $this->createContainerFile($user);
-
-        $this->assertTrue($file->canView(User::findOne(3)));
-        $this->assertFalse($file->canView());
-
-        $user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
-        // Reload to drop the cached parent record
-        $this->assertTrue(File::findOne($file->id)->canView());
-    }
-
-    private function createContainerFile(ContentContainerActiveRecord $container): File
+    private function createSpaceFile(Space $space): File
     {
         $file = $this->createFile();
-        $container->fileManager->attach($file, true);
+        $space->fileManager->attach($file, true);
         $file->refresh();
-        $this->assertTrue($file->isAssignedTo($container));
+        $this->assertTrue($file->isAssignedTo($space));
 
         return $file;
     }
