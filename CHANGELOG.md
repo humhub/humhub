@@ -5,6 +5,7 @@ HumHub Changelog
 -------------------
 - Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
 - Fix #8799: Deleting a file version (e.g. in the Files module) deleted the file's content and all its other versions
+- Fix #8807: File download returned HTTP 500 instead of 400 for array `guid` or `token` parameters
 
 1.19.5 (November 25, 2026)
 --------------------------
