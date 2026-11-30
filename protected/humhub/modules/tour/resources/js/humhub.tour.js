@@ -13,11 +13,19 @@ humhub.module('tour', function (module, requrie, $) {
         const driverObj = driver({
             ...module.config.driverJsOptions,
             ...options.driverJs,
+            // "Next" button and right arrow key, on the last step this is the "Done" button
+            onNextClick: () => {
+                if (driverObj.hasNextStep()) {
+                    driverObj.moveNext();
+                } else {
+                    driverObj.destroy();
+                    tourCompleted(true);
+                }
+            },
+            // Close button, Escape key or click on the overlay: end the tour without starting the next one
             onDestroyStarted: () => {
-                // If the last step is displayed, go to the next tour
                 if (!driverObj.hasNextStep()) {
-                    const next = nextUrl !== "" && nextUrl != null;
-                    tourCompleted(next);
+                    setTourSeen();
                 }
                 driverObj.destroy();
             },
@@ -28,11 +36,18 @@ humhub.module('tour', function (module, requrie, $) {
     /**
      * Set tour as seen
      */
-    function tourCompleted(next) {
-        client.post(module.config.completedUrl, {data: {tour_id: tourId}}).then(function () {
+    function setTourSeen() {
+        return client.post(module.config.completedUrl, {data: {tour_id: tourId}}).then(function () {
             // cross out welcome tour entry
             $('#tour-panel-' + module.config.dashboardTourId).addClass('completed');
+        });
+    }
 
+    /**
+     * Set tour as seen and go to the next tour, or to the dashboard if there is none
+     */
+    function tourCompleted(next) {
+        setTourSeen().then(function () {
             if (next === true && nextUrl) {
                 window.location.href = nextUrl;
             } else {

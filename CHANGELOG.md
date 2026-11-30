@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #XXXX: Closing a guide on its last step (close button, Escape key or a click outside the guide window) started the next guide or opened the dashboard instead of just ending it
 - Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
 - Fix #8799: Deleting a file version (e.g. in the Files module) deleted the file's content and all its other versions
 
