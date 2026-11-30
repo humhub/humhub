@@ -2,7 +2,7 @@
 return [
   'Activities' => 'Attività',
   'Add or remove link' => 'Aggiungi o rimuovi link',
-  'Alternative text' => '',
+  'Alternative text' => 'Testo alternativo',
   'Animals & Nature' => 'Animali e natura',
   'Categories' => 'Categorie',
   'Change to code block' => 'Cambia in blocco di codice',
