@@ -49,6 +49,9 @@ parameters:
                 type: humhub\components\Application|humhub\components\console\Application
                 nullable: false
         aliases:
+            '@vendor': protected/vendor
+            '@bower': protected/vendor/bower-asset
+            '@npm': protected/vendor/npm-asset
             '@humhub': protected/humhub
             '@activity': protected/humhub/modules/activity
             '@admin': protected/humhub/modules/admin

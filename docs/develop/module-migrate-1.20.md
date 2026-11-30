@@ -490,6 +490,17 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   extend this class needs to bring its own copy; correcting the four defects above first is
   advisable.
 
+- **Removed the asset bundles `CaretjsAsset` and `Html5shivAsset`.** Their packages
+  `bower-asset/caret.js` and `bower-asset/html5shiv` were dropped from `composer.json` in 1.4
+  together with the old IE support, so the `sourcePath` of both bundles no longer exists and
+  registering either one threw an `InvalidArgumentException` from `AssetManager::publish()`. Neither
+  was used by the core.
+
+  | Removed | Replacement |
+  |---|---|
+  | `humhub\assets\CaretjsAsset` | - |
+  | `humhub\assets\Html5shivAsset` | - |
+
 - **The remaining widgets of the `ui` module moved into the core namespace.**
 
   | Before | After |
