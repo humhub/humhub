@@ -296,7 +296,7 @@ humhub.module('ui.picker', function (module, require, $) {
         selectionClear: ' <i class="fa fa-times-circle picker-close" role="button" tabindex="0"></i>',
         selectionLocked: ' <i class="fa fa-lock picker-locked"></i>',
         result: '<a href="#" tabindex="-1" style="display:flex; align-items:start; margin-right:5px;">{imageNode} <span class="picker-content"><span class="picker-text"></span><span class="picker-subtext"></span></span></a>',
-        resultDisabled: '<a href="#" title="{disabledText}" data-placement="right" tabindex="-1" style="display:flex; align-items:start; margin-right:5px;opacity: 0.4;cursor:not-allowed">{imageNode} <span class="picker-content"><span class="picker-text"></span><span class="picker-subtext"></span></span></a>',
+        resultDisabled: '<a href="#" data-placement="right" tabindex="-1" style="display:flex; align-items:start; margin-right:5px;opacity: 0.4;cursor:not-allowed">{imageNode} <span class="picker-content"><span class="picker-text"></span><span class="picker-subtext"></span></span></a>',
         imageNode: '<img class="rounded" src="{image}" alt="" style="width:40px;height:40px;"  height="40" width="40">',
         imageNodeSelected: '<img class="rounded" src="{image}" alt="" style="width:24px;height:24px;"  height="24" width="24">',
         imageIcon: '<i class="fa {image}"></i> ',
@@ -366,7 +366,15 @@ humhub.module('ui.picker', function (module, require, $) {
 
         var template = (item.disabled) ? Picker.template.resultDisabled : Picker.template.result;
 
-        var $result = $(string.template(template, item))
+        var $result = $(string.template(template, item));
+
+        if (item.disabled) {
+            // Through .attr() rather than the template, so a text built from user content
+            // (e.g. the name of a module) can't break out of the attribute.
+            $result.attr('title', item.disabledText);
+        }
+
+        $result
             .tooltip({html: false, container: 'body', placement: "bottom"})
             .on('click', function (evt) {
                 evt.preventDefault();

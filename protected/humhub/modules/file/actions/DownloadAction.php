@@ -21,6 +21,7 @@ use Yii;
 use yii\base\Action;
 use yii\base\Exception;
 use yii\filters\HttpCache;
+use yii\web\BadRequestHttpException;
 use yii\web\HttpException;
 
 /**
@@ -61,7 +62,13 @@ class DownloadAction extends Action
      */
     public function init()
     {
-        $this->loadFile(Yii::$app->request->get('guid'), Yii::$app->request->get('token'));
+        $guid = Yii::$app->request->get('guid');
+        $token = Yii::$app->request->get('token');
+        if (!is_string($guid) || ($token !== null && !is_string($token))) {
+            throw new BadRequestHttpException('Invalid request parameter!');
+        }
+
+        $this->loadFile($guid, $token);
         $this->download = (bool)Yii::$app->request->get('download', false);
         $this->loadVariant(Yii::$app->request->get('variant'));
 
@@ -245,6 +252,8 @@ class DownloadAction extends Action
     /**
      * Returns the User model by given JWT token
      *
+     * Only enabled users are returned, since the tokens do not expire.
+     *
      * @param string $token
      * @param File $file
      * @return User|null
@@ -257,7 +266,7 @@ class DownloadAction extends Action
             Yii::warning('Could not decode provided JWT token. ' . $ex->getMessage());
         }
         if (!empty($decoded->sub) && !empty($decoded->aud) && $decoded->aud == $file->id) {
-            return User::findOne(['id' => $decoded->sub]);
+            return User::findOne(['id' => $decoded->sub, 'status' => User::STATUS_ENABLED]);
         }
 
         return null;
