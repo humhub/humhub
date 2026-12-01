@@ -32,6 +32,12 @@ class ListController extends Controller
     private const PAGE_SIZE = 6;
 
     /**
+     * Max. number of batches checked per request when notifications are skipped. The client
+     * then requests the next entries, see `incomplete` in [[actionIndex()]].
+     */
+    private const MAX_BATCHES = 5;
+
+    /**
      * @inheritdoc
      */
     protected function getAccessRules()
@@ -50,14 +56,17 @@ class ListController extends Controller
         $user = Yii::$app->user->getIdentity();
         $lastEntryId = (int) Yii::$app->request->get('from', 0);
         $shownCount = 0;
+        $batchCount = 0;
         $output = "";
 
         // Load further batches if entries are skipped, otherwise the list may stay too short to be scrollable
         do {
-            $from = $lastEntryId;
-            $notifications = Notification::loadMore($from, self::PAGE_SIZE);
+            $notifications = Notification::loadMore($lastEntryId, self::PAGE_SIZE);
 
             foreach ($notifications as $notification) {
+                // Also move past failing entries, otherwise they are requested again
+                $lastEntryId = $notification->id;
+
                 try {
                     $baseModel = $notification->getBaseModel();
 
@@ -71,8 +80,6 @@ class ListController extends Controller
                         $notification->update();
                         $shownCount++;
                     }
-
-                    $lastEntryId = $notification->id;
                 } catch (IntegrityException $ie) {
                     $notification->delete();
                     Yii::warning('Deleted inconsistent notification with id ' . $notification->id . '. ' . $ie->getMessage());
@@ -82,7 +89,7 @@ class ListController extends Controller
             }
 
             $hasMore = count($notifications) === self::PAGE_SIZE;
-        } while ($hasMore && $shownCount < self::PAGE_SIZE && $lastEntryId !== $from);
+        } while ($hasMore && $shownCount < self::PAGE_SIZE && ++$batchCount < self::MAX_BATCHES);
 
         $this->asJson([
             'newNotifications' => Notification::findUnseen()->count(),
@@ -90,6 +97,8 @@ class ListController extends Controller
             'output' => $output,
             // A counter lower than the page size tells the client that there are no further entries
             'counter' => $hasMore ? self::PAGE_SIZE : min($shownCount, self::PAGE_SIZE - 1),
+            // Stopped after MAX_BATCHES before the page was filled: the client loads the next entries
+            'incomplete' => $hasMore && $shownCount < self::PAGE_SIZE,
         ]);
     }
 

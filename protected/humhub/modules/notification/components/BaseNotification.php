@@ -11,8 +11,6 @@ namespace humhub\modules\notification\components;
 use humhub\components\behaviors\PolymorphicRelation;
 use humhub\components\SocialActivity;
 use humhub\helpers\Html;
-use humhub\modules\content\components\ContentActiveRecord;
-use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\notification\events\UnreadCountChangedEvent;
 use humhub\modules\notification\jobs\SendBulkNotification;
 use humhub\modules\notification\jobs\SendNotification;
@@ -310,28 +308,15 @@ abstract class BaseNotification extends SocialActivity
             return false;
         }
 
-        if ($this->isSpaceContent()) {
-            /* @var Space $space */
-            $space = $this->source->content->container;
-            if ($space->visibility === Space::VISIBILITY_NONE && !$space->isMember($user)) {
-                return false;
-            }
+        // Content::canView() alone lets non-members view their own and public content of an invisible Space
+        $container = $content->container;
+        if ($container instanceof Space
+            && $container->visibility === Space::VISIBILITY_NONE
+            && !$container->isMember($user)) {
+            return false;
         }
 
         return $content->canView($user);
-    }
-
-    /**
-     * Check if the source is a Content from a Space
-     *
-     * @return bool
-     * @since 1.11.2
-     */
-    private function isSpaceContent(): bool
-    {
-        return ($this->source instanceof ContentActiveRecord
-                || $this->source instanceof ContentAddonActiveRecord)
-            && $this->source->content->container instanceof Space;
     }
 
     /**
