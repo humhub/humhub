@@ -24,7 +24,7 @@ use humhub\widgets\bootstrap\Button;
             ]) ?>
         </div>
         <div class="col-10 col-md-3 col-lg-2 ps-0">
-            <?= $module->getContentContainerName($space) ?>
+            <?= Html::encode($module->getContentContainerName($space)) ?>
             <br><small><?= Yii::t('AdminModule.base', 'Version') . ' ' . $module->getVersion() ?></small>
         </div>
         <div class="col-6 col-md-5 col-lg-6 ps-0"><?= $module->getDescription() ?></div>
