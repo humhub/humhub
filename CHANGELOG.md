@@ -8,7 +8,7 @@ HumHub Changelog
 - Fix #8799: Deleting a file version (e.g. in the Files module) deleted the file's content and all its other versions
 - Fix #8808: File links in emails only use the recipient's permissions while the account is enabled
 - Fix #8807: File download returned HTTP 500 instead of 400 for array `guid` or `token` parameters
-- Fix #TODO: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
+- Fix #8819: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
 
 1.19.5 (November 25, 2026)
 --------------------------
