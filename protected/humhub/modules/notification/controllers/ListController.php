@@ -27,6 +27,17 @@ use yii\web\HttpException;
 class ListController extends Controller
 {
     /**
+     * Number of notifications per request, see also `humhub.notification.js`
+     */
+    private const PAGE_SIZE = 6;
+
+    /**
+     * Max. number of batches checked per request when notifications are skipped. The client
+     * then requests the next entries, see `incomplete` in [[actionIndex()]].
+     */
+    private const MAX_BATCHES = 5;
+
+    /**
      * @inheritdoc
      */
     protected function getAccessRules()
@@ -42,34 +53,52 @@ class ListController extends Controller
      */
     public function actionIndex()
     {
-        $notifications = Notification::loadMore(Yii::$app->request->get('from', 0));
-        $lastEntryId = 0;
-
+        $user = Yii::$app->user->getIdentity();
+        $lastEntryId = (int) Yii::$app->request->get('from', 0);
+        $shownCount = 0;
+        $batchCount = 0;
         $output = "";
-        foreach ($notifications as $notification) {
-            try {
-                $baseModel = $notification->getBaseModel();
 
-                if (!$baseModel || !$baseModel->validate()) {
-                    throw new IntegrityException('Invalid base model found for notification');
-                }
+        // Load further batches if entries are skipped, otherwise the list may stay too short to be scrollable
+        do {
+            $notifications = Notification::loadMore($lastEntryId, self::PAGE_SIZE);
 
-                $output .= $baseModel->render();
+            foreach ($notifications as $notification) {
+                // Also move past failing entries, otherwise they are requested again
                 $lastEntryId = $notification->id;
-                $notification->update();
-            } catch (IntegrityException $ie) {
-                $notification->delete();
-                Yii::warning('Deleted inconsistent notification with id ' . $notification->id . '. ' . $ie->getMessage());
-            } catch (Exception $e) {
-                Yii::error('Could not display notification: ' . $notification->id . '(' . $e . ')');
+
+                try {
+                    $baseModel = $notification->getBaseModel();
+
+                    if (!$baseModel || !$baseModel->validate()) {
+                        throw new IntegrityException('Invalid base model found for notification');
+                    }
+
+                    // Keep hidden notifications, the user may regain access
+                    if ($baseModel->isSourceViewableBy($user)) {
+                        $output .= $baseModel->render();
+                        $notification->update();
+                        $shownCount++;
+                    }
+                } catch (IntegrityException $ie) {
+                    $notification->delete();
+                    Yii::warning('Deleted inconsistent notification with id ' . $notification->id . '. ' . $ie->getMessage());
+                } catch (Exception $e) {
+                    Yii::error('Could not display notification: ' . $notification->id . '(' . $e . ')');
+                }
             }
-        }
+
+            $hasMore = count($notifications) === self::PAGE_SIZE;
+        } while ($hasMore && $shownCount < self::PAGE_SIZE && ++$batchCount < self::MAX_BATCHES);
 
         $this->asJson([
             'newNotifications' => Notification::findUnseen()->count(),
             'lastEntryId' => $lastEntryId,
             'output' => $output,
-            'counter' => count($notifications),
+            // A counter lower than the page size tells the client that there are no further entries
+            'counter' => $hasMore ? self::PAGE_SIZE : min($shownCount, self::PAGE_SIZE - 1),
+            // Stopped after MAX_BATCHES before the page was filled: the client loads the next entries
+            'incomplete' => $hasMore && $shownCount < self::PAGE_SIZE,
         ]);
     }
 

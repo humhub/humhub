@@ -88,7 +88,7 @@ class OverviewController extends Controller
     }
 
     /**
-     * Validates given notifications and returns a list of notification models of all valid notifications.
+     * Validates given notifications and returns a list of notification models of all valid and viewable notifications.
      *
      * @param $notifications Notification[]
      * @return array
@@ -104,10 +104,12 @@ class OverviewController extends Controller
             try {
                 $baseModel = $notificationRecord->getBaseModel();
 
-                if ($baseModel instanceof BaseNotification && $baseModel->validate()) {
-                    $result[] = $baseModel;
-                } else {
+                if (!$baseModel instanceof BaseNotification || !$baseModel->validate()) {
                     throw new IntegrityException('Invalid base model (' . $notificationRecord->class . ') found for notification');
+                }
+
+                if ($baseModel->isSourceViewableBy(Yii::$app->user->getIdentity())) {
+                    $result[] = $baseModel;
                 }
             } catch (IntegrityException $ex) {
                 $notificationRecord->delete();
