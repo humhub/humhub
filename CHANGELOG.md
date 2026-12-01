@@ -212,6 +212,7 @@ HumHub Changelog
 - Fix #8789: Grouped "new entries" notifications link to the stream of the space or profile and no longer preview only the last entry
 - Fix #8790: The toast after changing the username or e-mail address no longer shows a literal `<br />` and has corrected wording
 - Fix #8816: Notification lists no longer show content previews and Space badges for content the user can no longer view
+- Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
 
 1.19.6 (Unreleased)
 -------------------
