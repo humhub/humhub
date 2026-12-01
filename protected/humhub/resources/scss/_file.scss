@@ -4,6 +4,16 @@
 
 $file-version-gap: $spacer * .5 !default;
 
+// Attached files (`file/vue/AttachedFiles.vue`); the image sizes reach the layout as CSS variables, in rem
+$attached-images-row-height: 12rem !default;
+$attached-images-single-height: 20rem !default;
+$attached-images-comment-row-height: 10rem !default;
+$attached-images-comment-single-height: 15rem !default;
+$attached-images-gap: $spacer * .5 !default;
+$attached-video-play-size: 3rem !default;
+$file-list-gap: $spacer * .25 !default;
+$file-list-transition: .2s ease-in-out !default;
+
 @if not $prev-file {
     .files {
         padding-left: 0;
@@ -44,86 +54,392 @@ $file-version-gap: $spacer * .5 !default;
         overflow: hidden;
     }
 
+    // The media of attached files: images and video tiles in justified rows (laid out by the component)
     .post-files {
-        margin-top: $spacer * .5;
-        margin-bottom: $spacer * .5;
+        --hh-attached-images-row-height: #{$attached-images-row-height};
+        --hh-attached-images-single-height: #{$attached-images-single-height};
+        --hh-attached-images-gap: #{$attached-images-gap};
 
-        .col-media {
-            padding: $spacer * .25;
-        }
+        display: flex;
+        flex-direction: column;
+        gap: var(--hh-attached-images-gap);
+        margin: $spacer * .5 0;
+    }
 
-        img, video {
-            vertical-align: top;
-            border-radius: $border-radius-sm;
-            width: 100%;
-            height: 100%;
-        }
+    .comment-container .post-files {
+        --hh-attached-images-row-height: #{$attached-images-comment-row-height};
+        --hh-attached-images-single-height: #{$attached-images-comment-single-height};
+    }
+
+    .post-files-images {
+        display: flex;
+        flex-direction: column;
+        gap: var(--hh-attached-images-gap);
+    }
+
+    .post-files-images-row {
+        display: flex;
+        gap: var(--hh-attached-images-gap);
+    }
+
+    // Image and video tile; the video tile only ever opens the media viewer, it never plays
+    .post-files-tile {
+        position: relative;
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        border-radius: $border-radius;
+        background-color: var(--bs-secondary-bg);
 
         img {
-            height: 150px;
+            display: block;
+            width: 100%;
+            height: 100%;
             object-fit: cover;
         }
+    }
 
+    // "+N" on the last tile: white on a dark scrim, large text (3:1 on any image)
+    .post-files-image-more {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba($black, .55);
+        color: $white;
+        font-size: $h3-font-size;
+        font-weight: $font-weight-bold;
+    }
+
+    .post-files-video {
         video {
-            max-height: 576px;
-            max-width: 1024px;
-            background-color: var(--bs-secondary-bg);
-        }
-
-        .col-12 img { // One image
-            height: 300px;
-        }
-
-        // Medium (see the column buckets of protected/humhub/modules/file/vue/AttachedFiles.vue)
-        @include media-breakpoint-only(md) {
-            img,
-            .col-12 img {
-                height: 150px;
-            }
-
-            .col-lg-12 img { // One image
-                height: 300px;
-            }
-        }
-
-        // Large and over (see the column buckets of protected/humhub/modules/file/vue/AttachedFiles.vue)
-        @include media-breakpoint-up(lg) {
-            img,
-            .col-12 img {
-                height: 200px;
-            }
-
-            .col-xl-6 img { // One or two images
-                height: 300px;
-            }
-        }
-
-    }
-
-    // At the bottom the margin of the list and the padding of its rows
-    .post-file-list {
-        padding: $spacer * .5 $spacer * .5 0;
-        margin-bottom: $spacer * .5;
-
-        a, a:active, a:focus, a:hover {
-            color: var(--hh-accent-fg);
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
         }
     }
 
+    // Centred on the tile, on the tile surface even where there is no frame to show
+    .post-files-video-play {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: $attached-video-play-size;
+        height: $attached-video-play-size;
+        border-radius: 50%;
+        background-color: rgba($black, .55);
+        color: $white;
+        font-size: $font-size-lg * 1.5;
+        pointer-events: none;
+    }
 
-    body.device-mobile #wallStream {
-        .post-files {
-            margin-top: $spacer * .5;
+    .post-files-video-duration {
+        position: absolute;
+        inset-block-end: $spacer * .25;
+        inset-inline-start: $spacer * .25;
+        padding: 0 $spacer * .25;
+        border-radius: $border-radius-sm;
+        background-color: rgba($black, .55);
+        color: $white;
+        font-size: $font-size-sm;
+        line-height: 1.5;
+        pointer-events: none;
+    }
+
+    // A video the browser can't load: its icon on the tile surface, the ratio stays
+    .post-files-video.is-unplayable {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--bs-secondary-color);
+    }
+
+    .post-files-video-icon {
+        font-size: $h1-font-size;
+    }
+
+    // The file list of attached files: the file row of docs/ui/file-upload.md. The rows are a list
+    // (`.file-list-rows`), "Show all" a row after it
+    .file-list {
+        --bs-list-group-bg: var(--bs-tertiary-bg);
+        --bs-list-group-item-padding-x: #{$spacer * .5};
+        // The trailing button gives the row its height
+        --bs-list-group-item-padding-y: #{$spacer * .25};
+
+        gap: $file-list-gap;
+
+        .file-row {
             display: flex;
-            overflow-x: auto;
-
-            img {
-                max-width: 190px;
-                height: 100px;
-                width: auto;
-            }
+            align-items: center;
+            gap: $spacer * .5;
+            border-radius: var(--bs-border-radius);
         }
     }
+
+    .comment-container .file-list {
+        --bs-list-group-bg: color-mix(in srgb, var(--bs-emphasis-color) 2%, var(--bs-tertiary-bg));
+    }
+
+    .file-list-rows,
+    .file-list-more-inner {
+        display: flex;
+        flex-direction: column;
+        gap: $file-list-gap;
+    }
+
+    .file-row-icon {
+        flex: 0 0 auto;
+        color: var(--hh-accent-fg);
+        font-size: $font-size-lg;
+    }
+
+    .file-row-text {
+        display: flex;
+        align-items: baseline;
+        gap: $spacer * .25;
+        min-width: 0;
+    }
+
+    .file-row-name {
+        display: flex;
+        min-width: 0;
+        color: var(--hh-accent-fg);
+    }
+
+    .file-row-name-head {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .file-row-name-tail,
+    .file-row-meta {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .file-row-meta {
+        color: var(--bs-secondary-color);
+    }
+
+    .file-row-action {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+    }
+
+    // The anchor of the progress frame while the file uploads
+    .file-row {
+        position: relative;
+    }
+
+    .file-row.is-uploading .file-row-name {
+        color: var(--bs-secondary-color);
+    }
+
+    // A refused file: the edge drawn inside, so the row keeps its size. Icon, name, size and remove stay on the first
+    // line as in any row, the name shortened; the reason goes below the name. A grid of the row's parts takes the text
+    // apart for this (`display: contents`)
+    .file-list .file-row.is-invalid {
+        display: grid;
+        grid-template-columns: auto minmax(0, max-content) 1fr auto;
+        row-gap: 0;
+        box-shadow: inset 0 0 0 var(--bs-border-width) var(--bs-form-invalid-border-color);
+
+        .file-row-text {
+            display: contents;
+        }
+
+        .file-row-name {
+            color: inherit;
+        }
+
+        // The gap of the text instead of the row's
+        .file-row-meta {
+            justify-self: start;
+            margin-inline-start: $spacer * .25 - $spacer * .5;
+        }
+
+        .invalid-feedback {
+            grid-column: 2 / 4;
+        }
+
+        .file-row-action {
+            grid-row: 1;
+            grid-column: 4;
+        }
+    }
+
+    // The audio row: play and download stay together at the end, the second line is the seek line (area `seek`; a
+    // caption line can follow below as its own row). Like the refused row, the text is taken apart for the grid
+    .file-row-play + .file-row-action {
+        margin-inline-start: 0;
+    }
+
+    .file-row-play {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+    }
+
+    .file-row-reason {
+        color: var(--bs-danger-text-emphasis);
+        font-size: $font-size-sm;
+    }
+
+    .file-list .file-row.is-current,
+    .file-list .file-row.is-failed {
+        display: grid;
+        grid-template-columns: auto minmax(0, max-content) 1fr auto auto;
+        grid-template-areas:
+            "icon name meta play action"
+            "seek seek seek seek seek";
+        row-gap: 0;
+
+        .file-row-icon {
+            grid-area: icon;
+        }
+
+        .file-row-text {
+            display: contents;
+        }
+
+        .file-row-name {
+            grid-area: name;
+        }
+
+        // The gap of the text instead of the row's
+        .file-row-meta {
+            grid-area: meta;
+            justify-self: start;
+            margin-inline-start: $spacer * .25 - $spacer * .5;
+        }
+
+        .file-row-reason {
+            grid-row: 2;
+            grid-column: 2 / 4;
+        }
+
+        .file-row-play {
+            grid-area: play;
+            margin-inline-start: 0;
+        }
+
+        .file-row-action {
+            grid-area: action;
+        }
+
+        .file-row-seek {
+            grid-area: seek;
+            width: 100%;
+        }
+    }
+
+    // Subtitles of the current audio file: the CC toggle (and the language select) before play, the active cue in a
+    // row of its own below the seek line
+    .file-list .file-row.is-current.has-subtitles {
+        grid-template-columns: auto minmax(0, max-content) 1fr auto auto auto;
+        grid-template-areas:
+            "icon name meta subs play action"
+            "seek seek seek seek seek seek"
+            "caption caption caption caption caption caption";
+
+        .file-row-subtitles {
+            grid-area: subs;
+            display: flex;
+            align-items: center;
+            gap: $spacer * .25;
+        }
+
+        .file-row-track {
+            inline-size: auto;
+            max-inline-size: 10rem;
+        }
+
+        .file-row-caption {
+            grid-area: caption;
+            min-block-size: $line-height-base * 1em;
+            padding-block: $spacer * .25;
+            font-size: $font-size-sm;
+            overflow-wrap: anywhere;
+            text-align: center;
+            white-space: pre-line;
+        }
+    }
+
+    .file-list-toggle {
+        color: var(--bs-secondary-color);
+    }
+
+    // "Show all": the height slides open and the rows fade in (the user's reduced motion shortens it, see
+    // _accessibility.scss); collapsed it takes back the gap before it. Hidden rows are `inert`, not `visibility:
+    // hidden`, which would still hide them while fading in, when the first one takes the focus
+    .file-list-more {
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-top: -$file-list-gap;
+        opacity: 0;
+        transition: grid-template-rows $file-list-transition, margin-top $file-list-transition,
+            opacity $file-list-transition;
+
+        &.show {
+            grid-template-rows: 1fr;
+            margin-top: 0;
+            opacity: 1;
+        }
+    }
+
+    .file-list-more-inner {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    // The rows of an upload list (`UploadList.vue`) grow in and collapse out, to and from the height the component
+    // measures, so the rows below follow; collapsed a row takes back the gap after it. The user's reduced motion
+    // shortens it (_accessibility.scss)
+    .file-row-enter-active,
+    .file-row-leave-active {
+        max-height: var(--hh-file-row-height);
+        overflow: hidden;
+        transition: max-height $file-list-transition, padding $file-list-transition, border-width $file-list-transition,
+            margin-bottom $file-list-transition, opacity $file-list-transition, transform $file-list-transition;
+    }
+
+    .file-row-leave-active {
+        pointer-events: none;
+    }
+
+    .file-row-enter-from,
+    .file-row-leave-to {
+        max-height: 0;
+        padding-block: 0;
+        border-block-width: 0;
+        margin-bottom: -$file-list-gap;
+        opacity: 0;
+    }
+
+    .file-row-enter-from {
+        transform: translateY(-$spacer * .5);
+    }
+
+    // Out in the writing direction
+    .file-row-leave-to {
+        transform: translateX($spacer * .5);
+
+        &:dir(rtl) {
+            transform: translateX(-$spacer * .5);
+        }
+    }
+
+    // The files of a form (`FilePreview`): the rows bring their surface and colours, flush with the form's fields
+    .post-file-list {
+        margin-bottom: $spacer * .5;
+    }
+
 
     .file-preview-content {
         cursor: pointer;

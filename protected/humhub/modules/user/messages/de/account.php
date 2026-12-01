@@ -106,6 +106,8 @@ return [
     'Your friends' => 'Deine Freunde',
     'Your password has been successfully changed!' => 'Dein Passwort wurde erfolgreich geändert!',
     'Your username has been changed' => 'Dein Benutzername wurde geändert',
+    'Show subtitles automatically' => '',
+    'Videos and audio files start with subtitles if they have some: in your language if available, otherwise the first ones. Without this, you turn them on in the player.' => '',
     'We\'ve just sent a confirmation e-mail to your new address. Please follow the instructions inside.' => '',
     'Your username has been successfully changed. We\'ve just sent an e-mail to you with new information.' => '',
 ];

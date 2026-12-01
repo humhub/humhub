@@ -2,6 +2,8 @@
 
 namespace humhub\modules\content\tests\codeception\unit\search;
 
+use humhub\components\ActiveRecord;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\Module;
 use humhub\modules\content\search\driver\AbstractDriver;
@@ -10,6 +12,8 @@ use humhub\modules\content\search\ResultSet;
 use humhub\modules\content\search\SearchRequest;
 use humhub\modules\content\services\ContentSearchService;
 use humhub\modules\content\tests\codeception\unit\TestContent;
+use humhub\modules\file\libs\FileVariants;
+use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\topic\models\Topic;
@@ -433,6 +437,63 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
             $memberPublicPost->id,
             $memberPrivatePost->id,
         ], $this->getObjectIds($results));
+    }
+
+    public function testSubtitlesOfVideos()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A recording']);
+        $post->save();
+        $video = $this->attachMediaFile($post);
+
+        $this->assertCount(0, $this->getSearchResultByKeyword('Zebrafinkenlied')->results);
+
+        $variants = new FileVariants($video);
+        $this->assertSame([], $variants->put('subtitles-de.vtt', "WEBVTT\n\nNOTE Kein Suchtext\n\n00:00.000 --> 00:01.000\nDas Zebrafinkenlied\n"));
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Zebrafinkenlied')->results));
+        $this->assertCount(0, $this->getSearchResultByKeyword('Suchtext')->results, 'Not the comments of the track');
+
+        $variants->delete('subtitles-de.vtt');
+        $this->assertCount(0, $this->getSearchResultByKeyword('Zebrafinkenlied')->results);
+    }
+
+    public function testSubtitlesOfVideosInComments()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A post']);
+        $post->save();
+        $comment = new Comment(['message' => 'A comment', 'content_id' => $post->content->id]);
+        $this->assertTrue($comment->save());
+        $video = $this->attachMediaFile($comment);
+
+        (new FileVariants($video))->put('captions-en.vtt', "WEBVTT\n\n00:00.000 --> 00:01.000\nThe nightingale chorus\n");
+
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('nightingale')->results));
+    }
+
+    public function testRecognizedTextOfImages()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A photo of the whiteboard']);
+        $post->save();
+        $image = $this->attachMediaFile($post, 'board.png', 'image/png');
+
+        (new FileVariants($image))->put(FileVariants::RECOGNIZED_TEXT, 'Quartalsziele Kranichprojekt');
+
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
+    }
+
+    private function attachMediaFile(ActiveRecord $record, string $fileName = 'talk.mp4', string $mimeType = 'video/mp4'): File
+    {
+        $file = new File(['file_name' => $fileName, 'mime_type' => $mimeType]);
+        $this->assertTrue($file->save());
+        $record->fileManager->attach($file);
+        $file->setStoredFileContent('V');
+
+        return File::findOne($file->id);
     }
 
     private function getObjectIds(array $results): array

@@ -217,7 +217,8 @@ class FileHelper extends \yii\helpers\FileHelper
         $thumbnailUrl = '';
         $previewImage = new PreviewImage();
         if ($previewImage->applyFile($file)) {
-            $thumbnailUrl = $previewImage->getUrl();
+            // Lazy: the download action creates the preview on its first request, not in the upload request
+            $thumbnailUrl = $previewImage->getLazyUrl();
         }
 
         return [
@@ -231,6 +232,9 @@ class FileHelper extends \yii\helpers\FileHelper
             'relUrl' => $file->getUrl(null, false),
             'openLink' => FileHelper::createLink($file),
             'thumbnailUrl' => $thumbnailUrl,
+            // As the API's file shape has them (`FileSerializer::file()`), for the file rows of a form. @since 1.20
+            'icon' => MimeHelper::getIconNameByExtension(self::getExtension($file->file_name)),
+            'downloadUrl' => $file->getUrl(['download' => true], true),
         ];
     }
 

@@ -17,7 +17,7 @@ Core examples:
 - `humhub\modules\comment\notifications\NewCommentNotification` — a new comment on followed content
 - `humhub\modules\comment\notifications\CommentReplyNotification` — a reply to the user's comment
 - `humhub\modules\like\notifications\NewLikeNotification` — somebody liked a post or comment
-- `humhub\modules\content\notifications\ContentCreatedNotification` — new content in a space the user receives notifications for
+- `humhub\modules\content\notifications\ContentCreatedNotification` — new content in a space the user receives notifications for; a user mentioned in it gets the `MentionedNotification` only
 
 ## Implementing a notification
 
@@ -322,6 +322,16 @@ $result = Mentioning::withoutNotification(fn() => RichText::postProcess($this->m
 $mentionedUsers = $result['mentioning'] ?? [];
 ```
 
+A new content needs nothing of this: `Content::notifyNewContent()` sends one set right after the
+record was inserted — the `MentionedNotification`, then the `ContentCreatedNotification` for the
+users picked in the content form, then for the followers. A user mentioned in a new content
+therefore gets the mention only.
+
+This holds when the content type processes its rich text (`RichText::postProcess()`) in the
+`afterSave()` of its record, as the core's post does. A module should do the same: a mention created
+after `save()` has returned is notified on its own, so the mentioned user gets the mention and the
+"created" notification.
+
 ### Revoking and marking seen
 
 To take notifications back when their cause is undone (a like removed, an assignee removed):
@@ -390,6 +400,14 @@ The core notifications:
 Grouping happens when a notification is written, so the list reads the groups as they are
 stored. A group is one entry in the list, a mail or push sent for a grouped notification carries
 the grouped sentence, and marking it as seen marks every member.
+
+A group links to the target of its newest member and previews its subject. When the members have
+no common target, the class overrides `getUrl()` and `getBlocks()` for `groupCount > 1`:
+`ContentCreatedNotification` links to the stream of the container and shows the "View online"
+button only. `notification/entry`, the link of the mail and of the web list, loads the clicked
+notification as it is, with the size of its group, so these overrides apply there, too, while a
+member of a group keeps its own target (an older follower's notification still leads to that
+follower's profile).
 
 ### Content blocks
 

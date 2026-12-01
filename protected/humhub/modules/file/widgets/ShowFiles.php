@@ -9,7 +9,6 @@
 namespace humhub\modules\file\widgets;
 
 use humhub\components\ActiveRecord;
-use humhub\helpers\ThemeHelper;
 use humhub\modules\file\assets\FileVueAsset;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\models\File;
@@ -18,7 +17,7 @@ use humhub\widgets\VueWidget;
 use Yii;
 
 /**
- * Shows the files attached to a record - the media grid (audio/video/image previews)
+ * Shows the files attached to a record - the media (audio and video players, images in justified rows)
  * followed by the list of all attachments. Used as a wall entry addon for content, and
  * directly by modules rendering a record's attachments elsewhere.
  *
@@ -26,13 +25,13 @@ use Yii;
  * island; the markup lives in `file/vue/AttachedFiles.vue`, which the comment island
  * renders its attachments with as well.
  *
- * Beside the serialized {@see FileSerializer::file()} shape - which is exactly what the
- * HTTP API ships - each file carries two presentation hints only a server-side caller
- * can resolve, and which the API therefore does not carry:
+ * Beside the serialized {@see FileSerializer::file()} shape - which is what the HTTP API
+ * ships - each file carries two presentation hints that depend on the caller:
  *
  *  - `viewUrl` ({@see FileHelper::getViewUrl()}) depends on the file handlers modules
- *    contributed for this file, which may be permission dependent - it must not end up
- *    in a caller-neutral, cacheable payload (see docs/develop/concept-api.md).
+ *    contributed for this file, which may be permission dependent. It is not part of the
+ *    shared serialization: this widget resolves it, and the comment API adds it per
+ *    caller after its payload cache (see docs/develop/concept-api.md).
  *  - `highlight` ({@see FileHelper::isSearchHighlighted()}) only means anything while
  *    rendering a search result page.
  *
@@ -104,9 +103,7 @@ class ShowFiles extends VueWidget
             'files' => array_map($this->serializeFile(...), $this->files),
             'galleryId' => 'gallery-' . $this->object->getUniqueId(),
             'preview' => $this->preview,
-            'excludeMedia' => $this->preview
-                && (bool)Yii::$app->getModule('file')->settings->get('excludeMediaFilesPreview'),
-            'fluid' => ThemeHelper::isFluid(),
+            'excludeMedia' => $this->preview && Yii::$app->getModule('file')->getExcludeMediaFilesPreview(),
         ];
     }
 

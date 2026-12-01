@@ -35,6 +35,11 @@ class Appearance extends Component
      * Messages of the status bar stay until they are closed (WCAG 2.2.1)
      */
     public const MESSAGES = 'a11y.messages';
+    /**
+     * Videos and audio files start with subtitles: those of the page language, else the first ones. Off, they start
+     * without, the user turns them on in the player.
+     */
+    public const SUBTITLES = 'a11y.subtitles';
 
     public const SYSTEM = 'system';
     public const LIGHT = 'light';
@@ -58,6 +63,7 @@ class Appearance extends Component
             self::MOTION => [self::SYSTEM, self::OFF, self::ON],
             self::FONT => [self::OFF, self::ON],
             self::MESSAGES => [self::OFF, self::ON],
+            self::SUBTITLES => [self::OFF, self::ON],
         ];
     }
 
@@ -68,7 +74,7 @@ class Appearance extends Component
     {
         return match ($option) {
             self::COLOR_MODE => self::LIGHT,
-            self::FONT, self::MESSAGES => self::OFF,
+            self::FONT, self::MESSAGES, self::SUBTITLES => self::OFF,
             default => self::SYSTEM,
         };
     }
@@ -153,6 +159,7 @@ class Appearance extends Component
             'contrast' => $this->get(self::CONTRAST),
             'motion' => $this->get(self::MOTION),
             'font' => $font,
+            'subtitles' => $this->get(self::SUBTITLES) === self::ON,
         ]);
 
         // Runs before the first paint. "system" follows the media query: the colour mode needs the attribute
@@ -176,6 +183,9 @@ class Appearance extends Component
                 }
                 if (c.font) {
                     root.setAttribute('data-hh-font', 'readable');
+                }
+                if (c.subtitles) {
+                    root.setAttribute('data-hh-subtitles', 'auto');
                 }
             })($config);
             JS, View::POS_HEAD, 'hh-appearance');

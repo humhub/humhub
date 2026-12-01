@@ -15,6 +15,8 @@ use humhub\modules\content\models\Content;
 use humhub\modules\file\converter\DisplayImage;
 use humhub\modules\file\converter\PreviewImage;
 use humhub\modules\file\libs\FileHelper;
+use humhub\modules\file\libs\FileVariants;
+use humhub\modules\file\libs\MediaHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileHistory;
 use humhub\modules\user\models\User;
@@ -61,12 +63,16 @@ class FileSerializer
      *     downloadUrl: string,
      *     previewUrl: string|null,
      *     displayUrl: string|null,
+     *     width: int|null,
+     *     height: int|null,
+     *     duration: float|null,
      * }
      */
     public static function file(File $file): array
     {
         $previewImage = new PreviewImage();
         $displayImage = new DisplayImage();
+        $mediaInfo = MediaHelper::getMediaInfo($file);
 
         return [
             'id' => $file->id,
@@ -94,6 +100,12 @@ class FileSerializer
             // What the media viewer shows of an image: the display version (`DisplayImage`, the original when it is
             // small enough), `null` for files it doesn't apply to. @since 1.20
             'displayUrl' => $displayImage->applyFile($file) ? $displayImage->getUrl() : null,
+            // The image or video as shown (after the EXIF or display rotation) and the duration in seconds of a video or
+            // audio file, `null` when unknown. Collected when stored, older files by the `CollectFileMetadata` job.
+            // @since 1.20
+            'width' => $mediaInfo?->width,
+            'height' => $mediaInfo?->height,
+            'duration' => $mediaInfo?->duration,
         ];
     }
 
@@ -145,5 +157,41 @@ class FileSerializer
         }
 
         return $versions;
+    }
+
+    /**
+     * All variants of a file, the files stored next to its content (see {@see FileVariants}), ordered by name
+     *
+     * @return array{
+     *     name: string,
+     *     persistent: bool,
+     *     mimeType: string,
+     *     size: int,
+     *     updatedAt: string,
+     *     url: string,
+     * }[]
+     */
+    public static function variants(File $file): array
+    {
+        return array_map(static fn(array $variant) => static::variant($file, $variant), (new FileVariants($file))->getAll());
+    }
+
+    /**
+     * One variant of a file
+     *
+     * @param array{name: string, persistent: bool, mimeType: string, size: int, updatedAt: int} $variant see
+     * {@see FileVariants::getAll()}
+     */
+    public static function variant(File $file, array $variant): array
+    {
+        return [
+            'name' => $variant['name'],
+            'persistent' => $variant['persistent'],
+            'mimeType' => $variant['mimeType'],
+            'size' => $variant['size'],
+            'updatedAt' => gmdate('c', $variant['updatedAt']),
+            // The time of the last change busts the cache of a variant that is rewritten
+            'url' => $file->getUrl(['variant' => $variant['name'], 'v' => $variant['updatedAt']], true),
+        ];
     }
 }

@@ -3,6 +3,23 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8815: `php yii cache/warm` publishes the assets of the core and the enabled modules and builds the theme CSS in advance, e.g. after a deployment
+- Enh #8814: Removed the unused asset bundles `Html5shivAsset` and `CaretjsAsset`
+- Enh #8806: The search finds posts and comments by the subtitles of their videos and audio files and by the recognized text of images and PDFs (`recognized-text.txt`)
+- Enh #8805: Accessibility option "Show subtitles automatically": videos and audio files start with the subtitles of the user's language, else the first ones; off by default
+- Enh #8804: Export the audio track of a file, or a part of it, as WAV for speech-to-text servers (`AudioTrack::exportWav()`)
+- Enh #8803: Audio track of video and audio files for speech recognition (`AudioTrack` converter, ffmpeg) and the extension slot `file.subtitles` in the subtitles dialog
+- Enh #8802: Removed the unmaintained blueimp jQuery-File-Upload plugin; uploads use the core's own transport
+- Enh: The preview image of an upload is created when it is first shown, not in the upload request
+- Fix: Translation categories without translations in the user's language are no longer requested on every page and reported as not preloaded
+- Fix: API requests keep the impersonation settings of the user component, e.g. `allowPrivateContentAccess => false` hides private content during an impersonation in API calls as well
+- Enh #8798: Subtitles for video and audio files (persistent WebVTT variants per language), "Open" in the media viewer
+- Fix #8798: Deleting a file version or a file variant deleted the file's whole directory
+- Fix: The versions API of a file answers only for records that keep a file history; it named the uploader of any attachment
+- Enh #8797: Attached videos as tiles beside the images, audio files as playable file rows; video and audio metadata (getID3, optional ffprobe)
+- Enh #8793: Upload rows: files show as rows with progress while uploading, one request per file
+- Fix: Image dimensions got lost on the first read of file metadata in a web request (deprecation in `StdClass`)
+- Enh #8791: Attached files: images in left-aligned justified rows, file rows with a download button and "Show all", image dimensions as file metadata
 - Enh: "Show more" as a pill button (`.btn-more`) for comments, replies, card and tile browsers and notifications; comments get "Show less" and grow in and out
 - Fix: The richtext draft backup no longer restores discarded or outdated text, or text typed in another space
 - Fix: Tooltips close on scrolling instead of moving with their trigger out of a list such as the activity box
@@ -188,8 +205,15 @@ HumHub Changelog
 - Fix #8784: The title of a link of an unavailable rich text extension is not shown as a tooltip
 - Fix #8784: The plain text of a link of an unavailable rich text extension contains the url it carries
 - Fix #8786: No e-mail deliveries for users without an address; a mail that is not sent is marked as failed, not as sent
+- Fix #8788: A user mentioned in a new content gets the mention notification only, not also the "created" one
+- Fix #8789: Grouped "new entries" notifications link to the stream of the space or profile and no longer preview only the last entry
 - Fix #8790: The toast after changing the username or e-mail address no longer shows a literal `<br />` and has corrected wording
 - Fix #8792: Notification wording ("commented on", capitalized Post, Comment, Space); the Comment link is one translated text "Comment ({count})"
+
+1.19.6 (Unreleased)
+-------------------
+- Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
+- Fix #8799: Deleting a file version (e.g. in the Files module) deleted the file's content and all its other versions
 
 1.19.5 (November 25, 2026)
 --------------------------

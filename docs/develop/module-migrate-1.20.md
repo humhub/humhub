@@ -2,6 +2,157 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **`php yii cache/warm`** publishes the `resources` directory and the asset bundles in `assets/` of every enabled
+  module and builds the theme CSS ([Asset building](internals-assets.md#runtime-flow)). A bundle that cannot be
+  published, e.g. because its `sourcePath` is missing, is reported and fails the command.
+  - `#[WithoutModuleAutoload]` takes the actions that load the modules nevertheless:
+    `#[WithoutModuleAutoload(except: ['warm'])]`.
+- **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
+  are not installed, so neither bundle could be published.
+- **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
+  - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
+    storage manager of your own implements it.
+  - A file keeps *persistent variants* next to its content: patterns in `file\Module::$persistentVariants` (default
+    `old-*` for versions, `subtitles-*`, `captions-*` and `recognized-text.txt`). New content and
+    `php yii file/delete-variants` keep them; they go with the file. A module with variants of its own that must
+    survive adds its pattern there. A pattern ending in `*` is a prefix, anything else an exact name;
+    `StorageManager::delete()` and `getVariants()` match their `$except` the same way (before, any name that contained
+    the pattern without its `*` matched).
+  - `StorageManager::delete($variant)` deletes that variant only. It used to ignore `$variant` and delete the file's
+    whole directory, also through `FileHistory::delete()` (deleting one version deleted the file's content and all its
+    versions). `StorageManager::listVariants()` lists the variants with size and time.
+  - Variants are neutral and told apart by their name only: previews, the display image, conversions, versions,
+    subtitles. `file\libs\FileVariants` lists them from the storage (`getAll()`) and writes the names of a registered
+    writable type (`registerType()`; core registers the WebVTT subtitles `subtitles-<language>.vtt` and
+    `captions-<language>.vtt`, the kind is in the name; SRT is converted, at most 1 MB, media files only). Nothing is
+    kept in `file.metadata` for them.
+  - The type `recognizedText` is the variant `recognized-text.txt` of images and PDFs: plain text that a module (e.g.
+    one with text recognition) writes with `FileVariants::put()`, at most 1 MB.
+  - `FileVariants::put()` and `delete()` trigger the class event `FileVariants::EVENT_AFTER_CHANGE`
+    (`file\events\FileVariantEvent` with `file` and `variant`). The content module updates the search index of the
+    content the file belongs to, also through a comment.
+  - Search: the index takes the text of all subtitles and captions (`file\libs\WebVtt::toText()`, the cue text only)
+    and of `recognized-text.txt`, also of the files of comments (`ContentSearchService::getFileContentAsText()`).
+    Existing subtitles enter the index with `php yii content-search/rebuild`. The MySQL driver cuts a column longer
+    than 64 KB.
+  - `file\libs\FileMetadata::update()` changes `file.metadata` under a lock per file on the current database value;
+    `ImageHelper` and `MediaHelper` use it so concurrent writers no longer drop each other's keys. A module that
+    writes its own metadata keys should too.
+  - HTTP API: `GET /api/v2/file/{id}/variants` lists all variants (`name`, `persistent`, `mimeType`, `size`,
+    `updatedAt`, `url`), read-only. The file shape has no new field; clients fetch the variants when they need them.
+    Writers are the features that know the content, e.g. the subtitles manager (`file/subtitles/save` and
+    `file/subtitles/delete`, POST, `File::canDelete()`). A subtitles or captions variant downloads as `text/vtt`,
+    inline, through PHP (no redirect to a temporary storage URL).
+  - The core edit file handler `file\handler\SubtitlesFileHandler` ("Subtitles", for video and audio files of users
+    who may edit them) opens `/file/subtitles` with the `SubtitleManager` island. With it such files get a `viewUrl`.
+  - Media viewer: an element may carry `data-ui-gallery-open-url` (an "Open" button replaces the download and loads
+    the URL in the global modal) and `data-ui-gallery-subtitles-url` (the variants API URL, the video gets a `<track>`
+    per subtitles variant). `AttachedMedia` sets both.
+  - Audio rows show the active subtitle line (`.file-row-caption`) with a toggle (`.file-row-captions`) and, with
+    several languages, a select (`.file-row-track`).
+  - Comment payloads carry `viewUrl` again, added per caller after the payload cache
+    (`comment\services\CommentFileViewUrls`), so file handlers (e.g. office modules) open comment attachments as in
+    1.19.
+  - `ViewController::redirectToModal()` moved into the trait `file\components\RedirectsToFileModal`.
+
+- **Upload rows** (see [File Upload](../ui/file-upload.md)): files of a form show as file rows with progress while
+  they upload, each in its own request.
+  - `file\widgets\FilePreview` renders an `<upload-list>` island of file rows. Gone: `ul.files > li.file-preview-item`,
+    `.file-preview-content`, `.file_upload_remove_link`, `.file-fileInfo` and `data-preview-guid` (the row has it).
+    The container keeps `id`, `jsWidget`, `options` and the class `post-file-list` (no `.well` anymore). Its
+    `data-ui-init` is `true` in a form (`edit`) and absent otherwise, no longer the list of files: the files come with
+    the island's props. Removed: the protected `getFileData()` (`getItems()` builds the rows).
+  - The `file.Preview` JsWidget is a facade over the island. Kept: `add`, `reset`, `getFileCount`, `hasFiles`, `delete`,
+    `remove`, `show`, `hide`; `remove()` and `delete()` return promises, `reset()` clears the rows (and cancels running
+    uploads), `getFileCount()` counts files still uploading. Removed: `Preview.template` and `$list`; a subclass that
+    rendered its own rows has to render them elsewhere. New: the event `fileRemoved` (`[file]`), to be used instead of
+    listening to clicks on the remove link, and the methods `addPending`, `progress`, `done` and `fail` that
+    `file.Upload` feeds it with.
+  - `file.Upload` with such a preview sends one request per file (at most 3 in parallel): `uploadEnd` and
+    `humhub:file:uploadEnd` fire once per file, so batch-level work belongs on `uploadFinish`; `uploadStart` and
+    `uploadFinish` still fire once. Without such a preview (e.g. the richtext's own upload) nothing changes. Of a
+    selection over the maximum, the files up to it are taken, with one warning naming the maximum (`UploadField` does
+    the same now, instead of refusing the whole selection). New: `Upload.lockWhileUploading(button)` keeps a submit
+    button disabled from `uploadStart` until no request of the widget runs or waits, and
+    `file.lockFormWhileUploading($container, button)` does so for every upload widget in a form (the post create and
+    edit forms use it).
+  - Core forms (post create and edit) no longer render `UploadProgress`; the widget itself stays.
+  - `FileHelper::getFileInfos()` has the new keys `icon` and `downloadUrl`.
+  - Vue: `FileRow` (moved from the file module) and the new `UploadList` are core components. `UploadField` uploads one
+    file per request (`upload/uploadQueue.js`), has no batch progress bar and shows rows with progress and error;
+    `uploadFiles()` stays for the richtext. `UploadField.addFiles()` no longer returns a promise. New: `v-additions`
+    takes an optional value (`v-additions="file"`): an update applies the additions again only when it changed.
+  - New: `util.string.decodeEntities()` decodes HTML entities without parsing markup (`ui.status` and the rows use it).
+  - The core JS config has `file.upload.maxFileSize`, the size limit in bytes uploads are validated against (the
+    file module's `maxFileSize` capped by PHP's limits, `FileValidator::getSizeLimit()`): both upload paths refuse a
+    larger file in its row before sending it. A refused request names its reason (the server's message, else by
+    status: 413, no answer, 5xx). `UploadAction` reports the validation errors of all attributes when the uploaded
+    file itself has none.
+  - `ActiveFileUpload` renders its own preview container (a `JsWidget`, no `FilePreview`).
+  - Modules: replace DOM access to the old list with the facade methods and `fileRemoved`, and move batch-level work
+    from `uploadEnd` to `uploadFinish`.
+- **The blueimp jQuery-File-Upload plugin is removed** (unmaintained, its repository is archived). `file.Upload` sends
+  the files itself, with XMLHttpRequest and FormData through jQuery's ajax: the same request to the same URL, the same
+  drop and paste zones; one request per file with a preview of rows (at most 3 at a time) or from an input without
+  `multiple`, else one for the files added at once.
+  - Unchanged: the `file.Upload` facade (methods and options), its events `uploadStart`, `uploadEnd` /
+    `humhub:file:uploadEnd` (`response.result.files`, `response._response.result.files`) and `uploadFinish`, and the
+    callbacks a module passes as options (`start`, `progress`, `progressall`, `done`, `fail`, `stop`). `start` and
+    `stop` get the event only; the others the event and the upload's `data`: `files`, `originalFiles`, `loaded` and
+    `total`, then `result`, `jqXHR`, `textStatus` and `errorThrown` (`'abort'` when cancelled); `progressall` gets
+    `{loaded, total}`.
+  - `data` has no plugin internals any more: `submit()` returns nothing, `state()`, `progress()`, `response()`,
+    `bitrate` and `delegatedEvent` are gone, and an `add` callback returning `false` no longer stops the rest of a
+    selection.
+  - The input is no longer replaced by a clone after each selection, it is emptied instead: `Upload.$` stays the same
+    element, and the DOM events of the widget fire on the input in the page.
+  - New: `Upload.addFiles(files)` uploads files as if they were picked (the richtext editor uses it for dropped and
+    pasted files), `Upload.isActive()` tells whether requests run or wait.
+  - Removed: `$.fn.fileupload()` and its events on the input (`fileuploadadd`, `fileuploaddone`, …),
+    `humhub\assets\BlueimpFileUploadAsset` (also from `CoreBundleAsset`), the Composer package
+    `npm-asset/blueimp-file-upload` with `blueimp-canvas-to-blob`, `blueimp-load-image` and `blueimp-tmpl`, and the
+    unused legacy scripts `resources/file/fileuploader.js`, `resources/space/spaceHeaderImageUpload.js` and
+    `resources/user/profileHeaderImageUpload.js` in `protected/humhub/resources`, and the views
+    `file/widgets/views/fileUploadButton.php` / `fileUploadList.php` of widgets removed in 1.19.
+    `humhub\assets\JqueryWidgetAsset` stays.
+  - A module that calls the plugin directly switches to the facade: `Upload.addFiles()` or `run()`, and the events
+    above.
+- **Attached files restyled** (`AttachedFiles`, `ShowFiles`): images and videos in left-aligned justified rows (at most
+  two, the last tile shows "+N"), the file list as the file row of [File Upload](../ui/file-upload.md) with a download button and
+  "Show all" from four files on.
+  - Theme CSS for the island's old markup no longer applies: the column buckets (`.col-media`, `col-*`) and the list
+    `.well.post-file-list > ul.files > li.file-preview-item` are gone from attachments, and from the upload preview in
+    forms (see **Upload rows**).
+  - Kept: `.post-files`, `.post-files-images`. Images and videos are tiles (`a.post-files-tile`, plus
+    `.post-files-image` or `.post-files-video`) in `.post-files-images-row`, sized by the component; a rule setting
+    the height of `.post-files-images img` fights the layout and has to go. A video tile shows its first frame, a play
+    symbol (`.post-files-video-play`) and the duration (`.post-files-video-duration`); it plays in the media viewer
+    only, which starts the video opened from its tile. A video the browser can't load is `.post-files-video.is-unplayable`
+    with the icon `.post-files-video-icon` instead of the frame.
+  - Removed: `.post-files-videos` and `.post-files-audio` with their native players. Audio files are rows of the file
+    list with play / pause (`FileRow` prop `playable`, `.file-row-play`, `.file-row-seek` and `.is-current` while it
+    is the current track, `.is-failed` with `.file-row-reason` for a file the browser can't play, `playlist` for the
+    next file); one shared player (`protected/humhub/vue/audio/audioPlayer.js`) serves the page.
+  - New: `.list-group.file-list`, `.file-list-rows`, `.file-list-more`, `.file-list-more-inner`, `.file-list-toggle`,
+    `.file-row`, `.file-row-icon`, `.file-row-text`, `.file-row-name` (with `-head` / `-tail`), `.file-row-meta`,
+    `.file-row-action`, `.post-files-image-more`. The image sizes are the CSS variables `--hh-attached-images-row-height`,
+    `--hh-attached-images-single-height` and `--hh-attached-images-gap` (rem or px).
+  - `ShowFiles` no longer passes `fluid`.
+  - The file shape (`FileSerializer::file()`, API) has `width` and `height` (images and videos, as shown) and
+    `duration` (videos and audio, seconds). They are collected into `file.metadata` when a file gets new content
+    (`ImageHelper::collectDimensions()` and `MediaHelper::collectMediaInfo()`, on `File::EVENT_AFTER_NEW_STORED_FILE`),
+    for older files by the queue job `file\jobs\CollectFileMetadata` (enqueued by migrations; `php yii
+    file/collect-metadata` runs the same). On a data mount that isn't local, the media info of an upload is read by the
+    queue job `file\jobs\CollectMediaInfo`.
+  - Video and audio metadata is read by a `file\media\MediaInfoReaderInterface`: getID3 (new dependency
+    `james-heinrich/getid3`, pure PHP) by default, ffprobe when `file` module's `ffprobePath` is set (e.g.
+    `HUMHUB_CONFIG__MODULES__FILE__FFPROBE_PATH=/usr/bin/ffprobe`); `mediaInfoReader` takes a reader of your own.
+  - `FileContent` stores its content through `setStoredFileContent()`, so files created from a string (imports, copies)
+    fire `File::EVENT_AFTER_NEW_STORED_FILE` and get a `hash_sha1` like uploaded ones.
+  - `excludeMediaFilesPreview` is switched on by a migration, and an unsaved value counts as on. Read it with
+    `file\Module::getExcludeMediaFilesPreview()`.
+  - `humhub\libs\StdClassConfig` keeps its configs in a `WeakMap`: a `StdClassConfigurable` (e.g. the file `Metadata`)
+    is freed again when it is no longer used.
 - **The richtext draft backup is restored only onto the text it was typed on** (see
   [Draft backup](concept-richtext.md#draft-backup)): in the same form (field `id`), on the same page and for the same
   user; once the text has been saved, the draft is outdated. `humhub:content:afterSubmit` no longer resets drafts,
@@ -1657,9 +1808,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `file\serializers\FileSerializer` and hands them over as props. The six modules calling
     `ShowFiles::widget(['object' => $record])` (`humhub/mail`, `cuzy-app/mail`,
     `cuzy-app/events-manager`, `cuzy-app/post-to-wiki`, `cuzy-app/survey`,
-    `cuzy-app/survey-advanced`) need no change. `.hideOnEdit`, `.post-files`,
-    `.post-files-audio|-videos|-images`, `.col-media`, `.well.post-file-list`, `ul.files` and
-    `li.file-preview-item.mime.<mimeIcon>` are unchanged, so theme CSS still applies; the
+    `cuzy-app/survey-advanced`) need no change. `.hideOnEdit` is unchanged; the
+    markup changed later in 1.20, see *Attached files restyled*. The
     comment island renders its attachments with the same component now, which is what the
     change is really for — the two used to be separate implementations of the same visual.
     Details:
