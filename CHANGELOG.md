@@ -13,6 +13,7 @@ HumHub Changelog
 - Fix #8818: Pages of a Space without a description (e.g. created by a console command) failed with HTTP 500
 - Fix #8820: The per-container name and description of a module (`getContentContainerName()`, `getContentContainerDescription()`) were not HTML-encoded in the module lists of Spaces and profiles, and the module name was not encoded in the tooltip of disabled picker entries (e.g. the target Space picker when moving content)
 - Fix #8810: The user picker search now applies the same visibility rules as the mention search
+- Fix #8819: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
 
 1.19.5 (November 25, 2026)
 --------------------------
