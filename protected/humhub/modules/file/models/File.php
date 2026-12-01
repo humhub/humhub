@@ -19,6 +19,8 @@ use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\file\components\StorageManager;
 use humhub\modules\file\components\StorageManagerInterface;
 use humhub\modules\file\libs\Metadata;
+use humhub\modules\space\models\Space;
+use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\helpers\UserHelper;
 use humhub\modules\user\models\User;
 use Throwable;
@@ -299,6 +301,16 @@ class File extends ActiveRecord implements ViewableInterface
 
         if ($object instanceof ContentActiveRecord || $object instanceof ContentAddonActiveRecord) {
             return $object->content->canView($user);
+        }
+
+        // Files embedded in the Space about text
+        if ($object instanceof Space) {
+            $user = UserHelper::getUserByParam($user);
+            if ($user === null) {
+                return AuthHelper::isGuestAccessEnabled() && $object->visibility == Space::VISIBILITY_ALL;
+            }
+
+            return $object->visibility != Space::VISIBILITY_NONE || $object->canAccessPrivateContent($user);
         }
 
         return true;

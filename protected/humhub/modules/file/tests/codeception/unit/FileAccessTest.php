@@ -9,12 +9,15 @@
 namespace tests\codeception\unit\modules\file;
 
 use humhub\modules\content\models\Content;
+use humhub\modules\file\actions\DownloadAction;
 use humhub\modules\file\Events;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 use yii\base\Event;
 use yii\helpers\Console;
 
@@ -131,6 +134,107 @@ class FileAccessTest extends HumHubDbTestCase
 
         $this->assertNotNull(File::findOne(['id' => $standalone->id]));
         $this->assertNull(File::findOne(['id' => $unassigned->id]));
+    }
+
+    public function testPrivateSpaceFileIsOnlyViewableWithSpaceAccess()
+    {
+        self::allowGuestAccess();
+        $space = Space::findOne(5);
+        $file = $this->createSpaceFile($space);
+
+        // User1 is a member, User2 is not
+        $this->assertTrue($file->canView(User::findOne(2)));
+        $this->assertFalse($file->canView(User::findOne(3)));
+        $this->assertFalse($file->canView(3));
+        $this->assertFalse($file->canView());
+
+        self::becomeUser('User2');
+        $this->assertFalse($file->canView());
+        self::logout();
+
+        // An invitation does not grant access to private content
+        $this->assertNotFalse($space->inviteMember(3, 1, false));
+        $this->assertFalse($file->canView(User::findOne(3)));
+    }
+
+    public function testPrivateSpaceFileIsNotViewableByFormerMember()
+    {
+        $space = Space::findOne(5);
+        $file = $this->createSpaceFile($space);
+
+        self::becomeUser('Admin');
+        $this->assertTrue($space->removeMember(2));
+        self::logout();
+
+        $this->assertFalse($file->canView(User::findOne(2)));
+    }
+
+    public function testPrivateSpaceFileAccessOfSystemAdminFollowsModuleSetting()
+    {
+        $space = Space::findOne(5);
+        $file = $this->createSpaceFile($space);
+        Membership::findOne(['space_id' => 5, 'user_id' => 1])->delete();
+
+        $module = Yii::$app->getModule('space');
+        $originalValue = $module->globalAdminCanAccessPrivateContent;
+
+        try {
+            $module->globalAdminCanAccessPrivateContent = false;
+            $this->assertFalse($file->canView(User::findOne(1)));
+
+            $module->globalAdminCanAccessPrivateContent = true;
+            $this->assertTrue($file->canView(User::findOne(1)));
+        } finally {
+            $module->globalAdminCanAccessPrivateContent = $originalValue;
+        }
+    }
+
+    public function testRegisteredOnlySpaceFileIsNotViewableByGuests()
+    {
+        self::allowGuestAccess();
+        $file = $this->createSpaceFile(Space::findOne(1));
+
+        // User3 (ID 4) is no member of Space 1
+        $this->assertTrue($file->canView(User::findOne(4)));
+        $this->assertFalse($file->canView());
+    }
+
+    public function testPublicSpaceFileFollowsGuestAccessSetting()
+    {
+        $file = $this->createSpaceFile(Space::findOne(2));
+
+        $this->assertTrue($file->canView(User::findOne(3)));
+        $this->assertFalse($file->canView());
+
+        self::allowGuestAccess();
+        $this->assertTrue($file->canView());
+    }
+
+    private function createSpaceFile(Space $space): File
+    {
+        $file = $this->createFile();
+        $space->fileManager->attach($file, true);
+        $file->refresh();
+        $this->assertTrue($file->isAssignedTo($space));
+
+        return $file;
+    }
+
+    public function testDownloadTokenOnlyResolvesEnabledUsers()
+    {
+        $file = $this->createFile(['created_by' => 2]);
+        $user = User::findOne(2);
+        $token = DownloadAction::generateDownloadToken($file, $user);
+
+        $this->assertEquals($user->id, DownloadAction::getUserByDownloadToken($token, $file)?->id);
+
+        foreach ([User::STATUS_DEACTIVATED, User::STATUS_NEED_APPROVAL, User::STATUS_SOFT_DELETED] as $status) {
+            $user->updateAttributes(['status' => $status]);
+            $this->assertNull(DownloadAction::getUserByDownloadToken($token, $file));
+        }
+
+        $user->updateAttributes(['status' => User::STATUS_ENABLED]);
+        $this->assertEquals($user->id, DownloadAction::getUserByDownloadToken($token, $file)?->id);
     }
 
     private function createFile(array $attributes = []): File
