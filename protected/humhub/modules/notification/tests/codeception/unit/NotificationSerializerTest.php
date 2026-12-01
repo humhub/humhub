@@ -8,6 +8,7 @@
 
 namespace humhub\modules\notification\tests\codeception\unit;
 
+use humhub\modules\content\models\Content;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\serializers\NotificationSerializer;
@@ -17,6 +18,7 @@ use humhub\modules\notification\tests\codeception\unit\notifications\TestGrouped
 use humhub\modules\notification\tests\codeception\unit\notifications\TestHighPriorityNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 
@@ -78,6 +80,50 @@ class NotificationSerializerTest extends HumHubDbTestCase
         );
         $this->assertNull($result['originator']);
         $this->assertSame('normal', $result['priority']);
+    }
+
+    public function testHidesContentAndSpaceWhileTheRecipientHasNoAccess()
+    {
+        $this->becomeUser('Admin');
+        // Space 5: private and invisible, user 2 is a member
+        $space = Space::findOne(['id' => 5]);
+
+        $records = [];
+        // a non-member passes Content::canView() for the public one
+        foreach ([Content::VISIBILITY_PRIVATE, Content::VISIBILITY_PUBLIC] as $visibility) {
+            $post = new Post($space, ['message' => 'SecretMessage']);
+            $post->content->visibility = $visibility;
+            $this->assertTrue($post->save());
+
+            TestContentNotification::send([2], $post, User::findOne(['id' => 1]));
+            $records[] = Notification::find()
+                ->forUser(2)
+                ->andWhere(['notification.class' => TestContentNotification::class, 'notification.content_id' => $post->content->id])
+                ->one()->id;
+        }
+
+        $this->assertContentShown($records);
+
+        $space->removeMember(2);
+
+        foreach ($records as $id) {
+            $result = NotificationSerializer::notification(NotificationManager::load(Notification::findOne(['id' => $id])));
+            $this->assertStringNotContainsString('SecretMessage', $result['html']);
+            $this->assertNull($result['space']);
+        }
+
+        $space->addMember(2);
+
+        $this->assertContentShown($records);
+    }
+
+    private function assertContentShown(array $ids): void
+    {
+        foreach ($ids as $id) {
+            $result = NotificationSerializer::notification(NotificationManager::load(Notification::findOne(['id' => $id])));
+            $this->assertStringContainsString('SecretMessage', $result['html']);
+            $this->assertSame('Space 5', $result['space']['name']);
+        }
     }
 
     public function testHighPriority()

@@ -410,7 +410,8 @@ abstract class BaseNotification extends BaseObject
     /**
      * The HTML sentence without content, see {@see getRedactedMessage()}.
      *
-     * @internal for the channels, which render the {@see NotificationPrivacy} through {@see \humhub\modules\notification\targets\DeliveryBatch}
+     * @internal for the channels, which render the {@see NotificationPrivacy} through {@see \humhub\modules\notification\targets\DeliveryBatch},
+     * and for lists showing an entry without {@see isViewableByRecipient()}
      */
     final public function asRedactedHtml(): string
     {
@@ -549,6 +550,33 @@ abstract class BaseNotification extends BaseObject
         $container = $this->contentContainer?->polymorphicRelation;
 
         return $container instanceof Space ? $container : null;
+    }
+
+    /**
+     * Whether the {@see $recipient} may currently view the content of the notification, e.g. not
+     * anymore after being removed from a private space. `true` for a notification about no
+     * (existing) content.
+     *
+     * Without access, show {@see asRedactedHtml()} instead of {@see asWeb()} and leave the space out.
+     *
+     * @api
+     */
+    final public function isViewableByRecipient(): bool
+    {
+        if ($this->content === null) {
+            return true;
+        }
+
+        $container = $this->content->container;
+
+        // Content::canView() alone lets non-members see their own and public content of an invisible space
+        if ($container instanceof Space
+            && $container->visibility === Space::VISIBILITY_NONE
+            && !$container->isMember($this->recipient->id)) {
+            return false;
+        }
+
+        return $this->content->canView($this->recipient);
     }
 
     /**
