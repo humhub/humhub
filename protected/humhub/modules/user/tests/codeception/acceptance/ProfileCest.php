@@ -181,9 +181,9 @@ class ProfileCest
 
         $I->amGoingTo('test profile fields visibility in administration');
         $I->amAdmin(true);
-        $I->amOnRoute(['/admin/user/edit', 'id' => 2]);
+        $I->amOnRoute(['/admin/user/edit', 'id' => 2, 'tab' => 'profile']);
         $I->waitForText($category);
-        $I->click($category);
+        $I->click(['xpath' => "//label[normalize-space(.)='" . $category . "']"]);
         $I->waitForText('Test text field');
         $I->seeElement('#profile-test_text_field:not(:disabled)');
         $I->see('Test checkbox field');
