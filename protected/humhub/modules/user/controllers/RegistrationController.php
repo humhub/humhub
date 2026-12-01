@@ -135,7 +135,9 @@ class RegistrationController extends Controller
 
         return $this->render('index', [
             'hForm' => $registration,
-            'showRegistrationForm' => AuthController::isRegistrationFormVisible($hasValidInviteToken),
+            // A pending auth client already passed the registration guard of
+            // AuthController::register(), like a valid invite token.
+            'showRegistrationForm' => $authClient !== null || AuthController::isRegistrationFormVisible($hasValidInviteToken),
             'hasAuthClient' => $authClient !== null,
         ]);
     }
