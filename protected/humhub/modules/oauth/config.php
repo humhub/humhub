@@ -23,6 +23,7 @@ return [
         ['pattern' => 'oauth/authorize', 'route' => 'oauth/authorize/index', 'verb' => ['GET', 'POST']],
         ['pattern' => 'oauth/token', 'route' => 'oauth/token/token', 'verb' => 'POST'],
         ['pattern' => 'oauth/revoke', 'route' => 'oauth/token/revoke', 'verb' => 'POST'],
+        ['pattern' => 'oauth/userinfo', 'route' => 'oauth/userinfo/index', 'verb' => ['GET', 'POST']],
         ['pattern' => 'api/v2/oauth/web-session', 'route' => 'oauth/api/web-session/create', 'verb' => 'POST'],
         ['pattern' => 'api/v2/admin/oauth-client', 'route' => 'oauth/api/admin-client/index', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/admin/oauth-grant', 'route' => 'oauth/api/admin-grant/index', 'verb' => ['GET', 'HEAD']],

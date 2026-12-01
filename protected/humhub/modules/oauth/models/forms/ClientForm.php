@@ -10,6 +10,7 @@ namespace humhub\modules\oauth\models\forms;
 
 use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\Client;
+use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use Yii;
 use yii\base\Model;
@@ -31,8 +32,11 @@ class ClientForm extends Model
     public $scopes = [];
     public $skipConsent = false;
     public $isActive = true;
+    public $restrictToGroups = false;
+    public $groupIds = [];
 
     private ?string $secret = null;
+    private ?array $groupOptions = null;
 
     public function __construct(public readonly Client $client, private readonly User $actor, $config = [])
     {
@@ -52,13 +56,17 @@ class ClientForm extends Model
             $this->scopes = array_values(array_intersect($this->client->getAllowedScopes(), array_keys($this->getScopeOptions())));
             $this->skipConsent = (bool)$this->client->skip_consent;
             $this->isActive = (bool)$this->client->is_active;
+            $groupIds = $this->client->getGroupIds();
+            $this->restrictToGroups = $groupIds !== null;
+            // Groups deleted since are not offered: saving then asks for a selection, the client stays restricted
+            $this->groupIds = array_values(array_filter($groupIds ?? [], fn(int $id) => isset($this->getGroupOptions()[$id])));
         }
     }
 
     public function scenarios()
     {
         return [
-            self::SCENARIO_ADMIN => ['name', 'description', 'redirectUris', 'scopes', 'confidential', 'skipConsent', 'isActive'],
+            self::SCENARIO_ADMIN => ['name', 'description', 'redirectUris', 'scopes', 'confidential', 'skipConsent', 'isActive', 'restrictToGroups', 'groupIds'],
         ];
     }
 
@@ -69,10 +77,12 @@ class ClientForm extends Model
             ['scopes', 'required', 'when' => fn() => !$this->hasLockedFullAccess()],
             ['name', 'string', 'max' => 100],
             ['description', 'string', 'max' => 1000],
-            [['confidential', 'skipConsent', 'isActive'], 'boolean'],
+            [['confidential', 'skipConsent', 'isActive', 'restrictToGroups'], 'boolean'],
             ['scopes', 'each', 'rule' => ['in', 'range' => array_keys($this->getScopeOptions())]],
             ['skipConsent', 'validateSkipConsent'],
             ['redirectUris', 'validateRedirectUris'],
+            ['groupIds', 'each', 'rule' => ['in', 'range' => array_keys($this->getGroupOptions())]],
+            ['groupIds', 'validateGroupIds', 'skipOnEmpty' => false],
         ];
     }
 
@@ -86,6 +96,8 @@ class ClientForm extends Model
             'scopes' => Yii::t('OauthModule.base', 'Allowed access'),
             'skipConsent' => Yii::t('OauthModule.base', 'Trusted: skip the consent page'),
             'isActive' => Yii::t('OauthModule.base', 'Active'),
+            'restrictToGroups' => Yii::t('OauthModule.base', 'Only for members of these groups'),
+            'groupIds' => Yii::t('OauthModule.base', 'Groups'),
         ];
     }
 
@@ -143,6 +155,34 @@ class ClientForm extends Model
         if (!$this->canSetPrivileged() && (bool)$this->skipConsent !== (bool)$this->client->skip_consent) {
             $this->addError($attribute, Yii::t('OauthModule.base', 'Only system administrators can change this.'));
         }
+    }
+
+    /**
+     * @return array<int, string> group id => name
+     */
+    public function getGroupOptions(): array
+    {
+        return $this->groupOptions ??= array_map('strval', Group::find()
+            ->select(['name', 'id'])
+            ->orderBy(['sort_order' => SORT_ASC, 'name' => SORT_ASC])
+            ->indexBy('id')
+            ->column());
+    }
+
+    public function validateGroupIds(string $attribute): void
+    {
+        if ($this->restrictToGroups && $this->getSelectedGroupIds() === []) {
+            $this->addError($attribute, Yii::t('OauthModule.base', 'Select at least one group.'));
+        }
+    }
+
+    /**
+     * @return int[]
+     */
+    private function getSelectedGroupIds(): array
+    {
+        $ids = is_array($this->groupIds) ? array_filter($this->groupIds, 'is_numeric') : [];
+        return array_values(array_unique(array_map('intval', $ids)));
     }
 
     public function validateRedirectUris(string $attribute): void
@@ -242,6 +282,7 @@ class ClientForm extends Model
         $scopes = $this->hasLockedFullAccess() ? [ScopeRegistry::FULL] : array_values((array)$this->scopes);
         $client->scopes = json_encode(array_values(array_unique($scopes)));
         $client->is_active = $this->isActive ? 1 : 0;
+        $client->group_ids = $this->restrictToGroups ? json_encode($this->getSelectedGroupIds()) : null;
         if ($this->canSetPrivileged()) {
             $client->skip_consent = $this->skipConsent ? 1 : 0;
         }

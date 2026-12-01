@@ -3,6 +3,9 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8817: OAuth userinfo endpoint `/oauth/userinfo` with the scopes `profile` and `email` for single sign-on clients (claims named as in OpenID Connect)
+- Enh #8817: OAuth clients of administrators ask for the consent once: a user holds one grant per client, later sign-ins of confidential clients continue it without the consent page and the sudo mode; the notification is sent for a new grant only
+- Enh #8817: OAuth clients of administrators can be restricted to the members of groups
 - Enh #8815: `php yii cache/warm` publishes the assets of the core and the enabled modules and builds the theme CSS in advance, e.g. after a deployment
 - Enh #8814: Removed the unused asset bundles `Html5shivAsset` and `CaretjsAsset`
 - Enh #8806: The search finds posts and comments by the subtitles of their videos and audio files and by the recognized text of images and PDFs (`recognized-text.txt`)

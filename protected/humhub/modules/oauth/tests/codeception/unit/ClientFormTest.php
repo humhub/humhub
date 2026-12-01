@@ -200,4 +200,35 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertSame(['full'], $client->getAllowedScopes());
         $this->assertSame(1, (int)$client->skip_consent);
     }
+
+    public function testClientIsRestrictedToGroups()
+    {
+        $form = $this->form(['restrictToGroups' => true, 'groupIds' => '']);
+        $this->assertFalse($form->validate());
+        $this->assertTrue($form->hasErrors('groupIds'));
+
+        $form = $this->form(['restrictToGroups' => true, 'groupIds' => ['999']]);
+        $this->assertFalse($form->validate(), 'an unknown group');
+
+        $form = $this->form(['restrictToGroups' => true, 'groupIds' => ['3', '1']]);
+        $this->assertTrue($form->save(), implode(', ', $form->getErrorSummary(true)));
+        $this->assertSame([3, 1], Client::findOne(['id' => $form->client->id])->getGroupIds());
+
+        $form = $this->form(['restrictToGroups' => false], $form->client);
+        $this->assertTrue($form->save(), implode(', ', $form->getErrorSummary(true)));
+        $this->assertNull(Client::findOne(['id' => $form->client->id])->getGroupIds());
+    }
+
+    public function testClientRestrictedToDeletedGroupsStaysRestricted()
+    {
+        $form = $this->form(['restrictToGroups' => true, 'groupIds' => ['3']]);
+        $this->assertTrue($form->save());
+        $form->client->updateAttributes(['group_ids' => json_encode([999])]);
+
+        $form = $this->form([], Client::findOne(['id' => $form->client->id]));
+        $this->assertTrue((bool)$form->restrictToGroups);
+        $this->assertSame([], $form->groupIds);
+        $this->assertFalse($form->save());
+        $this->assertSame([999], Client::findOne(['id' => $form->client->id])->getGroupIds());
+    }
 }
