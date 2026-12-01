@@ -11,6 +11,7 @@ HumHub Changelog
 - Fix #8807: File download returned HTTP 500 instead of 400 for array `guid` or `token` parameters
 - Fix #8809: Cached search results could show content the user could no longer access
 - Fix #8818: Pages of a Space without a description (e.g. created by a console command) failed with HTTP 500
+- Fix #TBD: The per-container name and description of a module (`getContentContainerName()`, `getContentContainerDescription()`) were not HTML-encoded in the module lists of Spaces and profiles, and the module name was not encoded in the tooltip of disabled picker entries (e.g. the target Space picker when moving content)
 
 1.19.5 (November 25, 2026)
 --------------------------
