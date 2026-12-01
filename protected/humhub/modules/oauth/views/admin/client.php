@@ -49,6 +49,9 @@ $action = $client->isNewRecord ? ['/oauth/admin/client'] : ['/oauth/admin/client
         'scopeOptions' => $model->getScopeOptions(),
     ]) ?>
 <?php endif ?>
+<?= $form->field($model, 'restrictToGroups')->checkbox()
+    ->hint(Yii::t('OauthModule.base', 'Members of their subgroups included. Other users cannot sign in to it. Removing a user from the groups ends their access with the next request of the client.')) ?>
+<?= $form->field($model, 'groupIds')->checkboxList($model->getGroupOptions()) ?>
 <?php if ($model->canSetPrivileged()): ?>
     <?= $form->field($model, 'skipConsent')->checkbox() ?>
 <?php endif ?>

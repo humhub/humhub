@@ -34,6 +34,17 @@ final class ScopeRegistry
     public const FULL = 'full';
 
     /**
+     * The claims of the user's profile at the userinfo endpoint. Named as in OpenID Connect,
+     * since SSO clients request exactly this name.
+     */
+    public const PROFILE = 'profile';
+
+    /**
+     * The e-mail address at the userinfo endpoint, named as in OpenID Connect.
+     */
+    public const EMAIL = 'email';
+
+    /**
      * Scopes contributed by modules are prefixed with the module id.
      */
     public const MODULE_SCOPE_PATTERN = '/^[a-z0-9-]+:[a-z0-9:_-]+$/';
@@ -115,6 +126,8 @@ final class ScopeRegistry
     {
         return [
             new Scope(self::FULL, Yii::t('OauthModule.base', 'Full access to your account')),
+            new Scope(self::PROFILE, Yii::t('OauthModule.base', 'Read your name, username and profile picture')),
+            new Scope(self::EMAIL, Yii::t('OauthModule.base', 'Read your e-mail address')),
             new Scope('account:read', Yii::t('OauthModule.base', 'Read your account and settings')),
             new Scope('account:write', Yii::t('OauthModule.base', 'Change your settings')),
             new Scope('notifications:read', Yii::t('OauthModule.base', 'Read your notifications')),
