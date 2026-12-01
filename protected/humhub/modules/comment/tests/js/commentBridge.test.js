@@ -71,30 +71,58 @@ describe('comment bridge (humhub.comment.js)', () => {
             }));
         };
 
-        it('updates the comment-count badge inside the same .stream-entry-addons', () => {
+        // The link carries both texts (see CommentLink): `data-label` with the `{count}` placeholder and `data-label-zero`
+        const createLabel = (controls, count) => {
+            const label = createTag('span', {
+                class: 'comment-label',
+                'data-label': 'Comment ({count})',
+                'data-label-zero': 'Comment',
+                'data-count': String(count),
+            }, controls);
+            label.textContent = count > 0 ? 'Comment (' + count + ')' : 'Comment';
+            return label;
+        };
+
+        it('updates the comment label inside the same .stream-entry-addons', () => {
             const addons = createTag('div', { class: 'stream-entry-addons' });
             const controls = createTag('div', { class: 'wall-entry-controls' }, addons);
-            const badge = createTag('span', { class: 'comment-count', 'data-count': '2' }, controls);
-            badge.textContent = ' (2)';
+            const label = createLabel(controls, 2);
             const island = createTag('comment-section', {}, addons);
 
             dispatchCountChanged(island, 3);
 
-            expect(badge.textContent).toBe(' (3)');
-            expect(badge.getAttribute('data-count')).toBe('3');
-            expect(jQuery(badge).data('count')).toBe(3);
-            expect(badge.style.display).not.toBe('none');
+            expect(label.textContent).toBe('Comment (3)');
+            expect(label.getAttribute('data-count')).toBe('3');
+            expect(jQuery(label).data('count')).toBe(3);
         });
 
-        it('hides the badge once the total drops to zero', () => {
+        it('shows the label without the counter once the total drops to zero', () => {
             const addons = createTag('div', { class: 'stream-entry-addons' });
             const controls = createTag('div', { class: 'wall-entry-controls' }, addons);
-            const badge = createTag('span', { class: 'comment-count', 'data-count': '1' }, controls);
+            const label = createLabel(controls, 1);
             const island = createTag('comment-section', {}, addons);
 
             dispatchCountChanged(island, 0);
 
-            expect(badge.style.display).toBe('none');
+            expect(label.textContent).toBe('Comment');
+            expect(label.getAttribute('data-count')).toBe('0');
+        });
+
+        it('places the counter where the translated label has the placeholder', () => {
+            const addons = createTag('div', { class: 'stream-entry-addons' });
+            const controls = createTag('div', { class: 'wall-entry-controls' }, addons);
+            const label = createTag('span', {
+                class: 'comment-label',
+                'data-label': '{count} Kommentare',
+                'data-label-zero': 'Kommentieren',
+            }, controls);
+            const island = createTag('comment-section', {}, addons);
+
+            dispatchCountChanged(island, 4);
+            expect(label.textContent).toBe('4 Kommentare');
+
+            dispatchCountChanged(island, 0);
+            expect(label.textContent).toBe('Kommentieren');
         });
 
         it('does nothing when the island has no .stream-entry-addons ancestor', () => {
@@ -103,7 +131,7 @@ describe('comment bridge (humhub.comment.js)', () => {
             expect(() => dispatchCountChanged(island, 3)).not.toThrow();
         });
 
-        it('does nothing when the entry has no comment-count badge', () => {
+        it('does nothing when the entry has no comment label', () => {
             const addons = createTag('div', { class: 'stream-entry-addons' });
             const island = createTag('comment-section', {}, addons);
 

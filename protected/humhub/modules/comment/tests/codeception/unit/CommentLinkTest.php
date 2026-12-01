@@ -12,6 +12,7 @@ use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\widgets\CommentLink;
 use humhub\modules\post\models\Post;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 
 /**
  * The popup mode's link opens the comments client-side (`comment.showComments`), by the
@@ -30,6 +31,9 @@ class CommentLinkTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-content-id="' . $content->id . '"', $html);
         $this->assertStringContainsString('data-modal-title="Comments"', $html);
         $this->assertStringNotContainsString('data-action-url', $html);
+        // The popup link always shows the counter, as before
+        $this->assertMatchesRegularExpression('~>Comment \(\d+\)</a>~', $html);
+        $this->assertStringNotContainsString('comment-label', $html);
     }
 
     public function testCommentGivenAsObjectStandsForItsContent()
@@ -44,5 +48,67 @@ class CommentLinkTest extends HumHubDbTestCase
         $this->assertStringContainsString('#comment_C' . $content->id . 'P', $html);
         $this->assertStringContainsString('Comment', $html);
         $this->assertStringNotContainsString('Reply', $html);
+    }
+
+    /**
+     * The counter is part of the one translated text `Comment ({count})`; the link carries the text with the
+     * placeholder and the one without the counter, the script only picks one.
+     */
+    public function testLinkCarriesTheLabelWithAndWithoutTheCounter()
+    {
+        $this->becomeUser('User2');
+        $content = Post::findOne(['id' => 11])->content;
+        $comment = new Comment(['message' => 'Root', 'content_id' => $content->id]);
+        $this->assertTrue($comment->save());
+
+        $html = CommentLink::widget(['content' => $content]);
+
+        $this->assertMatchesRegularExpression(
+            '~<span class="comment-label" data-label="Comment \(\{count\}\)" data-label-zero="Comment" data-count="\d+">Comment \(\d+\)</span>~',
+            $html,
+        );
+    }
+
+    public function testLabelOfTheCounter()
+    {
+        $this->assertSame('Comment', CommentLink::getLabel(0));
+        $this->assertSame('Comment (1)', CommentLink::getLabel(1));
+        $this->assertSame('Comment (12)', CommentLink::getLabel(12));
+        $this->assertSame('Comment ({count})', CommentLink::getLabelTemplate());
+        $this->assertSame('Comment', CommentLink::getLabelWithoutCount());
+    }
+
+    /**
+     * Every language places the counter as it needs, the label without comments is the text without it.
+     */
+    public function testLabelOfTheCounterInAnotherLanguage()
+    {
+        $language = Yii::$app->language;
+        Yii::$app->language = 'de';
+
+        try {
+            $this->assertSame('Kommentieren (3)', CommentLink::getLabel(3));
+            $this->assertSame('Kommentieren ({count})', CommentLink::getLabelTemplate());
+            $this->assertSame('Kommentieren', CommentLink::getLabel(0));
+        } finally {
+            Yii::$app->language = $language;
+        }
+    }
+
+    /**
+     * The content type is the noun of the key `Comment`; the link label is another key.
+     */
+    public function testContentNameIsTheNoun()
+    {
+        $this->assertSame('Comment', (new Comment())->getContentName());
+
+        $language = Yii::$app->language;
+        Yii::$app->language = 'de';
+
+        try {
+            $this->assertSame('Kommentar', (new Comment())->getContentName());
+        } finally {
+            Yii::$app->language = $language;
+        }
     }
 }
