@@ -76,8 +76,8 @@ return [
   'e.g. example for {baseUrl}/s/example' => 'per esempio per {baseUrl}/s/esempio',
   'never' => 'mai',
   '{count, plural, =1{1 invitation was cancelled} other{# invitations were cancelled}}.' => '',
-  '{count, plural, =1{1 member was left out} other{# members were left out}}.' => '',
-  '{count, plural, =1{1 member was removed} other{# members were removed}}.' => '',
+  '{count, plural, =1{1 member was left out} other{# members were left out}}.' => '{count, plural, =1{1 membro è stato escluso} other{# membri sono stati esclusi}}.',
+  '{count, plural, =1{1 member was removed} other{# members were removed}}.' => '{count, plural, =1{1 membro è stato rimosso} other{# membri sono stati rimossi}}.',
   '{count, plural, =1{1 request was accepted} other{# requests were accepted}}.' => '',
   '{count, plural, =1{1 request was declined} other{# requests were declined}}.' => '',
   '{count} invitation' => '{count} invito',
@@ -87,6 +87,6 @@ return [
   '{count} request' => '',
   '{count} requests' => '',
   '{from}–{to} of {total} invitations' => '',
-  '{from}–{to} of {total} members' => '',
+  '{from}–{to} of {total} members' => '{from}–{to} di {total} membri',
   '{from}–{to} of {total} requests' => '',
 ];

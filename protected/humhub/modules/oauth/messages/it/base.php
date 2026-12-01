@@ -44,7 +44,7 @@ return [
   'Create password' => '',
   'Create personal access tokens' => '',
   'Create token' => '',
-  'Created' => '',
+  'Created' => 'Creato',
   'Credentials cannot be created while impersonating a user.' => '',
   'Customer-specific apps that sign in as the HumHub app. Each app signs in with the redirect URI <app ID>:/oauth/callback.' => '',
   'Delete' => 'Cancella',
