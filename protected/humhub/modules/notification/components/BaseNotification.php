@@ -563,20 +563,27 @@ abstract class BaseNotification extends BaseObject
      */
     final public function isViewableByRecipient(): bool
     {
-        if ($this->content === null) {
-            return true;
-        }
+        return $this->content === null || self::isContentViewableBy($this->content, $this->recipient);
+    }
 
-        $container = $this->content->container;
+    /**
+     * Whether the user may view the content of a notification: {@see Content::canView()} and, for
+     * an invisible space, its membership.
+     *
+     * @internal for {@see isViewableByRecipient()} and the recipients check of {@see \humhub\modules\notification\jobs\DispatchJob}
+     */
+    final public static function isContentViewableBy(Content $content, User $user): bool
+    {
+        $container = $content->container;
 
         // Content::canView() alone lets non-members see their own and public content of an invisible space
         if ($container instanceof Space
             && $container->visibility === Space::VISIBILITY_NONE
-            && !$container->isMember($this->recipient->id)) {
+            && !$container->isMember($user->id)) {
             return false;
         }
 
-        return $this->content->canView($this->recipient);
+        return $content->canView($user);
     }
 
     /**

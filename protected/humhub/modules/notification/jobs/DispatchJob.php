@@ -145,7 +145,7 @@ final class DispatchJob extends LongRunningActiveJob
                 if ($originator !== null && ($user->isBlockedForUser($originator) || $originator->isBlockedForUser($user))) {
                     continue;
                 }
-                if ($content !== null && !$content->canView($user)) {
+                if ($content !== null && !BaseNotification::isContentViewableBy($content, $user)) {
                     continue;
                 }
                 if ($dedupe && $hasSource && $this->exists($user, $class, $originator, $content, $contentContainerId, $sourceRecordId)) {

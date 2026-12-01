@@ -14,6 +14,7 @@ use humhub\modules\admin\notifications\IncludeGroupNotification;
 use humhub\modules\admin\notifications\NewVersionAvailableNotification;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\notifications\NewCommentNotification;
+use humhub\modules\content\models\Content;
 use humhub\modules\content\notifications\ContentCreatedNotification;
 use humhub\modules\friendship\notifications\FriendshipRequestNotification;
 use humhub\modules\like\notifications\NewLikeNotification;
@@ -174,6 +175,20 @@ class DispatchTest extends HumHubDbTestCase
     {
         // post 11: private post in space 2, of which only user 2 is a member
         TestContentNotification::send([2, 3, 4], Post::findOne(['id' => 11]));
+        $this->assertSame([2], $this->recipientIds(TestContentNotification::class));
+    }
+
+    public function testNonMembersOfAnInvisibleSpaceAreSkipped()
+    {
+        $this->becomeUser('Admin');
+        // space 5: invisible, of which users 1 and 2 are members. Its public content (e.g. from before
+        // the space became invisible) passes Content::canView() for a non-member.
+        $post = new Post(Space::findOne(['id' => 5]), ['message' => 'Public post']);
+        $this->assertTrue($post->save());
+        $post->content->updateAttributes(['visibility' => Content::VISIBILITY_PUBLIC]);
+        $this->assertTrue($post->content->canView(User::findOne(['id' => 3])));
+
+        TestContentNotification::send([2, 3], $post);
         $this->assertSame([2], $this->recipientIds(TestContentNotification::class));
     }
 
