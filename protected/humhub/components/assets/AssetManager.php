@@ -285,15 +285,12 @@ class AssetManager extends \yii\web\AssetManager
 
     /**
      * Temporary Hack for dynamic CSS Compile
+     *
+     * @throws FilesystemException if the file cannot be written
      */
     public function fileWrite($file, $content)
     {
-        try {
-            $this->fs->write($this->normalizePath($file), $content, $this->filesystemOptions);
-        } catch (FilesystemException $e) {
-            print $e->getMessage();
-            die();
-        }
+        $this->fs->write($this->normalizePath($file), $content, $this->filesystemOptions);
     }
 
     public function fileExists($file)
