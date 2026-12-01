@@ -478,7 +478,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function getDisplayNameSub(): string
     {
-        return $this->description;
+        return (string)$this->description;
     }
 
     /**
