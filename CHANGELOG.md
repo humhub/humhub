@@ -9,6 +9,7 @@ HumHub Changelog
 - Fix #8808: File links in emails only use the recipient's permissions while the account is enabled
 - Fix #8807: File download returned HTTP 500 instead of 400 for array `guid` or `token` parameters
 - Fix #8809: Cached search results could show content the user could no longer access
+- Fix #8818: Pages of a Space without a description (e.g. created by a console command) failed with HTTP 500
 
 1.19.5 (November 25, 2026)
 --------------------------
