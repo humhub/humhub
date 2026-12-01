@@ -3160,6 +3160,22 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     sections as the groups of an accordion (`SettingsSection::renderAccordionItem()`, the view
     `settingsSectionAccordionItem.php`), as the "My Data" tab (`SecurityDataSections`) does.
 
+- **Editing a user in the administration** (`/admin/user/edit`) has the pills `admin\widgets\UserEditMenu` in its
+  card instead of the `ui.form.TabbedForm` tabs: "Account" (100, the accordion groups General, Access & Visibility
+  and Password) and "Profile" (200, `?tab=profile`, one accordion group per profile category). Both are pages of the
+  one action `actionEdit()`, and each validates and saves only its own part of the `HForm` (`User` and `Password`, or
+  `Profile`). While the form is loaded, validated and saved, the definition keeps its structure
+  (`['User']['elements']['status']`, `['Password']`, `['Profile']`, the `delete` button on Account only); the
+  account fields are grouped only for the output. So handlers of `HForm::EVENT_AFTER_INIT` keep working. A module
+  adds a pill on `UserEditMenu::EVENT_INIT` with a sort order of 1000 or more. After saving, the page stays on its
+  pill instead of returning to the list. Adding a user (`/admin/user/add`) is one form without tabs, with the open
+  accordion groups Account (with the group and the password) and Profile (the fields of all categories), which leads
+  to the pills of the new user. Modules adjust it on `Registration::EVENT_AFTER_SET_FORM` as before; it is grouped
+  only for the output.
+  - `HForm` renders a sub form (`'type' => 'form'`) with `'collapsible' => true` as a group of an accordion
+    (`ActiveForm::beginCollapsibleFields()`), closed unless `'open' => true`. A hidden field has no field container
+    any more (`.mb-3.field-<id>`).
+
 - **`AdminMenu` and `AccountMenu` are section menus** (`humhub\widgets\menu\SectionMenu`: a card with
   the area's title and a vertical `.nav`), no longer `LeftNavigation` panels. Their entries are
   `.nav-link`s in `.nav-section` instead of `.list-group-item`s, and `panelTitle` is `title`.
