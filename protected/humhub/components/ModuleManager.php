@@ -530,8 +530,9 @@ class ModuleManager extends Component
             return $id;
         }
 
-        // Enabled Module
-        if (Yii::$app->hasModule($id)) {
+        // Enabled Module (a configuration file entry has no class until the module is registered)
+        $config = Yii::$app->modules[$id] ?? null;
+        if (Yii::$app->hasModule($id) && (!is_array($config) || isset($config['class']) || isset($config['__class']))) {
             return Yii::$app->getModule($id, true);
         }
 
