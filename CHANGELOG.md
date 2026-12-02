@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8828: Updating a module on the command line (`module/update`, `module/update-all`) failed if the module has settings in the configuration file
 - Fix #8794: Files in a Space's about text were accessible to users who cannot view the Space
 - Fix #8813: Closing a guide on its last step (close button, Escape key or a click outside the guide window) started the next guide or opened the dashboard instead of just ending it
 - Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces

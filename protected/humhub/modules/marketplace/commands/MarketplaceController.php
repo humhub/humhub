@@ -269,6 +269,7 @@ class MarketplaceController extends Controller
                     $this->actionUpdate($moduleId);
                     $succeeded++;
                 } catch (\Throwable $e) {
+                    Yii::error($e);
                     $this->error('Update of ' . $moduleId . ' failed: ' . $e->getMessage());
                 }
             }
