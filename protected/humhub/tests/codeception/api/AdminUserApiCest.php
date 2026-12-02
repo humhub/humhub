@@ -9,6 +9,7 @@
 namespace humhub\tests\codeception\api;
 
 use ApiTester;
+use humhub\libs\UUID;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
 use Yii;
@@ -94,6 +95,31 @@ class AdminUserApiCest
         Assert::assertSame(5, $this->ids($I)[0]);
         $I->sendGet('admin/user', ['sort' => '-status']);
         Assert::assertSame(5, $this->ids($I)[5]);
+    }
+
+    public function testShowsAndSortsTheStorageUsed(ApiTester $I)
+    {
+        $I->wantTo('see and order the users by the storage their files use');
+        $I->amLoggedInAs(1);
+
+        foreach ([3 => 5000, 2 => 100] as $userId => $size) {
+            Yii::$app->db->createCommand()->insert('file', [
+                'guid' => UUID::v4(),
+                'file_name' => 'test.txt',
+                'size' => (string)$size,
+                'total_size' => $size,
+                'created_by' => $userId,
+                'created_at' => date('Y-m-d H:i:s'),
+            ])->execute();
+        }
+
+        // Equal usage in the order of the account, in the sort's direction
+        $I->sendGet('admin/user', ['status' => 'enabled', 'sort' => '-storage']);
+        Assert::assertSame([3, 2, 8, 4, 1], $this->ids($I));
+        $I->seeResponseContainsJson(['results' => [['id' => 3, 'cells' => ['storage' => ['text' => '5.0 kB']]]]]);
+
+        $I->sendGet('admin/user', ['status' => 'enabled', 'sort' => 'storage']);
+        Assert::assertSame([1, 4, 8, 2, 3], $this->ids($I));
     }
 
     public function testFiltersBySourceForAdministrators(ApiTester $I)

@@ -14,6 +14,7 @@ use humhub\components\table\DataTable;
 use humhub\components\table\RowAction;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageUsers;
+use humhub\modules\file\libs\FileQuota;
 use humhub\modules\user\models\User;
 use humhub\modules\user\source\UserSourceCollection;
 use Yii;
@@ -21,7 +22,7 @@ use Yii;
 /**
  * The administration's user table (Administration › Users, `admin\widgets\UserTable`, rows from
  * `GET /api/v2/admin/user`): the users of {@see AdminUserList} with their name, groups and last
- * login (on request also the username, the registration and, for administrators, the source),
+ * login (on request also the username, the registration, the storage used and, for administrators, the source),
  * and the actions the viewer may take on each — those the user list's action
  * column offered before (edit, enable / disable, delete, impersonate, view profile).
  *
@@ -54,6 +55,7 @@ class UserTable extends DataTable
             new ColumnDefinition('lastLogin', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Last login'), priority: 2, sort: 'lastLogin', sortOrder: 300),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Registered'), priority: 3, sort: 'createdAt', sortOrder: 400, visible: false),
             new ColumnDefinition('username', ColumnDefinition::TYPE_TEXT, Yii::t('AdminModule.user', 'Username'), priority: 3, sortOrder: 150, visible: false),
+            new ColumnDefinition('storage', ColumnDefinition::TYPE_NUMBER, Yii::t('AdminModule.user', 'Storage used'), priority: 3, sort: 'storage', sortOrder: 450, visible: false),
         ];
 
         // The source of an account (e.g. LDAP), as the name column showed it to administrators
@@ -167,6 +169,7 @@ class UserTable extends DataTable
             'source' => [['text' => self::sourceTitle($model->user_source), 'value' => (string)$model->user_source]],
             'status' => self::statusCell((int)$model->status),
             'username' => ['text' => $model->username],
+            'storage' => ['text' => Yii::$app->formatter->asShortSize((new FileQuota($model))->getUsage(), 1)],
         ];
     }
 
