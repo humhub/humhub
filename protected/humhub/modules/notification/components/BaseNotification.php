@@ -276,6 +276,25 @@ abstract class BaseNotification extends BaseObject
     }
 
     /**
+     * The channels the core leaves out for this class, because the module serves them itself -
+     * none by default.
+     *
+     * A module that sends its own mails returns `[MailTarget::ID]`, so the user does not get the
+     * same notification twice; the other channels, also those added by modules, still deliver it.
+     * The category keeps its switch for a left-out channel on the settings page: the module reads
+     * it with {@see \humhub\modules\notification\targets\BaseTarget::isEnabled()}. The web list is
+     * not one of these channels: {@see listed()} keeps a class out of it.
+     *
+     * @return string[] the ids of the targets, e.g. `MailTarget::ID`
+     * @since 1.20
+     * @api
+     */
+    public static function excludedChannels(): array
+    {
+        return [];
+    }
+
+    /**
      * Whether the notification always goes out as a message of its own - a mail or push about it
      * alone, never collected with other notifications into one message - e.g. a news article
      * whose full text is the point of the mail. The delay, the priority and the skipping rules

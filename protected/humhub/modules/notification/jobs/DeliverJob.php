@@ -33,7 +33,7 @@ use Yii;
  *
  * - all rows when the target is gone or no longer active, or the recipient is no longer enabled;
  * - rows whose notification was seen meanwhile (`seen_at` set), whose class is gone, or for whose
- *   class the target is no longer enabled ({@see BaseTarget::isEnabled()}, also when it throws);
+ *   class the target no longer delivers ({@see BaseTarget::delivers()}, also when it throws);
  * - due rows when the target has {@see BaseTarget::$skipWhenOnline} and the recipient was active
  *   on the site within the last minute ({@see IsOnlineService::isRecentlyActive()}) - they see the
  *   web list; rows not yet due stay pending;
@@ -145,7 +145,7 @@ class DeliverJob extends ActiveJob
 
             if (!isset($enabled[$record->class])) {
                 try {
-                    $enabled[$record->class] = $target->isEnabled($record->class, $user);
+                    $enabled[$record->class] = $target->delivers($record->class, $user);
                 } catch (Throwable $e) {
                     Yii::error('Could not check the channel ' . $this->channel . ' for ' . $record->class . ': ' . $e, 'notification');
                     $enabled[$record->class] = false;
