@@ -1,5 +1,11 @@
 <template>
-    <button type="submit" :disabled="isDisabled">
+    <button
+        type="submit"
+        :disabled="isDisabled"
+        :class="{ disabled: !!waiting }"
+        :aria-disabled="waiting ? 'true' : null"
+        @click="onClick"
+    >
         <span v-if="showLoader" class="hh-loader text-center">
             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
             <span role="status" class="visually-hidden">{{ loadingText }}</span>
@@ -21,7 +27,7 @@
  *
  * The richtext editor's save plugin
  * (`protected/humhub/resources/js/richtext/core/plugins/save/plugin.js`) reacts to Ctrl+S
- * by doing exactly `editor.$.closest('form').find('[type="submit"]').trigger('click')` — a
+ * by clicking the `[type="submit"]` of `editor.$.closest('form')` (a native click) — a
  * `type="button"` button is invisible to that lookup. Any `HumHubForm` field the
  * richtext editor could appear alongside therefore needs its submit trigger to
  * carry the real attribute, not just a `@click` handler — see `CommentForm.vue`'s
@@ -49,9 +55,16 @@
  * busy → spinner swap this component ships for OTHER, non-legacy-parity consumers
  * would visibly change that button's content while a request is in flight.
  *
+ * ## Waiting (`waiting` prop)
+ *
+ * A text such as "Files are still uploading.": while it is set, the form is not sent, but the
+ * button keeps the focus and its place in the Tab order (`aria-disabled` and `.disabled`, not
+ * `disabled`). Activating it shows and announces the text in the status bar instead (WCAG 4.1.3);
+ * the click goes no further, neither to a caller's `@click` nor to the form.
+ *
  * @since 1.20
  */
-import { i18n } from '@humhub/vue';
+import { i18n, status } from '@humhub/vue';
 import { FORM_CONTEXT_KEY } from './form/formContext.js';
 
 export default {
@@ -61,6 +74,7 @@ export default {
     props: {
         disabled: { type: Boolean, default: false },
         loader: { type: Boolean, default: true },
+        waiting: { type: String, default: null },
     },
     computed: {
         formBusy() {
@@ -74,6 +88,16 @@ export default {
         },
         loadingText() {
             return i18n.t('base', 'Loading...');
+        },
+    },
+    methods: {
+        // Before the caller's own `@click` (merged after this one, which it stops)
+        onClick(event) {
+            if (this.waiting) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                status('info', this.waiting);
+            }
         },
     },
 };

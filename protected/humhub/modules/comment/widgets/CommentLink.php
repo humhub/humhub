@@ -46,6 +46,44 @@ class CommentLink extends Widget
         }
     }
 
+    /**
+     * The label of the link with the counter in the translated text, e.g. "Comment (3)": the one string
+     * `Comment ({count})` is translated, so every language places the counter as it needs.
+     *
+     * @param int $count the number of comments
+     * @return string plain text
+     * @since 1.20
+     */
+    public static function getLabel(int $count): string
+    {
+        if ($count < 1) {
+            return static::getLabelWithoutCount();
+        }
+
+        return str_replace('{count}', (string) $count, static::getLabelTemplate());
+    }
+
+    /**
+     * The label with the `{count}` placeholder, for the script that updates the link when the number changes.
+     *
+     * @since 1.20
+     */
+    public static function getLabelTemplate(): string
+    {
+        return Yii::t('CommentModule.base', 'Comment ({count})', ['count' => '{count}']);
+    }
+
+    /**
+     * The label without comments: the translated text without the counter. Translators place the counter in
+     * brackets, the Chinese ones use full-width brackets.
+     *
+     * @since 1.20
+     */
+    public static function getLabelWithoutCount(): string
+    {
+        return trim(preg_replace('/\s*[(（]\s*0\s*[)）]/u', '', Yii::t('CommentModule.base', 'Comment ({count})', ['count' => 0])));
+    }
+
     public function run()
     {
         /** @var Module $module */

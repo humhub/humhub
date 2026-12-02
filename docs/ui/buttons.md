@@ -105,7 +105,9 @@ of it. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 - **Show more in the comments** is busy with `.disabled` and `aria-disabled` while it loads, not with
   the attribute, which would take the focus away. Where it is gone afterwards, the focus goes to the
   first loaded entry ([Keyboard](keyboard.md)). "Show less" folds the loaded older ones away again
-  without a request; they grow in and shrink out (`listMotion.js` of the comment module).
+  without a request and announces it; they grow in and shrink out (`listMotion.js` of the comment
+  module). The buttons of older comments, newer comments and older replies look the same; visually
+  hidden words after the label tell them apart ("Show more (3) older Comments").
 - **Size:** the icon button is a square of the button's own height, computed from its
   `--bs-btn-*` variables, so it lines up with fields and works for `.btn-sm` too. A dropdown
   toggle keeps its padding for the caret.

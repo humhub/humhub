@@ -41,7 +41,8 @@ person or space, use the [Hover Card](hover-card.md).
 ## Accessibility
 
 - An icon button's tooltip is its accessible name (`aria-label`) and not an extra description.
-  Where the tooltip differs from the name, it is linked with `aria-describedby`.
+  Where the tooltip differs from the name, it is linked with `aria-describedby`. A control's own
+  description (a field's error or hint) stays linked next to it while the tooltip shows.
 - Escape hides the tooltip without moving focus.
 - Tooltips are never the only way to get information (they don't exist on touch).
 - Reduced motion: no fade or slide.

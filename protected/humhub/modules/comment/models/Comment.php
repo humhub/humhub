@@ -169,7 +169,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
     public function getContentName()
     {
-        return Yii::t('CommentModule.base', 'comment');
+        return Yii::t('CommentModule.base', 'Comment');
     }
 
     public function getContentDescription()

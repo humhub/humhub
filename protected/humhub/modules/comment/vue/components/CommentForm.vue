@@ -1,5 +1,5 @@
 <template>
-    <HumHubForm ref="form" model-name="Comment" :busy="busy || uploadBusy" @submit="onSubmit">
+    <HumHubForm ref="form" model-name="Comment" :busy="busy" @submit="onSubmit">
         <div ref="zone" class="comment_create content_create">
             <hr>
             <div class="richtext-create-input-group input-group" :class="{ scrollActive }">
@@ -23,6 +23,7 @@
                         :loader="false"
                         class="btn btn-accent btn-comment-submit btn-sm btn-icon-only"
                         :aria-label="sendLabel"
+                        :waiting="uploadBusy ? uploadingText : null"
                         @click="onSubmit"
                     ><i class="ti ti-send" aria-hidden="true"></i></SubmitButton>
                 </div>
@@ -66,7 +67,8 @@
  * ## Error handling
  *
  * `onSubmit()` clears the errors before every request and, on a 422, hands the response
- * to `setErrors()`, which unwraps it (see `HumHubForm.vue`). A rejected `client.post()`
+ * to `setErrors()`, which unwraps it (see `HumHubForm.vue`), and focuses the first field
+ * with an error (`focusFirstError()`), which its message describes. A rejected `client.post()`
  * resolves a `client.Response` whose JSON body is merged onto itself, so a 422's field
  * errors are read from the top-level `response.errors` (see commentApi.js's
  * `extractFieldErrors()`); anything else - a 403/404 - is logged with a status message.
@@ -80,7 +82,8 @@
  * and the editor's Ctrl+S (its `save` plugin clicks the `[type="submit"]` of the editor's
  * form, i.e. this one), each submit once. `:loader="false"` keeps its content unchanged
  * while busy; only `disabled` changes. The `busy` check at the top of `onSubmit()` guards
- * against a second submission while one is in flight.
+ * against a second submission while one is in flight. While files upload, the button waits
+ * (`SubmitButton`'s `waiting`): it stays focusable and says "Files are still uploading.".
  *
  * It is icon-only (`send`), named by its `aria-label`.
  *
@@ -155,6 +158,10 @@ export default {
         sendLabel() {
             return i18n.t('ContentModule.base', 'Submit');
         },
+        // What the send button says while files upload (FileModule.base, which CommentSection preloads)
+        uploadingText() {
+            return i18n.t('FileModule.base', 'Files are still uploading.');
+        },
         // The legacy form's upload button label - again a ContentModule.base key
         // CommentSection preloads.
         attachLabel() {
@@ -214,8 +221,8 @@ export default {
                 event.preventDefault();
             }
 
-            // One request at a time (see the "Submit button" docblock section)
-            if (this.busy) {
+            // One request at a time, and not before the files are uploaded (see the "Submit button" docblock section)
+            if (this.busy || this.uploadBusy) {
                 return;
             }
 
@@ -255,6 +262,8 @@ export default {
                 const fieldErrors = extractFieldErrors(response);
                 if (response && response.status === 422 && fieldErrors) {
                     this.$refs.form.setErrors({ errors: fieldErrors });
+                    // Once rendered, the field says its message where the focus lands
+                    this.$nextTick(() => this.$refs.form && this.$refs.form.focusFirstError());
                 } else {
                     log.error(response, true);
                 }

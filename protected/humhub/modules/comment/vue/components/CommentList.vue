@@ -8,7 +8,7 @@
             :class="{ disabled: busyPrev }"
             :aria-disabled="busyPrev ? 'true' : null"
             @click="onPrevClick()"
-        >{{ canShowLess ? showLessLabel : prevLabel }}</button>
+        ><template v-if="canShowLess">{{ showLessLabel }}</template><template v-else>{{ prevLabel }} <span class="visually-hidden">{{ prevHint }}</span></template></button>
     </div>
 
     <div
@@ -43,7 +43,7 @@
             :class="{ disabled: busyNext }"
             :aria-disabled="busyNext ? 'true' : null"
             @click="loadNext()"
-        >{{ nextLabel }}</button>
+        >{{ nextLabel }} <span class="visually-hidden">{{ nextHint }}</span></button>
     </div>
 </template>
 
@@ -108,7 +108,7 @@
  * "Root-only remaining count") instead - a prop refreshed the same way `total` already was,
  * via `adjustRootTotal()`.
  */
-import { getConfig, i18n, log } from '@humhub/vue';
+import { announce, getConfig, i18n, log } from '@humhub/vue';
 import CommentEntry from './CommentEntry.vue';
 import { fetchWindow } from './commentApi.js';
 import { getId } from './commentIdHelper.js';
@@ -194,10 +194,13 @@ export default {
         canShowLess() {
             return !this.folded && this.remainingPrev === 0 && this.foldable.length > 0;
         },
-        // One label for both directions, as in the design: the button's place above or below the list
-        // tells which
+        // One visible label for both directions, as in the design: the button's place above or below the list
+        // tells which, and hidden words after it tell a screen reader (WCAG 2.4.6)
         prevLabel() {
             return i18n.t('CommentModule.base', 'Show more ({count})', { count: this.prevHidden });
+        },
+        prevHint() {
+            return i18n.t('CommentModule.base', 'older Comments');
         },
         showLessLabel() {
             return i18n.t('base', 'Show less');
@@ -215,6 +218,9 @@ export default {
         },
         nextLabel() {
             return i18n.t('CommentModule.base', 'Show more ({count})', { count: this.remainingNext });
+        },
+        nextHint() {
+            return i18n.t('CommentModule.base', 'newer Comments');
         },
     },
     watch: {
@@ -302,12 +308,13 @@ export default {
             }
         },
         // "Show less": the added older comments shrink out; the button stays and brings them back
-        // without a request
+        // without a request. It keeps the focus, so the change is announced
         foldPrev() {
             this.folding = true;
             shrinkOut(this.$refs.feed, this.foldable.map((comment) => comment.id)).then(() => {
                 this.folded = true;
                 this.folding = false;
+                announce(i18n.t('CommentModule.base', 'Older Comments hidden'));
             });
         },
         unfoldPrev(animate = true) {

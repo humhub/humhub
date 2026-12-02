@@ -209,7 +209,15 @@ code:
   Bootstrap variables core overrides (and why). A new override is added there.
 - `docs/ui/typography.md` — the text styles (`@include hh-text-style(...)`, `$hh-text-styles` in `_mixins.scss`) and
   their CSS variables for modules; `docs/ui/colours.md` for colours.
-- `docs/ui/principles.md` and `docs/ui/keyboard.md` — accessibility rules.
+- `docs/ui/accessibility.md`, `docs/ui/principles.md` and `docs/ui/keyboard.md` — accessibility rules;
+  `docs/develop/accessibility.md` for building and checking.
+
+Accessibility is part of every new feature, not a later pass: HumHub aims for WCAG 2.2 AA, and no Level A gap may
+ship. Before a UI change counts as done, check it against the *Accessibility* section of its component page
+(`docs/ui/<component>.md`) and the rules in `docs/ui/accessibility.md`: every control and field named, groups named,
+errors shown at the field, linked with `aria-describedby` and announced when the focus does not move, keyboard and
+focus return, contrast in light, dark and high contrast, reflow at 320px. Cover the accessible behaviour in tests and
+run the axe suite (`docs/develop/accessibility.md#checking`).
 
 Rules: change looks through Bootstrap's variables (`protected/humhub/resources/scss/variables.scss`) and the
 component's own variables, not with new special-case classes. Sizes in rem, never px font sizes or line heights

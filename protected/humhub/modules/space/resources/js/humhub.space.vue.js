@@ -347,7 +347,7 @@
         );
       },
       requestSentLabel() {
-        return vue.i18n.t("SpaceModule.base", "Your request was successfully submitted to the space administrators.");
+        return vue.i18n.t("SpaceModule.base", "Your request was successfully submitted to the Space administrators.");
       },
       messageLabel() {
         return vue.i18n.t("SpaceModule.base", "Your Message");
@@ -764,13 +764,13 @@
           return {
             // The solid star Font Awesome drew: Tabler's plain `star` is an outline.
             icon: "ti ti-star-filled",
-            title: vue.i18n.t("SpaceModule.chooser", "You are following this space")
+            title: vue.i18n.t("SpaceModule.chooser", "You are following this Space")
           };
         }
         if (this.space.archived) {
           return {
             icon: "ti ti-history",
-            title: vue.i18n.t("SpaceModule.chooser", "This space is archived")
+            title: vue.i18n.t("SpaceModule.chooser", "This Space is archived")
           };
         }
         return null;
@@ -948,7 +948,7 @@
         return vue.i18n.t("SpaceModule.chooser", "Search");
       },
       searchTitle() {
-        return vue.i18n.t("SpaceModule.chooser", "Search for spaces");
+        return vue.i18n.t("SpaceModule.chooser", "Search for Spaces");
       },
       createLabel() {
         return vue.i18n.t("SpaceModule.chooser", "Create Space");
@@ -1354,22 +1354,18 @@
   const SPACE_CHANGED = "humhub:space:changed";
   const READY = "humhub:ready";
   const _sfc_main$7 = {
-    i18nCategories: ["SpaceModule.chooser"],
     props: {
       // Rendered image of the space currently shown, empty outside a space.
       initialImageHtml: { type: String, default: "" },
-      // Rendered icon of the "My spaces" state.
-      noSpaceIconHtml: { type: String, default: "" }
+      // Rendered icon of the "My Spaces" state.
+      noSpaceIconHtml: { type: String, default: "" },
+      // Label of the "My Spaces" state, translated by the widget.
+      noSpaceLabel: { type: String, default: "" }
     },
     data() {
       return {
         imageHtml: this.initialImageHtml
       };
-    },
-    computed: {
-      noSpaceLabel() {
-        return vue.i18n.t("SpaceModule.chooser", "My spaces");
-      }
     },
     mounted() {
       vue.events.on(SPACE_CHANGED, this.onSpaceChanged);
@@ -1422,7 +1418,7 @@
             /* CACHED */
           )),
           vue$1.createTextVNode(
-            " " + vue$1.toDisplayString($options.noSpaceLabel),
+            " " + vue$1.toDisplayString($props.noSpaceLabel),
             1
             /* TEXT */
           )

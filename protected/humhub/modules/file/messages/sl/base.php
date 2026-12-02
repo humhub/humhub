@@ -44,6 +44,7 @@ return [
     'Load file' => '',
     'No file was uploaded.' => '',
     'No subtitles yet.' => '',
+    'Not enough storage space for this file. You are using {used} of {quota}.' => '',
     'Now playing {fileName}' => '',
     'Pause {fileName}' => '',
     'Play {fileName}' => '',

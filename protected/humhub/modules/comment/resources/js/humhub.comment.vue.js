@@ -357,6 +357,10 @@
       sendLabel() {
         return vue.i18n.t("ContentModule.base", "Submit");
       },
+      // What the send button says while files upload (FileModule.base, which CommentSection preloads)
+      uploadingText() {
+        return vue.i18n.t("FileModule.base", "Files are still uploading.");
+      },
       // The legacy form's upload button label - again a ContentModule.base key
       // CommentSection preloads.
       attachLabel() {
@@ -413,7 +417,7 @@
         if (event) {
           event.preventDefault();
         }
-        if (this.busy) {
+        if (this.busy || this.uploadBusy) {
           return;
         }
         const isEdit = this.editCommentId !== null;
@@ -438,6 +442,7 @@
           const fieldErrors = extractFieldErrors(response);
           if (response && response.status === 422 && fieldErrors) {
             this.$refs.form.setErrors({ errors: fieldErrors });
+            this.$nextTick(() => this.$refs.form && this.$refs.form.focusFirstError());
           } else {
             vue.log.error(response, true);
           }
@@ -506,7 +511,7 @@
     return vue$1.openBlock(), vue$1.createBlock(_component_HumHubForm, {
       ref: "form",
       "model-name": "Comment",
-      busy: $data.busy || $data.uploadBusy,
+      busy: $data.busy,
       onSubmit: $options.onSubmit
     }, {
       default: vue$1.withCtx(() => [
@@ -550,6 +555,7 @@
                       loader: false,
                       class: "btn btn-accent btn-comment-submit btn-sm btn-icon-only",
                       "aria-label": $options.sendLabel,
+                      waiting: $data.uploadBusy ? $options.uploadingText : null,
                       onClick: $options.onSubmit
                     }, {
                       default: vue$1.withCtx(() => [..._cache[4] || (_cache[4] = [
@@ -566,7 +572,7 @@
                       ])]),
                       _: 1
                       /* STABLE */
-                    }, 8, ["aria-label", "onClick"])
+                    }, 8, ["aria-label", "waiting", "onClick"])
                   ],
                   512
                   /* NEED_PATCH */
@@ -819,8 +825,11 @@
       readMoreLabel() {
         return vue.i18n.t("CommentModule.base", "Read full comment...");
       },
+      // The counter is part of the translated text, so every language places it as it needs; without replies
+      // the label is the text without it (the brackets may be the full-width ones of the Chinese translations).
       replyLabel() {
-        return vue.i18n.t("CommentModule.base", "Reply");
+        const label = vue.i18n.t("CommentModule.base", "Reply ({count})", { count: this.childTotal });
+        return this.childTotal > 0 ? label : label.replace(/\s*[(（]\s*0\s*[)）]/u, "").trim();
       },
       cancelEditLabel() {
         return vue.i18n.t("CommentModule.base", "Cancel Edit");
@@ -855,6 +864,10 @@
       // the NEWEST N, see "Previous-direction pagination fix" above), above the list
       moreRepliesLabel() {
         return vue.i18n.t("CommentModule.base", "Show more ({count})", { count: this.childHidden });
+      },
+      // Hidden words after it, as CommentList's (WCAG 2.4.6)
+      moreRepliesHint() {
+        return vue.i18n.t("CommentModule.base", "older replies");
       },
       // The adapted comment shape carries real `Date`s (DB-format wire timestamps
       // parsed with the announced server timezone, see commentApi.js/
@@ -1016,6 +1029,7 @@
         shrinkOut(this.$refs.replyFeed, this.childFoldable.map((child) => child.id)).then(() => {
           this.childFolded = true;
           this.foldingReplies = false;
+          vue.announce(vue.i18n.t("CommentModule.base", "Older replies hidden"));
         });
       },
       unfoldReplies(animate = true) {
@@ -1082,22 +1096,22 @@
   const _hoisted_3$1 = ["id", "aria-labelledby"];
   const _hoisted_4$1 = { class: "flex-shrink-0 comment-header-image" };
   const _hoisted_5$1 = { class: "flex-grow-1" };
-  const _hoisted_6 = ["id"];
-  const _hoisted_7 = ["href", "data-contentcontainer-id", "data-guid"];
+  const _hoisted_6$1 = ["id"];
+  const _hoisted_7$1 = ["href", "data-contentcontainer-id", "data-guid"];
   const _hoisted_8 = ["datetime", "title"];
   const _hoisted_9 = ["title"];
   const _hoisted_10 = ["id"];
   const _hoisted_11 = { class: "wall-entry-controls" };
-  const _hoisted_12 = ["data-count"];
-  const _hoisted_13 = {
+  const _hoisted_12 = {
     key: 0,
     class: "nested-comments-root"
   };
-  const _hoisted_14 = {
+  const _hoisted_13 = {
     key: 0,
     class: "showMore"
   };
-  const _hoisted_15 = ["aria-disabled"];
+  const _hoisted_14 = ["aria-disabled"];
+  const _hoisted_15 = { class: "visually-hidden" };
   const _hoisted_16 = ["role", "aria-label", "aria-busy"];
   function _sfc_render$2(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_CommentControls = vue$1.resolveComponent("CommentControls");
@@ -1186,7 +1200,7 @@
             href: $props.comment.author.url,
             "data-contentcontainer-id": $props.comment.author.contentContainerId,
             "data-guid": $props.comment.author.guid
-          }, vue$1.toDisplayString($props.comment.author.displayName), 9, _hoisted_7),
+          }, vue$1.toDisplayString($props.comment.author.displayName), 9, _hoisted_7$1),
           vue$1.createElementVNode("small", null, [
             _cache[8] || (_cache[8] = vue$1.createTextVNode(
               " · ",
@@ -1218,7 +1232,7 @@
               /* STABLE_FRAGMENT */
             )) : vue$1.createCommentVNode("v-if", true)
           ])
-        ], 8, _hoisted_6),
+        ], 8, _hoisted_6$1),
         vue$1.createCommentVNode(" class comment_edit_content required since v1.2 "),
         vue$1.createElementVNode("div", {
           class: "content comment_edit_content",
@@ -1292,12 +1306,7 @@
               vue$1.toDisplayString($options.replyLabel),
               1
               /* TEXT */
-            ),
-            vue$1.createElementVNode("span", {
-              class: "comment-count",
-              "data-count": $data.childTotal,
-              style: vue$1.normalizeStyle($data.childTotal > 0 ? null : "display:none")
-            }, " (" + vue$1.toDisplayString($data.childTotal) + ")", 13, _hoisted_12)
+            )
           ])) : vue$1.createCommentVNode("v-if", true),
           $options.likeState && $options.likeState.canLike ? (vue$1.openBlock(), vue$1.createBlock(_component_LikeButton, {
             key: 1,
@@ -1310,21 +1319,54 @@
             context: { comment: $props.comment }
           }, null, 8, ["context"])
         ]),
-        $props.comment.replies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_13, [
+        $props.comment.replies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_12, [
           vue$1.createElementVNode(
             "div",
             {
               class: vue$1.normalizeClass(["bg-light p-2 mt-3 comment-container", { "d-none": !$data.childItems.length && !$data.replyOpen }])
             },
             [
-              $options.childHidden > 0 || $options.canShowLessReplies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_14, [
+              $options.childHidden > 0 || $options.canShowLessReplies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_13, [
                 vue$1.createElementVNode("button", {
                   ref: "moreRepliesButton",
                   type: "button",
                   class: vue$1.normalizeClass(["btn btn-more", { disabled: $data.busyReplies }]),
                   "aria-disabled": $data.busyReplies ? "true" : null,
                   onClick: _cache[3] || (_cache[3] = ($event) => $options.onMoreRepliesClick())
-                }, vue$1.toDisplayString($options.canShowLessReplies ? $options.showLessLabel : $options.moreRepliesLabel), 11, _hoisted_15)
+                }, [
+                  $options.canShowLessReplies ? (vue$1.openBlock(), vue$1.createElementBlock(
+                    vue$1.Fragment,
+                    { key: 0 },
+                    [
+                      vue$1.createTextVNode(
+                        vue$1.toDisplayString($options.showLessLabel),
+                        1
+                        /* TEXT */
+                      )
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  )) : (vue$1.openBlock(), vue$1.createElementBlock(
+                    vue$1.Fragment,
+                    { key: 1 },
+                    [
+                      vue$1.createTextVNode(
+                        vue$1.toDisplayString($options.moreRepliesLabel) + " ",
+                        1
+                        /* TEXT */
+                      ),
+                      vue$1.createElementVNode(
+                        "span",
+                        _hoisted_15,
+                        vue$1.toDisplayString($options.moreRepliesHint),
+                        1
+                        /* TEXT */
+                      )
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  ))
+                ], 10, _hoisted_14)
               ])) : vue$1.createCommentVNode("v-if", true),
               vue$1.createElementVNode("div", {
                 ref: "replyFeed",
@@ -1481,10 +1523,13 @@
       canShowLess() {
         return !this.folded && this.remainingPrev === 0 && this.foldable.length > 0;
       },
-      // One label for both directions, as in the design: the button's place above or below the list
-      // tells which
+      // One visible label for both directions, as in the design: the button's place above or below the list
+      // tells which, and hidden words after it tell a screen reader (WCAG 2.4.6)
       prevLabel() {
         return vue.i18n.t("CommentModule.base", "Show more ({count})", { count: this.prevHidden });
+      },
+      prevHint() {
+        return vue.i18n.t("CommentModule.base", "older Comments");
       },
       showLessLabel() {
         return vue.i18n.t("base", "Show less");
@@ -1502,6 +1547,9 @@
       },
       nextLabel() {
         return vue.i18n.t("CommentModule.base", "Show more ({count})", { count: this.remainingNext });
+      },
+      nextHint() {
+        return vue.i18n.t("CommentModule.base", "newer Comments");
       }
     },
     watch: {
@@ -1586,12 +1634,13 @@
         }
       },
       // "Show less": the added older comments shrink out; the button stays and brings them back
-      // without a request
+      // without a request. It keeps the focus, so the change is announced
       foldPrev() {
         this.folding = true;
         shrinkOut(this.$refs.feed, this.foldable.map((comment) => comment.id)).then(() => {
           this.folded = true;
           this.folding = false;
+          vue.announce(vue.i18n.t("CommentModule.base", "Older Comments hidden"));
         });
       },
       unfoldPrev(animate = true) {
@@ -1675,12 +1724,14 @@
     class: "showMore"
   };
   const _hoisted_2 = ["aria-disabled"];
-  const _hoisted_3 = ["id", "role", "aria-label", "aria-busy"];
-  const _hoisted_4 = {
+  const _hoisted_3 = { class: "visually-hidden" };
+  const _hoisted_4 = ["id", "role", "aria-label", "aria-busy"];
+  const _hoisted_5 = {
     key: 1,
     class: "showMore"
   };
-  const _hoisted_5 = ["aria-disabled"];
+  const _hoisted_6 = ["aria-disabled"];
+  const _hoisted_7 = { class: "visually-hidden" };
   function _sfc_render$1(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_CommentEntry = vue$1.resolveComponent("CommentEntry");
     return vue$1.openBlock(), vue$1.createElementBlock(
@@ -1695,7 +1746,40 @@
             class: vue$1.normalizeClass(["btn btn-more", { disabled: $data.busyPrev }]),
             "aria-disabled": $data.busyPrev ? "true" : null,
             onClick: _cache[0] || (_cache[0] = ($event) => $options.onPrevClick())
-          }, vue$1.toDisplayString($options.canShowLess ? $options.showLessLabel : $options.prevLabel), 11, _hoisted_2)
+          }, [
+            $options.canShowLess ? (vue$1.openBlock(), vue$1.createElementBlock(
+              vue$1.Fragment,
+              { key: 0 },
+              [
+                vue$1.createTextVNode(
+                  vue$1.toDisplayString($options.showLessLabel),
+                  1
+                  /* TEXT */
+                )
+              ],
+              64
+              /* STABLE_FRAGMENT */
+            )) : (vue$1.openBlock(), vue$1.createElementBlock(
+              vue$1.Fragment,
+              { key: 1 },
+              [
+                vue$1.createTextVNode(
+                  vue$1.toDisplayString($options.prevLabel) + " ",
+                  1
+                  /* TEXT */
+                ),
+                vue$1.createElementVNode(
+                  "span",
+                  _hoisted_3,
+                  vue$1.toDisplayString($options.prevHint),
+                  1
+                  /* TEXT */
+                )
+              ],
+              64
+              /* STABLE_FRAGMENT */
+            ))
+          ], 10, _hoisted_2)
         ])) : vue$1.createCommentVNode("v-if", true),
         vue$1.createElementVNode("div", {
           ref: "feed",
@@ -1742,8 +1826,8 @@
             128
             /* KEYED_FRAGMENT */
           ))
-        ], 42, _hoisted_3),
-        $options.remainingNext > 0 && $data.items.length > 0 ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_4, [
+        ], 42, _hoisted_4),
+        $options.remainingNext > 0 && $data.items.length > 0 ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_5, [
           _cache[4] || (_cache[4] = vue$1.createElementVNode(
             "hr",
             { class: "comment-separator" },
@@ -1757,7 +1841,20 @@
             class: vue$1.normalizeClass(["btn btn-more", { disabled: $data.busyNext }]),
             "aria-disabled": $data.busyNext ? "true" : null,
             onClick: _cache[2] || (_cache[2] = ($event) => $options.loadNext())
-          }, vue$1.toDisplayString($options.nextLabel), 11, _hoisted_5)
+          }, [
+            vue$1.createTextVNode(
+              vue$1.toDisplayString($options.nextLabel) + " ",
+              1
+              /* TEXT */
+            ),
+            vue$1.createElementVNode(
+              "span",
+              _hoisted_7,
+              vue$1.toDisplayString($options.nextHint),
+              1
+              /* TEXT */
+            )
+          ], 10, _hoisted_6)
         ])) : vue$1.createCommentVNode("v-if", true)
       ],
       64

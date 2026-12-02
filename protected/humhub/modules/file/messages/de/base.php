@@ -49,6 +49,7 @@ return [
     'Line {line}: The text must start with "WEBVTT".' => '',
     'Load file' => '',
     'No subtitles yet.' => '',
+    'Not enough storage space for this file. You are using {used} of {quota}.' => '',
     'Now playing {fileName}' => '',
     'Pause {fileName}' => '',
     'Play {fileName}' => '',
