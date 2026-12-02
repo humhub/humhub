@@ -2,6 +2,8 @@
 
 namespace tests\codeception\unit;
 
+use Codeception\Specify;
+use humhub\modules\content\helpers\StreamHelper;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\notifications\ContentCreatedNotification;
 use humhub\modules\content\widgets\richtext\RichText;
@@ -13,12 +15,11 @@ use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\services\NotificationSettingsService;
 use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\post\models\Post;
-use Yii;
-use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use humhub\modules\user\notifications\MentionedNotification;
+use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 
 class ContentCreatedTest extends HumHubDbTestCase
 {
@@ -299,7 +300,8 @@ class ContentCreatedTest extends HumHubDbTestCase
         $container = Post::findOne(['id' => 2])->content->container;
 
         $this->assertSame(2, $notification->groupCount);
-        $this->assertSame($container->getUrl(), $notification->getUrl());
+        $this->assertSame(StreamHelper::createUrl($container), $notification->getUrl());
+        $this->assertSame(StreamHelper::createUrl($container, [], true), $notification->getUrl(true));
         $this->assertEquals(
             [NotificationBlock::button('View online', $notification->getEntryUrl())],
             $notification->getRenderedBlocks(new NotificationContext(MailTarget::ID)),
@@ -337,7 +339,7 @@ class ContentCreatedTest extends HumHubDbTestCase
 
         foreach ([$second, $first] as $record) {
             $response = Yii::$app->runAction('notification/entry/index', ['id' => $record->id]);
-            $this->assertSame($container->getUrl(true), $response->headers->get('Location'));
+            $this->assertSame(StreamHelper::createUrl($container, [], true), $response->headers->get('Location'));
         }
     }
 
