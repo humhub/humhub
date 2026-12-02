@@ -258,23 +258,20 @@ $form-choice-target-size: 1.5rem !default;
         cursor: pointer;
     }
 
-    // A checkbox or radio row is `$form-choice-target-size` high (WCAG 2.5.8): its label, which takes a press too, is
-    // padded to it round its line, and the box or circle stays 20px on the middle of the first line. A switch has a
-    // layout of its own and is left out
-    .form-check:not(.form-switch) {
-        > .form-check-input {
-            margin-top: ($form-choice-target-size - $form-choice-size) * .5;
-        }
-
-        > .form-check-input ~ .form-check-label {
-            padding-block: calc((#{$form-choice-target-size} - #{$line-height-base * 1em}) * .5);
-        }
+    // A checkbox, radio or switch row is `$form-choice-target-size` high (WCAG 2.5.8): its label, which takes a press
+    // too, is padded to it round its line, and the input sits on the middle of the first line, the box or circle at
+    // 20px, a switch's track with its target (below) on the row
+    .form-check > .form-check-input ~ .form-check-label {
+        padding-block: calc((#{$form-choice-target-size} - #{$line-height-base * 1em}) * .5);
     }
 
-    // A switch row with its label is as high as a switch's target (below), so the targets of stacked switches don't
-    // overlap. A switch inside a larger target (the row of the Columns chooser) keeps that row's height
-    .form-check.form-switch:has(> .form-check-label) {
-        min-height: $form-choice-target-size;
+    .form-check:not(.form-switch) > .form-check-input {
+        margin-top: ($form-choice-target-size - $form-choice-size) * .5;
+    }
+
+    // Beside its label only: a switch inside a larger target (the row of the Columns chooser) is placed by that row
+    .form-check.form-switch:has(> .form-check-label) > .form-check-input {
+        margin-top: calc((#{$form-choice-target-size} - #{$form-check-input-width}) * .5);
     }
 
     // Bootstrap's switch (`.form-switch` > `input.form-check-input[role=switch]`), restored over the
@@ -290,7 +287,7 @@ $form-choice-target-size: 1.5rem !default;
         @include transition($form-switch-transition);
 
         // The target `$form-choice-target-size` high (WCAG 2.5.8): an invisible area above and below the track,
-        // which keeps its look. The label is beside it, not round it, so it isn't padded as a checkbox's
+        // which keeps its look; beside its label it fills the row (above)
         &::before {
             position: absolute;
             inset-block: calc((#{$form-check-input-width} - #{$form-choice-target-size}) * .5 - var(--bs-border-width));

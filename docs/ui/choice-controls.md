@@ -21,9 +21,9 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
 ## Switch
 
 - 40×22px, the knob slides from left (off) to right (on). On is accent-filled.
-- **The target is 24px high** (WCAG 2.5.8): an invisible area above and below the track. The label
-  sits beside the switch, not round it, so it isn't padded as a checkbox's is; a switch with its
-  label is a 24px row, so the targets of stacked switches don't overlap.
+- **The target is 24px high** (WCAG 2.5.8): an invisible area above and below the track. A switch
+  with its label is a 24px row as a checkbox's: the label is padded to it and the track sits on the
+  middle of the first line, its target on the row, so the targets of stacked switches don't overlap.
 - **Switch row:** the usual form on settings pages. Title, description and "Default: …" on the
   left, the switch top right. See [Settings Page](settings-page.md).
 - **A switch doesn't save by itself.** It marks its settings group as changed, and Save applies
