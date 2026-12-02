@@ -276,6 +276,25 @@ abstract class BaseNotification extends BaseObject
     }
 
     /**
+     * Whether the channel (target) with the given id delivers notifications of this class - `true`
+     * for every channel by default.
+     *
+     * A module that sends a notification through a channel itself, e.g. with mails of its own,
+     * returns `false` for that channel (`$targetId === MailTarget::ID`), so the user does not get
+     * the same notification twice. The category keeps its switch for the channel on the settings
+     * page: the module reads it with {@see \humhub\modules\notification\services\NotificationSettingsService::isCategoryEnabled()}.
+     * To keep a notification out of the web list, override {@see listed()} instead.
+     *
+     * @param string $targetId the id of the target, e.g. `MailTarget::ID`
+     * @since 1.20
+     * @api
+     */
+    public static function deliversThrough(string $targetId): bool
+    {
+        return true;
+    }
+
+    /**
      * Whether the notification always goes out as a message of its own - a mail or push about it
      * alone, never collected with other notifications into one message - e.g. a news article
      * whose full text is the point of the mail. The delay, the priority and the skipping rules

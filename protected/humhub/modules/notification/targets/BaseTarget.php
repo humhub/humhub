@@ -150,7 +150,8 @@ abstract class BaseTarget extends BaseObject
 
     /**
      * Whether notifications of this class reach the user through this channel: the target is
-     * active and the class's category is switched on for it - or is not switchable.
+     * active, the class delivers through it ({@see BaseNotification::deliversThrough()}) and the
+     * class's category is switched on for it - or is not switchable.
      *
      * Without a user, the global defaults decide.
      *
@@ -159,7 +160,7 @@ abstract class BaseTarget extends BaseObject
      */
     public function isEnabled(string $notificationClass, ?User $user = null): bool
     {
-        if (!$this->isActive($user)) {
+        if (!$this->isActive($user) || !$notificationClass::deliversThrough($this->id)) {
             return false;
         }
 
