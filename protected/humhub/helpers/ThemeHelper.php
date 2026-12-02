@@ -12,6 +12,7 @@ use Exception;
 use humhub\components\Theme;
 use humhub\modules\admin\models\forms\ThemeSettingsForm;
 use League\Flysystem\FilesystemException;
+use League\Uri\Uri;
 use RuntimeException;
 use ScssPhp\ScssPhp\Compiler;
 use ScssPhp\ScssPhp\Exception\SassException;
@@ -79,6 +80,11 @@ class ThemeHelper
     ];
 
     /**
+     * The prefix of the cache key of the CSS compiled by {@see resolveVariables()}
+     */
+    private const RESOLVED_CSS_CACHE_PREFIX = 'theme-resolved-css-';
+
+    /**
      * @var Theme[] loaded themes
      */
     protected static $_themes = null;
@@ -87,7 +93,8 @@ class ThemeHelper
      * @var string[] the CSS compiled by {@see resolveVariables()} in this process, by a hash of what it compiled.
      * Compiling takes a second or more, which a long-running process (a queue worker, a test run) would otherwise
      * pay again after every {@see \humhub\services\ActiveThemeService::flush()}, e.g. when a module is enabled,
-     * although nothing the variables come from has changed.
+     * although nothing the variables come from has changed. Across processes the cache keeps it, see
+     * {@see compileResolvedCss()}.
      */
     private static array $resolvedCss = [];
 
@@ -296,7 +303,7 @@ class ThemeHelper
 
         if (!isset(self::$resolvedCss[$key])) {
             try {
-                self::$resolvedCss[$key] = $compiler->compileString($scss)->getCss();
+                self::$resolvedCss[$key] = static::compileResolvedCss($compiler, $scss, $key);
             } catch (SassException $e) {
                 if ($customVariables !== '' || $customMaps !== '') {
                     throw $e;
@@ -314,6 +321,48 @@ class ThemeHelper
         }
 
         return $variables;
+    }
+
+    /**
+     * Compiles the SCSS of {@see resolveVariables()}, or returns what an earlier process compiled from it, unless a
+     * file it imported has changed since. The theme state is rebuilt after every flush of the module cache, e.g. on
+     * each visit of Administration → Modules, and compiling takes a second or more.
+     *
+     * @param string $key the hash of the SCSS and of the variables files of the themes
+     * @throws SassException if the SCSS doesn't compile
+     */
+    private static function compileResolvedCss(Compiler $compiler, string $scss, string $key): string
+    {
+        $cached = Yii::$app->cache->get(self::RESOLVED_CSS_CACHE_PREFIX . $key);
+        if (is_array($cached) && isset($cached['css'], $cached['files'])) {
+            $unchanged = true;
+            foreach ($cached['files'] as $file => $hash) {
+                if (!is_file($file) || md5_file($file) !== $hash) {
+                    $unchanged = false;
+                    break;
+                }
+            }
+            if ($unchanged) {
+                return $cached['css'];
+            }
+        }
+
+        $result = $compiler->compileString($scss);
+
+        // Hashes rather than modification times: a file may change twice within a second
+        $files = [];
+        foreach ($result->getIncludedFiles() as $uri) {
+            $uri = Uri::new($uri);
+            $file = DIRECTORY_SEPARATOR === '\\' ? $uri->toWindowsPath() : $uri->toUnixPath();
+            if ($file === null || !is_file($file)) {
+                // Not to be checked later, so not to be kept
+                return $result->getCss();
+            }
+            $files[$file] = md5_file($file);
+        }
+        Yii::$app->cache->set(self::RESOLVED_CSS_CACHE_PREFIX . $key, ['css' => $result->getCss(), 'files' => $files]);
+
+        return $result->getCss();
     }
 
     /**
