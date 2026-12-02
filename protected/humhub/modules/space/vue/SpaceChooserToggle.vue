@@ -12,7 +12,7 @@
 
 <script>
 /**
- * What the space menu's button shows: the current space's image, or the "My spaces" placeholder
+ * What the space menu's button shows: the current space's image, or the "My Spaces" placeholder
  * outside a space.
  *
  * Its own island rather than part of `SpaceChooser`, because the two sit in different places:
@@ -41,9 +41,9 @@ export default {
     props: {
         // Rendered image of the space currently shown, empty outside a space.
         initialImageHtml: { type: String, default: '' },
-        // Rendered icon of the "My spaces" state.
+        // Rendered icon of the "My Spaces" state.
         noSpaceIconHtml: { type: String, default: '' },
-        // Label of the "My spaces" state, translated by the widget.
+        // Label of the "My Spaces" state, translated by the widget.
         noSpaceLabel: { type: String, default: '' },
     },
     data() {

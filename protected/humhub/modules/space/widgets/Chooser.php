@@ -41,7 +41,7 @@ class Chooser extends Widget
 
     /**
      * @var string|null label of the menu's button: its accessible name, and the text shown outside a
-     * space; `null` for the translated "My spaces"
+     * space; `null` for the translated "My Spaces"
      * @since 1.20
      */
     public ?string $label = null;
@@ -71,7 +71,7 @@ class Chooser extends Widget
     }
 
     /**
-     * The button: the current space's image, or the "My spaces" placeholder. The island keeps
+     * The button: the current space's image, or the "My Spaces" placeholder. The island keeps
      * it in step with pjax navigations; what is rendered here is what a visitor sees before it
      * mounts, so the top menu never jumps.
      */
@@ -87,7 +87,7 @@ class Chooser extends Widget
             ]);
 
         $noSpaceIconHtml = Icon::get($this->icon)->asString();
-        $label = $this->label ?? Yii::t('SpaceModule.chooser', 'My spaces');
+        $label = $this->label ?? Yii::t('SpaceModule.chooser', 'My Spaces');
 
         return Html::a(
             VueComponent::widget([

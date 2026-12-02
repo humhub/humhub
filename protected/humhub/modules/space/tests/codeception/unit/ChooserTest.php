@@ -13,7 +13,7 @@ class ChooserTest extends HumHubDbTestCase
 
         $html = Chooser::widget();
 
-        $this->assertStringContainsString('aria-label="My spaces"', $html);
+        $this->assertStringContainsString('aria-label="My Spaces"', $html);
         $this->assertStringContainsString('ti-circle-dot', $html);
     }
 
@@ -25,7 +25,7 @@ class ChooserTest extends HumHubDbTestCase
 
         $this->assertStringContainsString('aria-label="My &lt;communities&gt;"', $html);
         $this->assertStringContainsString('<br>My &lt;communities&gt;</div>', $html);
-        $this->assertStringNotContainsString('My spaces', $html);
+        $this->assertStringNotContainsString('My Spaces', $html);
         $this->assertStringContainsString('ti-rocket', $html);
         $this->assertStringNotContainsString('ti-circle-dot', $html);
     }

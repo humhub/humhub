@@ -215,6 +215,7 @@ HumHub Changelog
 - Fix #8788: A user mentioned in a new content gets the mention notification only, not also the "created" one
 - Fix #8789: Grouped "new entries" notifications link to the stream of the space or profile and no longer preview only the last entry
 - Fix #8790: The toast after changing the username or e-mail address no longer shows a literal `<br />` and has corrected wording
+- Fix #8792: Notification wording ("commented on", capitalized Post, Comment, Space); the Comment and Reply links are one translated text with the counter
 - Fix #8816: Notification lists no longer show content previews and Space badges for content the user can no longer view
 - Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
 - Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
