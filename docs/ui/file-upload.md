@@ -49,7 +49,8 @@ submits references to them.
 
 ## Accessibility
 
-- A real `<input type="file">` behind a real button, labelled "Choose files".
+- A real `<input type="file">` inside the upload button, a `span role="button"` (a `<button>` can't hold the input): in
+  the Tab order, Enter and Space open the file picker, named by its label or its tooltip ("Upload files").
 - Each row's remove button is labelled "Remove quarterly-report.pdf".
 - The field's own messages (the maximum count, the form's errors) describe the upload button
   (`aria-describedby`); after a failed submit the focus moves to it. The maximum is also announced.
