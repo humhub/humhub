@@ -12,6 +12,8 @@ use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\Client;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\Module;
+use humhub\modules\user\models\Group;
+use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use yii\base\Exception;
 use yii\base\InvalidArgumentException;
@@ -63,6 +65,70 @@ class GrantService
         return $grant;
     }
 
+    /**
+     * The grant a new authorization of an admin client continues: the user's newest usable grant for it. A user
+     * authorizes such a client once, every later sign-in adds its tokens to that grant. The app gets a grant per
+     * device, so there is none for it.
+     */
+    public function findReusableGrant(User $user, Client $client): ?Grant
+    {
+        if ($client->type !== Client::TYPE_ADMIN) {
+            return null;
+        }
+
+        $grant = Grant::find()
+            ->where(['user_id' => $user->id, 'client_id' => $client->id, 'type' => Grant::TYPE_OAUTH])
+            ->andWhere(['or', ['expires_at' => null], ['>=', 'expires_at', time()]])
+            ->orderBy(['id' => SORT_DESC])
+            ->one();
+
+        return $grant !== null && $this->isUsable($grant) ? $grant : null;
+    }
+
+    /**
+     * Whether the grant holds every scope right now.
+     *
+     * @param string[] $scopeIds
+     */
+    public function holdsScopes(Grant $grant, array $scopeIds): bool
+    {
+        return array_diff($scopeIds, $this->getEffectiveScopes($grant)) === [];
+    }
+
+    /**
+     * Adds the scopes the user approved to the grant.
+     *
+     * @param string[] $scopeIds
+     */
+    public function addScopes(Grant $grant, array $scopeIds): void
+    {
+        if (array_diff($scopeIds, $grant->getScopeIds()) !== []) {
+            $grant->setScopeIds(array_merge($grant->getScopeIds(), $scopeIds));
+            $grant->updateAttributes(['scopes']);
+        }
+    }
+
+    /**
+     * Whether the user may use the client: one restricted to groups serves their members only, the members of their
+     * subgroups included (as `Group::getAllGroupUsers()`). A group deleted since counts as nobody, so a restriction
+     * never lapses by itself.
+     */
+    public function isClientAvailableTo(Client $client, User $user): bool
+    {
+        $groupIds = $client->getGroupIds();
+        if ($groupIds === null) {
+            return true;
+        }
+
+        return $groupIds !== [] && GroupUser::find()
+            ->where(['user_id' => $user->id])
+            ->andWhere(['or',
+                ['group_id' => $groupIds],
+                ['group_id' => Group::find()->select('id')->where(['parent_group_id' => $groupIds])],
+            ])
+            ->exists();
+    }
+
     public function isClientTypeAllowed(Client $client): bool
     {
         return match ($client->type) {
@@ -95,7 +161,8 @@ class GrantService
         }
 
         $client = $grant->client;
-        return $client !== null && $client->is_active && $this->isClientTypeAllowed($client);
+        return $client !== null && $client->is_active && $this->isClientTypeAllowed($client)
+            && $this->isClientAvailableTo($client, $user);
     }
 
     /**

@@ -26,6 +26,8 @@ class InvisibleUserCest
         $I->amGoingTo('make Sara Tester invisible');
         $I->amOnRoute(['/admin/user/edit', 'id' => 3]);
         $I->waitForText($userName);
+        $I->click(['xpath' => "//label[normalize-space(.)='Access & Visibility']"]);
+        $I->waitForElementVisible('select#usereditform-visibility');
         $I->selectOption('select#usereditform-visibility', 'Invisible');
         $I->click('Save');
         $I->seeSuccess();
@@ -100,7 +102,9 @@ class InvisibleUserCest
         $I->amGoingTo('make user visible only for registered users');
         $I->amAdmin();
         $I->amOnRoute(['/admin/user/edit', 'id' => 2]);
-        $I->waitForText('Visibility');
+        $I->waitForText('Access & Visibility');
+        $I->click(['xpath' => "//label[normalize-space(.)='Access & Visibility']"]);
+        $I->waitForElementVisible('#usereditform-visibility');
         $I->selectOption('#usereditform-visibility', User::VISIBILITY_HIDDEN);
         $I->click('Save');
         $I->seeSuccess();

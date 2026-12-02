@@ -19,6 +19,8 @@ use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\file\components\StorageManager;
 use humhub\modules\file\components\StorageManagerInterface;
 use humhub\modules\file\libs\Metadata;
+use humhub\modules\space\models\Space;
+use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\helpers\UserHelper;
 use humhub\modules\user\models\User;
 use Throwable;
@@ -48,6 +50,7 @@ use yii\web\UploadedFile;
  * @property string $title
  * @property string $mime_type
  * @property string $size
+ * @property int $total_size the bytes of the content and all variants in the storage (since 1.20, see {@see self::refreshTotalSize()})
  * @property-read Metadata $metadata since 1.15. Note, $metadata is still experimental. Expect changes in v1.16 (ToDo).
  *      This property is read-only in the sense that no new instance be assigned to the model.
  *      Edit data always by working on the object itself.
@@ -301,6 +304,16 @@ class File extends ActiveRecord implements ViewableInterface
             return $object->content->canView($user);
         }
 
+        // Files embedded in the Space about text
+        if ($object instanceof Space) {
+            $user = UserHelper::getUserByParam($user);
+            if ($user === null) {
+                return AuthHelper::isGuestAccessEnabled() && $object->visibility == Space::VISIBILITY_ALL;
+            }
+
+            return $object->visibility != Space::VISIBILITY_NONE || $object->canAccessPrivateContent($user);
+        }
+
         return true;
     }
 
@@ -532,6 +545,35 @@ class File extends ActiveRecord implements ViewableInterface
         $this->beforeNewStoredFile($skipHistoryEntry);
         $this->getStore()->setContent($content);
         $this->afterNewStoredFile();
+    }
+
+    /**
+     * Updates [[total_size]] from the storage: the content and all variants (versions, previews, subtitles …).
+     *
+     * Called by the storage manager after each change. A failing listing leaves the value unchanged.
+     *
+     * @since 1.20
+     */
+    public function refreshTotalSize(): void
+    {
+        if ($this->isNewRecord) {
+            return;
+        }
+
+        try {
+            $store = $this->getStore();
+            $size = $store->has() ? $store->fileSize() : 0;
+            foreach ($store->listVariants() as $variant) {
+                $size += $variant['size'];
+            }
+        } catch (Throwable $e) {
+            Yii::warning('Could not determine the size of file ' . $this->id . ': ' . $e->getMessage(), 'file');
+            return;
+        }
+
+        if ((int)$this->total_size !== $size) {
+            $this->updateAttributes(['total_size' => $size]);
+        }
     }
 
     /**

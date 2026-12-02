@@ -37,6 +37,12 @@ use humhub\modules\user\serializers\UserSerializer;
  * {@see \humhub\modules\notification\jobs\DispatchJob}), so a client can dedupe an arriving live
  * event against an already listed entry.
  *
+ * ## Access
+ *
+ * A notification stays listed when the reader loses access to its content
+ * ({@see BaseNotification::isViewableByRecipient()}). Its `html` is then the sentence without
+ * content ({@see BaseNotification::asRedactedHtml()}) and `space` is `null`.
+ *
  * ## Caller context
  *
  * Unlike a comment payload, a notification IS the reader's own record: `isNew` (the unread
@@ -63,11 +69,12 @@ class NotificationSerializer
     public static function notification(BaseNotification $notification): array
     {
         $record = $notification->record;
-        $space = $notification->getSpace();
+        $isViewable = $notification->isViewableByRecipient();
+        $space = $isViewable ? $notification->getSpace() : null;
 
         return [
             'id' => (int)$record->id,
-            'html' => $notification->asWeb(),
+            'html' => $isViewable ? $notification->asWeb() : $notification->asRedactedHtml(),
             // The `/notification/entry` redirect, which marks the group seen. Absolute like
             // every other URL of the API, so a token client can follow it too.
             'url' => $notification->getEntryUrl(),

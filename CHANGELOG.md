@@ -3,6 +3,11 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
+- Enh #8822: Editing a user in the administration has the pills Account and Profile with accordion groups instead of tabs; adding a user is one form
+- Enh #8817: OAuth userinfo endpoint `/oauth/userinfo` with the scopes `profile` and `email` for single sign-on clients (claims named as in OpenID Connect)
+- Enh #8817: OAuth clients of administrators ask for the consent once: a user holds one grant per client, later sign-ins of confidential clients continue it without the consent page and the sudo mode; the notification is sent for a new grant only
+- Enh #8817: OAuth clients of administrators can be restricted to the members of groups
 - Enh #8815: `php yii cache/warm` publishes the assets of the core and the enabled modules and builds the theme CSS in advance, e.g. after a deployment
 - Enh #8814: Removed the unused asset bundles `Html5shivAsset` and `CaretjsAsset`
 - Enh #8806: The search finds posts and comments by the subtitles of their videos and audio files and by the recognized text of images and PDFs (`recognized-text.txt`)
@@ -209,11 +214,24 @@ HumHub Changelog
 - Fix #8789: Grouped "new entries" notifications link to the stream of the space or profile and no longer preview only the last entry
 - Fix #8790: The toast after changing the username or e-mail address no longer shows a literal `<br />` and has corrected wording
 - Fix #8792: Notification wording ("commented on", capitalized Post, Comment, Space); the Comment link is one translated text "Comment ({count})"
+- Fix #8816: Notification lists no longer show content previews and Space badges for content the user can no longer view
+- Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8794: Files in a Space's about text were accessible to users who cannot view the Space
+- Fix #8813: Closing a guide on its last step (close button, Escape key or a click outside the guide window) started the next guide or opened the dashboard instead of just ending it
 - Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
 - Fix #8799: Deleting a file version (e.g. in the Files module) deleted the file's content and all its other versions
+- Fix #8808: File links in emails only use the recipient's permissions while the account is enabled
+- Fix #8807: File download returned HTTP 500 instead of 400 for array `guid` or `token` parameters
+- Fix #8809: Cached search results could show content the user could no longer access
+- Fix #8818: Pages of a Space without a description (e.g. created by a console command) failed with HTTP 500
+- Fix #8820: The per-container name and description of a module (`getContentContainerName()`, `getContentContainerDescription()`) were not HTML-encoded in the module lists of Spaces and profiles, and the module name was not encoded in the tooltip of disabled picker entries (e.g. the target Space picker when moving content)
+- Fix #8810: The user picker search now applies the same visibility rules as the mention search
+- Fix #8819: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
+- Fix #8811: Space member and invite searches respect user visibility and "Hide Members"; Member search requires login
+- Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
 
 1.19.5 (November 25, 2026)
 --------------------------

@@ -21,6 +21,7 @@ use humhub\modules\admin\models\UserSearch;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\admin\permissions\ManageUsers;
+use humhub\modules\admin\widgets\UserEditMenu;
 use humhub\modules\user\models\forms\Invite as InviteForm;
 use humhub\modules\user\models\forms\Registration;
 use humhub\modules\user\models\Invite;
@@ -33,6 +34,7 @@ use Yii;
 use yii\base\Exception;
 use yii\db\Query;
 use yii\web\HttpException;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 /**
@@ -131,7 +133,10 @@ class UserController extends Controller
     }
 
     /**
-     * Edits a user
+     * Edits a user, on the pills of the card ([[UserEditMenu]]): the account and, with `?tab=profile`, the profile
+     *
+     * One action for both, so what guards or adjusts this action (e.g. via [[HForm::EVENT_AFTER_INIT]]) covers each.
+     *
      * @return string
      * @throws HttpException
      */
@@ -146,6 +151,8 @@ class UserController extends Controller
         // A ManageUsers/ManageGroups holder must never be able to edit a System
         // Administrator's account (e.g. take it over by changing its e-mail).
         $this->checkUserAccess($user);
+
+        $tab = Yii::$app->request->get('tab', UserEditMenu::TAB_ACCOUNT);
 
         $user->initGroupSelection();
 
@@ -170,7 +177,6 @@ class UserController extends Controller
         // Add User Form
         $definition['elements']['User'] = [
             'type' => 'form',
-            'title' => Yii::t('AdminModule.user', 'Account'),
             'elements' => [
                 'id' => [
                     'type' => 'text',
@@ -223,6 +229,7 @@ class UserController extends Controller
             $definition['elements']['Password'] = [
                 'type' => 'form',
                 'title' => Yii::t('AdminModule.user', 'Password'),
+                'collapsible' => true,
                 'elements' => [
                     'newPassword' => [
                         'type' => 'password',
@@ -245,8 +252,17 @@ class UserController extends Controller
             ];
         }
 
-        // Add Profile Form
-        $definition['elements']['Profile'] = array_merge(['type' => 'form'], $profile->getFormDefinition());
+        // Add Profile Form: the categories that have fields, each a group of the accordion
+        $categories = array_filter(
+            $profile->getFormDefinition()['elements'],
+            fn($category) => !empty($category['elements']),
+        );
+        if ($categories !== []) {
+            $definition['elements']['Profile'] = [
+                'type' => 'form',
+                'elements' => array_map(fn($category) => $category + ['collapsible' => true], $categories),
+            ];
+        }
 
         // Get Form Definition
         $definition['buttons'] = [
@@ -273,8 +289,26 @@ class UserController extends Controller
             $form->models['Password'] = $password;
         }
 
+        // The definition as modules left it (HForm::EVENT_AFTER_INIT) decides on the pills
+        $showProfile = isset($form->definition['elements']['Profile']);
+        if ($tab === UserEditMenu::TAB_PROFILE && $showProfile) {
+            unset($form->definition['elements']['User'], $form->definition['elements']['Password']);
+            unset($form->definition['buttons']['delete']);
+        } elseif ($tab === UserEditMenu::TAB_ACCOUNT) {
+            unset($form->definition['elements']['Profile']);
+        } else {
+            throw new NotFoundHttpException();
+        }
+        // Only the parts on this pill are validated and saved, so e.g. an empty required profile field
+        // does not block saving the account
+        foreach (array_keys($form->models) as $part) {
+            if (!isset($form->definition['elements'][$part])) {
+                unset($form->models[$part]);
+            }
+        }
+
         if ($form->submitted('save') && $form->validate()) {
-            if ($user->canEditPassword()) {
+            if (isset($form->models['Password'])) {
                 if (!empty($password->newPassword)) {
                     $password->setPassword($password->newPassword);
                 } elseif ($user->canEditAdminFields()) {
@@ -284,8 +318,12 @@ class UserController extends Controller
                 $user->setMustChangePassword($password->mustChangePassword);
             }
             if ($form->save()) {
+                if ($tab === UserEditMenu::TAB_PROFILE) {
+                    // As the user's own profile page does, e.g. for the virtual profile fields
+                    User::findOne(['id' => $user->id])->save();
+                }
                 $this->view->saved();
-                return $this->redirect(['/admin/user']);
+                return $this->redirect(Yii::$app->request->getUrl());
             }
         }
 
@@ -293,10 +331,108 @@ class UserController extends Controller
             return $this->redirect(['delete', 'id' => $user->id]);
         }
 
+        if ($tab === UserEditMenu::TAB_ACCOUNT) {
+            $this->groupAccountFields($form);
+        } elseif (!$profile->hasErrors()) {
+            // The first profile category starts open, or the ones with an error (see FormFieldsCollapsible)
+            $first = array_key_first($form->definition['elements']['Profile']['elements']);
+            $form->definition['elements']['Profile']['elements'][$first]['open'] = true;
+        }
+
         return $this->render('edit', [
             'hForm' => $form,
             'user' => $user,
+            'tabs' => new UserEditMenu(['user' => $user, 'showProfile' => $showProfile]),
         ]);
+    }
+
+    /**
+     * Shows the fields of the pill "Account" as the groups of an accordion: "General" (open at first), "Access &
+     * Visibility" (groups, status, visibility) and "Password"
+     *
+     * Only for the output: while the form is loaded, validated and saved, the definition keeps the structure modules
+     * adjust on [[HForm::EVENT_AFTER_INIT]] (e.g. `['User']['elements']['status']`).
+     */
+    private function groupAccountFields(HForm $form): void
+    {
+        $elements = &$form->definition['elements'];
+        if (!isset($elements['User'])) {
+            return;
+        }
+
+        $fields = $elements['User']['elements'];
+        $access = array_intersect_key($fields, array_flip(['groupSelection', 'status', 'visibility']));
+        if (array_filter($access, fn($field) => $field['isVisible'] ?? true) === []) {
+            $access = [];
+        }
+
+        $groups = [
+            'general' => [
+                'type' => 'form',
+                'title' => Yii::t('AdminModule.user', 'General'),
+                'collapsible' => true,
+                'open' => true,
+                'elements' => array_diff_key($fields, $access),
+            ],
+        ];
+        if ($access !== []) {
+            $groups['access'] = [
+                'type' => 'form',
+                'title' => Yii::t('AdminModule.user', 'Access & Visibility'),
+                'collapsible' => true,
+                'elements' => $access,
+            ];
+        }
+        // Inside `User`, so the groups join into one accordion; the fields keep their model
+        if (isset($elements['Password'], $form->models['Password'])) {
+            $groups['Password'] = $elements['Password'];
+        }
+        unset($elements['Password']);
+
+        $elements['User']['elements'] = $groups;
+    }
+
+    /**
+     * Shows the form of a new user as two groups of an accordion, both open: "Account" (with the group and the
+     * password) and "Profile" (the fields of all profile categories)
+     *
+     * Only for the output, as [[groupAccountFields()]]: modules adjust the definition on
+     * [[Registration::EVENT_AFTER_SET_FORM]] in the structure of the registration.
+     */
+    private function groupNewUserFields(Registration $form): void
+    {
+        $elements = &$form->definition['elements'];
+        if (!isset($elements['User'])) {
+            return;
+        }
+
+        // Inside `User`, so the fields keep their model
+        foreach (['GroupUser', 'Password'] as $part) {
+            if (isset($elements[$part])) {
+                $elements['User']['elements'][$part] = $elements[$part];
+                unset($elements[$part]);
+            }
+        }
+        $elements['User']['collapsible'] = true;
+        $elements['User']['open'] = true;
+
+        if (isset($elements['Profile'])) {
+            $fields = [];
+            foreach ($elements['Profile']['elements'] ?? [] as $name => $element) {
+                if (($element['type'] ?? null) === 'form') {
+                    $fields += $element['elements'] ?? [];
+                } else {
+                    $fields[$name] = $element;
+                }
+            }
+            $elements['Profile'] = [
+                'type' => 'form',
+                'title' => Yii::t('AdminModule.user', 'Profile'),
+                'collapsible' => true,
+                'open' => true,
+                'elements' => $fields,
+            ];
+        }
     }
 
     public function actionAdd()
@@ -309,6 +445,7 @@ class UserController extends Controller
             return $this->redirect(['edit', 'id' => $registration->getUser()->id]);
         }
 
+        $this->groupNewUserFields($registration);
         $invite = new InviteForm(['target' => LinkRegistrationService::TARGET_ADMIN]);
 
         return $this->render('add', [

@@ -75,6 +75,36 @@ class ThemeHelperTest extends HumHubDbTestCase
     }
 
     /**
+     * The compiled variables are kept for the process, but not past a change of the variables file of the theme
+     */
+    public function testGetAllVariablesFollowsAChangedVariablesFile()
+    {
+        $theme = $this->createTheme('ChangedVariables');
+        $this->assertEquals('#ededed', ThemeHelper::getAllVariables($theme, false)['hh-page-bg']);
+
+        file_put_contents($theme->getBasePath() . '/scss/variables.scss', '$body-bg: #000;', FILE_APPEND);
+        $this->assertEquals('#000000', ThemeHelper::getAllVariables($theme, false)['hh-page-bg']);
+    }
+
+    /**
+     * The compiled variables are kept for the process, but not past a change of the Custom SCSS
+     */
+    public function testGetAllVariablesFollowsAChangedCustomScss()
+    {
+        $theme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
+
+        try {
+            Yii::$app->settings->set('themeCustomScss', '$body-bg: #fff;');
+            $this->assertEquals('#ededed', ThemeHelper::getAllVariables($theme)['hh-page-bg']);
+
+            Yii::$app->settings->set('themeCustomScss', '$body-bg: #000;');
+            $this->assertEquals('#000000', ThemeHelper::getAllVariables($theme)['hh-page-bg']);
+        } finally {
+            Yii::$app->settings->delete('themeCustomScss');
+        }
+    }
+
+    /**
      * A theme colour as text is its `--hh-{color}-fg`, in the utilities, the components and the high contrast tokens
      */
     public function testBuildCssWiresTheThemeColorsAsText()

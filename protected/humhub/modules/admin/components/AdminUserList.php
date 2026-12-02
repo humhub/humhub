@@ -14,10 +14,12 @@ use humhub\components\listing\filters\SearchFilter;
 use humhub\components\listing\ListBuilder;
 use humhub\components\listing\ListContext;
 use humhub\components\listing\QueryListBuilder;
+use humhub\modules\file\libs\FileQuota;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use humhub\modules\user\source\UserSourceCollection;
 use Yii;
+use yii\db\Expression;
 use yii\db\Query;
 
 /**
@@ -25,8 +27,9 @@ use yii\db\Query;
  * every account, whatever its visibility, narrowed by a search (`q`: name, e-mail, username or
  * exact id), the `status` (enabled, deactivated or deleted; without, the enabled and
  * deactivated accounts), a `group` and, for System Administrators, a `source`, in the
- * order of a column (`sort`: `name`, `email`, `lastLogin`, `createdAt`, `source`, `status`, each also descending
- * with a leading `-`; without, the newest account first).
+ * order of a column (`sort`: `name`, `email`, `lastLogin`, `createdAt`, `source`, `status`, `storage` (the bytes of
+ * the files a user created, see {@see FileQuota::getUsage()}), each also descending with a leading `-`; without, the
+ * newest account first).
  *
  * A module restricting the users an administrator sees (e.g. to the groups they manage) narrows
  * the list on {@see self::EVENT_BUILD}.
@@ -55,6 +58,7 @@ class AdminUserList extends FilterableList
         'createdAt' => ['user.created_at'],
         'source' => ['user.user_source'],
         'status' => ['user.status'],
+        'storage' => null,
     ];
 
     /**
@@ -153,7 +157,10 @@ class AdminUserList extends FilterableList
         }
 
         $descending = $sort !== null && str_starts_with($sort, '-');
-        $columns = self::SORT_COLUMNS[ltrim((string)$sort, '-')] ?? null;
+        $key = ltrim((string)$sort, '-');
+        $columns = $key === 'storage'
+            ? [new Expression('(SELECT COALESCE(SUM([[f.total_size]]), 0) FROM {{%file}} [[f]] WHERE [[f.created_by]] = [[user.id]])')]
+            : self::SORT_COLUMNS[$key] ?? null;
 
         if ($columns === null) {
             $builder->query()->orderBy(['user.id' => SORT_DESC]);

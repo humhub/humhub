@@ -7,7 +7,7 @@ return [
   '<strong>About</strong> your membership' => '<strong> Informazioni </strong> sulla tua iscrizione',
   '<strong>Confirm</strong> image deletion' => '<strong>Conferma</strong> l\'eliminazione dell\'immagine',
   '<strong>Invite</strong> members' => '<strong>Invita</strong> membri',
-  '<strong>Leave</strong> Space' => '',
+  '<strong>Leave</strong> Space' => '<strong>Lascia</strong> lo Spazio',
   '<strong>New</strong> Spaces' => '<strong>Nuovi</strong> spazi',
   '<strong>New</strong> member request' => '<strong>Nuova</strong> richiesta membro',
   '<strong>Request</strong> Membership' => '<strong>Richiesta</strong> di partecipazione per lo spazio',

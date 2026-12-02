@@ -202,8 +202,17 @@ class HForm extends \yii\base\Component
         return $output;
     }
 
+    /**
+     * Starts a sub form: a `fieldset` with its title as `legend`, or with `'collapsible' => true` a group of an
+     * accordion ([[ActiveForm::beginCollapsibleFields()]]), closed unless `'open' => true`. Consecutive collapsible
+     * sub forms make one accordion.
+     */
     public function renderForm($element)
     {
+        if ($this->isCollapsible($element)) {
+            return $this->form->beginCollapsibleFields(Html::encode($element['title']), empty($element['open']));
+        }
+
         $output = Html::beginTag('fieldset', ['class' => $element['class'] ?? '']);
 
         if (isset($element['title'])) {
@@ -215,7 +224,16 @@ class HForm extends \yii\base\Component
 
     public function renderFormEnd($element)
     {
+        if ($this->isCollapsible($element)) {
+            return $this->form->endCollapsibleFields();
+        }
+
         return Html::endTag('fieldset');
+    }
+
+    private function isCollapsible(array $element): bool
+    {
+        return !empty($element['collapsible']) && isset($element['title']) && $this->form instanceof ActiveForm;
     }
 
     public function renderButtons($buttons)
@@ -305,7 +323,10 @@ class HForm extends \yii\base\Component
                         $field = $this->form->field($model, $name)->textarea($options);
                         break;
                     case 'hidden':
-                        $field = $this->form->field($model, $name)->hiddenInput($options);
+                        // Without the field's container, which would add a row's spacing to the form
+                        $field = $this->form
+                            ->field($model, $name, ['options' => ['tag' => false], 'template' => "{input}\n{error}"])
+                            ->hiddenInput($options);
                         $definition['label'] = false;
                         break;
                     case 'password':

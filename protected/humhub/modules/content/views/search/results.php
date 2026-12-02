@@ -7,8 +7,9 @@
 
 /* @var $results string|null */
 /* @var $totalCount int */
+/* @var $isLast bool */
 ?>
-<?php if ($results === '') : ?>
+<?php if ($results === '' && $isLast) : ?>
     <div class="row cards" aria-live="polite" aria-atomic="false">
         <div class="col-lg-12">
             <div class="card content-card">

@@ -41,6 +41,7 @@ class MembershipController extends ContentContainerController
     {
         return [
             ['permission' => [InviteUsers::class], 'actions' => ['invite', 'search-invite']],
+            [ContentContainerControllerAccess::RULE_LOGGED_IN_ONLY => ['search']],
             [ContentContainerControllerAccess::RULE_USER_GROUP_ONLY => [Space::USERGROUP_MEMBER],
                 'actions' => [
                     'revoke-notifications',
@@ -61,18 +62,20 @@ class MembershipController extends ContentContainerController
         Yii::$app->response->format = 'json';
 
         $space = $this->getSpace();
-        $visibility = (int)$space->visibility;
-        if ($visibility === Space::VISIBILITY_NONE && !$space->isMember()
-            || ($visibility === Space::VISIBILITY_REGISTERED_ONLY && Yii::$app->user->isGuest)
-        ) {
+        if ((int)$space->visibility === Space::VISIBILITY_NONE && !$space->isMember()) {
             throw new HttpException(404, Yii::t(
                 'SpaceModule.base',
                 'This action is only available for workspace members!',
             ));
         }
 
+        // Members can always search each other, e.g. to notify them about new content
+        if (!$space->isMember() && !$space->canViewMembers()) {
+            throw new HttpException(403);
+        }
+
         return UserPicker::filter([
-            'query' => $space->getMembershipUser(),
+            'query' => $space->getMembershipUser()->visible(),
             'keyword' => Yii::$app->request->get('keyword'),
             'fillUser' => true,
             'disabledText' => Yii::t(
@@ -111,7 +114,7 @@ class MembershipController extends ContentContainerController
         $space = $this->getSpace();
 
         return $this->asJson(UserPicker::filter([
-            'query' => $space->getNonMembershipUser(),
+            'query' => $space->getNonMembershipUser()->visible(),
             'keyword' => Yii::$app->request->get('keyword'),
             'fillUser' => true,
             'disabledText' => Yii::t(

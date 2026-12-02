@@ -150,17 +150,21 @@ class StorageManager extends Component implements StorageManagerInterface
         } catch (\Exception $ex) {
             Yii::error("Could  not write: " . $ex->getMessage());
         }
+
+        $this->file->refreshTotalSize();
     }
 
     public function setByPath(string $path, ?string $variant = null): void
     {
         $this->fs->writeStream($this->get($variant), fopen($path, 'r'), $this->filesystemOptions);
+        $this->file->refreshTotalSize();
     }
 
     public function delete($variant = null, array $except = []): void
     {
         if ($variant !== null) {
             $this->fs->delete($this->get($variant));
+            $this->file->refreshTotalSize();
 
             return;
         }
@@ -175,8 +179,11 @@ class StorageManager extends Component implements StorageManagerInterface
             $this->fs->delete($file);
         }
 
+        // Without exceptions, the record is being deleted
         if (empty($except)) {
             $this->fs->deleteDirectory($this->getPath());
+        } else {
+            $this->file->refreshTotalSize();
         }
     }
 

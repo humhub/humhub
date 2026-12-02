@@ -447,3 +447,10 @@ Breaking changes, new APIs and deprecations of the 1.19 release cycle.
   markup is shown as text or encoded twice. Themes overriding `widgets/views/topNavigation.php`,
   `widgets/views/footerNavigation*.php` or `user/widgets/views/peopleHeadingButtonsTemplate.php`
   should apply the same encoding.
+- **Since 1.19.6, `ContentContainerModule::getContentContainerName()` and `getContentContainerDescription()`
+  must return plain text, not HTML**: the module lists of Spaces and profiles
+  (`content/widgets/views/container-module.php`, `space/views/create/module-entry.php`) now apply
+  `Html::encode()` to them, as they can contain user input (e.g. a name configured by a Space
+  administrator). A module that encodes the value itself (`Html::encode(...)`) would now show it
+  encoded twice, and one that returns markup (e.g. an icon or `<strong>`) would show it as text:
+  return the raw text and let the core encode it.

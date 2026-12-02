@@ -14,6 +14,7 @@ use humhub\modules\notification\models\Notification;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\notifications\GrantCreatedNotification;
 use humhub\modules\oauth\Module;
+use humhub\modules\oauth\services\GrantService;
 use humhub\modules\oauth\tests\codeception\_support\OAuthTestHelper;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
@@ -330,5 +331,123 @@ class AuthorizeCest
         $I->amOnRoute('/oauth/authorize/index', $this->params('agent', 'content:read', 'http://127.0.0.1/callback'));
         $I->click('Deny');
         Assert::assertSame(0, $this->notificationCount());
+    }
+
+    private function agentParams(string $scope = 'content:read'): array
+    {
+        return $this->params('agent', $scope, 'http://127.0.0.1/callback');
+    }
+
+    public function testAConfidentialClientAsksForTheConsentOnce(FunctionalTester $I)
+    {
+        Notification::deleteAll(['class' => GrantCreatedNotification::class]);
+        $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        $I->see('Research Agent');
+        $I->stopFollowingRedirects();
+        $I->click('Allow');
+        Assert::assertStringContainsString('code=', $this->location());
+
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        $I->seeResponseCodeIsRedirection();
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+        Assert::assertStringContainsString('code=', $this->location());
+        Assert::assertSame(1, (int)Grant::find()->where(['user_id' => 1])->count(), 'the grant is continued');
+        Assert::assertSame(1, $this->notificationCount());
+    }
+
+    public function testMoreScopesAskAgainAndAreAddedToTheGrant(FunctionalTester $I)
+    {
+        $this->createAdminClient(['secret_hash' => hash('sha256', 'secret'), 'scopes' => json_encode(['content:read', 'spaces:read'])]);
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        $I->stopFollowingRedirects();
+        $I->click('Allow');
+
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams('content:read spaces:read'));
+        $I->see('Read spaces and memberships');
+        $I->click('Allow');
+        Assert::assertStringContainsString('code=', $this->location());
+
+        $grants = Grant::find()->where(['user_id' => 1])->all();
+        Assert::assertCount(1, $grants);
+        Assert::assertEqualsCanonicalizing(['content:read', 'spaces:read'], $grants[0]->getScopeIds());
+    }
+
+    public function testAPublicClientAsksEveryTimeButKeepsOneGrant(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        $I->stopFollowingRedirects();
+        $I->click('Allow');
+
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        $I->seeResponseCodeIs(200);
+        $I->see('Research Agent');
+        $I->click('Allow');
+        Assert::assertStringContainsString('code=', $this->location());
+        Assert::assertSame(1, (int)Grant::find()->where(['user_id' => 1])->count());
+    }
+
+    public function testSigningInAgainNeedsNoSudoMode(FunctionalTester $I)
+    {
+        $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
+        $client = Client::findByClientId('agent');
+        (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), $client, ['content:read']);
+
+        // A programmatic login is no interactive one: the sudo mode is not active
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+
+        // Adding scopes to the grant does
+        $client->updateAttributes(['scopes' => json_encode(['content:read', 'spaces:read'])]);
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams('content:read spaces:read'));
+        Assert::assertStringContainsString('user%2Fsudo%2Fconfirm', $this->location());
+    }
+
+    public function testAPublicClientAlwaysNeedsTheSudoMode(FunctionalTester $I)
+    {
+        // Its code needs no secret: whoever holds the session and starts the request could redeem it
+        $this->createAdminClient(['skip_consent' => 1]);
+        (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId('agent'), ['content:read']);
+
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        Assert::assertStringContainsString('user%2Fsudo%2Fconfirm', $this->location());
+        Assert::assertStringStartsNotWith('http://127.0.0.1/callback', $this->location());
+    }
+
+    public function testAClientRestrictedToOtherGroupsIsRefused(FunctionalTester $I)
+    {
+        $this->createAdminClient(['group_ids' => json_encode([3])]);
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        $I->seeResponseCodeIs(403);
+        $I->see('You have no access to Research Agent.');
+        Assert::assertSame(0, (int)Grant::find()->where(['user_id' => 1])->count());
+
+        // A member (user 1 is in the group of the administrators) gets to the sudo mode and the consent
+        Client::updateAll(['group_ids' => json_encode([1, 3])], ['client_id' => 'agent']);
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        Assert::assertStringContainsString('user%2Fsudo%2Fconfirm', $this->location());
+    }
+
+    public function testRemovedFromTheGroupsBeforeTheDecisionGetsNoGrant(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/authorize/index', $this->agentParams());
+        Client::updateAll(['group_ids' => json_encode([3])], ['client_id' => 'agent']);
+
+        $I->stopFollowingRedirects();
+        $I->click('Allow');
+        Assert::assertStringContainsString('error=access_denied', $this->location());
+        Assert::assertSame(0, (int)Grant::find()->where(['user_id' => 1])->count());
     }
 }

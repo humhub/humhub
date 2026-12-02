@@ -84,6 +84,14 @@ class ThemeHelper
     protected static $_themes = null;
 
     /**
+     * @var string[] the CSS compiled by {@see resolveVariables()} in this process, by a hash of what it compiled.
+     * Compiling takes a second or more, which a long-running process (a queue worker, a test run) would otherwise
+     * pay again after every {@see \humhub\services\ActiveThemeService::flush()}, e.g. when a module is enabled,
+     * although nothing the variables come from has changed.
+     */
+    private static array $resolvedCss = [];
+
+    /**
      * Returns an array of all available themes.
      *
      * @return Theme[] The themes
@@ -275,17 +283,29 @@ class ThemeHelper
                 . '--' . $name . ': #{if(type-of($' . $name . ') == color and alpha($' . $name . ') == 1, '
                 . 'ie-hex-str($' . $name . '), inspect($' . $name . '))};}';
         }
-        $scss .= '}';
+        $scss = str_replace('\\', '/', $scss . '}');
 
-        try {
-            $css = $compiler->compileString(str_replace('\\', '/', $scss))->getCss();
-        } catch (SassException $e) {
-            if ($customVariables !== '' || $customMaps !== '') {
-                throw $e;
-            }
-            Yii::warning('Could not resolve the theme variables: ' . $e->getMessage(), 'ui');
-            return $variables;
+        // The SCSS imports the variables files of the themes, which may change while the process runs, unlike the
+        // files of the core and of Bootstrap
+        $key = $scss;
+        foreach ($treeThemes as $treeTheme) {
+            $variablesFile = ScssHelper::getVariableFile($treeTheme);
+            $key .= PHP_EOL . $treeTheme->getBasePath() . ':' . (is_file($variablesFile) ? md5_file($variablesFile) : '');
         }
+        $key = md5($key);
+
+        if (!isset(self::$resolvedCss[$key])) {
+            try {
+                self::$resolvedCss[$key] = $compiler->compileString($scss)->getCss();
+            } catch (SassException $e) {
+                if ($customVariables !== '' || $customMaps !== '') {
+                    throw $e;
+                }
+                Yii::warning('Could not resolve the theme variables: ' . $e->getMessage(), 'ui');
+                return $variables;
+            }
+        }
+        $css = self::$resolvedCss[$key];
 
         preg_match_all('/--([\w-]+):\s*(.*?);/', $css, $matches, PREG_SET_ORDER);
         foreach ($matches as [, $name, $value]) {
