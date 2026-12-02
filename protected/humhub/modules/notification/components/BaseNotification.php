@@ -276,22 +276,22 @@ abstract class BaseNotification extends BaseObject
     }
 
     /**
-     * Whether the channel (target) with the given id delivers notifications of this class - `true`
-     * for every channel by default.
+     * The channels the core leaves out for this class, because the module serves them itself -
+     * none by default.
      *
-     * A module that sends a notification through a channel itself, e.g. with mails of its own,
-     * returns `false` for that channel (`$targetId === MailTarget::ID`), so the user does not get
-     * the same notification twice. The category keeps its switch for the channel on the settings
-     * page: the module reads it with {@see \humhub\modules\notification\services\NotificationSettingsService::isCategoryEnabled()}.
-     * To keep a notification out of the web list, override {@see listed()} instead.
+     * A module that sends its own mails returns `[MailTarget::ID]`, so the user does not get the
+     * same notification twice; the other channels, also those added by modules, still deliver it.
+     * The category keeps its switch for a left-out channel on the settings page: the module reads
+     * it with {@see \humhub\modules\notification\targets\BaseTarget::isEnabled()}. The web list is
+     * not one of these channels: {@see listed()} keeps a class out of it.
      *
-     * @param string $targetId the id of the target, e.g. `MailTarget::ID`
+     * @return string[] the ids of the targets, e.g. `MailTarget::ID`
      * @since 1.20
      * @api
      */
-    public static function deliversThrough(string $targetId): bool
+    public static function excludedChannels(): array
     {
-        return true;
+        return [];
     }
 
     /**

@@ -24,9 +24,9 @@ final class TestOwnMailNotification extends BaseNotification
         return new NotificationCategory('example-own-mail', 'Own mail', 'Mails sent by the module');
     }
 
-    public static function deliversThrough(string $targetId): bool
+    public static function excludedChannels(): array
     {
-        return $targetId !== MailTarget::ID;
+        return [MailTarget::ID];
     }
 
     protected function getMessage(array $params): string

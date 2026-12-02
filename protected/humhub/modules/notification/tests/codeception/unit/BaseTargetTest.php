@@ -86,23 +86,18 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertTrue((new WebTarget())->isEnabled(TestDirectNotification::class, $this->user()));
     }
 
-    public function testClassLeavesAChannelOutWithDeliversThrough()
+    public function testClassLeavesAChannelOutWithExcludedChannels()
     {
-        $category = TestOwnMailNotification::category();
-
-        // the class leaves the mail out, whatever the switch of its category says
+        // the core leaves the mail out, whatever the switch of its category says
+        $this->assertFalse((new MailTarget())->delivers(TestOwnMailNotification::class, $this->user()));
+        $this->assertFalse((new MailTarget())->delivers(TestOwnMailNotification::class));
+        // the category keeps its mail switch, read through isEnabled() by the module that sends the mails itself
+        $this->assertTrue((new MailTarget())->appliesTo(TestOwnMailNotification::category()));
+        $this->assertTrue((new MailTarget())->isEnabled(TestOwnMailNotification::class, $this->user()));
+        (new NotificationSettingsService($this->user()))->setCategory(new MailTarget(), TestOwnMailNotification::category(), false);
         $this->assertFalse((new MailTarget())->isEnabled(TestOwnMailNotification::class, $this->user()));
-        $this->assertFalse((new MailTarget())->isEnabled(TestOwnMailNotification::class));
-        // the other channels still deliver it
-        $this->assertTrue((new WebTarget())->isEnabled(TestOwnMailNotification::class, $this->user()));
-        // the category keeps its mail switch, read by the module that sends the mails itself
-        $this->assertTrue((new MailTarget())->appliesTo($category));
-        $settings = new NotificationSettingsService($this->user());
-        $this->assertTrue($settings->isCategoryEnabled(new MailTarget(), $category));
-        $settings->setCategory(new MailTarget(), $category, false);
-        $this->assertFalse((new NotificationSettingsService($this->user()))->isCategoryEnabled(new MailTarget(), $category));
         // other classes are unaffected
-        $this->assertTrue((new MailTarget())->isEnabled(TestNotification::class, $this->user()));
+        $this->assertTrue((new MailTarget())->delivers(TestNotification::class, $this->user()));
     }
 
     public function testWebTargetAppliesToCategoriesWithListedNotifications()

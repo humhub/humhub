@@ -10,28 +10,28 @@ namespace humhub\modules\notification\tests\codeception\unit\notifications;
 
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationCategory;
-use humhub\modules\notification\targets\WebTarget;
+use humhub\modules\notification\targets\MailTarget;
+use humhub\modules\notification\targets\MobileTarget;
 
 /**
- * A notification of a module's own category that appears in the web list only, like an order confirmation whose mail
- * the module sends itself.
+ * A notification that appears in the web list only: the core leaves out the mail and the push.
  */
-final class TestUndeliveredNotification extends BaseNotification
+final class TestWebOnlyNotification extends BaseNotification
 {
     use TestPriorityTrait;
 
     public static function category(): NotificationCategory
     {
-        return new NotificationCategory('example-orders', 'Orders', 'Your orders', switchable: false, sortOrder: 50);
+        return new NotificationCategory('example-web-only', 'Web only', 'Shown in the web list only');
     }
 
-    public static function deliversThrough(string $targetId): bool
+    public static function excludedChannels(): array
     {
-        return $targetId === WebTarget::ID;
+        return [MailTarget::ID, MobileTarget::ID];
     }
 
     protected function getMessage(array $params): string
     {
-        return 'Your order was paid';
+        return 'Something happened';
     }
 }
