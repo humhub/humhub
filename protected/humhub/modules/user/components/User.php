@@ -124,6 +124,20 @@ class User extends \yii\web\User
         return $this->permissionManager;
     }
 
+    /**
+     * @inheritdoc
+     *
+     * The permission manager (its subject and its cached results) and the auth client service belong to
+     * the identity they were created for: a login, a logout or a switch of the identity drops them.
+     */
+    public function setIdentity($identity)
+    {
+        $this->permissionManager = null;
+        $this->authClientUserService = null;
+
+        parent::setIdentity($identity);
+    }
+
     public function setCurrentAuthClient(ClientInterface $authClient)
     {
         Yii::$app->session->set('currentAuthClientId', $authClient->getId());
