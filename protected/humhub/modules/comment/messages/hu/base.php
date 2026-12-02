@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Hivatkozás',
     'Read full comment...' => 'Az egész hozzászólás megtekintése...',
     'Reason' => 'Ok',
-    'Reply' => 'Válasz',
+    'Reply ({count})' => 'Válasz ({count})',
     'Send a notification to author' => 'Értesítés küldése a szerzőnek',
     'Show' => 'Mutasd',
     'The comment must not be empty!' => 'A hozzászólás nem lehet üres!',

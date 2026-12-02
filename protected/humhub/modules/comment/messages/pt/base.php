@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Link',
     'Read full comment...' => 'Ler o comentário completo...',
     'Reason' => 'Motivo',
-    'Reply' => 'Responder',
+    'Reply ({count})' => 'Responder ({count})',
     'Send a notification to author' => 'Enviar uma notificação ao autor',
     'Show' => 'Mostrar',
     'The comment must not be empty!' => 'O comentário não pode estar vazio!',

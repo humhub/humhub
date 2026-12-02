@@ -17,7 +17,7 @@ return [
     'Permalink' => '固定リンク',
     'Read full comment...' => 'コメントをすべて読む',
     'Reason' => '理由',
-    'Reply' => 'リプライ',
+    'Reply ({count})' => 'リプライ ({count})',
     'Send a notification to author' => '投稿者に通知を送る',
     'Show' => '表示',
     'The comment must not be empty!' => 'コメントがありません',

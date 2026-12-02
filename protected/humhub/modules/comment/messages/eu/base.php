@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Esteka iraunkorra',
     'Read full comment...' => 'Iruzkin osoa irakurri...',
     'Reason' => 'Arrazoia',
-    'Reply' => 'Erantzun',
+    'Reply ({count})' => 'Erantzun ({count})',
     'Send a notification to author' => 'Egileari jakinarazpena bidali',
     'Show' => 'Erakutsi',
     'The comment must not be empty!' => 'Iruzkina ez da hutsik egon behar!',

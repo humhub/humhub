@@ -4,7 +4,7 @@ return [
   'Allows the user to create posts' => '',
   'Create post' => 'Creyar publicación',
   'Edit your post...' => 'Editar a tuya publicación...',
-  'Post' => 'Publicar',
+  'Post' => 'Publicación',
   'Post could not be saved!' => '',
   'The post must not be empty!' => '',
   'This Space is archived.' => 'Iste espacio ye archivau.',

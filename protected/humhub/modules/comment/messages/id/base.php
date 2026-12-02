@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Permalink',
     'Read full comment...' => 'Baca full komentar..',
     'Reason' => 'Alasan',
-    'Reply' => 'Balas',
+    'Reply ({count})' => 'Balas ({count})',
     'Send a notification to author' => 'Kirim notifikasi ke penulis',
     'Show' => 'Tampilkan',
     'The comment must not be empty!' => 'Komentar tidak boleh kosong',

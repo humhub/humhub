@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Permalink',
     'Read full comment...' => 'Lees het volledige bericht...',
     'Reason' => 'Reden',
-    'Reply' => 'Antwoord',
+    'Reply ({count})' => 'Antwoord ({count})',
     'Send a notification to author' => 'Stuur een melding naar de schrijver',
     'Show' => 'Laten zien',
     'The comment must not be empty!' => 'De reactie mag niet leeg zijn!',

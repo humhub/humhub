@@ -4,7 +4,7 @@ return [
   'Allows the user to create posts' => 'Dozvoli korisniku da kreira objavu',
   'Create post' => 'Kreiraj objavu',
   'Edit your post...' => 'Uredi svoju objavu..',
-  'Post' => '',
+  'Post' => 'Objava',
   'Post could not be saved!' => '',
   'The post must not be empty!' => '',
   'This Space is archived.' => 'Prostor je arhiviran.',

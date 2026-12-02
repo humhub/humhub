@@ -4,7 +4,7 @@ return [
   'Allows the user to create posts' => 'אפשר למשתמשים ליצור פרסום',
   'Create post' => 'צור פרסום',
   'Edit your post...' => 'ערוך את הפרסום שלך',
-  'Post' => '',
+  'Post' => 'פרסום',
   'Post could not be saved!' => '',
   'The post must not be empty!' => '',
   'This Space is archived.' => 'האזור הזה מאורכב',

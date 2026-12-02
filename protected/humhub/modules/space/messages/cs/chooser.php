@@ -9,8 +9,8 @@ return [
     'No Spaces found for the given query' => 'Pro daný dotaz nebyly nalezeny žádné mezery',
     'Search' => 'Hledat',
     'Search for Spaces' => 'Vyhledat prostor',
-    'Select {n,plural,=1{space} other{spaces}}' => 'Zvolit {n,plural,=1{space} other{spaces}}',
-    'This field only allows a maximum of {n,plural,=1{# space} other{# spaces}}' => 'Toto pole povoluje maximálně {n,plural,=1{# space} other{# spaces}}
+    'Select {n,plural,=1{Space} other{Spaces}}' => 'Zvolit {n,plural,=1{space} other{spaces}}',
+    'This field only allows a maximum of {n,plural,=1{# Space} other{# Spaces}}' => 'Toto pole povoluje maximálně {n,plural,=1{# space} other{# spaces}}
 ',
     'This Space is archived' => 'Tento prostor archívován',
     'Please enter at least {count} characters to search Spaces.' => 'Chcete-li hledat další prostory, zadejte alespoň {count} znaky.',

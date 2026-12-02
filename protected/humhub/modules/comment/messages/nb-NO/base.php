@@ -22,7 +22,7 @@ return [
     'Comments can only be nested one level deep.' => '',
     'Reason' => '',
     'Replies' => '',
-    'Reply' => '',
+    'Reply ({count})' => '',
     'Send a notification to author' => '',
     'Show' => '',
     'Show more ({count})' => '',

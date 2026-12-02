@@ -16,7 +16,7 @@ return [
     'Permalink' => 'ลิงก์ถาวร',
     'Read full comment...' => 'อ่านความคิดเห็นเต็มๆ...',
     'Reason' => 'เหตุผล',
-    'Reply' => 'ตอบ',
+    'Reply ({count})' => 'ตอบ ({count})',
     'Send a notification to author' => 'ส่งแจ้งเตือนให้กับเจ้าของ',
     'Show' => 'แสดง',
     'The comment must not be empty!' => 'ความคิดเห็นต้องไม่ว่างเปล่า!',

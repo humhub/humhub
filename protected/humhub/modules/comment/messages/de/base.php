@@ -19,7 +19,7 @@ return [
     'Read full comment...' => 'Ganzen Kommentar lesen ...',
     'Reason' => 'Grund',
     'Replies' => 'Antworten',
-    'Reply' => 'Antworten',
+    'Reply ({count})' => 'Antworten ({count})',
     'Send a notification to author' => 'Sende Benachrichtung an den Autor',
     'Show' => 'Anzeigen',
     'The comment must not be empty!' => 'Der Kommentar darf nicht leer sein!',

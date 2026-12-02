@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Enllaç permanent',
     'Read full comment...' => 'Llegir el comentari sencer',
     'Reason' => 'Motiu',
-    'Reply' => 'Respon',
+    'Reply ({count})' => 'Respon ({count})',
     'Send a notification to author' => 'Enviar una notificació a l\'autor',
     'Show' => 'Mostra',
     'The comment must not be empty!' => 'El comentari no pot estar en blanc!',

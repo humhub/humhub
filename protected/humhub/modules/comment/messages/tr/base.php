@@ -15,7 +15,7 @@ return [
     'Permalink' => 'İçerik bağlantısı',
     'Read full comment...' => 'Yorumu tam okuyun ...',
     'Reason' => 'Neden',
-    'Reply' => 'Cevapla',
+    'Reply ({count})' => 'Cevapla ({count})',
     'Show' => 'Göster',
     'The comment must not be empty!' => 'Yorum boş olmamalı!',
     'Whenever a new comment was written.' => 'Ne zaman yeni bir yorum yazılmış',

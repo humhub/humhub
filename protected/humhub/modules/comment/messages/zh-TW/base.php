@@ -17,7 +17,7 @@ return [
     'Permalink' => '永久連結',
     'Read full comment...' => '閱讀完整的留言...',
     'Reason' => '原因',
-    'Reply' => '回覆',
+    'Reply ({count})' => '回覆 ({count})',
     'Send a notification to author' => '發送通知給作者',
     'Show' => '顯示',
     'The comment must not be empty!' => '留言不能是空白的!',

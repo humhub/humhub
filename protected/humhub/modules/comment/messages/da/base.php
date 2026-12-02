@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Permalink',
     'Read full comment...' => 'Læs fuld kommentar...',
     'Reason' => 'Grundlag',
-    'Reply' => 'Svar',
+    'Reply ({count})' => 'Svar ({count})',
     'Send a notification to author' => 'Send en meddelelse til forfatteren',
     'Show' => 'Vis',
     'The comment must not be empty!' => 'Kommentaren må ikke være tom!',

@@ -30,9 +30,9 @@ $label = Icon::get('message-circle')->asString() . $labelText;
 <?php if ($mode == CommentLink::MODE_POPUP): ?>
     <?php // The popup's island (see `comment.showComments`) mounts on this page, not in a response ?>
     <?php CommentVueAsset::register($this) ?>
-    <?php // As before, the popup link shows the counter even without comments and is not updated by the script ?>
+    <?php // The same text as the other variants (without the counter when there are no comments); not updated by the script ?>
     <?= Html::a(
-        Icon::get('message-circle')->asString() . Html::encode(str_replace('{count}', (string) $commentCount, CommentLink::getLabelTemplate())),
+        Icon::get('message-circle')->asString() . Html::encode(CommentLink::getLabel($commentCount)),
         '#',
         [
             'data-action-click' => 'comment.showComments',

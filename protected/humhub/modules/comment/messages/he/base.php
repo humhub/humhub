@@ -19,7 +19,7 @@ return [
     'Read full comment...' => '',
     'Reason' => '',
     'Replies' => '',
-    'Reply' => '',
+    'Reply ({count})' => '',
     'Send a notification to author' => '',
     'Show' => '',
     'Show more ({count})' => '',

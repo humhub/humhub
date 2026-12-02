@@ -13,7 +13,7 @@ return [
     'Edit' => 'Επεξεργασία',
     'Permalink' => 'Mόνιμη σύνδεση',
     'Read full comment...' => 'Διαβάστε το πλήρες σχόλιο ...',
-    'Reply' => 'Απάντηση',
+    'Reply ({count})' => 'Απάντηση ({count})',
     'The comment must not be empty!' => 'Το σχόλιο δεν πρέπει να είναι κενό!',
     'Whenever a new comment was written.' => 'Κάθε φορά που γράφετε ένα νέο σχόλιο.',
     'Write a new comment...' => 'Γράψτε νέο σχόλιο ...',

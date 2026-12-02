@@ -11,7 +11,7 @@ return [
     'Do you really want to delete this comment?' => 'A dëshironi ta fshini këtë koment?',
     'Edit' => 'Ndrysho',
     'Read full comment...' => 'Lexo tërë komentin....',
-    'Reply' => 'Përgjigju',
+    'Reply ({count})' => 'Përgjigju ({count})',
     'The comment must not be empty!' => 'Komenti nuk duhet të jetë i zbrazët!',
     'Whenever a new comment was written.' => 'Kurdo kur një koment është shkruar.',
     'Write a new comment...' => 'Shkruaj një koment të ri...',

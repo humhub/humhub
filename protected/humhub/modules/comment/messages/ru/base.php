@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Постоянная ссылка',
     'Read full comment...' => 'Прочитать комментарий полностью...',
     'Reason' => 'Причина',
-    'Reply' => 'Ответить',
+    'Reply ({count})' => 'Ответить ({count})',
     'Send a notification to author' => 'Отправить уведомление автору',
     'Show' => 'Показать',
     'The comment must not be empty!' => 'Комментарий не должен быть пустым!',

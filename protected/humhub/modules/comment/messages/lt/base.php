@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Nuoroda',
     'Read full comment...' => 'Skaityti visą komentarą...',
     'Reason' => 'Priežastis',
-    'Reply' => 'Atsakyti',
+    'Reply ({count})' => 'Atsakyti ({count})',
     'Send a notification to author' => 'Siųsti pranešimą autoriui',
     'Show' => 'Rodyti',
     'The comment must not be empty!' => 'Komentaras negali būti tuščias!',

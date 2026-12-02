@@ -41,6 +41,8 @@ Yii::t('CommentModule.base', 'Comment ({count})', ['count' => 3]); // "Comment (
 
 Without a counter (no comments) the text of the label is the translated one without the brackets: remove them with a pattern that accepts the full-width brackets of the Chinese translations, `/\s*[(（]\s*0\s*[)）]/u`, applied to the text translated with `count` 0. A script that updates the label gets both texts from the markup (`data-label` with the `{count}` placeholder and `data-label-zero`) and only picks one, see `humhub\modules\comment\widgets\CommentLink`.
 
+The Reply link of a comment does the same in the Vue component: `i18n.t('CommentModule.base', 'Reply ({count})', { count })`, without the brackets at zero.
+
 ## Extracting messages
 
 Generate or refresh translation files for a module:

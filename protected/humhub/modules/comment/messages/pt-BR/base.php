@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Link permanente',
     'Read full comment...' => 'Ler o comentário completo...',
     'Reason' => 'Motivo',
-    'Reply' => '💬',
+    'Reply ({count})' => 'Responder ({count})',
     'Send a notification to author' => 'Enviar uma notificação para o autor',
     'Show' => 'Exibir',
     'The comment must not be empty!' => 'O comentário não pode estar vazio!',

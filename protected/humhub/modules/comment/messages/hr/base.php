@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Poveznica',
     'Read full comment...' => 'Pročitaj sve..',
     'Reason' => 'Razlog',
-    'Reply' => 'Odgovor',
+    'Reply ({count})' => 'Odgovor ({count})',
     'Send a notification to author' => 'Pošalji obavijest autoru',
     'Show' => 'Prikaži',
     'The comment must not be empty!' => 'Komentar ne smije biti prazan!',

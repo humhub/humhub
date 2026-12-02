@@ -17,7 +17,7 @@ return [
     'Permalink' => 'وصلة دائمة',
     'Read full comment...' => 'قراءة التعليق الكامل ...',
     'Reason' => 'السبب',
-    'Reply' => 'رد',
+    'Reply ({count})' => 'رد ({count})',
     'Send a notification to author' => 'إرسال إشعار إلى المؤلف',
     'Show' => 'عرض',
     'The comment must not be empty!' => 'يجب ألا يكون التعليق فارغًا!',

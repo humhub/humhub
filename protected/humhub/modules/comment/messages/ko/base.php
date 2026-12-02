@@ -17,7 +17,7 @@ return [
     'Permalink' => '퍼머링크',
     'Read full comment...' => '전체 댓글 읽기...',
     'Reason' => '이유',
-    'Reply' => '답변',
+    'Reply ({count})' => '답변 ({count})',
     'Send a notification to author' => '작성자에게 알림 보내기',
     'Show' => '표시',
     'The comment must not be empty!' => '댓글을 비워서는 안 됩니다!',

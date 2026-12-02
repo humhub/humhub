@@ -4,7 +4,7 @@ return [
   'Allows the user to create posts' => 'Tillater at brukeren lager innlegg',
   'Create post' => 'Lag nytt innlegg',
   'Edit your post...' => 'Rediger ditt innlegg...',
-  'Post' => '',
+  'Post' => 'Innlegg',
   'Post could not be saved!' => '',
   'The post must not be empty!' => '',
   'This Space is archived.' => 'Dette området er arkivert.',

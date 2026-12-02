@@ -9,8 +9,10 @@
 namespace tests\codeception\unit\modules\comment\components;
 
 use humhub\modules\comment\models\Comment;
+use humhub\modules\comment\services\CommentListService;
 use humhub\modules\comment\widgets\CommentLink;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 
@@ -31,9 +33,26 @@ class CommentLinkTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-content-id="' . $content->id . '"', $html);
         $this->assertStringContainsString('data-modal-title="Comments"', $html);
         $this->assertStringNotContainsString('data-action-url', $html);
-        // The popup link always shows the counter, as before
-        $this->assertMatchesRegularExpression('~>Comment \(\d+\)</a>~', $html);
+        // The same text as the other variants, the script does not update it
+        $count = (new CommentListService($content, null))->getCount();
+        $this->assertStringContainsString('>' . CommentLink::getLabel($count) . '</a>', $html);
         $this->assertStringNotContainsString('comment-label', $html);
+    }
+
+    /**
+     * Without comments the popup link shows the label without the counter, like the other variants, not "(0)".
+     */
+    public function testPopupLinkWithoutCommentsHasNoCounter()
+    {
+        $this->becomeUser('User2');
+        $post = new Post(['message' => 'No comments yet']);
+        $post->content->setContainer(Space::findOne(['id' => 2]));
+        $this->assertTrue($post->save());
+
+        $html = CommentLink::widget(['content' => $post->content, 'mode' => CommentLink::MODE_POPUP]);
+
+        $this->assertStringContainsString('>Comment</a>', $html);
+        $this->assertStringNotContainsString('(0)', $html);
     }
 
     public function testCommentGivenAsObjectStandsForItsContent()

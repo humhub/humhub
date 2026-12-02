@@ -9,9 +9,9 @@ return [
     'No Spaces found for the given query' => 'Für diese Abfrage wurden keine Spaces gefunden',
     'Search' => 'Suchen',
     'Search for Spaces' => 'Nach Spaces suchen',
-    'Select {n,plural,=1{space} other{spaces}}' => '{n,plural,=1{Space} other{Spaces}} auswählen 
+    'Select {n,plural,=1{Space} other{Spaces}}' => '{n,plural,=1{Space} other{Spaces}} auswählen 
 ',
-    'This field only allows a maximum of {n,plural,=1{# space} other{# spaces}}' => 'Dieses Feld erlaubt maximal {n,plural,=1{einen Space} other{# Spaces}}
+    'This field only allows a maximum of {n,plural,=1{# Space} other{# Spaces}}' => 'Dieses Feld erlaubt maximal {n,plural,=1{einen Space} other{# Spaces}}
 ',
     'This Space is archived' => 'Dieser Space ist archiviert',
     'Please enter at least {count} characters to search Spaces.' => 'Um nach anderen Spaces zu suchen, bitte wenigstens {count} Zeichen eingeben.',

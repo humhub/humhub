@@ -92,6 +92,34 @@ return [
   'Group not found!' => 'Gruppo non trovato!',
   'Group user not found!' => 'Gruppo utente non trovato!',
   'Groups' => 'Gruppi',
+  'Hello {displayName},
+
+Your account creation is under review.
+Could you tell us the motivation behind your registration?
+
+Kind Regards
+{AdminName}
+
+' => 'Salve {displayName}, la creazione del tuo account è in fase di valutazione. Potresti indicarci il motivo della tua registrazione? Cordiali saluti, {AdminName}',
+  'Hello {displayName},
+
+Your account has been activated.
+
+Click here to login:
+{loginUrl}
+
+Kind Regards
+{AdminName}
+
+' => 'Salve {displayName}, il tuo account è stato attivato. Clicca qui per accedere : {loginUrl}. Saluti Cordiali, {AdminName}',
+  'Hello {displayName},
+
+Your account request has been declined.
+
+Kind Regards
+{AdminName}
+
+' => 'Salve {displayName}, La tua richiesta di Account è stata rifiutata. Saluti Cordiali {AdminName}',
   'Hide online status of users' => 'Nascondere lo stato online degli utenti',
   'If enabled, the Group Manager will need to approve registration.' => 'Se attivata, la registrazione dovrà essere approvata dal responsabile del gruppo.',
   'If individual profile permissions are not allowed, the following settings are unchangeable for all users. If individual profile permissions are allowed, the settings are only set as defaults that users can customise. The following entries are then displayed in the same form in the users profile settings:' => 'Se le autorizzazioni del profilo individuale non sono consentite, le seguenti impostazioni non sono modificabili per tutti gli utenti. Se sono consentiti i permessi del profilo individuale, le impostazioni vengono impostate solo come predefinite che gli utenti possono personalizzare. Le seguenti voci vengono quindi visualizzate nello stesso modulo nelle impostazioni del profilo utente:',

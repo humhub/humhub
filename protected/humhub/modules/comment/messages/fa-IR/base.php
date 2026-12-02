@@ -23,7 +23,7 @@ return [
     'Comment of blocked user.' => '',
     'Comments can only be nested one level deep.' => '',
     'Replies' => '',
-    'Reply' => '',
+    'Reply ({count})' => '',
     'Send a notification to author' => '',
     'Show more ({count})' => '',
     'Your comment has been added.' => '',

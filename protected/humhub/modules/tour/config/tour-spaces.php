@@ -68,7 +68,7 @@ return [
                 'element' => ".layout-nav-container .panel",
                 'popover' => [
                     'title' => Yii::t('TourModule.spaces', '<strong>Space</strong> navigation menu'),
-                    'description' => Yii::t('TourModule.spaces', 'This is where you can navigate the Space – where you find which modules are active or available for the particular Space you are currently in. These could be polls, tasks or notes for example.<br><br>Only the Space admin can manage the space\'s modules.'),
+                    'description' => Yii::t('TourModule.spaces', 'This is where you can navigate the Space – where you find which modules are active or available for the particular Space you are currently in. These could be polls, tasks or notes for example.<br><br>Only the Space admin can manage the Space\'s modules.'),
                 ],
             ],
             [

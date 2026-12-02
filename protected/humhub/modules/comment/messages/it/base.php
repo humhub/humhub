@@ -18,7 +18,7 @@ return [
   'Read full comment...' => 'Leggi il commento completo...',
   'Reason' => 'Motivo',
   'Replies' => 'Risposte',
-  'Reply' => 'Rispondi',
+  'Reply ({count})' => 'Rispondi ({count})',
   'Send a notification to author' => 'Invia una notifica all\'autore',
   'Show' => 'Mostra',
   'Show more ({count})' => 'Mostra altri ({count})',
