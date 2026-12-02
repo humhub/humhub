@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix: Chips and pills (data table, Marketplace, space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
+- Fix #8836: Chips and pills (data table, Marketplace, Space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
 - Fix #8847: The edit form of a comment lists its attached files again and removes them
 - Fix: The Attach button of the editor is pressed like the other buttons; in the comments it keeps its edge
 - Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
