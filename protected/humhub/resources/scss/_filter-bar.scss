@@ -51,6 +51,11 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
         align-self: center;
     }
 
+    // A period: two date fields and their label, the room of two cells
+    .filter-bar-item-daterange {
+        flex-basis: calc(#{$filter-bar-item-width * 2} + #{$filter-bar-gap});
+    }
+
     .filter-bar-item-wide {
         flex-basis: 100%;
     }
@@ -109,6 +114,10 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
         > .filter-bar-item-checkbox,
         > .filter-bar-item-tags {
             flex: 0 1 auto;
+        }
+
+        > .filter-bar-item-daterange {
+            flex-basis: calc(#{$filter-bar-item-width * 2} + #{$filter-bar-gap});
         }
 
         > .filter-bar-item-wide {
@@ -284,7 +293,8 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
         min-height: $filter-bar-field-height;
     }
 
-    .filter-tags-label {
+    .filter-tags-label,
+    .filter-date-range-label {
         margin-right: $spacer * .25;
         color: $filter-bar-icon-color;
     }
@@ -295,6 +305,26 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
         --bs-btn-active-color: var(--hh-accent-contrast);
         --bs-btn-active-bg: var(--bs-accent);
         --bs-btn-active-border-color: var(--bs-accent);
+    }
+
+    // A period: the filter's label and two date fields (`FilterDateRange.vue`) sharing the cell
+    .filter-date-range {
+        display: flex;
+        align-items: center;
+        gap: $spacer * .25;
+    }
+
+    .filter-date-range-label {
+        white-space: nowrap;
+    }
+
+    .filter-date-range-input {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .filter-date-range-separator {
+        color: $filter-bar-icon-color;
     }
 
     .filter-check {

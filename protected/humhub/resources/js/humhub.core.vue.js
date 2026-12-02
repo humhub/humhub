@@ -12,19 +12,19 @@
     }
     return target;
   };
-  const _sfc_main$F = {
+  const _sfc_main$G = {
     name: "CardSkeleton"
   };
-  const _hoisted_1$B = {
+  const _hoisted_1$C = {
     class: "card entity-card entity-card-skeleton placeholder-glow",
     "aria-hidden": "true"
   };
-  function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
-    return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$B, [..._cache[0] || (_cache[0] = [
+  function _sfc_render$G(_ctx, _cache, $props, $setup, $data, $options) {
+    return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$C, [..._cache[0] || (_cache[0] = [
       vue.createStaticVNode('<div class="entity-card-cover entity-card-cover-plain"><span class="placeholder entity-card-skeleton-image"></span></div><div class="entity-card-header"><span class="placeholder entity-card-skeleton-title"></span><span class="placeholder entity-card-skeleton-subtitle"></span></div><div class="entity-card-body"><span class="placeholder entity-card-skeleton-line"></span><span class="placeholder entity-card-skeleton-line entity-card-skeleton-line-short"></span></div><div class="entity-card-footer"><span class="placeholder entity-card-skeleton-action"></span><span class="placeholder entity-card-skeleton-icon"></span></div>', 4)
     ])]);
   }
-  const C0 = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["render", _sfc_render$F]]);
+  const C0 = /* @__PURE__ */ _export_sfc(_sfc_main$G, [["render", _sfc_render$G]]);
   const FORM_CONTEXT_KEY = "humhubForm";
   const ID_REPLACEMENTS = [
     ["[]", ""],
@@ -111,7 +111,7 @@
       }
     }
   };
-  const _sfc_main$E = {
+  const _sfc_main$F = {
     mixins: [fieldMixin],
     props: {
       modelValue: { type: Boolean, default: false }
@@ -136,19 +136,19 @@
       }
     }
   };
-  const _hoisted_1$A = { class: "form-check" };
-  const _hoisted_2$v = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
-  const _hoisted_3$r = ["for"];
-  const _hoisted_4$n = ["id"];
-  const _hoisted_5$j = ["id"];
-  function _sfc_render$E(_ctx, _cache, $props, $setup, $data, $options) {
+  const _hoisted_1$B = { class: "form-check" };
+  const _hoisted_2$w = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_3$s = ["for"];
+  const _hoisted_4$o = ["id"];
+  const _hoisted_5$k = ["id"];
+  function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "div",
       {
         class: vue.normalizeClass(["mb-3", [`field-${_ctx.fieldId}`, { required: _ctx.required }]])
       },
       [
-        vue.createElementVNode("div", _hoisted_1$A, [
+        vue.createElementVNode("div", _hoisted_1$B, [
           vue.withDirectives(vue.createElementVNode("input", {
             ref: "input",
             id: _ctx.fieldId,
@@ -161,14 +161,14 @@
             "aria-invalid": _ctx.hasError ? "true" : null,
             "aria-describedby": _ctx.describedBy,
             "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $options.internalValue = $event)
-          }, null, 10, _hoisted_2$v), [
+          }, null, 10, _hoisted_2$w), [
             [vue.vModelCheckbox, $options.internalValue]
           ]),
           _ctx.label ? (vue.openBlock(), vue.createElementBlock("label", {
             key: 0,
             for: _ctx.fieldId,
             class: "form-check-label"
-          }, vue.toDisplayString(_ctx.label), 9, _hoisted_3$r)) : vue.createCommentVNode("v-if", true),
+          }, vue.toDisplayString(_ctx.label), 9, _hoisted_3$s)) : vue.createCommentVNode("v-if", true),
           _ctx.hasError ? (vue.openBlock(), vue.createElementBlock("div", {
             key: 1,
             id: _ctx.errorId,
@@ -189,19 +189,19 @@
               128
               /* KEYED_FRAGMENT */
             ))
-          ], 8, _hoisted_4$n)) : vue.createCommentVNode("v-if", true),
+          ], 8, _hoisted_4$o)) : vue.createCommentVNode("v-if", true),
           _ctx.hint ? (vue.openBlock(), vue.createElementBlock("div", {
             key: 2,
             id: _ctx.hintId,
             class: "form-text text-muted"
-          }, vue.toDisplayString(_ctx.hint), 9, _hoisted_5$j)) : vue.createCommentVNode("v-if", true)
+          }, vue.toDisplayString(_ctx.hint), 9, _hoisted_5$k)) : vue.createCommentVNode("v-if", true)
         ])
       ],
       2
       /* CLASS */
     );
   }
-  const C1 = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["render", _sfc_render$E]]);
+  const C1 = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["render", _sfc_render$F]]);
   const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
   const normalizeHex = (value) => {
     const text = String(value ?? "").trim();
@@ -211,7 +211,7 @@
     const hex = text.slice(1).toLowerCase();
     return `#${hex.length === 3 ? hex.split("").map((char) => char + char).join("") : hex}`;
   };
-  const _sfc_main$D = {
+  const _sfc_main$E = {
     name: "ColorInput",
     props: {
       // Native mode: the id of the text input to mount over
@@ -435,16 +435,16 @@
       }
     }
   };
-  const _hoisted_1$z = {
+  const _hoisted_1$A = {
     ref: "root",
     class: "input-group color-input"
   };
-  const _hoisted_2$u = ["value", "disabled", "aria-label", "title"];
-  const _hoisted_3$q = ["id", "name", "value", "placeholder", "disabled", "aria-label", "aria-invalid", "aria-describedby"];
-  function _sfc_render$D(_ctx, _cache, $props, $setup, $data, $options) {
+  const _hoisted_2$v = ["value", "disabled", "aria-label", "title"];
+  const _hoisted_3$r = ["id", "name", "value", "placeholder", "disabled", "aria-label", "aria-invalid", "aria-describedby"];
+  function _sfc_render$E(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "div",
-      _hoisted_1$z,
+      _hoisted_1$A,
       [
         vue.createElementVNode("input", {
           ref: "swatch",
@@ -456,7 +456,7 @@
           title: $options.swatchLabel,
           onInput: _cache[0] || (_cache[0] = (...args) => $options.onPick && $options.onPick(...args)),
           onChange: _cache[1] || (_cache[1] = (...args) => $options.onCommit && $options.onCommit(...args))
-        }, null, 40, _hoisted_2$u),
+        }, null, 40, _hoisted_2$v),
         vue.createElementVNode("input", {
           ref: "input",
           id: $options.textId,
@@ -476,14 +476,14 @@
           onClick: _cache[3] || (_cache[3] = (...args) => $options.onTextClick && $options.onTextClick(...args)),
           onInput: _cache[4] || (_cache[4] = (...args) => $options.onType && $options.onType(...args)),
           onChange: _cache[5] || (_cache[5] = (...args) => $options.onCommit && $options.onCommit(...args))
-        }, null, 42, _hoisted_3$q)
+        }, null, 42, _hoisted_3$r)
       ],
       512
       /* NEED_PATCH */
     );
   }
-  const C3 = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["render", _sfc_render$D]]);
-  const _sfc_main$C = {
+  const C3 = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["render", _sfc_render$E]]);
+  const _sfc_main$D = {
     name: "ColorField",
     components: { ColorInput: C3 },
     mixins: [fieldMixin],
@@ -502,10 +502,10 @@
       }
     }
   };
-  const _hoisted_1$y = ["for"];
-  const _hoisted_2$t = ["id"];
-  const _hoisted_3$p = ["id"];
-  function _sfc_render$C(_ctx, _cache, $props, $setup, $data, $options) {
+  const _hoisted_1$z = ["for"];
+  const _hoisted_2$u = ["id"];
+  const _hoisted_3$q = ["id"];
+  function _sfc_render$D(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_ColorInput = vue.resolveComponent("ColorInput");
     return vue.openBlock(), vue.createElementBlock(
       "div",
@@ -517,7 +517,7 @@
           key: 0,
           for: _ctx.fieldId,
           class: "form-label"
-        }, vue.toDisplayString(_ctx.label), 9, _hoisted_1$y)) : vue.createCommentVNode("v-if", true),
+        }, vue.toDisplayString(_ctx.label), 9, _hoisted_1$z)) : vue.createCommentVNode("v-if", true),
         vue.createVNode(_component_ColorInput, {
           ref: "color",
           id: _ctx.fieldId,
@@ -535,7 +535,7 @@
           key: 1,
           id: _ctx.hintId,
           class: "form-text text-muted"
-        }, vue.toDisplayString(_ctx.hint), 9, _hoisted_2$t)) : vue.createCommentVNode("v-if", true),
+        }, vue.toDisplayString(_ctx.hint), 9, _hoisted_2$u)) : vue.createCommentVNode("v-if", true),
         _ctx.hasError ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 2,
           id: _ctx.errorId,
@@ -556,13 +556,13 @@
             128
             /* KEYED_FRAGMENT */
           ))
-        ], 8, _hoisted_3$p)) : vue.createCommentVNode("v-if", true)
+        ], 8, _hoisted_3$q)) : vue.createCommentVNode("v-if", true)
       ],
       2
       /* CLASS */
     );
   }
-  const C2 = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["render", _sfc_render$C]]);
+  const C2 = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["render", _sfc_render$D]]);
   function resolveMenuEntries(menuId, entries = [], context = {}) {
     if (!menuId) {
       return [];
@@ -587,7 +587,7 @@
     const sortOrderOf = (entry) => typeof entry.sortOrder === "number" ? entry.sortOrder : 1e3;
     return merged.filter((entry) => removed.indexOf(entry.id) === -1 && (!entry.condition || entry.condition(context)) && (!entry.component || vue$1.isRegistered(entry.component))).map((entry, index) => ({ entry, index })).sort((a, b) => sortOrderOf(a.entry) - sortOrderOf(b.entry) || a.index - b.index).map((wrapped) => wrapped.entry);
   }
-  const _sfc_main$B = {
+  const _sfc_main$C = {
     props: {
       toggleAriaLabel: { type: String, required: true },
       toggleTitle: { type: String, default: null },
@@ -732,12 +732,12 @@
       }
     }
   };
-  const _hoisted_1$x = { class: "nav-item dropdown" };
-  const _hoisted_2$s = ["aria-label", "title"];
-  const _hoisted_3$o = { key: 0 };
-  const _hoisted_4$m = { class: "dropdown-item disabled d-flex align-items-center gap-2" };
-  const _hoisted_5$i = { role: "status" };
-  const _hoisted_6$g = ["innerHTML"];
+  const _hoisted_1$y = { class: "nav-item dropdown" };
+  const _hoisted_2$t = ["aria-label", "title"];
+  const _hoisted_3$p = { key: 0 };
+  const _hoisted_4$n = { class: "dropdown-item disabled d-flex align-items-center gap-2" };
+  const _hoisted_5$j = { role: "status" };
+  const _hoisted_6$h = ["innerHTML"];
   const _hoisted_7$d = { key: 1 };
   const _hoisted_8$c = {
     key: 1,
@@ -745,7 +745,7 @@
   };
   const _hoisted_9$a = ["href", "onClick"];
   const _hoisted_10$8 = ["href", "onClick"];
-  function _sfc_render$B(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$C(_ctx, _cache, $props, $setup, $data, $options) {
     const _directive_additions = vue.resolveDirective("additions");
     return vue.openBlock(), vue.createElementBlock(
       "ul",
@@ -753,7 +753,7 @@
         class: vue.normalizeClass($props.rootClass)
       },
       [
-        vue.createElementVNode("li", _hoisted_1$x, [
+        vue.createElementVNode("li", _hoisted_1$y, [
           vue.createElementVNode("a", {
             ref: "toggle",
             href: "#",
@@ -766,7 +766,7 @@
             title: $props.toggleTitle
           }, [
             vue.renderSlot(_ctx.$slots, "toggle")
-          ], 10, _hoisted_2$s),
+          ], 10, _hoisted_2$t),
           vue.createElementVNode(
             "ul",
             {
@@ -774,8 +774,8 @@
             },
             [
               vue.renderSlot(_ctx.$slots, "default"),
-              $props.loading ? (vue.openBlock(), vue.createElementBlock("li", _hoisted_3$o, [
-                vue.createElementVNode("span", _hoisted_4$m, [
+              $props.loading ? (vue.openBlock(), vue.createElementBlock("li", _hoisted_3$p, [
+                vue.createElementVNode("span", _hoisted_4$n, [
                   _cache[0] || (_cache[0] = vue.createElementVNode(
                     "span",
                     {
@@ -788,7 +788,7 @@
                   )),
                   vue.createElementVNode(
                     "span",
-                    _hoisted_5$i,
+                    _hoisted_5$j,
                     vue.toDisplayString($options.loadingLabel),
                     1
                     /* TEXT */
@@ -808,7 +808,7 @@
                       entry.html ? vue.withDirectives((vue.openBlock(), vue.createElementBlock("li", {
                         key: 0,
                         innerHTML: entry.html
-                      }, null, 8, _hoisted_6$g)), [
+                      }, null, 8, _hoisted_6$h)), [
                         [_directive_additions]
                       ]) : (vue.openBlock(), vue.createElementBlock("li", _hoisted_7$d, [
                         entry.component ? (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent(entry.component), {
@@ -864,9 +864,9 @@
       /* CLASS */
     );
   }
-  const C7 = /* @__PURE__ */ _export_sfc(_sfc_main$B, [["render", _sfc_render$B]]);
+  const C7 = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["render", _sfc_render$C]]);
   let uid$9 = 0;
-  const _sfc_main$A = {
+  const _sfc_main$B = {
     name: "HeaderActions",
     components: { DropdownMenu: C7 },
     props: {
@@ -918,9 +918,9 @@
       }
     }
   };
-  const _hoisted_1$w = ["href", "aria-label", "title", "data-action-id", "onClick"];
-  const _hoisted_2$r = ["href", "aria-label", "title", "data-action-id"];
-  function _sfc_render$A(_ctx, _cache, $props, $setup, $data, $options) {
+  const _hoisted_1$x = ["href", "aria-label", "title", "data-action-id", "onClick"];
+  const _hoisted_2$s = ["href", "aria-label", "title", "data-action-id"];
+  function _sfc_render$B(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_DropdownMenu = vue.resolveComponent("DropdownMenu");
     return vue.openBlock(), vue.createElementBlock(
       "div",
@@ -952,7 +952,7 @@
                 2
                 /* CLASS */
               )
-            ], 16, _hoisted_1$w);
+            ], 16, _hoisted_1$x);
           }),
           128
           /* KEYED_FRAGMENT */
@@ -976,7 +976,7 @@
             2
             /* CLASS */
           )
-        ], 16, _hoisted_2$r)) : vue.createCommentVNode("v-if", true),
+        ], 16, _hoisted_2$s)) : vue.createCommentVNode("v-if", true),
         $props.menu.length ? (vue.openBlock(), vue.createBlock(_component_DropdownMenu, {
           key: 1,
           "menu-id": $data.menuId,
@@ -1007,9 +1007,9 @@
       /* CLASS */
     );
   }
-  const HeaderActions = /* @__PURE__ */ _export_sfc(_sfc_main$A, [["render", _sfc_render$A]]);
+  const HeaderActions = /* @__PURE__ */ _export_sfc(_sfc_main$B, [["render", _sfc_render$B]]);
   let uid$8 = 0;
-  const _sfc_main$z = {
+  const _sfc_main$A = {
     name: "ContentCard",
     components: { HeaderActions },
     props: {
@@ -1032,32 +1032,32 @@
       }
     }
   };
-  const _hoisted_1$v = {
+  const _hoisted_1$w = {
     key: 0,
     class: "card-header"
   };
-  const _hoisted_2$q = {
+  const _hoisted_2$r = {
     key: 0,
     class: "card-heading"
   };
-  const _hoisted_3$n = {
+  const _hoisted_3$o = {
     key: 0,
     class: "card-subtitle"
   };
-  const _hoisted_4$l = { class: "card-body" };
-  const _hoisted_5$h = {
+  const _hoisted_4$m = { class: "card-body" };
+  const _hoisted_5$i = {
     key: 1,
     class: "card-footer"
   };
-  function _sfc_render$z(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$A(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_HeaderActions = vue.resolveComponent("HeaderActions");
     return vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.title ? "section" : "div"), {
       class: "card content-card",
       "aria-labelledby": $props.title ? $data.titleId : null
     }, {
       default: vue.withCtx(() => [
-        $options.hasHeader() ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$v, [
-          $props.title ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$q, [
+        $options.hasHeader() ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$w, [
+          $props.title ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$r, [
             (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.titleTag), {
               id: $data.titleId,
               class: "card-title"
@@ -1074,7 +1074,7 @@
             }, 8, ["id"])),
             $props.description ? (vue.openBlock(), vue.createElementBlock(
               "p",
-              _hoisted_3$n,
+              _hoisted_3$o,
               vue.toDisplayString($props.description),
               1
               /* TEXT */
@@ -1095,10 +1095,10 @@
             /* FORWARDED */
           }, 8, ["actions", "menu"])) : vue.createCommentVNode("v-if", true)
         ])) : vue.createCommentVNode("v-if", true),
-        vue.createElementVNode("div", _hoisted_4$l, [
+        vue.createElementVNode("div", _hoisted_4$m, [
           vue.renderSlot(_ctx.$slots, "default")
         ]),
-        _ctx.$slots.footer ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_5$h, [
+        _ctx.$slots.footer ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_5$i, [
           vue.renderSlot(_ctx.$slots, "footer")
         ])) : vue.createCommentVNode("v-if", true)
       ]),
@@ -1106,7 +1106,206 @@
       /* FORWARDED */
     }, 8, ["aria-labelledby"]);
   }
-  const C4 = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["render", _sfc_render$z]]);
+  const C4 = /* @__PURE__ */ _export_sfc(_sfc_main$A, [["render", _sfc_render$A]]);
+  const SINGLE_VALUE_TYPES = ["text", "select", "checkbox", "daterange"];
+  const DATE_RANGE_PATTERN = /^(\d{4}-\d{2}-\d{2})?\.\.(\d{4}-\d{2}-\d{2})?$/;
+  const parseDateRange = (value) => {
+    const match = DATE_RANGE_PATTERN.exec(String(value ?? ""));
+    return match ? { from: match[1] || "", to: match[2] || "" } : { from: "", to: "" };
+  };
+  const serializeDateRange = ({ from, to }) => from || to ? `${from || ""}..${to || ""}` : "";
+  const isMultiple = (filter) => filter.multiple === true && !SINGLE_VALUE_TYPES.includes(filter.type);
+  const toArray = (value) => Array.isArray(value) ? value.map(String) : String(value).split(",").filter((part) => part !== "");
+  const defaultValue = (filter) => {
+    if (filter.default !== void 0 && filter.default !== null) {
+      if (filter.type === "checkbox") {
+        return filter.default === true || filter.default === 1 || filter.default === "1";
+      }
+      return isMultiple(filter) ? toArray(filter.default) : String(filter.default);
+    }
+    if (filter.type === "checkbox") {
+      return false;
+    }
+    return isMultiple(filter) ? [] : "";
+  };
+  const defaultValues = (filters) => Object.fromEntries(filters.map((filter) => [filter.key, defaultValue(filter)]));
+  const parseValue = (filter, raw) => {
+    if (filter.type === "checkbox") {
+      return raw === "1" || raw === "true";
+    }
+    return isMultiple(filter) ? toArray(raw) : String(raw);
+  };
+  const serializeValue = (filter, value) => {
+    if (filter.type === "checkbox") {
+      return value ? "1" : "0";
+    }
+    return Array.isArray(value) ? value.join(",") : String(value ?? "");
+  };
+  const isDefault = (filter, value) => serializeValue(filter, value) === serializeValue(filter, defaultValue(filter));
+  const sanitizeValue = (filter, value) => {
+    if (filter.type === "daterange") {
+      return serializeDateRange(parseDateRange(value));
+    }
+    if (!["select", "picker", "tags"].includes(filter.type) || filter.optionsUrl || !Array.isArray(filter.options)) {
+      return value;
+    }
+    const known = new Set(filter.options.map((option) => String(option.value)));
+    if (isMultiple(filter)) {
+      return toArray(value ?? []).filter((entry) => known.has(entry));
+    }
+    const serialized = String(value ?? "");
+    return serialized === "" || known.has(serialized) ? value : defaultValue(filter);
+  };
+  const sanitizeValues = (filters, values) => {
+    const sanitized = { ...values };
+    for (const filter of filters) {
+      if (filter.key in sanitized) {
+        sanitized[filter.key] = sanitizeValue(filter, sanitized[filter.key]);
+      }
+    }
+    return sanitized;
+  };
+  const readValues = (filters, search, base = defaultValues(filters)) => {
+    const params = new URLSearchParams(search);
+    const values = { ...base };
+    for (const filter of filters) {
+      if (params.has(filter.key)) {
+        const raw = isMultiple(filter) ? params.getAll(filter.key).join(",") : params.get(filter.key);
+        values[filter.key] = sanitizeValue(filter, parseValue(filter, raw));
+      }
+    }
+    return values;
+  };
+  const writeQuery = (filters, values, search) => {
+    const params = new URLSearchParams(search);
+    for (const filter of filters) {
+      const value = values[filter.key];
+      if (isDefault(filter, value)) {
+        params.delete(filter.key);
+      } else {
+        params.set(filter.key, serializeValue(filter, value));
+      }
+    }
+    const query = params.toString();
+    return query === "" ? "" : `?${query}`;
+  };
+  const serializeFixed = (value) => {
+    if (typeof value === "boolean") {
+      return value ? "1" : "0";
+    }
+    return Array.isArray(value) ? value.join(",") : String(value ?? "");
+  };
+  const fixedSignature = (fixed) => JSON.stringify(Object.keys(fixed || {}).sort().map((key) => [key, serializeFixed(fixed[key])]));
+  const requestParams = (filters, values, fixed = {}) => {
+    const params = {};
+    for (const filter of filters) {
+      const serialized = serializeValue(filter, values[filter.key]);
+      if (filter.type === "checkbox" || serialized !== "") {
+        params[filter.key] = serialized;
+      }
+    }
+    for (const [key, value] of Object.entries(fixed || {})) {
+      params[key] = serializeFixed(value);
+    }
+    return params;
+  };
+  const _sfc_main$z = {
+    name: "FilterDateRange",
+    props: {
+      filter: { type: Object, required: true },
+      modelValue: { type: String, default: "" },
+      inputId: { type: String, required: true }
+    },
+    emits: ["update:modelValue"],
+    computed: {
+      range() {
+        return parseDateRange(this.modelValue);
+      },
+      labels() {
+        return {
+          from: vue$1.i18n.t("base", "From"),
+          to: vue$1.i18n.t("base", "To")
+        };
+      }
+    },
+    methods: {
+      title(part) {
+        return this.filter.label ? `${this.filter.label}: ${part}` : part;
+      },
+      change(event, end) {
+        if (!event.target.validity.valid) {
+          return;
+        }
+        const { from, to } = { ...this.range, [end]: event.target.value };
+        const swap = from && to && from > to;
+        this.$emit("update:modelValue", serializeDateRange(swap ? { from: to, to: from } : { from, to }));
+      }
+    }
+  };
+  const _hoisted_1$v = ["aria-label"];
+  const _hoisted_2$q = {
+    key: 0,
+    class: "filter-date-range-label",
+    "aria-hidden": "true"
+  };
+  const _hoisted_3$n = ["for"];
+  const _hoisted_4$l = ["id", "value", "title"];
+  const _hoisted_5$h = ["for"];
+  const _hoisted_6$g = ["id", "value", "title"];
+  function _sfc_render$z(_ctx, _cache, $props, $setup, $data, $options) {
+    return vue.openBlock(), vue.createElementBlock("div", {
+      class: "filter-date-range",
+      role: "group",
+      "aria-label": $props.filter.label || null
+    }, [
+      $props.filter.label ? (vue.openBlock(), vue.createElementBlock(
+        "span",
+        _hoisted_2$q,
+        vue.toDisplayString($props.filter.label),
+        1
+        /* TEXT */
+      )) : vue.createCommentVNode("v-if", true),
+      vue.createElementVNode("label", {
+        class: "visually-hidden",
+        for: $props.inputId
+      }, vue.toDisplayString($options.labels.from), 9, _hoisted_3$n),
+      vue.createElementVNode("input", {
+        id: $props.inputId,
+        type: "date",
+        class: "form-control filter-date-range-input",
+        value: $options.range.from,
+        min: "1000-01-01",
+        max: "9999-12-31",
+        title: $options.title($options.labels.from),
+        onChange: _cache[0] || (_cache[0] = ($event) => $options.change($event, "from"))
+      }, null, 40, _hoisted_4$l),
+      _cache[2] || (_cache[2] = vue.createElementVNode(
+        "span",
+        {
+          class: "filter-date-range-separator",
+          "aria-hidden": "true"
+        },
+        "–",
+        -1
+        /* CACHED */
+      )),
+      vue.createElementVNode("label", {
+        class: "visually-hidden",
+        for: `${$props.inputId}-to`
+      }, vue.toDisplayString($options.labels.to), 9, _hoisted_5$h),
+      vue.createElementVNode("input", {
+        id: `${$props.inputId}-to`,
+        type: "date",
+        class: "form-control filter-date-range-input",
+        value: $options.range.to,
+        min: "1000-01-01",
+        max: "9999-12-31",
+        title: $options.title($options.labels.to),
+        onChange: _cache[1] || (_cache[1] = ($event) => $options.change($event, "to"))
+      }, null, 40, _hoisted_6$g)
+    ], 8, _hoisted_1$v);
+  }
+  const FilterDateRange = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["render", _sfc_render$z]]);
   const DRAWER_GAP = 2;
   const positionDrawer = (field, drawer, maxHeight) => {
     drawer.style.position = "fixed";
@@ -2174,7 +2373,7 @@
   const C14 = /* @__PURE__ */ _export_sfc(_sfc_main$x, [["render", _sfc_render$x]]);
   const _sfc_main$w = {
     name: "FilterControl",
-    components: { FilterPicker: C13, FilterSelect: C14 },
+    components: { FilterDateRange, FilterPicker: C13, FilterSelect: C14 },
     props: {
       filter: { type: Object, required: true },
       modelValue: { type: [String, Array, Boolean, Number], default: "" },
@@ -2228,8 +2427,9 @@
   function _sfc_render$w(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_FilterSelect = vue.resolveComponent("FilterSelect");
     const _component_FilterPicker = vue.resolveComponent("FilterPicker");
+    const _component_FilterDateRange = vue.resolveComponent("FilterDateRange");
     return $props.filter.type === "text" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$s, [
-      _cache[5] || (_cache[5] = vue.createElementVNode(
+      _cache[6] || (_cache[6] = vue.createElementVNode(
         "i",
         {
           class: "ti ti-search search-field-icon",
@@ -2310,111 +2510,24 @@
         class: "form-check-label",
         for: $props.inputId
       }, vue.toDisplayString($props.filter.label), 9, _hoisted_8$9)
-    ])) : $props.component ? (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.component), {
+    ])) : $props.filter.type === "daterange" ? (vue.openBlock(), vue.createBlock(_component_FilterDateRange, {
       key: 5,
+      filter: $props.filter,
+      "model-value": String($props.modelValue ?? ""),
+      "input-id": $props.inputId,
+      "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => _ctx.$emit("update:modelValue", $event))
+    }, null, 8, ["filter", "model-value", "input-id"])) : $props.component ? (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.component), {
+      key: 6,
       filter: $props.filter,
       "model-value": $props.modelValue,
       "input-id": $props.inputId,
-      "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => _ctx.$emit("update:modelValue", $event))
+      "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => _ctx.$emit("update:modelValue", $event))
     }, null, 8, ["filter", "model-value", "input-id"])) : vue.createCommentVNode("v-if", true);
   }
   const FilterControl = /* @__PURE__ */ _export_sfc(_sfc_main$w, [["render", _sfc_render$w]]);
-  const SINGLE_VALUE_TYPES = ["text", "select", "checkbox"];
-  const isMultiple = (filter) => filter.multiple === true && !SINGLE_VALUE_TYPES.includes(filter.type);
-  const toArray = (value) => Array.isArray(value) ? value.map(String) : String(value).split(",").filter((part) => part !== "");
-  const defaultValue = (filter) => {
-    if (filter.default !== void 0 && filter.default !== null) {
-      if (filter.type === "checkbox") {
-        return filter.default === true || filter.default === 1 || filter.default === "1";
-      }
-      return isMultiple(filter) ? toArray(filter.default) : String(filter.default);
-    }
-    if (filter.type === "checkbox") {
-      return false;
-    }
-    return isMultiple(filter) ? [] : "";
-  };
-  const defaultValues = (filters) => Object.fromEntries(filters.map((filter) => [filter.key, defaultValue(filter)]));
-  const parseValue = (filter, raw) => {
-    if (filter.type === "checkbox") {
-      return raw === "1" || raw === "true";
-    }
-    return isMultiple(filter) ? toArray(raw) : String(raw);
-  };
-  const serializeValue = (filter, value) => {
-    if (filter.type === "checkbox") {
-      return value ? "1" : "0";
-    }
-    return Array.isArray(value) ? value.join(",") : String(value ?? "");
-  };
-  const isDefault = (filter, value) => serializeValue(filter, value) === serializeValue(filter, defaultValue(filter));
-  const sanitizeValue = (filter, value) => {
-    if (!["select", "picker", "tags"].includes(filter.type) || filter.optionsUrl || !Array.isArray(filter.options)) {
-      return value;
-    }
-    const known = new Set(filter.options.map((option) => String(option.value)));
-    if (isMultiple(filter)) {
-      return toArray(value ?? []).filter((entry) => known.has(entry));
-    }
-    const serialized = String(value ?? "");
-    return serialized === "" || known.has(serialized) ? value : defaultValue(filter);
-  };
-  const sanitizeValues = (filters, values) => {
-    const sanitized = { ...values };
-    for (const filter of filters) {
-      if (filter.key in sanitized) {
-        sanitized[filter.key] = sanitizeValue(filter, sanitized[filter.key]);
-      }
-    }
-    return sanitized;
-  };
-  const readValues = (filters, search, base = defaultValues(filters)) => {
-    const params = new URLSearchParams(search);
-    const values = { ...base };
-    for (const filter of filters) {
-      if (params.has(filter.key)) {
-        const raw = isMultiple(filter) ? params.getAll(filter.key).join(",") : params.get(filter.key);
-        values[filter.key] = sanitizeValue(filter, parseValue(filter, raw));
-      }
-    }
-    return values;
-  };
-  const writeQuery = (filters, values, search) => {
-    const params = new URLSearchParams(search);
-    for (const filter of filters) {
-      const value = values[filter.key];
-      if (isDefault(filter, value)) {
-        params.delete(filter.key);
-      } else {
-        params.set(filter.key, serializeValue(filter, value));
-      }
-    }
-    const query = params.toString();
-    return query === "" ? "" : `?${query}`;
-  };
-  const serializeFixed = (value) => {
-    if (typeof value === "boolean") {
-      return value ? "1" : "0";
-    }
-    return Array.isArray(value) ? value.join(",") : String(value ?? "");
-  };
-  const fixedSignature = (fixed) => JSON.stringify(Object.keys(fixed || {}).sort().map((key) => [key, serializeFixed(fixed[key])]));
-  const requestParams = (filters, values, fixed = {}) => {
-    const params = {};
-    for (const filter of filters) {
-      const serialized = serializeValue(filter, values[filter.key]);
-      if (filter.type === "checkbox" || serialized !== "") {
-        params[filter.key] = serialized;
-      }
-    }
-    for (const [key, value] of Object.entries(fixed || {})) {
-      params[key] = serializeFixed(value);
-    }
-    return params;
-  };
   const TEXT_DEBOUNCE_MS = 300;
   const ANIMATION_MS = 300;
-  const CORE_TYPES = ["text", "select", "picker", "tags", "checkbox"];
+  const CORE_TYPES = ["text", "select", "picker", "tags", "checkbox", "daterange"];
   let uid$5 = 0;
   const reducedMotion = () => {
     const motion = document.documentElement.getAttribute("data-hh-motion");

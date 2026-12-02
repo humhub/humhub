@@ -737,5 +737,78 @@ describe('FilterBar', () => {
             wrapper.unmount();
         });
     });
-});
 
+    describe('date range filters', () => {
+        const periodFilters = [
+            { key: 'q', type: 'text', label: 'Search' },
+            { key: 'period', type: 'daterange', label: 'Period' },
+        ];
+        const mountPeriod = () => mount(FilterBar, { props: { filters: periodFilters }, attachTo: document.body });
+
+        it('renders a labelled group of two labelled date fields', () => {
+            const wrapper = mountPeriod();
+            const group = wrapper.find('.filter-bar-item-daterange [role="group"]');
+
+            expect(group.attributes('aria-label')).toBe('Period');
+            expect(group.find('.filter-date-range-label').text()).toBe('Period');
+            const inputs = group.findAll('input[type="date"]');
+            expect(inputs.map((input) => input.attributes('id'))).toEqual(['filter-period', 'filter-period-to']);
+            expect(inputs.map((input) => wrapper.find(`label[for="${input.attributes('id')}"]`).text())).toEqual(['From', 'To']);
+            wrapper.unmount();
+        });
+
+        it('reads the range from the URL', () => {
+            window.history.replaceState(null, '', '/directory?period=2026-01-01..2026-01-31');
+            const wrapper = mountPeriod();
+
+            expect(emitted(wrapper)[0]).toEqual({ q: '', period: '2026-01-01..2026-01-31' });
+            const [from, to] = wrapper.findAll('input[type="date"]');
+            expect(from.element.value).toBe('2026-01-01');
+            expect(to.element.value).toBe('2026-01-31');
+            wrapper.unmount();
+        });
+
+        it('applies a changed end at once, open ends included, and writes it to the URL', async () => {
+            const wrapper = mountPeriod();
+            const [from, to] = wrapper.findAll('input[type="date"]');
+
+            await from.setValue('2026-03-01');
+            expect(emitted(wrapper).at(-1)).toEqual({ q: '', period: '2026-03-01..' });
+            expect(new URLSearchParams(window.location.search).get('period')).toBe('2026-03-01..');
+
+            await to.setValue('2026-02-01');
+            expect(emitted(wrapper).at(-1).period).toBe('2026-02-01..2026-03-01');
+
+            await from.setValue('');
+            expect(emitted(wrapper).at(-1).period).toBe('..2026-03-01');
+            await to.setValue('');
+            expect(emitted(wrapper).at(-1).period).toBe('');
+            expect(window.location.search).toBe('');
+            wrapper.unmount();
+        });
+
+        it('does not apply the year while it is typed (every digit is a change)', async () => {
+            const wrapper = mountPeriod();
+            const [from, to] = wrapper.findAll('input[type="date"]');
+            await from.setValue('2026-03-01');
+            const applied = emitted(wrapper).length;
+
+            for (const typing of ['0002-04-01', '0020-04-01', '0202-04-01']) {
+                await to.setValue(typing);
+            }
+            expect(emitted(wrapper)).toHaveLength(applied);
+
+            await to.setValue('2026-04-01');
+            expect(emitted(wrapper).at(-1).period).toBe('2026-03-01..2026-04-01');
+            wrapper.unmount();
+        });
+
+        it('drops a malformed range from the URL', () => {
+            window.history.replaceState(null, '', '/directory?period=yesterday');
+            const wrapper = mountPeriod();
+
+            expect(emitted(wrapper)[0]).toEqual({ q: '', period: '' });
+            wrapper.unmount();
+        });
+    });
+});
