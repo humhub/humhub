@@ -2,7 +2,7 @@
 return [
   '<strong>Account</strong> Settings' => 'Impostazioni dell\'<strong>account</strong>',
   '<strong>Confirm</strong></strong> your new email address' => '<strong>Conferma</strong> il tuo nuovo indirizzo email',
-  'A new address is used once you have confirmed it by the link we send to it.' => '',
+  'A new address is used once you have confirmed it by the link we send to it.' => 'Il nuovo indirizzo verrà usato dopo che lo avrai confermato con il link che ti invieremo.',
   'Accessibility' => 'Accessibilità',
   'Account' => 'Account',
   'Add tags to your profile describing you and highlighting your skills and interests. Your tags will be displayed in your profile and in the \'People\' directory.' => 'Aggiungi tag al tuo profilo descrivendoti ed evidenziando le tue capacità e i tuoi interessi. I tuoi tag verranno visualizzati nel tuo profilo e nella directory "Persone".',
