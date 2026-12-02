@@ -40,6 +40,19 @@ class Chooser extends Widget
     public int $pageSize = 25;
 
     /**
+     * @var string|null label of the menu's button: its accessible name, and the text shown outside a
+     * space; `null` for the translated "My spaces"
+     * @since 1.20
+     */
+    public ?string $label = null;
+
+    /**
+     * @var string name of the icon shown on the button outside a space
+     * @since 1.20
+     */
+    public string $icon = 'circle-dot';
+
+    /**
      * @inheritdoc
      */
     public function run()
@@ -73,7 +86,8 @@ class Chooser extends Widget
                 'htmlOptions' => ['class' => 'current-space-image'],
             ]);
 
-        $noSpaceIconHtml = Icon::get('circle-dot')->asString();
+        $noSpaceIconHtml = Icon::get($this->icon)->asString();
+        $label = $this->label ?? Yii::t('SpaceModule.chooser', 'My spaces');
 
         return Html::a(
             VueComponent::widget([
@@ -81,18 +95,19 @@ class Chooser extends Widget
                 'props' => [
                     'initialImageHtml' => $imageHtml,
                     'noSpaceIconHtml' => $noSpaceIconHtml,
+                    'noSpaceLabel' => $label,
                 ],
                 'content' => $imageHtml !== ''
                     ? $imageHtml
-                    : Html::tag('div', $noSpaceIconHtml . '<br>' . Yii::t('SpaceModule.chooser', 'My spaces'), ['class' => 'no-space']),
+                    : Html::tag('div', $noSpaceIconHtml . '<br>' . Html::encode($label), ['class' => 'no-space']),
             ]),
             '#',
             [
                 'id' => 'space-menu',
                 'class' => 'nav-link dropdown-toggle',
                 'data-bs-toggle' => 'dropdown',
-                // Its content is an image or decorative initials inside a space
-                'aria-label' => Yii::t('SpaceModule.chooser', 'My spaces'),
+                // The button's name on every page: inside a space its content is an image or decorative initials
+                'aria-label' => $label,
             ],
         );
     }
