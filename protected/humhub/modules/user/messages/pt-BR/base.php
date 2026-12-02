@@ -111,6 +111,7 @@ return [
     'Could not load the user list.' => '',
     'Disconnect {provider} account' => '',
     'Enter a search, or name users or a Space.' => '',
+    'File storage quota (MB)' => '',
     'Filter by module' => '',
     'Filter by {tag}' => '',
     'Local' => '',

@@ -127,4 +127,5 @@ return [
     'or' => 'oder',
     '{count} Followers' => '{count} Follower',
     '{count} Friends' => '{count} Freunde',
+    'File storage quota (MB)' => '',
 ];

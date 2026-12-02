@@ -106,6 +106,7 @@ return [
     'Disconnect {provider} account' => '',
     'Empty password cannot be saved!' => '',
     'Enter a search, or name users or a Space.' => '',
+    'File storage quota (MB)' => '',
     'Filter by module' => '',
     'Filter by {tag}' => '',
     'Group Manager(s)' => '',
