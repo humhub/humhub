@@ -5,8 +5,10 @@ class TooltipStub {
     constructor(el, config) {
         this.el = el;
         this.config = config || {};
+        // Where Bootstrap keeps the config, with the trigger of the data attributes
+        this._config = this.config;
         this.shown = false;
-        TooltipStub.instances.set(el, this);
+        this.constructor.instances.set(el, this);
     }
 
     _isShown() {
@@ -16,40 +18,47 @@ class TooltipStub {
     // As Bootstrap: a cancelable show event on the trigger first, then a new tooltip element whose id
     // replaces the trigger's aria-describedby
     show() {
-        const event = new Event('show.bs.tooltip', { bubbles: true, cancelable: true });
+        const event = new Event(`show.bs.${this.constructor.NAME}`, { bubbles: true, cancelable: true });
         this.el.dispatchEvent(event);
         if (!event.defaultPrevented) {
             this.shown = true;
-            this.tipId = `tooltip${++TooltipStub.uid}`;
+            this.tipId = `${this.constructor.NAME}${++TooltipStub.uid}`;
             this.el.setAttribute('aria-describedby', this.tipId);
         }
     }
 
     // As Bootstrap: a cancelable hide event on the trigger first; once hidden, aria-describedby goes
     hide() {
-        const event = new Event('hide.bs.tooltip', { bubbles: true, cancelable: true });
+        const event = new Event(`hide.bs.${this.constructor.NAME}`, { bubbles: true, cancelable: true });
         this.el.dispatchEvent(event);
         if (!event.defaultPrevented) {
             const wasShown = this.shown;
             this.shown = false;
             if (wasShown) {
                 this.el.removeAttribute('aria-describedby');
-                this.el.dispatchEvent(new Event('hidden.bs.tooltip', { bubbles: true }));
+                this.el.dispatchEvent(new Event(`hidden.bs.${this.constructor.NAME}`, { bubbles: true }));
             }
         }
     }
 
     static getInstance(el) {
-        return TooltipStub.instances.get(el) || null;
+        return this.instances.get(el) || null;
     }
 
     static getOrCreateInstance(el, config) {
-        return TooltipStub.getInstance(el) || new TooltipStub(el, config);
+        return this.getInstance(el) || new this(el, config);
     }
 }
+TooltipStub.NAME = 'tooltip';
 TooltipStub.instances = new Map();
 TooltipStub.uid = 0;
-globalThis.bootstrap = { Tooltip: TooltipStub };
+
+// Stands in for bootstrap.Popover, which extends the tooltip with events of its own name
+class PopoverStub extends TooltipStub {}
+PopoverStub.NAME = 'popover';
+PopoverStub.instances = new Map();
+
+globalThis.bootstrap = { Tooltip: TooltipStub, Popover: PopoverStub };
 
 await import('../../resources/js/humhub/humhub.ui.appearance.js');
 await import('../../resources/js/humhub/humhub.ui.tooltip.js');
@@ -66,6 +75,7 @@ const pointerDown = () => document.dispatchEvent(new Event('pointerdown', { bubb
 describe('ui.tooltip', () => {
     beforeEach(() => {
         TooltipStub.instances.clear();
+        PopoverStub.instances.clear();
         root.removeAttribute('data-hh-input-modality');
         html('<button id="b" class="tt" title="Name">x</button><span id="plain">y</span>');
     });
@@ -185,6 +195,51 @@ describe('ui.tooltip', () => {
 
             byId('b').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
             expect(tooltip.shown).toBe(false);
+        });
+    });
+
+    // The image preview of a file row (`FileRow.vue`) is extra content on hover as a tooltip is
+    describe('a popover shown on hover (WCAG 1.4.13)', () => {
+        const showPopover = (trigger) => {
+            html('<span id="p" class="po">photo.png</span><span id="plain">y</span>');
+            const popover = new PopoverStub(byId('p'), { trigger });
+            fire(byId('p'), 'mouseover');
+            popover.show();
+            popover.tip = document.createElement('div');
+            document.body.appendChild(popover.tip);
+            return popover;
+        };
+
+        it('keeps the popover while the pointer is on it, and hides it when the pointer leaves it', () => {
+            const popover = showPopover('hover');
+
+            fire(popover.tip, 'mouseover');
+            popover.hide();
+            expect(popover.shown).toBe(true);
+
+            fire(byId('plain'), 'mouseover');
+            popover.tip.dispatchEvent(new Event('mouseleave'));
+            expect(popover.shown).toBe(false);
+        });
+
+        it('hides the popover on Escape and keeps the key from closing more', () => {
+            const popover = showPopover('hover');
+            fire(popover.tip, 'mouseover');
+            let reachedBody = false;
+            document.body.addEventListener('keydown', () => { reachedBody = true; }, { once: true });
+
+            byId('p').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+
+            expect(popover.shown).toBe(false);
+            expect(reachedBody).toBe(false);
+        });
+
+        it('leaves a popover opened by a click to its own handling', () => {
+            const popover = showPopover('click');
+
+            byId('p').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+
+            expect(popover.shown).toBe(true);
         });
     });
 

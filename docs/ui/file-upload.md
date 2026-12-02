@@ -56,6 +56,7 @@ submits references to them.
   report.pdf"); while the server processes the file it has no value, as an indeterminate one ("Processing
   report.pdf"). It is drawn in `--hh-accent-fg` (3:1 with any accent), in forced colours in `Highlight` on a
   `GrayText` track.
+- The larger image preview on hover stays while the pointer is on it and closes with Escape, as a tooltip does.
 - "Show all" uses `aria-expanded`. Hidden rows are removed from the tab order.
 - Dropping is never the only way: the buttons always work.
 - An audio file's play button is labelled "Play song.mp3" / "Pause song.mp3" (the tooltip follows the label). While the

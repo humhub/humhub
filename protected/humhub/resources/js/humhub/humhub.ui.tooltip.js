@@ -6,7 +6,8 @@
  * one trigger inside it (the date in a permalink). One shows at a time. It stays while the pointer is on it, and hides
  * when the focus leaves and on Escape, which then closes nothing else (WCAG 1.4.13,
  * docs/ui/keyboard.md, docs/ui/tooltip.md). Scrolling closes it, except the tooltip of the keyboard focus.
- * A trigger's own `aria-describedby` (the error of a field) stays next to its tooltip's.
+ * A trigger's own `aria-describedby` (the error of a field) stays next to its tooltip's. A popover shown on hover (the
+ * image preview of a file row) stays while the pointer is on it and hides on Escape as well.
  *
  * @since 1.20
  */
@@ -53,7 +54,13 @@ humhub.module('ui.tooltip', function (module, require, $) {
     };
 
     var get = function (el) {
-        return el ? bootstrap.Tooltip.getInstance(el) : null;
+        return el ? bootstrap.Tooltip.getInstance(el) || getHoverPopover(el) : null;
+    };
+
+    // A popover is extra content on hover only with Bootstrap's hover trigger; one opened by a click handles itself
+    var getHoverPopover = function (el) {
+        var popover = bootstrap.Popover ? bootstrap.Popover.getInstance(el) : null;
+        return popover && /\bhover\b/.test(popover._config.trigger) ? popover : null;
     };
 
     var create = function (el) {
@@ -243,6 +250,7 @@ humhub.module('ui.tooltip', function (module, require, $) {
         });
 
         document.addEventListener('hide.bs.tooltip', keepWhileHovered);
+        document.addEventListener('hide.bs.popover', keepWhileHovered);
         // After the one above, which may cancel the hiding
         document.addEventListener('hide.bs.tooltip', rememberOwnDescription);
         document.addEventListener('hidden.bs.tooltip', restoreOwnDescription);
