@@ -22,6 +22,7 @@ use humhub\modules\notification\tests\codeception\unit\notifications\TestDirectN
 use humhub\modules\notification\tests\codeception\unit\notifications\TestBlocksNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestMultilineNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestSenderNotification;
 use humhub\modules\post\models\Post;
 use humhub\modules\user\models\User;
 use RuntimeException;
@@ -338,6 +339,33 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('Hidden block', $mails[0]->getSymfonyEmail()->getTextBody());
         $this->assertStringNotContainsString('View online', $mails[0]->getSymfonyEmail()->getHtmlBody());
         $this->assertSame([], TestBlocksNotification::$contexts);
+    }
+
+    public function testNotificationAdjustsItsOwnMail()
+    {
+        $this->dispatch(TestSenderNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $this->assertSame(['support@example.com' => 'Support'], $mails[0]->getFrom());
+    }
+
+    public function testBatchMailIsNotAdjustedByANotification()
+    {
+        $this->stopMailing();
+        $this->dispatch(TestNotification::class);
+        $this->dispatch(TestSenderNotification::class);
+
+        $notifications = array_map(
+            NotificationManager::fromRecord(...),
+            Notification::find()->andWhere(['user_id' => 1])->orderBy(['id' => SORT_ASC])->all(),
+        );
+        $this->assertCount(2, $notifications);
+        (new MailTarget())->deliver(new DeliveryBatch($this->recipient(), $notifications, 'email'));
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $this->assertArrayNotHasKey('support@example.com', $mails[0]->getFrom());
     }
 
     /**
