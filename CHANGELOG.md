@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: The `label` option of a checkbox or radio field renders a `<label>` of it, no longer plain text
 - Enh #8831: `Chooser::$label` and `Chooser::$icon` set the label and icon of the space menu button outside a space
 - Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
 - Enh #8824: The compiled theme variables are kept for the process, so enabling a module (e.g. before every API test) no longer compiles them again
