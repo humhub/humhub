@@ -95,7 +95,7 @@ class MarketplaceController extends Controller
     {
         $this->stdout(PHP_EOL . 'Fetching online module list...' . PHP_EOL);
 
-        $modules = $this->getMarketplaceModule()->onlineModuleManager->getModules();
+        $modules = $this->getMarketplaceModule()->onlineModuleManager->getModules(false);
         $installed = ModuleDiscoveryService::findInstalledModules();
 
         $this->heading('Online Modules (' . count($modules) . ')');
@@ -244,7 +244,8 @@ class MarketplaceController extends Controller
 
         // An empty module list means the marketplace API is disabled or could not be reached,
         // e.g. due to network issues. Reporting the modules as up to date would hide that.
-        if (empty($onlineModuleManager->getModules())) {
+        // The cached list may predate new module releases, so fetch a fresh one.
+        if (empty($onlineModuleManager->getModules(false))) {
             if (empty(Yii::$app->params['humhub']['apiEnabled'])) {
                 $this->error('Could not check for module updates, the HumHub API is disabled.');
             } else {
