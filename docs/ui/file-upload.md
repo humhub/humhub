@@ -54,7 +54,8 @@ submits references to them.
   (`aria-describedby`); after a failed submit the focus moves to it. The maximum is also announced.
 - Progress, completion and errors are announced (`aria-live`). The line is a `progressbar` ("Uploading
   report.pdf"); while the server processes the file it has no value, as an indeterminate one ("Processing
-  report.pdf").
+  report.pdf"). It is drawn in `--hh-accent-fg` (3:1 with any accent), in forced colours in `Highlight` on a
+  `GrayText` track.
 - "Show all" uses `aria-expanded`. Hidden rows are removed from the tab order.
 - Dropping is never the only way: the buttons always work.
 - An audio file's play button is labelled "Play song.mp3" / "Pause song.mp3" (the tooltip follows the label). While the
