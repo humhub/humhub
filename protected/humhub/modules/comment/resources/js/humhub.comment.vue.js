@@ -357,6 +357,10 @@
       sendLabel() {
         return vue.i18n.t("ContentModule.base", "Submit");
       },
+      // What the send button says while files upload (FileModule.base, which CommentSection preloads)
+      uploadingText() {
+        return vue.i18n.t("FileModule.base", "Files are still uploading.");
+      },
       // The legacy form's upload button label - again a ContentModule.base key
       // CommentSection preloads.
       attachLabel() {
@@ -413,7 +417,7 @@
         if (event) {
           event.preventDefault();
         }
-        if (this.busy) {
+        if (this.busy || this.uploadBusy) {
           return;
         }
         const isEdit = this.editCommentId !== null;
@@ -507,7 +511,7 @@
     return vue$1.openBlock(), vue$1.createBlock(_component_HumHubForm, {
       ref: "form",
       "model-name": "Comment",
-      busy: $data.busy || $data.uploadBusy,
+      busy: $data.busy,
       onSubmit: $options.onSubmit
     }, {
       default: vue$1.withCtx(() => [
@@ -551,6 +555,7 @@
                       loader: false,
                       class: "btn btn-accent btn-comment-submit btn-sm btn-icon-only",
                       "aria-label": $options.sendLabel,
+                      waiting: $data.uploadBusy ? $options.uploadingText : null,
                       onClick: $options.onSubmit
                     }, {
                       default: vue$1.withCtx(() => [..._cache[4] || (_cache[4] = [
@@ -567,7 +572,7 @@
                       ])]),
                       _: 1
                       /* STABLE */
-                    }, 8, ["aria-label", "onClick"])
+                    }, 8, ["aria-label", "waiting", "onClick"])
                   ],
                   512
                   /* NEED_PATCH */

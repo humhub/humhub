@@ -236,6 +236,39 @@ describe('Comment mutations + live updates', () => {
             expect(globalThis.humhubStubs.client.post).toHaveBeenCalledTimes(1);
         });
 
+        // While files upload, the send button keeps the focus and says why nothing is sent (WCAG 4.1.3)
+        it('says that files are still uploading instead of sending, and sends once they are done', async () => {
+            const initial = { results: [makeComment({ id: 1 })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 };
+            globalThis.humhubStubs.client.post = vi.fn(() => new Promise(() => {}));
+            const status = vi.spyOn(vueModule, 'status').mockImplementation(() => {});
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: { contentId: 42, initial, canComment: true },
+            });
+            const uploadField = wrapper.findComponent(UploadField);
+            const button = () => wrapper.find('.btn-comment-submit');
+
+            uploadField.vm.$emit('busy', true);
+            await flushPromises();
+
+            expect(button().attributes('disabled')).toBeUndefined();
+            expect(button().attributes('aria-disabled')).toBe('true');
+            button().element.click();
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+            expect(status).toHaveBeenCalledExactlyOnceWith('info', 'Files are still uploading.');
+
+            uploadField.vm.$emit('busy', false);
+            await flushPromises();
+            expect(button().attributes('aria-disabled')).toBeUndefined();
+            button().element.click();
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.post).toHaveBeenCalledTimes(1);
+            status.mockRestore();
+            wrapper.unmount();
+        });
+
         // The ONE retained synthetic-submit test: the native 'submit'
         // listener (see CommentForm's mounted()) stays wired for a
         // programmatic/synthetic submit() call (e.g. autofill, a browser

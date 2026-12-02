@@ -27,7 +27,8 @@ submits references to them.
 ## Behaviour
 
 - **Upload immediately.** Each file uploads when added, and the form's Save stays available.
-  While uploads run, submitting waits for them, or says that files are still uploading.
+  While uploads run, Save looks disabled but keeps the focus; activating it says "Files are still uploading."
+  instead of sending.
 - **Remove** deletes the uploaded file; its button shows a spinner while it does. The row collapses
   and slides out. Removing during the upload cancels it.
 - **Single file** fields (logo, one attachment): a new file replaces the current one.
@@ -52,6 +53,9 @@ submits references to them.
 - Each row's remove button is labelled "Remove quarterly-report.pdf".
 - The field's own messages (the maximum count, the form's errors) describe the upload button
   (`aria-describedby`); after a failed submit the focus moves to it. The maximum is also announced.
+- While files upload, the form's Save button stays in the Tab order (`aria-disabled`, not `disabled`); activating
+  it shows and announces "Files are still uploading." (`file.Upload.lockWhileUploading()`, `SubmitButton`'s
+  `waiting`).
 - Progress, completion and errors are announced (`aria-live`). The line is a `progressbar` ("Uploading
   report.pdf"); while the server processes the file it has no value, as an indeterminate one ("Processing
   report.pdf"). It is drawn in `--hh-accent-fg` (3:1 with any accent), in forced colours in `Highlight` on a
