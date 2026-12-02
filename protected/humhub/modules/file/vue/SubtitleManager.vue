@@ -79,6 +79,7 @@
                     type="button"
                     class="btn btn-ghost ms-auto subtitle-manager-load"
                     :aria-disabled="busy ? 'true' : null"
+                    :aria-describedby="fileErrors.length ? id('file-error') : null"
                     @click="busy || $refs.file.click()"
                 >
                     <i class="ti ti-upload" aria-hidden="true"></i> {{ loadFileLabel }}
@@ -92,6 +93,9 @@
                     aria-hidden="true"
                     @change="loadFile"
                 >
+            </div>
+            <div v-if="fileErrors.length" :id="id('file-error')" class="invalid-feedback d-block" role="alert">
+                <div v-for="(message, index) in fileErrors" :key="index">{{ message }}</div>
             </div>
         </form>
 
@@ -160,7 +164,8 @@
  * Edit, Download and Delete (confirmed). A form adds a language or edits one: the language (a searchable
  * core `PickerInput` of the platform's languages, the `languages` prop; the UI language first, the languages that
  * exist left out; fixed while editing), the kind and the WebVTT text, which "Load file" fills from a .vtt or
- * .srt file read in the browser (an SRT text is converted by the server on save). The API accepts any language,
+ * .srt file read in the browser (an SRT text is converted by the server on save; a file the browser cannot read is
+ * said below the buttons, as an alert that describes "Load file"). The API accepts any language,
  * only the choice here is limited.
  *
  * Opened by the "Subtitles" file handler's modal (`file\controllers\SubtitlesController`), which mounts
@@ -245,10 +250,14 @@ export default {
         contentErrors() {
             return this.errors.content || [];
         },
+        /** A file "Load file" could not read, shown below the buttons. */
+        fileErrors() {
+            return this.errors.file || [];
+        },
         /** Messages of the other fields (an unknown name, ...), shown above the form. */
         otherErrors() {
             return Object.keys(this.errors)
-                .filter((key) => key !== 'content')
+                .filter((key) => key !== 'content' && key !== 'file')
                 .flatMap((key) => this.errors[key]);
         },
         loadingLabel: () => i18n.t('base', 'Loading...'),
@@ -392,6 +401,8 @@ export default {
                 return;
             }
 
+            // A failure again shows its message anew, and is said again
+            delete this.errors.file;
             const reader = new FileReader();
             reader.onload = () => {
                 this.form.content = String(reader.result);
@@ -402,6 +413,7 @@ export default {
             reader.onerror = () => {
                 input.value = '';
                 log.error(reader.error);
+                this.errors = { ...this.errors, file: [i18n.t('FileModule.base', 'The file could not be read.')] };
             };
             reader.readAsText(file);
         },
