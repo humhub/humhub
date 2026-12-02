@@ -3,6 +3,9 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8831: `Chooser::$label` and `Chooser::$icon` set the label and icon of the space menu button outside a space
+- Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
+- Enh #8824: The compiled theme variables are kept for the process, so enabling a module (e.g. before every API test) no longer compiles them again
 - Enh #8822: Editing a user in the administration has the pills Account and Profile with accordion groups instead of tabs; adding a user is one form
 - Enh #8817: OAuth userinfo endpoint `/oauth/userinfo` with the scopes `profile` and `email` for single sign-on clients (claims named as in OpenID Connect)
 - Enh #8817: OAuth clients of administrators ask for the consent once: a user holds one grant per client, later sign-ins of confidential clients continue it without the consent page and the sudo mode; the notification is sent for a new grant only
@@ -212,8 +215,10 @@ HumHub Changelog
 - Fix #8788: A user mentioned in a new content gets the mention notification only, not also the "created" one
 - Fix #8789: Grouped "new entries" notifications link to the stream of the space or profile and no longer preview only the last entry
 - Fix #8790: The toast after changing the username or e-mail address no longer shows a literal `<br />` and has corrected wording
+- Fix #8792: Notification wording ("commented on", capitalized Post, Comment, Space); the Comment and Reply links are one translated text with the counter
 - Fix #8816: Notification lists no longer show content previews and Space badges for content the user can no longer view
 - Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
+- Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
 
 1.19.6 (Unreleased)
 -------------------

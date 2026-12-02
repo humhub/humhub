@@ -240,6 +240,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `session`, e.g. `token.calendar:write`) to the `rateLimiter` component, see
   `docs/develop/concept-rate-limiting.md`. `ScopeFilter::resolveScope()` is new.
 
+- **File quota per group** (see [File quota](concept-file-quota.md)). `humhub\modules\file\validators\FileValidator`
+  refuses a file that does not fit into the quota of the logged-in user. A module that validates uploads with it
+  but does not store them as HumHub files (e.g. passes them on to an external storage) sets `checkQuota` to
+  `false`. `file.total_size` holds the bytes of a file with all its variants: an implementation of
+  `StorageManagerInterface` calls `File::refreshTotalSize()` after each change. `humhub\modules\file\libs\FileQuota`
+  is new.
+
 - **WebDAV at `/dav/`** (see [WebDAV](concept-webdav.md)). A module serves a Sabre collection
   there by adding a `humhub\modules\dav\components\Mount` in `dav\Module::EVENT_COLLECT_MOUNTS`,
   with a read and a write scope of its own. Core ships `sabre/dav` ^4.7 with `sabre/vobject`,
@@ -1791,6 +1798,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
       has those hooks: the markup is the island's. Modules that need their own data on a space
       serve it from their own endpoint, keyed by space id (see
       `docs/develop/ui-js-vuejs-extensions.md`, "Module data").
+    - **New**, in place of overriding `getNoSpaceHtml()`: `space\widgets\Chooser::$label` and
+      `Chooser::$icon`, the label (also the button's accessible name) and the icon of the button
+      outside a space. Defaults are unchanged ("My Spaces", `circle-dot`). A module sets them
+      without subclassing, from the widget's `EVENT_CREATE`:
+      `$event->config['label'] = Yii::t('MyModule.base', 'My communities'); $event->config['icon'] = 'rocket';`
+      The label is plain text and is shown as given: translate it in the module.
     - **Removed**: `space\controllers\BrowseController::actionSearchLazy()` (the route
       `/space/browse/search-lazy`), which existed only to render the menu's list. `search-json`
       is untouched, including its `target=chooser` mode, and so are
@@ -3288,3 +3301,17 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 - **The container widths are Bootstrap's** (`$container-max-widths`: `md` 720px, `lg` 960px, `xl` 1140px, `xxl`
   1320px) instead of Bootstrap 3's 770/970/1170/1200px; below `md` the container keeps the full width. A theme or
   module that lined something up with the old widths (e.g. a fixed `width: 1170px`) takes the container's width instead.
+
+- **Notification wording: capitalized Post, Comment and Space; the Comment and Reply links are one translated text**
+  (humhub/humhub#8792):
+  - The counter of the Comment link moved from `.comment-count` into `.comment-label` (`data-label` with the
+    `{count}` placeholder, `data-label-zero`): the link is one translation, `Comment ({count})`, and the text without
+    comments is the translation without the brackets (`CommentLink::getLabel()`, `getLabelTemplate()`,
+    `getLabelWithoutCount()`). A theme or module that reads or styles `.comment-count` loses the counter, e.g. the
+    clean-theme hides the link text and shows only `.comment-count`. The Reply link of a comment (`CommentEntry.vue`)
+    shows `Reply ({count})` the same way and has no `.comment-count` any more.
+  - `Post::getContentName()` and `Comment::getContentName()` return the capitalized nouns ("Post", "Comment"), like the
+    other content types, because they are inserted into sentences ("... commented on your Post").
+  - The keys `CommentModule.base` `comment`, `PostModule.base` `post` and the lowercase Space strings (`space`,
+    `spaces`: e.g. `SpaceModule.chooser` `My spaces`, now `My Spaces`) are removed. A module that uses them
+    shows the English text instead of a translation; use the capitalized keys, or your own texts.

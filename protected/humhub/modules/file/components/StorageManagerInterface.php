@@ -5,6 +5,12 @@ namespace humhub\modules\file\components;
 use humhub\modules\file\models\File;
 use yii\web\UploadedFile;
 
+/**
+ * The storage of a file's content and variants
+ *
+ * An implementation calls [[File::refreshTotalSize()]] after each change of the stored content or a variant, except
+ * when it deletes all of them.
+ */
 interface StorageManagerInterface
 {
     /**

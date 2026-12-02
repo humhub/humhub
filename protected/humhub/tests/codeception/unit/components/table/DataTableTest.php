@@ -42,9 +42,9 @@ class DataTableTest extends HumHubDbTestCase
 
         $definitions = (new UserTable())->definitions(ListContext::forCurrentUser());
 
-        $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'createdAt'], array_column($definitions['columns'], 'key'));
+        $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'createdAt', 'storage'], array_column($definitions['columns'], 'key'));
         // Shown until the user chooses: groups and last login
-        $this->assertSame(['username', 'groups', 'createdAt'], array_keys(array_filter(array_column($definitions['columns'], 'visible', 'key'), static fn($visible) => $visible === false)));
+        $this->assertSame(['username', 'groups', 'createdAt', 'storage'], array_keys(array_filter(array_column($definitions['columns'], 'visible', 'key'), static fn($visible) => $visible === false)));
         $this->assertSame(['key' => 'name', 'type' => 'main', 'label' => 'Name', 'priority' => 1, 'sort' => 'name'], $definitions['columns'][0]);
         $this->assertSame('group', $definitions['columns'][2]['filter']);
         // The destructive actions last.
@@ -90,7 +90,7 @@ class DataTableTest extends HumHubDbTestCase
         });
 
         $table = new UserTable();
-        $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'language', 'createdAt'], array_map(static fn($column) => $column->key, $table->getColumns()));
+        $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'language', 'createdAt', 'storage'], array_map(static fn($column) => $column->key, $table->getColumns()));
 
         $row = $table->row(User::findOne(2));
         $this->assertSame(['text' => 'en-US'], $row['cells']->language);

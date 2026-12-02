@@ -87,11 +87,7 @@
 
             <div class="wall-entry-controls">
                 <template v-if="showReplyToggle">
-                    <a href="#" @click.prevent="toggleReply"><i class="ti ti-message-circle" aria-hidden="true"></i>{{ replyLabel }}<span
-                        class="comment-count"
-                        :data-count="childTotal"
-                        :style="childTotal > 0 ? null : 'display:none'"
-                    > ({{ childTotal }})</span></a>
+                    <a href="#" @click.prevent="toggleReply"><i class="ti ti-message-circle" aria-hidden="true"></i>{{ replyLabel }}</a>
                 </template>
                 <LikeButton
                     v-if="likeState && likeState.canLike"
@@ -422,8 +418,12 @@ export default {
         readMoreLabel() {
             return i18n.t('CommentModule.base', 'Read full comment...');
         },
+        // The counter is part of the translated text, so every language places it as it needs; without replies
+        // the label is the text without it (the brackets may be the full-width ones of the Chinese translations).
         replyLabel() {
-            return i18n.t('CommentModule.base', 'Reply');
+            const label = i18n.t('CommentModule.base', 'Reply ({count})', { count: this.childTotal });
+
+            return this.childTotal > 0 ? label : label.replace(/\s*[(（]\s*0\s*[)）]/u, '').trim();
         },
         cancelEditLabel() {
             return i18n.t('CommentModule.base', 'Cancel Edit');

@@ -65,6 +65,7 @@ return [
   'Default user idle timeout, auto-logout (in seconds, optional)' => 'Tempo standard di timeout per inattività, auto disconnessione (in secondi, facoltativo)',
   'Default user profile visibility' => 'Visibilità predefinita per il profilo utente',
   'Delete' => 'Elimina',
+  'Delete Spaces which are owned by this user' => 'Cancella tutti gli spazi posseduti dall\'utente',
   'Delete all contributions of this user' => 'Cancella tutti i contenuti dell\'utente',
   'Delete pending registrations?' => 'Eliminare le registrazioni in sospeso?',
   'Delete Spaces which are owned by this user' => 'Cancella tutti gli spazi posseduti dall\'utente',

@@ -819,8 +819,11 @@
       readMoreLabel() {
         return vue.i18n.t("CommentModule.base", "Read full comment...");
       },
+      // The counter is part of the translated text, so every language places it as it needs; without replies
+      // the label is the text without it (the brackets may be the full-width ones of the Chinese translations).
       replyLabel() {
-        return vue.i18n.t("CommentModule.base", "Reply");
+        const label = vue.i18n.t("CommentModule.base", "Reply ({count})", { count: this.childTotal });
+        return this.childTotal > 0 ? label : label.replace(/\s*[(（]\s*0\s*[)）]/u, "").trim();
       },
       cancelEditLabel() {
         return vue.i18n.t("CommentModule.base", "Cancel Edit");
@@ -1088,17 +1091,16 @@
   const _hoisted_9 = ["title"];
   const _hoisted_10 = ["id"];
   const _hoisted_11 = { class: "wall-entry-controls" };
-  const _hoisted_12 = ["data-count"];
-  const _hoisted_13 = {
+  const _hoisted_12 = {
     key: 0,
     class: "nested-comments-root"
   };
-  const _hoisted_14 = {
+  const _hoisted_13 = {
     key: 0,
     class: "showMore"
   };
-  const _hoisted_15 = ["aria-disabled"];
-  const _hoisted_16 = ["role", "aria-label", "aria-busy"];
+  const _hoisted_14 = ["aria-disabled"];
+  const _hoisted_15 = ["role", "aria-label", "aria-busy"];
   function _sfc_render$2(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_CommentControls = vue$1.resolveComponent("CommentControls");
     const _component_UserImage = vue$1.resolveComponent("UserImage");
@@ -1292,12 +1294,7 @@
               vue$1.toDisplayString($options.replyLabel),
               1
               /* TEXT */
-            ),
-            vue$1.createElementVNode("span", {
-              class: "comment-count",
-              "data-count": $data.childTotal,
-              style: vue$1.normalizeStyle($data.childTotal > 0 ? null : "display:none")
-            }, " (" + vue$1.toDisplayString($data.childTotal) + ")", 13, _hoisted_12)
+            )
           ])) : vue$1.createCommentVNode("v-if", true),
           $options.likeState && $options.likeState.canLike ? (vue$1.openBlock(), vue$1.createBlock(_component_LikeButton, {
             key: 1,
@@ -1310,21 +1307,21 @@
             context: { comment: $props.comment }
           }, null, 8, ["context"])
         ]),
-        $props.comment.replies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_13, [
+        $props.comment.replies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_12, [
           vue$1.createElementVNode(
             "div",
             {
               class: vue$1.normalizeClass(["bg-light p-2 mt-3 comment-container", { "d-none": !$data.childItems.length && !$data.replyOpen }])
             },
             [
-              $options.childHidden > 0 || $options.canShowLessReplies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_14, [
+              $options.childHidden > 0 || $options.canShowLessReplies ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_13, [
                 vue$1.createElementVNode("button", {
                   ref: "moreRepliesButton",
                   type: "button",
                   class: vue$1.normalizeClass(["btn btn-more", { disabled: $data.busyReplies }]),
                   "aria-disabled": $data.busyReplies ? "true" : null,
                   onClick: _cache[3] || (_cache[3] = ($event) => $options.onMoreRepliesClick())
-                }, vue$1.toDisplayString($options.canShowLessReplies ? $options.showLessLabel : $options.moreRepliesLabel), 11, _hoisted_15)
+                }, vue$1.toDisplayString($options.canShowLessReplies ? $options.showLessLabel : $options.moreRepliesLabel), 11, _hoisted_14)
               ])) : vue$1.createCommentVNode("v-if", true),
               vue$1.createElementVNode("div", {
                 ref: "replyFeed",
@@ -1370,7 +1367,7 @@
                   128
                   /* KEYED_FRAGMENT */
                 ))
-              ], 40, _hoisted_16),
+              ], 40, _hoisted_15),
               $data.replyOpen ? (vue$1.openBlock(), vue$1.createBlock(_component_CommentForm, {
                 key: 1,
                 ref: "replyForm",
