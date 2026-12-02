@@ -25,7 +25,7 @@ use humhub\widgets\modal\ModalButton;
                 ->sm()
             : ''),
 ]) ?>
-<?php $form = ActiveForm::begin(['options' => ['data-ui-widget' => 'ui.form.TabbedForm', 'data-ui-init' => ''], 'acknowledge' => true]); ?>
+<?php $form = ActiveForm::begin(['acknowledge' => true]); ?>
 <?= $hForm->render($form); ?>
 <?php ActiveForm::end(); ?>
 <?php ContentCard::end() ?>

@@ -31,7 +31,7 @@ class ProfileAutocompleteCest
     public function testAnAdminEditingSomeoneElseGetsNoAutofill(FunctionalTester $I)
     {
         $I->amAdmin();
-        $I->amOnRoute('/admin/user/edit', ['id' => 2]);
+        $I->amOnRoute('/admin/user/edit', ['id' => 2, 'tab' => 'profile']);
 
         $I->seeElement('#profile-firstname');
         // Autofill would fill in the admin's own data

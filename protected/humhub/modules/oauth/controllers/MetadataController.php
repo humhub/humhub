@@ -32,6 +32,7 @@ class MetadataController extends Controller
             'authorization_endpoint' => $module->getEndpointUrl(['/oauth/authorize/index']),
             'token_endpoint' => $module->getEndpointUrl(['/oauth/token/token']),
             'revocation_endpoint' => $module->getEndpointUrl(['/oauth/token/revoke']),
+            'userinfo_endpoint' => $module->getEndpointUrl(['/oauth/userinfo/index']),
             'response_types_supported' => ['code'],
             'grant_types_supported' => ['authorization_code', 'refresh_token'],
             'code_challenge_methods_supported' => ['S256'],

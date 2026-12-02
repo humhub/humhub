@@ -10,6 +10,7 @@ namespace humhub\modules\space\models;
 
 use humhub\components\ActiveRecord;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\services\ContentSearchService;
 use humhub\modules\live\Module;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\models\User;
@@ -209,6 +210,7 @@ class Membership extends ActiveRecord
     public function afterDelete()
     {
         static::unsetCache($this->space_id, $this->user_id);
+        ContentSearchService::flushCache();
 
         parent::afterDelete();
     }

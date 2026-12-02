@@ -442,6 +442,34 @@ class AdminCest
         Assert::assertFalse((new GrantService())->isUsable(Grant::findOne(['id' => $grant->id])));
     }
 
+    public function testGroupsArePickedInASearchableDropdown(FunctionalTester $I)
+    {
+        $client = $this->adminClient();
+
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        // Installations with hundreds of groups: no checkbox per group
+        $I->seeElement('select[name="ClientForm[groupIds][]"][multiple]');
+        $I->dontSeeElement('input[type="checkbox"][name="ClientForm[groupIds][]"]');
+        // Removing every group submits an empty selection instead of keeping the former one
+        $I->seeElement('input[type="hidden"][name="ClientForm[groupIds]"][value=""]');
+
+        $I->submitForm('#oauth-client-form', [
+            'ClientForm[name]' => 'Research Agent',
+            'ClientForm[redirectUris]' => 'https://example.org/cb',
+            'ClientForm[confidential]' => '1',
+            'ClientForm[scopes]' => ['spaces:read'],
+            'ClientForm[restrictToGroups]' => '1',
+            'ClientForm[groupIds]' => ['3'],
+            'ClientForm[isActive]' => '1',
+        ]);
+        $client->refresh();
+        Assert::assertSame([3], $client->getGroupIds());
+
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        $I->seeElement('select[name="ClientForm[groupIds][]"] option[value="3"][selected]');
+    }
+
     public function testSecretIsRegenerated(FunctionalTester $I)
     {
         $client = $this->adminClient();

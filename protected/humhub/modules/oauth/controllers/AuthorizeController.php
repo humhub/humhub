@@ -19,6 +19,7 @@ use humhub\modules\oauth\entities\ClientEntity;
 use humhub\modules\oauth\entities\ScopeEntity;
 use humhub\modules\oauth\entities\UserEntity;
 use humhub\modules\oauth\models\Client;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\notifications\GrantCreatedNotification;
 use humhub\modules\oauth\repositories\ClientRepository;
 use humhub\modules\oauth\services\GrantService;
@@ -51,6 +52,13 @@ class AuthorizeController extends Controller
      */
     public $layout = '@humhub/modules/user/views/layouts/main';
 
+    private ?AuthorizationServer $server = null;
+
+    /**
+     * The validated request of a GET, or its error response; the sudo filter needs it before the action.
+     */
+    private AuthorizationRequestInterface|Response|null $validated = null;
+
     /**
      * @inheritdoc
      */
@@ -66,7 +74,7 @@ class AuthorizeController extends Controller
     {
         // A grant is as strong as a personal access token: authorizing an app asks for the sudo mode
         return array_merge(parent::behaviors(), [
-            'sudo' => ['class' => SudoFilter::class],
+            'sudo' => ['class' => SudoFilter::class, 'when' => fn() => $this->needsSudoMode()],
         ]);
     }
 
@@ -76,35 +84,27 @@ class AuthorizeController extends Controller
             throw new ForbiddenHttpException(Yii::t('OauthModule.base', 'Apps cannot be authorized while impersonating a user.'));
         }
 
-        $server = AuthorizationServerFactory::createAuthorizationServer();
-
         if (Yii::$app->request->isPost) {
-            return $this->decide($server);
+            return $this->decide();
         }
 
-        try {
-            $authRequest = $server->validateAuthorizationRequest(ServerRequestFactory::fromYii(Yii::$app->request));
-        } catch (OAuthServerException $e) {
-            return $this->errorResponse($e);
+        $authRequest = $this->validatedRequest();
+        if ($authRequest instanceof Response) {
+            return $authRequest;
         }
 
-        // Only S256: league would also accept `plain`, which is the default without a method
-        if ($authRequest->getCodeChallenge() !== null && $authRequest->getCodeChallengeMethod() !== 'S256') {
-            return $this->redirectWithError($authRequest, 'invalid_request');
+        $client = $this->clientOf($authRequest);
+        if (!(new GrantService())->isClientAvailableTo($client, Yii::$app->user->getIdentity())) {
+            throw new ForbiddenHttpException(Yii::t('OauthModule.base', 'You have no access to {name}. Please contact an administrator.', [
+                'name' => $client->name,
+            ]));
         }
 
-        /** @var ClientEntity $clientEntity */
-        $clientEntity = $authRequest->getClient();
-        $client = $clientEntity->getRecord();
-
-        $scopeIds = $this->grantableScopes($authRequest, $client);
-        if ($scopeIds === []) {
-            return $this->redirectWithError($authRequest, 'invalid_scope');
-        }
-        $authRequest->setScopes(array_map(static fn(string $id) => new ScopeEntity($id), $scopeIds));
-
-        if ($client->type === Client::TYPE_ADMIN && $client->skip_consent) {
-            return $this->complete($server, $authRequest, true);
+        // The consent is asked once: a sign-in within a grant that holds the scopes continues it. Not for a public
+        // client, anybody could pose as it (RFC 8252, section 8.6), the user confirms every sign-in.
+        $skipConsent = $client->type === Client::TYPE_ADMIN && $client->skip_consent;
+        if ($skipConsent || ($client->isConfidential() && $this->findCoveringGrant($authRequest) !== null)) {
+            return $this->complete($authRequest, true);
         }
 
         $requestId = Yii::$app->security->generateRandomString(32);
@@ -114,13 +114,13 @@ class AuthorizeController extends Controller
 
         return $this->render('index', [
             'client' => $client,
-            'scopes' => array_map([ScopeRegistry::class, 'get'], $scopeIds),
+            'scopes' => array_map([ScopeRegistry::class, 'get'], $this->scopeIdsOf($authRequest)),
             'redirectHost' => $this->describeRedirect($this->redirectUri($authRequest)),
             'requestId' => $requestId,
         ]);
     }
 
-    private function decide(AuthorizationServer $server): Response
+    private function decide(): Response
     {
         $requestId = Yii::$app->request->post('request');
         $pending = $this->pendingRequests();
@@ -135,38 +135,38 @@ class AuthorizeController extends Controller
             throw new BadRequestHttpException(Yii::t('OauthModule.base', 'The authorization request has expired. Please start again.'));
         }
 
-        return $this->complete($server, $authRequest, Yii::$app->request->post('decision') === 'allow');
+        return $this->complete($authRequest, Yii::$app->request->post('decision') === 'allow');
     }
 
-    private function complete(AuthorizationServer $server, AuthorizationRequestInterface $authRequest, bool $approved): Response
+    private function complete(AuthorizationRequestInterface $authRequest, bool $approved): Response
     {
         $userEntity = new UserEntity('');
 
         if ($approved) {
             /** @var ClientEntity $clientEntity */
             $clientEntity = $authRequest->getClient();
+            $user = Yii::$app->user->getIdentity();
+            $service = new GrantService();
 
             // The client may have been disabled or changed since the request was validated
             $client = (new ClientRepository())->findUsableClient($clientEntity->getIdentifier());
-            if ($client === null) {
+            if ($client === null || !$service->isClientAvailableTo($client, $user)) {
                 return $this->redirectWithError($authRequest, 'access_denied');
             }
 
-            $grant = (new GrantService())->createOAuthGrant(
-                Yii::$app->user->getIdentity(),
-                $client,
-                array_map(static fn($scope) => $scope->getIdentifier(), $authRequest->getScopes()),
-            );
-            $userEntity = new UserEntity($grant->guid);
+            // A user holds one grant per admin client: a later sign-in continues it, with any new scopes added
+            $grant = $service->findReusableGrant($user, $client);
+            if ($grant !== null) {
+                $service->addScopes($grant, $this->scopeIdsOf($authRequest));
+            } else {
+                $grant = $service->createOAuthGrant($user, $client, $this->scopeIdsOf($authRequest));
 
-            // Signing in to the app is the user's own routine, anything else is worth a notice
-            if ($client->type !== Client::TYPE_SYSTEM) {
-                GrantCreatedNotification::send(
-                    Yii::$app->user->getIdentity(),
-                    payload: ['type' => 'oauth', 'name' => $client->name],
-                    dedupe: false,
-                );
+                // Signing in to the app is the user's own routine, anything else is worth a notice
+                if ($client->type !== Client::TYPE_SYSTEM) {
+                    GrantCreatedNotification::send($user, payload: ['type' => 'oauth', 'name' => $client->name], dedupe: false);
+                }
             }
+            $userEntity = new UserEntity($grant->guid);
         }
 
         $authRequest->setUser($userEntity);
@@ -174,7 +174,7 @@ class AuthorizeController extends Controller
 
         $response = HttpFactory::instance()->createResponse();
         try {
-            $response = $server->completeAuthorizationRequest($authRequest, $response);
+            $response = $this->server()->completeAuthorizationRequest($authRequest, $response);
         } catch (OAuthServerException $e) {
             $response = $e->generateHttpResponse($response);
         }
@@ -186,6 +186,90 @@ class AuthorizeController extends Controller
     {
         $pending = Yii::$app->session->get(self::SESSION_KEY);
         return is_array($pending) ? $pending : [];
+    }
+
+    private function server(): AuthorizationServer
+    {
+        return $this->server ??= AuthorizationServerFactory::createAuthorizationServer();
+    }
+
+    /**
+     * The request of this GET, validated, with its scopes reduced to what the client may get; or the error response.
+     */
+    private function validatedRequest(): AuthorizationRequestInterface|Response
+    {
+        if ($this->validated !== null) {
+            return $this->validated;
+        }
+
+        try {
+            $authRequest = $this->server()->validateAuthorizationRequest(ServerRequestFactory::fromYii(Yii::$app->request));
+        } catch (OAuthServerException $e) {
+            return $this->validated = $this->errorResponse($e);
+        }
+
+        // Only S256: league would also accept `plain`, which is the default without a method
+        if ($authRequest->getCodeChallenge() !== null && $authRequest->getCodeChallengeMethod() !== 'S256') {
+            return $this->validated = $this->redirectWithError($authRequest, 'invalid_request');
+        }
+
+        $scopeIds = $this->grantableScopes($authRequest, $this->clientOf($authRequest));
+        if ($scopeIds === []) {
+            return $this->validated = $this->redirectWithError($authRequest, 'invalid_scope');
+        }
+        $authRequest->setScopes(array_map(static fn(string $id) => new ScopeEntity($id), $scopeIds));
+
+        return $this->validated = $authRequest;
+    }
+
+    /**
+     * Whether the request asks for the sudo mode: unless a confidential client signs in within a grant that holds the
+     * scopes. That creates nothing new, and its code is of no use without the client's secret; the code of a public
+     * client is.
+     */
+    private function needsSudoMode(): bool
+    {
+        if (Yii::$app->request->isPost) {
+            $requestId = Yii::$app->request->post('request');
+            $stored = is_string($requestId) ? ($this->pendingRequests()[$requestId] ?? null) : null;
+            $authRequest = is_array($stored) && (int)($stored['userId'] ?? 0) === (int)Yii::$app->user->id ? ($stored['request'] ?? null) : null;
+        } else {
+            $authRequest = $this->validatedRequest();
+        }
+
+        // Without a valid request, or a client the user may not use, nothing is created: the action answers it
+        if (!$authRequest instanceof AuthorizationRequestInterface
+            || !(new GrantService())->isClientAvailableTo($this->clientOf($authRequest), Yii::$app->user->getIdentity())) {
+            return false;
+        }
+
+        return !$this->clientOf($authRequest)->isConfidential() || $this->findCoveringGrant($authRequest) === null;
+    }
+
+    /**
+     * The user's grant for the client of the request, if it holds every scope of the request.
+     */
+    private function findCoveringGrant(AuthorizationRequestInterface $authRequest): ?Grant
+    {
+        $service = new GrantService();
+        $grant = $service->findReusableGrant(Yii::$app->user->getIdentity(), $this->clientOf($authRequest));
+
+        return $grant !== null && $service->holdsScopes($grant, $this->scopeIdsOf($authRequest)) ? $grant : null;
+    }
+
+    private function clientOf(AuthorizationRequestInterface $authRequest): Client
+    {
+        /** @var ClientEntity $clientEntity */
+        $clientEntity = $authRequest->getClient();
+        return $clientEntity->getRecord();
+    }
+
+    /**
+     * @return string[]
+     */
+    private function scopeIdsOf(AuthorizationRequestInterface $authRequest): array
+    {
+        return array_map(static fn($scope) => $scope->getIdentifier(), $authRequest->getScopes());
     }
 
     /**

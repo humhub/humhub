@@ -130,9 +130,9 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 ## Implementation in core
 
-**In core (1.20):** link tabs are `humhub\widgets\menu\PillTabs`. The 15 core tab menus extend it
+**In core (1.20):** link tabs are `humhub\widgets\menu\PillTabs`. The core tab menus extend it
 (`admin\widgets\UserMenu`, `SpaceMenu`, `InformationMenu`, `SettingsMenu`, `AuthenticationMenu`,
-`user\widgets\AccountSettingsMenu`, `space\modules\manage\widgets\DefaultMenu`, …), the former
+`admin\widgets\UserEditMenu`, `user\widgets\AccountSettingsMenu`, `space\modules\manage\widgets\DefaultMenu`, …), the former
 `SubTabMenu`s with the secondary variant. The administration sections show their tabs in a
 [Page Header](page-header.md).
 

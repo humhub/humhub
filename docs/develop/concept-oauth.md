@@ -54,6 +54,7 @@ Plain `http://` URIs to other hosts are rejected.
 | `POST /oauth/authorize` | consent decision (CSRF-protected form post) |
 | `POST /oauth/token` | code exchange and refresh (league) |
 | `POST /oauth/revoke` | token revocation (RFC 7009) |
+| `GET`/`POST /oauth/userinfo` | the claims of the token's user for SSO clients ([Userinfo](#userinfo)) |
 | `GET /.well-known/oauth-authorization-server` | authorization server metadata (RFC 8414) |
 | `POST /api/v2/oauth/web-session` | app only: one-time code for a WebView session |
 | `GET /oauth/web-session` | app only: redeems that code and starts the web session |
@@ -63,7 +64,8 @@ metadata below its base path (`/humhub/.well-known/oauth-authorization-server`).
 
 **Metadata** (`issuer` = base URL; every endpoint URL uses the same scheme and host):
 
-- the endpoint URLs (`authorization_endpoint`, `token_endpoint`, `revocation_endpoint`);
+- the endpoint URLs (`authorization_endpoint`, `token_endpoint`, `revocation_endpoint`,
+  `userinfo_endpoint`);
 - `response_types_supported: ["code"]`;
 - `grant_types_supported: ["authorization_code", "refresh_token"]`;
 - `code_challenge_methods_supported: ["S256"]`;
@@ -81,6 +83,37 @@ metadata below its base path (`/humhub/.well-known/oauth-authorization-server`).
 grant. Every token issued under the grant is revoked with it, as RFC 7009 permits. An unknown
 or already revoked token answers `200`, as RFC 7009 requires.
 
+### Userinfo
+
+`GET /oauth/userinfo` (or `POST`) returns the claims of the token's user, so that an SSO client
+("Login with HumHub") identifies the user after the code exchange. The claims are named as in
+OpenID Connect (Core 1.0, section 5.1); OpenID Connect itself (`id_token`, discovery, JWKS) is
+not implemented.
+
+- Authenticated by a bearer token only (`TokenAuth`: an access token or a PAT); a session or
+  cookie the request carries is ignored. Reachable for guests even when guest access is
+  disabled; `POST` is not CSRF-checked.
+- No token → `401` with `WWW-Authenticate: Bearer`; an invalid, expired or revoked token, or a
+  user who is not enabled → `401` with `WWW-Authenticate: Bearer error="invalid_token"`.
+- A grant whose [effective scopes](#effective-scopes) hold neither `profile`, `email` nor
+  `full` → `403` `{"error": "insufficient_scope", "scope": "profile email"}`.
+- `Cache-Control: no-store`.
+
+| Claim | Value | Scope |
+|---|---|---|
+| `sub` | the user's `guid` — stable per user, unlike the access token's `sub` (the grant's `guid`) | always |
+| `name` | display name | `profile` |
+| `preferred_username` | username | `profile` |
+| `given_name`, `family_name` | profile fields `firstname`, `lastname` | `profile` |
+| `picture` | profile image, absolute URL | `profile` |
+| `profile` | profile page, absolute URL | `profile` |
+| `locale` | the user's language | `profile` |
+| `zoneinfo` | the user's time zone, else the default time zone | `profile` |
+| `email` | e-mail address | `email` |
+
+A grant with `full` gets every claim. A claim without a value is omitted.
+`humhub\modules\oauth\services\UserinfoService` builds the claims.
+
 ### Authorization flow
 
 `GET /oauth/authorize` is a regular web route that requires login:
@@ -91,10 +124,16 @@ or already revoked token answers `200`, as RFC 7009 requires.
    any browser request, and the request reaches the authorize action only once they are
    closed. Then the [sudo mode](concept-sudo-mode.md) is required, since a grant is as strong
    as a personal access token: a login on the way starts it, an older session confirms first.
+   Not for a confidential client signing in within a grant that holds the requested scopes
+   (`SudoFilter::$when`): that creates nothing new, and its code is of no use without the
+   client's secret. The code of a public client is, so it always requires the sudo mode.
 2. **Validation.** league validates the request (client, redirect URI, PKCE, `state`).
    Additional checks:
    - impersonation is not active (`Yii::$app->user->impersonation->isActive()`); otherwise `403`;
    - the client is active and its type is allowed (see [Administration](#administration));
+   - the user may use the client: a client restricted to groups serves their members only
+     (see *Groups* in [Administration](#administration-apps--api-access)); otherwise `403`
+     with an error page here, not a redirect to the client;
    - the requested scopes, reduced to what the client may get ([Scopes](#scopes)), are not empty;
      otherwise `invalid_scope`. The system client gets `full` without a `scope` parameter.
 3. **Consent.** The validated `AuthorizationRequest` is stored in the session under a random
@@ -103,6 +142,12 @@ or already revoked token answers `200`, as RFC 7009 requires.
    - the host of the redirect URI;
    - the label of every scope.
 
+   **The consent is asked once per admin client.** A user holds one grant per admin client
+   (`GrantService::findReusableGrant()`: the newest usable one). If it holds every requested
+   scope, a confidential client skips the consent page and the code is issued under that
+   grant. Requested scopes beyond it show the consent page. A public client shows the consent
+   page on every sign-in, since anybody could pose as it (RFC 8252, section 8.6).
+
    An admin client with *skip consent* set skips the consent page entirely; the code is
    issued right away. The system client skips the scope list and shows the confirmation
    "Sign in to the app on this device?" with the installation name (`Yii::$app->name`)
@@ -110,9 +155,10 @@ or already revoked token answers `200`, as RFC 7009 requires.
 
    Only `S256` is accepted as `code_challenge_method`.
 4. **Decision.**
-   - *Allow* creates the grant ([Data model](#data-model)) and completes the request with the
-     grant's `guid` as league user identifier. Then 302 to the redirect URI with `code` and
-     `state`.
+   - *Allow* continues the user's grant for an admin client, adding the approved scopes, or
+     creates a grant ([Data model](#data-model)); the system client gets a new grant per
+     device. The request is completed with the grant's `guid` as league user identifier. Then
+     302 to the redirect URI with `code` and `state`.
    - *Deny* answers `access_denied`.
 
 The league user identifier is the grant's `guid`, not the user id. It travels through the
@@ -123,6 +169,12 @@ to its grant without further bookkeeping. Clients must not read `sub`; they get 
 A grant whose code is never exchanged has `last_used_at = NULL`. It is not listed and is
 deleted by the daily cleanup after one hour.
 
+Since every sign-in of an admin client continues one grant, revoking it — by the user, by the
+client through `/oauth/revoke`, by [reuse detection](#lifetimes) — ends every session of that
+client for the user, and the next sign-in asks for the consent again. The scopes of the grant
+apply to every token issued under it ([Effective scopes](#effective-scopes)), also to one of a
+sign-in that requested fewer.
+
 ### Lifetimes
 
 | Item | Lifetime |
@@ -130,7 +182,7 @@ deleted by the daily cleanup after one hour.
 | authorization code | 10 minutes, single use |
 | access token | 1 hour |
 | refresh token | `refreshTokenLifetimeDays` (default 90), renewed on every refresh, so a grant in use stays alive |
-| grant | `grantMaxLifetimeDays` (default 0 = unlimited); set at creation as `expires_at` |
+| grant | `grantMaxLifetimeDays` (default 0 = unlimited); set at creation as `expires_at`. The next sign-in after it asks for the consent again |
 | web-session code | 60 seconds, single use |
 
 **Reuse detection.** A revoked refresh token presented again means it was copied. The grant is
@@ -152,7 +204,8 @@ when any of these holds:
 
 - the row is missing or revoked;
 - the grant has expired;
-- the user is not enabled.
+- the user is not enabled;
+- the client is restricted to groups the user is not in.
 
 An unknown `jti` therefore never authenticates. A token forged with a stolen key does not work
 without write access to the database.
@@ -333,6 +386,8 @@ Rules for scope ids:
 
 - A module scope id starts with the module id and a colon (`calendar:read`).
 - `full` is reserved.
+- `profile` and `email` deviate from the `<area>:<access>` form of the other core scopes:
+  they are the OpenID Connect names SSO clients request.
 - A grant may contain an id that is not registered (e.g. its module was disabled); it is
   ignored.
 
@@ -341,6 +396,8 @@ Rules for scope ids:
 | Scope | Label | Endpoints |
 |---|---|---|
 | `full` | Full access to your account | everything the web interface can do (`allowFull`) |
+| `profile` | Read your name, username and profile picture | `/oauth/userinfo` ([Userinfo](#userinfo)) |
+| `email` | Read your e-mail address | `/oauth/userinfo` ([Userinfo](#userinfo)) |
 | `account:read` | Read your account and settings | `GET account`, `GET account/blocked-users`, `GET notification/settings` |
 | `account:write` | Change your settings | `PATCH notification/settings`, `POST notification/settings/reset`, `POST notification/settings/reset-all` |
 | `notifications:read` | Read your notifications | `GET notification` |
@@ -484,6 +541,7 @@ All timestamps are Unix integers.
 | `secret_hash` | char(64) null | SHA-256 hex; null = public client |
 | `redirect_uris` | text | JSON list |
 | `scopes` | text | JSON list of allowed scopes |
+| `group_ids` | text null | JSON list of the ids of the groups whose members may use the client; null = every user; admin clients only |
 | `skip_consent` | tinyint(1) | admin clients only |
 | `is_active` | tinyint(1) | |
 | `created_at`, `created_by` | int, int null | |
@@ -531,6 +589,13 @@ Rules:
 - **Soft-deleting or disabling a user** is covered by the usability check of the repositories
   (`GrantService::isUsable()`), which every token validation runs. The grants remain, but authenticate nobody.
 - **The initial migration** creates the tables, the system client and the keys.
+- **The schema is shared with the marketplace module `oauth2server`.** On 1.19 that module
+  creates exactly these tables and stores the keys (and `allowClients`) in the settings of
+  `oauth`, so an installation updating to 1.20 keeps its clients, grants and tokens: the
+  migrations skip what exists (`safeCreateTable`, `safeCreateIndex`, `safeAddForeignKey`,
+  `safeAddColumn`). Therefore `m261022_120000_oauth_initial`, `m261122_120000_grant_issuer` and
+  `m261201_120000_client_group_ids` are not edited anymore; a change of the `oauth_*` tables goes into a new migration that skips
+  what already exists, and the module follows.
 
 The system client row:
 
@@ -586,8 +651,8 @@ pages render in the security layout with the tab active and lead back to
 `user/security/sessions`.
 
 Creating a PAT or connecting an admin client sends the user the notification
-`GrantCreatedNotification` (web and mail), linking to the tab. Signing in with the app does
-not.
+`GrantCreatedNotification` (web and mail), linking to the tab. Connecting means creating the
+grant: later sign-ins within it and signing in with the app send none.
 
 ### Administration: "Apps & API Access"
 
@@ -671,6 +736,7 @@ save.
 - public or confidential;
 - redirect URIs;
 - allowed scopes;
+- groups (see *Groups* in [Administration](#administration-apps--api-access));
 - skip consent (admin clients only).
 
 `full` and *skip consent* can only be set by system administrators
@@ -681,6 +747,19 @@ A client secret needs no re-authentication: on its own it gives no access to an 
 is no client credentials grant), the user still has to authorize the client. Regenerating it
 is a confirmed POST. Like PATs, client secrets are never created while impersonating: saving a
 client and regenerating its secret are refused (`403`).
+
+**Groups.** *Only for members of these groups* restricts an admin client to the members of
+the selected groups, the members of their subgroups included (as `Group::getAllGroupUsers()`).
+A client restricted to a subgroup does not serve the other members of its parent group.
+`GrantService::isClientAvailableTo()` checks it at the authorization endpoint and, through
+`isUsable()`, on every use of a grant (code exchange, refresh, every access token): a user
+removed from the groups loses the access with the next request of the client. Without the
+restriction (`group_ids` null) every user may use the client.
+
+A deleted group keeps its id in the list and matches nobody: a client restricted only to
+deleted groups serves nobody, the restriction never lapses by itself. Its former subgroups
+become top-level groups (`parent_group_id` is set to null) and no longer count. Its form then shows the
+restriction without a group and asks for one on saving.
 
 **Grants.** Every grant, filterable by user, client and type, with *Revoke* and *Revoke all*
 (for the current filter).
@@ -747,6 +826,7 @@ protected/humhub/modules/oauth/
 ├── controllers/
 │   ├── AuthorizeController.php
 │   ├── TokenController.php               # token, revoke
+│   ├── UserinfoController.php
 │   ├── MetadataController.php
 │   ├── WebSessionController.php
 │   ├── AccountController.php
@@ -758,6 +838,7 @@ protected/humhub/modules/oauth/
 ├── services/
 │   ├── GrantService.php                  # create, usability, effective scopes, revoke
 │   ├── PersonalAccessTokenService.php    # create, issue, import, find, lifetimes
+│   ├── UserinfoService.php               # the claims of the userinfo endpoint
 │   └── WebSessionService.php             # web session codes, session binding
 ├── events/                     # ScopesEvent, DeviceConnectionsEvent
 ├── models/                     # Client, Grant, GrantSearch (admin filter), AccessToken,

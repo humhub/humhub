@@ -140,7 +140,9 @@ header with a lock for a category that cannot be switched off).
 > `.accordion-body`); consecutive groups join into one accordion with one group open at a time,
 a group with a validation error opens, and a group whose fields differ from their values on load
 shows the unsaved dot (`.accordion-dot`) and stays open when another one opens. It is used in the admin settings (General, Appearance, Mobile App, Apps & API Access) and
-in many modules. `ActiveForm::$acknowledge` warns
+in many modules. An `HForm` sub form with `'collapsible' => true` (and `'open' => true` for the group that starts
+open) is rendered this way, e.g. the groups of the account (General, Access & Visibility, Password) and the profile
+categories when editing a user in the administration. `ActiveForm::$acknowledge` warns
 on leaving with unsaved data. There is no group-level changed state and no group-level save.
 
 **Proposal:**

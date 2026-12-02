@@ -39,6 +39,8 @@ class OAuthTokenEndpointCest
         $token = $I->grabDataFromResponseByJsonPath('$.token_endpoint')[0];
         $issuer = $I->grabDataFromResponseByJsonPath('$.issuer')[0];
         Assert::assertStringEndsWith('/oauth/token', $token);
+        Assert::assertStringEndsWith('/oauth/userinfo', $I->grabDataFromResponseByJsonPath('$.userinfo_endpoint')[0]);
+        Assert::assertContains('profile', $I->grabDataFromResponseByJsonPath('$.scopes_supported')[0]);
         Assert::assertSame(parse_url($issuer, PHP_URL_SCHEME) . '://' . parse_url($issuer, PHP_URL_HOST), parse_url($token, PHP_URL_SCHEME) . '://' . parse_url($token, PHP_URL_HOST));
         $I->seeResponseContainsJson(['revocation_endpoint_auth_methods_supported' => ['none', 'client_secret_basic', 'client_secret_post']]);
     }
