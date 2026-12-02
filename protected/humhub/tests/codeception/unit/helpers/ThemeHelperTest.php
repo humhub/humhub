@@ -6,8 +6,10 @@ use humhub\components\Theme;
 use humhub\helpers\ScssHelper;
 use humhub\helpers\ThemeHelper;
 use humhub\modules\file\libs\FileHelper;
+use ReflectionProperty;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\caching\ArrayCache;
 
 class ThemeHelperTest extends HumHubDbTestCase
 {
@@ -101,6 +103,49 @@ class ThemeHelperTest extends HumHubDbTestCase
             $this->assertEquals('#000000', ThemeHelper::getAllVariables($theme)['hh-page-bg']);
         } finally {
             Yii::$app->settings->delete('themeCustomScss');
+        }
+    }
+
+    /**
+     * The compiled variables outlive the process in the cache, but not a change of a file the SCSS imported, even
+     * one the theme's variables file imports
+     */
+    public function testGetAllVariablesKeepsTheCompiledVariablesInTheCache()
+    {
+        $theme = $this->createTheme('CachedVariables');
+        file_put_contents($theme->getBasePath() . '/scss/_imported.scss', '$body-bg: #fff;');
+        file_put_contents($theme->getBasePath() . '/scss/variables.scss', '@import "imported";', FILE_APPEND);
+
+        $cache = new class extends ArrayCache {
+            public int $compiled = 0;
+
+            public function set($key, $value, $duration = null, $dependency = null)
+            {
+                if (is_string($key) && str_starts_with($key, 'theme-resolved-css-')) {
+                    $this->compiled++;
+                }
+                return parent::set($key, $value, $duration, $dependency);
+            }
+        };
+        $originalCache = Yii::$app->cache;
+        Yii::$app->set('cache', $cache);
+        $forgetProcess = static fn() => (new ReflectionProperty(ThemeHelper::class, 'resolvedCss'))->setValue(null, []);
+
+        try {
+            $this->assertEquals('#ededed', ThemeHelper::getAllVariables($theme, false)['hh-page-bg']);
+            $this->assertSame(1, $cache->compiled);
+
+            $forgetProcess();
+            $this->assertEquals('#ededed', ThemeHelper::getAllVariables($theme, false)['hh-page-bg']);
+            $this->assertSame(1, $cache->compiled);
+
+            file_put_contents($theme->getBasePath() . '/scss/_imported.scss', '$body-bg: #000;');
+            $forgetProcess();
+            $this->assertEquals('#000000', ThemeHelper::getAllVariables($theme, false)['hh-page-bg']);
+            $this->assertSame(2, $cache->compiled);
+        } finally {
+            Yii::$app->set('cache', $originalCache);
+            $forgetProcess();
         }
     }
 

@@ -15,32 +15,39 @@ use humhub\widgets\Icon;
 /* @var $mode string */
 /* @var $module Module */
 
-$hasComments = ($commentCount > 0);
-$commentCountSpan = Html::tag('span', ' (' . $commentCount . ')', [
-    'class' => 'comment-count',
+// The counter is part of the translated label. Both texts are on the element, `comment.js` only picks one
+// when the number changes.
+$labelText = Html::tag('span', Html::encode(CommentLink::getLabel($commentCount)), [
+    'class' => 'comment-label',
+    'data-label' => CommentLink::getLabelTemplate(),
+    'data-label-zero' => CommentLink::getLabelWithoutCount(),
     'data-count' => $commentCount,
-    'style' => ($hasComments) ? null : 'display:none',
 ]);
 
-$label = Icon::get('message-circle')->asString() . Yii::t('CommentModule.base', "Comment");
+$label = Icon::get('message-circle')->asString() . $labelText;
 
 ?>
 <?php if ($mode == CommentLink::MODE_POPUP): ?>
     <?php // The popup's island (see `comment.showComments`) mounts on this page, not in a response ?>
     <?php CommentVueAsset::register($this) ?>
-    <?= Html::a($label . ' (' . $commentCount . ')', '#', [
-        'data-action-click' => 'comment.showComments',
-        'data-content-id' => $content->id,
-        'data-modal-title' => Yii::t('CommentModule.base', 'Comments'),
-    ]) ?>
+    <?php // The same text as the other variants (without the counter when there are no comments); not updated by the script ?>
+    <?= Html::a(
+        Icon::get('message-circle')->asString() . Html::encode(CommentLink::getLabel($commentCount)),
+        '#',
+        [
+            'data-action-click' => 'comment.showComments',
+            'data-content-id' => $content->id,
+            'data-modal-title' => Yii::t('CommentModule.base', 'Comments'),
+        ],
+    ) ?>
 <?php elseif (Yii::$app->user->isGuest): ?>
     <?= Html::a(
-        $label . $commentCountSpan,
+        $label,
         Yii::$app->user->loginUrl,
         ['data-bs-target' => '#globalModal']
     ) ?>
 <?php else : ?>
-    <?= Link::to($label . $commentCountSpan)
+    <?= Link::to($label)
         ->encodeLabel(false)
         ->action('comment.toggleComment', null, '#comment_' . $id) ?>
 <?php endif; ?>

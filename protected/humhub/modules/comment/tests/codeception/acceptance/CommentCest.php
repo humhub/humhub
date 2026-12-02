@@ -31,9 +31,9 @@ use Exception;
  *    unidentified `.comment-message` child of the entry root;
  *  - validation errors render into `.invalid-feedback` inside the form, not a
  *    server-re-rendered form partial;
- *  - a reply/"Comment" count badge is `.comment-count[data-count]`, mirroring the legacy
- *    `CommentLink`/`link.php` markup (`CommentLink` itself stays server-rendered PHP - only
- *    the list became an island, see the plan's non-goal on islandizing it);
+ *  - the reply/"Comment" counter is part of the link text ("Reply (1)", "Comment (2)"), one
+ *    translated text without a separate element (`CommentLink` itself stays server-rendered
+ *    PHP - only the list became an island, see the plan's non-goal on islandizing it);
  *  - delete goes through the island's own `CommentDeleteModal` (a native `UiModal`
  *    teleported into `document.body`, so `.modal.show` - see `CommentEntry.vue`'s
  *    `onDelete()`), not the legacy `#globalModalConfirm` dialog `stream\StreamCest` uses;
@@ -69,9 +69,11 @@ class CommentCest
         $this->openCommentForm($I);
 
         $I->click('.btn-comment-submit', self::COMMENT_SECTION);
-        // `#comment-message-error`: the `Comment[message]` field id plus `-error`, see
-        // `vue/form/fieldMixin.js`.
-        $I->waitForText('The comment must not be empty!', 10, self::COMMENT_SECTION . ' #comment-message-error');
+        // The message has an id per editor (the comment forms of a stream share model and attribute), and it
+        // describes the editor, which the focus moves to
+        $I->waitForText('The comment must not be empty!', 10, self::COMMENT_SECTION . ' .richtext-field .invalid-feedback');
+        $errorId = $I->grabAttributeFrom(self::COMMENT_SECTION . ' .richtext-field .invalid-feedback', 'id');
+        $I->waitForElement(self::COMMENT_SECTION . ' .ProseMirror[aria-describedby~="' . $errorId . '"]', 10);
 
         $I->fillField(self::RICHTEXT, 'Test comment');
         $I->click('.btn-comment-submit', self::COMMENT_SECTION);
@@ -82,7 +84,7 @@ class CommentCest
     }
 
     /**
-     * Replies to the comment created above and checks the parent's "Reply (n)" badge.
+     * Replies to the comment created above and checks the parent's "Reply (n)" link.
      *
      * @param AcceptanceTester $I
      * @throws Exception
@@ -104,9 +106,9 @@ class CommentCest
 
         $I->waitForElementVisible($comment . ' .nested-comments-root .single-comment', 10);
         $I->see('Test reply', $comment . ' .nested-comments-root .single-comment .comment-message');
-        // The parent's own "Reply (n)" badge (see link.php's legacy .comment-count markup,
-        // mirrored by CommentEntry.vue) reflects the new reply immediately.
-        $I->see('(1)', $comment . ' .comment-count');
+        // The parent's own "Reply (n)" link (one translated text, see CommentEntry.vue)
+        // reflects the new reply immediately.
+        $I->see('Reply (1)', $comment);
     }
 
     /**

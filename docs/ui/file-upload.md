@@ -50,6 +50,8 @@ submits references to them.
 
 - A real `<input type="file">` behind a real button, labelled "Choose files".
 - Each row's remove button is labelled "Remove quarterly-report.pdf".
+- The field's own messages (the maximum count, the form's errors) describe the upload button
+  (`aria-describedby`); after a failed submit the focus moves to it. The maximum is also announced.
 - Progress, completion and errors are announced (`aria-live`). The line is a `progressbar` ("Uploading
   report.pdf"); while the server processes the file it has no value, as an indeterminate one ("Processing
   report.pdf").

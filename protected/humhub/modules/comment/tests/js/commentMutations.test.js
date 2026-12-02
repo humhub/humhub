@@ -290,6 +290,30 @@ describe('Comment mutations + live updates', () => {
             expect(wrapper.find('.invalid-feedback').text()).toBe('Message cannot be blank.');
         });
 
+        // The message is said where the focus lands: the field describes itself by it (WCAG 3.3.1)
+        it('moves the focus to the first field with an error on a 422 response', async () => {
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.reject({
+                status: 422,
+                errors: { fileList: ['The file is gone.'] },
+            }));
+
+            const wrapper = mount(CommentForm, {
+                ...mountOptions(),
+                props: { contentId: 42 },
+                attachTo: document.body,
+            });
+
+            try {
+                const trigger = wrapper.element.querySelector('.fileinput-button');
+                await wrapper.find('.btn-comment-submit').trigger('click');
+                await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+
+                expect(document.getElementById(trigger.getAttribute('aria-describedby')).textContent).toBe('The file is gone.');
+            } finally {
+                wrapper.unmount();
+            }
+        });
+
         // Clear-on-input parity with the native fields (browser-verified gap):
         // the legacy ProseMirror editor never routes its input through a Vue
         // binding, so without RichTextField's own `input` bridge (see its
@@ -441,11 +465,10 @@ describe('Comment mutations + live updates', () => {
             });
 
             const replyLink = wrapper.findAll('.wall-entry-controls a').find((a) => a.text().startsWith('Reply'));
-            // Mirrors legacy link.php's `.comment-count[data-count]` badge,
-            // hidden (not omitted) via inline style while zero, for theme
-            // CSS parity - see CommentEntry's own template comment.
-            expect(replyLink.find('.comment-count').attributes('data-count')).toBe('0');
-            expect(replyLink.find('.comment-count').attributes('style')).toBe('display: none;');
+            // The counter is part of the translated label `Reply ({count})`; without replies the link
+            // shows the text without it, like the Comment link.
+            expect(replyLink.text()).toBe('Reply');
+            expect(replyLink.find('.comment-count').exists()).toBe(false);
 
             await replyLink.trigger('click');
             await wrapper.vm.$nextTick();
@@ -465,10 +488,7 @@ describe('Comment mutations + live updates', () => {
             await vi.waitFor(() => expect(wrapper.find('.nested-comments-root .single-comment').exists()).toBe(true));
             expect(wrapper.vm.total).toBe(2);
 
-            const badge = wrapper.find('.comment-count');
-            expect(badge.attributes('data-count')).toBe('1');
-            expect(badge.attributes('style')).toBeUndefined();
-            expect(badge.text()).toBe('(1)');
+            expect(replyLink.text()).toBe('Reply (1)');
         });
     });
 
@@ -1088,7 +1108,8 @@ describe('Comment mutations + live updates', () => {
                 },
             });
 
-            expect(wrapper.find('.comment-count').attributes('data-count')).toBe('1');
+            const replyLink = () => wrapper.findAll('.wall-entry-controls a').find((a) => a.text().startsWith('Reply'));
+            expect(replyLink().text()).toBe('Reply (1)');
 
             // Index 1 is the CHILD's menu (the root renders its own controls first), so the
             // single open menu makes the Delete item unambiguous.
@@ -1104,9 +1125,7 @@ describe('Comment mutations + live updates', () => {
             // A reply delete never touches rootTotal - only ROOT deletes do.
             expect(wrapper.vm.rootTotal).toBe(1);
 
-            const badge = wrapper.find('.comment-count');
-            expect(badge.attributes('data-count')).toBe('0');
-            expect(badge.attributes('style')).toBe('display: none;');
+            expect(replyLink().text()).toBe('Reply');
 
             wrapper.unmount();
         });

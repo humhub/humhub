@@ -22,7 +22,7 @@
  * walking up to the nearest `.stream-entry-addons`/`[data-action-component="comment.Comment"]`
  * ancestor). A reply's own badge is now owned entirely by `CommentEntry.vue` (reactive
  * `childTotal`), so the only remaining DOM outside the island is the wall entry's overall
- * "Comment (n)" link rendered by `CommentLink` - `onCountChanged()` below updates that badge
+ * "Comment (n)" link rendered by `CommentLink` - `onCountChanged()` below updates that label
  * when the island dispatches `humhub:comment:countChanged` (bubbling `{contentId, total}`).
  */
 humhub.module('comment', function (module, require, $) {
@@ -52,12 +52,12 @@ humhub.module('comment', function (module, require, $) {
     };
 
     /**
-     * Updates the `.comment-count` badge of the `CommentLink` rendered alongside the island
+     * Updates the `.comment-label` of the `CommentLink` rendered alongside the island
      * that dispatched the event - i.e. the "Comment (n)" link inside the same wall entry's
      * `.stream-entry-addons` (see `content/widgets/views/wallEntry.php` -
-     * `WallEntryAddons::widget()` renders both `WallEntryLinks` - which carries the badge -
+     * `WallEntryAddons::widget()` renders both `WallEntryLinks` - which carries the label -
      * and `Comments` - the island - as siblings). No-op when the island isn't inside a wall
-     * entry (e.g. a standalone `Comments::widget()` embed) or carries no such badge.
+     * entry (e.g. a standalone `Comments::widget()` embed) or carries no such label.
      */
     var onCountChanged = function (evt) {
         var addons = evt.target.closest && evt.target.closest('.stream-entry-addons');
@@ -65,17 +65,22 @@ humhub.module('comment', function (module, require, $) {
             return;
         }
 
-        var $commentCount = $(addons).find('.wall-entry-controls:first .comment-count');
-        if (!$commentCount.length) {
+        var $label = $(addons).find('.wall-entry-controls:first .comment-label');
+        if (!$label.length) {
             return;
         }
 
+        // The link carries both texts: the translated label with the `{count}` placeholder and the one
+        // without the counter (see `CommentLink`), so there is nothing to compose here.
         var total = evt.detail.total;
-        $commentCount
-            .text(' (' + total + ')')
+        var text = total > 0
+            ? String($label.attr('data-label')).replace('{count}', total)
+            : $label.attr('data-label-zero');
+
+        $label
+            .text(text)
             .attr('data-count', total)
-            .data('count', total)
-            .toggle(total > 0);
+            .data('count', total);
     };
 
     module.init = function () {

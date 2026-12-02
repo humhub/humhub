@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { h, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import RichTextField from '../../vue/RichTextField.vue';
+import HumHubForm from '../../vue/HumHubForm.vue';
 
 // The upload reaches the platform client through `@humhub/vue`, which delegates to the real
 // humhub.vue.js module (see support/humhubVueShim.mjs).
@@ -82,6 +84,32 @@ describe('RichTextField', () => {
         // The editor's input, which keys its draft backup
         expect(wrapper.find('textarea#richtext-c42_input').exists()).toBe(true);
         expect(wrapper.find('form').exists()).toBe(false);
+    });
+
+    // The comment forms of a stream share model and attribute: each field's message has an id of its own
+    it('describes its input by its own error message, also next to a field of the same attribute', async () => {
+        const Form = {
+            props: { formKey: String },
+            render() {
+                return h(HumHubForm, { modelName: 'Comment', ref: 'form' }, {
+                    default: () => h(RichTextField, { attribute: 'message', instanceKey: this.formKey }),
+                });
+            },
+        };
+        const mountForm = (formKey) => mount(Form, {
+            props: { formKey },
+            global: { directives: { additions: additionsDirective } },
+            attachTo: document.body,
+        });
+        const first = mountForm('c1');
+        const second = mountForm('c2');
+        first.vm.$refs.form.setErrors({ errors: { message: ['First is blank.'] } });
+        second.vm.$refs.form.setErrors({ errors: { message: ['Second is blank.'] } });
+        await nextTick();
+
+        const messageOf = (wrapper) => document.getElementById(wrapper.find('textarea').attributes('aria-describedby')).textContent;
+        expect(messageOf(first)).toBe('First is blank.');
+        expect(messageOf(second)).toBe('Second is blank.');
     });
 
     it('names its hidden input, which accessibility checkers inspect too', () => {

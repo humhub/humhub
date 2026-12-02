@@ -592,6 +592,71 @@ describe('UploadField', () => {
         expect(delegate).not.toHaveBeenCalled();
     });
 
+    describe('messages', () => {
+        const trigger = () => wrapper.find('.fileinput-button');
+        const messageBox = () => wrapper.find('.vue-upload-field > .invalid-feedback');
+        const announce = () => globalThis.humhub.modules.vue.announce;
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('describes the upload button by the message of the maximum', async () => {
+            mountField({ max: 1 });
+            expect(trigger().attributes('aria-describedby')).toBeUndefined();
+
+            wrapper.vm.addFiles([browserFile('a.pdf'), browserFile('b.pdf')]);
+            await nextTick();
+
+            const id = messageBox().attributes('id');
+            expect(id).toBeTruthy();
+            expect(trigger().attributes('aria-describedby')).toBe(id);
+        });
+
+        it('describes the upload button by the errors the form assigned to the field', async () => {
+            wrapper = mount(FormHost, { global, attachTo: document.body });
+            wrapper.findComponent(HumHubForm).vm.setErrors({ errors: { fileList: ['The file is gone.'] } });
+            await nextTick();
+
+            const describedBy = trigger().attributes('aria-describedby');
+            expect(describedBy).toBeTruthy();
+            expect(document.getElementById(describedBy).textContent).toBe('The file is gone.');
+        });
+
+        it('gives the message of each field its own id', async () => {
+            const first = mountField({ max: 1 });
+            const second = mountField({ max: 1 });
+            first.vm.addFiles([browserFile('a.pdf'), browserFile('b.pdf')]);
+            second.vm.addFiles([browserFile('c.pdf'), browserFile('d.pdf')]);
+            await nextTick();
+
+            const idOf = (field) => field.find('.vue-upload-field > .invalid-feedback').attributes('id');
+            expect(idOf(first)).not.toBe(idOf(second));
+            first.unmount();
+        });
+
+        it('says the maximum, in one message with a file refused at the same time', async () => {
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+            const fileConfig = globalThis.humhub.config.module('file');
+            const upload = fileConfig.upload;
+            fileConfig.upload = { ...upload, maxFileSize: 5 };
+
+            try {
+                mountField({ max: 1 });
+                wrapper.vm.addFiles([new File(['content'], 'huge.zip'), new File(['x'], 'a.pdf'), new File(['x'], 'b.pdf')]);
+                await vi.runAllTimersAsync();
+            } finally {
+                fileConfig.upload = upload;
+            }
+
+            expect(announce()).toHaveBeenCalledOnce();
+            const [message] = announce().mock.calls[0];
+            // The harness i18n stub does not expand ICU plurals, so the message is found by its stable prefix
+            expect(message).toContain('This upload field only allows a maximum of');
+            expect(message).toContain('Could not upload huge.zip');
+        });
+    });
+
     describe('focus', () => {
         it('hands the focus to the upload button when the last row goes', async () => {
             mountField({ modelValue: [uploaded(1, 'old.pdf')] }, { attachTo: document.body });

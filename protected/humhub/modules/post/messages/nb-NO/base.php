@@ -4,11 +4,10 @@ return [
   'Allows the user to create posts' => 'Tillater at brukeren lager innlegg',
   'Create post' => 'Lag nytt innlegg',
   'Edit your post...' => 'Rediger ditt innlegg...',
-  'Post' => '',
+  'Post' => 'Innlegg',
   'Post could not be saved!' => '',
   'The post must not be empty!' => '',
-  'This space is archived.' => 'Dette området er arkivert.',
+  'This Space is archived.' => 'Dette området er arkivert.',
   'Title' => 'Tittel',
   'What\'s on your mind?' => 'Hva tenker du på?',
-  'post' => 'Innlegg',
 ];

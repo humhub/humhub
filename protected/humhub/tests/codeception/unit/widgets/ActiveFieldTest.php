@@ -117,6 +117,36 @@ class ActiveFieldTest extends HumHubDbTestCase
         $this->assertStringContainsString('id="dynamicmodel-accept-hint"', $html);
     }
 
+    /**
+     * Yii puts a `label` option as plain text next to the box; it has to be a label of the box (WCAG 1.3.1, 4.1.2)
+     */
+    public function testTheLabelOptionOfACheckboxLabelsIt()
+    {
+        $model = (new DynamicModel(['accept' => false]))->addRule('accept', 'boolean');
+
+        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'accept')->checkbox(['label' => 'Force a new password']));
+
+        $this->assertMatchesRegularExpression('/<label class="form-check-label" for="dynamicmodel-accept">Force a new password<\/label>/', $html);
+    }
+
+    public function testTheLabelOptionOfARadioLabelsIt()
+    {
+        $model = (new DynamicModel(['accept' => false]))->addRule('accept', 'boolean');
+
+        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'accept')->radio(['label' => 'Yes, please']));
+
+        $this->assertMatchesRegularExpression('/<label class="form-check-label" for="dynamicmodel-accept">Yes, please<\/label>/', $html);
+    }
+
+    public function testACheckboxWithoutALabelOptionKeepsTheLabelOfTheAttribute()
+    {
+        $model = (new DynamicModel(['accept' => false]))->addRule('accept', 'boolean');
+
+        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'accept')->checkbox());
+
+        $this->assertMatchesRegularExpression('/<label class="form-check-label" for="dynamicmodel-accept">Accept<\/label>/', $html);
+    }
+
     private function model(): DynamicModel
     {
         return (new DynamicModel(['email' => '']))->addRule('email', 'email');
