@@ -6,6 +6,7 @@
  * one trigger inside it (the date in a permalink). One shows at a time. It stays while the pointer is on it, and hides
  * when the focus leaves and on Escape, which then closes nothing else (WCAG 1.4.13,
  * docs/ui/keyboard.md, docs/ui/tooltip.md). Scrolling closes it, except the tooltip of the keyboard focus.
+ * A trigger's own `aria-describedby` (the error of a field) stays next to its tooltip's.
  *
  * @since 1.20
  */
@@ -20,6 +21,12 @@ humhub.module('ui.tooltip', function (module, require, $) {
 
     // Set while a tooltip is hidden whatever the pointer is on: Escape, a click
     var dismissing = false;
+
+    // The id Bootstrap gives a tooltip element (`getUID('tooltip')`), new each time it shows
+    var TIP_ID = /^tooltip\d+$/;
+
+    // Trigger -> its own description while its tooltip hides, given back once hidden
+    var ownDescriptions = new WeakMap();
 
     var target = function (node) {
         return node && typeof node.closest === 'function' ? node.closest(SELECTOR) : null;
@@ -112,6 +119,58 @@ humhub.module('ui.tooltip', function (module, require, $) {
     };
 
     /**
+     * The ids of a trigger's own description, without the tooltip's
+     */
+    var ownDescription = function (el) {
+        return (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) {
+            return id && !TIP_ID.test(id);
+        });
+    };
+
+    /**
+     * Bootstrap replaces the trigger's `aria-describedby` with the tooltip's id once the show event is through:
+     * the own description (the error of a field, a hint) stays next to it, so the focus still says it
+     */
+    var keepOwnDescription = function (e) {
+        var el = e.target;
+        ownDescriptions.delete(el);
+        if (e.defaultPrevented) {
+            return;
+        }
+
+        var own = ownDescription(el);
+        if (!own.length) {
+            return;
+        }
+
+        Promise.resolve().then(function () {
+            var tip = el.getAttribute('aria-describedby');
+            if (tip && TIP_ID.test(tip)) {
+                el.setAttribute('aria-describedby', own.concat(tip).join(' '));
+            }
+        });
+    };
+
+    /**
+     * Bootstrap removes `aria-describedby` once the tooltip is hidden: the own description, as it is when the tooltip
+     * starts to hide (a message may have come or gone meanwhile), is given back then
+     */
+    var rememberOwnDescription = function (e) {
+        var tooltip = get(e.target);
+        if (!e.defaultPrevented && tooltip && isShown(tooltip)) {
+            ownDescriptions.set(e.target, ownDescription(e.target).join(' '));
+        }
+    };
+
+    var restoreOwnDescription = function (e) {
+        var own = ownDescriptions.get(e.target);
+        ownDescriptions.delete(e.target);
+        if (own) {
+            e.target.setAttribute('aria-describedby', own);
+        }
+    };
+
+    /**
      * Keeps a tooltip while the pointer is on it (hoverable, WCAG 1.4.13): Bootstrap hides it once the
      * pointer left its trigger. It goes when the pointer leaves it for somewhere else than the trigger.
      */
@@ -184,9 +243,13 @@ humhub.module('ui.tooltip', function (module, require, $) {
         });
 
         document.addEventListener('hide.bs.tooltip', keepWhileHovered);
+        // After the one above, which may cancel the hiding
+        document.addEventListener('hide.bs.tooltip', rememberOwnDescription);
+        document.addEventListener('hidden.bs.tooltip', restoreOwnDescription);
         document.addEventListener('show.bs.tooltip', showOnlyWhenCutOff);
         // After the one above, which may cancel the showing
         document.addEventListener('show.bs.tooltip', hideOthers);
+        document.addEventListener('show.bs.tooltip', keepOwnDescription);
 
         // Capturing, so Escape dismisses any visible tooltip first (WCAG 1.4.13) and then closes nothing else
         document.addEventListener('keydown', function (e) {

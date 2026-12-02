@@ -13,21 +13,29 @@ class TooltipStub {
         return this.shown;
     }
 
-    // As Bootstrap: a cancelable show event on the trigger first
+    // As Bootstrap: a cancelable show event on the trigger first, then a new tooltip element whose id
+    // replaces the trigger's aria-describedby
     show() {
         const event = new Event('show.bs.tooltip', { bubbles: true, cancelable: true });
         this.el.dispatchEvent(event);
         if (!event.defaultPrevented) {
             this.shown = true;
+            this.tipId = `tooltip${++TooltipStub.uid}`;
+            this.el.setAttribute('aria-describedby', this.tipId);
         }
     }
 
-    // As Bootstrap: a cancelable hide event on the trigger first
+    // As Bootstrap: a cancelable hide event on the trigger first; once hidden, aria-describedby goes
     hide() {
         const event = new Event('hide.bs.tooltip', { bubbles: true, cancelable: true });
         this.el.dispatchEvent(event);
         if (!event.defaultPrevented) {
+            const wasShown = this.shown;
             this.shown = false;
+            if (wasShown) {
+                this.el.removeAttribute('aria-describedby');
+                this.el.dispatchEvent(new Event('hidden.bs.tooltip', { bubbles: true }));
+            }
         }
     }
 
@@ -40,6 +48,7 @@ class TooltipStub {
     }
 }
 TooltipStub.instances = new Map();
+TooltipStub.uid = 0;
 globalThis.bootstrap = { Tooltip: TooltipStub };
 
 await import('../../resources/js/humhub/humhub.ui.appearance.js');
@@ -310,6 +319,64 @@ describe('ui.tooltip', () => {
             scroll(byId('list'));
 
             expect(tooltip.shown).toBe(false);
+        });
+    });
+
+    describe('a description of the trigger\'s own', () => {
+        const button = () => byId('b');
+        const describedBy = () => button().getAttribute('aria-describedby');
+        const tooltip = () => TooltipStub.getInstance(button());
+        // Bootstrap sets its id after the show event; the module adds the own one after that
+        const show = async () => {
+            fire(button(), 'mouseover');
+            await Promise.resolve();
+        };
+
+        beforeEach(() => {
+            html('<p id="error">Too many files.</p><button id="b" class="tt" title="Name" aria-describedby="error">x</button>');
+        });
+
+        it('stays next to the tooltip while that shows, and is back when it hides', async () => {
+            await show();
+            expect(describedBy()).toBe(`error ${tooltip().tipId}`);
+
+            tooltip().hide();
+            expect(describedBy()).toBe('error');
+        });
+
+        it('stays once, also when the tooltip shows again with a new id', async () => {
+            await show();
+            tooltip().show();
+            await Promise.resolve();
+
+            expect(describedBy()).toBe(`error ${tooltip().tipId}`);
+        });
+
+        it('is back after hiding when it came while the tooltip showed', async () => {
+            html('<p id="error">Too many files.</p><button id="b" class="tt" title="Name">x</button>');
+            await show();
+            // As Vue renders a message
+            button().setAttribute('aria-describedby', 'error');
+
+            tooltip().hide();
+            expect(describedBy()).toBe('error');
+        });
+
+        it('stays gone after hiding when it went while the tooltip showed', async () => {
+            await show();
+            button().removeAttribute('aria-describedby');
+
+            tooltip().hide();
+            expect(describedBy()).toBeNull();
+        });
+
+        it('leaves a trigger without one to Bootstrap', async () => {
+            html('<button id="b" class="tt" title="Name">x</button>');
+            await show();
+            expect(describedBy()).toBe(tooltip().tipId);
+
+            tooltip().hide();
+            expect(describedBy()).toBeNull();
         });
     });
 
