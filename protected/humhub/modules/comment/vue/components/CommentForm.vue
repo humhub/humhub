@@ -66,7 +66,8 @@
  * ## Error handling
  *
  * `onSubmit()` clears the errors before every request and, on a 422, hands the response
- * to `setErrors()`, which unwraps it (see `HumHubForm.vue`). A rejected `client.post()`
+ * to `setErrors()`, which unwraps it (see `HumHubForm.vue`), and focuses the first field
+ * with an error (`focusFirstError()`), which its message describes. A rejected `client.post()`
  * resolves a `client.Response` whose JSON body is merged onto itself, so a 422's field
  * errors are read from the top-level `response.errors` (see commentApi.js's
  * `extractFieldErrors()`); anything else - a 403/404 - is logged with a status message.
@@ -255,6 +256,8 @@ export default {
                 const fieldErrors = extractFieldErrors(response);
                 if (response && response.status === 422 && fieldErrors) {
                     this.$refs.form.setErrors({ errors: fieldErrors });
+                    // Once rendered, the field says its message where the focus lands
+                    this.$nextTick(() => this.$refs.form && this.$refs.form.focusFirstError());
                 } else {
                     log.error(response, true);
                 }

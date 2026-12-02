@@ -290,6 +290,30 @@ describe('Comment mutations + live updates', () => {
             expect(wrapper.find('.invalid-feedback').text()).toBe('Message cannot be blank.');
         });
 
+        // The message is said where the focus lands: the field describes itself by it (WCAG 3.3.1)
+        it('moves the focus to the first field with an error on a 422 response', async () => {
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.reject({
+                status: 422,
+                errors: { fileList: ['The file is gone.'] },
+            }));
+
+            const wrapper = mount(CommentForm, {
+                ...mountOptions(),
+                props: { contentId: 42 },
+                attachTo: document.body,
+            });
+
+            try {
+                const trigger = wrapper.element.querySelector('.fileinput-button');
+                await wrapper.find('.btn-comment-submit').trigger('click');
+                await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+
+                expect(document.getElementById(trigger.getAttribute('aria-describedby')).textContent).toBe('The file is gone.');
+            } finally {
+                wrapper.unmount();
+            }
+        });
+
         // Clear-on-input parity with the native fields (browser-verified gap):
         // the legacy ProseMirror editor never routes its input through a Vue
         // binding, so without RichTextField's own `input` bridge (see its

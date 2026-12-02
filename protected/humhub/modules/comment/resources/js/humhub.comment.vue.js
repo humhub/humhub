@@ -438,6 +438,7 @@
           const fieldErrors = extractFieldErrors(response);
           if (response && response.status === 422 && fieldErrors) {
             this.$refs.form.setErrors({ errors: fieldErrors });
+            this.$nextTick(() => this.$refs.form && this.$refs.form.focusFirstError());
           } else {
             vue.log.error(response, true);
           }

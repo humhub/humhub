@@ -11144,6 +11144,7 @@
   const isUploaded = (entry) => entry.progress === null && !entry.error;
   const fileEntry = (file) => ({ key: file.guid, file, progress: null, error: null });
   let handlerField = null;
+  let fieldCount = 0;
   document.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest('a[data-action-process="file-handler"]')) {
       handlerField = null;
@@ -11170,7 +11171,8 @@
         requestMessages: [],
         // `accept` of the file input for ONE picker opening (an upload-by-type handler),
         // reset as soon as the picker was opened.
-        pickerAccept: null
+        pickerAccept: null,
+        fieldNumber: ++fieldCount
       };
     },
     computed: {
@@ -11194,6 +11196,10 @@
           // own request, e.g. a guid the server rejected).
           ...this.errorMessages
         ];
+      },
+      // The messages describe the upload button, also the field's own (the maximum)
+      errorId() {
+        return this.allMessages.length ? `${this.fieldId}-error-${this.fieldNumber}` : null;
       }
     },
     watch: {
@@ -11405,11 +11411,13 @@
         }
         const room = Math.max(0, this.max - this.entries.filter((entry) => !entry.error).length);
         if (files.length > room) {
-          this.requestMessages = [vue$1.i18n.t(
+          const message = vue$1.i18n.t(
             "FileModule.base",
             "This upload field only allows a maximum of {n,plural,=1{# file} other{# files}}.",
             { n: this.max }
-          )];
+          );
+          this.requestMessages = [message];
+          this.$refs.list.queueAnnouncement(message);
         }
         return files.slice(0, room);
       },
@@ -11425,7 +11433,7 @@
     }
   };
   const _hoisted_1$1 = { class: "btn-group btn-group-sm" };
-  const _hoisted_2$1 = ["aria-disabled", "title", "data-bs-title"];
+  const _hoisted_2$1 = ["aria-disabled", "aria-describedby", "title", "data-bs-title"];
   const _hoisted_3$1 = ["multiple", "accept", "aria-label", "disabled"];
   const _hoisted_4$1 = {
     type: "button",
@@ -11461,6 +11469,7 @@
               role: "button",
               tabindex: "0",
               "aria-disabled": $options.isDisabled ? "true" : "false",
+              "aria-describedby": $options.errorId,
               "data-bs-toggle": "tooltip",
               "data-placement": "bottom",
               title: $options.triggerTitle,
@@ -11527,7 +11536,7 @@
         }, null, 8, ["items", "onRemove"]),
         $options.allMessages.length ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 0,
-          id: _ctx.errorId,
+          id: $options.errorId,
           class: "invalid-feedback d-block"
         }, [
           (vue.openBlock(true), vue.createElementBlock(

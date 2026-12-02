@@ -39,7 +39,8 @@
  *
  * Rows grow in and collapse out (`file-row-*` in `_file.scss`, to the height measured here), so the rows below follow.
  * The list stays rendered and is `hidden` without rows, once the last one has collapsed. Uploaded and refused files
- * are announced once each; the files the list starts with, and files that arrive uploaded, are not. When the focus
+ * are announced once each; the files the list starts with, and files that arrive uploaded, are not. An owner adds a
+ * message of its own to the same announcement with `queueAnnouncement()` (`UploadField`: the maximum). When the focus
  * is in a row that goes, it moves on to the next row, else to the previous one. When no row is left, the owner hands
  * it on, to its upload button (docs/ui/keyboard.md, "Moving the focus").
  *
