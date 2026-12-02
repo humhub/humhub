@@ -32,28 +32,24 @@
  *
  * @since 1.20
  */
-import { events, i18n } from '@humhub/vue';
+import { events } from '@humhub/vue';
 
 const SPACE_CHANGED = 'humhub:space:changed';
 const READY = 'humhub:ready';
 
 export default {
-    i18nCategories: ['SpaceModule.chooser'],
     props: {
         // Rendered image of the space currently shown, empty outside a space.
         initialImageHtml: { type: String, default: '' },
         // Rendered icon of the "My Spaces" state.
         noSpaceIconHtml: { type: String, default: '' },
+        // Label of the "My Spaces" state, translated by the widget.
+        noSpaceLabel: { type: String, default: '' },
     },
     data() {
         return {
             imageHtml: this.initialImageHtml,
         };
-    },
-    computed: {
-        noSpaceLabel() {
-            return i18n.t('SpaceModule.chooser', 'My Spaces');
-        },
     },
     mounted() {
         events.on(SPACE_CHANGED, this.onSpaceChanged);

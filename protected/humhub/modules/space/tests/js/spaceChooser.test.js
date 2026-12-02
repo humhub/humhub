@@ -268,6 +268,7 @@ describe('SpaceChooserToggle', () => {
             props: {
                 initialImageHtml: '<img class="current-space-image" src="/s3.jpg">',
                 noSpaceIconHtml: '<i class="ti ti-circle-dot"></i>',
+                noSpaceLabel: 'My Spaces',
             },
         });
 
@@ -280,6 +281,15 @@ describe('SpaceChooserToggle', () => {
 
         expect(wrapper.find('img.current-space-image').exists()).toBe(false);
         expect(wrapper.find('.no-space').text()).toContain('My Spaces');
+    });
+
+    it('shows the label set by the widget outside a space', () => {
+        wrapper = mount(SpaceChooserToggle, {
+            props: { noSpaceIconHtml: '<i class="ti ti-rocket"></i>', noSpaceLabel: 'My communities' },
+        });
+
+        expect(wrapper.find('.no-space .ti-rocket').exists()).toBe(true);
+        expect(wrapper.find('.no-space').text()).toBe('My communities');
     });
 
     it('follows a pjax navigation into another space', async () => {

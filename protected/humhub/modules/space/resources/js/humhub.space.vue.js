@@ -1354,22 +1354,18 @@
   const SPACE_CHANGED = "humhub:space:changed";
   const READY = "humhub:ready";
   const _sfc_main$7 = {
-    i18nCategories: ["SpaceModule.chooser"],
     props: {
       // Rendered image of the space currently shown, empty outside a space.
       initialImageHtml: { type: String, default: "" },
       // Rendered icon of the "My Spaces" state.
-      noSpaceIconHtml: { type: String, default: "" }
+      noSpaceIconHtml: { type: String, default: "" },
+      // Label of the "My Spaces" state, translated by the widget.
+      noSpaceLabel: { type: String, default: "" }
     },
     data() {
       return {
         imageHtml: this.initialImageHtml
       };
-    },
-    computed: {
-      noSpaceLabel() {
-        return vue.i18n.t("SpaceModule.chooser", "My Spaces");
-      }
     },
     mounted() {
       vue.events.on(SPACE_CHANGED, this.onSpaceChanged);
@@ -1422,7 +1418,7 @@
             /* CACHED */
           )),
           vue$1.createTextVNode(
-            " " + vue$1.toDisplayString($options.noSpaceLabel),
+            " " + vue$1.toDisplayString($props.noSpaceLabel),
             1
             /* TEXT */
           )

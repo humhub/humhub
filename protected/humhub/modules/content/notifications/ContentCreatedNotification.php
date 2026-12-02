@@ -8,6 +8,7 @@
 
 namespace humhub\modules\content\notifications;
 
+use humhub\modules\content\helpers\StreamHelper;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\Grouping;
 use humhub\modules\notification\components\NotificationContext;
@@ -105,8 +106,10 @@ final class ContentCreatedNotification extends BaseNotification
      */
     public function getUrl(bool $scheme = false): ?string
     {
-        if ($this->groupCount > 1) {
-            return $this->contentContainer?->polymorphicRelation?->getUrl($scheme);
+        $container = $this->contentContainer?->polymorphicRelation;
+
+        if ($this->groupCount > 1 && $container !== null) {
+            return StreamHelper::createUrl($container, [], $scheme);
         }
 
         return parent::getUrl($scheme);

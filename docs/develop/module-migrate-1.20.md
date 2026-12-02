@@ -1798,6 +1798,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
       has those hooks: the markup is the island's. Modules that need their own data on a space
       serve it from their own endpoint, keyed by space id (see
       `docs/develop/ui-js-vuejs-extensions.md`, "Module data").
+    - **New**, in place of overriding `getNoSpaceHtml()`: `space\widgets\Chooser::$label` and
+      `Chooser::$icon`, the label (also the button's accessible name) and the icon of the button
+      outside a space. Defaults are unchanged ("My Spaces", `circle-dot`). A module sets them
+      without subclassing, from the widget's `EVENT_CREATE`:
+      `$event->config['label'] = Yii::t('MyModule.base', 'My communities'); $event->config['icon'] = 'rocket';`
+      The label is plain text and is shown as given: translate it in the module.
     - **Removed**: `space\controllers\BrowseController::actionSearchLazy()` (the route
       `/space/browse/search-lazy`), which existed only to render the menu's list. `search-json`
       is untouched, including its `target=chooser` mode, and so are
