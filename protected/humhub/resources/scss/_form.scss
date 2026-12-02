@@ -5,6 +5,8 @@
 // 20px at the browser's default font size, grows with it like the label beside it
 $form-choice-size: 1.25rem !default;
 $form-choice-border-radius: $border-radius-sm !default;
+// The height of a checkbox row, the box and its label (WCAG 2.5.8); the box keeps its size
+$form-choice-target-size: 1.5rem !default;
 
 @if not $prev-form {
     // Fix input lists (radio, checkboxes, dropdown) for Bootstrap 5
@@ -253,6 +255,18 @@ $form-choice-border-radius: $border-radius-sm !default;
 
     .form-check-label {
         cursor: pointer;
+    }
+
+    // A checkbox row is `$form-choice-target-size` high (WCAG 2.5.8): its label, which takes a press too, is padded
+    // to it round its line, and the box stays 20px on the middle of the first line
+    .form-check:not(.form-switch) {
+        > .form-check-input[type=checkbox] {
+            margin-top: ($form-choice-target-size - $form-choice-size) * .5;
+        }
+
+        > .form-check-input[type=checkbox] ~ .form-check-label {
+            padding-block: calc((#{$form-choice-target-size} - #{$line-height-base * 1em}) * .5);
+        }
     }
 
     // Bootstrap's switch (`.form-switch` > `input.form-check-input[role=switch]`), restored over the
