@@ -240,6 +240,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `session`, e.g. `token.calendar:write`) to the `rateLimiter` component, see
   `docs/develop/concept-rate-limiting.md`. `ScopeFilter::resolveScope()` is new.
 
+- **File quota per group** (see [File quota](concept-file-quota.md)). `humhub\modules\file\validators\FileValidator`
+  refuses a file that does not fit into the quota of the logged-in user. A module that validates uploads with it
+  but does not store them as HumHub files (e.g. passes them on to an external storage) sets `checkQuota` to
+  `false`. `file.total_size` holds the bytes of a file with all its variants: an implementation of
+  `StorageManagerInterface` calls `File::refreshTotalSize()` after each change. `humhub\modules\file\libs\FileQuota`
+  is new.
+
 - **WebDAV at `/dav/`** (see [WebDAV](concept-webdav.md)). A module serves a Sabre collection
   there by adding a `humhub\modules\dav\components\Mount` in `dav\Module::EVENT_COLLECT_MOUNTS`,
   with a read and a write scope of its own. Core ships `sabre/dav` ^4.7 with `sabre/vobject`,

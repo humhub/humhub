@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
 - Enh #8822: Editing a user in the administration has the pills Account and Profile with accordion groups instead of tabs; adding a user is one form
 - Enh #8817: OAuth userinfo endpoint `/oauth/userinfo` with the scopes `profile` and `email` for single sign-on clients (claims named as in OpenID Connect)
 - Enh #8817: OAuth clients of administrators ask for the consent once: a user holds one grant per client, later sign-ins of confidential clients continue it without the consent page and the sudo mode; the notification is sent for a new grant only

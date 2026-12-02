@@ -45,6 +45,7 @@ use yii\helpers\Url;
 <?= $form->field($group, 'notify_users')->checkbox() ?>
 <?= $form->field($group, 'show_at_registration')->checkbox() ?>
 <?= $form->field($group, 'show_at_directory')->checkbox() ?>
+<?= $form->field($group, 'file_quota')->textInput(['type' => 'number', 'min' => 0]) ?>
 <?= $form->field($group, 'sort_order')->widget(SortOrderField::class) ?>
 <?= $form->field($group, 'is_default_group')->checkbox(['disabled' => (bool)$group->is_default_group]) ?>
 

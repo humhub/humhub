@@ -45,6 +45,7 @@ use yii\helpers\Url;
  * @property int $is_default_group
  * @property int $is_protected
  * @property int $notify_users
+ * @property int $file_quota the file storage of each member in MB, 0 = unlimited (since 1.20, see {@see \humhub\modules\file\libs\FileQuota})
  *
  * @property User[] $manager
  * @property Space|null $defaultSpace
@@ -74,6 +75,7 @@ class Group extends ActiveRecord
             [['sort_order', 'notify_users', 'is_default_group', 'is_protected'], 'integer'],
             [['description'], 'string'],
             [['name'], 'string', 'max' => 120],
+            [['file_quota'], 'integer', 'min' => 0],
             ['show_at_registration', 'validateShowAtRegistration'],
             ['is_default_group', 'validateIsDefaultGroup'],
         ];
@@ -153,6 +155,7 @@ class Group extends ActiveRecord
             'sort_order' => Yii::t('UserModule.base', 'Sort order'),
             'notify_users' => Yii::t('UserModule.base', 'Enable Notifications'),
             'is_default_group' => Yii::t('UserModule.base', 'Default Group'),
+            'file_quota' => Yii::t('UserModule.base', 'File storage quota (MB)'),
         ];
     }
 
@@ -167,6 +170,7 @@ class Group extends ActiveRecord
             'show_at_registration' => Yii::t('AdminModule.user', 'Make the group selectable at registration.'),
             'show_at_directory' => Yii::t('AdminModule.user', 'Will be used as a filter in \'People\'.'),
             'is_default_group' => Yii::t('AdminModule.user', 'Applied to new or existing users without any other group membership.'),
+            'file_quota' => Yii::t('AdminModule.user', 'Storage space each member may use for uploaded files, including versions and previews. Members get the highest quota of their groups. 0 = unlimited.'),
         ];
     }
 

@@ -9,9 +9,11 @@
 namespace humhub\tests\codeception\api;
 
 use ApiTester;
+use humhub\modules\file\libs\FileQuota;
 use humhub\modules\file\models\File;
 use humhub\modules\file\tests\codeception\models\HistoryPost;
 use humhub\modules\post\models\Post;
+use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
 use Yii;
@@ -158,6 +160,34 @@ class FileApiCest
             Assert::assertNotEmpty($I->grabDataFromResponseByJsonPath('$.errors[0].messages')[0]);
         } finally {
             $fileModule->settings->set('maxFileSize', $previousMaxSize);
+        }
+    }
+
+    public function testUploadRefusesAFileAboveTheQuota(ApiTester $I)
+    {
+        $I->wantTo('see a file refused that does not fit into the file quota of my group');
+        // User1, in the default group "Users"
+        $I->amLoggedInAs(2);
+        $this->withCsrf($I);
+
+        Group::updateAll(['file_quota' => 1], ['id' => 2]);
+        File::updateAll(['total_size' => FileQuota::MB - 10], ['id' => $this->seedFile(2)]);
+
+        try {
+            $I->sendPost('file', [], ['files' => [
+                $this->tempFile('fits.txt', str_repeat('x', 10)),
+                $this->tempFile('too-big.txt', str_repeat('x', 11)),
+            ]]);
+
+            $I->seeResponseCodeIs(200);
+            Assert::assertSame(['fits.txt'], $I->grabDataFromResponseByJsonPath('$.results[*].fileName'));
+            Assert::assertSame(['too-big.txt'], $I->grabDataFromResponseByJsonPath('$.errors[*].fileName'));
+            Assert::assertStringStartsWith(
+                'Not enough storage space for this file.',
+                $I->grabDataFromResponseByJsonPath('$.errors[0].messages[0]')[0],
+            );
+        } finally {
+            Group::updateAll(['file_quota' => 0], ['id' => 2]);
         }
     }
 

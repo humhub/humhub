@@ -40,6 +40,7 @@ The systems modules plug into. Read the ones relevant to what your module does.
 - [Notifications](concept-notifications.md) — notification classes, groups and priorities, dispatching, grouping, the delivery layer, channels
 - [Activities](concept-activities.md) — activity classes and their sentences, dispatching, grouping, the summary mail settings
 - [Files](concept-files.md) — uploads, attachments
+- [File quota](concept-file-quota.md) — storage per group, `file.total_size`
 - [Rich text](concept-richtext.md) — the markdown format, editor, post-processing, output and conversion pipelines, PHP extensions and JavaScript plugins
 - [Live updates](concept-live.md)
 - [Search](concept-search.md)
