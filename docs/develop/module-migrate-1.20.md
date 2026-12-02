@@ -2607,9 +2607,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     | `Module::getNotifications()` override listing the classes of `notifications/` | not needed: every class there extending `BaseNotification` is found; keep an override only to leave classes out |
 
     The overridable methods are typed now; an override with an old untyped signature
-    (`getUrl()`, `getMailSubject()`, `getSpace()`) is a fatal error. The module-facing methods and
-    classes are marked `@api`; the manager's static methods (`dispatch()`, `delete()`,
-    `markSeen()`, `load()`, …), the services and the jobs are internal.
+    (`getUrl()`, `getMailSubject()`, `getSpace()`, `beforeMailSend()`) is a fatal error. The
+    module-facing methods and classes are marked `@api`; the manager's static methods
+    (`dispatch()`, `delete()`, `markSeen()`, `load()`, …), the services and the jobs are internal.
 
   - **Users' switches of 1.19** (`notification.<category id>_<target>`) are carried over to the
     module's own category (`<target>.category.<module id>`) only when the old category id equals
