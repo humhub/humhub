@@ -70,6 +70,12 @@ humhub.module('ui.tooltip', function (module, require, $) {
             config.title = function () {
                 return (this.innerText || this.textContent).replace(/\s+/g, ' ').trim();
             };
+        } else {
+            // Read on every opening, so a text Vue changed later (a count) is not the one of the first hover;
+            // without `data-bs-title`, Bootstrap falls back to the `title` it read
+            config.title = function () {
+                return this.getAttribute('data-bs-title') || '';
+            };
         }
         return bootstrap.Tooltip.getOrCreateInstance(el, config);
     };

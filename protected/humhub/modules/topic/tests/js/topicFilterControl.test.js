@@ -166,7 +166,7 @@ describe('TopicFilterControl', () => {
         const wrapper = mountControl({ filter: { ...filter, props: { containerId: 5 } }, modelValue: ['3', '8', '2'] });
         await flushPromises();
 
-        const titles = wrapper.findAll('.picker-chip').map((chip) => chip.attributes('title') ?? null);
+        const titles = wrapper.findAll('.picker-chip').map((chip) => chip.attributes('data-bs-title') ?? null);
         expect(titles, 'own container: none; foreign: its name; global: none').toEqual([null, 'Numbers (Sales Team)', null]);
         expect(wrapper.find('.picker-chip .topic-filter-container').exists()).toBe(false);
     });

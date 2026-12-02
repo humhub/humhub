@@ -215,6 +215,8 @@ describe('UserCard', () => {
 
         const tag = wrapper.findAll('.entity-card-tag')[1];
         expect(tag.attributes('aria-label')).toBe('Filter by Agile');
+        // No tooltip until the directory always has a tag filter
+        expect(tag.attributes('data-bs-toggle')).toBeUndefined();
         await tag.trigger('click');
         expect(onFilterTag).toHaveBeenCalledWith('Agile');
         wrapper.unmount();

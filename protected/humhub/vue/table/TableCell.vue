@@ -27,7 +27,8 @@
                 type="button"
                 class="badge"
                 :class="chip.tone ? `badge-${chip.tone}` : null"
-                :title="filterLabel(chip)"
+                data-bs-toggle="tooltip"
+                :data-bs-title="filterLabel(chip)"
                 :aria-label="filterLabel(chip)"
                 @click.stop="$emit('filter', column.filter, chip.value)"
             >{{ chip.text }}</button>

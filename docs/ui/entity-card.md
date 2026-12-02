@@ -81,7 +81,10 @@ is a `<UserCard>`, a space a `<SpaceCard>`, anything else an `<EntityCard>` of i
   second tab stop.
 - Stat pills: buttons labelled with the full sentence ("19 followers"). When the list can't be
   opened, they are plain text with visually hidden text.
-- Tags and badges: buttons with "Filter by …" as label and tooltip.
+- Tags and badges: buttons (or links) with "Filter by …" as label and tooltip. The tags of Space and
+  People cards keep the label but have no tooltip yet (`tagTooltip` off): a click runs a search, as
+  these directories have no tag filter (People only once a user has a tag). With the filters, the
+  tooltip comes back by leaving `tagTooltip` on.
 - Placeholders while loading are `disabled` and `aria-hidden`.
 - Error messages on a module card use `role="alert"`.
 
@@ -98,9 +101,9 @@ follow [Styling with Bootstrap 5](bootstrap.md).
         <a class="entity-card-avatar" href="…" aria-hidden="true" tabindex="-1"><img src="…" alt=""></a>
         <span class="badge rounded-pill entity-card-pill">
             <!-- a count that opens its list -->
-            <button class="entity-card-stat entity-card-stat-friends" type="button" title="12 Friends" aria-label="12 Friends"><i class="ti ti-users" aria-hidden="true"></i><span>12</span></button>
+            <button class="entity-card-stat entity-card-stat-friends" type="button" data-bs-toggle="tooltip" data-bs-title="12 Friends" aria-label="12 Friends"><i class="ti ti-users" aria-hidden="true"></i><span>12</span></button>
             <!-- a count that opens nothing -->
-            <span class="entity-card-stat entity-card-stat-followers" title="19 Followers"><i class="ti ti-user-check" aria-hidden="true"></i><span aria-hidden="true">19</span><span class="visually-hidden">19 Followers</span></span>
+            <span class="entity-card-stat entity-card-stat-followers" data-bs-toggle="tooltip" data-bs-title="19 Followers"><i class="ti ti-user-check" aria-hidden="true"></i><span aria-hidden="true">19</span><span class="visually-hidden">19 Followers</span></span>
         </span>
     </div>
     <div class="entity-card-header">
@@ -148,8 +151,9 @@ follow [Styling with Bootstrap 5](bootstrap.md).
   `none` for cards without a cover), `coverUrl`, `imageUrl` (an image that is no avatar, linked
   to `url`), `stats` (`[{kind, icon, count, label, clickable?}]` — `clickable` makes the count a
   button emitting `stat-click` with its `kind`), `badgesClass`, `text`, `tags`, `maxTags` (5),
-  `tagUrl` (a string with `{tag}`) and `actionsLoading` (a disabled placeholder in the footer
-  while the viewer's state loads). Slots: `image` (an avatar), `badges`, `title`,
+  `tagUrl` (a string with `{tag}`), `tagTooltip` (the tags' "Filter by …" tooltip, on by
+  default) and `actionsLoading` (a disabled placeholder in the footer while the viewer's state
+  loads). Slots: `image` (an avatar), `badges`, `title`,
   `subtitle`, default (the body, instead of `text`), `tags`, `actions`. Tags are buttons calling
   the host's `@filter-tag` listener (the function prop `onFilterTag`) when there is one, else
   links to `tagUrl`, else plain chips. The host's class (`course-card`) lands on the root.

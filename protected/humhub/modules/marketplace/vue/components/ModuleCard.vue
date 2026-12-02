@@ -17,10 +17,11 @@
                     type="button"
                     class="badge badge-danger badge-icon-only module-card-badge module-card-badge-filter module-card-badge-featured module-card-badge-star"
                     :aria-label="labels.featuredFilter"
-                    :title="labels.featured"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="labels.featured"
                     @click="$emit('filter-type', 'featured')"
                 ><i class="ti ti-star-filled" aria-hidden="true"></i></button>
-                <span v-if="showUpdatePill" class="badge badge-info module-card-badge module-card-badge-update" :title="labels.updateTo">
+                <span v-if="showUpdatePill" class="badge badge-info module-card-badge module-card-badge-update" data-bs-toggle="tooltip" :data-bs-title="labels.updateTo">
                     <i class="ti ti-arrow-up" aria-hidden="true"></i><span>{{ module.latestCompatibleVersion }}</span>
                 </span>
                 <button
@@ -28,11 +29,12 @@
                     type="button"
                     class="badge module-card-badge module-card-badge-filter"
                     :class="[`module-card-badge-${module.badge}`, badgeToneClass]"
-                    :title="badgeTitle"
+                    :data-bs-toggle="badgeTitle ? 'tooltip' : null"
+                    :data-bs-title="badgeTitle"
                     :aria-label="badgeFilterLabel"
                     @click="$emit('filter-type', filterTag)"
                 >{{ badgeText }}</button>
-                <span v-else-if="badgeText" class="badge module-card-badge" :class="[`module-card-badge-${module.badge}`, badgeToneClass]" :title="badgeTitle">{{ badgeText }}</span>
+                <span v-else-if="badgeText" class="badge module-card-badge" :class="[`module-card-badge-${module.badge}`, badgeToneClass]" :data-bs-toggle="badgeTitle ? 'tooltip' : null" :data-bs-title="badgeTitle">{{ badgeText }}</span>
         </template>
         <template #title><RichText :parts="titleParts" flag="mark" tag="mark" mark-class="module-card-mark" /></template>
         <p class="entity-card-text"><RichText :parts="descriptionParts" flag="mark" tag="mark" mark-class="module-card-mark" /></p>

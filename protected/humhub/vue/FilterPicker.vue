@@ -12,7 +12,8 @@
                     type="button"
                     class="picker-chip-remove"
                     :aria-label="removeLabel(chip.label)"
-                    :title="removeLabel(chip.label)"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="removeLabel(chip.label)"
                     @click.stop="remove(chip.value)"
                 ><i class="ti ti-circle-x" aria-hidden="true"></i></button>
             </span>

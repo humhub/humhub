@@ -95,6 +95,23 @@ describe('ui.tooltip', () => {
         expect(TooltipStub.instances.size).toBe(0);
     });
 
+    it('reads data-bs-title on every opening, so a text changed later (a count) is the current one', () => {
+        html('<span id="count" data-bs-toggle="tooltip" data-bs-title="12 Followers">12</span>');
+        const el = byId('count');
+        fire(el, 'mouseover');
+        const title = TooltipStub.getInstance(el).config.title;
+        expect(title.call(el)).toBe('12 Followers');
+
+        el.setAttribute('data-bs-title', '13 Followers');
+        expect(title.call(el)).toBe('13 Followers');
+    });
+
+    it('leaves a trigger with title only to Bootstrap, which reads its title', () => {
+        fire(byId('b'), 'mouseover');
+        const el = byId('b');
+        expect(TooltipStub.getInstance(el).config.title.call(el)).toBe('');
+    });
+
     it('shows the tooltip on focus when the focus moves by keyboard', () => {
         pressTab();
         fire(byId('b'), 'focusin');

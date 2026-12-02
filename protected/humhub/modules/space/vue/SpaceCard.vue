@@ -8,6 +8,7 @@
         :stats="stats"
         :tags="space.tags || []"
         :tag-url="tagUrl || defaultTagUrl"
+        :tag-tooltip="false"
         :actions-loading="currentState === undefined"
         :on-filter-tag="onFilterTag"
         @stat-click="openStat"
@@ -74,7 +75,8 @@ let warnedNoConfig = false;
  *   warning goes to the log.
  * - Tags: a host's `@filter-tag` (the function prop `onFilterTag`) gets the tag on a click;
  *   otherwise they link to `tagUrl` (with a `{tag}` placeholder), by default the spaces
- *   directory searching for the tag.
+ *   directory searching for the tag. No "Filter by …" tooltip while a click runs a search (no tag
+ *   filter yet); the label says it.
  * - Extension slot `space.card-subtitle`: a registered component gets the `space` as prop and
  *   renders its own subtitle line (e.g. a category), typically a `p.entity-card-subtitle`.
  * - Extension slot `space.card-actions`: the footer's actions, the core's own included —

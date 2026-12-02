@@ -13,7 +13,8 @@
                     :key="chip.id"
                     class="picker-chip picker-filter-chip"
                     :class="`${block}-chip`"
-                    :title="chipTitle(chip)"
+                    :data-bs-toggle="chipTitle(chip) ? 'tooltip' : null"
+                    :data-bs-title="chipTitle(chip)"
                 >
                     <span class="picker-filter-avatar" :class="`${block}-avatar`" aria-hidden="true">
                         <slot v-if="chip.item" name="chip" :item="chip.item"></slot>
@@ -23,7 +24,8 @@
                         type="button"
                         class="picker-chip-remove"
                         :aria-label="removeLabel(chip.label)"
-                        :title="removeLabel(chip.label)"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="removeLabel(chip.label)"
                         @click.stop="remove(chip.id)"
                     ><i class="ti ti-circle-x" aria-hidden="true"></i></button>
                 </span>
@@ -32,7 +34,8 @@
                 v-else-if="hasValue && !resolving"
                 class="picker-chip picker-filter-chip"
                 :class="`${block}-chip`"
-                :title="chipTitle(chips[0])"
+                :data-bs-toggle="chipTitle(chips[0]) ? 'tooltip' : null"
+                :data-bs-title="chipTitle(chips[0])"
                 role="group"
                 :aria-label="accessibleName"
             >
@@ -46,7 +49,8 @@
                     type="button"
                     class="picker-chip-remove"
                     :aria-label="removeLabel(chips[0].label)"
-                    :title="removeLabel(chips[0].label)"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="removeLabel(chips[0].label)"
                     @click.stop="remove(chips[0].id)"
                 ><i class="ti ti-circle-x" aria-hidden="true"></i></button>
             </span>
