@@ -9508,6 +9508,10 @@
       };
     },
     computed: {
+      // Of its own: the comment forms of a stream share model and attribute
+      errorId() {
+        return this.hasError ? `${this.editorId}-error` : null;
+      },
       editorExclude() {
         const exclude = [...this.exclude];
         if (this.layout === "block") {
@@ -9677,7 +9681,7 @@
         }, null, 8, _hoisted_4$6),
         _ctx.hasError ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 2,
-          id: _ctx.errorId,
+          id: $options.errorId,
           class: "invalid-feedback d-block"
         }, [
           (vue.openBlock(true), vue.createElementBlock(

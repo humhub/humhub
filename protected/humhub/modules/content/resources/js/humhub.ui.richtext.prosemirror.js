@@ -140,6 +140,7 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
             };
         }
 
+        const ownDescription = this.options.attributes && this.options.attributes['aria-describedby'];
         this.options.attributes = $.extend(this.getAccessibilityAttributes(), this.options.attributes);
 
         if (this.options.disabled) {
@@ -150,6 +151,9 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
 
         this.editor = new MarkdownEditor(this.$, this.options);
         this.editor.init(this.$.find('[data-ui-richtext]').text());
+        if (!ownDescription) {
+            this.observeDescription();
+        }
 
         const that = this;
         this.$.on('focusout', function () {
@@ -325,6 +329,23 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
         attributes['aria-describedby'] = [...new Set(describedBy.split(/\s+/))].join(' ');
 
         return attributes;
+    };
+
+    /**
+     * The hint or error message of the field may come after the editor started (a 422 of a Vue form): the editor
+     * follows the `aria-describedby` of its container and its input, so the focus on it says the message
+     */
+    RichTextEditor.prototype.observeDescription = function () {
+        const that = this;
+        const observer = new MutationObserver(function () {
+            that.editor.view.setProps({
+                attributes: {'aria-describedby': that.getAccessibilityAttributes()['aria-describedby']}
+            });
+        });
+
+        [this.$[0], this.getInput()[0]].filter(Boolean).forEach(function (el) {
+            observer.observe(el, {attributes: true, attributeFilter: ['aria-describedby']});
+        });
     };
 
     /**

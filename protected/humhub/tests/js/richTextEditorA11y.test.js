@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The glue of the content module needs the editor bundle and the widget base only as far as it extends them
 globalThis.prosemirror = { MarkdownEditor: class {}, MentionProvider: function () {} };
@@ -48,6 +48,18 @@ describe('RichTextEditor accessibility', () => {
         const hint = document.getElementById('post-keyboard-hint');
         expect(hint.classList.contains('visually-hidden')).toBe(true);
         expect(hint.textContent).toBe('In a list, Tab indents the item. Press Escape, then Tab, to leave the editor.');
+    });
+
+    // A form's message may come after the editor started (a 422 of a Vue form)
+    it('follows a description its input gets later', async () => {
+        const setProps = vi.fn();
+        editor.editor = { view: { setProps } };
+        editor.observeDescription();
+
+        document.getElementById('post_input').setAttribute('aria-describedby', 'post-hint post-error');
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(setProps).toHaveBeenCalledWith({ attributes: { 'aria-describedby': 'post-hint post-error post-keyboard-hint' } });
     });
 
     it('adds the hint once', () => {
