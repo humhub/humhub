@@ -60,7 +60,8 @@ submits references to them.
 - An audio file's play button is labelled "Play song.mp3" / "Pause song.mp3" (the tooltip follows the label). While the
   file is the current track, the seek line is a range labelled "Position in song.mp3" with the text "1:12 of 3:24"
   (just the time when the length is unknown). Left/right and up/down step 5 seconds (left and right swap in
-  right-to-left layouts); Page keys, Home and End are the range's own.
+  right-to-left layouts); Page keys, Home and End are the range's own. It shows the focus ring; its thumb is drawn in
+  `--hh-primary-fg` (lighter in the dark mode), its track in the border colour of a field.
 - When the player moves on to the next file of the list by itself, "Now playing next.mp3" is announced once the file
   plays. A file that can't be played is announced ("song.mp3 can't be played.") and the row shows the reason.
 - The focus never lands on `<body>`: when the seek line (the track ended, a file failed, another one started) or the
