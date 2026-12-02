@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8830: `BaseNotification::beforeMailSend()` lets a notification adjust its own mail (e.g. its sender), for a mail about this notification alone
 - Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
 - Enh #8824: The compiled theme variables are kept for the process, so enabling a module (e.g. before every API test) no longer compiles them again
 - Enh #8822: Editing a user in the administration has the pills Account and Profile with accordion groups instead of tabs; adding a user is one form
