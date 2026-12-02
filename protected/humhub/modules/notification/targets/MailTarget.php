@@ -86,8 +86,9 @@ final class MailTarget extends BaseTarget
                 $mail->setReplyTo($replyTo);
             }
 
-            if ($batch->isSingle()) {
-                $batch->first()->beforeMailSend($mail);
+            $notification = $batch->first();
+            if ($notification::standalone()) {
+                $notification->beforeMailSend($mail, $batch->getContext());
             }
 
             if (!$mail->send()) {
