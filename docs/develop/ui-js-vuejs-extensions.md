@@ -12,6 +12,7 @@ A module's slot entries, menu entries and components live in its own bundle, whi
 | `VueExtensions::SPACE_CARD` (`space.card`) | every page with `SpaceCard`s — the spaces directory, a module's own island | `space.card-subtitle`, `space.card-actions` |
 | `VueExtensions::COMMENT` (`comment`) | the comment section (`comment\widgets\Comments`) and the comment popup | `comment.links`, `comment.addons`, `comment.controls` |
 | `<module-id>.<name>` | a module's own page area, e.g. `lms.course` cards | the module's own slots |
+| `VueExtensions::PAGE` (`page`) | every page (the layout, `LayoutAddons`) | anything — for a module that simply loads its bundle everywhere |
 
 ```php
 // the mail module's config.php
@@ -27,6 +28,8 @@ public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
 ```
 
 Hook into the area, not into a widget that happens to show it (`PeopleBrowser::EVENT_INIT`, `WallEntryControls::EVENT_INIT`): the same cards and comments appear on other pages too, and a widget's event goes away when the widget does. A page of a module that shows an area calls `register()` itself, e.g. in its `VueWidget`'s `run()`.
+
+A module that does not want to pick areas loads its bundle on `VueExtensions::PAGE`: it is then on every page, wherever its entries show up — at the cost of loading it also where nothing of it is shown. Prefer the areas for a bundle of any size.
 
 ## Extension slots
 

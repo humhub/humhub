@@ -19,6 +19,7 @@ use humhub\modules\space\widgets\SpacesBrowser;
 use humhub\modules\user\assets\UserVueAsset;
 use humhub\modules\user\Module as UserModule;
 use humhub\modules\user\widgets\PeopleBrowser;
+use humhub\widgets\LayoutAddons;
 use ReflectionProperty;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -153,5 +154,15 @@ class VueExtensionsTest extends HumHubDbTestCase
             [VueExtensions::COMMENT],
             array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events),
         );
+    }
+
+    public function testEveryPageRegistersThePageArea(): void
+    {
+        $this->becomeUser('User2');
+
+        // Registered while the stack is built (init), before any of its widgets renders
+        new LayoutAddons();
+
+        $this->assertContains(VueExtensions::PAGE, array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events));
     }
 }

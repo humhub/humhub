@@ -323,7 +323,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `humhub\events\VueExtensionsEvent` with `view`, `area`, `is()`) once per view and area, and the
   modules extending the area register their bundles and config there. Core areas:
   `VueExtensions::USER_CARD` and `SPACE_CARD` (the directories and every page with these cards)
-  and `COMMENT` (the comment section and popup); a module's own area is `<module-id>.<name>`.
+  and `COMMENT` (the comment section and popup), and `PAGE` (every page, for a module that loads
+  its bundle everywhere); a module's own area is `<module-id>.<name>`.
   A module adding a `user.card-actions` or `space.card-actions` entry subscribes to it instead
   of `PeopleBrowser::EVENT_INIT` / `SpacesBrowser::EVENT_INIT`, so its action also shows on the
   other pages with these cards; a module adding to `comment.links`, `comment.addons` or the

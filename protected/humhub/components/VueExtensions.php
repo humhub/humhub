@@ -43,6 +43,12 @@ final class VueExtensions
     public const EVENT_REGISTER = 'register';
 
     /**
+     * Every page (registered by the layout, {@see \humhub\widgets\LayoutAddons}): for a module that
+     * simply loads its bundle everywhere instead of on the areas it extends
+     */
+    public const PAGE = 'page';
+
+    /**
      * User cards (`UserCard.vue`, slots `user.card-*`)
      */
     public const USER_CARD = 'user.card';
