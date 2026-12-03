@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
 - Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
 - Fix #8835: `Yii::$app->user->can()` answered for the previous user after a login, logout or switch of the identity in the same request
 - Fix #8828: Updating a module on the command line (`module/update`, `module/update-all`) failed if the module has settings in the configuration file
