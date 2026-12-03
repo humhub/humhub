@@ -6,6 +6,8 @@
 
 import {schema} from "./schema";
 import {videoPlugin} from "./plugin";
+import {editNode} from "./menu";
+import {editOnEnter} from "../../util/editOnEnter";
 import {filterFileUrl} from "../../humhub-bridge";
 import {validateHref} from "../../util/linkUtil";
 import {parseMediaOptionFlags} from "../../../markdown/mediaOptions";
@@ -59,6 +61,8 @@ const removeAttr = (token, attr) => {
 
 const video = {
     id: 'video',
+    // Enter on the selected video opens its dialog, as its pencil on hover does
+    keymap: (context) => ({'Enter': editOnEnter('video', editNode, context)}),
     schema: schema,
     plugins: (context) => {
         return [

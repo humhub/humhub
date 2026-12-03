@@ -532,6 +532,14 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
         text-align: center;
     }
 
+    // Further actions above OK, e.g. the edit handlers of a file (the subtitles of a video)
+    .ProseMirror-prompt-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacer * .5;
+        margin-top: $spacer;
+    }
+
     // The emoji picker (emoji-picker-element) in the colours of the theme
     .humhub-emoji-picker {
         position: absolute;

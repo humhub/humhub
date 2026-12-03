@@ -5,6 +5,9 @@ let count = 0;
 /**
  * A modal dialog (WCAG 4.1.2, 2.4.3): named by its title, its fields by their labels; the focus stays in it, Escape
  * closes it and the focus returns to where it came from. `options.translate` translates the labels and the buttons.
+ *
+ * `options.actions` (or `setActions()`, for actions that come later): further buttons `{label, icon, run}` above OK,
+ * e.g. the edit handlers of a file. One applies the dialog like OK, closes it and then runs.
  */
 class Promt {
     constructor(options) {
@@ -27,12 +30,7 @@ class Promt {
     }
 
     initWrapper() {
-        let box = this.$wrapper[0].getBoundingClientRect();
-        this.$wrapper.css({
-            top: ((window.innerHeight - box.height) / 2) + "px",
-            left: ((window.innerWidth - box.width) / 2) + "px"
-        });
-
+        this.position();
         this.$wrapper.find('select:visible, input[type="text"]:visible, textarea:visible, [contenteditable="true"]:visible').first().focus();
     }
 
@@ -74,6 +72,41 @@ class Promt {
         }
     }
 
+    // In the middle of the window
+    position() {
+        let box = this.$wrapper[0].getBoundingClientRect();
+        this.$wrapper.css({
+            top: ((window.innerHeight - box.height) / 2) + "px",
+            left: ((window.innerWidth - box.width) / 2) + "px"
+        });
+    }
+
+    isOpen() {
+        return document.body.contains(this.$wrapper[0]);
+    }
+
+    setActions(actions) {
+        if (this.$actions) {
+            this.$actions.remove();
+            this.$actions = null;
+        }
+        if (!actions || !actions.length) {
+            return;
+        }
+
+        this.$actions = $('<div>').addClass(prefix + '-actions');
+        actions.forEach((action) => {
+            const $button = $('<button type="button" class="btn btn-light btn-sm">');
+            if (action.icon) {
+                $button.append($('<i aria-hidden="true">').addClass('ti ti-' + action.icon), ' ');
+            }
+            $button.append(document.createTextNode(action.label)).on('click', () => this.submit(action.run));
+            this.$actions.append($button);
+        });
+        this.$buttons.before(this.$actions);
+        this.position();
+    }
+
     buildButtons() {
         this.$buttons = $('<div>').addClass(prefix + "-buttons");
         $('<button type="submit" class="btn btn-primary">').addClass(prefix + "-submit").text(this.translate('OK')).appendTo(this.$buttons);
@@ -85,6 +118,7 @@ class Promt {
             .on('click', () => this.close());
 
         this.$form.append(this.$buttons);
+        this.setActions(this.options.actions);
     }
 
     close() {
@@ -114,11 +148,15 @@ class Promt {
         }
     }
 
-    submit() {
+    // `then`: what runs once the dialog is applied and closed (an action)
+    submit(then) {
         let params = this.getValues();
         if (params) {
             this.close();
             this.options.callback(params);
+            if (typeof then === 'function') {
+                then();
+            }
         }
     }
 

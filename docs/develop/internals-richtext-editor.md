@@ -160,6 +160,21 @@ new MarkdownEditor('#stage1', { translate: { 'Test me!': 'Teste mich!' } });
 window.prosemirror.globalOptions.translate = (key) => ({ 'Test me!': 'Teste mich!' })[key];
 ```
 
+### Files in the text
+
+The dialog of an uploaded video or audio file ("Edit video", "Edit audio", from its pencil, or Enter on the selected
+node: `core/util/editOnEnter.js` in the plugin's keymap, also for an image) offers the
+edit handlers of the file, as its "Open file" dialog does: for a video or audio file the subtitles, to whoever may
+edit it, and whatever modules register (`FileHandlerCollection::TYPE_EDIT`). The editor asks for them by the guid of
+the file (`GET /api/v2/file/<guid>/handlers`, `getFileEditHandlers()` of `core/humhub-bridge.js`). A handler's button
+applies the dialog like OK, closes it and runs the handler through its attributes (`runFileHandler()`), e.g. the
+subtitles dialog. The dialog itself takes such buttons as `actions` (`{label, icon, run}`) or later through
+`setActions()` (`core/prompt.js`).
+
+Shown, an uploaded video plays in the text with the subtitles of its file as tracks (`RichText.addSubtitles()` of
+`ui.richtext.prosemirror`, through `ui.gallery.addTracks()`): the video's own player offers them. An audio file's
+player shows none.
+
 ### Upload
 
 By default the editor's upload (its "Upload File" menu entry, and files pasted into it) goes

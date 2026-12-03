@@ -153,3 +153,37 @@ export function getWidgetInstance(selector) {
 
     humhub.require('ui.widget.Widget').instance($(selector));
 }
+
+/**
+ * The edit handlers of an uploaded file, as its "Open file" dialog offers them (e.g. the subtitles of a video):
+ * `[{label, icon, attributes}]` from `GET /api/v2/file/<guid>/handlers`; none outside HumHub or on an error.
+ */
+export function getFileEditHandlers(guid) {
+    const humhub = window.humhub;
+    if (!guid || !humhub || !humhub.modules || !humhub.modules.client) {
+        return Promise.resolve([]);
+    }
+
+    const api = (humhub.config.get('client', 'apiUrl') || '/api/v2/').replace(/\/+$/, '');
+    return Promise.resolve(humhub.modules.client.get(api + '/file/' + encodeURIComponent(guid) + '/handlers'))
+        .then((response) => (response && response.results) || [])
+        .catch(() => []);
+}
+
+/**
+ * Runs a file handler as its link in the "Open file" dialog does: through its attributes (`data-action-click` of
+ * humhub.action, or an `href`), on an element of its own for the moment of the click.
+ */
+export function runFileHandler(handler) {
+    const attributes = (handler && handler.attributes) || {};
+    const element = document.createElement(attributes.href ? 'a' : 'button');
+    if (!attributes.href) {
+        element.type = 'button';
+    }
+    Object.keys(attributes).forEach((name) => element.setAttribute(name, attributes[name]));
+    element.setAttribute('data-action-process', 'file-handler');
+    element.hidden = true;
+    document.body.appendChild(element);
+    element.click();
+    setTimeout(() => element.remove());
+}
