@@ -155,6 +155,10 @@ cancels its upload. `max` counts the uploaded files and those still uploading. `
 while files upload; the form's `busy` state does not disable the field during its own uploads,
 so a form that gates on it (the comment form) still lets the user add and remove files.
 
+**Upload handlers.** A module can take over the upload of some files (e.g. video and audio
+streamed to a media service) with `registerUploadHandler()`; the field keeps the rows, the
+progress, cancelling and `busy`. See [Upload handlers](ui-js-vuejs-extensions.md#upload-handlers).
+
 **Placement.** The file rows render where the field sits; the trigger button group
 can be Teleported elsewhere via `triggerTarget` — the comment form puts it in the same
 `.richtext-create-buttons` row as its submit button. Drop and paste work on the field's own

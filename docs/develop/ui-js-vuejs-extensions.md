@@ -351,6 +351,28 @@ The component gets the props `filter` (the definition, including `label`, `optio
 
 The core modules register three types themselves — core modules' types, hence without a prefix: `user` (the user module's `UserFilterControl`, the control of the ready PHP filter `humhub\modules\user\components\listing\UserFilter` — one person: an author, an assignee —, searching `GET /api/v2/user/picker`), `space` (the space module's `SpaceFilterControl` for `humhub\modules\space\components\listing\SpaceFilter`, searching `GET /api/v2/space?purpose=picker`) and `topic` (the topic module's `TopicFilterControl` for `humhub\modules\topic\components\listing\TopicFilter`, searching `GET /api/v2/topic/picker`). A page using one loads that module's bundle (`UserVueAsset`, `SpaceVueAsset`, `TopicVueAsset` in its asset bundle's `$depends`). All three are built on the core's `PickerFilterControl`, the base for a module's own type whose value is record ids searched by name: the module's control supplies the requests, an item's label and image and passes the rest through; a setting of its own travels in the PHP definition's `props`, read as `filter.props`. See [Components](ui-js-vuejs-components.md#core-component-set).
 
+## Upload handlers
+
+A module can take over the upload of some files — a media module streaming videos and audio files straight from the browser to its service, say — while the field keeps everything around it: the file row with its progress line and error, cancelling by removing the row, the `busy` state that locks the form. The Vue upload paths (`UploadField`, so the comment form, and `RichTextField`) ask the registered handlers for every file before sending it to `POST /api/v2/file`; the first registered handler that accepts it uploads it instead.
+
+```js
+// the module's vue/index.js
+import { registerUploadHandler } from '@humhub/vue';
+
+registerUploadHandler('media', {
+    accepts: (file) => file.type.startsWith('video/') || file.type.startsWith('audio/'),
+    upload: (file, { onProgress, signal, target }) => streamToService(file, onProgress, signal)
+        .then((media) => media.file), // the API's file shape
+});
+```
+
+| | |
+|---|---|
+| `accepts(file)` | whether the handler takes this browser `File`. It is asked once per file. |
+| `upload(file, { onProgress, signal, target })` | uploads the file and resolves with the API's file shape (`FileSerializer::file()`, at least `guid`, `fileName`, `mimeType` and `size`), which the field takes like an answer of the file API: the surrounding form submits its guid, the editor inserts it (an image or video as such, anything else as a link — a handler whose file has no bytes behind its download URL returns another `mimeType`). `onProgress(percent)` takes 0..100. `signal` is an `AbortSignal` that aborts when the user removes the row or the form is cleared. `target` is `'attachment'` (an `UploadField`: the form submits the guid as an attachment) or `'richtext'` (the editor inserts the file into the text). Rejecting with an `Error` refuses the file: its `message` is shown in the row (the editor reports it as a status message). |
+
+The file the handler resolves with is a regular file record of the platform (the module creates it, e.g. a placeholder whose bytes live at the service), so attaching, access rights and deleting work as for any upload. The core size limit (`file.upload.maxFileSize`) does not apply to a file a handler takes: it never reaches the server, the handler checks its own limit. Registering an id again replaces that handler, as for a slot entry. When the editor uploads several files at once and the request of the file API for the others fails, the handlers' uploads already running are not cancelled. The legacy `file.Upload` of `humhub.file.js` does not consult the handlers.
+
 ## Module data
 
 A component reached through a slot, or a menu entry, commonly needs data the host payload does not carry: whether a comment has reactions and how many, whether the viewer already reported it. That data is **not** part of the host's payload. A payload's schema is its serializer's alone, and everything in it is caller-neutral and cached for every reader (see [HTTP API framework](concept-api.md), "Caller context is not part of a payload"); a field another module fills would have no schema the reference could describe, and nothing could keep it from carrying "did *I* report this?" into a payload the next reader gets from the cache. A module serves its own data from its own endpoint instead, the way core serves the like state — one batched request per window, keyed by record id:
