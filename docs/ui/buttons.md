@@ -110,9 +110,10 @@ of it. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
   hidden words after the label tell them apart ("Show more (3) older Comments").
 - **Neutral buttons in the comments** (Attach, Cancel Edit: `.btn-light` and the upload trigger) sit on
   the sunken comment area (`--bs-tertiary-bg`), where their usual fill, a step darker than a surface,
-  is 1.1:1. There they are drawn as the editor beside them: the surface (`--bs-body-bg`) with the
-  border of a field (`--hh-input-border-color`, 3:1 on the fill), set through their
-  `--bs-btn-*` variables in `_comment.scss`.
+  is 1.1 to 1.2:1. There they are drawn as the editor beside them: the surface (`--bs-body-bg`) with
+  the border of a field (`--hh-input-border-color`, 3:1 on the fill), set through their
+  `--bs-btn-*` variables in `_comment.scss`. In the editor's input group, whose buttons have no
+  border, the edge of Attach and its toggle is drawn inside (`box-shadow: inset`).
 - **Size:** the icon button is a square of the button's own height, computed from its
   `--bs-btn-*` variables, so it lines up with fields and works for `.btn-sm` too. A dropdown
   toggle keeps its padding for the caret.

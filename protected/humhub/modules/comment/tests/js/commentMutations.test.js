@@ -973,6 +973,47 @@ describe('Comment mutations + live updates', () => {
             wrapper.unmount();
         });
 
+        it('leaves the focus where the user moved it while the edit was saving', async () => {
+            const comment = makeComment({ id: 1, message: 'before' });
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(makeComment({ id: 1, message: 'raw' })));
+
+            const elsewhere = document.createElement('input');
+            document.body.appendChild(elsewhere);
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+
+            try {
+                await openCommentMenu(wrapper);
+                const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
+                await editItem.trigger('click');
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+
+                let resolveSave;
+                globalThis.humhubStubs.client.ajax = vi.fn(() => new Promise((resolve) => {
+                    resolveSave = resolve;
+                }));
+                await wrapper.find('#comment_editarea_1 .btn-comment-submit').trigger('click');
+                await vi.waitFor(() => expect(resolveSave).toBeTypeOf('function'));
+
+                // The user moves on before the request returns
+                elsewhere.focus();
+                resolveSave(makeComment({ id: 1, message: 'after' }));
+
+                await vi.waitFor(() => expect(wrapper.text()).toContain('after'));
+                await wrapper.vm.$nextTick();
+                expect(document.activeElement).toBe(elsewhere);
+            } finally {
+                wrapper.unmount();
+                elsewhere.remove();
+            }
+        });
+
         it('discards the fetched message and leaves the entry untouched on cancel', async () => {
             const comment = makeComment({ id: 1, message: 'original' });
             globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(makeComment({ id: 1, message: 'raw markdown' })));

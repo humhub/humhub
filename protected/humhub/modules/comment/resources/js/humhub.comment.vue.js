@@ -605,10 +605,12 @@
     }, 8, ["busy", "onSubmit"]);
   }
   const CommentForm = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
-  function handOverFocus(removed, neighbourId, fallback) {
+  function isFocusLost(within = null) {
     const active = document.activeElement;
-    const lost = !active || active === document.body || !active.isConnected || removed && removed.contains(active);
-    if (!lost) {
+    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active));
+  }
+  function handOverFocus(removed, neighbourId, fallback) {
+    if (!isFocusLost(removed)) {
       return;
     }
     const neighbour = neighbourId === null ? null : document.getElementById("comment_" + neighbourId);
@@ -936,7 +938,9 @@
         this.$emit("entry-updated", { id, comment });
         this.$nextTick(() => {
           var _a;
-          return (_a = document.getElementById("comment_" + id)) == null ? void 0 : _a.focus();
+          if (isFocusLost()) {
+            (_a = document.getElementById("comment_" + id)) == null ? void 0 : _a.focus();
+          }
         });
       },
       onReplyCreated(comment) {

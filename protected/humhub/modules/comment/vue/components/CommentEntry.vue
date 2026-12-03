@@ -308,7 +308,7 @@ import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
 import { deleteComment, fetchComment, fetchCommentPermissions, fetchWindow, isAdminDelete } from './commentApi.js';
-import { handOverFocus } from '../focusHandOver.js';
+import { handOverFocus, isFocusLost } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
 // RichTextOutput/UserImage are NOT imported here — RichTextOutput lives at
@@ -540,8 +540,13 @@ export default {
             this.editMessage = null;
             const id = this.comment.id;
             this.$emit('entry-updated', { id, comment });
-            // The form goes and the entry is rendered anew: the saved comment keeps the focus (docs/ui/keyboard.md)
-            this.$nextTick(() => document.getElementById('comment_' + id)?.focus());
+            // The form goes and the entry is rendered anew: the saved comment keeps the focus (docs/ui/keyboard.md),
+            // unless the user moved on while it was saving
+            this.$nextTick(() => {
+                if (isFocusLost()) {
+                    document.getElementById('comment_' + id)?.focus();
+                }
+            });
         },
         onReplyCreated(comment) {
             // Guards the same own-create-vs-live race CommentSection's own
