@@ -14,6 +14,7 @@ use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\components\NotificationPrivacy;
 use humhub\modules\notification\Module;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestFixedChannelsNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestFixedOwnMailNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestUnlistedNotification;
 use humhub\modules\notification\services\NotificationSettingsService;
 use humhub\modules\notification\services\NotificationSpaceService;
@@ -427,6 +428,22 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertSame([], $service->fromArray(['categories' => ['example-announcements' => ['web' => true, 'email' => false]]]));
         $this->assertNotContains('web.category.example-announcements', $this->settingNames(2), 'nothing is stored for a fixed channel');
         $this->assertEquals((object)['web' => true, 'email' => false], $this->category($service->toArray(), 'example-announcements')['channels']);
+    }
+
+    public function testAFixedChannelLeftOutIsShownAlwaysOn()
+    {
+        $this->registerModuleNotification(TestFixedOwnMailNotification::class);
+        $service = new NotificationSettingsService($this->user(2));
+
+        // the module sends the mails itself: the settings still show its mail switch, always on
+        $category = $this->category($service->toArray(), 'example-fixed-own-mail');
+        $this->assertSame([MailTarget::ID], $category['fixedChannels']);
+        $this->assertEquals((object)[WebTarget::ID => true, MailTarget::ID => true], $category['channels']);
+
+        $this->assertSame(
+            ['categories.example-fixed-own-mail.email' => ['This channel cannot be switched off for this category.']],
+            $service->fromArray(['categories' => ['example-fixed-own-mail' => [MailTarget::ID => false]]]),
+        );
     }
 
     private function category(array $data, string $id): array
