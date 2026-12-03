@@ -183,6 +183,7 @@ readonly properties:
 | `getSubjectRecord(): ?ContentOwner` | the content's record — what `content`/`contentTitle` name; e.g. the liked comment instead |
 | `getBlocks(NotificationContext $context): NotificationBlock[]` | the preview of the subject record (when there is one) and a "View online" button — everything shown below the sentence, see [Content blocks](#content-blocks) |
 | `static standalone(): bool` | `false`; `true`: always delivered as a message of its own, see [Content blocks](#content-blocks) |
+| `beforeMailSend(MessageInterface $message, NotificationContext $context): void` | nothing; adjusts the mail of a standalone notification, e.g. its own sender, see [Mail](#mail) |
 | `getSpace(): ?Space` | the container when it is a space — the `spaceName` parameter; override when the notification is about a space without being bound to it, e.g. a membership |
 | `canReceive(User $user): bool` | `true`; a last filter at dispatch time beyond the generic checks |
 
@@ -501,6 +502,24 @@ sentence and a link, under the heading of its space where there is one; a group 
 with the grouped sentence. How much a mail shows depends on the [privacy mode](#privacy-mode).
 Nothing in your module renders mail.
 
+The mail of a [standalone](#content-blocks) notification passes through its `beforeMailSend()`
+before it is sent, e.g. to send a module's mails from an address of its own, with the replies
+going there too (instead of the site's reply-to address, set before the hook), or to attach a
+file such as a calendar's ICS. The hook is never called for a class that is not standalone, even
+when its notification goes out alone:
+
+```php
+public function beforeMailSend(MessageInterface $message, NotificationContext $context): void
+{
+    $message->setFrom(['support@example.com' => 'Support']);
+    $message->setReplyTo(['support@example.com' => 'Support']);
+}
+```
+
+Headers may always be set. The content (subject, body, attachments) only when
+`$context->privacy === NotificationPrivacy::Full`: under the other [privacy modes](#privacy-mode)
+it would show what the administrator hides.
+
 The activity summary mail mentions the number of unread notifications (the badge count,
 `NotificationListService::unseenCount()`) with a link to the notification overview, when there
 are any. It lists no notifications and is not sent because of them alone.
@@ -578,7 +597,7 @@ The module-facing API, marked `@api` in the code — stable across minor version
 - `BaseNotification`: `send()`, `revoke()`, `markSeen()`; the hooks `category()`, `priority()`,
   `listed()`, `excludedChannels()`, `standalone()`, `grouping()`, `getMessage()`, `getMessageParams()`,
   `getMailSubject()`, `getRedactedMessage()`, `getUrl()`, `getSubjectRecord()`, `getBlocks()`,
-  `getSpace()`, `canReceive()`; the properties `$record`, `$recipient`, `$originator`,
+  `getSpace()`, `canReceive()`, `beforeMailSend()`; the properties `$record`, `$recipient`, `$originator`,
   `$content`, `$contentContainer`, `$sourceRecord`, `$payload`, `$groupCount`
 - `NotificationCategory`, `NotificationPriority`, `humhub\modules\notification\components\Grouping`, `NotificationBlock` (its
   factories), `NotificationContext` (its properties), `NotificationPrivacy` (for reading)

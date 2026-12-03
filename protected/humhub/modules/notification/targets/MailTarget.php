@@ -86,6 +86,11 @@ final class MailTarget extends BaseTarget
                 $mail->setReplyTo($replyTo);
             }
 
+            $notification = $batch->first();
+            if ($notification::standalone()) {
+                $notification->beforeMailSend($mail, $batch->getContext());
+            }
+
             if (!$mail->send()) {
                 throw new RuntimeException('Notification mail to ' . $user->email . ' (' . $batch->getSubject() . ') was not sent');
             }

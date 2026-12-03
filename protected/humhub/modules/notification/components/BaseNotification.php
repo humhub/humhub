@@ -27,6 +27,7 @@ use yii\db\ActiveRecord;
 use yii\db\IntegrityException;
 use yii\helpers\Json;
 use yii\helpers\Url;
+use yii\mail\MessageInterface;
 
 /**
  * A notification bound to its {@see Notification} record.
@@ -614,6 +615,21 @@ abstract class BaseNotification extends BaseObject
     public function canReceive(User $user): bool
     {
         return true;
+    }
+
+    /**
+     * Adjusts the mail of this notification before it is sent, e.g. a sender of the module's own
+     * and Reply-To, or an attachment. Called only for a {@see standalone()} class, whose every mail
+     * is about it alone.
+     *
+     * Headers may always be set; the content (subject, body, attachments) only when
+     * `$context->privacy` is {@see NotificationPrivacy::Full}, as the other privacy modes hide it.
+     *
+     * @api
+     * @since 1.20
+     */
+    public function beforeMailSend(MessageInterface $message, NotificationContext $context): void
+    {
     }
 
     /**
