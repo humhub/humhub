@@ -681,19 +681,25 @@ $form-choice-target-size: 1.5rem !default;
                 margin-left: $spacer * .25;
             }
 
+            // Through the button's variables, so a surface can set them (the comments, `_comment.scss`)
             .btn.fileinput-button, .fileinput-button + .dropdown-toggle {
-                background: var(--bs-secondary-bg);
-                color: var(--bs-body-color);
-                border-color: var(--bs-secondary-bg);
+                --bs-btn-color: var(--bs-body-color);
+                --bs-btn-bg: var(--bs-secondary-bg);
+                --bs-btn-border-color: var(--bs-secondary-bg);
+                --bs-btn-hover-color: var(--bs-body-color);
+                --bs-btn-hover-bg: var(--bs-border-color);
+                --bs-btn-hover-border-color: var(--bs-border-color);
+                --bs-btn-active-color: var(--bs-body-color);
+                --bs-btn-active-bg: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg)); // #b3b3b3 on white
+                --bs-btn-active-border-color: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg));
+                --bs-btn-disabled-color: var(--bs-body-color);
+                --bs-btn-disabled-bg: var(--bs-secondary-bg);
+                --bs-btn-disabled-border-color: var(--bs-secondary-bg);
 
-                &:hover, &:focus {
-                    background: var(--bs-border-color);
-                    border-color: var(--bs-border-color);
-                }
-
-                &:active, &.active {
-                    background: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg)); // #b3b3b3 on white
-                    border-color: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg));
+                // Also after a click, as Bootstrap's `:focus-visible`
+                &:focus:not(:active, .active) {
+                    background-color: var(--bs-btn-hover-bg);
+                    border-color: var(--bs-btn-hover-border-color);
                 }
             }
 

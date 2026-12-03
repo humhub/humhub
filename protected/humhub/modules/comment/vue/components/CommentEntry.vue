@@ -65,7 +65,7 @@
                         :initial-message="editMessage"
                         @updated="onEditSaved"
                     />
-                    <a href="#" class="comment-cancel-edit-link" @click.prevent="cancelEdit">{{ cancelEditLabel }}</a>
+                    <button type="button" class="btn btn-light btn-sm mt-2 comment-cancel-edit-link" @click="cancelEdit">{{ cancelEditLabel }}</button>
                 </template>
                 <template v-else>
                     <RichTextOutput
@@ -308,7 +308,7 @@ import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
 import { deleteComment, fetchComment, fetchCommentPermissions, fetchWindow, isAdminDelete } from './commentApi.js';
-import { handOverFocus } from '../focusHandOver.js';
+import { handOverFocus, isFocusLost } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
 // RichTextOutput/UserImage are NOT imported here — RichTextOutput lives at
@@ -532,11 +532,21 @@ export default {
             }
             this.editing = false;
             this.editMessage = null;
+            // The button goes with the form: the comment keeps the focus (docs/ui/keyboard.md, "Moving the focus")
+            this.$nextTick(() => this.$el.focus());
         },
         onEditSaved(comment) {
             this.editing = false;
             this.editMessage = null;
-            this.$emit('entry-updated', { id: this.comment.id, comment });
+            const id = this.comment.id;
+            this.$emit('entry-updated', { id, comment });
+            // The form goes and the entry is rendered anew: the saved comment keeps the focus (docs/ui/keyboard.md),
+            // unless the user moved on while it was saving
+            this.$nextTick(() => {
+                if (isFocusLost()) {
+                    document.getElementById('comment_' + id)?.focus();
+                }
+            });
         },
         onReplyCreated(comment) {
             // Guards the same own-create-vs-live race CommentSection's own

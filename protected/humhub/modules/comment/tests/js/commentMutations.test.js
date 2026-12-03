@@ -25,6 +25,8 @@ await import('../../../../resources/js/humhub/humhub.vue.js');
 const vueModule = globalThis.humhub.modules.vue;
 
 const LIVE_NEW_COMMENT = 'humhub:modules:comment:live:NewComment';
+// The "Cancel Edit" button below a comment's edit form
+const findCancelEdit = (wrapper) => wrapper.findAll('#comment_editarea_1 button').find((button) => button.text() === 'Cancel Edit');
 const RICHTEXT_SELECTOR = '[data-ui-widget="ui.richtext.prosemirror.RichTextEditor"]';
 
 // v-additions is registered per Vue *app* by humhub.vue.js's island mounter,
@@ -915,6 +917,7 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
+                attachTo: document.body,
                 props: {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
@@ -965,6 +968,50 @@ describe('Comment mutations + live updates', () => {
             // DOM node identity itself changed.
             const afterEl = wrapper.find('#comment_1').element;
             expect(afterEl).not.toBe(beforeEl);
+            // The form is gone with its submit button: the saved comment takes the focus, not <body>
+            await vi.waitFor(() => expect(document.activeElement).toBe(afterEl));
+            wrapper.unmount();
+        });
+
+        it('leaves the focus where the user moved it while the edit was saving', async () => {
+            const comment = makeComment({ id: 1, message: 'before' });
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(makeComment({ id: 1, message: 'raw' })));
+
+            const elsewhere = document.createElement('input');
+            document.body.appendChild(elsewhere);
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+
+            try {
+                await openCommentMenu(wrapper);
+                const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
+                await editItem.trigger('click');
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+
+                let resolveSave;
+                globalThis.humhubStubs.client.ajax = vi.fn(() => new Promise((resolve) => {
+                    resolveSave = resolve;
+                }));
+                await wrapper.find('#comment_editarea_1 .btn-comment-submit').trigger('click');
+                await vi.waitFor(() => expect(resolveSave).toBeTypeOf('function'));
+
+                // The user moves on before the request returns
+                elsewhere.focus();
+                resolveSave(makeComment({ id: 1, message: 'after' }));
+
+                await vi.waitFor(() => expect(wrapper.text()).toContain('after'));
+                await wrapper.vm.$nextTick();
+                expect(document.activeElement).toBe(elsewhere);
+            } finally {
+                wrapper.unmount();
+                elsewhere.remove();
+            }
         });
 
         it('discards the fetched message and leaves the entry untouched on cancel', async () => {
@@ -973,22 +1020,36 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
+                attachTo: document.body,
                 props: {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                 },
             });
 
-            await openCommentMenu(wrapper);
-            const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
-            await editItem.trigger('click');
-            await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+            try {
+                await openCommentMenu(wrapper);
+                const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
+                await editItem.trigger('click');
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
 
-            await wrapper.find('.comment-cancel-edit-link').trigger('click');
+                // A button of its own, named by its text, below the form
+                const cancel = findCancelEdit(wrapper);
+                expect(cancel.element.tagName).toBe('BUTTON');
+                expect(cancel.attributes('type')).toBe('button');
+                expect(cancel.classes()).toEqual(expect.arrayContaining(['btn', 'btn-light']));
 
-            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
-            expect(wrapper.text()).toContain('original');
-            expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+                cancel.element.focus();
+                await cancel.trigger('click');
+
+                expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
+                expect(wrapper.text()).toContain('original');
+                expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+                // The button is gone with the form: the comment takes the focus, not <body>
+                await vi.waitFor(() => expect(document.activeElement).toBe(wrapper.find('#comment_1').element));
+            } finally {
+                wrapper.unmount();
+            }
         });
     });
 
@@ -1020,7 +1081,7 @@ describe('Comment mutations + live updates', () => {
             await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
             const cleared = watchClear(wrapper, '#comment_editarea_1');
 
-            await wrapper.find('.comment-cancel-edit-link').trigger('click');
+            await findCancelEdit(wrapper).trigger('click');
 
             expect(cleared).toHaveBeenCalledTimes(1);
         });

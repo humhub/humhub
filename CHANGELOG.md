@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
 - Enh #8850: Tests: a suite runs with exactly the modules it lists
 - Enh #8853: Tests for a notification channel that is both fixed and excluded (on for the module, not delivered by core)
 - Enh #8851: Data table: DOM event `humhub:data-table:row-action` after a successful row action
