@@ -260,11 +260,14 @@ after the cache: `comment\services\CommentFileViewUrls` gives the attached files
 - **Invalidation**: `Comment::afterSave()`/`afterDelete()` replace the content's token, which
   retires all of its entries at once - no key enumeration for the arbitrarily many windows a
   content has. A random token rather than a counter, so two concurrent invalidations cannot
-  settle on the same value and resurrect what they just retired.
+  settle on the same value and resurrect what they just retired. A file of a comment that is
+  deleted or changed on its own (the edit form deletes a removed file and stores the
+  description of an image through the file API) does the same: the comment module handles
+  `File::EVENT_AFTER_DELETE` and `File::EVENT_AFTER_UPDATE` (`comment\Events::onFileChanged()`).
 - **Not invalidated**, and therefore only as fresh as the TTL (`comment` module's
   `payloadCacheTtl`, default one hour, `0` disables): the author display name and profile
-  image URL the payload embeds, and a file detached from a comment without touching the
-  comment itself.
+  image URL the payload embeds, and a change of a file that triggers no event (a direct
+  database write).
 - **Authorization is not cached.** The cache is keyed by content, never by caller; every
   request still passes `Content::canView()` and the `guestHideComments` check before anything
   is read from it, so a hit can never widen access. This holds because

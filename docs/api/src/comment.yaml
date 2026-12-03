@@ -24,8 +24,7 @@ tags:
 
       The comment shape is **caller-neutral**: identical for every reader who may see the
       content. What depends on the caller has its own endpoints — `GET /comment/{id}/permissions`
-      for edit/delete, `GET /comment/{id}/files` for the edit form's files, `GET /like/states`
-      for like state.
+      for edit/delete, `GET /like/states` for like state.
 paths:
   "/content/{id}/comments":
     get:
@@ -173,52 +172,6 @@ paths:
           $ref: "common.yaml#/components/responses/Forbidden"
         "404":
           $ref: "common.yaml#/components/responses/NotFound"
-  "/comment/{id}/files":
-    get:
-      tags:
-        - Comment
-      summary: Files attached to a comment, for its edit form
-      operationId: listCommentFiles
-      description: |
-        The files attached to the comment beside its text: all of them, those hidden in the
-        stream included (e.g. media a module streams), except the files the message shows
-        (`file-guid:` links and inline media, which stay with the rich text). An edit form
-        lists them; the update deletes those it names in `removedFiles`.
-
-        Only for callers who may edit the comment, so it depends on the caller and is not
-        part of the comment shape. Each file says whether the caller may remove it
-        (`canDelete`: `false` e.g. for a standalone file, which a module manages and the update
-        keeps) and may carry `viewUrl`, as in the comment's `files`.
-      parameters:
-        - $ref: "#/components/parameters/commentPathParam"
-      responses:
-        "200":
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  results:
-                    type: array
-                    items:
-                      allOf:
-                        - $ref: "common.yaml#/components/schemas/File"
-                        - type: object
-                          properties:
-                            canDelete:
-                              type: boolean
-                              description: |
-                                Whether the caller may remove the file (`removedFiles` of the
-                                update ignores it otherwise)
-                            viewUrl:
-                              type: string
-        "401":
-          $ref: "common.yaml#/components/responses/Unauthorized"
-        "403":
-          $ref: "common.yaml#/components/responses/Forbidden"
-        "404":
-          $ref: "common.yaml#/components/responses/NotFound"
   "/comment/{id}":
     get:
       tags:
@@ -249,13 +202,9 @@ paths:
       summary: Update a comment
       operationId: updateComment
       description: |
-        Partial update: a field the body does not carry keeps its value, so files can be
-        attached or removed without resending `message` and vice versa. `message` is validated
-        whenever it is sent, and an empty one answers `422`.
-
-        `fileList` attaches uploaded files; the files attached already stay. `removedFiles`
-        deletes attached files of this comment (see `GET /comment/{id}/files`): a guid of
-        another record or of a file the message shows is ignored.
+        Partial update: a field the body does not carry keeps its value, so `fileList` can be
+        changed without resending `message` and vice versa. `message` is validated whenever
+        it is sent, and an empty one answers `422`.
       parameters:
         - $ref: "#/components/parameters/commentPathParam"
       requestBody:
@@ -479,13 +428,9 @@ components:
           description: Markdown message, must not be empty when sent
         fileList:
           type: array
-          description: Guids of already uploaded files to attach; the files attached already stay
-          items:
-            type: string
-        removedFiles:
-          type: array
           description: |
-            Guids of attached files to delete when the comment is saved. Guids of other
-            records' files or of files the message shows are ignored.
+            Guids of already uploaded files to attach; the files attached already stay. An attached
+            file is removed through `DELETE /file/{id}`, the files of a comment are listed by
+            `GET /file?objectModel=…&objectId=…`.
           items:
             type: string

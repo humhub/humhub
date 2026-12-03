@@ -81,6 +81,7 @@
  * | `title` | `String`, `null` | trigger tooltip, defaults to the platform's "Upload files" |
  * | `handlers` | `Array`, `[]` | file handlers offered in a dropdown next to the trigger (see below) |
  * | `triggerTarget` | `Object\|String`, `null` | teleport target for the trigger button group, so a caller can place it in its own button row while the file rows stay here |
+ * | `removeFile` | `Function`, `null` | called with an uploaded file when the user removes its row; see "Attached files" |
  *
  * Emits `update:modelValue` (the new file list) and `busy` (`true` while files upload,
  * `false` once none does, so a form can gate its submit button meanwhile).
@@ -114,6 +115,16 @@
  *
  * The rows' labels come from `FileModule.base` and `base`: the island using the field
  * preloads them (without, they show in the source language).
+ *
+ * ## Attached files
+ *
+ * An edit form starts the field with the files attached to its record (`modelValue`). A file
+ * of these is deleted when the user removes it, as in the legacy edit forms: the form passes
+ * `removeFile(file)`, which returns the promise of its request (`DELETE file/<id>`), or
+ * nothing for a file that only leaves the list (one added in this session). While the promise
+ * is pending the row stays and its remove button shows a spinner; then the row goes and the
+ * focus moves on as for any row. If the promise is rejected (e.g. `403`), the row stays as it
+ * was; the form says why.
  *
  * ## Drop, paste, and a caller's own zone
  *
@@ -198,6 +209,7 @@ export default {
         title: { type: String, default: null },
         handlers: { type: Array, default: () => [] },
         triggerTarget: { type: [Object, String], default: null },
+        removeFile: { type: Function, default: null },
     },
     emits: ['update:modelValue', 'busy'],
     data() {
@@ -444,10 +456,24 @@ export default {
         /** A row's remove button (see "File rows" above). */
         onRemove(item) {
             const entry = this.entries.find((candidate) => candidate.key === item.key);
-            if (!entry || (isUploaded(entry) && this.isDisabled)) {
+            if (!entry || entry.busy || (isUploaded(entry) && this.isDisabled)) {
                 return;
             }
 
+            // An attached file is deleted first (see "Attached files" above)
+            const pending = isUploaded(entry) && this.removeFile ? this.removeFile(entry.file) : null;
+            if (!pending) {
+                this.dropEntry(entry);
+                return;
+            }
+
+            entry.busy = true;
+            pending.then(() => this.dropEntry(entry), () => {
+                entry.busy = false;
+            });
+        },
+        /** Takes a row out of the field. */
+        dropEntry(entry) {
             const list = this.$refs.list && this.$refs.list.$el;
             const hadFocus = Boolean(list && list.contains(document.activeElement));
 

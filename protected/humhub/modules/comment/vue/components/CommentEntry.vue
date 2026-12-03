@@ -65,6 +65,7 @@
                         :initial-message="editMessage"
                         :initial-files="editFiles"
                         @updated="onEditSaved"
+                        :file-deleted="onEditFileDeleted"
                     />
                     <a href="#" class="comment-cancel-edit-link" @click.prevent="cancelEdit">{{ cancelEditLabel }}</a>
                 </template>
@@ -512,10 +513,15 @@ export default {
             this.busyEdit = true;
             // The API shape already carries the raw markdown `message` —
             // a fresh single fetch just guards against editing a stale copy. The
-            // attached files come from their own endpoint: the payload lists only
-            // those shown in the stream (not, e.g., media a module streams) and is
-            // shared by every reader, while this list is for the editor only.
-            Promise.all([fetchComment(this.comment.id), fetchCommentFiles(this.comment.id)])
+            // attached files come from the file API, as they are now and not as
+            // the cached payload has them. Without them the editor still opens,
+            // with an empty list: the text can be edited and files added.
+            const files = fetchCommentFiles(this.comment.id).catch((e) => {
+                log.error(e);
+
+                return [];
+            });
+            Promise.all([fetchComment(this.comment.id), files])
                 .then(([comment, files]) => {
                     this.editMessage = comment.message;
                     this.editFiles = files;
@@ -537,6 +543,18 @@ export default {
             this.editing = false;
             this.editMessage = null;
             this.editFiles = [];
+        },
+        /**
+         * The edit form deleted an attached file: it leaves the comment shown here as well, also after Cancel (the
+         * form calls this even when it is closed by then). In
+         * place, as the comment is the list's own: handing a new one up (`entry-updated`) would remount this
+         * entry, and close the edit form with it.
+         */
+        onEditFileDeleted(file) {
+            const index = this.comment.files.findIndex((attached) => attached.guid === file.guid);
+            if (index !== -1) {
+                this.comment.files.splice(index, 1);
+            }
         },
         onEditSaved(comment) {
             this.editing = false;

@@ -86,25 +86,6 @@ describe('FileRow', () => {
         expect(row.emitted('remove')).toHaveLength(1);
     });
 
-    // A file the user may not delete (a standalone file in a comment's edit form) is listed only
-    it('offers neither remove nor "ALT" on a file the user may not delete, whose name stays a link', () => {
-        const row = render({ file: file({ canDelete: false }), action: 'remove' });
-
-        expect(row.find('button.file-row-action').exists()).toBe(false);
-        expect(row.find('a.file-row-action').exists()).toBe(false);
-        expect(row.find('a.file-row-name').attributes('href')).toBe('/file/file/download?guid=file-guid-1');
-
-        const image = file({ canDelete: false, mimeType: 'image/png', fileName: 'bicycle.png' });
-        expect(render({ file: image, action: 'remove', describable: true }).find('button.file-row-alt').exists()).toBe(false);
-
-        // Without the flag, or with it set, the row offers both as before
-        for (const flag of [{}, { canDelete: true }]) {
-            const before = render({ file: file({ ...flag, mimeType: 'image/png', fileName: 'bicycle.png' }), action: 'remove', describable: true });
-            expect(before.find('button.file-row-action').exists()).toBe(true);
-            expect(before.find('button.file-row-alt').exists()).toBe(true);
-        }
-    });
-
     it('shows a remove under way on the button, which keeps the focus', async () => {
         const row = mount(FileRow, { props: { file: file(), action: 'remove', busy: true }, attachTo: document.body });
         const remove = row.find('button.file-row-action');

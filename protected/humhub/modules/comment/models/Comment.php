@@ -11,9 +11,7 @@ use humhub\modules\comment\services\CommentPayloadCache;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\interfaces\ContentOwner;
 use humhub\modules\content\services\ContentSearchService;
-use humhub\modules\content\widgets\richtext\extensions\file\FileExtension;
 use humhub\modules\content\widgets\richtext\RichText;
-use humhub\modules\file\models\File;
 use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Mentioning;
@@ -44,14 +42,6 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
     public $fileList;
 
-    /**
-     * @var string[]|string|null guids of attached files to delete when an existing comment is saved (an array, or a
-     * comma-separated list as `fileList`). Only files of this comment the user may delete are deleted, and none its
-     * message shows; other guids are ignored.
-     * @since 1.20
-     */
-    public $removedFiles;
-
     public static function tableName()
     {
         return 'comment';
@@ -61,7 +51,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
     {
         return [
             [['message'], 'required', 'message' => Yii::t('CommentModule.base', 'The comment must not be empty!')],
-            [['fileList', 'removedFiles'], 'safe'],
+            [['fileList'], 'safe'],
             // `!` prefix: validated but NOT massively assignable — the parent id is always
             // set programmatically by the controllers, never from a request body.
             [['!parent_comment_id'], 'validateParentComment'],
@@ -112,11 +102,6 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         // Update updated_at etc..
         $this->refresh();
 
-        if (!$insert) {
-            // Before the cached payloads are retired below, so none is built with the deleted files
-            $this->deleteRemovedFiles();
-        }
-
         // Retire the cached payloads of this content - a new, edited or deleted comment
         // changes its own window AND, for a reply, its root comment's embedded preview.
         // See CommentPayloadCache for what this does and does not cover.
@@ -147,50 +132,6 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         $this->fileManager->attach($this->fileList);
 
         parent::afterSave($insert, $changedAttributes);
-    }
-
-    /**
-     * The files attached to this comment beside its text: all its files except those its message shows (`file-guid:`
-     * links and inline media, which belong to the text and its editor). What the edit form lists, as the legacy edit
-     * form listed `fileManager->findAll()`; files hidden in the stream (e.g. media a module streams) are among them.
-     *
-     * @return File[]
-     * @since 1.20
-     */
-    public function findAttachedFiles(): array
-    {
-        $shown = FileExtension::getFileGuids($this->message);
-
-        return array_values(array_filter(
-            $this->fileManager->findAll(),
-            static fn(File $file) => !in_array($file->guid, $shown, true),
-        ));
-    }
-
-    /**
-     * Deletes the attached files named by [[removedFiles]]: a guid of another record, of a file the message shows or of
-     * a file the user may not delete (see `File::canDelete()`) is ignored. Deleting the file is all it takes - a module
-     * keeping data of its own for a file cleans it up on `File::EVENT_BEFORE_DELETE` / `EVENT_AFTER_DELETE`.
-     */
-    private function deleteRemovedFiles(): void
-    {
-        $guids = is_string($this->removedFiles) ? explode(',', $this->removedFiles) : (array)$this->removedFiles;
-        $guids = array_values(array_filter(array_map(
-            static fn($guid) => is_string($guid) ? trim($guid) : '',
-            $guids,
-        )));
-        $this->removedFiles = null;
-
-        if ($guids === []) {
-            return;
-        }
-
-        $shown = FileExtension::getFileGuids($this->message);
-        foreach ($this->fileManager->find()->andWhere(['guid' => $guids])->all() as $file) {
-            if (!in_array($file->guid, $shown, true) && $file->canDelete()) {
-                $file->delete();
-            }
-        }
     }
 
     /**

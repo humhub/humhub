@@ -6369,12 +6369,8 @@
       downloadLabel() {
         return vue$1.i18n.t("FileModule.base", "Download {fileName}", { fileName: this.file.fileName });
       },
-      // Unless the file says the user may not delete it (see `action` above)
-      removable() {
-        return this.file.canDelete !== false;
-      },
       canDescribe() {
-        return this.describable && this.removable && this.linked && Boolean(this.file.id) && String(this.file.mimeType || "").startsWith("image/");
+        return this.describable && this.linked && Boolean(this.file.id) && String(this.file.mimeType || "").startsWith("image/");
       },
       described() {
         return Boolean(this.file.altText);
@@ -6739,7 +6735,7 @@
           /* TEXT */
         )
       ], 10, _hoisted_19$1)) : vue.createCommentVNode("v-if", true),
-      $props.action === "remove" && $options.removable ? (vue.openBlock(), vue.createElementBlock("button", {
+      $props.action === "remove" ? (vue.openBlock(), vue.createElementBlock("button", {
         key: 4,
         type: "button",
         class: "btn btn-ghost btn-ghost-danger btn-sm btn-icon-only file-row-action",
@@ -6751,7 +6747,7 @@
         onClick: _cache[4] || (_cache[4] = (...args) => $options.onRemove && $options.onRemove(...args))
       }, [
         $props.busy ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_24)) : (vue.openBlock(), vue.createElementBlock("i", _hoisted_25))
-      ], 8, _hoisted_23$1)) : $options.linked && $props.action === "download" ? (vue.openBlock(), vue.createElementBlock("a", vue.mergeProps({
+      ], 8, _hoisted_23$1)) : $options.linked ? (vue.openBlock(), vue.createElementBlock("a", vue.mergeProps({
         key: 5,
         class: "btn btn-ghost btn-sm btn-icon-only file-row-action",
         href: $props.file.downloadUrl || $props.file.url
@@ -11174,7 +11170,7 @@
     }
     return item.progress === null || item.progress === void 0 ? "done" : "uploading";
   };
-  const isDescribable = (item) => stateOf(item) === "done" && Boolean(item.file && item.file.id) && item.file.canDelete !== false && String(item.file.mimeType || "").startsWith("image/");
+  const isDescribable = (item) => stateOf(item) === "done" && Boolean(item.file && item.file.id) && String(item.file.mimeType || "").startsWith("image/");
   let listCount = 0;
   const setRowHeight = (el) => {
     if (el.offsetHeight) {
@@ -11479,7 +11475,8 @@
       multiple: { type: Boolean, default: true },
       title: { type: String, default: null },
       handlers: { type: Array, default: () => [] },
-      triggerTarget: { type: [Object, String], default: null }
+      triggerTarget: { type: [Object, String], default: null },
+      removeFile: { type: Function, default: null }
     },
     emits: ["update:modelValue", "busy"],
     data() {
@@ -11692,9 +11689,21 @@
       /** A row's remove button (see "File rows" above). */
       onRemove(item) {
         const entry = this.entries.find((candidate) => candidate.key === item.key);
-        if (!entry || isUploaded(entry) && this.isDisabled) {
+        if (!entry || entry.busy || isUploaded(entry) && this.isDisabled) {
           return;
         }
+        const pending = isUploaded(entry) && this.removeFile ? this.removeFile(entry.file) : null;
+        if (!pending) {
+          this.dropEntry(entry);
+          return;
+        }
+        entry.busy = true;
+        pending.then(() => this.dropEntry(entry), () => {
+          entry.busy = false;
+        });
+      },
+      /** Takes a row out of the field. */
+      dropEntry(entry) {
         const list = this.$refs.list && this.$refs.list.$el;
         const hadFocus = Boolean(list && list.contains(document.activeElement));
         if (this.queueKeys.has(entry.key)) {

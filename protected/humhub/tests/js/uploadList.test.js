@@ -612,16 +612,6 @@ describe('UploadList image description', () => {
             expect(wrapper.find('.file-list-alt-error').exists()).toBe(false);
         });
 
-        it('does not stop the form at an image the user may not delete, which offers no "ALT"', async () => {
-            const items = [{ key: 'img1', file: image({ canDelete: false }) }];
-            const wrapper = render({ items, altText: 'required' });
-
-            expect(wrapper.vm.checkAltTexts()).toBe(true);
-            await flushPromises();
-            expect(wrapper.find('.file-list-alt-error').exists()).toBe(false);
-            expect(wrapper.find('button.file-row-alt').exists()).toBe(false);
-        });
-
         it('does not stop the form when the description is optional', () => {
             const wrapper = render({ items: [{ key: 'img1', file: image() }], altText: 'optional' });
 

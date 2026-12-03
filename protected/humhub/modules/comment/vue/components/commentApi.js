@@ -88,13 +88,22 @@ export const fetchComment = (id) => client.get(apiUrl(`comment/${id}`)).then(map
  */
 export const fetchCommentPermissions = (id) => client.get(apiUrl(`comment/${id}/permissions`));
 
+/** The class of a comment, as the file API names the record of a file (`objectModel`). */
+const COMMENT_OBJECT_MODEL = 'humhub\\modules\\comment\\models\\Comment';
+
 /**
- * The files attached to a comment beside its text, for its edit form (`GET comment/<id>/files`): the API's file
- * shapes, with `viewUrl` where a file handler offers one. Only for who may edit the comment, like the permissions it
- * depends on the caller, so not part of the comment payload.
+ * The files attached to a comment beside its text, for its edit form: the file API's list of the files of a record
+ * (`GET file?objectModel=…&objectId=…`), with `viewUrl` where a file handler offers one. These are the files shown
+ * in the stream; those the text embeds stay with the text.
  */
-export const fetchCommentFiles = (id) => client.get(apiUrl(`comment/${id}/files`))
+export const fetchCommentFiles = (id) => client.get(apiUrl('file', { objectModel: COMMENT_OBJECT_MODEL, objectId: id }))
     .then((response) => (response && response.results) || []);
+
+/**
+ * Deletes a file (`DELETE file/<id>`, `204`): the edit form does so at once for an attached file the user removes.
+ * Allowed to whoever may edit the comment (`File::canDelete()`), `403` otherwise.
+ */
+export const deleteFile = (id) => client.del(apiUrl(`file/${id}`));
 
 /**
  * Like states of many records in ONE request: `{recordId: {total, liked, canLike}}`. Record
@@ -133,16 +142,9 @@ export const createComment = ({ contentId, parentCommentId, message, fileList })
     return client.post(apiUrl('comment'), { data }).then(mapComment);
 };
 
-/**
- * Partial update — a field left out of the body keeps its value. `fileList` attaches uploaded files, `removedFiles`
- * (guids of attached files to delete) is only sent when it names any.
- */
-export const updateComment = (id, { message, fileList, removedFiles }) => {
-    const data = removedFiles && removedFiles.length
-        ? { message, fileList, removedFiles }
-        : { message, fileList };
-    return client.patch(apiUrl(`comment/${id}`), { data }).then(mapComment);
-};
+/** Partial update — a field left out of the body keeps its value. `fileList` attaches uploaded files. */
+export const updateComment = (id, { message, fileList }) =>
+    client.patch(apiUrl(`comment/${id}`), { data: { message, fileList } }).then(mapComment);
 
 /**
  * Deletes a comment. `fields` may carry the moderation parameters (`notify`, `message`),

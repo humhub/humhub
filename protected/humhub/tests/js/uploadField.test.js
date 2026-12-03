@@ -317,6 +317,79 @@ describe('UploadField', () => {
         expect(requests).toHaveLength(0);
     });
 
+    // An edit form deletes an attached file the user removes: `removeFile` answers with its request
+    describe('with removeFile', () => {
+        const pending = () => {
+            const request = {};
+            request.promise = new Promise((resolve, reject) => Object.assign(request, { resolve, reject }));
+
+            return request;
+        };
+        const removeButton = (name) => rowOf(name).find('button.file-row-action');
+
+        it('keeps the row busy until the file is deleted, then takes it out and moves the focus on', async () => {
+            const request = pending();
+            const removeFile = vi.fn(() => request.promise);
+            const old = uploaded(1, 'old.pdf');
+            mountField({ modelValue: [old, uploaded(2, 'other.pdf')], removeFile }, { attachTo: document.body });
+
+            removeButton('old.pdf').element.focus();
+            await removeRow('old.pdf');
+
+            expect(removeFile).toHaveBeenCalledExactlyOnceWith(old);
+            expect(rows()).toHaveLength(2);
+            expect(removeButton('old.pdf').attributes('aria-busy')).toBe('true');
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+            // No second request for the same row
+            await removeRow('old.pdf');
+            expect(removeFile).toHaveBeenCalledTimes(1);
+
+            request.resolve();
+            await flushPromises();
+
+            expect(lastModel()).toEqual([uploaded(2, 'other.pdf')]);
+            expect(rows()).toHaveLength(1);
+            expect(document.activeElement).toBe(removeButton('other.pdf').element);
+        });
+
+        it('keeps the row when the file could not be deleted', async () => {
+            const request = pending();
+            const removeFile = vi.fn().mockReturnValueOnce(request.promise).mockReturnValueOnce(pending().promise);
+            mountField({ modelValue: [uploaded(1, 'old.pdf')], removeFile }, { attachTo: document.body });
+
+            removeButton('old.pdf').element.focus();
+            await removeRow('old.pdf');
+            request.reject({ status: 403 });
+            await flushPromises();
+
+            expect(rows()).toHaveLength(1);
+            expect(removeButton('old.pdf').attributes('aria-busy')).toBeUndefined();
+            expect(document.activeElement).toBe(removeButton('old.pdf').element);
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+            // It can be tried again
+            await removeRow('old.pdf');
+            expect(removeButton('old.pdf').attributes('aria-busy')).toBe('true');
+        });
+
+        it('takes a row out at once when removeFile answers nothing, and does not ask for a refused file', async () => {
+            const removeFile = vi.fn(() => null);
+            mountField({ modelValue: [uploaded(1, 'old.pdf')], removeFile });
+
+            await removeRow('old.pdf');
+            expect(lastModel()).toEqual([]);
+
+            wrapper.vm.addFiles([browserFile('huge.zip')]);
+            await flushPromises();
+            requests[0].resolve({ results: [], errors: [{ fileName: 'huge.zip', messages: ['The file is too big.'] }] });
+            await flushPromises();
+            await removeRow('huge.zip');
+
+            expect(rows()).toHaveLength(0);
+            expect(removeFile).toHaveBeenCalledTimes(1);
+        });
+    });
+
     it('reports busy while files upload', async () => {
         mountField();
 

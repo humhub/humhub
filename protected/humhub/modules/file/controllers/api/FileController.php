@@ -8,8 +8,14 @@
 
 namespace humhub\modules\file\controllers\api;
 
+use humhub\components\ActiveRecord;
 use humhub\components\api\BaseController;
+use humhub\components\behaviors\PolymorphicRelation;
+use humhub\helpers\DataTypeHelper;
+use humhub\interfaces\ViewableInterface;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\file\handler\FileHandlerCollection;
+use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\libs\FileVariants;
 use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
@@ -17,7 +23,9 @@ use humhub\modules\file\models\FileHistory;
 use humhub\modules\file\models\FileUpload;
 use humhub\modules\file\serializers\FileHandlerSerializer;
 use humhub\modules\file\serializers\FileSerializer;
+use humhub\modules\space\models\Space;
 use LengthException;
+use Throwable;
 use Yii;
 use yii\base\DynamicModel;
 use yii\filters\VerbFilter;
@@ -28,7 +36,8 @@ use yii\web\UploadedFile;
 
 /**
  * The file API (see `docs/develop/concept-api.md`): uploads files, describes an image (`PATCH`, its alternative
- * text), deletes files again and lists the versions and the variants of one (see {@see FileVariants}).
+ * text), deletes files again, lists the files of a record and the versions and the variants of a file (see
+ * {@see FileVariants}).
  *
  * This is what the Vue `UploadField` posts to (see `docs/develop/ui-js-vuejs-forms.md`), and
  * the API counterpart of the legacy {@see \humhub\modules\file\actions\UploadAction} the
@@ -72,7 +81,7 @@ class FileController extends BaseController
     /**
      * @inheritdoc
      */
-    protected array $scopes = ['versions' => 'content:read', 'variants' => 'content:read', 'handlers' => 'content:read', '*' => 'content:write'];
+    protected array $scopes = ['index' => 'content:read', 'versions' => 'content:read', 'variants' => 'content:read', 'handlers' => 'content:read', '*' => 'content:write'];
 
     /**
      * @inheritdoc
@@ -93,6 +102,7 @@ class FileController extends BaseController
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
+                    'index' => ['GET', 'HEAD'],
                     'create' => ['POST'],
                     'delete' => ['DELETE'],
                     'update' => ['PATCH'],
@@ -144,6 +154,107 @@ class FileController extends BaseController
         }
 
         return ['results' => $results, 'errors' => $errors];
+    }
+
+    /**
+     * The files of a record (`GET file?objectModel=<class>&objectId=<id>`): those it lists as its attachments, the
+     * files shown in the stream (`show_in_stream`, see {@see FileSerializer::forRecord()}). The files its rich text
+     * embeds are not among them: they are taken out of the stream when the text is saved, and stay with the text.
+     * `{"results": [<file>, …]}`, each file with its `viewUrl` when a file handler offers one (as in the `files` of a
+     * comment).
+     *
+     * An edit form lists the attached files of its record from here (the comment's) and deletes one the user removes
+     * with `DELETE file/<id>`.
+     *
+     * Whoever may see the files of the record may list them: the record's rule in {@see File::canView()}, which is
+     * checked once for all of them, so also for a record without files. A record that has no such rule is refused:
+     * its files are open to whoever knows their guid, and a list by the id of the record would hand the guids out.
+     *
+     * `422` without `objectModel` or `objectId`, `404` when the class is no record or the record does not exist
+     * (see {@see self::findRecord()} for a name that is no class at all), `403` when the caller may not see its files.
+     *
+     * @since 1.20
+     */
+    public function actionIndex()
+    {
+        // Anything but one value each (`objectModel[]=…`) counts as missing
+        $objectModel = Yii::$app->request->get('objectModel');
+        $objectModel = is_string($objectModel) ? ltrim(trim($objectModel), '\\') : '';
+        $objectId = Yii::$app->request->get('objectId');
+        $objectId = is_scalar($objectId) ? (int)$objectId : 0;
+
+        if ($objectModel === '') {
+            return $this->missingParameter('objectModel');
+        }
+
+        if ($objectId <= 0) {
+            return $this->missingParameter('objectId');
+        }
+
+        $record = $this->findRecord($objectModel, $objectId);
+
+        // A file of the record that is not stored: File::canView() answers for the record
+        $file = new File();
+        $file->setPolymorphicRelation($record);
+
+        if (!$this->hasViewRule($record) || !$file->canView()) {
+            throw new ForbiddenHttpException();
+        }
+
+        return [
+            'results' => array_map(static function (File $file) {
+                $data = FileSerializer::file($file);
+                $viewUrl = FileHelper::getViewUrl($file);
+
+                return $viewUrl === null ? $data : $data + ['viewUrl' => $viewUrl];
+            }, $record->fileManager->findStreamFiles()),
+        ];
+    }
+
+    /**
+     * The record a request names by its class and its id; `404` when the name is not the class of a record or there
+     * is no such record.
+     *
+     * The name reaches the autoloader, as in {@see \humhub\modules\file\actions\UploadAction::loadRecord()}: only
+     * its syntax is checked before. A name the autoloader finds a file for that holds no such class (a config, a
+     * view) is included, and answers `404` as long as loading it fails with an exception; a file that fails fatally
+     * (it declares a class that exists already) is not caught. A guard that keeps request input away from the
+     * autoloader, for this action and the upload action together, is a change of its own.
+     */
+    private function findRecord(string $objectModel, int $objectId): ActiveRecord
+    {
+        $class = null;
+
+        if (preg_match('/^[A-Za-z_]\w*(\\\\[A-Za-z_]\w*)*$/', $objectModel)) {
+            // What an included file prints is none of the answer
+            ob_start();
+            try {
+                $class = DataTypeHelper::matchClassType($objectModel, ActiveRecord::class);
+            } catch (Throwable) {
+                $class = null;
+            } finally {
+                ob_end_clean();
+            }
+        }
+
+        $record = $class === null ? null : PolymorphicRelation::loadActiveRecord($class, $objectId);
+
+        if (!$record instanceof ActiveRecord) {
+            throw new NotFoundHttpException();
+        }
+
+        return $record;
+    }
+
+    /**
+     * Whether {@see File::canView()} has a rule for the files of the record. Without one it lets everybody open
+     * them, which protects a file only as long as its guid is not known.
+     */
+    private function hasViewRule(ActiveRecord $record): bool
+    {
+        return $record instanceof ViewableInterface
+            || $record instanceof ContentActiveRecord
+            || $record instanceof Space;
     }
 
     /**

@@ -94,16 +94,14 @@ class CommentApiCest
     }
 
     /**
-     * A file of `$userId`, attached to the comment `$commentId` when given (`show_in_stream` as the rich text or a
-     * module leaves it: `0` for a file the text shows or a streamed media).
+     * An image of `$userId`, attached to the comment `$commentId` when given
      */
-    private function seedFile(int $userId, string $fileName, ?int $commentId = null, bool $showInStream = true): File
+    private function seedFile(int $userId, string $fileName, ?int $commentId = null): File
     {
         $file = new File();
         $file->file_name = $fileName;
-        $file->mime_type = 'text/plain';
+        $file->mime_type = 'image/png';
         $file->size = 6;
-        $file->show_in_stream = $showInStream ? 1 : 0;
         $file->created_by = $userId;
         $file->updated_by = $userId;
         $file->save(false);
@@ -434,93 +432,75 @@ class CommentApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testEditFormFilesAndTheirRemoval(ApiTester $I)
+    /**
+     * The edit form lists the attached files through the file API, deletes one the user removes at once and stores
+     * the description of an image, all without saving the comment: its payload, which is cached, follows.
+     */
+    public function testEditFormChangesTheAttachedFilesThroughTheFileApi(ApiTester $I)
     {
-        $I->wantTo('list the files of my comment for its edit form and remove some of them on save');
+        $I->wantTo('remove and describe the attached files of my comment, and read the comment as it is then');
+        Yii::$app->getModule('comment')->payloadCacheTtl = 3600;
 
-        $commentId = $this->seedComment(10, 2, 'placeholder');
-        $attached = $this->seedFile(2, 'attached.txt', $commentId);
-        // Hidden in the stream but not in the text, as a module's streamed media
-        $media = $this->seedFile(2, 'media.txt', $commentId, false);
-        $inline = $this->seedFile(2, 'inline.txt', $commentId, false);
-        $message = 'See [inline.txt](file-guid:' . $inline->guid . ' "inline.txt")';
-        Yii::$app->db->createCommand()->update('comment', ['message' => $message], ['id' => $commentId])->execute();
-        $otherCommentId = $this->seedComment(10, 2, 'Another comment');
-        $foreign = $this->seedFile(2, 'foreign.txt', $otherCommentId);
-        $unattached = $this->seedFile(2, 'unattached.txt');
-        // Managed by the code that created it: File::canDelete() refuses it
-        $standalone = $this->seedFile(2, 'standalone.txt', $commentId);
-        $standalone->updateAttributes(['standalone' => 1]);
+        $kept = $this->seedFile(2, 'kept.png');
+        $removed = $this->seedFile(2, 'removed.png');
 
         $I->amLoggedInAs(2);
         $this->withCsrf($I);
 
-        // All files of the comment except the one its text shows
-        $I->sendGet("comment/$commentId/files");
+        $I->sendPost('comment', ['contentId' => 10, 'message' => 'With files', 'fileList' => [$kept->guid, $removed->guid]]);
+        $I->seeResponseCodeIs(201);
+        $commentId = (int)$I->grabDataFromResponseByJsonPath('$.id')[0];
+
+        $I->sendGet("comment/$commentId");
+        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.files[*]'));
+
+        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $commentId]);
         $I->seeResponseCodeIs(200);
-        $guids = $I->grabDataFromResponseByJsonPath('$.results[*].guid');
+        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.results[*]'));
+
+        $I->sendDelete('file/' . $removed->id);
+        $I->seeResponseCodeIs(204);
+        $I->sendPatch('file/' . $kept->id, ['altText' => 'What is kept']);
+        $I->seeResponseCodeIs(200);
+
+        $I->sendGet("comment/$commentId");
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([$kept->guid], $I->grabDataFromResponseByJsonPath('$.files[*].guid'));
+        $I->seeResponseContainsJson(['files' => [['guid' => $kept->guid, 'altText' => 'What is kept']]]);
+
+        $I->sendGet('content/10/comments', ['commentId' => $commentId]);
+        $I->dontSeeResponseContainsJson(['files' => [['guid' => $removed->guid]]]);
+
+        // An update attaches the files it names; those attached already stay
+        $added = $this->seedFile(2, 'added.png');
+        $I->sendPatch("comment/$commentId", ['message' => 'With other files', 'fileList' => [$added->guid]]);
+        $I->seeResponseCodeIs(200);
+        $guids = $I->grabDataFromResponseByJsonPath('$.files[*].guid');
         sort($guids);
-        $expected = [$attached->guid, $media->guid, $standalone->guid];
-        sort($expected);
-        Assert::assertSame($expected, $guids);
-        $I->seeResponseContainsJson(['results' => [['guid' => $attached->guid, 'fileName' => 'attached.txt', 'size' => 6]]]);
-        // Whether the caller may remove each file: not the standalone one
-        $canDelete = array_combine(
-            $I->grabDataFromResponseByJsonPath('$.results[*].guid'),
-            $I->grabDataFromResponseByJsonPath('$.results[*].canDelete'),
-        );
-        Assert::assertTrue($canDelete[$attached->guid]);
-        Assert::assertTrue($canDelete[$media->guid]);
-        Assert::assertFalse($canDelete[$standalone->guid]);
-
-        // Only files of this comment that its text does not show are deleted; other guids are ignored
-        $I->sendPatch("comment/$commentId", [
-            'message' => $message,
-            'removedFiles' => [$attached->guid, $inline->guid, $foreign->guid, $unattached->guid, $standalone->guid, 'no-such-guid'],
-        ]);
-        $I->seeResponseCodeIs(200);
-        $I->dontSeeResponseContainsJson(['files' => [['guid' => $attached->guid]]]);
-
-        Assert::assertNull(File::findOne(['id' => $attached->id]));
-        Assert::assertNotNull(File::findOne(['id' => $media->id]));
-        Assert::assertNotNull(File::findOne(['id' => $inline->id]));
-        Assert::assertNotNull(File::findOne(['id' => $foreign->id]));
-        Assert::assertNotNull(File::findOne(['id' => $unattached->id]));
-        Assert::assertNotNull(File::findOne(['id' => $standalone->id]));
-
-        // An update without `removedFiles` keeps the files, as for clients that do not know it
-        $I->sendPatch("comment/$commentId", ['message' => $message, 'fileList' => []]);
-        $I->seeResponseCodeIs(200);
-        Assert::assertNotNull(File::findOne(['id' => $media->id]));
-
-        $I->sendGet("comment/$commentId/files");
-        $I->seeResponseCodeIs(200);
-        $guids = $I->grabDataFromResponseByJsonPath('$.results[*].guid');
-        sort($guids);
-        $expected = [$media->guid, $standalone->guid];
+        $expected = [$kept->guid, $added->guid];
         sort($expected);
         Assert::assertSame($expected, $guids);
     }
 
-    public function testEditFormFilesWithoutEditPermission(ApiTester $I)
+    public function testAttachedFilesWithoutEditPermission(ApiTester $I)
     {
-        $I->wantTo('be refused the files of a comment I may not edit, and not remove them');
+        $I->wantTo('see the files of a comment I may not edit, but neither delete nor describe them');
 
         // User1's comment: Admin may moderate it, not edit it (see testPermissionsAsModerator())
         $commentId = $this->seedComment(10, 2, 'By User1');
-        $attached = $this->seedFile(2, 'attached.txt', $commentId);
+        $attached = $this->seedFile(2, 'attached.png', $commentId);
 
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
 
-        $I->sendGet("comment/$commentId/files");
-        $I->seeResponseCodeIs(403);
+        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $commentId]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([$attached->guid], $I->grabDataFromResponseByJsonPath('$.results[*].guid'));
 
-        $I->sendPatch("comment/$commentId", ['message' => 'Taken over', 'removedFiles' => [$attached->guid]]);
+        $I->sendDelete('file/' . $attached->id);
+        $I->seeResponseCodeIs(403);
+        $I->sendPatch('file/' . $attached->id, ['altText' => 'Taken over']);
         $I->seeResponseCodeIs(403);
         Assert::assertNotNull(File::findOne(['id' => $attached->id]));
-
-        $I->sendGet('comment/99999/files');
-        $I->seeResponseCodeIs(404);
     }
 }

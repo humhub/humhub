@@ -90,7 +90,7 @@
             @click="$emit('describe')"
         ><span class="file-row-alt-label">{{ altLabel }}</span><i v-if="described" class="ti ti-check" aria-hidden="true"></i> <span class="visually-hidden">{{ describeLabel }}</span></button>
         <button
-            v-if="action === 'remove' && removable"
+            v-if="action === 'remove'"
             type="button"
             class="btn btn-ghost btn-ghost-danger btn-sm btn-icon-only file-row-action"
             :aria-label="removeLabel"
@@ -101,7 +101,7 @@
             @click="onRemove"
         ><span v-if="busy" class="spinner-border spinner-border-sm" aria-hidden="true"></span><i v-else class="ti ti-trash" aria-hidden="true"></i></button>
         <a
-            v-else-if="linked && action === 'download'"
+            v-else-if="linked"
             class="btn btn-ghost btn-sm btn-icon-only file-row-action"
             :href="file.downloadUrl || file.url"
             v-bind="downloadAttributes"
@@ -134,9 +134,7 @@
  *
  * - `file`: the API's file shape (`file\serializers\FileSerializer::file()`), see `AttachedFiles.vue`. A file picked
  *   in a form has only `fileName` and `size` until the server answers: the generic icon, the name as text.
- * - `action`: `download` (default), or `remove`, which emits `remove`. A file the user may not delete
- *   (`file.canDelete === false`, e.g. a standalone file in a comment's edit form) has no remove button and no "ALT"
- *   then: it is listed only.
+ * - `action`: `download` (default), or `remove`, which emits `remove`.
  * - `progress`: 0–100 while the file uploads: a `ProgressFrame` runs around the row, the name is no link yet. At 100
  *   the file is sent and the server processes it until the row is done (`.is-processing`): the frame runs as a
  *   segment, without a value.
@@ -336,12 +334,8 @@ export default {
         downloadLabel() {
             return i18n.t('FileModule.base', 'Download {fileName}', { fileName: this.file.fileName });
         },
-        // Unless the file says the user may not delete it (see `action` above)
-        removable() {
-            return this.file.canDelete !== false;
-        },
         canDescribe() {
-            return this.describable && this.removable && this.linked && Boolean(this.file.id) && String(this.file.mimeType || '').startsWith('image/');
+            return this.describable && this.linked && Boolean(this.file.id) && String(this.file.mimeType || '').startsWith('image/');
         },
         described() {
             return Boolean(this.file.altText);

@@ -20,6 +20,8 @@ return [
     // HTTP API (see docs/develop/concept-api.md) — the endpoint the Vue upload field posts to.
     'urlManagerRules' => [
         ['pattern' => 'api/v2/file', 'route' => 'file/api/file/create', 'verb' => 'POST'],
+        // The files of a record: `?objectModel=<class>&objectId=<id>`
+        ['pattern' => 'api/v2/file', 'route' => 'file/api/file/index', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/file/<id:\d+>', 'route' => 'file/api/file/delete', 'verb' => 'DELETE'],
         ['pattern' => 'api/v2/file/<id:\d+>', 'route' => 'file/api/file/update', 'verb' => 'PATCH'],
         ['pattern' => 'api/v2/file/<id:\d+>/versions', 'route' => 'file/api/file/versions', 'verb' => ['GET', 'HEAD']],

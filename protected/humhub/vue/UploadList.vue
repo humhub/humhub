@@ -88,9 +88,8 @@ const stateOf = (item) => {
 };
 
 // An uploaded image the user can describe
-// The description is saved as whoever may delete the file: not one the user may not delete (`file.canDelete`)
 const isDescribable = (item) => stateOf(item) === 'done' && Boolean(item.file && item.file.id)
-    && item.file.canDelete !== false && String(item.file.mimeType || '').startsWith('image/');
+    && String(item.file.mimeType || '').startsWith('image/');
 
 let listCount = 0;
 
