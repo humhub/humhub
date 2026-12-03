@@ -341,6 +341,39 @@ describe('CheckboxField', () => {
         expect(wrapper.emitted('update:modelValue')).toEqual([[true]]);
     });
 
+    it('stays in the Tab order while disabled (aria-disabled), and a click or one on its label changes nothing', async () => {
+        const wrapper = mount(CheckboxField, {
+            props: { attribute: 'accept', label: 'Accept terms', modelValue: true, disabled: true, hint: 'Always on' },
+            attachTo: document.body,
+        });
+
+        const input = wrapper.find('input[type="checkbox"]');
+        expect(input.attributes('aria-disabled')).toBe('true');
+        expect(input.element.disabled).toBe(false);
+        expect(input.attributes('aria-describedby')).toBe(wrapper.find('.form-text').attributes('id'));
+
+        input.element.focus();
+        expect(document.activeElement).toBe(input.element);
+
+        await input.trigger('click');
+        await wrapper.find('label').trigger('click');
+        expect(input.element.checked).toBe(true);
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+        await wrapper.setProps({ disabled: false });
+        expect(input.attributes('aria-disabled')).toBeUndefined();
+        await input.trigger('click');
+        expect(wrapper.emitted('update:modelValue')).toEqual([[false]]);
+
+        wrapper.unmount();
+    });
+
+    it('is aria-disabled while the form is busy', () => {
+        const wrapper = mountForm({ busy: true }, [h(CheckboxField, { attribute: 'accept', modelValue: false })]);
+        expect(wrapper.find('input').attributes('aria-disabled')).toBe('true');
+        expect(wrapper.find('input').element.disabled).toBe(false);
+    });
+
     it('orders error BEFORE hint, matching ActiveField::$checkTemplate (unlike every other field)', async () => {
         const wrapper = mountForm({}, [h(CheckboxField, { attribute: 'accept', modelValue: false, hint: 'Required by law' })]);
         wrapper.vm.setErrors({ accept: ['Accept must be checked.'] });

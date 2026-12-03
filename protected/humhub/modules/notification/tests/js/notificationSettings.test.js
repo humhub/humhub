@@ -185,13 +185,19 @@ describe('NotificationSettings', () => {
 
             const web = checkbox('announcements', 'web');
             expect(web.element.checked).toBe(true);
-            expect(web.element.disabled).toBe(true);
+            expect(web.attributes('aria-disabled')).toBe('true');
             const hint = wrapper.find(`#${web.attributes('aria-describedby')}`);
             expect(hint.text()).toBe('Always on');
-            expect(checkbox('announcements', 'mobile').element.disabled).toBe(true);
+            expect(checkbox('announcements', 'mobile').attributes('aria-disabled')).toBe('true');
+
+            // Reachable by keyboard, but a press neither changes nor sends it
+            await web.trigger('click');
+            await flushPromises();
+            expect(web.element.checked).toBe(true);
+            expect(sent()).toHaveLength(0);
 
             const email = checkbox('announcements', 'email');
-            expect(email.element.disabled).toBe(false);
+            expect(email.attributes('aria-disabled')).toBeUndefined();
             expect(email.attributes('aria-describedby')).toBeUndefined();
 
             // The badge says it too

@@ -116,6 +116,12 @@
       }
     },
     methods: {
+      // A disabled checkbox keeps its state: the cancelled click neither toggles it nor fires `change`
+      onClick(event) {
+        if (this.isDisabled) {
+          event.preventDefault();
+        }
+      },
       focus() {
         if (this.$refs.input) {
           this.$refs.input.focus();
@@ -124,7 +130,7 @@
     }
   };
   const _hoisted_1$D = { class: "form-check" };
-  const _hoisted_2$z = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_2$z = ["id", "name", "aria-disabled", "aria-required", "aria-invalid", "aria-describedby"];
   const _hoisted_3$u = ["for"];
   const _hoisted_4$q = ["id"];
   const _hoisted_5$m = ["id"];
@@ -143,11 +149,12 @@
             type: "checkbox",
             class: vue.normalizeClass(["form-check-input", { "is-invalid": _ctx.hasError }]),
             value: "1",
-            disabled: _ctx.isDisabled,
+            "aria-disabled": _ctx.isDisabled ? "true" : null,
             "aria-required": _ctx.required ? "true" : null,
             "aria-invalid": _ctx.hasError ? "true" : null,
             "aria-describedby": _ctx.describedBy,
-            "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $options.internalValue = $event)
+            "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $options.internalValue = $event),
+            onClick: _cache[1] || (_cache[1] = (...args) => $options.onClick && $options.onClick(...args))
           }, null, 10, _hoisted_2$z), [
             [vue.vModelCheckbox, $options.internalValue]
           ]),
