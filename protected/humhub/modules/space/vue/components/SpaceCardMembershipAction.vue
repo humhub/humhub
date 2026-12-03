@@ -4,11 +4,11 @@
         :space-name="space.name"
         :space-url="space.url"
         :initial="state.membership || null"
-        :button-class="actionClass(buttons.buttonClass)"
-        :pending-class="actionClass(buttons.pendingClass)"
-        :member-class="actionClass(buttons.memberClass)"
-        :toggler-class="buttons.togglerClass"
-        :group-class="actionClass(buttons.groupClass)"
+        button-class="btn btn-primary entity-card-action"
+        pending-class="btn btn-light entity-card-action"
+        member-class="btn btn-light entity-card-action"
+        toggler-class="btn btn-primary"
+        group-class="btn-group entity-card-action"
         show-member-state
         :check-icon-html="icons.check || ''"
         :clock-icon-html="icons.clock || ''"
@@ -23,7 +23,8 @@ import MembershipButton from '../MembershipButton.vue';
  * The membership action of a spaces browser card, the core's entry `membership` (sortOrder
  * 100) of the `space.card-actions` slot (registered in `vue/index.js`): the
  * `MembershipButton`, fed from the card's state (`state.membership`) without a request of its
- * own. A membership change reaches the directory as `space:membership-changed`.
+ * own. A membership change reaches the directory as `space:membership-changed`. Join is primary,
+ * Pending and Member light (docs/ui/entity-card.md#relationship-buttons).
  *
  * Receives the `space.card-actions` context (see `SpaceCard`).
  *
@@ -38,13 +39,7 @@ export default {
     props: {
         space: { type: Object, required: true },
         state: { type: Object, required: true },
-        buttons: { type: Object, default: () => ({}) },
         icons: { type: Object, default: () => ({}) },
-    },
-    methods: {
-        actionClass(classes) {
-            return `${classes || ''} entity-card-action`.trim();
-        },
     },
 };
 </script>

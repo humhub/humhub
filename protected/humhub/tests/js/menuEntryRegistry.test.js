@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 await import('../../resources/js/humhub/humhub.url.js');
 await import('../../resources/js/humhub/humhub.vue.js');
@@ -207,5 +207,24 @@ describe('humhub.vue menu entry registry', () => {
                 expect(vueModule.getMenuEntries('test.menu.remove.invalid').removed).toEqual([]);
             });
         });
+    });
+
+    it('shows an entry once the categories of its label are loaded', async () => {
+        const { i18n } = globalThis.humhubStubs;
+        let arrive;
+        const preload = vi.spyOn(i18n, 'preload').mockImplementation(() => new Promise((resolve) => { arrive = resolve; }));
+        i18n.notLoaded.add('TestModule.menu');
+        vueModule.registerMenuEntry('test.menu.i18n', { id: 'report', label: () => 'Report', i18nCategories: ['TestModule.menu'] });
+
+        const ids = Vue.computed(() => vueModule.getMenuEntries('test.menu.i18n').entries.map((entry) => entry.id));
+        expect(ids.value).toEqual([]);
+        expect(preload).toHaveBeenCalledWith(['TestModule.menu']);
+
+        i18n.notLoaded.delete('TestModule.menu');
+        arrive();
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(ids.value).toEqual(['report']);
+        preload.mockRestore();
     });
 });

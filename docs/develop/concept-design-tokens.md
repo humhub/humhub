@@ -240,6 +240,10 @@ changes the modules that read it, not the core: it sets the Sass variable instea
   brand colour is a `color-mix()` with white (the topbar and login backgrounds).
 - A component token is named `--hh-{component}-{property}`; a module's `--hh-{module-id}-*`; a
   theme's `--hh-{theme prefix}-*` (`--hh-et-*`).
+- A module's tokens are what a theme may change in it. The module only reads them, with its value
+  as the fallback (`var(--hh-mymodule-label-color, var(--bs-secondary-color))`), and never sets
+  them; the theme sets them. Module CSS is not in a cascade layer, so a module that set one itself
+  would win against the theme ([Theme Structure](theme-structure.md#modules)).
 
 ## Migration
 

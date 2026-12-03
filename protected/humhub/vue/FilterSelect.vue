@@ -15,7 +15,7 @@
             :aria-label="nameIds ? null : accessibleName"
             :aria-labelledby="nameIds"
             :aria-busy="loading ? 'true' : null"
-            :disabled="isDisabled"
+            :aria-disabled="isDisabled ? 'true' : null"
             @click="toggle"
             @keydown="onButtonKeydown"
         >
@@ -92,6 +92,8 @@ let uid = 0;
  *   toggle either way — and Tab closes it and moves on. A click outside closes it too.
  * - Styling: `.select-menu` in `resources/scss/_filter-bar.scss` (states `is-open`,
  *   `has-selection`, `is-disabled`).
+ * - Disabled (or loading), the toggle is `aria-disabled`, not `disabled`: it stays in the Tab
+ *   order and keeps the focus (`docs/ui/form-fields.md`), opens nothing and changes nothing.
  *
  * @since 1.20
  */
@@ -225,12 +227,18 @@ export default {
             }
         },
         select(option) {
+            if (this.isDisabled) {
+                return;
+            }
             this.close(true);
             if (option.value !== this.modelValue) {
                 this.$emit('update:modelValue', option.value);
             }
         },
         clear() {
+            if (this.isDisabled) {
+                return;
+            }
             this.close(false);
             this.$refs.button?.focus();
             if (this.hasSelection) {

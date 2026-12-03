@@ -201,9 +201,18 @@ humhub.module('i18n', function(module, require, $) {
         return batchPromise;
     };
 
+    /**
+     * @param {string} category
+     * @returns {boolean} whether the category's translations are loaded
+     */
+    var isLoaded = function(category) {
+        return loadedCategories.has(category);
+    };
+
     module.export({
         init: init,
         t: translate,
+        isLoaded: isLoaded,
         loadTranslations: loadTranslations,
         preload: preload
     });

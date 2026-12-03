@@ -7,6 +7,8 @@ import jQuery from 'jquery';
 import * as Vue from 'vue';
 import { config } from '@vue/test-utils';
 import PickerFilterControl from '../../../vue/PickerFilterControl.vue';
+import EntityCard from '../../../vue/EntityCard.vue';
+import EntityCardSkeleton from '../../../vue/EntityCardSkeleton.vue';
 
 globalThis.Vue = Vue;
 globalThis.jQuery = jQuery;
@@ -15,7 +17,7 @@ globalThis.$ = jQuery;
 // The core components that module components render by name (resolved through the global registry
 // in production, where CoreVueAsset registers them) - `global.components` stands in for that
 // registry in every test, so a module's component mounts on its own as it does on a page.
-config.global.components = { ...config.global.components, PickerFilterControl };
+config.global.components = { ...config.global.components, PickerFilterControl, EntityCard, EntityCardSkeleton };
 
 const logCalls = { error: [], warn: [], info: [], debug: [] };
 const makeLog = () => ({
@@ -150,6 +152,11 @@ const stubs = {
     view,
     i18n: {
         preload: () => Promise.resolve(),
+        // Every category counts as loaded unless a test says otherwise (`notLoaded`)
+        notLoaded: new Set(),
+        isLoaded(category) {
+            return !this.notLoaded.has(category);
+        },
         // Mirrors humhub.i18n.t(category, message, params): untranslated source text
         // with the ICU placeholders substituted, so a component building a phrase
         // client-side is testable (see UserImage's alt text).

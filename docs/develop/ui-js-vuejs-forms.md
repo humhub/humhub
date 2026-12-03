@@ -29,6 +29,8 @@ All components below are top-level in `protected/humhub/vue/` and therefore auto
 
 Every field shares its error/busy/naming behavior through an internal mixin (`protected/humhub/vue/form/fieldMixin.js`) injecting `HumHubForm`'s context — see [`form/` internals](#internals) if you are extending the suite itself, not just using it.
 
+**Disabled** (a field's `disabled`, or the form's `busy`) is `aria-disabled`, not `disabled`: the field stays in the Tab order and its hint, the reason it cannot be changed, stays readable ([Form fields](../ui/form-fields.md#accessibility)). A text field is `readonly` as well, a select's other options are disabled meanwhile, and every field refuses a write while disabled (`refuseWhileDisabled()`), so neither typing, a click nor a script changes the model. The same holds for `PickerField`/`PickerInput`, `ColorField`/`ColorInput` (its swatch stays `disabled`, the text field is the named one) and the filter bar's `FilterSelect` and `FilterPicker`. `SubmitButton` keeps `disabled` for a request in flight (see below).
+
 ## The `modelName`/`name`/`id` convention
 
 `<HumHubForm model-name="Comment">` makes every nested field's `name` attribute `Comment[<attribute>]` and its `id` the lowercase, dash-joined equivalent (`comment-message`) — exactly `Html::getInputName()`/`Html::getInputIdByName()`'s own convention, so a native field and a server-rendered `ActiveForm` field for the same model/attribute are indistinguishable to a `label[for]`, a browser extension, or a test selector. A field with no ancestor `HumHubForm`, or a `HumHubForm` with no `modelName`, falls back to the bare `attribute` for both.

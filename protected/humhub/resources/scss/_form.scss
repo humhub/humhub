@@ -62,6 +62,14 @@ $form-choice-target-size: 1.5rem !default;
             opacity: 1;
         }
 
+        // A disabled field is `aria-disabled`, so it stays in the Tab order (docs/ui/form-fields.md): Bootstrap's
+        // look of `:disabled`
+        &[aria-disabled=true] {
+            border-color: $input-disabled-border-color;
+            background-color: $input-disabled-bg;
+            opacity: 1;
+        }
+
         // Room for the icon of `.form-group-search`
         &.form-search {
             border-radius: $border-radius-pill;
@@ -73,6 +81,13 @@ $form-choice-target-size: 1.5rem !default;
         @extend %form-control-base;
     }
 
+    // As Bootstrap's `.form-select:disabled`, for `aria-disabled` (above)
+    .form-select[aria-disabled=true] {
+        border-color: $form-select-disabled-border-color;
+        background-color: $form-select-disabled-bg;
+        color: $form-select-disabled-color;
+    }
+
     // Keyboard focus (Tab) shows the ring instead of the glow; a click, which `:focus-visible` matches on a text
     // field too, only the glow. `data-hh-input-modality` is kept by `ui.appearance`
     :root:not([data-hh-input-modality="pointer"]) :is(.form-control, .form-select):focus-visible {
@@ -81,7 +96,7 @@ $form-choice-target-size: 1.5rem !default;
     }
 
     // An editable field under the pointer: its border in the accent; focus adds the ring
-    :is(.form-control, .form-select):hover:not(:disabled, [readonly], .is-invalid, .is-valid) {
+    :is(.form-control, .form-select):hover:not(:disabled, [readonly], [aria-disabled=true], .is-invalid, .is-valid) {
         border-color: $input-hover-border-color;
     }
 
@@ -259,9 +274,11 @@ $form-choice-target-size: 1.5rem !default;
         }
     }
 
-    // After `:checked`, so it wins without `!important`
+    // After `:checked`, so it wins without `!important`. `aria-disabled` looks the same: a disabled field stays in the
+    // Tab order (docs/ui/form-fields.md), e.g. the Vue `CheckboxField`
     input[type=checkbox], input[type=radio] {
-        &:disabled {
+        &:disabled,
+        &[aria-disabled=true] {
             background: var(--bs-border-color);
             border: 2px solid var(--bs-border-color);
             cursor: not-allowed;
@@ -270,6 +287,22 @@ $form-choice-target-size: 1.5rem !default;
 
     .form-check-label {
         cursor: pointer;
+    }
+
+    // Bootstrap's look of a disabled `.form-check-input` and its label, for `aria-disabled` too
+    .form-check-input[aria-disabled=true] {
+        filter: none;
+        opacity: $form-check-input-disabled-opacity;
+
+        // Reachable by keyboard: the focus ring at full strength, the box keeps its muted fill
+        &:focus-visible {
+            opacity: 1;
+        }
+
+        ~ .form-check-label {
+            cursor: default;
+            opacity: $form-check-label-disabled-opacity;
+        }
     }
 
     // A checkbox, radio or switch row is `$form-choice-target-size` high (WCAG 2.5.8): its label, which takes a press
@@ -648,19 +681,25 @@ $form-choice-target-size: 1.5rem !default;
                 margin-left: $spacer * .25;
             }
 
+            // Through the button's variables, so a surface can set them (the comments, `_comment.scss`)
             .btn.fileinput-button, .fileinput-button + .dropdown-toggle {
-                background: var(--bs-secondary-bg);
-                color: var(--bs-body-color);
-                border-color: var(--bs-secondary-bg);
+                --bs-btn-color: var(--bs-body-color);
+                --bs-btn-bg: var(--bs-secondary-bg);
+                --bs-btn-border-color: var(--bs-secondary-bg);
+                --bs-btn-hover-color: var(--bs-body-color);
+                --bs-btn-hover-bg: var(--bs-border-color);
+                --bs-btn-hover-border-color: var(--bs-border-color);
+                --bs-btn-active-color: var(--bs-body-color);
+                --bs-btn-active-bg: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg)); // #b3b3b3 on white
+                --bs-btn-active-border-color: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg));
+                --bs-btn-disabled-color: var(--bs-body-color);
+                --bs-btn-disabled-bg: var(--bs-secondary-bg);
+                --bs-btn-disabled-border-color: var(--bs-secondary-bg);
 
-                &:hover, &:focus {
-                    background: var(--bs-border-color);
-                    border-color: var(--bs-border-color);
-                }
-
-                &:active, &.active {
-                    background: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg)); // #b3b3b3 on white
-                    border-color: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg));
+                // Also after a click, as Bootstrap's `:focus-visible`
+                &:focus:not(:active, .active) {
+                    background-color: var(--bs-btn-hover-bg);
+                    border-color: var(--bs-btn-hover-border-color);
                 }
             }
 

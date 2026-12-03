@@ -646,10 +646,12 @@
     }, 8, ["busy", "onSubmit"]);
   }
   const CommentForm = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
-  function handOverFocus(removed, neighbourId, fallback) {
+  function isFocusLost(within = null) {
     const active = document.activeElement;
-    const lost = !active || active === document.body || !active.isConnected || removed && removed.contains(active);
-    if (!lost) {
+    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active));
+  }
+  function handOverFocus(removed, neighbourId, fallback) {
+    if (!isFocusLost(removed)) {
       return;
     }
     const neighbour = neighbourId === null ? null : document.getElementById("comment_" + neighbourId);
@@ -976,6 +978,7 @@
         this.editing = false;
         this.editMessage = null;
         this.editFiles = [];
+        this.$nextTick(() => this.$el.focus());
       },
       /**
        * The edit form deleted an attached file: it leaves the comment shown here as well, also after Cancel (the
@@ -993,7 +996,14 @@
         this.editing = false;
         this.editMessage = null;
         this.editFiles = [];
-        this.$emit("entry-updated", { id: this.comment.id, comment });
+        const id = this.comment.id;
+        this.$emit("entry-updated", { id, comment });
+        this.$nextTick(() => {
+          var _a;
+          if (isFocusLost()) {
+            (_a = document.getElementById("comment_" + id)) == null ? void 0 : _a.focus();
+          }
+        });
       },
       onReplyCreated(comment) {
         if (this.isKnownId(comment.id)) {
@@ -1184,8 +1194,8 @@
     const _component_CommentForm = vue$1.resolveComponent("CommentForm");
     const _component_RichTextOutput = vue$1.resolveComponent("RichTextOutput");
     const _component_AttachedFiles = vue$1.resolveComponent("AttachedFiles");
-    const _component_LikeButton = vue$1.resolveComponent("LikeButton");
     const _component_ExtensionSlot = vue$1.resolveComponent("ExtensionSlot");
+    const _component_LikeButton = vue$1.resolveComponent("LikeButton");
     const _component_CommentEntry = vue$1.resolveComponent("CommentEntry", true);
     const _component_CommentDeleteModal = vue$1.resolveComponent("CommentDeleteModal");
     const _directive_additions = vue$1.resolveDirective("additions");
@@ -1317,11 +1327,11 @@
                 "file-deleted": $options.onEditFileDeleted
               }, null, 8, ["content-id", "edit-comment-id", "initial-message", "initial-files", "onUpdated", "file-deleted"]),
               vue$1.createElementVNode(
-                "a",
+                "button",
                 {
-                  href: "#",
-                  class: "comment-cancel-edit-link",
-                  onClick: _cache[1] || (_cache[1] = vue$1.withModifiers((...args) => $options.cancelEdit && $options.cancelEdit(...args), ["prevent"]))
+                  type: "button",
+                  class: "btn btn-light btn-sm mt-2 comment-cancel-edit-link",
+                  onClick: _cache[1] || (_cache[1] = (...args) => $options.cancelEdit && $options.cancelEdit(...args))
                 },
                 vue$1.toDisplayString($options.cancelEditLabel),
                 1
@@ -1347,7 +1357,11 @@
                 files: $props.comment.files,
                 "gallery-id": "gallery-comment-" + $props.comment.id,
                 "exclude-media": $options.excludeMediaFiles
-              }, null, 8, ["files", "gallery-id", "exclude-media"])) : vue$1.createCommentVNode("v-if", true)
+              }, null, 8, ["files", "gallery-id", "exclude-media"])) : vue$1.createCommentVNode("v-if", true),
+              vue$1.createVNode(_component_ExtensionSlot, {
+                name: "comment.addons",
+                context: { comment: $props.comment }
+              }, null, 8, ["context"])
             ],
             64
             /* STABLE_FRAGMENT */

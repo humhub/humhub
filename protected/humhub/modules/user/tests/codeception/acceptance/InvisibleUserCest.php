@@ -51,7 +51,7 @@ class InvisibleUserCest
         $I->amUser1(true);
         // People
         $I->amOnRoute(['/people']);
-        $I->waitForElementVisible('.people-card');
+        $I->waitForElementVisible('.user-card');
         $I->dontSee($userName);
         // Space members
         $I->amOnSpace1();

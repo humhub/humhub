@@ -58,7 +58,7 @@
       }
     }
   };
-  const _hoisted_1$5 = ["src", "alt", "data-contentcontainer-id", "data-guid"];
+  const _hoisted_1$4 = ["src", "alt", "data-contentcontainer-id", "data-guid"];
   const _hoisted_2$3 = ["aria-label", "title"];
   function _sfc_render$7(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.link ? "a" : "span"), {
@@ -73,7 +73,7 @@
           alt: $options.resolvedAlt,
           "data-contentcontainer-id": $props.contentContainerId,
           "data-guid": $props.guid
-        }, null, 12, _hoisted_1$5),
+        }, null, 12, _hoisted_1$4),
         $options.hasOnlineIndicator ? (vue.openBlock(), vue.createElementBlock("span", {
           key: 0,
           class: vue.normalizeClass(["tt user-online-status", $props.online ? "user-is-online" : "user-is-offline"]),
@@ -86,257 +86,7 @@
       /* STABLE */
     }, 8, ["href", "class"]);
   }
-  const __vite_glob_0_3 = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["render", _sfc_render$7]]);
-  const MAX_TAGS = 5;
-  const _sfc_main$6 = {
-    name: "PeopleCard",
-    i18nCategories: ["UserModule.base"],
-    // `ExtensionSlot` is a core component, the actions are registered by their modules — all
-    // resolved through the global registry.
-    components: { UserImage: __vite_glob_0_3 },
-    props: {
-      user: { type: Object, required: true },
-      state: { type: Object, default: void 0 },
-      buttons: { type: Object, default: () => ({}) },
-      icons: { type: Object, default: () => ({}) },
-      followEnabled: { type: Boolean, default: false },
-      friendshipEnabled: { type: Boolean, default: false }
-    },
-    emits: ["filter-tag", "follow-change", "friendship-change"],
-    computed: {
-      showFooter() {
-        return this.state !== null && !(this.state && this.state.isSelf);
-      },
-      actionContext() {
-        return {
-          user: this.user,
-          state: this.state,
-          buttons: this.buttons,
-          icons: this.icons,
-          followEnabled: this.followEnabled,
-          friendshipEnabled: this.friendshipEnabled,
-          onFollowChange: (payload) => this.$emit("follow-change", payload),
-          onFriendshipChange: (payload) => this.$emit("friendship-change", payload)
-        };
-      },
-      onlineStatus() {
-        return this.state && typeof this.state.isOnline === "boolean" ? this.state.isOnline : null;
-      },
-      stat() {
-        const friends = this.user.friendCount;
-        if (this.friendshipEnabled && friends !== null && friends !== void 0) {
-          return {
-            kind: "friends",
-            icon: "ti-users",
-            count: friends,
-            label: vue$1.i18n.t("UserModule.base", "{count} Friends", { count: friends })
-          };
-        }
-        const followers = this.user.followerCount;
-        if (followers !== null && followers !== void 0) {
-          return {
-            kind: "followers",
-            icon: "ti-user-check",
-            count: followers,
-            label: vue$1.i18n.t("UserModule.base", "{count} Followers", { count: followers })
-          };
-        }
-        return null;
-      },
-      details() {
-        return (this.user.details || []).filter((detail) => String(detail).trim() !== "");
-      },
-      tags() {
-        return (this.user.tags || []).map((tag) => String(tag).trim()).filter((tag) => tag !== "").slice(0, MAX_TAGS);
-      },
-      coverStyle() {
-        return this.user.bannerUrl ? { backgroundImage: `url(${JSON.stringify(this.user.bannerUrl)})` } : {};
-      }
-    },
-    methods: {
-      filterByLabel(tag) {
-        return vue$1.i18n.t("UserModule.base", "Filter by {tag}", { tag });
-      },
-      openStat() {
-        if (this.stat.kind === "friends") {
-          vue$1.modal.load(vue$1.url("friendship/list/popup", { userId: this.user.id }));
-        } else {
-          vue$1.modal.load(vue$1.url("user/profile/follower-list", { cguid: this.user.guid }));
-        }
-      }
-    }
-  };
-  const _hoisted_1$4 = { class: "card entity-card people-card" };
-  const _hoisted_2$2 = {
-    key: 0,
-    class: "badge rounded-pill entity-card-pill"
-  };
-  const _hoisted_3$2 = ["title", "aria-label"];
-  const _hoisted_4$2 = { class: "entity-card-header" };
-  const _hoisted_5$1 = ["href"];
-  const _hoisted_6$1 = {
-    key: 0,
-    class: "entity-card-subtitle"
-  };
-  const _hoisted_7$1 = { class: "entity-card-body" };
-  const _hoisted_8$1 = ["title"];
-  const _hoisted_9$1 = ["innerHTML"];
-  const _hoisted_10 = {
-    key: 0,
-    class: "entity-card-tags"
-  };
-  const _hoisted_11 = ["title", "aria-label", "onClick"];
-  const _hoisted_12 = {
-    key: 1,
-    class: "entity-card-footer"
-  };
-  function _sfc_render$6(_ctx, _cache, $props, $setup, $data, $options) {
-    const _component_UserImage = vue.resolveComponent("UserImage");
-    const _component_ExtensionSlot = vue.resolveComponent("ExtensionSlot");
-    return vue.openBlock(), vue.createElementBlock("article", _hoisted_1$4, [
-      vue.createElementVNode(
-        "div",
-        {
-          class: "entity-card-cover",
-          style: vue.normalizeStyle($options.coverStyle)
-        },
-        [
-          vue.createVNode(_component_UserImage, {
-            class: "entity-card-avatar",
-            guid: $props.user.guid,
-            "display-name": $props.user.displayName,
-            url: $props.user.url,
-            "image-url": $props.user.imageUrl,
-            "content-container-id": $props.user.contentContainerId,
-            online: $options.onlineStatus,
-            size: 80,
-            link: "",
-            "aria-hidden": "true",
-            tabindex: "-1"
-          }, null, 8, ["guid", "display-name", "url", "image-url", "content-container-id", "online"]),
-          $options.stat ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$2, [
-            vue.createElementVNode("button", {
-              type: "button",
-              class: vue.normalizeClass(["entity-card-stat", `entity-card-stat-${$options.stat.kind}`]),
-              title: $options.stat.label,
-              "aria-label": $options.stat.label,
-              onClick: _cache[0] || (_cache[0] = (...args) => $options.openStat && $options.openStat(...args))
-            }, [
-              vue.createElementVNode(
-                "i",
-                {
-                  class: vue.normalizeClass(["ti", $options.stat.icon]),
-                  "aria-hidden": "true"
-                },
-                null,
-                2
-                /* CLASS */
-              ),
-              vue.createElementVNode(
-                "span",
-                null,
-                vue.toDisplayString($options.stat.count),
-                1
-                /* TEXT */
-              )
-            ], 10, _hoisted_3$2)
-          ])) : vue.createCommentVNode("v-if", true)
-        ],
-        4
-        /* STYLE */
-      ),
-      vue.createElementVNode("div", _hoisted_4$2, [
-        vue.createElementVNode("a", {
-          class: "entity-card-title",
-          href: $props.user.url
-        }, vue.toDisplayString($props.user.displayName), 9, _hoisted_5$1),
-        $props.user.title ? (vue.openBlock(), vue.createElementBlock(
-          "p",
-          _hoisted_6$1,
-          vue.toDisplayString($props.user.title),
-          1
-          /* TEXT */
-        )) : vue.createCommentVNode("v-if", true),
-        vue.createVNode(_component_ExtensionSlot, {
-          name: "user.card-subtitle",
-          context: { user: $props.user }
-        }, null, 8, ["context"])
-      ]),
-      vue.createElementVNode("div", _hoisted_7$1, [
-        (vue.openBlock(true), vue.createElementBlock(
-          vue.Fragment,
-          null,
-          vue.renderList($options.details, (detail, index) => {
-            return vue.openBlock(), vue.createElementBlock("p", {
-              key: index,
-              class: "people-card-detail",
-              title: detail
-            }, vue.toDisplayString(detail), 9, _hoisted_8$1);
-          }),
-          128
-          /* KEYED_FRAGMENT */
-        )),
-        vue.createCommentVNode(" Rendered by the server from the administrator's details template, values encoded "),
-        $props.user.detailsHtml ? (vue.openBlock(), vue.createElementBlock("div", {
-          key: 0,
-          class: "people-card-details",
-          innerHTML: $props.user.detailsHtml
-        }, null, 8, _hoisted_9$1)) : vue.createCommentVNode("v-if", true)
-      ]),
-      $options.tags.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_10, [
-        (vue.openBlock(true), vue.createElementBlock(
-          vue.Fragment,
-          null,
-          vue.renderList($options.tags, (tag) => {
-            return vue.openBlock(), vue.createElementBlock("button", {
-              key: tag,
-              type: "button",
-              class: "badge entity-card-tag",
-              title: $options.filterByLabel(tag),
-              "aria-label": $options.filterByLabel(tag),
-              onClick: ($event) => _ctx.$emit("filter-tag", tag)
-            }, vue.toDisplayString(tag), 9, _hoisted_11);
-          }),
-          128
-          /* KEYED_FRAGMENT */
-        ))
-      ])) : vue.createCommentVNode("v-if", true),
-      $options.showFooter ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_12, [
-        $props.state === void 0 ? (vue.openBlock(), vue.createElementBlock(
-          "button",
-          {
-            key: 0,
-            type: "button",
-            class: vue.normalizeClass(["entity-card-action entity-card-placeholder", $props.buttons.placeholderClass]),
-            disabled: "",
-            "aria-hidden": "true",
-            tabindex: "-1"
-          },
-          " ",
-          2
-          /* CLASS */
-        )) : (vue.openBlock(), vue.createBlock(_component_ExtensionSlot, {
-          key: 1,
-          name: "user.card-actions",
-          context: $options.actionContext
-        }, null, 8, ["context"]))
-      ])) : vue.createCommentVNode("v-if", true)
-    ]);
-  }
-  const PeopleCard = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6]]);
-  const _sfc_main$5 = {
-    name: "PeopleCardSkeleton"
-  };
-  const _hoisted_1$3 = {
-    class: "card entity-card entity-card-skeleton people-card-skeleton placeholder-glow",
-    "aria-hidden": "true"
-  };
-  function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
-    return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$3, [..._cache[0] || (_cache[0] = [
-      vue.createStaticVNode('<div class="entity-card-cover"><span class="placeholder entity-card-skeleton-avatar"></span></div><div class="entity-card-header"><span class="placeholder entity-card-skeleton-title"></span><span class="placeholder entity-card-skeleton-subtitle"></span></div><div class="entity-card-body"><span class="placeholder entity-card-skeleton-line"></span><span class="placeholder entity-card-skeleton-line entity-card-skeleton-line-short"></span></div><div class="entity-card-tags"><span class="placeholder entity-card-skeleton-tag"></span><span class="placeholder entity-card-skeleton-tag"></span><span class="placeholder entity-card-skeleton-tag"></span></div><div class="entity-card-footer"><span class="placeholder entity-card-skeleton-action"></span></div>', 5)
-    ])]);
-  }
-  const PeopleCardSkeleton = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["render", _sfc_render$5]]);
+  const __vite_glob_0_5 = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["render", _sfc_render$7]]);
   const fetchStates = (ids) => {
     if (!ids.length) {
       return Promise.resolve({});
@@ -353,18 +103,263 @@
     canFollow: !!response.canFollow
   });
   const STATE_FRIENDS = "friends";
+  let store = null;
+  const onFollowChanged = (event, payload) => {
+    if (store && payload) {
+      store.merge(payload.userId, { isFollowing: payload.isFollowing, canFollow: payload.canFollow, followerCount: payload.followerCount });
+    }
+  };
+  const onFriendshipChanged = (event, payload) => {
+    var _a;
+    const state = store && payload ? store.get(payload.userId) : null;
+    if (!state) {
+      return;
+    }
+    const wasFriend = (((_a = state.friendship) == null ? void 0 : _a.state) ?? null) === STATE_FRIENDS;
+    const isFriend = payload.state === STATE_FRIENDS;
+    const patch = { friendship: { state: payload.state, isFollowing: payload.isFollowing } };
+    if (typeof state.friendCount === "number" && wasFriend !== isFriend) {
+      patch.friendCount = Math.max(0, state.friendCount + (isFriend ? 1 : -1));
+    }
+    store.merge(payload.userId, patch);
+  };
+  const getStore = () => {
+    if (store) {
+      return store;
+    }
+    store = vue$1.createStateStore({ fetch: fetchStates });
+    vue$1.events.on("user:follow-changed", onFollowChanged);
+    vue$1.events.on("user:friendship-changed", onFriendshipChanged);
+    return store;
+  };
+  const load = (id) => getStore().load(id);
+  const release = (id) => getStore().release(id);
+  const get = (id) => getStore().get(id);
+  const TAG_PLACEHOLDER = "TAG_PLACEHOLDER";
+  let warnedNoConfig = false;
+  const _sfc_main$6 = {
+    name: "UserCard",
+    i18nCategories: ["UserModule.base", "base"],
+    // `EntityCard` and `ExtensionSlot` are core components (CoreVueAsset), the actions are
+    // registered by their modules — all resolved through the global registry.
+    components: { UserImage: __vite_glob_0_5 },
+    props: {
+      user: { type: Object, required: true },
+      tagUrl: { type: String, default: null },
+      // The host's `@filter-tag` (Vue 3 passes a listener as this function prop)
+      onFilterTag: { type: Function, default: null },
+      showStats: { type: Boolean, default: true }
+    },
+    emits: ["follow-change", "friendship-change"],
+    computed: {
+      // A guest has no state (the `states` endpoint answers guests 401): no request, no footer.
+      isGuest() {
+        return (vue$1.getConfig("user") || {}).isGuest === true;
+      },
+      currentState() {
+        return this.isGuest ? null : get(this.user.id);
+      },
+      config() {
+        return vue$1.getConfig("user.card") || {};
+      },
+      followEnabled() {
+        return !!this.config.followEnabled;
+      },
+      friendshipEnabled() {
+        return !!this.config.friendshipEnabled;
+      },
+      defaultTagUrl() {
+        return vue$1.url("user/people", { tag: TAG_PLACEHOLDER }).replace(TAG_PLACEHOLDER, "{tag}");
+      },
+      showFooter() {
+        return this.currentState !== null && !(this.currentState && this.currentState.isSelf);
+      },
+      showExtensionActions() {
+        return this.showFooter && this.currentState !== void 0;
+      },
+      actionContext() {
+        return {
+          user: this.user,
+          state: this.currentState,
+          icons: this.config.icons || {},
+          followEnabled: this.followEnabled,
+          friendshipEnabled: this.friendshipEnabled,
+          onFollowChange: (payload) => this.$emit("follow-change", payload),
+          onFriendshipChange: (payload) => this.$emit("friendship-change", payload)
+        };
+      },
+      onlineStatus() {
+        const state = this.currentState;
+        return state && typeof state.isOnline === "boolean" ? state.isOnline : null;
+      },
+      friendCount() {
+        const state = this.currentState;
+        return state && state.friendCount !== void 0 && state.friendCount !== null ? state.friendCount : this.user.friendCount;
+      },
+      followerCount() {
+        const state = this.currentState;
+        return state && state.followerCount !== void 0 && state.followerCount !== null ? state.followerCount : this.user.followerCount;
+      },
+      stats() {
+        if (!this.showStats) {
+          return [];
+        }
+        const friends = this.friendCount;
+        if (this.friendshipEnabled && friends !== null && friends !== void 0) {
+          return [{
+            kind: "friends",
+            icon: "ti-users",
+            count: friends,
+            label: vue$1.i18n.t("UserModule.base", "{count} Friends", { count: friends }),
+            clickable: true
+          }];
+        }
+        const followers = this.followerCount;
+        if (followers !== null && followers !== void 0) {
+          return [{
+            kind: "followers",
+            icon: "ti-user-check",
+            count: followers,
+            label: vue$1.i18n.t("UserModule.base", "{count} Followers", { count: followers }),
+            clickable: true
+          }];
+        }
+        return [];
+      },
+      details() {
+        return (this.user.details || []).filter((detail) => String(detail).trim() !== "");
+      }
+    },
+    watch: {
+      "user.id"(id, previous) {
+        if (!this.isGuest) {
+          release(previous);
+          load(id);
+        }
+      }
+    },
+    created() {
+      if (!warnedNoConfig && !Object.keys(this.config).length) {
+        warnedNoConfig = true;
+        vue$1.log.warn("UserCard: the page has no `user.card` config, so its cards have no actions. Register them with VueExtensions::register($view, 'user.card').");
+      }
+      if (!this.isGuest) {
+        load(this.user.id);
+      }
+    },
+    unmounted() {
+      if (!this.isGuest) {
+        release(this.user.id);
+      }
+    },
+    methods: {
+      openStat(kind) {
+        if (kind === "friends") {
+          vue$1.modal.load(vue$1.url("friendship/list/popup", { userId: this.user.id }));
+        } else {
+          vue$1.modal.load(vue$1.url("user/profile/follower-list", { cguid: this.user.guid }));
+        }
+      }
+    }
+  };
+  const _hoisted_1$3 = ["title"];
+  const _hoisted_2$2 = ["innerHTML"];
+  function _sfc_render$6(_ctx, _cache, $props, $setup, $data, $options) {
+    const _component_UserImage = vue.resolveComponent("UserImage");
+    const _component_ExtensionSlot = vue.resolveComponent("ExtensionSlot");
+    const _component_EntityCard = vue.resolveComponent("EntityCard");
+    return vue.openBlock(), vue.createBlock(_component_EntityCard, {
+      class: "user-card",
+      title: $props.user.displayName,
+      url: $props.user.url,
+      subtitle: $props.user.title || null,
+      "cover-url": $props.user.bannerUrl || null,
+      stats: $options.stats,
+      tags: $props.user.tags || [],
+      "tag-url": $props.tagUrl || $options.defaultTagUrl,
+      "on-filter-tag": $props.onFilterTag,
+      "actions-loading": $options.showFooter && $options.currentState === void 0,
+      onStatClick: $options.openStat
+    }, vue.createSlots({
+      image: vue.withCtx(() => [
+        vue.createVNode(_component_UserImage, {
+          class: "entity-card-avatar",
+          guid: $props.user.guid,
+          "display-name": $props.user.displayName,
+          url: $props.user.url,
+          "image-url": $props.user.imageUrl,
+          "content-container-id": $props.user.contentContainerId,
+          online: $options.onlineStatus,
+          size: 80,
+          link: "",
+          "aria-hidden": "true",
+          tabindex: "-1"
+        }, null, 8, ["guid", "display-name", "url", "image-url", "content-container-id", "online"])
+      ]),
+      subtitle: vue.withCtx(() => [
+        vue.createVNode(_component_ExtensionSlot, {
+          name: "user.card-subtitle",
+          context: { user: $props.user }
+        }, null, 8, ["context"])
+      ]),
+      default: vue.withCtx(() => [
+        (vue.openBlock(true), vue.createElementBlock(
+          vue.Fragment,
+          null,
+          vue.renderList($options.details, (detail, index) => {
+            return vue.openBlock(), vue.createElementBlock("p", {
+              key: index,
+              class: "user-card-detail",
+              title: detail
+            }, vue.toDisplayString(detail), 9, _hoisted_1$3);
+          }),
+          128
+          /* KEYED_FRAGMENT */
+        )),
+        $props.user.detailsHtml ? (vue.openBlock(), vue.createElementBlock("div", {
+          key: 0,
+          class: "user-card-details",
+          innerHTML: $props.user.detailsHtml
+        }, null, 8, _hoisted_2$2)) : vue.createCommentVNode("v-if", true)
+      ]),
+      _: 2
+      /* DYNAMIC */
+    }, [
+      $options.showExtensionActions || _ctx.$slots.actions ? {
+        name: "actions",
+        fn: vue.withCtx(() => [
+          $options.showExtensionActions ? (vue.openBlock(), vue.createBlock(_component_ExtensionSlot, {
+            key: 0,
+            name: "user.card-actions",
+            context: $options.actionContext
+          }, null, 8, ["context"])) : vue.createCommentVNode("v-if", true),
+          vue.renderSlot(_ctx.$slots, "actions", vue.normalizeProps(vue.guardReactiveProps($options.actionContext)))
+        ]),
+        key: "0"
+      } : void 0
+    ]), 1032, ["title", "url", "subtitle", "cover-url", "stats", "tags", "tag-url", "on-filter-tag", "actions-loading", "onStatClick"]);
+  }
+  const __vite_glob_0_1 = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6]]);
+  const _sfc_main$5 = {
+    name: "UserCardSkeleton"
+  };
+  function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
+    const _component_EntityCardSkeleton = vue.resolveComponent("EntityCardSkeleton");
+    return vue.openBlock(), vue.createBlock(_component_EntityCardSkeleton, {
+      class: "user-card-skeleton",
+      "show-tags": "",
+      icon: false
+    });
+  }
+  const __vite_glob_0_2 = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["render", _sfc_render$5]]);
   const _sfc_main$4 = {
     name: "PeopleBrowser",
-    i18nCategories: ["UserModule.base", "FriendshipModule.base", "base"],
+    i18nCategories: ["UserModule.base", "base"],
     // `EntityBrowser` is a core component, resolved through the global registry (CoreVueAsset).
-    components: { PeopleCard, PeopleCardSkeleton },
+    components: { UserCard: __vite_glob_0_1, UserCardSkeleton: __vite_glob_0_2 },
     props: {
       filters: { type: Array, default: () => [] },
-      actions: { type: Array, default: () => [] },
-      buttons: { type: Object, default: () => ({}) },
-      icons: { type: Object, default: () => ({}) },
-      followEnabled: { type: Boolean, default: false },
-      friendshipEnabled: { type: Boolean, default: false }
+      actions: { type: Array, default: () => [] }
     },
     computed: {
       listUrl() {
@@ -377,51 +372,17 @@
       }
     },
     methods: {
-      itemStates(ids) {
-        return fetchStates(ids);
-      },
       filterByTag(tag) {
         if (!this.$refs.directory.setFilter("tag", [tag], { add: true })) {
           this.$refs.directory.setFilter("q", tag);
-        }
-      },
-      onFollowChange(payload) {
-        if (!payload) {
-          return;
-        }
-        const directory = this.$refs.directory;
-        directory.replaceState(payload.userId, {
-          isFollowing: payload.isFollowing,
-          canFollow: payload.canFollow
-        });
-        const item = directory.items.find((candidate) => candidate.id === payload.userId);
-        if (item && payload.followerCount !== null && item.followerCount !== payload.followerCount) {
-          directory.replaceItem(item.id, { ...item, followerCount: payload.followerCount });
-        }
-      },
-      onFriendshipChange(payload) {
-        var _a, _b;
-        if (!payload) {
-          return;
-        }
-        const directory = this.$refs.directory;
-        const previous = ((_b = (_a = directory.states[payload.userId]) == null ? void 0 : _a.friendship) == null ? void 0 : _b.state) ?? null;
-        directory.replaceState(payload.userId, {
-          friendship: { state: payload.state, isFollowing: payload.isFollowing }
-        });
-        const wasFriend = previous === STATE_FRIENDS;
-        const isFriend = payload.state === STATE_FRIENDS;
-        const item = directory.items.find((candidate) => candidate.id === payload.userId);
-        if (item && wasFriend !== isFriend && item.friendCount !== null && item.friendCount !== void 0) {
-          directory.replaceItem(item.id, { ...item, friendCount: Math.max(0, item.friendCount + (isFriend ? 1 : -1)) });
         }
       }
     }
   };
   const _hoisted_1$2 = { class: "people-browser" };
   function _sfc_render$4(_ctx, _cache, $props, $setup, $data, $options) {
-    const _component_PeopleCard = vue.resolveComponent("PeopleCard");
-    const _component_PeopleCardSkeleton = vue.resolveComponent("PeopleCardSkeleton");
+    const _component_UserCard = vue.resolveComponent("UserCard");
+    const _component_UserCardSkeleton = vue.resolveComponent("UserCardSkeleton");
     const _component_EntityBrowser = vue.resolveComponent("EntityBrowser");
     return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$2, [
       vue.createVNode(_component_EntityBrowser, {
@@ -430,36 +391,28 @@
         title: $options.labels.title,
         filters: $props.filters,
         actions: $props.actions,
-        "item-states": $options.itemStates,
         "page-size": 24,
         "id-prefix": "people-filter"
       }, {
-        card: vue.withCtx(({ item, state }) => [
-          vue.createVNode(_component_PeopleCard, {
+        card: vue.withCtx(({ item }) => [
+          vue.createVNode(_component_UserCard, {
             user: item,
-            state,
-            buttons: $props.buttons,
-            icons: $props.icons,
-            "follow-enabled": $props.followEnabled,
-            "friendship-enabled": $props.friendshipEnabled,
-            onFilterTag: $options.filterByTag,
-            onFollowChange: $options.onFollowChange,
-            onFriendshipChange: $options.onFriendshipChange
-          }, null, 8, ["user", "state", "buttons", "icons", "follow-enabled", "friendship-enabled", "onFilterTag", "onFollowChange", "onFriendshipChange"])
+            onFilterTag: $options.filterByTag
+          }, null, 8, ["user", "onFilterTag"])
         ]),
         skeleton: vue.withCtx(() => [
-          vue.createVNode(_component_PeopleCardSkeleton)
+          vue.createVNode(_component_UserCardSkeleton)
         ]),
         _: 1
         /* STABLE */
-      }, 8, ["url", "title", "filters", "actions", "item-states"])
+      }, 8, ["url", "title", "filters", "actions"])
     ]);
   }
   const __vite_glob_0_0 = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["render", _sfc_render$4]]);
   const _sfc_main$3 = {
     name: "UserFilterControl",
     // `PickerFilterControl` is a core component, resolved through the global registry.
-    components: { UserImage: __vite_glob_0_3 },
+    components: { UserImage: __vite_glob_0_5 },
     props: {
       filter: { type: Object, required: true },
       modelValue: { type: [String, Number], default: "" },
@@ -531,7 +484,7 @@
       /* STABLE */
     }, 8, ["filter", "model-value", "input-id", "search", "resolve", "item-label"]);
   }
-  const __vite_glob_0_1 = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
+  const __vite_glob_0_3 = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
   const FOLLOW_CHANGED = "user:follow-changed";
   const FRIENDSHIP_CHANGED = "user:friendship-changed";
   const _sfc_main$2 = {
@@ -727,7 +680,7 @@
       )
     ], 42, _hoisted_1$1)) : vue.createCommentVNode("v-if", true);
   }
-  const __vite_glob_0_2 = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2]]);
+  const __vite_glob_0_4 = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2]]);
   const _sfc_main$1 = {
     name: "UserList",
     // INERT for every consumer of this component today: the mounter (humhub.vue.js's
@@ -908,17 +861,16 @@
       ])) : vue.createCommentVNode("v-if", true)
     ]);
   }
-  const __vite_glob_0_4 = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["render", _sfc_render$1]]);
+  const __vite_glob_0_6 = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["render", _sfc_render$1]]);
   const _sfc_main = {
-    name: "PeopleCardFollowAction",
-    components: { UserFollowButton: __vite_glob_0_2 },
+    name: "UserCardFollowAction",
+    components: { UserFollowButton: __vite_glob_0_4 },
     // The whole context is spread onto the component; what it does not use must not become
     // attributes of the button.
     inheritAttrs: false,
     props: {
       user: { type: Object, required: true },
       state: { type: Object, required: true },
-      buttons: { type: Object, default: () => ({}) },
       icons: { type: Object, default: () => ({}) },
       followEnabled: { type: Boolean, default: false },
       friendshipEnabled: { type: Boolean, default: false }
@@ -942,13 +894,13 @@
       "user-id": $props.user.id,
       "user-name": $props.user.displayName,
       initial: $options.initial,
-      "follow-class": $props.buttons.followClass,
-      "following-class": $props.buttons.followingClass,
+      "follow-class": "btn btn-accent",
+      "following-class": "btn btn-light",
       "check-icon-html": $props.icons.check || "",
       onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("follow-change", $event))
-    }, null, 8, ["user-id", "user-name", "initial", "follow-class", "following-class", "check-icon-html"])) : vue.createCommentVNode("v-if", true);
+    }, null, 8, ["user-id", "user-name", "initial", "check-icon-html"])) : vue.createCommentVNode("v-if", true);
   }
-  const PeopleCardFollowAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
+  const UserCardFollowAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
   const PAGE_SIZE = 20;
   const userPickerSource = ({ itemKey, params }) => ({
     search(term) {
@@ -975,11 +927,11 @@
     size,
     link: false
   });
-  Object.entries(/* @__PURE__ */ Object.assign({ "./PeopleBrowser.vue": __vite_glob_0_0, "./UserFilterControl.vue": __vite_glob_0_1, "./UserFollowButton.vue": __vite_glob_0_2, "./UserImage.vue": __vite_glob_0_3, "./UserList.vue": __vite_glob_0_4 })).forEach(([path, component]) => {
+  Object.entries(/* @__PURE__ */ Object.assign({ "./PeopleBrowser.vue": __vite_glob_0_0, "./UserCard.vue": __vite_glob_0_1, "./UserCardSkeleton.vue": __vite_glob_0_2, "./UserFilterControl.vue": __vite_glob_0_3, "./UserFollowButton.vue": __vite_glob_0_4, "./UserImage.vue": __vite_glob_0_5, "./UserList.vue": __vite_glob_0_6 })).forEach(([path, component]) => {
     vue$1.register(path.slice("./".length, -".vue".length), component);
   });
-  vue$1.register("PeopleCardFollowAction", PeopleCardFollowAction);
-  vue$1.registerSlotComponent("user.card-actions", "PeopleCardFollowAction", { id: "follow", sortOrder: 200 });
+  vue$1.register("UserCardFollowAction", UserCardFollowAction);
+  vue$1.registerSlotComponent("user.card-actions", "UserCardFollowAction", { id: "follow", sortOrder: 200 });
   vue$1.registerFilterType("user", "UserFilterControl");
   vue$1.registerPickerSource("user", userPickerSource);
   vue$1.registerPickerImage("user", "UserImage", userPickerImageProps);

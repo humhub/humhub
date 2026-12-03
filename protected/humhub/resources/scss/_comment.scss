@@ -24,10 +24,11 @@
                     min-width: 0; // Allow shrinking to fit the flex container
                 }
 
-                // Centred on the author's line, inside the comment's own padding (not a panel's, `_nav.scss`)
+                // Inside the comment's own padding (`p-2`), in line with the end of its text and centred on the
+                // author's line, as the ⋮ of a stream entry (`_stream.scss`)
                 > .nav-pills.preferences {
-                    top: $spacer * .25;
-                    right: $spacer * .25;
+                    top: $spacer * .5 + ($font-size-base * $line-height-base - $preferences-toggle-size) * .5;
+                    right: $spacer * .5;
 
                     // Hidden until the comment is hovered or holds the focus (see below). Opacity, not
                     // visibility: the toggle stays in the tab order and shows the moment it takes the
@@ -172,6 +173,42 @@
                 .richtext-create-buttons {
                     display: block;
                 }
+            }
+        }
+
+        // The neutral buttons of the comment forms, Attach and Cancel Edit, are drawn as the editor beside them: the
+        // surface with the border of a field, 3:1 on its fill. Their fill elsewhere, a step darker than a surface
+        // (`--bs-light`, `--bs-secondary-bg`), is 1.1 to 1.2:1 on the sunken area of the comments
+        .btn-light,
+        .content_create .richtext-create-buttons .btn.fileinput-button,
+        .content_create .richtext-create-buttons .fileinput-button + .dropdown-toggle {
+            --bs-btn-color: var(--bs-body-color);
+            --bs-btn-bg: var(--bs-body-bg);
+            --bs-btn-border-color: var(--hh-input-border-color);
+            --bs-btn-hover-color: var(--bs-emphasis-color);
+            --bs-btn-hover-bg: var(--bs-secondary-bg);
+            --bs-btn-hover-border-color: var(--hh-input-border-color);
+            --bs-btn-active-color: var(--bs-emphasis-color);
+            --bs-btn-active-bg: color-mix(in srgb, var(--bs-emphasis-color) 15%, var(--bs-body-bg));
+            --bs-btn-active-border-color: var(--hh-input-border-color);
+            --bs-btn-disabled-color: var(--bs-body-color);
+            --bs-btn-disabled-bg: var(--bs-body-bg);
+            --bs-btn-disabled-border-color: var(--hh-input-border-color);
+        }
+
+        // Attach and its handler toggle are in the editor's input group, whose buttons have no border
+        // (`_input-group.scss`): their edge is drawn inside, so they keep the height of the Send button beside them,
+        // and the toggle shares the left edge of Attach
+        .content_create .richtext-create-buttons {
+            .btn.fileinput-button {
+                box-shadow: inset 0 0 0 var(--bs-btn-border-width) var(--bs-btn-border-color);
+            }
+
+            .fileinput-button + .dropdown-toggle {
+                box-shadow:
+                    inset 0 var(--bs-btn-border-width) 0 var(--bs-btn-border-color),
+                    inset calc(-1 * var(--bs-btn-border-width)) 0 0 var(--bs-btn-border-color),
+                    inset 0 calc(-1 * var(--bs-btn-border-width)) 0 var(--bs-btn-border-color);
             }
         }
 

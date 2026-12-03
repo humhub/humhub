@@ -1,4 +1,17 @@
 /**
+ * Whether the keyboard focus is lost (on <body> or on a removed element) or inside the given element,
+ * so a component may move it without pulling it away from where the user went meanwhile.
+ *
+ * @param {Element|null} within the element that is leaving, grabbed before its removal
+ * @returns {boolean}
+ */
+export function isFocusLost(within = null) {
+    const active = document.activeElement;
+    return !active || active === document.body || !active.isConnected
+        || Boolean(within && within.contains(active));
+}
+
+/**
  * Moves the keyboard focus out of a comment that is being removed, to a neighbouring comment or a
  * fallback, so it does not fall to <body> (docs/ui/keyboard.md, "Moving the focus"). Acts only when
  * the focus was inside the removed entry or is already lost.
@@ -8,10 +21,7 @@
  * @param {Element|null} fallback the element to focus when there is no neighbour
  */
 export function handOverFocus(removed, neighbourId, fallback) {
-    const active = document.activeElement;
-    const lost = !active || active === document.body || !active.isConnected
-        || (removed && removed.contains(active));
-    if (!lost) {
+    if (!isFocusLost(removed)) {
         return;
     }
 

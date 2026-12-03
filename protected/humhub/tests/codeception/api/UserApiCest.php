@@ -26,6 +26,7 @@ use humhub\modules\user\models\Profile;
 use humhub\modules\user\models\ProfileField;
 use humhub\modules\user\models\User;
 use humhub\modules\user\permissions\PeopleAccess;
+use humhub\modules\user\serializers\UserSerializer;
 use PHPUnit\Framework\Assert;
 use Yii;
 use yii\base\Event;
@@ -669,8 +670,11 @@ class UserApiCest
         $I->seeResponseCodeIs(200);
         $states = json_decode($I->grabResponse(), true)['results'];
 
-        Assert::assertSame(['isSelf' => true, 'isFollowing' => false, 'canFollow' => false, 'friendship' => null, 'isOnline' => null], $states[1]);
-        Assert::assertSame(['isSelf' => false, 'isFollowing' => true, 'canFollow' => true, 'friendship' => null, 'isOnline' => false], $states[2], 'user 1 follows user 2');
+        $counts = UserSerializer::counts(User::findAll(['id' => [1, 2]]));
+        Assert::assertSame(['isSelf' => true, 'isFollowing' => false, 'canFollow' => false, 'friendship' => null, 'isOnline' => null] + $counts[1], $states[1]);
+        Assert::assertSame(['isSelf' => false, 'isFollowing' => true, 'canFollow' => true, 'friendship' => null, 'isOnline' => false] + $counts[2], $states[2], 'user 1 follows user 2');
+        Assert::assertGreaterThanOrEqual(1, $states[2]['followerCount'], 'the counts of the list');
+        Assert::assertNull($states[2]['friendCount'], 'no friend count while the friendship system is off');
         Assert::assertFalse($states[3]['isFollowing']);
         Assert::assertNull($states[3]['friendship'], 'no friendship while the system is off');
     }

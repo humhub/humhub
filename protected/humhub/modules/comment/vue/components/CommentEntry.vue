@@ -67,7 +67,7 @@
                         @updated="onEditSaved"
                         :file-deleted="onEditFileDeleted"
                     />
-                    <a href="#" class="comment-cancel-edit-link" @click.prevent="cancelEdit">{{ cancelEditLabel }}</a>
+                    <button type="button" class="btn btn-light btn-sm mt-2 comment-cancel-edit-link" @click="cancelEdit">{{ cancelEditLabel }}</button>
                 </template>
                 <template v-else>
                     <RichTextOutput
@@ -84,6 +84,7 @@
                         :gallery-id="'gallery-comment-' + comment.id"
                         :exclude-media="excludeMediaFiles"
                     />
+                    <ExtensionSlot name="comment.addons" :context="{ comment }" />
                 </template>
             </div>
 
@@ -168,7 +169,11 @@
  * `<ExtensionSlot name="comment.links">` at the end of `.wall-entry-controls` lets a
  * module add its own entry link (e.g. a reaction/report action) alongside the core
  * Reply/Like links above, without forking this template - see docs/develop/ui-js-vuejs.md,
- * "Extension slots". `CommentControls` (the `⋮` dropdown) exposes its items as a
+ * "Extension slots". `<ExtensionSlot name="comment.addons">` below the text and the attached
+ * files (not while editing) is the counterpart of a wall entry's `WallEntryAddons`: a module
+ * shows its own output for the comment there, read from its own endpoint, as the payload stays
+ * the serializer's and caller-neutral (`CommentPayloadCache` shares it with every reader).
+ * `CommentControls` (the `⋮` dropdown) exposes its items as a
  * `comment.controls` menu (`registerMenuEntry()`/`removeMenuEntry()`, see
  * docs/develop/ui-js-vuejs-extensions.md, "Menu entries") rather than a slot - see its own
  * docblock.
@@ -307,7 +312,7 @@ import CommentForm from './CommentForm.vue';
 import {
     deleteComment, fetchComment, fetchCommentFiles, fetchCommentPermissions, fetchWindow, isAdminDelete,
 } from './commentApi.js';
-import { handOverFocus } from '../focusHandOver.js';
+import { handOverFocus, isFocusLost } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
 // RichTextOutput/UserImage are NOT imported here — RichTextOutput lives at
@@ -543,6 +548,8 @@ export default {
             this.editing = false;
             this.editMessage = null;
             this.editFiles = [];
+            // The button goes with the form: the comment keeps the focus (docs/ui/keyboard.md, "Moving the focus")
+            this.$nextTick(() => this.$el.focus());
         },
         /**
          * The edit form deleted an attached file: it leaves the comment shown here as well, also after Cancel (the
@@ -560,7 +567,15 @@ export default {
             this.editing = false;
             this.editMessage = null;
             this.editFiles = [];
-            this.$emit('entry-updated', { id: this.comment.id, comment });
+            const id = this.comment.id;
+            this.$emit('entry-updated', { id, comment });
+            // The form goes and the entry is rendered anew: the saved comment keeps the focus (docs/ui/keyboard.md),
+            // unless the user moved on while it was saving
+            this.$nextTick(() => {
+                if (isFocusLost()) {
+                    document.getElementById('comment_' + id)?.focus();
+                }
+            });
         },
         onReplyCreated(comment) {
             // Guards the same own-create-vs-live race CommentSection's own

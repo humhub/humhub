@@ -16,6 +16,7 @@ use humhub\modules\notification\targets\MobileTarget;
 use humhub\modules\notification\targets\MobileTargetProvider;
 use humhub\modules\notification\targets\WebTarget;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestDirectNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestFixedOwnMailNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestHighPriorityNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestOwnMailNotification;
@@ -98,6 +99,22 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertFalse((new MailTarget())->isEnabled(TestOwnMailNotification::class, $this->user()));
         // other classes are unaffected
         $this->assertTrue((new MailTarget())->delivers(TestNotification::class, $this->user()));
+    }
+
+    public function testAFixedChannelLeftOutIsEnabledButNotDelivered()
+    {
+        // switch-offs stored for the user and as the global default do not count for a fixed channel
+        Yii::$app->getModule('notification')->settings->set('email.category.example-fixed-own-mail', 0);
+        (new NotificationSettingsService($this->user()))->setCategory(new MailTarget(), TestFixedOwnMailNotification::category(), false);
+
+        // the module reads the channel as on, for its own sending
+        $this->assertTrue((new MailTarget())->isEnabled(TestFixedOwnMailNotification::class, $this->user()));
+        $this->assertTrue((new MailTarget())->isEnabled(TestFixedOwnMailNotification::class));
+        // the core does not deliver it
+        $this->assertFalse((new MailTarget())->delivers(TestFixedOwnMailNotification::class, $this->user()));
+        $this->assertFalse((new MailTarget())->delivers(TestFixedOwnMailNotification::class));
+        // the other channels still deliver it
+        $this->assertTrue((new WebTarget())->delivers(TestFixedOwnMailNotification::class, $this->user()));
     }
 
     public function testWebTargetAppliesToCategoriesWithListedNotifications()

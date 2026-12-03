@@ -19,8 +19,11 @@ export const registerPickerSource = (...args) => vueModule().registerPickerSourc
 export const getPickerSource = (...args) => vueModule().getPickerSource(...args);
 export const registerPickerImage = (...args) => vueModule().registerPickerImage(...args);
 export const getPickerImage = (...args) => vueModule().getPickerImage(...args);
+export const registerUploadHandler = (...args) => vueModule().registerUploadHandler(...args);
+export const getUploadHandlers = (...args) => vueModule().getUploadHandlers(...args);
 export const mountElement = (...args) => vueModule().mountElement(...args);
 export const getConfig = (...args) => vueModule().getConfig(...args);
+export const createStateStore = (...args) => vueModule().createStateStore(...args);
 export const url = (...args) => vueModule().url(...args);
 export const apiUrl = (...args) => vueModule().apiUrl(...args);
 
