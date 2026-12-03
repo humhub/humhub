@@ -152,6 +152,11 @@ const stubs = {
     view,
     i18n: {
         preload: () => Promise.resolve(),
+        // Every category counts as loaded unless a test says otherwise (`notLoaded`)
+        notLoaded: new Set(),
+        isLoaded(category) {
+            return !this.notLoaded.has(category);
+        },
         // Mirrors humhub.i18n.t(category, message, params): untranslated source text
         // with the ICU placeholders substituted, so a component building a phrase
         // client-side is testable (see UserImage's alt text).

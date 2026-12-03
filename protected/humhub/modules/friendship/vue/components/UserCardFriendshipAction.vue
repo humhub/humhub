@@ -35,6 +35,8 @@ import FriendshipButton from '../FriendshipButton.vue';
  */
 export default {
     name: 'UserCardFriendshipAction',
+    // Loaded by the slot before the action shows (the card's island only preloads its own)
+    i18nCategories: ['FriendshipModule.base'],
     components: { FriendshipButton },
     // The whole context is spread onto the component; what it does not use must not become
     // attributes of the button.

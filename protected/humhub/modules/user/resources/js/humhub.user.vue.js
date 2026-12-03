@@ -139,7 +139,7 @@
   let warnedNoConfig = false;
   const _sfc_main$6 = {
     name: "UserCard",
-    i18nCategories: ["UserModule.base", "FriendshipModule.base", "base"],
+    i18nCategories: ["UserModule.base", "base"],
     // `EntityCard` and `ExtensionSlot` are core components (CoreVueAsset), the actions are
     // registered by their modules — all resolved through the global registry.
     components: { UserImage: __vite_glob_0_5 },
@@ -354,7 +354,7 @@
   const __vite_glob_0_2 = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["render", _sfc_render$5]]);
   const _sfc_main$4 = {
     name: "PeopleBrowser",
-    i18nCategories: ["UserModule.base", "FriendshipModule.base", "base"],
+    i18nCategories: ["UserModule.base", "base"],
     // `EntityBrowser` is a core component, resolved through the global registry (CoreVueAsset).
     components: { UserCard: __vite_glob_0_1, UserCardSkeleton: __vite_glob_0_2 },
     props: {

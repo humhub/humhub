@@ -221,6 +221,60 @@ humhub.module('vue', function (module, require, $) {
      * `.push()` for a brand new key would otherwise land on that raw array, invisible to any
      * synchronous watcher/computed already tracking `store[key]`.
      */
+    // Bumped whenever translations requested by translationsReady() have arrived, so the
+    // computeds that left an entry out until then (ExtensionSlot, DropdownMenu) re-evaluate.
+    var translationsGeneration = Vue.reactive({ count: 0 });
+    var requestedCategories = new Set();
+    var failedCategories = new Set();
+
+    /**
+     * Whether the translations of the categories are loaded, for an entry of another module
+     * rendered inside an island (a slot component, a menu entry): the island only preloads the
+     * categories of its top-level component. Loads the missing ones (batched, see `i18n.preload`);
+     * reactive, so a computed calling it re-evaluates once they are there.
+     *
+     * @param {string[]|undefined} categories
+     * @returns {boolean}
+     */
+    var translationsReady = function (categories) {
+        // Read inside a computed: the dependency on the arrival of requested translations
+        void translationsGeneration.count;
+        var missing = (categories || []).filter(function (category) {
+            return !i18n.isLoaded(category);
+        });
+        if (!missing.length) {
+            return true;
+        }
+        var toRequest = missing.filter(function (category) {
+            return !requestedCategories.has(category);
+        });
+        if (toRequest.length) {
+            toRequest.forEach(function (category) {
+                requestedCategories.add(category);
+            });
+            var arrived = function () {
+                translationsGeneration.count++;
+            };
+            i18n.preload(toRequest).then(arrived, function (error) {
+                // Shown in the source language rather than not at all
+                log.warn('Translation preload failed for ' + toRequest.join(', '), error);
+                toRequest.forEach(function (category) {
+                    requestedCategories.delete(category);
+                    failedCategories.add(category);
+                });
+                arrived();
+            });
+        }
+        return missing.every(function (category) {
+            return failedCategories.has(category);
+        });
+    };
+
+    var componentCategories = function (name) {
+        var component = name && components[name];
+        return component ? component.i18nCategories : undefined;
+    };
+
     var registryList = function (store, key) {
         if (!store[key]) {
             store[key] = [];
@@ -344,9 +398,14 @@ humhub.module('vue', function (module, require, $) {
         var entries = slots[slotName] || [];
         var removed = slotRemovals[slotName] || [];
 
+        // Reading the registry generation: a component registered later brings its categories
+        void componentsGeneration.count;
+
         return entries
             .filter(function (entry) {
-                return removed.indexOf(entry.id) === -1;
+                return removed.indexOf(entry.id) === -1
+                    // An entry of another module waits for the translations of its component
+                    && translationsReady(componentCategories(entry.component));
             })
             .sort(function (a, b) {
                 return a.sortOrder - b.sortOrder || a.order - b.order;
@@ -397,6 +456,8 @@ humhub.module('vue', function (module, require, $) {
      *    entry renders that component instead of the built-in `<a class="dropdown-item">`,
      *    passed a single `context` prop (not spread, unlike `ExtensionSlot`'s `v-bind`) —
      *    `label`/`icon`/`onClick` are ignored. Required unless `label` is given.
+     *  - `i18nCategories` (string[], optional) — the categories the label translates with
+     *    (`() => i18n.t('MyModule.base', 'Report')`): the entry shows once they are loaded.
      *
      * Validation failures (missing `menuId`, missing/non-unique-shaped `entry.id`, or neither
      * `label` nor `component` given) log at error level and register nothing — the same
@@ -434,6 +495,7 @@ humhub.module('vue', function (module, require, $) {
             condition: typeof entry.condition === 'function' ? entry.condition : null,
             onClick: typeof entry.onClick === 'function' ? entry.onClick : null,
             component: hasComponent ? entry.component : null,
+            i18nCategories: Array.isArray(entry.i18nCategories) ? entry.i18nCategories.slice() : [],
         };
 
         upsertById(registryList(menuEntries, menuId), resolved);
@@ -479,8 +541,14 @@ humhub.module('vue', function (module, require, $) {
         var entries = menuEntries[menuId] || [];
         var removed = menuRemovals[menuId] || [];
 
+        // Reading the registry generation: a component registered later brings its categories
+        void componentsGeneration.count;
+
         return {
-            entries: entries.map(function (entry) {
+            // An entry waits for its translations (`i18nCategories`, and its component's)
+            entries: entries.filter(function (entry) {
+                return translationsReady(entry.i18nCategories) && translationsReady(componentCategories(entry.component));
+            }).map(function (entry) {
                 return {
                     id: entry.id,
                     label: entry.label,

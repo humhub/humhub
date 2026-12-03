@@ -63,6 +63,8 @@ registerSlotComponent('user.card-actions', 'MyFollowAction', { id: 'follow', sor
 removeSlotComponent('space.card-actions', 'follow');                                           // no follow button on space cards
 ```
 
+**Translations of an entry:** an island preloads the `i18nCategories` of its top-level component only. A slot component of another module declares its own `i18nCategories`, and a menu entry the categories of its label (`i18nCategories: ['ReportcontentModule.base']`, `label: () => i18n.t('ReportcontentModule.base', 'Report')`): the entry shows once they are loaded (`getSlotComponents()` and `getMenuEntries()` load them and leave the entry out until then). No texts passed through a module's JS config.
+
 **Registration order is unconstrained** — `registerSlotComponent()` does not require `componentName` to be registered yet, and `register()` does not require any slot referencing it to exist yet. Whichever half arrives second, `ExtensionSlot` picks it up reactively (no remount), as it does a replacement or a removal. A slot with nothing registered — or nothing *currently registered* — renders nothing: no placeholder, no warning; modules stay entirely optional.
 
 ### Card actions

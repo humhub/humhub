@@ -335,6 +335,8 @@
   const __vite_glob_0_0 = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["render", _sfc_render$1]]);
   const _sfc_main = {
     name: "UserCardFriendshipAction",
+    // Loaded by the slot before the action shows (the card's island only preloads its own)
+    i18nCategories: ["FriendshipModule.base"],
     components: { FriendshipButton: __vite_glob_0_0 },
     // The whole context is spread onto the component; what it does not use must not become
     // attributes of the button.
