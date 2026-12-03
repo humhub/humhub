@@ -7,7 +7,10 @@
         :error="item.error || null"
         :busy="Boolean(item.busy)"
         :popover-placement="popoverPlacement"
+        :describable="describable"
+        :alt-error-id="altErrorId"
         @remove="$emit('remove')"
+        @describe="$emit('describe')"
     />
 </template>
 
@@ -28,7 +31,9 @@ export default {
         item: { type: Object, required: true },
         action: { type: String, required: true },
         popoverPlacement: { type: String, default: 'right' },
+        describable: { type: Boolean, default: false },
+        altErrorId: { type: String, default: null },
     },
-    emits: ['remove'],
+    emits: ['remove', 'describe'],
 };
 </script>

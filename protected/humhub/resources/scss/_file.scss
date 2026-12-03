@@ -275,6 +275,23 @@ $file-list-transition: .2s ease-in-out !default;
         }
     }
 
+    // "ALT" of an image in a form, before remove (`FileRow`): its description for people who cannot see it. A check
+    // once it is described, the danger colour while the form misses it
+    .file-row-alt {
+        flex: 0 0 auto;
+        gap: $spacer * .25;
+        margin-inline-start: auto;
+        font-weight: $font-weight-semibold;
+    }
+
+    .file-row-alt + .file-row-action {
+        margin-inline-start: 0;
+    }
+
+    .file-row-alt[aria-invalid="true"] {
+        --bs-btn-color: var(--hh-danger-fg);
+    }
+
     // The audio row: play and download stay together at the end, the second line is the seek line (area `seek`; a
     // caption line can follow below as its own row). Like the refused row, the text is taken apart for the grid
     .file-row-play + .file-row-action {
