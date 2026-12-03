@@ -20,7 +20,8 @@
             :class="{ 'is-invalid': isInvalid }"
             :value="text"
             :placeholder="placeholder"
-            :disabled="isDisabled"
+            :readonly="isDisabled"
+            :aria-disabled="isDisabled ? 'true' : null"
             :aria-label="textLabel"
             :aria-invalid="isInvalid ? 'true' : null"
             :aria-describedby="isDescribedBy"
@@ -71,6 +72,10 @@ export const normalizeHex = (value) => {
  *
  * A click into the text field opens the browser's picker as well (`showPicker()`, where the browser has
  * it); a click within the focused field only places the caret, and the keyboard focus opens nothing.
+ *
+ * Disabled (`disabled`, or the native input's), the text field is `readonly` and `aria-disabled`, so it stays
+ * in the Tab order with its hint (`docs/ui/form-fields.md`); the swatch is `disabled`, the text field being the
+ * named and described one of the two, and nothing is written.
  *
  * @since 1.20
  */
@@ -191,8 +196,11 @@ export default {
             }
             this.write(true);
         },
-        // The value goes to the native input, or to the model
+        // The value goes to the native input, or to the model; while disabled nothing is written
         write(committed) {
+            if (this.isDisabled) {
+                return;
+            }
             if (this.isNative) {
                 if (!this.native) {
                     return;

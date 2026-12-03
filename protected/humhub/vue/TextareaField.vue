@@ -8,7 +8,8 @@
             class="form-control"
             :class="{ 'is-invalid': hasError }"
             :placeholder="placeholder"
-            :disabled="isDisabled"
+            :readonly="isDisabled"
+            :aria-disabled="isDisabled ? 'true' : null"
             :rows="rows"
             :aria-required="required ? 'true' : null"
             :aria-invalid="hasError ? 'true' : null"
@@ -49,6 +50,9 @@ export default {
                 return this.modelValue;
             },
             set(value) {
+                if (this.refuseWhileDisabled()) {
+                    return;
+                }
                 this.$emit('update:modelValue', value);
                 this.clearOwnError();
             },

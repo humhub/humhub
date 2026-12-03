@@ -8,9 +8,9 @@
             <span v-for="chip in chips" :key="chip.value" class="picker-chip">
                 <span class="picker-chip-label">{{ chip.label }}</span>
                 <button
+                    v-if="!disabled"
                     type="button"
                     class="picker-chip-remove"
-                    :disabled="disabled"
                     :aria-label="removeLabel(chip.label)"
                     :title="removeLabel(chip.label)"
                     @click.stop="remove(chip.value)"
@@ -33,7 +33,8 @@
                 :aria-busy="loading ? 'true' : null"
                 :placeholder="inputPlaceholder"
                 :value="inputText"
-                :disabled="disabled"
+                :readonly="disabled"
+                :aria-disabled="disabled ? 'true' : null"
                 @input="onInput"
                 @keydown="onKeydown"
                 @focus="onFocus"
@@ -138,6 +139,9 @@ const contains = (label, term) => term === '' || label.toLocaleLowerCase().inclu
  *   Escape closes the listbox (and, when closed, drops the typed text), Tab closes it and moves
  *   on, Backspace in an empty input removes the last chip (`multiple`). A click outside closes it.
  *   The clear X resets the value (`''` / `[]`).
+ * - Disabled, the input is `readonly` and `aria-disabled`, not `disabled`: it stays in the Tab
+ *   order (`docs/ui/form-fields.md`), loads and opens nothing, the chips lose their remove
+ *   buttons and the value does not change.
  * - Styling: `.select-menu` (drawer, options, clear X, chevron, spinner) and `.picker` (the field
  *   with the chips and the input) in `resources/scss/_picker.scss`; combobox basics from `picker/comboboxMixin.js`.
  *
@@ -364,7 +368,7 @@ export default {
         },
         // The first page is fetched once the input gets the focus, before anything is typed.
         onFocus() {
-            if (this.optionsUrl && this.remoteTerm === null && !this.loading) {
+            if (!this.disabled && this.optionsUrl && this.remoteTerm === null && !this.loading) {
                 this.load('');
             }
         },
@@ -431,25 +435,31 @@ export default {
                 this.search();
                 this.$refs.input?.focus();
                 if (!this.values.includes(option.value)) {
-                    this.$emit('update:modelValue', [...this.values, option.value]);
+                    this.emitValue([...this.values, option.value]);
                 }
                 return;
             }
             this.close();
             if (option.value !== this.values[0]) {
-                this.$emit('update:modelValue', option.value);
+                this.emitValue(option.value);
+            }
+        },
+        // Every change of the value goes through here; while disabled there is none
+        emitValue(value) {
+            if (!this.disabled) {
+                this.$emit('update:modelValue', value);
             }
         },
         remove(value) {
             this.$refs.input?.focus();
-            this.$emit('update:modelValue', this.values.filter((entry) => entry !== value));
+            this.emitValue(this.values.filter((entry) => entry !== value));
         },
         clear() {
             this.query = '';
             this.editing = false;
             this.$refs.input?.focus();
             if (this.hasSelection) {
-                this.$emit('update:modelValue', this.multiple ? [] : '');
+                this.emitValue(this.multiple ? [] : '');
             }
         },
         onKeydown(event) {

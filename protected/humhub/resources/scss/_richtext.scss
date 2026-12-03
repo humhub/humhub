@@ -124,15 +124,15 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
             position: relative;
         }
 
+        // The caret: Tabler's chevron, as a dropdown's (`_dropdown.scss`)
         .ProseMirror-menu-dropdown:after {
-            content: "";
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-top: 4px solid currentColor;
+            @include hh-chevron(down);
+            font-size: 1rem;
             opacity: .6;
             position: absolute;
-            right: $spacer * .25;
-            top: calc(50% - 2px);
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
         }
 
         // The dropdowns are Bootstrap's `.dropdown-menu` with `.dropdown-item` rows, so they look
@@ -165,14 +165,13 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
         }
 
         .ProseMirror-menu-submenu-label:after {
-            border-top: 4px solid transparent;
-            border-bottom: 4px solid transparent;
-            border-left: 4px solid currentColor;
-            content: "";
+            @include hh-chevron(right);
+            font-size: 1rem;
             opacity: .6;
             position: absolute;
-            right: $spacer * .5;
-            top: calc(50% - 4px);
+            right: $spacer * .25;
+            top: 50%;
+            transform: translateY(-50%);
         }
 
         .ProseMirror-menu-submenu {

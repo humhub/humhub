@@ -73,9 +73,11 @@ class NotificationSettingsApiCest
         Assert::assertSame(['web', 'email'], $I->grabDataFromResponseByJsonPath('$.channels[*].id'));
 
         $direct = $this->category($I, 'direct');
-        Assert::assertSame(['id', 'title', 'description', 'icon', 'module', 'fixed', 'channels'], array_keys($direct));
+        Assert::assertSame(['id', 'title', 'description', 'icon', 'module', 'fixed', 'fixedChannels', 'channels'], array_keys($direct));
         Assert::assertTrue($direct['fixed']);
+        Assert::assertSame(['web', 'email'], $direct['fixedChannels']);
         Assert::assertSame(['web' => true, 'email' => true], $direct['channels']);
+        Assert::assertSame([], $this->category($I, 'followers')['fixedChannels']);
         Assert::assertSame(['web' => true, 'email' => false], $this->category($I, 'followers')['channels']);
         Assert::assertNotContains('admin', $I->grabDataFromResponseByJsonPath('$.categories[*].id'), 'a user without administrative permissions has no admin category');
         Assert::assertSame(['web' => true, 'email' => true], $I->grabDataFromResponseByJsonPath('$.defaults.social')[0]);

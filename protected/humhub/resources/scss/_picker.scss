@@ -48,7 +48,8 @@ $picker-list-item-bg: var(--bs-tertiary-bg) !default;
         text-align: left;
         cursor: pointer;
 
-        &:disabled {
+        &:disabled,
+        &[aria-disabled=true] {
             cursor: default;
         }
     }
@@ -235,7 +236,8 @@ $picker-list-item-bg: var(--bs-tertiary-bg) !default;
         outline: none;
         text-overflow: ellipsis;
 
-        &:disabled {
+        &:disabled,
+        &[aria-disabled=true] {
             cursor: default;
         }
     }

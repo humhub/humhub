@@ -72,10 +72,10 @@ describe('FilterBar', () => {
     it('loads remote options and disables the select meanwhile', async () => {
         const wrapper = mountBar();
 
-        expect(wrapper.find('.select-menu-button').attributes('disabled')).toBeDefined();
+        expect(wrapper.find('.select-menu-button').attributes('aria-disabled')).toBe('true');
         await flushPromises();
         expect(globalThis.humhubStubs.client.get).toHaveBeenCalledWith('/api/v2/cats');
-        expect(wrapper.find('.select-menu-button').attributes('disabled')).toBeUndefined();
+        expect(wrapper.find('.select-menu-button').attributes('aria-disabled')).toBeUndefined();
         // The static empty option is the placeholder ("all" state), not a listed option.
         expect(wrapper.find('.select-menu-button').text()).toBe('All');
         expect(wrapper.findAll('[role="option"]').map((o) => o.text())).toEqual(['Tools (3)']);
@@ -365,7 +365,7 @@ describe('FilterBar', () => {
         globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ results: [{ id: 1, name: 'Tools', count: 5 }] }));
         wrapper.vm.reloadOptions();
         await wrapper.vm.$nextTick();
-        expect(wrapper.find('.select-menu-button').attributes('disabled')).toBeDefined();
+        expect(wrapper.find('.select-menu-button').attributes('aria-disabled')).toBe('true');
         await flushPromises();
 
         expect(globalThis.humhubStubs.client.get).toHaveBeenCalledWith('/api/v2/cats');

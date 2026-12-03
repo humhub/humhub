@@ -181,7 +181,8 @@ describe('FilterSelect', () => {
     it('is disabled while loading, with a spinner instead of the chevron', async () => {
         const wrapper = mountSelect({ loading: true });
 
-        expect(button(wrapper).attributes('disabled')).toBeDefined();
+        expect(button(wrapper).attributes('aria-disabled')).toBe('true');
+        expect(button(wrapper).element.disabled).toBe(false);
         expect(button(wrapper).attributes('aria-busy')).toBe('true');
         expect(wrapper.find('.select-menu-spinner').exists()).toBe(true);
         expect(wrapper.find('.select-menu-chevron').exists()).toBe(false);
@@ -189,8 +190,23 @@ describe('FilterSelect', () => {
         expect(wrapper.classes()).not.toContain('is-open');
 
         await wrapper.setProps({ loading: false });
-        expect(button(wrapper).attributes('disabled')).toBeUndefined();
+        expect(button(wrapper).attributes('aria-disabled')).toBeUndefined();
         expect(wrapper.find('.select-menu-chevron').exists()).toBe(true);
+    });
+
+    it('stays in the Tab order while disabled, and neither opens nor changes', async () => {
+        const wrapper = mountSelect({ disabled: true, modelValue: 'installed' });
+        button(wrapper).element.focus();
+        expect(document.activeElement).toBe(button(wrapper).element);
+
+        await key(button(wrapper), 'Enter');
+        await key(button(wrapper), 'ArrowDown');
+        await button(wrapper).trigger('click');
+        expect(wrapper.classes()).not.toContain('is-open');
+        // Whatever path still calls them: nothing changes
+        wrapper.vm.select(options[2]);
+        wrapper.vm.clear();
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
     });
 
     it('closes when it becomes disabled while open', async () => {

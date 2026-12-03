@@ -179,16 +179,12 @@
 
     .filter-toggle-link {
         @include hh-text-style(meta, $color: false);
-        // Right caret
+        // The caret after the label, as a dropdown's (`_dropdown.scss`)
         &::after {
             display: inline-block;
-            margin-left: 0.4em;
-            vertical-align: 0.1em;
-            content: "";
-            border-top: 0.4em solid;
-            border-right: 0.4em solid transparent;
-            border-bottom: 0;
-            border-left: 0.4em solid transparent;
+            margin-left: $caret-spacing;
+            vertical-align: -.125em;
+            @include hh-chevron(down);
         }
     }
 

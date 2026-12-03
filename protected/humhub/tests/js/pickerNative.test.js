@@ -188,7 +188,7 @@ describe('nativeSelect', () => {
         select.classList.add('is-invalid');
         await new Promise((resolve) => setTimeout(resolve, 0));
         await wrapper.vm.$nextTick();
-        expect(wrapper.find('input').attributes('disabled')).toBeDefined();
+        expect(wrapper.find('input').attributes('aria-disabled')).toBe('true');
         expect(wrapper.find('.picker-field').classes()).toContain('is-invalid');
     });
 
@@ -212,14 +212,14 @@ describe('nativeSelect', () => {
         const form = render('<select id="d1" disabled class="is-invalid" data-ui-picker><option value="a">A</option></select>');
         const select = form.querySelector('select');
         const wrapper = mountOn(select);
-        expect(wrapper.find('input').attributes('disabled')).toBeDefined();
+        expect(wrapper.find('input').attributes('aria-disabled')).toBe('true');
         expect(wrapper.find('.picker-field').classes()).toContain('is-invalid');
 
         select.disabled = false;
         select.classList.remove('is-invalid');
         await new Promise((resolve) => setTimeout(resolve, 0));
         await wrapper.vm.$nextTick();
-        expect(wrapper.find('input').attributes('disabled')).toBeUndefined();
+        expect(wrapper.find('input').attributes('aria-disabled')).toBeUndefined();
         expect(wrapper.find('.picker-field').classes()).not.toContain('is-invalid');
     });
 

@@ -331,7 +331,21 @@ describe('FilterPicker', () => {
 
         await wrapper.find('.picker-field').trigger('click');
         expect(wrapper.classes()).not.toContain('is-open');
-        expect(input(wrapper).attributes('disabled')).toBeDefined();
+        expect(input(wrapper).attributes('aria-disabled')).toBe('true');
+        expect(input(wrapper).element.readOnly).toBe(true);
+        expect(input(wrapper).element.disabled).toBe(false);
+    });
+
+    it('while disabled stays in the Tab order, loads nothing on focus and keeps its chips', async () => {
+        const wrapper = mountPicker({ optionsUrl: '/api/v2/user/tags', options: staticOptions, multiple: true, modelValue: ['php', 'go'], disabled: true });
+        input(wrapper).element.focus();
+        expect(document.activeElement).toBe(input(wrapper).element);
+
+        await input(wrapper).trigger('focus');
+        expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
+        expect(wrapper.find('.picker-chip-remove').exists()).toBe(false);
+        await key(wrapper, 'Backspace');
+        expect(emitted(wrapper)).toEqual([]);
     });
 
     it('with allowCustom leads with a "Use" entry for the typed text, applied by Enter', async () => {
