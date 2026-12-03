@@ -271,8 +271,6 @@ class Space extends ContentContainerActiveRecord
                 SpaceCreated::instance()->from($user)->about($this)->sendBulk(PermissionManager::findUsersByPermission(new ManageSpaces()));
             }
         }
-
-        Yii::$app->cache->delete('userSpaces_' . $user->id);
     }
 
     /**
