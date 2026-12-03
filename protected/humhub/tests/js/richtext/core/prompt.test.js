@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 
 import '../testEditor.js';
 import {openPrompt, TextField, CheckboxField} from '../../../../resources/js/richtext/core/prompt';
@@ -55,6 +55,45 @@ describe("Core:prompt", () => {
         keydown(prompt, 9, true);
         expect(document.activeElement).toBe($cancel[0]);
         prompt.close();
+    });
+
+    // E.g. the edit handlers of a file in the text, which come later
+    describe("actions", () => {
+        it("applies the dialog like OK, closes it and then runs the action", () => {
+            const callback = vi.fn();
+            const run = vi.fn(() => expect($('.ProseMirror-prompt')).toHaveLength(0));
+            const prompt = openPrompt({title: 'Edit video', fields: {text: new TextField({label: 'Text', value: 'A'})}, callback});
+
+            prompt.setActions([{label: 'Subtitles', icon: 'badge-cc', run}]);
+            const $button = prompt.$wrapper.find('.ProseMirror-prompt-actions button');
+            expect($button.text().trim()).toBe('Subtitles');
+            expect($button.attr('type')).toBe('button');
+            expect($button.find('i.ti-badge-cc').attr('aria-hidden')).toBe('true');
+            $button.trigger('click');
+
+            expect(callback).toHaveBeenCalledWith(expect.objectContaining({text: 'A'}));
+            expect(run).toHaveBeenCalledOnce();
+        });
+
+        it("runs nothing while a field is invalid", () => {
+            const run = vi.fn();
+            const prompt = openPrompt({fields: {text: new TextField({label: 'Text', required: true})}, callback() {}});
+
+            prompt.setActions([{label: 'Subtitles', run}]);
+            prompt.$wrapper.find('.ProseMirror-prompt-actions button').trigger('click');
+
+            expect(run).not.toHaveBeenCalled();
+            expect($('.ProseMirror-prompt')).toHaveLength(1);
+            prompt.close();
+        });
+
+        it("tells whether it is still open, for actions that come later", () => {
+            const prompt = openPrompt({fields: {}, callback() {}});
+            expect(prompt.isOpen()).toBe(true);
+
+            prompt.close();
+            expect(prompt.isOpen()).toBe(false);
+        });
     });
 
     it("closes on Escape and gives the focus back", () => {

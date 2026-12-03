@@ -39,7 +39,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `ImageHelper` and `MediaHelper` use it so concurrent writers no longer drop each other's keys. A module that
     writes its own metadata keys should too.
   - HTTP API: `GET /api/v2/file/{id}/variants` lists all variants (`name`, `persistent`, `mimeType`, `size`,
-    `updatedAt`, `url`), read-only. The file shape has no new field; clients fetch the variants when they need them.
+    `updatedAt`, `url`), read-only; the file may also be given by its guid, as a file of a rich text is known.
+    `GET /api/v2/file/{id or guid}/handlers` lists the edit handlers of a file (`{label, icon, attributes}`) to
+    whoever may edit it, for the editor's dialogs of a video or audio file in the text. The file shape has no new field; clients fetch the variants when they need them.
     Writers are the features that know the content, e.g. the subtitles manager (`file/subtitles/save` and
     `file/subtitles/delete`, POST, `File::canDelete()`). A subtitles or captions variant downloads as `text/vtt`,
     inline, through PHP (no redirect to a temporary storage URL).
@@ -47,7 +49,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     who may edit them) opens `/file/subtitles` with the `SubtitleManager` island. With it such files get a `viewUrl`.
   - Media viewer: an element may carry `data-ui-gallery-open-url` (an "Open" button replaces the download and loads
     the URL in the global modal) and `data-ui-gallery-subtitles-url` (the variants API URL, the video gets a `<track>`
-    per subtitles variant). `AttachedMedia` sets both.
+    per subtitles variant). `AttachedMedia` sets both. `ui.gallery.addTracks(video, url)` adds the tracks to a video
+    outside the viewer; the rich text does so for its uploaded videos.
   - Audio rows show the active subtitle line (`.file-row-caption`) with a toggle (`.file-row-captions`) and, with
     several languages, a select (`.file-row-track`).
   - Comment payloads carry `viewUrl` again, added per caller after the payload cache

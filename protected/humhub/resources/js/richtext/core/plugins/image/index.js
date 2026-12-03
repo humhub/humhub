@@ -7,13 +7,16 @@
 import {schema} from './schema';
 import imsize_plugin from './markdownit_imsize';
 import {getClassForFloat} from './imageFloat';
-import {menu} from './menu';
+import {menu, editNode} from './menu';
 import {imagePlugin} from "./plugin";
+import {editOnEnter} from "../../util/editOnEnter";
 import {validateHref} from "../../util/linkUtil";
 import {filterFileUrl} from "../../humhub-bridge";
 
 const image = {
     id: 'image',
+    // Enter on the selected image opens its dialog, as its pencil on hover does
+    keymap: (context) => ({'Enter': editOnEnter('image', editNode, context)}),
     schema: schema,
     // menu: (context) => menu(context),
     plugins: (context) => {
