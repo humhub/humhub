@@ -4,7 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8846: Carets are Tabler's chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off)
-- Fix: A disabled checkbox of a Vue form (`CheckboxField`) stays in the Tab order (`aria-disabled`)
+- Fix: A disabled field of a Vue form or of the filter bar stays in the Tab order (`aria-disabled`)
 - Fix #8848: The ⋮ of a comment sits in line with the end of its text and its author's line
 - Enh #8838: Extension slot `comment.addons` for a module's own output below a comment
 - Enh #8845: A video in the rich text shows its subtitles; the editor's dialog of a video or audio file offers its edit handlers (subtitles) and opens with Enter

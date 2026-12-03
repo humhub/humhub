@@ -196,10 +196,10 @@ describe('HumHubForm', () => {
     describe('busy reactivity', () => {
         it('reflects a live busy prop change into every nested field', async () => {
             const wrapper = mountForm({ busy: false }, [h(TextField, { attribute: 'title', modelValue: '' })]);
-            expect(wrapper.find('input').attributes('disabled')).toBeUndefined();
+            expect(wrapper.find('input').attributes('aria-disabled')).toBeUndefined();
 
             await wrapper.setProps({ busy: true });
-            expect(wrapper.find('input').attributes('disabled')).toBeDefined();
+            expect(wrapper.find('input').attributes('aria-disabled')).toBe('true');
         });
     });
 });
@@ -276,12 +276,27 @@ describe('TextField', () => {
         expect(wrapper.find('input').attributes('aria-describedby')).toBe('title-hint title-error');
     });
 
+    it('stays in the Tab order while disabled (readonly, aria-disabled), and refuses a write', async () => {
+        const wrapper = mount(TextField, { props: { attribute: 'title', modelValue: 'Old', disabled: true }, attachTo: document.body });
+        const input = wrapper.find('input');
+        expect(input.element.disabled).toBe(false);
+        expect(input.element.readOnly).toBe(true);
+        input.element.focus();
+        expect(document.activeElement).toBe(input.element);
+
+        await input.setValue('New');
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        expect(input.element.value).toBe('Old');
+
+        wrapper.unmount();
+    });
+
     it('disables the input while the form is busy, on top of its own disabled prop', () => {
         const busyWrapper = mountForm({ busy: true }, [h(TextField, { attribute: 'title', modelValue: '' })]);
-        expect(busyWrapper.find('input').attributes('disabled')).toBeDefined();
+        expect(busyWrapper.find('input').attributes('aria-disabled')).toBe('true');
 
         const disabledWrapper = mount(TextField, { props: { attribute: 'title', modelValue: '', disabled: true } });
-        expect(disabledWrapper.find('input').attributes('disabled')).toBeDefined();
+        expect(disabledWrapper.find('input').attributes('aria-disabled')).toBe('true');
     });
 
     it('adds the required wrapper class and aria-required (visual marker only)', () => {
@@ -299,6 +314,18 @@ describe('TextField', () => {
 });
 
 describe('TextareaField', () => {
+    it('stays in the Tab order while disabled (readonly, aria-disabled), and refuses a write', async () => {
+        const wrapper = mount(TextareaField, { props: { attribute: 'body', modelValue: 'Old', disabled: true } });
+        const textarea = wrapper.find('textarea');
+        expect(textarea.attributes('aria-disabled')).toBe('true');
+        expect(textarea.element.readOnly).toBe(true);
+        expect(textarea.element.disabled).toBe(false);
+
+        await textarea.setValue('New');
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        expect(textarea.element.value).toBe('Old');
+    });
+
     it('renders a textarea with rows, name/id parity and working v-model', async () => {
         const wrapper = mount(TextareaField, { props: { attribute: 'body', modelValue: 'hi', rows: 6 } });
 
@@ -389,6 +416,22 @@ describe('CheckboxField', () => {
 
 describe('SelectField', () => {
     const options = [{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }];
+
+    it('stays in the Tab order while disabled, its other options disabled, and refuses a change', async () => {
+        const wrapper = mount(SelectField, { props: { attribute: 'kind', modelValue: 'a', options, prompt: 'Please select', disabled: true } });
+        const select = wrapper.find('select');
+        expect(select.attributes('aria-disabled')).toBe('true');
+        expect(select.element.disabled).toBe(false);
+        expect(wrapper.findAll('option').map((option) => option.element.disabled)).toEqual([true, false, true]);
+
+        await select.setValue('b');
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        expect(select.element.value).toBe('a');
+
+        await wrapper.setProps({ disabled: false });
+        expect(select.attributes('aria-disabled')).toBeUndefined();
+        expect(wrapper.findAll('option').map((option) => option.element.disabled)).toEqual([false, false, false]);
+    });
 
     it('renders form-select with a prompt option first, and v-model works', async () => {
         const wrapper = mount(SelectField, {

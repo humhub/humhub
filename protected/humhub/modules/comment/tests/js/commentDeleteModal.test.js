@@ -130,7 +130,7 @@ describe('CommentDeleteModal', () => {
             checkbox.dispatchEvent(new Event('change', { bubbles: true }));
             await wrapper.vm.$nextTick();
 
-            expect(dialog().querySelector('textarea').disabled).toBe(true);
+            expect(dialog().querySelector('textarea').getAttribute('aria-disabled')).toBe('true');
             expect(dialog().querySelector('.btn-danger').disabled).toBe(false);
 
             dialog().querySelector('.btn-danger').dispatchEvent(new MouseEvent('click', { bubbles: true }));

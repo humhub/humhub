@@ -67,6 +67,9 @@ Both share the [Form Fields](form-fields.md) anatomy and states.
 - Feedback messages are announced (`aria-live="polite"`).
 - Each chip's × is a button labelled "Remove Thomas Bennett".
 - The accessible name is always the field's name, never "Select".
+- **Disabled:** `aria-disabled`, not `disabled`, so the select, the picker's input or the filter's
+  button stays in the Tab order with its reason; it opens nothing and its value does not change
+  ([Form fields](form-fields.md#accessibility)).
 
 ## Markup and styles
 

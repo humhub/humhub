@@ -62,6 +62,14 @@ $form-choice-target-size: 1.5rem !default;
             opacity: 1;
         }
 
+        // A disabled field is `aria-disabled`, so it stays in the Tab order (docs/ui/form-fields.md): Bootstrap's
+        // look of `:disabled`
+        &[aria-disabled=true] {
+            border-color: $input-disabled-border-color;
+            background-color: $input-disabled-bg;
+            opacity: 1;
+        }
+
         // Room for the icon of `.form-group-search`
         &.form-search {
             border-radius: $border-radius-pill;
@@ -73,6 +81,13 @@ $form-choice-target-size: 1.5rem !default;
         @extend %form-control-base;
     }
 
+    // As Bootstrap's `.form-select:disabled`, for `aria-disabled` (above)
+    .form-select[aria-disabled=true] {
+        border-color: $form-select-disabled-border-color;
+        background-color: $form-select-disabled-bg;
+        color: $form-select-disabled-color;
+    }
+
     // Keyboard focus (Tab) shows the ring instead of the glow; a click, which `:focus-visible` matches on a text
     // field too, only the glow. `data-hh-input-modality` is kept by `ui.appearance`
     :root:not([data-hh-input-modality="pointer"]) :is(.form-control, .form-select):focus-visible {
@@ -81,7 +96,7 @@ $form-choice-target-size: 1.5rem !default;
     }
 
     // An editable field under the pointer: its border in the accent; focus adds the ring
-    :is(.form-control, .form-select):hover:not(:disabled, [readonly], .is-invalid, .is-valid) {
+    :is(.form-control, .form-select):hover:not(:disabled, [readonly], [aria-disabled=true], .is-invalid, .is-valid) {
         border-color: $input-hover-border-color;
     }
 

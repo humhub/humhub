@@ -1289,7 +1289,7 @@ describe('Comment mutations + live updates', () => {
             checkbox.dispatchEvent(new Event('change', { bubbles: true }));
             await wrapper.vm.$nextTick();
 
-            expect(dialog.querySelector('textarea').disabled).toBe(true);
+            expect(dialog.querySelector('textarea').getAttribute('aria-disabled')).toBe('true');
             const confirmButton = dialog.querySelector('.btn-danger');
             expect(confirmButton.disabled).toBe(false); // no reason required without notify
 
