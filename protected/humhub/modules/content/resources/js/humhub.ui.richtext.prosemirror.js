@@ -39,6 +39,7 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
             'Text': i18n.t('ContentModule.richtexteditor', 'Text'),
             'OK': i18n.t('ContentModule.richtexteditor', 'OK'),
             'Cancel': i18n.t('base', 'Cancel'),
+            'Close': i18n.t('base', 'Close'),
             'Suggestions': i18n.t('ContentModule.richtexteditor', 'Suggestions'),
             'No results': i18n.t('ContentModule.richtexteditor', 'No results'),
             'Required field': i18n.t('ContentModule.richtexteditor', 'Required field'),

@@ -169,7 +169,9 @@ edit it, and whatever modules register (`FileHandlerCollection::TYPE_EDIT`). The
 the file (`GET /api/v2/file/<guid>/handlers`, `getFileEditHandlers()` of `core/humhub-bridge.js`). A handler's button
 applies the dialog like OK, closes it and runs the handler through its attributes (`runFileHandler()`), e.g. the
 subtitles dialog. The dialog itself takes such buttons as `actions` (`{label, icon, run}`) or later through
-`setActions()` (`core/prompt.js`).
+`setActions()` (`core/prompt.js`). It renders the markup of a HumHub modal (`.modal`, `.modal-dialog`, header, body,
+footer and a backdrop inside `.ProseMirror-prompt`, a layer above the editor) and its fields as a form's
+(`.mb-3` with `.form-label`, `.form-select`, a checkbox as `.form-check`), so it looks like `UiModal` and `HumHubForm`.
 
 Shown, an uploaded video plays in the text with the subtitles of its file as tracks (`RichText.addSubtitles()` of
 `ui.richtext.prosemirror`, through `ui.gallery.addTracks()`): the video's own player offers them. An audio file's
