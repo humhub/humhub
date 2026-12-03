@@ -1636,9 +1636,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     sets the description of an image (`altText`, `File::getAltText()`, also in
     `FileSerializer::file()` and `FileHelper::getFileInfos()`, which has the file's `id` too) and
     triggers `File::EVENT_AFTER_UPDATE` when it changes (`File::setAltText()`, with `metadata` as the changed
-    attribute). `GET /api/v2/file?objectModel=<class>&objectId=<id>` lists the attached files of a record (those
-    shown in the stream) to whoever may see them; an edit form starts its `UploadField` with them and passes
-    `removeFile` to delete one the user removes at once (the comment edit form). A
+    attribute). `GET /api/v2/file?recordId=<id>` lists the attached files of a content or comment by its
+    `recordId` (those shown in the stream) to whoever may see them; an edit form starts its `UploadField`
+    with them and passes `removeFile` to delete one the user removes at once (the comment edit form). A
     module's own form with a `file.Preview` asks `humhub.modules.file.checkAltTexts($form)` before it
     is sent, a Vue form its `UploadField`'s `checkAltTexts()`, so the required image descriptions apply. The legacy
     `file\widgets\Upload*` widgets and `humhub.file.js` are untouched and stay the

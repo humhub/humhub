@@ -16,6 +16,7 @@ use humhub\libs\StdClass;
 use humhub\libs\UUIDValidator;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentAddonActiveRecord;
+use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\file\components\StorageManager;
 use humhub\modules\file\components\StorageManagerInterface;
 use humhub\modules\file\libs\FileMetadata;
@@ -309,7 +310,8 @@ class File extends ActiveRecord implements ViewableInterface
             return $object->canView($user);
         }
 
-        if ($object instanceof ContentActiveRecord || $object instanceof ContentAddonActiveRecord) {
+        // Content and content addons such as comments
+        if ($object instanceof ContentProvider) {
             return $object->content->canView($user);
         }
 

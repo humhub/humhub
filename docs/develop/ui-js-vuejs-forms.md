@@ -147,7 +147,7 @@ sends the guids with its own request (`fileList` for a comment). Two consequence
   unattached and the file module's cron job cleans it up.
 - `attach()` on the model side never detaches, so an EDIT form submits only the newly added
   files. It starts the field with the files attached to its record, listed by the file API
-  (`GET /api/v2/file?objectModel=<class>&objectId=<id>`: the files shown in the stream, not
+  (`GET /api/v2/file?recordId=<id>`: the files shown in the stream, not
   those the text embeds), and passes `removeFile` to delete one the user removes at once
   (`DELETE /api/v2/file/<id>`), as the legacy edit forms do: the row shows a spinner
   meanwhile and stays if the server refuses. Cancel does not bring a deleted file back. The

@@ -292,8 +292,7 @@
   };
   const fetchComment = (id) => vue.client.get(vue.apiUrl(`comment/${id}`)).then(mapComment);
   const fetchCommentPermissions = (id) => vue.client.get(vue.apiUrl(`comment/${id}/permissions`));
-  const COMMENT_OBJECT_MODEL = "humhub\\modules\\comment\\models\\Comment";
-  const fetchCommentFiles = (id) => vue.client.get(vue.apiUrl("file", { objectModel: COMMENT_OBJECT_MODEL, objectId: id })).then((response) => response && response.results || []);
+  const fetchRecordFiles = (recordId) => vue.client.get(vue.apiUrl("file", { recordId })).then((response) => response && response.results || []);
   const deleteFile = (id) => vue.client.del(vue.apiUrl(`file/${id}`));
   const fetchLikeStates = (recordIds) => recordIds.length ? vue.client.get(vue.apiUrl("like/states", { recordIds: recordIds.join(",") })).then((response) => response.results || {}) : Promise.resolve({});
   const collectRecordIds = (comments) => {
@@ -957,7 +956,7 @@
           return;
         }
         this.busyEdit = true;
-        const files = fetchCommentFiles(this.comment.id).catch((e) => {
+        const files = fetchRecordFiles(this.comment.recordId).catch((e) => {
           vue.log.error(e);
           return [];
         });

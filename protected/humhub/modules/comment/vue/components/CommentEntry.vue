@@ -310,7 +310,7 @@ import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
 import {
-    deleteComment, fetchComment, fetchCommentFiles, fetchCommentPermissions, fetchWindow, isAdminDelete,
+    deleteComment, fetchComment, fetchCommentPermissions, fetchRecordFiles, fetchWindow, isAdminDelete,
 } from './commentApi.js';
 import { handOverFocus, isFocusLost } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
@@ -521,7 +521,7 @@ export default {
             // attached files come from the file API, as they are now and not as
             // the cached payload has them. Without them the editor still opens,
             // with an empty list: the text can be edited and files added.
-            const files = fetchCommentFiles(this.comment.id).catch((e) => {
+            const files = fetchRecordFiles(this.comment.recordId).catch((e) => {
                 log.error(e);
 
                 return [];

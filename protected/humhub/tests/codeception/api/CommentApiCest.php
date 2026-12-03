@@ -450,11 +450,13 @@ class CommentApiCest
         $I->sendPost('comment', ['contentId' => 10, 'message' => 'With files', 'fileList' => [$kept->guid, $removed->guid]]);
         $I->seeResponseCodeIs(201);
         $commentId = (int)$I->grabDataFromResponseByJsonPath('$.id')[0];
+        // The edit form lists the files by the comment's record id
+        $recordId = (int)$I->grabDataFromResponseByJsonPath('$.recordId')[0];
 
         $I->sendGet("comment/$commentId");
         Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.files[*]'));
 
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $commentId]);
+        $I->sendGet('file', ['recordId' => $recordId]);
         $I->seeResponseCodeIs(200);
         Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.results[*]'));
 
@@ -493,7 +495,8 @@ class CommentApiCest
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
 
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $commentId]);
+        $I->sendGet("comment/$commentId");
+        $I->sendGet('file', ['recordId' => (int)$I->grabDataFromResponseByJsonPath('$.recordId')[0]]);
         $I->seeResponseCodeIs(200);
         Assert::assertSame([$attached->guid], $I->grabDataFromResponseByJsonPath('$.results[*].guid'));
 

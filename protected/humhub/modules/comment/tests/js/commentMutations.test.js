@@ -1115,11 +1115,9 @@ describe('Comment mutations + live updates', () => {
             stubEditRequests([report, video]);
             const wrapper = await openEdit();
 
+            // The comment is addressed by its record id (makeComment: 100), as for its likes
             const listUrl = globalThis.humhubStubs.client.get.mock.calls.map(([url]) => String(url)).find(isFileList);
-            expect(Object.fromEntries(new URLSearchParams(listUrl.split('?')[1]))).toEqual({
-                objectModel: 'humhub\\modules\\comment\\models\\Comment',
-                objectId: '1',
-            });
+            expect(Object.fromEntries(new URLSearchParams(listUrl.split('?')[1]))).toEqual({ recordId: '100' });
             expect(rowNames(wrapper)).toEqual(['report.pdf', 'clip.mp4']);
             expect(removeButton(wrapper, 'report.pdf').attributes('aria-label')).toBe('Remove report.pdf');
             // A file a handler opens (a streamed video) links to its handler, as in the comment's attached files

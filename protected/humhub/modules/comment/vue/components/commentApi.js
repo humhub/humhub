@@ -88,15 +88,12 @@ export const fetchComment = (id) => client.get(apiUrl(`comment/${id}`)).then(map
  */
 export const fetchCommentPermissions = (id) => client.get(apiUrl(`comment/${id}/permissions`));
 
-/** The class of a comment, as the file API names the record of a file (`objectModel`). */
-const COMMENT_OBJECT_MODEL = 'humhub\\modules\\comment\\models\\Comment';
-
 /**
- * The files attached to a comment beside its text, for its edit form: the file API's list of the files of a record
- * (`GET file?objectModel=…&objectId=…`), with `viewUrl` where a file handler offers one. These are the files shown
- * in the stream; those the text embeds stay with the text.
+ * The files attached to a record beside its text, for its edit form: the file API's list of the files of a record
+ * (`GET file?recordId=…`, the comment's `recordId`), with `viewUrl` where a file handler offers one. These are the
+ * files shown in the stream; those the text embeds stay with the text.
  */
-export const fetchCommentFiles = (id) => client.get(apiUrl('file', { objectModel: COMMENT_OBJECT_MODEL, objectId: id }))
+export const fetchRecordFiles = (recordId) => client.get(apiUrl('file', { recordId }))
     .then((response) => (response && response.results) || []);
 
 /**

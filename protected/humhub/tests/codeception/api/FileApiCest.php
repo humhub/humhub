@@ -9,11 +9,13 @@
 namespace humhub\tests\codeception\api;
 
 use ApiTester;
+use humhub\models\RecordMap;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\file\libs\FileQuota;
 use humhub\modules\file\models\File;
 use humhub\modules\file\tests\codeception\models\HistoryPost;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
@@ -452,6 +454,14 @@ class FileApiCest
         return $file;
     }
 
+    /**
+     * The platform-wide record id of a record (see `RecordMap`), by which the file API lists its files
+     */
+    private function recordId(string $class, int $id): int
+    {
+        return RecordMap::getId($class::findOne(['id' => $id]));
+    }
+
     public function testListsTheFilesOfARecord(ApiTester $I)
     {
         $I->wantTo('list the attached files of a comment, as its edit form does');
@@ -467,7 +477,7 @@ class FileApiCest
 
         $I->amLoggedInAs(2);
 
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $commentId]);
+        $I->sendGet('file', ['recordId' => $this->recordId(Comment::class, $commentId)]);
         $I->seeResponseCodeIs(200);
         $guids = $I->grabDataFromResponseByJsonPath('$.results[*].guid');
         sort($guids);
@@ -485,74 +495,50 @@ class FileApiCest
         ]]]);
         $I->seeResponseJsonMatchesJsonPath('$.results[0].downloadUrl');
 
-        // A leading backslash names the same class
-        $I->sendGet('file', ['objectModel' => '\\' . Comment::class, 'objectId' => $commentId]);
-        $I->seeResponseCodeIs(200);
-        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.results[*]'));
-
         // A record without files
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $this->seedComment(10, 2)]);
+        $I->sendGet('file', ['recordId' => $this->recordId(Comment::class, $this->seedComment(10, 2))]);
         $I->seeResponseCodeIs(200);
         Assert::assertSame([], $I->grabDataFromResponseByJsonPath('$.results[*]'));
 
         // The files of a post are listed the same way
         $postFileId = $this->seedAttachedFile(2, Post::class);
-        $I->sendGet('file', ['objectModel' => Post::class, 'objectId' => File::findOne(['id' => $postFileId])->object_id]);
+        $I->sendGet('file', ['recordId' => $this->recordId(Post::class, File::findOne(['id' => $postFileId])->object_id)]);
         $I->seeResponseCodeIs(200);
         Assert::assertSame([$postFileId], $I->grabDataFromResponseByJsonPath('$.results[*].id'));
     }
 
     public function testRefusesTheFilesOfARecordTheCallerCannotSee(ApiTester $I)
     {
-        $I->wantTo('not list the files of a record I may not see, or of something that is no record');
+        $I->wantTo('not list the files of a record I may not see, or of a record that is no content');
 
         // Content 1: Admin's private profile post, which User1 (user 2) cannot see
         $hiddenCommentId = $this->seedComment(1, 1);
         $this->seedCommentFile(1, $hiddenCommentId, 'hidden.txt');
+        $hiddenRecordId = $this->recordId(Comment::class, $hiddenCommentId);
+        // A user and a space are no content: their files are not listed here
+        $userRecordId = $this->recordId(User::class, 1);
+        $spaceRecordId = $this->recordId(Space::class, 1);
 
         $I->amLoggedInAs(2);
 
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $hiddenCommentId]);
+        $I->sendGet('file', ['recordId' => $hiddenRecordId]);
         $I->seeResponseCodeIs(403);
 
-        // A record whose files have no view rule: the list would hand out their guids
-        $I->sendGet('file', ['objectModel' => User::class, 'objectId' => 1]);
-        $I->seeResponseCodeIs(403);
-
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => 999999]);
+        $I->sendGet('file', ['recordId' => $userRecordId]);
         $I->seeResponseCodeIs(404);
 
-        $noRecords = [
-            'humhub\\modules\\comment\\models\\NoSuchRecord',
-            'yii\\base\\Model',
-            'not a class',
-            '../../config/common',
-            // Names of files the autoloader finds, which hold no class: a config, a view
-            'humhub\\modules\\comment\\config',
-            'humhub\\modules\\comment\\widgets\\views\\link',
-        ];
-        foreach ($noRecords as $objectModel) {
-            $I->sendGet('file', ['objectModel' => $objectModel, 'objectId' => 1]);
-            $I->seeResponseCodeIs(404);
-            $I->dontSeeResponseContains('<');
+        $I->sendGet('file', ['recordId' => $spaceRecordId]);
+        $I->seeResponseCodeIs(404);
+
+        $I->sendGet('file', ['recordId' => 999999999]);
+        $I->seeResponseCodeIs(404);
+
+        foreach ([null, 0, -1, 'abc', [$hiddenRecordId]] as $recordId) {
+            // A list where one value belongs counts as missing
+            $I->sendGet('file', $recordId === null ? [] : ['recordId' => $recordId]);
+            $I->seeResponseCodeIs(422);
+            $I->seeResponseJsonMatchesJsonPath('$.errors.recordId');
         }
-
-        $I->sendGet('file', ['objectId' => $hiddenCommentId]);
-        $I->seeResponseCodeIs(422);
-        $I->seeResponseJsonMatchesJsonPath('$.errors.objectModel');
-
-        $I->sendGet('file', ['objectModel' => Comment::class]);
-        $I->seeResponseCodeIs(422);
-        $I->seeResponseJsonMatchesJsonPath('$.errors.objectId');
-
-        // A list where one value belongs counts as missing
-        $I->sendGet('file', ['objectModel' => [Comment::class], 'objectId' => $hiddenCommentId]);
-        $I->seeResponseCodeIs(422);
-        $I->seeResponseJsonMatchesJsonPath('$.errors.objectModel');
-
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => [$hiddenCommentId]]);
-        $I->seeResponseCodeIs(422);
-        $I->seeResponseJsonMatchesJsonPath('$.errors.objectId');
     }
 
     public function testGuestsCannotListTheFilesOfARecord(ApiTester $I)
@@ -563,7 +549,7 @@ class FileApiCest
         $commentId = $this->seedComment(10, 2);
         $this->seedCommentFile(2, $commentId, 'public.txt');
 
-        $I->sendGet('file', ['objectModel' => Comment::class, 'objectId' => $commentId]);
+        $I->sendGet('file', ['recordId' => $this->recordId(Comment::class, $commentId)]);
         $I->seeResponseCodeIs(401);
     }
 }
