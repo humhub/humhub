@@ -419,7 +419,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertEquals((object)['web' => true, 'email' => true], $category['channels']);
 
         $this->assertSame(
-            ['categories.example-announcements.web' => ['This category cannot be switched off.']],
+            ['categories.example-announcements.web' => ['This channel cannot be switched off for this category.']],
             $service->fromArray(['categories' => ['example-announcements' => ['web' => false, 'email' => false]]]),
         );
         $this->assertTrue($service->isCategoryEnabled(new MailTarget(), TestFixedChannelsNotification::category()), 'nothing is written');

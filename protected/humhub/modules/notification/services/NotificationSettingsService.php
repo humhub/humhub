@@ -253,7 +253,9 @@ final readonly class NotificationSettingsService
                 }
                 if ($category->isFixed($targetId)) {
                     if ($enabled === false) {
-                        $errors[$field][] = Yii::t('NotificationModule.base', 'This category cannot be switched off.');
+                        $errors[$field][] = $category->switchable
+                            ? Yii::t('NotificationModule.base', 'This channel cannot be switched off for this category.')
+                            : Yii::t('NotificationModule.base', 'This category cannot be switched off.');
                     }
                     continue;
                 }
