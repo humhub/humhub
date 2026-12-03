@@ -82,6 +82,11 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     protected $permissionManager = null;
 
     /**
+     * @var int|string|null the id of the identity $permissionManager was created for (null for a guest)
+     */
+    private int|string|null $_permissionManagerIdentityId = null;
+
+    /**
      * @var ContentContainerModuleManager
      */
     private $_moduleManager = null;
@@ -361,6 +366,9 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * Returns a ContentContainerPermissionManager instance for this ContentContainerActiveRecord as permission object
      * and the given user (or current user if not given) as permission subject.
      *
+     * The manager of the current user (and its cached results) belongs to the identity it was created for:
+     * after a login, a logout or a switch of the identity a new one is created.
+     *
      * @param User|IdentityInterface $user
      * @return ContentContainerPermissionManager
      */
@@ -373,9 +381,12 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             ]);
         }
 
-        if ($this->permissionManager !== null) {
+        $identityId = Yii::$app->user->getId();
+        if ($this->permissionManager !== null && $this->_permissionManagerIdentityId === $identityId) {
             return $this->permissionManager;
         }
+
+        $this->_permissionManagerIdentityId = $identityId;
 
         return $this->permissionManager = new ContentContainerPermissionManager([
             'contentContainer' => $this,
