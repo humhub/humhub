@@ -86,7 +86,12 @@ return [
 ];
 ```
 
-A module's `test.php` should list every non-core module the tests rely on under `modules`.
+A module's `test.php` must list every non-core module the tests rely on under `modules`, the module itself included.
+The list is exact: before each test (an acceptance suite: before the suite), the listed modules are enabled and every
+other non-core module is disabled, so a module enabled by an earlier suite does not run in later ones. Disabling only
+deregisters the module; its tables and data stay, so enabling it again later does not run its migrations from scratch.
+On a database shared by several checkouts, a suite run therefore disables the modules of a suite another checkout is
+running at the same time (an acceptance suite, for example, loses its module under the running web server).
 
 ## Building tests
 

@@ -41,6 +41,7 @@ class HumHubHelper extends Module
         // With `transaction: true` the Yii2 module wraps the test into a transaction it never
         // commits, so work deferred until the commit has to run at once.
         AfterCommit::$immediate = $this->hasModule('Yii2') && $this->getModule('Yii2')->_getConfig('transaction');
+        SuiteModules::apply(__METHOD__);
         static::reloadSettings(__METHOD__);
         static::flushCache(__METHOD__);
     }
@@ -103,6 +104,11 @@ class HumHubHelper extends Module
         $this->assertEquals($subject, $message->getSubject());
     }*/
 
+    /**
+     * @deprecated since 1.20, use {@see SuiteModules}: a suite now runs with exactly the modules its
+     * configuration lists. This step uninstalls every module (`Module::disable()` runs the uninstall
+     * migrations) before enabling the ones of this helper's `modules` option.
+     */
     public function initModules()
     {
         $modules = array_map(fn(Module $module) => $module->id, Yii::$app->moduleManager->getModules());
