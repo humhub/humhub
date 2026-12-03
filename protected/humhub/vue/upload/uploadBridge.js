@@ -15,6 +15,8 @@
  *   - `upload:done` - `{key, file}`: uploaded, `file` the API's file shape.
  *   - `upload:fail` - `{key, message}`: refused; the row stays with the reason until the host drops it.
  *   - `upload:reset` - no detail: all rows go.
+ *   - `upload:check` - `{valid: true}`: before the form is sent. With the image descriptions required, the island
+ *     sets `valid` to false while an image has none, says which and focuses its "ALT" (`UploadList.checkAltTexts()`).
  *
  *   `file` is the API's file shape (`file\serializers\FileSerializer::file()`), or `{fileName, size}` while it
  *   uploads. Keys are compared with `===`; events for an unknown key are ignored.
@@ -23,6 +25,8 @@
  *     happened before. The tag carries `data-upload-ready` while the island listens, for a host that connects later.
  *   - `upload:remove` - `{key, file}`: the user removed a row. The island keeps the row; the host decides, cancels
  *     the upload or deletes the file, and then sends the list without it. It may come twice for the same key.
+ *   - `upload:describe` - `{key, file}`: the user described an image (`file.altText`, stored already); the host keeps
+ *     it for the lists it sends.
  *
  * @since 1.20
  */
@@ -38,6 +42,8 @@ export const UPLOAD_EVENTS = Object.freeze({
     RESET: 'upload:reset',
     READY: 'upload:ready',
     REMOVE: 'upload:remove',
+    DESCRIBE: 'upload:describe',
+    CHECK: 'upload:check',
 });
 
 // A row as `UploadList` takes it; `progress` is what a missing one stands for
@@ -58,10 +64,11 @@ const toRow = (item, progress) => shallowReactive(toItem(item, progress));
  *
  * @param {HTMLElement} host the mount tag
  * @param {Array} items the rows to start with (the island's `items` prop)
- * @returns {{items: Array, remove: (item: object) => void, disconnect: () => void}} `items` is reactive, and so is
- *   each row: progress, done and fail change a row in place
+ * @param {{check?: () => boolean}} options `check` answers `upload:check`
+ * @returns {{items: Array, remove: (item: object) => void, describe: (item: object) => void, disconnect: () => void}}
+ *   `items` is reactive, and so is each row: progress, done and fail change a row in place
  */
-export function connectUploadBridge(host, items = []) {
+export function connectUploadBridge(host, items = [], options = {}) {
     const rows = shallowReactive(items.map((item) => toRow(item, null)));
 
     const find = (key) => rows.find((row) => row.key === key);
@@ -99,6 +106,12 @@ export function connectUploadBridge(host, items = []) {
             error: detail.message || i18n.t('FileModule.base', 'The upload failed.'),
         }),
         [UPLOAD_EVENTS.RESET]: () => rows.splice(0),
+        // The host reads the answer from its own detail
+        [UPLOAD_EVENTS.CHECK]: (detail) => {
+            if (options.check && !options.check()) {
+                detail.valid = false;
+            }
+        },
     };
 
     const listeners = Object.entries(handlers).map(([type, handler]) => {
@@ -115,6 +128,12 @@ export function connectUploadBridge(host, items = []) {
         items: rows,
         remove(item) {
             host.dispatchEvent(new CustomEvent(UPLOAD_EVENTS.REMOVE, {
+                bubbles: true,
+                detail: { key: item.key, file: item.file },
+            }));
+        },
+        describe(item) {
+            host.dispatchEvent(new CustomEvent(UPLOAD_EVENTS.DESCRIBE, {
                 bubbles: true,
                 detail: { key: item.key, file: item.file },
             }));

@@ -73,7 +73,7 @@ humhub.module('ui.gallery', function (module, require, $) {
             download: original,
             open: el.getAttribute('data-ui-gallery-open-url') || '',
             subtitles: el.getAttribute('data-ui-gallery-subtitles-url') || '',
-            alt: thumb ? thumb.getAttribute('alt') || '' : '',
+            alt: el.getAttribute('data-ui-gallery-alt') || (thumb ? thumb.getAttribute('alt') || '' : ''),
             caption: el.getAttribute('title') || '',
             msrc: thumb && thumb !== el ? (thumb.currentSrc || thumb.src) : undefined,
             width: size.width,

@@ -127,6 +127,44 @@ describe('the create form', () => {
     });
 });
 
+// With the image descriptions required, the attachments' island stops the form at an image without one
+describe('image descriptions', () => {
+    const preview = (id) => `<div id="${id}" data-ui-widget="file.Preview"><upload-list data-upload-bridge data-upload-ready></upload-list></div>`;
+    const refuse = () => document.querySelectorAll('upload-list').forEach((tag) => tag.addEventListener('upload:check', (event) => {
+        event.detail.valid = false;
+    }));
+    const action = () => ({ finish: vi.fn(), block: null });
+
+    it('keeps the create form from being sent', () => {
+        render(`<div id="contentFormBody" data-ui-widget="content.form.CreateForm"><form>
+            ${preview('contentFormFiles_preview')}<button type="submit" id="post_submit_button">Submit</button></form></div>`);
+        const submit = globalThis.humhubStubs.client.submit = vi.fn();
+        refuse();
+        const evt = action();
+
+        Widget.instance('#contentFormBody').submit(evt);
+
+        expect(submit).not.toHaveBeenCalled();
+        expect(evt.finish).toHaveBeenCalled();
+    });
+
+    it('keeps the edit form of an entry from being sent', () => {
+        render(`<div id="entry" data-stream-entry><div class="content"><form>${preview('post_upload_preview_1')}</form></div></div>`);
+        const submit = globalThis.humhubStubs.client.submit = vi.fn();
+        refuse();
+        const evt = action();
+
+        new StreamEntry('#entry').editSubmit(evt);
+
+        expect(submit).not.toHaveBeenCalled();
+        expect(evt.finish).toHaveBeenCalled();
+    });
+
+    afterEach(() => {
+        delete globalThis.humhubStubs.client.submit;
+    });
+});
+
 describe('the inline edit form of an entry', () => {
     // As post/views/post/edit.php renders it: the attachments and the editor's own upload widget
     const editForm = (error = '') => `

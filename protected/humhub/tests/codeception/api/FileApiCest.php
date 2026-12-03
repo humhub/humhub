@@ -236,6 +236,113 @@ class FileApiCest
         Assert::assertNotNull(File::findOne(['id' => $id]), 'the file survived the refused delete');
     }
 
+    /**
+     * The description of an image for people who cannot see it (its alternative text), set by its author
+     */
+    public function testDescribeOwnImage(ApiTester $I)
+    {
+        $I->wantTo('describe an image I uploaded, and clear the description again');
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPost('file', [], ['files' => [$this->tempFile('bicycle.png', 'png')]]);
+        $I->seeResponseCodeIs(200);
+        $I->seeResponseContainsJson(['results' => [['altText' => null]]]);
+        $id = (int)$I->grabDataFromResponseByJsonPath('$.results[0].id')[0];
+
+        $I->sendPatch("file/$id", ['altText' => '  A red bicycle by a lake  ']);
+        $I->seeResponseCodeIs(200);
+        $I->seeResponseContainsJson(['id' => $id, 'altText' => 'A red bicycle by a lake']);
+        Assert::assertSame('A red bicycle by a lake', File::findOne(['id' => $id])->getAltText());
+
+        $I->sendPatch("file/$id", ['altText' => '']);
+        $I->seeResponseCodeIs(200);
+        $I->seeResponseContainsJson(['altText' => null]);
+        Assert::assertNull(File::findOne(['id' => $id])->getAltText());
+    }
+
+    /**
+     * The description is given in the form, before the comment (or post) is sent: attaching the file keeps it
+     */
+    public function testADescriptionStaysWhenTheImageIsAttached(ApiTester $I)
+    {
+        $I->wantTo('describe an image, attach it to a comment and read the description from the comment');
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPost('file', [], ['files' => [$this->tempFile('lake.png', 'png')]]);
+        $id = (int)$I->grabDataFromResponseByJsonPath('$.results[0].id')[0];
+        $guid = $I->grabDataFromResponseByJsonPath('$.results[0].guid')[0];
+        $I->sendPatch("file/$id", ['altText' => 'A calm lake']);
+        $I->seeResponseCodeIs(200);
+
+        $I->sendPost('comment', ['contentId' => 1, 'message' => 'With a photo', 'fileList' => [$guid]]);
+        $I->seeResponseCodeIs(201);
+        $commentId = (int)$I->grabDataFromResponseByJsonPath('$.id')[0];
+
+        $I->sendGet("comment/$commentId");
+        $I->seeResponseContainsJson(['files' => [['guid' => $guid, 'altText' => 'A calm lake']]]);
+        $file = File::findOne(['id' => $id]);
+        Assert::assertNotNull($file->object_id, 'the file is attached');
+        Assert::assertSame('A calm lake', $file->getAltText());
+    }
+
+    public function testCannotDescribeSomebodyElsesFile(ApiTester $I)
+    {
+        $I->wantTo('be refused when describing a file uploaded by another user');
+        $id = $this->seedFile(2);
+
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPatch("file/$id", ['altText' => 'Mine now']);
+        $I->seeResponseCodeIs(403);
+        Assert::assertNull(File::findOne(['id' => $id])->getAltText());
+
+        $I->sendPatch('file/999999', ['altText' => 'Nothing']);
+        $I->seeResponseCodeIs(404);
+    }
+
+    public function testRefusesATooLongDescription(ApiTester $I)
+    {
+        $I->wantTo('be told that a description is too long');
+        $id = $this->seedFile(1);
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPatch("file/$id", ['altText' => str_repeat('a', File::ALT_TEXT_MAX_LENGTH + 1)]);
+        $I->seeResponseCodeIs(422);
+        $I->seeResponseJsonMatchesJsonPath('$.errors.altText');
+        Assert::assertNull(File::findOne(['id' => $id])->getAltText());
+    }
+
+    /**
+     * The metadata column holds the description JSON encoded, a non-ASCII character takes several of its characters
+     */
+    public function testKeepsANonAsciiDescriptionAndRefusesOneTheColumnCannotHold(ApiTester $I)
+    {
+        $I->wantTo('describe an image in other scripts, and be told when that does not fit');
+        $id = $this->seedFile(1);
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $text = 'Ein rotes Fahrrad am Ufer, dahinter Bäume 🚲';
+        $I->sendPatch("file/$id", ['altText' => $text]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame($text, File::findOne(['id' => $id])->getAltText());
+
+        $umlauts = str_repeat('ä', File::ALT_TEXT_MAX_LENGTH);
+        $I->sendPatch("file/$id", ['altText' => $umlauts]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame($umlauts, File::findOne(['id' => $id])->getAltText());
+
+        // Four bytes each: the longest text does not fit the column
+        $I->sendPatch("file/$id", ['altText' => str_repeat('🚲', File::ALT_TEXT_MAX_LENGTH)]);
+        $I->seeResponseCodeIs(422);
+        $I->seeResponseJsonMatchesJsonPath('$.errors.altText');
+        Assert::assertSame($umlauts, File::findOne(['id' => $id])->getAltText(), 'the description before stays');
+    }
+
     public function testListsTheVersionsOfAFile(ApiTester $I)
     {
         $I->wantTo('read the versions of a file, newest first');
@@ -294,6 +401,9 @@ class FileApiCest
         $I->seeResponseCodeIs(401);
 
         $I->sendDelete('file/1');
+        $I->seeResponseCodeIs(401);
+
+        $I->sendPatch('file/1', ['altText' => 'Guest']);
         $I->seeResponseCodeIs(401);
     }
 
