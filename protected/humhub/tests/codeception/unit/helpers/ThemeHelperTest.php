@@ -38,7 +38,7 @@ class ThemeHelperTest extends HumHubDbTestCase
         $this->assertTrue(ThemeHelper::buildCss($theme, false));
 
         $css = Yii::$app->fs->getAssetsMount()->read(Yii::$app->assetManager->normalizePath($this->getThemeCssPath($theme)));
-        $this->assertMatchesRegularExpression('/@layer core, ?theme;/', $css);
+        $this->assertMatchesRegularExpression('/@layer core, ?modules, ?theme;/', $css);
 
         // The core, then the theme, then the utilities outside of the layers
         $this->assertMatchesRegularExpression('/@layer core ?\{/', $css);

@@ -631,10 +631,40 @@ humhub.module('client', function (module, require, $) {
         }
     };
 
+    /**
+     * A stylesheet in a cascade layer is a `<style data-href="…">@import url(…) layer(…)</style>`
+     * (View::registerCssFile()), which the ajaxComplete handler of yii.js does not deduplicate as it does
+     * `<link>` tags. An AJAX or PJAX response that registers it again would add a second import: keep the
+     * first one, so the order of the stylesheets stays the same, and move it into the head if it is not there.
+     */
+    var removeDuplicateLayeredStylesheets = function () {
+        var seen = {};
+        $('style[data-href]').each(function () {
+            var url;
+            try {
+                url = new URL(this.getAttribute('data-href'), document.baseURI).href;
+            } catch (e) {
+                return;
+            }
+
+            if (seen[url]) {
+                $(this).remove();
+                // The first import may be in a fragment that goes away (e.g. a modal): keep it in the head
+                if (!$.contains(document.head, seen[url])) {
+                    document.head.appendChild(seen[url]);
+                }
+            } else {
+                seen[url] = this;
+            }
+        });
+    };
+
     module.initOnPjaxLoad = true;
 
     var init = function (isPjax) {
         if (!isPjax) {
+            $(document).on('ajaxComplete', removeDuplicateLayeredStylesheets);
+
             if (module.config.reloadableScripts) {
                 $.extend(yii.reloadableScripts, module.config.reloadableScripts)
             }

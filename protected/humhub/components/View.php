@@ -12,6 +12,7 @@ use humhub\assets\AppAsset;
 use humhub\assets\CoreBundleAsset;
 use humhub\components\assets\AssetBundle;
 use humhub\helpers\Html;
+use humhub\helpers\ThemeHelper;
 use humhub\services\PwaService;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\CoreJsConfig;
@@ -61,6 +62,14 @@ class View extends \yii\web\View
      * @var array contains already pre-loaded asset urls.
      */
     private static $preloaded = [];
+
+    /**
+     * The cascade layer for the CSS of modules, between the core and the theme (see [[ThemeHelper::CSS_LAYERS]]).
+     * An asset bundle opts in with `public $cssOptions = ['layer' => 'modules'];`, see [[registerCssFile()]].
+     *
+     * @since 1.20
+     */
+    public const MODULES_CSS_LAYER = 'modules';
 
     /**
      * A viewContext is a simple string value which usually is set by a controller to define the context of a resulting view.
@@ -417,7 +426,9 @@ class View extends \yii\web\View
 
         $this->js[self::POS_HEAD] = null;
 
-        return parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        $layerOrder = Yii::$app->request->isAjax ? '' : $this->renderCssLayerOrder() . "\n";
+
+        return $layerOrder . parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
     }
 
     /**
@@ -438,6 +449,11 @@ class View extends \yii\web\View
 
     /**
      * @inheritdoc
+     *
+     * The option `layer` (since 1.20) puts the stylesheet into a cascade layer (see [[ThemeHelper::CSS_LAYERS]]),
+     * e.g. `['layer' => 'modules']`: it is imported with `<style>@import url(…) layer(…)</style>`, as a `<link>`
+     * cannot name a layer. With options other than `media` (e.g. `id`, `integrity`, `crossorigin`) it stays a
+     * `<link>` outside of the layers.
      */
     public function registerCssFile($url, $options = [], $key = null)
     {
@@ -448,7 +464,34 @@ class View extends \yii\web\View
             }
         }
 
+        $layer = ArrayHelper::remove($options, 'layer');
+        if (is_string($layer) && preg_match('/^[a-z_][\w-]*(\.[a-z_][\w-]*)*$/i', $layer)
+            && array_diff(array_keys($options), ['media']) === []
+            && !preg_match('/[<>{};"\\\\]/', (string)($options['media'] ?? ''))) {
+            // `<link>` has no cascade layer: the stylesheet is imported into it instead (the same request, cached
+            // the same way). A `media` that could break out of the `@import` keeps the `<link>`, which escapes it.
+            // `data-href` lets humhub.client.js drop a duplicate import that an AJAX response adds.
+            $url = Yii::getAlias($cacheBustedUrl);
+            $this->cssFiles[$key ?: $url] = Html::style(
+                '@import url("' . addcslashes($url, '"\\') . '") layer(' . $layer . ')'
+                . (empty($options['media']) ? '' : ' ' . $options['media']) . ';',
+                array_filter(['data-href' => $url, 'data-layer' => $layer, 'nonce' => Html::getNonce()]),
+            );
+            return;
+        }
+
         parent::registerCssFile($cacheBustedUrl, $options, $key);
+    }
+
+    /**
+     * The order of the cascade layers ([[ThemeHelper::CSS_LAYERS]]), before any stylesheet: the first stylesheet
+     * that names a layer would otherwise decide its place, e.g. a module's before the `theme.css`.
+     *
+     * @since 1.20
+     */
+    protected function renderCssLayerOrder(): string
+    {
+        return Html::style('@layer ' . implode(', ', ThemeHelper::CSS_LAYERS) . ';', array_filter(['nonce' => Html::getNonce()]));
     }
 
     protected function registerPreload($url, $as)

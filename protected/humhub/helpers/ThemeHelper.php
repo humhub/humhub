@@ -29,18 +29,21 @@ use yii\helpers\ArrayHelper;
 class ThemeHelper
 {
     /**
-     * Cascade layers of the compiled `theme.css`: the theme wins against the core whatever the specificity of
-     * its selectors. Bootstrap and the core styles share the `core` layer, so specificity decides between them
-     * as before. Outside of the layers, and therefore winning against them: the Bootstrap utilities and the
-     * core's `_utilities.scss` and `_vendor.scss` (at the end of the `theme.css`), the custom SCSS of the Design
-     * settings, the CSS of third-party libraries and of modules.
+     * Cascade layers, in this order: the theme wins against the modules and the core, a module against the core,
+     * whatever the specificity of their selectors. Bootstrap and the core styles share the `core` layer of the
+     * compiled `theme.css`, so specificity decides between them as before; the `theme` layer holds the theme's
+     * `build.scss`. The `modules` layer holds the stylesheets of the asset bundles that opt in with
+     * `cssOptions = ['layer' => 'modules']` ({@see \humhub\components\View::MODULES_CSS_LAYER}); the view declares
+     * the order before any stylesheet. Outside of the layers, and therefore winning against them: the Bootstrap
+     * utilities and the core's `_utilities.scss` and `_vendor.scss` (at the end of the `theme.css`), the custom SCSS
+     * of the Design settings, the CSS of third-party libraries, and of the module bundles that do not opt in.
      *
      * Beware of `!important`, for which the order is reversed: an `!important` of the core wins against an
-     * `!important` of the theme or of a module.
+     * `!important` of a module, which wins against an `!important` of the theme.
      *
      * @since 1.20
      */
-    public const CSS_LAYERS = ['core', 'theme'];
+    public const CSS_LAYERS = ['core', 'modules', 'theme'];
 
     /**
      * The color variables renamed in 1.20, former name => new name. A theme that sets a former name sets the new
@@ -503,8 +506,9 @@ class ThemeHelper
             }
         }
 
-        // Outside of the layers: the utilities (all `!important`) keep winning against an `!important` of a module,
-        // the styles for the third-party libraries against their CSS, which is not in a layer either
+        // Outside of the layers: the utilities (all `!important`) keep winning against an `!important` of a module
+        // outside of the layers, the styles for the third-party libraries against their CSS, which is not in a layer
+        // either
         $unlayered = [
             ...$utilities,
             Yii::getAlias('@humhub/resources/scss/utilities'),

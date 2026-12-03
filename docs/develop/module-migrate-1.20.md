@@ -2,6 +2,30 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **Cascade layer `modules` for module CSS, opt-in**, between `core` and `theme` (`@layer core, modules, theme`, see
+  [Theme Structure](theme-structure.md#cascade-layers)): a module rule in it wins against the core whatever the
+  specificity, and a theme overrides it without `!important`. An asset bundle opts in with
+  `public $cssOptions = ['layer' => 'modules'];` (`View::MODULES_CSS_LAYER`; per file:
+  `['css/x.css', 'layer' => 'modules']`); its stylesheets are then imported with
+  `<style>@import url(…) layer(modules);</style>` instead of a `<link>`. A bundle without the option is unchanged.
+  The layer is planned to become the default for module bundles in a later release line.
+  - In the layer, a module rule loses against all CSS outside of the layers: the Bootstrap utilities, the core's
+    `_utilities.scss` and `_vendor.scss`, the CSS of third-party libraries (jQuery UI, PhotoSwipe, …) and `<style>`
+    blocks (`View::registerCss()`). A rule that overrides a library stays in a bundle without the layer.
+  - An `!important` of a module in the layer wins against an `!important` of the theme (reversed order for
+    `!important`). A theme that overrode a module's `!important` with its own no longer wins, and neither does the
+    custom SCSS of the Appearance settings or a utility (an `!important` outside of the layers loses against one in a
+    layer): the module drops its `!important`, or the override goes into an earlier layer
+    (`@layer core { … !important }`).
+  - A stylesheet with options other than `media` (`integrity`, `crossorigin`, `id`, …) stays a `<link>` outside of
+    the layers.
+  - The import is an inline `<style>`, and so is the declaration of the layer order in the head of every page: a
+    Content Security Policy needs `'unsafe-inline'` in `style-src` (the default policy has it) or the nonce, which
+    both elements carry (`Html::getNonce()`).
+  - On AJAX and PJAX responses, `humhub.client.js` removes an import whose URL the page already has (yii.js does it
+    for `<link>` only), keeping the first one.
+  - `ThemeHelper::CSS_LAYERS` is `['core', 'modules', 'theme']`; the page declares the order in a `<style>` before
+    any stylesheet.
 - **`php yii cache/warm`** publishes the `resources` directory and the asset bundles in `assets/` of every enabled
   module and builds the theme CSS ([Asset building](internals-assets.md#runtime-flow)). A bundle that cannot be
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.

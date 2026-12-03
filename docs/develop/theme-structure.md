@@ -73,15 +73,16 @@ SCSS is compiled to CSS on cache flush (*Administration → Settings → Flush C
 
 ## Cascade layers
 
-The compiled `theme.css` puts its rules into [cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) (`humhub\helpers\ThemeHelper::CSS_LAYERS`):
+The styles of a page are in [cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) (`humhub\helpers\ThemeHelper::CSS_LAYERS`), whose order the page declares before any stylesheet:
 
 | Order | Content |
 |---|---|
-| `@layer core` | Bootstrap's components and helpers, and the core's `build.scss` |
-| `@layer theme` | The `build.scss` of the theme (parent theme first) |
-| not in a layer | Bootstrap's utilities, the core's `_utilities.scss` and `_vendor.scss`, the custom SCSS of *Administration → Appearance* |
+| `@layer core` | Bootstrap's components and helpers, and the core's `build.scss` (in the `theme.css`) |
+| `@layer modules` | The stylesheets of the asset bundles that opt in (`cssOptions = ['layer' => 'modules']`) |
+| `@layer theme` | The `build.scss` of the theme, parent theme first (in the `theme.css`) |
+| not in a layer | Bootstrap's utilities, the core's `_utilities.scss` and `_vendor.scss`, the custom SCSS of *Administration → Appearance*, the CSS of third-party libraries, `<style>` blocks (`View::registerCss()`) and the module bundles that do not opt in |
 
-A later layer wins against an earlier one whatever the specificity of the selectors, and CSS outside of any layer wins against all layers. So a rule of the theme overrides the core without copying the core's selector or adding `!important`:
+A later layer wins against an earlier one whatever the specificity of the selectors, and CSS outside of any layer wins against all layers. So a rule of the theme overrides the core and the modules in the layer without copying their selector or adding `!important`, and such a module's rule overrides the core's:
 
 ```scss
 // scss/build.scss of the theme: wins against `#topbar-first .nav > li > a` of the core
@@ -91,9 +92,10 @@ A later layer wins against an earlier one whatever the specificity of the select
 ```
 
 - Bootstrap and the core share the `core` layer, so the specificity decides between them as before.
-- The CSS of modules and of third-party libraries (jQuery UI, PhotoSwipe, …) is not in a layer, it wins against the core and the theme. The core's rules for these libraries are in `_vendor.scss`, outside of the layers too.
+- **Module CSS.** An asset bundle puts its stylesheets into the `modules` layer with `public $cssOptions = ['layer' => 'modules'];` (or per file: `['css/x.css', 'layer' => 'modules']`): `humhub\components\View` imports them with `<style>@import url(…) layer(modules);</style>` instead of a `<link>` (a `<link>` cannot name a layer). This is opt-in in 1.20 and planned to become the default for module bundles in a later release line; a bundle without the option stays outside of the layers and wins against the theme. A stylesheet with options other than `media` (`integrity`, `crossorigin`, `id`, …) stays a `<link>`. The import is an inline `<style>`, so a Content Security Policy needs `'unsafe-inline'` in `style-src` or the nonce. Inline `<style>` blocks of a module are not in a layer; wrap them in `@layer modules { … }`.
+- The CSS of third-party libraries (jQuery UI, PhotoSwipe, …) is not in a layer, it wins against the core, the modules in the layer and the theme. The core's rules for these libraries are in `_vendor.scss`, outside of the layers too. A module rule overriding such a library stays in a bundle without the layer, or in an unlayered `<style>`.
 - The utilities (`.d-none`, `.mt-2`, …) stay outside of the layers and keep winning (`!important`).
-- For `!important` the order of the layers is reversed: an `!important` of the core wins against an `!important` of the theme or of a module. Override such a declaration in the custom SCSS of the Appearance settings, which is not in a layer.
+- For `!important` the order of the layers is reversed: an `!important` of the core wins against an `!important` of a module, which wins against an `!important` of the theme, which wins against an `!important` outside of the layers (the utilities, the custom SCSS of the Appearance settings). Override such a declaration with an `!important` in an earlier layer, e.g. `@layer core { … }` against one of a module.
 - The variables a core partial declares (e.g. `$data-table-gap` in `_data-table.scss`) can still be set in the theme's `variables.scss`, but a theme's `build.scss` can't read them: they are only defined within the `core` layer. The variables of the core's `variables.scss` and of Bootstrap, and the mixins of `_mixins.scss`, are available everywhere.
 
 ## Image sizes
