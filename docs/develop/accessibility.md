@@ -5,6 +5,22 @@ checked. What the rules are, and what users can set, is in the styleguide:
 [Accessibility](../ui/accessibility.md), with [Principles](../ui/principles.md),
 [Keyboard](../ui/keyboard.md) and [Colours](../ui/colours.md).
 
+## Part of every change
+
+Every new feature and every change of the UI, in the core and in modules, is built accessible from the start and
+checked before it counts as done:
+
+- **Level:** WCAG 2.2, level AA. In the core it is required: a change ships only when it meets level AA. In a
+  module, level AA is the target. A gap at level A never ships, in the core or in a module.
+- **Before "done":** the change meets the *Accessibility* section of its component's page (`docs/ui/<component>.md`)
+  and the [rules in short](../ui/accessibility.md#the-rules-in-short): every control and field named, groups named,
+  errors shown at the field, linked with `aria-describedby` and announced when the focus does not move, keyboard
+  and focus return, contrast in light, dark and high contrast, reflow at 320px.
+- **Tests:** the accessible behaviour is covered by tests (names, focus, announcements), and the
+  [checks](#checking) below have been run.
+- **Documentation:** a new component gets an *Accessibility* section on its page; a change of its behaviour
+  updates it.
+
 ## Building
 
 Use the core's widgets, components and tokens. They carry names, roles, focus handling and the

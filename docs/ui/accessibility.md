@@ -5,10 +5,11 @@
 > *Accessibility* section of each component page.
 > · For developers: [Accessibility](../develop/accessibility.md) (building and checking)
 
-HumHub aims for **WCAG 2.2, level AA**. In the EU this is what the harmonised standard
-EN 301 549 asks of web content (from its version 4.1.1; the BITV 2.0 and the European
-Accessibility Act refer to it). Accessibility is part of every component, not an option
-([Principles](principles.md), 28).
+HumHub meets **WCAG 2.2, level AA**: required for every component and feature of the core, the
+target for modules; a gap at level A never ships. In the EU this is what the harmonised standard EN 301 549 asks of web content (from
+its version 4.1.1; the BITV 2.0 and the European Accessibility Act refer to it). Accessibility is
+part of every component, not an option ([Principles](principles.md), 28), and a change counts as
+done once it is checked ([Part of every change](../develop/accessibility.md#part-of-every-change)).
 
 ## What users can set
 

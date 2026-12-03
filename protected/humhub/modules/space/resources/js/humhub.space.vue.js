@@ -54,7 +54,7 @@
     return target;
   };
   const FOLLOW_CHANGED = "space:follow-changed";
-  const MEMBERSHIP_CHANGED$1 = "space:membership-changed";
+  const MEMBERSHIP_CHANGED$2 = "space:membership-changed";
   const STATE_MEMBER$1 = "member";
   const _sfc_main$b = {
     i18nCategories: ["SpaceModule.base"],
@@ -124,11 +124,11 @@
     },
     mounted() {
       vue.events.on(FOLLOW_CHANGED, this.onFollowChanged);
-      vue.events.on(MEMBERSHIP_CHANGED$1, this.onMembershipChanged);
+      vue.events.on(MEMBERSHIP_CHANGED$2, this.onMembershipChanged);
     },
     beforeUnmount() {
       vue.events.off(FOLLOW_CHANGED, this.onFollowChanged);
-      vue.events.off(MEMBERSHIP_CHANGED$1, this.onMembershipChanged);
+      vue.events.off(MEMBERSHIP_CHANGED$2, this.onMembershipChanged);
     },
     methods: {
       onBlur() {
@@ -217,13 +217,13 @@
       }
     }
   };
-  const _hoisted_1$7 = ["disabled", "aria-pressed", "aria-busy"];
+  const _hoisted_1$8 = ["disabled", "aria-pressed", "aria-busy"];
   const _hoisted_2$6 = {
     key: 0,
     class: "spinner-border spinner-border-sm",
     "aria-hidden": "true"
   };
-  const _hoisted_3$4 = ["innerHTML"];
+  const _hoisted_3$5 = ["innerHTML"];
   function _sfc_render$b(_ctx, _cache, $props, $setup, $data, $options) {
     return $options.visible ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
       key: 0,
@@ -241,20 +241,20 @@
       $data.busy ? (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_2$6)) : $data.isFollowing ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
         key: 1,
         innerHTML: $props.checkIconHtml
-      }, null, 8, _hoisted_3$4)) : vue$1.createCommentVNode("v-if", true),
+      }, null, 8, _hoisted_3$5)) : vue$1.createCommentVNode("v-if", true),
       vue$1.createTextVNode(
         vue$1.toDisplayString($options.label),
         1
         /* TEXT */
       )
-    ], 42, _hoisted_1$7)) : vue$1.createCommentVNode("v-if", true);
+    ], 42, _hoisted_1$8)) : vue$1.createCommentVNode("v-if", true);
   }
   const __vite_glob_0_0 = /* @__PURE__ */ _export_sfc(_sfc_main$b, [["render", _sfc_render$b]]);
   const STATE_NONE = "none";
   const STATE_INVITED = "invited";
   const STATE_APPLICANT = "applicant";
   const STATE_MEMBER = "member";
-  const MEMBERSHIP_CHANGED = "space:membership-changed";
+  const MEMBERSHIP_CHANGED$1 = "space:membership-changed";
   const _sfc_main$a = {
     // `base` covers the modal's own Cancel/Close labels, `SpaceModule.base` everything else.
     i18nCategories: ["SpaceModule.base", "base"],
@@ -462,7 +462,7 @@
         return request().then((response) => {
           this.busy = false;
           this.apply(response);
-          vue.events.trigger(MEMBERSHIP_CHANGED, [{ spaceId: this.spaceId, state: this.state }]);
+          vue.events.trigger(MEMBERSHIP_CHANGED$1, [{ spaceId: this.spaceId, state: this.state }]);
           if (!wasMember && this.isMember && this.reloadOnJoin) {
             this.reloadPage();
           }
@@ -494,19 +494,19 @@
       }
     }
   };
-  const _hoisted_1$6 = { class: "visually-hidden" };
+  const _hoisted_1$7 = { class: "visually-hidden" };
   const _hoisted_2$5 = { class: "dropdown-menu" };
-  const _hoisted_3$3 = ["innerHTML"];
-  const _hoisted_4$2 = ["innerHTML"];
-  const _hoisted_5$2 = ["href"];
-  const _hoisted_6$2 = ["innerHTML"];
-  const _hoisted_7$2 = ["id", "innerHTML"];
-  const _hoisted_8$2 = ["aria-label"];
-  const _hoisted_9$2 = {
+  const _hoisted_3$4 = ["innerHTML"];
+  const _hoisted_4$3 = ["innerHTML"];
+  const _hoisted_5$3 = ["href"];
+  const _hoisted_6$3 = ["innerHTML"];
+  const _hoisted_7$3 = ["id", "innerHTML"];
+  const _hoisted_8$3 = ["aria-label"];
+  const _hoisted_9$3 = {
     key: 0,
     class: "text-center"
   };
-  const _hoisted_10$2 = ["disabled"];
+  const _hoisted_10$3 = ["disabled"];
   function _sfc_render$a(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_TextareaField = vue$1.resolveComponent("TextareaField");
     const _component_HumHubForm = vue$1.resolveComponent("HumHubForm");
@@ -556,7 +556,7 @@
               [
                 vue$1.createElementVNode(
                   "span",
-                  _hoisted_1$6,
+                  _hoisted_1$7,
                   vue$1.toDisplayString($options.toggleDropdownLabel),
                   1
                   /* TEXT */
@@ -592,7 +592,7 @@
             onClick: _cache[3] || (_cache[3] = vue$1.withModifiers((...args) => $options.withdraw && $options.withdraw(...args), ["prevent"]))
           },
           [
-            vue$1.createElementVNode("span", { innerHTML: $props.clockIconHtml }, null, 8, _hoisted_3$3),
+            vue$1.createElementVNode("span", { innerHTML: $props.clockIconHtml }, null, 8, _hoisted_3$4),
             vue$1.createTextVNode(
               vue$1.toDisplayString($options.pendingLabel),
               1
@@ -614,7 +614,7 @@
                 onClick: _cache[4] || (_cache[4] = vue$1.withModifiers((...args) => $options.leave && $options.leave(...args), ["prevent"]))
               },
               [
-                vue$1.createElementVNode("span", { innerHTML: $props.checkIconHtml }, null, 8, _hoisted_4$2),
+                vue$1.createElementVNode("span", { innerHTML: $props.checkIconHtml }, null, 8, _hoisted_4$3),
                 vue$1.createTextVNode(
                   vue$1.toDisplayString($options.memberLabel),
                   1
@@ -630,13 +630,13 @@
             }, [
               vue$1.createElementVNode("span", {
                 innerHTML: $data.isOwner ? $props.userIconHtml : $props.checkIconHtml
-              }, null, 8, _hoisted_6$2),
+              }, null, 8, _hoisted_6$3),
               vue$1.createTextVNode(
                 vue$1.toDisplayString($data.isOwner ? $options.ownerLabel : $options.memberLabel),
                 1
                 /* TEXT */
               )
-            ], 10, _hoisted_5$2))
+            ], 10, _hoisted_5$3))
           ],
           64
           /* STABLE_FRAGMENT */
@@ -651,13 +651,13 @@
               class: "modal-title",
               id: titleId,
               innerHTML: $options.requestTitle
-            }, null, 8, _hoisted_7$2),
+            }, null, 8, _hoisted_7$3),
             vue$1.createElementVNode("button", {
               type: "button",
               class: "btn-close",
               "aria-label": $options.closeLabel,
               onClick: _cache[5] || (_cache[5] = ($event) => $data.showRequest = false)
-            }, null, 8, _hoisted_8$2)
+            }, null, 8, _hoisted_8$3)
           ]),
           footer: vue$1.withCtx(() => [
             $data.requestSent ? (vue$1.openBlock(), vue$1.createElementBlock(
@@ -691,7 +691,7 @@
                   class: "btn btn-primary",
                   disabled: $data.busy,
                   onClick: _cache[9] || (_cache[9] = (...args) => $options.sendRequest && $options.sendRequest(...args))
-                }, vue$1.toDisplayString($options.sendLabel), 9, _hoisted_10$2)
+                }, vue$1.toDisplayString($options.sendLabel), 9, _hoisted_10$3)
               ],
               64
               /* STABLE_FRAGMENT */
@@ -700,7 +700,7 @@
           default: vue$1.withCtx(() => [
             $data.requestSent ? (vue$1.openBlock(), vue$1.createElementBlock(
               "div",
-              _hoisted_9$2,
+              _hoisted_9$3,
               vue$1.toDisplayString($options.requestSentLabel),
               1
               /* TEXT */
@@ -742,340 +742,8 @@
     );
   }
   const __vite_glob_0_1 = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["render", _sfc_render$a]]);
-  const _sfc_main$9 = {
-    props: {
-      // Serialized space shape (SpaceSerializer::short()).
-      id: { type: [Number, String], default: null },
-      name: { type: String, default: "" },
-      url: { type: String, default: null },
-      color: { type: String, default: null },
-      imageUrl: { type: String, default: null },
-      contentContainerId: { type: [Number, String], default: null },
-      // Display options.
-      width: { type: Number, default: 50 },
-      height: { type: Number, default: null },
-      link: { type: Boolean, default: false },
-      acronymCount: { type: Number, default: 2 }
-    },
-    computed: {
-      hasImage() {
-        return !!this.imageUrl;
-      },
-      resolvedHeight() {
-        return this.height === null ? this.width : this.height;
-      },
-      sizeStyle() {
-        return {
-          width: `var(--hh-content-container-image-width, ${this.width}px)`,
-          height: `var(--hh-content-container-image-height, ${this.resolvedHeight}px)`
-        };
-      },
-      acronymStyle() {
-        return {
-          ...this.sizeStyle,
-          // Same fallback the widget uses when a space has no colour of its own.
-          backgroundColor: this.color || "var(--hh-space-acronym-bg, var(--bs-border-color))",
-          // White or black, whichever is readable on the colour, as the widget (WCAG 1.4.3)
-          color: this.color ? vue.colorContrast(this.color) || "var(--bs-white)" : "var(--bs-body-color)",
-          borderRadius: this.borderRadius + "px"
-        };
-      },
-      // Mirrors Image::getDynamicStyles()'s width buckets.
-      borderRadius() {
-        if (this.width < 35) {
-          return 2;
-        }
-        if (this.width < 140 && this.width > 40) {
-          return 3;
-        }
-        return 4;
-      },
-      acronymIdClass() {
-        return this.id === null ? null : "space-profile-acronym-" + this.id;
-      },
-      imageIdClass() {
-        return this.id === null ? null : "space-profile-image-" + this.id;
-      },
-      acronym() {
-        const words = String(this.name || "").replace(/[^\p{L}\d\s]+/gu, "").split(/\s+/).filter((word) => word.length > 0);
-        return words.map((word) => word.slice(0, 1)).join("").toUpperCase().slice(0, this.acronymCount);
-      }
-    }
-  };
-  const _hoisted_1$5 = ["data-contentcontainer-id"];
-  const _hoisted_2$4 = ["src", "alt", "data-contentcontainer-id"];
-  function _sfc_render$9(_ctx, _cache, $props, $setup, $data, $options) {
-    return vue$1.openBlock(), vue$1.createBlock(vue$1.resolveDynamicComponent($props.link ? "a" : "span"), {
-      href: $props.link ? $props.url : void 0,
-      "aria-label": $props.link ? $props.name : void 0
-    }, {
-      default: vue$1.withCtx(() => [
-        vue$1.createCommentVNode(" The initials are decoration: the link is named by the space, as in `Image` "),
-        vue$1.createElementVNode("div", {
-          class: vue$1.normalizeClass(["space-acronym d-inline-flex justify-content-center align-items-center", [$options.acronymIdClass, { "d-none-space-image": $options.hasImage }]]),
-          style: vue$1.normalizeStyle($options.acronymStyle),
-          "data-contentcontainer-id": $props.contentContainerId,
-          "aria-hidden": "true"
-        }, [
-          vue$1.createElementVNode(
-            "span",
-            null,
-            vue$1.toDisplayString($options.acronym),
-            1
-            /* TEXT */
-          )
-        ], 14, _hoisted_1$5),
-        $options.hasImage ? (vue$1.openBlock(), vue$1.createElementBlock("img", {
-          key: 0,
-          class: vue$1.normalizeClass(["rounded profile-user-photo", $options.imageIdClass]),
-          style: vue$1.normalizeStyle($options.sizeStyle),
-          src: $props.imageUrl,
-          alt: $props.name,
-          "data-contentcontainer-id": $props.contentContainerId
-        }, null, 14, _hoisted_2$4)) : vue$1.createCommentVNode("v-if", true)
-      ]),
-      _: 1
-      /* STABLE */
-    }, 8, ["href", "aria-label"]);
-  }
-  const __vite_glob_0_7 = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["render", _sfc_render$9]]);
-  let store = null;
-  const onFollowChanged = (event, payload) => {
-    if (store && payload) {
-      store.merge(payload.spaceId, { isFollowing: payload.isFollowing, followerCount: payload.followerCount, canFollow: payload.canFollow });
-    }
-  };
-  const onMembershipChanged = (event, payload) => {
-    if (store && payload && store.get(payload.spaceId)) {
-      store.refresh(payload.spaceId);
-    }
-  };
-  const getStore = () => {
-    if (store) {
-      return store;
-    }
-    store = vue.createStateStore({ fetch: fetchStates });
-    vue.events.on("space:follow-changed", onFollowChanged);
-    vue.events.on("space:membership-changed", onMembershipChanged);
-    return store;
-  };
-  const load = (id) => getStore().load(id);
-  const release = (id) => getStore().release(id);
-  const get = (id) => getStore().get(id);
-  const TAG_PLACEHOLDER = "TAG_PLACEHOLDER";
-  const _sfc_main$8 = {
-    name: "SpaceCard",
-    i18nCategories: ["SpaceModule.base", "base"],
-    // `EntityCard` and `ExtensionSlot` are core components (CoreVueAsset), the actions are
-    // registered into their slot by `vue/index.js` — all resolved through the global registry.
-    components: { SpaceImage: __vite_glob_0_7 },
-    props: {
-      space: { type: Object, required: true },
-      tagUrl: { type: String, default: null },
-      // The host's `@filter-tag` (Vue 3 passes a listener as this function prop)
-      onFilterTag: { type: Function, default: null }
-    },
-    emits: ["follow-change"],
-    computed: {
-      // A guest has no state (the `states` endpoint answers guests 401): no request, no footer.
-      isGuest() {
-        return (vue.getConfig("user") || {}).isGuest === true;
-      },
-      currentState() {
-        return this.isGuest ? null : get(this.space.id);
-      },
-      loaded() {
-        return this.currentState !== void 0 && this.currentState !== null;
-      },
-      config() {
-        return vue.getConfig("space.card") || {};
-      },
-      buttons() {
-        return this.config.buttons || {};
-      },
-      defaultTagUrl() {
-        return vue.url("space/spaces", { q: TAG_PLACEHOLDER }).replace(TAG_PLACEHOLDER, "{tag}");
-      },
-      followerCount() {
-        return this.loaded && this.currentState.followerCount !== void 0 ? this.currentState.followerCount : this.space.followerCount;
-      },
-      memberCount() {
-        return this.loaded && this.currentState.memberCount !== void 0 ? this.currentState.memberCount : this.space.memberCount;
-      },
-      stats() {
-        const stats = [];
-        if (this.followerCount !== null && this.followerCount !== void 0 && (!this.loaded || this.currentState.canViewFollowers !== false)) {
-          stats.push({
-            kind: "followers",
-            icon: "ti-user-check",
-            count: this.followerCount,
-            label: vue.i18n.t("SpaceModule.base", "{count} Followers", { count: this.followerCount }),
-            clickable: this.loaded && !!this.currentState.canViewFollowers
-          });
-        }
-        if (this.memberCount !== null && this.memberCount !== void 0) {
-          stats.push({
-            kind: "members",
-            icon: "ti-users-group",
-            count: this.memberCount,
-            label: vue.i18n.t("SpaceModule.base", "{count} Members", { count: this.memberCount }),
-            clickable: this.loaded && !!this.currentState.canViewMembers
-          });
-        }
-        return stats;
-      },
-      actionContext() {
-        return {
-          space: this.space,
-          state: this.currentState,
-          buttons: this.buttons,
-          icons: this.config.icons || {},
-          followerCount: this.followerCount ?? null,
-          onFollowChange: (payload) => this.$emit("follow-change", payload)
-        };
-      },
-      labels() {
-        return {
-          archived: vue.i18n.t("SpaceModule.base", "Archived")
-        };
-      }
-    },
-    watch: {
-      "space.id"(id, previous) {
-        if (!this.isGuest) {
-          release(previous);
-          load(id);
-        }
-      }
-    },
-    created() {
-      if (!this.isGuest) {
-        load(this.space.id);
-      }
-    },
-    unmounted() {
-      if (!this.isGuest) {
-        release(this.space.id);
-      }
-    },
-    methods: {
-      openStat(kind) {
-        if (kind === "members") {
-          vue.modal.load(vue.url("space/membership/members-list", { cguid: this.space.guid }));
-        } else {
-          vue.modal.load(vue.url("space/space/follower-list", { cguid: this.space.guid }));
-        }
-      }
-    }
-  };
-  const _hoisted_1$4 = {
-    key: 0,
-    class: "entity-card-text"
-  };
-  const _hoisted_2$3 = {
-    key: 1,
-    class: "space-card-archived"
-  };
-  function _sfc_render$8(_ctx, _cache, $props, $setup, $data, $options) {
-    const _component_SpaceImage = vue$1.resolveComponent("SpaceImage");
-    const _component_ExtensionSlot = vue$1.resolveComponent("ExtensionSlot");
-    const _component_EntityCard = vue$1.resolveComponent("EntityCard");
-    return vue$1.openBlock(), vue$1.createBlock(_component_EntityCard, {
-      class: vue$1.normalizeClass(["space-card", { "is-archived": $props.space.archived }]),
-      title: $props.space.name,
-      url: $props.space.url,
-      "cover-url": $props.space.bannerUrl || null,
-      stats: $options.stats,
-      tags: $props.space.tags || [],
-      "tag-url": $props.tagUrl || $options.defaultTagUrl,
-      "actions-loading": $options.currentState === void 0,
-      "on-filter-tag": $props.onFilterTag,
-      "placeholder-class": $options.buttons.placeholderClass,
-      onStatClick: $options.openStat
-    }, vue$1.createSlots({
-      image: vue$1.withCtx(() => [
-        vue$1.createVNode(_component_SpaceImage, {
-          class: "entity-card-avatar",
-          id: $props.space.id,
-          name: $props.space.name,
-          url: $props.space.url,
-          color: $props.space.color,
-          "image-url": $props.space.imageUrl,
-          "content-container-id": $props.space.contentContainerId,
-          width: 80,
-          link: "",
-          "aria-hidden": "true",
-          tabindex: "-1"
-        }, null, 8, ["id", "name", "url", "color", "image-url", "content-container-id"])
-      ]),
-      subtitle: vue$1.withCtx(() => [
-        vue$1.createVNode(_component_ExtensionSlot, {
-          name: "space.card-subtitle",
-          context: { space: $props.space }
-        }, null, 8, ["context"])
-      ]),
-      default: vue$1.withCtx(() => [
-        $props.space.description ? (vue$1.openBlock(), vue$1.createElementBlock(
-          "p",
-          _hoisted_1$4,
-          vue$1.toDisplayString($props.space.description),
-          1
-          /* TEXT */
-        )) : vue$1.createCommentVNode("v-if", true),
-        $props.space.archived ? (vue$1.openBlock(), vue$1.createElementBlock("p", _hoisted_2$3, [
-          _cache[0] || (_cache[0] = vue$1.createElementVNode(
-            "i",
-            {
-              class: "ti ti-archive",
-              "aria-hidden": "true"
-            },
-            null,
-            -1
-            /* CACHED */
-          )),
-          vue$1.createElementVNode(
-            "span",
-            null,
-            vue$1.toDisplayString($options.labels.archived),
-            1
-            /* TEXT */
-          )
-        ])) : vue$1.createCommentVNode("v-if", true)
-      ]),
-      _: 2
-      /* DYNAMIC */
-    }, [
-      $options.loaded || _ctx.$slots.actions ? {
-        name: "actions",
-        fn: vue$1.withCtx(() => [
-          $options.loaded ? (vue$1.openBlock(), vue$1.createBlock(_component_ExtensionSlot, {
-            key: 0,
-            name: "space.card-actions",
-            context: $options.actionContext
-          }, null, 8, ["context"])) : vue$1.createCommentVNode("v-if", true),
-          vue$1.renderSlot(_ctx.$slots, "actions", vue$1.normalizeProps(vue$1.guardReactiveProps($options.actionContext)))
-        ]),
-        key: "0"
-      } : void 0
-    ]), 1032, ["class", "title", "url", "cover-url", "stats", "tags", "tag-url", "actions-loading", "on-filter-tag", "placeholder-class", "onStatClick"]);
-  }
-  const __vite_glob_0_2 = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["render", _sfc_render$8]]);
-  const _sfc_main$7 = {
-    name: "SpaceCardSkeleton"
-  };
-  function _sfc_render$7(_ctx, _cache, $props, $setup, $data, $options) {
-    const _component_EntityCardSkeleton = vue$1.resolveComponent("EntityCardSkeleton");
-    return vue$1.openBlock(), vue$1.createBlock(_component_EntityCardSkeleton, {
-      class: "space-card-skeleton",
-      subtitle: false,
-      lines: 3,
-      "show-tags": "",
-      icon: false
-    });
-  }
-  const __vite_glob_0_3 = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["render", _sfc_render$7]]);
   const DESCRIPTION_LENGTH = 60;
-  const _sfc_main$6 = {
+  const _sfc_main$9 = {
     props: {
       // Serialized space (SpaceSerializer::list()).
       space: { type: Object, required: true },
@@ -1120,26 +788,26 @@
       }
     }
   };
-  const _hoisted_1$3 = ["href", "data-space-guid"];
-  const _hoisted_2$2 = { class: "flex-shrink-0 me-2" };
-  const _hoisted_3$2 = { class: "flex-grow-1" };
-  const _hoisted_4$1 = { class: "space-name" };
-  const _hoisted_5$1 = ["title"];
-  const _hoisted_6$1 = {
+  const _hoisted_1$6 = ["href", "data-space-guid"];
+  const _hoisted_2$4 = { class: "flex-shrink-0 me-2" };
+  const _hoisted_3$3 = { class: "flex-grow-1" };
+  const _hoisted_4$2 = { class: "space-name" };
+  const _hoisted_5$2 = ["title"];
+  const _hoisted_6$2 = {
     key: 1,
     class: "visually-hidden"
   };
-  const _hoisted_7$1 = ["data-message-count", "title"];
-  const _hoisted_8$1 = {
+  const _hoisted_7$2 = ["data-message-count", "title"];
+  const _hoisted_8$2 = {
     key: 3,
     class: "visually-hidden"
   };
-  const _hoisted_9$1 = { class: "space-description" };
-  const _hoisted_10$1 = {
+  const _hoisted_9$2 = { class: "space-description" };
+  const _hoisted_10$2 = {
     key: 4,
     class: "space-tags d-none"
   };
-  function _sfc_render$6(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$9(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_SpaceImage = vue$1.resolveComponent("SpaceImage");
     return vue$1.openBlock(), vue$1.createElementBlock("a", vue$1.mergeProps({
       href: $props.space.url,
@@ -1147,7 +815,7 @@
       "data-space-chooser-item": "",
       "data-space-guid": $props.space.guid
     }, $options.relationAttribute), [
-      vue$1.createElementVNode("div", _hoisted_2$2, [
+      vue$1.createElementVNode("div", _hoisted_2$4, [
         vue$1.createVNode(
           _component_SpaceImage,
           vue$1.mergeProps($props.space, {
@@ -1159,10 +827,10 @@
           /* FULL_PROPS */
         )
       ]),
-      vue$1.createElementVNode("div", _hoisted_3$2, [
+      vue$1.createElementVNode("div", _hoisted_3$3, [
         vue$1.createElementVNode(
           "strong",
-          _hoisted_4$1,
+          _hoisted_4$2,
           vue$1.toDisplayString($props.space.name),
           1
           /* TEXT */
@@ -1173,10 +841,10 @@
           class: vue$1.normalizeClass(["fa badge-space float-end type tt", $options.badge.icon]),
           title: $options.badge.title,
           "aria-hidden": "true"
-        }, null, 10, _hoisted_5$1)) : vue$1.createCommentVNode("v-if", true),
+        }, null, 10, _hoisted_5$2)) : vue$1.createCommentVNode("v-if", true),
         $options.badge ? (vue$1.openBlock(), vue$1.createElementBlock(
           "span",
-          _hoisted_6$1,
+          _hoisted_6$2,
           vue$1.toDisplayString($options.badge.title),
           1
           /* TEXT */
@@ -1187,10 +855,10 @@
           class: "badge badge-space messageCount float-end tt",
           title: $options.newItemsTitle,
           "aria-hidden": "true"
-        }, vue$1.toDisplayString($props.newItems), 9, _hoisted_7$1)) : vue$1.createCommentVNode("v-if", true),
+        }, vue$1.toDisplayString($props.newItems), 9, _hoisted_7$2)) : vue$1.createCommentVNode("v-if", true),
         $props.newItems > 0 ? (vue$1.openBlock(), vue$1.createElementBlock(
           "span",
-          _hoisted_8$1,
+          _hoisted_8$2,
           vue$1.toDisplayString($options.newItemsTitle),
           1
           /* TEXT */
@@ -1204,12 +872,12 @@
         )),
         vue$1.createElementVNode(
           "p",
-          _hoisted_9$1,
+          _hoisted_9$2,
           vue$1.toDisplayString($options.shortDescription),
           1
           /* TEXT */
         ),
-        $props.space.tags && $props.space.tags.length ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_10$1, [
+        $props.space.tags && $props.space.tags.length ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_10$2, [
           (vue$1.openBlock(true), vue$1.createElementBlock(
             vue$1.Fragment,
             null,
@@ -1230,9 +898,9 @@
           ))
         ])) : vue$1.createCommentVNode("v-if", true)
       ])
-    ], 16, _hoisted_1$3);
+    ], 16, _hoisted_1$6);
   }
-  const SpaceChooserItem = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6]]);
+  const SpaceChooserItem = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["render", _sfc_render$9]]);
   const LIVE_NEW_CONTENT = "humhub:modules:content:live:NewContent";
   const RELATION_EVENTS = [
     "space:follow-changed",
@@ -1242,7 +910,7 @@
   ];
   const SEARCH_DEBOUNCE_MS = 300;
   const MIN_KEYWORD_LENGTH = 2;
-  const _sfc_main$5 = {
+  const _sfc_main$8 = {
     components: { SpaceChooserItem },
     i18nCategories: ["SpaceModule.chooser", "base"],
     props: {
@@ -1498,52 +1166,52 @@
       }
     }
   };
-  const _hoisted_1$2 = { ref: "root" };
-  const _hoisted_2$1 = ["placeholder", "title", "aria-label"];
-  const _hoisted_3$1 = {
+  const _hoisted_1$5 = { ref: "root" };
+  const _hoisted_2$3 = ["placeholder", "title", "aria-label"];
+  const _hoisted_3$2 = {
     key: 0,
     id: "space-directory-link",
     class: "input-group-text"
   };
-  const _hoisted_4 = ["href", "title", "aria-label", "innerHTML"];
-  const _hoisted_5 = ["innerHTML"];
-  const _hoisted_6 = {
+  const _hoisted_4$1 = ["href", "title", "aria-label", "innerHTML"];
+  const _hoisted_5$1 = ["innerHTML"];
+  const _hoisted_6$1 = {
     id: "space-menu-spaces",
     ref: "list",
     class: "hh-list"
   };
-  const _hoisted_7 = {
+  const _hoisted_7$1 = {
     key: 0,
     class: "text-center p-2"
   };
-  const _hoisted_8 = {
+  const _hoisted_8$1 = {
     class: "visually-hidden",
     role: "status"
   };
-  const _hoisted_9 = {
+  const _hoisted_9$1 = {
     key: 1,
     class: "dropdown-item disabled"
   };
-  const _hoisted_10 = {
+  const _hoisted_10$1 = {
     key: 2,
     class: "dropdown-item disabled"
   };
-  const _hoisted_11 = {
+  const _hoisted_11$1 = {
     key: 3,
     ref: "sentinel",
     class: "stream-end"
   };
-  const _hoisted_12 = {
+  const _hoisted_12$1 = {
     key: 0,
     class: "dropdown-footer"
   };
-  const _hoisted_13 = ["data-action-url"];
-  function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
+  const _hoisted_13$1 = ["data-action-url"];
+  function _sfc_render$8(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_SpaceChooserItem = vue$1.resolveComponent("SpaceChooserItem");
     const _directive_additions = vue$1.resolveDirective("additions");
     return vue$1.openBlock(), vue$1.createElementBlock(
       "div",
-      _hoisted_1$2,
+      _hoisted_1$5,
       [
         vue$1.createElementVNode(
           "form",
@@ -1575,17 +1243,17 @@
                     _cache[3] || (_cache[3] = vue$1.withKeys(vue$1.withModifiers((...args) => $options.open && $options.open(...args), ["prevent"]), ["enter"])),
                     _cache[4] || (_cache[4] = vue$1.withKeys(vue$1.withModifiers((...args) => $options.reset && $options.reset(...args), ["prevent"]), ["esc"]))
                   ]
-                }, null, 40, _hoisted_2$1), [
+                }, null, 40, _hoisted_2$3), [
                   [vue$1.vModelText, $data.keyword]
                 ]),
-                $props.directoryUrl ? (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_3$1, [
+                $props.directoryUrl ? (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_3$2, [
                   vue$1.createCommentVNode(" eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock "),
                   vue$1.createElementVNode("a", {
                     href: $props.directoryUrl,
                     title: $props.directoryLabel,
                     "aria-label": $props.directoryLabel,
                     innerHTML: $props.directoryIconHtml
-                  }, null, 8, _hoisted_4)
+                  }, null, 8, _hoisted_4$1)
                 ])) : vue$1.createCommentVNode("v-if", true),
                 vue$1.createCommentVNode(" eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock "),
                 vue$1.withDirectives(vue$1.createElementVNode("div", {
@@ -1593,7 +1261,7 @@
                   class: "search-reset",
                   onClick: _cache[5] || (_cache[5] = (...args) => $options.reset && $options.reset(...args)),
                   innerHTML: $props.resetIconHtml
-                }, null, 8, _hoisted_5), [
+                }, null, 8, _hoisted_5$1), [
                   [vue$1.vShow, $data.keyword]
                 ])
               ],
@@ -1611,7 +1279,7 @@
           -1
           /* CACHED */
         )),
-        vue$1.withDirectives((vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_6, [
+        vue$1.withDirectives((vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_6$1, [
           (vue$1.openBlock(true), vue$1.createElementBlock(
             vue$1.Fragment,
             null,
@@ -1627,7 +1295,7 @@
             128
             /* KEYED_FRAGMENT */
           )),
-          $data.loading ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_7, [
+          $data.loading ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_7$1, [
             _cache[7] || (_cache[7] = vue$1.createElementVNode(
               "span",
               {
@@ -1640,7 +1308,7 @@
             )),
             vue$1.createElementVNode(
               "span",
-              _hoisted_8,
+              _hoisted_8$1,
               vue$1.toDisplayString($options.loadingLabel),
               1
               /* TEXT */
@@ -1648,20 +1316,20 @@
           ])) : vue$1.createCommentVNode("v-if", true),
           $options.tooShort ? (vue$1.openBlock(), vue$1.createElementBlock(
             "div",
-            _hoisted_9,
+            _hoisted_9$1,
             vue$1.toDisplayString($options.minKeywordLabel),
             1
             /* TEXT */
           )) : !$data.loading && !$data.spaces.length ? (vue$1.openBlock(), vue$1.createElementBlock(
             "div",
-            _hoisted_10,
+            _hoisted_10$1,
             vue$1.toDisplayString($options.emptyLabel),
             1
             /* TEXT */
           )) : vue$1.createCommentVNode("v-if", true),
           $options.hasMore && !$data.loading ? (vue$1.openBlock(), vue$1.createElementBlock(
             "div",
-            _hoisted_11,
+            _hoisted_11$1,
             null,
             512
             /* NEED_PATCH */
@@ -1669,23 +1337,23 @@
         ])), [
           [_directive_additions]
         ]),
-        $props.createSpaceUrl ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_12, [
+        $props.createSpaceUrl ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_12$1, [
           vue$1.createElementVNode("a", {
             href: "#",
             class: "btn btn-accent col-lg-12",
             "data-action-click": "ui.modal.load",
             "data-action-url": $props.createSpaceUrl
-          }, vue$1.toDisplayString($options.createLabel), 9, _hoisted_13)
+          }, vue$1.toDisplayString($options.createLabel), 9, _hoisted_13$1)
         ])) : vue$1.createCommentVNode("v-if", true)
       ],
       512
       /* NEED_PATCH */
     );
   }
-  const __vite_glob_0_4 = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["render", _sfc_render$5]]);
+  const __vite_glob_0_2 = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["render", _sfc_render$8]]);
   const SPACE_CHANGED = "humhub:space:changed";
   const READY = "humhub:ready";
-  const _sfc_main$4 = {
+  const _sfc_main$7 = {
     props: {
       // Rendered image of the space currently shown, empty outside a space.
       initialImageHtml: { type: String, default: "" },
@@ -1723,13 +1391,13 @@
       }
     }
   };
-  const _hoisted_1$1 = ["innerHTML"];
-  const _hoisted_2 = {
+  const _hoisted_1$4 = ["data-bs-title", "innerHTML"];
+  const _hoisted_2$2 = {
     key: 1,
     class: "no-space"
   };
-  const _hoisted_3 = ["innerHTML"];
-  function _sfc_render$4(_ctx, _cache, $props, $setup, $data, $options) {
+  const _hoisted_3$1 = ["innerHTML"];
+  function _sfc_render$7(_ctx, _cache, $props, $setup, $data, $options) {
     return vue$1.openBlock(), vue$1.createElementBlock(
       vue$1.Fragment,
       null,
@@ -1737,11 +1405,12 @@
         vue$1.createCommentVNode(" eslint-disable-next-line vue/no-v-html -- server-rendered image or icon, see docblock "),
         $data.imageHtml ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
           key: 0,
-          class: "current-space",
+          class: "current-space tt",
+          "data-bs-title": $props.noSpaceLabel,
           innerHTML: $data.imageHtml
-        }, null, 8, _hoisted_1$1)) : (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_2, [
+        }, null, 8, _hoisted_1$4)) : (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_2$2, [
           vue$1.createCommentVNode(" eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock "),
-          vue$1.createElementVNode("span", { innerHTML: $props.noSpaceIconHtml }, null, 8, _hoisted_3),
+          vue$1.createElementVNode("span", { innerHTML: $props.noSpaceIconHtml }, null, 8, _hoisted_3$1),
           _cache[0] || (_cache[0] = vue$1.createElementVNode(
             "br",
             null,
@@ -1760,11 +1429,108 @@
       /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */
     );
   }
-  const __vite_glob_0_5 = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["render", _sfc_render$4]]);
-  const _sfc_main$3 = {
+  const __vite_glob_0_3 = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["render", _sfc_render$7]]);
+  const _sfc_main$6 = {
+    props: {
+      // Serialized space shape (SpaceSerializer::short()).
+      id: { type: [Number, String], default: null },
+      name: { type: String, default: "" },
+      url: { type: String, default: null },
+      color: { type: String, default: null },
+      imageUrl: { type: String, default: null },
+      contentContainerId: { type: [Number, String], default: null },
+      // Display options.
+      width: { type: Number, default: 50 },
+      height: { type: Number, default: null },
+      link: { type: Boolean, default: false },
+      acronymCount: { type: Number, default: 2 }
+    },
+    computed: {
+      hasImage() {
+        return !!this.imageUrl;
+      },
+      resolvedHeight() {
+        return this.height === null ? this.width : this.height;
+      },
+      sizeStyle() {
+        return {
+          width: `var(--hh-content-container-image-width, ${this.width}px)`,
+          height: `var(--hh-content-container-image-height, ${this.resolvedHeight}px)`
+        };
+      },
+      acronymStyle() {
+        return {
+          ...this.sizeStyle,
+          // Same fallback the widget uses when a space has no colour of its own.
+          backgroundColor: this.color || "var(--hh-space-acronym-bg, var(--bs-border-color))",
+          // White or black, whichever is readable on the colour, as the widget (WCAG 1.4.3)
+          color: this.color ? vue.colorContrast(this.color) || "var(--bs-white)" : "var(--bs-body-color)",
+          borderRadius: this.borderRadius + "px"
+        };
+      },
+      // Mirrors Image::getDynamicStyles()'s width buckets.
+      borderRadius() {
+        if (this.width < 35) {
+          return 2;
+        }
+        if (this.width < 140 && this.width > 40) {
+          return 3;
+        }
+        return 4;
+      },
+      acronymIdClass() {
+        return this.id === null ? null : "space-profile-acronym-" + this.id;
+      },
+      imageIdClass() {
+        return this.id === null ? null : "space-profile-image-" + this.id;
+      },
+      acronym() {
+        const words = String(this.name || "").replace(/[^\p{L}\d\s]+/gu, "").split(/\s+/).filter((word) => word.length > 0);
+        return words.map((word) => word.slice(0, 1)).join("").toUpperCase().slice(0, this.acronymCount);
+      }
+    }
+  };
+  const _hoisted_1$3 = ["data-contentcontainer-id"];
+  const _hoisted_2$1 = ["src", "alt", "data-contentcontainer-id"];
+  function _sfc_render$6(_ctx, _cache, $props, $setup, $data, $options) {
+    return vue$1.openBlock(), vue$1.createBlock(vue$1.resolveDynamicComponent($props.link ? "a" : "span"), {
+      href: $props.link ? $props.url : void 0,
+      "aria-label": $props.link ? $props.name : void 0
+    }, {
+      default: vue$1.withCtx(() => [
+        vue$1.createCommentVNode(" The initials are decoration: the link is named by the space, as in `Image` "),
+        vue$1.createElementVNode("div", {
+          class: vue$1.normalizeClass(["space-acronym d-inline-flex justify-content-center align-items-center", [$options.acronymIdClass, { "d-none-space-image": $options.hasImage }]]),
+          style: vue$1.normalizeStyle($options.acronymStyle),
+          "data-contentcontainer-id": $props.contentContainerId,
+          "aria-hidden": "true"
+        }, [
+          vue$1.createElementVNode(
+            "span",
+            null,
+            vue$1.toDisplayString($options.acronym),
+            1
+            /* TEXT */
+          )
+        ], 14, _hoisted_1$3),
+        $options.hasImage ? (vue$1.openBlock(), vue$1.createElementBlock("img", {
+          key: 0,
+          class: vue$1.normalizeClass(["rounded profile-user-photo", $options.imageIdClass]),
+          style: vue$1.normalizeStyle($options.sizeStyle),
+          src: $props.imageUrl,
+          alt: $props.name,
+          "data-contentcontainer-id": $props.contentContainerId
+        }, null, 14, _hoisted_2$1)) : vue$1.createCommentVNode("v-if", true)
+      ]),
+      _: 1
+      /* STABLE */
+    }, 8, ["href", "aria-label"]);
+  }
+  const __vite_glob_0_5 = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6]]);
+  const _sfc_main$5 = {
     name: "SpaceFilterControl",
     // `PickerFilterControl` is a core component, resolved through the global registry.
-    components: { SpaceImage: __vite_glob_0_7 },
+    components: { SpaceImage: __vite_glob_0_5 },
     props: {
       filter: { type: Object, required: true },
       modelValue: { type: [String, Number, Array], default: "" },
@@ -1803,7 +1569,7 @@
       }
     }
   };
-  function _sfc_render$3(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_SpaceImage = vue$1.resolveComponent("SpaceImage");
     const _component_PickerFilterControl = vue$1.resolveComponent("PickerFilterControl");
     return vue$1.openBlock(), vue$1.createBlock(_component_PickerFilterControl, {
@@ -1845,15 +1611,382 @@
       /* STABLE */
     }, 8, ["filter", "model-value", "input-id", "multiple", "search", "resolve", "item-label"]);
   }
-  const __vite_glob_0_6 = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
+  const __vite_glob_0_4 = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["render", _sfc_render$5]]);
+  const MAX_TAGS = 5;
+  const _sfc_main$4 = {
+    name: "SpaceCard",
+    i18nCategories: ["SpaceModule.base"],
+    // `ExtensionSlot` is a core component (CoreVueAsset), the actions are registered into their
+    // slot by `vue/index.js` — all resolved through the global registry.
+    components: { SpaceImage: __vite_glob_0_5 },
+    props: {
+      space: { type: Object, required: true },
+      state: { type: Object, default: void 0 },
+      buttons: { type: Object, default: () => ({}) },
+      icons: { type: Object, default: () => ({}) }
+    },
+    emits: ["filter-tag", "follow-change"],
+    computed: {
+      loaded() {
+        return this.state !== void 0 && this.state !== null;
+      },
+      followerCount() {
+        return this.loaded && this.state.followerCount !== void 0 ? this.state.followerCount : this.space.followerCount;
+      },
+      memberCount() {
+        return this.loaded && this.state.memberCount !== void 0 ? this.state.memberCount : this.space.memberCount;
+      },
+      showFollowers() {
+        return this.followerCount !== null && this.followerCount !== void 0 && (!this.loaded || this.state.canViewFollowers !== false);
+      },
+      showMembers() {
+        return this.memberCount !== null && this.memberCount !== void 0;
+      },
+      canOpenFollowers() {
+        return this.loaded && !!this.state.canViewFollowers;
+      },
+      canOpenMembers() {
+        return this.loaded && !!this.state.canViewMembers;
+      },
+      actionContext() {
+        return {
+          space: this.space,
+          state: this.state,
+          buttons: this.buttons,
+          icons: this.icons,
+          followerCount: this.followerCount ?? null,
+          onFollowChange: (payload) => this.$emit("follow-change", payload)
+        };
+      },
+      tags() {
+        return (this.space.tags || []).map((tag) => String(tag).trim()).filter((tag) => tag !== "").slice(0, MAX_TAGS);
+      },
+      coverStyle() {
+        return this.space.bannerUrl ? { backgroundImage: `url(${JSON.stringify(this.space.bannerUrl)})` } : {};
+      },
+      followersLabel() {
+        return vue.i18n.t("SpaceModule.base", "{count} Followers", { count: this.followerCount });
+      },
+      membersLabel() {
+        return vue.i18n.t("SpaceModule.base", "{count} Members", { count: this.memberCount });
+      },
+      labels() {
+        return {
+          archived: vue.i18n.t("SpaceModule.base", "Archived")
+        };
+      }
+    },
+    methods: {
+      filterByLabel(tag) {
+        return vue.i18n.t("SpaceModule.base", "Filter by {tag}", { tag });
+      },
+      openFollowers() {
+        vue.modal.load(vue.url("space/space/follower-list", { cguid: this.space.guid }));
+      },
+      openMembers() {
+        vue.modal.load(vue.url("space/membership/members-list", { cguid: this.space.guid }));
+      }
+    }
+  };
+  const _hoisted_1$2 = {
+    key: 0,
+    class: "badge rounded-pill entity-card-pill"
+  };
+  const _hoisted_2 = ["title", "aria-label"];
+  const _hoisted_3 = ["title"];
+  const _hoisted_4 = { "aria-hidden": "true" };
+  const _hoisted_5 = { class: "visually-hidden" };
+  const _hoisted_6 = ["title", "aria-label"];
+  const _hoisted_7 = ["title"];
+  const _hoisted_8 = { "aria-hidden": "true" };
+  const _hoisted_9 = { class: "visually-hidden" };
+  const _hoisted_10 = { class: "entity-card-header" };
+  const _hoisted_11 = ["href"];
+  const _hoisted_12 = { class: "entity-card-body" };
+  const _hoisted_13 = {
+    key: 0,
+    class: "entity-card-text"
+  };
+  const _hoisted_14 = {
+    key: 1,
+    class: "space-card-archived"
+  };
+  const _hoisted_15 = {
+    key: 0,
+    class: "entity-card-tags"
+  };
+  const _hoisted_16 = ["title", "aria-label", "onClick"];
+  const _hoisted_17 = {
+    key: 1,
+    class: "entity-card-footer"
+  };
+  function _sfc_render$4(_ctx, _cache, $props, $setup, $data, $options) {
+    const _component_SpaceImage = vue$1.resolveComponent("SpaceImage");
+    const _component_ExtensionSlot = vue$1.resolveComponent("ExtensionSlot");
+    return vue$1.openBlock(), vue$1.createElementBlock(
+      "article",
+      {
+        class: vue$1.normalizeClass(["card entity-card space-card", { "is-archived": $props.space.archived }])
+      },
+      [
+        vue$1.createElementVNode(
+          "div",
+          {
+            class: "entity-card-cover",
+            style: vue$1.normalizeStyle($options.coverStyle)
+          },
+          [
+            vue$1.createVNode(_component_SpaceImage, {
+              class: "entity-card-avatar",
+              id: $props.space.id,
+              name: $props.space.name,
+              url: $props.space.url,
+              color: $props.space.color,
+              "image-url": $props.space.imageUrl,
+              "content-container-id": $props.space.contentContainerId,
+              width: 80,
+              link: "",
+              "aria-hidden": "true",
+              tabindex: "-1"
+            }, null, 8, ["id", "name", "url", "color", "image-url", "content-container-id"]),
+            $options.showFollowers || $options.showMembers ? (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_1$2, [
+              $options.showFollowers ? (vue$1.openBlock(), vue$1.createElementBlock(
+                vue$1.Fragment,
+                { key: 0 },
+                [
+                  $options.canOpenFollowers ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
+                    key: 0,
+                    type: "button",
+                    class: "entity-card-stat entity-card-stat-followers",
+                    title: $options.followersLabel,
+                    "aria-label": $options.followersLabel,
+                    onClick: _cache[0] || (_cache[0] = (...args) => $options.openFollowers && $options.openFollowers(...args))
+                  }, [
+                    _cache[2] || (_cache[2] = vue$1.createElementVNode(
+                      "i",
+                      {
+                        class: "ti ti-user-check",
+                        "aria-hidden": "true"
+                      },
+                      null,
+                      -1
+                      /* CACHED */
+                    )),
+                    vue$1.createElementVNode(
+                      "span",
+                      null,
+                      vue$1.toDisplayString($options.followerCount),
+                      1
+                      /* TEXT */
+                    )
+                  ], 8, _hoisted_2)) : (vue$1.openBlock(), vue$1.createElementBlock("span", {
+                    key: 1,
+                    class: "entity-card-stat entity-card-stat-followers",
+                    title: $options.followersLabel
+                  }, [
+                    _cache[3] || (_cache[3] = vue$1.createElementVNode(
+                      "i",
+                      {
+                        class: "ti ti-user-check",
+                        "aria-hidden": "true"
+                      },
+                      null,
+                      -1
+                      /* CACHED */
+                    )),
+                    vue$1.createElementVNode(
+                      "span",
+                      _hoisted_4,
+                      vue$1.toDisplayString($options.followerCount),
+                      1
+                      /* TEXT */
+                    ),
+                    vue$1.createElementVNode(
+                      "span",
+                      _hoisted_5,
+                      vue$1.toDisplayString($options.followersLabel),
+                      1
+                      /* TEXT */
+                    )
+                  ], 8, _hoisted_3))
+                ],
+                64
+                /* STABLE_FRAGMENT */
+              )) : vue$1.createCommentVNode("v-if", true),
+              $options.showMembers ? (vue$1.openBlock(), vue$1.createElementBlock(
+                vue$1.Fragment,
+                { key: 1 },
+                [
+                  $options.canOpenMembers ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
+                    key: 0,
+                    type: "button",
+                    class: "entity-card-stat entity-card-stat-members",
+                    title: $options.membersLabel,
+                    "aria-label": $options.membersLabel,
+                    onClick: _cache[1] || (_cache[1] = (...args) => $options.openMembers && $options.openMembers(...args))
+                  }, [
+                    _cache[4] || (_cache[4] = vue$1.createElementVNode(
+                      "i",
+                      {
+                        class: "ti ti-users-group",
+                        "aria-hidden": "true"
+                      },
+                      null,
+                      -1
+                      /* CACHED */
+                    )),
+                    vue$1.createElementVNode(
+                      "span",
+                      null,
+                      vue$1.toDisplayString($options.memberCount),
+                      1
+                      /* TEXT */
+                    )
+                  ], 8, _hoisted_6)) : (vue$1.openBlock(), vue$1.createElementBlock("span", {
+                    key: 1,
+                    class: "entity-card-stat entity-card-stat-members",
+                    title: $options.membersLabel
+                  }, [
+                    _cache[5] || (_cache[5] = vue$1.createElementVNode(
+                      "i",
+                      {
+                        class: "ti ti-users-group",
+                        "aria-hidden": "true"
+                      },
+                      null,
+                      -1
+                      /* CACHED */
+                    )),
+                    vue$1.createElementVNode(
+                      "span",
+                      _hoisted_8,
+                      vue$1.toDisplayString($options.memberCount),
+                      1
+                      /* TEXT */
+                    ),
+                    vue$1.createElementVNode(
+                      "span",
+                      _hoisted_9,
+                      vue$1.toDisplayString($options.membersLabel),
+                      1
+                      /* TEXT */
+                    )
+                  ], 8, _hoisted_7))
+                ],
+                64
+                /* STABLE_FRAGMENT */
+              )) : vue$1.createCommentVNode("v-if", true)
+            ])) : vue$1.createCommentVNode("v-if", true)
+          ],
+          4
+          /* STYLE */
+        ),
+        vue$1.createElementVNode("div", _hoisted_10, [
+          vue$1.createElementVNode("a", {
+            class: "entity-card-title",
+            href: $props.space.url
+          }, vue$1.toDisplayString($props.space.name), 9, _hoisted_11),
+          vue$1.createVNode(_component_ExtensionSlot, {
+            name: "space.card-subtitle",
+            context: { space: $props.space }
+          }, null, 8, ["context"])
+        ]),
+        vue$1.createElementVNode("div", _hoisted_12, [
+          $props.space.description ? (vue$1.openBlock(), vue$1.createElementBlock(
+            "p",
+            _hoisted_13,
+            vue$1.toDisplayString($props.space.description),
+            1
+            /* TEXT */
+          )) : vue$1.createCommentVNode("v-if", true),
+          $props.space.archived ? (vue$1.openBlock(), vue$1.createElementBlock("p", _hoisted_14, [
+            _cache[6] || (_cache[6] = vue$1.createElementVNode(
+              "i",
+              {
+                class: "ti ti-archive",
+                "aria-hidden": "true"
+              },
+              null,
+              -1
+              /* CACHED */
+            )),
+            vue$1.createElementVNode(
+              "span",
+              null,
+              vue$1.toDisplayString($options.labels.archived),
+              1
+              /* TEXT */
+            )
+          ])) : vue$1.createCommentVNode("v-if", true)
+        ]),
+        $options.tags.length ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_15, [
+          (vue$1.openBlock(true), vue$1.createElementBlock(
+            vue$1.Fragment,
+            null,
+            vue$1.renderList($options.tags, (tag) => {
+              return vue$1.openBlock(), vue$1.createElementBlock("button", {
+                key: tag,
+                type: "button",
+                class: "badge entity-card-tag",
+                title: $options.filterByLabel(tag),
+                "aria-label": $options.filterByLabel(tag),
+                onClick: ($event) => _ctx.$emit("filter-tag", tag)
+              }, vue$1.toDisplayString(tag), 9, _hoisted_16);
+            }),
+            128
+            /* KEYED_FRAGMENT */
+          ))
+        ])) : vue$1.createCommentVNode("v-if", true),
+        $props.state !== null ? (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_17, [
+          $props.state === void 0 ? (vue$1.openBlock(), vue$1.createElementBlock(
+            "button",
+            {
+              key: 0,
+              type: "button",
+              class: vue$1.normalizeClass(["entity-card-action entity-card-placeholder", $props.buttons.placeholderClass]),
+              disabled: "",
+              "aria-hidden": "true",
+              tabindex: "-1"
+            },
+            " ",
+            2
+            /* CLASS */
+          )) : (vue$1.openBlock(), vue$1.createBlock(_component_ExtensionSlot, {
+            key: 1,
+            name: "space.card-actions",
+            context: $options.actionContext
+          }, null, 8, ["context"]))
+        ])) : vue$1.createCommentVNode("v-if", true)
+      ],
+      2
+      /* CLASS */
+    );
+  }
+  const SpaceCard = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["render", _sfc_render$4]]);
+  const _sfc_main$3 = {
+    name: "SpaceCardSkeleton"
+  };
+  const _hoisted_1$1 = {
+    class: "card entity-card entity-card-skeleton space-card-skeleton placeholder-glow",
+    "aria-hidden": "true"
+  };
+  function _sfc_render$3(_ctx, _cache, $props, $setup, $data, $options) {
+    return vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_1$1, [..._cache[0] || (_cache[0] = [
+      vue$1.createStaticVNode('<div class="entity-card-cover"><span class="placeholder entity-card-skeleton-avatar"></span></div><div class="entity-card-header"><span class="placeholder entity-card-skeleton-title"></span></div><div class="entity-card-body"><span class="placeholder entity-card-skeleton-line"></span><span class="placeholder entity-card-skeleton-line"></span><span class="placeholder entity-card-skeleton-line entity-card-skeleton-line-short"></span></div><div class="entity-card-tags"><span class="placeholder entity-card-skeleton-tag"></span><span class="placeholder entity-card-skeleton-tag"></span><span class="placeholder entity-card-skeleton-tag"></span></div><div class="entity-card-footer"><span class="placeholder entity-card-skeleton-action"></span></div>', 5)
+    ])]);
+  }
+  const SpaceCardSkeleton = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
+  const MEMBERSHIP_CHANGED = "space:membership-changed";
   const _sfc_main$2 = {
     name: "SpacesBrowser",
     i18nCategories: ["SpaceModule.base", "base"],
     // `EntityBrowser` is a core component, resolved through the global registry (CoreVueAsset).
-    components: { SpaceCard: __vite_glob_0_2, SpaceCardSkeleton: __vite_glob_0_3 },
+    components: { SpaceCard, SpaceCardSkeleton },
     props: {
       filters: { type: Array, default: () => [] },
-      actions: { type: Array, default: () => [] }
+      actions: { type: Array, default: () => [] },
+      buttons: { type: Object, default: () => ({}) },
+      icons: { type: Object, default: () => ({}) }
     },
     computed: {
       listUrl() {
@@ -1865,9 +1998,48 @@
         };
       }
     },
+    mounted() {
+      vue.events.on(MEMBERSHIP_CHANGED, this.onMembershipChanged);
+    },
+    beforeUnmount() {
+      vue.events.off(MEMBERSHIP_CHANGED, this.onMembershipChanged);
+    },
     methods: {
+      itemStates(ids) {
+        return fetchStates(ids);
+      },
       filterByTag(tag) {
         this.$refs.directory.setFilter("q", tag);
+      },
+      onFollowChange(payload) {
+        if (!payload) {
+          return;
+        }
+        const directory = this.$refs.directory;
+        directory.replaceState(payload.spaceId, {
+          isFollowing: payload.isFollowing,
+          followerCount: payload.followerCount,
+          canFollow: payload.canFollow
+        });
+        const item = directory.items.find((candidate) => candidate.id === payload.spaceId);
+        if (item && item.followerCount !== payload.followerCount) {
+          directory.replaceItem(item.id, { ...item, followerCount: payload.followerCount });
+        }
+      },
+      onMembershipChanged(event, payload) {
+        const directory = this.$refs.directory;
+        if (!payload || !directory || !directory.items.some((item) => item.id === payload.spaceId)) {
+          return;
+        }
+        fetchStates([payload.spaceId]).then((states) => {
+          var _a;
+          const state = states[payload.spaceId];
+          if (state) {
+            (_a = this.$refs.directory) == null ? void 0 : _a.replaceState(payload.spaceId, state);
+          }
+        }).catch((response) => {
+          vue.log.error(response);
+        });
       }
     }
   };
@@ -1883,24 +2055,29 @@
         title: $options.labels.title,
         filters: $props.filters,
         actions: $props.actions,
+        "item-states": $options.itemStates,
         "page-size": 24,
         "id-prefix": "space-filter"
       }, {
-        card: vue$1.withCtx(({ item }) => [
+        card: vue$1.withCtx(({ item, state }) => [
           vue$1.createVNode(_component_SpaceCard, {
             space: item,
-            onFilterTag: $options.filterByTag
-          }, null, 8, ["space", "onFilterTag"])
+            state,
+            buttons: $props.buttons,
+            icons: $props.icons,
+            onFilterTag: $options.filterByTag,
+            onFollowChange: $options.onFollowChange
+          }, null, 8, ["space", "state", "buttons", "icons", "onFilterTag", "onFollowChange"])
         ]),
         skeleton: vue$1.withCtx(() => [
           vue$1.createVNode(_component_SpaceCardSkeleton)
         ]),
         _: 1
         /* STABLE */
-      }, 8, ["url", "title", "filters", "actions"])
+      }, 8, ["url", "title", "filters", "actions", "item-states"])
     ]);
   }
-  const __vite_glob_0_8 = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2]]);
+  const __vite_glob_0_6 = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2]]);
   const _sfc_main$1 = {
     name: "SpaceCardFollowAction",
     components: { FollowButton: __vite_glob_0_0 },
@@ -1997,7 +2174,7 @@
     width: size,
     link: false
   });
-  Object.entries(/* @__PURE__ */ Object.assign({ "./FollowButton.vue": __vite_glob_0_0, "./MembershipButton.vue": __vite_glob_0_1, "./SpaceCard.vue": __vite_glob_0_2, "./SpaceCardSkeleton.vue": __vite_glob_0_3, "./SpaceChooser.vue": __vite_glob_0_4, "./SpaceChooserToggle.vue": __vite_glob_0_5, "./SpaceFilterControl.vue": __vite_glob_0_6, "./SpaceImage.vue": __vite_glob_0_7, "./SpacesBrowser.vue": __vite_glob_0_8 })).forEach(([path, component]) => {
+  Object.entries(/* @__PURE__ */ Object.assign({ "./FollowButton.vue": __vite_glob_0_0, "./MembershipButton.vue": __vite_glob_0_1, "./SpaceChooser.vue": __vite_glob_0_2, "./SpaceChooserToggle.vue": __vite_glob_0_3, "./SpaceFilterControl.vue": __vite_glob_0_4, "./SpaceImage.vue": __vite_glob_0_5, "./SpacesBrowser.vue": __vite_glob_0_6 })).forEach(([path, component]) => {
     vue.register(path.slice("./".length, -".vue".length), component);
   });
   vue.register("SpaceCardMembershipAction", SpaceCardMembershipAction);

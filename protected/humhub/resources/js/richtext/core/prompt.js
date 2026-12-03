@@ -5,6 +5,11 @@ let count = 0;
 /**
  * A modal dialog (WCAG 4.1.2, 2.4.3): named by its title, its fields by their labels; the focus stays in it, Escape
  * closes it and the focus returns to where it came from. `options.translate` translates the labels and the buttons.
+ * It looks like the other dialogs and forms of HumHub (`UiModal`, `HumHubForm`): Bootstrap's modal with header,
+ * body and footer above a backdrop, the fields as a form's (`form-label`, `form-select`, a checkbox before its label).
+ *
+ * `options.actions` (or `setActions()`, for actions that come later): further buttons `{label, icon, run}` below the
+ * fields, e.g. the edit handlers of a file. One applies the dialog like OK, closes it and then runs.
  */
 class Promt {
     constructor(options) {
@@ -20,34 +25,33 @@ class Promt {
 
     render() {
         $('.ProseMirror-prompt').remove();
-        this.$wrapper = $('<div>').addClass(prefix).attr({role: 'dialog', 'aria-modal': 'true'}).appendTo($('body'));
+        this.$wrapper = $('<div>').addClass(prefix).appendTo($('body'));
+        $('<div class="modal-backdrop show">').appendTo(this.$wrapper);
+        this.$modal = $('<div class="modal d-block">').attr({role: 'dialog', 'aria-modal': 'true'}).appendTo(this.$wrapper);
         this.buildForm();
         this.initEvents();
         this.initWrapper();
     }
 
     initWrapper() {
-        let box = this.$wrapper[0].getBoundingClientRect();
-        this.$wrapper.css({
-            top: ((window.innerHeight - box.height) / 2) + "px",
-            left: ((window.innerWidth - box.width) / 2) + "px"
-        });
-
         this.$wrapper.find('select:visible, input[type="text"]:visible, textarea:visible, [contenteditable="true"]:visible').first().focus();
     }
 
     buildForm() {
-        this.$form = $('<form>').appendTo(this.$wrapper);
+        this.$form = $('<form class="modal-content">').appendTo($('<div class="modal-dialog">').appendTo(this.$modal));
 
+        const $header = $('<div class="modal-header">').appendTo(this.$form);
         if (this.options.title) {
-            this.$form.append($('<h5>').attr('id', this.id + '-title').html(this.options.title));
-            this.$wrapper.attr('aria-labelledby', this.id + '-title');
+            $header.append($('<h5 class="modal-title">').attr('id', this.id + '-title').html(this.options.title));
+            this.$modal.attr('aria-labelledby', this.id + '-title');
         }
+        $('<button type="button" class="btn-close">').attr('aria-label', this.translate('Close'))
+            .on('click', () => this.close()).appendTo($header);
 
+        this.$body = $('<div class="modal-body">').appendTo(this.$form);
         this.buildFormFields();
-
         this.domFields.forEach(field => {
-            this.$form.append(field);
+            this.$body.append(field);
         });
 
         this.$form.on('submit', (e) => {
@@ -58,6 +62,7 @@ class Promt {
         this.buildButtons();
     }
 
+    // As a field of a form: its label above it, a checkbox's after the box
     buildFormFields() {
         this.domFields = [];
         for (let name in this.options.fields) {
@@ -68,23 +73,56 @@ class Promt {
                 // Not `required`: the browser would check the field itself and only on a click on OK
                 input.setAttribute('aria-required', 'true');
             }
-            let $label = $('<label>').attr('for', input.id).html(this.translate(field.options.label || name) + ':');
-            let $field = $('<div>').append($label).append('<br>').append(input);
+
+            const isCheck = input.type === 'checkbox' || input.type === 'radio';
+            const $label = $('<label>').attr('for', input.id).addClass(isCheck ? 'form-check-label' : 'form-label')
+                .html(this.translate(field.options.label || name));
+            const $field = $('<div class="mb-3">').toggleClass('required', !!field.options.required);
+            if (isCheck) {
+                $field.addClass('form-check').append(input).append($label);
+            } else {
+                $field.append($label).append(input);
+            }
             this.domFields.push($field[0]);
         }
     }
 
+    isOpen() {
+        return document.body.contains(this.$wrapper[0]);
+    }
+
+    setActions(actions) {
+        if (this.$actions) {
+            this.$actions.remove();
+            this.$actions = null;
+        }
+        if (!actions || !actions.length) {
+            return;
+        }
+
+        this.$actions = $('<div>').addClass(prefix + '-actions');
+        actions.forEach((action) => {
+            const $button = $('<button type="button" class="btn btn-light btn-sm">');
+            if (action.icon) {
+                $button.append($('<i aria-hidden="true">').addClass('ti ti-' + action.icon), ' ');
+            }
+            $button.append(document.createTextNode(action.label)).on('click', () => this.submit(action.run));
+            this.$actions.append($button);
+        });
+        this.$body.append(this.$actions);
+    }
+
     buildButtons() {
-        this.$buttons = $('<div>').addClass(prefix + "-buttons");
-        $('<button type="submit" class="btn btn-primary">').addClass(prefix + "-submit").text(this.translate('OK')).appendTo(this.$buttons);
+        this.$buttons = $('<div class="modal-footer">').addClass(prefix + "-buttons");
 
-        this.$buttons.append(document.createTextNode(' '));
-
-        $('<button type="button" class="btn btn-secondary">').addClass(prefix + "-cancel")
+        $('<button type="button" class="btn btn-light">').addClass(prefix + "-cancel")
             .text(this.translate('Cancel')).appendTo(this.$buttons)
             .on('click', () => this.close());
 
+        $('<button type="submit" class="btn btn-primary">').addClass(prefix + "-submit").text(this.translate('OK')).appendTo(this.$buttons);
+
         this.$form.append(this.$buttons);
+        this.setActions(this.options.actions);
     }
 
     close() {
@@ -114,11 +152,15 @@ class Promt {
         }
     }
 
-    submit() {
+    // `then`: what runs once the dialog is applied and closed (an action)
+    submit(then) {
         let params = this.getValues();
         if (params) {
             this.close();
             this.options.callback(params);
+            if (typeof then === 'function') {
+                then();
+            }
         }
     }
 
@@ -180,17 +222,21 @@ class Promt {
                 e.preventDefault();
                 e.stopPropagation();
                 this.close();
-            } else if (e.keyCode === 13 && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+            } else if (e.keyCode === 13 && !(e.ctrlKey || e.metaKey || e.shiftKey) && !$(e.target).is('button')) {
+                // From a field; a focused button (Cancel, an action) does what it says
                 e.preventDefault();
                 this.submit();
             } else if (e.keyCode === 9) {
                 this.trapFocus(e);
             }
-        }).on('mousedown', (e) => {
-            if (!$.contains(this.$wrapper[0], e.target)) {
+        });
+
+        // A click beside the dialog closes it, as a click on the backdrop of a modal does
+        this.$modal.on('mousedown', (e) => {
+            if (e.target === this.$modal[0]) {
                 this.close();
             }
-        })
+        });
     }
 }
 
@@ -269,7 +315,7 @@ export class TextField extends Field {
 export class SelectField extends Field {
     render() {
         let select = document.createElement("select");
-        select.className = 'form-control';
+        select.className = 'form-select';
 
         this.options.options.forEach((o) => {
             let opt = select.appendChild(document.createElement("option"));

@@ -505,31 +505,19 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
         }
     }
 
-    // A small dialog (the link's or the image's)
+    // The dialog of a link, an image, a table, a video or an audio file (`prompt.js`): a modal of HumHub, above the
+    // editor, also in its full screen, and above a modal the editor is in
     .ProseMirror-prompt {
-        background: var(--bs-body-bg);
-        border: 1px solid var(--bs-border-color);
-        border-radius: $border-radius-lg;
-        box-shadow: -.5px 2px 5px rgba(0, 0, 0, .2);
-        padding: $spacer;
         position: fixed;
-        min-width: $modal-sm;
+        inset: 0;
         z-index: 999999;
-
-        // Its title (an `h5` of the editor's library)
-        h5 {
-            @include hh-text-style(title);
-            margin-bottom: $spacer;
-        }
-
-        input {
-            margin-bottom: $spacer * .25;
-        }
     }
 
-    .ProseMirror-prompt-buttons {
-        margin-top: $spacer;
-        text-align: center;
+    // Further actions below the fields, e.g. the edit handlers of a file (the subtitles of a video)
+    .ProseMirror-prompt-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacer * .5;
     }
 
     // The emoji picker (emoji-picker-element) in the colours of the theme

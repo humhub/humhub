@@ -39,6 +39,7 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
             'Text': i18n.t('ContentModule.richtexteditor', 'Text'),
             'OK': i18n.t('ContentModule.richtexteditor', 'OK'),
             'Cancel': i18n.t('base', 'Cancel'),
+            'Close': i18n.t('base', 'Close'),
             'Suggestions': i18n.t('ContentModule.richtexteditor', 'Suggestions'),
             'No results': i18n.t('ContentModule.richtexteditor', 'No results'),
             'Required field': i18n.t('ContentModule.richtexteditor', 'Required field'),
@@ -393,12 +394,30 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
             this.$.attr('data-ui-richtext-rendered', '');
             additions.applyTo(this.$, {filter: ['highlightCode']});
             this.$.find('table').wrap('<div class="table-responsive"></div>');
+            this.addSubtitles();
             this.$.trigger('afterRender');
         }
 
         // See https://github.com/ProseMirror/prosemirror/issues/432
         document.execCommand('enableObjectResizing', false, 'false');
         document.execCommand('enableInlineTableEditing', false, 'false');
+    };
+
+    /**
+     * An uploaded video of the text plays in it, with the subtitles of its file as tracks (WCAG 1.2.2), which its
+     * player offers itself; asked by the guid of the file (`file-guid:`), as the media viewer does (`ui.gallery`).
+     * An audio file gets none: its player shows no subtitles.
+     */
+    RichText.prototype.addSubtitles = function () {
+        const gallery = require('ui.gallery');
+        if (!gallery || typeof gallery.addTracks !== 'function') {
+            return;
+        }
+
+        const api = (humhub.config.get('client', 'apiUrl') || '/api/v2/').replace(/\/+$/, '');
+        this.$.find('video[data-file-guid]').each(function () {
+            gallery.addTracks(this, api + '/file/' + encodeURIComponent(this.getAttribute('data-file-guid')) + '/variants');
+        });
     };
 
     const HumHubMentionProvider = function (options) {

@@ -36,7 +36,7 @@ Don't use it for forms that are submitted; use normal form fields there.
 | Picker | Searchable combobox with suggestions; chips | one or several record ids | User, Space, Topic, Group, Content type |
 | Tags | Toggle chips | several values | Marketplace categories |
 | Checkbox | Single checkbox | boolean | "Only installed" |
-| Date | Date field with calendar | ISO date. Ranges are two fields ("From" / "To"). | Last Sign-In, From Date / To Date |
+| Date range | The label and two date fields, "From" and "To", in a cell of double width | `from..to`, ISO dates, days in the time zone of the user the list is built for (`ListContext`); an open end stays empty (`2026-01-01..`) | Period, Last Sign-In |
 
 Pickers for user, space and topic each come from their module and are registered as their own
 filter type.
@@ -109,7 +109,7 @@ look of [Form Fields](form-fields.md). Class names and SCSS follow [Styling with
 |---|---|
 | `.filter-bar` | The component and the container for the container queries |
 | `.filter-bar-body` | The row of items |
-| `.filter-bar-item` | One cell, with the type as modifier (`.filter-bar-item-text`, `-select`, `-picker`, `-tags`, `-checkbox`); `.filter-bar-item-wide` takes a full row |
+| `.filter-bar-item` | One cell, with the type as modifier (`.filter-bar-item-text`, `-select`, `-picker`, `-tags`, `-checkbox`, `-daterange`); `.filter-bar-item-wide` takes a full row |
 | `.filter-bar-toggle` | The filter button (funnel) when folded, `.filter-bar-toggle-labeled` with a panel; `.is-active` while filters are set |
 | `.filter-bar-count` | The number of set panel filters on the toggle |
 | `.filter-bar-panel` | Extra filters behind a labelled toggle |
@@ -118,6 +118,7 @@ look of [Form Fields](form-fields.md). Class names and SCSS follow [Styling with
 | `.select-menu`, `.picker` | Selects and pickers, see [Select & Pickers](select-pickers.md) |
 | `.filter-tags`, `-label`, `-tag` | Tag filters; a tag is Bootstrap's toggle button (`.btn.btn-light.btn-sm.rounded-pill`, `.active` + `aria-pressed`), pressed in the accent colour |
 | `.filter-check` | Checkbox filters (`.form-check`) |
+| `.filter-date-range`, `-label`, `-fields`, `-input`, `-separator` | Date range filters: a group (`role="group"`, named by the filter's label, shown before the fields) of two `input type="date"` `.form-control`s with visually hidden labels "From" and "To"; its cell (`.filter-bar-item-daterange`) has the room of two. The fields (`.filter-date-range-fields`) stay beside the label while they fit and wrap below it otherwise; in a cell narrower than both (`$filter-date-range-fields-min-width`, at 320px) they stack, without the separator, so a field never gets narrower than its date (`$filter-date-range-input-min-width`) |
 
 - The fields are Bootstrap's **`.form-control`** (search input, the select's button, the picker's
   field), so they look like every other form field. The empty/filled fill from
@@ -146,7 +147,7 @@ filtering.
 
 | Gap | Today | Proposal |
 |---|---|---|
-| No **date** filter type | Not available | Add a `date` type (single date; a range as two definitions or one `daterange`) on top of the upcoming date picker |
+| Single **date** filter | A period only (`daterange`, native date fields) | A `date` type, and the range on the upcoming date picker, once there is one |
 | Row layout | `flex: 1 1 256px`: the number of columns depends on content | Equal cells 4 / 2 / 1 per row via the container widths 1000px / 570px, as in the design |
 | Clear-all threshold | Shown as soon as one filter is set | Keep this (the prototype uses 3, which hides a useful action). See Open questions. |
 | Visible labels mode | Not available | Optional: labels above the fields, for accessibility settings. Placeholders then become generic ("Select"). |

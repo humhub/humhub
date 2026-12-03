@@ -644,6 +644,24 @@ describe('ui.gallery', () => {
                 expect(get).toHaveBeenCalledTimes(2);
             });
 
+            // A video of a rich text is known by its guid (`file-guid:`), see `RichText` of ui.richtext.prosemirror
+            it('adds the tracks to a video of a page, and forgets them by the guid too', async () => {
+                const get = vi.fn(() => Promise.resolve({ results: variants }));
+                globalThis.humhubStubs.client.get = get;
+                html('<video id="inline" data-file-guid="g-3"></video>');
+                const url = '/api/v2/file/g-3/variants';
+
+                gallery.addTracks(byId('inline'), url);
+                await flush();
+                expect(get).toHaveBeenCalledWith(url);
+                expect([...byId('inline').querySelectorAll('track')].map((t) => t.getAttribute('srclang'))).toEqual(['de', 'en']);
+
+                document.dispatchEvent(new CustomEvent('humhub:file:variants-changed', { detail: { fileId: 3, fileGuid: 'g-3' } }));
+                gallery.addTracks(document.createElement('video'), url);
+                await flush();
+                expect(get).toHaveBeenCalledTimes(2);
+            });
+
             it('adds a track per language and defaults the one of the page language', async () => {
                 const get = vi.fn(() => Promise.resolve({ results: variants }));
                 globalThis.humhubStubs.client.get = get;
