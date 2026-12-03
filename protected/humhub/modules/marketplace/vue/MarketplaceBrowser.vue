@@ -50,6 +50,9 @@
                     @filter-type="filterByType"
                 />
             </template>
+            <template #skeleton>
+                <EntityCardSkeleton cover="plain" />
+            </template>
         </EntityBrowser>
 
         <div class="visually-hidden" role="status" aria-live="polite">{{ announcement }}</div>

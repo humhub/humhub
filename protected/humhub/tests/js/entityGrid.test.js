@@ -43,7 +43,7 @@ describe('EntityGrid', () => {
         const skeletons = wrapper.findAll('.entity-card-skeleton');
         expect(skeletons).toHaveLength(3);
         expect(skeletons[0].attributes('aria-hidden')).toBe('true');
-        expect(skeletons[0].find('.entity-card-skeleton-image').exists()).toBe(true);
+        expect(skeletons[0].find('.entity-card-skeleton-avatar').exists()).toBe(true);
         expect(skeletons[0].findAll('.entity-card-skeleton-line')).toHaveLength(2);
         expect(skeletons[0].find('.entity-card-footer .entity-card-skeleton-action').exists()).toBe(true);
         expect(skeletons[0].find('.entity-card-footer .entity-card-skeleton-icon').exists()).toBe(true);

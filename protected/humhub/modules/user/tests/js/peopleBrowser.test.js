@@ -4,8 +4,9 @@ import PeopleBrowser from '../../vue/PeopleBrowser.vue';
 import FriendshipButton from '../../../../modules/friendship/vue/FriendshipButton.vue';
 import EntityBrowser from '../../../../vue/EntityBrowser.vue';
 import ExtensionSlot from '../../../../vue/ExtensionSlot.vue';
-import PeopleCardFollowAction from '../../vue/components/PeopleCardFollowAction.vue';
-import PeopleCardFriendshipAction from '../../../../modules/friendship/vue/components/PeopleCardFriendshipAction.vue';
+import UserCardFollowAction from '../../vue/components/UserCardFollowAction.vue';
+import UserCardFriendshipAction from '../../../../modules/friendship/vue/components/UserCardFriendshipAction.vue';
+import * as userStates from '../../vue/components/userStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
 await import('../../../../resources/js/humhub/humhub.vue.js');
@@ -43,11 +44,14 @@ const userState = (overrides = {}) => ({
     isFollowing: false,
     canFollow: true,
     friendship: { state: 'none', isFollowing: false },
+    followerCount: 1,
+    friendCount: 2,
     ...overrides,
 });
 
 const envelope = (results) => ({ results, total: results.length, page: 1, pageSize: 24, pages: 1 });
 const params = (url) => new URL(url, 'http://localhost').searchParams;
+const cardConfig = () => globalThis.humhub.config.module('user.card');
 const listCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => url.startsWith('/api/v2/user?'));
 const stateCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => url.startsWith('/api/v2/user/states'));
 
@@ -64,6 +68,7 @@ describe('PeopleBrowser', () => {
         window.history.replaceState(null, '', '/people');
         globalThis.humhub.modules.url.config.template = '/index.php?r=__route__';
         globalThis.humhubStubs.event._handlers.clear();
+        userStates.reset();
         globalThis.humhubStubs.modal.confirm = vi.fn(() => Promise.resolve(true));
         users = [userItem(1), userItem(2)];
         states = { 1: userState(), 2: userState({ isSelf: true, canFollow: false, friendship: null }) };
@@ -81,12 +86,20 @@ describe('PeopleBrowser', () => {
     afterEach(() => {
         wrapper?.unmount();
         wrapper = null;
+        Object.keys(cardConfig()).forEach((key) => delete cardConfig()[key]);
     });
 
-    const mountIt = async (props = {}) => {
+    // `config` goes into the page's `user.card` config (`user\Module::getCardConfig()`)
+    const mountIt = async ({ config = {}, ...props } = {}) => {
+        Object.assign(cardConfig(), {
+            buttons: { followClass: 'btn btn-accent', friendClass: 'btn btn-primary', friendGroupClass: 'btn-group' },
+            followEnabled: true,
+            friendshipEnabled: true,
+            ...config,
+        });
         wrapper = mount(PeopleBrowser, {
-            props: { filters, actions, followEnabled: true, friendshipEnabled: true, buttons: { followClass: 'btn btn-accent', friendClass: 'btn btn-primary', friendGroupClass: 'btn-group' }, ...props },
-            global: { components: { EntityBrowser, ExtensionSlot, FriendshipButton, PeopleCardFollowAction, PeopleCardFriendshipAction } },
+            props: { filters, actions, ...props },
+            global: { components: { EntityBrowser, ExtensionSlot, FriendshipButton, UserCardFollowAction, UserCardFriendshipAction } },
             attachTo: document.body,
         });
         await flushPromises();
@@ -103,7 +116,7 @@ describe('PeopleBrowser', () => {
         expect(wrapper.find('.filter-bar-body').exists()).toBe(true);
     });
 
-    it('lists the directory users and loads their states once per page', async () => {
+    it('lists the directory users, whose cards load their states in one request per page', async () => {
         await mountIt();
 
         expect(listCalls()).toHaveLength(1);
@@ -161,7 +174,7 @@ describe('PeopleBrowser', () => {
     });
 
     it('updates the follower count after following', async () => {
-        await mountIt({ friendshipEnabled: false });
+        await mountIt({ config: { friendshipEnabled: false } });
         states[1] = userState({ friendship: null });
 
         const follow = wrapper.find('[data-id="1"] .entity-card-footer button.entity-card-action');
@@ -185,7 +198,7 @@ describe('PeopleBrowser', () => {
         await flushPromises();
 
         expect(wrapper.find('[data-id="1"] .entity-card-stat-friends').text()).toBe('3');
-        expect(wrapper.vm.$refs.directory.states[1].friendship).toEqual({ state: 'friends', isFollowing: true });
+        expect(userStates.get(1).friendship).toEqual({ state: 'friends', isFollowing: true });
         expect(wrapper.find('[data-id="1"] .entity-card-footer').text()).toBe('Friends');
     });
 });

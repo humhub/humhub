@@ -87,7 +87,8 @@
  * follow. After every successful transition the island dispatches
  * `user:friendship-changed` `{userId, state, isFollowing}` on the `events` bridge — the follow
  * button refetches its state when `isFollowing` differs from what it shows — and emits
- * `change` with the same payload (a People card updates its friend count and state from it).
+ * `change` with the same payload (a `UserCard`'s host gets it as `friendship-change`; the
+ * page's user state store follows the bus event).
  *
  * @since 1.20
  */

@@ -27,13 +27,13 @@ import FriendshipButton from '../FriendshipButton.vue';
  * the `FriendshipButton`, fed from the card's state (`state.friendship`) without a request of
  * its own. Rendered while the friendship system is on.
  *
- * Receives the `user.card-actions` context (see the user module's `PeopleCard`) and emits
+ * Receives the `user.card-actions` context (see the user module's `UserCard`) and emits
  * `friendship-change` with the button's `change` payload — the context's `onFriendshipChange`.
  *
  * @since 1.20
  */
 export default {
-    name: 'PeopleCardFriendshipAction',
+    name: 'UserCardFriendshipAction',
     components: { FriendshipButton },
     // The whole context is spread onto the component; what it does not use must not become
     // attributes of the button.

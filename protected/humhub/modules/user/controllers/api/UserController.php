@@ -204,6 +204,8 @@ class UserController extends BaseController
      *   ({@see \humhub\modules\user\widgets\Image}, {@see IsOnlineService}); `null` where the
      *   online status is not shown: while the administrator hides it, for a user who hides their
      *   own, and for the caller themselves
+     * - `followerCount`, `friendCount` — their counts as the list carries them
+     *   ({@see UserSerializer::counts()}), so a card shows the current ones
      *
      * The page is answered with a fixed number of queries, not a number per user.
      *
@@ -248,6 +250,7 @@ class UserController extends BaseController
         $others = array_values(array_filter($users, static fn(User $user) => (int)$user->id !== $me));
         $friendships = $friendshipEnabled ? FriendshipSerializer::states($others, array_keys($following)) : [];
         $online = IsOnlineService::getStatuses($others);
+        $counts = UserSerializer::counts($users);
 
         $results = [];
         foreach ($users as $user) {
@@ -259,6 +262,8 @@ class UserController extends BaseController
                 'canFollow' => !$module->disableFollow && !$isSelf,
                 'friendship' => $friendships[$user->id] ?? null,
                 'isOnline' => $online[$user->id] ?? null,
+                'followerCount' => $counts[$user->id]['followerCount'] ?? null,
+                'friendCount' => $counts[$user->id]['friendCount'] ?? null,
             ];
         }
 

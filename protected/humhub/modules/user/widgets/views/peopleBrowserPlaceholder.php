@@ -12,7 +12,7 @@ use humhub\widgets\PageHeader;
 /**
  * What the People browser shows until its island mounts — the page header with the title
  * and the actions, and the skeleton grid the island renders while its first page loads (the
- * markup of `EntityBrowser.vue`, `PageHeader.vue`, `EntityGrid.vue` and `PeopleCardSkeleton.vue`).
+ * markup of `EntityBrowser.vue`, `PageHeader.vue`, `EntityGrid.vue` and `UserCardSkeleton.vue`).
  *
  * @var PeopleHeaderActions $headerActions
  */

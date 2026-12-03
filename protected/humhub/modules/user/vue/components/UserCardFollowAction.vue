@@ -23,13 +23,13 @@ import UserFollowButton from '../UserFollowButton.vue';
  * ended — but never beside the friendship action: while the friendship system is on, the
  * card offers friendship only.
  *
- * Receives the `user.card-actions` context (see `PeopleCard`) and emits `follow-change` with
+ * Receives the `user.card-actions` context (see `UserCard`) and emits `follow-change` with
  * the button's `change` payload — the context's `onFollowChange`.
  *
  * @since 1.20
  */
 export default {
-    name: 'PeopleCardFollowAction',
+    name: 'UserCardFollowAction',
     components: { UserFollowButton },
     // The whole context is spread onto the component; what it does not use must not become
     // attributes of the button.

@@ -476,34 +476,34 @@
   };
   const _hoisted_14$2 = ["src"];
   const _hoisted_15$2 = { class: "install-dialog-module-text" };
-  const _hoisted_16$2 = { class: "install-dialog-name" };
-  const _hoisted_17$2 = {
+  const _hoisted_16$1 = { class: "install-dialog-name" };
+  const _hoisted_17$1 = {
     key: 0,
     class: "install-dialog-version"
   };
-  const _hoisted_18$2 = { class: "marketplace-dialog-text" };
-  const _hoisted_19$2 = ["aria-label", "aria-valuenow"];
-  const _hoisted_20$2 = {
+  const _hoisted_18$1 = { class: "marketplace-dialog-text" };
+  const _hoisted_19$1 = ["aria-label", "aria-valuenow"];
+  const _hoisted_20$1 = {
     key: 4,
     class: "marketplace-dialog-text"
   };
-  const _hoisted_21$2 = {
+  const _hoisted_21$1 = {
     key: 5,
     class: "marketplace-dialog-text"
   };
-  const _hoisted_22$2 = {
+  const _hoisted_22$1 = {
     key: 6,
     class: "marketplace-dialog-text"
   };
-  const _hoisted_23$2 = { class: "marketplace-alert-text" };
-  const _hoisted_24$2 = ["innerHTML"];
-  const _hoisted_25$2 = {
+  const _hoisted_23$1 = { class: "marketplace-alert-text" };
+  const _hoisted_24$1 = ["innerHTML"];
+  const _hoisted_25$1 = {
     key: 1,
     class: "marketplace-dialog-error",
     role: "alert"
   };
-  const _hoisted_26$2 = ["href"];
-  const _hoisted_27$2 = { class: "visually-hidden" };
+  const _hoisted_26$1 = ["href"];
+  const _hoisted_27$1 = { class: "visually-hidden" };
   const _hoisted_28$1 = ["disabled"];
   const _hoisted_29$1 = ["disabled"];
   const _hoisted_30$1 = {
@@ -782,14 +782,14 @@
               vue$1.createElementVNode("div", _hoisted_15$2, [
                 vue$1.createElementVNode(
                   "b",
-                  _hoisted_16$2,
+                  _hoisted_16$1,
                   vue$1.toDisplayString($props.module.name),
                   1
                   /* TEXT */
                 ),
                 $options.version ? (vue$1.openBlock(), vue$1.createElementBlock(
                   "span",
-                  _hoisted_17$2,
+                  _hoisted_17$1,
                   vue$1.toDisplayString($options.version),
                   1
                   /* TEXT */
@@ -799,7 +799,7 @@
               vue$1.Fragment,
               { key: 3 },
               [
-                vue$1.createElementVNode("p", _hoisted_18$2, [
+                vue$1.createElementVNode("p", _hoisted_18$1, [
                   vue$1.createVNode(_component_RichText, {
                     parts: $options.texts.installing
                   }, null, 8, ["parts"])
@@ -822,21 +822,21 @@
                     4
                     /* STYLE */
                   )
-                ], 8, _hoisted_19$2)
+                ], 8, _hoisted_19$1)
               ],
               64
               /* STABLE_FRAGMENT */
-            )) : $data.step === "activate" ? (vue$1.openBlock(), vue$1.createElementBlock("p", _hoisted_20$2, [
+            )) : $data.step === "activate" ? (vue$1.openBlock(), vue$1.createElementBlock("p", _hoisted_20$1, [
               vue$1.createVNode(_component_RichText, {
                 parts: $options.texts.activate
               }, null, 8, ["parts"])
-            ])) : $data.step === "configure" ? (vue$1.openBlock(), vue$1.createElementBlock("p", _hoisted_21$2, [
+            ])) : $data.step === "configure" ? (vue$1.openBlock(), vue$1.createElementBlock("p", _hoisted_21$1, [
               vue$1.createVNode(_component_RichText, {
                 parts: $options.texts.configure
               }, null, 8, ["parts"])
             ])) : $data.step === "failed" ? (vue$1.openBlock(), vue$1.createElementBlock(
               "p",
-              _hoisted_22$2,
+              _hoisted_22$1,
               vue$1.toDisplayString($options.labels.reloadBeforeRetry),
               1
               /* TEXT */
@@ -860,7 +860,7 @@
                 2
                 /* CLASS */
               ),
-              vue$1.createElementVNode("div", _hoisted_23$2, [
+              vue$1.createElementVNode("div", _hoisted_23$1, [
                 vue$1.createElementVNode(
                   "p",
                   null,
@@ -871,7 +871,7 @@
                 $props.module.isCommunity ? (vue$1.openBlock(), vue$1.createElementBlock("p", {
                   key: 0,
                   innerHTML: $options.labels.community
-                }, null, 8, _hoisted_24$2)) : vue$1.createCommentVNode("v-if", true)
+                }, null, 8, _hoisted_24$1)) : vue$1.createCommentVNode("v-if", true)
               ])
             ],
             2
@@ -879,7 +879,7 @@
           )) : vue$1.createCommentVNode("v-if", true),
           $data.error ? (vue$1.openBlock(), vue$1.createElementBlock(
             "p",
-            _hoisted_25$2,
+            _hoisted_25$1,
             vue$1.toDisplayString($data.error),
             1
             /* TEXT */
@@ -908,12 +908,12 @@
             )),
             vue$1.createElementVNode(
               "span",
-              _hoisted_27$2,
+              _hoisted_27$1,
               vue$1.toDisplayString($options.labels.newTab),
               1
               /* TEXT */
             )
-          ], 8, _hoisted_26$2)) : vue$1.createCommentVNode("v-if", true)
+          ], 8, _hoisted_26$1)) : vue$1.createCommentVNode("v-if", true)
         ], 8, _hoisted_3$3)
       ]),
       _: 1
@@ -1081,198 +1081,121 @@
       }
     }
   };
-  const _hoisted_1$2 = ["aria-busy"];
-  const _hoisted_2$2 = { class: "entity-card-cover entity-card-cover-plain" };
-  const _hoisted_3$2 = ["href"];
-  const _hoisted_4$2 = ["src"];
-  const _hoisted_5$2 = ["src"];
-  const _hoisted_6$2 = { class: "module-card-badges" };
-  const _hoisted_7$2 = ["aria-label", "title"];
-  const _hoisted_8$1 = ["title"];
-  const _hoisted_9$1 = ["title", "aria-label"];
-  const _hoisted_10$1 = ["title"];
-  const _hoisted_11$1 = { class: "entity-card-header" };
-  const _hoisted_12$1 = ["href"];
-  const _hoisted_13$1 = {
-    key: 1,
-    class: "entity-card-title"
-  };
-  const _hoisted_14$1 = { class: "entity-card-subtitle" };
-  const _hoisted_15$1 = { class: "entity-card-body" };
-  const _hoisted_16$1 = { class: "entity-card-text" };
-  const _hoisted_17$1 = {
+  const _hoisted_1$2 = ["aria-label", "title"];
+  const _hoisted_2$2 = ["title"];
+  const _hoisted_3$2 = ["title", "aria-label"];
+  const _hoisted_4$2 = ["title"];
+  const _hoisted_5$2 = { class: "entity-card-text" };
+  const _hoisted_6$2 = {
     key: 0,
     class: "module-card-message text-danger",
     role: "alert"
   };
-  const _hoisted_18$1 = {
+  const _hoisted_7$2 = {
     key: 1,
     class: "module-card-message text-danger",
     role: "alert"
   };
-  const _hoisted_19$1 = { class: "entity-card-footer" };
-  const _hoisted_20$1 = ["disabled"];
-  const _hoisted_21$1 = {
+  const _hoisted_8$1 = ["disabled"];
+  const _hoisted_9$1 = {
     key: 0,
     class: "spinner-border spinner-border-sm",
     "aria-hidden": "true"
   };
-  const _hoisted_22$1 = {
+  const _hoisted_10$1 = {
     key: 1,
     type: "button",
     class: "btn btn-secondary entity-card-action",
     disabled: ""
   };
-  const _hoisted_23$1 = ["disabled"];
-  const _hoisted_24$1 = ["disabled"];
-  const _hoisted_25$1 = ["href"];
-  const _hoisted_26$1 = {
+  const _hoisted_11$1 = ["disabled"];
+  const _hoisted_12$1 = ["disabled"];
+  const _hoisted_13$1 = ["href"];
+  const _hoisted_14$1 = {
     key: 5,
     type: "button",
     class: "btn btn-secondary entity-card-action",
     disabled: ""
   };
-  const _hoisted_27$1 = ["href", "aria-label", "title"];
+  const _hoisted_15$1 = ["href", "aria-label", "title"];
   function _sfc_render$2(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_RichText = vue$1.resolveComponent("RichText");
-    return vue$1.openBlock(), vue$1.createElementBlock("article", {
-      class: vue$1.normalizeClass(["card entity-card module-card", $options.cardClasses]),
-      "aria-busy": $props.updateState === "running" ? "true" : null
-    }, [
-      vue$1.createElementVNode("div", _hoisted_2$2, [
-        $props.module.marketplaceUrl ? (vue$1.openBlock(), vue$1.createElementBlock("a", {
+    const _component_EntityCard = vue$1.resolveComponent("EntityCard");
+    return vue$1.openBlock(), vue$1.createBlock(_component_EntityCard, {
+      class: vue$1.normalizeClass(["module-card", $options.cardClasses]),
+      "aria-busy": $props.updateState === "running" ? "true" : null,
+      cover: "plain",
+      "image-url": $props.module.imageUrl,
+      title: $props.module.name,
+      url: $props.module.marketplaceUrl || null,
+      external: "",
+      subtitle: $options.versionText,
+      "badges-class": "module-card-badges"
+    }, {
+      badges: vue$1.withCtx(() => [
+        $props.module.featured ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
           key: 0,
-          href: $props.module.marketplaceUrl,
-          target: "_blank",
-          rel: "noopener",
-          "aria-hidden": "true",
-          tabindex: "-1"
-        }, [
-          vue$1.createElementVNode("img", {
-            src: $props.module.imageUrl,
-            class: "entity-card-image",
-            width: "80",
-            height: "80",
-            alt: ""
-          }, null, 8, _hoisted_4$2)
-        ], 8, _hoisted_3$2)) : (vue$1.openBlock(), vue$1.createElementBlock("img", {
+          type: "button",
+          class: "badge badge-danger badge-icon-only module-card-badge module-card-badge-filter module-card-badge-featured module-card-badge-star",
+          "aria-label": $options.labels.featuredFilter,
+          title: $options.labels.featured,
+          onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("filter-type", "featured"))
+        }, [..._cache[5] || (_cache[5] = [
+          vue$1.createElementVNode(
+            "i",
+            {
+              class: "ti ti-star-filled",
+              "aria-hidden": "true"
+            },
+            null,
+            -1
+            /* CACHED */
+          )
+        ])], 8, _hoisted_1$2)) : vue$1.createCommentVNode("v-if", true),
+        $options.showUpdatePill ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
           key: 1,
-          src: $props.module.imageUrl,
-          class: "entity-card-image",
-          width: "80",
-          height: "80",
-          alt: ""
-        }, null, 8, _hoisted_5$2)),
-        vue$1.createElementVNode("div", _hoisted_6$2, [
-          $props.module.featured ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
-            key: 0,
-            type: "button",
-            class: "badge badge-danger badge-icon-only module-card-badge module-card-badge-filter module-card-badge-featured module-card-badge-star",
-            "aria-label": $options.labels.featuredFilter,
-            title: $options.labels.featured,
-            onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("filter-type", "featured"))
-          }, [..._cache[5] || (_cache[5] = [
-            vue$1.createElementVNode(
-              "i",
-              {
-                class: "ti ti-star-filled",
-                "aria-hidden": "true"
-              },
-              null,
-              -1
-              /* CACHED */
-            )
-          ])], 8, _hoisted_7$2)) : vue$1.createCommentVNode("v-if", true),
-          $options.showUpdatePill ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
-            key: 1,
-            class: "badge badge-info module-card-badge module-card-badge-update",
-            title: $options.labels.updateTo
-          }, [
-            _cache[6] || (_cache[6] = vue$1.createElementVNode(
-              "i",
-              {
-                class: "ti ti-arrow-up",
-                "aria-hidden": "true"
-              },
-              null,
-              -1
-              /* CACHED */
-            )),
-            vue$1.createElementVNode(
-              "span",
-              null,
-              vue$1.toDisplayString($props.module.latestCompatibleVersion),
-              1
-              /* TEXT */
-            )
-          ], 8, _hoisted_8$1)) : $options.filterTag ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
-            key: 2,
-            type: "button",
-            class: vue$1.normalizeClass(["badge module-card-badge module-card-badge-filter", [`module-card-badge-${$props.module.badge}`, $options.badgeToneClass]]),
-            title: $options.badgeTitle,
-            "aria-label": $options.badgeFilterLabel,
-            onClick: _cache[1] || (_cache[1] = ($event) => _ctx.$emit("filter-type", $options.filterTag))
-          }, vue$1.toDisplayString($options.badgeText), 11, _hoisted_9$1)) : $options.badgeText ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
-            key: 3,
-            class: vue$1.normalizeClass(["badge module-card-badge", [`module-card-badge-${$props.module.badge}`, $options.badgeToneClass]]),
-            title: $options.badgeTitle
-          }, vue$1.toDisplayString($options.badgeText), 11, _hoisted_10$1)) : vue$1.createCommentVNode("v-if", true)
-        ])
-      ]),
-      vue$1.createElementVNode("div", _hoisted_11$1, [
-        $props.module.marketplaceUrl ? (vue$1.openBlock(), vue$1.createElementBlock("a", {
-          key: 0,
-          class: "entity-card-title",
-          href: $props.module.marketplaceUrl,
-          target: "_blank",
-          rel: "noopener"
+          class: "badge badge-info module-card-badge module-card-badge-update",
+          title: $options.labels.updateTo
         }, [
-          vue$1.createVNode(_component_RichText, {
-            parts: $options.titleParts,
-            flag: "mark",
-            tag: "mark",
-            "mark-class": "module-card-mark"
-          }, null, 8, ["parts"])
-        ], 8, _hoisted_12$1)) : (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_13$1, [
-          vue$1.createVNode(_component_RichText, {
-            parts: $options.titleParts,
-            flag: "mark",
-            tag: "mark",
-            "mark-class": "module-card-mark"
-          }, null, 8, ["parts"])
-        ])),
-        vue$1.createElementVNode(
-          "p",
-          _hoisted_14$1,
-          vue$1.toDisplayString($options.versionText),
-          1
-          /* TEXT */
-        )
+          _cache[6] || (_cache[6] = vue$1.createElementVNode(
+            "i",
+            {
+              class: "ti ti-arrow-up",
+              "aria-hidden": "true"
+            },
+            null,
+            -1
+            /* CACHED */
+          )),
+          vue$1.createElementVNode(
+            "span",
+            null,
+            vue$1.toDisplayString($props.module.latestCompatibleVersion),
+            1
+            /* TEXT */
+          )
+        ], 8, _hoisted_2$2)) : $options.filterTag ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
+          key: 2,
+          type: "button",
+          class: vue$1.normalizeClass(["badge module-card-badge module-card-badge-filter", [`module-card-badge-${$props.module.badge}`, $options.badgeToneClass]]),
+          title: $options.badgeTitle,
+          "aria-label": $options.badgeFilterLabel,
+          onClick: _cache[1] || (_cache[1] = ($event) => _ctx.$emit("filter-type", $options.filterTag))
+        }, vue$1.toDisplayString($options.badgeText), 11, _hoisted_3$2)) : $options.badgeText ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
+          key: 3,
+          class: vue$1.normalizeClass(["badge module-card-badge", [`module-card-badge-${$props.module.badge}`, $options.badgeToneClass]]),
+          title: $options.badgeTitle
+        }, vue$1.toDisplayString($options.badgeText), 11, _hoisted_4$2)) : vue$1.createCommentVNode("v-if", true)
       ]),
-      vue$1.createElementVNode("div", _hoisted_15$1, [
-        vue$1.createElementVNode("p", _hoisted_16$1, [
-          vue$1.createVNode(_component_RichText, {
-            parts: $options.descriptionParts,
-            flag: "mark",
-            tag: "mark",
-            "mark-class": "module-card-mark"
-          }, null, 8, ["parts"])
-        ]),
-        $props.error ? (vue$1.openBlock(), vue$1.createElementBlock(
-          "p",
-          _hoisted_17$1,
-          vue$1.toDisplayString($props.error),
-          1
-          /* TEXT */
-        )) : $props.updateState === "failed" ? (vue$1.openBlock(), vue$1.createElementBlock(
-          "p",
-          _hoisted_18$1,
-          vue$1.toDisplayString($options.labels.updateFailed),
-          1
-          /* TEXT */
-        )) : vue$1.createCommentVNode("v-if", true)
+      title: vue$1.withCtx(() => [
+        vue$1.createVNode(_component_RichText, {
+          parts: $options.titleParts,
+          flag: "mark",
+          tag: "mark",
+          "mark-class": "module-card-mark"
+        }, null, 8, ["parts"])
       ]),
-      vue$1.createElementVNode("div", _hoisted_19$1, [
+      actions: vue$1.withCtx(() => [
         $options.showUpdateAction ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
           key: 0,
           type: "button",
@@ -1280,7 +1203,7 @@
           disabled: $options.updateBusy,
           onClick: _cache[2] || (_cache[2] = ($event) => _ctx.$emit("update"))
         }, [
-          $props.updateState === "running" ? (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_21$1)) : vue$1.createCommentVNode("v-if", true),
+          $props.updateState === "running" ? (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_9$1)) : vue$1.createCommentVNode("v-if", true),
           vue$1.createElementVNode(
             "span",
             null,
@@ -1288,9 +1211,9 @@
             1
             /* TEXT */
           )
-        ], 10, _hoisted_20$1)) : $options.isInstalled ? (vue$1.openBlock(), vue$1.createElementBlock(
+        ], 10, _hoisted_8$1)) : $options.isInstalled ? (vue$1.openBlock(), vue$1.createElementBlock(
           "button",
-          _hoisted_22$1,
+          _hoisted_10$1,
           vue$1.toDisplayString($options.labels.installed),
           1
           /* TEXT */
@@ -1300,21 +1223,21 @@
           class: "btn btn-primary entity-card-action",
           disabled: $props.locked,
           onClick: _cache[3] || (_cache[3] = ($event) => _ctx.$emit("install"))
-        }, vue$1.toDisplayString($options.labels.install), 9, _hoisted_23$1)) : $props.module.availability === "buy" ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
+        }, vue$1.toDisplayString($options.labels.install), 9, _hoisted_11$1)) : $props.module.availability === "buy" ? (vue$1.openBlock(), vue$1.createElementBlock("button", {
           key: 3,
           type: "button",
           class: "btn btn-primary entity-card-action",
           disabled: $props.locked,
           onClick: _cache[4] || (_cache[4] = ($event) => _ctx.$emit("buy"))
-        }, vue$1.toDisplayString($options.buyLabel), 9, _hoisted_24$1)) : $props.module.availability === "professionalEdition" ? (vue$1.openBlock(), vue$1.createElementBlock("a", {
+        }, vue$1.toDisplayString($options.buyLabel), 9, _hoisted_12$1)) : $props.module.availability === "professionalEdition" ? (vue$1.openBlock(), vue$1.createElementBlock("a", {
           key: 4,
           href: $props.professionalEditionUrl,
           class: "btn btn-primary entity-card-action",
           target: "_blank",
           rel: "noopener"
-        }, vue$1.toDisplayString($options.labels.learnMore), 9, _hoisted_25$1)) : (vue$1.openBlock(), vue$1.createElementBlock(
+        }, vue$1.toDisplayString($options.labels.learnMore), 9, _hoisted_13$1)) : (vue$1.openBlock(), vue$1.createElementBlock(
           "button",
-          _hoisted_26$1,
+          _hoisted_14$1,
           vue$1.toDisplayString($options.labels.notCompatible),
           1
           /* TEXT */
@@ -1338,9 +1261,34 @@
             2
             /* CLASS */
           )
-        ], 8, _hoisted_27$1)) : vue$1.createCommentVNode("v-if", true)
-      ])
-    ], 10, _hoisted_1$2);
+        ], 8, _hoisted_15$1)) : vue$1.createCommentVNode("v-if", true)
+      ]),
+      default: vue$1.withCtx(() => [
+        vue$1.createElementVNode("p", _hoisted_5$2, [
+          vue$1.createVNode(_component_RichText, {
+            parts: $options.descriptionParts,
+            flag: "mark",
+            tag: "mark",
+            "mark-class": "module-card-mark"
+          }, null, 8, ["parts"])
+        ]),
+        $props.error ? (vue$1.openBlock(), vue$1.createElementBlock(
+          "p",
+          _hoisted_6$2,
+          vue$1.toDisplayString($props.error),
+          1
+          /* TEXT */
+        )) : $props.updateState === "failed" ? (vue$1.openBlock(), vue$1.createElementBlock(
+          "p",
+          _hoisted_7$2,
+          vue$1.toDisplayString($options.labels.updateFailed),
+          1
+          /* TEXT */
+        )) : vue$1.createCommentVNode("v-if", true)
+      ]),
+      _: 1
+      /* STABLE */
+    }, 8, ["class", "aria-busy", "image-url", "title", "url", "subtitle"]);
   }
   const ModuleCard = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2]]);
   const ADDED_MS = 1600;
@@ -2357,6 +2305,7 @@
   function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_CoreVersionInfo = vue$1.resolveComponent("CoreVersionInfo");
     const _component_ModuleCard = vue$1.resolveComponent("ModuleCard");
+    const _component_EntityCardSkeleton = vue$1.resolveComponent("EntityCardSkeleton");
     const _component_EntityBrowser = vue$1.resolveComponent("EntityBrowser");
     const _component_InstallDialog = vue$1.resolveComponent("InstallDialog");
     const _component_SettingsDialog = vue$1.resolveComponent("SettingsDialog");
@@ -2420,6 +2369,9 @@
             onUpdate: ($event) => $options.updateOne(item),
             onFilterType: $options.filterByType
           }, null, 8, ["module", "error", "update-state", "locked", "query", "professional-edition-url", "onInstall", "onBuy", "onUpdate", "onFilterType"])
+        ]),
+        skeleton: vue$1.withCtx(() => [
+          vue$1.createVNode(_component_EntityCardSkeleton, { cover: "plain" })
         ]),
         _: 2
         /* DYNAMIC */

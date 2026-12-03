@@ -6,19 +6,11 @@
             :title="labels.title"
             :filters="filters"
             :actions="actions"
-            :item-states="itemStates"
             :page-size="24"
             id-prefix="space-filter"
         >
-            <template #card="{ item, state }">
-                <SpaceCard
-                    :space="item"
-                    :state="state"
-                    :buttons="buttons"
-                    :icons="icons"
-                    @filter-tag="filterByTag"
-                    @follow-change="onFollowChange"
-                />
+            <template #card="{ item }">
+                <SpaceCard :space="item" @filter-tag="filterByTag" />
             </template>
             <template #skeleton>
                 <SpaceCardSkeleton />
@@ -28,28 +20,22 @@
 </template>
 
 <script>
-import { apiUrl, events, i18n, log } from '@humhub/vue';
-import SpaceCard from './components/SpaceCard.vue';
-import SpaceCardSkeleton from './components/SpaceCardSkeleton.vue';
-import { fetchStates } from './components/spaceApi.js';
-
-const MEMBERSHIP_CHANGED = 'space:membership-changed';
+import { apiUrl, i18n } from '@humhub/vue';
+import SpaceCard from './SpaceCard.vue';
+import SpaceCardSkeleton from './SpaceCardSkeleton.vue';
 
 /**
  * The spaces browser (`/spaces`), mounted by `space\widgets\SpacesBrowser`: the core
  * `EntityBrowser` titled "Spaces", fed by `GET /api/v2/space?purpose=directory` (the platform's
  * space search, see `SpaceList`), with the page header actions (`SpacesHeaderActions` as
- * data) and the filter definitions of the `SpaceList`. The viewer's states of every loaded
- * page come from one `GET space/states` (`itemStates`) and feed each `SpaceCard`'s membership
- * and follow buttons.
+ * data) and the filter definitions of the `SpaceList`. Each `SpaceCard` loads the viewer's state
+ * from the page's store (`components/spaceStates.js`: one `GET space/states` for the cards of a
+ * loaded page), which follows the follow and membership changes; the button classes and icons
+ * are the page's `space.card` config.
  *
- * - A card's tag sets the search (`setFilter('q', tag)`).
- * - A card's follow change (its `FollowButton`'s `change`) is merged into that space's state and
- *   item, so the card's follower count follows.
- * - A membership change (`space:membership-changed`, dispatched by the `MembershipButton`)
- *   refetches that space's state: membership, the follow offer and the counts all change with it.
+ * A card's tag sets the search (`setFilter('q', tag)`).
  *
- * Props: `filters`, `actions`, `buttons` and `icons` (see `SpaceCard`).
+ * Props: `filters`, `actions`.
  *
  * @since 1.20
  */
@@ -61,8 +47,6 @@ export default {
     props: {
         filters: { type: Array, default: () => [] },
         actions: { type: Array, default: () => [] },
-        buttons: { type: Object, default: () => ({}) },
-        icons: { type: Object, default: () => ({}) },
     },
     computed: {
         listUrl() {
@@ -74,47 +58,9 @@ export default {
             };
         },
     },
-    mounted() {
-        events.on(MEMBERSHIP_CHANGED, this.onMembershipChanged);
-    },
-    beforeUnmount() {
-        events.off(MEMBERSHIP_CHANGED, this.onMembershipChanged);
-    },
     methods: {
-        itemStates(ids) {
-            return fetchStates(ids);
-        },
         filterByTag(tag) {
             this.$refs.directory.setFilter('q', tag);
-        },
-        onFollowChange(payload) {
-            if (!payload) {
-                return;
-            }
-            const directory = this.$refs.directory;
-            directory.replaceState(payload.spaceId, {
-                isFollowing: payload.isFollowing,
-                followerCount: payload.followerCount,
-                canFollow: payload.canFollow,
-            });
-            const item = directory.items.find((candidate) => candidate.id === payload.spaceId);
-            if (item && item.followerCount !== payload.followerCount) {
-                directory.replaceItem(item.id, { ...item, followerCount: payload.followerCount });
-            }
-        },
-        onMembershipChanged(event, payload) {
-            const directory = this.$refs.directory;
-            if (!payload || !directory || !directory.items.some((item) => item.id === payload.spaceId)) {
-                return;
-            }
-            fetchStates([payload.spaceId]).then((states) => {
-                const state = states[payload.spaceId];
-                if (state) {
-                    this.$refs.directory?.replaceState(payload.spaceId, state);
-                }
-            }).catch((response) => {
-                log.error(response);
-            });
         },
     },
 };
