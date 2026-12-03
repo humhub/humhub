@@ -10,6 +10,7 @@ HumHub Changelog
 - Enh #8838: Extension slot `comment.addons` for a module's own output below a comment
 - Enh #8845: A video in the rich text shows its subtitles; the editor's dialog of a video or audio file offers its edit handlers (subtitles) and opens with Enter
 - Enh #8841: Attached images can be described for people who cannot see them (ALT in the file rows of a form)
+- Enh #8842: Provisional hook for a module to upload some files itself in the Vue upload field and editor
 - Enh #8839: Widget stack `WallEntryIcons` for the status icons in the header line of a wall entry, extendable by modules
 - Enh #8840: A notification category can keep some channels always on while the others stay switchable (`NotificationCategory::$fixedChannels`)
 - Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)

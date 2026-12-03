@@ -78,6 +78,9 @@ humhub.module('vue', function (module, require, $) {
     // Rendered by PickerImage.vue itself, never through the registry.
     var CORE_PICKER_IMAGES = ['icon', 'color', 'url'];
 
+    // id -> {accepts, upload} (see registerUploadHandler())
+    var uploadHandlers = {};
+
     // A reservation token (see mountElement) is a plain {} — only a real
     // mounted Vue app instance has an `unmount` function. Used everywhere an
     // `apps` entry needs to be treated as "not actually mounted yet".
@@ -648,6 +651,42 @@ humhub.module('vue', function (module, require, $) {
      */
     var getPickerImage = function (type) {
         return pickerImages[type] || null;
+    };
+
+    /**
+     * Registers an upload handler: a module uploads the files it accepts itself (e.g. video streamed to a
+     * media service) instead of `POST /api/v2/file`, in the Vue upload paths (`vue/upload/uploadHandlers.js`).
+     * `handler.accepts(file)` tells whether it takes a browser `File`, `handler.upload(file, {onProgress,
+     * signal, target})` uploads it and resolves with the API's file shape. The first registered handler that
+     * accepts a file takes it; an id registered again replaces its handler.
+     *
+     * PROVISIONAL: an interim hook, not part of the documented API. It is to be replaced by a future core
+     * approach for files whose content lives in another system; do not build on it beyond that interim use.
+     * The legacy `file.Upload` (post form) does not consult the handlers.
+     *
+     * @since 1.20
+     */
+    var registerUploadHandler = function (id, handler) {
+        if (typeof id !== 'string' || !id || !handler
+            || typeof handler.accepts !== 'function' || typeof handler.upload !== 'function') {
+            log.error('Invalid upload handler "' + id + '" — a non-empty id and the functions accepts() and upload() are required');
+            return;
+        }
+
+        uploadHandlers[id] = handler;
+    };
+
+    /**
+     * The registered upload handlers, in the order of their registration.
+     *
+     * PROVISIONAL: see registerUploadHandler(); not part of the documented API.
+     *
+     * @since 1.20
+     */
+    var getUploadHandlers = function () {
+        return Object.keys(uploadHandlers).map(function (id) {
+            return uploadHandlers[id];
+        });
     };
 
     var componentFor = function (element) {
@@ -1233,6 +1272,11 @@ humhub.module('vue', function (module, require, $) {
         getPickerSource: getPickerSource,
         registerPickerImage: registerPickerImage,
         getPickerImage: getPickerImage,
+        // PROVISIONAL — see their own docblocks above. An interim hook for 1.20, not part of
+        // the documented API surface (the docs deliberately do not mention it); to be replaced
+        // by a future core approach for files whose content lives in another system.
+        registerUploadHandler: registerUploadHandler,
+        getUploadHandlers: getUploadHandlers,
         // TEST-ONLY — see its own docblock above. Exported so test files can reach it the
         // same way they reach every other registry function, not because it belongs to the
         // documented public API surface (docs/develop/ui-js-vuejs-extensions.md's "Menu

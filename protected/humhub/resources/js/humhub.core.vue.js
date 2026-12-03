@@ -10050,11 +10050,50 @@
     );
   }
   const C21 = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["render", _sfc_render$d]]);
-  function uploadFiles(files, onProgress) {
-    return post(files, onProgress);
+  const decided = /* @__PURE__ */ new WeakMap();
+  function uploadHandlerFor(file) {
+    if (!decided.has(file)) {
+      decided.set(file, vue$1.getUploadHandlers().find((handler) => {
+        try {
+          return handler.accepts(file);
+        } catch (e) {
+          vue$1.log.error(e);
+          return false;
+        }
+      }) || null);
+    }
+    return decided.get(file);
   }
-  function uploadFile(file, onProgress) {
-    return post([file], onProgress);
+  function uploadByHandler(file, onProgress, target) {
+    const handler = uploadHandlerFor(file);
+    if (!handler) {
+      return null;
+    }
+    const controller = new AbortController();
+    const promise = Promise.resolve().then(() => handler.upload(file, { onProgress: onProgress || (() => {
+    }), signal: controller.signal, target })).then(
+      (uploaded) => ({ results: uploaded && uploaded.guid ? [uploaded] : [], errors: [] }),
+      (error) => ({ results: [], errors: [{ fileName: file.name, messages: [error && error.message].filter(Boolean) }] })
+    );
+    promise.abort = () => controller.abort();
+    return promise;
+  }
+  function uploadByHandlers(files, target, post2) {
+    const rest = files.filter((file) => !uploadHandlerFor(file));
+    if (rest.length === files.length) {
+      return null;
+    }
+    const answers = files.filter((file) => !rest.includes(file)).map((file) => uploadByHandler(file, null, target));
+    return Promise.all(rest.length ? [post2(rest), ...answers] : answers).then((all) => ({
+      results: all.flatMap((answer) => answer.results || []),
+      errors: all.flatMap((answer) => answer.errors || [])
+    }));
+  }
+  function uploadFiles(files, onProgress, target = "attachment") {
+    return uploadByHandlers(files, target, (rest) => post(rest, onProgress)) || post(files, onProgress);
+  }
+  function uploadFile(file, onProgress, target = "attachment") {
+    return uploadByHandler(file, onProgress, target) || post([file], onProgress);
   }
   function post(files, onProgress) {
     const formData = new FormData();
@@ -10252,7 +10291,7 @@
         if (typeof this.upload === "function") {
           return this.upload(files);
         }
-        return uploadFiles(files).then((response) => {
+        return uploadFiles(files, null, "richtext").then((response) => {
           (response.errors || []).forEach((error) => {
             vue$1.log.error(error.fileName + ": " + (error.messages || []).join(" "), true);
           });
@@ -12129,7 +12168,7 @@
           return;
         }
         const limit = maxFileSize();
-        const tooLarge = (file) => limit > 0 && file.size > limit;
+        const tooLarge = (file) => limit > 0 && file.size > limit && !uploadHandlerFor(file);
         const taken = new Set(this.withinMax(list.filter((file) => !tooLarge(file))));
         list.forEach((file) => {
           if (tooLarge(file)) {

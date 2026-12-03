@@ -71,7 +71,8 @@
  * ## Files in the text
  *
  * `upload` turns on the editor's upload - `true` uploads through the HTTP API
- * (`POST /api/v2/file`, refused files are reported as a status message), a function
+ * (`POST /api/v2/file`, or a module's upload handler accepting the file, which gets the
+ * target `'richtext'`; refused files are reported as a status message), a function
  * `(files) => Promise<file[]>` uploads the browser `File`s itself and resolves with the
  * uploaded ones in the API's file shape. Its menu entry opens a file picker, a pasted file is
  * uploaded too, and each file is inserted
@@ -253,7 +254,7 @@ export default {
                 return this.upload(files);
             }
 
-            return uploadFiles(files).then((response) => {
+            return uploadFiles(files, null, 'richtext').then((response) => {
                 (response.errors || []).forEach((error) => {
                     log.error(error.fileName + ': ' + (error.messages || []).join(' '), true);
                 });
