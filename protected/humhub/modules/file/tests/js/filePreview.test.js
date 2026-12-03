@@ -89,7 +89,7 @@ const renderForm = ({ items = [], preview = true, max = 5, progressBar = false }
 const recordEvents = (tag) => {
     const sent = [];
     Object.values(UPLOAD_EVENTS)
-        .filter((type) => type !== UPLOAD_EVENTS.READY && type !== UPLOAD_EVENTS.REMOVE)
+        .filter((type) => ![UPLOAD_EVENTS.READY, UPLOAD_EVENTS.REMOVE, UPLOAD_EVENTS.DESCRIBE].includes(type))
         .forEach((type) => tag.addEventListener(type, (event) => sent.push([type, event.detail])));
     return sent;
 };
@@ -155,6 +155,53 @@ afterEach(() => {
 });
 
 describe('file.Preview', () => {
+    // The description of an image for people who cannot see it (`UploadList`, WCAG 1.1.1)
+    describe('image descriptions', () => {
+        it('keeps the description the island reports, for the rows it sends later', () => {
+            const { tag } = renderForm({ items: [shape('g1', 'a.png')] });
+            const sent = recordEvents(tag);
+            const preview = Widget.instance('#upload_preview');
+            islandReady(tag);
+
+            tag.dispatchEvent(new CustomEvent(UPLOAD_EVENTS.DESCRIBE, {
+                bubbles: true,
+                detail: { key: 'g1', file: { ...shape('g1', 'a.png'), altText: 'A red bicycle' } },
+            }));
+            preview.sync();
+
+            expect(lastItems(sent)[0].file.altText).toBe('A red bicycle');
+        });
+
+        it('asks the island before its form is sent', () => {
+            const { tag } = renderForm({ items: [shape('g1', 'a.png')] });
+            const preview = Widget.instance('#upload_preview');
+
+            // Not listening yet: nothing to ask
+            expect(preview.checkAltTexts()).toBe(true);
+
+            islandReady(tag);
+            expect(preview.checkAltTexts()).toBe(true);
+            expect(fileModule.checkAltTexts(jQuery('#form'))).toBe(true);
+
+            tag.addEventListener(UPLOAD_EVENTS.CHECK, (event) => {
+                event.detail.valid = false;
+            });
+            expect(preview.checkAltTexts()).toBe(false);
+            expect(fileModule.checkAltTexts(jQuery('#form'))).toBe(false);
+        });
+
+        it('takes the id and the description of a file from the upload response', () => {
+            const { tag } = renderForm();
+            const sent = recordEvents(tag);
+            const preview = Widget.instance('#upload_preview');
+            islandReady(tag);
+
+            preview.add(uploaded('g9', 'b.png', { id: 9, altText: null }));
+
+            expect(lastItems(sent)[0].file).toEqual(expect.objectContaining({ id: 9, guid: 'g9', altText: null }));
+        });
+    });
+
     it('starts with the files of the island and counts them', () => {
         renderForm({ items: [shape('g1', 'a.txt'), shape('g2', 'b.txt')] });
         const preview = Widget.instance('#upload_preview');

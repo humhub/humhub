@@ -17,9 +17,23 @@
                 :item="item"
                 :action="action"
                 :popover-placement="popoverPlacement"
+                :describable="describable"
+                :alt-error-id="altMissing.includes(item) ? altErrorId : null"
                 @remove="remove(item)"
+                @describe="describing = item"
             />
         </TransitionGroup>
+        <div v-if="altMissing.length" :id="altErrorId" class="invalid-feedback d-block file-list-alt-error">{{ altErrorMessage }}</div>
+        <ImageAltTextModal
+            v-if="describing"
+            :key="describing.key"
+            :src="describing.file.previewUrl || null"
+            :value="describing.file.altText || ''"
+            :required="altTextMode === 'required'"
+            editing
+            @save="saveAltText"
+            @cancel="describing = null"
+        />
     </div>
 </template>
 
@@ -44,15 +58,22 @@
  * is in a row that goes, it moves on to the next row, else to the previous one. When no row is left, the owner hands
  * it on, to its upload button (docs/ui/keyboard.md, "Moving the focus").
  *
+ * In a form (`action` remove), an uploaded image offers "ALT": its description for people who cannot see it (WCAG
+ * 1.1.1), asked for in `ImageAltTextModal` and stored through the file API (`PATCH file/<id>`, `file.altText`). The
+ * option of the administration (the core JS config's `file.upload.altText`, or the `altText` prop) turns it off, or
+ * makes it required: then `checkAltTexts()`, called before the form is sent, stops it at an image without one, says
+ * which and focuses its "ALT". Emits `described(item, altText)`; the owner of the items takes the text over.
+ *
  * Nested in a component (`UploadField`), the list shows its `items`. Mounted as an island on a tag with
  * `data-upload-bridge` (`file\widgets\FilePreview`), the host's DOM events fill it instead, with `items` as the start;
  * see `upload/uploadBridge.js` for the events.
  *
  * @since 1.20
  */
-import { announce, i18n } from '@humhub/vue';
+import { announce, apiUrl, client, getConfig, i18n, log, status } from '@humhub/vue';
 import { connectUploadBridge } from './upload/uploadBridge.js';
 import UploadRow from './upload/UploadRow.vue';
+import ImageAltTextModal from './ImageAltTextModal.vue';
 
 // `announce()` keeps only the last message it gets within its delay: files that settle close together are said in
 // one message
@@ -66,6 +87,12 @@ const stateOf = (item) => {
     return item.progress === null || item.progress === undefined ? 'done' : 'uploading';
 };
 
+// An uploaded image the user can describe
+const isDescribable = (item) => stateOf(item) === 'done' && Boolean(item.file && item.file.id)
+    && String(item.file.mimeType || '').startsWith('image/');
+
+let listCount = 0;
+
 // The height the row's max-height transition runs to or from (`_file.scss`). None in a hidden container: the row
 // then shows at once instead of staying clipped
 const setRowHeight = (el) => {
@@ -76,25 +103,50 @@ const setRowHeight = (el) => {
 
 export default {
     name: 'UploadList',
-    components: { UploadRow },
-    i18nCategories: ['FileModule.base', 'base'],
+    components: { UploadRow, ImageAltTextModal },
+    i18nCategories: ['FileModule.base', 'ContentModule.richtexteditor', 'base'],
     props: {
         items: { type: Array, default: () => [] },
         action: { type: String, default: 'remove', validator: (value) => ['remove', 'download'].includes(value) },
         popoverPlacement: { type: String, default: 'right' },
+        // off, optional or required; the core JS config's `file.upload.altText` without it
+        altText: { type: String, default: null },
     },
-    emits: ['remove'],
+    emits: ['remove', 'described'],
     data() {
         return {
             // The bridge's rows, in place of `items` (island on a `data-upload-bridge` tag)
             bridgeItems: null,
             // Rows still collapsing
             leaving: 0,
+            // The row whose image is being described
+            describing: null,
+            // The keys of the images the last check found without a description
+            altMissingKeys: [],
+            listNumber: ++listCount,
         };
     },
     computed: {
         rows() {
             return this.bridgeItems || this.items;
+        },
+        altTextMode() {
+            return this.altText || (getConfig('file').upload || {}).altText || 'off';
+        },
+        describable() {
+            return this.action === 'remove' && this.altTextMode !== 'off';
+        },
+        // Of the images the last check found, those still without a description
+        altMissing() {
+            return this.rows.filter((item) => this.altMissingKeys.includes(item.key) && isDescribable(item) && !item.file.altText);
+        },
+        altErrorId() {
+            return `upload-list-${this.listNumber}-alt-error`;
+        },
+        altErrorMessage() {
+            return i18n.t('FileModule.base', 'Please add an image description: {fileNames}', {
+                fileNames: this.altMissing.map((item) => item.file.fileName).join(', '),
+            });
         },
         // The keys and states of the rows, not their progress: what the watcher below follows
         rowStates() {
@@ -119,7 +171,7 @@ export default {
     mounted() {
         const host = this.$el.parentElement;
         if (!this.$parent && host && host.hasAttribute('data-upload-bridge')) {
-            this.bridge = connectUploadBridge(host, this.items);
+            this.bridge = connectUploadBridge(host, this.items, { check: () => this.checkAltTexts() });
             this.bridgeItems = this.bridge.items;
         }
     },
@@ -141,6 +193,56 @@ export default {
                 this.bridge.remove(item);
             }
             this.$emit('remove', item);
+        },
+        /**
+         * Whether the form may be sent: with the descriptions required, every uploaded image needs one. Else the
+         * list says which images lack one, and focuses the "ALT" of the first.
+         *
+         * @returns {boolean}
+         */
+        checkAltTexts() {
+            if (!this.describable || this.altTextMode !== 'required') {
+                return true;
+            }
+
+            const missing = this.rows.filter((item) => isDescribable(item) && !item.file.altText);
+            this.altMissingKeys = missing.map((item) => item.key);
+            if (!missing.length) {
+                return true;
+            }
+
+            this.$nextTick(() => {
+                const button = this.rowElement(missing[0].key)?.querySelector('.file-row-alt');
+                if (button) {
+                    button.focus();
+                }
+            });
+
+            return false;
+        },
+        saveAltText(altText) {
+            const item = this.describing;
+            this.describing = null;
+
+            client.patch(apiUrl(`file/${item.file.id}`), { data: { altText } }).then((response) => {
+                const saved = response && response.altText !== undefined ? response.altText : (altText || null);
+                if (this.bridge) {
+                    // The bridge's rows are the list's own
+                    item.file = { ...item.file, altText: saved };
+                    this.bridge.describe(item);
+                }
+                this.$emit('described', item, saved);
+            }).catch((response) => {
+                // `422 {"errors": {"altText": [...]}}`, flattened onto the rejected response; the row stays as it was
+                const message = response && response.status === 422 && response.errors && response.errors.altText
+                    ? response.errors.altText[0]
+                    : null;
+                if (message) {
+                    status('error', message);
+                } else {
+                    log.error(response, true);
+                }
+            });
         },
         handOverFocus(rows) {
             const active = document.activeElement;

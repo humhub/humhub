@@ -234,7 +234,9 @@ Categories are compared by id. A switchable category is on for every channel exc
 own switches override that, see [Settings](#settings). `permissions` lists global permission
 classes of which a user needs any to see the category on the settings page (none: everyone);
 space permissions are not supported. The channel ids are the constants `WebTarget::ID` (`web`),
-`MailTarget::ID` (`email`) and `MobileTarget::ID` (`mobile`).
+`MailTarget::ID` (`email`) and `MobileTarget::ID` (`mobile`). A module that had categories in
+1.19 keeps their ids: the users' switches are carried over under the same id
+(`m261006_100100_settings`).
 
 The **priority** says how urgently a notification should go out: `High` without the adaptive
 delay (at once on push, after a minute on mail), `Normal` after the adaptive delay, `Low` with the next mail that goes out anyway. It defaults to the category's;

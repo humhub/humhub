@@ -28,15 +28,18 @@ use yii\db\Query;
  * where it differs from the new effective global setting - in both directions, so a user who
  * had a category on under a global "off" keeps it on.
  *
- * An old category of a module is carried over when its id equals the id of a module of the
- * installation (enabled or not) - the module's own category of 1.20
- * ({@see \humhub\modules\notification\components\NotificationCategory::ofModule()}) has that id.
- * Its switch maps one to one (`notification.<module id>_<target>` → `<target>.category.<module id>`):
+ * Every other old category - a module's - is carried over under its own id, for the 1.20
+ * category of the same id: the module's own category
+ * ({@see \humhub\modules\notification\components\NotificationCategory::ofModule()}) when the old
+ * id was the module id, or a category the module defines with its old id (Tasks: `task`,
+ * `task_reminder`). Its switch maps one to one (`notification.<id>_<target>` → `<target>.category.<id>`):
  * the effective stored value (user, else global) is taken over; with no key in the chain the
  * category follows the 1.20 default. The 1.20 defaults of a module category are not known here,
- * so a global key is always stored and a user key wherever it differs from the global key. Old
- * categories with any other id are dropped - a module that defines its category with another id
- * in 1.20 starts from the defaults. All old keys are deleted.
+ * so a global key is always stored and a user key wherever it differs from the global key. A key
+ * whose category no longer exists (a module that is gone, or one that changed its ids) is read by
+ * nothing. Messenger's `mail_conversation` is not merged into `mail`: 1.19 stored every switch of
+ * the form, so it is on for nearly everyone and would switch message e-mails back on for users
+ * who had switched them off. All old keys are deleted.
  *
  * Plain queries only: the models and settings managers of the time this runs may differ.
  *
@@ -99,9 +102,9 @@ class m261006_100100_settings extends Migration
             ->indexBy('name')
             ->column($this->db);
 
-        $moduleIds = $this->moduleIds();
-        $this->migrateGlobal($global, $moduleIds);
-        $this->migrateUsers($global, $moduleIds);
+        $moduleCategories = $this->moduleCategories();
+        $this->migrateGlobal($global, $moduleCategories);
+        $this->migrateUsers($global, $moduleCategories);
 
         $this->delete('setting', ['AND', ['module_id' => self::MODULE_ID], ['LIKE', 'name', self::OLD_PREFIX . '%', false]]);
         $this->delete('contentcontainer_setting', ['AND', ['module_id' => self::MODULE_ID], ['LIKE', 'name', self::OLD_PREFIX . '%', false]]);
@@ -120,31 +123,41 @@ class m261006_100100_settings extends Migration
     }
 
     /**
-     * The ids of the modules of the installation, enabled or not, whose old category keys are
-     * carried over - all registered modules and those marked as enabled (in case their files are
-     * gone), without the core category ids of 1.19 and 1.20 (`admin`, `content`, `friendship`,
-     * `like` are core module ids too).
+     * The ids of the old module categories whose keys are carried over: every category with a
+     * stored key (global or of a user), without the core categories of 1.19 and 1.20. The id is
+     * the part before the last `_` (`notification.task_reminder_email` → `task_reminder`).
      *
      * @return string[]
      */
-    private function moduleIds(): array
+    private function moduleCategories(): array
     {
-        $ids = (new Query())->select('module_id')->from('module_enabled')->column($this->db);
-        if (Yii::$app->has('moduleManager')) {
-            $ids = array_merge($ids, array_keys(Yii::$app->moduleManager->getModules([
-                'includeCoreModules' => true,
-                'returnClass' => true,
-            ])));
+        $names = [];
+        foreach (['setting', 'contentcontainer_setting'] as $table) {
+            $names = array_merge($names, (new Query())
+                ->select('name')
+                ->distinct()
+                ->from($table)
+                ->where(['module_id' => self::MODULE_ID])
+                ->andWhere(['LIKE', 'name', self::OLD_PREFIX . '%', false])
+                ->column($this->db));
         }
 
-        return array_values(array_diff(array_unique(array_map('strval', $ids)), array_keys(self::CATEGORY_MAP), self::CATEGORY_MAP));
+        $pattern = '/^' . preg_quote(self::OLD_PREFIX, '/') . '(.+)_(' . implode('|', self::TARGETS) . ')$/';
+        $ids = [];
+        foreach ($names as $name) {
+            if (preg_match($pattern, (string)$name, $match)) {
+                $ids[] = $match[1];
+            }
+        }
+
+        return array_values(array_diff(array_unique($ids), array_keys(self::CATEGORY_MAP), self::CATEGORY_MAP));
     }
 
     /**
      * @param array<string, string|null> $global the old global settings by name
-     * @param string[] $moduleIds {@see moduleIds()}
+     * @param string[] $moduleCategories {@see moduleCategories()}
      */
-    private function migrateGlobal(array $global, array $moduleIds): void
+    private function migrateGlobal(array $global, array $moduleCategories): void
     {
         $existing = (new Query())
             ->select('name')
@@ -153,7 +166,7 @@ class m261006_100100_settings extends Migration
             ->andWhere(['LIKE', 'name', '%.category.%', false])
             ->column($this->db);
 
-        foreach (self::diff(self::resolve($global, [], $moduleIds), self::defaults()) as $name => $value) {
+        foreach (self::diff(self::resolve($global, [], $moduleCategories), self::defaults()) as $name => $value) {
             if (!in_array($name, $existing, true)) {
                 $this->insert('setting', ['module_id' => self::MODULE_ID, 'name' => $name, 'value' => $value]);
             }
@@ -162,11 +175,11 @@ class m261006_100100_settings extends Migration
 
     /**
      * @param array<string, string|null> $global the old global settings by name
-     * @param string[] $moduleIds {@see moduleIds()}
+     * @param string[] $moduleCategories {@see moduleCategories()}
      */
-    private function migrateUsers(array $global, array $moduleIds): void
+    private function migrateUsers(array $global, array $moduleCategories): void
     {
-        $globalResult = array_merge(self::defaults(), self::resolve($global, [], $moduleIds));
+        $globalResult = array_merge(self::defaults(), self::resolve($global, [], $moduleCategories));
 
         $containerIds = (new Query())
             ->select('contentcontainer_id')
@@ -197,7 +210,7 @@ class m261006_100100_settings extends Migration
 
             $insert = [];
             foreach ($old as $id => $settings) {
-                foreach (self::diff(self::resolve($settings, $global, $moduleIds), $globalResult) as $name => $value) {
+                foreach (self::diff(self::resolve($settings, $global, $moduleCategories), $globalResult) as $name => $value) {
                     if (!isset($existing[$id][$name])) {
                         $insert[] = [self::MODULE_ID, $id, $name, $value];
                     }
@@ -213,15 +226,15 @@ class m261006_100100_settings extends Migration
     /**
      * The 1.20 settings resulting from the effective 1.19 switches of a scope: its own keys, else
      * those of `$base` (the global keys for a user), else the old category's default. A 1.20
-     * category with no stored key in the chain is left out. The old categories of the given
-     * modules map one to one to the module's own category.
+     * category with no stored key in the chain is left out. The given old module categories map
+     * one to one to the category of the same id.
      *
      * @param array<string, string|null> $keys the old settings of the scope by name
      * @param array<string, string|null> $base the old settings it inherits from by name
-     * @param string[] $moduleIds the ids of the modules whose old category is carried over
+     * @param string[] $moduleCategories the ids of the old module categories that are carried over
      * @return array<string, string> the new keys (`<target>.category.<category>`) with their value
      */
-    public static function resolve(array $keys, array $base, array $moduleIds = []): array
+    public static function resolve(array $keys, array $base, array $moduleCategories = []): array
     {
         $result = [];
         foreach (self::TARGETS as $target) {
@@ -247,11 +260,11 @@ class m261006_100100_settings extends Migration
                 }
             }
 
-            foreach ($moduleIds as $moduleId) {
-                $name = self::OLD_PREFIX . $moduleId . '_' . $target;
+            foreach ($moduleCategories as $id) {
+                $name = self::OLD_PREFIX . $id . '_' . $target;
                 $value = $keys[$name] ?? $base[$name] ?? null;
                 if ($value !== null) {
-                    $result[$target . '.category.' . $moduleId] = $value ? '1' : '0';
+                    $result[$target . '.category.' . $id] = $value ? '1' : '0';
                 }
             }
         }

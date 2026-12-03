@@ -1572,7 +1572,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `protected/humhub/vue/UploadField.vue`, see
     `docs/develop/ui-js-vuejs-forms.md`), fed by the new endpoints
     `POST /api/v2/file` and `DELETE /api/v2/file/<id>`
-    (`humhub\modules\file\controllers\api\FileController`). The legacy
+    (`humhub\modules\file\controllers\api\FileController`); `PATCH /api/v2/file/<id>`
+    sets the description of an image (`altText`, `File::getAltText()`, also in
+    `FileSerializer::file()` and `FileHelper::getFileInfos()`, which has the file's `id` too). A
+    module's own form with a `file.Preview` asks `humhub.modules.file.checkAltTexts($form)` before it
+    is sent, a Vue form its `UploadField`'s `checkAltTexts()`, so the required image descriptions apply. The legacy
     `file\widgets\Upload*` widgets and `humhub.file.js` are untouched and stay the
     mechanism for server-rendered forms. Details:
     - `comment\widgets\views\commentFormShell.php` no longer renders `UploadButton`,
@@ -2620,12 +2624,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     module-facing methods and classes are marked `@api`; the manager's static methods
     (`dispatch()`, `delete()`, `markSeen()`, `load()`, …), the services and the jobs are internal.
 
-  - **Users' switches of 1.19** (`notification.<category id>_<target>`) are carried over to the
-    module's own category (`<target>.category.<module id>`) only when the old category id equals
-    the module id. With another old id they are dropped and the 1.20 defaults apply; defining a
-    category with the old id does not bring them back. Keep the default `ofModule()` category
-    unless the module needs several categories (then prefixed with the module id, e.g.
-    `tasks-reminders`), and mention the reset in the module's changelog.
+  - **Users' switches of 1.19** (`notification.<category id>_<target>`) are carried over under
+    the same id (`<target>.category.<category id>`): to the module's own `ofModule()` category
+    when the old id was the module id, else to a category the module defines with its old id
+    (Tasks keeps `task` and `task_reminder`). A category with a new id starts from the 1.20
+    defaults; mention that in the module's changelog. New categories of a module that needs
+    several are prefixed with the module id (e.g. `tasks-reminders`).
 
   - **Removed:**
 
