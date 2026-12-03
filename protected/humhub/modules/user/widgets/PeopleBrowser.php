@@ -8,8 +8,8 @@
 
 namespace humhub\modules\user\widgets;
 
-use humhub\components\EntityCardAssets;
 use humhub\components\listing\ListContext;
+use humhub\components\VueExtensions;
 use humhub\modules\user\assets\UserVueAsset;
 use humhub\modules\user\components\UserList;
 use humhub\widgets\VueWidget;
@@ -22,7 +22,7 @@ use humhub\widgets\VueWidget;
  * `docs/develop/ui-js-vuejs-components.md`). Until then the placeholder shows the page header
  * and skeleton user cards.
  *
- * The page registers the user cards ({@see EntityCardAssets::register()}): the cards' `user.card`
+ * The page registers the user cards ({@see VueExtensions::register()}): the cards' `user.card`
  * config (button classes, icons) and the bundles of the modules adding to them — the friendship
  * module's card action among them.
  *
@@ -41,7 +41,7 @@ class PeopleBrowser extends VueWidget
      */
     public function run()
     {
-        EntityCardAssets::register($this->getView(), EntityCardAssets::TYPE_USER);
+        VueExtensions::register($this->getView(), VueExtensions::USER_CARD);
 
         return parent::run();
     }

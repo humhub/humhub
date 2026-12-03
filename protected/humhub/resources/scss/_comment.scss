@@ -24,10 +24,11 @@
                     min-width: 0; // Allow shrinking to fit the flex container
                 }
 
-                // Centred on the author's line, inside the comment's own padding (not a panel's, `_nav.scss`)
+                // Inside the comment's own padding (`p-2`), in line with the end of its text and centred on the
+                // author's line, as the ⋮ of a stream entry (`_stream.scss`)
                 > .nav-pills.preferences {
-                    top: $spacer * .25;
-                    right: $spacer * .25;
+                    top: $spacer * .5 + ($font-size-base * $line-height-base - $preferences-toggle-size) * .5;
+                    right: $spacer * .5;
 
                     // Hidden until the comment is hovered or holds the focus (see below). Opacity, not
                     // visibility: the toggle stays in the tab order and shows the moment it takes the

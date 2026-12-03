@@ -137,7 +137,7 @@ class Module extends \humhub\components\Module
 
     /**
      * The `space.card` config of a page with space cards, registered by
-     * {@see \humhub\components\EntityCardAssets::register()}: the rendered icons.
+     * {@see \humhub\components\VueExtensions::register()}: the rendered icons.
      *
      * @return array{icons: array}
      * @since 1.20

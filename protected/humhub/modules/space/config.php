@@ -1,6 +1,6 @@
 <?php
 
-use humhub\components\EntityCardAssets;
+use humhub\components\VueExtensions;
 use humhub\modules\space\widgets\HeaderControlsMenu;
 use humhub\modules\user\models\User;
 use humhub\modules\space\Events;
@@ -53,6 +53,6 @@ return [
         [IntegrityController::class, IntegrityController::EVENT_ON_RUN, [Events::class, 'onIntegrityCheck']],
         [TopMenu::class, TopMenu::EVENT_INIT, [Events::class, 'onTopMenuInit']],
         [HeaderControlsMenu::class, HeaderControlsMenu::EVENT_INIT, [Events::class, 'onSpaceHeaderControlsMenuInit']],
-        [EntityCardAssets::class, EntityCardAssets::EVENT_REGISTER, [Events::class, 'onEntityCardAssetsRegister']],
+        [VueExtensions::class, VueExtensions::EVENT_REGISTER, [Events::class, 'onVueExtensionsRegister']],
     ],
 ];

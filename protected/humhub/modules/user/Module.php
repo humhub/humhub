@@ -285,7 +285,7 @@ class Module extends \humhub\components\Module
 
     /**
      * The `user.card` config of a page with user cards, registered by
-     * {@see \humhub\components\EntityCardAssets::register()}: the rendered icons, and which of
+     * {@see \humhub\components\VueExtensions::register()}: the rendered icons, and which of
      * following and friendship the platform offers.
      *
      * @return array{icons: array, followEnabled: bool, friendshipEnabled: bool}

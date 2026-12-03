@@ -195,7 +195,7 @@ describe('SpaceCard on any page', () => {
 
         const warnings = globalThis.humhubStubs.logCalls.warn.filter(([message]) => String(message).startsWith('SpaceCard:'));
         expect(warnings).toHaveLength(1);
-        expect(warnings[0][0]).toContain("EntityCardAssets::register($view, 'space')");
+        expect(warnings[0][0]).toContain("VueExtensions::register($view, 'space.card')");
         cards.forEach((card) => card.unmount());
     });
 

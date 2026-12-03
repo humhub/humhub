@@ -259,9 +259,11 @@ $form-choice-target-size: 1.5rem !default;
         }
     }
 
-    // After `:checked`, so it wins without `!important`
+    // After `:checked`, so it wins without `!important`. `aria-disabled` looks the same: a disabled field stays in the
+    // Tab order (docs/ui/form-fields.md), e.g. the Vue `CheckboxField`
     input[type=checkbox], input[type=radio] {
-        &:disabled {
+        &:disabled,
+        &[aria-disabled=true] {
             background: var(--bs-border-color);
             border: 2px solid var(--bs-border-color);
             cursor: not-allowed;
@@ -270,6 +272,22 @@ $form-choice-target-size: 1.5rem !default;
 
     .form-check-label {
         cursor: pointer;
+    }
+
+    // Bootstrap's look of a disabled `.form-check-input` and its label, for `aria-disabled` too
+    .form-check-input[aria-disabled=true] {
+        filter: none;
+        opacity: $form-check-input-disabled-opacity;
+
+        // Reachable by keyboard: the focus ring at full strength, the box keeps its muted fill
+        &:focus-visible {
+            opacity: 1;
+        }
+
+        ~ .form-check-label {
+            cursor: default;
+            opacity: $form-check-label-disabled-opacity;
+        }
     }
 
     // A checkbox, radio or switch row is `$form-choice-target-size` high (WCAG 2.5.8): its label, which takes a press

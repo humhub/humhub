@@ -214,7 +214,7 @@ describe('UserCard on any page', () => {
 
         const warnings = globalThis.humhubStubs.logCalls.warn.filter(([message]) => String(message).startsWith('UserCard:'));
         expect(warnings).toHaveLength(1);
-        expect(warnings[0][0]).toContain("EntityCardAssets::register($view, 'user')");
+        expect(warnings[0][0]).toContain("VueExtensions::register($view, 'user.card')");
         // No following, no friendship: no actions
         expect(cards[0].find('.entity-card-action').exists()).toBe(false);
         cards.forEach((card) => card.unmount());

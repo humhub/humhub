@@ -4,10 +4,10 @@ namespace humhub\modules\user;
 
 use Exception;
 use humhub\components\behaviors\PolymorphicRelation;
-use humhub\components\EntityCardAssets;
 use humhub\components\Event;
 use humhub\components\gates\GateInitEvent;
-use humhub\events\EntityCardAssetsEvent;
+use humhub\components\VueExtensions;
+use humhub\events\VueExtensionsEvent;
 use humhub\helpers\ControllerHelper;
 use humhub\modules\user\assets\UserVueAsset;
 use humhub\modules\user\components\MaintenanceModeGate;
@@ -222,9 +222,9 @@ class Events extends BaseObject
      *
      * @since 1.20
      */
-    public static function onEntityCardAssetsRegister(EntityCardAssetsEvent $event): void
+    public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
     {
-        if ($event->is(EntityCardAssets::TYPE_USER)) {
+        if ($event->is(VueExtensions::USER_CARD)) {
             /** @var Module $module */
             $module = Yii::$app->getModule('user');
             UserVueAsset::register($event->view);
