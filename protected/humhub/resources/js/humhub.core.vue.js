@@ -74,6 +74,18 @@
       }
     },
     methods: {
+      refuseWhileDisabled() {
+        if (!this.isDisabled) {
+          return false;
+        }
+        const input = this.$refs.input;
+        if ((input == null ? void 0 : input.type) === "checkbox") {
+          input.checked = !!this.modelValue;
+        } else if (input) {
+          input.value = this.modelValue ?? "";
+        }
+        return true;
+      },
       clearOwnError() {
         if (this.hasError && this.humhubForm) {
           this.humhubForm.clearError(this.attribute);
@@ -110,6 +122,9 @@
           return this.modelValue;
         },
         set(value) {
+          if (this.refuseWhileDisabled()) {
+            return;
+          }
           this.$emit("update:modelValue", value);
           this.clearOwnError();
         }
@@ -320,8 +335,11 @@
         }
         this.write(true);
       },
-      // The value goes to the native input, or to the model
+      // The value goes to the native input, or to the model; while disabled nothing is written
       write(committed) {
+        if (this.isDisabled) {
+          return;
+        }
         if (this.isNative) {
           if (!this.native) {
             return;
@@ -434,7 +452,7 @@
     class: "input-group color-input"
   };
   const _hoisted_2$y = ["value", "disabled", "aria-label", "title"];
-  const _hoisted_3$t = ["id", "name", "value", "placeholder", "disabled", "aria-label", "aria-invalid", "aria-describedby"];
+  const _hoisted_3$t = ["id", "name", "value", "placeholder", "readonly", "aria-disabled", "aria-label", "aria-invalid", "aria-describedby"];
   function _sfc_render$G(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "div",
@@ -459,7 +477,8 @@
           class: vue.normalizeClass(["form-control color-input-hex", { "is-invalid": $options.isInvalid }]),
           value: $data.text,
           placeholder: $props.placeholder,
-          disabled: $options.isDisabled,
+          readonly: $options.isDisabled,
+          "aria-disabled": $options.isDisabled ? "true" : null,
           "aria-label": $options.textLabel,
           "aria-invalid": $options.isInvalid ? "true" : null,
           "aria-describedby": $options.isDescribedBy,
@@ -1653,7 +1672,7 @@
       },
       // The first page is fetched once the input gets the focus, before anything is typed.
       onFocus() {
-        if (this.optionsUrl && this.remoteTerm === null && !this.loading) {
+        if (!this.disabled && this.optionsUrl && this.remoteTerm === null && !this.loading) {
           this.load("");
         }
       },
@@ -1720,19 +1739,25 @@
           this.search();
           (_a = this.$refs.input) == null ? void 0 : _a.focus();
           if (!this.values.includes(option.value)) {
-            this.$emit("update:modelValue", [...this.values, option.value]);
+            this.emitValue([...this.values, option.value]);
           }
           return;
         }
         this.close();
         if (option.value !== this.values[0]) {
-          this.$emit("update:modelValue", option.value);
+          this.emitValue(option.value);
+        }
+      },
+      // Every change of the value goes through here; while disabled there is none
+      emitValue(value) {
+        if (!this.disabled) {
+          this.$emit("update:modelValue", value);
         }
       },
       remove(value) {
         var _a;
         (_a = this.$refs.input) == null ? void 0 : _a.focus();
-        this.$emit("update:modelValue", this.values.filter((entry) => entry !== value));
+        this.emitValue(this.values.filter((entry) => entry !== value));
       },
       clear() {
         var _a;
@@ -1740,7 +1765,7 @@
         this.editing = false;
         (_a = this.$refs.input) == null ? void 0 : _a.focus();
         if (this.hasSelection) {
-          this.$emit("update:modelValue", this.multiple ? [] : "");
+          this.emitValue(this.multiple ? [] : "");
         }
       },
       onKeydown(event) {
@@ -1812,8 +1837,8 @@
     }
   };
   const _hoisted_1$w = { class: "picker-chip-label" };
-  const _hoisted_2$s = ["disabled", "aria-label", "title", "onClick"];
-  const _hoisted_3$o = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-busy", "placeholder", "value", "disabled"];
+  const _hoisted_2$s = ["aria-label", "title", "onClick"];
+  const _hoisted_3$o = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-busy", "placeholder", "value", "readonly", "aria-disabled"];
   const _hoisted_4$m = {
     key: 0,
     class: "spinner-border spinner-border-sm select-menu-spinner",
@@ -1872,10 +1897,10 @@
                     1
                     /* TEXT */
                   ),
-                  vue.createElementVNode("button", {
+                  !$props.disabled ? (vue.openBlock(), vue.createElementBlock("button", {
+                    key: 0,
                     type: "button",
                     class: "picker-chip-remove",
-                    disabled: $props.disabled,
                     "aria-label": $options.removeLabel(chip.label),
                     title: $options.removeLabel(chip.label),
                     onClick: vue.withModifiers(($event) => $options.remove(chip.value), ["stop"])
@@ -1890,7 +1915,7 @@
                       -1
                       /* CACHED */
                     )
-                  ])], 8, _hoisted_2$s)
+                  ])], 8, _hoisted_2$s)) : vue.createCommentVNode("v-if", true)
                 ]);
               }),
               128
@@ -1913,7 +1938,8 @@
               "aria-busy": $data.loading ? "true" : null,
               placeholder: $options.inputPlaceholder,
               value: $options.inputText,
-              disabled: $props.disabled,
+              readonly: $props.disabled,
+              "aria-disabled": $props.disabled ? "true" : null,
               onInput: _cache[0] || (_cache[0] = (...args) => $options.onInput && $options.onInput(...args)),
               onKeydown: _cache[1] || (_cache[1] = (...args) => $options.onKeydown && $options.onKeydown(...args)),
               onFocus: _cache[2] || (_cache[2] = (...args) => $options.onFocus && $options.onFocus(...args))
@@ -2136,6 +2162,9 @@
         }
       },
       select(option) {
+        if (this.isDisabled) {
+          return;
+        }
         this.close(true);
         if (option.value !== this.modelValue) {
           this.$emit("update:modelValue", option.value);
@@ -2143,6 +2172,9 @@
       },
       clear() {
         var _a;
+        if (this.isDisabled) {
+          return;
+        }
         this.close(false);
         (_a = this.$refs.button) == null ? void 0 : _a.focus();
         if (this.hasSelection) {
@@ -2249,7 +2281,7 @@
       }
     }
   };
-  const _hoisted_1$v = ["id", "aria-expanded", "aria-controls", "aria-label", "aria-labelledby", "aria-busy", "disabled"];
+  const _hoisted_1$v = ["id", "aria-expanded", "aria-controls", "aria-label", "aria-labelledby", "aria-busy", "aria-disabled"];
   const _hoisted_2$r = ["id"];
   const _hoisted_3$n = ["id"];
   const _hoisted_4$l = ["aria-label"];
@@ -2285,7 +2317,7 @@
           "aria-label": $options.nameIds ? null : $options.accessibleName,
           "aria-labelledby": $options.nameIds,
           "aria-busy": $props.loading ? "true" : null,
-          disabled: $options.isDisabled,
+          "aria-disabled": $options.isDisabled ? "true" : null,
           onClick: _cache[0] || (_cache[0] = (...args) => $options.toggle && $options.toggle(...args)),
           onKeydown: _cache[1] || (_cache[1] = (...args) => $options.onButtonKeydown && $options.onButtonKeydown(...args))
         }, [
@@ -3441,6 +3473,7 @@
   const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
   const SIDE_COLUMN_WIDTH = 48;
   const REFRESH_EVENT = "humhub:data-table:refresh";
+  const ROW_ACTION_EVENT = "humhub:data-table:row-action";
   const FOLD_HYSTERESIS = 32;
   const PAGE_SIZES = [25, 50, 100];
   const SELECT_KEY = "_select";
@@ -4174,6 +4207,10 @@
           if (response && response.message) {
             vue$1.status("success", response.message);
           }
+          this.$el.dispatchEvent(new CustomEvent(ROW_ACTION_EVENT, {
+            bubbles: true,
+            detail: { tableId: this.tableId, actionId: action.id, rowId: row.id, response }
+          }));
         }).catch((response) => {
           vue$1.status("error", this.errorText(response));
           vue$1.log.error(response);
@@ -7381,6 +7418,9 @@
           return this.modelValue;
         },
         set(value) {
+          if (this.refuseWhileDisabled()) {
+            return;
+          }
           this.$emit("update:modelValue", value);
           this.clearOwnError();
         }
@@ -7395,7 +7435,7 @@
     }
   };
   const _hoisted_1$g = ["for"];
-  const _hoisted_2$f = ["id", "name", "type", "placeholder", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_2$f = ["id", "name", "type", "placeholder", "readonly", "aria-disabled", "aria-required", "aria-invalid", "aria-describedby"];
   const _hoisted_3$c = ["id"];
   const _hoisted_4$a = ["id"];
   function _sfc_render$j(_ctx, _cache, $props, $setup, $data, $options) {
@@ -7417,7 +7457,8 @@
           type: $props.type,
           class: vue.normalizeClass(["form-control", { "is-invalid": _ctx.hasError }]),
           placeholder: _ctx.placeholder,
-          disabled: _ctx.isDisabled,
+          readonly: _ctx.isDisabled,
+          "aria-disabled": _ctx.isDisabled ? "true" : null,
           "aria-required": _ctx.required ? "true" : null,
           "aria-invalid": _ctx.hasError ? "true" : null,
           "aria-describedby": _ctx.describedBy,
@@ -8574,6 +8615,9 @@
         ].filter((part) => part.text !== "");
       },
       commit(items) {
+        if (this.isDisabled) {
+          return;
+        }
         this.chosen = items;
         this.remember(items);
         this.writeNative(items);
@@ -8730,7 +8774,7 @@
         }
       },
       onFocus() {
-        if (this.resultsStale()) {
+        if (!this.isDisabled && this.resultsStale()) {
           this.runSearch();
         }
       },
@@ -8893,7 +8937,7 @@
   const _hoisted_1$c = ["data-value", "title"];
   const _hoisted_2$c = { class: "picker-chip-label" };
   const _hoisted_3$a = ["aria-label", "title", "onClick"];
-  const _hoisted_4$8 = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-describedby", "aria-busy", "aria-invalid", "aria-required", "placeholder", "value", "readonly", "disabled", "autofocus", "maxlength"];
+  const _hoisted_4$8 = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-describedby", "aria-busy", "aria-invalid", "aria-required", "placeholder", "value", "readonly", "aria-disabled", "autofocus", "maxlength"];
   const _hoisted_5$6 = {
     key: 0,
     class: "spinner-border spinner-border-sm select-menu-spinner",
@@ -9031,8 +9075,8 @@
               "aria-required": $options.cfg.required ? "true" : null,
               placeholder: $options.inputPlaceholder,
               value: $options.inputText,
-              readonly: !$options.searchable,
-              disabled: $options.isDisabled,
+              readonly: !$options.searchable || $options.isDisabled,
+              "aria-disabled": $options.isDisabled ? "true" : null,
               autofocus: $options.cfg.autofocus || null,
               maxlength: $options.cfg.maxInput > 0 ? $options.cfg.maxInput : null,
               onBeforeinput: _cache[0] || (_cache[0] = (...args) => $options.onBeforeInput && $options.onBeforeInput(...args)),
@@ -10006,11 +10050,50 @@
     );
   }
   const C21 = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["render", _sfc_render$d]]);
-  function uploadFiles(files, onProgress) {
-    return post(files, onProgress);
+  const decided = /* @__PURE__ */ new WeakMap();
+  function uploadHandlerFor(file) {
+    if (!decided.has(file)) {
+      decided.set(file, vue$1.getUploadHandlers().find((handler) => {
+        try {
+          return handler.accepts(file);
+        } catch (e) {
+          vue$1.log.error(e);
+          return false;
+        }
+      }) || null);
+    }
+    return decided.get(file);
   }
-  function uploadFile(file, onProgress) {
-    return post([file], onProgress);
+  function uploadByHandler(file, onProgress, target) {
+    const handler = uploadHandlerFor(file);
+    if (!handler) {
+      return null;
+    }
+    const controller = new AbortController();
+    const promise = Promise.resolve().then(() => handler.upload(file, { onProgress: onProgress || (() => {
+    }), signal: controller.signal, target })).then(
+      (uploaded) => ({ results: uploaded && uploaded.guid ? [uploaded] : [], errors: [] }),
+      (error) => ({ results: [], errors: [{ fileName: file.name, messages: [error && error.message].filter(Boolean) }] })
+    );
+    promise.abort = () => controller.abort();
+    return promise;
+  }
+  function uploadByHandlers(files, target, post2) {
+    const rest = files.filter((file) => !uploadHandlerFor(file));
+    if (rest.length === files.length) {
+      return null;
+    }
+    const answers = files.filter((file) => !rest.includes(file)).map((file) => uploadByHandler(file, null, target));
+    return Promise.all(rest.length ? [post2(rest), ...answers] : answers).then((all) => ({
+      results: all.flatMap((answer) => answer.results || []),
+      errors: all.flatMap((answer) => answer.errors || [])
+    }));
+  }
+  function uploadFiles(files, onProgress, target = "attachment") {
+    return uploadByHandlers(files, target, (rest) => post(rest, onProgress)) || post(files, onProgress);
+  }
+  function uploadFile(file, onProgress, target = "attachment") {
+    return uploadByHandler(file, onProgress, target) || post([file], onProgress);
   }
   function post(files, onProgress) {
     const formData = new FormData();
@@ -10208,7 +10291,7 @@
         if (typeof this.upload === "function") {
           return this.upload(files);
         }
-        return uploadFiles(files).then((response) => {
+        return uploadFiles(files, null, "richtext").then((response) => {
           (response.errors || []).forEach((error) => {
             vue$1.log.error(error.fileName + ": " + (error.messages || []).join(" "), true);
           });
@@ -10406,12 +10489,19 @@
           return this.modelValue;
         },
         set(value) {
+          if (this.refuseWhileDisabled()) {
+            return;
+          }
           this.$emit("update:modelValue", value);
           this.clearOwnError();
         }
       }
     },
     methods: {
+      // While disabled only the chosen option can be selected: arrows, type-ahead and the list keep the value
+      isLockedOption(value) {
+        return this.isDisabled && String(value) !== String(this.modelValue ?? "");
+      },
       focus() {
         if (this.$refs.input) {
           this.$refs.input.focus();
@@ -10420,12 +10510,9 @@
     }
   };
   const _hoisted_1$7 = ["for"];
-  const _hoisted_2$7 = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
-  const _hoisted_3$6 = {
-    key: 0,
-    value: ""
-  };
-  const _hoisted_4$5 = ["value"];
+  const _hoisted_2$7 = ["id", "name", "aria-disabled", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_3$6 = ["disabled"];
+  const _hoisted_4$5 = ["value", "disabled"];
   const _hoisted_5$3 = ["id"];
   const _hoisted_6$3 = ["id"];
   function _sfc_render$9(_ctx, _cache, $props, $setup, $data, $options) {
@@ -10445,26 +10532,25 @@
           id: _ctx.fieldId,
           name: _ctx.fieldName,
           class: vue.normalizeClass(["form-select", { "is-invalid": _ctx.hasError }]),
-          disabled: _ctx.isDisabled,
+          "aria-disabled": _ctx.isDisabled ? "true" : null,
           "aria-required": _ctx.required ? "true" : null,
           "aria-invalid": _ctx.hasError ? "true" : null,
           "aria-describedby": _ctx.describedBy,
           "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $options.internalValue = $event)
         }, [
-          $props.prompt !== null ? (vue.openBlock(), vue.createElementBlock(
-            "option",
-            _hoisted_3$6,
-            vue.toDisplayString($props.prompt),
-            1
-            /* TEXT */
-          )) : vue.createCommentVNode("v-if", true),
+          $props.prompt !== null ? (vue.openBlock(), vue.createElementBlock("option", {
+            key: 0,
+            value: "",
+            disabled: $options.isLockedOption("")
+          }, vue.toDisplayString($props.prompt), 9, _hoisted_3$6)) : vue.createCommentVNode("v-if", true),
           (vue.openBlock(true), vue.createElementBlock(
             vue.Fragment,
             null,
             vue.renderList($props.options, (option) => {
               return vue.openBlock(), vue.createElementBlock("option", {
                 key: option.value,
-                value: option.value
+                value: option.value,
+                disabled: $options.isLockedOption(option.value)
               }, vue.toDisplayString(option.label), 9, _hoisted_4$5);
             }),
             128
@@ -10985,6 +11071,9 @@
           return this.modelValue;
         },
         set(value) {
+          if (this.refuseWhileDisabled()) {
+            return;
+          }
           this.$emit("update:modelValue", value);
           this.clearOwnError();
         }
@@ -10999,7 +11088,7 @@
     }
   };
   const _hoisted_1$4 = ["for"];
-  const _hoisted_2$4 = ["id", "name", "placeholder", "disabled", "rows", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_2$4 = ["id", "name", "placeholder", "readonly", "aria-disabled", "rows", "aria-required", "aria-invalid", "aria-describedby"];
   const _hoisted_3$3 = ["id"];
   const _hoisted_4$3 = ["id"];
   function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
@@ -11020,7 +11109,8 @@
           name: _ctx.fieldName,
           class: vue.normalizeClass(["form-control", { "is-invalid": _ctx.hasError }]),
           placeholder: _ctx.placeholder,
-          disabled: _ctx.isDisabled,
+          readonly: _ctx.isDisabled,
+          "aria-disabled": _ctx.isDisabled ? "true" : null,
           rows: $props.rows,
           "aria-required": _ctx.required ? "true" : null,
           "aria-invalid": _ctx.hasError ? "true" : null,
@@ -12078,7 +12168,7 @@
           return;
         }
         const limit = maxFileSize();
-        const tooLarge = (file) => limit > 0 && file.size > limit;
+        const tooLarge = (file) => limit > 0 && file.size > limit && !uploadHandlerFor(file);
         const taken = new Set(this.withinMax(list.filter((file) => !tooLarge(file))));
         list.forEach((file) => {
           if (tooLarge(file)) {

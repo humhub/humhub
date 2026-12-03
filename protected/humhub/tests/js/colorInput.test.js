@@ -99,7 +99,10 @@ describe('ColorInput with v-model', () => {
         expect(text.attributes('aria-label')).toBe('Accent');
         expect(text.classes()).toContain('is-invalid');
         expect(text.attributes('aria-describedby')).toBe('m-c-hint');
-        expect(text.element.disabled).toBe(true);
+        // The text field stays in the Tab order (aria-disabled, readonly), the swatch is disabled
+        expect(text.attributes('aria-disabled')).toBe('true');
+        expect(text.element.readOnly).toBe(true);
+        expect(text.element.disabled).toBe(false);
         expect(wrapper.find('input[type=color]').element.disabled).toBe(true);
 
         await wrapper.setProps({ modelValue: '#123456' });
@@ -123,6 +126,18 @@ describe('ColorInput and the picker', () => {
         await text.trigger('mousedown');
         await text.trigger('click');
         expect(showPicker).toHaveBeenCalledTimes(1);
+    });
+
+    it('writes nothing while disabled, the text field staying in the Tab order', async () => {
+        const wrapper = mountModel({ disabled: true }, { attachTo: document.body });
+        const text = wrapper.find('input[type=text]');
+        text.element.focus();
+        expect(document.activeElement).toBe(text.element);
+
+        await type(text, '#000000');
+        await text.trigger('change');
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        expect(wrapper.emitted('change')).toBeUndefined();
     });
 
     it('does not open the picker while disabled or where the browser has no showPicker()', async () => {
@@ -198,7 +213,8 @@ describe('ColorInput over a native input', () => {
         native.disabled = true;
         native.classList.add('is-invalid');
         await flush();
-        expect(text.element.disabled).toBe(true);
+        expect(text.attributes('aria-disabled')).toBe('true');
+        expect(text.element.readOnly).toBe(true);
         expect(text.classes()).toContain('is-invalid');
     });
 

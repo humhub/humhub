@@ -78,6 +78,9 @@ humhub.module('vue', function (module, require, $) {
     // Rendered by PickerImage.vue itself, never through the registry.
     var CORE_PICKER_IMAGES = ['icon', 'color', 'url'];
 
+    // id -> {accepts, upload} (see registerUploadHandler())
+    var uploadHandlers = {};
+
     // A reservation token (see mountElement) is a plain {} — only a real
     // mounted Vue app instance has an `unmount` function. Used everywhere an
     // `apps` entry needs to be treated as "not actually mounted yet".
@@ -218,6 +221,60 @@ humhub.module('vue', function (module, require, $) {
      * `.push()` for a brand new key would otherwise land on that raw array, invisible to any
      * synchronous watcher/computed already tracking `store[key]`.
      */
+    // Bumped whenever translations requested by translationsReady() have arrived, so the
+    // computeds that left an entry out until then (ExtensionSlot, DropdownMenu) re-evaluate.
+    var translationsGeneration = Vue.reactive({ count: 0 });
+    var requestedCategories = new Set();
+    var failedCategories = new Set();
+
+    /**
+     * Whether the translations of the categories are loaded, for an entry of another module
+     * rendered inside an island (a slot component, a menu entry): the island only preloads the
+     * categories of its top-level component. Loads the missing ones (batched, see `i18n.preload`);
+     * reactive, so a computed calling it re-evaluates once they are there.
+     *
+     * @param {string[]|undefined} categories
+     * @returns {boolean}
+     */
+    var translationsReady = function (categories) {
+        // Read inside a computed: the dependency on the arrival of requested translations
+        void translationsGeneration.count;
+        var missing = (categories || []).filter(function (category) {
+            return !i18n.isLoaded(category);
+        });
+        if (!missing.length) {
+            return true;
+        }
+        var toRequest = missing.filter(function (category) {
+            return !requestedCategories.has(category);
+        });
+        if (toRequest.length) {
+            toRequest.forEach(function (category) {
+                requestedCategories.add(category);
+            });
+            var arrived = function () {
+                translationsGeneration.count++;
+            };
+            i18n.preload(toRequest).then(arrived, function (error) {
+                // Shown in the source language rather than not at all
+                log.warn('Translation preload failed for ' + toRequest.join(', '), error);
+                toRequest.forEach(function (category) {
+                    requestedCategories.delete(category);
+                    failedCategories.add(category);
+                });
+                arrived();
+            });
+        }
+        return missing.every(function (category) {
+            return failedCategories.has(category);
+        });
+    };
+
+    var componentCategories = function (name) {
+        var component = name && components[name];
+        return component ? component.i18nCategories : undefined;
+    };
+
     var registryList = function (store, key) {
         if (!store[key]) {
             store[key] = [];
@@ -341,9 +398,14 @@ humhub.module('vue', function (module, require, $) {
         var entries = slots[slotName] || [];
         var removed = slotRemovals[slotName] || [];
 
+        // Reading the registry generation: a component registered later brings its categories
+        void componentsGeneration.count;
+
         return entries
             .filter(function (entry) {
-                return removed.indexOf(entry.id) === -1;
+                return removed.indexOf(entry.id) === -1
+                    // An entry of another module waits for the translations of its component
+                    && translationsReady(componentCategories(entry.component));
             })
             .sort(function (a, b) {
                 return a.sortOrder - b.sortOrder || a.order - b.order;
@@ -394,6 +456,8 @@ humhub.module('vue', function (module, require, $) {
      *    entry renders that component instead of the built-in `<a class="dropdown-item">`,
      *    passed a single `context` prop (not spread, unlike `ExtensionSlot`'s `v-bind`) —
      *    `label`/`icon`/`onClick` are ignored. Required unless `label` is given.
+     *  - `i18nCategories` (string[], optional) — the categories the label translates with
+     *    (`() => i18n.t('MyModule.base', 'Report')`): the entry shows once they are loaded.
      *
      * Validation failures (missing `menuId`, missing/non-unique-shaped `entry.id`, or neither
      * `label` nor `component` given) log at error level and register nothing — the same
@@ -431,6 +495,7 @@ humhub.module('vue', function (module, require, $) {
             condition: typeof entry.condition === 'function' ? entry.condition : null,
             onClick: typeof entry.onClick === 'function' ? entry.onClick : null,
             component: hasComponent ? entry.component : null,
+            i18nCategories: Array.isArray(entry.i18nCategories) ? entry.i18nCategories.slice() : [],
         };
 
         upsertById(registryList(menuEntries, menuId), resolved);
@@ -476,8 +541,14 @@ humhub.module('vue', function (module, require, $) {
         var entries = menuEntries[menuId] || [];
         var removed = menuRemovals[menuId] || [];
 
+        // Reading the registry generation: a component registered later brings its categories
+        void componentsGeneration.count;
+
         return {
-            entries: entries.map(function (entry) {
+            // An entry waits for its translations (`i18nCategories`, and its component's)
+            entries: entries.filter(function (entry) {
+                return translationsReady(entry.i18nCategories) && translationsReady(componentCategories(entry.component));
+            }).map(function (entry) {
                 return {
                     id: entry.id,
                     label: entry.label,
@@ -648,6 +719,42 @@ humhub.module('vue', function (module, require, $) {
      */
     var getPickerImage = function (type) {
         return pickerImages[type] || null;
+    };
+
+    /**
+     * Registers an upload handler: a module uploads the files it accepts itself (e.g. video streamed to a
+     * media service) instead of `POST /api/v2/file`, in the Vue upload paths (`vue/upload/uploadHandlers.js`).
+     * `handler.accepts(file)` tells whether it takes a browser `File`, `handler.upload(file, {onProgress,
+     * signal, target})` uploads it and resolves with the API's file shape. The first registered handler that
+     * accepts a file takes it; an id registered again replaces its handler.
+     *
+     * PROVISIONAL: an interim hook, not part of the documented API. It is to be replaced by a future core
+     * approach for files whose content lives in another system; do not build on it beyond that interim use.
+     * The legacy `file.Upload` (post form) does not consult the handlers.
+     *
+     * @since 1.20
+     */
+    var registerUploadHandler = function (id, handler) {
+        if (typeof id !== 'string' || !id || !handler
+            || typeof handler.accepts !== 'function' || typeof handler.upload !== 'function') {
+            log.error('Invalid upload handler "' + id + '" — a non-empty id and the functions accepts() and upload() are required');
+            return;
+        }
+
+        uploadHandlers[id] = handler;
+    };
+
+    /**
+     * The registered upload handlers, in the order of their registration.
+     *
+     * PROVISIONAL: see registerUploadHandler(); not part of the documented API.
+     *
+     * @since 1.20
+     */
+    var getUploadHandlers = function () {
+        return Object.keys(uploadHandlers).map(function (id) {
+            return uploadHandlers[id];
+        });
     };
 
     var componentFor = function (element) {
@@ -1233,6 +1340,11 @@ humhub.module('vue', function (module, require, $) {
         getPickerSource: getPickerSource,
         registerPickerImage: registerPickerImage,
         getPickerImage: getPickerImage,
+        // PROVISIONAL — see their own docblocks above. An interim hook for 1.20, not part of
+        // the documented API surface (the docs deliberately do not mention it); to be replaced
+        // by a future core approach for files whose content lives in another system.
+        registerUploadHandler: registerUploadHandler,
+        getUploadHandlers: getUploadHandlers,
         // TEST-ONLY — see its own docblock above. Exported so test files can reach it the
         // same way they reach every other registry function, not because it belongs to the
         // documented public API surface (docs/develop/ui-js-vuejs-extensions.md's "Menu

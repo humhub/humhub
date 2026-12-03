@@ -176,6 +176,23 @@ describe('RichTextField', () => {
             expect(files).toEqual([uploaded]);
         });
 
+        it('hands a file a module\'s upload handler accepts to it, with the target richtext', async () => {
+            const streamed = { guid: 'g2', fileName: 'clip.mp4', mimeType: 'video/mp4', size: 1 };
+            const upload = vi.fn(() => Promise.resolve(streamed));
+            globalThis.humhub.modules.vue.registerUploadHandler('video', {
+                accepts: (candidate) => candidate.type.startsWith('video/'),
+                upload,
+            });
+            globalThis.humhubStubs.client.post = vi.fn();
+
+            const video = new File(['x'], 'clip.mp4', { type: 'video/mp4' });
+            const files = await uploadOptionOf(field({ upload: true }))([video]);
+
+            expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+            expect(upload.mock.calls[0][1].target).toBe('richtext');
+            expect(files).toEqual([streamed]);
+        });
+
         it('uploads through a function of its own when given one', async () => {
             const upload = vi.fn(() => Promise.resolve(['done']));
 

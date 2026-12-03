@@ -65,6 +65,9 @@ export default {
                 return this.modelValue;
             },
             set(value) {
+                if (this.refuseWhileDisabled()) {
+                    return;
+                }
                 this.$emit('update:modelValue', value);
                 this.clearOwnError();
             },

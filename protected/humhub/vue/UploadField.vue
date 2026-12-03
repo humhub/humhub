@@ -102,7 +102,9 @@
  * file out of `modelValue`. When the last row goes, the focus moves to the trigger.
  *
  * A file larger than the server takes (the core JS config's `file.upload.maxFileSize`) is
- * refused at once, in its row and without a request. `max` counts the uploaded files and
+ * refused at once, in its row and without a request, unless a module's upload handler takes
+ * it (`registerUploadHandler()`: the file does not reach the server, the handler checks its
+ * own limit). `max` counts the uploaded files and
  * those still uploading; of files added over it, those that fit are taken and the field says
  * the maximum once. The field's messages (the maximum, the form's errors for the attribute)
  * describe the upload button, so `focusFirstError()` lands on a button that says them; the
@@ -160,6 +162,7 @@ import { events, i18n, log } from '@humhub/vue';
 import fieldMixin from './form/fieldMixin.js';
 import { createUploadQueue } from './upload/uploadQueue.js';
 import { maxFileSize, tooLargeMessage } from './upload/fileSize.js';
+import { uploadHandlerFor } from './upload/uploadHandlers.js';
 import FileHandlerItems from './upload/FileHandlerItems.vue';
 import UploadList from './UploadList.vue';
 
@@ -402,7 +405,8 @@ export default {
 
             // Refused files take no place of the maximum
             const limit = maxFileSize();
-            const tooLarge = (file) => limit > 0 && file.size > limit;
+            // A file a module's upload handler takes does not reach the server: the handler checks its own limit
+            const tooLarge = (file) => limit > 0 && file.size > limit && !uploadHandlerFor(file);
             const taken = new Set(this.withinMax(list.filter((file) => !tooLarge(file))));
 
             list.forEach((file) => {

@@ -15,7 +15,11 @@ import { FORM_CONTEXT_KEY, toInputId } from './formContext.js';
  *    at all — see below).
  *  - `hasError`/`errorMessages` — this attribute's current server-side validation
  *    errors, `[]`/`false` when there are none.
- *  - `isDisabled` — this field's own `disabled` prop OR the form's `busy` state.
+ *  - `isDisabled` — this field's own `disabled` prop OR the form's `busy` state. A field
+ *    renders it as `aria-disabled` (a text field `readonly` as well), not `disabled`: it stays in
+ *    the Tab order and its hint, the reason, readable (`docs/ui/form-fields.md`).
+ *  - `refuseWhileDisabled()` — the guard of each field's `internalValue` setter: while
+ *    disabled the write is refused and the input shows the model's value again.
  *  - `clearOwnError()` — clears this attribute's error via the injected
  *    `clearError()`; every concrete field's own `internalValue` setter calls this on
  *    every write (see e.g. `TextField.vue`), matching the "clear that attribute's
@@ -85,6 +89,18 @@ export default {
         },
     },
     methods: {
+        refuseWhileDisabled() {
+            if (!this.isDisabled) {
+                return false;
+            }
+            const input = this.$refs.input;
+            if (input?.type === 'checkbox') {
+                input.checked = !!this.modelValue;
+            } else if (input) {
+                input.value = this.modelValue ?? '';
+            }
+            return true;
+        },
         clearOwnError() {
             if (this.hasError && this.humhubForm) {
                 this.humhubForm.clearError(this.attribute);

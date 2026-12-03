@@ -95,7 +95,7 @@ let warnedNoConfig = false;
  */
 export default {
     name: 'UserCard',
-    i18nCategories: ['UserModule.base', 'FriendshipModule.base', 'base'],
+    i18nCategories: ['UserModule.base', 'base'],
     // `EntityCard` and `ExtensionSlot` are core components (CoreVueAsset), the actions are
     // registered by their modules — all resolved through the global registry.
     components: { UserImage },

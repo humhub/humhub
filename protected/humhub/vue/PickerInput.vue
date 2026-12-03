@@ -48,8 +48,8 @@
                 :aria-required="cfg.required ? 'true' : null"
                 :placeholder="inputPlaceholder"
                 :value="inputText"
-                :readonly="!searchable"
-                :disabled="isDisabled"
+                :readonly="!searchable || isDisabled"
+                :aria-disabled="isDisabled ? 'true' : null"
                 :autofocus="cfg.autofocus || null"
                 :maxlength="cfg.maxInput > 0 ? cfg.maxInput : null"
                 @beforeinput="onBeforeInput"
@@ -193,6 +193,9 @@ const DEFAULT_MESSAGES = {
  *   `<select>` is the model instead (native mode, see `picker/nativeSelect.js`).
  * - Combobox basics (open state, active option, outside click, list positioning) from
  *   `picker/comboboxMixin.js`; styled by `resources/scss/_picker.scss`.
+ * - Disabled (`disabled`, or the native select's): the input is `readonly` and `aria-disabled`,
+ *   so it stays in the Tab order (`docs/ui/form-fields.md`); the list does not open, the remove
+ *   buttons are hidden and nothing is committed.
  *
  * @since 1.20
  */
@@ -696,6 +699,9 @@ export default {
             ].filter((part) => part.text !== '');
         },
         commit(items) {
+            if (this.isDisabled) {
+                return;
+            }
             this.chosen = items;
             this.remember(items);
             this.writeNative(items);
@@ -854,7 +860,7 @@ export default {
             }
         },
         onFocus() {
-            if (this.resultsStale()) {
+            if (!this.isDisabled && this.resultsStale()) {
                 this.runSearch();
             }
         },
