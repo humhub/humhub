@@ -238,6 +238,25 @@ space permissions are not supported. The channel ids are the constants `WebTarge
 1.19 keeps their ids: the users' switches are carried over under the same id
 (`m261006_100100_settings`).
 
+`fixedChannels` lists the channels a switchable category is always on for: they cannot be
+switched off, by the administrator or the user, while the category's other channels stay
+switchable (`isFixed($channelId)`; a category with `switchable: false` is fixed for every channel).
+The settings page shows such a channel as a checked, disabled switch described as *Always on*,
+and the profiles leave it on:
+
+```php
+// web list and push always, the e-mail as the user likes
+return new NotificationCategory(
+    'example-announcements',
+    Yii::t('ExampleModule.base', 'Announcements'),
+    fixedChannels: [WebTarget::ID, MobileTarget::ID],
+);
+```
+
+A module that decides at runtime (a setting of its own) returns a category with or without
+`fixedChannels` accordingly; nothing is stored for a fixed channel, so the user's earlier switch
+applies again once it is no longer fixed.
+
 The **priority** says how urgently a notification should go out: `High` without the adaptive
 delay (at once on push, after a minute on mail), `Normal` after the adaptive delay, `Low` with the next mail that goes out anyway. It defaults to the category's;
 override `priority()` when a single class differs. It is a property of the notification type, not
@@ -737,7 +756,8 @@ The keys, in the notification module's settings (global defaults) and user setti
 `<channel>.category.<category id>` (`mobile.category.social`, `web.category.followers`,
 `email.category.example`). A user without an own value inherits the global default; without one
 the category's default decides (`NotificationCategory::isEnabledByDefault()`). A category that
-is not switchable is always on. `NotificationSettingsService` reads and writes them. The
+is not switchable is always on, and so is a channel of a category's `fixedChannels`
+(`NotificationCategory::isFixed()`); a switch-off sent for it is refused. `NotificationSettingsService` reads and writes them. The
 administration page also holds the network's [privacy mode](#privacy-mode) (module setting
 `privacyMode`: `full`, `redacted` or `minimal`), read-only when the configuration file sets
 it.
@@ -761,7 +781,7 @@ a user and keeps the stored switches, which apply again once an address is set.
   `notification\serializers\NotificationSerializer`.
 - `GET`/`PATCH /api/v2/notification/settings` — the settings page's data
   (`NotificationSettingsService::toArray()`/`fromArray()`): `scope`, `channels` (`[{id, title}]`),
-  `categories` (`[{id, title, description, icon, module, fixed, channels: {<channel>: bool}}]`,
+  `categories` (`[{id, title, description, icon, module, fixed, fixedChannels, channels: {<channel>: bool}}]`,
   only the channels that apply to the category), `defaults` (the user's switches without own
   settings, `{<category>: {<channel>: bool}}`; `null` for the global scope), `spaces` and
   `privacy` (global scope: `{mode, fixed}`; `null` for a user). `PATCH` is partial:
