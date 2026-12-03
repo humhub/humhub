@@ -19,7 +19,6 @@ use humhub\modules\content\widgets\richtext\converter\RichTextToHtmlConverter;
 use humhub\modules\content\widgets\richtext\converter\RichTextToMarkdownConverter;
 use humhub\modules\content\widgets\richtext\converter\RichTextToPlainTextConverter;
 use humhub\modules\content\widgets\richtext\converter\RichTextToShortTextConverter;
-use Yii;
 use yii\helpers\FileHelper;
 use yii\symfonymailer\Message;
 
@@ -41,6 +40,7 @@ class HumHubHelper extends Module
         // With `transaction: true` the Yii2 module wraps the test into a transaction it never
         // commits, so work deferred until the commit has to run at once.
         AfterCommit::$immediate = $this->hasModule('Yii2') && $this->getModule('Yii2')->_getConfig('transaction');
+        SuiteModules::apply(__METHOD__);
         static::reloadSettings(__METHOD__);
         static::flushCache(__METHOD__);
     }
@@ -102,24 +102,4 @@ class HumHubHelper extends Module
         $message = $this->getYiiModule()->grabLastSentEmail();
         $this->assertEquals($subject, $message->getSubject());
     }*/
-
-    public function initModules()
-    {
-        $modules = array_map(fn(Module $module) => $module->id, Yii::$app->moduleManager->getModules());
-
-        foreach ($modules as $moduleId) {
-            Yii::$app->moduleManager->getModule($moduleId)?->disable();
-        }
-
-        if (!empty($this->config['modules'])) {
-            foreach ($this->config['modules'] as $moduleId) {
-                $module = Yii::$app->moduleManager->getModule($moduleId);
-                if ($module != null) {
-                    $module->enable();
-                } else {
-                    //TODO: throw error ? skip ?...
-                }
-            }
-        }
-    }
 }

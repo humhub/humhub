@@ -3393,3 +3393,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - The keys `CommentModule.base` `comment`, `PostModule.base` `post` and the lowercase Space strings (`space`,
     `spaces`: e.g. `SpaceModule.chooser` `My spaces`, now `My Spaces`) are removed. A module that uses them
     shows the English text instead of a translation; use the capitalized keys, or your own texts.
+
+- **A test suite runs with exactly the modules its `tests/config/test.php` lists** (`docs/develop/intro-testing.md`).
+  Before each test (an acceptance suite: before the suite) every enabled non-core module that is not under `modules`
+  is disabled, and functional suites now enable the listed modules too. A suite that relied on a module being left
+  enabled by another suite, or by an earlier run on the same database, lists it now, the module under test included
+  (e.g. a theme module whose `modules` is empty or missing). Removed: the step `HumHubHelper::initModules()`
+  (`$I->initModules()`); the suite's `modules` list replaces it.
