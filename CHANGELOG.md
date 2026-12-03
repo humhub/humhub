@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #XXXX: Widget stack `WallEntryIcons` for a module's own icons in the header line of a wall entry
+- Enh #8839: Widget stack `WallEntryIcons` for a module's own icons in the header line of a wall entry
 - Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)
 - Enh #8830: `BaseNotification::beforeMailSend()` adjusts the mail of a standalone notification
 - Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails
