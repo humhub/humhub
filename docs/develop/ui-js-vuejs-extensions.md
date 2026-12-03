@@ -1,6 +1,32 @@
 # Extending Vue.js Islands
 
-> Part of the [Vue.js integration](ui-js-vuejs.md) documentation. This chapter covers how a module extends another module's island from the outside: extension slots, menu entries, filter types, module data served by a module's own endpoint, domain events on the bus, and the (planned) component override mechanism. For motivation, goals, constraints and the overall architecture, see the [overview](ui-js-vuejs.md).
+> Part of the [Vue.js integration](ui-js-vuejs.md) documentation. This chapter covers how a module extends another module's island from the outside: loading its bundle where the area is shown, extension slots, menu entries, filter types, module data served by a module's own endpoint, domain events on the bus, and the (planned) component override mechanism. For motivation, goals, constraints and the overall architecture, see the [overview](ui-js-vuejs.md).
+
+## Loading the bundle: `VueExtensions`
+
+A module's slot entries, menu entries and components live in its own bundle, which must be on every page that shows what they extend. The page says once which areas of islands it shows, `humhub\components\VueExtensions::register($view, $area)`, and every module that extends an area hooks in by its name: it subscribes to `VueExtensions::EVENT_REGISTER` in its `config.php` and registers its bundle (and its config) on the event's view. The event (`humhub\events\VueExtensionsEvent`: `view`, `area`, `is($area)`) is triggered once per view and area.
+
+| Area | Registered by | Extended through |
+|---|---|---|
+| `VueExtensions::USER_CARD` (`user.card`) | every page with `UserCard`s — the People directory, a module's own island | `user.card-subtitle`, `user.card-actions` |
+| `VueExtensions::SPACE_CARD` (`space.card`) | every page with `SpaceCard`s — the spaces directory, a module's own island | `space.card-subtitle`, `space.card-actions` |
+| `VueExtensions::COMMENT` (`comment`) | the comment section (`comment\widgets\Comments`) and the comment popup | `comment.links`, `comment.addons`, `comment.controls` |
+| `<module-id>.<name>` | a module's own page area, e.g. `lms.course` cards | the module's own slots |
+
+```php
+// the mail module's config.php
+[VueExtensions::class, VueExtensions::EVENT_REGISTER, [Events::class, 'onVueExtensionsRegister']],
+
+// its Events.php
+public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
+{
+    if ($event->is(VueExtensions::USER_CARD) && RecipientStateService::canStartConversation()) {
+        MailVueAsset::register($event->view);
+    }
+}
+```
+
+Hook into the area, not into a widget that happens to show it (`PeopleBrowser::EVENT_INIT`, `WallEntryControls::EVENT_INIT`): the same cards and comments appear on other pages too, and a widget's event goes away when the widget does. A page of a module that shows an area calls `register()` itself, e.g. in its `VueWidget`'s `run()`.
 
 ## Extension slots
 
@@ -40,22 +66,7 @@ removeSlotComponent('space.card-actions', 'follow');                            
 
 The footers of the directory cards are extension slots, and the core's own buttons are entries of them, registered from the modules' `vue/index.js` like any module's — so a module can add an action, reorder, replace or remove any of them, the core's included. An action renders one `.entity-card-action` (a button, or a link styled as one), or nothing where it has nothing to offer; labelled actions share the footer's width, an icon-only one adds `.entity-card-action-icon` and stays square. The slot only renders once the viewer's state of the card has loaded (a disabled placeholder stands in until then), never on one's own card, and not where there is no state (a user the viewer may not see).
 
-The cards are shared: the directories show them, and so can any page or module island (see `UserCard` / `SpaceCard` in [Module-provided shared components](ui-js-vuejs-components.md#module-provided-shared-components)). A page with such cards calls `humhub\components\EntityCardAssets::register($view, $type)` (`EntityCardAssets::TYPE_USER`, `TYPE_SPACE`, or a module's own type such as `lms.course`); it triggers `EntityCardAssets::EVENT_REGISTER` once per view and type with a `humhub\events\EntityCardAssetsEvent` (`view`, `type`, `is($type)`). A module whose actions hook into a card subscribes to it in its `config.php` and registers its bundle there — not on a directory widget's `EVENT_INIT`, so its action also shows on every other page with the card:
-
-```php
-// the mail module's config.php
-['class' => EntityCardAssets::class, 'event' => EntityCardAssets::EVENT_REGISTER, 'callback' => [Events::class, 'onEntityCardAssetsRegister']],
-
-// its Events.php
-public static function onEntityCardAssetsRegister(EntityCardAssetsEvent $event): void
-{
-    if ($event->is(EntityCardAssets::TYPE_USER) && RecipientStateService::canStartConversation()) {
-        MailVueAsset::register($event->view);
-    }
-}
-```
-
-The core modules hook in the same way: the user module registers `UserVueAsset` and the `user.card` config (`user\Module::getCardConfig()`), the friendship module `FriendshipVueAsset`, the space module `SpaceVueAsset` and the `space.card` config (`space\Module::getCardConfig()`). A card on a page that did not register its type logs a warning (`UserCard: the page has no user.card config …`) and, for users, has no actions. An action sets its own button classes after the tones of [Relationship buttons](../ui/entity-card.md#relationship-buttons) — the first step primary, Follow accent, an established state light; a theme changes their look through the button variables, not through classes.
+The cards are shared: the directories show them, and so can any page or module island (see `UserCard` / `SpaceCard` in [Module-provided shared components](ui-js-vuejs-components.md#module-provided-shared-components)). A page with such cards registers the area `VueExtensions::USER_CARD` or `SPACE_CARD`, and a module with a card action loads its bundle on it (see [Loading the bundle](#loading-the-bundle-vueextensions)), so its action shows on every page with the card. The core modules hook in the same way: the user module registers `UserVueAsset` and the `user.card` config (`user\Module::getCardConfig()`), the friendship module `FriendshipVueAsset`, the space module `SpaceVueAsset` and the `space.card` config (`space\Module::getCardConfig()`). A card on a page that did not register its type logs a warning (`UserCard: the page has no user.card config …`) and, for users, has no actions. An action sets its own button classes after the tones of [Relationship buttons](../ui/entity-card.md#relationship-buttons) — the first step primary, Follow accent, an established state light; a theme changes their look through the button variables, not through classes.
 
 **`user.card-actions`** — `UserCard.vue`:
 

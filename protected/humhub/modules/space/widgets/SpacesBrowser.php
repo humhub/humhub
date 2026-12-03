@@ -8,8 +8,8 @@
 
 namespace humhub\modules\space\widgets;
 
-use humhub\components\EntityCardAssets;
 use humhub\components\listing\ListContext;
+use humhub\components\VueExtensions;
 use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\components\SpaceList;
 use humhub\widgets\VueWidget;
@@ -21,7 +21,7 @@ use humhub\widgets\VueWidget;
  * states load after mounting (see "Initial data: embed or load" in
  * `docs/develop/ui-js-vuejs-components.md`). Until then the placeholder shows the page header
  * and skeleton space cards. The page registers the space cards
- * ({@see EntityCardAssets::register()}): the cards' `space.card` config (button classes, icons)
+ * ({@see VueExtensions::register()}): the cards' `space.card` config (button classes, icons)
  * and the bundles of the modules adding to them.
  *
  * @since 1.20
@@ -39,7 +39,7 @@ class SpacesBrowser extends VueWidget
      */
     public function run()
     {
-        EntityCardAssets::register($this->getView(), EntityCardAssets::TYPE_SPACE);
+        VueExtensions::register($this->getView(), VueExtensions::SPACE_CARD);
 
         return parent::run();
     }

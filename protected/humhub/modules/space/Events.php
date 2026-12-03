@@ -8,9 +8,9 @@
 
 namespace humhub\modules\space;
 
-use humhub\components\EntityCardAssets;
 use humhub\components\Event;
-use humhub\events\EntityCardAssetsEvent;
+use humhub\components\VueExtensions;
+use humhub\events\VueExtensionsEvent;
 use humhub\helpers\ControllerHelper;
 use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\helpers\MembershipHelper;
@@ -157,9 +157,9 @@ class Events extends BaseObject
      *
      * @since 1.20
      */
-    public static function onEntityCardAssetsRegister(EntityCardAssetsEvent $event): void
+    public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
     {
-        if ($event->is(EntityCardAssets::TYPE_SPACE)) {
+        if ($event->is(VueExtensions::SPACE_CARD)) {
             /** @var Module $module */
             $module = Yii::$app->getModule('space');
             SpaceVueAsset::register($event->view);

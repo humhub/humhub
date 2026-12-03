@@ -59,7 +59,7 @@ class SpacesBrowserWidgetTest extends HumHubDbTestCase
         $this->assertTrue($props['actions'][0]['modal']);
         $this->assertTrue($props['actions'][0]['primary']);
 
-        // The cards' button classes and icons are the page's `space.card` config (EntityCardAssetsTest)
+        // The cards' button classes and icons are the page's `space.card` config (VueExtensionsTest)
         $this->assertSame(['filters', 'actions'], array_keys($props));
     }
 

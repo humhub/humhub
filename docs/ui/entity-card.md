@@ -199,12 +199,11 @@ follow [Styling with Bootstrap 5](bootstrap.md).
   `SpaceCardSkeleton.vue` (presets of it), and the placeholders the PHP widgets render, are
   entity cards of Bootstrap placeholders.
 - **PHP hook:** a page whose island shows cards calls
-  `humhub\components\EntityCardAssets::register($view, $type)` (`user`, `space` or a
-  module's own `<module-id>.<name>`) — the directories do. It triggers
-  `EntityCardAssets::EVENT_REGISTER` (an `humhub\events\EntityCardAssetsEvent` with `view` and `type`) once
-  per page and type; the user, friendship and space modules load their bundles and the cards'
-  config on it, and a module adding to the cards loads its own (see
-  [Extending islands: card actions](../develop/ui-js-vuejs-extensions.md#card-actions)).
+  `humhub\components\VueExtensions::register($view, $area)` (`VueExtensions::USER_CARD`,
+  `SPACE_CARD` or a module's own `<module-id>.<name>`) — the directories do. The user,
+  friendship and space modules load their bundles and the cards' config on it, and a module
+  adding to the cards loads its own (see
+  [Loading the bundle](../develop/ui-js-vuejs-extensions.md#loading-the-bundle-vueextensions)).
 - **Extension slots**, so modules add their own lines and actions without touching the card:
   - `user.card-subtitle` and `user.card-actions` (core entries: `friendship` 100, `follow` 200)
   - `space.card-subtitle` and `space.card-actions` (core entries: `membership` 100, `follow` 200)
@@ -248,15 +247,15 @@ cover, in an `EntityBrowser` fed by the module's endpoint (its `Enroll` posts to
 // its VueWidget: a page that shows the cards registers them, so modules adding to them hook in
 public function run()
 {
-    EntityCardAssets::register($this->getView(), 'lms.course');
+    VueExtensions::register($this->getView(), 'lms.course');
 
     return parent::run();
 }
 ```
 
 People and spaces on a module's page are `<UserCard :user="item" />` and
-`<SpaceCard :space="item" />` in the same way, with `EntityCardAssets::register($view, 'user')` or
-`'space'` (see [Module migration 1.20](../develop/module-migrate-1.20.md)).
+`<SpaceCard :space="item" />` in the same way, with `VueExtensions::register($view,
+VueExtensions::USER_CARD)` or `SPACE_CARD` (see [Module migration 1.20](../develop/module-migrate-1.20.md)).
 
 **Open:**
 

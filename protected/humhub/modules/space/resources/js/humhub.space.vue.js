@@ -948,7 +948,7 @@
     created() {
       if (!warnedNoConfig && !Object.keys(this.config).length) {
         warnedNoConfig = true;
-        vue.log.warn("SpaceCard: the page has no `space.card` config. Register its cards with EntityCardAssets::register($view, 'space').");
+        vue.log.warn("SpaceCard: the page has no `space.card` config. Register its cards with VueExtensions::register($view, 'space.card').");
       }
       if (!this.isGuest) {
         load(this.space.id);

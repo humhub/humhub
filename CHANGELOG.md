@@ -10,7 +10,7 @@ HumHub Changelog
 - Enh #8840: A notification category can keep some channels always on while the others stay switchable (`NotificationCategory::$fixedChannels`)
 - Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)
 - Enh #8830: `BaseNotification::beforeMailSend()` adjusts the mail of a standalone notification
-- Enh #8833: Shared `EntityCard` Vue component; `UserCard` and `SpaceCard` usable on any page (`EntityCardAssets::register()`)
+- Enh #8833: Shared `EntityCard` Vue component; `UserCard` and `SpaceCard` usable on any page (`VueExtensions::register()`)
 - Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails
 - Fix #8832: A checkbox or radio row is 24px high, its label padded to it and the box or circle staying 20px; a switch's target is 24px high (WCAG 2.5.8)
 - Fix: The `label` option of a checkbox or radio field renders a `<label>` of it, no longer plain text

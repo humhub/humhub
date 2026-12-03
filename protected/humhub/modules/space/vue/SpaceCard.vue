@@ -69,7 +69,7 @@ let warnedNoConfig = false;
  *   placeholder stands in for the footer; without a state (a guest: no request) there is none.
  *   The counts of a loaded state win over the item's.
  * - The icons come from the page's `space.card` config, registered by
- *   `humhub\components\EntityCardAssets::register($view, 'space')` (`space\Module::getCardConfig()`):
+ *   `humhub\components\VueExtensions::register($view, 'space.card')` (`space\Module::getCardConfig()`):
  *   `icons` (`check`, `clock`, `user`). Without it (a page that did not register its cards) a
  *   warning goes to the log.
  * - Tags: a host's `@filter-tag` (the function prop `onFilterTag`) gets the tag on a click;
@@ -176,7 +176,7 @@ export default {
     created() {
         if (!warnedNoConfig && !Object.keys(this.config).length) {
             warnedNoConfig = true;
-            log.warn("SpaceCard: the page has no `space.card` config. Register its cards with EntityCardAssets::register($view, 'space').");
+            log.warn("SpaceCard: the page has no `space.card` config. Register its cards with VueExtensions::register($view, 'space.card').");
         }
         if (!this.isGuest) {
             spaceStates.load(this.space.id);

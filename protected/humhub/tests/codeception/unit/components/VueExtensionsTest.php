@@ -8,10 +8,12 @@
 
 namespace humhub\tests\codeception\unit\components;
 
-use humhub\components\EntityCardAssets;
 use humhub\components\View;
-use humhub\events\EntityCardAssetsEvent;
+use humhub\components\VueExtensions;
+use humhub\events\VueExtensionsEvent;
+use humhub\modules\comment\widgets\Comments;
 use humhub\modules\friendship\assets\FriendshipVueAsset;
+use humhub\modules\post\models\Post;
 use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\widgets\SpacesBrowser;
 use humhub\modules\user\assets\UserVueAsset;
@@ -23,31 +25,32 @@ use Yii;
 use yii\base\Event;
 
 /**
- * The entity card hook ({@see EntityCardAssets::register()}) and the core modules hooking in.
+ * The hook for what extends a page area's Vue islands ({@see VueExtensions::register()}) and the
+ * core modules hooking in.
  *
  * @since 1.20
  */
-class EntityCardAssetsTest extends HumHubDbTestCase
+class VueExtensionsTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    /** @var EntityCardAssetsEvent[] */
+    /** @var VueExtensionsEvent[] */
     private array $events = [];
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->events = [];
-        Event::on(EntityCardAssets::class, EntityCardAssets::EVENT_REGISTER, [$this, 'record']);
+        Event::on(VueExtensions::class, VueExtensions::EVENT_REGISTER, [$this, 'record']);
     }
 
     protected function tearDown(): void
     {
-        Event::off(EntityCardAssets::class, EntityCardAssets::EVENT_REGISTER, [$this, 'record']);
+        Event::off(VueExtensions::class, VueExtensions::EVENT_REGISTER, [$this, 'record']);
         parent::tearDown();
     }
 
-    public function record(EntityCardAssetsEvent $event): void
+    public function record(VueExtensionsEvent $event): void
     {
         $this->events[] = $event;
     }
@@ -57,21 +60,21 @@ class EntityCardAssetsTest extends HumHubDbTestCase
         return (new ReflectionProperty($view, 'jsConfig'))->getValue($view);
     }
 
-    public function testTriggersOncePerViewAndType(): void
+    public function testTriggersOncePerViewAndArea(): void
     {
         $view = new View();
 
-        EntityCardAssets::register($view, EntityCardAssets::TYPE_USER);
-        EntityCardAssets::register($view, EntityCardAssets::TYPE_USER);
-        EntityCardAssets::register($view, 'lms.course');
+        VueExtensions::register($view, VueExtensions::USER_CARD);
+        VueExtensions::register($view, VueExtensions::USER_CARD);
+        VueExtensions::register($view, 'lms.course');
 
-        $this->assertSame(['user', 'lms.course'], array_map(static fn(EntityCardAssetsEvent $event) => $event->type, $this->events));
+        $this->assertSame(['user.card', 'lms.course'], array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events));
         $this->assertSame($view, $this->events[0]->view);
         $this->assertTrue($this->events[1]->is('lms.course'));
-        $this->assertFalse($this->events[1]->is(EntityCardAssets::TYPE_USER));
+        $this->assertFalse($this->events[1]->is(VueExtensions::USER_CARD));
 
         // Another page (view) registers again
-        EntityCardAssets::register(new View(), EntityCardAssets::TYPE_USER);
+        VueExtensions::register(new View(), VueExtensions::USER_CARD);
         $this->assertCount(3, $this->events);
     }
 
@@ -80,7 +83,7 @@ class EntityCardAssetsTest extends HumHubDbTestCase
         $this->becomeUser('User2');
         $view = new View();
 
-        EntityCardAssets::register($view, EntityCardAssets::TYPE_USER);
+        VueExtensions::register($view, VueExtensions::USER_CARD);
 
         $this->assertArrayHasKey(UserVueAsset::class, $view->assetBundles);
         $this->assertArrayHasKey(FriendshipVueAsset::class, $view->assetBundles);
@@ -116,7 +119,7 @@ class EntityCardAssetsTest extends HumHubDbTestCase
         $this->becomeUser('User2');
         $view = new View();
 
-        EntityCardAssets::register($view, EntityCardAssets::TYPE_SPACE);
+        VueExtensions::register($view, VueExtensions::SPACE_CARD);
 
         $this->assertArrayHasKey(SpaceVueAsset::class, $view->assetBundles);
         $this->assertArrayNotHasKey(UserVueAsset::class, $view->assetBundles);
@@ -133,10 +136,22 @@ class EntityCardAssetsTest extends HumHubDbTestCase
         SpacesBrowser::widget();
 
         $this->assertSame(
-            [EntityCardAssets::TYPE_USER, EntityCardAssets::TYPE_SPACE],
-            array_map(static fn(EntityCardAssetsEvent $event) => $event->type, $this->events),
+            [VueExtensions::USER_CARD, VueExtensions::SPACE_CARD],
+            array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events),
         );
         $this->assertArrayHasKey('user.card', $this->jsConfig(Yii::$app->view));
         $this->assertArrayHasKey('space.card', $this->jsConfig(Yii::$app->view));
+    }
+
+    public function testCommentsRegisterTheirArea(): void
+    {
+        $this->becomeUser('User2');
+
+        Comments::widget(['content' => Post::findOne(['id' => 1])->content]);
+
+        $this->assertSame(
+            [VueExtensions::COMMENT],
+            array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events),
+        );
     }
 }

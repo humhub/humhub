@@ -80,7 +80,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertTrue($props['actions'][0]['primary']);
 
         // The cards' button classes, icons and feature switches are the page's `user.card`
-        // config (EntityCardAssetsTest)
+        // config (VueExtensionsTest)
         $this->assertSame(['filters', 'actions'], array_keys($props));
     }
 

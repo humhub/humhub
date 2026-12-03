@@ -241,7 +241,7 @@
     created() {
       if (!warnedNoConfig && !Object.keys(this.config).length) {
         warnedNoConfig = true;
-        vue$1.log.warn("UserCard: the page has no `user.card` config, so its cards have no actions. Register them with EntityCardAssets::register($view, 'user').");
+        vue$1.log.warn("UserCard: the page has no `user.card` config, so its cards have no actions. Register them with VueExtensions::register($view, 'user.card').");
       }
       if (!this.isGuest) {
         load(this.user.id);

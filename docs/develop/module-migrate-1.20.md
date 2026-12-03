@@ -312,21 +312,24 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   elsewhere they link to the directory filtered by the tag (`tagUrl`). To show people or spaces
   on a module's page: an `EntityBrowser` on the module's endpoint (returning `GET /api/v2/user` /
   `space` items) with `<UserCard :user="item" />` or `<SpaceCard :space="item" />` in its item
-  slot, and in the PHP widget or view `EntityCardAssets::register($view,
-  EntityCardAssets::TYPE_USER)` (or `TYPE_SPACE`). Actions only that page offers for its cards (a
+  slot, and in the PHP widget or view `VueExtensions::register($view,
+  VueExtensions::USER_CARD)` (or `SPACE_CARD`). Actions only that page offers for its cards (a
   ⋮ menu to sort or remove them) go into the cards' scoped `actions` slot (the card actions'
   context: `user` / `space`, `state`, …), after the extension slot's — not into
   `user.card-actions` / `space.card-actions`, which every page with the cards shows.
 
-- **New hook `humhub\components\EntityCardAssets::register(View $view, string $type)`**: a page with
-  cards of a type calls it; it triggers `EntityCardAssets::EVENT_REGISTER` (a
-  `humhub\events\EntityCardAssetsEvent` with `view`, `type`, `is()`) once per view and type, and the
-  modules providing the cards or their actions register their bundles and config there. The
-  People and spaces directories call it with `TYPE_USER` and `TYPE_SPACE`; a module's own card
-  type is `<module-id>.<name>`. A module adding a `user.card-actions` or `space.card-actions`
-  entry subscribes to `EntityCardAssets::EVENT_REGISTER` instead of `PeopleBrowser::EVENT_INIT` /
-  `SpacesBrowser::EVENT_INIT`, so its action also shows on the other pages with these cards (see
-  [Card actions](ui-js-vuejs-extensions.md#card-actions)).
+- **New hook `humhub\components\VueExtensions::register(View $view, string $area)`**: a page
+  that shows an area of islands calls it; it triggers `VueExtensions::EVENT_REGISTER` (a
+  `humhub\events\VueExtensionsEvent` with `view`, `area`, `is()`) once per view and area, and the
+  modules extending the area register their bundles and config there. Core areas:
+  `VueExtensions::USER_CARD` and `SPACE_CARD` (the directories and every page with these cards)
+  and `COMMENT` (the comment section and popup); a module's own area is `<module-id>.<name>`.
+  A module adding a `user.card-actions` or `space.card-actions` entry subscribes to it instead
+  of `PeopleBrowser::EVENT_INIT` / `SpacesBrowser::EVENT_INIT`, so its action also shows on the
+  other pages with these cards; a module adding to `comment.links`, `comment.addons` or the
+  `comment.controls` menu loads its bundle on `VueExtensions::COMMENT` instead of
+  `WallEntryControls::EVENT_INIT`, which covers comments outside the stream too (see
+  [Loading the bundle](ui-js-vuejs-extensions.md#loading-the-bundle-vueextensions)).
 
 - **`humhub.log` skips the status message for a `client.Response` flagged `statusShown`.** The
   client sets the flag on a `429` after showing the rate limit message itself, so
