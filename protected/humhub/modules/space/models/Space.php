@@ -258,9 +258,9 @@ class Space extends ContentContainerActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
-        $user = User::findOne(['id' => $this->created_by]);
+        $user = $insert ? User::findOne(['id' => $this->created_by]) : null;
 
-        if ($insert && $user) {
+        if ($user) {
             // Auto add creator as admin
             $this->addMember($user->id, 1, true, self::USERGROUP_ADMIN);
 
@@ -271,8 +271,6 @@ class Space extends ContentContainerActiveRecord
                 SpaceCreated::instance()->from($user)->about($this)->sendBulk(PermissionManager::findUsersByPermission(new ManageSpaces()));
             }
         }
-
-        Yii::$app->cache->delete('userSpaces_' . $user->id);
     }
 
     /**
