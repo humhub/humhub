@@ -9,11 +9,13 @@
 namespace humhub\modules\file\controllers\api;
 
 use humhub\components\api\BaseController;
+use humhub\modules\file\handler\FileHandlerCollection;
 use humhub\modules\file\libs\FileVariants;
 use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileHistory;
 use humhub\modules\file\models\FileUpload;
+use humhub\modules\file\serializers\FileHandlerSerializer;
 use humhub\modules\file\serializers\FileSerializer;
 use LengthException;
 use Yii;
@@ -70,7 +72,7 @@ class FileController extends BaseController
     /**
      * @inheritdoc
      */
-    protected array $scopes = ['versions' => 'content:read', 'variants' => 'content:read', '*' => 'content:write'];
+    protected array $scopes = ['versions' => 'content:read', 'variants' => 'content:read', 'handlers' => 'content:read', '*' => 'content:write'];
 
     /**
      * @inheritdoc
@@ -96,6 +98,7 @@ class FileController extends BaseController
                     'update' => ['PATCH'],
                     'versions' => ['GET', 'HEAD'],
                     'variants' => ['GET', 'HEAD'],
+                    'handlers' => ['GET', 'HEAD'],
                 ],
             ],
         ]);
@@ -175,7 +178,30 @@ class FileController extends BaseController
      */
     public function actionVariants($id)
     {
-        $file = File::findOne(['id' => (int)$id]);
+        return ['results' => FileSerializer::variants($this->findViewableFile($id))];
+    }
+
+    /**
+     * The edit handlers of a file, as its "Open file" dialog has them (e.g. the subtitles of a video), for whoever may
+     * edit it; none for anyone else. `{label, icon, attributes}` as {@see FileHandlerSerializer::handler()}: a client
+     * runs one through its attributes, e.g. the editor of a rich text for a file in the text.
+     *
+     * @since 1.20
+     */
+    public function actionHandlers($id)
+    {
+        $file = $this->findViewableFile($id);
+        $handlers = $file->canDelete() ? FileHandlerCollection::getByType(FileHandlerCollection::TYPE_EDIT, $file) : [];
+
+        return ['results' => array_values(array_map([FileHandlerSerializer::class, 'handler'], $handlers))];
+    }
+
+    /**
+     * A file the caller may see, by its id or its guid (a file of a rich text is known by its guid)
+     */
+    private function findViewableFile($id): File
+    {
+        $file = ctype_digit((string)$id) ? File::findOne(['id' => (int)$id]) : File::findOne(['guid' => (string)$id]);
 
         if ($file === null) {
             throw new NotFoundHttpException();
@@ -185,7 +211,7 @@ class FileController extends BaseController
             throw new ForbiddenHttpException();
         }
 
-        return ['results' => FileSerializer::variants($file)];
+        return $file;
     }
 
     /**

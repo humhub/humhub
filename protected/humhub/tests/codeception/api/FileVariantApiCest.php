@@ -68,6 +68,55 @@ class FileVariantApiCest
         $I->dontSeeResponseJsonMatchesJsonPath('$.results[0].generated');
     }
 
+    /**
+     * A file in the rich text is known by its guid only (`file-guid:`)
+     */
+    public function testListsTheVariantsByTheGuidToo(ApiTester $I)
+    {
+        $id = $this->seedFile(1);
+        $file = File::findOne(['id' => $id]);
+        $file->store->setContent(self::VTT, 'subtitles-de.vtt');
+        $I->amLoggedInAs(1);
+
+        $I->sendGet("file/{$file->guid}/variants");
+
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame(['subtitles-de.vtt'], $I->grabDataFromResponseByJsonPath('$.results[*].name'));
+
+        $I->sendGet('file/00000000-0000-4000-8000-000000000000/variants');
+        $I->seeResponseCodeIs(404);
+    }
+
+    /**
+     * The edit handlers of a file (as in its "Open file" dialog), for the editor of a rich text: for a video the
+     * subtitles, to its author only
+     */
+    public function testListsTheEditHandlersOfAFileToWhoMayEditIt(ApiTester $I)
+    {
+        $video = File::findOne(['id' => $this->seedFile(1)]);
+        $text = File::findOne(['id' => $this->seedFile(1, 'text/plain')]);
+        $I->amLoggedInAs(1);
+
+        $I->sendGet("file/{$video->guid}/handlers");
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame(['Subtitles'], $I->grabDataFromResponseByJsonPath('$.results[*].label'));
+        $I->seeResponseContainsJson(['results' => [['icon' => 'badge-cc', 'attributes' => ['data-action-click' => 'ui.modal.load']]]]);
+        Assert::assertStringContainsString($video->guid, $I->grabDataFromResponseByJsonPath('$.results[0].attributes.data-action-url')[0]);
+
+        $I->sendGet("file/{$text->guid}/handlers");
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([], $I->grabDataFromResponseByJsonPath('$.results[*]'));
+    }
+
+    public function testListsNoEditHandlersOfAFileTheCallerCannotSee(ApiTester $I)
+    {
+        $other = File::findOne(['id' => $this->seedFile(2)]);
+        $I->amLoggedInAs(1);
+
+        $I->sendGet("file/{$other->guid}/handlers");
+        $I->seeResponseCodeIs(403);
+    }
+
     public function testNeedsTheRightToSeeTheFile(ApiTester $I)
     {
         // Somebody else's unattached file: not viewable

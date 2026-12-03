@@ -8,10 +8,9 @@
 
 namespace humhub\modules\content\widgets;
 
-use humhub\helpers\Html;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
-use humhub\widgets\Icon;
+use humhub\widgets\bootstrap\Button;
 use humhub\widgets\menu\MenuLink;
 use Yii;
 
@@ -96,17 +95,14 @@ class EditLink extends MenuLink
             return $html;
         }
 
-        $cancelOptions = [
-            'class' => 'stream-entry-cancel-edit-link',
-            'data-action-click' => 'cancelEdit',
-            'style' => 'display:none;',
-        ];
-        Html::addCssClass($cancelOptions, $extraHtmlOptions['class'] ?? []);
+        // Built as the menu's other entries (the icon before its label), hidden by `d-none`: the show() of humhub's
+        // jQuery (jquery.bs5-fix.js) turns an inline `display:none` into `display: revert`, an inline link
+        $cancel = Button::none(Yii::t('ContentModule.base', 'Cancel Edit'))
+            ->link('#')
+            ->icon('edit')
+            ->cssClass(array_merge(['stream-entry-cancel-edit-link', 'd-none'], (array)($extraHtmlOptions['class'] ?? [])))
+            ->options(['data-action-click' => 'cancelEdit']);
 
-        return $html . Html::a(
-            Icon::get('edit') . ' ' . Yii::t('ContentModule.base', 'Cancel Edit'),
-            '#',
-            $cancelOptions,
-        );
+        return $html . $cancel->asString();
     }
 }

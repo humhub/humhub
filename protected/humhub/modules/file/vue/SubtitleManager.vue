@@ -187,7 +187,8 @@
  * failed request leaves the focus on the button that started it (the field after a 422).
  *
  * After a save or delete the manager dispatches `humhub:file:variants-changed` on `document` with
- * `detail: {fileId}`, for the media viewer and the audio player to forget the subtitles they have cached.
+ * `detail: {fileId, fileGuid}`, for the media viewer, the videos of a rich text and the audio player to forget the
+ * subtitles they have cached.
  *
  * Extension slot `file.subtitles`, above the list: `{fileId, fileName, variants, reload}`, `variants` the subtitle
  * tracks as listed, `reload()` for an extension that changed them (reads the list again and dispatches
@@ -206,6 +207,8 @@ export default {
     props: {
         /** The id of the platform file. */
         fileId: { type: Number, required: true },
+        /** Its guid: a video of a rich text knows its file by it. */
+        fileGuid: { type: String, default: null },
         /** Its name, for the messages. */
         fileName: { type: String, default: '' },
         /** The URLs the modal's controller saves and deletes a variant at (POST, JSON `{name, content}` and `{name}`). */
@@ -340,7 +343,7 @@ export default {
         },
         /** The list of the subtitles of the file is out of date: the viewer and the audio player ask again. */
         announceChange() {
-            document.dispatchEvent(new CustomEvent('humhub:file:variants-changed', { detail: { fileId: this.fileId } }));
+            document.dispatchEvent(new CustomEvent('humhub:file:variants-changed', { detail: { fileId: this.fileId, fileGuid: this.fileGuid } }));
         },
         add() {
             if (this.busy) {

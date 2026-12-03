@@ -73,6 +73,16 @@ humhub.modules.ui.gallery.open(elements, index);
 `elements` are `[data-ui-gallery]`-like elements (an array, a `NodeList` or jQuery), read as described above;
 `index` is a position or one of the elements. The focus returns to that element when the viewer closes.
 
+The subtitles of a file as `<track>`s of a video outside the viewer, with the same rules (the language labels, the
+default track of the option "Show subtitles automatically", one cached request per URL):
+
+```js
+humhub.modules.ui.gallery.addTracks(video, variantsUrl);
+```
+
+The rich text adds them to its uploaded videos (`RichText` of `ui.richtext.prosemirror`, by the guid of the file:
+`/api/v2/file/<guid>/variants`); the video plays in the text, and its player offers them.
+
 Events, through `humhub.modules.event`:
 
 | Event | When |
@@ -80,9 +90,9 @@ Events, through `humhub.modules.event`:
 | `humhub:ui:gallery:opened` | The viewer is open and has the focus. |
 | `humhub:ui:gallery:closed` | The viewer is closed and gone. |
 
-A DOM event on `document` that the viewer listens to, `humhub:file:variants-changed` with `detail: {fileId}`: the
-subtitles of that file changed (the subtitle manager fires it after a save or delete), so the viewer forgets the cached
-variants request of its `data-ui-gallery-subtitles-url` and asks again for the next slide. The audio player of the file
+A DOM event on `document` that the viewer listens to, `humhub:file:variants-changed` with `detail: {fileId, fileGuid}`:
+the subtitles of that file changed (the subtitle manager fires it after a save or delete), so the viewer forgets the
+cached variants request of its `data-ui-gallery-subtitles-url` (by id or guid) and asks again for the next slide. The audio player of the file
 rows listens to it likewise: it drops the cached list of the file and, if the file is loaded, fetches its tracks again.
 
 ## Accessibility

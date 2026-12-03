@@ -10,6 +10,7 @@ namespace humhub\tests\codeception\unit\components\listing;
 
 use humhub\components\listing\ArrayListBuilder;
 use humhub\components\listing\filters\BoolFilter;
+use humhub\components\listing\filters\DateRangeFilter;
 use humhub\components\listing\filters\EnumFilter;
 use humhub\components\listing\filters\IdsFilter;
 use humhub\components\listing\filters\SearchFilter;
@@ -18,7 +19,9 @@ use humhub\components\listing\ListContext;
 use humhub\components\listing\ListFilter;
 use humhub\components\listing\QueryListBuilder;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 use yii\base\InvalidConfigException;
 
 /**
@@ -200,5 +203,63 @@ class ListFiltersTest extends HumHubDbTestCase
         $without = new QueryListBuilder(Space::find());
         (new IdsFilter('exclude', column: 'space.id', exclude: true))->apply($without, FilterValue::of([2, 3]), new ListContext());
         $this->assertSame(['not in', 'space.id', [2, 3]], $without->query()->where);
+    }
+
+    public function testDateRangeFilter(): void
+    {
+        $filter = new DateRangeFilter('period');
+
+        $this->assertValue(['from' => '2026-01-01', 'to' => '2026-01-31'], $this->parse($filter, '2026-01-01..2026-01-31'));
+        $this->assertValue(['from' => '2026-01-01', 'to' => null], $this->parse($filter, '2026-01-01..'), 'an open end');
+        $this->assertValue(['from' => null, 'to' => '2026-01-31'], $this->parse($filter, '..2026-01-31'), 'an open start');
+        $this->assertValue(['from' => '2026-01-05', 'to' => '2026-01-05'], $this->parse($filter, '2026-01-05..2026-01-05'), 'one day');
+        $this->assertValue(['from' => '2026-01-01', 'to' => null], $this->parse($filter, ['from' => '2026-01-01']), 'an array from PHP');
+        $this->assertAbsent($this->parse($filter, null));
+        $this->assertAbsent($this->parse($filter, ''));
+        $this->assertAbsent($this->parse($filter, '..'));
+
+        foreach (['2026-01-01', '2026-02-30..', '01/02/2026..', '2026-01-01..2026-01-31..', 'x', ['2026-01-01']] as $malformed) {
+            $this->assertSame(['period'], array_keys($this->parse($filter, $malformed)->errors), json_encode($malformed));
+        }
+        $this->assertSame(
+            ['period' => ['The start date must not be after the end date.']],
+            $this->parse($filter, '2026-02-01..2026-01-31')->errors,
+        );
+        $this->assertSame(['type' => 'daterange', 'label' => 'Period', 'placement' => 'primary'], (new DateRangeFilter('period', definition: ['label' => 'Period']))->definition(new ListContext())->toArray());
+        $this->assertNull($filter->definition(new ListContext()), 'no definition without one');
+    }
+
+    public function testDateRangeFilterOnAColumnInTheViewersDays(): void
+    {
+        $timeZone = Yii::$app->timeZone;
+        Yii::$app->timeZone = 'UTC';
+        $context = new ListContext(new User(['time_zone' => 'Europe/Berlin']));
+
+        try {
+            $this->assertSame(['2025-12-31 23:00:00', '2026-01-31 23:00:00'], DateRangeFilter::bounds(['from' => '2026-01-01', 'to' => '2026-01-31'], $context));
+            $this->assertSame([null, '2026-07-31 22:00:00'], DateRangeFilter::bounds(['from' => null, 'to' => '2026-07-31'], $context), 'summer time');
+            $this->assertSame(['2026-01-01 00:00:00', null], DateRangeFilter::bounds(['from' => '2026-01-01', 'to' => null], new ListContext()), 'a guest: the system time zone');
+
+            $list = new QueryListBuilder(Space::find());
+            (new DateRangeFilter('period', column: 'space.created_at'))->apply($list, FilterValue::of(['from' => '2026-01-01', 'to' => '2026-01-31']), $context);
+            $this->assertSame(
+                ['and', ['>=', 'space.created_at', '2025-12-31 23:00:00'], ['<', 'space.created_at', '2026-01-31 23:00:00']],
+                $list->query()->where,
+            );
+
+            $open = new QueryListBuilder(Space::find());
+            (new DateRangeFilter('period', column: 'space.created_at'))->apply($open, FilterValue::of(['from' => '2026-01-01', 'to' => null]), $context);
+            $this->assertSame(['>=', 'space.created_at', '2025-12-31 23:00:00'], $open->query()->where);
+
+            $applied = null;
+            $callback = new QueryListBuilder(Space::find());
+            (new DateRangeFilter('period', column: 'space.created_at', apply: static function ($list, array $range) use (&$applied) {
+                $applied = $range;
+            }))->apply($callback, FilterValue::of(['from' => '2026-01-01', 'to' => null]), new ListContext());
+            $this->assertSame(['from' => '2026-01-01', 'to' => null], $applied, 'the callback wins over the column');
+            $this->assertNull($callback->query()->where);
+        } finally {
+            Yii::$app->timeZone = $timeZone;
+        }
     }
 }

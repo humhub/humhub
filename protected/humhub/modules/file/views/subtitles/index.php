@@ -23,6 +23,7 @@ use yii\helpers\Url;
         'assetBundle' => FileVueAsset::class,
         'props' => [
             'fileId' => (int)$file->id,
+            'fileGuid' => $file->guid,
             'fileName' => $file->file_name,
             'saveUrl' => Url::to(['/file/subtitles/save', 'guid' => $file->guid]),
             'deleteUrl' => Url::to(['/file/subtitles/delete', 'guid' => $file->guid]),
