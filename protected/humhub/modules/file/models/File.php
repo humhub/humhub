@@ -18,6 +18,7 @@ use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\file\components\StorageManager;
 use humhub\modules\file\components\StorageManagerInterface;
+use humhub\modules\file\libs\FileMetadata;
 use humhub\modules\file\libs\Metadata;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\helpers\AuthHelper;
@@ -108,6 +109,13 @@ class File extends ActiveRecord implements ViewableInterface
      * @since 1.15
      */
     public const STATE_PUBLISHED = 1;
+
+    /**
+     * The longest description of an image (its alternative text, see [[getAltText()]])
+     *
+     * @since 1.20
+     */
+    public const ALT_TEXT_MAX_LENGTH = 1000;
 
     /**
      * @var int $old_updated_by
@@ -387,6 +395,38 @@ class File extends ActiveRecord implements ViewableInterface
     public function isAssignedTo(ActiveRecord $record)
     {
         return $this->object_model === PolymorphicRelation::getObjectModel($record) && $this->object_id == $record->getPrimaryKey();
+    }
+
+    /**
+     * The description of an image for people who cannot see it (its alternative text, WCAG 1.1.1), given by its author;
+     * null if there is none. Kept in the metadata (`altText`).
+     *
+     * @since 1.20
+     */
+    public function getAltText(): ?string
+    {
+        $text = $this->getMetadata()->altText ?? null;
+
+        return is_string($text) && $text !== '' ? $text : null;
+    }
+
+    /**
+     * Stores the description of an image, see [[getAltText()]]; an empty one removes it. At most
+     * [[ALT_TEXT_MAX_LENGTH]] characters, which the caller validates.
+     *
+     * @since 1.20
+     */
+    public function setAltText(?string $text): void
+    {
+        $text = trim((string)$text);
+
+        FileMetadata::update($this, static function (Metadata $metadata) use ($text): void {
+            if ($text === '') {
+                unset($metadata->altText);
+            } else {
+                $metadata->altText = $text;
+            }
+        });
     }
 
     /**

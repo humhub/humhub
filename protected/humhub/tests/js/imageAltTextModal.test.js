@@ -120,6 +120,38 @@ describe('ImageAltTextModal', () => {
         expect(events).toEqual([['cancel']]);
     });
 
+    // The description of an attached image (`UploadList`): an existing text, and the dialog can always be left
+    describe('editing the description of an attachment', () => {
+        it('starts with the current text, saves a changed one and says so to its owner', async () => {
+            await open({ src: 'https://x.test/a.png', editing: true, value: 'A bicycle' });
+
+            expect(input().value).toBe('A bicycle');
+            expect(dialog().querySelector('.form-text').textContent).toBe('Describe the image for people who cannot see it.');
+            expect(footerButton('.btn-light').textContent).toBe('Cancel');
+            await type('A red bicycle ');
+            footerButton('.btn-primary').click();
+            await flushPromises();
+
+            expect(dialog()).toBeNull();
+            expect(wrapper.emitted('save')).toEqual([['A red bicycle']]);
+        });
+
+        it('when required, refuses an empty text but can still be cancelled', async () => {
+            await open({ src: 'https://x.test/a.png', editing: true, required: true });
+
+            expect(dialog().querySelector('.btn-close')).not.toBeNull();
+            footerButton('.btn-primary').click();
+            await flushPromises();
+            expect(dialog().querySelector('.invalid-feedback').textContent).toBe('Please describe the image.');
+
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await flushPromises();
+            expect(dialog()).toBeNull();
+            expect(wrapper.emitted('save')).toBeUndefined();
+            expect(wrapper.emitted('cancel')).toEqual([[]]);
+        });
+    });
+
     it('shows no preview without an image source', async () => {
         await open({ src: null });
 
