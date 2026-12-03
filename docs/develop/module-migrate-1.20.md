@@ -389,8 +389,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 - **New: date range filter.** `humhub\components\listing\filters\DateRangeFilter` filters a list
   by a period, one parameter `from..to` (ISO dates of the viewer's days, an open end left empty:
   `period=2026-01-01..`); on a `QueryListBuilder` it applies itself to a datetime `column`, else an
-  `apply` callback gets `['from' => ?string, 'to' => ?string]` (`DateRangeFilter::bounds()` gives
-  it in the system time zone). Its definition is the new core `FilterBar` type `daterange` (two
+  `apply` callback gets `['from' => ?string, 'to' => ?string]` (`DateRangeFilter::bounds($range,
+  $context)` gives it in the system time zone, the days taken in the time zone of the
+  `ListContext`'s user, the system's for a guest). Its definition is the new core `FilterBar` type `daterange` (two
   date fields, From and To), so data tables and entity browsers show it like any other filter:
   `new DateRangeFilter('period', column: 'email_log.created_at', definition: ['label' => …])`.
 

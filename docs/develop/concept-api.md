@@ -420,8 +420,9 @@ narrows the list and how the page presents it (`FilterDefinition`) — so the co
 calls `build()` and pages, and the page's `FilterBar` gets `definitions()` of the same filters
 as a prop. A module adds one filter on the list's `EVENT_INIT` and restricts on `EVENT_BUILD`.
 Ready filters cover the common kinds (`SearchFilter`, `EnumFilter`, `BoolFilter`, `IdsFilter`,
-`DateRangeFilter` — a period `from..to` of the viewer's days, applied to a datetime `column` or
-by a callback, `DateRangeFilter::bounds()` giving the range in the system time zone),
+`DateRangeFilter` — a period `from..to` of the days of the context's user, applied to a datetime
+`column` or by a callback, `DateRangeFilter::bounds($range, $context)` giving the range in the
+system time zone),
 and `humhub\modules\user\components\listing\UserFilter` one person (an "Author", an
 "Assignee": `userId`, the id of a user the user search shows the caller as a picker — else
 `422` —, rendered as the `user` filter type; not available to guests), whose suggestions come

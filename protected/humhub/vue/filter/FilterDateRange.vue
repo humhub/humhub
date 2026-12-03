@@ -1,29 +1,31 @@
 <template>
     <div class="filter-date-range" role="group" :aria-label="filter.label || null">
         <span v-if="filter.label" class="filter-date-range-label" aria-hidden="true">{{ filter.label }}</span>
-        <label class="visually-hidden" :for="inputId">{{ labels.from }}</label>
-        <input
-            :id="inputId"
-            type="date"
-            class="form-control filter-date-range-input"
-            :value="range.from"
-            min="1000-01-01"
-            max="9999-12-31"
-            :title="title(labels.from)"
-            @change="change($event, 'from')"
-        >
-        <span class="filter-date-range-separator" aria-hidden="true">–</span>
-        <label class="visually-hidden" :for="`${inputId}-to`">{{ labels.to }}</label>
-        <input
-            :id="`${inputId}-to`"
-            type="date"
-            class="form-control filter-date-range-input"
-            :value="range.to"
-            min="1000-01-01"
-            max="9999-12-31"
-            :title="title(labels.to)"
-            @change="change($event, 'to')"
-        >
+        <span class="filter-date-range-fields">
+            <label class="visually-hidden" :for="inputId">{{ labels.from }}</label>
+            <input
+                :id="inputId"
+                type="date"
+                class="form-control filter-date-range-input"
+                :value="range.from"
+                min="1000-01-01"
+                max="9999-12-31"
+                :title="title(labels.from)"
+                @change="change($event, 'from')"
+            >
+            <span class="filter-date-range-separator" aria-hidden="true">–</span>
+            <label class="visually-hidden" :for="`${inputId}-to`">{{ labels.to }}</label>
+            <input
+                :id="`${inputId}-to`"
+                type="date"
+                class="form-control filter-date-range-input"
+                :value="range.to"
+                min="1000-01-01"
+                max="9999-12-31"
+                :title="title(labels.to)"
+                @change="change($event, 'to')"
+            >
+        </span>
     </div>
 </template>
 
@@ -33,7 +35,8 @@ import { parseDateRange, serializeDateRange } from './filterQuery.js';
 
 /**
  * The control of a `daterange` filter inside a `FilterBar` cell (internal to `FilterControl`):
- * the filter's `label`, then two native date fields, From and To, in a group named by it. The
+ * the filter's `label`, then two native date fields, From and To, in a group named by it (beside
+ * the label while they fit, below it in a narrower cell, one under the other in a narrow one). The
  * value is one string, `from..to` (ISO dates, either side empty for an open end, `''` for none —
  * see `filterQuery.js`); a change of either field applies at once, a From after the To swaps
  * them. The fields take a year of four digits (`min`/`max`), as the value's ISO dates have it:

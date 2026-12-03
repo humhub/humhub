@@ -738,7 +738,7 @@
   const _hoisted_4$n = { class: "dropdown-item disabled d-flex align-items-center gap-2" };
   const _hoisted_5$j = { role: "status" };
   const _hoisted_6$h = ["innerHTML"];
-  const _hoisted_7$d = { key: 1 };
+  const _hoisted_7$e = { key: 1 };
   const _hoisted_8$c = {
     key: 1,
     class: "dropdown-divider"
@@ -810,7 +810,7 @@
                         innerHTML: entry.html
                       }, null, 8, _hoisted_6$h)), [
                         [_directive_additions]
-                      ]) : (vue.openBlock(), vue.createElementBlock("li", _hoisted_7$d, [
+                      ]) : (vue.openBlock(), vue.createElementBlock("li", _hoisted_7$e, [
                         entry.component ? (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent(entry.component), {
                           key: 0,
                           context: $props.context
@@ -1248,10 +1248,11 @@
     class: "filter-date-range-label",
     "aria-hidden": "true"
   };
-  const _hoisted_3$n = ["for"];
-  const _hoisted_4$l = ["id", "value", "title"];
-  const _hoisted_5$h = ["for"];
-  const _hoisted_6$g = ["id", "value", "title"];
+  const _hoisted_3$n = { class: "filter-date-range-fields" };
+  const _hoisted_4$l = ["for"];
+  const _hoisted_5$h = ["id", "value", "title"];
+  const _hoisted_6$g = ["for"];
+  const _hoisted_7$d = ["id", "value", "title"];
   function _sfc_render$z(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("div", {
       class: "filter-date-range",
@@ -1265,44 +1266,46 @@
         1
         /* TEXT */
       )) : vue.createCommentVNode("v-if", true),
-      vue.createElementVNode("label", {
-        class: "visually-hidden",
-        for: $props.inputId
-      }, vue.toDisplayString($options.labels.from), 9, _hoisted_3$n),
-      vue.createElementVNode("input", {
-        id: $props.inputId,
-        type: "date",
-        class: "form-control filter-date-range-input",
-        value: $options.range.from,
-        min: "1000-01-01",
-        max: "9999-12-31",
-        title: $options.title($options.labels.from),
-        onChange: _cache[0] || (_cache[0] = ($event) => $options.change($event, "from"))
-      }, null, 40, _hoisted_4$l),
-      _cache[2] || (_cache[2] = vue.createElementVNode(
-        "span",
-        {
-          class: "filter-date-range-separator",
-          "aria-hidden": "true"
-        },
-        "–",
-        -1
-        /* CACHED */
-      )),
-      vue.createElementVNode("label", {
-        class: "visually-hidden",
-        for: `${$props.inputId}-to`
-      }, vue.toDisplayString($options.labels.to), 9, _hoisted_5$h),
-      vue.createElementVNode("input", {
-        id: `${$props.inputId}-to`,
-        type: "date",
-        class: "form-control filter-date-range-input",
-        value: $options.range.to,
-        min: "1000-01-01",
-        max: "9999-12-31",
-        title: $options.title($options.labels.to),
-        onChange: _cache[1] || (_cache[1] = ($event) => $options.change($event, "to"))
-      }, null, 40, _hoisted_6$g)
+      vue.createElementVNode("span", _hoisted_3$n, [
+        vue.createElementVNode("label", {
+          class: "visually-hidden",
+          for: $props.inputId
+        }, vue.toDisplayString($options.labels.from), 9, _hoisted_4$l),
+        vue.createElementVNode("input", {
+          id: $props.inputId,
+          type: "date",
+          class: "form-control filter-date-range-input",
+          value: $options.range.from,
+          min: "1000-01-01",
+          max: "9999-12-31",
+          title: $options.title($options.labels.from),
+          onChange: _cache[0] || (_cache[0] = ($event) => $options.change($event, "from"))
+        }, null, 40, _hoisted_5$h),
+        _cache[2] || (_cache[2] = vue.createElementVNode(
+          "span",
+          {
+            class: "filter-date-range-separator",
+            "aria-hidden": "true"
+          },
+          "–",
+          -1
+          /* CACHED */
+        )),
+        vue.createElementVNode("label", {
+          class: "visually-hidden",
+          for: `${$props.inputId}-to`
+        }, vue.toDisplayString($options.labels.to), 9, _hoisted_6$g),
+        vue.createElementVNode("input", {
+          id: `${$props.inputId}-to`,
+          type: "date",
+          class: "form-control filter-date-range-input",
+          value: $options.range.to,
+          min: "1000-01-01",
+          max: "9999-12-31",
+          title: $options.title($options.labels.to),
+          onChange: _cache[1] || (_cache[1] = ($event) => $options.change($event, "to"))
+        }, null, 40, _hoisted_7$d)
+      ])
     ], 8, _hoisted_1$v);
   }
   const FilterDateRange = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["render", _sfc_render$z]]);

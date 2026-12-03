@@ -36,7 +36,7 @@ Don't use it for forms that are submitted; use normal form fields there.
 | Picker | Searchable combobox with suggestions; chips | one or several record ids | User, Space, Topic, Group, Content type |
 | Tags | Toggle chips | several values | Marketplace categories |
 | Checkbox | Single checkbox | boolean | "Only installed" |
-| Date range | The label and two date fields, "From" and "To", in a cell of double width | `from..to`, ISO dates; an open end stays empty (`2026-01-01..`) | Period, Last Sign-In |
+| Date range | The label and two date fields, "From" and "To", in a cell of double width | `from..to`, ISO dates, days in the time zone of the user the list is built for (`ListContext`); an open end stays empty (`2026-01-01..`) | Period, Last Sign-In |
 
 Pickers for user, space and topic each come from their module and are registered as their own
 filter type.
@@ -118,7 +118,7 @@ look of [Form Fields](form-fields.md). Class names and SCSS follow [Styling with
 | `.select-menu`, `.picker` | Selects and pickers, see [Select & Pickers](select-pickers.md) |
 | `.filter-tags`, `-label`, `-tag` | Tag filters; a tag is Bootstrap's toggle button (`.btn.btn-light.btn-sm.rounded-pill`, `.active` + `aria-pressed`), pressed in the accent colour |
 | `.filter-check` | Checkbox filters (`.form-check`) |
-| `.filter-date-range`, `-label`, `-input`, `-separator` | Date range filters: a group (`role="group"`, named by the filter's label, shown before the fields) of two `input type="date"` `.form-control`s with visually hidden labels "From" and "To"; its cell (`.filter-bar-item-daterange`) has the room of two |
+| `.filter-date-range`, `-label`, `-fields`, `-input`, `-separator` | Date range filters: a group (`role="group"`, named by the filter's label, shown before the fields) of two `input type="date"` `.form-control`s with visually hidden labels "From" and "To"; its cell (`.filter-bar-item-daterange`) has the room of two. The fields (`.filter-date-range-fields`) stay beside the label while they fit and wrap below it otherwise; in a cell narrower than both (`$filter-date-range-fields-min-width`, at 320px) they stack, without the separator, so a field never gets narrower than its date (`$filter-date-range-input-min-width`) |
 
 - The fields are Bootstrap's **`.form-control`** (search input, the select's button, the picker's
   field), so they look like every other form field. The empty/filled fill from
