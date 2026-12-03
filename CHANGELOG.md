@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
-- Fix #XXXX: Saving a Space whose creator was deleted, or that has no creator, failed
+- Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
 - Fix #8835: `Yii::$app->user->can()` answered for the previous user after a login, logout or switch of the identity in the same request
 - Fix #8828: Updating a module on the command line (`module/update`, `module/update-all`) failed if the module has settings in the configuration file
 - Fix #8794: Files in a Space's about text were accessible to users who cannot view the Space
