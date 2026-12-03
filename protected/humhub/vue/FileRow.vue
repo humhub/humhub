@@ -78,6 +78,18 @@
             @click="onPlay"
         ><i class="ti" :class="playing ? 'ti-player-pause' : 'ti-player-play'" aria-hidden="true"></i></button>
         <button
+            v-if="canDescribe"
+            ref="describe"
+            type="button"
+            class="btn btn-ghost btn-sm file-row-alt"
+            :class="{ 'is-described': described }"
+            :aria-invalid="altErrorId ? 'true' : null"
+            :aria-describedby="altErrorId || null"
+            :data-bs-title="describeLabel"
+            data-bs-toggle="tooltip"
+            @click="$emit('describe')"
+        ><span class="file-row-alt-label">{{ altLabel }}</span><i v-if="described" class="ti ti-check" aria-hidden="true"></i> <span class="visually-hidden">{{ describeLabel }}</span></button>
+        <button
             v-if="action === 'remove'"
             type="button"
             class="btn btn-ghost btn-ghost-danger btn-sm btn-icon-only file-row-action"
@@ -138,6 +150,10 @@
  * - `playlist`: the playable files of the row's list, in order: the next one plays when the file ends. The row emits
  *   `current` when its file becomes the current track (e.g. by following the previous one), so a list can reveal it.
  * - `popoverPlacement`: where the image preview opens on hover (`right`, `top`, …); empty for none.
+ * - `describable`: an uploaded image offers "ALT" before remove, which emits `describe`: its description for people
+ *   who cannot see it (`file.altText`, WCAG 1.1.1), see `UploadList`. A check shows that it is described.
+ *   `altErrorId`: the id of the form's message that the description is missing; the button is invalid and described
+ *   by it meanwhile.
  *
  * The labels come from `FileModule.base`, remove's from `base`: an island nesting the row preloads these categories.
  *
@@ -171,8 +187,10 @@ export default {
         playable: { type: Boolean, default: false },
         playlist: { type: Array, default: null },
         popoverPlacement: { type: String, default: 'right' },
+        describable: { type: Boolean, default: false },
+        altErrorId: { type: String, default: null },
     },
-    emits: ['remove', 'current'],
+    emits: ['remove', 'current', 'describe'],
     watch: {
         current(value) {
             if (value) {
@@ -189,6 +207,9 @@ export default {
         // The tooltip of Bootstrap reads its title once, so a created one is told the new label
         playLabel(label) {
             globalThis.bootstrap?.Tooltip?.getInstance(this.$refs.play)?.setContent({ '.tooltip-inner': label });
+        },
+        describeLabel(label) {
+            globalThis.bootstrap?.Tooltip?.getInstance(this.$refs.describe)?.setContent({ '.tooltip-inner': label });
         },
         playable(value) {
             if (value) {
@@ -313,6 +334,20 @@ export default {
         downloadLabel() {
             return i18n.t('FileModule.base', 'Download {fileName}', { fileName: this.file.fileName });
         },
+        canDescribe() {
+            return this.describable && this.linked && Boolean(this.file.id) && String(this.file.mimeType || '').startsWith('image/');
+        },
+        described() {
+            return Boolean(this.file.altText);
+        },
+        altLabel() {
+            return i18n.t('FileModule.base', 'ALT');
+        },
+        describeLabel() {
+            return this.described
+                ? i18n.t('FileModule.base', 'Edit the image description of {fileName}', { fileName: this.file.fileName })
+                : i18n.t('FileModule.base', 'Add an image description to {fileName}', { fileName: this.file.fileName });
+        },
         removeLabel() {
             return i18n.t('base', 'Remove {label}', { label: this.file.fileName });
         },
@@ -345,7 +380,7 @@ export default {
                 'data-bs-container': 'body',
                 'data-bs-delay': '100',
                 'data-bs-html': 'true',
-                'data-bs-content': `<img alt="${escapeHtml(this.file.fileName)}" src="${escapeHtml(this.file.previewUrl)}" />`,
+                'data-bs-content': `<img alt="${escapeHtml(this.file.altText || this.file.fileName)}" src="${escapeHtml(this.file.previewUrl)}" />`,
             };
         },
     },

@@ -106,6 +106,12 @@ humhub.module('content.form', function (module, require, $) {
     };
 
     CreateForm.prototype.submit = function (evt) {
+        // An image without the description the administration requires: its file list says which
+        if (!require('file').checkAltTexts(this.$)) {
+            evt.finish();
+            return;
+        }
+
         this.$.find('.nav-pills, .fileinput-button').hide();
         this.$.find('.invalid-feedback').html('');
         this.$.find('.is-invalid').removeClass('is-invalid');

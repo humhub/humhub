@@ -235,6 +235,9 @@ class FileHelper extends \yii\helpers\FileHelper
             // As the API's file shape has them (`FileSerializer::file()`), for the file rows of a form. @since 1.20
             'icon' => MimeHelper::getIconNameByExtension(self::getExtension($file->file_name)),
             'downloadUrl' => $file->getUrl(['download' => true], true),
+            // For the description of an image in the file rows of a form (`PATCH /api/v2/file/<id>`). @since 1.20
+            'id' => $file->id,
+            'altText' => $file->getAltText(),
         ];
     }
 

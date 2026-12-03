@@ -190,6 +190,14 @@ describe('ui.gallery', () => {
             expect(second).toMatchObject({ src: '/file/2.png', download: '/file/2.png', alt: '', caption: '' });
         });
 
+        // A hidden link of an attachment list has no thumbnail to read the text alternative from
+        it('takes the alt of a link without a thumbnail from data-ui-gallery-alt', () => {
+            html('<a id="h1" href="/file/5.jpg" data-ui-gallery="g" data-ui-gallery-alt="A red bicycle" hidden>5.jpg</a>');
+            const [hidden] = gallery.items([byId('h1')]);
+
+            expect(hidden.alt).toBe('A red bicycle');
+        });
+
         it('takes a link with a video type as a video', () => {
             html(groupMarkup);
             const [video] = gallery.items([byId('a3')]);

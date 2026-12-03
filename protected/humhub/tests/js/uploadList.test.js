@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick, TransitionGroup } from 'vue';
 import FileRow from '../../vue/FileRow.vue';
 import UploadList from '../../vue/UploadList.vue';
@@ -288,6 +288,8 @@ describe('UploadList bridge', () => {
             RESET: 'upload:reset',
             READY: 'upload:ready',
             REMOVE: 'upload:remove',
+            DESCRIBE: 'upload:describe',
+            CHECK: 'upload:check',
         });
         expect(Object.isFrozen(UPLOAD_EVENTS)).toBe(true);
     });
@@ -447,6 +449,38 @@ describe('UploadList bridge', () => {
         expect(currentRows(tag)[2].querySelector('.po')).not.toBeNull();
     });
 
+    it('tells the host the description of an image, and answers its check', async () => {
+        globalThis.humhub.config.module('file').upload = { altText: 'required' };
+        globalThis.humhubStubs.client.ajax = vi.fn(() => Promise.resolve({ altText: 'A red bicycle' }));
+        const image = { ...uploaded('img1', 'bicycle.png'), id: 7, mimeType: 'image/png', previewUrl: '/p.png' };
+        const { container, tag } = await mountIsland({ items: [{ key: 'img1', file: image }] });
+        const described = vi.fn();
+        container.addEventListener(UPLOAD_EVENTS.DESCRIBE, (event) => described(event.detail));
+
+        const check = { valid: true };
+        tag.dispatchEvent(new CustomEvent(UPLOAD_EVENTS.CHECK, { detail: check }));
+        await flushPromises();
+        expect(check.valid).toBe(false);
+        expect(document.activeElement).toBe(tag.querySelector('button.file-row-alt'));
+
+        tag.querySelector('button.file-row-alt').click();
+        await flushPromises();
+        const input = document.body.querySelector('.modal[role="dialog"] input');
+        input.value = 'A red bicycle';
+        input.dispatchEvent(new Event('input'));
+        await flushPromises();
+        document.body.querySelector('.modal[role="dialog"] .modal-footer .btn-primary').click();
+        await flushPromises();
+
+        expect(described).toHaveBeenCalledWith({ key: 'img1', file: expect.objectContaining({ guid: 'img1', altText: 'A red bicycle' }) });
+        expect(tag.querySelector('button.file-row-alt').classList.contains('is-described')).toBe(true);
+        const again = { valid: true };
+        tag.dispatchEvent(new CustomEvent(UPLOAD_EVENTS.CHECK, { detail: again }));
+        expect(again.valid).toBe(true);
+        delete globalThis.humhub.config.module('file').upload;
+        document.body.classList.remove('modal-open');
+    });
+
     it('has no bridge on a tag without data-upload-bridge', async () => {
         const { tag, ready } = await mountIsland({ items: [] }, { bridge: false });
 
@@ -465,5 +499,123 @@ describe('UploadList bridge', () => {
 
         expect(tag.hasAttribute('data-upload-ready')).toBe(false);
         expect(tag.querySelectorAll('.file-row')).toHaveLength(0);
+    });
+});
+
+// The description of an image for people who cannot see it (WCAG 1.1.1), see `ImageAltTextModal`
+describe('UploadList image description', () => {
+    const image = (overrides = {}) => ({
+        ...uploaded('img1', 'bicycle.png'), id: 7, mimeType: 'image/png', icon: 'photo', previewUrl: '/preview/bicycle.png', ...overrides,
+    });
+    const altButton = (root = document) => root.querySelector('button.file-row-alt');
+    const dialog = () => document.body.querySelector('.modal[role="dialog"]');
+    const typeAlt = async (value) => {
+        const input = dialog().querySelector('input');
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+        await flushPromises();
+    };
+    let ajax;
+
+    beforeEach(() => {
+        ajax = globalThis.humhubStubs.client.ajax = vi.fn(() => Promise.resolve({ ...image(), altText: 'A red bicycle' }));
+    });
+
+    afterEach(() => {
+        document.body.classList.remove('modal-open');
+    });
+
+    it('offers "ALT" on the images of a form, by the option of the administration', () => {
+        globalThis.humhub.config.module('file').upload = { altText: 'optional' };
+        expect(altButton(render({ items: [{ key: 'img1', file: image() }] }).element)).not.toBeNull();
+        expect(altButton(render({ items: [{ key: 'img1', file: image() }], action: 'download' }).element)).toBeNull();
+
+        globalThis.humhub.config.module('file').upload = { altText: 'off' };
+        expect(altButton(render({ items: [{ key: 'img1', file: image() }] }).element)).toBeNull();
+        delete globalThis.humhub.config.module('file').upload;
+        expect(altButton(render({ items: [{ key: 'img1', file: image() }] }).element)).toBeNull();
+        expect(altButton(render({ items: [{ key: 'img1', file: image() }], altText: 'optional' }).element)).not.toBeNull();
+    });
+
+    it('asks for the description with the image and saves it through the file API', async () => {
+        const items = [{ key: 'img1', file: image({ altText: 'A bicycle' }) }];
+        const wrapper = render({ items, altText: 'optional' });
+
+        altButton().click();
+        await flushPromises();
+        expect(dialog().querySelector('img').getAttribute('src')).toBe('/preview/bicycle.png');
+        expect(dialog().querySelector('input').value).toBe('A bicycle');
+        await typeAlt('A red bicycle');
+        dialog().querySelector('.modal-footer .btn-primary').click();
+        await flushPromises();
+
+        expect(ajax).toHaveBeenCalledOnce();
+        expect(ajax.mock.calls[0][0]).toBe('/api/v2/file/7');
+        expect(ajax.mock.calls[0][1]).toEqual(expect.objectContaining({ method: 'PATCH', data: { altText: 'A red bicycle' } }));
+        // The owner of the items takes it over
+        expect(wrapper.emitted('described')).toEqual([[items[0], 'A red bicycle']]);
+    });
+
+    it('says why a description was not saved, and keeps the row as it was', async () => {
+        ajax.mockImplementation(() => Promise.reject({ status: 422, errors: { altText: ['The description is too long.'] } }));
+        const status = vi.spyOn(vueModule, 'status').mockImplementation(() => {});
+        const wrapper = render({ items: [{ key: 'img1', file: image() }], altText: 'optional' });
+
+        altButton().click();
+        await flushPromises();
+        await typeAlt('🚲'.repeat(1000));
+        dialog().querySelector('.modal-footer .btn-primary').click();
+        await flushPromises();
+
+        expect(status).toHaveBeenCalledWith('error', 'The description is too long.');
+        expect(wrapper.emitted('described')).toBeUndefined();
+    });
+
+    it('sends nothing when the dialog is cancelled', async () => {
+        render({ items: [{ key: 'img1', file: image() }], altText: 'optional' });
+
+        altButton().click();
+        await flushPromises();
+        dialog().querySelector('.modal-footer .btn-light').click();
+        await flushPromises();
+
+        expect(ajax).not.toHaveBeenCalled();
+    });
+
+    describe('required', () => {
+        it('stops the form at an image without a description, says which and focuses its "ALT"', async () => {
+            const items = [
+                { key: 'img1', file: image() },
+                { key: 'img2', file: image({ guid: 'img2', fileName: 'lake.png', altText: 'A lake' }) },
+                { key: 'img3', file: image({ guid: 'img3', fileName: 'tree.png' }) },
+                { key: 'g1', file: uploaded('g1', 'notes.txt') },
+                { key: 4, file: staged('up.png'), progress: 20 },
+            ];
+            const wrapper = render({ items, altText: 'required' });
+
+            expect(wrapper.vm.checkAltTexts()).toBe(false);
+            await flushPromises();
+
+            const message = wrapper.find('.file-list-alt-error');
+            expect(message.text()).toBe('Please add an image description: bicycle.png, tree.png');
+            const buttons = wrapper.findAll('button.file-row-alt');
+            expect(buttons.map((button) => button.attributes('aria-invalid') || null)).toEqual(['true', null, 'true']);
+            expect(buttons[0].attributes('aria-describedby')).toBe(message.attributes('id'));
+            expect(document.activeElement).toBe(buttons[0].element);
+        });
+
+        it('lets the form go once every image is described', async () => {
+            const wrapper = render({ items: [{ key: 'img1', file: image({ altText: 'A bicycle' }) }], altText: 'required' });
+
+            expect(wrapper.vm.checkAltTexts()).toBe(true);
+            await flushPromises();
+            expect(wrapper.find('.file-list-alt-error').exists()).toBe(false);
+        });
+
+        it('does not stop the form when the description is optional', () => {
+            const wrapper = render({ items: [{ key: 'img1', file: image() }], altText: 'optional' });
+
+            expect(wrapper.vm.checkAltTexts()).toBe(true);
+        });
     });
 });

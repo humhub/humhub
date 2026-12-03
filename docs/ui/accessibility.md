@@ -24,7 +24,7 @@ users who never chose in *Administration → Appearance*; *System* follows the o
 | **Keep messages open** | A [Toast](toast.md) stays until it is closed (WCAG 2.2.1) | Off |
 
 Only for the administrator: **Alternative text for images** (*off*, *optional*, *required*):
-whether the editor asks for a description of an uploaded image.
+whether the editor and the attachments of a form ask for a description of an uploaded image.
 
 A component therefore works in each combination of colour mode and high contrast, with reduced
 motion, and also with what the browser sets: zoom up to 400 %, a larger font size, and the forced
