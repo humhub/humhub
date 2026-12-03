@@ -11,7 +11,7 @@ use humhub\widgets\PageHeader;
 /**
  * What the marketplace page shows until its island mounts — the page header with the
  * title and the skeleton grid the island renders while its first page loads (the markup of
- * `EntityBrowser.vue`, `PageHeader.vue`, `EntityGrid.vue` and `CardSkeleton.vue`).
+ * `EntityBrowser.vue`, `PageHeader.vue`, `EntityGrid.vue` and `EntityCardSkeleton.vue`).
  */
 ?>
 <div class="marketplace">

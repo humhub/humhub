@@ -5,8 +5,8 @@
         :space-name="space.name"
         :initial="initial"
         :is-member="!!state.isMember"
-        :follow-class="buttons.followClass"
-        :following-class="buttons.followingClass"
+        follow-class="btn btn-accent"
+        following-class="btn btn-light"
         :check-icon-html="icons.check || ''"
         @change="$emit('follow-change', $event)"
     />
@@ -18,7 +18,7 @@ import FollowButton from '../FollowButton.vue';
 /**
  * The follow action of a spaces browser card, the core's entry `follow` (sortOrder 200) of
  * the `space.card-actions` slot (registered in `vue/index.js`): the space's `FollowButton`,
- * fed from the card's state without a request of its own.
+ * fed from the card's state without a request of its own. Follow is accent, Following light.
  *
  * Receives the `space.card-actions` context (see `SpaceCard`) and emits `follow-change` with
  * the button's `change` payload — the context's `onFollowChange`.
@@ -34,7 +34,6 @@ export default {
     props: {
         space: { type: Object, required: true },
         state: { type: Object, required: true },
-        buttons: { type: Object, default: () => ({}) },
         icons: { type: Object, default: () => ({}) },
         followerCount: { type: Number, default: null },
     },

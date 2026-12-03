@@ -1,11 +1,17 @@
 <template>
-    <article class="card entity-card module-card" :class="cardClasses" :aria-busy="updateState === 'running' ? 'true' : null">
-        <div class="entity-card-cover entity-card-cover-plain">
-            <a v-if="module.marketplaceUrl" :href="module.marketplaceUrl" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
-                <img :src="module.imageUrl" class="entity-card-image" width="80" height="80" alt="">
-            </a>
-            <img v-else :src="module.imageUrl" class="entity-card-image" width="80" height="80" alt="">
-            <div class="module-card-badges">
+    <EntityCard
+        class="module-card"
+        :class="cardClasses"
+        :aria-busy="updateState === 'running' ? 'true' : null"
+        cover="plain"
+        :image-url="module.imageUrl"
+        :title="module.name"
+        :url="module.marketplaceUrl || null"
+        external
+        :subtitle="versionText"
+        badges-class="module-card-badges"
+    >
+        <template #badges>
                 <button
                     v-if="module.featured"
                     type="button"
@@ -27,19 +33,12 @@
                     @click="$emit('filter-type', filterTag)"
                 >{{ badgeText }}</button>
                 <span v-else-if="badgeText" class="badge module-card-badge" :class="[`module-card-badge-${module.badge}`, badgeToneClass]" :title="badgeTitle">{{ badgeText }}</span>
-            </div>
-        </div>
-        <div class="entity-card-header">
-            <a v-if="module.marketplaceUrl" class="entity-card-title" :href="module.marketplaceUrl" target="_blank" rel="noopener"><RichText :parts="titleParts" flag="mark" tag="mark" mark-class="module-card-mark" /></a>
-            <span v-else class="entity-card-title"><RichText :parts="titleParts" flag="mark" tag="mark" mark-class="module-card-mark" /></span>
-            <p class="entity-card-subtitle">{{ versionText }}</p>
-        </div>
-        <div class="entity-card-body">
-            <p class="entity-card-text"><RichText :parts="descriptionParts" flag="mark" tag="mark" mark-class="module-card-mark" /></p>
-            <p v-if="error" class="module-card-message text-danger" role="alert">{{ error }}</p>
-            <p v-else-if="updateState === 'failed'" class="module-card-message text-danger" role="alert">{{ labels.updateFailed }}</p>
-        </div>
-        <div class="entity-card-footer">
+        </template>
+        <template #title><RichText :parts="titleParts" flag="mark" tag="mark" mark-class="module-card-mark" /></template>
+        <p class="entity-card-text"><RichText :parts="descriptionParts" flag="mark" tag="mark" mark-class="module-card-mark" /></p>
+        <p v-if="error" class="module-card-message text-danger" role="alert">{{ error }}</p>
+        <p v-else-if="updateState === 'failed'" class="module-card-message text-danger" role="alert">{{ labels.updateFailed }}</p>
+        <template #actions>
             <button
                 v-if="showUpdateAction"
                 type="button"
@@ -66,8 +65,8 @@
                 :aria-label="secondaryLink.label"
                 :title="secondaryLink.label"
             ><i class="ti" :class="secondaryLink.icon" aria-hidden="true"></i></a>
-        </div>
-    </article>
+        </template>
+    </EntityCard>
 </template>
 
 <script>

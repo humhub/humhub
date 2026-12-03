@@ -4,9 +4,12 @@ namespace humhub\modules\user;
 
 use Exception;
 use humhub\components\behaviors\PolymorphicRelation;
+use humhub\components\EntityCardAssets;
 use humhub\components\Event;
 use humhub\components\gates\GateInitEvent;
+use humhub\events\EntityCardAssetsEvent;
 use humhub\helpers\ControllerHelper;
+use humhub\modules\user\assets\UserVueAsset;
 use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\components\MustChangePasswordGate;
 use humhub\modules\user\components\SudoMode;
@@ -213,4 +216,19 @@ class Events extends BaseObject
         ]));
     }
 
+    /**
+     * User cards on the page: the user module's bundle (`UserCard`, its follow action) and
+     * the cards' `user.card` config ({@see Module::getCardConfig()}).
+     *
+     * @since 1.20
+     */
+    public static function onEntityCardAssetsRegister(EntityCardAssetsEvent $event): void
+    {
+        if ($event->is(EntityCardAssets::TYPE_USER)) {
+            /** @var Module $module */
+            $module = Yii::$app->getModule('user');
+            UserVueAsset::register($event->view);
+            $event->view->registerJsConfig('user.card', $module->getCardConfig());
+        }
+    }
 }

@@ -126,7 +126,7 @@ Showing, filtering and acting on many items.
 | [Filter Bar](filter-bar.md) | Search and filters that apply live | in progress | Vue (exists) |
 | [Data Table](data-table.md) | Records to compare and act on, with bulk actions | in progress | Vue (exists) |
 | [Entity Browser](entity-browser.md) | Browse people, spaces, modules as cards | in progress | Vue (exists) |
-| [Entity Card](entity-card.md) | The card for a person, space or module | in progress | Vue (exists) |
+| [Entity Card](entity-card.md) | The card for a person, space, module or a module's item | in progress | Vue (exists) |
 | [Item Browser](item-browser.md) | Browse levels of items: folders and files | in progress | Vue (exists) |
 
 ### Page patterns

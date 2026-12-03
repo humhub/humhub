@@ -58,7 +58,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('class="page-header"', $html);
         $this->assertMatchesRegularExpression('#<h1 id="[\w-]+-title" class="page-header-title">People</h1>#', $html);
         $this->assertStringContainsString('title="Invite new people"', $html, 'the page header actions stand in the placeholder already');
-        $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton people-card-skeleton placeholder-glow"'));
+        $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton user-card-skeleton placeholder-glow"'));
         $this->assertStringNotContainsString('card-panel', $html);
 
         $bundles = Yii::$app->view->assetBundles;
@@ -79,22 +79,12 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertTrue($props['actions'][0]['modal']);
         $this->assertTrue($props['actions'][0]['primary']);
 
-        $this->assertSame('btn btn-primary', $props['buttons']['friendClass']);
-        $this->assertSame('btn btn-light', $props['buttons']['friendStateClass']);
-        $this->assertSame('btn btn-ghost', $props['buttons']['friendPendingClass']);
-        $this->assertSame('btn btn-accent', $props['buttons']['followClass']);
-        $this->assertSame('btn btn-light', $props['buttons']['followingClass']);
-        $this->assertSame('btn btn-light', $props['buttons']['placeholderClass']);
-
-        // Scalar props travel as attributes of their own.
-        $this->assertStringContainsString(' follow-enabled="true"', $html);
-        $this->assertStringContainsString(' friendship-enabled="true"', $html);
-
-        $this->assertStringContainsString('ti-check', $props['icons']['check']);
-        $this->assertSame(['check', 'plus', 'clock', 'hourglass', 'times'], array_keys($props['icons']));
+        // The cards' button classes, icons and feature switches are the page's `user.card`
+        // config (EntityCardAssetsTest)
+        $this->assertSame(['filters', 'actions'], array_keys($props));
     }
 
-    public function testFeatureFlags(): void
+    public function testNoScopeFilterWithoutFriendshipAndFollowing(): void
     {
         $this->becomeUser('User2');
         Yii::$app->getModule('friendship')->settings->set('enable', 0);
@@ -108,8 +98,6 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
             $module->disableFollow = false;
         }
 
-        $this->assertStringContainsString(' follow-enabled="false"', $html);
-        $this->assertStringContainsString(' friendship-enabled="false"', $html);
         $this->assertNotContains('scope', array_column($this->props($html)['filters'], 'key'));
     }
 

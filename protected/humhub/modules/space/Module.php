@@ -10,6 +10,7 @@ namespace humhub\modules\space;
 
 use humhub\modules\admin\models\forms\SpaceSettingsForm;
 use humhub\modules\user\models\User;
+use humhub\widgets\Icon;
 use Yii;
 
 /**
@@ -132,6 +133,24 @@ class Module extends \humhub\components\Module
     public function getName()
     {
         return Yii::t('SpaceModule.base', 'Space');
+    }
+
+    /**
+     * The `space.card` config of a page with space cards, registered by
+     * {@see \humhub\components\EntityCardAssets::register()}: the rendered icons.
+     *
+     * @return array{icons: array}
+     * @since 1.20
+     */
+    public function getCardConfig(): array
+    {
+        return [
+            'icons' => [
+                'check' => Icon::get('check')->asString(),
+                'clock' => Icon::get('clock')->asString(),
+                'user' => Icon::get('user')->asString(),
+            ],
+        ];
     }
 
     /**

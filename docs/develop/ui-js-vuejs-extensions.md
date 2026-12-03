@@ -20,7 +20,7 @@ register('ReactionLink', ReactionLink);
 registerSlotComponent('comment.links', 'ReactionLink', { id: 'reaction', sortOrder: 150 });
 ```
 
-`ExtensionSlot` renders every component registered for its name (via `registerSlotComponent(slotName, componentName, {sortOrder, id})`), passing `context` down as props to each (spread with `v-bind`, so a component declares the keys it uses as props; one that does not use them all sets `inheritAttrs: false`, or the rest become attributes of its root element). The context is handed down read-only (`readonly()`): an extension reads the host's objects but cannot change them behind its back; it reports what it wants changed with an event, as the card actions do (`follow-change`). Entries render in `sortOrder` order (default `100`), then registration order for ties. Slot names follow the same `<module>.<region>` convention already used elsewhere: `comment.links`, appended after the core Reply/Like links in `.wall-entry-controls`; `space.card-subtitle`, the line under the space name on a card of the spaces browser (`SpaceCard.vue`, context `{ space }` — e.g. a module's category of the space, from its own endpoint); `user.card-subtitle`, the line under the user's name on a card of the People browser (`PeopleCard.vue`, context `{ user }`, typically a `p.entity-card-subtitle`); `user.card-actions` and `space.card-actions`, the footers of the two cards (see [Card actions](#card-actions) below); `file.subtitles`, above the list of the "Subtitles" dialog (`SubtitleManager.vue`, context `{ fileId, fileName, variants, reload }` — `variants` the subtitle tracks as listed, `reload()` for an extension that changed them: it reads the list again, dispatches `humhub:file:variants-changed` and returns a promise; e.g. a module that creates subtitles).
+`ExtensionSlot` renders every component registered for its name (via `registerSlotComponent(slotName, componentName, {sortOrder, id})`), passing `context` down as props to each (spread with `v-bind`, so a component declares the keys it uses as props; one that does not use them all sets `inheritAttrs: false`, or the rest become attributes of its root element). The context is handed down read-only (`readonly()`): an extension reads the host's objects but cannot change them behind its back; it reports what it wants changed with an event, as the card actions do (`follow-change`). Entries render in `sortOrder` order (default `100`), then registration order for ties. Slot names follow the same `<module>.<region>` convention already used elsewhere: `comment.links`, appended after the core Reply/Like links in `.wall-entry-controls`; `comment.addons`, below a comment's text and attached files, not while the comment is edited (`CommentEntry.vue`, context `{ comment }` — the counterpart of a wall entry's `WallEntryAddons`: what a module shows with the comment, e.g. media it keeps itself, read from its own endpoint by `comment.id` or `comment.recordId`, see [Module data](#module-data)); `space.card-subtitle`, the line under the space name on a card of the spaces browser (`SpaceCard.vue`, context `{ space }` — e.g. a module's category of the space, from its own endpoint); `user.card-subtitle`, the line under the user's name on a card of the People browser (`UserCard.vue`, context `{ user }`, typically a `p.entity-card-subtitle`); `user.card-actions` and `space.card-actions`, the footers of the two cards (see [Card actions](#card-actions) below); `file.subtitles`, above the list of the "Subtitles" dialog (`SubtitleManager.vue`, context `{ fileId, fileName, variants, reload }` — `variants` the subtitle tracks as listed, `reload()` for an extension that changed them: it reads the list again, dispatches `humhub:file:variants-changed` and returns a promise; e.g. a module that creates subtitles).
 
 **Entries have ids.** `id` defaults to the component name and is unique per slot, with the semantics of a [menu entry](#menu-entries)'s id:
 
@@ -40,12 +40,29 @@ removeSlotComponent('space.card-actions', 'follow');                            
 
 The footers of the directory cards are extension slots, and the core's own buttons are entries of them, registered from the modules' `vue/index.js` like any module's — so a module can add an action, reorder, replace or remove any of them, the core's included. An action renders one `.entity-card-action` (a button, or a link styled as one), or nothing where it has nothing to offer; labelled actions share the footer's width, an icon-only one adds `.entity-card-action-icon` and stays square. The slot only renders once the viewer's state of the card has loaded (a disabled placeholder stands in until then), never on one's own card, and not where there is no state (a user the viewer may not see).
 
-**`user.card-actions`** — `PeopleCard.vue`, the People browser:
+The cards are shared: the directories show them, and so can any page or module island (see `UserCard` / `SpaceCard` in [Module-provided shared components](ui-js-vuejs-components.md#module-provided-shared-components)). A page with such cards calls `humhub\components\EntityCardAssets::register($view, $type)` (`EntityCardAssets::TYPE_USER`, `TYPE_SPACE`, or a module's own type such as `lms.course`); it triggers `EntityCardAssets::EVENT_REGISTER` once per view and type with a `humhub\events\EntityCardAssetsEvent` (`view`, `type`, `is($type)`). A module whose actions hook into a card subscribes to it in its `config.php` and registers its bundle there — not on a directory widget's `EVENT_INIT`, so its action also shows on every other page with the card:
+
+```php
+// the mail module's config.php
+['class' => EntityCardAssets::class, 'event' => EntityCardAssets::EVENT_REGISTER, 'callback' => [Events::class, 'onEntityCardAssetsRegister']],
+
+// its Events.php
+public static function onEntityCardAssetsRegister(EntityCardAssetsEvent $event): void
+{
+    if ($event->is(EntityCardAssets::TYPE_USER) && RecipientStateService::canStartConversation()) {
+        MailVueAsset::register($event->view);
+    }
+}
+```
+
+The core modules hook in the same way: the user module registers `UserVueAsset` and the `user.card` config (`user\Module::getCardConfig()`), the friendship module `FriendshipVueAsset`, the space module `SpaceVueAsset` and the `space.card` config (`space\Module::getCardConfig()`). A card on a page that did not register its type logs a warning (`UserCard: the page has no user.card config …`) and, for users, has no actions. An action sets its own button classes after the tones of [Relationship buttons](../ui/entity-card.md#relationship-buttons) — the first step primary, Follow accent, an established state light; a theme changes their look through the button variables, not through classes.
+
+**`user.card-actions`** — `UserCard.vue`:
 
 | id | sortOrder | component | shown while |
 |---|---|---|---|
-| `friendship` | 100 | `PeopleCardFriendshipAction` (friendship module) — the `FriendshipButton` | the friendship system is on (`friendshipEnabled`, `state.friendship`) |
-| `follow` | 200 | `PeopleCardFollowAction` — the `UserFollowButton` | following is enabled, or the viewer follows the user (so the follow can still be ended) |
+| `friendship` | 100 | `UserCardFriendshipAction` (friendship module) — the `FriendshipButton` | the friendship system is on (`friendshipEnabled`, `state.friendship`) |
+| `follow` | 200 | `UserCardFollowAction` — the `UserFollowButton` | following is enabled, or the viewer follows the user (so the follow can still be ended) |
 
 Context:
 
@@ -53,10 +70,9 @@ Context:
 |---|---|
 | `user` | the list item (`GET /api/v2/user`, `UserSerializer::list()`) |
 | `state` | the viewer's `user/states` entry of the user (`isSelf` always `false` here, `isFollowing`, `canFollow`, `friendship`, `isOnline`) |
-| `buttons` | the button classes of `user\widgets\PeopleBrowser::$buttonClasses` (`friendClass`, `friendStateClass`, `friendTogglerClass`, `friendGroupClass`, `followClass`, `followingClass`, `placeholderClass`) |
-| `icons` | rendered icon markup: `check`, `plus`, `clock`, `times` |
+| `icons` | rendered icon markup: `check`, `plus`, `clock`, `hourglass`, `times` |
 | `followEnabled`, `friendshipEnabled` | whether the platform offers following and friendship |
-| `onFollowChange`, `onFriendshipChange` | the card's `follow-change`/`friendship-change` callbacks, with the `change` payload of the `UserFollowButton` (`{userId, isFollowing, followerCount, canFollow}`) and the `FriendshipButton` (`{userId, state, isFollowing}`): the directory merges them into the user's state and counts. An action declaring `emits: ['follow-change']` reaches `onFollowChange` by emitting. |
+| `onFollowChange`, `onFriendshipChange` | the card's `follow-change`/`friendship-change` callbacks, with the `change` payload of the `UserFollowButton` (`{userId, isFollowing, followerCount, canFollow}`) and the `FriendshipButton` (`{userId, state, isFollowing}`); the page's state store merges the same changes from the `user:follow-changed` / `user:friendship-changed` events. An action declaring `emits: ['follow-change']` reaches `onFollowChange` by emitting. |
 
 ```js
 // the mail module's vue/index.js
@@ -84,7 +100,7 @@ export default {
 </script>
 ```
 
-**`space.card-actions`** — `SpaceCard.vue`, the spaces browser:
+**`space.card-actions`** — `SpaceCard.vue`:
 
 | id | sortOrder | component | shown while |
 |---|---|---|---|
@@ -97,12 +113,23 @@ Context:
 |---|---|
 | `space` | the list item (`GET /api/v2/space`, `SpaceSerializer::list()`) |
 | `state` | the viewer's `space/states` entry of the space (`membership`, `isMember`, `isFollowing`, `canFollow`, `followerCount`, …) |
-| `buttons` | the button classes of `space\widgets\SpacesBrowser` (`buttonClass`, `pendingClass`, `memberClass`, `togglerClass`, `groupClass`, `followClass`, `followingClass`, `placeholderClass`) |
 | `icons` | rendered icon markup: `check`, `clock`, `user` |
 | `followerCount` | the follower count the card shows (the state's, else the list item's; `null` where the space hides it) |
-| `onFollowChange` | the card's `follow-change` callback, with the `FollowButton`'s `change` payload (`{spaceId, isFollowing, followerCount, canFollow}`); a membership change reaches the directory as `space:membership-changed` instead |
+| `onFollowChange` | the card's `follow-change` callback, with the `FollowButton`'s `change` payload (`{spaceId, isFollowing, followerCount, canFollow}`); a membership change reaches the page's state store as `space:membership-changed` instead, which loads the space's state again |
 
 A module action that changes what the viewer is to the user or space dispatches a domain event of its own rather than a callback of the card (see [Domain events on the bus](#domain-events-on-the-bus)).
+
+**Actions of one page.** An entry of `user.card-actions` / `space.card-actions` shows on every page with the card. An action only the hosting page offers for its cards — a category browser's ⋮ menu to move a space up or down or remove it — goes into the card's scoped `actions` slot instead, so it needs no slot entry that renders nothing elsewhere and no provide/inject from the page. The slot gets the context above (with `state` `null` where the card has none) and renders after the extension slot's actions; with it the card has a footer also without a state, and a people card also on one's own card (while the state loads, the disabled placeholder stands in for the whole footer):
+
+```vue
+<SpaceCard :space="item">
+    <template #actions="{ space }">
+        <SpaceMenu :space="space" toggle-class="btn btn-light entity-card-action entity-card-action-icon" />
+    </template>
+</SpaceCard>
+```
+
+A page rendering `EntityCard` itself (a module's own card) fills its `actions` slot directly.
 
 ## Menu entries
 

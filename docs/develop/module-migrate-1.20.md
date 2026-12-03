@@ -2,6 +2,11 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
+  below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
+  A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from
+  its own endpoint, keyed by `comment.id` or `comment.recordId`; the comment payload stays caller-neutral and gets no
+  module data.
 - **New: `content\widgets\WallEntryIcons`** ([Streams](concept-stream.md#wallentryicons)), the widget stack of the
   status icons in a wall entry's header line (`.wall-entry-icons`); core's updated, visibility, hidden and
   comments-locked icons are its entries. A module that moved an icon of its own there with JavaScript adds it in a
@@ -280,6 +285,48 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   handed out before can be kept as such tokens (`PersonalAccessTokenService::import()`,
   `findImported()`). `oauth_grant.issuer` is new; `allowPersonalAccessTokens` is on by
   default. `dav\Module::getMountUrl()` is the address of a mount.
+
+- **One entity card** (see [Entity Card](../ui/entity-card.md)). The core Vue component `EntityCard`
+  renders every directory card (cover `banner`, `plain`, `media` for course or product pictures or
+  `none` for cards without a cover, image, stat pills, badges, title, subtitle, text, tags, actions
+  footer). The image (`imageUrl`) links to the card's `url`; a stat with `clickable` is a button
+  emitting `stat-click`; `tagUrl` is a string with `{tag}`; a host's `@filter-tag` listener (the
+  function prop `onFilterTag`) makes the tags filter buttons. `EntityCardSkeleton` (formerly
+  `CardSkeleton`) has a `banner` cover by default, like the card, and the props `cover`,
+  `subtitle`, `lines`, `showTags` (formerly `tags`) and `icon`; the module card's geometry is
+  `cover="plain"`. A module shows its own items (a course, a product) as `EntityCard`s from a Vue
+  island, usually inside an `EntityBrowser` on its own endpoint; there is no server-rendered card.
+  The marketplace's `ModuleCard` is built on it: its badges now also carry `.entity-card-badges`.
+
+- **`UserCard` and `SpaceCard` are registered components** (`user/vue/UserCard.vue`
+  `<user-card>`, formerly `PeopleCard`, and `space/vue/SpaceCard.vue`, moved out of
+  `vue/components/`, as their skeletons `UserCardSkeleton` and `SpaceCardSkeleton`; the actions
+  `UserCardFollowAction` and the friendship module's `UserCardFriendshipAction`). A card always
+  loads the viewer's state from the page's store (batched `GET /api/v2/user/states` /
+  `space/states`, on the new `createStateStore()` of `@humhub/vue`) and reads its icons and the
+  follow/friendship flags from the JS config `user.card` / `space.card`, built by
+  `user\Module::getCardConfig()` / `space\Module::getCardConfig()`. The button classes are the
+  design system's and fixed (`PeopleBrowser` and `SpacesBrowser` have no button classes and no
+  card config of their own any more); a theme changes the buttons' look through the button
+  variables. A card's tags are filter buttons only where the host listens to `filter-tag`;
+  elsewhere they link to the directory filtered by the tag (`tagUrl`). To show people or spaces
+  on a module's page: an `EntityBrowser` on the module's endpoint (returning `GET /api/v2/user` /
+  `space` items) with `<UserCard :user="item" />` or `<SpaceCard :space="item" />` in its item
+  slot, and in the PHP widget or view `EntityCardAssets::register($view,
+  EntityCardAssets::TYPE_USER)` (or `TYPE_SPACE`). Actions only that page offers for its cards (a
+  ⋮ menu to sort or remove them) go into the cards' scoped `actions` slot (the card actions'
+  context: `user` / `space`, `state`, …), after the extension slot's — not into
+  `user.card-actions` / `space.card-actions`, which every page with the cards shows.
+
+- **New hook `humhub\components\EntityCardAssets::register(View $view, string $type)`**: a page with
+  cards of a type calls it; it triggers `EntityCardAssets::EVENT_REGISTER` (a
+  `humhub\events\EntityCardAssetsEvent` with `view`, `type`, `is()`) once per view and type, and the
+  modules providing the cards or their actions register their bundles and config there. The
+  People and spaces directories call it with `TYPE_USER` and `TYPE_SPACE`; a module's own card
+  type is `<module-id>.<name>`. A module adding a `user.card-actions` or `space.card-actions`
+  entry subscribes to `EntityCardAssets::EVENT_REGISTER` instead of `PeopleBrowser::EVENT_INIT` /
+  `SpacesBrowser::EVENT_INIT`, so its action also shows on the other pages with these cards (see
+  [Card actions](ui-js-vuejs-extensions.md#card-actions)).
 
 - **`humhub.log` skips the status message for a `client.Response` flagged `statusShown`.** The
   client sets the flag on a `429` after showing the rate limit message itself, so
@@ -1989,7 +2036,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `EnumFilter`, `BoolFilter`, `IdsFilter`, see "Lists" in `docs/develop/concept-api.md`),
     `marketplace\components\ModuleList`, and the core Vue components
     `PageHeader`, `FilterBar`, `FilterSelect` (a page's upper box: title, actions, filter bar)
-    and `EntityBrowser`, `EntityGrid`, `CardSkeleton` for entity browser pages (see
+    and `EntityBrowser`, `EntityGrid`, `EntityCardSkeleton` for entity browser pages (see
     `docs/develop/ui-js-vuejs-components.md`); `marketplace\services\MarketplaceListService`
     and `marketplace\serializers\MarketplaceModuleSerializer`; `models\Module::getBadge()`,
     `getAvailability()`, `findInstalledVersion()`, `isUpdateAvailable()`, `getUseCaseList()`
@@ -2090,7 +2137,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `PeopleIcons`, `PeopleDetails`, `PeopleTagList`, `PeopleActionButtons`, `PeopleFilters` and
     `PeopleFilterPicker` of `humhub\modules\user\widgets` with the views `peopleCard.php` and
     `peopleIcons.php` — the directory is the `PeopleBrowser` island, its cards
-    `vue/components/PeopleCard.vue`, which a module extends through the slots
+    `vue/UserCard.vue` (`<user-card>`), which a module extends through the slots
     `user.card-subtitle` (a line under the user's name) and `user.card-actions` (the card's
     footer) instead of the card widgets; the route `user/people/filter-people-json`
     (`PeopleController::actionFilterPeopleJson()`, `PeopleFilterPicker`'s suggestions) — the
@@ -2179,7 +2226,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     (`spaceId`) and `ProfileFieldFilter` (`fields[<internal name>]`); `user\serializers\FollowSerializer`, `UserSerializer::list()`,
     `batch()`, `counts()`, `cardFields()`, `friendship\serializers\FriendshipSerializer::states()`;
     `user\services\IsOnlineService::getStatuses()` (the online status of many users at once,
-    answered by `user/states` as `isOnline`); the `PeopleCard.vue` extension slots
+    answered by `user/states` as `isOnline`); the `UserCard.vue` extension slots
     `user.card-subtitle` (`registerSlotComponent`, receives the `user`), where a module shows
     its own line under the user's name, and `user.card-actions`, the card's footer: the
     friendship module registers its `friendship` action (sortOrder 100) and the user module its

@@ -13,6 +13,7 @@ use humhub\modules\space\models\Space;
 use humhub\modules\user\components\PeopleDetailsTemplate;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\permissions\CanMention;
+use humhub\widgets\Icon;
 use Yii;
 
 /**
@@ -280,6 +281,29 @@ class Module extends \humhub\components\Module
     public function getName()
     {
         return Yii::t('UserModule.base', 'User');
+    }
+
+    /**
+     * The `user.card` config of a page with user cards, registered by
+     * {@see \humhub\components\EntityCardAssets::register()}: the rendered icons, and which of
+     * following and friendship the platform offers.
+     *
+     * @return array{icons: array, followEnabled: bool, friendshipEnabled: bool}
+     * @since 1.20
+     */
+    public function getCardConfig(): array
+    {
+        return [
+            'icons' => [
+                'check' => Icon::get('check')->asString(),
+                'plus' => Icon::get('plus')->asString(),
+                'clock' => Icon::get('clock')->asString(),
+                'hourglass' => Icon::get('hourglass')->asString(),
+                'times' => Icon::get('x')->asString(),
+            ],
+            'followEnabled' => !$this->disableFollow,
+            'friendshipEnabled' => Yii::$app->getModule('friendship')->isFriendshipEnabled(),
+        ];
     }
 
     /**
