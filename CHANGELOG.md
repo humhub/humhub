@@ -3,7 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix #8847: The edit form of a comment lists its attached files again, which can be removed (file API: `GET /api/v2/file` lists the files of a record)
+- Fix #8847: The edit form of a comment lists its attached files again and removes them
+- Fix: The Attach button of the editor is pressed like the other buttons; in the comments it keeps its edge
 - Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
 - Enh #8850: Tests: a suite runs with exactly the modules it lists
 - Enh #8853: Tests for a notification channel that is both fixed and excluded (on for the module, not delivered by core)
