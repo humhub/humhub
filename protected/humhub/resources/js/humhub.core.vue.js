@@ -3447,6 +3447,7 @@
   const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
   const SIDE_COLUMN_WIDTH = 48;
   const REFRESH_EVENT = "humhub:data-table:refresh";
+  const ROW_ACTION_EVENT = "humhub:data-table:row-action";
   const FOLD_HYSTERESIS = 32;
   const PAGE_SIZES = [25, 50, 100];
   const SELECT_KEY = "_select";
@@ -4180,6 +4181,10 @@
           if (response && response.message) {
             vue$1.status("success", response.message);
           }
+          this.$el.dispatchEvent(new CustomEvent(ROW_ACTION_EVENT, {
+            bubbles: true,
+            detail: { tableId: this.tableId, actionId: action.id, rowId: row.id, response }
+          }));
         }).catch((response) => {
           vue$1.status("error", this.errorText(response));
           vue$1.log.error(response);

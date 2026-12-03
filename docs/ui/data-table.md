@@ -278,6 +278,28 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
   to a web route, e.g. one answering with a redirect), `request` (an API call answering the new
   `row`, or `removed: true`; with neither — e.g. an action of another endpoint — the table
   reloads its page). `confirm` asks first.
+- **After a row action:** once a `request` action succeeded, the table's root element
+  dispatches the DOM event `humhub:data-table:row-action` (it bubbles) with
+  `detail: {tableId, actionId, rowId, response}` (`response`: the endpoint's answer). A page
+  whose other blocks show what the row changed (e.g. the totals of an order) refreshes them on
+  it:
+
+  ```js
+  document.getElementById('my-block').addEventListener('humhub:data-table:row-action', (event) => {
+      if (event.detail.actionId === 'delete') {
+          // load the block again
+      }
+  });
+  ```
+
+  It is a DOM `CustomEvent`, unlike `humhub:data-table:refresh`, which goes through HumHub's
+  event bus (`events.on`): a block listens on itself or an ancestor of the table, without
+  filtering by `tableId` (as `humhub:comment:countChanged` and `humhub:file:variants-changed`);
+  `humhub.event.on(...)` does not receive it. For an answer with neither `row` nor `removed`,
+  the event fires while the table's reload of its page is still running.
+  No event follows a cancelled confirmation, a failed request or a bulk action (bulk actions
+  reload the table). The other kinds leave the page (`link`, `post`) or open a dialog
+  (`modal`), whose form asks the table to load its rows again with `humhub:data-table:refresh`.
 - **Page and endpoint:** `humhub\widgets\DataTableWidget` (the island, its skeleton placeholder
   and the columns choice; a table implements `createTable()`, `getUrl()`, `getLabel()` and
   optionally `getCountLabels()`, `getHeaderActions()`, `getHeaderMenu()`) and

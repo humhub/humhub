@@ -295,6 +295,8 @@ const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 }
 const SIDE_COLUMN_WIDTH = 48;
 // Asks a table to load its rows again, e.g. from the dialog of a bulk action: `{tableId}`
 const REFRESH_EVENT = 'humhub:data-table:refresh';
+// Tells the page a row action changed a row, from the table's root element: `{tableId, actionId, rowId, response}`
+const ROW_ACTION_EVENT = 'humhub:data-table:row-action';
 // A folded column comes back only with this much room to spare, so columns don't flicker.
 const FOLD_HYSTERESIS = 32;
 const PAGE_SIZES = [25, 50, 100];
@@ -326,7 +328,9 @@ let uid = 0;
  *   for it) with the destructive ones last in red (`.dropdown-item-danger`). `link` opens the URL, `modal` loads it into the global modal, `post` submits a
  *   POST form to it (a web route answering with a redirect), `request` POSTs to it and replaces
  *   the row with the answer's `row` (or removes it with `removed: true`; any other answer reloads
- *   the page). `confirm` asks first.
+ *   the page), then dispatches the DOM event `humhub:data-table:row-action` (bubbling, not on
+ *   the event bus; `detail: {tableId, actionId, rowId, response}`) from the table's root
+ *   element. `confirm` asks first.
  * - Paging: 25 / 50 / 100 rows per page, the choice remembered per table (`tableId`) in this
  *   browser, offered only when there are more rows than the smallest size;
  *   the pager shows at most five slots.
@@ -1122,6 +1126,11 @@ export default {
                 if (response && response.message) {
                     status('success', response.message);
                 }
+                // Other blocks of the page may show what the row changed (e.g. a total)
+                this.$el.dispatchEvent(new CustomEvent(ROW_ACTION_EVENT, {
+                    bubbles: true,
+                    detail: { tableId: this.tableId, actionId: action.id, rowId: row.id, response },
+                }));
             }).catch((response) => {
                 status('error', this.errorText(response));
                 log.error(response);
