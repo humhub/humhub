@@ -4,7 +4,8 @@
  * between filter values, the page URL's query string and the endpoint's request parameters.
  *
  * Value types: `text`/`select` a string (`''` = no filter), `picker`/`tags` a string, or with
- * `multiple` an array of strings, `checkbox` a boolean; a registered filter type (see
+ * `multiple` an array of strings, `checkbox` a boolean, `daterange` a string `from..to` (two ISO
+ * dates, either side empty for an open end); a registered filter type (see
  * `registerFilterType()`) a string, or with `multiple` an array of strings. On the wire,
  * arrays are comma-separated and booleans are `1`/`0`; the page URL may carry an array
  * comma-separated or repeated (`tag=a&tag=b`).
@@ -12,7 +13,22 @@
  * @since 1.20
  */
 
-const SINGLE_VALUE_TYPES = ['text', 'select', 'checkbox'];
+const SINGLE_VALUE_TYPES = ['text', 'select', 'checkbox', 'daterange'];
+
+const DATE_RANGE_PATTERN = /^(\d{4}-\d{2}-\d{2})?\.\.(\d{4}-\d{2}-\d{2})?$/;
+
+/**
+ * A `daterange` value as `{from, to}` (`''` for an open end); anything else than `from..to` is no range.
+ */
+export const parseDateRange = (value) => {
+    const match = DATE_RANGE_PATTERN.exec(String(value ?? ''));
+    return match ? { from: match[1] || '', to: match[2] || '' } : { from: '', to: '' };
+};
+
+/**
+ * `{from, to}` as a `daterange` value: `from..to`, `''` when both are empty.
+ */
+export const serializeDateRange = ({ from, to }) => (from || to ? `${from || ''}..${to || ''}` : '');
 
 const isMultiple = (filter) => filter.multiple === true && !SINGLE_VALUE_TYPES.includes(filter.type);
 
@@ -56,9 +72,12 @@ export const isDefault = (filter, value) => serializeValue(filter, value) === se
  * and no `optionsUrl` (whose options are only known once loaded) knows every value it takes, so
  * a value that is none of them — a stale link, an option that was switched off since — falls
  * back to the default (`tags` with `multiple`: the unknown entries are dropped). The empty value
- * always stays.
+ * always stays. A `daterange` value that is no `from..to` of ISO dates is none (`''`).
  */
 export const sanitizeValue = (filter, value) => {
+    if (filter.type === 'daterange') {
+        return serializeDateRange(parseDateRange(value));
+    }
     if (!['select', 'picker', 'tags'].includes(filter.type) || filter.optionsUrl || !Array.isArray(filter.options)) {
         return value;
     }

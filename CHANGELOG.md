@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8845: A video in the rich text shows its subtitles; the editor's dialog of a video or audio file offers its edit handlers (subtitles) and opens with Enter
 - Enh #8841: Attached images can be described for people who cannot see them (ALT in the file rows of a form)
 - Enh #8842: A module can upload some files itself in the Vue upload field and editor (`registerUploadHandler()`)
 - Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)
@@ -10,6 +11,7 @@ HumHub Changelog
 - Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails
 - Fix #8832: A checkbox or radio row is 24px high, its label padded to it and the box or circle staying 20px; a switch's target is 24px high (WCAG 2.5.8)
 - Fix: The `label` option of a checkbox or radio field renders a `<label>` of it, no longer plain text
+- Enh #8834: Date range filter for lists (`DateRangeFilter`, filter bar type `daterange`)
 - Enh #8831: `Chooser::$label` and `Chooser::$icon` set the label and icon of the space menu button outside a space
 - Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
 - Enh #8824: The compiled theme variables are kept for the process, so enabling a module (e.g. before every API test) no longer compiles them again

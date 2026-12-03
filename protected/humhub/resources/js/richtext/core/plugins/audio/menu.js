@@ -5,6 +5,7 @@
  */
 
 import {CheckboxField, openPrompt, TextField, SelectField} from "../../prompt";
+import {getFileEditHandlers, runFileHandler} from "../../humhub-bridge";
 import {validateHref} from "../../util/linkUtil";
 
 const BOOLEAN_FIELDS = ['controls', 'autoplay', 'muted', 'loop'];
@@ -16,7 +17,7 @@ const editNode = (node, context, view) => {
         }
     };
 
-    openPrompt({
+    const prompt = openPrompt({
         translate: (text) => context.translate(text),
         title: context.translate("Edit audio"),
         fields: {
@@ -70,6 +71,19 @@ const editNode = (node, context, view) => {
             view.focus();
         }
     });
+
+    // The edit handlers of an uploaded file, e.g. its subtitles: one applies the dialog, closes it and runs
+    if (node.attrs.fileGuid) {
+        getFileEditHandlers(node.attrs.fileGuid).then((handlers) => {
+            if (prompt.isOpen()) {
+                prompt.setActions(handlers.map((handler) => ({
+                    label: handler.label,
+                    icon: handler.icon,
+                    run: () => runFileHandler(handler),
+                })));
+            }
+        });
+    }
 };
 
 export {editNode};

@@ -1,6 +1,6 @@
 <template>
     <!-- eslint-disable-next-line vue/no-v-html -- server-rendered image or icon, see docblock -->
-    <span v-if="imageHtml" class="current-space" v-html="imageHtml"></span>
+    <span v-if="imageHtml" class="current-space tt" :data-bs-title="noSpaceLabel" v-html="imageHtml"></span>
 
     <div v-else class="no-space">
         <!-- eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock -->
@@ -13,7 +13,9 @@
 <script>
 /**
  * What the space menu's button shows: the current space's image, or the "My Spaces" placeholder
- * outside a space.
+ * outside a space. The image (or the initials of the space) is a picture, not a label (WCAG 2.5.3): while it shows,
+ * a tooltip tells the button's name, so it can be said to speech input (`ui.tooltip` shows it on hover and when the
+ * button has the keyboard focus).
  *
  * Its own island rather than part of `SpaceChooser`, because the two sit in different places:
  * the button is a direct child of the menu item (`.nav > li.nav-item > a.nav-link` — a topbar

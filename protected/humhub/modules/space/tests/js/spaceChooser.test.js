@@ -283,6 +283,24 @@ describe('SpaceChooserToggle', () => {
         expect(wrapper.find('.no-space').text()).toContain('My Spaces');
     });
 
+    // The image or initials of the space are its picture, not a label (WCAG 2.5.3): its name is told by a tooltip,
+    // which ui.tooltip shows on hover and when the button has the keyboard focus. Not beside the visible label
+    it('tells its name in a tooltip while it shows the space', async () => {
+        wrapper = mount(SpaceChooserToggle, {
+            props: { initialImageHtml: '<span class="space-acronym">S3</span>', noSpaceIconHtml: '<i></i>', noSpaceLabel: 'My Spaces' },
+        });
+
+        const current = wrapper.find('.current-space');
+        expect(current.classes()).toContain('tt');
+        expect(current.attributes('data-bs-title')).toBe('My Spaces');
+
+        globalThis.humhub.modules.space = { isSpacePage: () => false };
+        globalThis.humhubStubs.event.trigger('humhub:ready', []);
+        await flushPromises();
+
+        expect(wrapper.find('.tt').exists()).toBe(false);
+    });
+
     it('shows the label set by the widget outside a space', () => {
         wrapper = mount(SpaceChooserToggle, {
             props: { noSpaceIconHtml: '<i class="ti ti-rocket"></i>', noSpaceLabel: 'My communities' },

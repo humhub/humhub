@@ -941,6 +941,8 @@
     props: {
       /** The id of the platform file. */
       fileId: { type: Number, required: true },
+      /** Its guid: a video of a rich text knows its file by it. */
+      fileGuid: { type: String, default: null },
       /** Its name, for the messages. */
       fileName: { type: String, default: "" },
       /** The URLs the modal's controller saves and deletes a variant at (POST, JSON `{name, content}` and `{name}`). */
@@ -1060,7 +1062,7 @@
       },
       /** The list of the subtitles of the file is out of date: the viewer and the audio player ask again. */
       announceChange() {
-        document.dispatchEvent(new CustomEvent("humhub:file:variants-changed", { detail: { fileId: this.fileId } }));
+        document.dispatchEvent(new CustomEvent("humhub:file:variants-changed", { detail: { fileId: this.fileId, fileGuid: this.fileGuid } }));
       },
       add() {
         if (this.busy) {

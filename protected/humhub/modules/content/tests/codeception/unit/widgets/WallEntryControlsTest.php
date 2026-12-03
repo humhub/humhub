@@ -90,6 +90,13 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-action-url="/edit"', $html);
         $this->assertStringContainsString('stream-entry-cancel-edit-link', $html);
         $this->assertStringContainsString('data-action-click="cancelEdit"', $html);
+        // An entry of the menu as the others: a dropdown item with the icon before its label, hidden by `d-none`, so
+        // jQuery's show() of humhub (jquery.bs5-fix.js) gives it back its block, not `display: revert` (inline)
+        preg_match('/<a [^>]*stream-entry-cancel-edit-link[^>]*>.*?<\/a>/s', $html, $cancel);
+        $this->assertStringContainsString('dropdown-item', $cancel[0]);
+        $this->assertStringContainsString('d-none', $cancel[0]);
+        $this->assertStringNotContainsString('display:none', $cancel[0]);
+        $this->assertMatchesRegularExpression('/<i class="[^"]*icon-before-label[^"]*"[^>]*><\/i>Cancel Edit<\/a>/', $cancel[0]);
 
         // A client rendering the menu itself gets the entry alone, without the generated
         // widget id of the anchor.

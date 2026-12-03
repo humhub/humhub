@@ -16898,28 +16898,28 @@
     }
     render() {
       $(".ProseMirror-prompt").remove();
-      this.$wrapper = $("<div>").addClass(prefix).attr({ role: "dialog", "aria-modal": "true" }).appendTo($("body"));
+      this.$wrapper = $("<div>").addClass(prefix).appendTo($("body"));
+      $('<div class="modal-backdrop show">').appendTo(this.$wrapper);
+      this.$modal = $('<div class="modal d-block">').attr({ role: "dialog", "aria-modal": "true" }).appendTo(this.$wrapper);
       this.buildForm();
       this.initEvents();
       this.initWrapper();
     }
     initWrapper() {
-      let box = this.$wrapper[0].getBoundingClientRect();
-      this.$wrapper.css({
-        top: (window.innerHeight - box.height) / 2 + "px",
-        left: (window.innerWidth - box.width) / 2 + "px"
-      });
       this.$wrapper.find('select:visible, input[type="text"]:visible, textarea:visible, [contenteditable="true"]:visible').first().focus();
     }
     buildForm() {
-      this.$form = $("<form>").appendTo(this.$wrapper);
+      this.$form = $('<form class="modal-content">').appendTo($('<div class="modal-dialog">').appendTo(this.$modal));
+      const $header = $('<div class="modal-header">').appendTo(this.$form);
       if (this.options.title) {
-        this.$form.append($("<h5>").attr("id", this.id + "-title").html(this.options.title));
-        this.$wrapper.attr("aria-labelledby", this.id + "-title");
+        $header.append($('<h5 class="modal-title">').attr("id", this.id + "-title").html(this.options.title));
+        this.$modal.attr("aria-labelledby", this.id + "-title");
       }
+      $('<button type="button" class="btn-close">').attr("aria-label", this.translate("Close")).on("click", () => this.close()).appendTo($header);
+      this.$body = $('<div class="modal-body">').appendTo(this.$form);
       this.buildFormFields();
       this.domFields.forEach((field) => {
-        this.$form.append(field);
+        this.$body.append(field);
       });
       this.$form.on("submit", (e2) => {
         e2.preventDefault();
@@ -16927,6 +16927,7 @@
       });
       this.buildButtons();
     }
+    // As a field of a form: its label above it, a checkbox's after the box
     buildFormFields() {
       this.domFields = [];
       for (let name2 in this.options.fields) {
@@ -16936,17 +16937,45 @@
         if (field.options.required) {
           input.setAttribute("aria-required", "true");
         }
-        let $label = $("<label>").attr("for", input.id).html(this.translate(field.options.label || name2) + ":");
-        let $field = $("<div>").append($label).append("<br>").append(input);
+        const isCheck = input.type === "checkbox" || input.type === "radio";
+        const $label = $("<label>").attr("for", input.id).addClass(isCheck ? "form-check-label" : "form-label").html(this.translate(field.options.label || name2));
+        const $field = $('<div class="mb-3">').toggleClass("required", !!field.options.required);
+        if (isCheck) {
+          $field.addClass("form-check").append(input).append($label);
+        } else {
+          $field.append($label).append(input);
+        }
         this.domFields.push($field[0]);
       }
     }
+    isOpen() {
+      return document.body.contains(this.$wrapper[0]);
+    }
+    setActions(actions) {
+      if (this.$actions) {
+        this.$actions.remove();
+        this.$actions = null;
+      }
+      if (!actions || !actions.length) {
+        return;
+      }
+      this.$actions = $("<div>").addClass(prefix + "-actions");
+      actions.forEach((action) => {
+        const $button = $('<button type="button" class="btn btn-light btn-sm">');
+        if (action.icon) {
+          $button.append($('<i aria-hidden="true">').addClass("ti ti-" + action.icon), " ");
+        }
+        $button.append(document.createTextNode(action.label)).on("click", () => this.submit(action.run));
+        this.$actions.append($button);
+      });
+      this.$body.append(this.$actions);
+    }
     buildButtons() {
-      this.$buttons = $("<div>").addClass(prefix + "-buttons");
+      this.$buttons = $('<div class="modal-footer">').addClass(prefix + "-buttons");
+      $('<button type="button" class="btn btn-light">').addClass(prefix + "-cancel").text(this.translate("Cancel")).appendTo(this.$buttons).on("click", () => this.close());
       $('<button type="submit" class="btn btn-primary">').addClass(prefix + "-submit").text(this.translate("OK")).appendTo(this.$buttons);
-      this.$buttons.append(document.createTextNode(" "));
-      $('<button type="button" class="btn btn-secondary">').addClass(prefix + "-cancel").text(this.translate("Cancel")).appendTo(this.$buttons).on("click", () => this.close());
       this.$form.append(this.$buttons);
+      this.setActions(this.options.actions);
     }
     close() {
       this.$wrapper.remove();
@@ -16970,11 +16999,15 @@
         first.focus();
       }
     }
-    submit() {
+    // `then`: what runs once the dialog is applied and closed (an action)
+    submit(then) {
       let params = this.getValues();
       if (params) {
         this.close();
         this.options.callback(params);
+        if (typeof then === "function") {
+          then();
+        }
       }
     }
     getValues() {
@@ -17024,14 +17057,15 @@
           e2.preventDefault();
           e2.stopPropagation();
           this.close();
-        } else if (e2.keyCode === 13 && !(e2.ctrlKey || e2.metaKey || e2.shiftKey)) {
+        } else if (e2.keyCode === 13 && !(e2.ctrlKey || e2.metaKey || e2.shiftKey) && !$(e2.target).is("button")) {
           e2.preventDefault();
           this.submit();
         } else if (e2.keyCode === 9) {
           this.trapFocus(e2);
         }
-      }).on("mousedown", (e2) => {
-        if (!$.contains(this.$wrapper[0], e2.target)) {
+      });
+      this.$modal.on("mousedown", (e2) => {
+        if (e2.target === this.$modal[0]) {
           this.close();
         }
       });
@@ -17097,7 +17131,7 @@
   class SelectField extends Field {
     render() {
       let select = document.createElement("select");
-      select.className = "form-control";
+      select.className = "form-select";
       this.options.options.forEach((o2) => {
         let opt = select.appendChild(document.createElement("option"));
         opt.value = o2.value;
@@ -17220,6 +17254,27 @@
       }
     });
     return host;
+  }
+  function getFileEditHandlers(guid) {
+    const humhub2 = window.humhub;
+    if (!guid || !humhub2 || !humhub2.modules || !humhub2.modules.client) {
+      return Promise.resolve([]);
+    }
+    const api = (humhub2.config.get("client", "apiUrl") || "/api/v2/").replace(/\/+$/, "");
+    return Promise.resolve(humhub2.modules.client.get(api + "/file/" + encodeURIComponent(guid) + "/handlers")).then((response) => response && response.results || []).catch(() => []);
+  }
+  function runFileHandler(handler) {
+    const attributes2 = handler && handler.attributes || {};
+    const element = document.createElement(attributes2.href ? "a" : "button");
+    if (!attributes2.href) {
+      element.type = "button";
+    }
+    Object.keys(attributes2).forEach((name2) => element.setAttribute(name2, attributes2[name2]));
+    element.setAttribute("data-action-process", "file-handler");
+    element.hidden = true;
+    document.body.appendChild(element);
+    element.click();
+    setTimeout(() => element.remove());
   }
   const DEFAULT_LINK_REL = "noopener noreferrer nofollow";
   function validateHref(href, cfg) {
@@ -46779,11 +46834,28 @@
   }
   /*
    * @link https://www.humhub.org/
+   * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
+   * @license https://www.humhub.com/licences
+   */
+  const editOnEnter = (typeName2, editNode2, context) => (state2, dispatch, view2) => {
+    const { selection } = state2;
+    if (!(selection instanceof NodeSelection) || selection.node.type.name !== typeName2) {
+      return false;
+    }
+    if (dispatch) {
+      editNode2(selection.node, context, view2);
+    }
+    return true;
+  };
+  /*
+   * @link https://www.humhub.org/
    * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
    * @license https://www.humhub.com/licences
    */
   const image = {
     id: "image",
+    // Enter on the selected image opens its dialog, as its pencil on hover does
+    keymap: (context) => ({ "Enter": editOnEnter("image", editNode$3, context) }),
     schema: schema$d,
     // menu: (context) => menu(context),
     plugins: (context) => {
@@ -47031,7 +47103,7 @@
         return context.translate("Invalid video source.");
       }
     };
-    openPrompt({
+    const prompt2 = openPrompt({
       translate: (text2) => context.translate(text2),
       title: context.translate("Edit video"),
       fields: {
@@ -47098,6 +47170,17 @@
         view2.focus();
       }
     });
+    if (node.attrs.fileGuid) {
+      getFileEditHandlers(node.attrs.fileGuid).then((handlers2) => {
+        if (prompt2.isOpen()) {
+          prompt2.setActions(handlers2.map((handler) => ({
+            label: handler.label,
+            icon: handler.icon,
+            run: () => runFileHandler(handler)
+          })));
+        }
+      });
+    }
   };
   /*
    * @link https://www.humhub.org/
@@ -47221,6 +47304,8 @@
   };
   const video = {
     id: "video",
+    // Enter on the selected video opens its dialog, as its pencil on hover does
+    keymap: (context) => ({ "Enter": editOnEnter("video", editNode$2, context) }),
     schema: schema$c,
     plugins: (context) => {
       return [
@@ -47372,7 +47457,7 @@
         return context.translate("Invalid audio source.");
       }
     };
-    openPrompt({
+    const prompt2 = openPrompt({
       translate: (text2) => context.translate(text2),
       title: context.translate("Edit audio"),
       fields: {
@@ -47425,6 +47510,17 @@
         view2.focus();
       }
     });
+    if (node.attrs.fileGuid) {
+      getFileEditHandlers(node.attrs.fileGuid).then((handlers2) => {
+        if (prompt2.isOpen()) {
+          prompt2.setActions(handlers2.map((handler) => ({
+            label: handler.label,
+            icon: handler.icon,
+            run: () => runFileHandler(handler)
+          })));
+        }
+      });
+    }
   };
   /*
    * @link https://www.humhub.org/
@@ -47546,6 +47642,8 @@
   };
   const audio = {
     id: "audio",
+    // Enter on the selected audio opens its dialog, as its pencil on hover does
+    keymap: (context) => ({ "Enter": editOnEnter("audio", editNode$1, context) }),
     schema: schema$b,
     plugins: (context) => {
       return [

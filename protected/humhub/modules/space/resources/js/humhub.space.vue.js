@@ -1391,7 +1391,7 @@
       }
     }
   };
-  const _hoisted_1$4 = ["innerHTML"];
+  const _hoisted_1$4 = ["data-bs-title", "innerHTML"];
   const _hoisted_2$2 = {
     key: 1,
     class: "no-space"
@@ -1405,7 +1405,8 @@
         vue$1.createCommentVNode(" eslint-disable-next-line vue/no-v-html -- server-rendered image or icon, see docblock "),
         $data.imageHtml ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
           key: 0,
-          class: "current-space",
+          class: "current-space tt",
+          "data-bs-title": $props.noSpaceLabel,
           innerHTML: $data.imageHtml
         }, null, 8, _hoisted_1$4)) : (vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_2$2, [
           vue$1.createCommentVNode(" eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock "),
