@@ -4,7 +4,7 @@ return [
   'Allows the user to create posts' => 'Leidžia naudotojui kurti įrašus',
   'Create post' => 'Sukurti įrašą',
   'Edit your post...' => 'Redaguokite savo skelbimą...',
-  'Post' => 'Skelbimas',
+  'Post' => 'Įrašas',
   'Post could not be saved!' => 'Įrašas nebuvo išsaugotas',
   'The post must not be empty!' => 'Įrašas negali būti tuščias!',
   'This Space is archived.' => 'Erdvė archyvuota',

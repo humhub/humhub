@@ -7,7 +7,7 @@ return [
     'Cancel' => 'Avbryt',
     'Cancel Edit' => 'Radera ändring',
     'Comment' => 'Kommentar',
-    'Comment ({count})' => 'Kommentar ({count})',
+    'Comment ({count})' => 'Kommentera ({count})',
     'Comment of blocked user.' => 'Kommentar från blockerad användare.',
     'Comments' => 'Kommentarer',
     'Confirm' => 'Bekräfta',

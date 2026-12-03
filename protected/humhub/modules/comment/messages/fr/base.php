@@ -7,7 +7,7 @@ return [
     'Cancel' => 'Annuler',
     'Cancel Edit' => 'Annuler la modification',
     'Comment' => 'Commentaire',
-    'Comment ({count})' => 'Commentaire ({count})',
+    'Comment ({count})' => 'Commenter ({count})',
     'Comment of blocked user.' => 'Commentaire d’utilisateur ou utilisatrice bloqué·e.',
     'Comments' => 'Commentaires',
     'Confirm' => 'Confirmer',

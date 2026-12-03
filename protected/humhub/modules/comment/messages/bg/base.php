@@ -14,7 +14,7 @@ return [
     'Permalink' => 'Постоянна връзка',
     'Read full comment...' => 'Прочетете пълния коментар...',
     'Reason' => 'Причина',
-    'Reply ({count})' => 'Отговор ({count})',
+    'Reply ({count})' => 'Отговори ({count})',
     'The comment must not be empty!' => 'Коментарът не трябва да е празен!',
     'Whenever a new comment was written.' => 'Винаги, когато е написан нов коментар.',
     'Write a new comment...' => 'Напишете нов коментар...',

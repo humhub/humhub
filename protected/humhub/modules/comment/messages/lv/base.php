@@ -5,7 +5,7 @@ return [
     'Cancel' => 'Atcelt',
     'Cancel Edit' => 'Atcelt rediģēšanu',
     'Comment' => 'Komentārs',
-    'Comment ({count})' => 'Komentāri ({count})',
+    'Comment ({count})' => 'Komentēt ({count})',
     'Comments' => 'Komentāri',
     'Confirm' => 'Apstiprināt',
     'Delete' => 'Dzēst',

@@ -5,7 +5,7 @@ return [
     'Cancel' => 'Ακύρωση',
     'Cancel Edit' => 'Ακύρωση επεξεργασίας',
     'Comment' => 'Σχόλιο',
-    'Comment ({count})' => 'Σχόλιο ({count})',
+    'Comment ({count})' => 'Σχολιάστε ({count})',
     'Comments' => 'Σχόλια',
     'Confirm' => 'Επιβεβαίωση',
     'Delete' => 'Διαγραφή',

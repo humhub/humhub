@@ -5,7 +5,7 @@ return [
     'Cancel' => 'İptal',
     'Cancel Edit' => 'İptal Düzenle',
     'Comment' => 'Yorum',
-    'Comment ({count})' => 'Yorum ({count})',
+    'Comment ({count})' => 'Yorum yap ({count})',
     'Comment of blocked user.' => 'Engellenen kullanıcıların yorumları.',
     'Comments' => 'Yorumlar',
     'Confirm' => 'Doğrula',

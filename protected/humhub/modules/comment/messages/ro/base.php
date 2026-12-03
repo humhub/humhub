@@ -5,7 +5,7 @@ return [
     'Cancel' => 'Anulează',
     'Cancel Edit' => 'Anulează Editarea',
     'Comment' => 'Comentariu',
-    'Comment ({count})' => 'Comentariu ({count})',
+    'Comment ({count})' => 'Comentează ({count})',
     'Comments' => 'Comentarii',
     'Confirm' => 'Confirmă',
     'Delete' => 'Șterge',

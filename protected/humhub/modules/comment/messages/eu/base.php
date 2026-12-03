@@ -7,7 +7,7 @@ return [
     'Cancel' => 'Deuseztatu',
     'Cancel Edit' => 'Edizioa deuseztatu',
     'Comment' => 'Iruzkin',
-    'Comment ({count})' => 'Iruzkina ({count})',
+    'Comment ({count})' => 'Iruzkindu ({count})',
     'Comment of blocked user.' => 'Blokeatutako erabiltzailearen iruzkina.',
     'Comments' => 'Iruzkinak',
     'Confirm' => 'Berretsi',

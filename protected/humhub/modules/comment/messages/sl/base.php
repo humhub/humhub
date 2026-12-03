@@ -7,7 +7,7 @@ return [
     'Cancel' => 'Odpovej',
     'Cancel Edit' => 'Odpovej urejanje',
     'Comment' => 'Komentar',
-    'Comment ({count})' => 'Komentar ({count})',
+    'Comment ({count})' => 'Komentiraj ({count})',
     'Comment of blocked user.' => 'Komentar blokiranega uporabnika.',
     'Comments' => 'Komentar',
     'Confirm' => 'Potrdi',

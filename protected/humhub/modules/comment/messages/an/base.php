@@ -4,7 +4,7 @@ return [
     '<strong>Confirm</strong> comment deleting' => '<strong>Confirma</strong> que quiers borrar o comentario.',
     'Cancel' => 'Cancelar',
     'Cancel Edit' => 'Cancelar la edición',
-    'Comment' => 'Comentar',
+    'Comment' => 'Comentario',
     'Comment ({count})' => 'Comentar ({count})',
     'Comments' => 'Comentarios',
     'Confirm' => 'Confirmar',

@@ -17,7 +17,7 @@ return [
     'Permalink' => 'Odkaz',
     'Read full comment...' => 'Přečíst celý komentář',
     'Reason' => 'Důvod',
-    'Reply ({count})' => 'Odpověď ({count})',
+    'Reply ({count})' => 'Odpovědět ({count})',
     'Send a notification to author' => 'Odeslat upozornění autorovi',
     'Show' => 'Zobrazit',
     'The comment must not be empty!' => 'Komentář nesmí být prázdný!',

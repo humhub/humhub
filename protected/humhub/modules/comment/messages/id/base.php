@@ -7,7 +7,7 @@ return [
     'Cancel' => 'Batal',
     'Cancel Edit' => 'Batal Ubah',
     'Comment' => 'Komentar',
-    'Comment ({count})' => 'Komentar ({count})',
+    'Comment ({count})' => 'Komentari ({count})',
     'Comment of blocked user.' => 'Komentar pengguna yang diblokir.',
     'Comments' => 'Komentar',
     'Confirm' => 'Konfirmasi',

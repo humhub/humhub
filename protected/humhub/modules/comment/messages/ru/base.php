@@ -7,7 +7,7 @@ return [
     'Cancel' => 'Отменить',
     'Cancel Edit' => 'Отменить Редактирование',
     'Comment' => 'Комментарий',
-    'Comment ({count})' => 'Комментарий ({count})',
+    'Comment ({count})' => 'Комментировать ({count})',
     'Comment of blocked user.' => 'Комментарий заблокированного пользователя.',
     'Comments' => 'Комментарии',
     'Confirm' => 'Подтвердить',

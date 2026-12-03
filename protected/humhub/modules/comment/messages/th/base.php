@@ -6,7 +6,7 @@ return [
     'Cancel' => 'ยกเลิก',
     'Cancel Edit' => 'ยกเลิกการแก้ไข',
     'Comment' => 'ความคิดเห็น',
-    'Comment ({count})' => 'ความคิดเห็น ({count})',
+    'Comment ({count})' => 'แสดงความคิดเห็น ({count})',
     'Comment of blocked user.' => 'ความคิดเห็นของผู้ถูกบล็อค',
     'Comments' => 'ความคิดเห็น',
     'Confirm' => 'ยืนยัน',
