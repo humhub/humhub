@@ -39,6 +39,18 @@ class NotificationCategoryTest extends HumHubDbTestCase
         $this->assertFalse(NotificationCategory::social()->equals(NotificationCategory::admin()));
     }
 
+    public function testFixedChannels()
+    {
+        $category = new NotificationCategory('example-news', 'News', offByDefault: [WebTarget::ID], fixedChannels: [WebTarget::ID]);
+        $this->assertTrue($category->switchable);
+        $this->assertTrue($category->isFixed(WebTarget::ID));
+        $this->assertFalse($category->isFixed(MailTarget::ID));
+        $this->assertTrue($category->isEnabledByDefault(WebTarget::ID), 'a fixed channel is on, whatever offByDefault says');
+
+        $this->assertTrue(NotificationCategory::direct()->isFixed(MailTarget::ID), 'every channel of a category that is not switchable');
+        $this->assertFalse(NotificationCategory::social()->isFixed(WebTarget::ID));
+    }
+
     public function testOfModuleUsesTheModuleIdAndName()
     {
         // TestNotification lives in the notification module's test namespace

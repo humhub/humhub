@@ -1,8 +1,8 @@
 //
-// Entity card: the card of a person, a space or a module in an entity browser, after the HumHub
-// design system v2: the cover (banner, else plain grey; or none for a module) with the image and
-// the stat pill, the name and subtitle, a body of at least three lines, tag chips and the footer's
-// full-width buttons. Built on Bootstrap's `.card`: `.entity-card` sets the card's `--bs-card-*`
+// Entity card: the card of a person, a space, a module or a module's item, after the HumHub
+// design system v2: the cover (banner, else plain grey; plain for a module; a 16:9 picture; or
+// none) with the image, the badges and the stat pill, the name and subtitle, a body of at least
+// three lines, tag chips and the footer's full-width buttons. Built on Bootstrap's `.card`: `.entity-card` sets the card's `--bs-card-*`
 // variables (a plain `.card` keeps Bootstrap's look). The people, space and module cards
 // (`_people-browser.scss`, `_spaces-browser.scss`, `_marketplace.scss`) add only what is their
 // own; the skeleton is an entity card of Bootstrap placeholders (below); the grid comes from
@@ -54,6 +54,23 @@ $entity-card-action-height: calc(#{$btn-line-height * $btn-font-size} + #{$btn-p
         align-items: flex-start;
         min-height: 0;
         background-color: transparent;
+    }
+
+    // A 16:9 picture as cover (a course, a product): the banner's background image in the picture's
+    // proportions, the badges at the top
+    .entity-card-cover-media {
+        align-items: flex-start;
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
+
+    // Badges at the top right of the cover (`.badge`s, e.g. the module card's type and update)
+    .entity-card-badges {
+        display: flex;
+        align-items: center;
+        gap: $spacer * .25;
+        min-width: 0;
+        margin-left: auto;
     }
 
     // An image on the cover that is no avatar (a module's icon)
@@ -223,7 +240,7 @@ $entity-card-action-height: calc(#{$btn-line-height * $btn-font-size} + #{$btn-p
     }
 
     // Skeleton: an entity card of Bootstrap placeholders in the card's own parts, so it has the
-    // card's geometry (`CardSkeleton.vue`, `PeopleCardSkeleton.vue`, `SpaceCardSkeleton.vue`).
+    // card's geometry (`EntityCardSkeleton.vue`, `UserCardSkeleton.vue`, `SpaceCardSkeleton.vue`).
     .entity-card-skeleton {
         cursor: wait;
 
@@ -231,6 +248,11 @@ $entity-card-action-height: calc(#{$btn-line-height * $btn-font-size} + #{$btn-p
             display: block;
             border-radius: $border-radius-sm;
         }
+    }
+
+    // A media cover: the whole 16:9 cover is the placeholder
+    .entity-card-skeleton .entity-card-cover-media {
+        border-radius: var(--bs-border-radius);
     }
 
     .entity-card-skeleton-image,

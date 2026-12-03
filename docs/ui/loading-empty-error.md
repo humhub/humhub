@@ -1,7 +1,7 @@
 # Loading, Empty & Error States
 
 > Found in the design: directories, tables, the stream, widgets, files, tasks, calendar
-> · Core: `CardSkeleton.vue` and `EntityGrid` messages, `TileGrid` skeleton tiles, data table
+> · Core: `EntityCardSkeleton.vue` and `EntityGrid` messages, `TileGrid` skeleton tiles, data table
 > skeleton (planned); `humhub\widgets\LoaderWidget` (spinner)
 > · Technology: **Both**
 
@@ -80,7 +80,7 @@ error states are one own component. Class names and SCSS follow [Styling with Bo
 
 **Today:**
 
-- **Vue:** `CardSkeleton` (card directories), skeleton tiles in `TileGrid`, and the messages of
+- **Vue:** `EntityCardSkeleton` (card directories), skeleton tiles in `TileGrid`, and the messages of
   `EntityGrid` ("No results found!" / "Try other keywords or remove filters." / "Try again").
   Directory pages render the skeleton on the server as the island's placeholder.
 - **PHP:** `humhub\widgets\LoaderWidget` (spinner) for legacy loading. Empty texts are written per

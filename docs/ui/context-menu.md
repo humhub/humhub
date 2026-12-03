@@ -54,6 +54,7 @@ is visible, and everything else is in the menu.
 ## Accessibility
 
 - Trigger: `aria-haspopup="menu"` and `aria-expanded`, with a label that includes the item's name.
+  The caret only decorates: its empty alternative text (`content: "…" / ""`) keeps it out of the name.
 - Menu: `role="menu"` with `menuitem` rows.
   - Arrow keys move between rows and Home/End jump.
   - Typing a letter jumps to the next row starting with it (proposal; Bootstrap doesn't do this).
@@ -91,8 +92,13 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
 | `.dropdown-menu-topbar` | A menu filled like the top bar it hangs from (the account menu): `--hh-topbar-bg`, the primary colour by default, a dark grey in the dark mode |
 | `.badge-count` | Count on a row ([Badges & Status](badges.md)) |
 
-- The trigger has no `.dropdown-toggle`, so Bootstrap draws no caret. Its `.show` state is the
+- The trigger has no `.dropdown-toggle`, so no caret is drawn. Its `.show` state is the
   pressed look.
+- **Caret:** a `.dropdown-toggle` (a button with a label, a split button's toggle) shows Tabler's
+  chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off): down, or up,
+  right, left in `.dropup`, `.dropend`, `.dropstart`. In a button it is as large as the button's
+  icon. The rich text editor's dropdowns and the stream's filter link show the same chevron. All are
+  drawn with `hh-chevron()` (`_mixins.scss`).
 - **Look:** at least 17rem wide, rows inset with rounded corners, a light accent fill on hover
   and while pressed (red for `.dropdown-item-danger`), a short colour transition.
 - **One look everywhere:** the menu doesn't change with where it sits (panel, modal, tabs, page
@@ -100,8 +106,11 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
   account menu is filled like the top bar (`.dropdown-menu-topbar`).
 - **Legacy markup:** a leading `<i>` in a row takes the icon column like `.dropdown-item-icon`,
   a plain `<a>` in `.dropdown-menu > li` gets the row style, and the ⋮ toggle of
-  `.nav-pills.preferences` (wall entries, panels, comments) looks like the ghost icon button.
-- **File:** `_dropdown.scss`, behind `$prev-dropdown`; the legacy ⋮ toggle in `_nav.scss`.
+  `.nav-pills.preferences` (wall entries, panels, comments) looks like the ghost icon button. It
+  sits inside the padding of its card or comment, in line with the end of the text and centred on
+  its first line (the title, or the author's line).
+- **File:** `_dropdown.scss`, behind `$prev-dropdown` (the caret for every theme); the legacy ⋮
+  toggle in `_nav.scss`.
 - **Sass variables:** Bootstrap's `$dropdown-padding-x/y`, `$dropdown-item-padding-x/y`,
   `$dropdown-border-radius`, `$dropdown-box-shadow`, `$dropdown-link-hover-bg`,
   `$dropdown-divider-margin-y`, `$dropdown-min-width`, `$dropdown-link-active-bg`; plus

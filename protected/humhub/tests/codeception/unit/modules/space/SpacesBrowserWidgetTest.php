@@ -59,14 +59,8 @@ class SpacesBrowserWidgetTest extends HumHubDbTestCase
         $this->assertTrue($props['actions'][0]['modal']);
         $this->assertTrue($props['actions'][0]['primary']);
 
-        $this->assertSame('btn btn-primary', $props['buttons']['buttonClass']);
-        $this->assertSame('btn btn-light', $props['buttons']['memberClass']);
-        $this->assertSame('btn btn-accent', $props['buttons']['followClass']);
-        $this->assertSame('btn btn-light', $props['buttons']['followingClass']);
-
-        $this->assertStringContainsString('ti-check', $props['icons']['check']);
-        $this->assertArrayHasKey('clock', $props['icons']);
-        $this->assertArrayHasKey('user', $props['icons']);
+        // The cards' button classes and icons are the page's `space.card` config (VueExtensionsTest)
+        $this->assertSame(['filters', 'actions'], array_keys($props));
     }
 
     public function testNoCreateActionWithoutThePermission(): void
