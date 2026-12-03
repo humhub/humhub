@@ -13,19 +13,20 @@ use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
 use humhub\widgets\BaseStack;
 
 /**
- * The icons of a wall entry's header line, after the core ones (updated, visibility, hidden,
- * comments locked) in `.wall-entry-icons`. A module adds an icon or a small badge of its own in
- * an `EVENT_INIT` handler:
+ * The status icons of a wall entry's header line (`.wall-entry-icons`). Core's own are entries of
+ * the stack: {@see UpdatedIcon} (sortOrder 100), {@see VisibilityIcon} (200), {@see HiddenIcon} (300)
+ * and {@see LockCommentsIcon} (400). A module adds an icon of its own, or removes one, in an
+ * `EVENT_INIT` handler:
  *
  * ```php
  * public static function onWallEntryIconsInit($event)
  * {
- *     $event->sender->addWidget(SelectedIcon::class, ['content' => $event->sender->object->content], ['sortOrder' => 100]);
+ *     $event->sender->addWidget(SelectedIcon::class, ['content' => $event->sender->object->content], ['sortOrder' => 500]);
  * }
  * ```
  *
- * An item renders one inline element (e.g. `Icon::get(...)->tooltip(...)`, or a link around it
- * with an `aria-label`), or an empty string where it has nothing to show.
+ * An entry renders a status icon as core's do, `Icon::get(...)->tooltip($text)->focusable()`, or an
+ * empty string where it has nothing to show. Actions belong into the entry's menu ({@see WallEntryControls}).
  *
  * @since 1.20
  */
@@ -40,4 +41,28 @@ class WallEntryIcons extends BaseStack
      * @var WallStreamEntryOptions|null the render options of the wall entry
      */
     public $renderOptions;
+
+    /**
+     * @inheritdoc
+     */
+    public $seperator = ' ';
+
+    /**
+     * @inheritdoc
+     */
+    public $template = '<div class="wall-entry-icons">{content}</div>';
+
+    /**
+     * @inheritdoc
+     */
+    public function init()
+    {
+        // Before EVENT_INIT, so a module can remove one of them
+        $this->addWidget(UpdatedIcon::class, ['model' => $this->object], ['sortOrder' => 100]);
+        $this->addWidget(VisibilityIcon::class, ['model' => $this->object], ['sortOrder' => 200]);
+        $this->addWidget(HiddenIcon::class, ['model' => $this->object], ['sortOrder' => 300]);
+        $this->addWidget(LockCommentsIcon::class, ['model' => $this->object], ['sortOrder' => 400]);
+
+        parent::init();
+    }
 }
