@@ -82,7 +82,7 @@
                         :gallery-id="'gallery-comment-' + comment.id"
                         :exclude-media="excludeMediaFiles"
                     />
-                    <ExtensionSlot name="comment.attachments" :context="{ comment }" />
+                    <ExtensionSlot name="comment.addons" :context="{ comment }" />
                 </template>
             </div>
 
@@ -167,10 +167,11 @@
  * `<ExtensionSlot name="comment.links">` at the end of `.wall-entry-controls` lets a
  * module add its own entry link (e.g. a reaction/report action) alongside the core
  * Reply/Like links above, without forking this template - see docs/develop/ui-js-vuejs.md,
- * "Extension slots". `<ExtensionSlot name="comment.attachments">` after the attached files
- * (not while editing) lets a module show attachments of its own, e.g. media streamed from a
- * service, from its own endpoint: the payload stays the serializer's and caller-neutral, as
- * `CommentPayloadCache` shares it with every reader. `CommentControls` (the `⋮` dropdown) exposes its items as a
+ * "Extension slots". `<ExtensionSlot name="comment.addons">` below the text and the attached
+ * files (not while editing) is the counterpart of a wall entry's `WallEntryAddons`: a module
+ * shows its own output for the comment there, read from its own endpoint, as the payload stays
+ * the serializer's and caller-neutral (`CommentPayloadCache` shares it with every reader).
+ * `CommentControls` (the `⋮` dropdown) exposes its items as a
  * `comment.controls` menu (`registerMenuEntry()`/`removeMenuEntry()`, see
  * docs/develop/ui-js-vuejs-extensions.md, "Menu entries") rather than a slot - see its own
  * docblock.

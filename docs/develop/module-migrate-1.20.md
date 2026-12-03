@@ -2,10 +2,11 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
-- **New: the extension slot `comment.attachments`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
-  below a comment's text and attached files, context `{ comment }`. A module that appended its own attachments to the
-  server-rendered comment (e.g. after `ShowFiles`) renders them there from its own endpoint, keyed by `comment.id` or
-  `comment.recordId`; the comment payload stays caller-neutral and gets no module data.
+- **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
+  below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
+  A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from
+  its own endpoint, keyed by `comment.id` or `comment.recordId`; the comment payload stays caller-neutral and gets no
+  module data.
 - **New: `content\widgets\WallEntryIcons`** ([Streams](concept-stream.md#wallentryicons)), the widget stack of the
   status icons in a wall entry's header line (`.wall-entry-icons`); core's updated, visibility, hidden and
   comments-locked icons are its entries. A module that moved an icon of its own there with JavaScript adds it in a

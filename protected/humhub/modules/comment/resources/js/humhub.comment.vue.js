@@ -1285,7 +1285,7 @@
                 "exclude-media": $options.excludeMediaFiles
               }, null, 8, ["files", "gallery-id", "exclude-media"])) : vue$1.createCommentVNode("v-if", true),
               vue$1.createVNode(_component_ExtensionSlot, {
-                name: "comment.attachments",
+                name: "comment.addons",
                 context: { comment: $props.comment }
               }, null, 8, ["context"])
             ],

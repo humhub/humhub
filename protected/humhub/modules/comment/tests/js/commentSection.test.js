@@ -1269,7 +1269,7 @@ describe('CommentSection', () => {
             expect(controls.element.lastElementChild).toBe(probe.element);
         });
 
-        it('renders a probe component registered for comment.attachments after the attached files', () => {
+        it('renders a probe component registered for comment.addons after the attached files', () => {
             const comment = makeComment({
                 files: [{
                     id: 7,
@@ -1286,17 +1286,17 @@ describe('CommentSection', () => {
             const probeDef = {
                 props: { comment: { type: Object, required: true } },
                 render() {
-                    return Vue.h('div', { class: 'probe-attachments' }, 'Media of #' + this.comment.recordId);
+                    return Vue.h('div', { class: 'probe-addons' }, 'Media of #' + this.comment.recordId);
                 },
             };
-            vueModule.registerSlotComponent('comment.attachments', 'ProbeCommentAttachments');
+            vueModule.registerSlotComponent('comment.addons', 'ProbeCommentAddons');
 
-            const wrapper = mountWithProbe('ProbeCommentAttachments', probeDef, {
+            const wrapper = mountWithProbe('ProbeCommentAddons', probeDef, {
                 contentId: 42,
                 initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
             });
 
-            const probe = wrapper.find('.comment-message ~ .probe-attachments');
+            const probe = wrapper.find('.comment-message ~ .probe-addons');
             expect(probe.exists()).toBe(true);
             expect(probe.text()).toBe('Media of #' + comment.recordId);
             // After the core attached files
