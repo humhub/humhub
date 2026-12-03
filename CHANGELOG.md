@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix #XXXX: The ⋮ of a comment sits in line with the end of its text and its author's line
+- Fix #8848: The ⋮ of a comment sits in line with the end of its text and its author's line
 - Enh #8845: A video in the rich text shows its subtitles; the editor's dialog of a video or audio file offers its edit handlers (subtitles) and opens with Enter
 - Enh #8841: Attached images can be described for people who cannot see them (ALT in the file rows of a form)
 - Enh #8839: Widget stack `WallEntryIcons` for the status icons in the header line of a wall entry, extendable by modules
