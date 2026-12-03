@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #XXXX: Cascade layer `modules` between the core and the theme, opt-in for an asset bundle with `cssOptions = ['layer' => 'modules']`
+- Enh #8843: Cascade layer `modules` between the core and the theme, opt-in for an asset bundle with `cssOptions = ['layer' => 'modules']`
 - Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)
 - Enh #8830: `BaseNotification::beforeMailSend()` adjusts the mail of a standalone notification
 - Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails
