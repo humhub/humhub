@@ -17,6 +17,9 @@ use humhub\modules\comment\services\CommentFileViewUrls;
 use humhub\modules\comment\services\CommentListService;
 use humhub\modules\comment\services\CommentPayloadCache;
 use humhub\modules\content\models\Content;
+use humhub\modules\file\libs\FileHelper;
+use humhub\modules\file\models\File;
+use humhub\modules\file\serializers\FileSerializer;
 use Yii;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
@@ -62,6 +65,7 @@ class CommentController extends BaseController
         'replies' => 'content:read',
         'view' => 'content:read',
         'permissions' => 'content:read',
+        'files' => 'content:read',
         '*' => 'content:write',
     ];
 
@@ -83,6 +87,7 @@ class CommentController extends BaseController
                     'replies' => ['GET', 'HEAD'],
                     'view' => ['GET', 'HEAD'],
                     'permissions' => ['GET', 'HEAD'],
+                    'files' => ['GET', 'HEAD'],
                     'create' => ['POST'],
                     'update' => ['PATCH'],
                     'delete' => ['DELETE'],
@@ -158,6 +163,36 @@ class CommentController extends BaseController
     }
 
     /**
+     * The files attached to one comment beside its text (`GET comment/<id>/files`), for its edit form: all of them,
+     * those hidden in the stream included (e.g. media a module streams), except the files its message shows - see
+     * {@see Comment::findAttachedFiles()}. The edit form lists them, and the update names those to delete in
+     * `removedFiles`.
+     *
+     * Only for who may edit the comment, so built per caller: each file carries `canDelete` (whether the caller may
+     * remove it, {@see File::canDelete()}: not a standalone file, which the update keeps) and its `viewUrl` when a
+     * file handler offers one (as in {@see CommentFileViewUrls}). `{"results": [<file>, …]}`.
+     *
+     * @since 1.20
+     */
+    public function actionFiles($id)
+    {
+        $comment = $this->findComment((int)$id);
+
+        if (!$comment->canEdit()) {
+            throw new ForbiddenHttpException();
+        }
+
+        return [
+            'results' => array_map(static function (File $file) {
+                $data = FileSerializer::file($file) + ['canDelete' => $file->canDelete()];
+                $viewUrl = FileHelper::getViewUrl($file);
+
+                return $viewUrl === null ? $data : $data + ['viewUrl' => $viewUrl];
+            }, $comment->findAttachedFiles()),
+        ];
+    }
+
+    /**
      * Creates a comment on the content named by `contentId`, from `message` and an optional
      * `fileList` of uploaded file guids — all in the body. Replies pass the parent through
      * `parentCommentId`; the model enforces that comments nest at most one level.
@@ -199,8 +234,9 @@ class CommentController extends BaseController
     }
 
     /**
-     * Updates a comment's `message` and/or `fileList` — partial: a field the body does not
-     * carry keeps its value.
+     * Updates a comment's `message` and/or its files — partial: a field the body does not
+     * carry keeps its value. `fileList` attaches uploaded files, the files already attached
+     * stay; `removedFiles` names attached files to delete (see {@see Comment::$removedFiles}).
      */
     public function actionUpdate($id)
     {

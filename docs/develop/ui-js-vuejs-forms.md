@@ -143,9 +143,10 @@ sends the guids with its own request (`fileList` for a comment). Two consequence
 
 - Removing an entry before submitting means the file is never attached; it stays behind
   unattached and the file module's cron job cleans it up.
-- In an EDIT form the field starts empty and only newly added files are submitted, because
-  `attach()` on the model side never detaches — a record's existing attachments survive an
-  edit untouched.
+- `attach()` on the model side never detaches, so an EDIT form submits only the newly added
+  files. The comment edit form starts the field with the comment's attached files (all except
+  those its text shows, `GET /api/v2/comment/<id>/files`); a removed one is deleted on save,
+  through `removedFiles` in the update, and Cancel keeps it.
 
 **One request per file.** Each added file shows as a file row at once (`UploadList`, see
 [File Upload](../ui/file-upload.md)) and is uploaded in its own request, at most 3 at a time

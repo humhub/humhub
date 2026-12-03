@@ -38,6 +38,7 @@
             :title="attachLabel"
             :trigger-target="triggerTarget"
             @busy="uploadBusy = $event"
+            @update:model-value="onFilesUpdate"
         />
     </HumHubForm>
 </template>
@@ -100,20 +101,23 @@
  *
  * ## Attachments
  *
- * `UploadField` (see `docs/develop/ui-js-vuejs-forms.md`) owns the list of files attached
- * in the current editing session (`files`); their guids are submitted as `fileList` and the
- * list is cleared along with the editor. Its trigger is teleported into
- * `.richtext-create-buttons`, before the submit button, while progress and the file list
- * render below the editor. Drop and paste work on the whole comment box, as the legacy
- * widget's `dropZone`/`pasteZone` did — see `onZoneDrop()`.
+ * `UploadField` (see `docs/develop/ui-js-vuejs-forms.md`) owns the list of files (`files`);
+ * the guids of the files added are submitted as `fileList` and the list is cleared along
+ * with the editor. Its trigger is teleported into `.richtext-create-buttons`, before the
+ * submit button, while progress and the file list render below the editor. Drop and paste
+ * work on the whole comment box, as the legacy widget's `dropZone`/`pasteZone` did — see
+ * `onZoneDrop()`.
  *
- * Two behaviours worth stating explicitly, both matching the pre-Vue form:
- *  - In EDIT mode the field starts EMPTY and only newly added files are submitted.
- *    `Comment::afterSave()` ATTACHES `fileList` and never detaches, so a comment's
- *    existing attachments survive an edit untouched (and cannot be removed here —
- *    the legacy edit form could not either).
- *  - Removing an entry before submitting means it is never attached; the uploaded
- *    file stays behind unattached and the file module's own cron job cleans it up.
+ * In EDIT mode the field starts with the comment's attached files (`initialFiles`, which
+ * `CommentEntry` loads from `GET comment/<id>/files` when editing starts: every file of the
+ * comment except those its text shows, which stay with the editor), as the legacy edit form
+ * listed them; one the user may not delete (`canDelete` false, e.g. a standalone file) has no remove
+ * button. Removing one of them deletes nothing yet: the save sends its guid in
+ * `removedFiles` and the server deletes it then; Cancel keeps it. The removal is announced,
+ * as the row is gone while the file still exists until the save.
+ *
+ * Removing a file added in this session means it is never attached; the uploaded file stays
+ * behind unattached and the file module's own cron job cleans it up.
  */
 import { announce, getConfig, i18n, log, url } from '@humhub/vue';
 import { createComment, extractFieldErrors, updateComment } from './commentApi.js';
@@ -132,6 +136,8 @@ export default {
         editCommentId: { type: Number, default: null },
         // Edit mode only: the raw markdown to prefill the editor with once booted.
         initialMessage: { type: String, default: null },
+        // Edit mode only: the files attached beside the text (API file shapes, with `canDelete`) - see "Attachments"
+        initialFiles: { type: Array, default: () => [] },
     },
     emits: ['created', 'updated'],
     data() {
@@ -142,9 +148,11 @@ export default {
             triggerTarget: null,
             // While the height-limited editor scrolls (see "Editor" above)
             scrollActive: false,
-            // Files attached in THIS editing session (API file shapes, owned by the
-            // UploadField below) - see the "Attachments" docblock section.
-            files: [],
+            // The listed files (API file shapes, owned by the UploadField below): the
+            // comment's attached files in edit mode, then those added - see "Attachments".
+            files: [...this.initialFiles],
+            // The guids of the attached files removed from the list so far (edit mode)
+            removedGuids: [],
             // True while the upload field has a request in flight, so the submit button
             // stays disabled until the guids it would submit actually exist.
             uploadBusy: false,
@@ -232,10 +240,15 @@ export default {
             }
 
             const isEdit = this.editCommentId !== null;
+            const initialGuids = new Set(this.initialFiles.map((file) => file.guid));
             const payload = {
                 message: this.$refs.richtext.getValue(),
-                fileList: this.files.map((file) => file.guid),
+                // The files attached already stay attached
+                fileList: this.files.map((file) => file.guid).filter((guid) => !initialGuids.has(guid)),
             };
+            if (isEdit) {
+                payload.removedFiles = this.removedGuids;
+            }
 
             this.busy = true;
             this.$refs.form.clearErrors();
@@ -274,6 +287,28 @@ export default {
                 }
             });
         },
+        /**
+         * Edit mode: an attached file whose row was removed is deleted on save (see "Attachments"), which is
+         * announced, as the row is gone while the file still exists.
+         */
+        onFilesUpdate(files) {
+            if (this.clearing) {
+                return;
+            }
+
+            const kept = new Set((files || []).map((file) => file.guid));
+            const removed = this.initialFiles.filter((file) => !kept.has(file.guid));
+            const newlyRemoved = removed.filter((file) => !this.removedGuids.includes(file.guid));
+            this.removedGuids = removed.map((file) => file.guid);
+
+            if (newlyRemoved.length) {
+                announce(newlyRemoved.map((file) => i18n.t(
+                    'CommentModule.base',
+                    '{fileName} will be deleted when you save the comment.',
+                    { fileName: file.fileName },
+                )).join(' '));
+            }
+        },
         /** Proxies to the richtext field so callers (reply toggle, section toggle) don't touch jQuery/legacy widgets. */
         focus() {
             if (this.$refs.richtext) {
@@ -291,7 +326,12 @@ export default {
                 this.$refs.richtext.clear();
             }
             if (this.$refs.upload) {
+                // Not a removal of the attached files (see onFilesUpdate()). A plain instance
+                // field, not reactive state: it only spans this call, as the field's clear()
+                // emits `update:modelValue` synchronously.
+                this.clearing = true;
                 this.$refs.upload.clear();
+                this.clearing = false;
             }
         },
         /**

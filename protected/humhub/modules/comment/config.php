@@ -24,6 +24,7 @@ return [
         ['pattern' => 'api/v2/comment', 'route' => 'comment/api/comment/create', 'verb' => 'POST'],
         ['pattern' => 'api/v2/comment/<id:\d+>', 'route' => 'comment/api/comment/view', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/comment/<id:\d+>/permissions', 'route' => 'comment/api/comment/permissions', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => 'api/v2/comment/<id:\d+>/files', 'route' => 'comment/api/comment/files', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/comment/<id:\d+>', 'route' => 'comment/api/comment/update', 'verb' => 'PATCH'],
         ['pattern' => 'api/v2/comment/<id:\d+>', 'route' => 'comment/api/comment/delete', 'verb' => 'DELETE'],
     ],

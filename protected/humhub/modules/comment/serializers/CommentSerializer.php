@@ -36,6 +36,8 @@ use Yii;
  *   menu opens, which is the only place they are used.
  * - the author's online status — presence is volatile and per viewer; a client resolves it
  *   separately.
+ * - the files its edit form lists (those hidden in the stream included) — `GET comment/<id>/files`,
+ *   fetched when editing starts, for who may edit the comment.
  * - the `viewUrl` of an attached file (`FileHelper::getViewUrl()`) — the file handlers of
  *   modules may differ per user, so it is added to a payload per caller, after the cache, by
  *   {@see \humhub\modules\comment\services\CommentFileViewUrls}.

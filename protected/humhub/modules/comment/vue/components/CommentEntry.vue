@@ -63,6 +63,7 @@
                         :content-id="comment.contentId"
                         :edit-comment-id="comment.id"
                         :initial-message="editMessage"
+                        :initial-files="editFiles"
                         @updated="onEditSaved"
                     />
                     <a href="#" class="comment-cancel-edit-link" @click.prevent="cancelEdit">{{ cancelEditLabel }}</a>
@@ -302,7 +303,9 @@ import { announce, getConfig, i18n, log } from '@humhub/vue';
 import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
-import { deleteComment, fetchComment, fetchCommentPermissions, fetchWindow, isAdminDelete } from './commentApi.js';
+import {
+    deleteComment, fetchComment, fetchCommentFiles, fetchCommentPermissions, fetchWindow, isAdminDelete,
+} from './commentApi.js';
 import { handOverFocus } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
@@ -356,6 +359,8 @@ export default {
             replyOpen: false,
             editing: false,
             editMessage: null,
+            // The files attached beside the text, which the edit form lists (see onEdit())
+            editFiles: [],
             // Blocked-author masking is purely client-side (see commentApi.js's
             // `blocked` derivation): revealing is a local display toggle, no refetch —
             // the payload always carries the full comment.
@@ -506,10 +511,14 @@ export default {
             }
             this.busyEdit = true;
             // The API shape already carries the raw markdown `message` —
-            // a fresh single fetch just guards against editing a stale copy.
-            fetchComment(this.comment.id)
-                .then((comment) => {
+            // a fresh single fetch just guards against editing a stale copy. The
+            // attached files come from their own endpoint: the payload lists only
+            // those shown in the stream (not, e.g., media a module streams) and is
+            // shared by every reader, while this list is for the editor only.
+            Promise.all([fetchComment(this.comment.id), fetchCommentFiles(this.comment.id)])
+                .then(([comment, files]) => {
                     this.editMessage = comment.message;
+                    this.editFiles = files;
                     this.editing = true;
                 })
                 .catch((e) => {
@@ -527,10 +536,12 @@ export default {
             }
             this.editing = false;
             this.editMessage = null;
+            this.editFiles = [];
         },
         onEditSaved(comment) {
             this.editing = false;
             this.editMessage = null;
+            this.editFiles = [];
             this.$emit('entry-updated', { id: this.comment.id, comment });
         },
         onReplyCreated(comment) {

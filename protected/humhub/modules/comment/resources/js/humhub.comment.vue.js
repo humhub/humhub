@@ -292,6 +292,7 @@
   };
   const fetchComment = (id) => vue.client.get(vue.apiUrl(`comment/${id}`)).then(mapComment);
   const fetchCommentPermissions = (id) => vue.client.get(vue.apiUrl(`comment/${id}/permissions`));
+  const fetchCommentFiles = (id) => vue.client.get(vue.apiUrl(`comment/${id}/files`)).then((response) => response && response.results || []);
   const fetchLikeStates = (recordIds) => recordIds.length ? vue.client.get(vue.apiUrl("like/states", { recordIds: recordIds.join(",") })).then((response) => response.results || {}) : Promise.resolve({});
   const collectRecordIds = (comments) => {
     const ids = [];
@@ -311,7 +312,10 @@
     const data = parentCommentId ? { contentId, parentCommentId, message, fileList } : { contentId, message, fileList };
     return vue.client.post(vue.apiUrl("comment"), { data }).then(mapComment);
   };
-  const updateComment = (id, { message, fileList }) => vue.client.patch(vue.apiUrl(`comment/${id}`), { data: { message, fileList } }).then(mapComment);
+  const updateComment = (id, { message, fileList, removedFiles }) => {
+    const data = removedFiles && removedFiles.length ? { message, fileList, removedFiles } : { message, fileList };
+    return vue.client.patch(vue.apiUrl(`comment/${id}`), { data }).then(mapComment);
+  };
   const deleteComment = (id, fields) => vue.client.del(vue.apiUrl(`comment/${id}`, fields || void 0));
   const extractFieldErrors = (response) => {
     const errors = response && response.errors || null;
@@ -330,7 +334,9 @@
       // When set, this form edits an existing comment instead of creating one.
       editCommentId: { type: Number, default: null },
       // Edit mode only: the raw markdown to prefill the editor with once booted.
-      initialMessage: { type: String, default: null }
+      initialMessage: { type: String, default: null },
+      // Edit mode only: the files attached beside the text (API file shapes, with `canDelete`) - see "Attachments"
+      initialFiles: { type: Array, default: () => [] }
     },
     emits: ["created", "updated"],
     data() {
@@ -341,9 +347,11 @@
         triggerTarget: null,
         // While the height-limited editor scrolls (see "Editor" above)
         scrollActive: false,
-        // Files attached in THIS editing session (API file shapes, owned by the
-        // UploadField below) - see the "Attachments" docblock section.
-        files: [],
+        // The listed files (API file shapes, owned by the UploadField below): the
+        // comment's attached files in edit mode, then those added - see "Attachments".
+        files: [...this.initialFiles],
+        // The guids of the attached files removed from the list so far (edit mode)
+        removedGuids: [],
         // True while the upload field has a request in flight, so the submit button
         // stays disabled until the guids it would submit actually exist.
         uploadBusy: false
@@ -424,10 +432,15 @@
           return;
         }
         const isEdit = this.editCommentId !== null;
+        const initialGuids = new Set(this.initialFiles.map((file) => file.guid));
         const payload = {
           message: this.$refs.richtext.getValue(),
-          fileList: this.files.map((file) => file.guid)
+          // The files attached already stay attached
+          fileList: this.files.map((file) => file.guid).filter((guid) => !initialGuids.has(guid))
         };
+        if (isEdit) {
+          payload.removedFiles = this.removedGuids;
+        }
         this.busy = true;
         this.$refs.form.clearErrors();
         const request = isEdit ? updateComment(this.editCommentId, payload) : createComment({
@@ -451,6 +464,26 @@
           }
         });
       },
+      /**
+       * Edit mode: an attached file whose row was removed is deleted on save (see "Attachments"), which is
+       * announced, as the row is gone while the file still exists.
+       */
+      onFilesUpdate(files) {
+        if (this.clearing) {
+          return;
+        }
+        const kept = new Set((files || []).map((file) => file.guid));
+        const removed = this.initialFiles.filter((file) => !kept.has(file.guid));
+        const newlyRemoved = removed.filter((file) => !this.removedGuids.includes(file.guid));
+        this.removedGuids = removed.map((file) => file.guid);
+        if (newlyRemoved.length) {
+          vue.announce(newlyRemoved.map((file) => vue.i18n.t(
+            "CommentModule.base",
+            "{fileName} will be deleted when you save the comment.",
+            { fileName: file.fileName }
+          )).join(" "));
+        }
+      },
       /** Proxies to the richtext field so callers (reply toggle, section toggle) don't touch jQuery/legacy widgets. */
       focus() {
         if (this.$refs.richtext) {
@@ -468,7 +501,9 @@
           this.$refs.richtext.clear();
         }
         if (this.$refs.upload) {
+          this.clearing = true;
           this.$refs.upload.clear();
+          this.clearing = false;
         }
       },
       /**
@@ -592,13 +627,16 @@
           ref: "upload",
           attribute: "fileList",
           modelValue: $data.files,
-          "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => $data.files = $event),
+          "onUpdate:modelValue": [
+            _cache[2] || (_cache[2] = ($event) => $data.files = $event),
+            $options.onFilesUpdate
+          ],
           max: $options.uploadMax,
           handlers: $options.fileHandlers,
           title: $options.attachLabel,
           "trigger-target": $data.triggerTarget,
           onBusy: _cache[3] || (_cache[3] = ($event) => $data.uploadBusy = $event)
-        }, null, 8, ["modelValue", "max", "handlers", "title", "trigger-target"])
+        }, null, 8, ["modelValue", "max", "handlers", "title", "trigger-target", "onUpdate:modelValue"])
       ]),
       _: 1
       /* STABLE */
@@ -770,6 +808,8 @@
         replyOpen: false,
         editing: false,
         editMessage: null,
+        // The files attached beside the text, which the edit form lists (see onEdit())
+        editFiles: [],
         // Blocked-author masking is purely client-side (see commentApi.js's
         // `blocked` derivation): revealing is a local display toggle, no refetch —
         // the payload always carries the full comment.
@@ -912,8 +952,9 @@
           return;
         }
         this.busyEdit = true;
-        fetchComment(this.comment.id).then((comment) => {
+        Promise.all([fetchComment(this.comment.id), fetchCommentFiles(this.comment.id)]).then(([comment, files]) => {
           this.editMessage = comment.message;
+          this.editFiles = files;
           this.editing = true;
         }).catch((e) => {
           vue.log.error(e, true);
@@ -927,10 +968,12 @@
         }
         this.editing = false;
         this.editMessage = null;
+        this.editFiles = [];
       },
       onEditSaved(comment) {
         this.editing = false;
         this.editMessage = null;
+        this.editFiles = [];
         this.$emit("entry-updated", { id: this.comment.id, comment });
       },
       onReplyCreated(comment) {
@@ -1250,8 +1293,9 @@
                 "content-id": $props.comment.contentId,
                 "edit-comment-id": $props.comment.id,
                 "initial-message": $data.editMessage,
+                "initial-files": $data.editFiles,
                 onUpdated: $options.onEditSaved
-              }, null, 8, ["content-id", "edit-comment-id", "initial-message", "onUpdated"]),
+              }, null, 8, ["content-id", "edit-comment-id", "initial-message", "initial-files", "onUpdated"]),
               vue$1.createElementVNode(
                 "a",
                 {
