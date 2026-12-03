@@ -63,7 +63,9 @@
                         :content-id="comment.contentId"
                         :edit-comment-id="comment.id"
                         :initial-message="editMessage"
+                        :initial-files="editFiles"
                         @updated="onEditSaved"
+                        :file-deleted="onEditFileDeleted"
                     />
                     <button type="button" class="btn btn-light btn-sm mt-2 comment-cancel-edit-link" @click="cancelEdit">{{ cancelEditLabel }}</button>
                 </template>
@@ -307,7 +309,9 @@ import { announce, getConfig, i18n, log } from '@humhub/vue';
 import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
-import { deleteComment, fetchComment, fetchCommentPermissions, fetchWindow, isAdminDelete } from './commentApi.js';
+import {
+    deleteComment, fetchComment, fetchCommentFiles, fetchCommentPermissions, fetchWindow, isAdminDelete,
+} from './commentApi.js';
 import { handOverFocus, isFocusLost } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
@@ -361,6 +365,8 @@ export default {
             replyOpen: false,
             editing: false,
             editMessage: null,
+            // The files attached beside the text, which the edit form lists (see onEdit())
+            editFiles: [],
             // Blocked-author masking is purely client-side (see commentApi.js's
             // `blocked` derivation): revealing is a local display toggle, no refetch —
             // the payload always carries the full comment.
@@ -511,10 +517,19 @@ export default {
             }
             this.busyEdit = true;
             // The API shape already carries the raw markdown `message` —
-            // a fresh single fetch just guards against editing a stale copy.
-            fetchComment(this.comment.id)
-                .then((comment) => {
+            // a fresh single fetch just guards against editing a stale copy. The
+            // attached files come from the file API, as they are now and not as
+            // the cached payload has them. Without them the editor still opens,
+            // with an empty list: the text can be edited and files added.
+            const files = fetchCommentFiles(this.comment.id).catch((e) => {
+                log.error(e);
+
+                return [];
+            });
+            Promise.all([fetchComment(this.comment.id), files])
+                .then(([comment, files]) => {
                     this.editMessage = comment.message;
+                    this.editFiles = files;
                     this.editing = true;
                 })
                 .catch((e) => {
@@ -532,12 +547,26 @@ export default {
             }
             this.editing = false;
             this.editMessage = null;
+            this.editFiles = [];
             // The button goes with the form: the comment keeps the focus (docs/ui/keyboard.md, "Moving the focus")
             this.$nextTick(() => this.$el.focus());
+        },
+        /**
+         * The edit form deleted an attached file: it leaves the comment shown here as well, also after Cancel (the
+         * form calls this even when it is closed by then). In
+         * place, as the comment is the list's own: handing a new one up (`entry-updated`) would remount this
+         * entry, and close the edit form with it.
+         */
+        onEditFileDeleted(file) {
+            const index = this.comment.files.findIndex((attached) => attached.guid === file.guid);
+            if (index !== -1) {
+                this.comment.files.splice(index, 1);
+            }
         },
         onEditSaved(comment) {
             this.editing = false;
             this.editMessage = null;
+            this.editFiles = [];
             const id = this.comment.id;
             this.$emit('entry-updated', { id, comment });
             // The form goes and the entry is rendered anew: the saved comment keeps the focus (docs/ui/keyboard.md),

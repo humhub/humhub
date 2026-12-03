@@ -8,6 +8,7 @@ use humhub\modules\content\models\Content;
 use humhub\commands\IntegrityController;
 use humhub\modules\content\widgets\WallEntryAddons;
 use humhub\modules\content\widgets\WallEntryLinks;
+use humhub\modules\file\models\File;
 
 /** @noinspection MissedFieldInspection */
 return [
@@ -34,5 +35,8 @@ return [
         [IntegrityController::class, IntegrityController::EVENT_ON_RUN, [Events::class, 'onIntegrityCheck']],
         [WallEntryLinks::class, WallEntryLinks::EVENT_INIT, [Events::class, 'onWallEntryLinksInit']],
         [WallEntryAddons::class, WallEntryAddons::EVENT_INIT, [Events::class, 'onWallEntryAddonInit']],
+        // A file of a comment that is deleted or changed on its own: the cached payloads of the comment list it
+        [File::class, File::EVENT_AFTER_DELETE, [Events::class, 'onFileChanged']],
+        [File::class, File::EVENT_AFTER_UPDATE, [Events::class, 'onFileChanged']],
     ],
 ];

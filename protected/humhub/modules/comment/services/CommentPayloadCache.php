@@ -45,13 +45,22 @@ use Yii;
  * once. `Comment::afterSave()`/`afterDelete()` call it, so a created, edited or deleted
  * comment (including a reply, which changes its root's preview) takes effect immediately.
  *
+ * The attached files are part of a payload, and they change without the comment being saved:
+ * the edit form deletes a file the user removes at once (`DELETE /api/v2/file/<id>`) and stores
+ * the description of an image through `PATCH /api/v2/file/<id>`. The comment module therefore
+ * handles `File::EVENT_AFTER_DELETE` and `File::EVENT_AFTER_UPDATE`
+ * ({@see \humhub\modules\comment\Events::onFileChanged()}) and retires the payloads of the
+ * content when the file is attached to one of its comments.
+ *
  * A random token rather than a counter, because two concurrent invalidations would otherwise
  * be able to settle on the same value and resurrect what they just retired.
  *
  * Deliberately NOT invalidated, and therefore only as fresh as the TTL:
  *
  * - the author's display name and profile image URL, which the payload embeds,
- * - a file detached from a comment without touching the comment itself.
+ * - what changes a file of a comment past these events: a write that triggers none
+ *   (`updateAttributes()`, `updateAll()`), such as the dimensions of an older image, which a
+ *   queue job collects into the metadata.
  *
  * Set the comment module's `payloadCacheTtl` to `0` to disable caching entirely.
  *

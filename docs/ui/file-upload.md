@@ -31,6 +31,9 @@ submits references to them.
   instead of sending.
 - **Remove** deletes the uploaded file; its button shows a spinner while it does. The row collapses
   and slides out. Removing during the upload cancels it.
+- **Editing an entry** (a post, a comment): the field starts with the files attached to it, except those its text
+  shows. Removing one of them deletes it at once, as described above; Cancel does not bring it back. If the file
+  cannot be deleted, its row stays and a message says so.
 - **Single file** fields (logo, one attachment): a new file replaces the current one.
 - **Limits** (types, size, count) are checked before uploading, where possible. A file larger than the
   server takes is refused at once, without a request (the core JS config's `file.upload.maxFileSize`: the
@@ -59,6 +62,11 @@ submits references to them.
 - A real `<input type="file">` inside the upload button, a `span role="button"` (a `<button>` can't hold the input): in
   the Tab order, Enter and Space open the file picker, named by its label or its tooltip ("Upload files").
 - Each row's remove button is labelled "Remove quarterly-report.pdf".
+- Removing a row moves the focus to the next row's action, else the previous one's, else the upload button. While
+  a file is being deleted its remove button keeps the focus and is busy (`aria-busy`); the deletion is announced
+  ("The file has been deleted."). If it fails, the focus stays on the button of the row, which is still there.
+- While an attached file is being deleted, the form's Save button waits as it does for uploads (`aria-disabled`, in
+  the Tab order); activating it shows and announces "A file is still being deleted.".
 - The field's own messages (the maximum count, the form's errors) describe the upload button
   (`aria-describedby`); after a failed submit the focus moves to it. The maximum is also announced.
 - While files upload, the form's Save button stays in the Tab order (`aria-disabled`, not `disabled`); activating

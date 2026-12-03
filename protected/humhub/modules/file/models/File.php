@@ -29,6 +29,7 @@ use Yii;
 use yii\base\InvalidArgumentException;
 use yii\base\InvalidConfigException;
 use yii\db\ActiveQuery;
+use yii\db\AfterSaveEvent;
 use yii\db\Exception;
 use yii\db\IntegrityException;
 use yii\db\StaleObjectException;
@@ -414,11 +415,18 @@ class File extends ActiveRecord implements ViewableInterface
      * Stores the description of an image, see [[getAltText()]]; an empty one removes it. At most
      * [[ALT_TEXT_MAX_LENGTH]] characters, which the caller validates.
      *
+     * The metadata is written without `save()` (see [[FileMetadata]]), so a changed description of a stored file
+     * triggers [[EVENT_AFTER_UPDATE]] here, with `metadata` as the changed attribute: whoever keeps something built
+     * from the file learns of it as of any other update (e.g. the cached payloads of a comment, which carry the
+     * description).
+     *
      * @since 1.20
      */
     public function setAltText(?string $text): void
     {
         $text = trim((string)$text);
+        $before = $this->getAltText();
+        $stored = $this->getOldAttribute('metadata');
 
         FileMetadata::update($this, static function (Metadata $metadata) use ($text): void {
             if ($text === '') {
@@ -427,6 +435,10 @@ class File extends ActiveRecord implements ViewableInterface
                 $metadata->altText = $text;
             }
         });
+
+        if (!$this->isNewRecord && $this->getAltText() !== $before) {
+            $this->trigger(self::EVENT_AFTER_UPDATE, new AfterSaveEvent(['changedAttributes' => ['metadata' => $stored]]));
+        }
     }
 
     /**

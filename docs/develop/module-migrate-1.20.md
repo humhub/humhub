@@ -1634,7 +1634,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `POST /api/v2/file` and `DELETE /api/v2/file/<id>`
     (`humhub\modules\file\controllers\api\FileController`); `PATCH /api/v2/file/<id>`
     sets the description of an image (`altText`, `File::getAltText()`, also in
-    `FileSerializer::file()` and `FileHelper::getFileInfos()`, which has the file's `id` too). A
+    `FileSerializer::file()` and `FileHelper::getFileInfos()`, which has the file's `id` too) and
+    triggers `File::EVENT_AFTER_UPDATE` when it changes (`File::setAltText()`, with `metadata` as the changed
+    attribute). `GET /api/v2/file?objectModel=<class>&objectId=<id>` lists the attached files of a record (those
+    shown in the stream) to whoever may see them; an edit form starts its `UploadField` with them and passes
+    `removeFile` to delete one the user removes at once (the comment edit form). A
     module's own form with a `file.Preview` asks `humhub.modules.file.checkAltTexts($form)` before it
     is sent, a Vue form its `UploadField`'s `checkAltTexts()`, so the required image descriptions apply. The legacy
     `file\widgets\Upload*` widgets and `humhub.file.js` are untouched and stay the
@@ -1992,7 +1996,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     - Because the payloads are caller-neutral they are now **cached server-side**:
       `comment\services\CommentPayloadCache` wraps the serializer and is what the comment
       widget and the API read. A comment create/edit/delete retires its content's entries
-      immediately (`Comment::afterSave()`/`afterDelete()`); the new `comment` module property
+      immediately (`Comment::afterSave()`/`afterDelete()`), and so does a file of a comment that is
+      deleted or saved on its own (`File::EVENT_AFTER_DELETE`/`EVENT_AFTER_UPDATE`); the new `comment` module property
       `payloadCacheTtl` (default `3600`, `0` disables) only bounds how long a payload may lag
       behind data it embeds without owning — the author's display name and profile image.
 

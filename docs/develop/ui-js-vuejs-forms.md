@@ -22,7 +22,7 @@ All components below are top-level in `protected/humhub/vue/` and therefore auto
 | `PickerField` | Picker / enhanced select, see [Picker](ui-js-vuejs-picker.md) | `attribute`*, `label`, `hint`, `placeholder`, `required`, `disabled`, `modelValue`; every `PickerInput` prop (`multiple`, `source`, `url`, `options`, `initialItems`, `maxSelection`, `listed`, …) | `update:modelValue` |
 | `ColorField` | A colour as `#rrggbb` with the browser's own picker as the swatch (`ColorInput`, see its docblock; over a native input it is mounted by `humhub\widgets\form\ColorInput`) | `attribute`*, `label`, `hint`, `placeholder`, `required`, `disabled`, `modelValue` | `update:modelValue`, `change` |
 | `SubmitButton` | `type="submit"` button | `disabled`, `loader` (default `true`), `waiting` | default slot = label/icon |
-| `UploadField` | File uploads, see [File uploads](#file-uploads) | `attribute`*, `modelValue` (file shapes), `max`, `accept`, `multiple`, `title`, `handlers`, `triggerTarget` | `update:modelValue`, `busy`; exposes `addFiles()`, `openPicker()`, `clear()` |
+| `UploadField` | File uploads, see [File uploads](#file-uploads) | `attribute`*, `modelValue` (file shapes), `max`, `accept`, `multiple`, `title`, `handlers`, `triggerTarget`, `removeFile` | `update:modelValue`, `busy`; exposes `addFiles()`, `openPicker()`, `clear()` |
 | `RichTextField` | The richtext editor, see [Rich text](#rich-text) | `attribute`*, `instanceKey`, `mentioningUrl`, `pluginOptions`, `exclude` | exposes `getValue()`, `setValue()`, `clear()`, `focus()` |
 
 \* `attribute` is required on every field — it is both the Yii model attribute this field maps to and the key its server-side errors are read from.
@@ -145,9 +145,13 @@ sends the guids with its own request (`fileList` for a comment). Two consequence
 
 - Removing an entry before submitting means the file is never attached; it stays behind
   unattached and the file module's cron job cleans it up.
-- In an EDIT form the field starts empty and only newly added files are submitted, because
-  `attach()` on the model side never detaches — a record's existing attachments survive an
-  edit untouched.
+- `attach()` on the model side never detaches, so an EDIT form submits only the newly added
+  files. It starts the field with the files attached to its record, listed by the file API
+  (`GET /api/v2/file?objectModel=<class>&objectId=<id>`: the files shown in the stream, not
+  those the text embeds), and passes `removeFile` to delete one the user removes at once
+  (`DELETE /api/v2/file/<id>`), as the legacy edit forms do: the row shows a spinner
+  meanwhile and stays if the server refuses. Cancel does not bring a deleted file back. The
+  comment edit form works this way (`CommentForm.vue`).
 
 **One request per file.** Each added file shows as a file row at once (`UploadList`, see
 [File Upload](../ui/file-upload.md)) and is uploaded in its own request, at most 3 at a time

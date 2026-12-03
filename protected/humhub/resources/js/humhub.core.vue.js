@@ -11994,7 +11994,8 @@
       multiple: { type: Boolean, default: true },
       title: { type: String, default: null },
       handlers: { type: Array, default: () => [] },
-      triggerTarget: { type: [Object, String], default: null }
+      triggerTarget: { type: [Object, String], default: null },
+      removeFile: { type: Function, default: null }
     },
     emits: ["update:modelValue", "busy"],
     data() {
@@ -12207,9 +12208,21 @@
       /** A row's remove button (see "File rows" above). */
       onRemove(item) {
         const entry = this.entries.find((candidate) => candidate.key === item.key);
-        if (!entry || isUploaded(entry) && this.isDisabled) {
+        if (!entry || entry.busy || isUploaded(entry) && this.isDisabled) {
           return;
         }
+        const pending = isUploaded(entry) && this.removeFile ? this.removeFile(entry.file) : null;
+        if (!pending) {
+          this.dropEntry(entry);
+          return;
+        }
+        entry.busy = true;
+        pending.then(() => this.dropEntry(entry), () => {
+          entry.busy = false;
+        });
+      },
+      /** Takes a row out of the field. */
+      dropEntry(entry) {
         const list = this.$refs.list && this.$refs.list.$el;
         const hadFocus = Boolean(list && list.contains(document.activeElement));
         if (this.queueKeys.has(entry.key)) {

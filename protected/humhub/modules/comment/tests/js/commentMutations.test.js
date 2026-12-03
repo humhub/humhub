@@ -1053,6 +1053,235 @@ describe('Comment mutations + live updates', () => {
         });
     });
 
+    // The attached files of a comment: listed in its edit form, where removing one deletes it at once
+    describe('edit: attached files', () => {
+        const report = { id: 11, guid: 'guid-report', fileName: 'report.pdf', mimeType: 'application/pdf', size: 2048, url: '/f/report' };
+        const video = { id: 12, guid: 'guid-video', fileName: 'clip.mp4', mimeType: 'video/mp4', size: 4096, url: '/f/clip', viewUrl: '/media/play?guid=guid-video' };
+
+        const isFileList = (url) => String(url).startsWith('/api/v2/file?');
+
+        // The comment endpoint answers the raw message, the file API the attached files of the comment
+        const stubEditRequests = (files) => {
+            globalThis.humhubStubs.client.get = vi.fn((url) => {
+                if (isFileList(url)) {
+                    return files instanceof Error ? Promise.reject(files) : Promise.resolve({ results: files });
+                }
+
+                return Promise.resolve(makeComment({ id: 1, message: 'raw text', files: [report, video] }));
+            });
+        };
+
+        const openEdit = async () => {
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [makeComment({ id: 1, files: [report, video] })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+            await openCommentMenu(wrapper);
+            await wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit').trigger('click');
+            await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+            await flushPromises();
+
+            return wrapper;
+        };
+
+        // The bridge sends both through the core client's ajax(): `DELETE file/<id>` and the comment's `PATCH`
+        const stubAjax = (deleteFile, updateComment = () => Promise.resolve(makeComment({ id: 1 }))) => {
+            const calls = { del: vi.fn(deleteFile), patch: vi.fn(updateComment) };
+            globalThis.humhubStubs.client.ajax = vi.fn((url, options) => (options.method === 'DELETE'
+                ? calls.del(url)
+                : calls.patch(url, options)));
+
+            return calls;
+        };
+
+        // A request the test answers itself
+        const deferred = () => {
+            const request = {};
+            request.promise = new Promise((resolve, reject) => Object.assign(request, { resolve, reject }));
+
+            return request;
+        };
+
+        const rowNames = (wrapper) => wrapper.findAll('#comment_editarea_1 .file-row .file-row-name').map((name) => name.text());
+        const removeButton = (wrapper, fileName) => wrapper.findAll('#comment_editarea_1 .file-row')
+            .find((row) => row.text().includes(fileName))
+            .find('button.file-row-action');
+
+        it('lists the files the file API answers for the comment, each with its named remove button', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+
+            const listUrl = globalThis.humhubStubs.client.get.mock.calls.map(([url]) => String(url)).find(isFileList);
+            expect(Object.fromEntries(new URLSearchParams(listUrl.split('?')[1]))).toEqual({
+                objectModel: 'humhub\\modules\\comment\\models\\Comment',
+                objectId: '1',
+            });
+            expect(rowNames(wrapper)).toEqual(['report.pdf', 'clip.mp4']);
+            expect(removeButton(wrapper, 'report.pdf').attributes('aria-label')).toBe('Remove report.pdf');
+            // A file a handler opens (a streamed video) links to its handler, as in the comment's attached files
+            const videoLink = wrapper.findAll('#comment_editarea_1 .file-row a.file-row-name')[1];
+            expect(videoLink.attributes('href')).toBe('/media/play?guid=guid-video');
+
+            wrapper.unmount();
+        });
+
+        it('opens the editor with an empty list when the files cannot be loaded', async () => {
+            stubEditRequests(new Error('list failed'));
+            const wrapper = await openEdit();
+
+            expect(rowNames(wrapper)).toEqual([]);
+            expect(wrapper.findComponent(CommentForm).vm.$refs.richtext.getValue()).toBe('raw text');
+
+            wrapper.unmount();
+        });
+
+        it('deletes a removed file at once: the row is busy meanwhile, then goes, announced, and the focus moves on', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const request = deferred();
+            const calls = stubAjax(() => request.promise);
+            const announce = vi.spyOn(vueModule, 'announce');
+
+            const button = removeButton(wrapper, 'report.pdf');
+            button.element.focus();
+            await button.trigger('click');
+            await flushPromises();
+
+            expect(calls.del).toHaveBeenCalledExactlyOnceWith('/api/v2/file/11');
+            // The row stays until the file is deleted, its button says so and takes no second click
+            expect(rowNames(wrapper)).toEqual(['report.pdf', 'clip.mp4']);
+            expect(removeButton(wrapper, 'report.pdf').attributes('aria-busy')).toBe('true');
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            expect(calls.del).toHaveBeenCalledTimes(1);
+            // The form is not sent meanwhile: the send button waits and says why
+            const status = vi.spyOn(vueModule, 'status').mockImplementation(() => {});
+            const send = wrapper.find('#comment_editarea_1 .btn-comment-submit');
+            expect(send.attributes('aria-disabled')).toBe('true');
+            expect(send.attributes('disabled')).toBeUndefined();
+            await send.trigger('click');
+            expect(status).toHaveBeenCalledWith('info', 'A file is still being deleted.');
+            expect(calls.patch).not.toHaveBeenCalled();
+            status.mockRestore();
+
+            request.resolve();
+            await flushPromises();
+
+            expect(rowNames(wrapper)).toEqual(['clip.mp4']);
+            expect(announce).toHaveBeenCalledWith('The file has been deleted.');
+            expect(document.activeElement).toBe(removeButton(wrapper, 'clip.mp4').element);
+            expect(wrapper.find('#comment_editarea_1 .btn-comment-submit').attributes('aria-disabled')).toBeUndefined();
+            // The edit form is still open, and the comment has lost the file as well
+            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true);
+            expect(wrapper.findComponent(CommentEntry).props('comment').files.map((file) => file.guid)).toEqual(['guid-video']);
+
+            announce.mockRestore();
+            wrapper.unmount();
+        });
+
+        it('keeps the row of a file the server refuses to delete, and says so', async () => {
+            stubEditRequests([report]);
+            const wrapper = await openEdit();
+            stubAjax(() => Promise.reject({ status: 403 }));
+            const announce = vi.spyOn(vueModule, 'announce');
+
+            const button = removeButton(wrapper, 'report.pdf');
+            button.element.focus();
+            await button.trigger('click');
+            await flushPromises();
+
+            expect(rowNames(wrapper)).toEqual(['report.pdf']);
+            expect(removeButton(wrapper, 'report.pdf').attributes('aria-busy')).toBeUndefined();
+            expect(document.activeElement).toBe(removeButton(wrapper, 'report.pdf').element);
+            expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
+            expect(announce).not.toHaveBeenCalled();
+            expect(wrapper.findComponent(CommentEntry).props('comment').files).toHaveLength(2);
+
+            announce.mockRestore();
+            wrapper.unmount();
+        });
+
+        it('takes the row of a file that is gone already (404)', async () => {
+            stubEditRequests([report]);
+            const wrapper = await openEdit();
+            stubAjax(() => Promise.reject({ status: 404 }));
+
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            await flushPromises();
+
+            expect(rowNames(wrapper)).toEqual([]);
+            expect(globalThis.humhubStubs.logCalls.error.length).toBe(0);
+
+            wrapper.unmount();
+        });
+
+        it('only drops a file added in this session, and sends it alone as fileList on save', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const calls = stubAjax(() => Promise.resolve(), () => Promise.resolve(makeComment({ id: 1, message: 'after' })));
+            const added = { id: 20, guid: 'guid-new', fileName: 'new.txt', mimeType: 'text/plain', size: 5, url: '/f/new' };
+            const dropped = { id: 21, guid: 'guid-dropped', fileName: 'dropped.txt', mimeType: 'text/plain', size: 5, url: '/f/dropped' };
+
+            wrapper.findComponent(CommentForm).vm.$refs.upload.attachFiles([added, dropped]);
+            await flushPromises();
+            await removeButton(wrapper, 'dropped.txt').trigger('click');
+            await flushPromises();
+            expect(rowNames(wrapper)).toEqual(['report.pdf', 'clip.mp4', 'new.txt']);
+            expect(calls.del).not.toHaveBeenCalled();
+
+            await wrapper.find('#comment_editarea_1 .btn-comment-submit').trigger('click');
+
+            // The attached files are not sent again
+            expect(calls.patch).toHaveBeenCalledWith(
+                '/api/v2/comment/1',
+                expect.objectContaining({ method: 'PATCH', data: { message: 'raw text', fileList: ['guid-new'] } }),
+            );
+            await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false));
+
+            wrapper.unmount();
+        });
+
+        it('takes a file out of the comment that is deleted after Cancel closed the form', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const request = deferred();
+            stubAjax(() => request.promise);
+
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            await findCancelEdit(wrapper).trigger('click');
+            await flushPromises();
+            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
+            expect(wrapper.findComponent(AttachedFiles).props('files')).toHaveLength(2);
+
+            request.resolve();
+            await flushPromises();
+
+            expect(wrapper.findComponent(AttachedFiles).props('files').map((file) => file.guid)).toEqual(['guid-video']);
+
+            wrapper.unmount();
+        });
+
+        it('shows the comment without a deleted file after Cancel', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const calls = stubAjax(() => Promise.resolve());
+
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            await flushPromises();
+            await findCancelEdit(wrapper).trigger('click');
+            await flushPromises();
+
+            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
+            expect(calls.patch).not.toHaveBeenCalled();
+            expect(wrapper.findComponent(AttachedFiles).props('files').map((file) => file.guid)).toEqual(['guid-video']);
+
+            wrapper.unmount();
+        });
+    });
+
     // A discarded form only loses its DOM - the editor's sessionStorage draft outlives the
     // unmount and would resurface the text later. The editor's 'clear' DOM event is what the
     // real widget's own handler runs resetBackup() on (see humhub.ui.richtext.prosemirror.js).

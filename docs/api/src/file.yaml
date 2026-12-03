@@ -29,6 +29,63 @@ tags:
       unattached and the platform's own cron job cleans it up.
 paths:
   "/file":
+    get:
+      tags:
+        - File
+      summary: List the files of a record
+      operationId: listRecordFiles
+      description: |
+        The files a record lists as its attachments: those shown in the stream. A file its rich
+        text embeds (`file-guid:`) is not among them, it stays with the text. An edit form
+        lists the attached files of its record from here (a comment's) and deletes one the user
+        removes with `DELETE /file/{id}`.
+
+        `404` when `objectModel` is not the class of a record or the record does not exist.
+        Whoever may see the files of the record may list them — the rule each of its files
+        follows, so for a comment or a post everybody who may see the content. A record that
+        has no such rule is refused (`403`): its files are open to whoever knows their `guid`,
+        which a list would hand out. Guests cannot list files.
+
+        Each file may carry `viewUrl`, as in the `files` of a comment: the URL a file handler
+        contributed to open the file, only when there is one for this file and the caller.
+      parameters:
+        - name: objectModel
+          in: query
+          required: true
+          description: Class name of the record, e.g. `humhub\modules\comment\models\Comment`
+          schema:
+            type: string
+        - name: objectId
+          in: query
+          required: true
+          description: Id of the record
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The attached files of the record
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: "common.yaml#/components/schemas/File"
+                        - type: object
+                          properties:
+                            viewUrl:
+                              type: string
+        "401":
+          $ref: "common.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "common.yaml#/components/responses/Forbidden"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+        "422":
+          $ref: "common.yaml#/components/responses/ValidationFailed"
     post:
       tags:
         - File

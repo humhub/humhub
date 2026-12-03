@@ -11,6 +11,7 @@ namespace tests\codeception\unit;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\services\CommentPayloadCache;
 use humhub\modules\content\models\Content;
+use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -166,6 +167,90 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $otherComment = new Comment(['message' => 'Elsewhere', 'content_id' => $otherPost->content->id]);
         $this->assertTrue($otherComment->save());
 
+        $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::window($content)));
+        $this->assertSame(json_encode($warm), json_encode(CommentPayloadCache::window($content)));
+    }
+
+    /**
+     * A stored file, attached to the record when one is given
+     */
+    private function createFile(string $fileName, ?object $record = null): File
+    {
+        $file = new File(['file_name' => $fileName, 'mime_type' => 'image/png']);
+        $this->assertTrue($file->save());
+        $record?->fileManager->attach($file);
+
+        return $file;
+    }
+
+    private function token(): mixed
+    {
+        return Yii::$app->cache->get(CommentPayloadCache::TOKEN_KEY_PREFIX . $this->content()->id);
+    }
+
+    /**
+     * The edit form deletes an attached file through the file API, without saving the comment
+     * (see {@see \humhub\modules\comment\Events::onFileChanged()})
+     */
+    public function testADeletedFileOfACommentInvalidatesTheContent()
+    {
+        $this->becomeUser('User2');
+        $comment = $this->createComment('With files');
+        $kept = $this->createFile('kept.png', $comment);
+        $doomed = $this->createFile('doomed.png', $comment);
+
+        $this->assertCount(2, CommentPayloadCache::comment($comment)['files']);
+        $this->assertCount(2, CommentPayloadCache::window($this->content())['results'][0]['files']);
+
+        $this->assertSame(1, $doomed->delete());
+
+        $this->assertSame([$kept->guid], array_column(CommentPayloadCache::comment($comment)['files'], 'guid'));
+        $this->assertSame(
+            [$kept->guid],
+            array_column(CommentPayloadCache::window($this->content())['results'][0]['files'], 'guid'),
+        );
+    }
+
+    public function testAChangedFileOfACommentInvalidatesTheContent()
+    {
+        $this->becomeUser('User2');
+        $comment = $this->createComment('With an image');
+        $file = $this->createFile('lake.png', $comment);
+
+        $this->assertNull(CommentPayloadCache::comment($comment)['files'][0]['altText']);
+
+        // The description is written to the metadata, without save()
+        File::findOne(['id' => $file->id])->setAltText('A calm lake');
+        $this->assertSame('A calm lake', CommentPayloadCache::comment($comment)['files'][0]['altText']);
+
+        $file = File::findOne(['id' => $file->id]);
+        $file->file_name = 'renamed.png';
+        $this->assertTrue($file->save());
+        $this->assertSame('renamed.png', CommentPayloadCache::comment($comment)['files'][0]['fileName']);
+    }
+
+    public function testAFileOfAnotherRecordDoesNotInvalidateTheContent()
+    {
+        $this->becomeUser('User2');
+        $comment = $this->createComment('Untouched');
+        $this->createFile('own.png', $comment);
+        // Of the commented post itself, and of no record
+        $ofPost = $this->createFile('post.png', Post::findOne(['id' => 11]));
+        $unattached = $this->createFile('unattached.png');
+
+        $content = $this->content();
+        $warm = CommentPayloadCache::window($content);
+        $token = $this->token();
+        $this->assertIsString($token);
+
+        $ofPost->setAltText('Of the post');
+        $ofPost->file_name = 'post-renamed.png';
+        $this->assertTrue($ofPost->save());
+        $this->assertSame(1, $ofPost->delete());
+        $unattached->setAltText('Of nothing');
+        $this->assertSame(1, $unattached->delete());
+
+        $this->assertSame($token, $this->token(), 'The cached payloads of the content are still valid');
         $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::window($content)));
         $this->assertSame(json_encode($warm), json_encode(CommentPayloadCache::window($content)));
     }

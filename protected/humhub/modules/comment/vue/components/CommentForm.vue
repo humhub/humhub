@@ -23,7 +23,7 @@
                         :loader="false"
                         class="btn btn-accent btn-comment-submit btn-sm btn-icon-only"
                         :aria-label="sendLabel"
-                        :waiting="uploadBusy ? uploadingText : null"
+                        :waiting="uploadBusy ? uploadingText : (deleting ? deletingText : null)"
                         @click="onSubmit"
                     ><i class="ti ti-send" aria-hidden="true"></i></SubmitButton>
                 </div>
@@ -37,6 +37,7 @@
             :handlers="fileHandlers"
             :title="attachLabel"
             :trigger-target="triggerTarget"
+            :remove-file="removeFile"
             @busy="uploadBusy = $event"
         />
     </HumHubForm>
@@ -100,23 +101,31 @@
  *
  * ## Attachments
  *
- * `UploadField` (see `docs/develop/ui-js-vuejs-forms.md`) owns the list of files attached
- * in the current editing session (`files`); their guids are submitted as `fileList` and the
- * list is cleared along with the editor. Its trigger is teleported into
- * `.richtext-create-buttons`, before the submit button, while progress and the file list
- * render below the editor. Drop and paste work on the whole comment box, as the legacy
- * widget's `dropZone`/`pasteZone` did — see `onZoneDrop()`.
+ * `UploadField` (see `docs/develop/ui-js-vuejs-forms.md`) owns the list of files (`files`);
+ * the guids of the files added are submitted as `fileList` and the list is cleared along
+ * with the editor. Its trigger is teleported into `.richtext-create-buttons`, before the
+ * submit button, while progress and the file list render below the editor. Drop and paste
+ * work on the whole comment box, as the legacy widget's `dropZone`/`pasteZone` did — see
+ * `onZoneDrop()`.
  *
- * Two behaviours worth stating explicitly, both matching the pre-Vue form:
- *  - In EDIT mode the field starts EMPTY and only newly added files are submitted.
- *    `Comment::afterSave()` ATTACHES `fileList` and never detaches, so a comment's
- *    existing attachments survive an edit untouched (and cannot be removed here —
- *    the legacy edit form could not either).
- *  - Removing an entry before submitting means it is never attached; the uploaded
- *    file stays behind unattached and the file module's own cron job cleans it up.
+ * In EDIT mode the field starts with the comment's attached files (`initialFiles`, which
+ * `CommentEntry` loads from the file API when editing starts: the files shown in the stream,
+ * not those its text embeds, which stay with the editor), as the legacy edit form listed
+ * them. Removing one of them deletes it at once (`DELETE file/<id>`, see `removeFile()`), as
+ * in the legacy edit form and the edit form of a post: Cancel does not bring it back. The
+ * form then calls `fileDeleted`, with which `CommentEntry` takes the file out of the comment
+ * it shows: a function prop and no event, as the form may be gone by then (Cancel while the
+ * request runs) and an unmounted component emits nothing. Whoever may edit the comment may
+ * delete its files (`File::canDelete()`); a file the server refuses to delete (`403`, e.g. a
+ * standalone file a module attached) keeps its row. The form is not sent while a file is
+ * being deleted, so the answer lists the files as they are: the send button waits as it does
+ * for uploads, and says so when it is activated.
+ *
+ * Removing a file added in this session means it is never attached; the uploaded file stays
+ * behind unattached and the file module's own cron job cleans it up.
  */
 import { announce, getConfig, i18n, log, url } from '@humhub/vue';
-import { createComment, extractFieldErrors, updateComment } from './commentApi.js';
+import { createComment, deleteFile, extractFieldErrors, updateComment } from './commentApi.js';
 
 // HumHubForm/RichTextField/SubmitButton/UploadField are NOT
 // imported here — they live at protected/humhub/vue/ (see docs/develop/ui-js-vuejs.md)
@@ -132,6 +141,10 @@ export default {
         editCommentId: { type: Number, default: null },
         // Edit mode only: the raw markdown to prefill the editor with once booted.
         initialMessage: { type: String, default: null },
+        // Edit mode only: the files attached beside the text (API file shapes) - see "Attachments"
+        initialFiles: { type: Array, default: () => [] },
+        // Edit mode only: called with an attached file the form has deleted - see "Attachments"
+        fileDeleted: { type: Function, default: null },
     },
     emits: ['created', 'updated'],
     data() {
@@ -142,9 +155,11 @@ export default {
             triggerTarget: null,
             // While the height-limited editor scrolls (see "Editor" above)
             scrollActive: false,
-            // Files attached in THIS editing session (API file shapes, owned by the
-            // UploadField below) - see the "Attachments" docblock section.
-            files: [],
+            // The listed files (API file shapes, owned by the UploadField below): the
+            // comment's attached files in edit mode, then those added - see "Attachments".
+            files: [...this.initialFiles],
+            // The attached files being deleted (edit mode), see removeFile()
+            deleting: 0,
             // True while the upload field has a request in flight, so the submit button
             // stays disabled until the guids it would submit actually exist.
             uploadBusy: false,
@@ -161,6 +176,10 @@ export default {
         // What the send button says while files upload (FileModule.base, which CommentSection preloads)
         uploadingText() {
             return i18n.t('FileModule.base', 'Files are still uploading.');
+        },
+        // What it says while an attached file is being deleted
+        deletingText() {
+            return i18n.t('FileModule.base', 'A file is still being deleted.');
         },
         // The legacy form's upload button label - again a ContentModule.base key
         // CommentSection preloads.
@@ -222,7 +241,8 @@ export default {
             }
 
             // One request at a time, and not before the files are uploaded (see the "Submit button" docblock section)
-            if (this.busy || this.uploadBusy) {
+            // or while an attached file is being deleted (see "Attachments")
+            if (this.busy || this.uploadBusy || this.deleting) {
                 return;
             }
 
@@ -232,9 +252,11 @@ export default {
             }
 
             const isEdit = this.editCommentId !== null;
+            const initialGuids = new Set(this.initialFiles.map((file) => file.guid));
             const payload = {
                 message: this.$refs.richtext.getValue(),
-                fileList: this.files.map((file) => file.guid),
+                // The files attached already stay attached
+                fileList: this.files.map((file) => file.guid).filter((guid) => !initialGuids.has(guid)),
             };
 
             this.busy = true;
@@ -273,6 +295,37 @@ export default {
                     log.error(response, true);
                 }
             });
+        },
+        /**
+         * The upload field's `removeFile`: an attached file the user removes is deleted at once (see
+         * "Attachments"), which is announced. A file added in this session only leaves the list.
+         *
+         * @returns {Promise|null} the deletion; rejected when the file is still there, so its row stays
+         */
+        removeFile(file) {
+            if (!this.initialFiles.some((attached) => attached.guid === file.guid)) {
+                return null;
+            }
+
+            this.deleting++;
+
+            return deleteFile(file.id)
+                .catch((response) => {
+                    // Gone already, e.g. deleted in another tab
+                    if (!response || response.status !== 404) {
+                        log.error(response, true);
+                        throw response;
+                    }
+                })
+                .then(() => {
+                    if (this.fileDeleted) {
+                        this.fileDeleted(file);
+                    }
+                    announce(i18n.t('base', 'The file has been deleted.'));
+                })
+                .finally(() => {
+                    this.deleting--;
+                });
         },
         /** Proxies to the richtext field so callers (reply toggle, section toggle) don't touch jQuery/legacy widgets. */
         focus() {
