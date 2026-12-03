@@ -334,7 +334,7 @@
   }
   const __vite_glob_0_0 = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["render", _sfc_render$1]]);
   const _sfc_main = {
-    name: "PeopleCardFriendshipAction",
+    name: "UserCardFriendshipAction",
     components: { FriendshipButton: __vite_glob_0_0 },
     // The whole context is spread onto the component; what it does not use must not become
     // attributes of the button.
@@ -373,11 +373,11 @@
       onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("friendship-change", $event))
     }, null, 8, ["user-id", "user-name", "initial", "button-class", "state-class", "toggler-class", "group-class", "pending-class", "check-icon-html", "plus-icon-html", "clock-icon-html", "hourglass-icon-html", "times-icon-html"])) : vue.createCommentVNode("v-if", true);
   }
-  const PeopleCardFriendshipAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
+  const UserCardFriendshipAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
   Object.entries(/* @__PURE__ */ Object.assign({ "./FriendshipButton.vue": __vite_glob_0_0 })).forEach(([path, component]) => {
     vue$1.register(path.slice("./".length, -".vue".length), component);
   });
-  vue$1.register("PeopleCardFriendshipAction", PeopleCardFriendshipAction);
-  vue$1.registerSlotComponent("user.card-actions", "PeopleCardFriendshipAction", { id: "friendship", sortOrder: 100 });
+  vue$1.register("UserCardFriendshipAction", UserCardFriendshipAction);
+  vue$1.registerSlotComponent("user.card-actions", "UserCardFriendshipAction", { id: "friendship", sortOrder: 100 });
 })(humhub.modules.vue, Vue);
 //# sourceMappingURL=humhub.friendship.vue.js.map

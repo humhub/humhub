@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
-import SpaceCard from '../../vue/components/SpaceCard.vue';
+import { flushPromises } from '@vue/test-utils';
+import { mountWithState } from '../../../../tests/js/support/cardStates.mjs';
+import SpaceCard from '../../vue/SpaceCard.vue';
 import HumHubForm from '../../../../vue/HumHubForm.vue';
 import TextareaField from '../../../../vue/TextareaField.vue';
 import ExtensionSlot from '../../../../vue/ExtensionSlot.vue';
+import EntityCard from '../../../../vue/EntityCard.vue';
 import SpaceCardFollowAction from '../../vue/components/SpaceCardFollowAction.vue';
 import SpaceCardMembershipAction from '../../vue/components/SpaceCardMembershipAction.vue';
 import UiModal from '../../../../vue/UiModal.vue';
+import * as spaceStates from '../../vue/components/spaceStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
 await import('../../../../resources/js/humhub/humhub.vue.js');
@@ -48,7 +51,7 @@ const spaceState = (overrides = {}) => ({
     ...overrides,
 });
 
-// `space\widgets\SpacesBrowser::$buttonClasses`
+// `space\Module::$cardButtonClasses`, in the `space.card` config
 const buttons = {
     buttonClass: 'btn btn-primary',
     pendingClass: 'btn btn-secondary',
@@ -60,9 +63,19 @@ const buttons = {
     placeholderClass: 'btn btn-secondary',
 };
 
-const mountCard = (props = {}) => mount(SpaceCard, {
-    props: { space: spaceItem(), buttons, icons: { check: '<i class="ti ti-check"></i>' }, ...props },
-    global: { components: { ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCardFollowAction, SpaceCardMembershipAction } },
+const components = { ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCardFollowAction, SpaceCardMembershipAction };
+
+/**
+ * Mounts a card whose store answers `state` (`null`: none, `undefined`: still loading);
+ * `icons` goes into the `space.card` config.
+ */
+const mountCard = ({ state, icons = { check: '<i class="ti ti-check"></i>' }, ...props } = {}, options = {}) => mountWithState(spaceStates, SpaceCard, {
+    props: { space: spaceItem(), ...props },
+    state,
+    config: { buttons, icons },
+    configKey: 'space.card',
+    global: { components: { ...components, ...(options.components || {}) } },
+    slots: options.slots,
     attachTo: document.body,
 });
 
@@ -78,8 +91,8 @@ describe('SpaceCard', () => {
         globalThis.humhubStubs.event._handlers.clear();
     });
 
-    it('renders cover, avatar, name, description and tags', () => {
-        const wrapper = mountCard({ state: spaceState() });
+    it('renders cover, avatar, name, description and tags', async () => {
+        const wrapper = await mountCard({ state: spaceState() });
 
         const title = wrapper.find('a.entity-card-title');
         expect(title.text()).toBe('Product Team');
@@ -95,8 +108,8 @@ describe('SpaceCard', () => {
         wrapper.unmount();
     });
 
-    it('uses the banner as cover and notes an archived space', () => {
-        const wrapper = mountCard({ space: spaceItem({ bannerUrl: '/banner.jpg', archived: true, description: null }), state: null });
+    it('uses the banner as cover and notes an archived space', async () => {
+        const wrapper = await mountCard({ space: spaceItem({ bannerUrl: '/banner.jpg', archived: true, description: null }), state: null });
 
         const cover = wrapper.find('.entity-card-cover');
         expect(cover.attributes('style')).toContain('background-image: url("/banner.jpg")');
@@ -105,8 +118,8 @@ describe('SpaceCard', () => {
         wrapper.unmount();
     });
 
-    it('shows a disabled placeholder while the state loads, nothing without a state', () => {
-        const loading = mountCard({ state: undefined });
+    it('shows a disabled placeholder while the state loads, nothing without a state', async () => {
+        const loading = await mountCard({ state: undefined });
         const placeholder = loading.find('.entity-card-footer .entity-card-placeholder');
         expect(placeholder.exists()).toBe(true);
         expect(placeholder.attributes('disabled')).toBeDefined();
@@ -114,14 +127,13 @@ describe('SpaceCard', () => {
         expect(loading.find('.entity-card-footer').text()).toBe('');
         loading.unmount();
 
-        const missing = mountCard({ state: null });
+        const missing = await mountCard({ state: null });
         expect(missing.find('.entity-card-footer').exists()).toBe(false);
         missing.unmount();
-        expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
     });
 
-    it('feeds the membership and follow button from the state without a request', () => {
-        const wrapper = mountCard({ state: spaceState() });
+    it('feeds the membership and follow button from the state without a request of their own', async () => {
+        const wrapper = await mountCard({ state: spaceState() });
 
         const footer = wrapper.find('.entity-card-footer');
         const join = footer.find('a.entity-card-action');
@@ -130,12 +142,13 @@ describe('SpaceCard', () => {
         const follow = footer.find('button.entity-card-action');
         expect(follow.text()).toBe('Follow');
         expect(follow.classes()).toEqual(expect.arrayContaining(['btn', 'btn-accent']));
-        expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
+        // The card's state request only
+        expect(globalThis.humhubStubs.client.get).toHaveBeenCalledTimes(1);
         wrapper.unmount();
     });
 
-    it('shows the member state and hides the follow button for a member', () => {
-        const wrapper = mountCard({
+    it('shows the member state and hides the follow button for a member', async () => {
+        const wrapper = await mountCard({
             state: spaceState({ isMember: true, canFollow: false, membership: { state: 'member', canLeave: true } }),
         });
 
@@ -148,7 +161,7 @@ describe('SpaceCard', () => {
 
     describe('stat pill', () => {
         it('shows followers and members, both opening their lists', async () => {
-            const wrapper = mountCard({ state: spaceState() });
+            const wrapper = await mountCard({ state: spaceState() });
 
             const followers = stat(wrapper, 'followers');
             const members = stat(wrapper, 'members');
@@ -169,8 +182,8 @@ describe('SpaceCard', () => {
             wrapper.unmount();
         });
 
-        it('shows the counts, but opens nothing, while the state loads', () => {
-            const wrapper = mountCard({ state: undefined });
+        it('shows the counts, but opens nothing, while the state loads', async () => {
+            const wrapper = await mountCard({ state: undefined });
 
             expect(stat(wrapper, 'followers').element.tagName).toBe('SPAN');
             expect(stat(wrapper, 'followers').find('.visually-hidden').text()).toBe('3 Followers');
@@ -178,16 +191,16 @@ describe('SpaceCard', () => {
             wrapper.unmount();
         });
 
-        it('offers the member list only with canViewMembers', () => {
-            const wrapper = mountCard({ state: spaceState({ canViewMembers: false }) });
+        it('offers the member list only with canViewMembers', async () => {
+            const wrapper = await mountCard({ state: spaceState({ canViewMembers: false }) });
 
             expect(stat(wrapper, 'members').element.tagName).toBe('SPAN');
             expect(stat(wrapper, 'followers').element.tagName).toBe('BUTTON');
             wrapper.unmount();
         });
 
-        it('leaves out a count the space does not show', () => {
-            const noFollowers = mountCard({
+        it('leaves out a count the space does not show', async () => {
+            const noFollowers = await mountCard({
                 space: spaceItem({ followerCount: null }),
                 state: spaceState({ followerCount: null, canViewFollowers: false }),
             });
@@ -195,7 +208,7 @@ describe('SpaceCard', () => {
             expect(stat(noFollowers, 'members').exists()).toBe(true);
             noFollowers.unmount();
 
-            const neither = mountCard({
+            const neither = await mountCard({
                 space: spaceItem({ followerCount: null, memberCount: null }),
                 state: spaceState({ followerCount: null, memberCount: null, canViewFollowers: false }),
             });
@@ -203,8 +216,8 @@ describe('SpaceCard', () => {
             neither.unmount();
         });
 
-        it('takes the counts of a loaded state over the item', () => {
-            const wrapper = mountCard({ state: spaceState({ followerCount: 9, memberCount: 8 }) });
+        it('takes the counts of a loaded state over the item', async () => {
+            const wrapper = await mountCard({ state: spaceState({ followerCount: 9, memberCount: 8 }) });
 
             expect(stat(wrapper, 'followers').text()).toBe('9');
             expect(stat(wrapper, 'members').text()).toBe('8');
@@ -212,18 +225,20 @@ describe('SpaceCard', () => {
         });
     });
 
-    it('emits filter-tag for a tag', async () => {
-        const wrapper = mountCard({ state: null });
+    it('calls the host\'s filter-tag listener for a tag', async () => {
+        // A host listening to `filter-tag` gets filter buttons (else the tags are links)
+        const onFilterTag = vi.fn();
+        const wrapper = await mountCard({ state: null, onFilterTag });
 
         const tag = wrapper.findAll('.entity-card-tag')[1];
         expect(tag.attributes('aria-label')).toBe('Filter by Team');
         await tag.trigger('click');
-        expect(wrapper.emitted('filter-tag')).toEqual([['Team']]);
+        expect(onFilterTag).toHaveBeenCalledWith('Team');
         wrapper.unmount();
     });
 
     it('emits the follow button change', async () => {
-        const wrapper = mountCard({ state: spaceState() });
+        const wrapper = await mountCard({ state: spaceState() });
 
         await wrapper.find('.entity-card-footer button.entity-card-action').trigger('click');
         await flushPromises();
@@ -244,11 +259,13 @@ describe('SpaceCard', () => {
         // Registered components resolve through the island app's registry, as in production
         // (where the core set, `ExtensionSlot` included, is registered by CoreVueAsset).
         vueModule.register('ExtensionSlot', ExtensionSlot);
+        vueModule.register('EntityCard', EntityCard);
         vueModule.register('TestSpaceCardSubtitleHost', {
             render() {
-                return Vue.h(SpaceCard, { space: spaceItem(), state: null });
+                return Vue.h(SpaceCard, { space: spaceItem() });
             },
         });
+        await mountWithState(spaceStates, { render: () => null }, { state: null, config: { buttons }, configKey: 'space.card' });
         const el = document.createElement('test-space-card-subtitle-host');
         document.body.appendChild(el);
         await vueModule.mountElement(el);
@@ -268,11 +285,7 @@ describe('SpaceCard', () => {
         };
         vueModule.register('TestSpaceShareAction', TestSpaceShareAction);
 
-        const mountWithActions = (props = {}) => mount(SpaceCard, {
-            props: { space: spaceItem(), buttons, state: spaceState(), ...props },
-            global: { components: { ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCardFollowAction, SpaceCardMembershipAction, TestSpaceShareAction } },
-            attachTo: document.body,
-        });
+        const mountWithActions = (props = {}) => mountCard({ state: spaceState(), ...props }, { components: { TestSpaceShareAction } });
         const actionTexts = (wrapper) => wrapper.findAll('.entity-card-footer .entity-card-action').map((action) => action.text());
 
         // Removals are permanent, so every test starts from the production registrations.
@@ -284,19 +297,19 @@ describe('SpaceCard', () => {
         beforeEach(restoreRegistrations);
         afterEach(restoreRegistrations);
 
-        it('are the core\'s own entries membership and follow, in that order', () => {
+        it('are the core\'s own entries membership and follow, in that order', async () => {
             expect(vueModule.getSlotComponents('space.card-actions')).toEqual([
                 { id: 'membership', component: 'SpaceCardMembershipAction', sortOrder: 100 },
                 { id: 'follow', component: 'SpaceCardFollowAction', sortOrder: 200 },
             ]);
 
-            const wrapper = mountWithActions();
+            const wrapper = await mountWithActions();
             expect(actionTexts(wrapper)).toEqual(['Join', 'Follow']);
             wrapper.unmount();
         });
 
         it('renders a module\'s action with the card\'s follower count', async () => {
-            const wrapper = mountWithActions({ state: spaceState({ followerCount: 9 }) });
+            const wrapper = await mountWithActions({ state: spaceState({ followerCount: 9 }) });
 
             vueModule.registerSlotComponent('space.card-actions', 'TestSpaceShareAction', { id: 'share', sortOrder: 300 });
             await flushPromises();
@@ -305,7 +318,7 @@ describe('SpaceCard', () => {
         });
 
         it('drops a removed core action and renders a replacement in its place', async () => {
-            const wrapper = mountWithActions();
+            const wrapper = await mountWithActions();
 
             vueModule.removeSlotComponent('space.card-actions', 'follow');
             await flushPromises();
@@ -315,6 +328,32 @@ describe('SpaceCard', () => {
             await flushPromises();
             expect(actionTexts(wrapper)).toEqual(['Share 5 3']);
             wrapper.unmount();
+        });
+    });
+
+    describe('host actions (slot actions)', () => {
+        const hostSlot = '<template #actions="{ space, state }"><button type="button" class="btn btn-light entity-card-action entity-card-action-icon host-menu">{{ space.name }} {{ state ? state.membership.state : \'none\' }}</button></template>';
+        const mountWithHost = (props = {}) => mountCard({ icons: {}, ...props }, { slots: { actions: hostSlot } });
+
+        it('come after the extension slot\'s actions, with the item and the state', async () => {
+            const wrapper = await mountWithHost({ state: spaceState() });
+            const actions = wrapper.findAll('.entity-card-footer > *');
+
+            expect(actions.at(-1).classes()).toContain('host-menu');
+            expect(actions.length).toBeGreaterThan(1);
+            expect(wrapper.find('.host-menu').text()).toBe('Product Team none');
+            wrapper.unmount();
+        });
+
+        it('give a card without a state a footer, and wait for a loading state', async () => {
+            const missing = await mountWithHost({ state: null });
+            expect(missing.findAll('.entity-card-footer > *').map((action) => action.classes().includes('host-menu'))).toEqual([true]);
+            missing.unmount();
+
+            const loading = await mountWithHost({ state: undefined });
+            expect(loading.find('.entity-card-footer .entity-card-placeholder').exists()).toBe(true);
+            expect(loading.find('.host-menu').exists()).toBe(false);
+            loading.unmount();
         });
     });
 });

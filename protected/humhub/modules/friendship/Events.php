@@ -8,7 +8,10 @@
 
 namespace humhub\modules\friendship;
 
+use humhub\components\EntityCardAssets;
+use humhub\events\EntityCardAssetsEvent;
 use humhub\helpers\ControllerHelper;
+use humhub\modules\friendship\assets\FriendshipVueAsset;
 use humhub\widgets\menu\MenuLink;
 use humhub\modules\user\widgets\AccountMenu;
 use Yii;
@@ -43,4 +46,17 @@ class Events extends BaseObject
         }
     }
 
+    /**
+     * User cards (`UserCard`) on the page: the friendship action of their `user.card-actions` slot (the
+     * entry `friendship`, `UserCardFriendshipAction`) is in the module's bundle — registered
+     * also while the friendship system is off, when the action renders nothing.
+     *
+     * @since 1.20
+     */
+    public static function onEntityCardAssetsRegister(EntityCardAssetsEvent $event): void
+    {
+        if ($event->is(EntityCardAssets::TYPE_USER)) {
+            FriendshipVueAsset::register($event->view);
+        }
+    }
 }

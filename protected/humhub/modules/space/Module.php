@@ -10,6 +10,7 @@ namespace humhub\modules\space;
 
 use humhub\modules\admin\models\forms\SpaceSettingsForm;
 use humhub\modules\user\models\User;
+use humhub\widgets\Icon;
 use Yii;
 
 /**
@@ -41,6 +42,34 @@ class Module extends \humhub\components\Module
      * @since 1.2
      */
     public $disableFollow = false;
+
+    /**
+     * The default classes of {@see self::$cardButtonClasses}.
+     */
+    private const DEFAULT_CARD_BUTTON_CLASSES = [
+        'buttonClass' => 'btn btn-primary',
+        'pendingClass' => 'btn btn-light',
+        'memberClass' => 'btn btn-light',
+        'togglerClass' => 'btn btn-primary',
+        'groupClass' => 'btn-group',
+        'followClass' => 'btn btn-accent',
+        'followingClass' => 'btn btn-light',
+        'placeholderClass' => 'btn btn-light',
+    ];
+
+    /**
+     * @var array the classes of the buttons of every space card (`SpaceCard.vue`, the spaces
+     * directory's included) — the `MembershipButton` (`buttonClass`, `pendingClass`,
+     * `memberClass`, `togglerClass`, `groupClass`), the `FollowButton` (`followClass`,
+     * `followingClass`) and the disabled placeholder shown while the viewer's state loads
+     * (`placeholderClass`): the design system's space card — Join primary, Follow accent, the
+     * states (Member, Pending, Following) light (the defaults). A theme or a module may change any
+     * of them in the module configuration — the keys given replace the defaults, the others stay,
+     * e.g. `'modules' => ['space' => ['cardButtonClasses' => ['followClass' => 'btn btn-light']]]`.
+     * See {@see self::getCardConfig()}.
+     * @since 1.20
+     */
+    public array $cardButtonClasses = [];
 
     /**
      * @var bool defines if a space members can add anyone the the space without invitation
@@ -132,6 +161,26 @@ class Module extends \humhub\components\Module
     public function getName()
     {
         return Yii::t('SpaceModule.base', 'Space');
+    }
+
+    /**
+     * The `space.card` config of a page with space cards, registered by
+     * {@see \humhub\components\EntityCardAssets::register()}: the button classes
+     * ({@see self::$cardButtonClasses}) and the rendered icons.
+     *
+     * @return array{buttons: array, icons: array}
+     * @since 1.20
+     */
+    public function getCardConfig(): array
+    {
+        return [
+            'buttons' => array_merge(self::DEFAULT_CARD_BUTTON_CLASSES, $this->cardButtonClasses),
+            'icons' => [
+                'check' => Icon::get('check')->asString(),
+                'clock' => Icon::get('clock')->asString(),
+                'user' => Icon::get('user')->asString(),
+            ],
+        ];
     }
 
     /**

@@ -13,6 +13,7 @@ use humhub\modules\space\models\Space;
 use humhub\modules\user\components\PeopleDetailsTemplate;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\permissions\CanMention;
+use humhub\widgets\Icon;
 use Yii;
 
 /**
@@ -104,6 +105,36 @@ class Module extends \humhub\components\Module
      * @since 1.2
      */
     public $disableFollow = false;
+
+    /**
+     * The default classes of {@see self::$cardButtonClasses}.
+     */
+    private const DEFAULT_CARD_BUTTON_CLASSES = [
+        'friendClass' => 'btn btn-primary',
+        'friendStateClass' => 'btn btn-light',
+        'friendPendingClass' => 'btn btn-ghost',
+        'friendTogglerClass' => 'btn btn-light',
+        'friendGroupClass' => 'btn-group',
+        'followClass' => 'btn btn-accent',
+        'followingClass' => 'btn btn-light',
+        'placeholderClass' => 'btn btn-light',
+    ];
+
+    /**
+     * @var array the classes of the buttons of every user card (`UserCard.vue`, the People
+     * directory's included) — the `FriendshipButton` (`friendClass` of "add friend",
+     * `friendStateClass` of the states that follow — received request, friends —,
+     * `friendPendingClass` of the sent request, `friendTogglerClass` and `friendGroupClass` of the
+     * received request's dropdown), the `UserFollowButton` (`followClass`, `followingClass`) and
+     * the disabled placeholder shown while the viewer's state loads (`placeholderClass`): the
+     * design system's user card — Add friend primary, Follow accent, Pending ghost, the other
+     * states light (the defaults). A theme or a module may change any of them in the module
+     * configuration — the keys given replace the defaults, the others stay, e.g.
+     * `'modules' => ['user' => ['cardButtonClasses' => ['followClass' => 'btn btn-primary']]]`; a
+     * module adding a card action may add a class of its own. See {@see self::getCardConfig()}.
+     * @since 1.20
+     */
+    public array $cardButtonClasses = [];
 
     /**
      * @var bool defines mark user e-mail field as required
@@ -280,6 +311,31 @@ class Module extends \humhub\components\Module
     public function getName()
     {
         return Yii::t('UserModule.base', 'User');
+    }
+
+    /**
+     * The `user.card` config of a page with user cards, registered by
+     * {@see \humhub\components\EntityCardAssets::register()}: the button classes
+     * ({@see self::$cardButtonClasses}), the rendered icons, and which of following and friendship
+     * the platform offers.
+     *
+     * @return array{buttons: array, icons: array, followEnabled: bool, friendshipEnabled: bool}
+     * @since 1.20
+     */
+    public function getCardConfig(): array
+    {
+        return [
+            'buttons' => array_merge(self::DEFAULT_CARD_BUTTON_CLASSES, $this->cardButtonClasses),
+            'icons' => [
+                'check' => Icon::get('check')->asString(),
+                'plus' => Icon::get('plus')->asString(),
+                'clock' => Icon::get('clock')->asString(),
+                'hourglass' => Icon::get('hourglass')->asString(),
+                'times' => Icon::get('x')->asString(),
+            ],
+            'followEnabled' => !$this->disableFollow,
+            'friendshipEnabled' => Yii::$app->getModule('friendship')->isFriendshipEnabled(),
+        ];
     }
 
     /**

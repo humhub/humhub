@@ -1,7 +1,7 @@
 # Entity Browser
 
 > Found in the design: People, Spaces, Marketplace
-> · Core: `EntityBrowser.vue`, `EntityGrid.vue`, `CardSkeleton.vue` (since 1.20). Used by People,
+> · Core: `EntityBrowser.vue`, `EntityGrid.vue`, `EntityCardSkeleton.vue` (since 1.20). Used by People,
 > Spaces and Marketplace.
 > · Technology: **Vue** (exists)
 
@@ -102,7 +102,9 @@ Further details:
   - `user/vue/PeopleBrowser.vue` (`user\widgets\PeopleBrowser`)
   - `space/vue/SpacesBrowser.vue` (`space\widgets\SpacesBrowser`)
   - `marketplace/vue/MarketplaceBrowser.vue`, the reference consumer
-- **Per-viewer states:** the `itemStates` prop is `(ids) => Promise<{ [id]: state }>`.
+- **Per-viewer states:** the `itemStates` prop is `(ids) => Promise<{ [id]: state }>`. The user
+  and space cards do not need it: they load their states from the page's store themselves (see
+  [Entity Card](entity-card.md)).
 - **The card:** passed through the `card` slot.
 - **Instance API:** `reload()`, `replaceItem()` and `replaceState()` for updates in place.
 

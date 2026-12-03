@@ -20,7 +20,7 @@
                         :class="cardClass"
                         :style="{ '--card-stagger-index': n - 1 }"
                     >
-                        <slot name="skeleton" :index="n - 1"><CardSkeleton /></slot>
+                        <slot name="skeleton" :index="n - 1"><EntityCardSkeleton /></slot>
                     </div>
                 </template>
                 <div v-else-if="error" class="entity-grid-message entity-grid-message-error">
@@ -47,7 +47,7 @@
 
 <script>
 import { i18n } from '@humhub/vue';
-import CardSkeleton from './CardSkeleton.vue';
+import EntityCardSkeleton from './EntityCardSkeleton.vue';
 
 /**
  * The card grid of an entity browser page (`EntityBrowser`): a CSS grid of cells at least 264px
@@ -65,8 +65,8 @@ import CardSkeleton from './CardSkeleton.vue';
  * - `empty` slot: replaces the "No results found!" text.
  * - `skeleton` slot, `{ index }`: the placeholder of one skeleton cell (`index` from 0 to
  *   `skeletonCount` - 1, which is also its `--card-stagger-index`) — a directory whose cards look
- *   unlike the default `CardSkeleton` (image, two lines, action footer) passes its own.
- * - States: skeletons (the `skeleton` slot, default `CardSkeleton`) while the first page loads; while a later request loads
+ *   unlike the default `EntityCardSkeleton` (image, two lines, action footer) passes its own.
+ * - States: skeletons (the `skeleton` slot, default `EntityCardSkeleton`) while the first page loads; while a later request loads
  *   the cards stay and the grid is dimmed (`.is-loading`) — not while `loadingMore` (a further
  *   page is appended, the cards stay valid; the spinner below the grid shows it); an error without cards replaces the
  *   grid (`.entity-grid-message-error`), an error while paging sits below it
@@ -84,7 +84,7 @@ import CardSkeleton from './CardSkeleton.vue';
  */
 export default {
     name: 'EntityGrid',
-    components: { CardSkeleton },
+    components: { EntityCardSkeleton },
     props: {
         items: { type: Array, required: true },
         itemKey: { type: String, default: 'id' },
