@@ -19,7 +19,6 @@ use humhub\modules\content\widgets\richtext\converter\RichTextToHtmlConverter;
 use humhub\modules\content\widgets\richtext\converter\RichTextToMarkdownConverter;
 use humhub\modules\content\widgets\richtext\converter\RichTextToPlainTextConverter;
 use humhub\modules\content\widgets\richtext\converter\RichTextToShortTextConverter;
-use Yii;
 use yii\helpers\FileHelper;
 use yii\symfonymailer\Message;
 
@@ -103,29 +102,4 @@ class HumHubHelper extends Module
         $message = $this->getYiiModule()->grabLastSentEmail();
         $this->assertEquals($subject, $message->getSubject());
     }*/
-
-    /**
-     * @deprecated since 1.20, use {@see SuiteModules}: a suite now runs with exactly the modules its
-     * configuration lists. This step uninstalls every module (`Module::disable()` runs the uninstall
-     * migrations) before enabling the ones of this helper's `modules` option.
-     */
-    public function initModules()
-    {
-        $modules = array_map(fn(Module $module) => $module->id, Yii::$app->moduleManager->getModules());
-
-        foreach ($modules as $moduleId) {
-            Yii::$app->moduleManager->getModule($moduleId)?->disable();
-        }
-
-        if (!empty($this->config['modules'])) {
-            foreach ($this->config['modules'] as $moduleId) {
-                $module = Yii::$app->moduleManager->getModule($moduleId);
-                if ($module != null) {
-                    $module->enable();
-                } else {
-                    //TODO: throw error ? skip ?...
-                }
-            }
-        }
-    }
 }

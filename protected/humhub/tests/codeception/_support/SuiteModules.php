@@ -44,26 +44,48 @@ class SuiteModules
     /**
      * Enables the given modules and disables every other enabled non-core module.
      *
+     * Runs before every test, so a module that is already enabled is left as it is: enabling it again
+     * would register it again and attach the event handlers of its config.php a second time.
+     *
      * @param string[] $moduleIds
      */
     public static function enableOnly(array $moduleIds): void
     {
-        static::disableOthers($moduleIds);
+        $enabledIds = ModuleEnabled::find()->select('module_id')->column();
+
+        static::disable(array_diff($enabledIds, $moduleIds));
 
         foreach ($moduleIds as $moduleId) {
-            Yii::$app->moduleManager->getModule($moduleId)->enable();
+            if (Yii::$app->moduleManager->isCoreModule($moduleId)) {
+                // Always registered, without a record.
+                continue;
+            }
+
+            if (!Yii::$app->hasModule($moduleId)) {
+                // Not registered in the running application: record, registration with its event handlers, migrations.
+                Yii::$app->moduleManager->getModule($moduleId)->enable();
+            } elseif (!in_array($moduleId, $enabledIds, true)) {
+                // Registered, with its event handlers, but its record is gone
+                // (e.g. a fixture emptied `module_enabled` after the boot).
+                (new ModuleEnabled([
+                    'module_id' => $moduleId,
+                    'version' => Yii::$app->getModule($moduleId)->version,
+                ]))->save();
+                Yii::$app->moduleManager->markAsEnabled($moduleId);
+            }
         }
     }
 
     /**
-     * Disables every enabled non-core module which is not in the given list.
+     * Disables the given modules, except core modules.
+     *
+     * @param string[] $moduleIds
      */
-    protected static function disableOthers(array $moduleIds): void
+    protected static function disable(array $moduleIds): void
     {
         $moduleManager = Yii::$app->moduleManager;
-        $enabledIds = ModuleEnabled::find()->select('module_id')->column();
 
-        foreach (array_diff($enabledIds, $moduleIds) as $moduleId) {
+        foreach ($moduleIds as $moduleId) {
             if (!$moduleManager->hasModule($moduleId)) {
                 // Not available in this installation: only drop the record.
                 ModuleEnabled::findOne(['module_id' => $moduleId])?->delete();

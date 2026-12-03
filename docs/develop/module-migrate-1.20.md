@@ -3393,5 +3393,5 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   Before each test (an acceptance suite: before the suite) every enabled non-core module that is not under `modules`
   is disabled, and functional suites now enable the listed modules too. A suite that relied on a module being left
   enabled by another suite, or by an earlier run on the same database, lists it now, the module under test included
-  (e.g. a theme module whose `modules` is empty or missing). The step `HumHubHelper::initModules()`
-  (`$I->initModules()`, which uninstalls every module) is deprecated; the suite's `modules` list replaces it.
+  (e.g. a theme module whose `modules` is empty or missing). Removed: the step `HumHubHelper::initModules()`
+  (`$I->initModules()`); the suite's `modules` list replaces it.
