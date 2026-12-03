@@ -8,6 +8,7 @@ import ExtensionSlot from '../../../../vue/ExtensionSlot.vue';
 import SpaceCardFollowAction from '../../vue/components/SpaceCardFollowAction.vue';
 import SpaceCardMembershipAction from '../../vue/components/SpaceCardMembershipAction.vue';
 import UiModal from '../../../../vue/UiModal.vue';
+import * as spaceStates from '../../vue/components/spaceStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
 await import('../../../../resources/js/humhub/humhub.vue.js');
@@ -56,6 +57,7 @@ const spaceState = (overrides = {}) => ({
 
 const envelope = (results) => ({ results, total: results.length, page: 1, pageSize: 24, pages: 1 });
 const params = (url) => new URL(url, 'http://localhost').searchParams;
+const cardConfig = () => globalThis.humhub.config.module('space.card');
 const listCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => url.startsWith('/api/v2/space?'));
 const stateCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => url.startsWith('/api/v2/space/states'));
 
@@ -75,6 +77,9 @@ describe('SpacesBrowser', () => {
         window.history.replaceState(null, '', '/spaces');
         globalThis.humhub.modules.url.config.template = '/index.php?r=__route__';
         globalThis.humhubStubs.event._handlers.clear();
+        spaceStates.reset();
+        // `space\Module::getCardConfig()`
+        Object.assign(cardConfig(), { icons: {} });
         globalThis.humhubStubs.modal.global.load = vi.fn(() => Promise.resolve());
         spaces = [spaceItem(1), spaceItem(2)];
         states = { 1: spaceState(), 2: spaceState({ isMember: true, canFollow: false, membership: { state: 'member', canLeave: true } }) };
@@ -88,11 +93,12 @@ describe('SpacesBrowser', () => {
         vi.useRealTimers();
         wrapper?.unmount();
         wrapper = null;
+        Object.keys(cardConfig()).forEach((key) => delete cardConfig()[key]);
     });
 
     const mountIt = async () => {
         wrapper = mount(SpacesBrowser, {
-            props: { filters, actions, buttons: { followClass: 'btn btn-secondary btn-sm' } },
+            props: { filters, actions },
             global: { components: { EntityBrowser, ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCardFollowAction, SpaceCardMembershipAction } },
             attachTo: document.body,
         });
@@ -110,7 +116,7 @@ describe('SpacesBrowser', () => {
         expect(wrapper.find('.filter-bar-body').exists()).toBe(true);
     });
 
-    it('lists the directory spaces and loads their states once per page', async () => {
+    it('lists the directory spaces, whose cards load their states in one request per page', async () => {
         await mountIt();
 
         expect(listCalls()).toHaveLength(1);

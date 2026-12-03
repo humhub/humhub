@@ -29,7 +29,7 @@ class PeopleBrowserPageCest
         $I->seeElement('people-browser');
         $I->seeElement('people-browser .page-header');
         $I->see('People', 'people-browser .page-header-title');
-        $I->seeElement('people-browser .people-card-skeleton');
+        $I->seeElement('people-browser .user-card-skeleton');
         $I->dontSeeElement('.card-panel');
         $I->dontSeeElement('.cards-end');
     }

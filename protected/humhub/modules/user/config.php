@@ -3,6 +3,7 @@
 use humhub\commands\CronController;
 use humhub\commands\IntegrityController;
 use humhub\components\gates\GateManager;
+use humhub\components\VueExtensions;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\user\components\User as UserComponent;
@@ -45,6 +46,7 @@ return [
         ['class' => IntegrityController::class, 'event' => IntegrityController::EVENT_ON_RUN, 'callback' => [Events::class, 'onIntegrityCheck']],
         ['class' => CronController::class, 'event' => CronController::EVENT_ON_HOURLY_RUN, 'callback' => [Events::class, 'onHourlyCron']],
         ['class' => TopMenu::class, 'event' => TopMenu::EVENT_INIT, 'callback' => [Events::class, 'onTopMenuInit']],
+        ['class' => VueExtensions::class, 'event' => VueExtensions::EVENT_REGISTER, 'callback' => [Events::class, 'onVueExtensionsRegister']],
         ['class' => GateManager::class, 'event' => GateManager::EVENT_INIT_GATES, 'callback' => [Events::class, 'onGateInit']],
         ['class' => UserComponent::class, 'event' => UserComponent::EVENT_AFTER_LOGIN, 'callback' => [Events::class, 'onUserAfterLogin']],
         ['class' => AuthController::class, 'event' => AuthController::EVENT_AFTER_LOGIN, 'callback' => [Events::class, 'onAuthAfterLogin']],

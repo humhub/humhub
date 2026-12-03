@@ -1,6 +1,7 @@
 <?php
 
 use humhub\components\View;
+use humhub\components\VueExtensions;
 use humhub\helpers\Html;
 use humhub\modules\comment\assets\CommentVueAsset;
 use humhub\modules\comment\Module;
@@ -30,6 +31,7 @@ $label = Icon::get('message-circle')->asString() . $labelText;
 <?php if ($mode == CommentLink::MODE_POPUP): ?>
     <?php // The popup's island (see `comment.showComments`) mounts on this page, not in a response ?>
     <?php CommentVueAsset::register($this) ?>
+    <?php VueExtensions::register($this, VueExtensions::COMMENT) ?>
     <?php // The same text as the other variants (without the counter when there are no comments); not updated by the script ?>
     <?= Html::a(
         Icon::get('message-circle')->asString() . Html::encode(CommentLink::getLabel($commentCount)),

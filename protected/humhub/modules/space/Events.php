@@ -9,7 +9,10 @@
 namespace humhub\modules\space;
 
 use humhub\components\Event;
+use humhub\components\VueExtensions;
+use humhub\events\VueExtensionsEvent;
 use humhub\helpers\ControllerHelper;
+use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\helpers\MembershipHelper;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
@@ -148,4 +151,19 @@ class Events extends BaseObject
         ]));
     }
 
+    /**
+     * Space cards on the page: the space module's bundle (`SpaceCard`, its actions) and the
+     * cards' `space.card` config ({@see Module::getCardConfig()}).
+     *
+     * @since 1.20
+     */
+    public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
+    {
+        if ($event->is(VueExtensions::SPACE_CARD)) {
+            /** @var Module $module */
+            $module = Yii::$app->getModule('space');
+            SpaceVueAsset::register($event->view);
+            $event->view->registerJsConfig('space.card', $module->getCardConfig());
+        }
+    }
 }
