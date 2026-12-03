@@ -91,8 +91,12 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
 | `.dropdown-menu-topbar` | A menu filled like the top bar it hangs from (the account menu): `--hh-topbar-bg`, the primary colour by default, a dark grey in the dark mode |
 | `.badge-count` | Count on a row ([Badges & Status](badges.md)) |
 
-- The trigger has no `.dropdown-toggle`, so Bootstrap draws no caret. Its `.show` state is the
+- The trigger has no `.dropdown-toggle`, so no caret is drawn. Its `.show` state is the
   pressed look.
+- **Caret:** a `.dropdown-toggle` (a button with a label, a split button's toggle) shows Tabler's
+  chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off): down, or up,
+  right, left in `.dropup`, `.dropend`, `.dropstart`. In a button it is as large as the button's
+  icon. The rich text editor's dropdowns and the stream's filter link show the same chevron.
 - **Look:** at least 17rem wide, rows inset with rounded corners, a light accent fill on hover
   and while pressed (red for `.dropdown-item-danger`), a short colour transition.
 - **One look everywhere:** the menu doesn't change with where it sits (panel, modal, tabs, page
@@ -101,7 +105,8 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
 - **Legacy markup:** a leading `<i>` in a row takes the icon column like `.dropdown-item-icon`,
   a plain `<a>` in `.dropdown-menu > li` gets the row style, and the ⋮ toggle of
   `.nav-pills.preferences` (wall entries, panels, comments) looks like the ghost icon button.
-- **File:** `_dropdown.scss`, behind `$prev-dropdown`; the legacy ⋮ toggle in `_nav.scss`.
+- **File:** `_dropdown.scss`, behind `$prev-dropdown` (the caret for every theme); the legacy ⋮
+  toggle in `_nav.scss`.
 - **Sass variables:** Bootstrap's `$dropdown-padding-x/y`, `$dropdown-item-padding-x/y`,
   `$dropdown-border-radius`, `$dropdown-box-shadow`, `$dropdown-link-hover-bg`,
   `$dropdown-divider-margin-y`, `$dropdown-min-width`, `$dropdown-link-active-bg`; plus

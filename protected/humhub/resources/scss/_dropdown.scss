@@ -84,3 +84,44 @@ $dropdown-item-transition: color .15s ease-in-out, background-color .15s ease-in
         --bs-dropdown-header-color: color-mix(in srgb, var(--hh-topbar-color) 70%, transparent);
     }
 }
+
+// The caret of a `.dropdown-toggle`: Tabler's chevron, as in the design system, pointing where the menu
+// opens. Bootstrap's triangle is off (`$enable-caret`, variables.scss), so it is drawn for every theme.
+.dropdown-toggle::after,
+.dropend .dropdown-toggle::after,
+.dropstart .dropdown-toggle::before {
+    display: inline-block;
+    margin-left: $caret-spacing;
+    content: "\ea5f"; // Tabler `chevron-down`
+    font-family: "tabler-icons";
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    vertical-align: -.125em; // As a `.ti` icon
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.dropdown-toggle:empty::after {
+    margin-left: 0;
+}
+
+.dropup .dropdown-toggle::after {
+    content: "\ea62"; // Tabler `chevron-up`
+}
+
+.dropend .dropdown-toggle::after {
+    content: "\ea61"; // Tabler `chevron-right`
+}
+
+.dropstart .dropdown-toggle {
+    &::after {
+        display: none;
+    }
+
+    &::before {
+        margin-right: $caret-spacing;
+        margin-left: 0;
+        content: "\ea60"; // Tabler `chevron-left`
+    }
+}

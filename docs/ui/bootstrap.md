@@ -170,8 +170,8 @@ filled from the Sass variables. Its rules only use these variables:
 ## Where HumHub differs from Bootstrap
 
 HumHub takes Bootstrap's defaults for type, spacing, control sizes and radii. `1rem` is the
-browser's font size, as the Bootstrap docs assume. These are all the size overrides
-(`variables.scss`); a new one needs a reason as good as these:
+browser's font size, as the Bootstrap docs assume. These are all the size overrides and the
+caret (`variables.scss`); a new one needs a reason as good as these:
 
 | Variable | HumHub | Bootstrap | Why |
 |---|---|---|---|
@@ -190,6 +190,7 @@ browser's font size, as the Bootstrap docs assume. These are all the size overri
 | `$tooltip-max-width` | `400px` | `200px` | Tooltips show cut-off text in full. |
 | `$form-check-padding-start` | `2em` | `1.5em` | Labels with several lines. |
 | `$form-range-thumb-bg`, `$form-range-track-bg` | `var(--hh-primary-fg)` (in the dark mode its high contrast value), `var(--hh-input-border-color)` | `$component-active-bg` (the compiled primary), `var(--bs-secondary-bg)` | The thumb shows a range's value, readable in the dark mode too (the primary was 1.7:1 there); the track as the border of a field, 3:1 (was 1.1:1; WCAG 1.4.11). |
+| `$enable-caret` | `false` | `true` | The caret of a `.dropdown-toggle` is Tabler's chevron as in the design system (`_dropdown.scss`, [Context Menu](context-menu.md)), not Bootstrap's triangle. |
 
 Own additions:
 
