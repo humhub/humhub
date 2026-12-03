@@ -92,14 +92,8 @@ $dropdown-item-transition: color .15s ease-in-out, background-color .15s ease-in
 .dropstart .dropdown-toggle::before {
     display: inline-block;
     margin-left: $caret-spacing;
-    content: "\ea5f"; // Tabler `chevron-down`
-    font-family: "tabler-icons";
-    font-style: normal;
-    font-weight: normal;
-    line-height: 1;
     vertical-align: -.125em; // As a `.ti` icon
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @include hh-chevron(down);
 }
 
 .dropdown-toggle:empty::after {
@@ -107,11 +101,11 @@ $dropdown-item-transition: color .15s ease-in-out, background-color .15s ease-in
 }
 
 .dropup .dropdown-toggle::after {
-    content: "\ea62"; // Tabler `chevron-up`
+    @include hh-chevron(up);
 }
 
 .dropend .dropdown-toggle::after {
-    content: "\ea61"; // Tabler `chevron-right`
+    @include hh-chevron(right);
 }
 
 .dropstart .dropdown-toggle {
@@ -122,6 +116,6 @@ $dropdown-item-transition: color .15s ease-in-out, background-color .15s ease-in
     &::before {
         margin-right: $caret-spacing;
         margin-left: 0;
-        content: "\ea60"; // Tabler `chevron-left`
+        @include hh-chevron(left);
     }
 }

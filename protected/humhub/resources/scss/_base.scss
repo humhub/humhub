@@ -184,10 +184,7 @@
             display: inline-block;
             margin-left: $caret-spacing;
             vertical-align: -.125em;
-            content: "\ea5f"; // Tabler `chevron-down`
-            font-family: "tabler-icons";
-            font-weight: normal;
-            line-height: 1;
+            @include hh-chevron(down);
         }
     }
 

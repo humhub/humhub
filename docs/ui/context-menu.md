@@ -54,6 +54,7 @@ is visible, and everything else is in the menu.
 ## Accessibility
 
 - Trigger: `aria-haspopup="menu"` and `aria-expanded`, with a label that includes the item's name.
+  The caret only decorates: its empty alternative text (`content: "…" / ""`) keeps it out of the name.
 - Menu: `role="menu"` with `menuitem` rows.
   - Arrow keys move between rows and Home/End jump.
   - Typing a letter jumps to the next row starting with it (proposal; Bootstrap doesn't do this).
@@ -96,7 +97,8 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
 - **Caret:** a `.dropdown-toggle` (a button with a label, a split button's toggle) shows Tabler's
   chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off): down, or up,
   right, left in `.dropup`, `.dropend`, `.dropstart`. In a button it is as large as the button's
-  icon. The rich text editor's dropdowns and the stream's filter link show the same chevron.
+  icon. The rich text editor's dropdowns and the stream's filter link show the same chevron. All are
+  drawn with `hh-chevron()` (`_mixins.scss`).
 - **Look:** at least 17rem wide, rows inset with rounded corners, a light accent fill on hover
   and while pressed (red for `.dropdown-item-danger`), a short colour transition.
 - **One look everywhere:** the menu doesn't change with where it sits (panel, modal, tabs, page

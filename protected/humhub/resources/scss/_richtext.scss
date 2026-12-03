@@ -126,11 +126,8 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
 
         // The caret: Tabler's chevron, as a dropdown's (`_dropdown.scss`)
         .ProseMirror-menu-dropdown:after {
-            content: "\ea5f"; // Tabler `chevron-down`
-            font-family: "tabler-icons";
+            @include hh-chevron(down);
             font-size: 1rem;
-            font-weight: normal;
-            line-height: 1;
             opacity: .6;
             position: absolute;
             right: 0;
@@ -168,11 +165,8 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
         }
 
         .ProseMirror-menu-submenu-label:after {
-            content: "\ea61"; // Tabler `chevron-right`
-            font-family: "tabler-icons";
+            @include hh-chevron(right);
             font-size: 1rem;
-            font-weight: normal;
-            line-height: 1;
             opacity: .6;
             position: absolute;
             right: $spacer * .25;
