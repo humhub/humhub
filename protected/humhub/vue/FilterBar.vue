@@ -103,7 +103,7 @@ export const TEXT_DEBOUNCE_MS = 300;
 
 const ANIMATION_MS = 300;
 
-const CORE_TYPES = ['text', 'select', 'picker', 'tags', 'checkbox'];
+const CORE_TYPES = ['text', 'select', 'picker', 'tags', 'checkbox', 'daterange'];
 
 let uid = 0;
 
@@ -163,7 +163,8 @@ const keySlug = (filter) => String(filter.key).replace(/[^A-Za-z0-9_-]+/g, '-').
  *   picker itself; with `custom` (single-choice) the typed text can be applied as the value too
  *   (`allowCustom`). `tags`
  *   toggle buttons; with `multiple` the option with the empty value is "All" and clears them.
- *   `checkbox` a check box. Any other type is rendered by the component registered for it
+ *   `checkbox` a check box. `daterange` two date fields, From and To (`FilterDateRange`), the
+ *   value one string `from..to` (ISO dates, an open end left empty); applied at once. Any other type is rendered by the component registered for it
  *   (`registerFilterType()`, see `FilterControl`); an unregistered type renders nothing (logged
  *   at debug level), its value is still URL-synced and emitted. `wide` makes an item take a
  *   full row.

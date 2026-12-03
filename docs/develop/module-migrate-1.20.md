@@ -389,6 +389,15 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - A link in rendered rich text, a `<p>`, a `.form-text` or an `.alert` is underlined, except the controls
     in `$hh-link-underline-exclude` (formerly `$hh-high-contrast-link-exclude`, which high contrast uses as
     well).
+- **New: date range filter.** `humhub\components\listing\filters\DateRangeFilter` filters a list
+  by a period, one parameter `from..to` (ISO dates of the viewer's days, an open end left empty:
+  `period=2026-01-01..`); on a `QueryListBuilder` it applies itself to a datetime `column`, else an
+  `apply` callback gets `['from' => ?string, 'to' => ?string]` (`DateRangeFilter::bounds($range,
+  $context)` gives it in the system time zone, the days taken in the time zone of the
+  `ListContext`'s user, the system's for a guest). Its definition is the new core `FilterBar` type `daterange` (two
+  date fields, From and To), so data tables and entity browsers show it like any other filter:
+  `new DateRangeFilter('period', column: 'email_log.created_at', definition: ['label' => …])`.
+
 - **Picker filters suggest before anything is typed.** `SpaceFilter`, `UserFilter` and
   `TopicFilter` take `suggest` (`fn(ListContext $context, int $limit): int[]`, the ids worth
   suggesting, the most relevant first; `HasSuggestions`). A list answers them through an endpoint

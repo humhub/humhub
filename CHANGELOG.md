@@ -10,6 +10,7 @@ HumHub Changelog
 - Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails
 - Fix #8832: A checkbox or radio row is 24px high, its label padded to it and the box or circle staying 20px; a switch's target is 24px high (WCAG 2.5.8)
 - Fix: The `label` option of a checkbox or radio field renders a `<label>` of it, no longer plain text
+- Enh #8834: Date range filter for lists (`DateRangeFilter`, filter bar type `daterange`)
 - Enh #8831: `Chooser::$label` and `Chooser::$icon` set the label and icon of the space menu button outside a space
 - Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
 - Enh #8824: The compiled theme variables are kept for the process, so enabling a module (e.g. before every API test) no longer compiles them again
