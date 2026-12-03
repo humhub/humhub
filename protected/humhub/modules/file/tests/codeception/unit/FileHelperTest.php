@@ -232,6 +232,8 @@ class FileHelperTest extends HumHubDbTestCase
             'thumbnailUrl' => '',
             'icon' => 'file-type-jpg',
             'downloadUrl' => 'http://localhost/index-test.php?r=file%2Ffile%2Fdownload&download=1&guid=' . $guid . '&hash_sha1=' . $hash,
+            'id' => null,
+            'altText' => null,
         ];
 
         static::assertEquals($expected, FileHelper::getFileInfos($file));
@@ -253,6 +255,8 @@ class FileHelperTest extends HumHubDbTestCase
             'thumbnailUrl' => '',
             'icon' => 'file-type-jpg',
             'downloadUrl' => 'http://localhost/index-test.php?r=file%2Ffile%2Fdownload&download=1&guid=' . $guid . '&hash_sha1=' . $hash,
+            'id' => null,
+            'altText' => null,
         ];
 
         static::assertEquals($expected, FileHelper::getFileInfos($file));
@@ -272,6 +276,8 @@ class FileHelperTest extends HumHubDbTestCase
             'thumbnailUrl' => 'http://localhost/index-test.php?r=file%2Ffile%2Fdownload&variant=preview-image&guid=' . $guid . '&hash_sha1=' . $hash,
             'icon' => 'file-type-jpg',
             'downloadUrl' => 'http://localhost/index-test.php?r=file%2Ffile%2Fdownload&download=1&guid=' . $guid . '&hash_sha1=' . $hash,
+            'id' => null,
+            'altText' => null,
         ];
 
         static::assertEquals($expected, FileHelper::getFileInfos($file));

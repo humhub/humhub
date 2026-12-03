@@ -60,7 +60,7 @@ settings (`user` module), so `getInherit()` falls back to them:
 | Keep messages open | `a11y.messages` | `off`, `on` | `off` |
 | Show subtitles automatically | `a11y.subtitles` | `off`, `on` | `off` |
 
-Below them, a setting of the richtext editor rather than a default of a user option:
+Below them, a setting of the richtext editor and the attachments rather than a default of a user option:
 
 | Setting | Key (`content` module) | Values | Default |
 |---|---|---|---|
@@ -69,7 +69,9 @@ Below them, a setting of the richtext editor rather than a default of a user opt
 Whether the editor asks to describe an uploaded image (`ImageAltTextModal`, see
 [internals-richtext-editor.md](internals-richtext-editor.md)): `required` inserts the image only
 with a description, `off` never asks. `Module::getImageAltTextMode()` of the content module reads
-it; `CoreJsConfig` hands it to the editor as its `image.altText` option.
+it; `CoreJsConfig` hands it to the editor as its `image.altText` option, and to the file rows of a
+form as `file.upload.altText`: an attached image offers "ALT", and with `required` a post or comment
+is only sent once its images are described ([file-upload.md](../ui/file-upload.md)).
 
 ### Settings → General
 

@@ -269,6 +269,30 @@ describe('Comment mutations + live updates', () => {
             wrapper.unmount();
         });
 
+        // With the image descriptions required, an image without one stops the comment (WCAG 1.1.1)
+        it('sends nothing while an attached image has no description it requires', async () => {
+            const initial = { results: [makeComment({ id: 1 })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 };
+            globalThis.humhubStubs.client.post = vi.fn(() => new Promise(() => {}));
+            globalThis.humhub.config.module('file').upload = { altText: 'required' };
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: { contentId: 42, initial, canComment: true },
+            });
+            const image = { id: 7, guid: 'img1', fileName: 'bicycle.png', mimeType: 'image/png', size: 10, url: '/f/img1' };
+            wrapper.findComponent(CommentForm).vm.files = [image];
+            await flushPromises();
+
+            wrapper.find('.btn-comment-submit').element.click();
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+            expect(wrapper.find('.file-list-alt-error').text()).toContain('bicycle.png');
+            expect(document.activeElement).toBe(wrapper.find('button.file-row-alt').element);
+
+            delete globalThis.humhub.config.module('file').upload;
+            wrapper.unmount();
+        });
+
         // The ONE retained synthetic-submit test: the native 'submit'
         // listener (see CommentForm's mounted()) stays wired for a
         // programmatic/synthetic submit() call (e.g. autofill, a browser

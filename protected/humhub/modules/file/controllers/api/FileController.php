@@ -15,7 +15,9 @@ use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileHistory;
 use humhub\modules\file\models\FileUpload;
 use humhub\modules\file\serializers\FileSerializer;
+use LengthException;
 use Yii;
+use yii\base\DynamicModel;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\ForbiddenHttpException;
@@ -23,8 +25,8 @@ use yii\web\NotFoundHttpException;
 use yii\web\UploadedFile;
 
 /**
- * The file API (see `docs/develop/concept-api.md`): uploads files, deletes them again and
- * lists the versions and the variants of one (see {@see FileVariants}).
+ * The file API (see `docs/develop/concept-api.md`): uploads files, describes an image (`PATCH`, its alternative
+ * text), deletes files again and lists the versions and the variants of one (see {@see FileVariants}).
  *
  * This is what the Vue `UploadField` posts to (see `docs/develop/ui-js-vuejs-forms.md`), and
  * the API counterpart of the legacy {@see \humhub\modules\file\actions\UploadAction} the
@@ -91,6 +93,7 @@ class FileController extends BaseController
                 'actions' => [
                     'create' => ['POST'],
                     'delete' => ['DELETE'],
+                    'update' => ['PATCH'],
                     'versions' => ['GET', 'HEAD'],
                     'variants' => ['GET', 'HEAD'],
                 ],
@@ -183,6 +186,44 @@ class FileController extends BaseController
         }
 
         return ['results' => FileSerializer::variants($file)];
+    }
+
+    /**
+     * Changes what the author tells about a file: `altText`, the description of an image for people who cannot see it
+     * (empty removes it). Allowed to whoever may delete the file.
+     *
+     * @since 1.20
+     */
+    public function actionUpdate($id)
+    {
+        $file = File::findOne(['id' => (int)$id]);
+
+        if ($file === null) {
+            throw new NotFoundHttpException();
+        }
+
+        if (!$file->canDelete()) {
+            throw new ForbiddenHttpException();
+        }
+
+        $params = Yii::$app->request->getBodyParams();
+        if (array_key_exists('altText', $params)) {
+            $model = DynamicModel::validateData(['altText' => trim((string)$params['altText'])], [
+                ['altText', 'string', 'max' => File::ALT_TEXT_MAX_LENGTH],
+            ]);
+            if ($model->hasErrors()) {
+                return $this->validationErrors($model);
+            }
+
+            try {
+                $file->setAltText($model->altText);
+            } catch (LengthException) {
+                // The metadata column counts bytes: e.g. emoji take four each
+                return $this->validationErrors(['altText' => [Yii::t('FileModule.base', 'The description is too long.')]]);
+            }
+        }
+
+        return FileSerializer::file($file);
     }
 
     /**
