@@ -1587,7 +1587,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `protected/humhub/vue/UploadField.vue`, see
     `docs/develop/ui-js-vuejs-forms.md`), fed by the new endpoints
     `POST /api/v2/file` and `DELETE /api/v2/file/<id>`
-    (`humhub\modules\file\controllers\api\FileController`). The legacy
+    (`humhub\modules\file\controllers\api\FileController`); `PATCH /api/v2/file/<id>`
+    sets the description of an image (`altText`, `File::getAltText()`, also in
+    `FileSerializer::file()` and `FileHelper::getFileInfos()`, which has the file's `id` too). A
+    module's own form with a `file.Preview` asks `humhub.modules.file.checkAltTexts($form)` before it
+    is sent, a Vue form its `UploadField`'s `checkAltTexts()`, so the required image descriptions apply. The legacy
     `file\widgets\Upload*` widgets and `humhub.file.js` are untouched and stay the
     mechanism for server-rendered forms. Details:
     - `comment\widgets\views\commentFormShell.php` no longer renders `UploadButton`,

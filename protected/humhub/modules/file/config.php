@@ -21,6 +21,7 @@ return [
     'urlManagerRules' => [
         ['pattern' => 'api/v2/file', 'route' => 'file/api/file/create', 'verb' => 'POST'],
         ['pattern' => 'api/v2/file/<id:\d+>', 'route' => 'file/api/file/delete', 'verb' => 'DELETE'],
+        ['pattern' => 'api/v2/file/<id:\d+>', 'route' => 'file/api/file/update', 'verb' => 'PATCH'],
         ['pattern' => 'api/v2/file/<id:\d+>/versions', 'route' => 'file/api/file/versions', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/file/<id:\d+>/variants', 'route' => 'file/api/file/variants', 'verb' => ['GET', 'HEAD']],
     ],

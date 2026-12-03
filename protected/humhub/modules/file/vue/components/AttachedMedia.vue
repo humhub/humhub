@@ -58,7 +58,7 @@
                         loading="lazy"
                         decoding="async"
                         :src="source(media[item.index], item.width)"
-                        :alt="media[item.index].fileName"
+                        :alt="altOf(media[item.index])"
                         :width="Math.round(item.width)"
                         :height="Math.round(row.height)"
                     >
@@ -76,6 +76,7 @@
             :data-ui-gallery-subtitles-url="subtitlesUrl(file)"
             :type="isVideo(file) ? videoType(file) : null"
             :data-ui-gallery-src="file.displayUrl || null"
+            :data-ui-gallery-alt="isVideo(file) ? null : altOf(file)"
             :title="file.fileName"
         >{{ file.fileName }}</a>
     </div>
@@ -339,8 +340,12 @@ export default {
         isMoreTile(index) {
             return this.layout.hidden > 0 && index === this.shownCount - 1;
         },
+        // An image is named by its description for people who cannot see it, given by its author, else its file name
+        altOf(file) {
+            return file.altText || file.fileName;
+        },
         moreLabel() {
-            const fileName = this.media[this.shownCount - 1].fileName;
+            const fileName = this.altOf(this.media[this.shownCount - 1]);
             const count = this.layout.hidden;
 
             return this.hiddenMedia.every((file) => !this.isVideo(file))

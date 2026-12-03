@@ -420,6 +420,9 @@
         if (this.busy || this.uploadBusy) {
           return;
         }
+        if (this.$refs.upload && !this.$refs.upload.checkAltTexts()) {
+          return;
+        }
         const isEdit = this.editCommentId !== null;
         const payload = {
           message: this.$refs.richtext.getValue(),
@@ -1882,8 +1885,9 @@
     // way for CommentEntry's online-status overlay label (`onlineLabel`), and 'base'
     // for the profile-image alt phrase `UserImage` builds itself (see its docblock),
     // matching the exact keys `user\widgets\Image::run()` uses. 'FileModule.base' for the
-    // upload button and the file pickers of the comment form.
-    i18nCategories: ["CommentModule.base", "ContentModule.base", "FileModule.base", "UserModule.base", "base"],
+    // upload button and the file pickers of the comment form, 'ContentModule.richtexteditor' for
+    // the dialog describing an attached image (`ImageAltTextModal`).
+    i18nCategories: ["CommentModule.base", "ContentModule.base", "ContentModule.richtexteditor", "FileModule.base", "UserModule.base", "base"],
     components: { CommentList, CommentForm },
     props: {
       contentId: { type: Number, required: true },
