@@ -57,6 +57,13 @@
         >
         <label class="form-check-label" :for="inputId">{{ filter.label }}</label>
     </div>
+    <FilterDateRange
+        v-else-if="filter.type === 'daterange'"
+        :filter="filter"
+        :model-value="String(modelValue ?? '')"
+        :input-id="inputId"
+        @update:model-value="$emit('update:modelValue', $event)"
+    />
     <component
         :is="component"
         v-else-if="component"
@@ -68,6 +75,7 @@
 </template>
 
 <script>
+import FilterDateRange from './FilterDateRange.vue';
 import FilterPicker from '../FilterPicker.vue';
 import FilterSelect from '../FilterSelect.vue';
 
@@ -76,7 +84,7 @@ import FilterSelect from '../FilterSelect.vue';
  * values, the options (static ones followed by those loaded from `optionsUrl`) and their
  * loading state — but for a `picker`, which loads its own suggestions from `optionsUrl` as the
  * user types (`FilterPicker`). Renders the core types itself (`text`, `select`, `picker`,
- * `tags`, `checkbox`) and any other type through `component`, the name the bar resolved from the
+ * `tags`, `checkbox`, `daterange` — `FilterDateRange`) and any other type through `component`, the name the bar resolved from the
  * filter-type registry (see `registerFilterType()` in humhub.vue.js); with neither it renders
  * nothing.
  *
@@ -84,7 +92,7 @@ import FilterSelect from '../FilterSelect.vue';
  */
 export default {
     name: 'FilterControl',
-    components: { FilterPicker, FilterSelect },
+    components: { FilterDateRange, FilterPicker, FilterSelect },
     props: {
         filter: { type: Object, required: true },
         modelValue: { type: [String, Array, Boolean, Number], default: '' },

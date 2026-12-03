@@ -42,6 +42,13 @@ class VisibilityIcon extends Icon
     public const ICON_PRIVATE = 'lock';
 
     /**
+     * @var ContentActiveRecord|null the record whose icon the widget renders
+     * (`VisibilityIcon::widget(['model' => $record])`, as in {@see WallEntryIcons})
+     * @since 1.20
+     */
+    public ?ContentActiveRecord $model = null;
+
+    /**
      * Returns an visibility icon with tooltip for the given $model.
      *
      * @param ContentActiveRecord $model
@@ -51,6 +58,14 @@ class VisibilityIcon extends Icon
     public static function getByModel(ContentActiveRecord $model)
     {
         return static::get(static::getVisibilityIcon($model))->tooltip(static::getVisibilityTitle($model))->focusable();
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function run()
+    {
+        return $this->model === null ? parent::run() : (string) static::getByModel($this->model);
     }
 
     /**

@@ -19,6 +19,10 @@ $filter-bar-row-height: max(#{$filter-bar-field-height}, #{$filter-bar-btn-heigh
 $filter-bar-icon-size: $select-menu-icon-size !default;
 $filter-bar-icon-color: $select-menu-icon-color !default;
 $filter-bar-field-icon-space: $select-menu-icon-space !default;
+// A date range: the narrowest a date field gets (its date in full and the picker icon), and the
+// room of both fields with the separator between them, below which they stack
+$filter-date-range-input-min-width: 10rem !default;
+$filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $spacer !default;
 
 @if not $prev-filter-bar {
     // Filter bar
@@ -49,6 +53,11 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
     .filter-bar-item-tags {
         flex: 0 1 auto;
         align-self: center;
+    }
+
+    // A period: two date fields and their label, the room of two cells
+    .filter-bar-item-daterange {
+        flex-basis: calc(#{$filter-bar-item-width * 2} + #{$filter-bar-gap});
     }
 
     .filter-bar-item-wide {
@@ -109,6 +118,10 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
         > .filter-bar-item-checkbox,
         > .filter-bar-item-tags {
             flex: 0 1 auto;
+        }
+
+        > .filter-bar-item-daterange {
+            flex-basis: calc(#{$filter-bar-item-width * 2} + #{$filter-bar-gap});
         }
 
         > .filter-bar-item-wide {
@@ -284,7 +297,8 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
         min-height: $filter-bar-field-height;
     }
 
-    .filter-tags-label {
+    .filter-tags-label,
+    .filter-date-range-label {
         margin-right: $spacer * .25;
         color: $filter-bar-icon-color;
     }
@@ -295,6 +309,53 @@ $filter-bar-field-icon-space: $select-menu-icon-space !default;
         --bs-btn-active-color: var(--hh-accent-contrast);
         --bs-btn-active-bg: var(--bs-accent);
         --bs-btn-active-border-color: var(--bs-accent);
+    }
+
+    // A period: the filter's label and two date fields (`FilterDateRange.vue`) sharing the cell.
+    // The fields sit beside the label while they fit, else they wrap below it; in a cell
+    // narrower than both fields they stack, without the separator.
+    .filter-date-range {
+        container: filter-date-range / inline-size;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $spacer * .25;
+    }
+
+    .filter-date-range-label {
+        white-space: nowrap;
+    }
+
+    .filter-date-range-fields {
+        display: flex;
+        flex: 1 1 $filter-date-range-fields-min-width;
+        align-items: center;
+        gap: $spacer * .25;
+        min-width: 0;
+    }
+
+    .filter-date-range-input {
+        flex: 1 1 0;
+        min-width: $filter-date-range-input-min-width;
+    }
+
+    .filter-date-range-separator {
+        color: $filter-bar-icon-color;
+    }
+
+    @container filter-date-range (max-width: #{$filter-date-range-fields-min-width}) {
+        .filter-date-range-fields {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-date-range-input {
+            min-width: 0;
+        }
+
+        .filter-date-range-separator {
+            display: none;
+        }
     }
 
     .filter-check {

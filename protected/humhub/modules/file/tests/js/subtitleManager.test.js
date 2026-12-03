@@ -395,6 +395,22 @@ describe('SubtitleManager', () => {
             expect(seen).toEqual([7, 7]);
         });
 
+        // A video of a rich text asks for its subtitles by the guid of its file
+        it('names the file by its guid too when the variants changed', async () => {
+            const seen = [];
+            const listener = (event) => seen.push(event.detail);
+            document.addEventListener('humhub:file:variants-changed', listener);
+            stubs().client.post = vi.fn(() => Promise.resolve({}));
+            const wrapper = manager({ fileGuid: 'g' });
+            await flushPromises();
+
+            await removeButton(wrapper).trigger('click');
+            await flushPromises();
+            document.removeEventListener('humhub:file:variants-changed', listener);
+
+            expect(seen).toEqual([{ fileId: 7, fileGuid: 'g' }]);
+        });
+
         it('names the icon buttons with Bootstrap tooltips, not title', async () => {
             const wrapper = manager();
             await flushPromises();
