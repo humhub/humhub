@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8851: Data table: DOM event `humhub:data-table:row-action` after a successful row action
 - Enh #8846: Carets are Tabler's chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off)
 - Fix: A disabled field of a Vue form or of the filter bar stays in the Tab order (`aria-disabled`)
 - Fix #8848: The ⋮ of a comment sits in line with the end of its text and its author's line
