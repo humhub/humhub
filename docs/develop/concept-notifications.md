@@ -174,6 +174,7 @@ readonly properties:
 | `static category(): NotificationCategory` | the module's own category, `NotificationCategory::ofModule(static::class)` |
 | `static priority(): NotificationPriority` | the category's priority |
 | `static listed(): bool` | `true`: shown in the web list |
+| `static excludedChannels(): array` | `[]`: delivered by every channel |
 | `static grouping(): ?Grouping` | `null`, no grouping — see [Grouping](#grouping) |
 | `getMessageParams(): array` | `[]` |
 | `getMailSubject(array $params): string` | the sentence |
@@ -182,6 +183,7 @@ readonly properties:
 | `getSubjectRecord(): ?ContentOwner` | the content's record — what `content`/`contentTitle` name; e.g. the liked comment instead |
 | `getBlocks(NotificationContext $context): NotificationBlock[]` | the preview of the subject record (when there is one) and a "View online" button — everything shown below the sentence, see [Content blocks](#content-blocks) |
 | `static standalone(): bool` | `false`; `true`: always delivered as a message of its own, see [Content blocks](#content-blocks) |
+| `beforeMailSend(MessageInterface $message, NotificationContext $context): void` | nothing; adjusts the mail of a standalone notification, e.g. its own sender, see [Mail](#mail) |
 | `getSpace(): ?Space` | the container when it is a space — the `spaceName` parameter; override when the notification is about a space without being bound to it, e.g. a membership |
 | `canReceive(User $user): bool` | `true`; a last filter at dispatch time beyond the generic checks |
 
@@ -245,6 +247,22 @@ by the delivery layer and handed to push providers (`DeliveryBatch::isHighPriori
 has its own list for these entries — the messenger shows messages in its inbox, so its
 notifications return `false` and only exist for mail and push. A category has a web switch only
 when at least one of its classes is listed (`WebTarget::appliesTo()`).
+
+`excludedChannels()` lists the ids of the channels the core leaves out for the class, because its module serves them
+itself, so the user does not get the same notification twice; none by default. E.g. a module that sends its own mails
+(through its own mail service), and keeps the web list and the push of the core:
+
+```php
+public static function excludedChannels(): array
+{
+    return [MailTarget::ID];
+}
+```
+
+The category keeps its switch for a left-out channel on the settings page: the module reads it as the user's preference
+with `Yii::$app->notification->getTarget(MailTarget::ID)->isEnabled(X::class, $user)` before sending its mail. Channels
+added later by modules still deliver the notification. The web list is not one of these channels: a notification is kept
+out of it with `listed()`, which also removes the category's web switch.
 
 The web list is a channel like the others: a listed notification whose category the user
 switched off for the web is still written when another channel delivers it, but stored with
@@ -484,6 +502,24 @@ sentence and a link, under the heading of its space where there is one; a group 
 with the grouped sentence. How much a mail shows depends on the [privacy mode](#privacy-mode).
 Nothing in your module renders mail.
 
+The mail of a [standalone](#content-blocks) notification passes through its `beforeMailSend()`
+before it is sent, e.g. to send a module's mails from an address of its own, with the replies
+going there too (instead of the site's reply-to address, set before the hook), or to attach a
+file such as a calendar's ICS. The hook is never called for a class that is not standalone, even
+when its notification goes out alone:
+
+```php
+public function beforeMailSend(MessageInterface $message, NotificationContext $context): void
+{
+    $message->setFrom(['support@example.com' => 'Support']);
+    $message->setReplyTo(['support@example.com' => 'Support']);
+}
+```
+
+Headers may always be set. The content (subject, body, attachments) only when
+`$context->privacy === NotificationPrivacy::Full`: under the other [privacy modes](#privacy-mode)
+it would show what the administrator hides.
+
 The activity summary mail mentions the number of unread notifications (the badge count,
 `NotificationListService::unseenCount()`) with a link to the notification overview, when there
 are any. It lists no notifications and is not sent because of them alone.
@@ -559,9 +595,9 @@ image — checks `$batch->privacy` (or `$batch->getContext()->privacy`) first.
 The module-facing API, marked `@api` in the code — stable across minor versions:
 
 - `BaseNotification`: `send()`, `revoke()`, `markSeen()`; the hooks `category()`, `priority()`,
-  `listed()`, `standalone()`, `grouping()`, `getMessage()`, `getMessageParams()`,
+  `listed()`, `excludedChannels()`, `standalone()`, `grouping()`, `getMessage()`, `getMessageParams()`,
   `getMailSubject()`, `getRedactedMessage()`, `getUrl()`, `getSubjectRecord()`, `getBlocks()`,
-  `getSpace()`, `canReceive()`; the properties `$record`, `$recipient`, `$originator`,
+  `getSpace()`, `canReceive()`, `beforeMailSend()`; the properties `$record`, `$recipient`, `$originator`,
   `$content`, `$contentContainer`, `$sourceRecord`, `$payload`, `$groupCount`
 - `NotificationCategory`, `NotificationPriority`, `humhub\modules\notification\components\Grouping`, `NotificationBlock` (its
   factories), `NotificationContext` (its properties), `NotificationPrivacy` (for reading)
@@ -577,7 +613,7 @@ internal.
 
 The web list and the live event are immediate (when the web channel is enabled for the
 recipient, see [listing](#category-priority-listing)). For every other channel enabled for the recipient
-(`BaseTarget::isEnabled()`), the dispatch job does not send but schedules: the
+(`BaseTarget::isEnabled()`) that the class does not leave out, the dispatch job does not send but schedules: the
 `DeliveryScheduler` writes a row per notification and channel into `notification_delivery`, with
 a due time, and pushes a `DeliverJob` for the recipient and channel, delayed to that time.
 
@@ -673,7 +709,8 @@ the settings page as one more checkbox per category. Override `isActive(?User $u
 parent) when the channel is not available to everyone, and `appliesTo(NotificationCategory $category)`
 when it cannot carry some categories (every category by default; the web list only those with a
 listed class) — those categories get no switch for the channel. `isEnabled($notificationClass,
-$user)` is true when the target is active and the class's category is on for it. Push providers implement
+$user)` is true when the target is active and the class's category is on for it; the core delivers through it unless
+the class leaves it out (`excludedChannels()`). Push providers implement
 `MobileTargetProvider` — `isActive()` and the same `deliver(DeliveryBatch)` — and register it in
 the DI container under that interface.
 

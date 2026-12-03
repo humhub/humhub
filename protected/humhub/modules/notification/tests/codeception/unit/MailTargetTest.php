@@ -13,6 +13,7 @@ use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationBlock;
 use humhub\modules\notification\components\NotificationCategory;
 use humhub\modules\notification\components\NotificationManager;
+use humhub\modules\notification\components\NotificationPrivacy;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\services\NotificationSettingsService;
 use humhub\modules\notification\targets\DeliveryBatch;
@@ -22,6 +23,7 @@ use humhub\modules\notification\tests\codeception\unit\notifications\TestDirectN
 use humhub\modules\notification\tests\codeception\unit\notifications\TestBlocksNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestMultilineNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestSenderNotification;
 use humhub\modules\post\models\Post;
 use humhub\modules\user\models\User;
 use RuntimeException;
@@ -44,6 +46,7 @@ class MailTargetTest extends HumHubDbTestCase
     protected function tearDown(): void
     {
         TestBlocksNotification::reset();
+        TestSenderNotification::reset();
         parent::tearDown();
     }
 
@@ -338,6 +341,34 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('Hidden block', $mails[0]->getSymfonyEmail()->getTextBody());
         $this->assertStringNotContainsString('View online', $mails[0]->getSymfonyEmail()->getHtmlBody());
         $this->assertSame([], TestBlocksNotification::$contexts);
+    }
+
+    public function testStandaloneNotificationAdjustsItsOwnMail()
+    {
+        // the hook runs after the site-wide reply-to is set, and under every privacy mode
+        Yii::$app->settings->set('mailerSystemEmailReplyTo', 'noreply@example.com');
+        Yii::$app->getModule('notification')->setPrivacy(NotificationPrivacy::Redacted);
+        $this->dispatch(TestSenderNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $this->assertSame(['support@example.com' => 'Support'], $mails[0]->getFrom());
+        $this->assertSame(['support@example.com' => 'Support'], $mails[0]->getReplyTo());
+        $this->assertCount(1, TestSenderNotification::$contexts);
+        $this->assertSame(MailTarget::ID, TestSenderNotification::$contexts[0]->channel);
+        $this->assertSame(NotificationPrivacy::Redacted, TestSenderNotification::$contexts[0]->privacy);
+    }
+
+    public function testNotificationThatIsNotStandaloneDoesNotAdjustItsMail()
+    {
+        TestSenderNotification::$standalone = false;
+        $this->dispatch(TestSenderNotification::class);
+
+        // alone in its batch, still not adjusted
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $this->assertArrayNotHasKey('support@example.com', $mails[0]->getFrom());
+        $this->assertSame([], TestSenderNotification::$contexts);
     }
 
     /**

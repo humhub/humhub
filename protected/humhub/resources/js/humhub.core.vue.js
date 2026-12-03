@@ -9508,6 +9508,10 @@
       };
     },
     computed: {
+      // Of its own: the comment forms of a stream share model and attribute
+      errorId() {
+        return this.hasError ? `${this.editorId}-error` : null;
+      },
       editorExclude() {
         const exclude = [...this.exclude];
         if (this.layout === "block") {
@@ -9677,7 +9681,7 @@
         }, null, 8, _hoisted_4$6),
         _ctx.hasError ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 2,
-          id: _ctx.errorId,
+          id: $options.errorId,
           class: "invalid-feedback d-block"
         }, [
           (vue.openBlock(true), vue.createElementBlock(
@@ -10283,7 +10287,8 @@
     },
     props: {
       disabled: { type: Boolean, default: false },
-      loader: { type: Boolean, default: true }
+      loader: { type: Boolean, default: true },
+      waiting: { type: String, default: null }
     },
     computed: {
       formBusy() {
@@ -10298,9 +10303,19 @@
       loadingText() {
         return vue$1.i18n.t("base", "Loading...");
       }
+    },
+    methods: {
+      // Before the caller's own `@click` (merged after this one, which it stops)
+      onClick(event) {
+        if (this.waiting) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          vue$1.status("info", this.waiting);
+        }
+      }
     }
   };
-  const _hoisted_1$5 = ["disabled"];
+  const _hoisted_1$5 = ["disabled", "aria-disabled"];
   const _hoisted_2$4 = {
     key: 0,
     class: "hh-loader text-center"
@@ -10312,10 +10327,13 @@
   function _sfc_render$6(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("button", {
       type: "submit",
-      disabled: $options.isDisabled
+      disabled: $options.isDisabled,
+      class: vue.normalizeClass({ disabled: !!$props.waiting }),
+      "aria-disabled": $props.waiting ? "true" : null,
+      onClick: _cache[0] || (_cache[0] = (...args) => $options.onClick && $options.onClick(...args))
     }, [
       $options.showLoader ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$4, [
-        _cache[0] || (_cache[0] = vue.createElementVNode(
+        _cache[1] || (_cache[1] = vue.createElementVNode(
           "span",
           {
             class: "spinner-border spinner-border-sm",
@@ -10333,7 +10351,7 @@
           /* TEXT */
         )
       ])) : vue.renderSlot(_ctx.$slots, "default", {}, void 0, void 0, 1)
-    ], 8, _hoisted_1$5);
+    ], 10, _hoisted_1$5);
   }
   const C28 = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6]]);
   const _sfc_main$5 = {
@@ -11144,6 +11162,7 @@
   const isUploaded = (entry) => entry.progress === null && !entry.error;
   const fileEntry = (file) => ({ key: file.guid, file, progress: null, error: null });
   let handlerField = null;
+  let fieldCount = 0;
   document.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest('a[data-action-process="file-handler"]')) {
       handlerField = null;
@@ -11170,7 +11189,8 @@
         requestMessages: [],
         // `accept` of the file input for ONE picker opening (an upload-by-type handler),
         // reset as soon as the picker was opened.
-        pickerAccept: null
+        pickerAccept: null,
+        fieldNumber: ++fieldCount
       };
     },
     computed: {
@@ -11194,6 +11214,10 @@
           // own request, e.g. a guid the server rejected).
           ...this.errorMessages
         ];
+      },
+      // The messages describe the upload button, also the field's own (the maximum)
+      errorId() {
+        return this.allMessages.length ? `${this.fieldId}-error-${this.fieldNumber}` : null;
       }
     },
     watch: {
@@ -11405,11 +11429,13 @@
         }
         const room = Math.max(0, this.max - this.entries.filter((entry) => !entry.error).length);
         if (files.length > room) {
-          this.requestMessages = [vue$1.i18n.t(
+          const message = vue$1.i18n.t(
             "FileModule.base",
             "This upload field only allows a maximum of {n,plural,=1{# file} other{# files}}.",
             { n: this.max }
-          )];
+          );
+          this.requestMessages = [message];
+          this.$refs.list.queueAnnouncement(message);
         }
         return files.slice(0, room);
       },
@@ -11425,7 +11451,7 @@
     }
   };
   const _hoisted_1$1 = { class: "btn-group btn-group-sm" };
-  const _hoisted_2$1 = ["aria-disabled", "title", "data-bs-title"];
+  const _hoisted_2$1 = ["aria-disabled", "aria-describedby", "title", "data-bs-title"];
   const _hoisted_3$1 = ["multiple", "accept", "aria-label", "disabled"];
   const _hoisted_4$1 = {
     type: "button",
@@ -11461,6 +11487,7 @@
               role: "button",
               tabindex: "0",
               "aria-disabled": $options.isDisabled ? "true" : "false",
+              "aria-describedby": $options.errorId,
               "data-bs-toggle": "tooltip",
               "data-placement": "bottom",
               title: $options.triggerTitle,
@@ -11527,7 +11554,7 @@
         }, null, 8, ["items", "onRemove"]),
         $options.allMessages.length ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 0,
-          id: _ctx.errorId,
+          id: $options.errorId,
           class: "invalid-feedback d-block"
         }, [
           (vue.openBlock(true), vue.createElementBlock(

@@ -27,6 +27,7 @@ use yii\db\ActiveRecord;
 use yii\db\IntegrityException;
 use yii\helpers\Json;
 use yii\helpers\Url;
+use yii\mail\MessageInterface;
 
 /**
  * A notification bound to its {@see Notification} record.
@@ -273,6 +274,25 @@ abstract class BaseNotification extends BaseObject
     public static function listed(): bool
     {
         return true;
+    }
+
+    /**
+     * The channels the core leaves out for this class, because the module serves them itself -
+     * none by default.
+     *
+     * A module that sends its own mails returns `[MailTarget::ID]`, so the user does not get the
+     * same notification twice; the other channels, also those added by modules, still deliver it.
+     * The category keeps its switch for a left-out channel on the settings page: the module reads
+     * it with {@see \humhub\modules\notification\targets\BaseTarget::isEnabled()}. The web list is
+     * not one of these channels: {@see listed()} keeps a class out of it.
+     *
+     * @return string[] the ids of the targets, e.g. `MailTarget::ID`
+     * @since 1.20
+     * @api
+     */
+    public static function excludedChannels(): array
+    {
+        return [];
     }
 
     /**
@@ -595,6 +615,21 @@ abstract class BaseNotification extends BaseObject
     public function canReceive(User $user): bool
     {
         return true;
+    }
+
+    /**
+     * Adjusts the mail of this notification before it is sent, e.g. a sender of the module's own
+     * and Reply-To, or an attachment. Called only for a {@see standalone()} class, whose every mail
+     * is about it alone.
+     *
+     * Headers may always be set; the content (subject, body, attachments) only when
+     * `$context->privacy` is {@see NotificationPrivacy::Full}, as the other privacy modes hide it.
+     *
+     * @api
+     * @since 1.20
+     */
+    public function beforeMailSend(MessageInterface $message, NotificationContext $context): void
+    {
     }
 
     /**

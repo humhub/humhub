@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { h } from 'vue';
 import HumHubForm from '../../vue/HumHubForm.vue';
@@ -397,6 +397,38 @@ describe('SubmitButton', () => {
         expect(button.attributes('disabled')).toBeDefined();
         expect(button.find('.spinner-border').exists()).toBe(true);
         expect(button.text()).not.toContain('Save');
+    });
+
+    // While files upload (WCAG 4.1.3): the button keeps the focus and its place in the Tab order
+    it('stays focusable while it waits, and says why instead of sending', async () => {
+        const status = vi.spyOn(globalThis.humhub.modules.vue, 'status').mockImplementation(() => {});
+        const onClick = vi.fn();
+        const onSubmit = vi.fn();
+        const wrapper = mountForm({ onSubmit }, [h(SubmitButton, { waiting: 'Files are still uploading.', onClick }, { default: () => 'Save' })], { attachTo: document.body });
+        const button = wrapper.find('button');
+
+        expect(button.attributes('disabled')).toBeUndefined();
+        expect(button.attributes('aria-disabled')).toBe('true');
+        expect(button.classes()).toContain('disabled');
+
+        button.element.click();
+
+        expect(onClick).not.toHaveBeenCalled();
+        expect(onSubmit).not.toHaveBeenCalled();
+        expect(status).toHaveBeenCalledExactlyOnceWith('info', 'Files are still uploading.');
+        status.mockRestore();
+        wrapper.unmount();
+    });
+
+    it('sends again once it no longer waits', async () => {
+        const onClick = vi.fn();
+        const wrapper = mount(SubmitButton, { props: { waiting: 'Files are still uploading.', onClick }, slots: { default: 'Save' } });
+        await wrapper.setProps({ waiting: null });
+
+        expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+        expect(wrapper.classes()).not.toContain('disabled');
+        await wrapper.trigger('click');
+        expect(onClick).toHaveBeenCalledOnce();
     });
 
     it('keeps the slot content unchanged (only disabling) while busy when loader is false', () => {

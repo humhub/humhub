@@ -108,7 +108,7 @@
                             :class="{ disabled: busyReplies }"
                             :aria-disabled="busyReplies ? 'true' : null"
                             @click="onMoreRepliesClick()"
-                        >{{ canShowLessReplies ? showLessLabel : moreRepliesLabel }}</button>
+                        ><template v-if="canShowLessReplies">{{ showLessLabel }}</template><template v-else>{{ moreRepliesLabel }} <span class="visually-hidden">{{ moreRepliesHint }}</span></template></button>
                     </div>
 
                     <div
@@ -298,7 +298,7 @@
  * childItems.length`) introduced for the childRemaining/gate desync this same click used to
  * also cause - see `childRemaining`'s own comment below.
  */
-import { getConfig, i18n, log } from '@humhub/vue';
+import { announce, getConfig, i18n, log } from '@humhub/vue';
 import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
@@ -458,6 +458,10 @@ export default {
         // the NEWEST N, see "Previous-direction pagination fix" above), above the list
         moreRepliesLabel() {
             return i18n.t('CommentModule.base', 'Show more ({count})', { count: this.childHidden });
+        },
+        // Hidden words after it, as CommentList's (WCAG 2.4.6)
+        moreRepliesHint() {
+            return i18n.t('CommentModule.base', 'older replies');
         },
         // The adapted comment shape carries real `Date`s (DB-format wire timestamps
         // parsed with the announced server timezone, see commentApi.js/
@@ -651,6 +655,7 @@ export default {
             shrinkOut(this.$refs.replyFeed, this.childFoldable.map((child) => child.id)).then(() => {
                 this.childFolded = true;
                 this.foldingReplies = false;
+                announce(i18n.t('CommentModule.base', 'Older replies hidden'));
             });
         },
         unfoldReplies(animate = true) {

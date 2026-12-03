@@ -27,7 +27,7 @@ use yii\db\Expression;
  * {@see \humhub\modules\notification\jobs\DispatchJob} for every notification it writes.
  *
  * For every target active for the recipient and enabled for the notification's class
- * ({@see BaseTarget::isEnabled()}), except the web list, one {@see NotificationDelivery} row is
+ * ({@see BaseTarget::delivers()}), except the web list, one {@see NotificationDelivery} row is
  * written with its `due_at`:
  *
  * - `high` priority: the target's `highPriorityDelay` (0 by default: now);
@@ -144,7 +144,7 @@ class DeliveryScheduler
 
     /**
      * The channels other than the web list that deliver notifications of the class to the user
-     * ({@see BaseTarget::isEnabled()}). A channel failing to decide is logged and left out.
+     * ({@see BaseTarget::delivers()}). A channel failing to decide is logged and left out.
      *
      * @param class-string<BaseNotification> $notificationClass
      * @return BaseTarget[]
@@ -158,7 +158,7 @@ class DeliveryScheduler
             }
 
             try {
-                if ($target->isEnabled($notificationClass, $user)) {
+                if ($target->delivers($notificationClass, $user)) {
                     $targets[] = $target;
                 }
             } catch (Throwable $e) {

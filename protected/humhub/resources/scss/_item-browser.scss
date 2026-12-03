@@ -449,14 +449,26 @@ $tile-border-radius: var(--bs-border-radius) !default;
         stroke-width: 2px;
     }
 
+    // The accent as a readable foreground (at least 3:1 with any accent, WCAG 1.4.11), the track a tint of it
     .progress-frame-track {
-        stroke: rgba(var(--bs-accent-rgb), .2);
+        stroke: color-mix(in srgb, var(--hh-accent-fg) 20%, transparent);
     }
 
     .progress-frame-bar {
-        stroke: var(--bs-accent);
+        stroke: var(--hh-accent-fg);
         stroke-dasharray: 100;
         @include transition(stroke-dashoffset .12s linear);
+    }
+
+    // Forced colours keep the strokes of an SVG: the bar in the system's colour of a selection, the track in its grey
+    @media (forced-colors: active) {
+        .progress-frame-track {
+            stroke: GrayText;
+        }
+
+        .progress-frame-bar {
+            stroke: Highlight;
+        }
     }
 
     // Indeterminate (e.g. the server processes an upload): a quarter of the frame runs around it

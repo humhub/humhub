@@ -261,6 +261,37 @@ describe('SubtitleManager', () => {
         await vi.waitFor(() => expect(wrapper.find('textarea').element.value).toContain('00:00:01,000 --> 00:00:02,000'));
     });
 
+    it('says when a file cannot be read, at the button that loads it, until a file loads', async () => {
+        const wrapper = manager();
+        await flushPromises();
+        await wrapper.find('.subtitle-manager-add').trigger('click');
+
+        const input = wrapper.find('input[type=file]');
+        const pick = async (failing) => {
+            vi.spyOn(FileReader.prototype, 'readAsText').mockImplementationOnce(function () {
+                if (failing) {
+                    this.onerror(new ProgressEvent('error'));
+                } else {
+                    Object.defineProperty(this, 'result', { value: 'WEBVTT\n', configurable: true });
+                    this.onload(new ProgressEvent('load'));
+                }
+            });
+            Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'talk.vtt')], configurable: true });
+            await input.trigger('change');
+            await flushPromises();
+        };
+        const button = () => wrapper.find('.subtitle-manager-load');
+
+        await pick(true);
+        const alert = wrapper.find('.subtitle-manager-form [role=alert]');
+        expect(alert.text()).toBe('The file could not be read.');
+        expect(button().attributes('aria-describedby')).toBe(alert.attributes('id'));
+
+        await pick(false);
+        expect(wrapper.find('.subtitle-manager-form [role=alert]').exists()).toBe(false);
+        expect(button().attributes('aria-describedby')).toBeUndefined();
+    });
+
     it('moves the focus into the form and back to the entry', async () => {
         const wrapper = manager();
         await flushPromises();

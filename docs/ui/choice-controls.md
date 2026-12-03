@@ -21,6 +21,9 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
 ## Switch
 
 - 40×22px, the knob slides from left (off) to right (on). On is accent-filled.
+- **The target is 24px high** (WCAG 2.5.8): an invisible area above and below the track. A switch
+  with its label is a 24px row as a checkbox's: the label is padded to it and the track sits on the
+  middle of the first line, its target on the row, so the targets of stacked switches don't overlap.
 - **Switch row:** the usual form on settings pages. Title, description and "Default: …" on the
   left, the switch top right. See [Settings Page](settings-page.md).
 - **A switch doesn't save by itself.** It marks its settings group as changed, and Save applies
@@ -35,6 +38,8 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
 - 20×20px, rounded 4px. Checked is accent-filled with a white check. **Mixed** (some selected) is
   used only for "select all" in tables.
 - The label text is part of the target. Clicking "Send me a copy" toggles the box.
+- **A row is 24px high** (WCAG 2.5.8), a checkbox's as a radio's: the label, part of the target, is
+  padded to 24px round its line, and the box or circle stays 20px on the middle of the first line.
 - Checkbox lists (e.g. Reset to defaults) start ticked when the dialog's purpose is to act on all
   of them.
 
@@ -84,7 +89,8 @@ All controls are Bootstrap's **`.form-check`** family. The look is set through B
 - Checkboxes in tables and the item browser use the same `.form-check-input`.
 - **File:** `_form.scss`, behind `$prev-form`.
 - **Sass variables:** `$form-choice-size` (20px) and `$form-choice-border-radius` (4px) size the
-  HumHub checkbox and radio (`input[type=checkbox|radio]`, since 1.20); Bootstrap's
+  HumHub checkbox and radio (`input[type=checkbox|radio]`, since 1.20), `$form-choice-target-size`
+  (24px) the height of a checkbox or radio row and of a switch's target; Bootstrap's
   `$form-check-input-width`, `$form-check-input-border-radius`,
   `$form-check-input-checked-bg-color` (accent), `$form-switch-width`, `$form-switch-color`,
   `$form-switch-checked-color`. The border of a checkbox and a radio, and the edge of a switch's track,

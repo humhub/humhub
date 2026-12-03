@@ -374,6 +374,11 @@ $form-check-input-indeterminate-bg-color: var(--bs-primary) !default;
 // one is `$form-switch-color-dark`
 $form-check-input-border: var(--bs-border-width) solid var(--hh-input-border-color) !default;
 $form-switch-color: hh-readable($hh-input-border-color, $body-secondary-bg, 3) !default;
+// The thumb of a range (the seek line of an audio file) shows its value: readable in both colour modes (WCAG 1.4.11),
+// as a token, not compiled in (the compiled primary was 1.7:1 in the dark mode; lighter there, see _form.scss). The
+// track as the border of a field, 3:1 (Bootstrap's `--bs-secondary-bg` was 1.1:1)
+$form-range-thumb-bg: var(--hh-primary-fg) !default;
+$form-range-track-bg: var(--hh-input-border-color) !default;
 
 //
 // Dark color mode (`[data-bs-theme="dark"]`)

@@ -119,6 +119,12 @@ const uploaded = (guid, name) => ({
  * A form with an upload button, as `UploadButton` and `FilePreview` render it. `preview: false` as the richtext
  * editor's own upload button, which has none; `attributes` go on the input.
  */
+// A submit button that waits for the uploads: it keeps the focus and its place in the Tab order (WCAG 4.1.3)
+const locked = (button) => {
+    expect(button.disabled).toBe(false);
+    return button.getAttribute('aria-disabled') === 'true' && button.classList.contains('disabled');
+};
+
 const renderForm = ({ preview = true, multiple = true, attributes = '', progressBar = false } = {}) => {
     document.body.replaceChildren(document.createRange().createContextualFragment(`
         <form id="form">
@@ -349,7 +355,7 @@ describe('file.Upload', () => {
 
         pick(['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf', 'e.pdf']);
         expect(requests).toHaveLength(3);
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
 
         // d.pdf and e.pdf wait for a place
         removeRow(tag, keyOf(sent, 'd.pdf'));
@@ -359,14 +365,14 @@ describe('file.Upload', () => {
         // The place of a.pdf goes to e.pdf; the cancelled d.pdf is never sent
         expect(requests.map((request) => request.fileNames[0])).toEqual(['a.pdf', 'b.pdf', 'c.pdf', 'e.pdf']);
         expect(upload.transport.active()).toBe(3);
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
 
         ['b.pdf', 'c.pdf', 'e.pdf'].forEach((name, i) => requestFor(name).succeed({ files: [uploaded(`g${i}`, name)] }));
 
         expect(requests).toHaveLength(4);
         expect(sent.filter(([type]) => type === UPLOAD_EVENTS.FAIL)).toEqual([]);
         expect(events.filter(([type]) => type === 'uploadFinish')).toHaveLength(1);
-        expect(button.disabled).toBe(false);
+        expect(locked(button)).toBe(false);
         expect(upload.getFileCount()).toBe(3);
         // A cancelled request is no error
         expect(logCalls.error).toEqual([]);
@@ -500,27 +506,55 @@ describe('file.Upload', () => {
         expect(requests.map((request) => request.fileNames)).toEqual([['a.png']]);
     });
 
+    it('says that files are still uploading when the locked submit button is activated, and sends nothing', () => {
+        const { upload, button } = renderForm();
+        // As `humhub.action` binds its handler on the button itself, before the lock, and delegated on the document
+        const action = vi.fn();
+        jQuery(button).on('click.humhub-action', action);
+        const delegated = vi.fn();
+        jQuery(document).on('click.lockTest', '#submit', delegated);
+        upload.lockWhileUploading('#submit');
+        const submit = vi.fn((event) => event.preventDefault());
+        document.getElementById('form').addEventListener('submit', submit);
+        globalThis.humhubStubs.logCalls.info.length = 0;
+
+        pick(['a.pdf']);
+        button.click();
+
+        expect(action).not.toHaveBeenCalled();
+        expect(delegated).not.toHaveBeenCalled();
+        expect(submit).not.toHaveBeenCalled();
+        expect(globalThis.humhubStubs.logCalls.info).toEqual([['Files are still uploading.', true]]);
+
+        requestFor('a.pdf').succeed({ files: [uploaded('g1', 'a.pdf')] });
+        button.click();
+        expect(action).toHaveBeenCalledOnce();
+        expect(delegated).toHaveBeenCalledOnce();
+        expect(submit).toHaveBeenCalledOnce();
+        jQuery(document).off('click.lockTest');
+    });
+
     it('keeps the submit button locked when uploadFinish comes while files still upload', () => {
         const { upload, button } = renderForm();
         upload.lockWhileUploading('#submit');
 
         pick(['a.pdf', 'b.pdf']);
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
 
         // As the handler of `humhub:file:created` and modules call it
         upload.finish();
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
 
         requestFor('a.pdf').succeed({ files: [uploaded('g1', 'a.pdf')] });
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
         requestFor('b.pdf').succeed({ files: [uploaded('g2', 'b.pdf')] });
-        expect(button.disabled).toBe(false);
+        expect(locked(button)).toBe(false);
 
         // A finish() without any upload running unlocks
         upload.start({}, {});
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
         upload.finish();
-        expect(button.disabled).toBe(false);
+        expect(locked(button)).toBe(false);
     });
 
     it('empties the input after each selection, so the same file can be picked again', () => {

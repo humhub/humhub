@@ -194,6 +194,7 @@ humhub.module('content.form', function (module, require, $) {
             upload.reset();
         }
         this.getSubmitButton().prop('disabled', false);
+        require('file').unlockSubmit(this.getSubmitButton());
     };
 
     CreateForm.prototype.handleError = function (response) {

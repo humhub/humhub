@@ -69,9 +69,11 @@ class CommentCest
         $this->openCommentForm($I);
 
         $I->click('.btn-comment-submit', self::COMMENT_SECTION);
-        // `#comment-message-error`: the `Comment[message]` field id plus `-error`, see
-        // `vue/form/fieldMixin.js`.
-        $I->waitForText('The comment must not be empty!', 10, self::COMMENT_SECTION . ' #comment-message-error');
+        // The message has an id per editor (the comment forms of a stream share model and attribute), and it
+        // describes the editor, which the focus moves to
+        $I->waitForText('The comment must not be empty!', 10, self::COMMENT_SECTION . ' .richtext-field .invalid-feedback');
+        $errorId = $I->grabAttributeFrom(self::COMMENT_SECTION . ' .richtext-field .invalid-feedback', 'id');
+        $I->waitForElement(self::COMMENT_SECTION . ' .ProseMirror[aria-describedby~="' . $errorId . '"]', 10);
 
         $I->fillField(self::RICHTEXT, 'Test comment');
         $I->click('.btn-comment-submit', self::COMMENT_SECTION);

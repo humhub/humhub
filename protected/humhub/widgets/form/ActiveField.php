@@ -132,6 +132,40 @@ class ActiveField extends \yii\bootstrap5\ActiveField
     }
 
     /**
+     * A `label` option labels the box: Yii renders it as plain text next to it (WCAG 1.3.1)
+     * @inheritdoc
+     */
+    public function checkbox($options = [], $enclosedByLabel = false): self
+    {
+        $label = $this->getLabelOption($options, $enclosedByLabel);
+        parent::checkbox($options, $enclosedByLabel);
+
+        return $label === null ? $this : $this->label($label);
+    }
+
+    /**
+     * A `label` option labels the radio: Yii renders it as plain text next to it (WCAG 1.3.1)
+     * @inheritdoc
+     */
+    public function radio($options = [], $enclosedByLabel = false): self
+    {
+        $label = $this->getLabelOption($options, $enclosedByLabel);
+        parent::radio($options, $enclosedByLabel);
+
+        return $label === null ? $this : $this->label($label);
+    }
+
+    /**
+     * The text of a `label` option that Yii would render as plain text, not as a `<label>`
+     */
+    private function getLabelOption(array $options, bool $enclosedByLabel): ?string
+    {
+        return !$enclosedByLabel && !isset($this->parts['{label}']) && is_string($options['label'] ?? null)
+            ? $options['label']
+            : null;
+    }
+
+    /**
      * Use option 'template' = 'pills' to stylize radio inputs to pills
      * Other options for the template:
      *  - 'wide' = true to make it wide to full width

@@ -137,7 +137,7 @@ header with a lock for a category that cannot be switched off).
 `endCollapsibleFields()` render a group of form fields as an accordion with one item
 (`.accordion.form-collapsible-fields`, the header an `h3.accordion-header` with the former
 `.form-collapsible-fields-label` as `.accordion-button`, the fields in `fieldset.accordion-collapse`
-> `.accordion-body`); consecutive groups join into one accordion with one group open at a time,
+> `.accordion-body`, the fieldset named by the title's `<label>` through `aria-labelledby`); consecutive groups join into one accordion with one group open at a time,
 a group with a validation error opens, and a group whose fields differ from their values on load
 shows the unsaved dot (`.accordion-dot`) and stays open when another one opens. It is used in the admin settings (General, Appearance, Mobile App, Apps & API Access) and
 in many modules. An `HForm` sub form with `'collapsible' => true` (and `'open' => true` for the group that starts

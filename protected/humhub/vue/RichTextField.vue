@@ -164,6 +164,10 @@ export default {
         };
     },
     computed: {
+        // Of its own: the comment forms of a stream share model and attribute
+        errorId() {
+            return this.hasError ? `${this.editorId}-error` : null;
+        },
         editorExclude() {
             const exclude = [...this.exclude];
             if (this.layout === 'block') {

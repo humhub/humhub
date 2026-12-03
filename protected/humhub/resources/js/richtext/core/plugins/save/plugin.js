@@ -19,7 +19,11 @@ const savePlugin = (context) => {
                     let $submit = $form.find('[type="submit"]');
                     if($submit.length) {
                         context.editor.$.trigger('focusout');
-                        $submit.trigger('click');
+                        // A native click, as the user's: nothing through a disabled button, and a listener can stop
+                        // it before the button's own handlers (a button that waits for uploads, see humhub.file.js)
+                        $submit.each(function () {
+                            this.click();
+                        });
                     }
                 }
             },

@@ -8,6 +8,7 @@
                     role="button"
                     tabindex="0"
                     :aria-disabled="isDisabled ? 'true' : 'false'"
+                    :aria-describedby="errorId"
                     data-bs-toggle="tooltip"
                     data-placement="bottom"
                     :title="triggerTitle"
@@ -103,7 +104,9 @@
  * A file larger than the server takes (the core JS config's `file.upload.maxFileSize`) is
  * refused at once, in its row and without a request. `max` counts the uploaded files and
  * those still uploading; of files added over it, those that fit are taken and the field says
- * the maximum once. The form's `busy` state does not
+ * the maximum once. The field's messages (the maximum, the form's errors for the attribute)
+ * describe the upload button, so `focusFirstError()` lands on a button that says them; the
+ * maximum is also announced, in one message with the rows' announcements. The form's `busy` state does not
  * disable the field while its own files upload: a form that turns the field's `busy` into its
  * own (the comment form) would otherwise lock the trigger and the rows' remove buttons until
  * all are done. Cancelling an upload or dropping a refused file is always possible, as it
@@ -170,6 +173,9 @@ const fileEntry = (file) => ({ key: file.guid, file, progress: null, error: null
 /** The field whose module handler entry was clicked last: it takes the created files. */
 let handlerField = null;
 
+// Numbers the fields, for the id of their messages: the comment forms of a stream share model and attribute
+let fieldCount = 0;
+
 // Any handler entry clicked - this field's, or one in an editor's menu - resets it first
 // (capture phase, before a field's own click handler claims it again).
 document.addEventListener('click', (event) => {
@@ -200,6 +206,7 @@ export default {
             // `accept` of the file input for ONE picker opening (an upload-by-type handler),
             // reset as soon as the picker was opened.
             pickerAccept: null,
+            fieldNumber: ++fieldCount,
         };
     },
     computed: {
@@ -223,6 +230,10 @@ export default {
                 // own request, e.g. a guid the server rejected).
                 ...this.errorMessages,
             ];
+        },
+        // The messages describe the upload button, also the field's own (the maximum)
+        errorId() {
+            return this.allMessages.length ? `${this.fieldId}-error-${this.fieldNumber}` : null;
         },
     },
     watch: {
@@ -475,11 +486,14 @@ export default {
 
             const room = Math.max(0, this.max - this.entries.filter((entry) => !entry.error).length);
             if (files.length > room) {
-                this.requestMessages = [i18n.t(
+                const message = i18n.t(
                     'FileModule.base',
                     'This upload field only allows a maximum of {n,plural,=1{# file} other{# files}}.',
                     { n: this.max },
-                )];
+                );
+                this.requestMessages = [message];
+                // Said with the rows' announcements, as a file refused at the same time would replace it
+                this.$refs.list.queueAnnouncement(message);
             }
 
             return files.slice(0, room);

@@ -95,7 +95,7 @@ class ActiveForm extends \yii\bootstrap5\ActiveForm
             // which module tests click; keyboard handling is in `FormFieldsCollapsible`
             . Html::tag(
                 'h3',
-                Html::tag('div', Html::label($title) . self::renderUnsavedDot(), [
+                Html::tag('div', Html::label($title, null, ['id' => $id . '-label']) . self::renderUnsavedDot(), [
                     'class' => 'accordion-button form-collapsible-fields-label' . ($isClosed ? ' collapsed' : ''),
                     'data-bs-toggle' => 'collapse',
                     'data-bs-target' => '#' . $id,
@@ -106,9 +106,11 @@ class ActiveForm extends \yii\bootstrap5\ActiveForm
                 ]),
                 ['class' => 'accordion-header'],
             )
+            // Named by the title only, without the unsaved dot
             . Html::beginTag('fieldset', [
                 'id' => $id,
                 'class' => 'accordion-collapse collapse' . ($isClosed ? '' : ' show'),
+                'aria-labelledby' => $id . '-label',
             ])
             . Html::beginTag('div', ['class' => 'accordion-body']);
     }

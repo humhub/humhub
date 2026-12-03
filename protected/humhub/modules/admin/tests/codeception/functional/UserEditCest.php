@@ -35,6 +35,13 @@ class UserEditCest
         $I->seeElement('.form-collapsible-fields fieldset.collapse:not(.show) #usereditform-status');
         $I->see('Password', '.form-collapsible-fields .form-collapsible-fields-label.collapsed');
         $I->seeElement('.form-collapsible-fields fieldset.collapse:not(.show) #passwordeditform-newpassword');
+        // Each group's fieldset is named by its title (WCAG 1.3.1), not by the unsaved dot next to it
+        $fieldsets = $I->grabMultiple('.form-collapsible-fields fieldset', 'aria-labelledby');
+        Assert::assertCount(3, $fieldsets);
+        foreach (['General', 'Access & Visibility', 'Password'] as $index => $title) {
+            Assert::assertNotEmpty($fieldsets[$index]);
+            $I->see($title, '.form-collapsible-fields-label > label#' . $fieldsets[$index]);
+        }
         $I->seeElement('button[name=delete]');
 
         // Profile data in the request is not of this pill

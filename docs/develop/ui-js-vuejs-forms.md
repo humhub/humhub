@@ -21,7 +21,7 @@ All components below are top-level in `protected/humhub/vue/` and therefore auto
 | `SelectField` | `<select>` dropdown | `attribute`*, `label`, `hint`, `required`, `disabled`, `modelValue`, `options` (`[{value, label}]`), `prompt` | `update:modelValue` |
 | `PickerField` | Picker / enhanced select, see [Picker](ui-js-vuejs-picker.md) | `attribute`*, `label`, `hint`, `placeholder`, `required`, `disabled`, `modelValue`; every `PickerInput` prop (`multiple`, `source`, `url`, `options`, `initialItems`, `maxSelection`, `listed`, …) | `update:modelValue` |
 | `ColorField` | A colour as `#rrggbb` with the browser's own picker as the swatch (`ColorInput`, see its docblock; over a native input it is mounted by `humhub\widgets\form\ColorInput`) | `attribute`*, `label`, `hint`, `placeholder`, `required`, `disabled`, `modelValue` | `update:modelValue`, `change` |
-| `SubmitButton` | `type="submit"` button | `disabled`, `loader` (default `true`) | default slot = label/icon |
+| `SubmitButton` | `type="submit"` button | `disabled`, `loader` (default `true`), `waiting` | default slot = label/icon |
 | `UploadField` | File uploads, see [File uploads](#file-uploads) | `attribute`*, `modelValue` (file shapes), `max`, `accept`, `multiple`, `title`, `handlers`, `triggerTarget` | `update:modelValue`, `busy`; exposes `addFiles()`, `openPicker()`, `clear()` |
 | `RichTextField` | The richtext editor, see [Rich text](#rich-text) | `attribute`*, `instanceKey`, `mentioningUrl`, `pluginOptions`, `exclude` | exposes `getValue()`, `setValue()`, `clear()`, `focus()` |
 
@@ -113,6 +113,8 @@ export default {
 Note `SubmitButton` carries no default class of its own (see its own docblock) — the caller supplies the button's full visual style (`class="btn btn-primary"` above), and `type="submit"` + busy-disabling + the busy-loader swap come for free.
 
 ### `SubmitButton` and native Enter-to-submit
+
+While its `waiting` text is set (the comment form sets "Files are still uploading." while its `UploadField` reports `busy`), the button sends nothing but keeps the focus and its place in the Tab order (`aria-disabled` and `.disabled`, not `disabled`); activating it shows and announces the text in the status bar (WCAG 4.1.3). `disabled` and the form's `busy` stay for a request in flight.
 
 Because `HumHubForm` renders a real `<form @submit.prevent>`, pressing Enter inside a `TextField` (a real `<input>`) triggers native form submission the browser already knows how to do — which `HumHubForm` intercepts and turns into the same `submit` emission a `SubmitButton` click reaches via `@submit.prevent`. A module using only native fields therefore gets Enter-to-submit for free without wiring anything for it.
 

@@ -976,9 +976,13 @@
       contentErrors() {
         return this.errors.content || [];
       },
+      /** A file "Load file" could not read, shown below the buttons. */
+      fileErrors() {
+        return this.errors.file || [];
+      },
       /** Messages of the other fields (an unknown name, ...), shown above the form. */
       otherErrors() {
-        return Object.keys(this.errors).filter((key) => key !== "content").flatMap((key) => this.errors[key]);
+        return Object.keys(this.errors).filter((key) => key !== "content" && key !== "file").flatMap((key) => this.errors[key]);
       },
       loadingLabel: () => vue.i18n.t("base", "Loading..."),
       errorLabel: () => vue.i18n.t("FileModule.base", "The subtitles could not be loaded."),
@@ -1103,6 +1107,7 @@
         if (!file) {
           return;
         }
+        delete this.errors.file;
         const reader = new FileReader();
         reader.onload = () => {
           this.form.content = String(reader.result);
@@ -1113,6 +1118,7 @@
         reader.onerror = () => {
           input.value = "";
           vue.log.error(reader.error);
+          this.errors = { ...this.errors, file: [vue.i18n.t("FileModule.base", "The file could not be read.")] };
         };
         reader.readAsText(file);
       },
@@ -1232,27 +1238,28 @@
     class: "visually-hidden"
   };
   const _hoisted_24 = ["aria-disabled"];
-  const _hoisted_25 = ["aria-disabled"];
-  const _hoisted_26 = {
+  const _hoisted_25 = ["aria-disabled", "aria-describedby"];
+  const _hoisted_26 = ["id"];
+  const _hoisted_27 = {
     key: 0,
     class: "text-danger",
     role: "alert"
   };
-  const _hoisted_27 = {
+  const _hoisted_28 = {
     key: 1,
     class: "text-muted subtitle-manager-empty"
   };
-  const _hoisted_28 = {
+  const _hoisted_29 = {
     key: 2,
     class: "list-group list-group-flush subtitle-manager-list"
   };
-  const _hoisted_29 = { class: "flex-grow-1" };
-  const _hoisted_30 = { class: "subtitle-manager-label" };
-  const _hoisted_31 = { class: "text-body-secondary" };
-  const _hoisted_32 = ["data-name", "aria-disabled", "aria-label", "data-bs-title", "onClick"];
-  const _hoisted_33 = ["href", "download", "aria-label", "data-bs-title"];
-  const _hoisted_34 = ["data-name", "aria-disabled", "aria-label", "data-bs-title", "onClick"];
-  const _hoisted_35 = ["aria-disabled"];
+  const _hoisted_30 = { class: "flex-grow-1" };
+  const _hoisted_31 = { class: "subtitle-manager-label" };
+  const _hoisted_32 = { class: "text-body-secondary" };
+  const _hoisted_33 = ["data-name", "aria-disabled", "aria-label", "data-bs-title", "onClick"];
+  const _hoisted_34 = ["href", "download", "aria-label", "data-bs-title"];
+  const _hoisted_35 = ["data-name", "aria-disabled", "aria-label", "data-bs-title", "onClick"];
+  const _hoisted_36 = ["aria-disabled"];
   function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_PickerInput = vue$1.resolveComponent("PickerInput");
     const _component_ExtensionSlot = vue$1.resolveComponent("ExtensionSlot");
@@ -1470,6 +1477,7 @@
               type: "button",
               class: "btn btn-ghost ms-auto subtitle-manager-load",
               "aria-disabled": $data.busy ? "true" : null,
+              "aria-describedby": $options.fileErrors.length ? $options.id("file-error") : null,
               onClick: _cache[5] || (_cache[5] = ($event) => $data.busy || _ctx.$refs.file.click())
             }, [
               _cache[11] || (_cache[11] = vue$1.createElementVNode(
@@ -1503,7 +1511,29 @@
               544
               /* NEED_HYDRATION, NEED_PATCH */
             )
-          ])
+          ]),
+          $options.fileErrors.length ? (vue$1.openBlock(), vue$1.createElementBlock("div", {
+            key: 3,
+            id: $options.id("file-error"),
+            class: "invalid-feedback d-block",
+            role: "alert"
+          }, [
+            (vue$1.openBlock(true), vue$1.createElementBlock(
+              vue$1.Fragment,
+              null,
+              vue$1.renderList($options.fileErrors, (message, index) => {
+                return vue$1.openBlock(), vue$1.createElementBlock(
+                  "div",
+                  { key: index },
+                  vue$1.toDisplayString(message),
+                  1
+                  /* TEXT */
+                );
+              }),
+              128
+              /* KEYED_FRAGMENT */
+            ))
+          ], 8, _hoisted_26)) : vue$1.createCommentVNode("v-if", true)
         ],
         32
         /* NEED_HYDRATION */
@@ -1517,18 +1547,18 @@
           }, null, 8, ["context"]),
           $data.loadError ? (vue$1.openBlock(), vue$1.createElementBlock(
             "p",
-            _hoisted_26,
+            _hoisted_27,
             vue$1.toDisplayString($data.loadError),
             1
             /* TEXT */
           )) : vue$1.createCommentVNode("v-if", true),
           !$data.variants.length ? (vue$1.openBlock(), vue$1.createElementBlock(
             "p",
-            _hoisted_27,
+            _hoisted_28,
             vue$1.toDisplayString($options.emptyLabel),
             1
             /* TEXT */
-          )) : (vue$1.openBlock(), vue$1.createElementBlock("ul", _hoisted_28, [
+          )) : (vue$1.openBlock(), vue$1.createElementBlock("ul", _hoisted_29, [
             (vue$1.openBlock(true), vue$1.createElementBlock(
               vue$1.Fragment,
               null,
@@ -1537,17 +1567,17 @@
                   key: variant.name,
                   class: "list-group-item d-flex align-items-center gap-2 subtitle-manager-item"
                 }, [
-                  vue$1.createElementVNode("div", _hoisted_29, [
+                  vue$1.createElementVNode("div", _hoisted_30, [
                     vue$1.createElementVNode(
                       "span",
-                      _hoisted_30,
+                      _hoisted_31,
                       vue$1.toDisplayString(variant.label),
                       1
                       /* TEXT */
                     ),
                     vue$1.createElementVNode(
                       "span",
-                      _hoisted_31,
+                      _hoisted_32,
                       " · " + vue$1.toDisplayString($options.kindOf(variant)),
                       1
                       /* TEXT */
@@ -1573,7 +1603,7 @@
                       -1
                       /* CACHED */
                     )
-                  ])], 8, _hoisted_32),
+                  ])], 8, _hoisted_33),
                   vue$1.createElementVNode("a", {
                     class: "btn btn-ghost btn-sm btn-icon-only subtitle-manager-download",
                     href: variant.url,
@@ -1592,7 +1622,7 @@
                       -1
                       /* CACHED */
                     )
-                  ])], 8, _hoisted_33),
+                  ])], 8, _hoisted_34),
                   vue$1.createElementVNode("button", {
                     type: "button",
                     class: "btn btn-ghost btn-ghost-danger btn-sm btn-icon-only subtitle-manager-delete",
@@ -1613,7 +1643,7 @@
                       -1
                       /* CACHED */
                     )
-                  ])], 8, _hoisted_34)
+                  ])], 8, _hoisted_35)
                 ]);
               }),
               128
@@ -1641,7 +1671,7 @@
               1
               /* TEXT */
             )
-          ], 8, _hoisted_35)
+          ], 8, _hoisted_36)
         ],
         64
         /* STABLE_FRAGMENT */

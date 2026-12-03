@@ -6,6 +6,12 @@ import { Widget } from '../../../../tests/js/support/legacyWidget.mjs';
  * edit form waits for the uploads (`file.Upload.lockWhileUploading()`).
  */
 
+// A submit button that waits for the uploads: it keeps the focus and its place in the Tab order (WCAG 4.1.3)
+const locked = (button) => {
+    expect(button.disabled).toBe(false);
+    return button.getAttribute('aria-disabled') === 'true' && button.classList.contains('disabled');
+};
+
 // The entry's base (`content.Content`) as far as `StreamEntry` uses it here
 const Content = function (node) {
     this.$ = jQuery(node);
@@ -76,24 +82,24 @@ describe('the create form', () => {
             </form>
         </div>`);
 
-    it('disables the submit button while its files upload, until all of its upload widgets are done', () => {
+    it('locks the submit button while its files upload, until all of its upload widgets are done', () => {
         renderCreateForm();
         Widget.instance('#contentFormBody');
         const button = document.getElementById('post_submit_button');
 
         start('contentFormFiles');
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
 
         // An image dropped into the text meanwhile
         start('post_input-file-upload');
         stop('contentFormFiles');
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
 
         stop('post_input-file-upload');
-        expect(button.disabled).toBe(false);
+        expect(locked(button)).toBe(false);
     });
 
-    it('keeps it disabled when uploadFinish comes while requests still run', () => {
+    it('keeps it locked when uploadFinish comes while requests still run', () => {
         renderCreateForm();
         Widget.instance('#contentFormBody');
         const button = document.getElementById('post_submit_button');
@@ -102,22 +108,22 @@ describe('the create form', () => {
         start('contentFormFiles');
         // As the handler of `humhub:file:created` and modules call it
         upload.finish();
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
 
         stop('contentFormFiles');
-        expect(button.disabled).toBe(false);
+        expect(locked(button)).toBe(false);
     });
 
-    it('enables the submit button again when the form is reset', () => {
+    it('unlocks the submit button again when the form is reset', () => {
         renderCreateForm();
         const form = Widget.instance('#contentFormBody');
         const button = document.getElementById('post_submit_button');
 
         start('contentFormFiles');
-        expect(button.disabled).toBe(true);
+        expect(locked(button)).toBe(true);
         form.resetForm();
 
-        expect(button.disabled).toBe(false);
+        expect(locked(button)).toBe(false);
     });
 });
 
@@ -141,20 +147,20 @@ describe('the inline edit form of an entry', () => {
 
     const submitButton = () => document.querySelector('[data-action-click="editSubmit"]');
 
-    it('disables the submit button while files upload, until all of its upload widgets are done', () => {
+    it('locks the submit button while files upload, until all of its upload widgets are done', () => {
         const entry = renderEntry();
         entry.setEditContent(editForm());
 
         start('post_upload_1');
-        expect(submitButton().disabled).toBe(true);
+        expect(locked(submitButton())).toBe(true);
 
         // An image dropped into the text meanwhile
         start('post_input_1-file-upload');
         stop('post_upload_1');
-        expect(submitButton().disabled).toBe(true);
+        expect(locked(submitButton())).toBe(true);
 
         stop('post_input_1-file-upload');
-        expect(submitButton().disabled).toBe(false);
+        expect(locked(submitButton())).toBe(false);
     });
 
     it('locks the form again after it comes back with errors', () => {
@@ -171,8 +177,8 @@ describe('the inline edit form of an entry', () => {
         expect(document.querySelector('.invalid-feedback')).not.toBeNull();
 
         start('post_upload_1');
-        expect(submitButton().disabled).toBe(true);
+        expect(locked(submitButton())).toBe(true);
         stop('post_upload_1');
-        expect(submitButton().disabled).toBe(false);
+        expect(locked(submitButton())).toBe(false);
     });
 });
