@@ -15,6 +15,8 @@ return [
     'Delete' => '',
     'Do you really want to delete this comment?' => '',
     'Edit' => '',
+    'Older Comments hidden' => '',
+    'Older replies hidden' => '',
     'Permalink' => '',
     'Read full comment...' => '',
     'Reason' => '',
@@ -28,6 +30,9 @@ return [
     'Write a new comment...' => '',
     'Your comment has been added.' => '',
     'Your comment has been saved.' => '',
+    'newer Comments' => '',
+    'older Comments' => '',
+    'older replies' => '',
     '{displayName} commented on a {contentType}.' => '',
     '{displayName} wrote a new comment {comment}.' => '',
 ];

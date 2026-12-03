@@ -29,5 +29,10 @@ return [
     'Your comment has been saved.' => 'Dein Kommentar wurde gespeichert.',
     '{displayName} commented on a {contentType}.' => '{displayName} hat einen Inhalt vom Typ {contentType} kommentiert.',
     '{displayName} wrote a new comment {comment}.' => '{displayName} hat einen neuen Kommentar verfasst: {comment}.',
+    'Older Comments hidden' => '',
+    'Older replies hidden' => '',
     'Show more ({count})' => '',
+    'newer Comments' => '',
+    'older Comments' => '',
+    'older replies' => '',
 ];

@@ -20,6 +20,8 @@ return [
     'Comment of blocked user.' => '',
     'Comments can only be nested one level deep.' => '',
     'Confirm' => '',
+    'Older Comments hidden' => '',
+    'Older replies hidden' => '',
     'Permalink' => '',
     'Reason' => '',
     'Replies' => '',
@@ -28,6 +30,9 @@ return [
     'Show more ({count})' => '',
     'Your comment has been added.' => '',
     'Your comment has been saved.' => '',
+    'newer Comments' => '',
+    'older Comments' => '',
+    'older replies' => '',
     '{displayName} commented on a {contentType}.' => '',
     '{displayName} wrote a new comment {comment}.' => '',
 ];

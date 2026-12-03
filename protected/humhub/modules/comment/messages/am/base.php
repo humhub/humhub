@@ -16,6 +16,8 @@ return [
     'Comments' => '',
     'Comments can only be nested one level deep.' => '',
     'Do you really want to delete this comment?' => '',
+    'Older Comments hidden' => '',
+    'Older replies hidden' => '',
     'Read full comment...' => '',
     'Reason' => '',
     'Replies' => '',
@@ -28,6 +30,9 @@ return [
     'Write a new comment...' => '',
     'Your comment has been added.' => '',
     'Your comment has been saved.' => '',
+    'newer Comments' => '',
+    'older Comments' => '',
+    'older replies' => '',
     '{displayName} commented on a {contentType}.' => '',
     '{displayName} wrote a new comment {comment}.' => '',
 ];
