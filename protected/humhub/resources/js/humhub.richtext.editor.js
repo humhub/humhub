@@ -50301,7 +50301,9 @@
             let $submit = $form.find('[type="submit"]');
             if ($submit.length) {
               context.editor.$.trigger("focusout");
-              $submit.trigger("click");
+              $submit.each(function() {
+                this.click();
+              });
             }
           }
         }

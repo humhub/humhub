@@ -62,7 +62,7 @@ const mountField = (props = {}, options = {}) => {
     return wrapper;
 };
 
-/** A form whose busy state follows the field's `busy`, as the comment form's does. */
+/** A form whose busy state follows the field's `busy` (the comment form waits through its send button instead). */
 const FormHost = {
     props: { formBusy: { type: Boolean, default: false } },
     data: () => ({ files: [], uploadBusy: false }),

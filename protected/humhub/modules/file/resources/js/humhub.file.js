@@ -984,10 +984,13 @@ humhub.module('file', function (module, require, $) {
     };
 
     /**
-     * Keeps the submit button of a form disabled while files upload, from `uploadStart` until no upload of this widget
+     * Keeps the submit button of a form locked while files upload, from `uploadStart` until no upload of this widget
      * runs or waits anymore: the form is not sent before its files are uploaded. Several upload widgets may lock the
      * same button (e.g. the attachments and the editor's own upload); it waits for all of them. A second call replaces
      * the button.
+     *
+     * Locked, the button keeps the focus and its place in the Tab order (`aria-disabled` and `.disabled`, not
+     * `disabled`), and activating it says that files are still uploading instead of sending (WCAG 4.1.3).
      *
      * @param {jQuery|string} button
      * @since 1.20
@@ -1002,7 +1005,7 @@ humhub.module('file', function (module, require, $) {
             if (uploading) {
                 running.push(that);
             }
-            $button.data('humhub-file-uploads', running).prop('disabled', running.length > 0);
+            setSubmitLock($button, running);
         };
 
         this.off('.humhubUploadLock')
@@ -1026,7 +1029,43 @@ humhub.module('file', function (module, require, $) {
     };
 
     /**
-     * Keeps the submit button of a form disabled while one of the upload widgets in it uploads, e.g. the attachments
+     * Locks or unlocks a submit button (`Upload.lockWhileUploading()`) for the given running uploads
+     *
+     * @param {jQuery} $button
+     * @param {Upload[]} running
+     */
+    var setSubmitLock = function ($button, running) {
+        var locked = running.length > 0;
+        $button.data('humhub-file-uploads', running)
+            .toggleClass('disabled', locked)
+            .attr('aria-disabled', locked ? 'true' : null)
+            .each(function () {
+                // Capturing on the button itself: before the handlers bound to it (`humhub.action`), once per button
+                this.addEventListener('click', stopLockedClick, true);
+            });
+    };
+
+    var stopLockedClick = function (evt) {
+        if (!($(this).data('humhub-file-uploads') || []).length) {
+            return;
+        }
+        evt.preventDefault();
+        evt.stopImmediatePropagation();
+        module.log.info(i18n.t('FileModule.base', 'Files are still uploading.'), true);
+    };
+
+    /**
+     * Unlocks a submit button that waits for uploads, e.g. when its form is reset
+     *
+     * @param {jQuery|string} button
+     * @since 1.20
+     */
+    var unlockSubmit = function (button) {
+        setSubmitLock($(button), []);
+    };
+
+    /**
+     * Keeps the submit button of a form locked while one of the upload widgets in it uploads, e.g. the attachments
      * and the richtext's own upload (`Upload.lockWhileUploading()`).
      *
      * @param {jQuery} $container the form, or an element around it
@@ -1544,6 +1583,7 @@ humhub.module('file', function (module, require, $) {
         uploadByType: uploadByType,
         Preview: Preview,
         lockFormWhileUploading: lockFormWhileUploading,
+        unlockSubmit: unlockSubmit,
         getFileUrl: getFileUrl,
         filterFileUrl: filterFileUrl
     });

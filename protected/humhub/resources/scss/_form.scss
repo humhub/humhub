@@ -245,6 +245,20 @@ $form-choice-target-size: 1.5rem !default;
         @include hh-focus-ring;
     }
 
+    // The same for a range (the seek line of an audio file), whose own is a faint shadow on the thumb
+    .form-range:focus-visible {
+        @include hh-focus-ring;
+    }
+
+    // The thumb of a range in the dark mode: the primary of high contrast, lighter than the merely readable one
+    @if $enable-dark-mode {
+        @include color-mode(dark) {
+            .form-range {
+                --hh-primary-fg: #{map-get($hh-fg-high-contrast-dark, primary)};
+            }
+        }
+    }
+
     // After `:checked`, so it wins without `!important`
     input[type=checkbox], input[type=radio] {
         &:disabled {

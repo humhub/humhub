@@ -10287,7 +10287,8 @@
     },
     props: {
       disabled: { type: Boolean, default: false },
-      loader: { type: Boolean, default: true }
+      loader: { type: Boolean, default: true },
+      waiting: { type: String, default: null }
     },
     computed: {
       formBusy() {
@@ -10302,9 +10303,19 @@
       loadingText() {
         return vue$1.i18n.t("base", "Loading...");
       }
+    },
+    methods: {
+      // Before the caller's own `@click` (merged after this one, which it stops)
+      onClick(event) {
+        if (this.waiting) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          vue$1.status("info", this.waiting);
+        }
+      }
     }
   };
-  const _hoisted_1$5 = ["disabled"];
+  const _hoisted_1$5 = ["disabled", "aria-disabled"];
   const _hoisted_2$4 = {
     key: 0,
     class: "hh-loader text-center"
@@ -10316,10 +10327,13 @@
   function _sfc_render$6(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("button", {
       type: "submit",
-      disabled: $options.isDisabled
+      disabled: $options.isDisabled,
+      class: vue.normalizeClass({ disabled: !!$props.waiting }),
+      "aria-disabled": $props.waiting ? "true" : null,
+      onClick: _cache[0] || (_cache[0] = (...args) => $options.onClick && $options.onClick(...args))
     }, [
       $options.showLoader ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$4, [
-        _cache[0] || (_cache[0] = vue.createElementVNode(
+        _cache[1] || (_cache[1] = vue.createElementVNode(
           "span",
           {
             class: "spinner-border spinner-border-sm",
@@ -10337,7 +10351,7 @@
           /* TEXT */
         )
       ])) : vue.renderSlot(_ctx.$slots, "default", {}, void 0, void 0, 1)
-    ], 8, _hoisted_1$5);
+    ], 10, _hoisted_1$5);
   }
   const C28 = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6]]);
   const _sfc_main$5 = {

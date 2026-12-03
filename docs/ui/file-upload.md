@@ -27,7 +27,8 @@ submits references to them.
 ## Behaviour
 
 - **Upload immediately.** Each file uploads when added, and the form's Save stays available.
-  While uploads run, submitting waits for them, or says that files are still uploading.
+  While uploads run, Save looks disabled but keeps the focus; activating it says "Files are still uploading."
+  instead of sending.
 - **Remove** deletes the uploaded file; its button shows a spinner while it does. The row collapses
   and slides out. Removing during the upload cancels it.
 - **Single file** fields (logo, one attachment): a new file replaces the current one.
@@ -48,19 +49,26 @@ submits references to them.
 
 ## Accessibility
 
-- A real `<input type="file">` behind a real button, labelled "Choose files".
+- A real `<input type="file">` inside the upload button, a `span role="button"` (a `<button>` can't hold the input): in
+  the Tab order, Enter and Space open the file picker, named by its label or its tooltip ("Upload files").
 - Each row's remove button is labelled "Remove quarterly-report.pdf".
 - The field's own messages (the maximum count, the form's errors) describe the upload button
   (`aria-describedby`); after a failed submit the focus moves to it. The maximum is also announced.
+- While files upload, the form's Save button stays in the Tab order (`aria-disabled`, not `disabled`); activating
+  it shows and announces "Files are still uploading." (`file.Upload.lockWhileUploading()`, `SubmitButton`'s
+  `waiting`).
 - Progress, completion and errors are announced (`aria-live`). The line is a `progressbar` ("Uploading
   report.pdf"); while the server processes the file it has no value, as an indeterminate one ("Processing
-  report.pdf").
+  report.pdf"). It is drawn in `--hh-accent-fg` (3:1 with any accent), in forced colours in `Highlight` on a
+  `GrayText` track.
+- The larger image preview on hover stays while the pointer is on it and closes with Escape, as a tooltip does.
 - "Show all" uses `aria-expanded`. Hidden rows are removed from the tab order.
 - Dropping is never the only way: the buttons always work.
 - An audio file's play button is labelled "Play song.mp3" / "Pause song.mp3" (the tooltip follows the label). While the
   file is the current track, the seek line is a range labelled "Position in song.mp3" with the text "1:12 of 3:24"
   (just the time when the length is unknown). Left/right and up/down step 5 seconds (left and right swap in
-  right-to-left layouts); Page keys, Home and End are the range's own.
+  right-to-left layouts); Page keys, Home and End are the range's own. It shows the focus ring; its thumb is drawn in
+  `--hh-primary-fg` (lighter in the dark mode), its track in the border colour of a field.
 - When the player moves on to the next file of the list by itself, "Now playing next.mp3" is announced once the file
   plays. A file that can't be played is announced ("song.mp3 can't be played.") and the row shows the reason.
 - The focus never lands on `<body>`: when the seek line (the track ended, a file failed, another one started) or the

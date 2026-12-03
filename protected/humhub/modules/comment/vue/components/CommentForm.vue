@@ -1,5 +1,5 @@
 <template>
-    <HumHubForm ref="form" model-name="Comment" :busy="busy || uploadBusy" @submit="onSubmit">
+    <HumHubForm ref="form" model-name="Comment" :busy="busy" @submit="onSubmit">
         <div ref="zone" class="comment_create content_create">
             <hr>
             <div class="richtext-create-input-group input-group" :class="{ scrollActive }">
@@ -23,6 +23,7 @@
                         :loader="false"
                         class="btn btn-accent btn-comment-submit btn-sm btn-icon-only"
                         :aria-label="sendLabel"
+                        :waiting="uploadBusy ? uploadingText : null"
                         @click="onSubmit"
                     ><i class="ti ti-send" aria-hidden="true"></i></SubmitButton>
                 </div>
@@ -81,7 +82,8 @@
  * and the editor's Ctrl+S (its `save` plugin clicks the `[type="submit"]` of the editor's
  * form, i.e. this one), each submit once. `:loader="false"` keeps its content unchanged
  * while busy; only `disabled` changes. The `busy` check at the top of `onSubmit()` guards
- * against a second submission while one is in flight.
+ * against a second submission while one is in flight. While files upload, the button waits
+ * (`SubmitButton`'s `waiting`): it stays focusable and says "Files are still uploading.".
  *
  * It is icon-only (`send`), named by its `aria-label`.
  *
@@ -156,6 +158,10 @@ export default {
         sendLabel() {
             return i18n.t('ContentModule.base', 'Submit');
         },
+        // What the send button says while files upload (FileModule.base, which CommentSection preloads)
+        uploadingText() {
+            return i18n.t('FileModule.base', 'Files are still uploading.');
+        },
         // The legacy form's upload button label - again a ContentModule.base key
         // CommentSection preloads.
         attachLabel() {
@@ -215,8 +221,8 @@ export default {
                 event.preventDefault();
             }
 
-            // One request at a time (see the "Submit button" docblock section)
-            if (this.busy) {
+            // One request at a time, and not before the files are uploaded (see the "Submit button" docblock section)
+            if (this.busy || this.uploadBusy) {
                 return;
             }
 

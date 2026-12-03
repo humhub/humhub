@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8830: `BaseNotification::beforeMailSend()` adjusts the mail of a standalone notification
+- Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails
 - Fix #8832: A checkbox or radio row is 24px high, its label padded to it and the box or circle staying 20px; a switch's target is 24px high (WCAG 2.5.8)
 - Fix: The `label` option of a checkbox or radio field renders a `<label>` of it, no longer plain text
 - Enh #8831: `Chooser::$label` and `Chooser::$icon` set the label and icon of the space menu button outside a space

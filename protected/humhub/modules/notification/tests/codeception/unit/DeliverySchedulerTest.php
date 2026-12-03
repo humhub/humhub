@@ -17,6 +17,9 @@ use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestOwnMailNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestWebOnlyNotification;
+use humhub\modules\notification\models\Notification;
 use Yii;
 
 /**
@@ -68,6 +71,57 @@ class DeliverySchedulerTest extends HumHubDbTestCase
 
         $this->assertCount(0, $this->mails());
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
+    }
+
+    public function testNoMailForAClassThatLeavesTheMailChannelOut()
+    {
+        TestOwnMailNotification::send([1], null, User::findOne(['id' => 2]));
+
+        // listed in the web list, but nothing scheduled for the mail
+        $this->assertSame(1, (int)Notification::find()->where(['class' => TestOwnMailNotification::class, 'user_id' => 1])->andWhere(['listed' => 1])->count());
+        $this->assertCount(0, $this->deliveries());
+        $this->assertCount(0, $this->deliverJobPushes());
+
+        // a row scheduled before the class left the mail out is not delivered either
+        $now = date('Y-m-d H:i:s', $this->now);
+        (new NotificationDelivery([
+            'notification_id' => Notification::findOne(['class' => TestOwnMailNotification::class, 'user_id' => 1])->id,
+            'user_id' => 1,
+            'channel' => 'email',
+            'state' => NotificationDelivery::STATE_PENDING,
+            'due_at' => $now,
+            'created_at' => $now,
+        ]))->save();
+        $this->runDeliverJob();
+        $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
+        $this->assertCount(0, $this->mails());
+    }
+
+    public function testAClassThatLeavesTheMailChannelOutKeepsThePush()
+    {
+        $provider = $this->provider();
+        $this->setUpDelivery([], $provider);
+
+        $this->dispatchToAdmin(class: TestOwnMailNotification::class);
+
+        $this->assertSame(1, (int)Notification::find()->forUser(1)->listed()->andWhere(['class' => TestOwnMailNotification::class])->count());
+        $this->assertCount(0, $this->deliveries());
+        $this->assertCount(1, $this->deliveries('mobile'));
+        $this->assertCount(1, $provider->batches);
+    }
+
+    public function testAClassThatLeavesTheMailAndThePushOutIsOnlyListed()
+    {
+        $provider = $this->provider();
+        $this->setUpDelivery([], $provider);
+
+        $this->dispatchToAdmin(class: TestWebOnlyNotification::class);
+
+        $this->assertSame(1, (int)Notification::find()->forUser(1)->listed()->andWhere(['class' => TestWebOnlyNotification::class])->count());
+        $this->assertCount(0, $this->deliveries());
+        $this->assertCount(0, $this->deliveries('mobile'));
+        $this->assertCount(0, $this->deliverJobPushes());
+        $this->assertCount(0, $provider->batches);
     }
 
     public function testFirstPushGoesAtOnce()

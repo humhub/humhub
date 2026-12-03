@@ -511,7 +511,7 @@ describe('CommentSection', () => {
             // Pinned here is the message KEY - "previous", not "next" - plus the remaining
             // count the label interpolates (the i18n test stub substitutes ICU placeholders
             // like the real humhub.i18n.t(), see protected/humhub/tests/js/support/setup.mjs).
-            expect(nested.find('.showMore button').text()).toBe('Show more (2)');
+            expect(nested.find('.showMore button').text()).toBe('Show more (2) older replies');
 
             // The link is the FIRST child of the container - i.e. rendered ABOVE the replies
             // (chronologically correct: older, hidden replies belong above the newest-first
@@ -1562,7 +1562,7 @@ describe('"Show more" and "Show less": focus and folding', () => {
 
         button().click();
         await vi.waitFor(() => expect(shownIds()).toEqual(['comment_5']));
-        expect(button().textContent).toBe('Show more (2)');
+        expect(button().textContent).toBe('Show more (2) older Comments');
 
         button().click();
         await vi.waitFor(() => expect(shownIds()).toEqual(['comment_3', 'comment_4', 'comment_5']));
@@ -1585,11 +1585,94 @@ describe('"Show more" and "Show less": focus and folding', () => {
 
         button().click();
         await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_15', 'comment_16']));
-        expect(button().textContent).toBe('Show more (2)');
+        expect(button().textContent).toBe('Show more (2) older replies');
 
         button().click();
         await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
         expect(windowCalls()).toBe(1);
+        wrapper.unmount();
+    });
+
+    // As for the comments: the button stays, so the focus does not move to a reply
+    it('keeps the focus on the replies button through "Show less" and back', async () => {
+        const reply = (id) => makeComment({ id, parentCommentId: 4, replies: null });
+        answer({ results: [reply(13), reply(14)], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const root = makeComment({ id: 4, replies: { total: 4, items: [reply(15), reply(16)], hasMore: true } });
+        const wrapper = mountWindow({ results: [root], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const nested = () => document.querySelector('.nested-comments-root');
+        const button = () => nested().querySelector('.showMore button');
+        button().focus();
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_15', 'comment_16']));
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        await flushPromises();
+
+        expect(document.activeElement).toBe(button());
+        wrapper.unmount();
+    });
+
+    // The three buttons look the same, "Show more (n)", their place tells which is which (WCAG 2.4.6)
+    it('names which comments each "Show more" loads, with words after the visible text', () => {
+        const visible = (button) => button.textContent.replace(button.querySelector('.visually-hidden').textContent, '').trim();
+        const reply = (id) => makeComment({ id, parentCommentId: 5, replies: null });
+
+        let wrapper = mountWindow(olderWindow());
+        let button = document.querySelector('.showMore button');
+        expect(button.textContent).toBe('Show more (2) older Comments');
+        expect(visible(button)).toBe('Show more (2)');
+        wrapper.unmount();
+
+        wrapper = mountWindow(newerWindow());
+        button = document.querySelector('.showMore button');
+        expect(button.textContent).toBe('Show more (2) newer Comments');
+        expect(visible(button)).toBe('Show more (2)');
+        wrapper.unmount();
+
+        const root = makeComment({ id: 5, replies: { total: 3, items: [reply(16)], hasMore: true } });
+        wrapper = mountWindow({ results: [root], prevCount: 0, nextCount: 0, total: 4, rootTotal: 1 });
+        button = document.querySelector('.nested-comments-root .showMore button');
+        expect(button.textContent).toBe('Show more (2) older replies');
+        expect(visible(button)).toBe('Show more (2)');
+        wrapper.unmount();
+    });
+
+    it('announces that "Show less" hid the older comments, as the focus stays on the button', async () => {
+        answer({ results: [makeComment({ id: 3 }), makeComment({ id: 4 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 3 });
+        const announce = vi.spyOn(vueModule, 'announce');
+        const wrapper = mountWindow(olderWindow());
+        const button = () => document.querySelector('.showMore button');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds()).toEqual(['comment_3', 'comment_4', 'comment_5']));
+        expect(announce).not.toHaveBeenCalled();
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds()).toEqual(['comment_5']));
+        expect(announce).toHaveBeenCalledExactlyOnceWith('Older Comments hidden');
+        announce.mockRestore();
+        wrapper.unmount();
+    });
+
+    it('announces that "Show less" hid the older replies', async () => {
+        const reply = (id) => makeComment({ id, parentCommentId: 4, replies: null });
+        answer({ results: [reply(13), reply(14)], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const announce = vi.spyOn(vueModule, 'announce');
+        const root = makeComment({ id: 4, replies: { total: 4, items: [reply(15), reply(16)], hasMore: true } });
+        const wrapper = mountWindow({ results: [root], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const nested = () => document.querySelector('.nested-comments-root');
+        const button = () => nested().querySelector('.showMore button');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_15', 'comment_16']));
+
+        expect(announce).toHaveBeenCalledExactlyOnceWith('Older replies hidden');
+        announce.mockRestore();
         wrapper.unmount();
     });
 
