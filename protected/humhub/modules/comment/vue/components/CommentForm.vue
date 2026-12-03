@@ -226,6 +226,11 @@ export default {
                 return;
             }
 
+            // An image without the description the administration requires: the field says which
+            if (this.$refs.upload && !this.$refs.upload.checkAltTexts()) {
+                return;
+            }
+
             const isEdit = this.editCommentId !== null;
             const payload = {
                 message: this.$refs.richtext.getValue(),

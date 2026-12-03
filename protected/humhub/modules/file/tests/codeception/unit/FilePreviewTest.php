@@ -75,6 +75,7 @@ class FilePreviewTest extends HumHubDbTestCase
             'width',
             'height',
             'duration',
+            'altText',
         ], array_keys($props['items'][0]['file']));
         $this->assertSame('notes.txt', $props['items'][0]['file']['fileName']);
     }

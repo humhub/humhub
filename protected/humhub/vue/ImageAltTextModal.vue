@@ -2,13 +2,13 @@
     <UiModal
         v-model:show="show"
         :title="titleLabel"
-        :backdrop-close="!required"
-        :keyboard="!required"
+        :backdrop-close="dismissible"
+        :keyboard="dismissible"
         @opened="focusInput"
         @closed="onClosed"
     >
-        <!-- Required: no close button, the image is described or removed -->
-        <template v-if="required" #header="{ titleId }">
+        <!-- Required on insert: no close button, the image is described or removed -->
+        <template v-if="!dismissible" #header="{ titleId }">
             <h5 class="modal-title" :id="titleId">{{ titleLabel }}</h5>
         </template>
 
@@ -25,7 +25,7 @@
         </HumHubForm>
 
         <template #footer>
-            <button type="button" class="btn btn-light" @click="show = false">{{ required ? removeLabel : skipLabel }}</button>
+            <button type="button" class="btn btn-light" @click="show = false">{{ dismissLabel }}</button>
             <button type="button" class="btn btn-primary" @click="save">{{ saveLabel }}</button>
         </template>
     </UiModal>
@@ -47,6 +47,9 @@
  *
  * The mount point is the caller's to remove afterwards, which unmounts the island.
  *
+ * With `editing` it changes the text of an image that is there already, an attachment (`UploadList`): it starts
+ * with `value`, can always be cancelled, and also emits `save` (the trimmed text) or `cancel` to a parent component.
+ *
  * @since 1.20
  */
 import { i18n } from '@humhub/vue';
@@ -61,11 +64,14 @@ export default {
     props: {
         src: { type: String, default: null },
         required: { type: Boolean, default: false },
+        editing: { type: Boolean, default: false },
+        value: { type: String, default: '' },
     },
+    emits: ['save', 'cancel'],
     data() {
         return {
             show: false,
-            alt: '',
+            alt: this.value || '',
             saved: false,
         };
     },
@@ -76,8 +82,20 @@ export default {
         altLabel() {
             return i18n.t('ContentModule.richtexteditor', 'Alternative text');
         },
+        // Only an image being inserted must be described or removed
+        dismissible() {
+            return this.editing || !this.required;
+        },
+        dismissLabel() {
+            if (this.editing) {
+                return i18n.t('base', 'Cancel');
+            }
+
+            return this.required ? this.removeLabel : this.skipLabel;
+        },
+        // An attachment is no decoration: without a text it is named by its file name
         hintLabel() {
-            return this.required
+            return this.required || this.editing
                 ? i18n.t('ContentModule.richtexteditor', 'Describe the image for people who cannot see it.')
                 : i18n.t('ContentModule.richtexteditor', 'Describe the image for people who cannot see it. Leave it empty if the image is purely decorative.');
         },
@@ -116,6 +134,11 @@ export default {
                 ? new CustomEvent('altText:save', { bubbles: true, detail: { alt: this.alt.trim() } })
                 : new CustomEvent('altText:cancel', { bubbles: true });
             this.$el.dispatchEvent(event);
+            if (this.saved) {
+                this.$emit('save', this.alt.trim());
+            } else {
+                this.$emit('cancel');
+            }
         },
     },
 };

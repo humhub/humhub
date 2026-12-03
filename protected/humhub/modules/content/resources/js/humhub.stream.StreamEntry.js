@@ -209,6 +209,12 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
      * @returns {undefined}
      */
     StreamEntry.prototype.editSubmit = function (evt) {
+        // An image without the description the administration requires: its file list says which
+        if (!require('file').checkAltTexts(this.$)) {
+            evt.finish();
+            return;
+        }
+
         var that = this;
         client.submit(evt, {
             url: evt.url,

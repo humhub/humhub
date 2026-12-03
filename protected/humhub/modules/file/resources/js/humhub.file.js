@@ -26,6 +26,8 @@ humhub.module('file', function (module, require, $) {
         RESET: 'upload:reset',
         READY: 'upload:ready',
         REMOVE: 'upload:remove',
+        DESCRIBE: 'upload:describe',
+        CHECK: 'upload:check',
     };
 
     // Keys of the files being uploaded; the prefix keeps them apart from the guids of uploaded files
@@ -1029,6 +1031,27 @@ humhub.module('file', function (module, require, $) {
     };
 
     /**
+     * Whether a form may be sent as far as its files are concerned: with the image descriptions required, every image
+     * of its file lists has one. Else the first list that misses one says so and focuses it.
+     *
+     * @param {jQuery} $container the form, or an element around it
+     * @returns {boolean}
+     * @since 1.20
+     */
+    var checkAltTexts = function ($container) {
+        var valid = true;
+        $container.find('[data-ui-widget="file.Preview"]').each(function () {
+            var preview = Widget.instance($(this));
+            if (preview && object.isFunction(preview.checkAltTexts) && !preview.checkAltTexts()) {
+                valid = false;
+                return false;
+            }
+        });
+
+        return valid;
+    };
+
+    /**
      * Locks or unlocks a submit button (`Upload.lockWhileUploading()`) for the given running uploads
      *
      * @param {jQuery} $button
@@ -1128,6 +1151,14 @@ humhub.module('file', function (module, require, $) {
                 var detail = evt.originalEvent && evt.originalEvent.detail;
                 if (evt.target === that.island && detail) {
                     that.removeItem(detail.key);
+                }
+            })
+            // The description of an image, stored already: kept for the lists sent later
+            .on(UPLOAD_EVENTS.DESCRIBE + '.humhubFilePreview', function (evt) {
+                var detail = evt.originalEvent && evt.originalEvent.detail;
+                var item = detail && evt.target === that.island ? that.getItem(detail.key) : null;
+                if (item && detail.file) {
+                    item.file = $.extend({}, item.file, {altText: detail.file.altText || null});
                 }
             });
 
@@ -1256,6 +1287,24 @@ humhub.module('file', function (module, require, $) {
         });
         this.items.push(item);
         this.sync();
+    };
+
+    /**
+     * Whether the form may be sent: with the image descriptions required, the island says which image has none and
+     * focuses its "ALT" (`UploadList.checkAltTexts()`).
+     *
+     * @returns {boolean}
+     * @since 1.20
+     */
+    Preview.prototype.checkAltTexts = function () {
+        if (!this.island || !this.ready) {
+            return true;
+        }
+
+        var detail = {valid: true};
+        this.island.dispatchEvent(new CustomEvent(UPLOAD_EVENTS.CHECK, {detail: detail}));
+
+        return detail.valid !== false;
     };
 
     Preview.prototype.isImage = function (file) {
@@ -1453,6 +1502,7 @@ humhub.module('file', function (module, require, $) {
         }
 
         return {
+            id: file.id,
             guid: file.guid,
             fileName: file.name,
             size: Number(file.size) || 0,
@@ -1463,6 +1513,7 @@ humhub.module('file', function (module, require, $) {
             downloadUrl: file.downloadUrl || null,
             previewUrl: file.thumbnailUrl || null,
             highlight: !!file.highlight,
+            altText: file.altText,
         };
     };
 
@@ -1584,6 +1635,7 @@ humhub.module('file', function (module, require, $) {
         Preview: Preview,
         lockFormWhileUploading: lockFormWhileUploading,
         unlockSubmit: unlockSubmit,
+        checkAltTexts: checkAltTexts,
         getFileUrl: getFileUrl,
         filterFileUrl: filterFileUrl
     });
