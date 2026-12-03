@@ -29,6 +29,8 @@ use yii\base\Event;
  */
 class EntityCardAssetsTest extends HumHubDbTestCase
 {
+    protected $fixtureConfig = ['default'];
+
     /** @var EntityCardAssetsEvent[] */
     private array $events = [];
 
