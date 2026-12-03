@@ -2,11 +2,6 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
-- **New: upload handlers** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#upload-handlers)).
-  `registerUploadHandler(id, {accepts, upload})` of `@humhub/vue` lets a module upload the files it accepts
-  itself (e.g. video and audio streamed to a media service) instead of `POST /api/v2/file`, in `UploadField` (the
-  comment form) and `RichTextField`; the rows, progress, cancelling and the form lock stay the field's. A module that
-  wrapped `file.Upload` for this keeps doing so for the legacy upload widgets, which do not consult the handlers.
 - **`php yii cache/warm`** publishes the `resources` directory and the asset bundles in `assets/` of every enabled
   module and builds the theme CSS ([Asset building](internals-assets.md#runtime-flow)). A bundle that cannot be
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.

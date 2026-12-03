@@ -155,10 +155,6 @@ cancels its upload. `max` counts the uploaded files and those still uploading. `
 while files upload; the form's `busy` state does not disable the field during its own uploads,
 so a form that gates on it (the comment form) still lets the user add and remove files.
 
-**Upload handlers.** A module can take over the upload of some files (e.g. video and audio
-streamed to a media service) with `registerUploadHandler()`; the field keeps the rows, the
-progress, cancelling and `busy`. See [Upload handlers](ui-js-vuejs-extensions.md#upload-handlers).
-
 **Image descriptions.** An uploaded image offers "ALT" for its description (`file.altText`, saved through
 `PATCH /api/v2/file/<id>`). With the setting *Alternative text for images* on *required*, the form calls
 `checkAltTexts()` of the field before it sends: `false` while an image has none, and the field says which and

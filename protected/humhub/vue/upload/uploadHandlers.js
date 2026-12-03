@@ -1,8 +1,10 @@
 /**
- * The upload handlers of the modules (`registerUploadHandler()` of `@humhub/vue`, see
- * `docs/develop/ui-js-vuejs-extensions.md`, "Upload handlers"): a file a handler accepts is uploaded by it
- * instead of `POST /api/v2/file`, and its answer given the contract of `uploadClient.js`, so the callers do not
- * tell the two apart. Internal (a subdirectory of `vue/`, not registered).
+ * The upload handlers of the modules (`registerUploadHandler()` of `@humhub/vue`): a file a handler accepts is
+ * uploaded by it instead of `POST /api/v2/file`, and its answer given the contract of `uploadClient.js`, so the
+ * callers do not tell the two apart. Internal (a subdirectory of `vue/`, not registered).
+ *
+ * PROVISIONAL: the handlers are an interim hook, not part of the documented API, to be replaced by a future core
+ * approach for files whose content lives in another system.
  *
  * @since 1.20
  */

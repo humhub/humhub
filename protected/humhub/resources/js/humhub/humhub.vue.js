@@ -659,7 +659,10 @@ humhub.module('vue', function (module, require, $) {
      * `handler.accepts(file)` tells whether it takes a browser `File`, `handler.upload(file, {onProgress,
      * signal, target})` uploads it and resolves with the API's file shape. The first registered handler that
      * accepts a file takes it; an id registered again replaces its handler.
-     * See docs/develop/ui-js-vuejs-extensions.md, "Upload handlers".
+     *
+     * PROVISIONAL: an interim hook, not part of the documented API. It is to be replaced by a future core
+     * approach for files whose content lives in another system; do not build on it beyond that interim use.
+     * The legacy `file.Upload` (post form) does not consult the handlers.
      *
      * @since 1.20
      */
@@ -675,6 +678,8 @@ humhub.module('vue', function (module, require, $) {
 
     /**
      * The registered upload handlers, in the order of their registration.
+     *
+     * PROVISIONAL: see registerUploadHandler(); not part of the documented API.
      *
      * @since 1.20
      */
@@ -1140,6 +1145,9 @@ humhub.module('vue', function (module, require, $) {
         getPickerSource: getPickerSource,
         registerPickerImage: registerPickerImage,
         getPickerImage: getPickerImage,
+        // PROVISIONAL — see their own docblocks above. An interim hook for 1.20, not part of
+        // the documented API surface (the docs deliberately do not mention it); to be replaced
+        // by a future core approach for files whose content lives in another system.
         registerUploadHandler: registerUploadHandler,
         getUploadHandlers: getUploadHandlers,
         // TEST-ONLY — see its own docblock above. Exported so test files can reach it the

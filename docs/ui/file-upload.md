@@ -126,8 +126,7 @@ File rows are a Bootstrap **`.list-group`**; errors use Bootstrap's `.is-invalid
   `multiple`, else one for the files added at once. It takes files dropped on the upload button or its `dropZone`, and pasted into its `pasteZone`.
 - **Vue:** `UploadField` (form suite) uploads to `POST /api/v2/file` as soon as files are added, one request per
   file (at most 3 at a time), keeps the guid list and exposes `addFiles()`, `openPicker()` and `clear()`. See
-  [Vue.js Form Suite](../develop/ui-js-vuejs-forms.md#file-uploads). A module can upload some files itself (e.g.
-  streaming video to a media service) in the same rows: [upload handlers](../develop/ui-js-vuejs-extensions.md#upload-handlers).
+  [Vue.js Form Suite](../develop/ui-js-vuejs-forms.md#file-uploads).
 - **Upload rows:** both paths use `UploadList` and the core `FileRow`: progress around the row while it uploads
   (`ProgressFrame`), the error in the row, remove as the trailing action.
 - **Item browser:** `DropZone` (desktop drop overlay) and `ProgressFrame` (progress along an
