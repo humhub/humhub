@@ -26,6 +26,22 @@ $hh-text-styles: (
     }
 }
 
+// A Tabler chevron drawn by a pseudo-element: the caret of a dropdown (`_dropdown.scss`), of the rich text editor's
+// menus and of the stream's filter link. It only decorates, so its empty alternative text keeps the glyph out of the
+// accessible name (docs/ui/accessibility.md)
+$hh-chevrons: (down: "\ea5f", up: "\ea62", right: "\ea61", left: "\ea60") !default;
+
+@mixin hh-chevron($direction: down) {
+    @if not map-has-key($hh-chevrons, $direction) {
+        @error "Unknown chevron `#{$direction}`, see $hh-chevrons";
+    }
+    content: map-get($hh-chevrons, $direction) / "";
+    font-family: "tabler-icons";
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+}
+
 @mixin text-break {
     overflow-wrap: anywhere;
     hyphens: auto;

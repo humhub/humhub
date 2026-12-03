@@ -103,7 +103,7 @@ import { defaultValues, fixedSignature, requestParams } from './filter/filterQue
  *   between page header and grid), `filter-<key>` (`{ filter, value, update }`), `card`
  *   (`{ item, index, state }` — `index` within the loaded page, for the stagger; `state` see
  *   "Item states"), `skeleton` (`{ index }`, the placeholder of one skeleton cell, handed to
- *   `EntityGrid`, default `CardSkeleton`), `empty`.
+ *   `EntityGrid`, default `EntityCardSkeleton`), `empty`.
  * - Emits `loaded` (`{ total, meta, values }`) after every successful page — `values` are the
  *   filter values the page was loaded with (e.g. to highlight the search in the cards).
  *

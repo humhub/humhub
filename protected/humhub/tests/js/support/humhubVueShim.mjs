@@ -23,6 +23,7 @@ export const registerUploadHandler = (...args) => vueModule().registerUploadHand
 export const getUploadHandlers = (...args) => vueModule().getUploadHandlers(...args);
 export const mountElement = (...args) => vueModule().mountElement(...args);
 export const getConfig = (...args) => vueModule().getConfig(...args);
+export const createStateStore = (...args) => vueModule().createStateStore(...args);
 export const url = (...args) => vueModule().url(...args);
 export const apiUrl = (...args) => vueModule().apiUrl(...args);
 

@@ -6,7 +6,10 @@ use Exception;
 use humhub\components\behaviors\PolymorphicRelation;
 use humhub\components\Event;
 use humhub\components\gates\GateInitEvent;
+use humhub\components\VueExtensions;
+use humhub\events\VueExtensionsEvent;
 use humhub\helpers\ControllerHelper;
+use humhub\modules\user\assets\UserVueAsset;
 use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\components\MustChangePasswordGate;
 use humhub\modules\user\components\SudoMode;
@@ -213,4 +216,19 @@ class Events extends BaseObject
         ]));
     }
 
+    /**
+     * User cards on the page: the user module's bundle (`UserCard`, its follow action) and
+     * the cards' `user.card` config ({@see Module::getCardConfig()}).
+     *
+     * @since 1.20
+     */
+    public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
+    {
+        if ($event->is(VueExtensions::USER_CARD)) {
+            /** @var Module $module */
+            $module = Yii::$app->getModule('user');
+            UserVueAsset::register($event->view);
+            $event->view->registerJsConfig('user.card', $module->getCardConfig());
+        }
+    }
 }

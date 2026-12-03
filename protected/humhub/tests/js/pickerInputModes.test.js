@@ -122,9 +122,26 @@ describe('PickerInput — modes', () => {
 
     it('disables the whole control', () => {
         const wrapper = mountPicker({ disabled: true, modelValue: ['1'] });
-        expect(input(wrapper).attributes('disabled')).toBeDefined();
+        expect(input(wrapper).attributes('aria-disabled')).toBe('true');
+        expect(input(wrapper).element.readOnly).toBe(true);
+        expect(input(wrapper).element.disabled).toBe(false);
         expect(wrapper.find('.picker-chip-remove').exists()).toBe(false);
         expect(wrapper.find('.picker').classes()).toContain('is-disabled');
+    });
+
+    it('stays in the Tab order while disabled, and opens and removes nothing', async () => {
+        const wrapper = mountPicker({ disabled: true, modelValue: ['1', '2'] });
+        input(wrapper).element.focus();
+        expect(document.activeElement).toBe(input(wrapper).element);
+
+        await key(wrapper, 'ArrowDown');
+        await wrapper.find('.picker-field').trigger('click');
+        expect(wrapper.find('.picker').classes()).not.toContain('is-open');
+        await key(wrapper, 'Backspace');
+        // Whatever path still calls it: nothing is committed
+        wrapper.vm.choose(items[2]);
+        wrapper.vm.clear();
+        expect(emitted(wrapper)).toEqual([]);
     });
 
     it('marks the field invalid', () => {

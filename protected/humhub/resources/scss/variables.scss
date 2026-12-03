@@ -362,6 +362,7 @@ $tooltip-bg: var(--bs-primary) !default;
 // --------------------------------------------------
 
 $enable-shadows: true !default;
+$enable-caret: false !default; // The caret is Tabler's chevron (_dropdown.scss), not Bootstrap's triangle
 $enable-reduced-motion: false !default; // The user's option decides, see `hh-reduced-motion` and _accessibility.scss
 $form-check-padding-start: 2em !default; // Fix checkbox with multiple lines label
 $focus-ring-box-shadow: none !default; // The ring is an outline (`hh-focus-ring`), not Bootstrap's shadow
