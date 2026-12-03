@@ -70,7 +70,8 @@ the focus goes away, the component that removed it hands the focus on:
 - **Loaded content** ("Show more", the next page of comments) gets the focus on the first new
   entry, or on the loaded continuation link.
 - **An edited entry** keeps the focus: after saving in place, the focus is on the entry, not at
-  the top of the stream.
+  the top of the stream. Cancelling the edit of a comment gives it to the comment, as its Cancel
+  button goes with the form.
 - **A pjax swap** focuses the new content, unless the new content sets the focus itself.
 
 ## Feeds

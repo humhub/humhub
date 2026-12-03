@@ -927,11 +927,17 @@
         }
         this.editing = false;
         this.editMessage = null;
+        this.$nextTick(() => this.$el.focus());
       },
       onEditSaved(comment) {
         this.editing = false;
         this.editMessage = null;
-        this.$emit("entry-updated", { id: this.comment.id, comment });
+        const id = this.comment.id;
+        this.$emit("entry-updated", { id, comment });
+        this.$nextTick(() => {
+          var _a;
+          return (_a = document.getElementById("comment_" + id)) == null ? void 0 : _a.focus();
+        });
       },
       onReplyCreated(comment) {
         if (this.isKnownId(comment.id)) {
@@ -1253,11 +1259,11 @@
                 onUpdated: $options.onEditSaved
               }, null, 8, ["content-id", "edit-comment-id", "initial-message", "onUpdated"]),
               vue$1.createElementVNode(
-                "a",
+                "button",
                 {
-                  href: "#",
-                  class: "comment-cancel-edit-link",
-                  onClick: _cache[1] || (_cache[1] = vue$1.withModifiers((...args) => $options.cancelEdit && $options.cancelEdit(...args), ["prevent"]))
+                  type: "button",
+                  class: "btn btn-light btn-sm mt-2 comment-cancel-edit-link",
+                  onClick: _cache[1] || (_cache[1] = (...args) => $options.cancelEdit && $options.cancelEdit(...args))
                 },
                 vue$1.toDisplayString($options.cancelEditLabel),
                 1
