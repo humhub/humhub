@@ -5,6 +5,7 @@ HumHub Changelog
 -------------------
 - Enh #8845: A video in the rich text shows its subtitles; the editor's dialog of a video or audio file offers its edit handlers (subtitles) and opens with Enter
 - Enh #8841: Attached images can be described for people who cannot see them (ALT in the file rows of a form)
+- Enh #8839: Widget stack `WallEntryIcons` for the status icons in the header line of a wall entry, extendable by modules
 - Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)
 - Enh #8830: `BaseNotification::beforeMailSend()` adjusts the mail of a standalone notification
 - Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails

@@ -164,6 +164,41 @@ class WallEntry extends WallStreamEntryWidget
 }
 ````
 
+### WallEntryIcons
+
+The header line of a wall entry ends with small status icons (`.wall-entry-icons`). They are the widget stack
+`humhub\modules\content\widgets\WallEntryIcons`, with core's own as its entries:
+
+| sortOrder | Entry | Shown when |
+|---|---|---|
+| 100 | `UpdatedIcon` | the content was edited |
+| 200 | `VisibilityIcon` | always |
+| 300 | `HiddenIcon` | the content is hidden |
+| 400 | `LockCommentsIcon` | its comments are locked |
+
+A module adds a status icon of its own, between core's or after them, or removes one of core's
+(`removeWidget(HiddenIcon::class)`), without touching the entry's markup:
+
+```php
+// config.php
+['class' => WallEntryIcons::class, 'event' => WallEntryIcons::EVENT_INIT, 'callback' => [Events::class, 'onWallEntryIconsInit']],
+```
+
+```php
+// Events.php
+public static function onWallEntryIconsInit($event)
+{
+    /** @var WallEntryIcons $icons */
+    $icons = $event->sender;
+    $icons->addWidget(SelectedIcon::class, ['content' => $icons->object->content], ['sortOrder' => 500]);
+}
+```
+
+The stack carries the entry's record (`object`) and its `renderOptions`. An entry renders a status icon as core's do,
+`Icon::get('eye')->tooltip($text)->focusable()` (the tooltip is its name and a tab stop of its own, see
+[Tooltip](../ui/tooltip.md)), and an empty string where it has nothing to show. Actions belong into the entry's menu
+(`WallEntryControls`), not into this line.
+
 ### WallStreamEntryOptions
 
 The `StreamEntryWidget::$renderOptions` property can be used to configure the appearance of an wall entry, for example by:
