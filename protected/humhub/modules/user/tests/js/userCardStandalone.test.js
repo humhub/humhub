@@ -58,7 +58,6 @@ describe('UserCard on any page', () => {
             results: Object.fromEntries(new URL(url, 'http://x').searchParams.getAll('ids[]').map((id) => [id, userState()])),
         }));
         Object.assign(config(), {
-            buttons: { friendClass: 'btn btn-primary', friendStateClass: 'btn btn-light', followClass: 'btn btn-accent', followingClass: 'btn btn-light', placeholderClass: 'btn btn-secondary' },
             icons: { plus: '<i class="ti ti-plus"></i>' },
             followEnabled: true,
             friendshipEnabled: true,
@@ -71,8 +70,8 @@ describe('UserCard on any page', () => {
 
     it('loads the states of all cards of a tick in one request', async () => {
         const cards = [1, 2, 3].map((id) => mountCard(userItem(id)));
-        // The placeholder (with the configured class) while the states load
-        expect(cards[0].find('.entity-card-placeholder').classes()).toContain('btn-secondary');
+        // The placeholder while the states load
+        expect(cards[0].find('.entity-card-placeholder').exists()).toBe(true);
 
         await flushPromises();
 
@@ -81,7 +80,7 @@ describe('UserCard on any page', () => {
         expect(url).toContain('/api/v2/user/states?');
         cards.forEach((card) => {
             expect(card.find('.entity-card-placeholder').exists()).toBe(false);
-            // The friendship action, fed by the store's state and the configured classes
+            // The friendship action, fed by the store's state
             expect(card.find('.entity-card-footer a.entity-card-action.btn-primary').exists()).toBe(true);
             card.unmount();
         });
@@ -204,6 +203,21 @@ describe('UserCard on any page', () => {
         expect(card.find('.entity-card-pill').exists()).toBe(false);
         await flushPromises();
         card.unmount();
+    });
+
+    it('warns once when the page did not register its cards', async () => {
+        Object.keys(config()).forEach((key) => delete config()[key]);
+        globalThis.humhubStubs.logCalls.warn.length = 0;
+
+        const cards = [1, 2].map((id) => mountCard(userItem(id)));
+        await flushPromises();
+
+        const warnings = globalThis.humhubStubs.logCalls.warn.filter(([message]) => String(message).startsWith('UserCard:'));
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0][0]).toContain("EntityCardAssets::register($view, 'user')");
+        // No following, no friendship: no actions
+        expect(cards[0].find('.entity-card-action').exists()).toBe(false);
+        cards.forEach((card) => card.unmount());
     });
 
     it('asks nothing and shows no footer for a guest', async () => {

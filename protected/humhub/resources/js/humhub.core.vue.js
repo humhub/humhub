@@ -4225,7 +4225,7 @@
   };
   const _hoisted_19$3 = { class: "visually-hidden" };
   const _hoisted_20$3 = { key: 0 };
-  const _hoisted_21$2 = {
+  const _hoisted_21$3 = {
     key: 0,
     class: "data-table-col-select"
   };
@@ -4553,7 +4553,7 @@
                       class: "data-table-skeleton placeholder-glow",
                       "aria-hidden": "true"
                     }, [
-                      $options.showSelect ? (vue.openBlock(), vue.createElementBlock("td", _hoisted_21$2)) : vue.createCommentVNode("v-if", true),
+                      $options.showSelect ? (vue.openBlock(), vue.createElementBlock("td", _hoisted_21$3)) : vue.createCommentVNode("v-if", true),
                       (vue.openBlock(true), vue.createElementBlock(
                         vue.Fragment,
                         null,
@@ -5965,8 +5965,7 @@
       // `@filter-tag="…"` of the host: a function prop (Vue 3 passes a listener as `onFilterTag`),
       // so the card knows whether its tags filter
       onFilterTag: { type: Function, default: null },
-      actionsLoading: { type: Boolean, default: false },
-      placeholderClass: { type: [String, Array, Object], default: "btn btn-light" }
+      actionsLoading: { type: Boolean, default: false }
     },
     emits: ["stat-click"],
     computed: {
@@ -6041,6 +6040,14 @@
   const _hoisted_20$2 = {
     key: 1,
     class: "entity-card-footer"
+  };
+  const _hoisted_21$2 = {
+    key: 0,
+    type: "button",
+    class: "btn btn-light entity-card-action entity-card-placeholder",
+    disabled: "",
+    "aria-hidden": "true",
+    tabindex: "-1"
   };
   function _sfc_render$o(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("article", _hoisted_1$k, [
@@ -6257,20 +6264,7 @@
         ])) : vue.createCommentVNode("v-if", true)
       ]),
       $props.actionsLoading || _ctx.$slots.actions ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_20$2, [
-        $props.actionsLoading ? (vue.openBlock(), vue.createElementBlock(
-          "button",
-          {
-            key: 0,
-            type: "button",
-            class: vue.normalizeClass(["entity-card-action entity-card-placeholder", $props.placeholderClass]),
-            disabled: "",
-            "aria-hidden": "true",
-            tabindex: "-1"
-          },
-          " ",
-          2
-          /* CLASS */
-        )) : vue.renderSlot(_ctx.$slots, "actions", {}, void 0, void 0, 1)
+        $props.actionsLoading ? (vue.openBlock(), vue.createElementBlock("button", _hoisted_21$2, " ")) : vue.renderSlot(_ctx.$slots, "actions", {}, void 0, void 0, 1)
       ])) : vue.createCommentVNode("v-if", true)
     ]);
   }

@@ -79,7 +79,7 @@ describe('SpacesBrowser', () => {
         globalThis.humhubStubs.event._handlers.clear();
         spaceStates.reset();
         // `space\Module::getCardConfig()`
-        Object.assign(cardConfig(), { buttons: { buttonClass: 'btn btn-primary', followClass: 'btn btn-secondary btn-sm' }, icons: {} });
+        Object.assign(cardConfig(), { icons: {} });
         globalThis.humhubStubs.modal.global.load = vi.fn(() => Promise.resolve());
         spaces = [spaceItem(1), spaceItem(2)];
         states = { 1: spaceState(), 2: spaceState({ isMember: true, canFollow: false, membership: { state: 'member', canLeave: true } }) };

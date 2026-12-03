@@ -4,11 +4,11 @@
         :user-id="user.id"
         :user-name="user.displayName"
         :initial="state.friendship"
-        :button-class="actionClass(buttons.friendClass)"
-        :state-class="actionClass(buttons.friendStateClass)"
-        :toggler-class="buttons.friendTogglerClass"
-        :group-class="actionClass(buttons.friendGroupClass)"
-        :pending-class="buttons.friendPendingClass ? actionClass(buttons.friendPendingClass) : ''"
+        button-class="btn btn-primary entity-card-action"
+        state-class="btn btn-light entity-card-action"
+        toggler-class="btn btn-light"
+        group-class="btn-group entity-card-action"
+        pending-class="btn btn-ghost entity-card-action"
         :check-icon-html="icons.check || ''"
         :plus-icon-html="icons.plus || ''"
         :clock-icon-html="icons.clock || ''"
@@ -25,7 +25,8 @@ import FriendshipButton from '../FriendshipButton.vue';
  * The friendship action of a People browser card, the friendship module's entry
  * `friendship` (sortOrder 100) of the `user.card-actions` slot (registered in `vue/index.js`):
  * the `FriendshipButton`, fed from the card's state (`state.friendship`) without a request of
- * its own. Rendered while the friendship system is on.
+ * its own. Rendered while the friendship system is on. Add friend is primary, Pending ghost, the
+ * other states light (docs/ui/entity-card.md#relationship-buttons).
  *
  * Receives the `user.card-actions` context (see the user module's `UserCard`) and emits
  * `friendship-change` with the button's `change` payload — the context's `onFriendshipChange`.
@@ -41,15 +42,9 @@ export default {
     props: {
         user: { type: Object, required: true },
         state: { type: Object, required: true },
-        buttons: { type: Object, default: () => ({}) },
         icons: { type: Object, default: () => ({}) },
         friendshipEnabled: { type: Boolean, default: false },
     },
     emits: ['friendship-change'],
-    methods: {
-        actionClass(classes) {
-            return `${classes || ''} entity-card-action`.trim();
-        },
-    },
 };
 </script>

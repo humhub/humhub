@@ -93,7 +93,7 @@ the full height of its grid cell). A plain `.card` keeps Bootstrap's look. Class
 follow [Styling with Bootstrap 5](bootstrap.md).
 
 ```html
-<article class="card entity-card people-card">
+<article class="card entity-card user-card">
     <div class="entity-card-cover">
         <a class="entity-card-avatar" href="…" aria-hidden="true" tabindex="-1"><img src="…" alt=""></a>
         <span class="badge rounded-pill entity-card-pill">
@@ -124,7 +124,7 @@ follow [Styling with Bootstrap 5](bootstrap.md).
 | `.entity-card-body`, `-text` | Profile fields or description |
 | `.entity-card-tags`, `-tag` | The tags: neutral `.badge` buttons (see [Badges & Status](badges.md)) |
 | `.entity-card-footer`, `-action`, `-action-icon`, `-placeholder` | The actions (an icon-only one stays square), and the disabled placeholder while the viewer's state loads |
-| `.people-card…`, `.space-card…` | What only the people or the space card has (`.people-card-details`, `.space-card-archived`) |
+| `.user-card…`, `.space-card…` | What only the user or the space card has (`.user-card-details`, `.space-card-archived`) |
 | `.module-card` | The module variant (`.card.entity-card.module-card`) on the entity card's parts, plus its own `.module-card-badges` (on `.entity-card-badges`), `-message`, `-mark`; its badges are `.badge`s with a tone (official `badge-accent`, PRO `badge-warning`, partner `badge-success`, update `badge-info`, the featured star a round `badge-danger`) and the hook `.module-card-badge-<type>` |
 | `.entity-card-skeleton` | The skeleton: an entity card of Bootstrap `.placeholder` blocks (`.placeholder-glow`) in the card's own parts; the blocks are sized by `.entity-card-skeleton-image`, `-avatar`, `-title`, `-subtitle`, `-line`, `-line-short`, `-tag`, `-action`, `-icon` |
 
@@ -148,8 +148,8 @@ follow [Styling with Bootstrap 5](bootstrap.md).
   `none` for cards without a cover), `coverUrl`, `imageUrl` (an image that is no avatar, linked
   to `url`), `stats` (`[{kind, icon, count, label, clickable?}]` — `clickable` makes the count a
   button emitting `stat-click` with its `kind`), `badgesClass`, `text`, `tags`, `maxTags` (5),
-  `tagUrl` (a string with `{tag}`), `actionsLoading` and `placeholderClass` (the footer's
-  placeholder while the viewer's state loads). Slots: `image` (an avatar), `badges`, `title`,
+  `tagUrl` (a string with `{tag}`) and `actionsLoading` (a disabled placeholder in the footer
+  while the viewer's state loads). Slots: `image` (an avatar), `badges`, `title`,
   `subtitle`, default (the body, instead of `text`), `tags`, `actions`. Tags are buttons calling
   the host's `@filter-tag` listener (the function prop `onFilterTag`) when there is one, else
   links to `tagUrl`, else plain chips. The host's class (`course-card`) lands on the root.
@@ -161,10 +161,11 @@ follow [Styling with Bootstrap 5](bootstrap.md).
   `spaceStates.js`, on the core `createStateStore()`): each card loads the state of its item —
   one `user/states` or `space/states` request for all cards that mount together, the directories'
   pages included, kept only while a card shows it — and the store follows the follow, friendship
-  and membership changes of the page. Button classes, icons and the friendship/follow flags come
-  from the page's `user.card` / `space.card` config, built by `user\Module::getCardConfig()` /
-  `space\Module::getCardConfig()` from the module's `$cardButtonClasses` — one source for every
-  card, the directories' included. Their tags link to the People directory (`?tag=`) or the
+  and membership changes of the page. Icons and the friendship/follow flags come from the
+  page's `user.card` / `space.card` config, built by `user\Module::getCardConfig()` /
+  `space\Module::getCardConfig()`; without it (a page that did not register its cards) a
+  warning goes to the log. The button classes are fixed, after
+  [Relationship buttons](#relationship-buttons). Their tags link to the People directory (`?tag=`) or the
   spaces directory (`?q=`) unless the host listens to `filter-tag` or passes a `tagUrl`. A page adds actions of its own to its cards — a ⋮ menu to
   sort or remove them, say — with the scoped `actions` slot, after the extension slot's actions;
   the slot gets the card actions' context (`user` / `space`, `state` — `null` where the card has

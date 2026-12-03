@@ -86,9 +86,7 @@ class EntityCardAssetsTest extends HumHubDbTestCase
         $this->assertArrayHasKey(FriendshipVueAsset::class, $view->assetBundles);
         $this->assertArrayNotHasKey(SpaceVueAsset::class, $view->assetBundles);
         $config = $this->jsConfig($view)['user.card'];
-        $this->assertSame('btn btn-primary', $config['buttons']['friendClass']);
-        $this->assertSame('btn btn-ghost', $config['buttons']['friendPendingClass']);
-        $this->assertSame('btn btn-light', $config['buttons']['placeholderClass']);
+        $this->assertSame(['icons', 'followEnabled', 'friendshipEnabled'], array_keys($config));
         $this->assertStringContainsString('ti-check', $config['icons']['check']);
         $this->assertSame(['check', 'plus', 'clock', 'hourglass', 'times'], array_keys($config['icons']));
         $this->assertTrue($config['followEnabled']);
@@ -102,21 +100,15 @@ class EntityCardAssetsTest extends HumHubDbTestCase
         /** @var UserModule $module */
         $module = Yii::$app->getModule('user');
         $module->disableFollow = true;
-        $classes = $module->cardButtonClasses;
-        $module->cardButtonClasses['followClass'] = 'btn btn-primary';
 
         try {
             $config = $module->getCardConfig();
         } finally {
             $module->disableFollow = false;
-            $module->cardButtonClasses = $classes;
         }
 
         $this->assertFalse($config['followEnabled']);
         $this->assertFalse($config['friendshipEnabled']);
-        $this->assertSame('btn btn-primary', $config['buttons']['followClass'], 'one source for every user card, the directory\'s included');
-        $this->assertSame('btn btn-ghost', $config['buttons']['friendPendingClass'], 'a partial override keeps the other defaults');
-        $this->assertCount(8, $config['buttons']);
     }
 
     public function testSpaceCardsLoadTheSpaceBundleAndTheirConfig(): void
@@ -129,7 +121,7 @@ class EntityCardAssetsTest extends HumHubDbTestCase
         $this->assertArrayHasKey(SpaceVueAsset::class, $view->assetBundles);
         $this->assertArrayNotHasKey(UserVueAsset::class, $view->assetBundles);
         $config = $this->jsConfig($view)['space.card'];
-        $this->assertSame('btn btn-primary', $config['buttons']['buttonClass']);
+        $this->assertSame(['icons'], array_keys($config));
         $this->assertSame(['check', 'clock', 'user'], array_keys($config['icons']));
     }
 

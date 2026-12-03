@@ -157,12 +157,12 @@ describe('EntityCard', () => {
     });
 
     it('shows a disabled placeholder while the actions load', () => {
-        const wrapper = mountCard({ actionsLoading: true, placeholderClass: 'btn btn-secondary' }, { actions: () => h('button', 'Enroll') });
+        const wrapper = mountCard({ actionsLoading: true }, { actions: () => h('button', 'Enroll') });
 
         const placeholder = wrapper.find('.entity-card-footer .entity-card-placeholder');
         expect(placeholder.attributes('disabled')).toBeDefined();
         expect(placeholder.attributes('aria-hidden')).toBe('true');
-        expect(placeholder.classes()).toContain('btn-secondary');
+        expect(placeholder.classes()).toEqual(expect.arrayContaining(['btn', 'btn-light']));
         expect(wrapper.text()).not.toContain('Enroll');
     });
 

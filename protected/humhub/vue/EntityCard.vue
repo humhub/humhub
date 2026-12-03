@@ -64,7 +64,7 @@
         </slot>
 
         <div v-if="actionsLoading || $slots.actions" class="entity-card-footer">
-            <button v-if="actionsLoading" type="button" class="entity-card-action entity-card-placeholder" :class="placeholderClass" disabled aria-hidden="true" tabindex="-1">&nbsp;</button>
+            <button v-if="actionsLoading" type="button" class="btn btn-light entity-card-action entity-card-placeholder" disabled aria-hidden="true" tabindex="-1">&nbsp;</button>
             <slot v-else name="actions" />
         </div>
     </article>
@@ -102,7 +102,7 @@ import { i18n } from '@humhub/vue';
  *   `@filter-tag` (the function prop `onFilterTag`) with the tag when it passes one; else links to
  *   `tagUrl` (a string with `{tag}`) when given; else plain chips. The `tags` slot replaces them.
  * - **Footer**: the `actions` slot, each action a `.entity-card-action`; with `actionsLoading` a
- *   disabled placeholder (`placeholderClass`) instead, while the viewer's state loads.
+ *   disabled placeholder instead, while the viewer's state loads.
  *
  * A host adds its own class (`class="course-card"`) to the root. Emits `stat-click` (the kind).
  * Messages of the `base` category.
@@ -129,7 +129,6 @@ export default {
         // so the card knows whether its tags filter
         onFilterTag: { type: Function, default: null },
         actionsLoading: { type: Boolean, default: false },
-        placeholderClass: { type: [String, Array, Object], default: 'btn btn-light' },
     },
     emits: ['stat-click'],
     computed: {

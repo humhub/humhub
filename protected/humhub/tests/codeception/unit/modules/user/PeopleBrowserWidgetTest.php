@@ -58,7 +58,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('class="page-header"', $html);
         $this->assertMatchesRegularExpression('#<h1 id="[\w-]+-title" class="page-header-title">People</h1>#', $html);
         $this->assertStringContainsString('title="Invite new people"', $html, 'the page header actions stand in the placeholder already');
-        $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton people-card-skeleton placeholder-glow"'));
+        $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton user-card-skeleton placeholder-glow"'));
         $this->assertStringNotContainsString('card-panel', $html);
 
         $bundles = Yii::$app->view->assetBundles;

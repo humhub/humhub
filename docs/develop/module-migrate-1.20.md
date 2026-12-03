@@ -303,12 +303,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `vue/components/`, as their skeletons `UserCardSkeleton` and `SpaceCardSkeleton`; the actions
   `UserCardFollowAction` and the friendship module's `UserCardFriendshipAction`). A card always
   loads the viewer's state from the page's store (batched `GET /api/v2/user/states` /
-  `space/states`, on the new `createStateStore()` of `@humhub/vue`) and reads its button classes,
-  icons and the follow/friendship flags from the JS config `user.card` / `space.card`, built by
-  `user\Module::getCardConfig()` / `space\Module::getCardConfig()` from the new module property
-  `$cardButtonClasses` — the one place for the button classes of every card, the directories'
-  included (`PeopleBrowser` and `SpacesBrowser` have no button classes and no card config of
-  their own). A card's tags are filter buttons only where the host listens to `filter-tag`;
+  `space/states`, on the new `createStateStore()` of `@humhub/vue`) and reads its icons and the
+  follow/friendship flags from the JS config `user.card` / `space.card`, built by
+  `user\Module::getCardConfig()` / `space\Module::getCardConfig()`. The button classes are the
+  design system's and fixed (`PeopleBrowser` and `SpacesBrowser` have no button classes and no
+  card config of their own any more); a theme changes the buttons' look through the button
+  variables. A card's tags are filter buttons only where the host listens to `filter-tag`;
   elsewhere they link to the directory filtered by the tag (`tagUrl`). To show people or spaces
   on a module's page: an `EntityBrowser` on the module's endpoint (returning `GET /api/v2/user` /
   `space` items) with `<UserCard :user="item" />` or `<SpaceCard :space="item" />` in its item

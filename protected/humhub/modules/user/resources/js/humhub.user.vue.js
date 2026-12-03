@@ -136,6 +136,7 @@
   const release = (id) => getStore().release(id);
   const get = (id) => getStore().get(id);
   const TAG_PLACEHOLDER = "TAG_PLACEHOLDER";
+  let warnedNoConfig = false;
   const _sfc_main$6 = {
     name: "UserCard",
     i18nCategories: ["UserModule.base", "FriendshipModule.base", "base"],
@@ -161,9 +162,6 @@
       config() {
         return vue$1.getConfig("user.card") || {};
       },
-      buttons() {
-        return this.config.buttons || {};
-      },
       followEnabled() {
         return !!this.config.followEnabled;
       },
@@ -183,7 +181,6 @@
         return {
           user: this.user,
           state: this.currentState,
-          buttons: this.buttons,
           icons: this.config.icons || {},
           followEnabled: this.followEnabled,
           friendshipEnabled: this.friendshipEnabled,
@@ -242,6 +239,10 @@
       }
     },
     created() {
+      if (!warnedNoConfig && !Object.keys(this.config).length) {
+        warnedNoConfig = true;
+        vue$1.log.warn("UserCard: the page has no `user.card` config, so its cards have no actions. Register them with EntityCardAssets::register($view, 'user').");
+      }
       if (!this.isGuest) {
         load(this.user.id);
       }
@@ -268,7 +269,7 @@
     const _component_ExtensionSlot = vue.resolveComponent("ExtensionSlot");
     const _component_EntityCard = vue.resolveComponent("EntityCard");
     return vue.openBlock(), vue.createBlock(_component_EntityCard, {
-      class: "people-card",
+      class: "user-card",
       title: $props.user.displayName,
       url: $props.user.url,
       subtitle: $props.user.title || null,
@@ -278,7 +279,6 @@
       "tag-url": $props.tagUrl || $options.defaultTagUrl,
       "on-filter-tag": $props.onFilterTag,
       "actions-loading": $options.showFooter && $options.currentState === void 0,
-      "placeholder-class": $options.buttons.placeholderClass,
       onStatClick: $options.openStat
     }, vue.createSlots({
       image: vue.withCtx(() => [
@@ -309,7 +309,7 @@
           vue.renderList($options.details, (detail, index) => {
             return vue.openBlock(), vue.createElementBlock("p", {
               key: index,
-              class: "people-card-detail",
+              class: "user-card-detail",
               title: detail
             }, vue.toDisplayString(detail), 9, _hoisted_1$3);
           }),
@@ -318,7 +318,7 @@
         )),
         $props.user.detailsHtml ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 0,
-          class: "people-card-details",
+          class: "user-card-details",
           innerHTML: $props.user.detailsHtml
         }, null, 8, _hoisted_2$2)) : vue.createCommentVNode("v-if", true)
       ]),
@@ -337,7 +337,7 @@
         ]),
         key: "0"
       } : void 0
-    ]), 1032, ["title", "url", "subtitle", "cover-url", "stats", "tags", "tag-url", "on-filter-tag", "actions-loading", "placeholder-class", "onStatClick"]);
+    ]), 1032, ["title", "url", "subtitle", "cover-url", "stats", "tags", "tag-url", "on-filter-tag", "actions-loading", "onStatClick"]);
   }
   const __vite_glob_0_1 = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6]]);
   const _sfc_main$5 = {
@@ -346,7 +346,7 @@
   function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_EntityCardSkeleton = vue.resolveComponent("EntityCardSkeleton");
     return vue.openBlock(), vue.createBlock(_component_EntityCardSkeleton, {
-      class: "people-card-skeleton",
+      class: "user-card-skeleton",
       "show-tags": "",
       icon: false
     });
@@ -871,7 +871,6 @@
     props: {
       user: { type: Object, required: true },
       state: { type: Object, required: true },
-      buttons: { type: Object, default: () => ({}) },
       icons: { type: Object, default: () => ({}) },
       followEnabled: { type: Boolean, default: false },
       friendshipEnabled: { type: Boolean, default: false }
@@ -895,11 +894,11 @@
       "user-id": $props.user.id,
       "user-name": $props.user.displayName,
       initial: $options.initial,
-      "follow-class": $props.buttons.followClass,
-      "following-class": $props.buttons.followingClass,
+      "follow-class": "btn btn-accent",
+      "following-class": "btn btn-light",
       "check-icon-html": $props.icons.check || "",
       onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("follow-change", $event))
-    }, null, 8, ["user-id", "user-name", "initial", "follow-class", "following-class", "check-icon-html"])) : vue.createCommentVNode("v-if", true);
+    }, null, 8, ["user-id", "user-name", "initial", "check-icon-html"])) : vue.createCommentVNode("v-if", true);
   }
   const UserCardFollowAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
   const PAGE_SIZE = 20;

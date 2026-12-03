@@ -24,7 +24,7 @@ use humhub\widgets\PageHeader;
             <div class="entity-grid-cells" aria-busy="true">
                 <?php for ($i = 0; $i < 12; $i++) : ?>
                     <div class="entity-grid-cell entity-grid-cell-skeleton" style="--card-stagger-index: <?= $i ?>">
-                        <div class="card entity-card entity-card-skeleton people-card-skeleton placeholder-glow" aria-hidden="true">
+                        <div class="card entity-card entity-card-skeleton user-card-skeleton placeholder-glow" aria-hidden="true">
                             <div class="entity-card-cover">
                                 <span class="placeholder entity-card-skeleton-avatar"></span>
                             </div>

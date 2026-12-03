@@ -1,6 +1,6 @@
 <template>
     <EntityCard
-        class="people-card"
+        class="user-card"
         :title="user.displayName"
         :url="user.url"
         :subtitle="user.title || null"
@@ -10,7 +10,6 @@
         :tag-url="tagUrl || defaultTagUrl"
         :on-filter-tag="onFilterTag"
         :actions-loading="showFooter && currentState === undefined"
-        :placeholder-class="buttons.placeholderClass"
         @stat-click="openStat"
     >
         <template #image>
@@ -31,9 +30,9 @@
         <template #subtitle>
             <ExtensionSlot name="user.card-subtitle" :context="{ user }" />
         </template>
-        <p v-for="(detail, index) in details" :key="index" class="people-card-detail" :title="detail">{{ detail }}</p>
+        <p v-for="(detail, index) in details" :key="index" class="user-card-detail" :title="detail">{{ detail }}</p>
         <!-- Rendered by the server from the administrator's details template, values encoded -->
-        <div v-if="user.detailsHtml" class="people-card-details" v-html="user.detailsHtml"></div>
+        <div v-if="user.detailsHtml" class="user-card-details" v-html="user.detailsHtml"></div>
         <template v-if="showExtensionActions || $slots.actions" #actions>
             <ExtensionSlot v-if="showExtensionActions" name="user.card-actions" :context="actionContext" />
             <slot name="actions" v-bind="actionContext" />
@@ -42,12 +41,15 @@
 </template>
 
 <script>
-import { getConfig, i18n, modal, url } from '@humhub/vue';
+import { getConfig, i18n, log, modal, url } from '@humhub/vue';
 import UserImage from './UserImage.vue';
 import * as userStates from './components/userStates.js';
 
 // Stands in for the tag in the default tag URL, so the URL builder encodes no `{tag}`
 const TAG_PLACEHOLDER = 'TAG_PLACEHOLDER';
+
+// A page without the `user.card` config is warned about once, not once per card
+let warnedNoConfig = false;
 
 /**
  * One user as a card, on the core `EntityCard` (`<user-card>`) — the People directory's card,
@@ -65,13 +67,11 @@ const TAG_PLACEHOLDER = 'TAG_PLACEHOLDER';
  *   the card loads it while it shows the user, one `user/states` request for all cards of a
  *   tick, and follows the follow and friendship changes of the page. While it loads, a disabled
  *   placeholder stands in for the footer; without a state (a guest: no request) there is none.
- * - The button classes, the icons and whether following and friendship are on come from the
- *   page's `user.card` config, registered by
- *   `humhub\components\EntityCardAssets::register($view, 'user')` (`user\Module::getCardConfig()`):
- *   `buttons` (`friendClass`, `friendStateClass`, `friendPendingClass`, `friendTogglerClass`,
- *   `friendGroupClass` of the `FriendshipButton`; `followClass`, `followingClass` of the
- *   `UserFollowButton`; `placeholderClass`), `icons` (`check`, `plus`, `clock`, `hourglass`,
- *   `times`), `followEnabled`, `friendshipEnabled`.
+ * - The icons and whether following and friendship are on come from the page's `user.card`
+ *   config, registered by `humhub\components\EntityCardAssets::register($view, 'user')`
+ *   (`user\Module::getCardConfig()`): `icons` (`check`, `plus`, `clock`, `hourglass`, `times`),
+ *   `followEnabled`, `friendshipEnabled`. Without it (a page that did not register its cards) the
+ *   card has no actions, and a warning goes to the log.
  * - Tags: a host's `@filter-tag` (the function prop `onFilterTag`) gets the tag on a click;
  *   otherwise they link to `tagUrl` (with a `{tag}` placeholder), by default the People
  *   directory filtered by the tag.
@@ -81,7 +81,7 @@ const TAG_PLACEHOLDER = 'TAG_PLACEHOLDER';
  *   `friendship` (sortOrder 100, the friendship module's `UserCardFriendshipAction`) and
  *   `follow` (200, `UserCardFollowAction`, only while the friendship system is off). Each
  *   action gets the context spread as props and renders a `.entity-card-action`, or nothing:
- *   `{user, state, buttons, icons, followEnabled, friendshipEnabled, onFollowChange,
+ *   `{user, state, icons, followEnabled, friendshipEnabled, onFollowChange,
  *   onFriendshipChange}` — `state` is always a loaded entry of another user; the two callbacks
  *   are the card's `follow-change`/`friendship-change`.
  * - Slot `actions` (scoped, the context above — `state` `null` where the card has none): the
@@ -118,9 +118,6 @@ export default {
         config() {
             return getConfig('user.card') || {};
         },
-        buttons() {
-            return this.config.buttons || {};
-        },
         followEnabled() {
             return !!this.config.followEnabled;
         },
@@ -140,7 +137,6 @@ export default {
             return {
                 user: this.user,
                 state: this.currentState,
-                buttons: this.buttons,
                 icons: this.config.icons || {},
                 followEnabled: this.followEnabled,
                 friendshipEnabled: this.friendshipEnabled,
@@ -200,6 +196,10 @@ export default {
         },
     },
     created() {
+        if (!warnedNoConfig && !Object.keys(this.config).length) {
+            warnedNoConfig = true;
+            log.warn("UserCard: the page has no `user.card` config, so its cards have no actions. Register them with EntityCardAssets::register($view, 'user').");
+        }
         if (!this.isGuest) {
             userStates.load(this.user.id);
         }

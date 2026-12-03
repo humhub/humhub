@@ -63,10 +63,7 @@ describe('SpaceCard on any page', () => {
         globalThis.humhubStubs.event._handlers.clear();
         globalThis.humhubStubs.client.get = statesAnswer(spaceState());
         // `space\Module::getCardConfig()`
-        Object.assign(config(), {
-            buttons: { buttonClass: 'btn btn-primary', followClass: 'btn btn-accent', followingClass: 'btn btn-light', placeholderClass: 'btn btn-secondary' },
-            icons: {},
-        });
+        Object.assign(config(), { icons: {} });
     });
 
     afterEach(() => {
@@ -187,6 +184,19 @@ describe('SpaceCard on any page', () => {
         await flushPromises();
 
         expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
+    });
+
+    it('warns once when the page did not register its cards', async () => {
+        Object.keys(config()).forEach((key) => delete config()[key]);
+        globalThis.humhubStubs.logCalls.warn.length = 0;
+
+        const cards = [1, 2].map((id) => mountCard(spaceItem(id)));
+        await flushPromises();
+
+        const warnings = globalThis.humhubStubs.logCalls.warn.filter(([message]) => String(message).startsWith('SpaceCard:'));
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0][0]).toContain("EntityCardAssets::register($view, 'space')");
+        cards.forEach((card) => card.unmount());
     });
 
     it('asks nothing and shows no footer for a guest', async () => {

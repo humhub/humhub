@@ -43,18 +43,6 @@ const userState = (overrides = {}) => ({
     ...overrides,
 });
 
-// `user\Module::$cardButtonClasses`, in the `user.card` config
-const buttons = {
-    friendClass: 'btn btn-primary',
-    friendStateClass: 'btn btn-light',
-    friendPendingClass: 'btn btn-ghost',
-    friendTogglerClass: 'btn btn-light',
-    friendGroupClass: 'btn-group',
-    followClass: 'btn btn-accent',
-    followingClass: 'btn btn-light',
-    placeholderClass: 'btn btn-light',
-};
-
 const components = { ExtensionSlot, FriendshipButton, UserCardFollowAction, UserCardFriendshipAction };
 
 /**
@@ -64,7 +52,7 @@ const components = { ExtensionSlot, FriendshipButton, UserCardFollowAction, User
 const mountCard = ({ state, followEnabled = true, friendshipEnabled = true, icons = { check: '<i class="ti ti-check"></i>' }, ...props } = {}, options = {}) => mountWithState(userStates, UserCard, {
     props: { user: userItem(), ...props },
     state,
-    config: { buttons, followEnabled, friendshipEnabled, icons },
+    config: { followEnabled, friendshipEnabled, icons },
     configKey: 'user.card',
     global: { components: { ...components, ...(options.components || {}) } },
     slots: options.slots,
@@ -95,7 +83,7 @@ describe('UserCard', () => {
         // Without a banner the cover is plain grey (from the stylesheet).
         expect(wrapper.find('.entity-card-cover').attributes('style')).toBeUndefined();
         expect(wrapper.find('.entity-card-subtitle').text()).toBe('Sales Manager');
-        expect(wrapper.findAll('.people-card-detail').map((line) => line.text())).toEqual(['GB Branch', '+44 020 555 5015']);
+        expect(wrapper.findAll('.user-card-detail').map((line) => line.text())).toEqual(['GB Branch', '+44 020 555 5015']);
         expect(wrapper.findAll('.entity-card-tag').map((tag) => tag.text())).toEqual(['Leadership', 'Agile']);
         wrapper.unmount();
     });
@@ -148,6 +136,7 @@ describe('UserCard', () => {
         const loading = await mountCard({ state: undefined });
         const placeholder = loading.find('.entity-card-footer .entity-card-placeholder');
         expect(placeholder.attributes('disabled')).toBeDefined();
+        expect(placeholder.classes()).toEqual(expect.arrayContaining(['btn', 'btn-light']));
         expect(loading.find('.entity-card-footer').text()).toBe('');
         loading.unmount();
 
@@ -271,7 +260,7 @@ describe('UserCard', () => {
                 return Vue.h(UserCard, { user: userItem() });
             },
         });
-        await mountWithState(userStates, { render: () => null }, { state: userState(), config: { buttons, followEnabled: true }, configKey: 'user.card' });
+        await mountWithState(userStates, { render: () => null }, { state: userState(), config: { followEnabled: true }, configKey: 'user.card' });
         const el = document.createElement('test-user-card-host');
         document.body.appendChild(el);
         await vueModule.mountElement(el);
@@ -367,7 +356,7 @@ describe('UserCard', () => {
             await flushPromises();
             expect(actionTexts(wrapper)).toEqual(['Friends', 'Message 7']);
             // Unused context keys are no attributes of the action.
-            expect(wrapper.find('.test-mail').attributes('buttons')).toBeUndefined();
+            expect(wrapper.find('.test-mail').attributes('icons')).toBeUndefined();
 
             vueModule.registerSlotComponent('user.card-actions', 'TestMailAction', { id: 'mail', sortOrder: 50 });
             await flushPromises();

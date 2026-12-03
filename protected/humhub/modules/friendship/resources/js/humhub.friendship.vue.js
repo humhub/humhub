@@ -342,16 +342,10 @@
     props: {
       user: { type: Object, required: true },
       state: { type: Object, required: true },
-      buttons: { type: Object, default: () => ({}) },
       icons: { type: Object, default: () => ({}) },
       friendshipEnabled: { type: Boolean, default: false }
     },
-    emits: ["friendship-change"],
-    methods: {
-      actionClass(classes) {
-        return `${classes || ""} entity-card-action`.trim();
-      }
-    }
+    emits: ["friendship-change"]
   };
   function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_FriendshipButton = vue.resolveComponent("FriendshipButton");
@@ -360,18 +354,18 @@
       "user-id": $props.user.id,
       "user-name": $props.user.displayName,
       initial: $props.state.friendship,
-      "button-class": $options.actionClass($props.buttons.friendClass),
-      "state-class": $options.actionClass($props.buttons.friendStateClass),
-      "toggler-class": $props.buttons.friendTogglerClass,
-      "group-class": $options.actionClass($props.buttons.friendGroupClass),
-      "pending-class": $props.buttons.friendPendingClass ? $options.actionClass($props.buttons.friendPendingClass) : "",
+      "button-class": "btn btn-primary entity-card-action",
+      "state-class": "btn btn-light entity-card-action",
+      "toggler-class": "btn btn-light",
+      "group-class": "btn-group entity-card-action",
+      "pending-class": "btn btn-ghost entity-card-action",
       "check-icon-html": $props.icons.check || "",
       "plus-icon-html": $props.icons.plus || "",
       "clock-icon-html": $props.icons.clock || "",
       "hourglass-icon-html": $props.icons.hourglass || "",
       "times-icon-html": $props.icons.times || "",
       onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("friendship-change", $event))
-    }, null, 8, ["user-id", "user-name", "initial", "button-class", "state-class", "toggler-class", "group-class", "pending-class", "check-icon-html", "plus-icon-html", "clock-icon-html", "hourglass-icon-html", "times-icon-html"])) : vue.createCommentVNode("v-if", true);
+    }, null, 8, ["user-id", "user-name", "initial", "check-icon-html", "plus-icon-html", "clock-icon-html", "hourglass-icon-html", "times-icon-html"])) : vue.createCommentVNode("v-if", true);
   }
   const UserCardFriendshipAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
   Object.entries(/* @__PURE__ */ Object.assign({ "./FriendshipButton.vue": __vite_glob_0_0 })).forEach(([path, component]) => {

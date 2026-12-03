@@ -92,7 +92,6 @@ describe('PeopleBrowser', () => {
     // `config` goes into the page's `user.card` config (`user\Module::getCardConfig()`)
     const mountIt = async ({ config = {}, ...props } = {}) => {
         Object.assign(cardConfig(), {
-            buttons: { followClass: 'btn btn-accent', friendClass: 'btn btn-primary', friendGroupClass: 'btn-group' },
             followEnabled: true,
             friendshipEnabled: true,
             ...config,
@@ -150,7 +149,7 @@ describe('PeopleBrowser', () => {
         wrapper = mount(PeopleBrowser, { props: { filters }, global: { components: { EntityBrowser } }, attachTo: document.body });
         await flushPromises();
 
-        expect(wrapper.findAll('.people-card-skeleton').length).toBeGreaterThan(0);
+        expect(wrapper.findAll('.user-card-skeleton').length).toBeGreaterThan(0);
         resolve(envelope([]));
     });
 

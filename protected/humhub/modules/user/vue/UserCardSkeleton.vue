@@ -1,5 +1,5 @@
 <template>
-    <EntityCardSkeleton class="people-card-skeleton" show-tags :icon="false" />
+    <EntityCardSkeleton class="user-card-skeleton" show-tags :icon="false" />
 </template>
 
 <script>

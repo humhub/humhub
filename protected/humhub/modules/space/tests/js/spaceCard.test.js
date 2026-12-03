@@ -51,18 +51,6 @@ const spaceState = (overrides = {}) => ({
     ...overrides,
 });
 
-// `space\Module::$cardButtonClasses`, in the `space.card` config
-const buttons = {
-    buttonClass: 'btn btn-primary',
-    pendingClass: 'btn btn-secondary',
-    memberClass: 'btn btn-secondary',
-    togglerClass: 'btn btn-primary',
-    groupClass: 'btn-group',
-    followClass: 'btn btn-accent',
-    followingClass: 'btn btn-secondary',
-    placeholderClass: 'btn btn-secondary',
-};
-
 const components = { ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCardFollowAction, SpaceCardMembershipAction };
 
 /**
@@ -72,7 +60,7 @@ const components = { ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCar
 const mountCard = ({ state, icons = { check: '<i class="ti ti-check"></i>' }, ...props } = {}, options = {}) => mountWithState(spaceStates, SpaceCard, {
     props: { space: spaceItem(), ...props },
     state,
-    config: { buttons, icons },
+    config: { icons },
     configKey: 'space.card',
     global: { components: { ...components, ...(options.components || {}) } },
     slots: options.slots,
@@ -124,6 +112,7 @@ describe('SpaceCard', () => {
         expect(placeholder.exists()).toBe(true);
         expect(placeholder.attributes('disabled')).toBeDefined();
         expect(placeholder.attributes('aria-hidden')).toBe('true');
+        expect(placeholder.classes()).toEqual(expect.arrayContaining(['btn', 'btn-light']));
         expect(loading.find('.entity-card-footer').text()).toBe('');
         loading.unmount();
 
@@ -155,7 +144,7 @@ describe('SpaceCard', () => {
         const actions = wrapper.findAll('.entity-card-footer .entity-card-action');
         expect(actions).toHaveLength(1);
         expect(actions[0].text()).toBe('Member');
-        expect(actions[0].classes()).toContain('btn-secondary');
+        expect(actions[0].classes()).toContain('btn-light');
         wrapper.unmount();
     });
 
@@ -265,7 +254,7 @@ describe('SpaceCard', () => {
                 return Vue.h(SpaceCard, { space: spaceItem() });
             },
         });
-        await mountWithState(spaceStates, { render: () => null }, { state: null, config: { buttons }, configKey: 'space.card' });
+        await mountWithState(spaceStates, { render: () => null }, { state: null, config: { icons: {} }, configKey: 'space.card' });
         const el = document.createElement('test-space-card-subtitle-host');
         document.body.appendChild(el);
         await vueModule.mountElement(el);

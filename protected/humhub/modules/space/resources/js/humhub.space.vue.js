@@ -863,6 +863,7 @@
   const release = (id) => getStore().release(id);
   const get = (id) => getStore().get(id);
   const TAG_PLACEHOLDER = "TAG_PLACEHOLDER";
+  let warnedNoConfig = false;
   const _sfc_main$8 = {
     name: "SpaceCard",
     i18nCategories: ["SpaceModule.base", "base"],
@@ -889,9 +890,6 @@
       },
       config() {
         return vue.getConfig("space.card") || {};
-      },
-      buttons() {
-        return this.config.buttons || {};
       },
       defaultTagUrl() {
         return vue.url("space/spaces", { q: TAG_PLACEHOLDER }).replace(TAG_PLACEHOLDER, "{tag}");
@@ -928,7 +926,6 @@
         return {
           space: this.space,
           state: this.currentState,
-          buttons: this.buttons,
           icons: this.config.icons || {},
           followerCount: this.followerCount ?? null,
           onFollowChange: (payload) => this.$emit("follow-change", payload)
@@ -949,6 +946,10 @@
       }
     },
     created() {
+      if (!warnedNoConfig && !Object.keys(this.config).length) {
+        warnedNoConfig = true;
+        vue.log.warn("SpaceCard: the page has no `space.card` config. Register its cards with EntityCardAssets::register($view, 'space').");
+      }
       if (!this.isGuest) {
         load(this.space.id);
       }
@@ -990,7 +991,6 @@
       "tag-url": $props.tagUrl || $options.defaultTagUrl,
       "actions-loading": $options.currentState === void 0,
       "on-filter-tag": $props.onFilterTag,
-      "placeholder-class": $options.buttons.placeholderClass,
       onStatClick: $options.openStat
     }, vue$1.createSlots({
       image: vue$1.withCtx(() => [
@@ -1057,7 +1057,7 @@
         ]),
         key: "0"
       } : void 0
-    ]), 1032, ["class", "title", "url", "cover-url", "stats", "tags", "tag-url", "actions-loading", "on-filter-tag", "placeholder-class", "onStatClick"]);
+    ]), 1032, ["class", "title", "url", "cover-url", "stats", "tags", "tag-url", "actions-loading", "on-filter-tag", "onStatClick"]);
   }
   const __vite_glob_0_2 = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["render", _sfc_render$8]]);
   const _sfc_main$7 = {
@@ -1911,7 +1911,6 @@
     props: {
       space: { type: Object, required: true },
       state: { type: Object, required: true },
-      buttons: { type: Object, default: () => ({}) },
       icons: { type: Object, default: () => ({}) },
       followerCount: { type: Number, default: null }
     },
@@ -1934,11 +1933,11 @@
       "space-name": $props.space.name,
       initial: $options.initial,
       "is-member": !!$props.state.isMember,
-      "follow-class": $props.buttons.followClass,
-      "following-class": $props.buttons.followingClass,
+      "follow-class": "btn btn-accent",
+      "following-class": "btn btn-light",
       "check-icon-html": $props.icons.check || "",
       onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("follow-change", $event))
-    }, null, 8, ["space-id", "space-name", "initial", "is-member", "follow-class", "following-class", "check-icon-html"]);
+    }, null, 8, ["space-id", "space-name", "initial", "is-member", "check-icon-html"]);
   }
   const SpaceCardFollowAction = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["render", _sfc_render$1]]);
   const _sfc_main = {
@@ -1950,13 +1949,7 @@
     props: {
       space: { type: Object, required: true },
       state: { type: Object, required: true },
-      buttons: { type: Object, default: () => ({}) },
       icons: { type: Object, default: () => ({}) }
-    },
-    methods: {
-      actionClass(classes) {
-        return `${classes || ""} entity-card-action`.trim();
-      }
     }
   };
   function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -1966,16 +1959,16 @@
       "space-name": $props.space.name,
       "space-url": $props.space.url,
       initial: $props.state.membership || null,
-      "button-class": $options.actionClass($props.buttons.buttonClass),
-      "pending-class": $options.actionClass($props.buttons.pendingClass),
-      "member-class": $options.actionClass($props.buttons.memberClass),
-      "toggler-class": $props.buttons.togglerClass,
-      "group-class": $options.actionClass($props.buttons.groupClass),
+      "button-class": "btn btn-primary entity-card-action",
+      "pending-class": "btn btn-light entity-card-action",
+      "member-class": "btn btn-light entity-card-action",
+      "toggler-class": "btn btn-primary",
+      "group-class": "btn-group entity-card-action",
       "show-member-state": "",
       "check-icon-html": $props.icons.check || "",
       "clock-icon-html": $props.icons.clock || "",
       "user-icon-html": $props.icons.user || ""
-    }, null, 8, ["space-id", "space-name", "space-url", "initial", "button-class", "pending-class", "member-class", "toggler-class", "group-class", "check-icon-html", "clock-icon-html", "user-icon-html"]);
+    }, null, 8, ["space-id", "space-name", "space-url", "initial", "check-icon-html", "clock-icon-html", "user-icon-html"]);
   }
   const SpaceCardMembershipAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
   const PAGE_SIZE = 20;

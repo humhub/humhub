@@ -55,7 +55,7 @@ public static function onEntityCardAssetsRegister(EntityCardAssetsEvent $event):
 }
 ```
 
-The core modules hook in the same way: the user module registers `UserVueAsset` and the `user.card` config (`user\Module::getCardConfig()`), the friendship module `FriendshipVueAsset`, the space module `SpaceVueAsset` and the `space.card` config (`space\Module::getCardConfig()`). Every card reads its button classes from that config, the directories' included; they are set in one place, the module's `$cardButtonClasses` (e.g. `'modules' => ['user' => ['cardButtonClasses' => ['followClass' => 'btn btn-primary']]]` in the configuration, or a theme; the keys given replace the defaults, the others stay).
+The core modules hook in the same way: the user module registers `UserVueAsset` and the `user.card` config (`user\Module::getCardConfig()`), the friendship module `FriendshipVueAsset`, the space module `SpaceVueAsset` and the `space.card` config (`space\Module::getCardConfig()`). A card on a page that did not register its type logs a warning (`UserCard: the page has no user.card config …`) and, for users, has no actions. An action sets its own button classes after the tones of [Relationship buttons](../ui/entity-card.md#relationship-buttons) — the first step primary, Follow accent, an established state light; a theme changes their look through the button variables, not through classes.
 
 **`user.card-actions`** — `UserCard.vue`:
 
@@ -70,7 +70,6 @@ Context:
 |---|---|
 | `user` | the list item (`GET /api/v2/user`, `UserSerializer::list()`) |
 | `state` | the viewer's `user/states` entry of the user (`isSelf` always `false` here, `isFollowing`, `canFollow`, `friendship`, `isOnline`) |
-| `buttons` | the button classes of the `user.card` config (`user\Module::$cardButtonClasses`) — `friendClass`, `friendStateClass`, `friendPendingClass`, `friendTogglerClass`, `friendGroupClass`, `followClass`, `followingClass`, `placeholderClass` |
 | `icons` | rendered icon markup: `check`, `plus`, `clock`, `hourglass`, `times` |
 | `followEnabled`, `friendshipEnabled` | whether the platform offers following and friendship |
 | `onFollowChange`, `onFriendshipChange` | the card's `follow-change`/`friendship-change` callbacks, with the `change` payload of the `UserFollowButton` (`{userId, isFollowing, followerCount, canFollow}`) and the `FriendshipButton` (`{userId, state, isFollowing}`); the page's state store merges the same changes from the `user:follow-changed` / `user:friendship-changed` events. An action declaring `emits: ['follow-change']` reaches `onFollowChange` by emitting. |
@@ -114,7 +113,6 @@ Context:
 |---|---|
 | `space` | the list item (`GET /api/v2/space`, `SpaceSerializer::list()`) |
 | `state` | the viewer's `space/states` entry of the space (`membership`, `isMember`, `isFollowing`, `canFollow`, `followerCount`, …) |
-| `buttons` | the button classes of the `space.card` config (`space\Module::$cardButtonClasses`) (`buttonClass`, `pendingClass`, `memberClass`, `togglerClass`, `groupClass`, `followClass`, `followingClass`, `placeholderClass`) |
 | `icons` | rendered icon markup: `check`, `clock`, `user` |
 | `followerCount` | the follower count the card shows (the state's, else the list item's; `null` where the space hides it) |
 | `onFollowChange` | the card's `follow-change` callback, with the `FollowButton`'s `change` payload (`{spaceId, isFollowing, followerCount, canFollow}`); a membership change reaches the page's state store as `space:membership-changed` instead, which loads the space's state again |
