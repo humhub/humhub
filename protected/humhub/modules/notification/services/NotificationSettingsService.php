@@ -29,7 +29,8 @@ use Yii;
  * notification module: `<target id>.category.<category id>`, whether the category reaches the user through
  * the channel, e.g. `mobile.category.social = 0`. A user without an own value inherits the global
  * default; without a global default the category's {@see NotificationCategory::isEnabledByDefault()}
- * decides. A category that is not switchable is always on.
+ * decides. A category that is not switchable is always on, and so is a channel of its
+ * {@see NotificationCategory::$fixedChannels}.
  *
  * The global scope also holds the network's {@see NotificationPrivacy} (`privacyMode`, see
  * {@see Module::getPrivacy()}).
@@ -47,12 +48,12 @@ final readonly class NotificationSettingsService
     }
 
     /**
-     * True for a category that is not switchable; else the user's switch, inherited from the global
-     * default, else the category's default for the channel.
+     * True for a channel that is fixed ({@see NotificationCategory::isFixed()}); else the user's switch,
+     * inherited from the global default, else the category's default for the channel.
      */
     public function isCategoryEnabled(BaseTarget $target, NotificationCategory $category): bool
     {
-        if (!$category->switchable) {
+        if ($category->isFixed($target->id)) {
             return true;
         }
 
@@ -113,11 +114,12 @@ final readonly class NotificationSettingsService
      *
      * - `scope`: `user` or `global`;
      * - `channels`: `[{id, title}]`, the targets active in this scope, the web list first;
-     * - `categories`: `[{id, title, description, icon, module, fixed, channels}]`, the categories visible
+     * - `categories`: `[{id, title, description, icon, module, fixed, fixedChannels, channels}]`, the categories visible
      *   to the user (all of them for the global defaults) that at least one channel of the scope
      *   applies to, the core categories first; `module` for a
-     *   module's own category, `fixed` for a category that is not switchable (`direct`, always on), and
-     *   `channels` maps the id of every channel that applies to the category
+     *   module's own category, `fixed` for a category that is not switchable (`direct`, always on),
+     *   `fixedChannels` the ids of the channels applying to the category that are always on
+     *   ({@see NotificationCategory::isFixed()}; all of them for a `fixed` category), and `channels` maps the id of every channel that applies to the category
      *   ({@see BaseTarget::appliesTo()}) to whether the category is on for it;
      * - `defaults`: for a user, what the category switches would be without their own settings -
      *   `{<category id>: {<channel id>: bool}}`, shaped like the `channels` of the categories; `null` for
@@ -142,9 +144,13 @@ final readonly class NotificationSettingsService
         $defaultData = [];
         foreach ($categories as $category) {
             $switches = [];
+            $fixedChannels = [];
             foreach ($targets as $target) {
                 if ($target->appliesTo($category)) {
                     $switches[$target->id] = $this->isCategoryEnabled($target, $category);
+                    if ($category->isFixed($target->id)) {
+                        $fixedChannels[] = $target->id;
+                    }
                     if ($defaults !== null) {
                         $defaultData[$category->id][$target->id] = $defaults->isCategoryEnabled($target, $category);
                     }
@@ -161,6 +167,7 @@ final readonly class NotificationSettingsService
                 'icon' => $category->icon,
                 'module' => !$category->isCore(),
                 'fixed' => !$category->switchable,
+                'fixedChannels' => $fixedChannels,
                 'channels' => (object)$switches,
             ];
         }
@@ -187,7 +194,8 @@ final readonly class NotificationSettingsService
      *
      * - `categories`: `{<category id>: {<channel id>: bool|null}}` - a category or channel left out is not
      *   changed, `null` removes the switch of this scope (it follows the default again,
-     *   {@see setCategory()}); a category that is not switchable only accepts `true` (and `null`);
+     *   {@see setCategory()}); a fixed channel ({@see NotificationCategory::isFixed()}) only accepts `true`
+     *   (and `null`), and nothing is stored for it;
      * - `spaces`: the ids of the spaces whose new content notifies the user (of those the user
      *   may see; others are ignored) - the default notification spaces for the global scope;
      * - `privacy`: the network's {@see NotificationPrivacy} (`full`, `redacted` or `minimal`),
@@ -243,7 +251,7 @@ final readonly class NotificationSettingsService
                     $errors[$field][] = Yii::t('NotificationModule.base', 'Invalid value.');
                     continue;
                 }
-                if (!$category->switchable) {
+                if ($category->isFixed($targetId)) {
                     if ($enabled === false) {
                         $errors[$field][] = Yii::t('NotificationModule.base', 'This category cannot be switched off.');
                     }

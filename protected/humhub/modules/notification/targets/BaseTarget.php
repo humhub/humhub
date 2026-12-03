@@ -150,7 +150,8 @@ abstract class BaseTarget extends BaseObject
 
     /**
      * Whether notifications of this class reach the user through this channel: the target is
-     * active and the class's category is switched on for it - or is not switchable.
+     * active and the class's category is switched on for it - or is fixed for it
+     * ({@see NotificationCategory::isFixed()}).
      *
      * Without a user, the global defaults decide.
      *

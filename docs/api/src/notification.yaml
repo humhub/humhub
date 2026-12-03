@@ -444,7 +444,7 @@ components:
             carries not at all.
           items:
             type: object
-            required: [id, title, description, icon, module, fixed, channels]
+            required: [id, title, description, icon, module, fixed, fixedChannels, channels]
             properties:
               id:
                 type: string
@@ -461,6 +461,13 @@ components:
               fixed:
                 type: boolean
                 description: Not switchable (`direct`) — always on
+              fixedChannels:
+                type: array
+                items:
+                  type: string
+                description: |
+                  The ids of the channels of `channels` the category is always on for and that cannot be
+                  switched off, while the others stay switchable; all of them for a `fixed` category.
               channels:
                 type: object
                 description: |
@@ -527,6 +534,7 @@ components:
             icon: ti-at
             module: false
             fixed: true
+            fixedChannels: [web, email]
             channels:
               web: true
               email: true
@@ -536,6 +544,7 @@ components:
             icon: ti-user-plus
             module: false
             fixed: false
+            fixedChannels: []
             channels:
               web: true
               email: false
@@ -545,6 +554,7 @@ components:
             icon: ti-message
             module: true
             fixed: false
+            fixedChannels: []
             channels:
               email: true
         defaults:
