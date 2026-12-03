@@ -750,3 +750,41 @@ describe('UploadField', () => {
         });
     });
 });
+
+// The description of an image (`UploadList`): the field keeps it for its row and asks before the form is sent
+describe('UploadField image description', () => {
+    const image = { id: 7, guid: 'img1', fileName: 'bicycle.png', mimeType: 'image/png', size: 10, url: '/f/img1', previewUrl: '/p.png' };
+
+    beforeEach(() => {
+        globalThis.humhub.config.module('file').upload = { altText: 'required' };
+        globalThis.humhubStubs.client.ajax = vi.fn(() => Promise.resolve({ ...image, altText: 'A red bicycle' }));
+    });
+
+    afterEach(() => {
+        delete globalThis.humhub.config.module('file').upload;
+        document.body.classList.remove('modal-open');
+        wrapper?.unmount();
+    });
+
+    it('stops the form at an image without a description, and lets it go once described', async () => {
+        mountField({ modelValue: [image] }, { attachTo: document.body });
+        await flushPromises();
+
+        expect(wrapper.vm.checkAltTexts()).toBe(false);
+        await flushPromises();
+        expect(wrapper.find('.file-list-alt-error').exists()).toBe(true);
+
+        wrapper.find('button.file-row-alt').element.click();
+        await flushPromises();
+        const input = document.body.querySelector('.modal[role="dialog"] input');
+        input.value = 'A red bicycle';
+        input.dispatchEvent(new Event('input'));
+        await flushPromises();
+        document.body.querySelector('.modal[role="dialog"] .modal-footer .btn-primary').click();
+        await flushPromises();
+
+        expect(wrapper.find('button.file-row-alt').classes()).toContain('is-described');
+        expect(wrapper.find('.file-list-alt-error').exists()).toBe(false);
+        expect(wrapper.vm.checkAltTexts()).toBe(true);
+    });
+});

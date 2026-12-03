@@ -45,7 +45,7 @@
             </div>
         </Teleport>
 
-        <UploadList ref="list" :items="entries" action="remove" @remove="onRemove" />
+        <UploadList ref="list" :items="entries" action="remove" @remove="onRemove" @described="onDescribed" />
 
         <div v-if="allMessages.length" :id="errorId" class="invalid-feedback d-block">
             <div v-for="(message, index) in allMessages" :key="index">{{ message }}</div>
@@ -152,6 +152,9 @@
  *   line around each row instead of one bar (`UploadProgress`) for all files.
  * - No `objectModel`/`objectId` attach-on-upload, and no `hideInStream` — see the endpoint's
  *   docblock.
+ *
+ * An uploaded image offers "ALT" for its description (see `UploadList`); `checkAltTexts()` tells a form before it
+ * sends whether the descriptions the administration requires are there, and otherwise points to the image.
  *
  * @since 1.20
  */
@@ -277,6 +280,19 @@ export default {
         this.cancelUploads();
     },
     methods: {
+        /**
+         * Whether the form may be sent: with the image descriptions required, every uploaded image has one (see
+         * `UploadList.checkAltTexts()`, which otherwise says which and focuses its "ALT").
+         *
+         * @returns {boolean}
+         */
+        checkAltTexts() {
+            return this.$refs.list ? this.$refs.list.checkAltTexts() : true;
+        },
+        // The row keeps the description its image was given
+        onDescribed(item, altText) {
+            item.file = { ...item.file, altText };
+        },
         openPicker(accept = null) {
             if (this.isDisabled) {
                 return;

@@ -137,7 +137,7 @@
     }
   };
   const _hoisted_1$A = { class: "form-check" };
-  const _hoisted_2$v = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_2$w = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
   const _hoisted_3$r = ["for"];
   const _hoisted_4$n = ["id"];
   const _hoisted_5$j = ["id"];
@@ -161,7 +161,7 @@
             "aria-invalid": _ctx.hasError ? "true" : null,
             "aria-describedby": _ctx.describedBy,
             "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $options.internalValue = $event)
-          }, null, 10, _hoisted_2$v), [
+          }, null, 10, _hoisted_2$w), [
             [vue.vModelCheckbox, $options.internalValue]
           ]),
           _ctx.label ? (vue.openBlock(), vue.createElementBlock("label", {
@@ -439,7 +439,7 @@
     ref: "root",
     class: "input-group color-input"
   };
-  const _hoisted_2$u = ["value", "disabled", "aria-label", "title"];
+  const _hoisted_2$v = ["value", "disabled", "aria-label", "title"];
   const _hoisted_3$q = ["id", "name", "value", "placeholder", "disabled", "aria-label", "aria-invalid", "aria-describedby"];
   function _sfc_render$D(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
@@ -456,7 +456,7 @@
           title: $options.swatchLabel,
           onInput: _cache[0] || (_cache[0] = (...args) => $options.onPick && $options.onPick(...args)),
           onChange: _cache[1] || (_cache[1] = (...args) => $options.onCommit && $options.onCommit(...args))
-        }, null, 40, _hoisted_2$u),
+        }, null, 40, _hoisted_2$v),
         vue.createElementVNode("input", {
           ref: "input",
           id: $options.textId,
@@ -503,7 +503,7 @@
     }
   };
   const _hoisted_1$y = ["for"];
-  const _hoisted_2$t = ["id"];
+  const _hoisted_2$u = ["id"];
   const _hoisted_3$p = ["id"];
   function _sfc_render$C(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_ColorInput = vue.resolveComponent("ColorInput");
@@ -535,7 +535,7 @@
           key: 1,
           id: _ctx.hintId,
           class: "form-text text-muted"
-        }, vue.toDisplayString(_ctx.hint), 9, _hoisted_2$t)) : vue.createCommentVNode("v-if", true),
+        }, vue.toDisplayString(_ctx.hint), 9, _hoisted_2$u)) : vue.createCommentVNode("v-if", true),
         _ctx.hasError ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 2,
           id: _ctx.errorId,
@@ -733,7 +733,7 @@
     }
   };
   const _hoisted_1$x = { class: "nav-item dropdown" };
-  const _hoisted_2$s = ["aria-label", "title"];
+  const _hoisted_2$t = ["aria-label", "title"];
   const _hoisted_3$o = { key: 0 };
   const _hoisted_4$m = { class: "dropdown-item disabled d-flex align-items-center gap-2" };
   const _hoisted_5$i = { role: "status" };
@@ -766,7 +766,7 @@
             title: $props.toggleTitle
           }, [
             vue.renderSlot(_ctx.$slots, "toggle")
-          ], 10, _hoisted_2$s),
+          ], 10, _hoisted_2$t),
           vue.createElementVNode(
             "ul",
             {
@@ -919,7 +919,7 @@
     }
   };
   const _hoisted_1$w = ["href", "aria-label", "title", "data-action-id", "onClick"];
-  const _hoisted_2$r = ["href", "aria-label", "title", "data-action-id"];
+  const _hoisted_2$s = ["href", "aria-label", "title", "data-action-id"];
   function _sfc_render$A(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_DropdownMenu = vue.resolveComponent("DropdownMenu");
     return vue.openBlock(), vue.createElementBlock(
@@ -976,7 +976,7 @@
             2
             /* CLASS */
           )
-        ], 16, _hoisted_2$r)) : vue.createCommentVNode("v-if", true),
+        ], 16, _hoisted_2$s)) : vue.createCommentVNode("v-if", true),
         $props.menu.length ? (vue.openBlock(), vue.createBlock(_component_DropdownMenu, {
           key: 1,
           "menu-id": $data.menuId,
@@ -1036,7 +1036,7 @@
     key: 0,
     class: "card-header"
   };
-  const _hoisted_2$q = {
+  const _hoisted_2$r = {
     key: 0,
     class: "card-heading"
   };
@@ -1057,7 +1057,7 @@
     }, {
       default: vue.withCtx(() => [
         $options.hasHeader() ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$v, [
-          $props.title ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$q, [
+          $props.title ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$r, [
             (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.titleTag), {
               id: $data.titleId,
               class: "card-title"
@@ -1616,7 +1616,7 @@
     }
   };
   const _hoisted_1$u = { class: "picker-chip-label" };
-  const _hoisted_2$p = ["disabled", "aria-label", "title", "onClick"];
+  const _hoisted_2$q = ["disabled", "aria-label", "title", "onClick"];
   const _hoisted_3$m = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-busy", "placeholder", "value", "disabled"];
   const _hoisted_4$k = {
     key: 0,
@@ -1694,7 +1694,7 @@
                       -1
                       /* CACHED */
                     )
-                  ])], 8, _hoisted_2$p)
+                  ])], 8, _hoisted_2$q)
                 ]);
               }),
               128
@@ -2054,7 +2054,7 @@
     }
   };
   const _hoisted_1$t = ["id", "aria-expanded", "aria-controls", "aria-label", "aria-labelledby", "aria-busy", "disabled"];
-  const _hoisted_2$o = ["id"];
+  const _hoisted_2$p = ["id"];
   const _hoisted_3$l = ["id"];
   const _hoisted_4$j = ["aria-label"];
   const _hoisted_5$f = {
@@ -2096,7 +2096,7 @@
           vue.createElementVNode("span", {
             id: $data.valueId,
             class: "select-menu-value"
-          }, vue.toDisplayString($options.displayLabel), 9, _hoisted_2$o)
+          }, vue.toDisplayString($options.displayLabel), 9, _hoisted_2$p)
         ], 40, _hoisted_1$t),
         $options.nameIds ? (vue.openBlock(), vue.createElementBlock("span", {
           key: 0,
@@ -2211,7 +2211,7 @@
     key: 0,
     class: "search-field"
   };
-  const _hoisted_2$n = ["id", "value", "placeholder", "aria-label"];
+  const _hoisted_2$o = ["id", "value", "placeholder", "aria-label"];
   const _hoisted_3$k = ["aria-label"];
   const _hoisted_4$i = {
     key: 0,
@@ -2248,7 +2248,7 @@
         placeholder: $props.filter.placeholder || $props.filter.label || "",
         "aria-label": $props.filter.label || $props.filter.placeholder || null,
         onInput: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("update:modelValue", $event.target.value))
-      }, null, 40, _hoisted_2$n)
+      }, null, 40, _hoisted_2$o)
     ])) : $props.filter.type === "select" ? (vue.openBlock(), vue.createBlock(_component_FilterSelect, {
       key: 1,
       id: $props.inputId,
@@ -2790,7 +2790,7 @@
     }
   };
   const _hoisted_1$r = { class: "filter-bar" };
-  const _hoisted_2$m = ["id"];
+  const _hoisted_2$n = ["id"];
   const _hoisted_3$j = ["data-filter-bar-keep"];
   const _hoisted_4$h = ["aria-expanded", "aria-controls", "aria-label", "title"];
   const _hoisted_5$d = { class: "filter-bar-toggle-label" };
@@ -2991,7 +2991,7 @@
             /* KEYED_FRAGMENT */
           ))
         ], 40, _hoisted_9$7)) : vue.createCommentVNode("v-if", true)
-      ], 42, _hoisted_2$m)
+      ], 42, _hoisted_2$n)
     ]);
   }
   const C12 = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["render", _sfc_render$v]]);
@@ -3021,7 +3021,7 @@
     key: 0,
     class: "data-table-main"
   };
-  const _hoisted_2$l = ["src"];
+  const _hoisted_2$m = ["src"];
   const _hoisted_3$i = { class: "data-table-main-text" };
   const _hoisted_4$g = ["href"];
   const _hoisted_5$c = {
@@ -3047,7 +3047,7 @@
         class: "data-table-main-image",
         alt: "",
         "aria-hidden": "true"
-      }, null, 8, _hoisted_2$l)) : $props.cell.icon ? (vue.openBlock(), vue.createElementBlock(
+      }, null, 8, _hoisted_2$m)) : $props.cell.icon ? (vue.openBlock(), vue.createElementBlock(
         "span",
         {
           key: 1,
@@ -3260,7 +3260,7 @@
     }
   };
   const _hoisted_1$p = ["aria-labelledby"];
-  const _hoisted_2$k = { class: "modal-content" };
+  const _hoisted_2$l = { class: "modal-content" };
   const _hoisted_3$h = { class: "modal-header" };
   const _hoisted_4$f = ["id"];
   const _hoisted_5$b = { class: "modal-body" };
@@ -3288,7 +3288,7 @@
             class: vue.normalizeClass(["modal-dialog", [$options.sizeClass, $props.dialogClass]])
           },
           [
-            vue.createElementVNode("div", _hoisted_2$k, [
+            vue.createElementVNode("div", _hoisted_2$l, [
               vue.createElementVNode("div", _hoisted_3$h, [
                 vue.renderSlot(_ctx.$slots, "header", { titleId: $data.titleId }, () => [
                   vue.createElementVNode("h5", {
@@ -4076,7 +4076,7 @@
     }
   };
   const _hoisted_1$o = ["id", "aria-labelledby"];
-  const _hoisted_2$j = {
+  const _hoisted_2$k = {
     key: 0,
     class: "card-header"
   };
@@ -4138,13 +4138,13 @@
     key: 1,
     class: "data-table-col-details"
   };
-  const _hoisted_25 = {
+  const _hoisted_25$1 = {
     key: 2,
     class: "data-table-col-actions"
   };
-  const _hoisted_26 = { key: 1 };
-  const _hoisted_27 = { class: "data-table-message" };
-  const _hoisted_28 = ["colspan"];
+  const _hoisted_26$1 = { key: 1 };
+  const _hoisted_27$1 = { class: "data-table-message" };
+  const _hoisted_28$1 = ["colspan"];
   const _hoisted_29 = { role: "alert" };
   const _hoisted_30 = { role: "status" };
   const _hoisted_31 = { key: 2 };
@@ -4210,7 +4210,7 @@
       class: vue.normalizeClass(["content-card data-table", $props.embedded ? "data-table-embedded" : "card"]),
       "aria-labelledby": $props.title ? $options.titleId : null
     }, [
-      $props.title || $props.backUrl || $props.headerActions.length || $props.headerMenu.length || $options.hasChooser || $options.hasBulk ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$j, [
+      $props.title || $props.backUrl || $props.headerActions.length || $props.headerMenu.length || $options.hasChooser || $options.hasBulk ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$k, [
         $props.backUrl ? (vue.openBlock(), vue.createElementBlock("a", {
           key: 0,
           href: $props.backUrl,
@@ -4490,14 +4490,14 @@
                         /* KEYED_FRAGMENT */
                       )),
                       $options.hasDetails ? (vue.openBlock(), vue.createElementBlock("td", _hoisted_24$1)) : vue.createCommentVNode("v-if", true),
-                      $options.hasActionsColumn ? (vue.openBlock(), vue.createElementBlock("td", _hoisted_25)) : vue.createCommentVNode("v-if", true)
+                      $options.hasActionsColumn ? (vue.openBlock(), vue.createElementBlock("td", _hoisted_25$1)) : vue.createCommentVNode("v-if", true)
                     ]);
                   }),
                   128
                   /* KEYED_FRAGMENT */
                 ))
-              ])) : !$data.rows.length ? (vue.openBlock(), vue.createElementBlock("tbody", _hoisted_26, [
-                vue.createElementVNode("tr", _hoisted_27, [
+              ])) : !$data.rows.length ? (vue.openBlock(), vue.createElementBlock("tbody", _hoisted_26$1, [
+                vue.createElementVNode("tr", _hoisted_27$1, [
                   vue.createElementVNode("td", { colspan: $options.colspan }, [
                     $data.error ? (vue.openBlock(), vue.createElementBlock(
                       vue.Fragment,
@@ -4551,7 +4551,7 @@
                       64
                       /* STABLE_FRAGMENT */
                     ))
-                  ], 8, _hoisted_28)
+                  ], 8, _hoisted_28$1)
                 ])
               ])) : (vue.openBlock(), vue.createElementBlock("tbody", _hoisted_31, [
                 (vue.openBlock(true), vue.createElementBlock(
@@ -5143,7 +5143,7 @@
     }
   };
   const _hoisted_1$m = ["aria-busy"];
-  const _hoisted_2$i = ["data-id"];
+  const _hoisted_2$j = ["data-id"];
   const _hoisted_3$f = {
     key: 1,
     class: "entity-grid-message entity-grid-message-error"
@@ -5200,7 +5200,7 @@
                   item,
                   index: $options.staggerIndex(index)
                 })
-              ], 14, _hoisted_2$i);
+              ], 14, _hoisted_2$j);
             }),
             128
             /* KEYED_FRAGMENT */
@@ -5355,7 +5355,7 @@
     }
   };
   const _hoisted_1$l = ["aria-labelledby"];
-  const _hoisted_2$h = {
+  const _hoisted_2$i = {
     key: 0,
     class: "page-header-bar"
   };
@@ -5370,7 +5370,7 @@
       class: "page-header",
       "aria-labelledby": $props.title ? $data.titleId : null
     }, [
-      $props.title || $props.actions.length || $props.menu.length || _ctx.$slots.actions ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$h, [
+      $props.title || $props.actions.length || $props.menu.length || _ctx.$slots.actions ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$i, [
         $props.backUrl ? (vue.openBlock(), vue.createElementBlock("a", {
           key: 0,
           href: $props.backUrl,
@@ -5632,7 +5632,7 @@
     }
   };
   const _hoisted_1$k = { class: "entity-browser" };
-  const _hoisted_2$g = {
+  const _hoisted_2$h = {
     key: 0,
     class: "entity-browser-notice"
   };
@@ -5684,7 +5684,7 @@
           key: "0"
         } : void 0
       ]), 1032, ["title", "title-tag", "actions"]),
-      _ctx.$slots.notice ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$g, [
+      _ctx.$slots.notice ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$h, [
         vue.renderSlot(_ctx.$slots, "notice", {
           meta: $data.meta,
           total: $data.total
@@ -6111,9 +6111,11 @@
       busy: { type: Boolean, default: false },
       playable: { type: Boolean, default: false },
       playlist: { type: Array, default: null },
-      popoverPlacement: { type: String, default: "right" }
+      popoverPlacement: { type: String, default: "right" },
+      describable: { type: Boolean, default: false },
+      altErrorId: { type: String, default: null }
     },
-    emits: ["remove", "current"],
+    emits: ["remove", "current", "describe"],
     watch: {
       current(value) {
         if (value) {
@@ -6131,6 +6133,10 @@
       playLabel(label) {
         var _a, _b, _c;
         (_c = (_b = (_a = globalThis.bootstrap) == null ? void 0 : _a.Tooltip) == null ? void 0 : _b.getInstance(this.$refs.play)) == null ? void 0 : _c.setContent({ ".tooltip-inner": label });
+      },
+      describeLabel(label) {
+        var _a, _b, _c;
+        (_c = (_b = (_a = globalThis.bootstrap) == null ? void 0 : _a.Tooltip) == null ? void 0 : _b.getInstance(this.$refs.describe)) == null ? void 0 : _c.setContent({ ".tooltip-inner": label });
       },
       playable(value) {
         if (value) {
@@ -6247,6 +6253,18 @@
       downloadLabel() {
         return vue$1.i18n.t("FileModule.base", "Download {fileName}", { fileName: this.file.fileName });
       },
+      canDescribe() {
+        return this.describable && this.linked && Boolean(this.file.id) && String(this.file.mimeType || "").startsWith("image/");
+      },
+      described() {
+        return Boolean(this.file.altText);
+      },
+      altLabel() {
+        return vue$1.i18n.t("FileModule.base", "ALT");
+      },
+      describeLabel() {
+        return this.described ? vue$1.i18n.t("FileModule.base", "Edit the image description of {fileName}", { fileName: this.file.fileName }) : vue$1.i18n.t("FileModule.base", "Add an image description to {fileName}", { fileName: this.file.fileName });
+      },
       removeLabel() {
         return vue$1.i18n.t("base", "Remove {label}", { label: this.file.fileName });
       },
@@ -6276,7 +6294,7 @@
           "data-bs-container": "body",
           "data-bs-delay": "100",
           "data-bs-html": "true",
-          "data-bs-content": `<img alt="${escapeHtml(this.file.fileName)}" src="${escapeHtml(this.file.previewUrl)}" />`
+          "data-bs-content": `<img alt="${escapeHtml(this.file.altText || this.file.fileName)}" src="${escapeHtml(this.file.previewUrl)}" />`
         };
       }
     },
@@ -6337,7 +6355,7 @@
     }
   };
   const _hoisted_1$i = ["data-preview-guid"];
-  const _hoisted_2$f = {
+  const _hoisted_2$g = {
     key: 0,
     class: "file-row-name"
   };
@@ -6366,21 +6384,29 @@
   const _hoisted_16$1 = ["value"];
   const _hoisted_17$1 = ["aria-label", "aria-pressed", "data-bs-title"];
   const _hoisted_18$1 = ["aria-label", "data-bs-title"];
-  const _hoisted_19$1 = ["aria-label", "aria-disabled", "aria-busy", "data-bs-title"];
-  const _hoisted_20$1 = {
+  const _hoisted_19$1 = ["aria-invalid", "aria-describedby", "data-bs-title"];
+  const _hoisted_20$1 = { class: "file-row-alt-label" };
+  const _hoisted_21$1 = {
+    key: 0,
+    class: "ti ti-check",
+    "aria-hidden": "true"
+  };
+  const _hoisted_22$1 = { class: "visually-hidden" };
+  const _hoisted_23$1 = ["aria-label", "aria-disabled", "aria-busy", "data-bs-title"];
+  const _hoisted_24 = {
     key: 0,
     class: "spinner-border spinner-border-sm",
     "aria-hidden": "true"
   };
-  const _hoisted_21$1 = {
+  const _hoisted_25 = {
     key: 1,
     class: "ti ti-trash",
     "aria-hidden": "true"
   };
-  const _hoisted_22$1 = ["href", "aria-label", "data-bs-title"];
-  const _hoisted_23$1 = ["max", "value", "aria-label", "aria-valuetext"];
-  const _hoisted_24 = {
-    key: 6,
+  const _hoisted_26 = ["href", "aria-label", "data-bs-title"];
+  const _hoisted_27 = ["max", "value", "aria-label", "aria-valuetext"];
+  const _hoisted_28 = {
+    key: 7,
     class: "file-row-caption"
   };
   function _sfc_render$l(_ctx, _cache, $props, $setup, $data, $options) {
@@ -6411,7 +6437,7 @@
         "span",
         vue.mergeProps({ class: "file-row-text" }, $options.popoverAttributes),
         [
-          !$options.linked ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$f, [
+          !$options.linked ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$g, [
             vue.createElementVNode(
               "span",
               _hoisted_3$d,
@@ -6531,7 +6557,7 @@
           "data-bs-title": $options.captionsLabel,
           "data-bs-toggle": "tooltip",
           onClick: _cache[1] || (_cache[1] = (...args) => $options.onCaptions && $options.onCaptions(...args))
-        }, [..._cache[6] || (_cache[6] = [
+        }, [..._cache[7] || (_cache[7] = [
           vue.createElementVNode(
             "i",
             {
@@ -6565,8 +6591,36 @@
           /* CLASS */
         )
       ], 8, _hoisted_18$1)) : vue.createCommentVNode("v-if", true),
-      $props.action === "remove" ? (vue.openBlock(), vue.createElementBlock("button", {
+      $options.canDescribe ? (vue.openBlock(), vue.createElementBlock("button", {
         key: 3,
+        ref: "describe",
+        type: "button",
+        class: vue.normalizeClass(["btn btn-ghost btn-sm file-row-alt", { "is-described": $options.described }]),
+        "aria-invalid": $props.altErrorId ? "true" : null,
+        "aria-describedby": $props.altErrorId || null,
+        "data-bs-title": $options.describeLabel,
+        "data-bs-toggle": "tooltip",
+        onClick: _cache[3] || (_cache[3] = ($event) => _ctx.$emit("describe"))
+      }, [
+        vue.createElementVNode(
+          "span",
+          _hoisted_20$1,
+          vue.toDisplayString($options.altLabel),
+          1
+          /* TEXT */
+        ),
+        $options.described ? (vue.openBlock(), vue.createElementBlock("i", _hoisted_21$1)) : vue.createCommentVNode("v-if", true),
+        _cache[8] || (_cache[8] = vue.createTextVNode()),
+        vue.createElementVNode(
+          "span",
+          _hoisted_22$1,
+          vue.toDisplayString($options.describeLabel),
+          1
+          /* TEXT */
+        )
+      ], 10, _hoisted_19$1)) : vue.createCommentVNode("v-if", true),
+      $props.action === "remove" ? (vue.openBlock(), vue.createElementBlock("button", {
+        key: 4,
         type: "button",
         class: "btn btn-ghost btn-ghost-danger btn-sm btn-icon-only file-row-action",
         "aria-label": $options.removeLabel,
@@ -6574,18 +6628,18 @@
         "aria-busy": $props.busy ? "true" : null,
         "data-bs-title": $options.removeLabel,
         "data-bs-toggle": "tooltip",
-        onClick: _cache[3] || (_cache[3] = (...args) => $options.onRemove && $options.onRemove(...args))
+        onClick: _cache[4] || (_cache[4] = (...args) => $options.onRemove && $options.onRemove(...args))
       }, [
-        $props.busy ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_20$1)) : (vue.openBlock(), vue.createElementBlock("i", _hoisted_21$1))
-      ], 8, _hoisted_19$1)) : $options.linked ? (vue.openBlock(), vue.createElementBlock("a", vue.mergeProps({
-        key: 4,
+        $props.busy ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_24)) : (vue.openBlock(), vue.createElementBlock("i", _hoisted_25))
+      ], 8, _hoisted_23$1)) : $options.linked ? (vue.openBlock(), vue.createElementBlock("a", vue.mergeProps({
+        key: 5,
         class: "btn btn-ghost btn-sm btn-icon-only file-row-action",
         href: $props.file.downloadUrl || $props.file.url
       }, $options.downloadAttributes, {
         "aria-label": $options.downloadLabel,
         "data-bs-title": $options.downloadLabel,
         "data-bs-toggle": "tooltip"
-      }), [..._cache[7] || (_cache[7] = [
+      }), [..._cache[9] || (_cache[9] = [
         vue.createElementVNode(
           "i",
           {
@@ -6596,9 +6650,9 @@
           -1
           /* CACHED */
         )
-      ])], 16, _hoisted_22$1)) : vue.createCommentVNode("v-if", true),
+      ])], 16, _hoisted_26)) : vue.createCommentVNode("v-if", true),
       $options.current ? (vue.openBlock(), vue.createElementBlock("input", {
-        key: 5,
+        key: 6,
         ref: "seek",
         type: "range",
         class: "form-range file-row-seek",
@@ -6608,12 +6662,12 @@
         value: $options.time,
         "aria-label": $options.seekLabel,
         "aria-valuetext": $options.seekValueText,
-        onInput: _cache[4] || (_cache[4] = (...args) => $options.onSeek && $options.onSeek(...args)),
-        onKeydown: _cache[5] || (_cache[5] = (...args) => $options.onSeekKey && $options.onSeekKey(...args))
-      }, null, 40, _hoisted_23$1)) : vue.createCommentVNode("v-if", true),
+        onInput: _cache[5] || (_cache[5] = (...args) => $options.onSeek && $options.onSeek(...args)),
+        onKeydown: _cache[6] || (_cache[6] = (...args) => $options.onSeekKey && $options.onSeekKey(...args))
+      }, null, 40, _hoisted_27)) : vue.createCommentVNode("v-if", true),
       $options.hasTracks && $options.captionsOn ? (vue.openBlock(), vue.createElementBlock(
         "div",
-        _hoisted_24,
+        _hoisted_28,
         vue.toDisplayString($options.cue),
         1
         /* TEXT */
@@ -6796,7 +6850,7 @@
     }
   };
   const _hoisted_1$g = ["for"];
-  const _hoisted_2$e = ["id", "name", "type", "placeholder", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_2$f = ["id", "name", "type", "placeholder", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
   const _hoisted_3$c = ["id"];
   const _hoisted_4$a = ["id"];
   function _sfc_render$j(_ctx, _cache, $props, $setup, $data, $options) {
@@ -6823,7 +6877,7 @@
           "aria-invalid": _ctx.hasError ? "true" : null,
           "aria-describedby": _ctx.describedBy,
           "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $options.internalValue = $event)
-        }, null, 10, _hoisted_2$e), [
+        }, null, 10, _hoisted_2$f), [
           [vue.vModelDynamic, $options.internalValue]
         ]),
         _ctx.hint ? (vue.openBlock(), vue.createElementBlock("div", {
@@ -6864,12 +6918,15 @@
     i18nCategories: ["ContentModule.richtexteditor", "base"],
     props: {
       src: { type: String, default: null },
-      required: { type: Boolean, default: false }
+      required: { type: Boolean, default: false },
+      editing: { type: Boolean, default: false },
+      value: { type: String, default: "" }
     },
+    emits: ["save", "cancel"],
     data() {
       return {
         show: false,
-        alt: "",
+        alt: this.value || "",
         saved: false
       };
     },
@@ -6880,8 +6937,19 @@
       altLabel() {
         return vue$1.i18n.t("ContentModule.richtexteditor", "Alternative text");
       },
+      // Only an image being inserted must be described or removed
+      dismissible() {
+        return this.editing || !this.required;
+      },
+      dismissLabel() {
+        if (this.editing) {
+          return vue$1.i18n.t("base", "Cancel");
+        }
+        return this.required ? this.removeLabel : this.skipLabel;
+      },
+      // An attachment is no decoration: without a text it is named by its file name
       hintLabel() {
-        return this.required ? vue$1.i18n.t("ContentModule.richtexteditor", "Describe the image for people who cannot see it.") : vue$1.i18n.t("ContentModule.richtexteditor", "Describe the image for people who cannot see it. Leave it empty if the image is purely decorative.");
+        return this.required || this.editing ? vue$1.i18n.t("ContentModule.richtexteditor", "Describe the image for people who cannot see it.") : vue$1.i18n.t("ContentModule.richtexteditor", "Describe the image for people who cannot see it. Leave it empty if the image is purely decorative.");
       },
       requiredMessage() {
         return vue$1.i18n.t("ContentModule.richtexteditor", "Please describe the image.");
@@ -6916,11 +6984,16 @@
       onClosed() {
         const event = this.saved ? new CustomEvent("altText:save", { bubbles: true, detail: { alt: this.alt.trim() } }) : new CustomEvent("altText:cancel", { bubbles: true });
         this.$el.dispatchEvent(event);
+        if (this.saved) {
+          this.$emit("save", this.alt.trim());
+        } else {
+          this.$emit("cancel");
+        }
       }
     }
   };
   const _hoisted_1$f = ["id"];
-  const _hoisted_2$d = ["src"];
+  const _hoisted_2$e = ["src"];
   function _sfc_render$i(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_TextField = vue.resolveComponent("TextField");
     const _component_HumHubForm = vue.resolveComponent("HumHubForm");
@@ -6929,8 +7002,8 @@
       show: $data.show,
       "onUpdate:show": _cache[3] || (_cache[3] = ($event) => $data.show = $event),
       title: $options.titleLabel,
-      "backdrop-close": !$props.required,
-      keyboard: !$props.required,
+      "backdrop-close": $options.dismissible,
+      keyboard: $options.dismissible,
       onOpened: $options.focusInput,
       onClosed: $options.onClosed
     }, vue.createSlots({
@@ -6942,7 +7015,7 @@
             class: "btn btn-light",
             onClick: _cache[1] || (_cache[1] = ($event) => $data.show = false)
           },
-          vue.toDisplayString($props.required ? $options.removeLabel : $options.skipLabel),
+          vue.toDisplayString($options.dismissLabel),
           1
           /* TEXT */
         ),
@@ -6964,7 +7037,7 @@
           src: $props.src,
           alt: "",
           class: "image-alt-text-preview"
-        }, null, 8, _hoisted_2$d)) : vue.createCommentVNode("v-if", true),
+        }, null, 8, _hoisted_2$e)) : vue.createCommentVNode("v-if", true),
         vue.createVNode(_component_HumHubForm, {
           ref: "form",
           "model-name": "ImageAltText",
@@ -6988,7 +7061,7 @@
       _: 2
       /* DYNAMIC */
     }, [
-      $props.required ? {
+      !$options.dismissible ? {
         name: "header",
         fn: vue.withCtx(({ titleId }) => [
           vue.createElementVNode("h5", {
@@ -7069,7 +7142,7 @@
     }
   };
   const _hoisted_1$e = { class: "path-bar" };
-  const _hoisted_2$c = ["aria-label", "title"];
+  const _hoisted_2$d = ["aria-label", "title"];
   const _hoisted_3$b = ["aria-label"];
   const _hoisted_4$9 = { class: "breadcrumb" };
   const _hoisted_5$7 = ["href", "aria-label", "title", "aria-current"];
@@ -7096,7 +7169,7 @@
           -1
           /* CACHED */
         )
-      ])], 8, _hoisted_2$c)) : vue.createCommentVNode("v-if", true),
+      ])], 8, _hoisted_2$d)) : vue.createCommentVNode("v-if", true),
       vue.createElementVNode("nav", {
         class: "path-bar-nav",
         "aria-label": $options.navLabel
@@ -8273,7 +8346,7 @@
     }
   };
   const _hoisted_1$c = ["data-value", "title"];
-  const _hoisted_2$b = { class: "picker-chip-label" };
+  const _hoisted_2$c = { class: "picker-chip-label" };
   const _hoisted_3$a = ["aria-label", "title", "onClick"];
   const _hoisted_4$8 = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-describedby", "aria-busy", "aria-invalid", "aria-required", "placeholder", "value", "readonly", "disabled", "autofocus", "maxlength"];
   const _hoisted_5$6 = {
@@ -8358,7 +8431,7 @@
                   }, null, 8, ["image"])) : vue.createCommentVNode("v-if", true),
                   vue.createElementVNode(
                     "span",
-                    _hoisted_2$b,
+                    _hoisted_2$c,
                     vue.toDisplayString(item.text),
                     1
                     /* TEXT */
@@ -8661,7 +8734,7 @@
     }
   };
   const _hoisted_1$b = ["for"];
-  const _hoisted_2$a = ["id"];
+  const _hoisted_2$b = ["id"];
   const _hoisted_3$9 = ["id"];
   function _sfc_render$e(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_PickerInput = vue.resolveComponent("PickerInput");
@@ -8692,7 +8765,7 @@
           key: 1,
           id: _ctx.hintId,
           class: "form-text text-muted"
-        }, vue.toDisplayString(_ctx.hint), 9, _hoisted_2$a)) : vue.createCommentVNode("v-if", true),
+        }, vue.toDisplayString(_ctx.hint), 9, _hoisted_2$b)) : vue.createCommentVNode("v-if", true),
         _ctx.hasError ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 2,
           id: _ctx.errorId,
@@ -9100,7 +9173,7 @@
     }
   };
   const _hoisted_1$a = ["title"];
-  const _hoisted_2$9 = { class: "picker-chip-label" };
+  const _hoisted_2$a = { class: "picker-chip-label" };
   const _hoisted_3$8 = ["aria-label", "title", "onClick"];
   const _hoisted_4$7 = ["title", "aria-label"];
   const _hoisted_5$5 = { class: "picker-chip-label" };
@@ -9179,7 +9252,7 @@
                       ),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_2$9,
+                        _hoisted_2$a,
                         vue.toDisplayString(chip.label),
                         1
                         /* TEXT */
@@ -9649,7 +9722,7 @@
     }
   };
   const _hoisted_1$9 = ["id", "data-preset", "data-include", "data-exclude", "data-plugin-options", "data-context-id", "data-mentioning-url", "data-placeholder", "data-focus", "data-backup-interval", "data-backup-cookie-key"];
-  const _hoisted_2$8 = ["accept", "aria-label"];
+  const _hoisted_2$9 = ["accept", "aria-label"];
   const _hoisted_3$7 = {
     key: 1,
     ref: "handlers",
@@ -9700,7 +9773,7 @@
           "aria-label": $options.uploadLabel,
           onChange: _cache[0] || (_cache[0] = (...args) => $options.onPicked && $options.onPicked(...args)),
           onCancel: _cache[1] || (_cache[1] = (...args) => $options.onPicked && $options.onPicked(...args))
-        }, null, 40, _hoisted_2$8)) : vue.createCommentVNode("v-if", true),
+        }, null, 40, _hoisted_2$9)) : vue.createCommentVNode("v-if", true),
         vue.createCommentVNode(" The file handlers the editor's menu offers (its `fileHandlers` option) "),
         $props.handlers.length ? (vue.openBlock(), vue.createElementBlock(
           "ul",
@@ -9803,11 +9876,11 @@
     }
   };
   const _hoisted_1$8 = { key: 0 };
-  const _hoisted_2$7 = ["data-context-id"];
+  const _hoisted_2$8 = ["data-context-id"];
   function _sfc_render$a(_ctx, _cache, $props, $setup, $data, $options) {
     const _directive_additions = vue.resolveDirective("additions");
     return $props.message && $data.ready ? vue.withDirectives((vue.openBlock(), vue.createElementBlock("div", _hoisted_1$8, [
-      (vue.openBlock(), vue.createElementBlock("div", vue.mergeProps({ key: $props.message }, $data.ENVELOPE_ATTRS, { "data-context-id": $props.contextId }), vue.toDisplayString($props.message), 17, _hoisted_2$7))
+      (vue.openBlock(), vue.createElementBlock("div", vue.mergeProps({ key: $props.message }, $data.ENVELOPE_ATTRS, { "data-context-id": $props.contextId }), vue.toDisplayString($props.message), 17, _hoisted_2$8))
     ])), [
       [_directive_additions]
     ]) : vue.createCommentVNode("v-if", true);
@@ -9841,7 +9914,7 @@
     }
   };
   const _hoisted_1$7 = ["for"];
-  const _hoisted_2$6 = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_2$7 = ["id", "name", "disabled", "aria-required", "aria-invalid", "aria-describedby"];
   const _hoisted_3$6 = {
     key: 0,
     value: ""
@@ -9891,7 +9964,7 @@
             128
             /* KEYED_FRAGMENT */
           ))
-        ], 10, _hoisted_2$6), [
+        ], 10, _hoisted_2$7), [
           [vue.vModelSelect, $options.internalValue]
         ]),
         _ctx.hint ? (vue.openBlock(), vue.createElementBlock("div", {
@@ -10197,7 +10270,7 @@
     role: "status",
     "aria-atomic": "true"
   };
-  const _hoisted_2$5 = {
+  const _hoisted_2$6 = {
     class: "visually-hidden",
     role: "alert",
     "aria-atomic": "true"
@@ -10229,7 +10302,7 @@
         ),
         vue.createElementVNode(
           "div",
-          _hoisted_2$5,
+          _hoisted_2$6,
           vue.toDisplayString($data.entry && $options.isError ? $data.entry.message : ""),
           1
           /* TEXT */
@@ -10355,7 +10428,7 @@
     }
   };
   const _hoisted_1$5 = ["disabled", "aria-disabled"];
-  const _hoisted_2$4 = {
+  const _hoisted_2$5 = {
     key: 0,
     class: "hh-loader text-center"
   };
@@ -10371,7 +10444,7 @@
       "aria-disabled": $props.waiting ? "true" : null,
       onClick: _cache[0] || (_cache[0] = (...args) => $options.onClick && $options.onClick(...args))
     }, [
-      $options.showLoader ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$4, [
+      $options.showLoader ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$5, [
         _cache[1] || (_cache[1] = vue.createElementVNode(
           "span",
           {
@@ -10420,7 +10493,7 @@
     }
   };
   const _hoisted_1$4 = ["for"];
-  const _hoisted_2$3 = ["id", "name", "placeholder", "disabled", "rows", "aria-required", "aria-invalid", "aria-describedby"];
+  const _hoisted_2$4 = ["id", "name", "placeholder", "disabled", "rows", "aria-required", "aria-invalid", "aria-describedby"];
   const _hoisted_3$3 = ["id"];
   const _hoisted_4$3 = ["id"];
   function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
@@ -10447,7 +10520,7 @@
           "aria-invalid": _ctx.hasError ? "true" : null,
           "aria-describedby": _ctx.describedBy,
           "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $options.internalValue = $event)
-        }, null, 10, _hoisted_2$3), [
+        }, null, 10, _hoisted_2$4), [
           [vue.vModelText, $options.internalValue]
         ]),
         _ctx.hint ? (vue.openBlock(), vue.createElementBlock("div", {
@@ -10644,7 +10717,7 @@
     }
   };
   const _hoisted_1$3 = ["aria-busy"];
-  const _hoisted_2$2 = { class: "tile-grid-stage" };
+  const _hoisted_2$3 = { class: "tile-grid-stage" };
   const _hoisted_3$2 = {
     key: 0,
     class: "tile-grid-tiles",
@@ -10677,7 +10750,7 @@
       class: vue.normalizeClass(["tile-grid", { "is-selecting": $props.selection.length > 0 }]),
       "aria-busy": $props.loading ? "true" : null
     }, [
-      vue.createElementVNode("div", _hoisted_2$2, [
+      vue.createElementVNode("div", _hoisted_2$3, [
         vue.createVNode(vue.Transition, { name: $options.swapName }, {
           default: vue.withCtx(() => [
             (vue.openBlock(), vue.createElementBlock("div", {
@@ -10901,7 +10974,9 @@
     FAIL: "upload:fail",
     RESET: "upload:reset",
     READY: "upload:ready",
-    REMOVE: "upload:remove"
+    REMOVE: "upload:remove",
+    DESCRIBE: "upload:describe",
+    CHECK: "upload:check"
   });
   const toItem = (item, progress) => ({
     key: item.key,
@@ -10911,7 +10986,7 @@
     busy: Boolean(item.busy)
   });
   const toRow = (item, progress) => vue.shallowReactive(toItem(item, progress));
-  function connectUploadBridge(host, items = []) {
+  function connectUploadBridge(host, items = [], options = {}) {
     const rows2 = vue.shallowReactive(items.map((item) => toRow(item, null)));
     const find = (key) => rows2.find((row) => row.key === key);
     const update = (key, changes, applies = () => true) => {
@@ -10946,7 +11021,13 @@
         progress: null,
         error: detail.message || vue$1.i18n.t("FileModule.base", "The upload failed.")
       }),
-      [UPLOAD_EVENTS.RESET]: () => rows2.splice(0)
+      [UPLOAD_EVENTS.RESET]: () => rows2.splice(0),
+      // The host reads the answer from its own detail
+      [UPLOAD_EVENTS.CHECK]: (detail) => {
+        if (options.check && !options.check()) {
+          detail.valid = false;
+        }
+      }
     };
     const listeners = Object.entries(handlers).map(([type, handler]) => {
       const listener = (event) => handler(event.detail || {});
@@ -10963,6 +11044,12 @@
           detail: { key: item.key, file: item.file }
         }));
       },
+      describe(item) {
+        host.dispatchEvent(new CustomEvent(UPLOAD_EVENTS.DESCRIBE, {
+          bubbles: true,
+          detail: { key: item.key, file: item.file }
+        }));
+      },
       disconnect() {
         listeners.forEach(([type, listener]) => host.removeEventListener(type, listener));
         host.removeAttribute("data-upload-ready");
@@ -10974,9 +11061,11 @@
     props: {
       item: { type: Object, required: true },
       action: { type: String, required: true },
-      popoverPlacement: { type: String, default: "right" }
+      popoverPlacement: { type: String, default: "right" },
+      describable: { type: Boolean, default: false },
+      altErrorId: { type: String, default: null }
     },
-    emits: ["remove"]
+    emits: ["remove", "describe"]
   };
   function _sfc_render$3(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_FileRow = vue.resolveComponent("FileRow");
@@ -10988,8 +11077,11 @@
       error: $props.item.error || null,
       busy: Boolean($props.item.busy),
       "popover-placement": $props.popoverPlacement,
-      onRemove: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("remove"))
-    }, null, 8, ["file", "action", "progress", "error", "busy", "popover-placement"])), [
+      describable: $props.describable,
+      "alt-error-id": $props.altErrorId,
+      onRemove: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("remove")),
+      onDescribe: _cache[1] || (_cache[1] = ($event) => _ctx.$emit("describe"))
+    }, null, 8, ["file", "action", "progress", "error", "busy", "popover-placement", "describable", "alt-error-id"])), [
       [_directive_additions, $props.item.file]
     ]);
   }
@@ -11001,6 +11093,8 @@
     }
     return item.progress === null || item.progress === void 0 ? "done" : "uploading";
   };
+  const isDescribable = (item) => stateOf(item) === "done" && Boolean(item.file && item.file.id) && String(item.file.mimeType || "").startsWith("image/");
+  let listCount = 0;
   const setRowHeight = (el) => {
     if (el.offsetHeight) {
       el.style.setProperty("--hh-file-row-height", `${el.offsetHeight}px`);
@@ -11008,25 +11102,50 @@
   };
   const _sfc_main$2 = {
     name: "UploadList",
-    components: { UploadRow },
-    i18nCategories: ["FileModule.base", "base"],
+    components: { UploadRow, ImageAltTextModal: C16 },
+    i18nCategories: ["FileModule.base", "ContentModule.richtexteditor", "base"],
     props: {
       items: { type: Array, default: () => [] },
       action: { type: String, default: "remove", validator: (value) => ["remove", "download"].includes(value) },
-      popoverPlacement: { type: String, default: "right" }
+      popoverPlacement: { type: String, default: "right" },
+      // off, optional or required; the core JS config's `file.upload.altText` without it
+      altText: { type: String, default: null }
     },
-    emits: ["remove"],
+    emits: ["remove", "described"],
     data() {
       return {
         // The bridge's rows, in place of `items` (island on a `data-upload-bridge` tag)
         bridgeItems: null,
         // Rows still collapsing
-        leaving: 0
+        leaving: 0,
+        // The row whose image is being described
+        describing: null,
+        // The keys of the images the last check found without a description
+        altMissingKeys: [],
+        listNumber: ++listCount
       };
     },
     computed: {
       rows() {
         return this.bridgeItems || this.items;
+      },
+      altTextMode() {
+        return this.altText || (vue$1.getConfig("file").upload || {}).altText || "off";
+      },
+      describable() {
+        return this.action === "remove" && this.altTextMode !== "off";
+      },
+      // Of the images the last check found, those still without a description
+      altMissing() {
+        return this.rows.filter((item) => this.altMissingKeys.includes(item.key) && isDescribable(item) && !item.file.altText);
+      },
+      altErrorId() {
+        return `upload-list-${this.listNumber}-alt-error`;
+      },
+      altErrorMessage() {
+        return vue$1.i18n.t("FileModule.base", "Please add an image description: {fileNames}", {
+          fileNames: this.altMissing.map((item) => item.file.fileName).join(", ")
+        });
       },
       // The keys and states of the rows, not their progress: what the watcher below follows
       rowStates() {
@@ -11051,7 +11170,7 @@
     mounted() {
       const host = this.$el.parentElement;
       if (!this.$parent && host && host.hasAttribute("data-upload-bridge")) {
-        this.bridge = connectUploadBridge(host, this.items);
+        this.bridge = connectUploadBridge(host, this.items, { check: () => this.checkAltTexts() });
         this.bridgeItems = this.bridge.items;
       }
     },
@@ -11072,6 +11191,49 @@
           this.bridge.remove(item);
         }
         this.$emit("remove", item);
+      },
+      /**
+       * Whether the form may be sent: with the descriptions required, every uploaded image needs one. Else the
+       * list says which images lack one, and focuses the "ALT" of the first.
+       *
+       * @returns {boolean}
+       */
+      checkAltTexts() {
+        if (!this.describable || this.altTextMode !== "required") {
+          return true;
+        }
+        const missing = this.rows.filter((item) => isDescribable(item) && !item.file.altText);
+        this.altMissingKeys = missing.map((item) => item.key);
+        if (!missing.length) {
+          return true;
+        }
+        this.$nextTick(() => {
+          var _a;
+          const button = (_a = this.rowElement(missing[0].key)) == null ? void 0 : _a.querySelector(".file-row-alt");
+          if (button) {
+            button.focus();
+          }
+        });
+        return false;
+      },
+      saveAltText(altText) {
+        const item = this.describing;
+        this.describing = null;
+        vue$1.client.patch(vue$1.apiUrl(`file/${item.file.id}`), { data: { altText } }).then((response) => {
+          const saved = response && response.altText !== void 0 ? response.altText : altText || null;
+          if (this.bridge) {
+            item.file = { ...item.file, altText: saved };
+            this.bridge.describe(item);
+          }
+          this.$emit("described", item, saved);
+        }).catch((response) => {
+          const message = response && response.status === 422 && response.errors && response.errors.altText ? response.errors.altText[0] : null;
+          if (message) {
+            vue$1.status("error", message);
+          } else {
+            vue$1.log.error(response, true);
+          }
+        });
       },
       handOverFocus(rows2) {
         const active = document.activeElement;
@@ -11155,8 +11317,10 @@
     }
   };
   const _hoisted_1$2 = ["hidden"];
+  const _hoisted_2$2 = ["id"];
   function _sfc_render$2(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_UploadRow = vue.resolveComponent("UploadRow");
+    const _component_ImageAltTextModal = vue.resolveComponent("ImageAltTextModal");
     return vue.openBlock(), vue.createElementBlock("div", {
       class: "list-group file-list",
       hidden: !$options.rows.length && !$data.leaving
@@ -11183,8 +11347,11 @@
                 item,
                 action: $props.action,
                 "popover-placement": $props.popoverPlacement,
-                onRemove: ($event) => $options.remove(item)
-              }, null, 8, ["item", "action", "popover-placement", "onRemove"]);
+                describable: $options.describable,
+                "alt-error-id": $options.altMissing.includes(item) ? $options.altErrorId : null,
+                onRemove: ($event) => $options.remove(item),
+                onDescribe: ($event) => $data.describing = item
+              }, null, 8, ["item", "action", "popover-placement", "describable", "alt-error-id", "onRemove", "onDescribe"]);
             }),
             128
             /* KEYED_FRAGMENT */
@@ -11192,7 +11359,21 @@
         ]),
         _: 1
         /* STABLE */
-      }, 8, ["onEnter", "onBeforeLeave", "onAfterLeave", "onLeaveCancelled"])
+      }, 8, ["onEnter", "onBeforeLeave", "onAfterLeave", "onLeaveCancelled"]),
+      $options.altMissing.length ? (vue.openBlock(), vue.createElementBlock("div", {
+        key: 0,
+        id: $options.altErrorId,
+        class: "invalid-feedback d-block file-list-alt-error"
+      }, vue.toDisplayString($options.altErrorMessage), 9, _hoisted_2$2)) : vue.createCommentVNode("v-if", true),
+      $data.describing ? (vue.openBlock(), vue.createBlock(_component_ImageAltTextModal, {
+        key: $data.describing.key,
+        src: $data.describing.file.previewUrl || null,
+        value: $data.describing.file.altText || "",
+        required: $options.altTextMode === "required",
+        editing: "",
+        onSave: $options.saveAltText,
+        onCancel: _cache[0] || (_cache[0] = ($event) => $data.describing = null)
+      }, null, 8, ["src", "value", "required", "onSave"])) : vue.createCommentVNode("v-if", true)
     ], 8, _hoisted_1$2);
   }
   const C34 = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2]]);
@@ -11293,6 +11474,19 @@
       this.cancelUploads();
     },
     methods: {
+      /**
+       * Whether the form may be sent: with the image descriptions required, every uploaded image has one (see
+       * `UploadList.checkAltTexts()`, which otherwise says which and focuses its "ALT").
+       *
+       * @returns {boolean}
+       */
+      checkAltTexts() {
+        return this.$refs.list ? this.$refs.list.checkAltTexts() : true;
+      },
+      // The row keeps the description its image was given
+      onDescribed(item, altText) {
+        item.file = { ...item.file, altText };
+      },
       openPicker(accept = null) {
         if (this.isDisabled) {
           return;
@@ -11589,8 +11783,9 @@
           ref: "list",
           items: $data.entries,
           action: "remove",
-          onRemove: $options.onRemove
-        }, null, 8, ["items", "onRemove"]),
+          onRemove: $options.onRemove,
+          onDescribed: $options.onDescribed
+        }, null, 8, ["items", "onRemove", "onDescribed"]),
         $options.allMessages.length ? (vue.openBlock(), vue.createElementBlock("div", {
           key: 0,
           id: $options.errorId,

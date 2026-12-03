@@ -30,6 +30,7 @@ Mark a link to the file, usually with a thumbnail inside, or an image:
 | `data-ui-gallery-subtitles-url` | Optional, videos: the variants API URL of the file (`GET /api/v2/file/{id}/variants`). When the slide's video is created, the viewer fetches it and adds a `<track>` per variant named `subtitles-<language>.vtt` or `captions-<language>.vtt` (`kind` and `srclang` from the name, `label` the language's name in the page language, `src` the variant's `url`; other variants are ignored); with the accessibility option "Show subtitles automatically" (`autoSubtitles()` of `ui.appearance`) the track of the page language (`<html lang>`, primary subtag) is `default`, else the first; without the option none is. The request is made once per URL for the page and shared by all slides and viewers. A failed request only logs (and is not kept), the video plays without subtitles. |
 | `title` | Optional caption, shown below the image and read with the position ("2 of 5: Holiday.jpg"). |
 | `alt` of the thumbnail | The text alternative of the large image. |
+| `data-ui-gallery-alt` | Optional: the text alternative of a link without a thumbnail, e.g. the hidden links of the media an attachment list doesn't show. Takes precedence over the thumbnail's `alt`. |
 
 An `img[data-ui-gallery]` inside a link is opened through the link. Images of most browsers' formats and the videos
 `<video>` plays (mp4, webm, ogv; mov where the codec is supported) are shown; a video the browser can't play, or an

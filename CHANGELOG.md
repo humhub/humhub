@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8841: Attached images can be described for people who cannot see them (ALT in the file rows of a form)
 - Enh #8842: A module can upload some files itself in the Vue upload field and editor (`registerUploadHandler()`)
 - Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)
 - Enh #8830: `BaseNotification::beforeMailSend()` adjusts the mail of a standalone notification

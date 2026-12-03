@@ -40,6 +40,13 @@ submits references to them.
 - **Drop anywhere it makes sense:** the Files module accepts drops on the whole browser, and on
   folders (see [Item Browser](item-browser.md)).
 - **Image previews:** image rows show a thumbnail. With a mouse, hovering shows a larger preview.
+- **Image descriptions:** in a form, an uploaded image offers **ALT** before remove: a dialog with the image and its
+  description for people who cannot see it ("Alternative text"), saved at once (`PATCH /api/v2/file/<id>`, the
+  file's `altText`). A check shows that the image is described; the image is then named by it in the post, in the
+  media viewer and in the preview. The setting *Alternative text for images* (Administration › Appearance ›
+  Accessibility) turns it off, or makes it required: then a post or comment is only sent once its images are
+  described. Otherwise the form says which image misses its description ("Please add an image description:
+  bicycle.png") and focuses its ALT. Without a description an image is named by its file name.
 
 ## Mobile
 
@@ -62,6 +69,9 @@ submits references to them.
   report.pdf"). It is drawn in `--hh-accent-fg` (3:1 with any accent), in forced colours in `Highlight` on a
   `GrayText` track.
 - The larger image preview on hover stays while the pointer is on it and closes with Escape, as a tooltip does.
+- An attached image has its own description (WCAG 1.1.1), see *Image descriptions* above. Its ALT button is named
+  "ALT Add an image description to bicycle.png" (the visible "ALT" first, WCAG 2.5.3); while the form misses the
+  description, it is invalid and described by the message.
 - "Show all" uses `aria-expanded`. Hidden rows are removed from the tab order.
 - Dropping is never the only way: the buttons always work.
 - An audio file's play button is labelled "Play song.mp3" / "Pause song.mp3" (the tooltip follows the label). While the
