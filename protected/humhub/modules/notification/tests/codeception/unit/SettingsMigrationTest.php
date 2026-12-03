@@ -40,7 +40,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
             'notification.followed_email' => '0',
             // likes in the web list are still on by default: social stays on in the web list
             'notification.comments_web' => '0',
-            // dropped: a category of a module
+            // a category of a module: carried over under its id
             'notification.tasks_email' => '0',
         ] + $mobileOff);
         // explicitly on under a global "off": the user gets the positive keys
@@ -56,13 +56,14 @@ class SettingsMigrationTest extends HumHubDbTestCase
         foreach (array_keys(m261006_100100_settings::CATEGORY_MAP) as $category) {
             $userOff['notification.' . $category . '_email'] = '0';
         }
-        // every mapped category off - the direct category stays on, a module category is dropped
+        // every mapped category off - the direct category stays on; a module category on under a global "off" is kept
         $this->seedUser($user4, $userOff + ['notification.tasks_email' => '1']);
 
         (new m261006_100100_settings(['compact' => true]))->safeUp();
 
         $this->assertEquals([
             'email.category.social' => '0',
+            'email.category.tasks' => '0',
             'mobile.category.admin' => '0',
             'mobile.category.content' => '0',
             'mobile.category.social' => '0',
@@ -77,6 +78,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
         $this->assertEquals([
             'email.category.admin' => '0',
             'email.category.content' => '0',
+            'email.category.tasks' => '1',
         ], $this->userSettings($user4));
 
         $this->assertSame(0, (int)(new Query())->from('setting')->where(['module_id' => 'notification'])->andWhere(['LIKE', 'name', 'notification.%', false])->count());
@@ -178,26 +180,28 @@ class SettingsMigrationTest extends HumHubDbTestCase
         $this->assertEquals(['email.category.social' => '0'], $this->userSettings($user3), 'likes by e-mail were off by default');
     }
 
-    public function testMigratesModuleCategoriesWhoseIdIsAModuleId()
+    public function testMigratesModuleCategoriesUnderTheirOwnId()
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         $user3 = User::findOne(['id' => 3])->contentcontainer_id;
-        // a module only marked as enabled (its files gone), with a dash in its id
-        Yii::$app->db->createCommand()->insert('module_enabled', ['module_id' => 'example-module'])->execute();
 
         $this->seedGlobal([
             'notification.post_email' => '0',
             // kept although "on": the 1.20 defaults of a module category are unknown to the migration
             'notification.post_web' => '1',
+            // not a module id, with an underscore (Tasks keeps `task_reminder`)
+            'notification.task_reminder_web' => '0',
             'notification.example-module_mobile' => '0',
-            // dropped: no module of that id
-            'notification.unknown_email' => '0',
+            // dropped: a core category of 1.20, not a module's
+            'notification.social_email' => '1',
         ]);
         $this->seedUser($user2, [
             // on under a global "off": kept
             'notification.post_email' => '1',
             // the same as the global key: not stored
             'notification.post_web' => '1',
+            'notification.task_reminder_web' => '1',
+            // only stored for this user
             'notification.unknown-module_email' => '0',
         ]);
         $this->seedUser($user3, [
@@ -212,9 +216,15 @@ class SettingsMigrationTest extends HumHubDbTestCase
             'email.category.post' => '0',
             'mobile.category.example-module' => '0',
             'web.category.post' => '1',
+            'web.category.task_reminder' => '0',
         ], $this->globalSettings());
-        $this->assertEquals(['email.category.post' => '1'], $this->userSettings($user2));
+        $this->assertEquals([
+            'email.category.post' => '1',
+            'email.category.unknown-module' => '0',
+            'web.category.task_reminder' => '1',
+        ], $this->userSettings($user2));
         $this->assertEquals(['mobile.category.post' => '0'], $this->userSettings($user3));
+        $this->assertSame(0, (int)(new Query())->from('setting')->where(['module_id' => 'notification'])->andWhere(['LIKE', 'name', 'notification.%', false])->count());
         $this->assertSame(0, (int)(new Query())->from('contentcontainer_setting')->where(['module_id' => 'notification'])->andWhere(['LIKE', 'name', 'notification.%', false])->count());
     }
 
