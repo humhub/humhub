@@ -184,6 +184,8 @@ class ProfileCest
         $I->amOnRoute(['/admin/user/edit', 'id' => 2, 'tab' => 'profile']);
         $I->waitForText($category);
         $I->click(['xpath' => "//label[normalize-space(.)='" . $category . "']"]);
+        // Until the group has opened: while it slides open (`.collapsing`), its last fields are still cut off
+        $I->waitForElementVisible('fieldset.collapse.show #profile-test_checkboxlist_field', 10);
         $I->waitForText('Test text field');
         $I->seeElement('#profile-test_text_field:not(:disabled)');
         $I->see('Test checkbox field');
