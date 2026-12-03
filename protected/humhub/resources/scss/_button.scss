@@ -53,6 +53,11 @@ $btn-more-border-radius: $border-radius-pill !default;
         margin-left: 0;
     }
 
+    // The caret as large as the button's icon
+    :where(.btn:not(.btn-sm)).dropdown-toggle::after {
+        font-size: $btn-icon-size;
+    }
+
     // Keep the caret close to the icon, as before 1.19
     .btn-icon-only.dropdown-toggle {
         --hh-btn-gap: #{$caret-spacing};
