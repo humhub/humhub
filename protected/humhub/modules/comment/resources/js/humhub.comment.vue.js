@@ -1119,8 +1119,8 @@
     const _component_CommentForm = vue$1.resolveComponent("CommentForm");
     const _component_RichTextOutput = vue$1.resolveComponent("RichTextOutput");
     const _component_AttachedFiles = vue$1.resolveComponent("AttachedFiles");
-    const _component_LikeButton = vue$1.resolveComponent("LikeButton");
     const _component_ExtensionSlot = vue$1.resolveComponent("ExtensionSlot");
+    const _component_LikeButton = vue$1.resolveComponent("LikeButton");
     const _component_CommentEntry = vue$1.resolveComponent("CommentEntry", true);
     const _component_CommentDeleteModal = vue$1.resolveComponent("CommentDeleteModal");
     const _directive_additions = vue$1.resolveDirective("additions");
@@ -1280,7 +1280,11 @@
                 files: $props.comment.files,
                 "gallery-id": "gallery-comment-" + $props.comment.id,
                 "exclude-media": $options.excludeMediaFiles
-              }, null, 8, ["files", "gallery-id", "exclude-media"])) : vue$1.createCommentVNode("v-if", true)
+              }, null, 8, ["files", "gallery-id", "exclude-media"])) : vue$1.createCommentVNode("v-if", true),
+              vue$1.createVNode(_component_ExtensionSlot, {
+                name: "comment.attachments",
+                context: { comment: $props.comment }
+              }, null, 8, ["context"])
             ],
             64
             /* STABLE_FRAGMENT */

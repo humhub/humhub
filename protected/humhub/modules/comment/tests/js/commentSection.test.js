@@ -1269,6 +1269,41 @@ describe('CommentSection', () => {
             expect(controls.element.lastElementChild).toBe(probe.element);
         });
 
+        it('renders a probe component registered for comment.attachments after the attached files', () => {
+            const comment = makeComment({
+                files: [{
+                    id: 7,
+                    guid: 'img-guid',
+                    mimeType: 'image/png',
+                    size: 4096,
+                    fileName: 'shot.png',
+                    mimeIcon: 'mime-image',
+                    url: '/file/file/download?guid=img-guid',
+                    downloadUrl: '/file/file/download?download=1&guid=img-guid',
+                    previewUrl: '/preview/img-guid.png',
+                }],
+            });
+            const probeDef = {
+                props: { comment: { type: Object, required: true } },
+                render() {
+                    return Vue.h('div', { class: 'probe-attachments' }, 'Media of #' + this.comment.recordId);
+                },
+            };
+            vueModule.registerSlotComponent('comment.attachments', 'ProbeCommentAttachments');
+
+            const wrapper = mountWithProbe('ProbeCommentAttachments', probeDef, {
+                contentId: 42,
+                initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+            });
+
+            const probe = wrapper.find('.comment-message ~ .probe-attachments');
+            expect(probe.exists()).toBe(true);
+            expect(probe.text()).toBe('Media of #' + comment.recordId);
+            // After the core attached files
+            const images = wrapper.find('.post-files-images').element;
+            expect(images.compareDocumentPosition(probe.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
     });
 
     // `comment.controls` is a data-driven DropdownMenu menu (registerMenuEntry()/

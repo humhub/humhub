@@ -2,6 +2,10 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **New: the extension slot `comment.attachments`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
+  below a comment's text and attached files, context `{ comment }`. A module that appended its own attachments to the
+  server-rendered comment (e.g. after `ShowFiles`) renders them there from its own endpoint, keyed by `comment.id` or
+  `comment.recordId`; the comment payload stays caller-neutral and gets no module data.
 - **`php yii cache/warm`** publishes the `resources` directory and the asset bundles in `assets/` of every enabled
   module and builds the theme CSS ([Asset building](internals-assets.md#runtime-flow)). A bundle that cannot be
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.
