@@ -100,7 +100,9 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
   account menu is filled like the top bar (`.dropdown-menu-topbar`).
 - **Legacy markup:** a leading `<i>` in a row takes the icon column like `.dropdown-item-icon`,
   a plain `<a>` in `.dropdown-menu > li` gets the row style, and the ⋮ toggle of
-  `.nav-pills.preferences` (wall entries, panels, comments) looks like the ghost icon button.
+  `.nav-pills.preferences` (wall entries, panels, comments) looks like the ghost icon button. It
+  sits inside the padding of its card or comment, in line with the end of the text and centred on
+  its first line (the title, or the author's line).
 - **File:** `_dropdown.scss`, behind `$prev-dropdown`; the legacy ⋮ toggle in `_nav.scss`.
 - **Sass variables:** Bootstrap's `$dropdown-padding-x/y`, `$dropdown-item-padding-x/y`,
   `$dropdown-border-radius`, `$dropdown-box-shadow`, `$dropdown-link-hover-bg`,
