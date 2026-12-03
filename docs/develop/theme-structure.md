@@ -91,10 +91,32 @@ A later layer wins against an earlier one whatever the specificity of the select
 ```
 
 - Bootstrap and the core share the `core` layer, so the specificity decides between them as before.
-- The CSS of modules and of third-party libraries (jQuery UI, PhotoSwipe, …) is not in a layer, it wins against the core and the theme. The core's rules for these libraries are in `_vendor.scss`, outside of the layers too.
+- The CSS of modules and of third-party libraries (jQuery UI, PhotoSwipe, …) is not in a layer, it wins against the core and the theme ([Modules](#modules)). The core's rules for these libraries are in `_vendor.scss`, outside of the layers too.
 - The utilities (`.d-none`, `.mt-2`, …) stay outside of the layers and keep winning (`!important`).
 - For `!important` the order of the layers is reversed: an `!important` of the core wins against an `!important` of the theme or of a module. Override such a declaration in the custom SCSS of the Appearance settings, which is not in a layer.
 - The variables a core partial declares (e.g. `$data-table-gap` in `_data-table.scss`) can still be set in the theme's `variables.scss`, but a theme's `build.scss` can't read them: they are only defined within the `core` layer. The variables of the core's `variables.scss` and of Bootstrap, and the mixins of `_mixins.scss`, are available everywhere.
+
+## Modules
+
+The CSS of a module is not in a layer, so a theme overrides a module's rule only with `!important`. What a theme may change, a module exposes as CSS variables named `--hh-{module-id}-*` ([Design tokens](concept-design-tokens.md#rules)): the module reads them with its own value as the fallback, the theme sets them without `!important`:
+
+```css
+/* the module's CSS */
+.mymodule-label {
+    color: var(--hh-mymodule-label-color, var(--bs-secondary-color));
+}
+```
+
+```scss
+// scss/build.scss of the theme
+.my-theme-box {
+    --hh-mymodule-label-color: var(--bs-body-color);
+}
+```
+
+- The module never sets its variables itself, not even to its default: its declaration would win against the theme's, which then needs `!important` again. The default belongs in the fallback of `var()`.
+- The variables are what a theme may rely on, the module keeps their names like those of its classes. Everything else is internal: a theme that changes it uses `!important` and follows the module's changes.
+- A different layout (a list instead of a grid, a hidden search) is no variable: the module offers it as a variant of its own.
 
 ## Image sizes
 

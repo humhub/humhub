@@ -3104,6 +3104,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - A theme rule wins against the core whatever the specificity of its selector, a module rule
     too. A rule of a module or theme that so far lost against a more specific core rule applies
     now - check unscoped module CSS such as `.modal-dialog .modal-header { … }`.
+  - A theme overrides a module rule only with `!important`. A module whose look a theme may
+    change exposes `--hh-{module-id}-*` variables: it reads them with its value as the fallback
+    and never sets them, the theme sets them ([Theme Structure](theme-structure.md#modules)).
   - An `!important` of the core wins against an `!important` of a theme or module. A theme or
     module that overrode one of them (e.g. the Enterprise Theme's upload buttons and mobile
     dropdowns) no longer needs to: those core declarations are without `!important` now.

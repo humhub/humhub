@@ -3,7 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix #8852: "Cancel Edit" of a comment is a button, and the comment keeps the focus after cancelling or saving; Attach and Cancel are visible on the comment area
+- Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
+- Enh #8853: Tests for a notification channel that is both fixed and excluded (on for the module, not delivered by core)
 - Enh #8851: Data table: DOM event `humhub:data-table:row-action` after a successful row action
 - Enh #8846: Carets are Tabler's chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off)
 - Fix: A disabled field of a Vue form or of the filter bar stays in the Tab order (`aria-disabled`)
