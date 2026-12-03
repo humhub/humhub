@@ -2,6 +2,9 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **New: `content\widgets\WallEntryIcons`** ([Streams](concept-stream.md#wallentryicons)), a widget stack at the
+  end of the icons of a wall entry's header line (`.wall-entry-icons`). A module that moved an icon of its own there
+  with JavaScript adds it in a `WallEntryIcons::EVENT_INIT` handler instead.
 - **`php yii cache/warm`** publishes the `resources` directory and the asset bundles in `assets/` of every enabled
   module and builds the theme CSS ([Asset building](internals-assets.md#runtime-flow)). A bundle that cannot be
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.

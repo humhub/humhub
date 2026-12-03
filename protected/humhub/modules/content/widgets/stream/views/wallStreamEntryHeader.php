@@ -11,6 +11,7 @@ use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
 use humhub\modules\content\widgets\UpdatedIcon;
 use humhub\modules\content\widgets\VisibilityIcon;
 use humhub\modules\content\widgets\WallEntryControls;
+use humhub\modules\content\widgets\WallEntryIcons;
 use humhub\modules\space\models\Space;
 use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
@@ -92,6 +93,7 @@ $container = $model->content->container;
             <?= VisibilityIcon::getByModel($model) ?>
             <?= HiddenIcon::getByModel($model) ?>
             <?= LockCommentsIcon::getByModel($model) ?>
+            <?= WallEntryIcons::widget(['object' => $model, 'renderOptions' => $renderOptions]) ?>
         </div>
     </div>
 </div>

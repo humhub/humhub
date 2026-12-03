@@ -164,6 +164,31 @@ class WallEntry extends WallStreamEntryWidget
 }
 ````
 
+### WallEntryIcons
+
+The header line of a wall entry ends with small status icons (`.wall-entry-icons`: updated, visibility, hidden,
+comments locked). `humhub\modules\content\widgets\WallEntryIcons` is a widget stack after those icons, so a module
+adds an icon or a small badge of its own there without touching the entry's markup:
+
+```php
+// config.php
+['class' => WallEntryIcons::class, 'event' => WallEntryIcons::EVENT_INIT, 'callback' => [Events::class, 'onWallEntryIconsInit']],
+```
+
+```php
+// Events.php
+public static function onWallEntryIconsInit($event)
+{
+    /** @var WallEntryIcons $icons */
+    $icons = $event->sender;
+    $icons->addWidget(SelectedIcon::class, ['content' => $icons->object->content], ['sortOrder' => 100]);
+}
+```
+
+The stack carries the entry's record (`object`) and its `renderOptions`. An item renders one inline element, e.g.
+`Icon::get('eye')->tooltip($text)`, or a link around it with an `aria-label`, and an empty string where it has nothing
+to show.
+
 ### WallStreamEntryOptions
 
 The `StreamEntryWidget::$renderOptions` property can be used to configure the appearance of an wall entry, for example by:
