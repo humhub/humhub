@@ -395,6 +395,37 @@ describe('DataTable', () => {
         expect(wrapper.find('.data-table-count').text()).toBe('1 user');
     });
 
+    it('tells the page after a request action changed a row, not after a failed or cancelled one', async () => {
+        const answer = { removed: true, message: 'Deleted' };
+        globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve(answer));
+        const listener = vi.fn();
+        document.body.addEventListener('humhub:data-table:row-action', listener);
+        wrapper = mountTable();
+        await flushPromises();
+
+        await wrapper.findAll('tr[data-id="1"] .dropdown-item')[1].trigger('click');
+        await flushPromises();
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        const event = listener.mock.calls[0][0];
+        expect(event.target).toBe(wrapper.element);
+        expect(event.detail).toEqual({ tableId: 'users', actionId: 'disable', rowId: 1, response: answer });
+
+        globalThis.humhubStubs.client.post = vi.fn(() => Promise.reject({ status: 500 }));
+        await wrapper.findAll('tr[data-id="2"] .dropdown-item')[1].trigger('click');
+        await flushPromises();
+        expect(listener).toHaveBeenCalledTimes(1);
+
+        globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve(answer));
+        globalThis.humhubStubs.modal.confirm = vi.fn(() => Promise.resolve(false));
+        await wrapper.findAll('tr[data-id="2"] .dropdown-item')[1].trigger('click');
+        await flushPromises();
+        expect(globalThis.humhubStubs.modal.confirm).toHaveBeenCalled();
+        expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+        expect(listener).toHaveBeenCalledTimes(1);
+        document.body.removeEventListener('humhub:data-table:row-action', listener);
+    });
+
     it('submits a post action as a form with the CSRF token', async () => {
         document.head.insertAdjacentHTML('beforeend', '<meta name="csrf-param" content="_csrf"><meta name="csrf-token" content="t0k3n">');
         const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => {});
