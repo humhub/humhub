@@ -75,6 +75,7 @@ class Group extends ActiveRecord
             [['sort_order', 'notify_users', 'is_default_group', 'is_protected'], 'integer'],
             [['description'], 'string'],
             [['name'], 'string', 'max' => 120],
+            [['file_quota'], 'default', 'value' => 0],
             [['file_quota'], 'integer', 'min' => 0],
             ['show_at_registration', 'validateShowAtRegistration'],
             ['is_default_group', 'validateIsDefaultGroup'],
