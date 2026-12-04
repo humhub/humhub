@@ -668,9 +668,11 @@
     }, [
       $data.busy ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$1)) : $data.isFollowing ? (vue.openBlock(), vue.createElementBlock("span", {
         key: 1,
+        class: "dropdown-item-icon",
         innerHTML: $props.checkIconHtml
       }, null, 8, _hoisted_3$1)) : $props.followIconHtml ? (vue.openBlock(), vue.createElementBlock("span", {
         key: 2,
+        class: "dropdown-item-icon",
         innerHTML: $props.followIconHtml
       }, null, 8, _hoisted_4$1)) : vue.createCommentVNode("v-if", true),
       vue.createTextVNode(

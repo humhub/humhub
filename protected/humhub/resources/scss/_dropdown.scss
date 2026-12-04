@@ -52,6 +52,13 @@ $dropdown-item-transition: color .15s ease-in-out, background-color .15s ease-in
             text-align: center;
         }
 
+        // The column around an icon (an island's `<span class="dropdown-item-icon" v-html="…">`): the icon fills
+        // it as a block, so it sits exactly where an `<i class="dropdown-item-icon">` does (no line box of the
+        // label's font around it, not lowered a second time)
+        > .dropdown-item-icon > i {
+            display: block;
+        }
+
         @include media-breakpoint-down(md) {
             small {
                 white-space: normal;

@@ -32,7 +32,7 @@
         href="#"
         :class="[pendingClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><span v-html="clockIconHtml"></span>{{ pendingLabel }}</a>
+    ><span class="dropdown-item-icon" v-html="clockIconHtml"></span>{{ pendingLabel }}</a>
 
     <template v-else-if="isMember && showMemberState">
         <a
@@ -40,12 +40,12 @@
             href="#"
             :class="[memberClass, { disabled: busy }]"
             @click.prevent="leave"
-        ><span v-html="checkIconHtml"></span>{{ memberLabel }}</a>
+        ><span class="dropdown-item-icon" v-html="checkIconHtml"></span>{{ memberLabel }}</a>
         <a
             v-else
             :href="spaceUrl"
             :class="memberClass"
-        ><span v-html="isOwner ? userIconHtml : checkIconHtml"></span>{{ isOwner ? ownerLabel : memberLabel }}</a>
+        ><span class="dropdown-item-icon" v-html="isOwner ? userIconHtml : checkIconHtml"></span>{{ isOwner ? ownerLabel : memberLabel }}</a>
     </template>
 
     <UiModal v-model:show="showRequest" @opened="focusMessage">

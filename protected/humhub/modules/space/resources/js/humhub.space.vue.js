@@ -240,6 +240,7 @@
     }, [
       $data.busy ? (vue$1.openBlock(), vue$1.createElementBlock("span", _hoisted_2$6)) : $data.isFollowing ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
         key: 1,
+        class: "dropdown-item-icon",
         innerHTML: $props.checkIconHtml
       }, null, 8, _hoisted_3$4)) : vue$1.createCommentVNode("v-if", true),
       vue$1.createTextVNode(
@@ -592,7 +593,10 @@
             onClick: _cache[3] || (_cache[3] = vue$1.withModifiers((...args) => $options.withdraw && $options.withdraw(...args), ["prevent"]))
           },
           [
-            vue$1.createElementVNode("span", { innerHTML: $props.clockIconHtml }, null, 8, _hoisted_3$3),
+            vue$1.createElementVNode("span", {
+              class: "dropdown-item-icon",
+              innerHTML: $props.clockIconHtml
+            }, null, 8, _hoisted_3$3),
             vue$1.createTextVNode(
               vue$1.toDisplayString($options.pendingLabel),
               1
@@ -614,7 +618,10 @@
                 onClick: _cache[4] || (_cache[4] = vue$1.withModifiers((...args) => $options.leave && $options.leave(...args), ["prevent"]))
               },
               [
-                vue$1.createElementVNode("span", { innerHTML: $props.checkIconHtml }, null, 8, _hoisted_4$2),
+                vue$1.createElementVNode("span", {
+                  class: "dropdown-item-icon",
+                  innerHTML: $props.checkIconHtml
+                }, null, 8, _hoisted_4$2),
                 vue$1.createTextVNode(
                   vue$1.toDisplayString($options.memberLabel),
                   1
@@ -629,6 +636,7 @@
               class: vue$1.normalizeClass($props.memberClass)
             }, [
               vue$1.createElementVNode("span", {
+                class: "dropdown-item-icon",
                 innerHTML: $data.isOwner ? $props.userIconHtml : $props.checkIconHtml
               }, null, 8, _hoisted_6$2),
               vue$1.createTextVNode(

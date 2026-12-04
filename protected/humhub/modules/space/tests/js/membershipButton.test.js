@@ -216,7 +216,7 @@ describe('MembershipButton', () => {
             const link = wrapper.find('a');
             expect(link.attributes('href')).toBe('/s/product-team');
             expect(link.text()).toBe('Owner');
-            expect(link.find('i.ti-user').exists()).toBe(true);
+            expect(link.find('.dropdown-item-icon:first-child > i.ti-user').exists()).toBe(true);
         });
     });
 

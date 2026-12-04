@@ -76,6 +76,25 @@ describe('UserFollowButton', () => {
         expect(wrapper.find('button').text()).toBe('Following');
     });
 
+    it('puts the icon of both states in the icon column of a menu entry', async () => {
+        const wrapper = mountButton({
+            initial: followState(),
+            followClass: 'dropdown-item',
+            followingClass: 'dropdown-item',
+            followIconHtml: '<i class="ti ti-send"></i>',
+            checkIconHtml: '<i class="ti ti-check"></i>',
+        });
+
+        expect(wrapper.find('button.dropdown-item > .dropdown-item-icon:first-child > .ti-send').exists()).toBe(true);
+        expect(wrapper.find('button').attributes('aria-pressed')).toBe('false');
+
+        await wrapper.find('button').trigger('click');
+        await flushPromises();
+        expect(wrapper.find('button.dropdown-item > .dropdown-item-icon:first-child > .ti-check').exists()).toBe(true);
+        expect(wrapper.find('button').attributes('aria-pressed')).toBe('true');
+        expect(wrapper.find('button').text()).toBe('Following');
+    });
+
     it('fetches the state when none was inlined', async () => {
         globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(followState({ isFollowing: true })));
         const wrapper = mountButton();
