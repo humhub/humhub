@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #XXXX: Creating a group with an empty file storage quota no longer fails; an empty quota is saved as 0 (unlimited)
 - Fix #8867: Image upload buttons (appearance settings, profile and Space header) reachable by keyboard and named
 - Chg #8866: Removed `humhub.modules.space.guid()`, which always returned `null`; use `content.container.guid()` with `space.isSpacePage()`
 - Enh #8861: Docs: a menu handed to `PageHeader`, `ContentCard` or `SidebarCard` as an object fires `EVENT_INIT` only
