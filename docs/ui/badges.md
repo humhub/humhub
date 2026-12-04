@@ -53,6 +53,9 @@ In a [Data Table](data-table.md) or [Entity Browser](entity-browser.md), a categ
 be a button that filters the list by its value. It then gets a hover edge, a pointer cursor and the
 tooltip "Filter by Marketing". Elsewhere chips are not interactive.
 
+A chip's tooltip is the shared [Tooltip](tooltip.md) (`data-bs-toggle="tooltip"` with `data-bs-title`),
+never the native `title`, also in Vue.
+
 ### Count badges: one number per place
 
 ![Count on the menu entry, dots on the tabs](images/badges-count-vs-dot.svg)

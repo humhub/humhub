@@ -108,12 +108,15 @@ describe('EntityCard', () => {
 
         const followers = wrapper.find('button.entity-card-stat-followers');
         expect(followers.attributes('aria-label')).toBe('3 Followers');
+        expect(followers.attributes('data-bs-toggle')).toBe('tooltip');
+        expect(followers.attributes('data-bs-title')).toBe('3 Followers');
         expect(followers.find('i').classes()).toEqual(['ti', 'ti-user-check']);
         await followers.trigger('click');
         expect(wrapper.emitted('stat-click')).toEqual([['followers']]);
 
         const members = wrapper.find('span.entity-card-stat-members');
-        expect(members.attributes('title')).toBe('7 Members');
+        expect(members.attributes('data-bs-title')).toBe('7 Members');
+        expect(members.attributes('title')).toBeUndefined();
         expect(members.find('.visually-hidden').text()).toBe('7 Members');
     });
 
@@ -127,13 +130,18 @@ describe('EntityCard', () => {
             const buttons = wrapper.findAll('button.entity-card-tag');
             expect(buttons.map((tag) => tag.text())).toEqual(['Design', 'Ops', 'A', 'B', 'C']);
             expect(buttons[0].attributes('aria-label')).toBe('Filter by Design');
+            expect(buttons[0].attributes('data-bs-toggle')).toBe('tooltip');
+            expect(buttons[0].attributes('data-bs-title')).toBe('Filter by Design');
             await buttons[0].trigger('click');
             expect(onFilterTag).toHaveBeenCalledWith('Design');
         });
 
         it('link to the tag URL otherwise', () => {
             const wrapper = mountCard({ tags: ['R&D'], tagUrl: '/courses?tag={tag}' });
-            expect(wrapper.find('a.entity-card-tag').attributes('href')).toBe('/courses?tag=R%26D');
+            const link = wrapper.find('a.entity-card-tag');
+            expect(link.attributes('href')).toBe('/courses?tag=R%26D');
+            expect(link.attributes('aria-label')).toBe('Filter by R&D');
+            expect(link.attributes('data-bs-title')).toBe('Filter by R&D');
         });
 
         it('are plain chips without either, and respect maxTags', () => {

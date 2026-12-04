@@ -18,9 +18,10 @@
                  reads the words instead, as part of the entry's name (WCAG 1.1.1, 1.3.1) -->
             <i
                 v-if="badge"
-                class="fa badge-space float-end type tt"
+                class="fa badge-space float-end type"
                 :class="badge.icon"
-                :title="badge.title"
+                data-bs-toggle="tooltip"
+                :data-bs-title="badge.title"
                 aria-hidden="true"
             ></i>
             <span v-if="badge" class="visually-hidden">{{ badge.title }}</span>
@@ -28,8 +29,9 @@
             <div
                 v-if="newItems > 0"
                 :data-message-count="newItems"
-                class="badge badge-space messageCount float-end tt"
-                :title="newItemsTitle"
+                class="badge badge-space messageCount float-end"
+                data-bs-toggle="tooltip"
+                :data-bs-title="newItemsTitle"
                 aria-hidden="true"
             >{{ newItems }}</div>
             <span v-if="newItems > 0" class="visually-hidden">{{ newItemsTitle }}</span>

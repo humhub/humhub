@@ -221,6 +221,7 @@ describe('SpaceCard', () => {
 
         const tag = wrapper.findAll('.entity-card-tag')[1];
         expect(tag.attributes('aria-label')).toBe('Filter by Team');
+        expect(tag.attributes('data-bs-title')).toBe('Filter by Team');
         await tag.trigger('click');
         expect(onFilterTag).toHaveBeenCalledWith('Team');
         wrapper.unmount();

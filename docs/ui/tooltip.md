@@ -54,7 +54,9 @@ focus only, no touch) is Bootstrap's options plus a small delegated binding, not
 own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 - **Markup:** `data-bs-toggle="tooltip"` with `data-bs-title` (or `title`), as today. Icon
-  buttons get it from `Button::iconOnly()` and `IconButton.vue`.
+  buttons get it from `Button::iconOnly()` and `IconButton.vue`. Vue binds `:data-bs-title`, never
+  `:title`: `humhub.ui.tooltip` reads `data-bs-title` on every opening, so a text that changed (a count)
+  is shown as it is now.
 - **Options:** `delay: { show: 0, hide: 150 }` today, `{ show: 500, hide: 150 }` planned (`$tooltip-delay` as a CSS variable read by the
   JS), `trigger: 'hover'` plus the keyboard focus from `humhub.ui.tooltip`, which shows a tooltip
   on `focusin` only while `humhub.ui.appearance` reports keyboard modality, hides it on `focusout`
@@ -72,9 +74,10 @@ own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 ## Implementation in core
 
-**Today:** Bootstrap 5 tooltips, initialised by `humhub.ui.additions` on `.tt` and
-`[data-bs-toggle="tooltip"]` elements. `Button::tooltip()` sets them. Vue components often use the
-native `title` attribute instead (e.g. `PageToolbar` actions).
+**Today:** Bootstrap 5 tooltips, bound by delegation by `humhub.ui.tooltip` on `.tt` and
+`[data-bs-toggle="tooltip"]` elements, so elements added later (Vue) get one too.
+`Button::tooltip()` sets them. Some Vue components still use the native `title` attribute instead
+(e.g. `PageToolbar` actions); chips and pills use the shared tooltip.
 
 **Gaps:**
 

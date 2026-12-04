@@ -54,7 +54,8 @@ describe('ModuleCard', () => {
 
             const star = wrapper.find('button.module-card-badge-star');
             expect(star.attributes('aria-label')).toBe('Featured: filter by Featured');
-            expect(star.attributes('title')).toBe('Featured');
+            expect(star.attributes('data-bs-toggle')).toBe('tooltip');
+            expect(star.attributes('data-bs-title')).toBe('Featured');
             expect(star.find('.ti-star-filled').exists()).toBe(true);
             await star.trigger('click');
             expect(wrapper.emitted('filter-type')).toEqual([['featured']]);
@@ -82,7 +83,7 @@ describe('ModuleCard', () => {
         });
 
         it('carries the third-party hint on Partner pills', () => {
-            expect(mountCard(marketplaceModule({ badge: 'partner', isThirdParty: true })).find('.module-card-badge').attributes('title'))
+            expect(mountCard(marketplaceModule({ badge: 'partner', isThirdParty: true })).find('.module-card-badge').attributes('data-bs-title'))
                 .toBe('This Module was developed by a third-party.');
         });
 

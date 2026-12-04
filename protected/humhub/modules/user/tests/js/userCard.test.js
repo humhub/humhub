@@ -215,6 +215,7 @@ describe('UserCard', () => {
 
         const tag = wrapper.findAll('.entity-card-tag')[1];
         expect(tag.attributes('aria-label')).toBe('Filter by Agile');
+        expect(tag.attributes('data-bs-title')).toBe('Filter by Agile');
         await tag.trigger('click');
         expect(onFilterTag).toHaveBeenCalledWith('Agile');
         wrapper.unmount();

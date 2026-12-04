@@ -81,7 +81,7 @@ is a `<UserCard>`, a space a `<SpaceCard>`, anything else an `<EntityCard>` of i
   second tab stop.
 - Stat pills: buttons labelled with the full sentence ("19 followers"). When the list can't be
   opened, they are plain text with visually hidden text.
-- Tags and badges: buttons with "Filter by …" as label and tooltip.
+- Tags and badges: buttons (or links) with "Filter by …" as label and tooltip.
 - Placeholders while loading are `disabled` and `aria-hidden`.
 - Error messages on a module card use `role="alert"`.
 
@@ -98,9 +98,9 @@ follow [Styling with Bootstrap 5](bootstrap.md).
         <a class="entity-card-avatar" href="…" aria-hidden="true" tabindex="-1"><img src="…" alt=""></a>
         <span class="badge rounded-pill entity-card-pill">
             <!-- a count that opens its list -->
-            <button class="entity-card-stat entity-card-stat-friends" type="button" title="12 Friends" aria-label="12 Friends"><i class="ti ti-users" aria-hidden="true"></i><span>12</span></button>
+            <button class="entity-card-stat entity-card-stat-friends" type="button" data-bs-toggle="tooltip" data-bs-title="12 Friends" aria-label="12 Friends"><i class="ti ti-users" aria-hidden="true"></i><span>12</span></button>
             <!-- a count that opens nothing -->
-            <span class="entity-card-stat entity-card-stat-followers" title="19 Followers"><i class="ti ti-user-check" aria-hidden="true"></i><span aria-hidden="true">19</span><span class="visually-hidden">19 Followers</span></span>
+            <span class="entity-card-stat entity-card-stat-followers" data-bs-toggle="tooltip" data-bs-title="19 Followers"><i class="ti ti-user-check" aria-hidden="true"></i><span aria-hidden="true">19</span><span class="visually-hidden">19 Followers</span></span>
         </span>
     </div>
     <div class="entity-card-header">

@@ -16,7 +16,8 @@
                         type="button"
                         class="entity-card-stat"
                         :class="`entity-card-stat-${stat.kind}`"
-                        :title="stat.label"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="stat.label"
                         :aria-label="stat.label"
                         @click="$emit('stat-click', stat.kind)"
                     ><i class="ti" :class="stat.icon" aria-hidden="true"></i><span>{{ stat.count }}</span></button>
@@ -24,7 +25,8 @@
                         v-else
                         class="entity-card-stat"
                         :class="`entity-card-stat-${stat.kind}`"
-                        :title="stat.label"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="stat.label"
                     ><i class="ti" :class="stat.icon" aria-hidden="true"></i><span aria-hidden="true">{{ stat.count }}</span><span class="visually-hidden">{{ stat.label }}</span></span>
                 </template>
             </span>
@@ -53,11 +55,12 @@
                         v-if="tagMode === 'filter'"
                         type="button"
                         class="badge entity-card-tag"
-                        :title="tagLabel(tag)"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="tagLabel(tag)"
                         :aria-label="tagLabel(tag)"
                         @click="onFilterTag(tag)"
                     >{{ tag }}</button>
-                    <a v-else-if="tagMode === 'link'" class="badge entity-card-tag" :href="tagHref(tag)" :title="tagLabel(tag)">{{ tag }}</a>
+                    <a v-else-if="tagMode === 'link'" class="badge entity-card-tag" :href="tagHref(tag)" data-bs-toggle="tooltip" :data-bs-title="tagLabel(tag)" :aria-label="tagLabel(tag)">{{ tag }}</a>
                     <span v-else class="badge entity-card-tag">{{ tag }}</span>
                 </template>
             </div>
@@ -100,7 +103,8 @@ import { i18n } from '@humhub/vue';
  *   row line up.
  * - **Tags** (`tags`, trimmed, empty ones dropped, at most `maxTags`): buttons calling the host's
  *   `@filter-tag` (the function prop `onFilterTag`) with the tag when it passes one; else links to
- *   `tagUrl` (a string with `{tag}`) when given; else plain chips. The `tags` slot replaces them.
+ *   `tagUrl` (a string with `{tag}`) when given; else plain chips. A filter button or link has
+ *   "Filter by …" as label and tooltip. The `tags` slot replaces them.
  * - **Footer**: the `actions` slot, each action a `.entity-card-action`; with `actionsLoading` a
  *   disabled placeholder instead, while the viewer's state loads.
  *
