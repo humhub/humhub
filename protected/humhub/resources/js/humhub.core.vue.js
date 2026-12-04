@@ -1837,7 +1837,7 @@
     }
   };
   const _hoisted_1$w = { class: "picker-chip-label" };
-  const _hoisted_2$s = ["aria-label", "title", "onClick"];
+  const _hoisted_2$s = ["aria-label", "data-bs-title", "onClick"];
   const _hoisted_3$o = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-busy", "placeholder", "value", "readonly", "aria-disabled"];
   const _hoisted_4$m = {
     key: 0,
@@ -1902,7 +1902,8 @@
                     type: "button",
                     class: "picker-chip-remove",
                     "aria-label": $options.removeLabel(chip.label),
-                    title: $options.removeLabel(chip.label),
+                    "data-bs-toggle": "tooltip",
+                    "data-bs-title": $options.removeLabel(chip.label),
                     onClick: vue.withModifiers(($event) => $options.remove(chip.value), ["stop"])
                   }, [..._cache[6] || (_cache[6] = [
                     vue.createElementVNode(
@@ -3178,7 +3179,7 @@
     key: 1,
     class: "data-table-chips"
   };
-  const _hoisted_8$9 = ["title", "aria-label", "onClick"];
+  const _hoisted_8$9 = ["data-bs-title", "aria-label", "onClick"];
   const _hoisted_9$7 = ["datetime", "title"];
   const _hoisted_10$7 = ["title"];
   function _sfc_render$w(_ctx, _cache, $props, $setup, $data, $options) {
@@ -3257,7 +3258,8 @@
                 key: 0,
                 type: "button",
                 class: vue.normalizeClass(["badge", chip.tone ? `badge-${chip.tone}` : null]),
-                title: $options.filterLabel(chip),
+                "data-bs-toggle": "tooltip",
+                "data-bs-title": $options.filterLabel(chip),
                 "aria-label": $options.filterLabel(chip),
                 onClick: vue.withModifiers(($event) => _ctx.$emit("filter", $props.column.filter, chip.value), ["stop"])
               }, vue.toDisplayString(chip.text), 11, _hoisted_8$9)) : (vue.openBlock(), vue.createElementBlock(
@@ -6052,8 +6054,8 @@
     key: 0,
     class: "badge rounded-pill entity-card-pill"
   };
-  const _hoisted_6$8 = ["title", "aria-label", "onClick"];
-  const _hoisted_7$6 = ["title"];
+  const _hoisted_6$8 = ["data-bs-title", "aria-label", "onClick"];
+  const _hoisted_7$6 = ["data-bs-title"];
   const _hoisted_8$5 = { "aria-hidden": "true" };
   const _hoisted_9$4 = { class: "visually-hidden" };
   const _hoisted_10$4 = { class: "entity-card-header" };
@@ -6075,8 +6077,8 @@
     key: 0,
     class: "entity-card-tags"
   };
-  const _hoisted_17$2 = ["title", "aria-label", "onClick"];
-  const _hoisted_18$2 = ["href", "title"];
+  const _hoisted_17$2 = ["data-bs-title", "aria-label", "onClick"];
+  const _hoisted_18$2 = ["href", "data-bs-title", "aria-label"];
   const _hoisted_19$2 = {
     key: 2,
     class: "badge entity-card-tag"
@@ -6150,7 +6152,8 @@
                       key: 0,
                       type: "button",
                       class: vue.normalizeClass(["entity-card-stat", `entity-card-stat-${stat.kind}`]),
-                      title: stat.label,
+                      "data-bs-toggle": "tooltip",
+                      "data-bs-title": stat.label,
                       "aria-label": stat.label,
                       onClick: ($event) => _ctx.$emit("stat-click", stat.kind)
                     }, [
@@ -6174,7 +6177,8 @@
                     ], 10, _hoisted_6$8)) : (vue.openBlock(), vue.createElementBlock("span", {
                       key: 1,
                       class: vue.normalizeClass(["entity-card-stat", `entity-card-stat-${stat.kind}`]),
-                      title: stat.label
+                      "data-bs-toggle": "tooltip",
+                      "data-bs-title": stat.label
                     }, [
                       vue.createElementVNode(
                         "i",
@@ -6282,14 +6286,17 @@
                     key: 0,
                     type: "button",
                     class: "badge entity-card-tag",
-                    title: $options.tagLabel(tag),
+                    "data-bs-toggle": "tooltip",
+                    "data-bs-title": $options.tagLabel(tag),
                     "aria-label": $options.tagLabel(tag),
                     onClick: ($event) => $props.onFilterTag(tag)
                   }, vue.toDisplayString(tag), 9, _hoisted_17$2)) : $options.tagMode === "link" ? (vue.openBlock(), vue.createElementBlock("a", {
                     key: 1,
                     class: "badge entity-card-tag",
                     href: $options.tagHref(tag),
-                    title: $options.tagLabel(tag)
+                    "data-bs-toggle": "tooltip",
+                    "data-bs-title": $options.tagLabel(tag),
+                    "aria-label": $options.tagLabel(tag)
                   }, vue.toDisplayString(tag), 9, _hoisted_18$2)) : (vue.openBlock(), vue.createElementBlock(
                     "span",
                     _hoisted_19$2,
@@ -9761,12 +9768,12 @@
       }
     }
   };
-  const _hoisted_1$a = ["title"];
+  const _hoisted_1$a = ["data-bs-toggle", "data-bs-title"];
   const _hoisted_2$a = { class: "picker-chip-label" };
-  const _hoisted_3$8 = ["aria-label", "title", "onClick"];
-  const _hoisted_4$7 = ["title", "aria-label"];
+  const _hoisted_3$8 = ["aria-label", "data-bs-title", "onClick"];
+  const _hoisted_4$7 = ["data-bs-toggle", "data-bs-title", "aria-label"];
   const _hoisted_5$5 = { class: "picker-chip-label" };
-  const _hoisted_6$4 = ["id", "aria-label", "title"];
+  const _hoisted_6$4 = ["id", "aria-label", "data-bs-title"];
   const _hoisted_7$2 = ["id", "aria-expanded", "aria-controls", "aria-activedescendant", "aria-label", "aria-busy", "placeholder", "value", "disabled"];
   const _hoisted_8$1 = {
     key: 0,
@@ -9823,7 +9830,8 @@
                     return vue.openBlock(), vue.createElementBlock("span", {
                       key: chip.id,
                       class: vue.normalizeClass(["picker-chip picker-filter-chip", `${$props.block}-chip`]),
-                      title: $options.chipTitle(chip)
+                      "data-bs-toggle": $options.chipTitle(chip) ? "tooltip" : null,
+                      "data-bs-title": $options.chipTitle(chip)
                     }, [
                       vue.createElementVNode(
                         "span",
@@ -9850,7 +9858,8 @@
                         type: "button",
                         class: "picker-chip-remove",
                         "aria-label": $options.removeLabel(chip.label),
-                        title: $options.removeLabel(chip.label),
+                        "data-bs-toggle": "tooltip",
+                        "data-bs-title": $options.removeLabel(chip.label),
                         onClick: vue.withModifiers(($event) => $options.remove(chip.id), ["stop"])
                       }, [..._cache[6] || (_cache[6] = [
                         vue.createElementVNode(
@@ -9875,7 +9884,8 @@
             )) : $options.hasValue && !$data.resolving ? (vue.openBlock(), vue.createElementBlock("span", {
               key: 1,
               class: vue.normalizeClass(["picker-chip picker-filter-chip", `${$props.block}-chip`]),
-              title: $options.chipTitle($options.chips[0]),
+              "data-bs-toggle": $options.chipTitle($options.chips[0]) ? "tooltip" : null,
+              "data-bs-title": $options.chipTitle($options.chips[0]),
               role: "group",
               "aria-label": $options.accessibleName
             }, [
@@ -9906,7 +9916,8 @@
                 type: "button",
                 class: "picker-chip-remove",
                 "aria-label": $options.removeLabel($options.chips[0].label),
-                title: $options.removeLabel($options.chips[0].label),
+                "data-bs-toggle": "tooltip",
+                "data-bs-title": $options.removeLabel($options.chips[0].label),
                 onClick: _cache[0] || (_cache[0] = vue.withModifiers(($event) => $options.remove($options.chips[0].id), ["stop"]))
               }, [..._cache[7] || (_cache[7] = [
                 vue.createElementVNode(

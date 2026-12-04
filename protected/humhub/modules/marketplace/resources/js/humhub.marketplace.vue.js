@@ -1081,10 +1081,10 @@
       }
     }
   };
-  const _hoisted_1$2 = ["aria-label", "title"];
-  const _hoisted_2$2 = ["title"];
-  const _hoisted_3$2 = ["title", "aria-label"];
-  const _hoisted_4$2 = ["title"];
+  const _hoisted_1$2 = ["aria-label", "data-bs-title"];
+  const _hoisted_2$2 = ["data-bs-title"];
+  const _hoisted_3$2 = ["data-bs-toggle", "data-bs-title", "aria-label"];
+  const _hoisted_4$2 = ["data-bs-toggle", "data-bs-title"];
   const _hoisted_5$2 = { class: "entity-card-text" };
   const _hoisted_6$2 = {
     key: 0,
@@ -1138,7 +1138,8 @@
           type: "button",
           class: "badge badge-danger badge-icon-only module-card-badge module-card-badge-filter module-card-badge-featured module-card-badge-star",
           "aria-label": $options.labels.featuredFilter,
-          title: $options.labels.featured,
+          "data-bs-toggle": "tooltip",
+          "data-bs-title": $options.labels.featured,
           onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("filter-type", "featured"))
         }, [..._cache[5] || (_cache[5] = [
           vue$1.createElementVNode(
@@ -1155,7 +1156,8 @@
         $options.showUpdatePill ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
           key: 1,
           class: "badge badge-info module-card-badge module-card-badge-update",
-          title: $options.labels.updateTo
+          "data-bs-toggle": "tooltip",
+          "data-bs-title": $options.labels.updateTo
         }, [
           _cache[6] || (_cache[6] = vue$1.createElementVNode(
             "i",
@@ -1178,13 +1180,15 @@
           key: 2,
           type: "button",
           class: vue$1.normalizeClass(["badge module-card-badge module-card-badge-filter", [`module-card-badge-${$props.module.badge}`, $options.badgeToneClass]]),
-          title: $options.badgeTitle,
+          "data-bs-toggle": $options.badgeTitle ? "tooltip" : null,
+          "data-bs-title": $options.badgeTitle,
           "aria-label": $options.badgeFilterLabel,
           onClick: _cache[1] || (_cache[1] = ($event) => _ctx.$emit("filter-type", $options.filterTag))
         }, vue$1.toDisplayString($options.badgeText), 11, _hoisted_3$2)) : $options.badgeText ? (vue$1.openBlock(), vue$1.createElementBlock("span", {
           key: 3,
           class: vue$1.normalizeClass(["badge module-card-badge", [`module-card-badge-${$props.module.badge}`, $options.badgeToneClass]]),
-          title: $options.badgeTitle
+          "data-bs-toggle": $options.badgeTitle ? "tooltip" : null,
+          "data-bs-title": $options.badgeTitle
         }, vue$1.toDisplayString($options.badgeText), 11, _hoisted_4$2)) : vue$1.createCommentVNode("v-if", true)
       ]),
       title: vue$1.withCtx(() => [

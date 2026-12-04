@@ -1124,12 +1124,12 @@
   const _hoisted_2$2 = { class: "flex-shrink-0 me-2" };
   const _hoisted_3$2 = { class: "flex-grow-1" };
   const _hoisted_4$1 = { class: "space-name" };
-  const _hoisted_5$1 = ["title"];
+  const _hoisted_5$1 = ["data-bs-title"];
   const _hoisted_6$1 = {
     key: 1,
     class: "visually-hidden"
   };
-  const _hoisted_7$1 = ["data-message-count", "title"];
+  const _hoisted_7$1 = ["data-message-count", "data-bs-title"];
   const _hoisted_8$1 = {
     key: 3,
     class: "visually-hidden"
@@ -1170,8 +1170,9 @@
         vue$1.createCommentVNode(" The star, the clock and the bare count say something only by their tooltip: a screen reader\n                 reads the words instead, as part of the entry's name (WCAG 1.1.1, 1.3.1) "),
         $options.badge ? (vue$1.openBlock(), vue$1.createElementBlock("i", {
           key: 0,
-          class: vue$1.normalizeClass(["fa badge-space float-end type tt", $options.badge.icon]),
-          title: $options.badge.title,
+          class: vue$1.normalizeClass(["fa badge-space float-end type", $options.badge.icon]),
+          "data-bs-toggle": "tooltip",
+          "data-bs-title": $options.badge.title,
           "aria-hidden": "true"
         }, null, 10, _hoisted_5$1)) : vue$1.createCommentVNode("v-if", true),
         $options.badge ? (vue$1.openBlock(), vue$1.createElementBlock(
@@ -1184,8 +1185,9 @@
         $props.newItems > 0 ? (vue$1.openBlock(), vue$1.createElementBlock("div", {
           key: 2,
           "data-message-count": $props.newItems,
-          class: "badge badge-space messageCount float-end tt",
-          title: $options.newItemsTitle,
+          class: "badge badge-space messageCount float-end",
+          "data-bs-toggle": "tooltip",
+          "data-bs-title": $options.newItemsTitle,
           "aria-hidden": "true"
         }, vue$1.toDisplayString($props.newItems), 9, _hoisted_7$1)) : vue$1.createCommentVNode("v-if", true),
         $props.newItems > 0 ? (vue$1.openBlock(), vue$1.createElementBlock(
