@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8871: The label of a checkbox or radio list names its group for screen readers (`role="group"`, `aria-labelledby`)
 - Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
 - Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
 - Fix #8835: `Yii::$app->user->can()` answered for the previous user after a login, logout or switch of the identity in the same request
