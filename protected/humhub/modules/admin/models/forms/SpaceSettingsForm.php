@@ -178,6 +178,17 @@ class SpaceSettingsForm extends Model
     }
 
     /**
+     * A private Space is joined by invite only and has private content only (see Space::beforeSave()),
+     * so the form locks the default join policy and the default content visibility with it.
+     *
+     * @since 1.19.6
+     */
+    public function isPrivateDefaultVisibility(): bool
+    {
+        return (int)$this->defaultVisibility === Space::VISIBILITY_NONE;
+    }
+
+    /**
      * @return bool
      */
     public function save(): bool
