@@ -113,7 +113,6 @@ return [
     'Enter a search, or name users or a Space.' => '',
     'File storage quota (MB)' => '',
     'Filter by module' => '',
-    'Filter by {tag}' => '',
     'Group Manager(s)' => '',
     'Person' => '',
     'Provider' => '',

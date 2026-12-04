@@ -32,7 +32,6 @@ return [
     'Enable Notifications' => 'Attivare le notifiche',
     'Enter a search, or name users or a Space.' => 'Inserisci una ricerca, oppure indica utenti o uno spazio.',
     'Filter by module' => 'Filtra per modulo',
-    'Filter by {tag}' => 'Filtra per {tag}',
     'Follow' => 'Segui',
     'Followers' => 'Mi seguono',
     'Following' => 'Seguo io',

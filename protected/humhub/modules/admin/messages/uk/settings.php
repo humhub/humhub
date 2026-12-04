@@ -181,7 +181,7 @@ return [
     'Warning color' => '',
     'Well-known file {fileName}' => '',
     'Well-known files' => '',
-    'Whether the editor asks to describe an uploaded image for people who cannot see it. If required, the image is only inserted with a description.' => '',
+    'Whether the editor and the attachments ask to describe an uploaded image for people who cannot see it. If required, the editor only inserts an image with a description, and a post or comment is only sent once its attached images are described.' => '',
     'You can add a statistic code snippet (HTML) - which will be added to all rendered pages.' => '',
     'You can find more configuration options here:' => '',
     'darker' => '',

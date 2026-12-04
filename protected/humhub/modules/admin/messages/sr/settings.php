@@ -183,7 +183,7 @@ return [
     'Warning color' => '',
     'Well-known file {fileName}' => '',
     'Well-known files' => '',
-    'Whether the editor asks to describe an uploaded image for people who cannot see it. If required, the image is only inserted with a description.' => '',
+    'Whether the editor and the attachments ask to describe an uploaded image for people who cannot see it. If required, the editor only inserts an image with a description, and a post or comment is only sent once its attached images are described.' => '',
     'darker' => '',
     'e.g. 25 (for SMTP) or 465 (for SMTPS)' => '',
     'e.g. localhost' => '',

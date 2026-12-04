@@ -97,7 +97,6 @@ return [
     'Enter a search, or name users or a Space.' => '',
     'File storage quota (MB)' => '',
     'Filter by module' => '',
-    'Filter by {tag}' => '',
     'Following (User)' => '',
     'Group Manager(s)' => '',
     'If this wasn\'t you, you can disregard this message.' => '',

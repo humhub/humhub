@@ -187,7 +187,7 @@ return [
     'Users can choose the colour mode in their account settings.' => '',
     'Videos and audio files start with subtitles if they have some: in the language of the user if available, otherwise the first ones. Without this, they are turned on in the player.' => '',
     'Warning color' => '',
-    'Whether the editor asks to describe an uploaded image for people who cannot see it. If required, the image is only inserted with a description.' => '',
+    'Whether the editor and the attachments ask to describe an uploaded image for people who cannot see it. If required, the editor only inserts an image with a description, and a post or comment is only sent once its attached images are described.' => '',
     'darker' => '',
     'lighter' => '',
 ];

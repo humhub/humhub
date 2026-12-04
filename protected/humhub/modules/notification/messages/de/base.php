@@ -23,8 +23,8 @@ return [
     'How much notification e-mails, push messages and the activity summary e-mail (E-Mail Summaries) show. They leave the network and may be read on a lock screen or in a shared mailbox. The notifications in the network always show everything.' => 'Wie viele Details E-Mail-Benachrichtigungen, Push-Nachrichten und die Aktivitäts-Zusammenfassung per E-Mail (E-Mail-Zusammenfassungen) anzeigen. Sie verlassen das Netzwerk und werden möglicherweise auf einem Sperrbildschirm oder in einem gemeinsam genutzten Postfach gelesen. Die Benachrichtigungen im Netzwerk zeigen immer alles an.',
     'Important only' => 'Nur Wichtiges',
     'In this view, you can define the default behavior for your users. These settings can be overwritten by users in their account settings page.' => 'In dieser Ansicht kannst du die Standardeinstellungen der Benutzer definieren. Die Einstellungen können vom Benutzer in den Einstellungen seines Accounts überschrieben werden.',
-    'Invalid categories.' => 'Ungültige Kategorien.',
     'Invalid Spaces.' => 'Ungültige Spaces.',
+    'Invalid categories.' => 'Ungültige Kategorien.',
     'Invalid value.' => 'Ungültiger Wert.',
     'Jane Doe commented on your post “Budget 2027”.' => 'Jane Doe hat Deinen Beitrag „Budget 2027“ kommentiert.',
     'Jane Doe commented on your post.' => 'Jane Doe hat Deinen Beitrag kommentiert.',
@@ -81,4 +81,5 @@ return [
     '{displayName1} and {displayName2}' => '{displayName1} und {displayName2}',
     '{displayName1}, {displayName2} and {count} more' => '{displayName1}, {displayName2} und {count} weitere',
     '{displayName}: {category}' => '{displayName}: {category}',
+    'This channel cannot be switched off for this category.' => '',
 ];

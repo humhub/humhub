@@ -122,7 +122,6 @@ return [
     'Enter a search, or name users or a Space.' => '',
     'File storage quota (MB)' => '',
     'Filter by module' => '',
-    'Filter by {tag}' => '',
     'Person' => '',
     'Search people...' => '',
     'User not found.' => '',

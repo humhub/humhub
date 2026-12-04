@@ -89,6 +89,12 @@ return [
     '{shown} of {total,plural,one{# file} other{# files}}' => '{shown} di {total,plural,one{# file} other{# file}}',
     '{time} of {duration}' => '{time} di {duration}',
     '{total,plural,one{# file} other{# files}}' => '{total,plural,one{# file} other{# file}}',
+    'A file is still being deleted.' => '',
+    'ALT' => '',
+    'Add an image description to {fileName}' => '',
+    'Edit the image description of {fileName}' => '',
     'Files are still uploading.' => '',
+    'Please add an image description: {fileNames}' => '',
+    'The description is too long.' => '',
     'The file could not be read.' => '',
 ];

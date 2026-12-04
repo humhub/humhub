@@ -178,7 +178,6 @@ return [
     'Warning color' => 'Warnfarbe',
     'Well-known file {fileName}' => 'Bekannte Dateien {fileName}',
     'Well-known files' => 'Bekannte Dateien',
-    'Whether the editor asks to describe an uploaded image for people who cannot see it. If required, the image is only inserted with a description.' => 'Legt fest, ob der Editor beim Hochladen eines Bildes dazu auffordert, es für Menschen zu beschreiben, die es nicht sehen können. Wenn erforderlich, wird das Bild nur mit einer Beschreibung eingefügt.',
     'You can add a statistic code snippet (HTML) - which will be added to all rendered pages.' => 'Du kannst HTML Code für Statistiken hinzufügen, der zu allen generierten Seiten hinzugefügt wird.',
     'You can find more configuration options here:' => 'Hier findest du weitere Optionen:',
     'darker' => 'dunklere',
@@ -189,4 +188,5 @@ return [
     'never' => 'Nie',
     'Show subtitles automatically' => '',
     'Videos and audio files start with subtitles if they have some: in the language of the user if available, otherwise the first ones. Without this, they are turned on in the player.' => '',
+    'Whether the editor and the attachments ask to describe an uploaded image for people who cannot see it. If required, the editor only inserts an image with a description, and a post or comment is only sent once its attached images are described.' => '',
 ];
