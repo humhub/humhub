@@ -21,6 +21,7 @@ $data-table-hover-bg: var(--bs-accent-bg-subtle) !default;
 $data-table-hover-border-color: var(--bs-accent) !default;
 $data-table-hover-transition: box-shadow .15s ease-in-out !default;
 $data-table-details-bg: var(--bs-tertiary-bg) !default;
+$data-table-detail-gap: $spacer * .75 !default; // Between the folded columns and the row's own detail
 // A selected row (Bootstrap's `.table-active`)
 $data-table-selected-bg: rgba(var(--bs-accent-rgb), .08) !default;
 // Cells: Bootstrap's padding around each (1rem between columns), the side columns (checkbox, details,
@@ -97,7 +98,7 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
             --hh-data-table-ring: transparent;
             box-shadow:
                 inset 0 1px 0 var(--hh-data-table-ring),
-                inset 0 -1px 0 var(--hh-data-table-ring),
+                inset 0 -1px 0 var(--hh-data-table-ring-bottom, var(--hh-data-table-ring)),
                 inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
             @include transition($data-table-hover-transition);
 
@@ -105,7 +106,7 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
                 box-shadow:
                     inset 1px 0 0 var(--hh-data-table-ring),
                     inset 0 1px 0 var(--hh-data-table-ring),
-                    inset 0 -1px 0 var(--hh-data-table-ring),
+                    inset 0 -1px 0 var(--hh-data-table-ring-bottom, var(--hh-data-table-ring)),
                     inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
             }
 
@@ -113,7 +114,7 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
                 box-shadow:
                     inset -1px 0 0 var(--hh-data-table-ring),
                     inset 0 1px 0 var(--hh-data-table-ring),
-                    inset 0 -1px 0 var(--hh-data-table-ring),
+                    inset 0 -1px 0 var(--hh-data-table-ring-bottom, var(--hh-data-table-ring)),
                     inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
             }
         }
@@ -131,6 +132,31 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
         > tbody > tr > :last-child {
             border-top-right-radius: $data-table-row-border-radius;
             border-bottom-right-radius: $data-table-row-border-radius;
+        }
+
+        // An expanded row keeps the hover look and is one block with its details below: no line
+        // and no rounded corners between them, the outline going on around the details.
+        // The square corners rely on coming after the `:first-child` / `:last-child` radii above
+        > tbody > tr.is-expanded > * {
+            --hh-data-table-ring: #{$data-table-hover-border-color};
+            --hh-data-table-ring-bottom: transparent;
+
+            border-bottom-right-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        // A selected row keeps its own fill while expanded
+        > tbody > tr.is-expanded:not(.table-active) > * {
+            --bs-table-bg-state: var(--bs-table-hover-bg);
+        }
+
+        > tbody > tr.data-table-row-details > td {
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+            box-shadow:
+                inset 1px 0 0 #{$data-table-hover-border-color},
+                inset -1px 0 0 #{$data-table-hover-border-color},
+                inset 0 -1px 0 #{$data-table-hover-border-color};
         }
 
         // A reload: the shown rows dimmed until the answer replaces them
@@ -318,7 +344,8 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
         }
     }
 
-    // A click on the row opens its record, or (without one) toggles its details
+    // A click on the row opens its record, or toggles its details (a row without a record, and
+    // every row of a table with row details)
     .data-table-row-link,
     .data-table-row-toggle {
         cursor: pointer;
@@ -340,6 +367,37 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
 
         dd {
             margin: 0;
+        }
+    }
+
+    // A row's own detail (the server's HTML, below the folded columns), over the whole row: its
+    // text wraps, unlike the cells'; content wider than the row scrolls instead of being cut off
+    .data-table-row-detail {
+        // Room for the focus ring of a control at the detail's edge (the scrolling would cut it
+        // off), taken back by the margin so nothing moves
+        --hh-data-table-detail-ring-room: calc(var(--bs-focus-ring-width) + var(--hh-focus-ring-offset));
+
+        min-width: 0;
+        margin: calc(var(--hh-data-table-detail-ring-room) * -1);
+        padding: var(--hh-data-table-detail-ring-room);
+        overflow-x: auto;
+        overflow-wrap: anywhere;
+        white-space: normal;
+
+        dl + & {
+            margin-top: calc(#{$data-table-detail-gap} - var(--hh-data-table-detail-ring-room));
+        }
+
+        > .data-table-row-detail-content > :last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    .data-table-row-detail-loading .placeholder {
+        display: block;
+
+        + .placeholder {
+            margin-top: $spacer * .5;
         }
     }
 

@@ -1,9 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
+import { config, flushPromises, mount } from '@vue/test-utils';
 import DataTable from '../../vue/DataTable.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
 await import('../../resources/js/humhub/humhub.vue.js');
+
+// `v-additions` is registered by the island runtime on the real app (see dropdownMenu.test.js);
+// as there, an update with a value applies the additions again only when the value changed.
+config.global.directives = {
+    ...config.global.directives,
+    additions: {
+        mounted(el) {
+            globalThis.humhubStubs.additions.applyTo(jQuery(el));
+        },
+        updated(el, binding) {
+            if (binding.value === undefined || binding.value !== binding.oldValue) {
+                globalThis.humhubStubs.additions.applyTo(jQuery(el));
+            }
+        },
+    },
+};
 
 const columns = [
     { key: 'name', type: 'main', label: 'Name', priority: 1, sort: 'name' },
@@ -727,6 +743,555 @@ describe('DataTable', () => {
             await wrapper.find('.data-table-sort').trigger('click');
             await flushPromises();
             expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+        });
+    });
+
+    describe('the row detail', () => {
+        const detailUrl = (id) => `/shop/order/detail?id=${id}`;
+        // The rows from the table's endpoint, each detail from its own URL
+        const serve = (rows, detail = (url) => Promise.resolve({ html: `<p class="order-detail">Detail of ${url}</p>` })) => {
+            globalThis.humhubStubs.client.get = vi.fn((url, cfg) => (String(url).startsWith('/shop/order/detail') ? detail(url, cfg) : Promise.resolve(envelope(rows))));
+        };
+        const detailCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => String(url).startsWith('/shop/order/detail'));
+        const toggle = (id) => wrapper.find(`tr[data-id="${id}"] .data-table-details-toggle`);
+        const deferred = () => {
+            let resolve;
+            let reject;
+            const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+            return { promise, resolve, reject };
+        };
+
+        it('has no chevron column without folded columns and without a row detail', async () => {
+            wrapper = mountTable();
+            await flushPromises();
+
+            expect(wrapper.find('.data-table-col-details').exists()).toBe(false);
+            expect(wrapper.find('.data-table-details-toggle').exists()).toBe(false);
+        });
+
+        it('shows the chevron at full width on the rows with a detail only', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) }), row(2, 'Noah')]);
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+
+            expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual(['Name', 'Groups', 'Last login', 'Registered', 'Details', 'Actions']);
+            expect(toggle(1).attributes('aria-label')).toBe('Details for Emma');
+            expect(toggle(1).attributes('aria-expanded')).toBe('false');
+            // Noah has nothing to expand: the column's cell stays empty
+            expect(wrapper.find('tr[data-id="2"] td.data-table-col-details').exists()).toBe(true);
+            expect(toggle(2).exists()).toBe(false);
+            // Nothing is loaded before a row is expanded
+            expect(detailCalls()).toHaveLength(0);
+        });
+
+        it('keeps the chevron column on a page where no row has a detail, and on an empty one', async () => {
+            serve([row(1, 'Emma'), row(2, 'Noah')]);
+            wrapper = mountTable({ rowDetail: true });
+            // The skeleton rows already have the column
+            expect(wrapper.findAll('.data-table-skeleton')[0].find('td.data-table-col-details').exists()).toBe(true);
+            await flushPromises();
+
+            expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual(['Name', 'Groups', 'Last login', 'Registered', 'Details', 'Actions']);
+            expect(wrapper.find('tr[data-id="1"] td.data-table-col-details').exists()).toBe(true);
+            expect(wrapper.find('.data-table-details-toggle').exists()).toBe(false);
+
+            serve([]);
+            await wrapper.vm.reload();
+            await flushPromises();
+            expect(wrapper.findAll('thead th').map((th) => th.text())).toContain('Details');
+            expect(wrapper.find('.data-table-message td').attributes('colspan')).toBe('6');
+        });
+
+        it('shows no chevron for a detail URL in a table without row details', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable();
+            await flushPromises();
+
+            expect(wrapper.find('.data-table-col-details').exists()).toBe(false);
+        });
+
+        it('names the detail by the row when the table has no main column', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable({ rowDetail: true, columns: columns.filter((column) => column.type !== 'main') });
+            await flushPromises();
+
+            await toggle(1).trigger('click');
+            await flushPromises();
+
+            const group = wrapper.find('.data-table-row-detail');
+            expect(group.attributes('role')).toBe('group');
+            expect(group.attributes('aria-labelledby')).toBeUndefined();
+            expect(group.attributes('aria-label')).toBe('Details for 1');
+        });
+
+        it('counts the chevron column when folding', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            const wrap = wrapper.find('.data-table-wrap').element;
+
+            // main 240 + chip 160 + 2 dates 240 + actions 48 = 688 fit into 700, but not with the chevron's 48
+            Object.defineProperty(wrap, 'clientWidth', { configurable: true, value: 700 });
+            wrapper.vm.fold();
+            await wrapper.vm.$nextTick();
+
+            expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual(['Name', 'Groups', 'Last login', 'Details', 'Actions']);
+        });
+
+        it('loads the detail when the row is first expanded, busy meanwhile, and keeps it', async () => {
+            const pending = deferred();
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) }), row(2, 'Noah', { detailUrl: detailUrl(2) })], () => pending.promise);
+            const enhanced = [];
+            globalThis.humhubStubs.additions.register('test-order-detail', '.order-detail', function ($match) {
+                enhanced.push($match.text());
+            });
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+
+            toggle(1).element.focus();
+            await toggle(1).trigger('click');
+            expect(toggle(1).attributes('aria-expanded')).toBe('true');
+            expect(detailCalls()).toEqual([[detailUrl(1), { dataType: 'html' }]]);
+
+            // A group named by the row's main cell, controlled by the chevron, busy while loading
+            const details = wrapper.find('.data-table-row-details');
+            expect(details.attributes('id')).toBe(toggle(1).attributes('aria-controls'));
+            expect(details.find('td').attributes('colspan')).toBe('6');
+            // Without folded columns no empty list
+            expect(details.find('dl').exists()).toBe(false);
+            const region = details.find('.data-table-row-detail');
+            expect(region.attributes('role')).toBe('group');
+            expect(region.attributes('aria-label')).toBeUndefined();
+            expect(region.attributes('aria-labelledby')).toBe(wrapper.find('tr[data-id="1"] th[scope="row"]').attributes('id'));
+            expect(region.attributes('aria-busy')).toBe('true');
+            expect(region.find('.visually-hidden').text()).toBe('Loading...');
+
+            pending.resolve({ html: '<p class="order-detail">3 items, <a href="/invoice/1">invoice</a></p>' });
+            await flushPromises();
+            expect(region.attributes('aria-busy')).toBe('false');
+            expect(region.find('.order-detail').text()).toBe('3 items, invoice');
+            // HumHub's behaviours are applied to the inserted HTML, once
+            expect(enhanced).toEqual(['3 items, invoice']);
+            // The focus stayed on the chevron
+            expect(document.activeElement).toBe(toggle(1).element);
+
+            // Collapsed and expanded again: from the cache
+            await toggle(1).trigger('click');
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+            await toggle(1).trigger('click');
+            expect(wrapper.find('.data-table-row-detail .order-detail').exists()).toBe(true);
+            expect(detailCalls()).toHaveLength(1);
+
+            // Several rows can be open at once, each with its own detail
+            await toggle(2).trigger('click');
+            expect(wrapper.findAll('.data-table-row-details')).toHaveLength(2);
+            expect(detailCalls()).toHaveLength(2);
+        });
+
+        it('shows the folded columns before the detail', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            Object.defineProperty(wrapper.find('.data-table-wrap').element, 'clientWidth', { configurable: true, value: 520 });
+            wrapper.vm.fold();
+            await wrapper.vm.$nextTick();
+
+            await toggle(1).trigger('click');
+            await flushPromises();
+
+            const cell = wrapper.find('.data-table-row-details > td');
+            expect(cell.findAll('dt').map((dt) => dt.text())).toEqual(['Groups', 'Registered']);
+            expect([...cell.element.children].map((child) => child.tagName)).toEqual(['DL', 'DIV']);
+            expect(cell.find('.data-table-row-detail .order-detail').exists()).toBe(true);
+        });
+
+        it('shows an error with Retry when the detail fails, and loads it again', async () => {
+            let fail = true;
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => (fail
+                ? Promise.reject({ message: 'Forbidden' })
+                : Promise.resolve({ html: '<p class="order-detail">Loaded</p>' })));
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+
+            await toggle(1).trigger('click');
+            await flushPromises();
+
+            const region = wrapper.find('.data-table-row-detail');
+            expect(region.attributes('aria-busy')).toBe('false');
+            expect(region.find('[role="alert"]').text()).toBe('The details could not be loaded.');
+            const retry = region.find('.data-table-row-detail-error button');
+            expect(retry.text()).toBe('Retry');
+
+            fail = false;
+            retry.element.focus();
+            await retry.trigger('click');
+            // "Retry" goes with the error: the focus is on the row's chevron, not lost
+            expect(document.activeElement).toBe(toggle(1).element);
+            await flushPromises();
+
+            expect(region.find('[role="alert"]').exists()).toBe(false);
+            expect(region.find('.order-detail').text()).toBe('Loaded');
+            expect(detailCalls()).toHaveLength(2);
+        });
+
+        it('collapses the row with Escape on its chevron, and leaves the key alone on a collapsed row', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            const outside = vi.fn();
+            document.addEventListener('keydown', outside);
+
+            await toggle(1).trigger('keydown', { key: 'Escape' });
+            expect(outside).toHaveBeenCalledTimes(1);
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+
+            await toggle(1).trigger('click');
+            await flushPromises();
+            await toggle(1).trigger('keydown', { key: 'Escape' });
+
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+            expect(toggle(1).attributes('aria-expanded')).toBe('false');
+            expect(outside).toHaveBeenCalledTimes(1);
+            document.removeEventListener('keydown', outside);
+        });
+
+        it('expands the row with a click on it, and opens the record by its name only', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) }), row(2, 'Noah')]);
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            const open = vi.spyOn(wrapper.vm, 'open').mockImplementation(() => {});
+            const first = wrapper.find('tr[data-id="1"]');
+            expect(first.classes()).toContain('data-table-row-toggle');
+            expect(first.classes()).not.toContain('data-table-row-link');
+            expect(first.classes()).not.toContain('is-expanded');
+            // The chevron stays the keyboard control: the row is no control itself
+            expect(first.attributes('tabindex')).toBeUndefined();
+            expect(first.attributes('role')).toBeUndefined();
+
+            // A click on the row expands it and does not open the record
+            await first.find('td.data-table-col-date').trigger('click');
+            expect(open).not.toHaveBeenCalled();
+            expect(wrapper.findAll('.data-table-row-details')).toHaveLength(1);
+            expect(first.classes()).toContain('is-expanded');
+            expect(toggle(1).attributes('aria-expanded')).toBe('true');
+            await flushPromises();
+
+            // The record opens by its name, a real link; the click on it does not toggle
+            const name = first.find('a.data-table-main-name');
+            expect(name.attributes('href')).toBe('/u/1');
+            name.element.addEventListener('click', (event) => event.preventDefault());
+            await name.trigger('click');
+            expect(first.classes()).toContain('is-expanded');
+            expect(open).not.toHaveBeenCalled();
+
+            // Nor does a click inside the detail, on a button of the row, or in the actions cell
+            await wrapper.find('.data-table-row-detail .order-detail').trigger('click');
+            await first.find('.data-table-actions-toggle').trigger('click');
+            await first.find('td.data-table-col-actions').trigger('click');
+            expect(first.classes()).toContain('is-expanded');
+
+            // A click that ends a text selection leaves the row as it is
+            const selection = vi.spyOn(window, 'getSelection').mockReturnValue({ toString: () => 'Oct 25' });
+            await first.find('td.data-table-col-date').trigger('click');
+            expect(first.classes()).toContain('is-expanded');
+            selection.mockRestore();
+
+            // The next click collapses it
+            await first.find('td.data-table-col-date').trigger('click');
+            expect(first.classes()).not.toContain('is-expanded');
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+
+            // A row with nothing to expand: a click does nothing
+            const second = wrapper.find('tr[data-id="2"]');
+            await second.find('td.data-table-col-date').trigger('click');
+            expect(open).not.toHaveBeenCalled();
+            expect(second.classes()).not.toContain('data-table-row-toggle');
+            expect(second.classes()).not.toContain('data-table-row-link');
+        });
+
+        it('selects the row on a click beside its checkbox instead of expanding it', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable({
+                rowDetail: true,
+                actions: [{ id: 'disable', label: 'Disable', kind: 'request', bulkUrl: '/api/v2/admin/user/bulk/disable' }],
+                columnChoice: ['groups', 'lastLogin', 'createdAt', '_select'],
+            });
+            await flushPromises();
+
+            await wrapper.find('tr[data-id="1"] td.data-table-col-select').trigger('click');
+            await flushPromises();
+
+            expect(wrapper.find('tr[data-id="1"] .data-table-col-select input').element.checked).toBe(true);
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+        });
+
+        it('still opens the record with a click on the row in a table without row details', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable();
+            await flushPromises();
+            const open = vi.spyOn(wrapper.vm, 'open').mockImplementation(() => {});
+
+            await wrapper.find('tr[data-id="1"] td.data-table-col-date').trigger('click');
+
+            expect(open).toHaveBeenCalledWith('/u/1', false);
+            expect(wrapper.find('tr[data-id="1"]').classes()).toContain('data-table-row-link');
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+        });
+
+        it('marks a row expanded for its folded columns too, and no longer once they are back', async () => {
+            wrapper = mountTable();
+            await flushPromises();
+            const wrap = wrapper.find('.data-table-wrap').element;
+            Object.defineProperty(wrap, 'clientWidth', { configurable: true, value: 520 });
+            wrapper.vm.fold();
+            await wrapper.vm.$nextTick();
+
+            await toggle(1).trigger('click');
+            expect(wrapper.find('tr[data-id="1"]').classes()).toContain('is-expanded');
+            expect(wrapper.find('tr[data-id="2"]').classes()).not.toContain('is-expanded');
+
+            Object.defineProperty(wrap, 'clientWidth', { configurable: true, value: 900 });
+            wrapper.vm.fold();
+            await wrapper.vm.$nextTick();
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+            expect(wrapper.find('tr[data-id="1"]').classes()).not.toContain('is-expanded');
+        });
+
+        it('forgets the details when another list loads (a sort change), and drops a late answer', async () => {
+            const pending = deferred();
+            let late = true;
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => (late ? pending.promise : Promise.resolve({ html: '<p class="order-detail">Fresh</p>' })));
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            await toggle(1).trigger('click');
+
+            await wrapper.find('.data-table-sort').trigger('click');
+            await flushPromises();
+            expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+
+            // The answer to the request of the rows before
+            late = false;
+            pending.resolve({ html: '<p class="order-detail">Stale</p>' });
+            await flushPromises();
+            await toggle(1).trigger('click');
+            await flushPromises();
+
+            expect(wrapper.find('.order-detail').text()).toBe('Fresh');
+            expect(detailCalls()).toHaveLength(2);
+        });
+
+        describe('on a refresh', () => {
+            const refresh = async () => {
+                globalThis.humhub.modules.vue.events.trigger('humhub:data-table:refresh', { tableId: 'users' });
+                await flushPromises();
+            };
+            let version;
+            const mountExpanded = async () => {
+                version = 1;
+                serve(
+                    [row(1, 'Emma', { detailUrl: detailUrl(1) }), row(2, 'Noah', { detailUrl: detailUrl(2) }), row(3, 'Mia', { detailUrl: detailUrl(3) })],
+                    (url) => Promise.resolve({ html: `<p class="order-detail"><button type="button" class="order-edit">Edit ${url} v${version}</button></p>` }),
+                );
+                wrapper = mountTable({ rowDetail: true });
+                await flushPromises();
+                await toggle(1).trigger('click');
+                await toggle(2).trigger('click');
+                await flushPromises();
+                version = 2;
+            };
+            const detailButton = (id) => wrapper.find(`#${toggle(id).attributes('aria-controls')} .order-edit`);
+
+            afterEach(() => {
+                delete globalThis.humhub.modules.ui;
+            });
+
+            it('keeps the expanded rows open and loads their details again', async () => {
+                await mountExpanded();
+                expect(detailCalls()).toHaveLength(2);
+
+                await refresh();
+
+                expect(toggle(1).attributes('aria-expanded')).toBe('true');
+                expect(toggle(2).attributes('aria-expanded')).toBe('true');
+                expect(toggle(3).attributes('aria-expanded')).toBe('false');
+                expect(detailCalls().map(([url]) => url)).toEqual([detailUrl(1), detailUrl(2), detailUrl(1), detailUrl(2)]);
+                expect(detailButton(1).text()).toBe(`Edit ${detailUrl(1)} v2`);
+            });
+
+            it('forgets an expanded row that is gone', async () => {
+                await mountExpanded();
+                serve([row(2, 'Noah', { detailUrl: detailUrl(2) })]);
+
+                await refresh();
+
+                expect(wrapper.findAll('.data-table-row-details')).toHaveLength(1);
+                expect(wrapper.vm.expanded).toEqual({ 2: true });
+            });
+
+            it('still collapses the rows when a filter, the sort or the page changes', async () => {
+                await mountExpanded();
+
+                await wrapper.find('.data-table-sort').trigger('click');
+                await flushPromises();
+                expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+
+                await toggle(1).trigger('click');
+                await flushPromises();
+                wrapper.vm.setFilter('group', '2');
+                await flushPromises();
+                expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
+            });
+
+            it('moves the focus from inside a detail to its chevron, and leaves it alone elsewhere', async () => {
+                await mountExpanded();
+                detailButton(2).element.focus();
+                expect(document.activeElement).toBe(detailButton(2).element);
+
+                await refresh();
+                expect(document.activeElement).toBe(toggle(2).element);
+
+                // The focus on another control stays there
+                const sort = wrapper.find('.data-table-sort').element;
+                sort.focus();
+                await refresh();
+                expect(document.activeElement).toBe(sort);
+            });
+
+            it('returns a focus lost to the body to the chevron of the detail it was last in only', async () => {
+                await mountExpanded();
+                // Never in a detail: nothing takes the focus
+                document.activeElement?.blur();
+                await refresh();
+                expect(document.activeElement).toBe(document.body);
+
+                detailButton(1).element.focus();
+                document.activeElement.blur();
+                await refresh();
+                expect(document.activeElement).toBe(toggle(1).element);
+            });
+
+            const openDialog = () => {
+                const dialog = document.createElement('div');
+                dialog.className = 'modal';
+                dialog.innerHTML = '<button type="button">Save</button>';
+                document.body.appendChild(dialog);
+                dialog.querySelector('button').focus();
+                return dialog;
+            };
+
+            it('lets a dialog opened from a detail give the focus back to that detail\'s chevron (ui.focus)', async () => {
+                await mountExpanded();
+                const handOver = vi.fn();
+                globalThis.humhub.modules.ui = { focus: { handOver } };
+                // Opened from the second row's detail; the first row is expanded too
+                detailButton(2).element.focus();
+                const dialog = openDialog();
+                const second = document.getElementById(toggle(2).attributes('aria-controls'));
+
+                await refresh();
+
+                // Only the detail the focus was last in: the dialog's trigger becomes its chevron
+                expect(handOver.mock.calls).toEqual([[second, ':not(*)', toggle(2).element]]);
+                expect(document.activeElement).toBe(dialog.querySelector('button'));
+                dialog.remove();
+            });
+
+            it('leaves a dialog alone that was not opened from a detail', async () => {
+                await mountExpanded();
+                const handOver = vi.fn();
+                globalThis.humhub.modules.ui = { focus: { handOver } };
+                // The last focus in the table was not in a detail
+                wrapper.find('.data-table-sort').element.focus();
+                expect(wrapper.vm.focusedDetailsId).toBe(null);
+                const dialog = openDialog();
+
+                await refresh();
+
+                expect(handOver).not.toHaveBeenCalled();
+                expect(document.activeElement).toBe(dialog.querySelector('button'));
+                dialog.remove();
+            });
+
+            it('keeps the rows open after reload(), a bulk action and a row action answering no row', async () => {
+                await mountExpanded();
+
+                await wrapper.vm.reload();
+                await flushPromises();
+                expect(toggle(1).attributes('aria-expanded')).toBe('true');
+
+                globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({}));
+                await wrapper.vm.request(wrapper.vm.rows[0], { id: 'disable', url: '/api/v2/admin/user/1/disable' });
+                await flushPromises();
+                expect(toggle(1).attributes('aria-expanded')).toBe('true');
+                expect(toggle(2).attributes('aria-expanded')).toBe('true');
+
+                await wrapper.vm.runBulk({ id: 'disable', label: 'Disable', bulkUrl: '/api/v2/admin/user/bulk/disable' }, 1);
+                await flushPromises();
+                expect(globalThis.humhubStubs.client.post).toHaveBeenLastCalledWith('/api/v2/admin/user/bulk/disable', expect.anything());
+                expect(toggle(1).attributes('aria-expanded')).toBe('true');
+                expect(detailButton(2).exists()).toBe(true);
+            });
+
+            it('forgets the expansion of a row an action removed', async () => {
+                await mountExpanded();
+                globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ removed: true }));
+
+                await wrapper.vm.request(wrapper.vm.rows[0], { id: 'delete', url: '/api/v2/admin/user/1' });
+                await flushPromises();
+
+                expect(wrapper.vm.expanded).toEqual({ 2: true });
+                expect(wrapper.vm.details[1]).toBeUndefined();
+            });
+        });
+
+        it('shows the answer to the latest of two overlapping loads of a row', async () => {
+            const answers = [deferred(), deferred()];
+            let call = 0;
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => answers[call++].promise);
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+
+            await toggle(1).trigger('click');
+            // A row action replaced the row while its detail was loading: it loads again
+            wrapper.vm.resetDetail(1);
+            expect(detailCalls()).toHaveLength(2);
+
+            // The later answer first, then the outdated one
+            answers[1].resolve({ html: '<p class="order-detail">Second</p>' });
+            await flushPromises();
+            expect(wrapper.find('.order-detail').text()).toBe('Second');
+            answers[0].resolve({ html: '<p class="order-detail">First</p>' });
+            await flushPromises();
+            expect(wrapper.find('.order-detail').text()).toBe('Second');
+
+            // And an outdated failure does not replace it by an error
+            const failing = [deferred(), deferred()];
+            call = 0;
+            globalThis.humhubStubs.client.get = vi.fn(() => failing[call++].promise);
+            wrapper.vm.resetDetail(1);
+            wrapper.vm.resetDetail(1);
+            failing[1].resolve({ html: '<p class="order-detail">Third</p>' });
+            failing[0].reject({ message: 'Timeout' });
+            await flushPromises();
+            expect(wrapper.find('.data-table-row-detail [role="alert"]').exists()).toBe(false);
+            expect(wrapper.find('.order-detail').text()).toBe('Third');
+        });
+
+        it('loads the detail of an expanded row again after a row action replaced the row', async () => {
+            let version = 1;
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => Promise.resolve({ html: `<p class="order-detail">Version ${version}</p>` }));
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ row: row(1, 'Emma', { detailUrl: detailUrl(1) }) }));
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            await toggle(1).trigger('click');
+            await flushPromises();
+            expect(wrapper.find('.order-detail').text()).toBe('Version 1');
+
+            version = 2;
+            await wrapper.vm.request(wrapper.vm.rows[0], { id: 'disable', url: '/api/v2/admin/user/1/disable' });
+            await flushPromises();
+
+            expect(wrapper.find('.order-detail').text()).toBe('Version 2');
         });
     });
 });

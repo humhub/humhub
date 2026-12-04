@@ -11,6 +11,7 @@ namespace humhub\components\table;
 use humhub\components\listing\FilterableList;
 use humhub\components\listing\ListContext;
 use yii\base\Component;
+use yii\helpers\Url;
 
 /**
  * The server side of a table of records shown by the `DataTable` Vue component
@@ -117,6 +118,22 @@ abstract class DataTable extends Component
         return $model->id;
     }
 
+    /**
+     * A route or a local URL of a record's row detail: what the table does not show in columns
+     * (e.g. an order's items, totals and notes), as an HTML fragment the row loads when it is
+     * expanded with its chevron. `null` (the default) for a row without one.
+     *
+     * The route answers a view fragment without layout (`renderPartial()` or
+     * `renderAjaxContent()`) and checks the viewer's permission on the record itself; see
+     * docs/ui/data-table.md, "Row detail".
+     *
+     * @since 1.20
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        return null;
+    }
+
     public function getList(): FilterableList
     {
         return $this->list ??= $this->createList();
@@ -182,7 +199,8 @@ abstract class DataTable extends Component
 
     /**
      * The row of a record: `{id, cells: {<column>: cell}, actions: [{id, url}]}` — the actions
-     * this record offers, in their order.
+     * this record offers, in their order — and, for a record with a row detail
+     * ({@see self::rowDetailUrl()}), its `detailUrl`.
      */
     public function row($model): array
     {
@@ -202,23 +220,39 @@ abstract class DataTable extends Component
             }
         }
 
-        return [
+        $result = [
             'id' => $this->rowId($model),
             'cells' => (object)$row,
             'actions' => $actions,
         ];
+
+        $detailUrl = $this->rowDetailUrl($model);
+        if ($detailUrl !== null && $detailUrl !== '' && $detailUrl !== []) {
+            $result['detailUrl'] = Url::to($detailUrl);
+        }
+
+        return $result;
     }
 
     /**
      * The definitions the `DataTable` component takes: `columns`, `actions` and the list's
-     * `filters` (see {@see FilterableList::definitions()}).
+     * `filters` (see {@see FilterableList::definitions()}) — and `rowDetail` for a table whose
+     * class gives its rows a detail ({@see self::rowDetailUrl()}): the chevron column is then
+     * part of the table, whatever the rows of a page.
      */
     public function definitions(ListContext $context): array
     {
-        return [
+        $definitions = [
             'columns' => array_map(static fn(ColumnDefinition $column) => $column->toArray(), $this->getColumns()),
             'actions' => array_map(static fn(RowAction $action) => $action->toArray(), $this->getActions()),
             'filters' => $this->getList()->definitions($context),
         ];
+
+        // A table overriding `rowDetailUrl()` has row details
+        if ((new \ReflectionMethod($this, 'rowDetailUrl'))->getDeclaringClass()->getName() !== self::class) {
+            $definitions['rowDetail'] = true;
+        }
+
+        return $definitions;
     }
 }

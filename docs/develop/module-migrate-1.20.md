@@ -2284,6 +2284,19 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     answering the new row); with a `bulkUrl` it is also offered for the selected rows. After a
     `request` action, the table dispatches the DOM event `humhub:data-table:row-action` (`detail:
     {tableId, actionId, rowId, response}`), on which a page refreshes its other blocks.
+  - **New:** `DataTable::rowDetailUrl($model)` (optional, `null` by default): a route or a local
+    URL of an HTML fragment with what the columns do not show. The row then carries `detailUrl`,
+    has a chevron at every width and loads the fragment when it is first expanded (see
+    `docs/ui/data-table.md`, "Row detail"); the definitions of a table overriding the method
+    carry `rowDetail: true`. In such a table a click on a row expands it instead of opening
+    the record, which opens by its name (the main cell's link). A module moving a list of cards
+    to a table keeps the card's body as this fragment. Rows without it are unchanged. For every
+    table, `humhub:data-table:refresh` (as `reload()`, a bulk action and a row action answering
+    no row) now keeps the expanded rows open, those showing folded columns too; a filter, sort
+    or page change still collapses them. Also for every table, an expanded row
+    (`tr.is-expanded`) keeps the hover fill and outline and is one block with its details
+    (square corners between them, the outline around both), which a theme styling the table's
+    rows takes into account.
   - **Changed:** the list page no longer uses `humhub\modules\admin\models\UserSearch` (the
     export still does). A module restricting the users an administrator sees narrows
     `AdminUserList` on `FilterableList::EVENT_BUILD` instead of replacing `UserSearch`; the
