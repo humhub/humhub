@@ -2,9 +2,9 @@
 
 namespace humhub\modules\file\widgets;
 
-use humhub\components\ActiveRecord;
-use humhub\components\behaviors\PolymorphicRelation;
 use humhub\helpers\Html;
+use humhub\models\RecordMap;
+use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\file\models\File;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\JsWidget;
@@ -155,7 +155,7 @@ class UploadInput extends JsWidget
 
     /**
      * @var bool defines if the file should be attached to the given §model right after upload, note this only works for
-     * already existing models
+     * an already existing content or comment; any other model attaches the uploaded files itself when it is saved
      */
     public $attach = true;
 
@@ -279,9 +279,9 @@ class UploadInput extends JsWidget
             $result['upload-hide-in-stream'] = '1';
         }
 
-        if ($this->model instanceof ActiveRecord && $this->attach) {
-            $result['upload-model'] = PolymorphicRelation::getObjectModel($this->model);
-            $result['upload-model-id'] = $this->model->getPrimaryKey();
+        // Only a content or a comment takes the files right after the upload (see UploadAction::loadRecord())
+        if ($this->attach && $this->model instanceof ContentProvider && !$this->model->isNewRecord) {
+            $result['upload-record-id'] = RecordMap::getId($this->model);
         }
 
         $result['php-max-file-uploads'] = ini_get('max_file_uploads');

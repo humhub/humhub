@@ -2,7 +2,9 @@
 
 namespace tests\codeception\unit\models;
 
+use humhub\modules\user\models\fieldtype\BaseType;
 use humhub\modules\user\models\fieldtype\Number;
+use humhub\modules\user\models\fieldtype\Select;
 use humhub\modules\user\models\fieldtype\Template;
 use humhub\modules\user\models\fieldtype\Text;
 use humhub\modules\user\models\ProfileField;
@@ -15,6 +17,14 @@ use yii\helpers\Json;
 
 class ProfileFieldModelTest extends HumHubDbTestCase
 {
+    /**
+     * The id the form sends for a field type
+     */
+    private static function typeId(string $class): int
+    {
+        return (new BaseType())->getFieldTypeId($class);
+    }
+
     public function testReturnTableName()
     {
         $this->assertEquals('profile_field', ProfileField::tableName());
@@ -48,14 +58,14 @@ class ProfileFieldModelTest extends HumHubDbTestCase
     {
         $validParams = [
             'profile_field_category_id' => 1,
-            'field_type_class' => Text::class,
+            'fieldTypeId' => self::typeId(Text::class),
             'internal_name' => 'uniquename',
             'title' => 'Unique Title',
             'sort_order' => 900,
         ];
         $model = new ProfileField();
 
-        $model->load(array_merge($validParams, ['field_type_class' => '']), '');
+        $model->load(array_merge($validParams, ['fieldTypeId' => '']), '');
         $this->assertNull($model->getFieldType());
 
         $model->load($validParams, '');
@@ -64,11 +74,29 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals($fieldType, $model->getFieldType());
     }
 
+    public function testFormSendsTheIdOfTheFieldTypeNotItsClass()
+    {
+        $model = new ProfileField();
+        $model->load(['field_type_class' => Text::class], '');
+        $this->assertEmpty($model->field_type_class);
+
+        $model->load(['fieldTypeId' => self::typeId(Select::class)], '');
+        $this->assertSame(Select::class, $model->field_type_class);
+        $this->assertSame(self::typeId(Select::class), $model->fieldTypeId);
+
+        $element = $model->getFormDefinition()['ProfileField']['elements']['fieldTypeId'];
+        $this->assertSame('Select List', $element['items'][self::typeId(Select::class)]);
+        $this->assertSame(
+            'humhub_modules_user_models_fieldtype_Select',
+            $element['htmlOptions']['options'][self::typeId(Select::class)]['data-settings-class'],
+        );
+    }
+
     public function testCheckInternalNameForNewRecord()
     {
         $validParams = [
             'profile_field_category_id' => 1,
-            'field_type_class' => Text::class,
+            'fieldTypeId' => self::typeId(Text::class),
             'internal_name' => 'uniquename',
             'title' => 'Unique Title',
             'sort_order' => 900,
@@ -93,7 +121,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
     {
         $validParams = [
             'profile_field_category_id' => 1,
-            'field_type_class' => Text::class,
+            'fieldTypeId' => self::typeId(Text::class),
             'internal_name' => 'firstname',
             'title' => 'Unique Title',
             'sort_order' => 900,
@@ -116,13 +144,13 @@ class ProfileFieldModelTest extends HumHubDbTestCase
     {
         $validParams = [
             'profile_field_category_id' => 1,
-            'field_type_class' => Text::class,
+            'fieldTypeId' => self::typeId(Text::class),
             'internal_name' => 'uniquename',
             'title' => 'Unique Title',
             'sort_order' => 900,
         ];
         $model = new ProfileField();
-        $model->load(array_merge($validParams, ['field_type_class' => 'UnknownClassName']), '');
+        $model->load(array_merge($validParams, ['fieldTypeId' => 999]), '');
         $model->validate();
         $this->assertTrue($model->hasErrors());
 
@@ -135,19 +163,19 @@ class ProfileFieldModelTest extends HumHubDbTestCase
     {
         $validParams = [
             'profile_field_category_id' => 1,
-            'field_type_class' => Text::class,
+            'fieldTypeId' => self::typeId(Text::class),
             'internal_name' => 'firstname',
             'title' => 'Unique Title',
             'sort_order' => 900,
         ];
 
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
-        $model->load(array_merge($validParams, ['field_type_class' => Number::class]), '');
+        $model->load(array_merge($validParams, ['fieldTypeId' => self::typeId(Number::class)]), '');
         $model->validate();
         $this->assertTrue($model->hasErrors());
 
         $definition = $model->getFormDefinition();
-        $this->assertTrue($definition['ProfileField']['elements']['field_type_class']['readonly']);
+        $this->assertTrue($definition['ProfileField']['elements']['fieldTypeId']['readonly']);
 
         $model->load($validParams, '');
         $model->validate();
@@ -177,7 +205,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
 
         $validParams = [
             'profile_field_category_id' => 1,
-            'field_type_class' => Text::class,
+            'fieldTypeId' => self::typeId(Text::class),
             'internal_name' => 'uniquename',
             'title' => 'Unique Title',
             'sort_order' => 900,
@@ -196,7 +224,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
             $field = new ProfileField();
             $field->load([
                 'profile_field_category_id' => 1,
-                'field_type_class' => Template::class,
+                'fieldTypeId' => self::typeId(Template::class),
                 'internal_name' => 'template_test',
                 'title' => 'Template test',
                 'sort_order' => 900,
@@ -228,7 +256,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $field = new ProfileField();
         $field->load([
             'profile_field_category_id' => 1,
-            'field_type_class' => Template::class,
+            'fieldTypeId' => self::typeId(Template::class),
             'internal_name' => 'template_test',
             'title' => 'Template test',
             'sort_order' => 900,

@@ -58,13 +58,9 @@ class ContentController extends Controller
     {
         $this->forcePostRequest();
 
-        $model = Yii::$app->request->get('model');
+        $id = Yii::$app->request->post('id');
 
-        // Due to backward compatibility we use the old delete mechanism in case a model parameter is provided
-        $id = $model ? Yii::$app->request->get('id') : Yii::$app->request->post('id');
-
-        /* @var $contentObj Content */
-        $contentObj = $model ? Content::Get($model, $id) : Content::findOne(['id' => $id]);
+        $contentObj = Content::findOne(['id' => $id]);
 
         if (!$contentObj) {
             throw new NotFoundHttpException();
@@ -84,7 +80,6 @@ class ContentController extends Controller
         return $this->asJson([
             'success' => true,
             'uniqueId' => $contentObj->getUniqueId(),
-            'model' => $model,
             'pk' => $id,
         ]);
     }

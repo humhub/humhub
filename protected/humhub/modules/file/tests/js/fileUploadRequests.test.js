@@ -219,15 +219,14 @@ afterEach(() => {
 
 describe('file.Upload', () => {
     it('posts each file as the plugin did: to the upload URL, in the field of the input, with the form data and the CSRF header', () => {
-        renderForm({ attributes: 'data-upload-model="humhub\\modules\\post\\models\\Post" data-upload-model-id="3" data-upload-hide-in-stream="1"' });
+        renderForm({ attributes: 'data-upload-record-id="7" data-upload-hide-in-stream="1"' });
 
         pick(['a.pdf']);
 
         const [request] = requests;
         expect([request.method, request.url]).toEqual(['POST', '/file/file/upload']);
         expect(request.fields).toEqual([
-            ['objectModel', 'humhub\\modules\\post\\models\\Post'],
-            ['objectId', '3'],
+            ['recordId', '7'],
             ['hideInStream', '1'],
             ['files[]', 'a.pdf'],
         ]);
