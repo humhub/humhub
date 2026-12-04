@@ -83,7 +83,7 @@ export default {
             return getConfig('user').loginUrl;
         },
         likeLabel() {
-            // Full i18n.t('Category', 'Message') form — required by message extraction
+            // Full i18n.t(category, message) form with string literals — required by message extraction
             return i18n.t('LikeModule.base', 'Like');
         },
         unlikeLabel() {
