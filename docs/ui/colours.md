@@ -26,6 +26,7 @@ placeholder and a disabled item are lighter.
 | A field's placeholder: lighter than a value, 4.5:1 on the field | `--hh-input-placeholder-color` | | `#757575` | `#898989` |
 | A disabled item's text and icon; never text that has to be read | `--bs-tertiary-color` | `.text-body-tertiary` | `#aaa` | `#808080` |
 | Inline code | `--bs-code-color` | | `#197a88` | `#499ba7` |
+| Highlighted code in a code block: the theme colours as text, on the block's fill (`--bs-tertiary-bg`, in a comment `--bs-secondary-bg`) | `--hh-{color}-fg` | | | |
 | Text on a background in a theme colour: a primary button, an accent badge, the topbar | `--hh-{color}-contrast` | `.text-bg-{color}` | `$color-contrast-light` (white) where it reaches `$min-contrast-ratio` (4.5:1) on the colour, otherwise `$color-contrast-dark` (black) | same |
 | A theme colour as text on a surface: a link, an icon, a label, a status message | `--hh-{color}-fg` | `.text-{color}`, `.link-{color}` | the colour, darker where it is below 4.5:1 on `--bs-secondary-bg` or on its own subtle background | the colour, lighter where it is below 4.5:1 on `--bs-secondary-bg` or on its own subtle background |
 | Status text on its subtle background (an alert) | `--bs-{color}-text-emphasis` | `.text-{color}-emphasis` | Bootstrap's, darker where it is below 4.5:1 on the background | Bootstrap's, lighter where needed |
