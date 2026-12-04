@@ -50,7 +50,12 @@ class CoreApiAsset extends AssetBundle
         'js/humhub/humhub.ui.tooltip.js',
         'js/humhub/humhub.ui.feed.js',
         'js/humhub/humhub.client.js',
-        'js/humhub/humhub.vue.js', // Vue island registry/mounter, see docs/develop/ui-js-vuejs.md
+        // The parts of the vue module, in the order they require each other, before its export list (humhub.vue.js)
+        'js/humhub/humhub.vueInternal.platform.js',
+        'js/humhub/humhub.vueInternal.mount.js',
+        'js/humhub/humhub.vueInternal.registry.js',
+        'js/humhub/humhub.vueInternal.stateStore.js',
+        'js/humhub/humhub.vue.js', // Vue island runtime (`@humhub/vue`), see docs/develop/ui-js-vuejs.md
         'js/humhub/humhub.ui.status.js',
         'js/humhub/humhub.ui.navigation.js', // Required here since we set the active navigation on each call
         'js/humhub/humhub.ui.modal.js', // Should be moved to CoreModuleScriptAssets later

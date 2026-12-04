@@ -319,7 +319,7 @@ import { growIn, shrinkOut } from '../listMotion.js';
 // protected/humhub/vue/ (core component set) and UserImage at
 // protected/humhub/modules/user/vue/ (see docs/develop/ui-js-vuejs.md) — both resolve
 // through the global Vue component registry (every registered component is available in
-// every island, see humhub.vue.js's register()). CoreVueAsset/UserVueAsset must each
+// every island, see `@humhub/vue`'s register()). CoreVueAsset/UserVueAsset must each
 // register before this island's own script runs — enforced via CommentVueAsset::$depends,
 // not by import order here.
 export default {

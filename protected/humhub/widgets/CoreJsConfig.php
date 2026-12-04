@@ -60,7 +60,7 @@ class CoreJsConfig extends Widget
                 ],
                 'client' => [
                     'baseUrl' => Yii::$app->settings->get('baseUrl'),
-                    // Base of the HTTP API the Vue islands consume (see humhub.vue.js's
+                    // Base of the HTTP API the Vue islands consume (see `@humhub/vue`'s
                     // apiUrl() and docs/develop/concept-api.md). Relative to the host the page
                     // is served from, not the configured base URL: a request to another host is
                     // cross-origin, which the Content Security Policy (`default-src 'self'`)

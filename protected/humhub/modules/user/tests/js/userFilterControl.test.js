@@ -9,6 +9,7 @@ await import('../../../../resources/js/humhub/humhub.vue.js');
 await import('../../vue/index.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 // Items of `GET /api/v2/user` (UserSerializer::list(), shortened to what the control reads).
 const person = (id, displayName) => ({
@@ -75,7 +76,7 @@ describe('UserFilterControl', () => {
     });
 
     it('is registered as the `user` filter type', () => {
-        expect(vueModule.getFilterType('user')).toBe('UserFilterControl');
+        expect(vueRegistry.getFilterType('user')).toBe('UserFilterControl');
         expect(vueModule.isRegistered('UserFilterControl')).toBe(true);
     });
 

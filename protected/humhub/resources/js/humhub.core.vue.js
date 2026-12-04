@@ -576,12 +576,18 @@
     );
   }
   const C1 = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["render", _sfc_render$F]]);
+  const registry = () => window.humhub.modules.vueInternal.registry;
+  const getSlotComponents = (...args) => registry().getSlotComponents(...args);
+  const getMenuEntries = (...args) => registry().getMenuEntries(...args);
+  const getFilterType = (...args) => registry().getFilterType(...args);
+  const getPickerSource = (...args) => registry().getPickerSource(...args);
+  const getPickerImage = (...args) => registry().getPickerImage(...args);
   function resolveMenuEntries(menuId, entries = [], context = {}) {
     if (!menuId) {
       return [];
     }
-    const registry = vue$1.getMenuEntries(menuId);
-    const registryById = new Map(registry.entries.map((entry) => [entry.id, entry]));
+    const registry2 = getMenuEntries(menuId);
+    const registryById = new Map(registry2.entries.map((entry) => [entry.id, entry]));
     const usedRegistryIds = /* @__PURE__ */ new Set();
     const merged = entries.map((entry) => {
       const override = registryById.get(entry.id);
@@ -591,12 +597,12 @@
       }
       return entry;
     });
-    registry.entries.forEach((entry) => {
+    registry2.entries.forEach((entry) => {
       if (!usedRegistryIds.has(entry.id)) {
         merged.push(entry);
       }
     });
-    const removed = registry.removed;
+    const removed = registry2.removed;
     const sortOrderOf = (entry) => typeof entry.sortOrder === "number" ? entry.sortOrder : 1e3;
     return merged.filter((entry) => removed.indexOf(entry.id) === -1 && (!entry.condition || entry.condition(context)) && (!entry.component || vue$1.isRegistered(entry.component))).map((entry, index) => ({ entry, index })).sort((a, b) => sortOrderOf(a.entry) - sortOrderOf(b.entry) || a.index - b.index).map((wrapped) => wrapped.entry);
   }
@@ -2751,7 +2757,7 @@
         if (CORE_TYPES.includes(filter.type)) {
           return null;
         }
-        const name = vue$1.getFilterType(filter.type);
+        const name = getFilterType(filter.type);
         return name && vue$1.isRegistered(name) ? name : null;
       },
       // `$slots` is not reactive, so this is called from the template, not a computed.
@@ -3683,7 +3689,7 @@
       },
       // A column for the row menus: the table has row actions, or a module registered entries
       hasActionsColumn() {
-        return this.actions.length > 0 || vue$1.getMenuEntries(this.rowMenuId).entries.length > 0;
+        return this.actions.length > 0 || getMenuEntries(this.rowMenuId).entries.length > 0;
       },
       pageSizeOptions() {
         return this.pageSizes.map((size) => ({ value: String(size), label: String(size) }));
@@ -6331,7 +6337,7 @@
         return vue.readonly(this.context);
       },
       visibleEntries() {
-        return vue$1.getSlotComponents(this.name).filter((entry) => vue$1.isRegistered(entry.component));
+        return getSlotComponents(this.name).filter((entry) => vue$1.isRegistered(entry.component));
       }
     }
   };
@@ -8011,7 +8017,7 @@
     },
     computed: {
       registered() {
-        return this.image ? vue$1.getPickerImage(this.image.type) : null;
+        return this.image ? getPickerImage(this.image.type) : null;
       },
       kind() {
         if (!this.image) {
@@ -8105,7 +8111,7 @@
   });
   const createSource = ({ source = null, url = null, options = [], itemKey = "id", params = {} } = {}) => {
     if (source) {
-      const factory = vue$1.getPickerSource(source);
+      const factory = getPickerSource(source);
       if (factory) {
         const named = factory({ itemKey, params });
         return {
@@ -10766,7 +10772,7 @@
         }
         document.documentElement.style.removeProperty(CLEARANCE_PROPERTY);
       },
-      /** Bridge handler - see humhub.vue.js `status()`. */
+      /** Bridge handler - see humhub.vueInternal.platform.js `status()`. */
       handle(message) {
         const entry = {
           level: AUTOCLOSE[message.level] !== void 0 ? message.level : "info",

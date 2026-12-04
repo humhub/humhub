@@ -1,6 +1,6 @@
 /**
- * Vitest global setup: emulates the browser environment humhub.vue.js runs in —
- * the humhub.module() registration API, the modules it require()s, and the
+ * Vitest global setup: emulates the browser environment humhub.vue.js and its parts run in —
+ * the humhub.module() registration API, the modules they require(), and the
  * jQuery/Vue globals normally provided by asset bundles.
  */
 import jQuery from 'jquery';
@@ -40,7 +40,7 @@ const additions = {
     // Simplification vs. core: `extend`'s `applyOnInit` re-apply is mirrored
     // unconditionally (real core gates the *first* registration on
     // `humhub.initialized` but not `extend`'s applyOnInit — see
-    // humhub.ui.additions.js `extend()`); humhub.vue.js itself never passes
+    // humhub.ui.additions.js `extend()`); humhub.vueInternal.mount.js itself never passes
     // `applyOnInit` (see its registerMountPoint() doc comment for why: the
     // real implementation has a bug on that path).
     register(id, selector, handler, options) {
@@ -119,7 +119,7 @@ const event = {
     },
 };
 
-// Mirrors the real ui.modal API surface the `modal` bridge in humhub.vue.js
+// Mirrors the real ui.modal API surface the `modal` bridge in humhub.vueInternal.platform.js
 // delegates to: ConfirmModal.prototype.open() already resolves a boolean
 // (true = confirmed, false = cancelled/closed — it never rejects) when given
 // a plain options object, and module.global is the singleton Modal bound to
@@ -139,7 +139,7 @@ const oembed = {
 };
 
 // Minimal `ui.view` stand-in: the bridge's pageTitle() reads the platform's per-page title
-// state from it (see humhub.vue.js).
+// state from it (see humhub.vueInternal.platform.js).
 const view = {
     title: 'HumHub',
     getTitle() {
@@ -181,7 +181,7 @@ const stubs = {
         post: () => Promise.resolve({}),
         get: () => Promise.resolve({}),
         // The vue bridge's put()/del() delegate to the core client's ajax()
-        // (see humhub.vue.js's restClient) — this is the seam tests mock for
+        // (see humhub.vueInternal.platform.js's restClient) — this is the seam tests mock for
         // PUT/DELETE expectations (cfg.method carries the verb).
         ajax: () => Promise.resolve({}),
     },
@@ -232,4 +232,20 @@ globalThis.humhub = {
             instance.init(false);
         }
     },
+};
+
+// The parts of the vue module (see CoreApiAsset::$js): loaded here, in their asset order, so a
+// test file only imports humhub.vue.js itself, as before the module was split.
+await import('../../../resources/js/humhub/humhub.vueInternal.platform.js');
+await import('../../../resources/js/humhub/humhub.vueInternal.mount.js');
+await import('../../../resources/js/humhub/humhub.vueInternal.registry.js');
+await import('../../../resources/js/humhub/humhub.vueInternal.stateStore.js');
+
+// As humhub.core.js, where a dotted module id is a path below humhub.modules: the namespace the
+// core components read the registries from (protected/humhub/vue/registry/index.js).
+globalThis.humhub.modules.vueInternal = {
+    platform: globalThis.humhub.modules['vueInternal.platform'],
+    mount: globalThis.humhub.modules['vueInternal.mount'],
+    registry: globalThis.humhub.modules['vueInternal.registry'],
+    stateStore: globalThis.humhub.modules['vueInternal.stateStore'],
 };

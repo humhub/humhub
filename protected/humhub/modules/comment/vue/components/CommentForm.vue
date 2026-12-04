@@ -130,7 +130,7 @@ import { createComment, deleteFile, extractFieldErrors, updateComment } from './
 // HumHubForm/RichTextField/SubmitButton/UploadField are NOT
 // imported here — they live at protected/humhub/vue/ (see docs/develop/ui-js-vuejs.md)
 // and resolve through the global Vue component registry (every registered component is
-// available in every island, see humhub.vue.js's register()). CoreVueAsset must register
+// available in every island, see `@humhub/vue`'s register()). CoreVueAsset must register
 // before this island's own script runs — enforced via CommentVueAsset::$depends, not by
 // import order here.
 export default {

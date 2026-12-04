@@ -4,6 +4,7 @@ await import('../../resources/js/humhub/humhub.url.js');
 await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueMount = globalThis.humhub.modules.vueInternal.mount;
 
 // DOM fixture helper: build elements without HTML-string parsing
 const createTag = (tag, attributes = {}, parent = document.body) => {
@@ -111,12 +112,13 @@ describe('humhub.vue', () => {
     });
 
     it('logs safely before the core attaches module.log', () => {
-        const attachedLog = vueModule.log;
+        // register() logs through the part it lives in
+        const attachedLog = vueMount.log;
         const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-        vueModule.log = undefined; // simulate the pre-ready window
+        vueMount.log = undefined; // simulate the pre-ready window
         vueModule.register('Badge', { render: () => Vue.h('i') }); // invalid name — must not throw
         expect(consoleError).toHaveBeenCalled();
-        vueModule.log = attachedLog;
+        vueMount.log = attachedLog;
         consoleError.mockRestore();
     });
 
@@ -140,7 +142,7 @@ describe('humhub.vue', () => {
         const lateChild = { render: () => Vue.h('mark', 'late') };
         vueModule.register('TestLateChildKappa', lateChild);
 
-        expect(vueModule.getApp(el).component('TestLateChildKappa')).toBe(lateChild);
+        expect(vueMount.getApp(el).component('TestLateChildKappa')).toBe(lateChild);
     });
 
     it('preloads declared i18n categories before mounting', async () => {
@@ -199,7 +201,7 @@ describe('humhub.vue', () => {
         const app = await mountPromise;
 
         expect(app).toBeNull();
-        expect(vueModule.getApp(el)).toBeNull();
+        expect(vueMount.getApp(el)).toBeNull();
         expect(el.children.length).toBe(0);
         expect(mounted).toBe(false);
 
@@ -237,7 +239,7 @@ describe('humhub.vue', () => {
         const secondMount = await vueModule.mountElement(el);
 
         expect(secondMount).not.toBeNull();
-        expect(vueModule.getApp(el)).toBe(secondMount);
+        expect(vueMount.getApp(el)).toBe(secondMount);
         expect(el.children.length).toBe(1);
         expect(mountCount).toBe(1);
     });
@@ -270,7 +272,7 @@ describe('humhub.vue', () => {
         expect(firstApp).toBeNull();
         expect(secondApp).not.toBeNull();
         expect(mountCount).toBe(1);
-        expect(vueModule.getApp(el)).toBe(secondApp);
+        expect(vueMount.getApp(el)).toBe(secondApp);
         expect(el.children.length).toBe(1);
 
         preload.mockRestore();
@@ -308,13 +310,13 @@ describe('humhub.vue', () => {
         const layout = createTag('div', { id: 'layout-content' });
         const el = createTag('test-unload-zeta', {}, layout);
         await vueModule.mountElement(el);
-        expect(vueModule.getApp(el)).not.toBeNull();
+        expect(vueMount.getApp(el)).not.toBeNull();
 
-        expect(vueModule.unload).toBeUndefined();
+        expect(vueMount.unload).toBeUndefined();
 
         layout.replaceChildren(); // what context.html(newContents) does to the old islands
         await vi.waitFor(() => expect(unmounted).toBe(true));
-        expect(vueModule.getApp(el)).toBeNull();
+        expect(vueMount.getApp(el)).toBeNull();
     });
 
     it('unmounts islands whose root node is removed from the DOM', async () => {
@@ -332,7 +334,7 @@ describe('humhub.vue', () => {
 
         wrapper.remove();
         await vi.waitFor(() => expect(unmounted).toBe(true));
-        expect(vueModule.getApp(el)).toBeNull();
+        expect(vueMount.getApp(el)).toBeNull();
     });
 
     it('mounts components in injected fragments via ui.additions', async () => {
@@ -353,7 +355,7 @@ describe('humhub.vue', () => {
             vueModule.register('TestReadyGateXi', { render: () => Vue.h('i', 'x') });
 
             expect(el.children.length).toBe(0);
-            expect(vueModule.getApp(el)).toBeNull();
+            expect(vueMount.getApp(el)).toBeNull();
 
             globalThis.humhub.initialized = true;
             globalThis.humhubStubs.additions.applyTo(jQuery(document.body));

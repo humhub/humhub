@@ -43,7 +43,7 @@
  * It is an infrastructure island: it gets nothing but its button labels as
  * props, and no caller ever imports it. It is mounted once per page by `humhub\widgets\StatusBar`
  * (a `LayoutAddons` widget, so it exists on every full page) and driven purely
- * through the bridge — `humhub.vue.js`'s `status()`/`setStatusHandler()` pair,
+ * through the bridge — `humhub.vueInternal.platform.js`'s `status()`/`setStatusHandler()` pair,
  * see their docblock there for why messages need a queue in front of this
  * component.
  *
@@ -258,7 +258,7 @@ export default {
             }
             document.documentElement.style.removeProperty(CLEARANCE_PROPERTY);
         },
-        /** Bridge handler - see humhub.vue.js `status()`. */
+        /** Bridge handler - see humhub.vueInternal.platform.js `status()`. */
         handle(message) {
             const entry = {
                 level: AUTOCLOSE[message.level] !== undefined ? message.level : 'info',

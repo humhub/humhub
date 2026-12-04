@@ -24,6 +24,7 @@ await import('../../../../resources/js/humhub/humhub.url.js');
 await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 // v-additions is registered per Vue *app* by humhub.vue.js's island mounter,
 // not globally on the Vue runtime - mirrors coreInterop.test.js's stand-in
@@ -1312,13 +1313,13 @@ describe('CommentSection', () => {
     // CommentControls.vue's own built-in Edit/Delete entries are keyed under, so every test
     // below shares that one production id.
     describe('menu entries (comment.controls)', () => {
-        // resetMenuRegistry() is a TEST-ONLY seam (see its own docblock in humhub.vue.js) that
+        // resetMenuRegistry() is a TEST-ONLY seam (see its own docblock in humhub.vueInternal.registry.js) that
         // wipes every registerMenuEntry()/removeMenuEntry() call — including the otherwise
         // PERMANENT removals a test below makes (there is no "un-remove", see
         // removeMenuEntry()'s own docblock) — so each test starts from a clean registry
         // instead of depending on running order relative to the others in this block.
         beforeEach(() => {
-            vueModule.resetMenuRegistry();
+            vueRegistry.resetMenuRegistry();
         });
 
         it('renders a registered component entry, passing the comment via context', () => {

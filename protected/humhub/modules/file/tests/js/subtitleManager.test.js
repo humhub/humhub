@@ -79,7 +79,7 @@ describe('SubtitleManager', () => {
         document.body.innerHTML = '';
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
-        humhubVue().resetSlotRegistry();
+        globalThis.humhub.modules.vueInternal.registry.resetSlotRegistry();
     });
 
     it('lists the languages with kind', async () => {

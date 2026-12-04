@@ -15,7 +15,7 @@ humhub.module('ui.status', function (module, require, $) {
      * functions, and the inline `humhub.modules.ui.status.<type>(...)` snippet
      * humhub\components\View::endBody() registers for session flash messages - and
      * only forwards to the island through the bridge, which queues messages that
-     * arrive before it has mounted (see `status()` in humhub.vue.js).
+     * arrive before it has mounted (see `status()` in humhub.vueInternal.platform.js).
      *
      * What stays HERE rather than moving into the component: flattening the
      * `details` argument. Its interesting shapes are legacy ones only this side
@@ -96,7 +96,7 @@ humhub.module('ui.status', function (module, require, $) {
      * `vue` is resolved per call, not captured at definition time: CoreApiAsset
      * happens to load humhub.vue.js first today, but a module-scope require() of a
      * not-yet-registered module hands out an empty placeholder that never fills in
-     * (the same trap humhub.vue.js documents for its own `ui.modal` usage), and no
+     * (the same trap humhub.vueInternal.platform.js documents for its own `ui.modal` usage), and no
      * asset order should be able to turn every status message into a silent no-op.
      */
     var send = function (level, message, details, closeAfter) {

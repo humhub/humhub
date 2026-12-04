@@ -683,7 +683,7 @@
   const __vite_glob_0_4 = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2]]);
   const _sfc_main$1 = {
     name: "UserList",
-    // INERT for every consumer of this component today: the mounter (humhub.vue.js's
+    // INERT for every consumer of this component today: the mounter (humhub.vueInternal.mount.js's
     // mountElement()) only ever reads `i18nCategories` off the TOP-LEVEL component it
     // mounts as an island, and `UserList` is always nested (e.g. inside `LikeButton`'s
     // user-list modal) rather than mounted directly - see

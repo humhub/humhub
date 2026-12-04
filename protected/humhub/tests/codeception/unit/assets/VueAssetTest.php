@@ -61,4 +61,31 @@ class VueAssetTest extends HumHubDbTestCase
         $defaults = (new \ReflectionClass(CoreApiAsset::class))->getDefaultProperties();
         $this->assertContains(VueAsset::class, $defaults['depends']);
     }
+
+    public function testCoreApiLoadsThePartsOfTheVueModuleBeforeIt()
+    {
+        $defaults = (new \ReflectionClass(CoreApiAsset::class))->getDefaultProperties();
+        $js = $defaults['js'];
+        // In the order they require each other; humhub.vue.js, which exports them, comes last
+        $files = [
+            'js/humhub/humhub.vueInternal.platform.js',
+            'js/humhub/humhub.vueInternal.mount.js',
+            'js/humhub/humhub.vueInternal.registry.js',
+            'js/humhub/humhub.vueInternal.stateStore.js',
+            'js/humhub/humhub.vue.js',
+        ];
+
+        $positions = [];
+        foreach ($files as $file) {
+            $this->assertContains($file, $js);
+            $this->assertFileExists(Yii::getAlias($defaults['sourcePath']) . '/' . $file);
+            $positions[] = array_search($file, $js, true);
+        }
+
+        $sorted = $positions;
+        sort($sorted);
+        $this->assertSame($sorted, $positions);
+        // What the parts require at their definition is loaded before them
+        $this->assertGreaterThan(array_search('js/humhub/humhub.client.js', $js, true), $positions[0]);
+    }
 }

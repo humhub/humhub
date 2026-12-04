@@ -4,6 +4,7 @@ await import('../../resources/js/humhub/humhub.url.js');
 await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 describe('humhub.vue menu entry registry', () => {
     beforeEach(() => {
@@ -13,13 +14,13 @@ describe('humhub.vue menu entry registry', () => {
 
     describe('registerMenuEntry / getMenuEntries', () => {
         it('returns an empty entries/removed pair for a menu with no registrations', () => {
-            expect(vueModule.getMenuEntries('test.menu.nonexistent')).toEqual({ entries: [], removed: [] });
+            expect(vueRegistry.getMenuEntries('test.menu.nonexistent')).toEqual({ entries: [], removed: [] });
         });
 
         it('registers an entry and returns it (with defaults applied) via getMenuEntries', () => {
             vueModule.registerMenuEntry('test.menu.basic', { id: 'first', label: 'First' });
 
-            expect(vueModule.getMenuEntries('test.menu.basic').entries).toEqual([
+            expect(vueRegistry.getMenuEntries('test.menu.basic').entries).toEqual([
                 { id: 'first', label: 'First', icon: null, sortOrder: 1000, condition: null, onClick: null, component: null },
             ]);
         });
@@ -29,7 +30,7 @@ describe('humhub.vue menu entry registry', () => {
             vueModule.registerMenuEntry('test.menu.order', { id: 'b', label: 'B' });
             vueModule.registerMenuEntry('test.menu.order', { id: 'c', label: 'C' });
 
-            expect(vueModule.getMenuEntries('test.menu.order').entries.map((e) => e.id)).toEqual(['a', 'b', 'c']);
+            expect(vueRegistry.getMenuEntries('test.menu.order').entries.map((e) => e.id)).toEqual(['a', 'b', 'c']);
         });
 
         it('preserves a numeric sortOrder and a custom icon/condition/onClick verbatim', () => {
@@ -44,7 +45,7 @@ describe('humhub.vue menu entry registry', () => {
                 onClick,
             });
 
-            const [entry] = vueModule.getMenuEntries('test.menu.fields').entries;
+            const [entry] = vueRegistry.getMenuEntries('test.menu.fields').entries;
             expect(entry.icon).toBe('pencil');
             expect(entry.sortOrder).toBe(50);
             expect(entry.condition).toBe(condition);
@@ -54,7 +55,7 @@ describe('humhub.vue menu entry registry', () => {
         it('accepts a component-only entry (no label required)', () => {
             vueModule.registerMenuEntry('test.menu.component', { id: 'comp', component: 'SomeRegisteredComponent' });
 
-            expect(vueModule.getMenuEntries('test.menu.component').entries).toEqual([
+            expect(vueRegistry.getMenuEntries('test.menu.component').entries).toEqual([
                 { id: 'comp', label: undefined, icon: null, sortOrder: 1000, condition: null, onClick: null, component: 'SomeRegisteredComponent' },
             ]);
         });
@@ -63,7 +64,7 @@ describe('humhub.vue menu entry registry', () => {
             const label = (context) => `Hi ${context.name}`;
             vueModule.registerMenuEntry('test.menu.funclabel', { id: 'greet', label });
 
-            expect(vueModule.getMenuEntries('test.menu.funclabel').entries[0].label).toBe(label);
+            expect(vueRegistry.getMenuEntries('test.menu.funclabel').entries[0].label).toBe(label);
         });
 
         it('replaces a duplicate id in place — override, not append', () => {
@@ -71,7 +72,7 @@ describe('humhub.vue menu entry registry', () => {
             vueModule.registerMenuEntry('test.menu.override', { id: 'y', label: 'Y', sortOrder: 20 });
             vueModule.registerMenuEntry('test.menu.override', { id: 'x', label: 'Second X', sortOrder: 999 });
 
-            const entries = vueModule.getMenuEntries('test.menu.override').entries;
+            const entries = vueRegistry.getMenuEntries('test.menu.override').entries;
             expect(entries.map((e) => e.id)).toEqual(['x', 'y']); // position kept, not moved to the end
             expect(entries[0].label).toBe('Second X');
             expect(entries[0].sortOrder).toBe(999);
@@ -92,15 +93,15 @@ describe('humhub.vue menu entry registry', () => {
             vueModule.registerMenuEntry('test.menu.one', { id: 'shared', label: 'One' });
             vueModule.registerMenuEntry('test.menu.two', { id: 'shared', label: 'Two' });
 
-            expect(vueModule.getMenuEntries('test.menu.one').entries[0].label).toBe('One');
-            expect(vueModule.getMenuEntries('test.menu.two').entries[0].label).toBe('Two');
+            expect(vueRegistry.getMenuEntries('test.menu.one').entries[0].label).toBe('One');
+            expect(vueRegistry.getMenuEntries('test.menu.two').entries[0].label).toBe('Two');
         });
 
         describe('validation — logs at error level and registers nothing', () => {
             it('rejects a missing/empty menuId', () => {
                 vueModule.registerMenuEntry('', { id: 'a', label: 'A' });
                 expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
-                expect(vueModule.getMenuEntries('')).toEqual({ entries: [], removed: [] });
+                expect(vueRegistry.getMenuEntries('')).toEqual({ entries: [], removed: [] });
 
                 globalThis.humhubStubs.logCalls.error.length = 0;
                 vueModule.registerMenuEntry(null, { id: 'a', label: 'A' });
@@ -110,7 +111,7 @@ describe('humhub.vue menu entry registry', () => {
             it('rejects a missing entry object', () => {
                 vueModule.registerMenuEntry('test.menu.invalid.noentry', null);
                 expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
-                expect(vueModule.getMenuEntries('test.menu.invalid.noentry').entries).toEqual([]);
+                expect(vueRegistry.getMenuEntries('test.menu.invalid.noentry').entries).toEqual([]);
             });
 
             it('rejects a missing/empty entry.id', () => {
@@ -120,19 +121,19 @@ describe('humhub.vue menu entry registry', () => {
                 globalThis.humhubStubs.logCalls.error.length = 0;
                 vueModule.registerMenuEntry('test.menu.invalid.noid', { id: '', label: 'Empty id' });
                 expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
-                expect(vueModule.getMenuEntries('test.menu.invalid.noid').entries).toEqual([]);
+                expect(vueRegistry.getMenuEntries('test.menu.invalid.noid').entries).toEqual([]);
             });
 
             it('rejects an entry with neither label nor component', () => {
                 vueModule.registerMenuEntry('test.menu.invalid.nolabel', { id: 'x' });
                 expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
-                expect(vueModule.getMenuEntries('test.menu.invalid.nolabel').entries).toEqual([]);
+                expect(vueRegistry.getMenuEntries('test.menu.invalid.nolabel').entries).toEqual([]);
             });
         });
 
         describe('reactivity', () => {
             it('re-evaluates a computed over getMenuEntries after a late registration', () => {
-                const ids = Vue.computed(() => vueModule.getMenuEntries('test.menu.reactive').entries.map((e) => e.id));
+                const ids = Vue.computed(() => vueRegistry.getMenuEntries('test.menu.reactive').entries.map((e) => e.id));
 
                 expect(ids.value).toEqual([]);
 
@@ -144,7 +145,7 @@ describe('humhub.vue menu entry registry', () => {
             });
 
             it('re-evaluates a computed over getMenuEntries after a late registration on a BRAND NEW menu id', () => {
-                const ids = Vue.computed(() => vueModule.getMenuEntries('test.menu.reactive.brandnew').entries.map((e) => e.id));
+                const ids = Vue.computed(() => vueRegistry.getMenuEntries('test.menu.reactive.brandnew').entries.map((e) => e.id));
 
                 expect(ids.value).toEqual([]);
 
@@ -153,7 +154,7 @@ describe('humhub.vue menu entry registry', () => {
             });
 
             it('re-evaluates a computed over getMenuEntries.removed after removeMenuEntry', () => {
-                const removed = Vue.computed(() => vueModule.getMenuEntries('test.menu.reactive.removed').removed);
+                const removed = Vue.computed(() => vueRegistry.getMenuEntries('test.menu.reactive.removed').removed);
 
                 expect(removed.value).toEqual([]);
 
@@ -167,21 +168,21 @@ describe('humhub.vue menu entry registry', () => {
         it('records the removed id, retrievable via getMenuEntries().removed', () => {
             vueModule.removeMenuEntry('test.menu.remove.basic', 'gone');
 
-            expect(vueModule.getMenuEntries('test.menu.remove.basic').removed).toEqual(['gone']);
+            expect(vueRegistry.getMenuEntries('test.menu.remove.basic').removed).toEqual(['gone']);
         });
 
         it('is idempotent — removing the same id twice does not duplicate it', () => {
             vueModule.removeMenuEntry('test.menu.remove.idempotent', 'gone');
             vueModule.removeMenuEntry('test.menu.remove.idempotent', 'gone');
 
-            expect(vueModule.getMenuEntries('test.menu.remove.idempotent').removed).toEqual(['gone']);
+            expect(vueRegistry.getMenuEntries('test.menu.remove.idempotent').removed).toEqual(['gone']);
         });
 
         it('does NOT delete the entry from getMenuEntries().entries — suppression is the consumer’s job', () => {
             vueModule.registerMenuEntry('test.menu.remove.stillraw', { id: 'x', label: 'X' });
             vueModule.removeMenuEntry('test.menu.remove.stillraw', 'x');
 
-            const result = vueModule.getMenuEntries('test.menu.remove.stillraw');
+            const result = vueRegistry.getMenuEntries('test.menu.remove.stillraw');
             expect(result.entries.map((e) => e.id)).toEqual(['x']);
             expect(result.removed).toEqual(['x']);
         });
@@ -190,7 +191,7 @@ describe('humhub.vue menu entry registry', () => {
             vueModule.removeMenuEntry('test.menu.remove.laterregister', 'x');
             vueModule.registerMenuEntry('test.menu.remove.laterregister', { id: 'x', label: 'X' });
 
-            const result = vueModule.getMenuEntries('test.menu.remove.laterregister');
+            const result = vueRegistry.getMenuEntries('test.menu.remove.laterregister');
             expect(result.entries.map((e) => e.id)).toEqual(['x']);
             expect(result.removed).toEqual(['x']);
         });
@@ -204,7 +205,7 @@ describe('humhub.vue menu entry registry', () => {
             it('rejects a missing/empty entryId', () => {
                 vueModule.removeMenuEntry('test.menu.remove.invalid', '');
                 expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
-                expect(vueModule.getMenuEntries('test.menu.remove.invalid').removed).toEqual([]);
+                expect(vueRegistry.getMenuEntries('test.menu.remove.invalid').removed).toEqual([]);
             });
         });
     });
@@ -216,7 +217,7 @@ describe('humhub.vue menu entry registry', () => {
         i18n.notLoaded.add('TestModule.menu');
         vueModule.registerMenuEntry('test.menu.i18n', { id: 'report', label: () => 'Report', i18nCategories: ['TestModule.menu'] });
 
-        const ids = Vue.computed(() => vueModule.getMenuEntries('test.menu.i18n').entries.map((entry) => entry.id));
+        const ids = Vue.computed(() => vueRegistry.getMenuEntries('test.menu.i18n').entries.map((entry) => entry.id));
         expect(ids.value).toEqual([]);
         expect(preload).toHaveBeenCalledWith(['TestModule.menu']);
 

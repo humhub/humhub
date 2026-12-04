@@ -64,7 +64,7 @@ class ApiRules
 
     /**
      * The URL of an API endpoint, for markup the server renders (a `data-action-url`, a link):
-     * the PHP counterpart of `apiUrl()` in `humhub.vue.js`, built the same way.
+     * the PHP counterpart of `apiUrl()` of `@humhub/vue`, built the same way.
      *
      * The path is the endpoint's path below the version prefix, `space/3/membership` -
      * NOT built through `Url::to()` with the controller route: a URL manager without pretty

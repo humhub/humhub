@@ -105,7 +105,7 @@ class VueComponent extends Widget
 
     /**
      * Converts a PascalCase/camelCase name to its kebab-case tag/attribute form.
-     * Mirrors the tag derivation of the client-side registry (humhub.vue.js toTagName()).
+     * Mirrors the tag derivation of the client-side registry (humhub.vueInternal.mount.js toTagName()).
      */
     public static function toAttributeName(string $name): string
     {

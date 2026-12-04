@@ -10,6 +10,7 @@ await import('../../../../resources/js/humhub/humhub.vue.js');
 await import('../../vue/index.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 // Items of `GET /api/v2/space` (SpaceSerializer::list(), shortened to what the control reads).
 const space = (id, name) => ({
@@ -83,7 +84,7 @@ describe('SpaceFilterControl', () => {
     });
 
     it('is registered as the `space` filter type', () => {
-        expect(vueModule.getFilterType('space')).toBe('SpaceFilterControl');
+        expect(vueRegistry.getFilterType('space')).toBe('SpaceFilterControl');
         expect(vueModule.isRegistered('SpaceFilterControl')).toBe(true);
     });
 

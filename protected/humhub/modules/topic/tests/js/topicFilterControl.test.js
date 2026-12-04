@@ -10,6 +10,7 @@ await import('../../../../resources/js/humhub/humhub.vue.js');
 await import('../../vue/index.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 // Items of `GET /api/v2/topic/picker` (TopicSerializer::short()).
 const topic = (id, name, color, container = null) => ({ id, name, color, container });
@@ -78,7 +79,7 @@ describe('TopicFilterControl', () => {
     });
 
     it('is registered as the `topic` filter type', () => {
-        expect(vueModule.getFilterType('topic')).toBe('TopicFilterControl');
+        expect(vueRegistry.getFilterType('topic')).toBe('TopicFilterControl');
         expect(vueModule.isRegistered('TopicFilterControl')).toBe(true);
     });
 

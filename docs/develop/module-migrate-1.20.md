@@ -1441,6 +1441,17 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - Also added the standalone core JS module `url` (`humhub.url.js`) — the client-side counterpart
     of `yii\helpers\Url::to()` for default-routed endpoints, usable from any `humhub.module()` via
     `require('url').to(route, params)`. Purely additive; `@humhub/vue`'s `url()` now delegates to it.
+  - `@humhub/vue` (`humhub.modules.vue`) exports what a module calls; its complete list is the
+    export list of `humhub.vue.js` (see `docs/develop/ui-js-vuejs-components.md`, "Loading and
+    bundling"). **Removed** from it before the release: the getters of the registries
+    (`getSlotComponents()`, `getMenuEntries()`, `getFilterType()`, `getPickerSource()`,
+    `getPickerImage()`) — `ExtensionSlot`, `DropdownMenu`, `DataTable`, `FilterBar` and the picker
+    render what a module registers —, `getApp()`, and the resets for tests (`resetSlotRegistry()`,
+    `resetMenuRegistry()`). A module that used one of them on a 1.20 development version renders
+    through these components instead. The module's code lives in internal parts
+    (`vueInternal.<part>`): `humhub.modules.vue` has no `init()` any more (the init events are
+    `humhub:modules:vueInternal:mount:beforeInit`/`afterInit`), and the parts log under
+    `humhub.modules.vueInternal.<part>`, which a `traceLevel` set for `vue` does not cover.
   - Added `humhub\components\assets\VueAssetBundle`, the base class of a module's `*VueAsset`
     bundle: it derives source path and artifact from the module the class belongs to and always
     depends on `humhub\assets\CoreVueAsset`, so a module lists only the `*VueAsset` bundles of
@@ -1723,7 +1734,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     mounted by `humhub\widgets\StatusBar` as `<status-bar id="status-bar">`. The `ui.status`
     JS module keeps its **public API unchanged** — `success`/`info`/`warn`/`error` with the
     same signatures, plus the `humhub:modules:log:setStatus` listener — and forwards to the
-    island through the bridge (`humhub.vue.js`'s `status()`/`setStatusHandler()`, which
+    island through the bridge (the `status()`/`setStatusHandler()` of `@humhub/vue`, which
     queues messages triggered before the island mounts). None of the 18 modules calling
     `require('ui.status')` needs a change. Details:
     - **Removed** from `humhub.ui.status.js`: the `StatusBar` class (and its `module.statusBar`

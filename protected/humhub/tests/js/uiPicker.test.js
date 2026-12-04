@@ -15,6 +15,7 @@ await import('../../resources/js/humhub/humhub.ui.picker.js');
 
 const picker = globalThis.humhub.modules['ui.picker'];
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 const $ = globalThis.jQuery;
 
 const render = (html) => {
@@ -217,7 +218,7 @@ describe('ui.picker bridge', () => {
     });
 
     it('registers the icon source, which searches the names of the ui.picker config', async () => {
-        const factory = vueModule.getPickerSource('icon');
+        const factory = vueRegistry.getPickerSource('icon');
         expect(factory).toBe(picker.iconSource);
 
         // Names are read on search: set after the source was created.

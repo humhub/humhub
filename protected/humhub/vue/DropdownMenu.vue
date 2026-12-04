@@ -97,7 +97,7 @@
  * Vue analog of the server-side `humhub\widgets\menu\Menu` API
  * (`addEntry()`/`removeEntry()`, entries with an `id` and a `sortOrder`).
  * Pass `menuId` (identifies this menu to `registerMenuEntry()`/
- * `removeMenuEntry()` — see `humhub.vue.js`) and `entries` (this
+ * `removeMenuEntry()` — see `humhub.vueInternal.registry.js`) and `entries` (this
  * component's own BUILT-IN entries, same descriptor shape a module's
  * `registerMenuEntry()` call uses) to render a resolved, reactive list of
  * entries after the slot content:
