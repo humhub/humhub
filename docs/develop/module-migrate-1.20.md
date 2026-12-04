@@ -2406,7 +2406,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     account, security, appearance, notification, friendship, Administration › Information, group and space-settings
     layouts) is rendered with `run()`, as is every menu of a `SidebarCard`: it triggers `EVENT_INIT`, but not
     `EVENT_BEFORE_RUN` or `EVENT_AFTER_RUN`. A module adds, changes or removes the entries of such a menu on
-    `EVENT_INIT`.
+    `EVENT_INIT`; for a `SidebarCard` given entries, `EVENT_INIT` fires before they are added, so there it can only
+    add entries.
   - A module page rendered directly into the account layout (`@user/views/account/_layout.php`)
     still works with its own `.panel-heading`. To match core, it renders `PageHeader::title(…)`
     and a `ContentCard` itself; the layout then drops its panel.
