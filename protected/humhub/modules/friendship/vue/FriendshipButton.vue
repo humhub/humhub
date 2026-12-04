@@ -4,14 +4,14 @@
         href="#"
         :class="[buttonClass, { disabled: busy }]"
         @click.prevent="request"
-    ><span v-html="plusIconHtml"></span><span class="text-truncate">{{ friendsLabel }}</span></a>
+    ><span class="dropdown-item-icon" v-html="plusIconHtml"></span><span class="text-truncate">{{ friendsLabel }}</span></a>
 
     <div v-else-if="isRequestReceived" :class="groupClass">
         <a
             href="#"
             :class="[stateClass, { disabled: busy }]"
             @click.prevent="accept"
-        ><span v-html="clockIconHtml"></span><span class="text-truncate">{{ acceptLabel }}</span></a>
+        ><span class="dropdown-item-icon" v-html="clockIconHtml"></span><span class="text-truncate">{{ acceptLabel }}</span></a>
         <button
             type="button"
             class="dropdown-toggle"
@@ -26,7 +26,7 @@
                     href="#"
                     class="dropdown-item"
                     @click.prevent="deny"
-                ><span v-html="timesIconHtml"></span>&nbsp;&nbsp;{{ denyLabel }}</a>
+                ><span class="dropdown-item-icon" v-html="timesIconHtml"></span>{{ denyLabel }}</a>
             </li>
         </ul>
     </div>
@@ -36,14 +36,14 @@
         href="#"
         :class="[pendingClass || stateClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><span v-html="hourglassIconHtml || clockIconHtml"></span><span class="text-truncate">{{ pendingLabel }}</span></a>
+    ><span class="dropdown-item-icon" v-html="hourglassIconHtml || clockIconHtml"></span><span class="text-truncate">{{ pendingLabel }}</span></a>
 
     <a
         v-else-if="isFriends"
         href="#"
         :class="[stateClass, { disabled: busy }]"
         @click.prevent="end"
-    ><span v-html="checkIconHtml"></span><span class="text-truncate">{{ friendsLabel }}</span></a>
+    ><span class="dropdown-item-icon" v-html="checkIconHtml"></span><span class="text-truncate">{{ friendsLabel }}</span></a>
 </template>
 
 <script>

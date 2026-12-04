@@ -13,8 +13,8 @@
         @blur="onBlur"
     >
         <span v-if="busy" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-        <span v-else-if="isFollowing" v-html="checkIconHtml"></span>
-        <span v-else-if="followIconHtml" v-html="followIconHtml"></span>{{ label }}
+        <span v-else-if="isFollowing" class="dropdown-item-icon" v-html="checkIconHtml"></span>
+        <span v-else-if="followIconHtml" class="dropdown-item-icon" v-html="followIconHtml"></span>{{ label }}
     </button>
 </template>
 

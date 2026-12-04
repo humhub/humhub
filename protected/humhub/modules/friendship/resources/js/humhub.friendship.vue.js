@@ -210,7 +210,10 @@
         onClick: _cache[0] || (_cache[0] = vue.withModifiers((...args) => $options.request && $options.request(...args), ["prevent"]))
       },
       [
-        vue.createElementVNode("span", { innerHTML: $props.plusIconHtml }, null, 8, _hoisted_1),
+        vue.createElementVNode("span", {
+          class: "dropdown-item-icon",
+          innerHTML: $props.plusIconHtml
+        }, null, 8, _hoisted_1),
         vue.createElementVNode(
           "span",
           _hoisted_2,
@@ -236,7 +239,10 @@
             onClick: _cache[1] || (_cache[1] = vue.withModifiers((...args) => $options.accept && $options.accept(...args), ["prevent"]))
           },
           [
-            vue.createElementVNode("span", { innerHTML: $props.clockIconHtml }, null, 8, _hoisted_3),
+            vue.createElementVNode("span", {
+              class: "dropdown-item-icon",
+              innerHTML: $props.clockIconHtml
+            }, null, 8, _hoisted_3),
             vue.createElementVNode(
               "span",
               _hoisted_4,
@@ -276,9 +282,12 @@
               class: "dropdown-item",
               onClick: _cache[2] || (_cache[2] = vue.withModifiers((...args) => $options.deny && $options.deny(...args), ["prevent"]))
             }, [
-              vue.createElementVNode("span", { innerHTML: $props.timesIconHtml }, null, 8, _hoisted_7),
+              vue.createElementVNode("span", {
+                class: "dropdown-item-icon",
+                innerHTML: $props.timesIconHtml
+              }, null, 8, _hoisted_7),
               vue.createTextVNode(
-                "  " + vue.toDisplayString($options.denyLabel),
+                vue.toDisplayString($options.denyLabel),
                 1
                 /* TEXT */
               )
@@ -298,6 +307,7 @@
       },
       [
         vue.createElementVNode("span", {
+          class: "dropdown-item-icon",
           innerHTML: $props.hourglassIconHtml || $props.clockIconHtml
         }, null, 8, _hoisted_8),
         vue.createElementVNode(
@@ -319,7 +329,10 @@
         onClick: _cache[4] || (_cache[4] = vue.withModifiers((...args) => $options.end && $options.end(...args), ["prevent"]))
       },
       [
-        vue.createElementVNode("span", { innerHTML: $props.checkIconHtml }, null, 8, _hoisted_10),
+        vue.createElementVNode("span", {
+          class: "dropdown-item-icon",
+          innerHTML: $props.checkIconHtml
+        }, null, 8, _hoisted_10),
         vue.createElementVNode(
           "span",
           _hoisted_11,

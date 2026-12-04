@@ -87,7 +87,7 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
 | Class | Element |
 |---|---|
 | `.dropdown-menu`, `.dropdown-item`, `.dropdown-divider`, `.dropdown-header` | Bootstrap |
-| `.dropdown-item-icon` | The icon column (fixed width, so the labels line up). A menu's rows have an icon either all or none. |
+| `.dropdown-item-icon` | The icon column (fixed width, so the labels line up). A menu's rows have an icon either all or none. On the `<i>` itself, or on the element around it where an island renders the icon with `v-html` (`<span class="dropdown-item-icon" v-html="iconHtml">`); outside a `.dropdown-item` the class does nothing, so a button that can also be a menu entry (the follow, membership and friendship buttons) always carries it. |
 | `.dropdown-item-danger` | A destructive row (red text and icon, red hover fill) |
 | `.dropdown-menu-topbar` | A menu filled like the top bar it hangs from (the account menu): `--hh-topbar-bg`, the primary colour by default, a dark grey in the dark mode |
 | `.badge-count` | Count on a row ([Badges & Status](badges.md)) |
