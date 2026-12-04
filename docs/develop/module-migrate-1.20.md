@@ -2402,6 +2402,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     and `@user/views/security/_layout.php` render the page header (title = the account menu
     entry, the section's tabs in its body) and a content card around `$content`.
     Module views rendered into them need no change.
+  - A tab or ⋮ menu handed to `PageHeader` or `ContentCard` as an object (`->tabs(new AccountSettingsMenu())`: the
+    account, security, appearance, notification, friendship, Administration › Information, group and space-settings
+    layouts) is rendered with `run()`, as is every menu of a `SidebarCard`: it triggers `EVENT_INIT`, but not
+    `EVENT_BEFORE_RUN` or `EVENT_AFTER_RUN`. A module adds, changes or removes the entries of such a menu on
+    `EVENT_INIT`.
   - A module page rendered directly into the account layout (`@user/views/account/_layout.php`)
     still works with its own `.panel-heading`. To match core, it renders `PageHeader::title(…)`
     and a `ContentCard` itself; the layout then drops its panel.
