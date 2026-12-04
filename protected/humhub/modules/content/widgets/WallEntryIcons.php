@@ -28,6 +28,8 @@ use humhub\widgets\BaseStack;
  * An entry renders a status icon as core's do, `Icon::get(...)->tooltip($text)->focusable()`, or an
  * empty string where it has nothing to show. Actions belong into the entry's menu ({@see WallEntryControls}).
  *
+ * Without any icon to show, the stack renders nothing, and the header line no separator before it.
+ *
  * @since 1.20
  */
 class WallEntryIcons extends BaseStack
@@ -64,5 +66,17 @@ class WallEntryIcons extends BaseStack
         $this->addWidget(LockCommentsIcon::class, ['model' => $this->object], ['sortOrder' => 400]);
 
         parent::init();
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function run()
+    {
+        $this->trigger(self::EVENT_RUN);
+
+        $icons = $this->renderWidgets();
+
+        return $icons === '' ? '' : str_replace('{content}', $icons, $this->template);
     }
 }
