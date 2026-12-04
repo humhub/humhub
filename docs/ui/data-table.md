@@ -398,6 +398,10 @@ pagers.
   the outline joins Bootstrap's inset cell fill). The pager is Bootstrap's `.pagination` as square ghost buttons (`--bs-pagination-*`,
   `$data-table-pager-size`, `$data-table-pager-gap`), the current page filled; ‹ / › are hidden
   (`.invisible`, keeping their place) on the first / last page.
+- **Island element:** `<data-table>` is a block (`display: block`, not behind `$prev-data-table`;
+  a custom element is inline by default), so it takes a width given from outside: below a
+  [page header](page-header.md) the table's card is as wide as the header, also where the
+  container is no flex column.
 - **Layout:** `table-layout: fixed` with a `<colgroup>`: checkbox and details 2rem, actions
   3.5rem, a narrow column (`ColumnDefinition::$narrow`, short values like a version)
   `$data-table-narrow-column-width` (7rem); of what these fixed columns leave, the main column
