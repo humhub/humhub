@@ -541,8 +541,7 @@ humhub.module('file', function (module, require, $) {
     Upload.prototype.getDefaultOptions = function () {
         var that = this;
         var data = {
-            objectModel: this.$.data('upload-model'),
-            objectId: this.$.data('upload-model-id')
+            recordId: this.$.data('upload-record-id')
         };
 
         if (this.$.data('upload-hide-in-stream')) {

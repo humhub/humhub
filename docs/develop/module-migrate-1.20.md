@@ -131,6 +131,21 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `humhub\assets\JqueryWidgetAsset` stays.
   - A module that calls the plugin directly switches to the facade: `Upload.addFiles()` or `run()`, and the events
     above.
+- **Requests address records by `recordId`, not by class name** (as the `/api/v2` endpoints do, see
+  `humhub\models\RecordMap`):
+  - `/file/file/upload` (`file\actions\UploadAction`) takes `recordId` instead of `objectModel`/`objectId` and attaches
+    the uploaded files right away to that record when it is a content or a comment the user may edit; any other model,
+    as before, attaches them itself when it is saved (`fileList`). `file\widgets\UploadInput` renders
+    `data-upload-record-id` (only for a saved content or comment with `attach`) instead of
+    `data-upload-model`/`data-upload-model-id`, and `file.Upload` sends it. A module that reads the old data attributes
+    or sends `objectModel` itself sends `recordId` (`RecordMap::getId()`); an upload action of its own resolves it with
+    `RecordMap::getById($recordId, ContentProvider::class)`.
+  - `content/content/delete` takes the content `id` only; a request with the former `model` parameter (class name and
+    id of the record) answers `400`.
+  - The profile field form sends the id of the field type (`ProfileField::$fieldTypeId`, see
+    `fieldtype\BaseType::getFieldTypeId()` and `getFieldTypeClass()`) instead of its class name. `field_type_class` is no
+    longer taken by `load()`; code that creates a profile field sets it directly. `BaseType::getFieldTypeItemOptions()`
+    is keyed by the type id and carries the CSS class of the type's settings (`data-settings-class`).
 - **Attached files restyled** (`AttachedFiles`, `ShowFiles`): images and videos in left-aligned justified rows (at most
   two, the last tile shows "+N"), the file list as the file row of [File Upload](../ui/file-upload.md) with a download button and
   "Show all" from four files on.

@@ -8,17 +8,15 @@
 
 namespace humhub\modules\file\actions;
 
-use humhub\helpers\DataTypeHelper;
 use humhub\helpers\Html;
-use humhub\modules\content\components\ContentActiveRecord;
-use humhub\modules\content\components\ContentAddonActiveRecord;
+use humhub\models\RecordMap;
+use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileUpload;
 use Yii;
 use yii\base\Action;
-use yii\db\ActiveRecord;
 use yii\web\UploadedFile;
 
 /**
@@ -122,28 +120,24 @@ class UploadAction extends Action
     }
 
     /**
-     * Loads the target record by request parameter if defined.
-     * The default implementation only supports uploads to ContentActiveRecord or ContentAddonActiveRecords.
+     * Loads the target record by request parameter if defined: an existing content or content addon (comment) the
+     * user may edit, addressed by its platform-wide `recordId` (see {@see RecordMap}). The files are attached to it
+     * right after the upload; any other record attaches them itself when it is saved.
+     *
+     * @since 1.20 `recordId` instead of `objectModel`/`objectId`
      */
     protected function loadRecord()
     {
-        if (Yii::$app->request->get('objectModel')) {
-            $model = Yii::$app->request->get('objectModel');
-            $pk = Yii::$app->request->get('objectId');
-        } else {
-            $model = Yii::$app->request->post('objectModel');
-            $pk = Yii::$app->request->post('objectId');
+        $recordId = Yii::$app->request->post('recordId', Yii::$app->request->get('recordId'));
+
+        if (!is_scalar($recordId) || (int)$recordId <= 0) {
+            return;
         }
 
+        $record = RecordMap::getById((int)$recordId, ContentProvider::class, false);
 
-        /** @var ActiveRecord|string $model */
-        if ($model != '' && $pk != '' && $model = DataTypeHelper::matchClassType($model, ActiveRecord::class, true)) {
-            $record = $model::findOne(['id' => $pk]);
-            if ($record !== null && ($record instanceof ContentActiveRecord || $record instanceof ContentAddonActiveRecord)) {
-                if ($record->content->canEdit()) {
-                    $this->record = $record;
-                }
-            }
+        if ($record !== null && $record->content->canEdit()) {
+            $this->record = $record;
         }
     }
 

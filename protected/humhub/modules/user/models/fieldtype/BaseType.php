@@ -134,7 +134,36 @@ class BaseType extends Model
     }
 
     /**
-     * Returns additional form field item options for all field types.
+     * The id of a field type, as forms send it instead of its class name: its position in {@see getFieldTypes()}.
+     *
+     * @return int|null `null` for a class that is no field type
+     * @since 1.20
+     */
+    public function getFieldTypeId(?string $className): ?int
+    {
+        $id = array_search($className, array_keys($this->getFieldTypes()), true);
+
+        return $id === false ? null : $id;
+    }
+
+    /**
+     * The class of a field type id ({@see getFieldTypeId()}).
+     *
+     * @return string|null `null` for an unknown id
+     * @since 1.20
+     */
+    public function getFieldTypeClass($id): ?string
+    {
+        if (!is_scalar($id) || !ctype_digit((string)$id)) {
+            return null;
+        }
+
+        return array_keys($this->getFieldTypes())[(int)$id] ?? null;
+    }
+
+    /**
+     * Returns additional form field item options for all field types, by field type id ({@see getFieldTypeId()}):
+     * the form fields the type hides and the CSS class of its settings ({@see getFormDefinition()}).
      *
      * @return array
      * @internal
@@ -142,8 +171,11 @@ class BaseType extends Model
     final public function getFieldTypeItemOptions()
     {
         $result = [];
-        foreach ($this->getFieldTypes() as $field_class => $label) {
-            $result[$field_class] = ['data-hidden-fields' => call_user_func($field_class . '::getHiddenFormFields')];
+        foreach (array_keys($this->getFieldTypes()) as $id => $field_class) {
+            $result[$id] = [
+                'data-hidden-fields' => call_user_func($field_class . '::getHiddenFormFields'),
+                'data-settings-class' => str_replace('\\', '_', $field_class),
+            ];
         }
         return $result;
     }

@@ -65,7 +65,7 @@ class AcceptanceTester extends \AcceptanceTester
         $this->waitForText('Create new profile field');
         $this->fillField('#profilefield-internal_name', $options['internalName']);
         $this->fillField('#profilefield-title', $title);
-        $this->selectOption('#profilefield-field_type_class', $type);
+        $this->selectOption('#profilefield-fieldtypeid', $type);
 
         $this->scrollToBottom();
         $this->wait(1);

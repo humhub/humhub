@@ -34,14 +34,12 @@ use humhub\widgets\form\ActiveForm;
         // Hide all form type specific forms
         $(".fieldTypeSettings").hide();
 
-        var $fieldTypeSelect = $("#profilefield-field_type_class");
-        var fieldTypeClass = $fieldTypeSelect.val();
-        var showTypeSettings = fieldTypeClass.replace(/[\\]/g, '_');
+        var $fieldTypeSelect = $("#profilefield-fieldtypeid");
+        var $selectedOption = $fieldTypeSelect.find(':selected');
 
         // Display only the current selected type form
-        $("." + showTypeSettings).show();
+        $("." + $selectedOption.data('settingsClass')).show();
 
-        var $selectedOption = $fieldTypeSelect.find(':selected');
         var hideFields = $selectedOption.data('hiddenFields');
 
         hideFields.forEach(function (value) {
@@ -51,7 +49,7 @@ use humhub\widgets\form\ActiveForm;
 
     checkFieldTypeFormState();
 
-    $("#profilefield-field_type_class").on('change', function () {
+    $("#profilefield-fieldtypeid").on('change', function () {
         checkFieldTypeFormState();
     });
 
