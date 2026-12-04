@@ -3517,7 +3517,12 @@
        * The back arrow before the title of a sub-page, and its label ("Back to overview").
        */
       backUrl: { type: String, default: "" },
-      backLabel: { type: String, default: "" }
+      backLabel: { type: String, default: "" },
+      /**
+       * The table's rows can have a detail (`detailUrl`): the chevron column is there at every
+       * width and on every page, also for a page whose rows have none.
+       */
+      rowDetail: { type: Boolean, default: false }
     },
     data() {
       return {
@@ -3532,6 +3537,8 @@
         loading: true,
         error: null,
         expanded: {},
+        // The row details by row id: `{loading}`, `{html}` or `{error}`
+        details: {},
         busy: {},
         foldedKeys: [],
         // The table's width, measured with the folding, for the main column's width
@@ -3555,6 +3562,7 @@
         return {
           actions: vue$1.i18n.t("base", "Actions"),
           details: vue$1.i18n.t("base", "Details"),
+          loading: vue$1.i18n.t("base", "Loading..."),
           retry: vue$1.i18n.t("base", "Retry"),
           empty: vue$1.i18n.t("base", "No results found!"),
           clearFilters: vue$1.i18n.t("base", "Clear filters"),
@@ -3704,8 +3712,13 @@
       foldedColumns() {
         return this.activeColumns.filter((column) => this.foldedKeys.includes(column.key));
       },
+      // The chevron column: with folded columns, or in a table with row details (at every
+      // width, whatever the rows of the page)
       hasDetails() {
-        return this.foldedKeys.length > 0;
+        return this.foldedKeys.length > 0 || this.rowDetail;
+      },
+      hasMainColumn() {
+        return this.columns.some((column) => column.type === "main");
       },
       colspan() {
         return this.shownColumns.length + (this.showSelect ? 1 : 0) + (this.hasDetails ? 1 : 0) + (this.hasActionsColumn ? 1 : 0);
@@ -3745,6 +3758,9 @@
     },
     created() {
       this.requestSeq = 0;
+      this.detailRequests = {};
+      this.detailSeq = 0;
+      this.focusedDetailsId = null;
       this.started = false;
       this.uid = ++uid$4;
     },
@@ -3758,7 +3774,7 @@
       this.onRefresh = (evt, data) => {
         if (!data || !data.tableId || data.tableId === this.tableId) {
           this.clearSelection();
-          this.fetch();
+          this.fetch(true);
         }
       };
       vue$1.events.on(REFRESH_EVENT, this.onRefresh);
@@ -3766,12 +3782,14 @@
     beforeUnmount() {
       var _a;
       this.requestSeq++;
+      this.detailRequests = {};
       (_a = this.resizeObserver) == null ? void 0 : _a.disconnect();
       vue$1.events.off(REFRESH_EVENT, this.onRefresh);
     },
     methods: {
+      // The same list again: the expanded rows stay open
       reload() {
-        return this.fetch();
+        return this.fetch(true);
       },
       retry() {
         return this.fetch();
@@ -3874,7 +3892,10 @@
       format(template, params) {
         return String(template).replace(/\{(\w+)\}/g, (match, key) => params[key] !== void 0 ? params[key] : match);
       },
-      fetch() {
+      // `keepExpanded`: the same list again (a refresh, `reload()`, after an action), so the
+      // expanded rows stay open and their details load again; a new list (filter, sort, page)
+      // collapses them.
+      fetch(keepExpanded = false) {
         const seq = ++this.requestSeq;
         this.loading = true;
         this.error = null;
@@ -3891,11 +3912,18 @@
           if (seq !== this.requestSeq) {
             return;
           }
-          this.rows = response.results || [];
+          const rows2 = response.results || [];
+          const expanded = keepExpanded ? rows2.filter((row) => this.expanded[row.id]) : [];
+          expanded.forEach((row) => this.handOverDetailFocus(row));
+          this.rows = rows2;
           this.total = response.total || 0;
           this.pages = response.pages || 0;
           this.page = response.page || this.page;
-          this.expanded = {};
+          this.expanded = Object.fromEntries(expanded.map((row) => [row.id, true]));
+          this.details = {};
+          this.detailRequests = {};
+          this.focusedDetailsId = null;
+          expanded.filter((row) => this.hasRowDetail(row)).forEach((row) => this.loadDetail(row));
           this.loading = false;
           this.$nextTick(() => this.fold());
         }).catch((response) => {
@@ -3917,7 +3945,7 @@
         const foldable = this.activeColumns.filter((column) => column.type !== "main").sort((a, b) => (b.priority || 1) - (a.priority || 1));
         const width = (columns) => columns.reduce(
           (sum, column) => sum + (COLUMN_WIDTHS[column.type] || 150),
-          SIDE_COLUMN_WIDTH * ((this.hasActionsColumn ? 1 : 0) + (this.showSelect ? 1 : 0) + (columns.length < this.activeColumns.length ? 1 : 0))
+          SIDE_COLUMN_WIDTH * ((this.hasActionsColumn ? 1 : 0) + (this.showSelect ? 1 : 0) + (this.rowDetail || columns.length < this.activeColumns.length ? 1 : 0))
         );
         const folded = [];
         let shown = [...this.activeColumns];
@@ -4042,7 +4070,7 @@
               vue$1.status("success", response.message);
             }
             this.clearSelection();
-            return this.fetch();
+            return this.fetch(true);
           }).catch((response) => {
             vue$1.status("error", this.errorText(response));
             vue$1.log.error(response);
@@ -4073,22 +4101,125 @@
       isExpanded(row) {
         return !!this.expanded[row.id];
       },
+      // Whether the row has something to expand: folded columns, or a detail of its own
+      rowHasDetails(row) {
+        return this.foldedKeys.length > 0 || this.hasRowDetail(row);
+      },
+      // A detail of its own, in a table with row details
+      hasRowDetail(row) {
+        return this.rowDetail && !!row.detailUrl;
+      },
       toggleDetails(row) {
         this.expanded = { ...this.expanded, [row.id]: !this.expanded[row.id] };
+        if (this.expanded[row.id] && this.hasRowDetail(row) && !this.details[row.id]) {
+          this.loadDetail(row);
+        }
+      },
+      // Escape on the chevron of an expanded row collapses it (the focus stays on the chevron);
+      // on a collapsed one the key is left to what is around the table (e.g. a dialog).
+      onDetailsEscape(row, event) {
+        if (!this.isExpanded(row)) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        this.toggleDetails(row);
       },
       detailsId(row) {
         return `${this.tableId}-details-${this.uid}-${row.id}`;
+      },
+      // The id of the row's main cell, naming its detail group
+      rowHeaderId(row) {
+        return `${this.tableId}-row-${this.uid}-${row.id}`;
+      },
+      detailOf(row) {
+        return this.details[row.id] || { loading: true };
+      },
+      // Loads the row's detail (an HTML fragment); kept until the rows load again.
+      loadDetail(row) {
+        const seq = ++this.detailSeq;
+        this.detailRequests[row.id] = seq;
+        this.details = { ...this.details, [row.id]: { loading: true } };
+        return vue$1.client.get(row.detailUrl, { dataType: "html" }).then((response) => {
+          if (this.detailRequests[row.id] !== seq) {
+            return;
+          }
+          this.details = { ...this.details, [row.id]: { html: response && response.html || "" } };
+        }).catch((response) => {
+          if (this.detailRequests[row.id] !== seq) {
+            return;
+          }
+          this.details = { ...this.details, [row.id]: { error: vue$1.i18n.t("base", "The details could not be loaded.") } };
+          vue$1.log.error(response);
+        });
+      },
+      detailsToggle(row) {
+        const id = this.detailsId(row);
+        return [...this.$el.querySelectorAll(".data-table-details-toggle")].find((toggle2) => toggle2.getAttribute("aria-controls") === id) || null;
+      },
+      // "Retry" goes with the error it stood in: the focus moves to the row's chevron.
+      retryDetail(row) {
+        var _a;
+        (_a = this.detailsToggle(row)) == null ? void 0 : _a.focus();
+        return this.loadDetail(row);
+      },
+      onFocusIn(event) {
+        var _a, _b, _c;
+        this.focusedDetailsId = ((_c = (_b = (_a = event.target).closest) == null ? void 0 : _b.call(_a, "tr.data-table-row-details")) == null ? void 0 : _c.id) || null;
+      },
+      // Before an expanded row's details are rendered again (a refresh): the focus inside them
+      // moves to the row's chevron. A focus lost to <body>, or in a dialog, concerns only the
+      // details it was last in: it returns to their chevron, and the dialog gives the focus back
+      // to it when it closes (`humhub.ui.focus.handOver()`). The focus elsewhere is left alone.
+      handOverDetailFocus(row) {
+        const details = document.getElementById(this.detailsId(row));
+        const toggle2 = this.detailsToggle(row);
+        if (!details || !toggle2) {
+          return;
+        }
+        const active = document.activeElement;
+        const lost = !active || active === document.body;
+        const inside = !lost && details.contains(active);
+        const last = this.focusedDetailsId === details.id && (lost || !!active.closest(".modal"));
+        if (!inside && !last) {
+          return;
+        }
+        const ui = window.humhub && window.humhub.modules && window.humhub.modules.ui;
+        const focus = ui && ui.focus;
+        if (focus && typeof focus.handOver === "function") {
+          focus.handOver(details, ":not(*)", toggle2);
+        } else if (lost || inside) {
+          toggle2.focus();
+        }
+      },
+      // A row an action replaced or removed: its detail may show what changed, so it is
+      // dropped, and loaded again when the row is still expanded.
+      resetDetail(id) {
+        const details = { ...this.details };
+        delete details[id];
+        this.details = details;
+        delete this.detailRequests[id];
+        const row = this.rows.find((candidate) => candidate.id === id);
+        if (row && this.hasRowDetail(row) && this.expanded[id]) {
+          this.loadDetail(row);
+        }
       },
       // The record the row links to: its main cell's URL.
       rowUrl(row) {
         const main = this.columns.find((column) => column.type === "main");
         return main && row.cells[main.key] && row.cells[main.key].url || null;
       },
-      // A click on the row opens its record (with Ctrl / Cmd in a new tab); a row without one
-      // toggles its details while columns are folded — but never a click on a link or a
-      // button inside it. A click beside the checkbox, in its cell, selects the row instead.
+      // What a click on the row opens: its record — but nothing in a table with row details,
+      // where the click expands the row and the record opens by its name (the main cell's link).
+      rowClickUrl(row) {
+        return this.rowDetail ? null : this.rowUrl(row);
+      },
+      // A click on the row opens its record (with Ctrl / Cmd in a new tab); a row without one,
+      // and every row of a table with row details, toggles its details (folded columns, or a
+      // detail of its own) — but never a click on a link or a button inside it, nor one that
+      // ends a text selection. A click beside the checkbox, in its cell, selects the row instead.
       onRowClick(row, event) {
-        var _a;
+        var _a, _b;
         if (event.target.closest("a, button, input, select, label")) {
           return;
         }
@@ -4097,12 +4228,12 @@
           (_a = selectCell.querySelector("input")) == null ? void 0 : _a.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: event.shiftKey }));
           return;
         }
-        const url = this.rowUrl(row);
+        const url = this.rowClickUrl(row);
         if (url) {
           this.open(url, event.ctrlKey || event.metaKey);
           return;
         }
-        if (this.hasDetails) {
+        if (this.rowHasDetails(row) && !String(((_b = window.getSelection) == null ? void 0 : _b.call(window)) || "")) {
           this.toggleDetails(row);
         }
       },
@@ -4198,13 +4329,18 @@
           if (response && response.removed) {
             this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
             this.total = Math.max(0, this.total - 1);
+            const expanded = { ...this.expanded };
+            delete expanded[row.id];
+            this.expanded = expanded;
+            this.resetDetail(row.id);
           } else if (response && response.row) {
             const index = this.rows.findIndex((candidate) => candidate.id === row.id);
             if (index !== -1) {
               this.rows.splice(index, 1, response.row);
             }
+            this.resetDetail(row.id);
           } else {
-            this.fetch();
+            this.fetch(true);
           }
           if (response && response.message) {
             vue$1.status("success", response.message);
@@ -4307,45 +4443,59 @@
     key: 1,
     class: "data-table-col-details"
   };
-  const _hoisted_36 = ["aria-expanded", "aria-controls", "aria-label", "onClick"];
+  const _hoisted_36 = ["aria-expanded", "aria-controls", "aria-label", "onClick", "onKeydown"];
   const _hoisted_37 = ["id"];
   const _hoisted_38 = ["colspan"];
-  const _hoisted_39 = {
+  const _hoisted_39 = { key: 0 };
+  const _hoisted_40 = ["aria-labelledby", "aria-label", "aria-busy"];
+  const _hoisted_41 = {
+    key: 0,
+    class: "data-table-row-detail-loading placeholder-glow"
+  };
+  const _hoisted_42 = { class: "visually-hidden" };
+  const _hoisted_43 = {
+    key: 1,
+    class: "data-table-row-detail-error"
+  };
+  const _hoisted_44 = { role: "alert" };
+  const _hoisted_45 = ["onClick"];
+  const _hoisted_46 = ["innerHTML"];
+  const _hoisted_47 = {
     key: 1,
     class: "alert alert-danger data-table-error",
     role: "alert"
   };
-  const _hoisted_40 = {
+  const _hoisted_48 = {
     key: 1,
     class: "card-footer data-table-footer"
   };
-  const _hoisted_41 = {
+  const _hoisted_49 = {
     class: "data-table-count",
     role: "status"
   };
-  const _hoisted_42 = ["aria-label"];
-  const _hoisted_43 = { class: "pagination" };
-  const _hoisted_44 = ["aria-label", "disabled"];
-  const _hoisted_45 = {
+  const _hoisted_50 = ["aria-label"];
+  const _hoisted_51 = { class: "pagination" };
+  const _hoisted_52 = ["aria-label", "disabled"];
+  const _hoisted_53 = {
     key: 0,
     class: "page-link",
     "aria-hidden": "true"
   };
-  const _hoisted_46 = ["aria-current", "aria-label", "onClick"];
-  const _hoisted_47 = ["aria-label", "disabled"];
-  const _hoisted_48 = {
+  const _hoisted_54 = ["aria-current", "aria-label", "onClick"];
+  const _hoisted_55 = ["aria-label", "disabled"];
+  const _hoisted_56 = {
     key: 0,
     class: "data-table-columns-limit"
   };
-  const _hoisted_49 = { class: "list-group data-table-columns-list" };
-  const _hoisted_50 = { class: "data-table-columns-label" };
-  const _hoisted_51 = {
+  const _hoisted_57 = { class: "list-group data-table-columns-list" };
+  const _hoisted_58 = { class: "data-table-columns-label" };
+  const _hoisted_59 = {
     key: 0,
     class: "form-text data-table-columns-folded"
   };
-  const _hoisted_52 = { class: "form-check form-switch" };
-  const _hoisted_53 = ["id", "checked", "disabled", "onChange"];
-  const _hoisted_54 = ["disabled"];
+  const _hoisted_60 = { class: "form-check form-switch" };
+  const _hoisted_61 = ["id", "checked", "disabled", "onChange"];
+  const _hoisted_62 = ["disabled"];
   function _sfc_render$u(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_DropdownMenu = vue.resolveComponent("DropdownMenu");
     const _component_HeaderActions = vue.resolveComponent("HeaderActions");
@@ -4353,11 +4503,13 @@
     const _component_TableCell = vue.resolveComponent("TableCell");
     const _component_FilterSelect = vue.resolveComponent("FilterSelect");
     const _component_UiModal = vue.resolveComponent("UiModal");
+    const _directive_additions = vue.resolveDirective("additions");
     return vue.openBlock(), vue.createElementBlock("section", {
       id: $props.tableId,
       ref: "root",
       class: vue.normalizeClass(["content-card data-table", $props.embedded ? "data-table-embedded" : "card"]),
-      "aria-labelledby": $props.title ? $options.titleId : null
+      "aria-labelledby": $props.title ? $options.titleId : null,
+      onFocusin: _cache[12] || (_cache[12] = (...args) => $options.onFocusIn && $options.onFocusIn(...args))
     }, [
       $props.title || $props.backUrl || $props.headerActions.length || $props.headerMenu.length || $options.hasChooser || $options.hasBulk ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$m, [
         $props.backUrl ? (vue.openBlock(), vue.createElementBlock("a", {
@@ -4366,7 +4518,7 @@
           class: "card-back btn btn-ghost btn-icon-only",
           "aria-label": $props.backLabel || $options.texts.back,
           title: $props.backLabel || $options.texts.back
-        }, [..._cache[12] || (_cache[12] = [
+        }, [..._cache[13] || (_cache[13] = [
           vue.createElementVNode(
             "i",
             {
@@ -4416,7 +4568,7 @@
                   1
                   /* TEXT */
                 ),
-                _cache[14] || (_cache[14] = vue.createElementVNode(
+                _cache[15] || (_cache[15] = vue.createElementVNode(
                   "i",
                   {
                     class: "ti ti-dots-vertical",
@@ -4439,7 +4591,7 @@
               "aria-label": $options.texts.columns,
               title: $options.texts.columns,
               onClick: _cache[0] || (_cache[0] = (...args) => $options.openChooser && $options.openChooser(...args))
-            }, [..._cache[13] || (_cache[13] = [
+            }, [..._cache[14] || (_cache[14] = [
               vue.createElementVNode(
                 "i",
                 {
@@ -4611,7 +4763,7 @@
                               class: vue.normalizeClass(`data-table-col-${column.type}`)
                             },
                             [
-                              column.type === "main" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_22$2, [..._cache[15] || (_cache[15] = [
+                              column.type === "main" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_22$2, [..._cache[16] || (_cache[16] = [
                                 vue.createElementVNode(
                                   "span",
                                   { class: "placeholder data-table-main-image" },
@@ -4714,7 +4866,7 @@
                       },
                       [
                         vue.createElementVNode("tr", {
-                          class: vue.normalizeClass({ "is-expanded": $options.isExpanded(row), "is-busy": $data.busy[row.id], "table-active": $options.isSelected(row), "data-table-row-link": !!$options.rowUrl(row), "data-table-row-toggle": !$options.rowUrl(row) && $options.hasDetails }),
+                          class: vue.normalizeClass({ "is-expanded": $options.isExpanded(row) && $options.rowHasDetails(row), "is-busy": $data.busy[row.id], "table-active": $options.isSelected(row), "data-table-row-link": !!$options.rowClickUrl(row), "data-table-row-toggle": !$options.rowClickUrl(row) && $options.rowHasDetails(row) }),
                           "data-id": row.id,
                           onClick: ($event) => $options.onRowClick(row, $event)
                         }, [
@@ -4732,6 +4884,7 @@
                             null,
                             vue.renderList($options.shownColumns, (column) => {
                               return vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent(column.type === "main" ? "th" : "td"), {
+                                id: column.type === "main" ? $options.rowHeaderId(row) : null,
                                 key: column.key,
                                 scope: column.type === "main" ? "row" : null,
                                 class: vue.normalizeClass([`data-table-col-${column.type}`, { "data-table-col-narrow": column.narrow }])
@@ -4746,19 +4899,21 @@
                                 ]),
                                 _: 2
                                 /* DYNAMIC */
-                              }, 1032, ["scope", "class"]);
+                              }, 1032, ["id", "scope", "class"]);
                             }),
                             128
                             /* KEYED_FRAGMENT */
                           )),
                           $options.hasDetails ? (vue.openBlock(), vue.createElementBlock("td", _hoisted_35, [
-                            vue.createElementVNode("button", {
+                            $options.rowHasDetails(row) ? (vue.openBlock(), vue.createElementBlock("button", {
+                              key: 0,
                               type: "button",
                               class: "btn btn-ghost btn-icon-only btn-sm data-table-details-toggle",
                               "aria-expanded": $options.isExpanded(row) ? "true" : "false",
                               "aria-controls": $options.detailsId(row),
                               "aria-label": $options.rowLabel("Details for {name}", row),
-                              onClick: vue.withModifiers(($event) => $options.toggleDetails(row), ["stop"])
+                              onClick: vue.withModifiers(($event) => $options.toggleDetails(row), ["stop"]),
+                              onKeydown: vue.withKeys(($event) => $options.onDetailsEscape(row, $event), ["esc"])
                             }, [
                               vue.createElementVNode(
                                 "i",
@@ -4770,7 +4925,7 @@
                                 2
                                 /* CLASS */
                               )
-                            ], 8, _hoisted_36)
+                            ], 40, _hoisted_36)) : vue.createCommentVNode("v-if", true)
                           ])) : vue.createCommentVNode("v-if", true),
                           $options.hasActionsColumn ? (vue.openBlock(), vue.createElementBlock("td", {
                             key: 2,
@@ -4788,7 +4943,7 @@
                               "toggle-class": "btn btn-ghost btn-icon-only data-table-actions-toggle",
                               "root-class": "data-table-actions-menu list-unstyled m-0"
                             }, {
-                              toggle: vue.withCtx(() => [..._cache[16] || (_cache[16] = [
+                              toggle: vue.withCtx(() => [..._cache[17] || (_cache[17] = [
                                 vue.createElementVNode(
                                   "i",
                                   {
@@ -4805,13 +4960,13 @@
                             }, 8, ["menu-id", "entries", "context", "toggle-aria-label", "toggle-title"])) : vue.createCommentVNode("v-if", true)
                           ])) : vue.createCommentVNode("v-if", true)
                         ], 10, _hoisted_32),
-                        $options.hasDetails && $options.isExpanded(row) ? (vue.openBlock(), vue.createElementBlock("tr", {
+                        $options.rowHasDetails(row) && $options.isExpanded(row) ? (vue.openBlock(), vue.createElementBlock("tr", {
                           key: 0,
                           id: $options.detailsId(row),
                           class: "data-table-row-details"
                         }, [
                           vue.createElementVNode("td", { colspan: $options.colspan }, [
-                            vue.createElementVNode("dl", null, [
+                            $options.foldedColumns.length ? (vue.openBlock(), vue.createElementBlock("dl", _hoisted_39, [
                               (vue.openBlock(true), vue.createElementBlock(
                                 vue.Fragment,
                                 null,
@@ -4852,7 +5007,65 @@
                                 128
                                 /* KEYED_FRAGMENT */
                               ))
-                            ])
+                            ])) : vue.createCommentVNode("v-if", true),
+                            vue.createCommentVNode(" The row's own detail: the server's HTML, with HumHub's behaviours (`v-additions`) "),
+                            $options.hasRowDetail(row) ? (vue.openBlock(), vue.createElementBlock("div", {
+                              key: 1,
+                              class: "data-table-row-detail",
+                              role: "group",
+                              "aria-labelledby": $options.hasMainColumn ? $options.rowHeaderId(row) : null,
+                              "aria-label": $options.hasMainColumn ? null : $options.rowLabel("Details for {name}", row),
+                              "aria-busy": $options.detailOf(row).loading ? "true" : "false"
+                            }, [
+                              $options.detailOf(row).loading ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_41, [
+                                vue.createElementVNode(
+                                  "span",
+                                  _hoisted_42,
+                                  vue.toDisplayString($options.texts.loading),
+                                  1
+                                  /* TEXT */
+                                ),
+                                _cache[18] || (_cache[18] = vue.createElementVNode(
+                                  "span",
+                                  {
+                                    class: "placeholder col-7",
+                                    "aria-hidden": "true"
+                                  },
+                                  null,
+                                  -1
+                                  /* CACHED */
+                                )),
+                                _cache[19] || (_cache[19] = vue.createElementVNode(
+                                  "span",
+                                  {
+                                    class: "placeholder col-4",
+                                    "aria-hidden": "true"
+                                  },
+                                  null,
+                                  -1
+                                  /* CACHED */
+                                ))
+                              ])) : $options.detailOf(row).error ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_43, [
+                                vue.createElementVNode(
+                                  "span",
+                                  _hoisted_44,
+                                  vue.toDisplayString($options.detailOf(row).error),
+                                  1
+                                  /* TEXT */
+                                ),
+                                vue.createElementVNode("button", {
+                                  type: "button",
+                                  class: "btn btn-link btn-sm",
+                                  onClick: ($event) => $options.retryDetail(row)
+                                }, vue.toDisplayString($options.texts.retry), 9, _hoisted_45)
+                              ])) : vue.withDirectives((vue.openBlock(), vue.createElementBlock("div", {
+                                key: 2,
+                                class: "data-table-row-detail-content",
+                                innerHTML: $options.detailOf(row).html
+                              }, null, 8, _hoisted_46)), [
+                                [_directive_additions, $options.detailOf(row).html]
+                              ])
+                            ], 8, _hoisted_40)) : vue.createCommentVNode("v-if", true)
                           ], 8, _hoisted_38)
                         ], 8, _hoisted_37)) : vue.createCommentVNode("v-if", true)
                       ],
@@ -4869,7 +5082,7 @@
           512
           /* NEED_PATCH */
         ),
-        $data.error && $data.rows.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_39, [
+        $data.error && $data.rows.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_47, [
           vue.createTextVNode(
             vue.toDisplayString($data.error) + " ",
             1
@@ -4888,10 +5101,10 @@
           )
         ])) : vue.createCommentVNode("v-if", true)
       ]),
-      $data.total > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_40, [
+      $data.total > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_48, [
         vue.createElementVNode(
           "span",
-          _hoisted_41,
+          _hoisted_49,
           vue.toDisplayString($options.countText),
           1
           /* TEXT */
@@ -4901,7 +5114,7 @@
           class: "data-table-pager",
           "aria-label": $options.texts.pages
         }, [
-          vue.createElementVNode("ul", _hoisted_43, [
+          vue.createElementVNode("ul", _hoisted_51, [
             vue.createElementVNode(
               "li",
               {
@@ -4914,7 +5127,7 @@
                   "aria-label": $options.texts.previous,
                   disabled: $data.page <= 1,
                   onClick: _cache[6] || (_cache[6] = ($event) => $options.goTo($data.page - 1))
-                }, [..._cache[17] || (_cache[17] = [
+                }, [..._cache[20] || (_cache[20] = [
                   vue.createElementVNode(
                     "i",
                     {
@@ -4925,7 +5138,7 @@
                     -1
                     /* CACHED */
                   )
-                ])], 8, _hoisted_44)
+                ])], 8, _hoisted_52)
               ],
               2
               /* CLASS */
@@ -4941,14 +5154,14 @@
                     class: vue.normalizeClass(["page-item", { active: slot === $data.page, disabled: slot === null }])
                   },
                   [
-                    slot === null ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_45, "…")) : (vue.openBlock(), vue.createElementBlock("button", {
+                    slot === null ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_53, "…")) : (vue.openBlock(), vue.createElementBlock("button", {
                       key: 1,
                       type: "button",
                       class: "page-link",
                       "aria-current": slot === $data.page ? "page" : null,
                       "aria-label": $options.pageLabel(slot),
                       onClick: ($event) => $options.goTo(slot)
-                    }, vue.toDisplayString(slot), 9, _hoisted_46))
+                    }, vue.toDisplayString(slot), 9, _hoisted_54))
                   ],
                   2
                   /* CLASS */
@@ -4969,7 +5182,7 @@
                   "aria-label": $options.texts.next,
                   disabled: $data.page >= $data.pages,
                   onClick: _cache[7] || (_cache[7] = ($event) => $options.goTo($data.page + 1))
-                }, [..._cache[18] || (_cache[18] = [
+                }, [..._cache[21] || (_cache[21] = [
                   vue.createElementVNode(
                     "i",
                     {
@@ -4980,13 +5193,13 @@
                     -1
                     /* CACHED */
                   )
-                ])], 8, _hoisted_47)
+                ])], 8, _hoisted_55)
               ],
               2
               /* CLASS */
             )
           ])
-        ], 8, _hoisted_42)) : vue.createCommentVNode("v-if", true),
+        ], 8, _hoisted_50)) : vue.createCommentVNode("v-if", true),
         $data.total > $data.pageSizes[0] ? (vue.openBlock(), vue.createBlock(_component_FilterSelect, {
           key: 1,
           class: "data-table-page-size",
@@ -5012,7 +5225,7 @@
             class: "btn btn-light data-table-columns-reset",
             disabled: !$options.draftDiffersFromDefault,
             onClick: _cache[9] || (_cache[9] = (...args) => $options.resetDraft && $options.resetDraft(...args))
-          }, vue.toDisplayString($options.texts.reset), 9, _hoisted_54),
+          }, vue.toDisplayString($options.texts.reset), 9, _hoisted_62),
           vue.createElementVNode(
             "button",
             {
@@ -5028,12 +5241,12 @@
         default: vue.withCtx(() => [
           $props.maxColumns ? (vue.openBlock(), vue.createElementBlock(
             "p",
-            _hoisted_48,
+            _hoisted_56,
             vue.toDisplayString($options.limitText),
             1
             /* TEXT */
           )) : vue.createCommentVNode("v-if", true),
-          vue.createElementVNode("div", _hoisted_49, [
+          vue.createElementVNode("div", _hoisted_57, [
             (vue.openBlock(true), vue.createElementBlock(
               vue.Fragment,
               null,
@@ -5045,7 +5258,7 @@
                     class: vue.normalizeClass(["list-group-item data-table-columns-option", { disabled: $options.isLocked(column.key) }])
                   },
                   [
-                    vue.createElementVNode("span", _hoisted_50, [
+                    vue.createElementVNode("span", _hoisted_58, [
                       vue.createTextVNode(
                         vue.toDisplayString(column.label) + " ",
                         1
@@ -5053,13 +5266,13 @@
                       ),
                       $data.draftKeys.includes(column.key) && $data.foldedKeys.includes(column.key) ? (vue.openBlock(), vue.createElementBlock(
                         "span",
-                        _hoisted_51,
+                        _hoisted_59,
                         vue.toDisplayString($options.texts.hiddenAtWidth),
                         1
                         /* TEXT */
                       )) : vue.createCommentVNode("v-if", true)
                     ]),
-                    vue.createElementVNode("span", _hoisted_52, [
+                    vue.createElementVNode("span", _hoisted_60, [
                       vue.createElementVNode("input", {
                         id: `${$props.tableId}-column-${column.key}`,
                         class: "form-check-input",
@@ -5068,7 +5281,7 @@
                         checked: $data.draftKeys.includes(column.key),
                         disabled: $options.isLocked(column.key),
                         onChange: ($event) => $options.toggleDraft(column.key, $event.target.checked)
-                      }, null, 40, _hoisted_53)
+                      }, null, 40, _hoisted_61)
                     ])
                   ],
                   2
@@ -5083,7 +5296,7 @@
         _: 1
         /* STABLE */
       }, 8, ["show", "title"])) : vue.createCommentVNode("v-if", true)
-    ], 10, _hoisted_1$q);
+    ], 42, _hoisted_1$q);
   }
   const C4 = /* @__PURE__ */ _export_sfc(_sfc_main$u, [["render", _sfc_render$u]]);
   const carriesFiles = (event) => {

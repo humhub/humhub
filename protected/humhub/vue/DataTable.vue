@@ -1,5 +1,5 @@
 <template>
-    <section :id="tableId" ref="root" class="content-card data-table" :class="embedded ? 'data-table-embedded' : 'card'" :aria-labelledby="title ? titleId : null">
+    <section :id="tableId" ref="root" class="content-card data-table" :class="embedded ? 'data-table-embedded' : 'card'" :aria-labelledby="title ? titleId : null" @focusin="onFocusIn">
         <div v-if="title || backUrl || headerActions.length || headerMenu.length || hasChooser || hasBulk" class="card-header">
             <a
                 v-if="backUrl"
@@ -136,7 +136,7 @@
                     <tbody v-else>
                         <template v-for="(row, index) in rows" :key="row.id">
                             <tr
-                                :class="{ 'is-expanded': isExpanded(row), 'is-busy': busy[row.id], 'table-active': isSelected(row), 'data-table-row-link': !!rowUrl(row), 'data-table-row-toggle': !rowUrl(row) && hasDetails }"
+                                :class="{ 'is-expanded': isExpanded(row) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row), 'data-table-row-link': !!rowClickUrl(row), 'data-table-row-toggle': !rowClickUrl(row) && rowHasDetails(row) }"
                                 :data-id="row.id"
                                 @click="onRowClick(row, $event)"
                             >
@@ -152,6 +152,7 @@
                                 <component
                                     :is="column.type === 'main' ? 'th' : 'td'"
                                     v-for="column in shownColumns"
+                                    :id="column.type === 'main' ? rowHeaderId(row) : null"
                                     :key="column.key"
                                     :scope="column.type === 'main' ? 'row' : null"
                                     :class="[`data-table-col-${column.type}`, { 'data-table-col-narrow': column.narrow }]"
@@ -165,12 +166,14 @@
                                 </component>
                                 <td v-if="hasDetails" class="data-table-col-details">
                                     <button
+                                        v-if="rowHasDetails(row)"
                                         type="button"
                                         class="btn btn-ghost btn-icon-only btn-sm data-table-details-toggle"
                                         :aria-expanded="isExpanded(row) ? 'true' : 'false'"
                                         :aria-controls="detailsId(row)"
                                         :aria-label="rowLabel('Details for {name}', row)"
                                         @click.stop="toggleDetails(row)"
+                                        @keydown.esc="onDetailsEscape(row, $event)"
                                     ><i class="ti" :class="isExpanded(row) ? 'ti-chevron-up' : 'ti-chevron-down'" aria-hidden="true"></i></button>
                                 </td>
                                 <td v-if="hasActionsColumn" class="data-table-col-actions" @click.stop>
@@ -188,9 +191,9 @@
                                     </DropdownMenu>
                                 </td>
                             </tr>
-                            <tr v-if="hasDetails && isExpanded(row)" :id="detailsId(row)" class="data-table-row-details">
+                            <tr v-if="rowHasDetails(row) && isExpanded(row)" :id="detailsId(row)" class="data-table-row-details">
                                 <td :colspan="colspan">
-                                    <dl>
+                                    <dl v-if="foldedColumns.length">
                                         <template v-for="column in foldedColumns" :key="column.key">
                                             <template v-if="row.cells[column.key] !== undefined">
                                                 <dt>{{ column.label }}</dt>
@@ -198,6 +201,26 @@
                                             </template>
                                         </template>
                                     </dl>
+                                    <!-- The row's own detail: the server's HTML, with HumHub's behaviours (`v-additions`) -->
+                                    <div
+                                        v-if="hasRowDetail(row)"
+                                        class="data-table-row-detail"
+                                        role="group"
+                                        :aria-labelledby="hasMainColumn ? rowHeaderId(row) : null"
+                                        :aria-label="hasMainColumn ? null : rowLabel('Details for {name}', row)"
+                                        :aria-busy="detailOf(row).loading ? 'true' : 'false'"
+                                    >
+                                        <div v-if="detailOf(row).loading" class="data-table-row-detail-loading placeholder-glow">
+                                            <span class="visually-hidden">{{ texts.loading }}</span>
+                                            <span class="placeholder col-7" aria-hidden="true"></span>
+                                            <span class="placeholder col-4" aria-hidden="true"></span>
+                                        </div>
+                                        <div v-else-if="detailOf(row).error" class="data-table-row-detail-error">
+                                            <span role="alert">{{ detailOf(row).error }}</span>
+                                            <button type="button" class="btn btn-link btn-sm" @click="retryDetail(row)">{{ texts.retry }}</button>
+                                        </div>
+                                        <div v-else v-additions="detailOf(row).html" class="data-table-row-detail-content" v-html="detailOf(row).html"></div>
+                                    </div>
                                 </td>
                             </tr>
                         </template>
@@ -310,7 +333,7 @@ let uid = 0;
  * card with optional header actions, the `FilterBar` of the list's filters, a Bootstrap `.table`
  * of typed columns and the footer with the count, the rows per page and the pager. Rows load
  * page by page from an endpoint answering the offset-page envelope (`{results, total, page,
- * pageSize, pages}`) with rows `{id, cells: {<column>: cell}, actions: [{id, url}]}` — the server
+ * pageSize, pages}`) with rows `{id, cells: {<column>: cell}, actions: [{id, url}], detailUrl?}` — the server
  * side is a `humhub\components\table\DataTable` (`definitions()` gives the `columns`, `actions`
  * and `filters` props, `row()` the rows).
  *
@@ -321,8 +344,21 @@ let uid = 0;
  * - Folding: when the table gets too narrow (its own width, not the viewport's), columns fold
  *   into the row details, the highest `priority` number first; every row then gets a chevron
  *   toggling them. The main column never folds.
+ * - Row detail: in a table with row details (`rowDetail`, from the definitions of a table class
+ *   overriding `DataTable::rowDetailUrl()`), the chevron column is there at every width, on every
+ *   page; a row with a `detailUrl` has the chevron. Expanded, it shows the folded columns (if any), then the HTML fragment the URL
+ *   answers: loaded when the row is first expanded and kept until the rows load again or a row
+ *   action replaces the row. Loading the same list again (`humhub:data-table:refresh`,
+ *   `reload()`, after a bulk action or a row action answering no row) keeps the expanded rows
+ *   open and loads their details again, the focus inside one moving to its chevron; a filter,
+ *   sort or page change collapses them; a placeholder (`aria-busy`) meanwhile, a message with "Retry" when
+ *   it failed. The fragment is inserted as the server sent it and gets HumHub's behaviours
+ *   (`data-action-*`, widgets, tooltips) through the UI additions; its scripts do not run. It is
+ *   a group named by the row's main cell. Escape on the chevron collapses the row.
  * - Row click: opens the record (the main cell's `url`; with Ctrl / Cmd in a new tab); a row
- *   without one toggles its details while columns are folded.
+ *   without one toggles its details. In a table with row details the click toggles the row's
+ *   details instead, and the record opens by its name, the link in the main cell.
+ * - An expanded row (`tr.is-expanded`) keeps the hover look and forms one block with its details.
  * - Row actions (`{id, label, kind, icon?, confirm?, destructive?}`, once per table; each row
  *   names those it offers): a ⋮ menu (`<tableId>.row`, also with the entries modules register
  *   for it) with the destructive ones last in red (`.dropdown-item-danger`). `link` opens the URL, `modal` loads it into the global modal, `post` submits a
@@ -357,7 +393,7 @@ let uid = 0;
  * `headerActions` / `headerMenu` (the card's header actions and ⋮ menu, see `HeaderActions`),
  * `labels` (`{one, other, range}`: the count texts with `{count}`, `{from}`, `{to}`, `{total}`),
  * `syncUrl` (the filter values in the page URL, default on), `columnChoice`, `columnsUrl`,
- * `maxColumns` (the columns chooser).
+ * `maxColumns` (the columns chooser), `rowDetail` (the table has row details).
  *
  * @since 1.20
  */
@@ -399,6 +435,11 @@ export default {
          */
         backUrl: { type: String, default: '' },
         backLabel: { type: String, default: '' },
+        /**
+         * The table's rows can have a detail (`detailUrl`): the chevron column is there at every
+         * width and on every page, also for a page whose rows have none.
+         */
+        rowDetail: { type: Boolean, default: false },
     },
     data() {
         return {
@@ -413,6 +454,8 @@ export default {
             loading: true,
             error: null,
             expanded: {},
+            // The row details by row id: `{loading}`, `{html}` or `{error}`
+            details: {},
             busy: {},
             foldedKeys: [],
             // The table's width, measured with the folding, for the main column's width
@@ -436,6 +479,7 @@ export default {
             return {
                 actions: i18n.t('base', 'Actions'),
                 details: i18n.t('base', 'Details'),
+                loading: i18n.t('base', 'Loading...'),
                 retry: i18n.t('base', 'Retry'),
                 empty: i18n.t('base', 'No results found!'),
                 clearFilters: i18n.t('base', 'Clear filters'),
@@ -591,8 +635,13 @@ export default {
         foldedColumns() {
             return this.activeColumns.filter((column) => this.foldedKeys.includes(column.key));
         },
+        // The chevron column: with folded columns, or in a table with row details (at every
+        // width, whatever the rows of the page)
         hasDetails() {
-            return this.foldedKeys.length > 0;
+            return this.foldedKeys.length > 0 || this.rowDetail;
+        },
+        hasMainColumn() {
+            return this.columns.some((column) => column.type === 'main');
         },
         colspan() {
             return this.shownColumns.length + (this.showSelect ? 1 : 0) + (this.hasDetails ? 1 : 0) + (this.hasActionsColumn ? 1 : 0);
@@ -632,6 +681,11 @@ export default {
     },
     created() {
         this.requestSeq = 0;
+        // The latest detail request per row id: an answer to an older one is dropped
+        this.detailRequests = {};
+        this.detailSeq = 0;
+        // The details row the focus was last in, while it has not moved on inside the table
+        this.focusedDetailsId = null;
         this.started = false;
         this.uid = ++uid;
     },
@@ -645,19 +699,22 @@ export default {
         this.onRefresh = (evt, data) => {
             if (!data || !data.tableId || data.tableId === this.tableId) {
                 this.clearSelection();
-                this.fetch();
+                // E.g. after a dialog opened from a row detail: the expanded rows stay open
+                this.fetch(true);
             }
         };
         events.on(REFRESH_EVENT, this.onRefresh);
     },
     beforeUnmount() {
         this.requestSeq++;
+        this.detailRequests = {};
         this.resizeObserver?.disconnect();
         events.off(REFRESH_EVENT, this.onRefresh);
     },
     methods: {
+        // The same list again: the expanded rows stay open
         reload() {
-            return this.fetch();
+            return this.fetch(true);
         },
         retry() {
             return this.fetch();
@@ -758,7 +815,10 @@ export default {
         format(template, params) {
             return String(template).replace(/\{(\w+)\}/g, (match, key) => (params[key] !== undefined ? params[key] : match));
         },
-        fetch() {
+        // `keepExpanded`: the same list again (a refresh, `reload()`, after an action), so the
+        // expanded rows stay open and their details load again; a new list (filter, sort, page)
+        // collapses them.
+        fetch(keepExpanded = false) {
             const seq = ++this.requestSeq;
             this.loading = true;
             this.error = null;
@@ -777,11 +837,19 @@ export default {
                 if (seq !== this.requestSeq) {
                     return;
                 }
-                this.rows = response.results || [];
+                const rows = response.results || [];
+                const expanded = keepExpanded ? rows.filter((row) => this.expanded[row.id]) : [];
+                // The details are rendered again: the focus inside one goes to its row's chevron
+                expanded.forEach((row) => this.handOverDetailFocus(row));
+                this.rows = rows;
                 this.total = response.total || 0;
                 this.pages = response.pages || 0;
                 this.page = response.page || this.page;
-                this.expanded = {};
+                this.expanded = Object.fromEntries(expanded.map((row) => [row.id, true]));
+                this.details = {};
+                this.detailRequests = {};
+                this.focusedDetailsId = null;
+                expanded.filter((row) => this.hasRowDetail(row)).forEach((row) => this.loadDetail(row));
                 this.loading = false;
                 this.$nextTick(() => this.fold());
             }).catch((response) => {
@@ -805,10 +873,11 @@ export default {
             const foldable = this.activeColumns
                 .filter((column) => column.type !== 'main')
                 .sort((a, b) => (b.priority || 1) - (a.priority || 1));
-            // The columns, the actions column, and the chevron column once one has folded.
+            // The columns, the actions column, and the chevron column once one has folded (always
+            // in a table with row details).
             const width = (columns) => columns.reduce(
                 (sum, column) => sum + (COLUMN_WIDTHS[column.type] || 150),
-                SIDE_COLUMN_WIDTH * ((this.hasActionsColumn ? 1 : 0) + (this.showSelect ? 1 : 0) + (columns.length < this.activeColumns.length ? 1 : 0)),
+                SIDE_COLUMN_WIDTH * ((this.hasActionsColumn ? 1 : 0) + (this.showSelect ? 1 : 0) + (this.rowDetail || columns.length < this.activeColumns.length ? 1 : 0)),
             );
 
             const folded = [];
@@ -952,7 +1021,7 @@ export default {
                         status('success', response.message);
                     }
                     this.clearSelection();
-                    return this.fetch();
+                    return this.fetch(true);
                 }).catch((response) => {
                     status('error', this.errorText(response));
                     log.error(response);
@@ -984,20 +1053,124 @@ export default {
         isExpanded(row) {
             return !!this.expanded[row.id];
         },
+        // Whether the row has something to expand: folded columns, or a detail of its own
+        rowHasDetails(row) {
+            return this.foldedKeys.length > 0 || this.hasRowDetail(row);
+        },
+        // A detail of its own, in a table with row details
+        hasRowDetail(row) {
+            return this.rowDetail && !!row.detailUrl;
+        },
         toggleDetails(row) {
             this.expanded = { ...this.expanded, [row.id]: !this.expanded[row.id] };
+            if (this.expanded[row.id] && this.hasRowDetail(row) && !this.details[row.id]) {
+                this.loadDetail(row);
+            }
+        },
+        // Escape on the chevron of an expanded row collapses it (the focus stays on the chevron);
+        // on a collapsed one the key is left to what is around the table (e.g. a dialog).
+        onDetailsEscape(row, event) {
+            if (!this.isExpanded(row)) {
+                return;
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            this.toggleDetails(row);
         },
         detailsId(row) {
             return `${this.tableId}-details-${this.uid}-${row.id}`;
+        },
+        // The id of the row's main cell, naming its detail group
+        rowHeaderId(row) {
+            return `${this.tableId}-row-${this.uid}-${row.id}`;
+        },
+        detailOf(row) {
+            return this.details[row.id] || { loading: true };
+        },
+        // Loads the row's detail (an HTML fragment); kept until the rows load again.
+        loadDetail(row) {
+            const seq = ++this.detailSeq;
+            this.detailRequests[row.id] = seq;
+            this.details = { ...this.details, [row.id]: { loading: true } };
+
+            return client.get(row.detailUrl, { dataType: 'html' }).then((response) => {
+                if (this.detailRequests[row.id] !== seq) {
+                    return;
+                }
+                this.details = { ...this.details, [row.id]: { html: (response && response.html) || '' } };
+            }).catch((response) => {
+                if (this.detailRequests[row.id] !== seq) {
+                    return;
+                }
+                this.details = { ...this.details, [row.id]: { error: i18n.t('base', 'The details could not be loaded.') } };
+                log.error(response);
+            });
+        },
+        detailsToggle(row) {
+            const id = this.detailsId(row);
+            return [...this.$el.querySelectorAll('.data-table-details-toggle')]
+                .find((toggle) => toggle.getAttribute('aria-controls') === id) || null;
+        },
+        // "Retry" goes with the error it stood in: the focus moves to the row's chevron.
+        retryDetail(row) {
+            this.detailsToggle(row)?.focus();
+            return this.loadDetail(row);
+        },
+        onFocusIn(event) {
+            this.focusedDetailsId = event.target.closest?.('tr.data-table-row-details')?.id || null;
+        },
+        // Before an expanded row's details are rendered again (a refresh): the focus inside them
+        // moves to the row's chevron. A focus lost to <body>, or in a dialog, concerns only the
+        // details it was last in: it returns to their chevron, and the dialog gives the focus back
+        // to it when it closes (`humhub.ui.focus.handOver()`). The focus elsewhere is left alone.
+        handOverDetailFocus(row) {
+            const details = document.getElementById(this.detailsId(row));
+            const toggle = this.detailsToggle(row);
+            if (!details || !toggle) {
+                return;
+            }
+            const active = document.activeElement;
+            const lost = !active || active === document.body;
+            const inside = !lost && details.contains(active);
+            const last = this.focusedDetailsId === details.id && (lost || !!active.closest('.modal'));
+            if (!inside && !last) {
+                return;
+            }
+            const ui = window.humhub && window.humhub.modules && window.humhub.modules.ui;
+            const focus = ui && ui.focus;
+            if (focus && typeof focus.handOver === 'function') {
+                // No sibling takes the focus (`:not(*)`): the chevron does
+                focus.handOver(details, ':not(*)', toggle);
+            } else if (lost || inside) {
+                toggle.focus();
+            }
+        },
+        // A row an action replaced or removed: its detail may show what changed, so it is
+        // dropped, and loaded again when the row is still expanded.
+        resetDetail(id) {
+            const details = { ...this.details };
+            delete details[id];
+            this.details = details;
+            delete this.detailRequests[id];
+            const row = this.rows.find((candidate) => candidate.id === id);
+            if (row && this.hasRowDetail(row) && this.expanded[id]) {
+                this.loadDetail(row);
+            }
         },
         // The record the row links to: its main cell's URL.
         rowUrl(row) {
             const main = this.columns.find((column) => column.type === 'main');
             return (main && row.cells[main.key] && row.cells[main.key].url) || null;
         },
-        // A click on the row opens its record (with Ctrl / Cmd in a new tab); a row without one
-        // toggles its details while columns are folded — but never a click on a link or a
-        // button inside it. A click beside the checkbox, in its cell, selects the row instead.
+        // What a click on the row opens: its record — but nothing in a table with row details,
+        // where the click expands the row and the record opens by its name (the main cell's link).
+        rowClickUrl(row) {
+            return this.rowDetail ? null : this.rowUrl(row);
+        },
+        // A click on the row opens its record (with Ctrl / Cmd in a new tab); a row without one,
+        // and every row of a table with row details, toggles its details (folded columns, or a
+        // detail of its own) — but never a click on a link or a button inside it, nor one that
+        // ends a text selection. A click beside the checkbox, in its cell, selects the row instead.
         onRowClick(row, event) {
             if (event.target.closest('a, button, input, select, label')) {
                 return;
@@ -1007,12 +1180,12 @@ export default {
                 selectCell.querySelector('input')?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: event.shiftKey }));
                 return;
             }
-            const url = this.rowUrl(row);
+            const url = this.rowClickUrl(row);
             if (url) {
                 this.open(url, event.ctrlKey || event.metaKey);
                 return;
             }
-            if (this.hasDetails) {
+            if (this.rowHasDetails(row) && !String(window.getSelection?.() || '')) {
                 this.toggleDetails(row);
             }
         },
@@ -1114,14 +1287,19 @@ export default {
                 if (response && response.removed) {
                     this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
                     this.total = Math.max(0, this.total - 1);
+                    const expanded = { ...this.expanded };
+                    delete expanded[row.id];
+                    this.expanded = expanded;
+                    this.resetDetail(row.id);
                 } else if (response && response.row) {
                     const index = this.rows.findIndex((candidate) => candidate.id === row.id);
                     if (index !== -1) {
                         this.rows.splice(index, 1, response.row);
                     }
+                    this.resetDetail(row.id);
                 } else {
                     // An answer without the new row (e.g. another API's own shape): reload the page
-                    this.fetch();
+                    this.fetch(true);
                 }
                 if (response && response.message) {
                     status('success', response.message);

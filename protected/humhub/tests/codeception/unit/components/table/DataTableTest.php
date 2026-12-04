@@ -16,6 +16,7 @@ use humhub\modules\admin\components\UserTable;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use yii\base\Event;
+use yii\helpers\Url;
 
 /**
  * The server side of a data table (`humhub\components\table\DataTable`), on the administration's
@@ -105,5 +106,29 @@ class DataTableTest extends HumHubDbTestCase
         $row = (new UserTable())->row(User::findOne(1));
 
         $this->assertSame(['profile'], array_column($row['actions'], 'id'));
+    }
+
+    public function testARowHasADetailUrlOnlyWhenTheTableGivesOne()
+    {
+        $this->becomeUser('Admin');
+
+        $this->assertArrayNotHasKey('detailUrl', (new UserTable())->row(User::findOne(3)));
+
+        // A table with a detail for some of its rows
+        $table = new class extends UserTable {
+            protected function rowDetailUrl($model): array|string|null
+            {
+                return $model->id === 3 ? ['/admin/user/detail', 'id' => $model->id] : null;
+            }
+        };
+
+        $row = $table->row(User::findOne(3));
+        $this->assertSame(Url::to(['/admin/user/detail', 'id' => 3]), $row['detailUrl']);
+        $this->assertSame(['id', 'cells', 'actions', 'detailUrl'], array_keys($row));
+        $this->assertSame(['id', 'cells', 'actions'], array_keys($table->row(User::findOne(2))));
+
+        // The table says so in its definitions, whatever its rows
+        $this->assertTrue($table->definitions(ListContext::forCurrentUser())['rowDetail']);
+        $this->assertSame(['columns', 'actions', 'filters'], array_keys((new UserTable())->definitions(ListContext::forCurrentUser())));
     }
 }

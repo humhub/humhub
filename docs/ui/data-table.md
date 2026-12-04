@@ -147,6 +147,45 @@ inline editing. See Open questions.
   empty table shows no count.
 - A page change fades the rows (about 140ms) and scrolls the table's top into view.
 
+### Row detail
+
+A table shows a few columns. What a record has beyond them — an order's items, totals, payment,
+shipping and notes — is its **row detail**: the row expands in place and shows it, without
+opening the record.
+
+- A table with row details has the chevron column at **every width** and on every page, the
+  empty one and the loading skeleton included: the columns do not move from page to page. A row
+  with a detail has the chevron in it; a row without one has none (unless columns are folded).
+- The detail is loaded when the row is first expanded and kept: collapsing and expanding again
+  asks nothing.
+- **Another list collapses the rows:** a filter, sort, page or page size change.
+- **The same list again keeps them open** and loads their details again, so the user stays
+  where they were working: a refresh (`humhub:data-table:refresh`, e.g. after a dialog opened
+  from a detail saved something), `reload()`, a bulk action, a row action. Only a row that is
+  no longer in the list closes. This holds for the folded columns of every table too.
+- While it loads, the row shows placeholder lines; when it failed, a message with "Retry".
+- With folded columns, their label / value pairs come first, the detail below.
+- Several rows can be open at once.
+- **A click on a row expands it** (and collapses it again) in a table with row details. The
+  record opens by its name, the link in the main cell. A click on a link, a button, a field,
+  the ⋮ menu, beside the checkbox (which selects) or inside the detail does not toggle, nor
+  does a click that ends a text selection. The chevron stays the keyboard control: the row
+  itself is no control.
+- **An expanded row and its details are one block:** the row keeps the look of a hovered row
+  (the light accent fill and the accent outline), its bottom corners and the details' top
+  corners are square, and the outline goes on around the details, with nothing between them.
+  The details keep their own, neutral background (`$data-table-details-bg`): the row is the
+  block's coloured head, and what a module renders below sits on the surface it was made for.
+  The same holds for a row expanded for its folded columns. A selected row keeps its
+  selection fill while expanded.
+- Content wider than the row scrolls sideways inside the detail. A Bootstrap `.row` inside a
+  detail therefore uses a horizontal gutter no wider than the detail's padding (`gx-2` or
+  smaller): with a wider one its negative margins stick out and a horizontal scrollbar appears.
+  Do not wrap it in `overflow-hidden`: that clips the focus rings of the controls at the
+  detail's edge.
+- Use it for what reads as part of the record. A form, or content needing the page's width,
+  belongs on the record's page or in a dialog.
+
 ### Empty, loading and error states
 
 - **Loading:** skeleton rows (image square and text lines with a shimmer) are rendered on the
@@ -175,7 +214,9 @@ Reduced motion turns all of this into instant changes.
   clearly enough room, so columns don't flicker at the threshold.
 - **Expandable rows.** As soon as a column has folded away, every row gets a chevron that
   toggles its details (a row that opens no record toggles them with a click anywhere). An expanded row shows the hidden columns as **label / value
-  pairs**, rendered the same way as in the table (chips stay chips, links stay links).
+  pairs**, rendered the same way as in the table (chips stay chips, links stay links). A
+  [row detail](#row-detail) follows them: a block over the whole row whose text wraps, so it
+  reflows at 320px like the rest.
 - **Nothing scrolls sideways.**
 - **Filter bar:** folds behind the filter button ([Filter Bar](filter-bar.md)).
 - **Footer:** count and rows per page share the first line, and the pager moves to its own line
@@ -191,7 +232,25 @@ Reduced motion turns all of this into instant changes.
 - Visually hidden headers for the checkbox ("Select all on this page"), chevron ("Details") and
   actions ("Actions") columns.
 - Chevron: `aria-expanded` and `aria-controls`, labelled "Details for Emma Williams". Collapsed
-  details are removed from the tab order.
+  details are removed from the tab order. It is the accessible cue of the expanded state, and
+  the control for the keyboard: the look of an expanded row (fill, outline, the chevron
+  pointing up) only repeats it, and the click on the row is a shortcut for the pointer (no
+  `tabindex`, no role on the `<tr>`).
+- In a table with row details the record is opened by its name: a link in the main cell, in
+  the Tab order before the chevron.
+- Row detail: a `group` named by the row's main cell (`aria-labelledby`; in a table without a
+  main column by `aria-label`, "Details for …"), right after its row
+  in the reading and Tab order. Not a `region`: several open rows would fill the page's
+  landmarks. Expanding leaves the focus on the chevron; Escape on the chevron
+  collapses the row. `aria-busy` while the detail loads (with a visually hidden "Loading..."); a
+  failed load is an `alert` with "Retry", which moves the focus back to the chevron. When a
+  refresh renders an open detail again, the focus inside it moves to the row's chevron, and a
+  dialog opened from it gives the focus back to that chevron when it closes
+  (`humhub.ui.focus.handOver()`); the focus anywhere else is left alone, as is a dialog opened
+  from elsewhere. The module
+  that renders the detail is responsible for what is inside: headings below the page's levels
+  (`h4` and deeper, or none), named controls, no fixed widths. Content wider than the row
+  scrolls sideways inside the detail instead of being cut off.
 - Row controls include the record's name: "Select Emma Williams", "More actions for Emma
   Williams", "Disable Emma Williams".
 - Pager: `<nav aria-label="Users pages">`, "Previous page", "Next page", "Page 2" with
@@ -240,8 +299,10 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 | `.data-table-main`, `-main-image`, `-main-icon`, `-main-initials`, `-main-text`, `-main-name`, `-main-subtitle` | The main cell (the row's header, `th scope="row"`); without an image, an icon (a Tabler name, e.g. an app's) or the initials |
 | `.data-table-sort` (`.active`) | A sortable column's header button; `aria-sort` on the `<th>` |
 | `.data-table-chips` | The badges of a chip cell (a plain `.badge`, a tone as `.badge-<tone>`); with a column filter each is a `<button>` |
-| `.data-table-row-link`, `.data-table-row-toggle` | A row opening its record on click; a row without one toggling its details (with folded columns) |
-| `.data-table-details-toggle`, `.data-table-row-details` | With folded columns: the chevron and the details row (a `<dl>`) |
+| `.data-table-row-link`, `.data-table-row-toggle` | A row opening its record on click; a row toggling its details on click (a row without a record with folded columns; every row with details in a table with row details) |
+| `tr.is-expanded` | An expanded row: the hover look, one block with its `.data-table-row-details` |
+| `.data-table-details-toggle`, `.data-table-row-details` | With folded columns or a row detail: the chevron and the details row (a `<dl>` of the folded columns) |
+| `.data-table-row-detail`, `-row-detail-loading`, `-row-detail-error`, `-row-detail-content` | A row's own detail in the details row (`role="group"`): its placeholder, its error with "Retry", the server's HTML |
 | `.data-table-skeleton`, `.data-table-message`, `.data-table-error` | Skeleton rows (`.placeholder-glow`), the empty or error row, a failed later page (`.alert`) |
 | `.data-table-footer`, `-count`, `-page-size`, `-pager` | The footer; the pager is Bootstrap's `.pagination` |
 | `tr.is-busy` | A row whose action is running |
@@ -250,7 +311,7 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 
 - **File:** `_data-table.scss`, behind `$prev-data-table`.
 - **Sass variables:** `$data-table-gap`, `$data-table-main-image-size`, `$data-table-main-initials-bg|color|font-size`, `$data-table-main-icon-bg|color|font-size`,
-  `$data-table-hover-bg`; the column headers are every table's (Meta's size at 600, [Typography](typography.md#special-cases-of-components)); the rest is Bootstrap's `.table`,
+  `$data-table-hover-bg`, `$data-table-details-bg`, `$data-table-detail-gap`; the column headers are every table's (Meta's size at 600, [Typography](typography.md#special-cases-of-components)); the rest is Bootstrap's `.table`,
   `.pagination` and `.form-select`.
 
 ## Implementation in core
@@ -272,8 +333,45 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
   columns (`ColumnDefinition`: `key`, `type`, `label`, `priority`, `sort`, `filter`, and `value`
   for a column a module adds), its row actions (`RowAction`: `id`, `label`, `kind`, `url` per
   row, `icon`, `confirm`, `destructive`, `visible` per row) and `row($model)`:
-  `{id, cells: {<column>: cell}, actions: [{id, url}]}`. `definitions()` gives the component's
+  `{id, cells: {<column>: cell}, actions: [{id, url}]}`, with `detailUrl` for a record with a
+  row detail. `definitions()` gives the component's
   `columns`, `actions` and `filters`. Modules change columns and actions on `EVENT_INIT`.
+- **Row detail:** a table overrides `rowDetailUrl($model)` (a route or a local URL, `null` for a
+  row without a detail). Its `definitions()` then carry `rowDetail: true` (the component's
+  `rowDetail` prop: the chevron column belongs to the table, whatever the rows of a page), each
+  such row carries `detailUrl`, and the component loads it when the row is first expanded:
+
+  ```php
+  class OrderTable extends DataTable
+  {
+      protected function rowDetailUrl($model): array|string|null
+      {
+          return $model->canView() ? ['/shop/order/detail', 'id' => $model->id] : null;
+      }
+  }
+
+  // The route: a view fragment without layout, and its own permission check
+  public function actionDetail(int $id)
+  {
+      $order = $this->findOrder($id); // 404 / 403 as the record's page
+
+      return $this->renderPartial('_detail', ['order' => $order]);
+  }
+  ```
+
+  The component requests it with `GET` (`dataType: 'html'`), inserts the answer as it is and
+  applies the UI additions to it (`v-additions`, as for every server-rendered fragment), so
+  `data-action-*`, `data-ui-widget`, modal links and tooltips work inside. Its `<script>` tags
+  do not run and assets a view registers are not loaded: behaviour belongs to modules and
+  widgets the page already loads. A detail fragment must not contain Vue islands
+  (`VueWidget`s): the additions are not torn down when the row collapses or its detail is
+  rendered again, so an island would never be unmounted. The view escapes its output as any
+  view does. The detail is
+  kept per row until the rows load again; a `request` action replacing the row drops it (one
+  removing the row closes it). An
+  action inside the detail that changes the record (e.g. a form in a dialog) asks the table to
+  load again with `humhub:data-table:refresh` and `{tableId}`: the row stays expanded and its
+  detail is requested again.
 - **Row action kinds:** `link` (opens the URL), `modal` (the global modal), `post` (a form POST
   to a web route, e.g. one answering with a redirect), `request` (an API call answering the new
   `row`, or `removed: true`; with neither — e.g. an action of another endpoint — the table
@@ -426,8 +524,21 @@ migrated.
 - **Density:** no compact density, one row height.
 - **Export:** over all records for now (not the table's filters or chosen columns).
 - **Row click:** a click anywhere on a row opens the record (its main cell's link, e.g. the
-  profile; with Ctrl / Cmd in a new tab). A row without one toggles its details while columns
-  are folded; the chevron always does.
+  profile; with Ctrl / Cmd in a new tab). A row without one toggles its details (folded
+  columns); the chevron always does. **In a table with row details** the click expands the
+  row instead and the record opens by its name: there the detail is what the user came for,
+  and a row that sometimes opens a page and sometimes expands would be a guess.
+- **Expanded look:** the hover look, kept — no new colour — with the outline around row and
+  details as one block; the details stay on their neutral background.
+- **Row detail:** HTML rendered by the server, not typed cells: what a record has beyond its
+  columns differs per table (an order's items, an invoice link, notes), and the module already
+  has that view. One URL per row, decided by the table class (`rowDetailUrl()`), loaded on
+  demand so the list's request stays as small as before. Whether the table has the chevron
+  column is the table's own property (its class overrides `rowDetailUrl()`), not that of the
+  rows on the page, so the layout and the folding are the same on every page. Core reads the
+  override itself (reflection): one method to override, no second switch to keep in sync.
+- **Expanded rows:** the same list loaded again (refresh, `reload()`, after a bulk or row
+  action) keeps them open; another list (filter, sort, page, page size) collapses them.
 
 ## Open questions
 
