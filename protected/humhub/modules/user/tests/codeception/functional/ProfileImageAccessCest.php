@@ -79,4 +79,21 @@ class ProfileImageAccessCest
         $I->amOnRoute('/user/image/upload', ['cguid' => $user2->guid]);
         $I->seeInCurrentUrl('login');
     }
+
+    /**
+     * The buttons on the cover and the profile image are in the Tab order and say which image they act on
+     * (WCAG 2.1.1, 4.1.2)
+     */
+    public function testImageButtonsAreNamed(FunctionalTester $I)
+    {
+        $I->amUser2();
+        $I->amOnRoute('/user/profile', ['cguid' => User::findOne(['id' => 3])->guid]);
+
+        foreach (['.profile-banner-image-container' => 'cover image', '.profile-user-photo-container' => 'profile image'] as $box => $name) {
+            $buttons = $box . ' .image-upload-buttons ';
+            $I->seeElement($buttons . 'span.profile-image-upload[role="button"][tabindex="0"][aria-label="Upload ' . $name . '"]');
+            $I->seeElement($buttons . 'button.profile-image-crop[aria-label="Edit ' . $name . '"]');
+            $I->seeElement($buttons . 'button.profile-image-delete[aria-label="Delete ' . $name . '"]');
+        }
+    }
 }

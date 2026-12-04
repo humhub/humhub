@@ -12,6 +12,9 @@ use humhub\widgets\modal\ModalButton;
 /* @var $hasImage string */
 /* @var $confirmBody string */
 /* @var $dropZone string */
+/* @var $uploadLabel string the name of the upload button, e.g. "Upload cover image" */
+/* @var $editLabel string the name of the edit button */
+/* @var $deleteLabel string the name of the delete button */
 
 if (!isset($dropZone)) {
     $dropZone = null;
@@ -20,31 +23,34 @@ if (!isset($dropZone)) {
 if (!isset($confirmBody)) {
     $confirmBody = null;
 }
+
+// The names say which image the buttons act on; a view that does not pass them keeps the generic ones
+$uploadLabel ??= Yii::t('base', 'Upload');
+$editLabel ??= Yii::t('base', 'Edit');
+$deleteLabel ??= Yii::t('base', 'Delete');
 ?>
 
 <div class="image-upload-buttons">
 
     <?= $upload->button([
         'cssButtonClass' => 'btn btn-accent btn-sm btn-icon-only profile-image-upload',
-        'tooltip' => false,
+        'tooltip' => $uploadLabel,
         'dropZone' => $dropZone,
-        // Make the upload trigger keyboard-focusable: the real <input type="file"> is
-        // rendered with display:none (UploadInput::$visible = false) and the wrapping
-        // <span class="btn"> has no tabindex by default, so without this it is skipped
-        // by Tab entirely. Header.js adds the matching Enter/Space activation.
-        'buttonOptions' => ['tabindex' => 0, 'role' => 'button'],
+        // The button is a <span role="button" tabindex="0"> (`UploadButton`), Enter and Space come from
+        // the action framework (humhub.action.js). An icon only: the tooltip is its name
+        'buttonOptions' => ['aria-label' => $uploadLabel],
         'options' => ['class' => 'profile-upload-input']]) ?>
 
     <?= ModalButton::accent()
         ->sm()
         ->load($cropUrl)
         ->icon('edit')
-        ->options(['aria-label' => Yii::t('base', 'Edit')])
+        ->tooltip($editLabel)
         ->cssClass('profile-image-edit profile-image-crop' . ($hasImage ? '' : ' d-none')) ?>
 
     <?= Button::danger()
         ->icon('remove')
-        ->options(['aria-label' => Yii::t('base', 'Delete')])
+        ->tooltip($deleteLabel)
         ->action('delete', $deleteUrl)
         ->sm()
         ->loader(false)
