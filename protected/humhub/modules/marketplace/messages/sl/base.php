@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'Cancel' => 'Odpovej',
+    'Cancel' => 'Prekliči',
     'Configure' => 'Nastavitve',
     'Could not find requested module!' => 'Zahtevanega modula ni bilo mogoče najti!',
     'Installed' => 'Nameščeno',

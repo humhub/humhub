@@ -17,7 +17,7 @@ return [
     'Show all notifications' => 'Tüm bildirimleri göster',
     'The requested content is not valid or was removed!' => 'İstenen içerik geçerli değil veya kaldırıldı!',
     'There are no notifications yet.' => 'Henüz bildirim bulunmuyor.',
-    'View' => 'Görünüm',
+    'View' => 'Görüntüle',
     'Add a Space…' => '',
     'Always on' => '',
     'Changes are saved right away.' => '',

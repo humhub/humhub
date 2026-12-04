@@ -20,7 +20,7 @@ return [
     'Show all notifications' => 'Показать все уведомления',
     'The requested content is not valid or was removed!' => 'Запрашиваемый контент недействителен или был удалён!',
     'There are no notifications yet.' => 'Уведомлений пока нет.',
-    'View' => 'Просмотр',
+    'View' => 'Посмотреть',
     '[Deleted]' => '[Удалено]',
     'Add a Space…' => '',
     'Always on' => '',

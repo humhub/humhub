@@ -41,7 +41,7 @@ return [
     'The content has been unarchived.' => '内容已被解除归档。',
     'Turn off notifications' => '关闭通知',
     'Turn on notifications' => '打开通知',
-    'Unarchive' => '解压',
+    'Unarchive' => '取消存档',
     'Unpin' => '取消置顶',
     'in' => '在',
     '(Also visible to non-members of this Space)' => '',

@@ -20,7 +20,7 @@ return [
     'The uploaded image is not a squared.' => 'รูปภาพที่อัปโหลดไม่ใช่สี่เหลี่ยมจัตุรัส',
     'This upload field only allows a maximum of {n,plural,=1{# file} other{# files}}.' => 'ช่องอัปโหลดนี้อนุญาตสูงสุด {n,plural,=1{# file} other{# files}} เท่านั้น',
     'Type' => 'พิมพ์',
-    'Upload' => 'ที่อัพโหลด',
+    'Upload' => 'อัปโหลด',
     'Upload files' => 'อัพโหลดไฟล์',
     'A variant of this name can\'t be written.' => '',
     'Add language' => '',

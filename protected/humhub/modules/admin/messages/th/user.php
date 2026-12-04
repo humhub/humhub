@@ -35,7 +35,7 @@ return [
     'Create new profile field' => 'สร้างช่องโปรไฟล์ใหม่',
     'Deactivate individual profile permissions?' => 'ปิดใช้งานการอนุญาตโปรไฟล์ส่วนบุคคล?',
     'Deactivated' => 'ปิดการใช้งาน',
-    'Decline' => 'ลดลง',
+    'Decline' => 'ปฏิเสธ',
     'Default' => 'ค่าเริ่มต้น',
     'Default Profile Permissions' => 'สิทธิ์โปรไฟล์เริ่มต้น',
     'Default Sorting' => 'การเรียงลำดับเริ่มต้น',

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'Cancel' => 'Odpovej',
+    'Cancel' => 'Prekliči',
     ' Remove panel' => '',
     '&larr; Previous' => '',
     '<strong>Account</strong> Menu' => '',

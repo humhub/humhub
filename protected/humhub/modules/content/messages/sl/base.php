@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'Cancel' => 'Odpovej',
+    'Cancel' => 'Prekliči',
     'Cancel Edit' => 'Odpovej urejanje',
     'Configure' => 'Nastavitve',
     'Confirm' => 'Potrdi',

@@ -23,7 +23,7 @@ return [
     'The uploaded image is not a squared.' => 'Загруженное изображение не квадратное.',
     'This upload field only allows a maximum of {n,plural,=1{# file} other{# files}}.' => 'Это поле загрузки допускает максимум {n,plural,=1{# файл} other{# файлов}}.',
     'Type' => 'Тип',
-    'Upload' => 'Загрузть',
+    'Upload' => 'Загрузить',
     'Upload files' => 'Загрузить файлы',
     'A variant of this name can\'t be written.' => '',
     'Add language' => '',

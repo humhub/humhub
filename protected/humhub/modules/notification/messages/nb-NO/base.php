@@ -17,7 +17,7 @@ return [
     'Show all notifications' => 'Vis alle oppdateringer',
     'The requested content is not valid or was removed!' => 'Innholdet er ugyldig eller er flyttet.',
     'There are no notifications yet.' => 'Det er ingen oppdateringer enda.',
-    'View' => 'Visning',
+    'View' => 'Vis',
     '[Deleted]' => '[Slettet]',
     'Add a Space…' => '',
     'Always on' => '',

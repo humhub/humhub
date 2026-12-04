@@ -2,11 +2,11 @@
 return [
   '<strong>Create</strong> Space' => '<strong>Создать</strong> сообщество',
   '<strong>Members</strong>' => '<strong>Участники</strong>',
-  'Accept' => 'Активировать',
+  'Accept' => 'Принять',
   'Add <strong>Modules</strong>' => '<strong>Добавить</strong> модули',
   'Administrator' => '',
   'Advanced access settings' => 'Расширенные настройки доступа',
-  'Archive' => 'Архив',
+  'Archive' => 'Архивировать',
   'Are you sure you want to remove this member.' => 'Вы уверены, что хотите удалить этого участника?',
   'Are you sure, that you want to delete this Space? All published content will be removed!' => 'Вы уверены, что хотите удалить это сообщество? Все опубликованные материалы будут безвозвратно удалены!',
   'As owner of this Space you can transfer this role to another administrator in Space.' => 'Вы, как владелец этого сообщества, можете передать эту роль (роль владельца) другому администратору в этом сообществе.',

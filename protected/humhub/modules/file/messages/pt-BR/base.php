@@ -16,7 +16,7 @@ return [
     'Invalid Mime-Type' => 'Mime-Type inválido',
     'Language' => 'Idioma',
     'Last update by:' => 'Última atualização por:',
-    'Share' => '➤',
+    'Share' => 'Compartilhar',
     'Share as Post' => 'Compartilhar como publicação',
     'Share in {targetDisplayName}' => 'Compartilhar em {targetDisplayName}',
     'Show all' => 'Mostrar tudo',

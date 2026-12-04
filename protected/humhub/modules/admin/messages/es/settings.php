@@ -83,7 +83,7 @@ return [
     'Port number' => 'Número de puerto',
     'Provider Name' => 'Nombre del proveedor',
     'Regular expression by which the link match will be checked.' => 'Expresión regular con la que comprobar el enlace.',
-    'Remove' => 'Borrar',
+    'Remove' => 'Quitar',
     'Required' => 'Requerido',
     'Save' => 'Guardar',
     'Save & Test' => 'Guardar y probar',

@@ -63,7 +63,7 @@ return [
   'Homepage (Non-members)' => 'Početna strana(Za ne prijavljene)',
   'I want to become a member because...' => 'Želim da postanem član jer',
   'Incorrect name, try again.' => '',
-  'Invite' => 'Poziv',
+  'Invite' => 'Pozovi',
   'Invite and request' => 'Poziv i zahtev',
   'Invite by email' => 'Poziv email-om',
   'Invite by link' => 'Pozovi linkom',

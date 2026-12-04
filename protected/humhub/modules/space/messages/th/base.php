@@ -37,7 +37,7 @@ return [
   'Create new link' => '',
   'Created At' => 'สร้าง At',
   'Created By' => 'สร้างโดย',
-  'Decline' => 'ลดลง',
+  'Decline' => 'ปฏิเสธ',
   'Decline Invite' => 'ปฏิเสธคำเชิญ',
   'Default' => 'ค่าเริ่มต้น',
   'Default content visibility' => 'การเปิดเผยเนื้อหาเริ่มต้น',

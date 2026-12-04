@@ -6,7 +6,7 @@ return [
   'Add <strong>Modules</strong>' => 'Lisää <strong>Laajennuksia</strong>',
   'Administrator' => '',
   'Advanced access settings' => 'Lisäasetukset',
-  'Archive' => 'Arkisto',
+  'Archive' => 'Arkistoi',
   'Are you sure you want to remove this member.' => '',
   'Are you sure, that you want to delete this Space? All published content will be removed!' => 'Oletko varma, että haluat poistaa tämän sivun? Kaikki julkaistu sisältö poistetaan!',
   'As owner of this Space you can transfer this role to another administrator in Space.' => 'Tämän tilan omistajana voit siirtää tämän tehtävän toiselle ylläpitäjälle tällä sivulla.',

@@ -82,7 +82,7 @@ return [
     'Port number' => 'Portszám',
     'Provider Name' => 'Szolgáltató neve',
     'Regular expression by which the link match will be checked.' => 'Reguláris kifejezés, amellyel a hivatkozás egyezését ellenőrzi.',
-    'Remove' => 'Eltávolít',
+    'Remove' => 'Eltávolítás',
     'Required' => 'Kötelező',
     'Save' => 'Mentés',
     'Save & Test' => 'Mentés és tesztelés',

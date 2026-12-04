@@ -69,7 +69,7 @@ return [
     'Topics' => 'Θέματα',
     'Turn off notifications' => 'Απενεργοποίηση ειδοποιήσεων',
     'Turn on notifications' => 'Ενεργοποίηση ειδοποιήσεων',
-    'Unarchive' => 'Χωρίς αρχειοθέτηση',
+    'Unarchive' => 'Κατάργηση αρχειοθέτησης',
     'Unpin' => 'Ξεκαρφίτσωμα',
     'Updated' => 'Ενημερωμένο',
     'Visible also to unregistered users' => 'Ορατό και σε χρήστες που δεν έχουν εγγραφεί',

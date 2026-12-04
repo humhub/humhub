@@ -22,7 +22,7 @@ return [
     'The requested content is not valid or was removed!' => 'Wybrana zawartość jest nieprawidłowa lub została usunięta!',
     'There are no notifications yet.' => 'Nie ma jeszcze powiadomień.',
     'Unseen' => 'Nie widziano',
-    'View' => 'Podgląd',
+    'View' => 'Zobacz',
     '[Deleted]' => '[Usunięto]',
     'Add a Space…' => '',
     'Always on' => '',

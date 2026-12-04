@@ -73,7 +73,7 @@ return [
     'Test message' => 'ข้อความทดสอบ',
     'Theme' => 'ธีม',
     'Topic has been deleted!' => 'หัวข้อถูกลบ',
-    'Upload' => 'ที่อัพโหลด',
+    'Upload' => 'อัปโหลด',
     'Use %url% as placeholder for URL. Format needs to be JSON. (e.g. http://www.youtube.com/oembed?url=%url%&format=json)' => 'ใช้ %url% เป็นตัวยึดตำแหน่งสำหรับ URL รูปแบบต้องเป็น JSON (เช่น http://www.youtube.com/oembed?url=%url%&format=json)',
     'Use X-Sendfile for File Downloads' => 'ใช้ X-Sendfile สำหรับการดาวน์โหลดไฟล์',
     'User' => 'ผู้ใช้',

@@ -2,8 +2,8 @@
 
 return [
     '<strong>Users</strong> who like this' => '<strong>Użytkownicy</strong> którzy lubią to ',
-    'Like' => 'Lubię  to',
-    'Unlike' => 'Nie lubię ',
+    'Like' => 'Lubię to',
+    'Unlike' => 'Nie lubię',
     '{count,plural,=0{You no longer like this.} =1{You no longer like this. One person likes this.} other{You no longer like this. # people like this.}}' => '',
     '{displayNames} like {content}.' => '',
     '{displayName} likes {content}.' => '',

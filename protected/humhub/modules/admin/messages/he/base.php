@@ -4,7 +4,7 @@ return [
     'Administration' => 'ניהול',
     'Default' => 'ברירת מחדל',
     'Disable' => 'בטל',
-    'Enable' => 'פעיל',
+    'Enable' => 'הפעל',
     'Groups' => 'קבוצות',
     'Modules' => 'מודולים',
     'Settings' => 'הגדרות',

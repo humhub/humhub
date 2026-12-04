@@ -95,7 +95,7 @@ return [
     'Test message' => 'Тестовое сообщение',
     'Theme' => 'Тема оформления',
     'Topic has been deleted!' => 'Тема была удалена!',
-    'Upload' => 'Загрузть',
+    'Upload' => 'Загрузить',
     'Url Pattern' => 'Паттерн URL-адреса',
     'Use %url% as placeholder for URL. Format needs to be JSON. (e.g. http://www.youtube.com/oembed?url=%url%&format=json)' => 'Используйте заполнитель %url% вместо URL. Строка должна быть в JSON формате. (например: https://www.youtube.com/oembed?url=%url%&format=json)',
     'Use SMTPS' => 'Использовать SMTP',

@@ -47,7 +47,7 @@ return [
     'Done' => 'Hotovo',
     'Email addresses' => 'Emailové adresy',
     'Everyone can enter' => 'Vstúpiť môže každý',
-    'Follow' => 'Nasledovať',
+    'Follow' => 'Sledovať',
     'Followers' => 'Sledovatelia',
     'Following' => 'Sledovanie',
     'Guests' => 'Hostia',

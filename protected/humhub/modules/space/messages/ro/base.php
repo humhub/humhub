@@ -16,7 +16,7 @@ return [
   '<strong>Space</strong> menu' => '',
   '<strong>Space</strong> tags' => '',
   'About' => 'Despre',
-  'Accept' => 'Accept',
+  'Accept' => 'Acceptă',
   'Accept Invite' => '',
   'Access to this Space is restricted. Please introduce yourself to become a member.' => '',
   'Add as Default Space for new users' => '',

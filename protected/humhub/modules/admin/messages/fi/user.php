@@ -40,7 +40,7 @@ return [
     'Delete all contributions of this user' => 'Poista tämän käyttäjän kaikki avustukset',
     'Deleted' => 'Poistettu',
     'Deleted users' => 'Poistetut käyttäjät',
-    'Disable' => 'Sulje',
+    'Disable' => 'Poista käytöstä',
     'Do not change placeholders like {displayName} if you want them to be automatically filled by the system. To reset the email content fields with the system default, leave them empty.' => 'Älä muuta paikkamerkkejä, kuten {displayName}, jos haluat, että järjestelmä täyttää ne automaattisesti. Jos haluat palauttaa sähköpostiosoitekentät järjestelmän oletusarvoisesti, jätä ne tyhjiksi.',
     'Edit' => 'Muokka',
     'Edit profile category' => 'Muokkaa profiililuokkaa',

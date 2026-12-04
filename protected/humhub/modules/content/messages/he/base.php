@@ -6,7 +6,7 @@ return [
     'Content' => 'תוכן',
     'Delete' => 'מחק',
     'Edit' => 'עריכה',
-    'Enable' => 'פעיל',
+    'Enable' => 'הפעל',
     'Enabled' => 'הופעל',
     'Invalid request method!' => 'בעיה כלשהי',
     'Search' => 'חיפוש',

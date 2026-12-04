@@ -25,7 +25,7 @@ return [
     'Creation time' => 'Oluşturulma zamanı',
     'Delete' => 'Sil',
     'Edit' => 'Düzenle',
-    'Enable' => 'Etkinleştirme',
+    'Enable' => 'Etkinleştir',
     'Enabled' => 'Aktif',
     'Filter' => 'Filtre',
     'I\'m involved' => 'Ben de bu işin içindeyim',

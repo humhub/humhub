@@ -2,7 +2,7 @@
 return [
   '<strong>Create</strong> Space' => '',
   '<strong>Members</strong>' => '',
-  'Accept' => 'Accept',
+  'Accept' => 'Acceptă',
   'Add <strong>Modules</strong>' => '',
   'Administrator' => '',
   'Advanced access settings' => '',

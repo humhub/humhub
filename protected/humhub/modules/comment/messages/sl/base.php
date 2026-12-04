@@ -4,7 +4,7 @@ return [
     '<strong>Confirm</strong> comment deleting' => '<strong> Potrdite </strong> brisanje komentarja',
     '<strong>Delete</strong> comment?' => '<strong> Izbriši </strong> komentar?',
     '<strong>Permalink</strong> to this comment' => '<strong> Povezava </strong> do tega komentarja',
-    'Cancel' => 'Odpovej',
+    'Cancel' => 'Prekliči',
     'Cancel Edit' => 'Odpovej urejanje',
     'Comment' => 'Komentar',
     'Comment ({count})' => 'Komentiraj ({count})',

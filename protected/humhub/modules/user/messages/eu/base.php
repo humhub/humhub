@@ -33,7 +33,7 @@ return [
   'File storage quota (MB)' => '',
   'Filter by module' => '',
   'Filter by {tag}' => '',
-  'Follow' => 'Bilatu espazioak deskribapenarekin edo etiketekin.',
+  'Follow' => 'Jarraitu',
   'Followers' => 'Jarraitzaileak',
   'Following' => 'Jarraian',
   'Following (User)' => '',

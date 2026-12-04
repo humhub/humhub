@@ -67,7 +67,7 @@ return [
     'Unknown category.' => 'Unbekannte Kategorie.',
     'Unseen' => 'Ungelesen',
     'Updates, approvals and other administrative events.' => 'Updates, Genehmigungen und andere administrative Ereignisse.',
-    'View' => 'Ansicht',
+    'View' => 'Anzeigen',
     'View online' => 'Online ansehen',
     'Who did what, without the content, titles or Space names.' => 'Wer was getan hat, ohne Inhalte, Titel oder Space-Namen.',
     'Your own choice below.' => 'Deine eigene Auswahl unten.',

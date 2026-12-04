@@ -6,7 +6,7 @@ return [
   'Add <strong>Modules</strong>' => 'Pridať <strong>Moduly</strong>',
   'Administrator' => '',
   'Advanced access settings' => 'Rozšírené nastavenia prístupu',
-  'Archive' => 'Archív',
+  'Archive' => 'Archivovať',
   'Are you sure you want to remove this member.' => 'Naozaj chcete odstrániť tohto člena?',
   'Are you sure, that you want to delete this Space? All published content will be removed!' => 'Naozaj chcete odstrániť tento priestor? Všetok publikovaný obsah bude odstránený!',
   'As owner of this Space you can transfer this role to another administrator in Space.' => 'Ako vlastník tohto priestoru môžete túto rolu preniesť na iného správcu v priestore.',

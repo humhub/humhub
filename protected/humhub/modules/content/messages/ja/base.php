@@ -98,7 +98,7 @@ return [
     'Topics' => 'トピック',
     'Turn off notifications' => '通知しない',
     'Turn on notifications' => '通知する',
-    'Unarchive' => '解凍する',
+    'Unarchive' => 'アーカイブの解除',
     'Unlock comments' => 'コメントをアンロックする',
     'Unpin' => 'ピンを外す',
     'Updated' => '更新',

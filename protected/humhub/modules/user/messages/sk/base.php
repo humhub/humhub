@@ -27,7 +27,7 @@ return [
     'Email' => 'Email',
     'Empty password cannot be saved!' => 'Prázdne heslo sa nemôže uložiť!',
     'Enable Notifications' => 'Povoliť Upozornenia',
-    'Follow' => 'Nasledovať',
+    'Follow' => 'Sledovať',
     'Followers' => 'Sledovatelia',
     'Following' => 'Sledovanie',
     'Following (User)' => 'Sledovanie (používateľ)',

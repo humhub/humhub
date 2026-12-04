@@ -26,7 +26,7 @@ return [
     'Are you really sure that you want to disable this user?' => 'Ste res prepričani, da želite tega uporabnika onemogočiti?',
     'Are you really sure that you want to enable this user?' => 'Ste res prepričani, da želite omogočiti tega uporabnika?',
     'Are you really sure that you want to impersonate this user?' => 'Ste res prepričani, da želite predstaviti tega uporabnika?',
-    'Cancel' => 'Odpovej',
+    'Cancel' => 'Prekliči',
     'Deactivated' => 'Onemogočeno',
     'Default' => 'Privzeto',
     'Delete' => 'Briši',

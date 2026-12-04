@@ -72,7 +72,7 @@ return [
     'Select target Space.' => 'Selecionar Espaço de Destino',
     'Select target Space/Profile.' => 'Selecionar Espaço/Perfil de Destino',
     'Select type...' => 'Selecione o tipo...',
-    'Share' => '➤',
+    'Share' => 'Compartilhar',
     'Show {i} more.' => 'Exibir mais ({i})',
     'Specify who can see this content.' => 'Especifique quem pode ver este conteúdo.',
     'Stream' => 'Stream',

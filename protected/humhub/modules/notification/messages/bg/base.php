@@ -16,7 +16,7 @@ return [
     'Show all notifications' => 'Показване на всички известия',
     'The requested content is not valid or was removed!' => 'Заявеното съдържание не е валидно или е премахнато!',
     'There are no notifications yet.' => 'Все още няма известия.',
-    'View' => 'Изглед',
+    'View' => 'Преглед',
     '[Deleted]' => '[Изтрит]',
     'Add a Space…' => '',
     'Always on' => '',

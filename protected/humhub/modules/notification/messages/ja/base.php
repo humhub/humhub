@@ -22,7 +22,7 @@ return [
     'The requested content is not valid or was removed!' => 'このコンテンツは存在しないか削除済みです',
     'There are no notifications yet.' => '通知はまだ何もありません。',
     'Unseen' => '未見',
-    'View' => 'ビュー',
+    'View' => '表示',
     '[Deleted]' => '[削除済]',
     'Add a Space…' => '',
     'Always on' => '',

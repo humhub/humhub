@@ -6,7 +6,7 @@ return [
   'Add <strong>Modules</strong>' => '<strong>Modül</strong> ekle',
   'Administrator' => '',
   'Advanced access settings' => 'Gelişmiş erişim ayarları ',
-  'Archive' => 'Arşiv',
+  'Archive' => 'Arşivle',
   'Are you sure you want to remove this member.' => '',
   'Are you sure, that you want to delete this Space? All published content will be removed!' => 'Tüm yayınlanan içerikler silinecektir! Bu mekanı silmek istediğinizden emin misiniz?',
   'As owner of this Space you can transfer this role to another administrator in Space.' => 'Bu sayfanın sahibi olarak sayfanızdaki başka bir kullanıcıya yönetici rolünüzü aktarabilirsiniz.',

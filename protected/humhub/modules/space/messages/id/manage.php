@@ -71,7 +71,7 @@ return [
   'This option will hide new content from this Space at your dashboard' => '',
   'This option will show new content from this Space at your dashboard' => '',
   'Transfer ownership' => '',
-  'Unarchive' => 'arsipkan',
+  'Unarchive' => 'Batalkan pengarsipan',
   'View profile' => '',
   'e.g. example for {baseUrl}/s/example' => '',
   'never' => '',

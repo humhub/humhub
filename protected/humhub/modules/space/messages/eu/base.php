@@ -46,7 +46,7 @@ return [
     'Done' => 'Eginda',
     'Email addresses' => 'Helbide elektronikoak',
     'Everyone can enter' => 'Denak sar daitezke.',
-    'Follow' => 'Bilatu espazioak deskribapenarekin edo etiketekin.',
+    'Follow' => 'Jarraitu',
     'Followers' => 'Jarraitzaileak',
     'Following' => 'Jarraian',
     'Guests' => 'Gonbidatuak',

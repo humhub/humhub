@@ -18,7 +18,7 @@ return [
     'Last update by:' => 'Posledná aktualizácia:',
     'Share' => 'Zdieľať',
     'Show all' => 'Ukázať všetko',
-    'Show less' => 'Zobraziť menejText sa nepodarilo skopírovať do schránky',
+    'Show less' => 'Zobraziť menej',
     'Size:' => 'Veľkosť:',
     'Sorry, you can only upload up to {n,plural,=1{# file} other{# files}} at once.' => 'Ľutujeme, naraz môžete nahrať maximálne {n,plural,=1{# súbor} =2{# súbori}
  =3{# súbori} =3{# súbori} =4{# súbori} other{# súborov}}.',

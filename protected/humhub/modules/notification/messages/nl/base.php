@@ -22,7 +22,7 @@ return [
     'The requested content is not valid or was removed!' => 'De gevraagde inhoud is ongeldig of is verwijderd!',
     'There are no notifications yet.' => 'Er zijn nog geen meldingen.',
     'Unseen' => 'Ongezien',
-    'View' => 'Weergave',
+    'View' => 'Bekijken',
     '[Deleted]' => '[Verwijderd]',
     '{displayName1} and {displayName2}' => '{displayName1} en {displayName2}',
     '{displayName1}, {displayName2} and {count} more' => '{displayName1}, {displayName2} en {count} meer',

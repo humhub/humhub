@@ -5,7 +5,7 @@ return [
     'Accept' => 'Sprejmi',
     'Admin' => 'Admin',
     'Administrators' => 'Administratorji',
-    'Cancel' => 'Odpovej',
+    'Cancel' => 'Prekliči',
     'Default' => 'Privzeto',
     'Delete' => 'Briši',
     'Pending' => 'Na čakanju',

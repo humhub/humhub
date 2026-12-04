@@ -71,7 +71,7 @@ return [
   'This option will hide new content from this Space at your dashboard' => '',
   'This option will show new content from this Space at your dashboard' => '',
   'Transfer ownership' => '',
-  'Unarchive' => 'Χωρίς αρχειοθέτηση',
+  'Unarchive' => 'Κατάργηση αρχειοθέτησης',
   'View profile' => 'Προβολή προφίλ',
   'e.g. example for {baseUrl}/s/example' => '',
   'never' => 'ποτέ',

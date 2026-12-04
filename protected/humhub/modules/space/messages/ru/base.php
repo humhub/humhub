@@ -16,7 +16,7 @@ return [
   '<strong>Space</strong> menu' => '<strong>Меню</strong> сообщества',
   '<strong>Space</strong> tags' => '<strong>Теги</strong> сообщества',
   'About' => 'О сообществе',
-  'Accept' => 'Активировать',
+  'Accept' => 'Принять',
   'Accept Invite' => 'Принять приглашение',
   'Access to this Space is restricted. Please introduce yourself to become a member.' => 'Доступ в это сообщество ограничен. Пожалуйста, представьтесь написав о себе, чтобы стать участником этого сообщества.',
   'Add as Default Space for new users' => 'Добавить как сообщество по умолчанию для новых пользователей',

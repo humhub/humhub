@@ -64,7 +64,7 @@ return [
     'The content has been archived.' => 'Konten tersebut telah diarsipkan.',
     'The content has been unarchived.' => 'Konten telah dibatalkan pengarsipannya.',
     'This action is disabled!' => 'Untuk aksi ini dinonaktifkan',
-    'Unarchive' => 'arsipkan',
+    'Unarchive' => 'Batalkan pengarsipan',
     'Updated' => 'Perbarui',
     'in' => 'pada',
     '(Also visible to people who are not logged in)' => '',

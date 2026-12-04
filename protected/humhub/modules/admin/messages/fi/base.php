@@ -18,7 +18,7 @@ return [
     'Configure' => 'Hallitse',
     'Cronjobs' => 'Cornjobs',
     'Default' => 'Oletus',
-    'Disable' => 'Sulje',
+    'Disable' => 'Poista käytöstä',
     'Enable' => 'Ota käyttöön',
     'Files' => 'Tiedostot',
     'General' => 'Yleiset',

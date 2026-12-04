@@ -67,7 +67,7 @@ return [
     'Topics' => 'Теми',
     'Turn off notifications' => 'Изключи известията',
     'Turn on notifications' => 'Включи известията',
-    'Unarchive' => 'Разархивиране',
+    'Unarchive' => 'Разархивирай',
     'Unpin' => 'Освободи',
     'Updated' => 'Актуализирано',
     'Visible also to unregistered users' => 'Видим и за нерегистрирани потребители',

@@ -63,7 +63,7 @@ return [
   'Homepage (Non-members)' => '',
   'I want to become a member because...' => '',
   'Incorrect name, try again.' => '',
-  'Invite' => 'Poziv',
+  'Invite' => 'Pozovi',
   'Invite and request' => 'Poziv i zahtjev',
   'Invite by email' => 'Poziv email-om',
   'Invite by link' => 'Pozovi putem poveznice',

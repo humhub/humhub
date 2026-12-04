@@ -8,7 +8,7 @@ return [
     'Delete' => 'מחק',
     'Disable' => 'בטל',
     'Edit' => 'עריכה',
-    'Enable' => 'פעיל',
+    'Enable' => 'הפעל',
     'Enabled' => 'הופעל',
     'Groups' => 'קבוצות',
     'Language' => 'שפה',

@@ -19,7 +19,7 @@ return [
     'Configure' => 'Yapılandırma',
     'Cronjobs' => 'Cronjobs',
     'Default' => 'Varsayılan',
-    'Disable' => 'Engel',
+    'Disable' => 'Devre dışı bırak',
     'Enable' => 'Etkinleştir',
     'Files' => 'Dosyalar',
     'General' => 'Genel',

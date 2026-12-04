@@ -20,7 +20,7 @@ return [
     'Share as Post' => 'Del som indlæg',
     'Share in {targetDisplayName}' => 'Del i {targetDisplayName}.',
     'Show all' => 'Vis alle',
-    'Show less' => 'Show less',
+    'Show less' => 'Vis mindre',
     'Size:' => 'Størrelse:',
     'Sorry, you can only upload up to {n,plural,=1{# file} other{# files}} at once.' => 'Beklager, du kan kun uploade op til {n,plural,=1{# filw} other{# files}} på én gang.',
     'The uploaded image is not a squared.' => 'Det uploadede billede er ikke kvadratisk.',

@@ -63,7 +63,7 @@ return [
   'Homepage (Non-members)' => '',
   'I want to become a member because...' => '',
   'Incorrect name, try again.' => '',
-  'Invite' => 'Davet',
+  'Invite' => 'Davet et',
   'Invite and request' => 'Davet ve İstek talebi',
   'Invite by email' => 'Email ile davet et',
   'Invite by link' => '',

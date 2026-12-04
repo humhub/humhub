@@ -72,7 +72,7 @@ return [
   'Deleted users' => 'Utenti eliminati',
   'Disable' => 'Disabilita',
   'Do not change placeholders like {displayName} if you want them to be automatically filled by the system. To reset the email content fields with the system default, leave them empty.' => 'Non modificare segnaposti come {displayName} se vuoi che vengano automaticamente compilati dal sistema. Per ripristinare i campi del contenuto dell\'email con il valore predefinito del sistema, lasciali vuoti.',
-  'Edit' => 'Modica',
+  'Edit' => 'Modifica',
   'Edit category' => 'Modifica categoria',
   'Edit field' => 'Modifica campo',
   'Edit profile category' => 'Modifica categoria profilo',

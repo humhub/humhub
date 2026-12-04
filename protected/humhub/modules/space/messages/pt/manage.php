@@ -6,7 +6,7 @@ return [
   'Add <strong>Modules</strong>' => 'Adicionar <strong>Módulos</strong>',
   'Administrator' => '',
   'Advanced access settings' => 'Configurações de acesso avançadas',
-  'Archive' => 'Arquivo',
+  'Archive' => 'Arquivar',
   'Are you sure you want to remove this member.' => 'Tens a certeza que queres remover este membro?',
   'Are you sure, that you want to delete this Space? All published content will be removed!' => 'Tens a certeza que queres eliminar este espaço? Todo o conteúdo publicado será removido!',
   'As owner of this Space you can transfer this role to another administrator in Space.' => 'Enquanto responsável por este espaço, podes transferir esta função para outro administrador no espaço',

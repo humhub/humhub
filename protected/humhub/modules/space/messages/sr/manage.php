@@ -6,7 +6,7 @@ return [
   'Add <strong>Modules</strong>' => 'Dodaj <strong>Module</strong>',
   'Administrator' => '',
   'Advanced access settings' => 'Napredne postavke pristupa',
-  'Archive' => 'Arhiva',
+  'Archive' => 'Arhiviraj',
   'Are you sure you want to remove this member.' => 'Jeste li sigurni da želite ukloniti ovog člana.',
   'Are you sure, that you want to delete this Space? All published content will be removed!' => 'Jeste li sigurni da želite da izbrišete ovaj prostor? Svi objavljeni sadržaji će biti uklonjeni!',
   'As owner of this Space you can transfer this role to another administrator in Space.' => 'Kao vlasnik ovog prostora možete preneti tu ulogu drugom administratoru u prostoru.',

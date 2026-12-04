@@ -6,7 +6,7 @@ return [
   'Add <strong>Modules</strong>' => 'Gehitu <strong>moduluak</strong>',
   'Administrator' => '',
   'Advanced access settings' => 'Sarbide-ezarpen aurreratuak',
-  'Archive' => 'Artxiboa',
+  'Archive' => 'Artxibatu',
   'Are you sure you want to remove this member.' => 'Ziur zaude kide hori kendu nahi duzula?',
   'Are you sure, that you want to delete this Space? All published content will be removed!' => 'Ziur zaude espazio hau ezabatu nahi duzula? Argitaratutako eduki guztiak ezabatuko dira!',
   'As owner of this Space you can transfer this role to another administrator in Space.' => 'Espazio honen jabe zarenez, paper hau espazioko beste administratzaile bati eman diezaiokezu.',

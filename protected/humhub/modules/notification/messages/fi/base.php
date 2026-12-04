@@ -16,7 +16,7 @@ return [
     'Show all notifications' => 'Näytä kaikki ilmoitukset',
     'The requested content is not valid or was removed!' => 'Pyydetty sisältö ei ole voimassa tai se on poistettu!',
     'There are no notifications yet.' => 'Ei yhteen uutta ilmoitusta.',
-    'View' => 'Näkymä',
+    'View' => 'Näytä',
     '[Deleted]' => '[Poistettu]',
     'Add a Space…' => '',
     'Always on' => '',

@@ -16,7 +16,7 @@ return [
   '<strong>Space</strong> menu' => '<strong>Menu</strong> d\'o espacio',
   '<strong>Space</strong> tags' => '',
   'About' => 'Quanto a',
-  'Accept' => 'Akzeptieren',
+  'Accept' => '',
   'Accept Invite' => '',
   'Access to this Space is restricted. Please introduce yourself to become a member.' => '',
   'Add as Default Space for new users' => '',

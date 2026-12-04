@@ -20,7 +20,7 @@ return [
     'Show all notifications' => 'Mostrar todas las notificaciones',
     'The requested content is not valid or was removed!' => '¡El contenido solicitado no es válido o ha sido borrado!',
     'There are no notifications yet.' => 'No hay notificaciones aún.',
-    'View' => 'Vista',
+    'View' => 'Ver',
     '[Deleted]' => '[Eliminado]',
     'Add a Space…' => '',
     'Always on' => '',

@@ -14,7 +14,7 @@ return [
     'Search' => 'Пошук',
     'Stream' => 'Стрічка',
     'Topics' => 'Теми',
-    'Unarchive' => 'Розпакувати',
+    'Unarchive' => 'Розархівувати',
     '(Also visible to non-members of this Space)' => '',
     '(Also visible to people who are not logged in)' => '',
     '<strong>Delete</strong> content?' => '',

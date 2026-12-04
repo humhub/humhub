@@ -94,7 +94,7 @@ return [
     'Turn on notifications' => 'Aktibatu jakinarazpenak',
     'Unarchive' => 'Artxibotik atera',
     'Unlock comments' => 'Iruzkinak desblokeatu',
-    'Unpin' => 'Ainguratu',
+    'Unpin' => 'Desainguratu',
     'Updated' => 'Eguneratua',
     'Visible also to unregistered users' => 'Ikusgai erregistratu gabeko erabiltzaileentzat ere',
     'Visible only to you' => 'Ikusgai zuretzat bakarrik',

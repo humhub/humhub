@@ -17,7 +17,7 @@ return [
     'Show all notifications' => 'Εμφάνιση όλων των ειδοποιήσεων',
     'The requested content is not valid or was removed!' => 'Το περιεχόμενο δεν είνει έγκυρο ή έχει διαγραφεί!',
     'There are no notifications yet.' => 'Δεν υπάρχουν ειδοποιήσεις ακόμα.',
-    'View' => 'Θέα',
+    'View' => 'Προβολή',
     '[Deleted]' => '[Διαγράφηκε]',
     'Add a Space…' => '',
     'Always on' => '',

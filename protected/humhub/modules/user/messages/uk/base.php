@@ -23,7 +23,7 @@ return [
     'Edit' => 'Редагувати',
     'Email' => 'Електронна пошта',
     'Enable Notifications' => 'Увімкнути сповіщення',
-    'Follow' => 'Слідуйте',
+    'Follow' => 'Стежити',
     'Followers' => 'Послідовники',
     'Following' => 'Слідую',
     'Force password change upon first login' => 'Примусова зміна пароля під час першого входу',
