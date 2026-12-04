@@ -95,7 +95,7 @@ The user-feedback bar is a Vue island (`StatusBar`, see [Components: core compon
 require('vue').status(level, message, details, closeAfter);
 ```
 
-The bridge (`humhub.vue.js`) **queues** messages until an island registers itself as the handler:
+The bridge (`humhub.vueInternal.platform.js`, exported by `humhub.vue.js`) **queues** messages until an island registers itself as the handler:
 
 ```js
 status(level, message, details, closeAfter)   // callers

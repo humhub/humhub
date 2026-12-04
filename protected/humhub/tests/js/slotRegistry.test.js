@@ -4,6 +4,7 @@ await import('../../resources/js/humhub/humhub.url.js');
 await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 describe('humhub.vue slot registry', () => {
     beforeEach(() => {
@@ -16,7 +17,7 @@ describe('humhub.vue slot registry', () => {
         vueModule.registerSlotComponent('test.registry.sort', 'TestRegistryFirst', { sortOrder: 10 });
         vueModule.registerSlotComponent('test.registry.sort', 'TestRegistryLast', { sortOrder: 200 });
 
-        const entries = vueModule.getSlotComponents('test.registry.sort');
+        const entries = vueRegistry.getSlotComponents('test.registry.sort');
         expect(entries.map((entry) => entry.component)).toEqual([
             'TestRegistryFirst',
             'TestRegistryDefault',
@@ -30,7 +31,7 @@ describe('humhub.vue slot registry', () => {
         vueModule.registerSlotComponent('test.registry.stable', 'TestRegistryBeta', { sortOrder: 50 });
         vueModule.registerSlotComponent('test.registry.stable', 'TestRegistryGamma', { sortOrder: 50 });
 
-        const entries = vueModule.getSlotComponents('test.registry.stable');
+        const entries = vueRegistry.getSlotComponents('test.registry.stable');
         expect(entries.map((entry) => entry.component)).toEqual([
             'TestRegistryAlpha',
             'TestRegistryBeta',
@@ -39,13 +40,13 @@ describe('humhub.vue slot registry', () => {
     });
 
     it('returns an empty array for a slot with no registrations', () => {
-        expect(vueModule.getSlotComponents('test.registry.nonexistent')).toEqual([]);
+        expect(vueRegistry.getSlotComponents('test.registry.nonexistent')).toEqual([]);
     });
 
     it('rejects a non-string or empty slot name at error level and registers nothing', () => {
         vueModule.registerSlotComponent('', 'TestRegistryEmptySlot');
         expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
-        expect(vueModule.getSlotComponents('')).toEqual([]);
+        expect(vueRegistry.getSlotComponents('')).toEqual([]);
 
         globalThis.humhubStubs.logCalls.error.length = 0;
         vueModule.registerSlotComponent(null, 'TestRegistryNullSlot');
@@ -55,7 +56,7 @@ describe('humhub.vue slot registry', () => {
     it('rejects a non-PascalCase component name at error level and registers nothing', () => {
         vueModule.registerSlotComponent('test.registry.invalidname', 'lowerCaseName');
         expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
-        expect(vueModule.getSlotComponents('test.registry.invalidname')).toEqual([]);
+        expect(vueRegistry.getSlotComponents('test.registry.invalidname')).toEqual([]);
     });
 
     it('replaces the entry of a re-registered id in place — artifact re-execution, overrides', () => {
@@ -64,14 +65,14 @@ describe('humhub.vue slot registry', () => {
 
         vueModule.registerSlotComponent('test.registry.duplicate', 'TestRegistryDup', { sortOrder: 5 });
         expect(globalThis.humhubStubs.logCalls.error.length).toBe(0);
-        expect(vueModule.getSlotComponents('test.registry.duplicate')).toEqual([
+        expect(vueRegistry.getSlotComponents('test.registry.duplicate')).toEqual([
             { id: 'TestRegistryDup', component: 'TestRegistryDup', sortOrder: 5 },
             { id: 'TestRegistryDupOther', component: 'TestRegistryDupOther', sortOrder: 5 },
         ]);
 
         // Another component under a taken id replaces it, keeping its place among equal sortOrders.
         vueModule.registerSlotComponent('test.registry.duplicate', 'TestRegistryDupReplacement', { id: 'TestRegistryDup', sortOrder: 5 });
-        expect(vueModule.getSlotComponents('test.registry.duplicate')).toEqual([
+        expect(vueRegistry.getSlotComponents('test.registry.duplicate')).toEqual([
             { id: 'TestRegistryDup', component: 'TestRegistryDupReplacement', sortOrder: 5 },
             { id: 'TestRegistryDupOther', component: 'TestRegistryDupOther', sortOrder: 5 },
         ]);
@@ -82,7 +83,7 @@ describe('humhub.vue slot registry', () => {
         vueModule.registerSlotComponent('test.registry.ids', 'TestRegistryIdB', { id: 'b', sortOrder: 200 });
         vueModule.registerSlotComponent('test.registry.ids', 'TestRegistryIdA', { id: 'a', sortOrder: 300 });
 
-        expect(vueModule.getSlotComponents('test.registry.ids')).toEqual([
+        expect(vueRegistry.getSlotComponents('test.registry.ids')).toEqual([
             { id: 'b', component: 'TestRegistryIdB', sortOrder: 200 },
             { id: 'a', component: 'TestRegistryIdA', sortOrder: 300 },
         ]);
@@ -93,7 +94,7 @@ describe('humhub.vue slot registry', () => {
         vueModule.registerSlotComponent('test.registry.badid', 'TestRegistryBadId', { id: 5 });
 
         expect(globalThis.humhubStubs.logCalls.error.length).toBe(2);
-        expect(vueModule.getSlotComponents('test.registry.badid')).toEqual([]);
+        expect(vueRegistry.getSlotComponents('test.registry.badid')).toEqual([]);
     });
 
     describe('removeSlotComponent', () => {
@@ -106,7 +107,7 @@ describe('humhub.vue slot registry', () => {
             vueModule.registerSlotComponent('test.registry.remove', 'TestRegistryLater', { id: 'later' });
             vueModule.registerSlotComponent('test.registry.remove', 'TestRegistryGoneAgain', { id: 'gone' });
 
-            expect(vueModule.getSlotComponents('test.registry.remove').map((entry) => entry.id)).toEqual(['keep']);
+            expect(vueRegistry.getSlotComponents('test.registry.remove').map((entry) => entry.id)).toEqual(['keep']);
         });
 
         it('rejects an invalid slot name or id at error level', () => {
@@ -118,7 +119,7 @@ describe('humhub.vue slot registry', () => {
 
         it('re-evaluates a computed over getSlotComponents after a removal', () => {
             vueModule.registerSlotComponent('test.registry.remove.reactive', 'TestRegistryRemoveReactive', { id: 'x' });
-            const names = Vue.computed(() => vueModule.getSlotComponents('test.registry.remove.reactive').map((e) => e.id));
+            const names = Vue.computed(() => vueRegistry.getSlotComponents('test.registry.remove.reactive').map((e) => e.id));
             expect(names.value).toEqual(['x']);
 
             vueModule.removeSlotComponent('test.registry.remove.reactive', 'x');
@@ -128,10 +129,10 @@ describe('humhub.vue slot registry', () => {
         it('is undone by the test-only resetSlotRegistry()', () => {
             vueModule.registerSlotComponent('test.registry.reset', 'TestRegistryReset');
             vueModule.removeSlotComponent('test.registry.reset', 'TestRegistryReset');
-            vueModule.resetSlotRegistry();
+            vueRegistry.resetSlotRegistry();
 
             vueModule.registerSlotComponent('test.registry.reset', 'TestRegistryReset');
-            expect(vueModule.getSlotComponents('test.registry.reset').map((e) => e.id)).toEqual(['TestRegistryReset']);
+            expect(vueRegistry.getSlotComponents('test.registry.reset').map((e) => e.id)).toEqual(['TestRegistryReset']);
         });
     });
 
@@ -139,10 +140,10 @@ describe('humhub.vue slot registry', () => {
         vueModule.registerSlotComponent('test.registry.slotone', 'TestRegistryShared');
         vueModule.registerSlotComponent('test.registry.slottwo', 'TestRegistryShared');
 
-        expect(vueModule.getSlotComponents('test.registry.slotone')).toEqual([
+        expect(vueRegistry.getSlotComponents('test.registry.slotone')).toEqual([
             { id: 'TestRegistryShared', component: 'TestRegistryShared', sortOrder: 100 },
         ]);
-        expect(vueModule.getSlotComponents('test.registry.slottwo')).toEqual([
+        expect(vueRegistry.getSlotComponents('test.registry.slottwo')).toEqual([
             { id: 'TestRegistryShared', component: 'TestRegistryShared', sortOrder: 100 },
         ]);
     });
@@ -153,7 +154,7 @@ describe('humhub.vue slot registry', () => {
         expect(globalThis.humhubStubs.logCalls.error.length).toBe(0);
         expect(globalThis.humhubStubs.logCalls.debug.length).toBe(1);
         // It is still recorded — the component simply isn't registered yet.
-        expect(vueModule.getSlotComponents('test.registry.late')).toEqual([
+        expect(vueRegistry.getSlotComponents('test.registry.late')).toEqual([
             { id: 'TestRegistryNotYetRegistered', component: 'TestRegistryNotYetRegistered', sortOrder: 100 },
         ]);
     });
@@ -183,7 +184,7 @@ describe('humhub.vue slot registry', () => {
         // re-subscribing — this is what lets an already-mounted island's <ExtensionSlot>
         // pick up a module artifact that registers after the island itself mounted.
         it('re-evaluates a computed over getSlotComponents after a late registration', () => {
-            const names = Vue.computed(() => vueModule.getSlotComponents('test.registry.reactive').map((e) => e.component));
+            const names = Vue.computed(() => vueRegistry.getSlotComponents('test.registry.reactive').map((e) => e.component));
 
             expect(names.value).toEqual([]);
 
@@ -198,7 +199,7 @@ describe('humhub.vue slot registry', () => {
         it('re-evaluates a computed over getSlotComponents after a late registration on a BRAND NEW slot name', () => {
             // No prior registerSlotComponent call for this slot name has ever happened —
             // the computed must still pick up the very first registration.
-            const names = Vue.computed(() => vueModule.getSlotComponents('test.registry.reactive.brandnew').map((e) => e.component));
+            const names = Vue.computed(() => vueRegistry.getSlotComponents('test.registry.reactive.brandnew').map((e) => e.component));
 
             expect(names.value).toEqual([]);
 
@@ -215,7 +216,7 @@ describe('humhub.vue slot registry', () => {
         vueModule.register('TestRegistryTranslated', { i18nCategories: ['TestModule.slot'], render: () => null });
         vueModule.registerSlotComponent('test.registry.i18n', 'TestRegistryTranslated');
 
-        const names = Vue.computed(() => vueModule.getSlotComponents('test.registry.i18n').map((entry) => entry.component));
+        const names = Vue.computed(() => vueRegistry.getSlotComponents('test.registry.i18n').map((entry) => entry.component));
         expect(names.value).toEqual([]);
         expect(preload).toHaveBeenCalledWith(['TestModule.slot']);
 

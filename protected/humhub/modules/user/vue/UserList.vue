@@ -59,7 +59,7 @@ import { client, i18n, log } from '@humhub/vue';
  */
 export default {
     name: 'UserList',
-    // INERT for every consumer of this component today: the mounter (humhub.vue.js's
+    // INERT for every consumer of this component today: the mounter (humhub.vueInternal.mount.js's
     // mountElement()) only ever reads `i18nCategories` off the TOP-LEVEL component it
     // mounts as an island, and `UserList` is always nested (e.g. inside `LikeButton`'s
     // user-list modal) rather than mounted directly - see

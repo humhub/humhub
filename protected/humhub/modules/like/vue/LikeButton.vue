@@ -49,7 +49,7 @@ import { announce, apiUrl, client, getConfig, i18n, log } from '@humhub/vue';
 
 export default {
     // `UserModule.base` and `base` are needed here, not just `LikeModule.base`, because the
-    // mounter (humhub.vue.js's mountElement()) only preloads `i18nCategories` off the
+    // mounter (humhub.vueInternal.mount.js's mountElement()) only preloads `i18nCategories` off the
     // TOP-LEVEL island component - this one. `UserList` (nested inside the modal below, see
     // its own `i18nCategories`) and `UiModal`'s implicit reliance on `closeLabel` never get a
     // preload of their own; declaring both categories here is what keeps their strings out of

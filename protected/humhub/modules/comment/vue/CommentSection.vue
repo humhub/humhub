@@ -268,7 +268,7 @@ export default {
         this.ensureLikeStates(this.comments);
     },
     mounted() {
-        // The island runtime (humhub.vue.js) mounts INSIDE the original mount
+        // The island runtime (humhub.vueInternal.mount.js) mounts INSIDE the original mount
         // point (the server-rendered `#comment_<IdHelper-format>` element,
         // e.g. `#comment_C42P` - see the class docblock above) — Vue 3's
         // app.mount() replaces the container's *content*, not the container

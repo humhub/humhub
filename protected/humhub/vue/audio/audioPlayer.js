@@ -3,7 +3,7 @@
  * only one file sounds at a time. Core components import it (`FileRow`); a module bundle must not, or it would get a
  * second player. Not registered as a component.
  *
- * Islands are unmounted when their element leaves the document (also on Pjax navigation, see `humhub.vue.js`), which
+ * Islands are unmounted when their element leaves the document (also on Pjax navigation, see `humhub.vueInternal.mount.js`), which
  * releases the rows and stops the playback of a file no row shows any more.
  *
  * A file started from a list (its playlist) is followed by the next file of that list when it ends; the change is

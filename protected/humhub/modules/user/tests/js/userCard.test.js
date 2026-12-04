@@ -16,6 +16,7 @@ await import('../../vue/index.js');
 await import('../../../../modules/friendship/vue/index.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 // An item of `GET /api/v2/user` (UserSerializer::list()).
 const userItem = (overrides = {}) => ({
@@ -327,7 +328,7 @@ describe('UserCard', () => {
 
         // Removals are permanent, so every test starts from the production registrations.
         const restoreRegistrations = async () => {
-            vueModule.resetSlotRegistry();
+            vueRegistry.resetSlotRegistry();
             vi.resetModules();
             await import('../../vue/index.js');
             await import('../../../../modules/friendship/vue/index.js');
@@ -336,7 +337,7 @@ describe('UserCard', () => {
         afterEach(restoreRegistrations);
 
         it('are the core\'s own entries friendship and follow, in that order', async () => {
-            expect(vueModule.getSlotComponents('user.card-actions')).toEqual([
+            expect(vueRegistry.getSlotComponents('user.card-actions')).toEqual([
                 { id: 'friendship', component: 'UserCardFriendshipAction', sortOrder: 100 },
                 { id: 'follow', component: 'UserCardFollowAction', sortOrder: 200 },
             ]);

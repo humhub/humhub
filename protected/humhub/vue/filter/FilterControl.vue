@@ -85,7 +85,7 @@ import FilterSelect from '../FilterSelect.vue';
  * loading state — but for a `picker`, which loads its own suggestions from `optionsUrl` as the
  * user types (`FilterPicker`). Renders the core types itself (`text`, `select`, `picker`,
  * `tags`, `checkbox`, `daterange` — `FilterDateRange`) and any other type through `component`, the name the bar resolved from the
- * filter-type registry (see `registerFilterType()` in humhub.vue.js); with neither it renders
+ * filter-type registry (see `registerFilterType()` in humhub.vueInternal.registry.js); with neither it renders
  * nothing.
  *
  * @since 1.20

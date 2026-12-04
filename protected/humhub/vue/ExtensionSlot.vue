@@ -52,16 +52,16 @@
  *
  * Entries appear automatically once both halves of a registration are in place, without
  * the host island remounting — the established "late artifact" tolerance the whole Vue
- * island runtime is built on (see docs/develop/ui-js-vuejs.md and humhub.vue.js's own
- * top-of-file docblock):
+ * island runtime is built on (see docs/develop/ui-js-vuejs.md and
+ * humhub.vueInternal.mount.js's own top-of-file docblock):
  *
  * - `getSlotComponents()` reads from `registerSlotComponent()`'s own registry, which is a
  *   genuine `Vue.reactive()` store — a slot gaining an entry (even its very first one)
  *   invalidates every computed that has read it, this component's `visibleEntries` below
  *   included.
- * - The component REGISTRY (`register()`'s `components` map in humhub.vue.js) is a plain
+ * - The component REGISTRY (`register()`'s `components` map in humhub.vueInternal.mount.js) is a plain
  *   object, not reactive — reading it directly would not trigger `visibleEntries` to
- *   re-evaluate once a not-yet-registered entry's component finally registers. humhub.vue.js
+ *   re-evaluate once a not-yet-registered entry's component finally registers. The runtime
  *   solves this with a small reactive generation counter bumped once per `register()` call;
  *   its exported `isRegistered()` reads that counter for its dependency-tracking side effect
  *   before returning the (non-reactive) lookup — see its own declaration comment. Reading
@@ -77,7 +77,8 @@
  * @since 1.20
  */
 import { readonly } from 'vue';
-import { getSlotComponents, isRegistered } from '@humhub/vue';
+import { isRegistered } from '@humhub/vue';
+import { getSlotComponents } from './registry/index.js';
 
 export default {
     name: 'ExtensionSlot',

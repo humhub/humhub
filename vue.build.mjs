@@ -10,7 +10,7 @@
  *   - Every `.vue` file directly inside `<module>/vue/` is auto-registered
  *     under its filename (`LikeButton.vue` -> register('LikeButton', ...)).
  *     The filename must be PascalCase and its derived kebab-case tag (see
- *     `toTagName` in humhub.vue.js) must contain a dash — this is validated
+ *     `toTagName` in humhub.vueInternal.mount.js) must contain a dash — this is validated
  *     at build time and the build fails with a clear message otherwise.
  *   - Files inside subdirectories of `vue/` are internal building blocks.
  *     They are bundled only when imported by a top-level component and are
@@ -62,7 +62,7 @@ const getArg = (name) => {
     return value === undefined || value.startsWith('--') ? null : value;
 };
 
-// Mirrors toTagName()/NAME_PATTERN in protected/humhub/resources/js/humhub/humhub.vue.js
+// Mirrors toTagName()/NAME_PATTERN in protected/humhub/resources/js/humhub/humhub.vueInternal.mount.js
 // so a file that would fail registration at runtime is caught here instead.
 const NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
 const toTagName = (name) => name

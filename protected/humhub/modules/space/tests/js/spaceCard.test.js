@@ -17,6 +17,7 @@ await import('../../../../resources/js/humhub/humhub.vue.js');
 await import('../../vue/index.js');
 
 const vueModule = globalThis.humhub.modules.vue;
+const vueRegistry = globalThis.humhub.modules.vueInternal.registry;
 
 // An item of `GET /api/v2/space` (SpaceSerializer::list()).
 const spaceItem = (overrides = {}) => ({
@@ -280,7 +281,7 @@ describe('SpaceCard', () => {
 
         // Removals are permanent, so every test starts from the production registrations.
         const restoreRegistrations = async () => {
-            vueModule.resetSlotRegistry();
+            vueRegistry.resetSlotRegistry();
             vi.resetModules();
             await import('../../vue/index.js');
         };
@@ -288,7 +289,7 @@ describe('SpaceCard', () => {
         afterEach(restoreRegistrations);
 
         it('are the core\'s own entries membership and follow, in that order', async () => {
-            expect(vueModule.getSlotComponents('space.card-actions')).toEqual([
+            expect(vueRegistry.getSlotComponents('space.card-actions')).toEqual([
                 { id: 'membership', component: 'SpaceCardMembershipAction', sortOrder: 100 },
                 { id: 'follow', component: 'SpaceCardFollowAction', sortOrder: 200 },
             ]);

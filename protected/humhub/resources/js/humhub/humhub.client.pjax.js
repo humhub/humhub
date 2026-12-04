@@ -53,7 +53,7 @@ humhub.module('client.pjax', function (module, require, $) {
         });
 
         // The module-lifecycle unload signal (humhub.core.js unloads EVERY
-        // module on it, e.g. humhub.vue.js used to unmount all of its islands)
+        // module on it, e.g. the vue module used to unmount all of its islands)
         // is bound to pjax:send, not pjax:beforeSend: pjax:send only fires once
         // the request was actually dispatched (jquery.pjax.js only fires it for
         // xhr.readyState > 0), i.e. after every pjax:beforeSend handler allowed

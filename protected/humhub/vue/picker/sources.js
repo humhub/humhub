@@ -1,4 +1,5 @@
-import { client, getPickerSource, log } from '@humhub/vue';
+import { client, log } from '@humhub/vue';
+import { getPickerSource } from '../registry/index.js';
 import { toImage } from './images.js';
 
 /**
