@@ -19,6 +19,8 @@ use yii\base\Model;
  */
 class ActiveFieldTest extends HumHubDbTestCase
 {
+    private const ITEMS = ['a' => 'Option A', 'b' => 'Option B'];
+
     public function testTheErrorMessageDescribesTheInput()
     {
         $model = $this->model();
@@ -147,9 +149,144 @@ class ActiveFieldTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('/<label class="form-check-label" for="dynamicmodel-accept">Accept<\/label>/', $html);
     }
 
+    /**
+     * A list of checkboxes or radios is a group named by the label of its field (WCAG 1.3.1, H71), so a screen reader
+     * reads the question with the options
+     */
+    public function testTheFieldOfACheckboxListIsAFieldsetWithItsLabelAsLegend()
+    {
+        $html = $this->render(fn(ActiveForm $form) => $form->field($this->listModel(), 'topics')->checkboxList(self::ITEMS));
+
+        $this->assertMatchesRegularExpression('/^<fieldset class="mb-3 field-dynamicmodel-topics">\s*<legend class="form-label">Topics<\/legend>\s*<input type="hidden"[^>]*><div id="dynamicmodel-topics"/', $html);
+        $this->assertStringEndsWith('</fieldset>', $html);
+        $this->assertStringNotContainsString('<label class="form-label"', $html);
+        $this->assertSame(2, substr_count($html, '<label class="form-check-label"'));
+    }
+
+    public function testTheFieldOfARadioListIsAFieldsetWithItsLabelAsLegend()
+    {
+        $html = $this->render(fn(ActiveForm $form) => $form->field($this->listModel(), 'topics')->radioList(self::ITEMS));
+
+        $this->assertMatchesRegularExpression('/^<fieldset class="mb-3 field-dynamicmodel-topics">\s*<legend class="form-label">Topics<\/legend>/', $html);
+        $this->assertStringContainsString('<div id="dynamicmodel-topics" role="radiogroup"', $html);
+        $this->assertStringEndsWith('</fieldset>', $html);
+    }
+
+    public function testALabelSetBeforeOrAfterTheListIsTheLegend()
+    {
+        $after = $this->render(fn(ActiveForm $form) => $form->field($this->listModel(), 'topics')
+            ->checkboxList(self::ITEMS)
+            ->label('Your <b>topics</b>', ['class' => 'my-label', 'id' => 'my-label']));
+        $before = $this->render(fn(ActiveForm $form) => $form->field($this->listModel(), 'topics')
+            ->label('Your <b>topics</b>', ['class' => 'my-label', 'id' => 'my-label'])
+            ->radioList(self::ITEMS));
+
+        foreach ([$after, $before] as $html) {
+            $this->assertStringStartsWith('<fieldset ', $html);
+            $this->assertStringContainsString('<legend id="my-label" class="my-label">Your <b>topics</b></legend>', $html);
+            $this->assertStringNotContainsString('<label id="my-label"', $html);
+        }
+    }
+
+    public function testTheLabelOptionsOfTheFieldAreThoseOfTheLegend()
+    {
+        $html = $this->render(fn(ActiveForm $form) => $form
+            ->field($this->listModel(), 'topics', ['labelOptions' => ['class' => 'form-label fw-bold', 'label' => 'Follow']])
+            ->checkboxList(self::ITEMS));
+
+        $this->assertStringContainsString('<legend class="form-label fw-bold">Follow</legend>', $html);
+    }
+
+    /**
+     * Nothing names the group: the field stays a `<div>`, e.g. the pills of a filter
+     */
+    public function testAListWithoutALabelHasNoFieldsetAndNoLegend()
+    {
+        $labelTurnedOff = $this->render(fn(ActiveForm $form) => $form->field($this->listModel(), 'topics')
+            ->checkboxList(self::ITEMS)
+            ->label(false));
+        $pills = $this->render(fn(ActiveForm $form) => $form->field($this->listModel(), 'topics')
+            ->radioList(self::ITEMS, ['template' => 'pills']));
+
+        foreach ([$labelTurnedOff, $pills] as $html) {
+            $this->assertStringStartsWith('<div class="mb-3 field-dynamicmodel-topics">', $html);
+            $this->assertStringNotContainsString('fieldset', $html);
+            $this->assertStringNotContainsString('legend', $html);
+        }
+    }
+
+    /**
+     * No legend would be rendered, so no fieldset either
+     */
+    public function testAListInATemplateWithoutTheLabelPartKeepsItsMarkup()
+    {
+        $html = $this->render(fn(ActiveForm $form) => $form
+            ->field($this->listModel(), 'topics', ['template' => "{beginLabel}{labelTitle}{endLabel}\n{input}\n{hint}"])
+            ->checkboxList(self::ITEMS));
+
+        $this->assertStringStartsWith('<div class="mb-3 field-dynamicmodel-topics">', $html);
+        $this->assertStringContainsString('<label class="form-label" for="dynamicmodel-topics">Topics</label>', $html);
+        $this->assertStringNotContainsString('fieldset', $html);
+    }
+
+    /**
+     * Only an element with a role takes a name; `aria-required` is not allowed on a `group`
+     */
+    public function testACheckboxListNamedByItsOwnAttributeIsAGroup()
+    {
+        $model = $this->listModel()->addRule('topics', 'required');
+
+        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'topics')
+            ->checkboxList(self::ITEMS, ['aria-label' => 'Topics to follow'])
+            ->label(false));
+
+        $this->assertStringContainsString('<div id="dynamicmodel-topics" aria-label="Topics to follow" role="group">', $html);
+        $this->assertStringNotContainsString('aria-required', $html);
+    }
+
+    public function testAnInlineListIsAFieldsetToo()
+    {
+        $html = $this->render(fn(ActiveForm $form) => $form->field($this->listModel(), 'topics')
+            ->inline()
+            ->checkboxList(self::ITEMS));
+
+        $this->assertMatchesRegularExpression('/^<fieldset [^>]*>\s*<legend class="form-label">Topics<\/legend>/', $html);
+        $this->assertSame(2, substr_count($html, '<div class="form-check form-check-inline">'));
+    }
+
+    public function testAListInAFieldsetKeepsItsHintAndItsErrorMessage()
+    {
+        $model = $this->listModel();
+        $model->addError('topics', 'Choose a topic.');
+
+        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'topics')
+            ->checkboxList(self::ITEMS)
+            ->hint('As many as you like.'));
+
+        $this->assertMatchesRegularExpression('/<div id="dynamicmodel-topics"[^>]*aria-invalid="true" aria-describedby="dynamicmodel-topics-hint"/', $html);
+        $this->assertMatchesRegularExpression('/<div[^>]*id="dynamicmodel-topics-hint"[^>]*>As many as you like.<\/div>/', $html);
+        $this->assertStringContainsString('<div class="invalid-feedback">Choose a topic.</div>', $html);
+    }
+
+    /**
+     * The label of a single field stays a `<label>` of its input
+     */
+    public function testAFieldThatIsNotAListKeepsItsLabel()
+    {
+        $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'email')->textInput()->label('E-mail'));
+
+        $this->assertStringStartsWith('<div class="mb-3 field-dynamicmodel-email">', $html);
+        $this->assertStringContainsString('<label class="form-label" for="dynamicmodel-email">E-mail</label>', $html);
+    }
+
     private function model(): DynamicModel
     {
         return (new DynamicModel(['email' => '']))->addRule('email', 'email');
+    }
+
+    private function listModel(): DynamicModel
+    {
+        return (new DynamicModel(['topics' => null]))->addRule('topics', 'safe');
     }
 
     /**

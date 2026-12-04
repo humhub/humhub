@@ -2,6 +2,21 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **The field of a checkbox or radio list is a `<fieldset>` with a `<legend>`.** `ActiveField::checkboxList()` and
+  `radioList()` (also the `checkboxlist` type of an `HForm`) render `<fieldset class="mb-3 field-…">` instead of
+  `<div class="mb-3 field-…">` and `<legend class="form-label">` instead of `<label class="form-label">`, so the label
+  names the group for screen readers ([Choice controls](../ui/choice-controls.md#accessibility)). The classes, the ids
+  and the list itself are unchanged, and the legend looks like the label (`legend.form-label` in `_form.scss`). A list
+  without a label (`->label(false)`, the `pills` template) keeps its `<div>`.
+  - A theme or module that styles or selects the label of such a field by its tag (`.field-… > label`,
+    `.mb-3 > label`, `div.field-…`, `div.required > label`) or styles `label` in general (weight, colour) adds
+    `legend.form-label`; one that styles `fieldset` or `legend` in general excludes `fieldset.mb-3` /
+    `legend.form-label`.
+  - JavaScript that works on the fieldsets of a form (as `ui.form.TabbedForm`, which now skips
+    `fieldset[class*="field-"]`) must tell them from the sub forms.
+  - A field whose template has no `{label}` (e.g. `{beginLabel}{labelTitle}{endLabel}`) is unchanged: a `<div>` with
+    its `<label>`. In a custom template `{label}` has to stay the first element of the field.
+  - `checkboxList()` with an `aria-label` or `aria-labelledby` option gets `role="group"` on its container.
 - **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
   below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
   A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from

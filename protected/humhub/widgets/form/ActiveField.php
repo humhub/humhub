@@ -41,6 +41,16 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      */
     private array|false|null $hintArguments = null;
 
+    /**
+     * @var bool whether the input is a list of checkboxes or radios, see `renderLegend()`
+     */
+    private bool $isList = false;
+
+    /**
+     * @var array|null the arguments of the last `label()` call with a text or `null` (`[label, options]`)
+     */
+    private ?array $labelArguments = null;
+
     public function isPreventRendering(): bool
     {
         return $this->preventRendering
@@ -96,9 +106,22 @@ class ActiveField extends \yii\bootstrap5\ActiveField
                 $this->textInput();
             }
             $this->addHintDescription();
+            $this->renderLegend();
         }
 
         return parent::render($content);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function label($label = null, $options = []): self
+    {
+        if (!is_bool($label)) {
+            $this->labelArguments = [$label, $options];
+        }
+
+        return parent::label($label, $options);
     }
 
     /**
@@ -219,7 +242,51 @@ class ActiveField extends \yii\bootstrap5\ActiveField
             };
         }
 
+        $this->isList = true;
+
         return parent::radioList($items, $options);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function checkboxList($items, $options = []): self
+    {
+        $this->isList = true;
+
+        // A list named by its own attribute, not by a legend: only an element with a role takes a name, and
+        // `aria-required` is not allowed on a `group`
+        if (isset($options['aria-label']) || isset($options['aria-labelledby'])) {
+            $options['role'] ??= 'group';
+            $options['aria-required'] ??= false;
+        }
+
+        return parent::checkboxList($items, $options);
+    }
+
+    /**
+     * A `<label>` cannot name a list of checkboxes or radios, so a screen reader would read the options without their
+     * question: the field of a list is a `<fieldset>` and its label the `<legend>` (WCAG 1.3.1, technique H71). The
+     * label is often set after the list (`->checkboxList()->label()`), so it is rendered here, once both are known.
+     *
+     * @since 1.20
+     */
+    protected function renderLegend(): void
+    {
+        // No label, a template without it, or a `{label}` part that was not set through `label()`
+        if (!$this->isList || !$this->enableLabel || !str_contains($this->template, '{label}')
+            || ($this->labelArguments === null && isset($this->parts['{label}']))) {
+            return;
+        }
+
+        [$label, $options] = $this->labelArguments ?? [null, []];
+        $options = array_merge($this->labelOptions, $options);
+        $label ??= $options['label']
+            ?? Html::encode($this->model->getAttributeLabel(Html::getAttributeName($this->attribute)));
+        unset($options['label'], $options['for']);
+
+        $this->parts['{label}'] = Html::tag('legend', $label, $options);
+        $this->options['tag'] = 'fieldset';
     }
 
     /**

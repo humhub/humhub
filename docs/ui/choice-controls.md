@@ -69,6 +69,13 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
   description linked via `aria-describedby`.
 - **Checkbox and radio:** native inputs, so keyboard, forms and screen readers work without
   extra code. Radio cards are a `radiogroup` with arrow-key navigation.
+- **A list of checkboxes or radios is a named group:** the field of `ActiveField::checkboxList()` and `radioList()` is
+  a `<fieldset>` and its label the `<legend>` (WCAG 1.3.1, technique H71), so a screen reader reads the question with
+  the first option (e.g. "Activities, grouping, Comments, checkbox"). A list without a label (`->label(false)`) stays
+  a `<div>`: pass an `aria-label` or `aria-labelledby` option to the list, which makes a checkbox list a
+  `role="group"` (a radio list is a `radiogroup` already). The legend is the pattern wherever the name is a visible
+  text at the top of the group; `aria-labelledby` where that text is elsewhere, as the title of a collapsible group
+  of fields ([Accordion](accordion.md)); `aria-label` where there is none.
 - **Disabled:** `aria-disabled`, not `disabled` (the Vue `CheckboxField`), so the control stays in the Tab order
   and its hint, the reason, readable; a press does not change it ([Form fields](form-fields.md#accessibility)).
 - **Matrix:** each switch is labelled with row and column ("Comments, E-mail").
@@ -83,6 +90,7 @@ All controls are Bootstrap's **`.form-check`** family. The look is set through B
 | Control | Classes |
 |---|---|
 | Checkbox | `.form-check` > `.form-check-input[type=checkbox]` + `.form-check-label` |
+| Checkbox or radio list | `fieldset.mb-3` > `legend.form-label` + the list (`div`, for radios `[role=radiogroup]`) of `.form-check`. The legend looks like the `<label>` of any other field (`legend.form-label` in `_form.scss`) |
 | Switch | `.form-check.form-switch` > `.form-check-input[role=switch]` |
 | Switch row | `.form-switch-row`: text block (`.form-switch-row-title`, `.form-text`, default line) on the left, `.form-switch` on the right |
 | Radio cards | `.form-check-cards` > `label.form-check-card` holding `.form-check-input[type=radio]` and `.form-check-card-body` (`.form-check-card-title`, `.form-check-card-text`); `:has(:checked)` draws the selected card. The radio stays hidden but focusable from `sm` up and shows on phones, where the cards stack |
@@ -107,7 +115,8 @@ All controls are Bootstrap's **`.form-check`** family. The look is set through B
 
 **Today:**
 
-- **PHP:** `ActiveField::checkbox()` and `radioList()` render Bootstrap checks. Bootstrap 5's
+- **PHP:** `ActiveField::checkbox()`, `checkboxList()` and `radioList()` render Bootstrap checks, the lists in a
+  `<fieldset>` named by their label (since 1.20). Bootstrap 5's
   `checkbox(['switch' => true])` exists but is not used in core.
 - **Vue:** `CheckboxField` (Bootstrap `form-check-input`). `NotificationSettings.vue` renders its
   profiles as `.form-check-card` radio cards (native radios, one `name` per group) and its channel
