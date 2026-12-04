@@ -4192,20 +4192,51 @@
         document.body.appendChild(form);
         form.submit();
       },
+      // Hands the keyboard focus on once a row action took the element that held it
+      // (docs/ui/keyboard.md, "Moving the focus"): to the ⋮ menu of the row (else its first link
+      // or button), else of the row now in its place, else of the last one, else to the table's
+      // title or the table. Only a focus that is lost (on <body> or a removed element) or still
+      // in the closing confirmation, not one the user moved on meanwhile.
+      handOverFocus(rowId, index) {
+        const active = document.activeElement;
+        const lost = !active || active === document.body || !active.isConnected;
+        if (!this.$refs.table || !lost && !active.closest(".modal:not(.show)")) {
+          return;
+        }
+        const rows2 = [...this.$refs.table.querySelectorAll("tbody > tr[data-id]")];
+        const row = rows2.find((candidate) => candidate.dataset.id === String(rowId)) || rows2[Math.min(index, rows2.length - 1)];
+        const targets = row ? [row.querySelector(".data-table-actions-toggle"), ...row.querySelectorAll("a[href], button"), row] : [];
+        [...targets, this.$refs.title, this.$refs.table].some((target) => target && this.focusElement(target));
+      },
+      // Through `ui.focus` where the legacy runtime is there: it skips a hidden or disabled element
+      focusElement(element) {
+        var _a, _b, _c;
+        const focus = (_c = (_b = (_a = window.humhub) == null ? void 0 : _a.modules) == null ? void 0 : _b.ui) == null ? void 0 : _c.focus;
+        if (focus) {
+          return focus.focus(element);
+        }
+        if (!element.matches("a[href], button, [tabindex]")) {
+          element.setAttribute("tabindex", "-1");
+        }
+        element.focus({ preventScroll: true });
+        return document.activeElement === element;
+      },
       request(row, action) {
         this.busy = { ...this.busy, [row.id]: true };
         return vue$1.client.post(action.url).then((response) => {
+          const index = this.rows.findIndex((candidate) => candidate.id === row.id);
+          let changed = Promise.resolve();
           if (response && response.removed) {
             this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
             this.total = Math.max(0, this.total - 1);
           } else if (response && response.row) {
-            const index = this.rows.findIndex((candidate) => candidate.id === row.id);
             if (index !== -1) {
               this.rows.splice(index, 1, response.row);
             }
           } else {
-            this.fetch();
+            changed = this.fetch();
           }
+          changed.then(() => this.$nextTick(() => this.handOverFocus(row.id, index)));
           if (response && response.message) {
             vue$1.status("success", response.message);
           }
@@ -4381,6 +4412,7 @@
         $props.title ? (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.embedded ? "h3" : "h2"), {
           key: 1,
           id: $options.titleId,
+          ref: "title",
           class: "card-title"
         }, {
           default: vue.withCtx(() => [
@@ -4478,6 +4510,7 @@
           _hoisted_7$9,
           [
             vue.createElementVNode("table", {
+              ref: "table",
               class: vue.normalizeClass(["table table-hover", { "is-loading": $data.loading && $data.rows.length > 0 }]),
               "aria-label": $props.label,
               "aria-busy": $data.loading ? "true" : "false"

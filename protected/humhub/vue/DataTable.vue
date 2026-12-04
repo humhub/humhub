@@ -8,7 +8,7 @@
                 :aria-label="backLabel || texts.back"
                 :title="backLabel || texts.back"
             ><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
-            <component :is="embedded ? 'h3' : 'h2'" v-if="title" :id="titleId" class="card-title">{{ title }}</component>
+            <component :is="embedded ? 'h3' : 'h2'" v-if="title" :id="titleId" ref="title" class="card-title">{{ title }}</component>
             <HeaderActions
                 :actions="headerActions"
                 :menu="selectedCount ? [] : headerMenu"
@@ -52,6 +52,7 @@
             />
             <div ref="wrap" class="data-table-wrap">
                 <table
+                    ref="table"
                     class="table table-hover"
                     :class="{ 'is-loading': loading && rows.length > 0 }"
                     :aria-label="label"
@@ -330,7 +331,9 @@ let uid = 0;
  *   the row with the answer's `row` (or removes it with `removed: true`; any other answer reloads
  *   the page), then dispatches the DOM event `humhub:data-table:row-action` (bubbling, not on
  *   the event bus; `detail: {tableId, actionId, rowId, response}`) from the table's root
- *   element. `confirm` asks first.
+ *   element. `confirm` asks first. When the row or its ⋮ menu went with the keyboard focus on
+ *   it, the focus goes to the ⋮ menu of the row, else of the row that took its place, else of
+ *   the last row, else to the table's title or the table (`handOverFocus()`).
  * - Paging: 25 / 50 / 100 rows per page, the choice remembered per table (`tableId`) in this
  *   browser, offered only when there are more rows than the smallest size;
  *   the pager shows at most five slots.
@@ -1107,22 +1110,56 @@ export default {
             document.body.appendChild(form);
             form.submit();
         },
+        // Hands the keyboard focus on once a row action took the element that held it
+        // (docs/ui/keyboard.md, "Moving the focus"): to the ⋮ menu of the row (else its first link
+        // or button), else of the row now in its place, else of the last one, else to the table's
+        // title or the table. Only a focus that is lost (on <body> or a removed element) or still
+        // in the closing confirmation, not one the user moved on meanwhile.
+        handOverFocus(rowId, index) {
+            const active = document.activeElement;
+            const lost = !active || active === document.body || !active.isConnected;
+            // Bootstrap removes `.show` when the dialog starts to hide
+            if (!this.$refs.table || (!lost && !active.closest('.modal:not(.show)'))) {
+                return;
+            }
+            const rows = [...this.$refs.table.querySelectorAll('tbody > tr[data-id]')];
+            const row = rows.find((candidate) => candidate.dataset.id === String(rowId)) || rows[Math.min(index, rows.length - 1)];
+            const targets = row
+                ? [row.querySelector('.data-table-actions-toggle'), ...row.querySelectorAll('a[href], button'), row]
+                : [];
+            [...targets, this.$refs.title, this.$refs.table].some((target) => target && this.focusElement(target));
+        },
+        // Through `ui.focus` where the legacy runtime is there: it skips a hidden or disabled element
+        focusElement(element) {
+            const focus = window.humhub?.modules?.ui?.focus;
+            if (focus) {
+                return focus.focus(element);
+            }
+            if (!element.matches('a[href], button, [tabindex]')) {
+                element.setAttribute('tabindex', '-1');
+            }
+            element.focus({ preventScroll: true });
+            return document.activeElement === element;
+        },
         request(row, action) {
             this.busy = { ...this.busy, [row.id]: true };
 
             return client.post(action.url).then((response) => {
+                const index = this.rows.findIndex((candidate) => candidate.id === row.id);
+                let changed = Promise.resolve();
                 if (response && response.removed) {
                     this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
                     this.total = Math.max(0, this.total - 1);
                 } else if (response && response.row) {
-                    const index = this.rows.findIndex((candidate) => candidate.id === row.id);
                     if (index !== -1) {
                         this.rows.splice(index, 1, response.row);
                     }
                 } else {
                     // An answer without the new row (e.g. another API's own shape): reload the page
-                    this.fetch();
+                    changed = this.fetch();
                 }
+                // The row, or its menu, may have gone with the focus on it
+                changed.then(() => this.$nextTick(() => this.handOverFocus(row.id, index)));
                 if (response && response.message) {
                     status('success', response.message);
                 }
