@@ -97,7 +97,8 @@ export default {
         errorLabel() {
             // Own message, not an existing core string - stays in this component's own
             // module category (extractable: MessageController routes .vue files to the
-            // JsMessageExtractor via this exact `i18n.t('Category', 'Message')` call form).
+            // JsMessageExtractor via this exact `i18n.t(category, message)` call form with
+            // string literals).
             return i18n.t('UserModule.base', 'Could not load the user list.');
         },
         loadMoreLabel() {

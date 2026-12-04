@@ -457,7 +457,7 @@ humhub.module('vue', function (module, require, $) {
      *    passed a single `context` prop (not spread, unlike `ExtensionSlot`'s `v-bind`) —
      *    `label`/`icon`/`onClick` are ignored. Required unless `label` is given.
      *  - `i18nCategories` (string[], optional) — the categories the label translates with
-     *    (`() => i18n.t('MyModule.base', 'Report')`): the entry shows once they are loaded.
+     *    (`() => i18n.t('MyModule.base', …)`): the entry shows once they are loaded.
      *
      * Validation failures (missing `menuId`, missing/non-unique-shaped `entry.id`, or neither
      * `label` nor `component` given) log at error level and register nothing — the same
