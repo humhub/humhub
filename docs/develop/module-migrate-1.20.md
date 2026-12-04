@@ -140,7 +140,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `data-upload-model`/`data-upload-model-id`, and `file.Upload` sends it. A module that reads the old data attributes
     or sends `objectModel` itself sends `recordId` (`RecordMap::getId()`); an upload action of its own resolves it with
     `RecordMap::getById($recordId, ContentProvider::class)`.
-  - `content/content/delete` takes the content `id` only; the `model` parameter (class name and id) is removed.
+  - `content/content/delete` takes the content `id` only; a request with the former `model` parameter (class name and
+    id of the record) answers `400`.
   - The profile field form sends the id of the field type (`ProfileField::$fieldTypeId`, see
     `fieldtype\BaseType::getFieldTypeId()` and `getFieldTypeClass()`) instead of its class name. `field_type_class` is no
     longer taken by `load()`; code that creates a profile field sets it directly. `BaseType::getFieldTypeItemOptions()`

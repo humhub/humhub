@@ -23,6 +23,7 @@ use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii\db\IntegrityException;
+use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 use yii\web\NotFoundHttpException;
@@ -57,6 +58,11 @@ class ContentController extends Controller
     public function actionDelete()
     {
         $this->forcePostRequest();
+
+        // The content is addressed by its id; the former `model` parameter took the class and the id of the record
+        if (Yii::$app->request->get('model') !== null) {
+            throw new BadRequestHttpException('The model parameter is no longer supported, send the content id.');
+        }
 
         $id = Yii::$app->request->post('id');
 
