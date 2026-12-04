@@ -78,7 +78,7 @@ class UploadButton extends UploadInput
             // keyboard (Enter/Space) by default, unlike a real <button> (e.g. the
             // adjacent dropdown-toggle). tabindex makes it focusable/reachable via
             // Tab, role announces it correctly to assistive tech, and
-            // humhub.file.js adds the matching Enter/Space -> click handling.
+            // the action framework (humhub.action.js) turns Enter/Space into its click.
             'tabindex' => '0',
             'role' => 'button',
             'data' => [

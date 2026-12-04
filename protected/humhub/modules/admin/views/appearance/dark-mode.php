@@ -38,6 +38,8 @@ $logoDark = Yii::$app->img->logoDark;
         'changeAction' => 'admin.changeLogoDark',
         'deleteAction' => 'admin.deleteLogoDark',
         'deleteImage' => 'logo-dark',
+        'uploadLabel' => Yii::t('AdminModule.settings', 'Upload dark logo'),
+        'deleteLabel' => Yii::t('AdminModule.settings', 'Remove dark logo'),
     ]) ?>
 </fieldset>
 
