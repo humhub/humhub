@@ -94,8 +94,9 @@ humhub.module('ui.form', function (module, require, $) {
         var result = {};
         var $lastFieldSet;
 
-        // Assamble all fieldsets with label
-        this.$.find('fieldset').each(function () {
+        // Assamble all fieldsets with label; the field of a checkbox or radio list (`fieldset.field-{input id}`) stays
+        // a field
+        this.$.find('fieldset:not([class*="field-"])').each(function () {
             var $fieldSet = $(this).hide();
 
             var legend = $fieldSet.children('legend').text();

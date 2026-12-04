@@ -121,13 +121,15 @@ humhub.module('ui.form.elements', function (module, require, $) {
             }
         });
 
+        // The fieldset of the group, not the one of a checkbox or radio list among its fields
+        var $fieldset = this.$.children('.accordion-item').children('fieldset');
+
         if (this.$.find('.error, .is-invalid').length > 0) {
             this.$.find('.form-collapsible-fields-label').removeClass('collapsed');
-            this.$.find('fieldset').addClass('show');
+            $fieldset.addClass('show');
         }
 
         var that = this;
-        var $fieldset = this.$.children('.accordion-item').children('fieldset');
 
         // A dot on the header while a field of the group differs from its value on load
         this.initialValues = this.getValues();

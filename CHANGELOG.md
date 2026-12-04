@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8872: The field of a checkbox or radio list is a `<fieldset>` and its label the `<legend>`, so screen readers read the label with the options
 - Fix #8855: Message extraction no longer stops at an `i18n.t()` example in a JS comment; the stray `Category` message files are removed
 - Fix #8836: Chips and pills (data table, Marketplace, Space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
 - Enh #8854: Requests address records by `recordId` and profile field types by id instead of class names

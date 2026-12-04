@@ -29,7 +29,8 @@ $form-choice-target-size: 1.5rem !default;
 
     // The weight of a control's label (Control, docs/ui/typography.md); its size is that of where it stands, e.g. a
     // small filter
-    label {
+    label,
+    legend.form-label {
         font-weight: $font-weight-medium;
 
         &[required]:after {
@@ -43,9 +44,24 @@ $form-choice-target-size: 1.5rem !default;
         background-color: transparent;
     }
 
-    div.required > label:after {
+    div.required > label:after,
+    fieldset.required > legend:after {
         content: " *";
         color: var(--hh-accent-fg);
+    }
+
+    // The label of a checkbox or radio list is the `<legend>` of the field, a `<fieldset>` (docs/ui/choice-controls.md):
+    // it looks like the `<label>` of any other field, not like Bootstrap's legend, a floated heading that only the
+    // next element clears (here the hidden input of the list)
+    legend.form-label {
+        float: none;
+        width: auto;
+        @include font-size($form-label-font-size or inherit);
+    }
+
+    // A fieldset keeps the bottom margin of its last option, which used to collapse into the margin of the field
+    legend.form-label ~ div > .form-check:last-child {
+        margin-bottom: 0;
     }
 
     // Border, padding, size and focus come from Bootstrap's `$input-*` variables (variables.scss)
