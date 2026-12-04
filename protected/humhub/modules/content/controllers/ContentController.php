@@ -23,6 +23,7 @@ use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii\db\IntegrityException;
+use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 use yii\web\NotFoundHttpException;
@@ -58,13 +59,14 @@ class ContentController extends Controller
     {
         $this->forcePostRequest();
 
-        $model = Yii::$app->request->get('model');
+        // The content is addressed by its id; the former `model` parameter took the class and the id of the record
+        if (Yii::$app->request->get('model') !== null) {
+            throw new BadRequestHttpException('The model parameter is no longer supported, send the content id.');
+        }
 
-        // Due to backward compatibility we use the old delete mechanism in case a model parameter is provided
-        $id = $model ? Yii::$app->request->get('id') : Yii::$app->request->post('id');
+        $id = Yii::$app->request->post('id');
 
-        /* @var $contentObj Content */
-        $contentObj = $model ? Content::Get($model, $id) : Content::findOne(['id' => $id]);
+        $contentObj = Content::findOne(['id' => $id]);
 
         if (!$contentObj) {
             throw new NotFoundHttpException();
@@ -84,7 +86,6 @@ class ContentController extends Controller
         return $this->asJson([
             'success' => true,
             'uniqueId' => $contentObj->getUniqueId(),
-            'model' => $model,
             'pk' => $id,
         ]);
     }

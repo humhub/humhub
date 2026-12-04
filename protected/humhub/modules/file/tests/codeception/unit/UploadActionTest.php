@@ -8,15 +8,84 @@
 
 namespace tests\codeception\unit\modules\file;
 
+use humhub\models\RecordMap;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\file\actions\UploadAction;
 use humhub\modules\file\controllers\FileController;
 use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileUpload;
+use humhub\modules\post\models\Post;
+use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 
 class UploadActionTest extends HumHubDbTestCase
 {
+    protected function tearDown(): void
+    {
+        Yii::$app->request->setQueryParams([]);
+        parent::tearDown();
+    }
+
+    /**
+     * The record the action resolves for the given request parameters
+     */
+    private function uploadRecord(array $params)
+    {
+        Yii::$app->request->setQueryParams($params);
+        $action = new UploadAction('upload', new FileController('file', Yii::$app->getModule('file')));
+        $this->assertSame(['files' => []], $action->run());
+
+        return $action->record;
+    }
+
+    public function testContentTheUserMayEdit()
+    {
+        $this->becomeUser('Admin');
+        $post = Post::findOne(['id' => 1]);
+
+        $record = $this->uploadRecord(['recordId' => RecordMap::getId($post)]);
+
+        $this->assertInstanceOf(Post::class, $record);
+        $this->assertSame($post->id, $record->id);
+    }
+
+    public function testCommentTheUserMayEdit()
+    {
+        $this->becomeUser('Admin');
+        $comment = new Comment(['message' => 'With files', 'content_id' => Post::findOne(['id' => 1])->content->id]);
+        $this->assertTrue($comment->save());
+
+        $record = $this->uploadRecord(['recordId' => RecordMap::getId($comment)]);
+
+        $this->assertInstanceOf(Comment::class, $record);
+        $this->assertSame($comment->id, $record->id);
+    }
+
+    public function testContentTheUserMayNotEdit()
+    {
+        $this->becomeUser('User2');
+
+        $this->assertNull($this->uploadRecord(['recordId' => RecordMap::getId(Post::findOne(['id' => 1]))]));
+    }
+
+    public function testRecordThatIsNoContentAttachesItsFilesItself()
+    {
+        $this->becomeUser('Admin');
+
+        $this->assertNull($this->uploadRecord(['recordId' => RecordMap::getId(User::findOne(['id' => 1]))]));
+        $this->assertNull($this->uploadRecord(['recordId' => 999999999]));
+        $this->assertNull($this->uploadRecord(['recordId' => 'abc']));
+        $this->assertNull($this->uploadRecord(['recordId' => [1]]));
+    }
+
+    public function testClassNameAndIdAreNotAcceptedAnymore()
+    {
+        $this->becomeUser('Admin');
+
+        $this->assertNull($this->uploadRecord(['objectModel' => Post::class, 'objectId' => 1]));
+    }
+
     public function testErrorResponseNamesTheReasonsOfTheUploadedFile()
     {
         $file = new FileUpload(['file_name' => 'movie.mp4']);

@@ -24,6 +24,7 @@ use yii\helpers\ArrayHelper;
  * @property int $profile_field_category_id
  * @property string $module_id
  * @property string $field_type_class
+ * @property int|null $fieldTypeId the field type as forms send it, see {@see BaseType::getFieldTypeId()}
  * @property string $field_type_config
  * @property string $internal_name
  * @property string $title
@@ -92,16 +93,19 @@ class ProfileField extends ActiveRecord
     public function rules()
     {
         return [
-            [['profile_field_category_id', 'field_type_class', 'internal_name', 'title', 'sort_order'], 'required'],
+            [['profile_field_category_id', 'internal_name', 'title', 'sort_order'], 'required'],
+            // A form sends the id of the field type, not its class name
+            ['fieldTypeId', 'required', 'when' => fn() => $this->isNewRecord],
             [['profile_field_category_id', 'required', 'editable', 'searchable', 'show_at_registration', 'visible', 'sort_order', 'directory_filter'], 'integer'],
-            [['module_id', 'field_type_class', 'title'], 'string', 'max' => 255],
+            [['module_id', 'title'], 'string', 'max' => 255],
+            ['!field_type_class', 'string', 'max' => 255],
             ['internal_name', 'string', 'max' => 100],
             [['ldap_attribute', 'translation_category'], 'string', 'max' => 255],
             [['translation_category'], 'validateTranslationCategory'],
             ['internal_name', 'checkInternalName'],
             ['internal_name', 'match', 'not' => true, 'pattern' => '/[^a-zA-Z0-9_]/', 'message' => Yii::t('UserModule.profile', 'Only alphanumeric characters allowed!')],
             ['internal_name', 'match', 'pattern' => '/[a-zA-Z]/', 'message' => Yii::t('UserModule.profile', 'Must contain at least one character.')],
-            ['field_type_class', 'checkType'],
+            ['fieldTypeId', 'checkType'],
             [['description'], 'safe'],
         ];
     }
@@ -133,6 +137,7 @@ class ProfileField extends ActiveRecord
             'profile_field_category_id' => Yii::t('UserModule.profile', 'Profile Field Category'),
             'module_id' => Yii::t('UserModule.profile', 'Module'),
             'field_type_class' => Yii::t('UserModule.profile', 'Fieldtype'),
+            'fieldTypeId' => Yii::t('UserModule.profile', 'Fieldtype'),
             'field_type_config' => Yii::t('UserModule.profile', 'Type Config'),
             'internal_name' => Yii::t('UserModule.profile', 'Internal Name'),
             'visible' => Yii::t('UserModule.profile', 'Visible'),
@@ -280,9 +285,9 @@ class ProfileField extends ActiveRecord
                         'items' => ArrayHelper::map($categories, 'id', 'title'),
                         'class' => 'form-control',
                     ],
-                    'field_type_class' => [
+                    'fieldTypeId' => [
                         'type' => 'dropdownlist',
-                        'items' => $profileFieldTypes->getFieldTypes(),
+                        'items' => array_values($profileFieldTypes->getFieldTypes()),
                         'htmlOptions' => ['options' => $profileFieldTypes->getFieldTypeItemOptions()],
                         'class' => 'form-control',
                         'readonly' => !$this->isNewRecord, // Cannot be changed for existing record
@@ -329,14 +334,34 @@ class ProfileField extends ActiveRecord
             // Dont allow changes of internal_name - Maybe not the best way to check it.
             $currentProfileField = ProfileField::findOne(['id' => $this->id]);
             if ($this->field_type_class != $currentProfileField->field_type_class) {
-                $this->addError('field_type_class', Yii::t('UserModule.profile', 'Field Type could not be changed!'));
+                $this->addError('fieldTypeId', Yii::t('UserModule.profile', 'Field Type could not be changed!'));
             }
         } else {
             $profileFieldTypes = new fieldtype\BaseType();
             if (!array_key_exists($this->field_type_class, $profileFieldTypes->getFieldTypes())) {
-                $this->addError('field_type_class', Yii::t('UserModule.profile', 'Invalid field type!'));
+                $this->addError('fieldTypeId', Yii::t('UserModule.profile', 'Invalid field type!'));
             }
         }
+    }
+
+    /**
+     * The id of the field type ({@see BaseType::getFieldTypeId()}), which the form sends instead of its class name.
+     *
+     * @since 1.20
+     */
+    public function getFieldTypeId(): ?int
+    {
+        return (new fieldtype\BaseType())->getFieldTypeId($this->field_type_class);
+    }
+
+    /**
+     * Sets the field type by its id ({@see BaseType::getFieldTypeClass()}); an unknown id leaves no type.
+     *
+     * @since 1.20
+     */
+    public function setFieldTypeId($id): void
+    {
+        $this->field_type_class = (new fieldtype\BaseType())->getFieldTypeClass($id);
     }
 
     /**
