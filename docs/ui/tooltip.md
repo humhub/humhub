@@ -74,9 +74,10 @@ own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 ## Implementation in core
 
-**Today:** Bootstrap 5 tooltips, initialised by `humhub.ui.additions` on `.tt` and
-`[data-bs-toggle="tooltip"]` elements. `Button::tooltip()` sets them. Some Vue components still use the
-native `title` attribute instead (e.g. `PageToolbar` actions); chips and pills use the shared tooltip.
+**Today:** Bootstrap 5 tooltips, bound by delegation by `humhub.ui.tooltip` on `.tt` and
+`[data-bs-toggle="tooltip"]` elements, so elements added later (Vue) get one too.
+`Button::tooltip()` sets them. Some Vue components still use the native `title` attribute instead
+(e.g. `PageToolbar` actions); chips and pills use the shared tooltip.
 
 **Gaps:**
 

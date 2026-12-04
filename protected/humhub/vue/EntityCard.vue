@@ -55,11 +55,12 @@
                         v-if="tagMode === 'filter'"
                         type="button"
                         class="badge entity-card-tag"
-                        v-bind="tagTooltipAttrs(tag)"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="tagLabel(tag)"
                         :aria-label="tagLabel(tag)"
                         @click="onFilterTag(tag)"
                     >{{ tag }}</button>
-                    <a v-else-if="tagMode === 'link'" class="badge entity-card-tag" :href="tagHref(tag)" v-bind="tagTooltipAttrs(tag)" :aria-label="tagLabel(tag)">{{ tag }}</a>
+                    <a v-else-if="tagMode === 'link'" class="badge entity-card-tag" :href="tagHref(tag)" data-bs-toggle="tooltip" :data-bs-title="tagLabel(tag)" :aria-label="tagLabel(tag)">{{ tag }}</a>
                     <span v-else class="badge entity-card-tag">{{ tag }}</span>
                 </template>
             </div>
@@ -102,8 +103,8 @@ import { i18n } from '@humhub/vue';
  *   row line up.
  * - **Tags** (`tags`, trimmed, empty ones dropped, at most `maxTags`): buttons calling the host's
  *   `@filter-tag` (the function prop `onFilterTag`) with the tag when it passes one; else links to
- *   `tagUrl` (a string with `{tag}`) when given; else plain chips. Their label, and with `tagTooltip`
- *   (default) their tooltip, is "Filter by …". The `tags` slot replaces them.
+ *   `tagUrl` (a string with `{tag}`) when given; else plain chips. A filter button or link has
+ *   "Filter by …" as label and tooltip. The `tags` slot replaces them.
  * - **Footer**: the `actions` slot, each action a `.entity-card-action`; with `actionsLoading` a
  *   disabled placeholder instead, while the viewer's state loads.
  *
@@ -128,9 +129,6 @@ export default {
         tags: { type: Array, default: () => [] },
         maxTags: { type: Number, default: 5 },
         tagUrl: { type: String, default: null },
-        // "Filter by …" as tooltip of a tag that filters or links; off where the click does something else
-        // for now (the Space and People cards run a search), the label stays
-        tagTooltip: { type: Boolean, default: true },
         // `@filter-tag="…"` of the host: a function prop (Vue 3 passes a listener as `onFilterTag`),
         // so the card knows whether its tags filter
         onFilterTag: { type: Function, default: null },
@@ -168,9 +166,6 @@ export default {
     methods: {
         tagLabel(tag) {
             return i18n.t('base', 'Filter by {value}', { value: tag });
-        },
-        tagTooltipAttrs(tag) {
-            return this.tagTooltip ? { 'data-bs-toggle': 'tooltip', 'data-bs-title': this.tagLabel(tag) } : {};
         },
         tagHref(tag) {
             return this.tagUrl.replace('{tag}', encodeURIComponent(tag));

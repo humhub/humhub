@@ -140,6 +140,20 @@ describe('ui.tooltip', () => {
         expect(reachedBody).toBe(false);
     });
 
+    it('hides the tooltip on a click whose propagation is stopped (the remove button of a chip)', () => {
+        html('<span class="chip"><button id="remove" data-bs-toggle="tooltip" data-bs-title="Remove Marketing">x</button></span>');
+        const remove = byId('remove');
+        remove.addEventListener('click', (e) => {
+            e.stopPropagation();
+            remove.closest('.chip').remove();
+        });
+        fire(remove, 'mouseover');
+        expect(TooltipStub.getInstance(remove).shown).toBe(true);
+
+        remove.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(TooltipStub.getInstance(remove).shown).toBe(false);
+    });
+
     it('removes orphaned tooltip elements on a click and keeps referenced ones', () => {
         document.body.insertAdjacentHTML('beforeend', '<div class="tooltip show" id="tooltip-orphan">o</div>'
             + '<div class="tooltip show" id="tooltip-live">l</div><button id="ref" aria-describedby="tooltip-live">r</button>');

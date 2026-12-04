@@ -144,18 +144,6 @@ describe('EntityCard', () => {
             expect(link.attributes('data-bs-title')).toBe('Filter by R&D');
         });
 
-        it('keep their label but show no tooltip with tagTooltip off', () => {
-            const buttons = mountCard({ tags: ['Design'], onFilterTag: vi.fn(), tagTooltip: false });
-            const button = buttons.find('button.entity-card-tag');
-            expect(button.attributes('aria-label')).toBe('Filter by Design');
-            expect(button.attributes('data-bs-toggle')).toBeUndefined();
-            expect(button.attributes('title')).toBeUndefined();
-
-            const link = mountCard({ tags: ['Design'], tagUrl: '/courses?tag={tag}', tagTooltip: false }).find('a.entity-card-tag');
-            expect(link.attributes('aria-label')).toBe('Filter by Design');
-            expect(link.attributes('data-bs-toggle')).toBeUndefined();
-        });
-
         it('are plain chips without either, and respect maxTags', () => {
             const wrapper = mountCard({ tags, maxTags: 2 });
             expect(wrapper.findAll('span.entity-card-tag').map((tag) => tag.text())).toEqual(['Design', 'Ops']);

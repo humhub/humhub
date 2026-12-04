@@ -8,7 +8,6 @@
         :stats="stats"
         :tags="user.tags || []"
         :tag-url="tagUrl || defaultTagUrl"
-        :tag-tooltip="false"
         :on-filter-tag="onFilterTag"
         :actions-loading="showFooter && currentState === undefined"
         @stat-click="openStat"
@@ -75,8 +74,7 @@ let warnedNoConfig = false;
  *   card has no actions, and a warning goes to the log.
  * - Tags: a host's `@filter-tag` (the function prop `onFilterTag`) gets the tag on a click;
  *   otherwise they link to `tagUrl` (with a `{tag}` placeholder), by default the People
- *   directory filtered by the tag. No "Filter by …" tooltip until the directory always has a tag
- *   filter (without one, a click runs a search); the label says it.
+ *   directory filtered by the tag.
  * - Extension slot `user.card-subtitle` (props: `user`): a subtitle line of its own, typically
  *   a `p.entity-card-subtitle`.
  * - Extension slot `user.card-actions`: the footer's actions, the core's own included —

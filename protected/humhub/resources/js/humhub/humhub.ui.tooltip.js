@@ -272,11 +272,13 @@ humhub.module('ui.tooltip', function (module, require, $) {
             }
         }, true);
 
-        // A click dismisses every tooltip, as the old ui.additions handler did, but through Bootstrap so its state stays right
+        // A click dismisses every tooltip, as the old ui.additions handler did, but through Bootstrap so its state stays right.
+        // Capturing, so a click a component stops (`@click.stop` of a chip's remove button) dismisses it too, before
+        // the component removes the trigger with its tooltip still shown
         document.addEventListener('click', function () {
             hideAll();
             removeOrphans();
-        });
+        }, true);
 
         // Capturing, as the scroll of a list does not bubble
         document.addEventListener('scroll', hideOnScroll, {capture: true, passive: true});
