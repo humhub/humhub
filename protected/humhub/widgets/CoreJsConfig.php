@@ -88,6 +88,9 @@ class CoreJsConfig extends Widget
                         // The largest file in bytes the server takes, so the upload widgets refuse a larger one
                         // before sending it; 0 if unknown. @since 1.20
                         'maxFileSize' => max(0, $maxFileSize),
+                        // Whether the file rows of a form ask to describe an image (off, optional or required, as
+                        // the editor's `image.altText`). @since 1.20
+                        'altText' => Yii::$app->getModule('content')->getImageAltTextMode(),
                     ],
                     // The file handlers the user may add a file with, for the Vue islands'
                     // upload and editor menus (see FileHandlerSerializer). Taken per page, not

@@ -9,6 +9,7 @@
 namespace humhub\widgets;
 
 use humhub\components\InstallationState;
+use humhub\components\VueExtensions;
 use humhub\helpers\DeviceDetectorHelper;
 use humhub\helpers\MobileAppHelper;
 use humhub\modules\admin\widgets\TrackingWidget;
@@ -50,6 +51,9 @@ class LayoutAddons extends BaseStack
         parent::init();
 
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
+            // The modules extending islands on every page load their bundles
+            VueExtensions::register($this->getView(), VueExtensions::PAGE);
+
             // If the mobile app Opener page is open (after login and switching instance)
             if (DeviceDetectorHelper::appOpenerState()) {
                 MobileAppHelper::registerHideOpenerScript();

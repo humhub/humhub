@@ -70,13 +70,7 @@
         margin-left: auto;
     }
 
-    // Module card: an entity card (`_entity-card.scss`) with the module's badges
-    .module-card-badges {
-        display: flex;
-        align-items: center;
-        gap: $spacer * .25;
-        min-width: 0;
-    }
+    // Module card: an entity card (`_entity-card.scss`, its badges `.entity-card-badges.module-card-badges`)
 
     .module-card-message {
         margin: 0;

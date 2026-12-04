@@ -19,6 +19,13 @@ use Yii;
 class HiddenIcon extends Icon
 {
     /**
+     * @var ContentActiveRecord|null the record whose icon the widget renders, empty if it is not hidden
+     * (`HiddenIcon::widget(['model' => $record])`, as in {@see WallEntryIcons})
+     * @since 1.20
+     */
+    public ?ContentActiveRecord $model = null;
+
+    /**
      * Returns a visibility icon with tooltip for the given $model.
      *
      * @param ContentActiveRecord $model
@@ -32,5 +39,13 @@ class HiddenIcon extends Icon
         }
 
         return '';
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function run()
+    {
+        return $this->model === null ? parent::run() : (string) static::getByModel($this->model);
     }
 }

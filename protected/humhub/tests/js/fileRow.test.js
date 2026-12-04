@@ -217,6 +217,61 @@ describe('FileRow', () => {
     });
 });
 
+// The description of an image for people who cannot see it (its alternative text), in a form
+describe('FileRow image description', () => {
+    const image = (overrides = {}) => file({ mimeType: 'image/png', fileName: 'bicycle.png', icon: 'photo', ...overrides });
+    const button = (row) => row.find('button.file-row-alt');
+    // What a screen reader reads: the visible "ALT" and the hidden words after it
+    const nameOf = (row) => button(row).text().replace(/\s+/g, ' ').trim();
+
+    it('offers "ALT" before remove on an uploaded image of a form, and emits describe', async () => {
+        const row = render({ file: image(), action: 'remove', describable: true });
+
+        expect(button(row).exists()).toBe(true);
+        expect(button(row).attributes('type')).toBe('button');
+        expect(button(row).element.nextElementSibling.classList.contains('file-row-action')).toBe(true);
+        // Visible, and the start of the name (WCAG 2.5.3)
+        expect(button(row).find('.file-row-alt-label').text()).toBe('ALT');
+        expect(nameOf(row)).toBe('ALT Add an image description to bicycle.png');
+        expect(button(row).find('.ti-check').exists()).toBe(false);
+
+        await button(row).trigger('click');
+        expect(row.emitted('describe')).toHaveLength(1);
+    });
+
+    it('marks an image that is described', () => {
+        const row = render({ file: image({ altText: 'A red bicycle' }), action: 'remove', describable: true });
+
+        expect(nameOf(row)).toBe('ALT Edit the image description of bicycle.png');
+        expect(button(row).find('.ti-check').exists()).toBe(true);
+        expect(button(row).classes()).toContain('is-described');
+    });
+
+    it('offers it neither on other files, nor while uploading, nor on a refused image, nor unless describable', () => {
+        expect(button(render({ file: file(), action: 'remove', describable: true })).exists()).toBe(false);
+        expect(button(render({ file: image(), action: 'remove', describable: true, progress: 40 })).exists()).toBe(false);
+        expect(button(render({ file: image(), action: 'remove', describable: true, error: 'Too large' })).exists()).toBe(false);
+        expect(button(render({ file: image(), action: 'remove' })).exists()).toBe(false);
+        // Without its id the file can't be told its description
+        expect(button(render({ file: image({ id: undefined }), action: 'remove', describable: true })).exists()).toBe(false);
+    });
+
+    it('is invalid and described by the message while the form misses the description', () => {
+        const row = render({ file: image(), action: 'remove', describable: true, altErrorId: 'list-alt-error' });
+
+        expect(button(row).attributes('aria-invalid')).toBe('true');
+        expect(button(row).attributes('aria-describedby')).toBe('list-alt-error');
+    });
+
+    it('names the preview image by its description', () => {
+        const described = render({ file: image({ previewUrl: '/p.png', altText: 'A red bicycle' }), popoverPlacement: 'right' });
+        const plain = render({ file: image({ previewUrl: '/p.png' }), popoverPlacement: 'right' });
+
+        expect(described.find('.file-row-text').attributes('data-bs-content')).toContain('alt="A red bicycle"');
+        expect(plain.find('.file-row-text').attributes('data-bs-content')).toContain('alt="bicycle.png"');
+    });
+});
+
 describe('FileRow playable', () => {
     const song = (overrides = {}) => file({ guid: 'song', fileName: 'song.mp3', mimeType: 'audio/mpeg', icon: 'music', duration: 204, ...overrides });
 

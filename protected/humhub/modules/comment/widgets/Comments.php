@@ -2,6 +2,7 @@
 
 namespace humhub\modules\comment\widgets;
 
+use humhub\components\VueExtensions;
 use humhub\modules\comment\assets\CommentVueAsset;
 use humhub\modules\comment\helpers\IdHelper;
 use humhub\modules\comment\models\Comment as CommentModel;
@@ -75,6 +76,17 @@ class Comments extends VueWidget
         }
 
         return parent::beforeRun();
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function run()
+    {
+        // The modules extending comments (`comment.*` slots and menu entries) load their bundles
+        VueExtensions::register($this->getView(), VueExtensions::COMMENT);
+
+        return parent::run();
     }
 
     /**

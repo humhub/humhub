@@ -16,6 +16,7 @@ use humhub\modules\notification\services\NotificationSettingsService;
 use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestFixedOwnMailNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestOwnMailNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestWebOnlyNotification;
@@ -94,6 +95,16 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         ]))->save();
         $this->runDeliverJob();
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
+        $this->assertCount(0, $this->mails());
+    }
+
+    public function testNoMailForAFixedMailChannelThatTheClassLeavesOut()
+    {
+        $this->dispatchToAdmin(class: TestFixedOwnMailNotification::class);
+
+        $this->assertSame(1, (int)Notification::find()->forUser(1)->listed()->andWhere(['class' => TestFixedOwnMailNotification::class])->count());
+        $this->assertCount(0, $this->deliveries());
+        $this->assertCount(0, $this->deliverJobPushes());
         $this->assertCount(0, $this->mails());
     }
 

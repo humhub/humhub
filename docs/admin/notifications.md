@@ -63,10 +63,11 @@ category was off is switched off, a category with any former category on stays o
 category none of whose former categories was ever stored follows the new defaults (so *New
 followers* by e-mail and push is off unless a user had switched it on).
 
-A module's settings are carried over when its former category had the module's id, which is
-true for many modules (e.g. Calendar, News, Messenger). The settings of other module categories are
-dropped and their default applies again. If users had switched module notifications off, you may
-want to ask them to check their notification settings after the update.
+A module's settings are carried over to its category of the same id, which most modules keep
+(e.g. Calendar, News, Messenger, Tasks). A category a module renamed or merged starts from its
+default; Messenger's former *Conversation* switch is not used, its category follows the former
+switch for messages. If users had switched module notifications off, you may want to ask them to
+check their notification settings after the update.
 
 ## Privacy of e-mails and push
 

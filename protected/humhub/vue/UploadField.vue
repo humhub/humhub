@@ -45,7 +45,7 @@
             </div>
         </Teleport>
 
-        <UploadList ref="list" :items="entries" action="remove" @remove="onRemove" />
+        <UploadList ref="list" :items="entries" action="remove" @remove="onRemove" @described="onDescribed" />
 
         <div v-if="allMessages.length" :id="errorId" class="invalid-feedback d-block">
             <div v-for="(message, index) in allMessages" :key="index">{{ message }}</div>
@@ -81,6 +81,7 @@
  * | `title` | `String`, `null` | trigger tooltip, defaults to the platform's "Upload files" |
  * | `handlers` | `Array`, `[]` | file handlers offered in a dropdown next to the trigger (see below) |
  * | `triggerTarget` | `Object\|String`, `null` | teleport target for the trigger button group, so a caller can place it in its own button row while the file rows stay here |
+ * | `removeFile` | `Function`, `null` | called with an uploaded file when the user removes its row; see "Attached files" |
  *
  * Emits `update:modelValue` (the new file list) and `busy` (`true` while files upload,
  * `false` once none does, so a form can gate its submit button meanwhile).
@@ -102,7 +103,9 @@
  * file out of `modelValue`. When the last row goes, the focus moves to the trigger.
  *
  * A file larger than the server takes (the core JS config's `file.upload.maxFileSize`) is
- * refused at once, in its row and without a request. `max` counts the uploaded files and
+ * refused at once, in its row and without a request, unless a module's upload handler takes
+ * it (`registerUploadHandler()`: the file does not reach the server, the handler checks its
+ * own limit). `max` counts the uploaded files and
  * those still uploading; of files added over it, those that fit are taken and the field says
  * the maximum once. The field's messages (the maximum, the form's errors for the attribute)
  * describe the upload button, so `focusFirstError()` lands on a button that says them; the
@@ -114,6 +117,16 @@
  *
  * The rows' labels come from `FileModule.base` and `base`: the island using the field
  * preloads them (without, they show in the source language).
+ *
+ * ## Attached files
+ *
+ * An edit form starts the field with the files attached to its record (`modelValue`). A file
+ * of these is deleted when the user removes it, as in the legacy edit forms: the form passes
+ * `removeFile(file)`, which returns the promise of its request (`DELETE file/<id>`), or
+ * nothing for a file that only leaves the list (one added in this session). While the promise
+ * is pending the row stays and its remove button shows a spinner; then the row goes and the
+ * focus moves on as for any row. If the promise is rejected (e.g. `403`), the row stays as it
+ * was; the form says why.
  *
  * ## Drop, paste, and a caller's own zone
  *
@@ -151,12 +164,16 @@
  * - No `objectModel`/`objectId` attach-on-upload, and no `hideInStream` — see the endpoint's
  *   docblock.
  *
+ * An uploaded image offers "ALT" for its description (see `UploadList`); `checkAltTexts()` tells a form before it
+ * sends whether the descriptions the administration requires are there, and otherwise points to the image.
+ *
  * @since 1.20
  */
 import { events, i18n, log } from '@humhub/vue';
 import fieldMixin from './form/fieldMixin.js';
 import { createUploadQueue } from './upload/uploadQueue.js';
 import { maxFileSize, tooLargeMessage } from './upload/fileSize.js';
+import { uploadHandlerFor } from './upload/uploadHandlers.js';
 import FileHandlerItems from './upload/FileHandlerItems.vue';
 import UploadList from './UploadList.vue';
 
@@ -195,6 +212,7 @@ export default {
         title: { type: String, default: null },
         handlers: { type: Array, default: () => [] },
         triggerTarget: { type: [Object, String], default: null },
+        removeFile: { type: Function, default: null },
     },
     emits: ['update:modelValue', 'busy'],
     data() {
@@ -274,6 +292,19 @@ export default {
         this.cancelUploads();
     },
     methods: {
+        /**
+         * Whether the form may be sent: with the image descriptions required, every uploaded image has one (see
+         * `UploadList.checkAltTexts()`, which otherwise says which and focuses its "ALT").
+         *
+         * @returns {boolean}
+         */
+        checkAltTexts() {
+            return this.$refs.list ? this.$refs.list.checkAltTexts() : true;
+        },
+        // The row keeps the description its image was given
+        onDescribed(item, altText) {
+            item.file = { ...item.file, altText };
+        },
         openPicker(accept = null) {
             if (this.isDisabled) {
                 return;
@@ -386,7 +417,8 @@ export default {
 
             // Refused files take no place of the maximum
             const limit = maxFileSize();
-            const tooLarge = (file) => limit > 0 && file.size > limit;
+            // A file a module's upload handler takes does not reach the server: the handler checks its own limit
+            const tooLarge = (file) => limit > 0 && file.size > limit && !uploadHandlerFor(file);
             const taken = new Set(this.withinMax(list.filter((file) => !tooLarge(file))));
 
             list.forEach((file) => {
@@ -428,10 +460,24 @@ export default {
         /** A row's remove button (see "File rows" above). */
         onRemove(item) {
             const entry = this.entries.find((candidate) => candidate.key === item.key);
-            if (!entry || (isUploaded(entry) && this.isDisabled)) {
+            if (!entry || entry.busy || (isUploaded(entry) && this.isDisabled)) {
                 return;
             }
 
+            // An attached file is deleted first (see "Attached files" above)
+            const pending = isUploaded(entry) && this.removeFile ? this.removeFile(entry.file) : null;
+            if (!pending) {
+                this.dropEntry(entry);
+                return;
+            }
+
+            entry.busy = true;
+            pending.then(() => this.dropEntry(entry), () => {
+                entry.busy = false;
+            });
+        },
+        /** Takes a row out of the field. */
+        dropEntry(entry) {
             const list = this.$refs.list && this.$refs.list.$el;
             const hadFocus = Boolean(list && list.contains(document.activeElement));
 

@@ -8,14 +8,22 @@
 
 namespace humhub\modules\file\controllers\api;
 
+use humhub\components\ActiveRecord;
 use humhub\components\api\BaseController;
+use humhub\models\RecordMap;
+use humhub\modules\content\interfaces\ContentProvider;
+use humhub\modules\file\handler\FileHandlerCollection;
+use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\libs\FileVariants;
 use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileHistory;
 use humhub\modules\file\models\FileUpload;
+use humhub\modules\file\serializers\FileHandlerSerializer;
 use humhub\modules\file\serializers\FileSerializer;
+use LengthException;
 use Yii;
+use yii\base\DynamicModel;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\ForbiddenHttpException;
@@ -23,8 +31,9 @@ use yii\web\NotFoundHttpException;
 use yii\web\UploadedFile;
 
 /**
- * The file API (see `docs/develop/concept-api.md`): uploads files, deletes them again and
- * lists the versions and the variants of one (see {@see FileVariants}).
+ * The file API (see `docs/develop/concept-api.md`): uploads files, describes an image (`PATCH`, its alternative
+ * text), deletes files again, lists the files of a record and the versions and the variants of a file (see
+ * {@see FileVariants}).
  *
  * This is what the Vue `UploadField` posts to (see `docs/develop/ui-js-vuejs-forms.md`), and
  * the API counterpart of the legacy {@see \humhub\modules\file\actions\UploadAction} the
@@ -68,7 +77,7 @@ class FileController extends BaseController
     /**
      * @inheritdoc
      */
-    protected array $scopes = ['versions' => 'content:read', 'variants' => 'content:read', '*' => 'content:write'];
+    protected array $scopes = ['index' => 'content:read', 'versions' => 'content:read', 'variants' => 'content:read', 'handlers' => 'content:read', '*' => 'content:write'];
 
     /**
      * @inheritdoc
@@ -89,10 +98,13 @@ class FileController extends BaseController
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
+                    'index' => ['GET', 'HEAD'],
                     'create' => ['POST'],
                     'delete' => ['DELETE'],
+                    'update' => ['PATCH'],
                     'versions' => ['GET', 'HEAD'],
                     'variants' => ['GET', 'HEAD'],
+                    'handlers' => ['GET', 'HEAD'],
                 ],
             ],
         ]);
@@ -141,6 +153,59 @@ class FileController extends BaseController
     }
 
     /**
+     * The files of a record (`GET file?recordId=<id>`, the platform-wide id of a content or a content addon such as a
+     * comment, see {@see RecordMap}): those it lists as its attachments, the files shown in the stream
+     * (`show_in_stream`, see {@see FileSerializer::forRecord()}). The files its rich text embeds are not among them:
+     * they are taken out of the stream when the text is saved, and stay with the text. `{"results": [<file>, …]}`,
+     * each file with its `viewUrl` when a file handler offers one (as in the `files` of a comment).
+     *
+     * An edit form lists the attached files of its record from here (the comment's) and deletes one the user removes
+     * with `DELETE file/<id>`.
+     *
+     * Whoever may see the files of the record may list them: the record's rule in {@see File::canView()}, which is
+     * checked once for all of them, so also for a record without files.
+     *
+     * `422` without `recordId`, `404` when there is no such record or it is no content (or content addon), `403`
+     * when the caller may not see its files.
+     *
+     * @since 1.20
+     */
+    public function actionIndex()
+    {
+        // Anything but one value (`recordId[]=…`) counts as missing
+        $recordId = Yii::$app->request->get('recordId');
+        $recordId = is_scalar($recordId) ? (int)$recordId : 0;
+
+        if ($recordId <= 0) {
+            return $this->missingParameter('recordId');
+        }
+
+        // Only content has a view rule for its files (File::canView()), any other record leaves them to their guid
+        $record = RecordMap::getById($recordId, ContentProvider::class, false);
+
+        if (!$record instanceof ActiveRecord) {
+            throw new NotFoundHttpException();
+        }
+
+        // A file of the record that is not stored: File::canView() answers for the record
+        $file = new File();
+        $file->setPolymorphicRelation($record);
+
+        if (!$file->canView()) {
+            throw new ForbiddenHttpException();
+        }
+
+        return [
+            'results' => array_map(static function (File $file) {
+                $data = FileSerializer::file($file);
+                $viewUrl = FileHelper::getViewUrl($file);
+
+                return $viewUrl === null ? $data : $data + ['viewUrl' => $viewUrl];
+            }, $record->fileManager->findStreamFiles()),
+        ];
+    }
+
+    /**
      * The versions of a file the caller may see, newest first (see
      * {@see FileSerializer::versions()}).
      *
@@ -172,7 +237,30 @@ class FileController extends BaseController
      */
     public function actionVariants($id)
     {
-        $file = File::findOne(['id' => (int)$id]);
+        return ['results' => FileSerializer::variants($this->findViewableFile($id))];
+    }
+
+    /**
+     * The edit handlers of a file, as its "Open file" dialog has them (e.g. the subtitles of a video), for whoever may
+     * edit it; none for anyone else. `{label, icon, attributes}` as {@see FileHandlerSerializer::handler()}: a client
+     * runs one through its attributes, e.g. the editor of a rich text for a file in the text.
+     *
+     * @since 1.20
+     */
+    public function actionHandlers($id)
+    {
+        $file = $this->findViewableFile($id);
+        $handlers = $file->canDelete() ? FileHandlerCollection::getByType(FileHandlerCollection::TYPE_EDIT, $file) : [];
+
+        return ['results' => array_values(array_map([FileHandlerSerializer::class, 'handler'], $handlers))];
+    }
+
+    /**
+     * A file the caller may see, by its id or its guid (a file of a rich text is known by its guid)
+     */
+    private function findViewableFile($id): File
+    {
+        $file = ctype_digit((string)$id) ? File::findOne(['id' => (int)$id]) : File::findOne(['guid' => (string)$id]);
 
         if ($file === null) {
             throw new NotFoundHttpException();
@@ -182,7 +270,45 @@ class FileController extends BaseController
             throw new ForbiddenHttpException();
         }
 
-        return ['results' => FileSerializer::variants($file)];
+        return $file;
+    }
+
+    /**
+     * Changes what the author tells about a file: `altText`, the description of an image for people who cannot see it
+     * (empty removes it). Allowed to whoever may delete the file.
+     *
+     * @since 1.20
+     */
+    public function actionUpdate($id)
+    {
+        $file = File::findOne(['id' => (int)$id]);
+
+        if ($file === null) {
+            throw new NotFoundHttpException();
+        }
+
+        if (!$file->canDelete()) {
+            throw new ForbiddenHttpException();
+        }
+
+        $params = Yii::$app->request->getBodyParams();
+        if (array_key_exists('altText', $params)) {
+            $model = DynamicModel::validateData(['altText' => trim((string)$params['altText'])], [
+                ['altText', 'string', 'max' => File::ALT_TEXT_MAX_LENGTH],
+            ]);
+            if ($model->hasErrors()) {
+                return $this->validationErrors($model);
+            }
+
+            try {
+                $file->setAltText($model->altText);
+            } catch (LengthException) {
+                // The metadata column counts bytes: e.g. emoji take four each
+                return $this->validationErrors(['altText' => [Yii::t('FileModule.base', 'The description is too long.')]]);
+            }
+        }
+
+        return FileSerializer::file($file);
     }
 
     /**

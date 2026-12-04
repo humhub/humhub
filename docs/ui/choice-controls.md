@@ -69,6 +69,8 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
   description linked via `aria-describedby`.
 - **Checkbox and radio:** native inputs, so keyboard, forms and screen readers work without
   extra code. Radio cards are a `radiogroup` with arrow-key navigation.
+- **Disabled:** `aria-disabled`, not `disabled` (the Vue `CheckboxField`), so the control stays in the Tab order
+  and its hint, the reason, readable; a press does not change it ([Form fields](form-fields.md#accessibility)).
 - **Matrix:** each switch is labelled with row and column ("Comments, E-mail").
 - Focus rings are drawn on the box or track, never clipped.
 - Reduced motion: no knob or fill animation.

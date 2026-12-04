@@ -3,10 +3,28 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #8847: The edit form of a comment lists its attached files again and removes them
+- Fix: The Attach button of the editor is pressed like the other buttons; in the comments it keeps its edge
+- Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
+- Enh #8850: Tests: a suite runs with exactly the modules it lists
+- Enh #8853: Tests for a notification channel that is both fixed and excluded (on for the module, not delivered by core)
+- Enh #8851: Data table: DOM event `humhub:data-table:row-action` after a successful row action
+- Enh #8846: Carets are Tabler's chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off)
+- Fix: A disabled field of a Vue form or of the filter bar stays in the Tab order (`aria-disabled`)
+- Fix #8848: The ⋮ of a comment sits in line with the end of its text and its author's line
+- Enh #8838: Extension slot `comment.addons` for a module's own output below a comment
+- Enh #8845: A video in the rich text shows its subtitles; the editor's dialog of a video or audio file offers its edit handlers (subtitles) and opens with Enter
+- Enh #8841: Attached images can be described for people who cannot see them (ALT in the file rows of a form)
+- Enh #8842: Provisional hook for a module to upload some files itself in the Vue upload field and editor
+- Enh #8839: Widget stack `WallEntryIcons` for the status icons in the header line of a wall entry, extendable by modules
+- Enh #8840: A notification category can keep some channels always on while the others stay switchable (`NotificationCategory::$fixedChannels`)
+- Fix: The update from 1.19 keeps the notification settings of module categories whose id is not the module id (e.g. Tasks)
 - Enh #8830: `BaseNotification::beforeMailSend()` adjusts the mail of a standalone notification
+- Enh #8833: Shared `EntityCard` Vue component; `UserCard` and `SpaceCard` usable on any page (`VueExtensions::register()`)
 - Enh #8829: A notification class can leave out channels its module serves itself (`BaseNotification::excludedChannels()`), e.g. the e-mail when the module sends its own mails
 - Fix #8832: A checkbox or radio row is 24px high, its label padded to it and the box or circle staying 20px; a switch's target is 24px high (WCAG 2.5.8)
 - Fix: The `label` option of a checkbox or radio field renders a `<label>` of it, no longer plain text
+- Enh #8834: Date range filter for lists (`DateRangeFilter`, filter bar type `daterange`)
 - Enh #8831: `Chooser::$label` and `Chooser::$icon` set the label and icon of the space menu button outside a space
 - Enh #8826: File storage quota per group, with the storage used as an optional column in the user administration
 - Enh #8824: The compiled theme variables are kept for the process, so enabling a module (e.g. before every API test) no longer compiles them again

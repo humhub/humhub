@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 await import('../../resources/js/humhub/humhub.url.js');
 await import('../../resources/js/humhub/humhub.vue.js');
@@ -205,5 +205,27 @@ describe('humhub.vue slot registry', () => {
             vueModule.registerSlotComponent('test.registry.reactive.brandnew', 'TestRegistryBrandNew');
             expect(names.value).toEqual(['TestRegistryBrandNew']);
         });
+    });
+
+    it('leaves an entry out until the translations of its component are loaded', async () => {
+        const { i18n } = globalThis.humhubStubs;
+        let arrive;
+        const preload = vi.spyOn(i18n, 'preload').mockImplementation(() => new Promise((resolve) => { arrive = resolve; }));
+        i18n.notLoaded.add('TestModule.slot');
+        vueModule.register('TestRegistryTranslated', { i18nCategories: ['TestModule.slot'], render: () => null });
+        vueModule.registerSlotComponent('test.registry.i18n', 'TestRegistryTranslated');
+
+        const names = Vue.computed(() => vueModule.getSlotComponents('test.registry.i18n').map((entry) => entry.component));
+        expect(names.value).toEqual([]);
+        expect(preload).toHaveBeenCalledWith(['TestModule.slot']);
+
+        i18n.notLoaded.delete('TestModule.slot');
+        arrive();
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(names.value).toEqual(['TestRegistryTranslated']);
+        // Asked for once, however often the computed ran meanwhile
+        expect(preload).toHaveBeenCalledTimes(1);
+        preload.mockRestore();
     });
 });

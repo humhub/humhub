@@ -124,15 +124,15 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
             position: relative;
         }
 
+        // The caret: Tabler's chevron, as a dropdown's (`_dropdown.scss`)
         .ProseMirror-menu-dropdown:after {
-            content: "";
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-top: 4px solid currentColor;
+            @include hh-chevron(down);
+            font-size: 1rem;
             opacity: .6;
             position: absolute;
-            right: $spacer * .25;
-            top: calc(50% - 2px);
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
         }
 
         // The dropdowns are Bootstrap's `.dropdown-menu` with `.dropdown-item` rows, so they look
@@ -165,14 +165,13 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
         }
 
         .ProseMirror-menu-submenu-label:after {
-            border-top: 4px solid transparent;
-            border-bottom: 4px solid transparent;
-            border-left: 4px solid currentColor;
-            content: "";
+            @include hh-chevron(right);
+            font-size: 1rem;
             opacity: .6;
             position: absolute;
-            right: $spacer * .5;
-            top: calc(50% - 4px);
+            right: $spacer * .25;
+            top: 50%;
+            transform: translateY(-50%);
         }
 
         .ProseMirror-menu-submenu {
@@ -505,31 +504,19 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
         }
     }
 
-    // A small dialog (the link's or the image's)
+    // The dialog of a link, an image, a table, a video or an audio file (`prompt.js`): a modal of HumHub, above the
+    // editor, also in its full screen, and above a modal the editor is in
     .ProseMirror-prompt {
-        background: var(--bs-body-bg);
-        border: 1px solid var(--bs-border-color);
-        border-radius: $border-radius-lg;
-        box-shadow: -.5px 2px 5px rgba(0, 0, 0, .2);
-        padding: $spacer;
         position: fixed;
-        min-width: $modal-sm;
+        inset: 0;
         z-index: 999999;
-
-        // Its title (an `h5` of the editor's library)
-        h5 {
-            @include hh-text-style(title);
-            margin-bottom: $spacer;
-        }
-
-        input {
-            margin-bottom: $spacer * .25;
-        }
     }
 
-    .ProseMirror-prompt-buttons {
-        margin-top: $spacer;
-        text-align: center;
+    // Further actions below the fields, e.g. the edit handlers of a file (the subtitles of a video)
+    .ProseMirror-prompt-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacer * .5;
     }
 
     // The emoji picker (emoji-picker-element) in the colours of the theme

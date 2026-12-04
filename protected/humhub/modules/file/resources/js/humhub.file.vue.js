@@ -283,8 +283,12 @@
       isMoreTile(index) {
         return this.layout.hidden > 0 && index === this.shownCount - 1;
       },
+      // An image is named by its description for people who cannot see it, given by its author, else its file name
+      altOf(file) {
+        return file.altText || file.fileName;
+      },
       moreLabel() {
-        const fileName = this.media[this.shownCount - 1].fileName;
+        const fileName = this.altOf(this.media[this.shownCount - 1]);
         const count = this.layout.hidden;
         return this.hiddenMedia.every((file) => !this.isVideo(file)) ? vue.i18n.t("FileModule.base", "{fileName}, {count,plural,=1{one more image} other{# more images}}", {
           fileName,
@@ -341,7 +345,7 @@
     class: "post-files-image-more",
     "aria-hidden": "true"
   };
-  const _hoisted_10$2 = ["data-ui-gallery", "href", "data-ui-gallery-open-url", "data-ui-gallery-subtitles-url", "type", "data-ui-gallery-src", "title"];
+  const _hoisted_10$2 = ["data-ui-gallery", "href", "data-ui-gallery-open-url", "data-ui-gallery-subtitles-url", "type", "data-ui-gallery-src", "data-ui-gallery-alt", "title"];
   function _sfc_render$3(_ctx, _cache, $props, $setup, $data, $options) {
     const _directive_watch_video = vue$1.resolveDirective("watch-video");
     return vue$1.openBlock(), vue$1.createElementBlock("div", _hoisted_1$3, [
@@ -441,7 +445,7 @@
                           loading: "lazy",
                           decoding: "async",
                           src: $options.source($props.media[item.index], item.width),
-                          alt: $props.media[item.index].fileName,
+                          alt: $options.altOf($props.media[item.index]),
                           width: Math.round(item.width),
                           height: Math.round(row.height)
                         }, null, 8, _hoisted_8$3),
@@ -482,6 +486,7 @@
             "data-ui-gallery-subtitles-url": $options.subtitlesUrl(file),
             type: $options.isVideo(file) ? $options.videoType(file) : null,
             "data-ui-gallery-src": file.displayUrl || null,
+            "data-ui-gallery-alt": $options.isVideo(file) ? null : $options.altOf(file),
             title: file.fileName
           }, vue$1.toDisplayString(file.fileName), 9, _hoisted_10$2);
         }),
@@ -936,6 +941,8 @@
     props: {
       /** The id of the platform file. */
       fileId: { type: Number, required: true },
+      /** Its guid: a video of a rich text knows its file by it. */
+      fileGuid: { type: String, default: null },
       /** Its name, for the messages. */
       fileName: { type: String, default: "" },
       /** The URLs the modal's controller saves and deletes a variant at (POST, JSON `{name, content}` and `{name}`). */
@@ -1055,7 +1062,7 @@
       },
       /** The list of the subtitles of the file is out of date: the viewer and the audio player ask again. */
       announceChange() {
-        document.dispatchEvent(new CustomEvent("humhub:file:variants-changed", { detail: { fileId: this.fileId } }));
+        document.dispatchEvent(new CustomEvent("humhub:file:variants-changed", { detail: { fileId: this.fileId, fileGuid: this.fileGuid } }));
       },
       add() {
         if (this.busy) {

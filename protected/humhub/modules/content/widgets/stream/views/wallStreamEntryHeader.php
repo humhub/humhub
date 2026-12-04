@@ -4,13 +4,10 @@ use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\widgets\ArchivedIcon;
-use humhub\modules\content\widgets\HiddenIcon;
-use humhub\modules\content\widgets\LockCommentsIcon;
 use humhub\modules\content\widgets\StateBadge;
 use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
-use humhub\modules\content\widgets\UpdatedIcon;
-use humhub\modules\content\widgets\VisibilityIcon;
 use humhub\modules\content\widgets\WallEntryControls;
+use humhub\modules\content\widgets\WallEntryIcons;
 use humhub\modules\space\models\Space;
 use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
@@ -84,14 +81,6 @@ $container = $model->content->container;
 
         &middot;
 
-        <div class="wall-entry-icons">
-            <?php if ($model->content->isUpdated()) : ?>
-                <?= UpdatedIcon::getByDated($model->content->updated_at) ?>
-            <?php endif; ?>
-
-            <?= VisibilityIcon::getByModel($model) ?>
-            <?= HiddenIcon::getByModel($model) ?>
-            <?= LockCommentsIcon::getByModel($model) ?>
-        </div>
+        <?= WallEntryIcons::widget(['object' => $model, 'renderOptions' => $renderOptions]) ?>
     </div>
 </div>

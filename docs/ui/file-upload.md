@@ -31,6 +31,9 @@ submits references to them.
   instead of sending.
 - **Remove** deletes the uploaded file; its button shows a spinner while it does. The row collapses
   and slides out. Removing during the upload cancels it.
+- **Editing an entry** (a post, a comment): the field starts with the files attached to it, except those its text
+  shows. Removing one of them deletes it at once, as described above; Cancel does not bring it back. If the file
+  cannot be deleted, its row stays and a message says so.
 - **Single file** fields (logo, one attachment): a new file replaces the current one.
 - **Limits** (types, size, count) are checked before uploading, where possible. A file larger than the
   server takes is refused at once, without a request (the core JS config's `file.upload.maxFileSize`: the
@@ -40,6 +43,13 @@ submits references to them.
 - **Drop anywhere it makes sense:** the Files module accepts drops on the whole browser, and on
   folders (see [Item Browser](item-browser.md)).
 - **Image previews:** image rows show a thumbnail. With a mouse, hovering shows a larger preview.
+- **Image descriptions:** in a form, an uploaded image offers **ALT** before remove: a dialog with the image and its
+  description for people who cannot see it ("Alternative text"), saved at once (`PATCH /api/v2/file/<id>`, the
+  file's `altText`). A check shows that the image is described; the image is then named by it in the post, in the
+  media viewer and in the preview. The setting *Alternative text for images* (Administration › Appearance ›
+  Accessibility) turns it off, or makes it required: then a post or comment is only sent once its images are
+  described. Otherwise the form says which image misses its description ("Please add an image description:
+  bicycle.png") and focuses its ALT. Without a description an image is named by its file name.
 
 ## Mobile
 
@@ -52,6 +62,11 @@ submits references to them.
 - A real `<input type="file">` inside the upload button, a `span role="button"` (a `<button>` can't hold the input): in
   the Tab order, Enter and Space open the file picker, named by its label or its tooltip ("Upload files").
 - Each row's remove button is labelled "Remove quarterly-report.pdf".
+- Removing a row moves the focus to the next row's action, else the previous one's, else the upload button. While
+  a file is being deleted its remove button keeps the focus and is busy (`aria-busy`); the deletion is announced
+  ("The file has been deleted."). If it fails, the focus stays on the button of the row, which is still there.
+- While an attached file is being deleted, the form's Save button waits as it does for uploads (`aria-disabled`, in
+  the Tab order); activating it shows and announces "A file is still being deleted.".
 - The field's own messages (the maximum count, the form's errors) describe the upload button
   (`aria-describedby`); after a failed submit the focus moves to it. The maximum is also announced.
 - While files upload, the form's Save button stays in the Tab order (`aria-disabled`, not `disabled`); activating
@@ -62,6 +77,9 @@ submits references to them.
   report.pdf"). It is drawn in `--hh-accent-fg` (3:1 with any accent), in forced colours in `Highlight` on a
   `GrayText` track.
 - The larger image preview on hover stays while the pointer is on it and closes with Escape, as a tooltip does.
+- An attached image has its own description (WCAG 1.1.1), see *Image descriptions* above. Its ALT button is named
+  "ALT Add an image description to bicycle.png" (the visible "ALT" first, WCAG 2.5.3); while the form misses the
+  description, it is invalid and described by the message.
 - "Show all" uses `aria-expanded`. Hidden rows are removed from the tab order.
 - Dropping is never the only way: the buttons always work.
 - An audio file's play button is labelled "Play song.mp3" / "Pause song.mp3" (the tooltip follows the label). While the

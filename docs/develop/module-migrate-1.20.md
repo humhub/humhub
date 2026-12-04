@@ -2,6 +2,17 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
+  below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
+  A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from
+  its own endpoint, keyed by `comment.id` or `comment.recordId`; the comment payload stays caller-neutral and gets no
+  module data.
+- **New: `content\widgets\WallEntryIcons`** ([Streams](concept-stream.md#wallentryicons)), the widget stack of the
+  status icons in a wall entry's header line (`.wall-entry-icons`); core's updated, visibility, hidden and
+  comments-locked icons are its entries. A module that moved an icon of its own there with JavaScript adds it in a
+  `WallEntryIcons::EVENT_INIT` handler instead. A theme that overrides `wallStreamEntryHeader.php` replaces its
+  `<div class="wall-entry-icons">` block by `WallEntryIcons::widget(['object' => $model, 'renderOptions' => $renderOptions])`
+  (the stack renders that `div` itself) to show the icons of modules.
 - **`php yii cache/warm`** publishes the `resources` directory and the asset bundles in `assets/` of every enabled
   module and builds the theme CSS ([Asset building](internals-assets.md#runtime-flow)). A bundle that cannot be
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.
@@ -39,7 +50,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `ImageHelper` and `MediaHelper` use it so concurrent writers no longer drop each other's keys. A module that
     writes its own metadata keys should too.
   - HTTP API: `GET /api/v2/file/{id}/variants` lists all variants (`name`, `persistent`, `mimeType`, `size`,
-    `updatedAt`, `url`), read-only. The file shape has no new field; clients fetch the variants when they need them.
+    `updatedAt`, `url`), read-only; the file may also be given by its guid, as a file of a rich text is known.
+    `GET /api/v2/file/{id or guid}/handlers` lists the edit handlers of a file (`{label, icon, attributes}`) to
+    whoever may edit it, for the editor's dialogs of a video or audio file in the text. The file shape has no new field; clients fetch the variants when they need them.
     Writers are the features that know the content, e.g. the subtitles manager (`file/subtitles/save` and
     `file/subtitles/delete`, POST, `File::canDelete()`). A subtitles or captions variant downloads as `text/vtt`,
     inline, through PHP (no redirect to a temporary storage URL).
@@ -47,7 +60,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     who may edit them) opens `/file/subtitles` with the `SubtitleManager` island. With it such files get a `viewUrl`.
   - Media viewer: an element may carry `data-ui-gallery-open-url` (an "Open" button replaces the download and loads
     the URL in the global modal) and `data-ui-gallery-subtitles-url` (the variants API URL, the video gets a `<track>`
-    per subtitles variant). `AttachedMedia` sets both.
+    per subtitles variant). `AttachedMedia` sets both. `ui.gallery.addTracks(video, url)` adds the tracks to a video
+    outside the viewer; the rich text does so for its uploaded videos.
   - Audio rows show the active subtitle line (`.file-row-caption`) with a toggle (`.file-row-captions`) and, with
     several languages, a select (`.file-row-track`).
   - Comment payloads carry `viewUrl` again, added per caller after the payload cache
@@ -272,6 +286,52 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `findImported()`). `oauth_grant.issuer` is new; `allowPersonalAccessTokens` is on by
   default. `dav\Module::getMountUrl()` is the address of a mount.
 
+- **One entity card** (see [Entity Card](../ui/entity-card.md)). The core Vue component `EntityCard`
+  renders every directory card (cover `banner`, `plain`, `media` for course or product pictures or
+  `none` for cards without a cover, image, stat pills, badges, title, subtitle, text, tags, actions
+  footer). The image (`imageUrl`) links to the card's `url`; a stat with `clickable` is a button
+  emitting `stat-click`; `tagUrl` is a string with `{tag}`; a host's `@filter-tag` listener (the
+  function prop `onFilterTag`) makes the tags filter buttons. `EntityCardSkeleton` (formerly
+  `CardSkeleton`) has a `banner` cover by default, like the card, and the props `cover`,
+  `subtitle`, `lines`, `showTags` (formerly `tags`) and `icon`; the module card's geometry is
+  `cover="plain"`. A module shows its own items (a course, a product) as `EntityCard`s from a Vue
+  island, usually inside an `EntityBrowser` on its own endpoint; there is no server-rendered card.
+  The marketplace's `ModuleCard` is built on it: its badges now also carry `.entity-card-badges`.
+
+- **`UserCard` and `SpaceCard` are registered components** (`user/vue/UserCard.vue`
+  `<user-card>`, formerly `PeopleCard`, and `space/vue/SpaceCard.vue`, moved out of
+  `vue/components/`, as their skeletons `UserCardSkeleton` and `SpaceCardSkeleton`; the actions
+  `UserCardFollowAction` and the friendship module's `UserCardFriendshipAction`). A card always
+  loads the viewer's state from the page's store (batched `GET /api/v2/user/states` /
+  `space/states`, on the new `createStateStore()` of `@humhub/vue`) and reads its icons and the
+  follow/friendship flags from the JS config `user.card` / `space.card`, built by
+  `user\Module::getCardConfig()` / `space\Module::getCardConfig()`. The button classes are the
+  design system's and fixed (`PeopleBrowser` and `SpacesBrowser` have no button classes and no
+  card config of their own any more); a theme changes the buttons' look through the button
+  variables. A card's tags are filter buttons only where the host listens to `filter-tag`;
+  elsewhere they link to the directory filtered by the tag (`tagUrl`). To show people or spaces
+  on a module's page: an `EntityBrowser` on the module's endpoint (returning `GET /api/v2/user` /
+  `space` items) with `<UserCard :user="item" />` or `<SpaceCard :space="item" />` in its item
+  slot, and in the PHP widget or view `VueExtensions::register($view,
+  VueExtensions::USER_CARD)` (or `SPACE_CARD`). Actions only that page offers for its cards (a
+  ⋮ menu to sort or remove them) go into the cards' scoped `actions` slot (the card actions'
+  context: `user` / `space`, `state`, …), after the extension slot's — not into
+  `user.card-actions` / `space.card-actions`, which every page with the cards shows.
+
+- **New hook `humhub\components\VueExtensions::register(View $view, string $area)`**: a page
+  that shows an area of islands calls it; it triggers `VueExtensions::EVENT_REGISTER` (a
+  `humhub\events\VueExtensionsEvent` with `view`, `area`, `is()`) once per view and area, and the
+  modules extending the area register their bundles and config there. Core areas:
+  `VueExtensions::USER_CARD` and `SPACE_CARD` (the directories and every page with these cards)
+  and `COMMENT` (the comment section and popup), and `PAGE` (every page, for a module that loads
+  its bundle everywhere); a module's own area is `<module-id>.<name>`.
+  A module adding a `user.card-actions` or `space.card-actions` entry subscribes to it instead
+  of `PeopleBrowser::EVENT_INIT` / `SpacesBrowser::EVENT_INIT`, so its action also shows on the
+  other pages with these cards; a module adding to `comment.links`, `comment.addons` or the
+  `comment.controls` menu loads its bundle on `VueExtensions::COMMENT` instead of
+  `WallEntryControls::EVENT_INIT`, which covers comments outside the stream too (see
+  [Loading the bundle](ui-js-vuejs-extensions.md#loading-the-bundle-vueextensions)).
+
 - **`humhub.log` skips the status message for a `client.Response` flagged `statusShown`.** The
   client sets the flag on a `429` after showing the rate limit message itself, so
   `log.error(response, true)` only logs to the console for it.
@@ -386,6 +446,15 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - A link in rendered rich text, a `<p>`, a `.form-text` or an `.alert` is underlined, except the controls
     in `$hh-link-underline-exclude` (formerly `$hh-high-contrast-link-exclude`, which high contrast uses as
     well).
+- **New: date range filter.** `humhub\components\listing\filters\DateRangeFilter` filters a list
+  by a period, one parameter `from..to` (ISO dates of the viewer's days, an open end left empty:
+  `period=2026-01-01..`); on a `QueryListBuilder` it applies itself to a datetime `column`, else an
+  `apply` callback gets `['from' => ?string, 'to' => ?string]` (`DateRangeFilter::bounds($range,
+  $context)` gives it in the system time zone, the days taken in the time zone of the
+  `ListContext`'s user, the system's for a guest). Its definition is the new core `FilterBar` type `daterange` (two
+  date fields, From and To), so data tables and entity browsers show it like any other filter:
+  `new DateRangeFilter('period', column: 'email_log.created_at', definition: ['label' => …])`.
+
 - **Picker filters suggest before anything is typed.** `SpaceFilter`, `UserFilter` and
   `TopicFilter` take `suggest` (`fn(ListContext $context, int $limit): int[]`, the ids worth
   suggesting, the most relevant first; `HasSuggestions`). A list answers them through an endpoint
@@ -1563,7 +1632,15 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `protected/humhub/vue/UploadField.vue`, see
     `docs/develop/ui-js-vuejs-forms.md`), fed by the new endpoints
     `POST /api/v2/file` and `DELETE /api/v2/file/<id>`
-    (`humhub\modules\file\controllers\api\FileController`). The legacy
+    (`humhub\modules\file\controllers\api\FileController`); `PATCH /api/v2/file/<id>`
+    sets the description of an image (`altText`, `File::getAltText()`, also in
+    `FileSerializer::file()` and `FileHelper::getFileInfos()`, which has the file's `id` too) and
+    triggers `File::EVENT_AFTER_UPDATE` when it changes (`File::setAltText()`, with `metadata` as the changed
+    attribute). `GET /api/v2/file?recordId=<id>` lists the attached files of a content or comment by its
+    `recordId` (those shown in the stream) to whoever may see them; an edit form starts its `UploadField`
+    with them and passes `removeFile` to delete one the user removes at once (the comment edit form). A
+    module's own form with a `file.Preview` asks `humhub.modules.file.checkAltTexts($form)` before it
+    is sent, a Vue form its `UploadField`'s `checkAltTexts()`, so the required image descriptions apply. The legacy
     `file\widgets\Upload*` widgets and `humhub.file.js` are untouched and stay the
     mechanism for server-rendered forms. Details:
     - `comment\widgets\views\commentFormShell.php` no longer renders `UploadButton`,
@@ -1919,7 +1996,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     - Because the payloads are caller-neutral they are now **cached server-side**:
       `comment\services\CommentPayloadCache` wraps the serializer and is what the comment
       widget and the API read. A comment create/edit/delete retires its content's entries
-      immediately (`Comment::afterSave()`/`afterDelete()`); the new `comment` module property
+      immediately (`Comment::afterSave()`/`afterDelete()`), and so does a file of a comment that is
+      deleted or saved on its own (`File::EVENT_AFTER_DELETE`/`EVENT_AFTER_UPDATE`); the new `comment` module property
       `payloadCacheTtl` (default `3600`, `0` disables) only bounds how long a payload may lag
       behind data it embeds without owning — the author's display name and profile image.
 
@@ -1967,7 +2045,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `EnumFilter`, `BoolFilter`, `IdsFilter`, see "Lists" in `docs/develop/concept-api.md`),
     `marketplace\components\ModuleList`, and the core Vue components
     `PageHeader`, `FilterBar`, `FilterSelect` (a page's upper box: title, actions, filter bar)
-    and `EntityBrowser`, `EntityGrid`, `CardSkeleton` for entity browser pages (see
+    and `EntityBrowser`, `EntityGrid`, `EntityCardSkeleton` for entity browser pages (see
     `docs/develop/ui-js-vuejs-components.md`); `marketplace\services\MarketplaceListService`
     and `marketplace\serializers\MarketplaceModuleSerializer`; `models\Module::getBadge()`,
     `getAvailability()`, `findInstalledVersion()`, `isUpdateAvailable()`, `getUseCaseList()`
@@ -2068,7 +2146,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `PeopleIcons`, `PeopleDetails`, `PeopleTagList`, `PeopleActionButtons`, `PeopleFilters` and
     `PeopleFilterPicker` of `humhub\modules\user\widgets` with the views `peopleCard.php` and
     `peopleIcons.php` — the directory is the `PeopleBrowser` island, its cards
-    `vue/components/PeopleCard.vue`, which a module extends through the slots
+    `vue/UserCard.vue` (`<user-card>`), which a module extends through the slots
     `user.card-subtitle` (a line under the user's name) and `user.card-actions` (the card's
     footer) instead of the card widgets; the route `user/people/filter-people-json`
     (`PeopleController::actionFilterPeopleJson()`, `PeopleFilterPicker`'s suggestions) — the
@@ -2157,7 +2235,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     (`spaceId`) and `ProfileFieldFilter` (`fields[<internal name>]`); `user\serializers\FollowSerializer`, `UserSerializer::list()`,
     `batch()`, `counts()`, `cardFields()`, `friendship\serializers\FriendshipSerializer::states()`;
     `user\services\IsOnlineService::getStatuses()` (the online status of many users at once,
-    answered by `user/states` as `isOnline`); the `PeopleCard.vue` extension slots
+    answered by `user/states` as `isOnline`); the `UserCard.vue` extension slots
     `user.card-subtitle` (`registerSlotComponent`, receives the `user`), where a module shows
     its own line under the user's name, and `user.card-actions`, the card's footer: the
     friendship module registers its `friendship` action (sortOrder 100) and the user module its
@@ -2188,7 +2266,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `$event->sender->addAction(new RowAction(…))` / `removeAction('disable')`. A `RowAction`
     decides per row whether it is offered (`visible`) and has a kind: `link`, `modal`, `post` (a
     form POST to a web route, e.g. one answering with a redirect) or `request` (an API call
-    answering the new row); with a `bulkUrl` it is also offered for the selected rows.
+    answering the new row); with a `bulkUrl` it is also offered for the selected rows. After a
+    `request` action, the table dispatches the DOM event `humhub:data-table:row-action` (`detail:
+    {tableId, actionId, rowId, response}`), on which a page refreshes its other blocks.
   - **Changed:** the list page no longer uses `humhub\modules\admin\models\UserSearch` (the
     export still does). A module restricting the users an administrator sees narrows
     `AdminUserList` on `FilterableList::EVENT_BUILD` instead of replacing `UserSearch`; the
@@ -2611,12 +2691,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     module-facing methods and classes are marked `@api`; the manager's static methods
     (`dispatch()`, `delete()`, `markSeen()`, `load()`, …), the services and the jobs are internal.
 
-  - **Users' switches of 1.19** (`notification.<category id>_<target>`) are carried over to the
-    module's own category (`<target>.category.<module id>`) only when the old category id equals
-    the module id. With another old id they are dropped and the 1.20 defaults apply; defining a
-    category with the old id does not bring them back. Keep the default `ofModule()` category
-    unless the module needs several categories (then prefixed with the module id, e.g.
-    `tasks-reminders`), and mention the reset in the module's changelog.
+  - **Users' switches of 1.19** (`notification.<category id>_<target>`) are carried over under
+    the same id (`<target>.category.<category id>`): to the module's own `ofModule()` category
+    when the old id was the module id, else to a category the module defines with its old id
+    (Tasks keeps `task` and `task_reminder`). A category with a new id starts from the 1.20
+    defaults; mention that in the module's changelog. New categories of a module that needs
+    several are prefixed with the module id (e.g. `tasks-reminders`).
 
   - **Removed:**
 
@@ -2626,7 +2706,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     | `humhub\components\rendering\Renderer`, `ViewPathRenderer`, `DefaultViewPathRenderer`, `LayoutRenderer`, `MailRenderer`, `MailLayoutRenderer`, `Viewable` | none; `getMessage()`. `MailContentEntry` no longer renders a `Viewable` |
     | `BaseNotification::instance()`, `from()`, `about()`, `send()`, `sendBulk()`, `payload()`, `saveRecord()`, `delete()`, `markAsSeen()`, `html()`, `text()`, `json()`, `asArray()`, `render()`, `getViewName()`, `getViewParams()`, `getGroupKey()`, `getCategory()`, `category()`, `isValid()`, `isOriginator()`, `isBlockedForUser()`, `isBlockedFromUser()` | see the table above; the serialized shape is `NotificationSerializer` |
     | `BaseNotification::$viewName`, `$moduleId`, `$recordClass`, `$markAsSeenOnClick`, `$suppressSendToOriginator`, `$requireSource`, `$requireOriginator`, `$priority`, `$source` | see the table above |
-    | `notification\components\NotificationCategory` and `admin\notifications\AdminNotificationCategory`, `comment\notifications\CommentNotificationCategory`, `content\notifications\ContentCreatedNotificationCategory`, `friendship\notifications\FriendshipNotificationCategory`, `like\notifications\LikeNotificationCategory`, `space\notifications\SpaceCreatedNotificationCategory`, `space\notifications\SpaceMemberNotificationCategory`, `user\notifications\FollowedNotificationCategory`, `user\notifications\MentionedNotificationCategory` | the final value object `notification\components\NotificationCategory` (same name, constructed or from its factories); `isVisible()` follows its `permissions`, `getFixedSettings()`: a category that cannot be switched off (`switchable: false`, e.g. `direct`), or, for a channel the module serves itself, `BaseNotification::excludedChannels()` |
+    | `notification\components\NotificationCategory` and `admin\notifications\AdminNotificationCategory`, `comment\notifications\CommentNotificationCategory`, `content\notifications\ContentCreatedNotificationCategory`, `friendship\notifications\FriendshipNotificationCategory`, `like\notifications\LikeNotificationCategory`, `space\notifications\SpaceCreatedNotificationCategory`, `space\notifications\SpaceMemberNotificationCategory`, `user\notifications\FollowedNotificationCategory`, `user\notifications\MentionedNotificationCategory` | the final value object `notification\components\NotificationCategory` (same name, constructed or from its factories); `isVisible()` follows its `permissions`, `getFixedSettings()`: a category that cannot be switched off (`switchable: false`, e.g. `direct`), single channels always on while the others stay switchable (`fixedChannels`, e.g. `[WebTarget::ID, MobileTarget::ID]`), or, for a channel the module serves itself, `BaseNotification::excludedChannels()` |
     | `BaseTarget::handle()`, `send()`, `sendBulk()`, `acknowledge()`, `isAcknowledged()`, `getRenderer()`, `getSettingKey()`, `isEditable()`, `isCategoryEnabled()`, static `getId()`; `$renderer`, `$defaultSetting`, `$acknowledgeFlag`, `$title` | `deliver(DeliveryBatch $batch)`, `isEnabled(string $notificationClass, ?User $user)`, `appliesTo(NotificationCategory $category)`, `$id`, `getTitle()`; the core ids are `WebTarget::ID`, `MailTarget::ID`, `MobileTarget::ID` |
     | `MobileTargetProvider::handle(BaseNotification $notification, User $user)` | `deliver(DeliveryBatch $batch)` — one push per batch: `getPushBody()`, `getUrl()`, `getCollapseKey()`, `isHighPriority()`, `getUnreadCount()` |
     | `NotificationManager::send()`, `sendBulk()`, `getNotificationCategories()` | `BaseNotification::send()`, `NotificationManager::getCategories(?User $user)` |
@@ -3029,6 +3109,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - A theme rule wins against the core whatever the specificity of its selector, a module rule
     too. A rule of a module or theme that so far lost against a more specific core rule applies
     now - check unscoped module CSS such as `.modal-dialog .modal-header { … }`.
+  - A theme overrides a module rule only with `!important`. A module whose look a theme may
+    change exposes `--hh-{module-id}-*` variables: it reads them with its value as the fallback
+    and never sets them, the theme sets them ([Theme Structure](theme-structure.md#modules)).
   - An `!important` of the core wins against an `!important` of a theme or module. A theme or
     module that overrode one of them (e.g. the Enterprise Theme's upload buttons and mobile
     dropdowns) no longer needs to: those core declarations are without `!important` now.
@@ -3315,3 +3398,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - The keys `CommentModule.base` `comment`, `PostModule.base` `post` and the lowercase Space strings (`space`,
     `spaces`: e.g. `SpaceModule.chooser` `My spaces`, now `My Spaces`) are removed. A module that uses them
     shows the English text instead of a translation; use the capitalized keys, or your own texts.
+
+- **A test suite runs with exactly the modules its `tests/config/test.php` lists** (`docs/develop/intro-testing.md`).
+  Before each test (an acceptance suite: before the suite) every enabled non-core module that is not under `modules`
+  is disabled, and functional suites now enable the listed modules too. A suite that relied on a module being left
+  enabled by another suite, or by an earlier run on the same database, lists it now, the module under test included
+  (e.g. a theme module whose `modules` is empty or missing). Removed: the step `HumHubHelper::initModules()`
+  (`$I->initModules()`); the suite's `modules` list replaces it.

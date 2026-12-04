@@ -9,10 +9,13 @@
 namespace humhub\tests\codeception\api;
 
 use ApiTester;
+use humhub\models\RecordMap;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\file\libs\FileQuota;
 use humhub\modules\file\models\File;
 use humhub\modules\file\tests\codeception\models\HistoryPost;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
@@ -236,6 +239,113 @@ class FileApiCest
         Assert::assertNotNull(File::findOne(['id' => $id]), 'the file survived the refused delete');
     }
 
+    /**
+     * The description of an image for people who cannot see it (its alternative text), set by its author
+     */
+    public function testDescribeOwnImage(ApiTester $I)
+    {
+        $I->wantTo('describe an image I uploaded, and clear the description again');
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPost('file', [], ['files' => [$this->tempFile('bicycle.png', 'png')]]);
+        $I->seeResponseCodeIs(200);
+        $I->seeResponseContainsJson(['results' => [['altText' => null]]]);
+        $id = (int)$I->grabDataFromResponseByJsonPath('$.results[0].id')[0];
+
+        $I->sendPatch("file/$id", ['altText' => '  A red bicycle by a lake  ']);
+        $I->seeResponseCodeIs(200);
+        $I->seeResponseContainsJson(['id' => $id, 'altText' => 'A red bicycle by a lake']);
+        Assert::assertSame('A red bicycle by a lake', File::findOne(['id' => $id])->getAltText());
+
+        $I->sendPatch("file/$id", ['altText' => '']);
+        $I->seeResponseCodeIs(200);
+        $I->seeResponseContainsJson(['altText' => null]);
+        Assert::assertNull(File::findOne(['id' => $id])->getAltText());
+    }
+
+    /**
+     * The description is given in the form, before the comment (or post) is sent: attaching the file keeps it
+     */
+    public function testADescriptionStaysWhenTheImageIsAttached(ApiTester $I)
+    {
+        $I->wantTo('describe an image, attach it to a comment and read the description from the comment');
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPost('file', [], ['files' => [$this->tempFile('lake.png', 'png')]]);
+        $id = (int)$I->grabDataFromResponseByJsonPath('$.results[0].id')[0];
+        $guid = $I->grabDataFromResponseByJsonPath('$.results[0].guid')[0];
+        $I->sendPatch("file/$id", ['altText' => 'A calm lake']);
+        $I->seeResponseCodeIs(200);
+
+        $I->sendPost('comment', ['contentId' => 1, 'message' => 'With a photo', 'fileList' => [$guid]]);
+        $I->seeResponseCodeIs(201);
+        $commentId = (int)$I->grabDataFromResponseByJsonPath('$.id')[0];
+
+        $I->sendGet("comment/$commentId");
+        $I->seeResponseContainsJson(['files' => [['guid' => $guid, 'altText' => 'A calm lake']]]);
+        $file = File::findOne(['id' => $id]);
+        Assert::assertNotNull($file->object_id, 'the file is attached');
+        Assert::assertSame('A calm lake', $file->getAltText());
+    }
+
+    public function testCannotDescribeSomebodyElsesFile(ApiTester $I)
+    {
+        $I->wantTo('be refused when describing a file uploaded by another user');
+        $id = $this->seedFile(2);
+
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPatch("file/$id", ['altText' => 'Mine now']);
+        $I->seeResponseCodeIs(403);
+        Assert::assertNull(File::findOne(['id' => $id])->getAltText());
+
+        $I->sendPatch('file/999999', ['altText' => 'Nothing']);
+        $I->seeResponseCodeIs(404);
+    }
+
+    public function testRefusesATooLongDescription(ApiTester $I)
+    {
+        $I->wantTo('be told that a description is too long');
+        $id = $this->seedFile(1);
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendPatch("file/$id", ['altText' => str_repeat('a', File::ALT_TEXT_MAX_LENGTH + 1)]);
+        $I->seeResponseCodeIs(422);
+        $I->seeResponseJsonMatchesJsonPath('$.errors.altText');
+        Assert::assertNull(File::findOne(['id' => $id])->getAltText());
+    }
+
+    /**
+     * The metadata column holds the description JSON encoded, a non-ASCII character takes several of its characters
+     */
+    public function testKeepsANonAsciiDescriptionAndRefusesOneTheColumnCannotHold(ApiTester $I)
+    {
+        $I->wantTo('describe an image in other scripts, and be told when that does not fit');
+        $id = $this->seedFile(1);
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $text = 'Ein rotes Fahrrad am Ufer, dahinter Bäume 🚲';
+        $I->sendPatch("file/$id", ['altText' => $text]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame($text, File::findOne(['id' => $id])->getAltText());
+
+        $umlauts = str_repeat('ä', File::ALT_TEXT_MAX_LENGTH);
+        $I->sendPatch("file/$id", ['altText' => $umlauts]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame($umlauts, File::findOne(['id' => $id])->getAltText());
+
+        // Four bytes each: the longest text does not fit the column
+        $I->sendPatch("file/$id", ['altText' => str_repeat('🚲', File::ALT_TEXT_MAX_LENGTH)]);
+        $I->seeResponseCodeIs(422);
+        $I->seeResponseJsonMatchesJsonPath('$.errors.altText');
+        Assert::assertSame($umlauts, File::findOne(['id' => $id])->getAltText(), 'the description before stays');
+    }
+
     public function testListsTheVersionsOfAFile(ApiTester $I)
     {
         $I->wantTo('read the versions of a file, newest first');
@@ -295,17 +405,151 @@ class FileApiCest
 
         $I->sendDelete('file/1');
         $I->seeResponseCodeIs(401);
+
+        $I->sendPatch('file/1', ['altText' => 'Guest']);
+        $I->seeResponseCodeIs(401);
     }
 
     public function testWrongVerbsDoNotReachTheController(ApiTester $I)
     {
-        $I->wantTo('find no GET route on the file endpoints');
+        $I->wantTo('find no GET route on a single file');
         $I->amLoggedInAs(1);
-
-        $I->sendGet('file');
-        $I->seeResponseCodeIs(404);
 
         $I->sendGet('file/1');
         $I->seeResponseCodeIs(404);
+    }
+
+    /**
+     * A comment of `$userId` on the content, created without the model (see `CommentApiCest::seedComment()`)
+     */
+    private function seedComment(int $contentId, int $userId): int
+    {
+        $now = date('Y-m-d H:i:s');
+        Yii::$app->db->createCommand()->insert('comment', [
+            'content_id' => $contentId,
+            'message' => 'API test comment',
+            'created_at' => $now,
+            'created_by' => $userId,
+            'updated_at' => $now,
+            'updated_by' => $userId,
+        ])->execute();
+
+        return (int)Yii::$app->db->getLastInsertID();
+    }
+
+    /**
+     * A file of `$userId` attached to a comment; `$showInStream` false as the rich text leaves a file it embeds
+     */
+    private function seedCommentFile(int $userId, int $commentId, string $fileName, bool $showInStream = true): File
+    {
+        $file = File::findOne(['id' => $this->seedFile($userId)]);
+        $file->updateAttributes([
+            'file_name' => $fileName,
+            'show_in_stream' => $showInStream ? 1 : 0,
+            'object_model' => Comment::class,
+            'object_id' => $commentId,
+            'content_id' => Comment::findOne(['id' => $commentId])->content_id,
+        ]);
+
+        return $file;
+    }
+
+    /**
+     * The platform-wide record id of a record (see `RecordMap`), by which the file API lists its files
+     */
+    private function recordId(string $class, int $id): int
+    {
+        return RecordMap::getId($class::findOne(['id' => $id]));
+    }
+
+    public function testListsTheFilesOfARecord(ApiTester $I)
+    {
+        $I->wantTo('list the attached files of a comment, as its edit form does');
+
+        // Content 10: a public post in Space 2, of which User1 (user 2) is a member
+        $commentId = $this->seedComment(10, 2);
+        $attached = $this->seedCommentFile(2, $commentId, 'attached.txt');
+        $second = $this->seedCommentFile(2, $commentId, 'second.txt');
+        // Not listed: a file the text embeds, a file of another comment, an unattached file
+        $this->seedCommentFile(2, $commentId, 'embedded.txt', false);
+        $this->seedCommentFile(2, $this->seedComment(10, 2), 'other-comment.txt');
+        $this->seedFile(2);
+
+        $I->amLoggedInAs(2);
+
+        $I->sendGet('file', ['recordId' => $this->recordId(Comment::class, $commentId)]);
+        $I->seeResponseCodeIs(200);
+        $guids = $I->grabDataFromResponseByJsonPath('$.results[*].guid');
+        sort($guids);
+        $expected = [$attached->guid, $second->guid];
+        sort($expected);
+        Assert::assertSame($expected, $guids);
+        // The shape of a file as everywhere in the API
+        $I->seeResponseContainsJson(['results' => [[
+            'id' => $attached->id,
+            'guid' => $attached->guid,
+            'fileName' => 'attached.txt',
+            'mimeType' => 'text/plain',
+            'size' => 6,
+            'altText' => null,
+        ]]]);
+        $I->seeResponseJsonMatchesJsonPath('$.results[0].downloadUrl');
+
+        // A record without files
+        $I->sendGet('file', ['recordId' => $this->recordId(Comment::class, $this->seedComment(10, 2))]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([], $I->grabDataFromResponseByJsonPath('$.results[*]'));
+
+        // The files of a post are listed the same way
+        $postFileId = $this->seedAttachedFile(2, Post::class);
+        $I->sendGet('file', ['recordId' => $this->recordId(Post::class, File::findOne(['id' => $postFileId])->object_id)]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([$postFileId], $I->grabDataFromResponseByJsonPath('$.results[*].id'));
+    }
+
+    public function testRefusesTheFilesOfARecordTheCallerCannotSee(ApiTester $I)
+    {
+        $I->wantTo('not list the files of a record I may not see, or of a record that is no content');
+
+        // Content 1: Admin's private profile post, which User1 (user 2) cannot see
+        $hiddenCommentId = $this->seedComment(1, 1);
+        $this->seedCommentFile(1, $hiddenCommentId, 'hidden.txt');
+        $hiddenRecordId = $this->recordId(Comment::class, $hiddenCommentId);
+        // A user and a space are no content: their files are not listed here
+        $userRecordId = $this->recordId(User::class, 1);
+        $spaceRecordId = $this->recordId(Space::class, 1);
+
+        $I->amLoggedInAs(2);
+
+        $I->sendGet('file', ['recordId' => $hiddenRecordId]);
+        $I->seeResponseCodeIs(403);
+
+        $I->sendGet('file', ['recordId' => $userRecordId]);
+        $I->seeResponseCodeIs(404);
+
+        $I->sendGet('file', ['recordId' => $spaceRecordId]);
+        $I->seeResponseCodeIs(404);
+
+        $I->sendGet('file', ['recordId' => 999999999]);
+        $I->seeResponseCodeIs(404);
+
+        foreach ([null, 0, -1, 'abc', [$hiddenRecordId]] as $recordId) {
+            // A list where one value belongs counts as missing
+            $I->sendGet('file', $recordId === null ? [] : ['recordId' => $recordId]);
+            $I->seeResponseCodeIs(422);
+            $I->seeResponseJsonMatchesJsonPath('$.errors.recordId');
+        }
+    }
+
+    public function testGuestsCannotListTheFilesOfARecord(ApiTester $I)
+    {
+        $I->wantTo('be rejected as a guest, also for a public record');
+
+        Yii::$app->getModule('user')->settings->set('auth.allowGuestAccess', 1);
+        $commentId = $this->seedComment(10, 2);
+        $this->seedCommentFile(2, $commentId, 'public.txt');
+
+        $I->sendGet('file', ['recordId' => $this->recordId(Comment::class, $commentId)]);
+        $I->seeResponseCodeIs(401);
     }
 }

@@ -11,6 +11,7 @@ namespace humhub\tests\codeception\api;
 use ApiTester;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\notifications\CommentDeletedNotification;
+use humhub\modules\file\models\File;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\post\models\Post;
 use humhub\modules\user\models\User;
@@ -90,6 +91,30 @@ class CommentApiCest
         Assert::assertTrue($post->save(), implode(' ', $post->getFirstErrors()));
 
         return $post->content->id;
+    }
+
+    /**
+     * An image of `$userId`, attached to the comment `$commentId` when given
+     */
+    private function seedFile(int $userId, string $fileName, ?int $commentId = null): File
+    {
+        $file = new File();
+        $file->file_name = $fileName;
+        $file->mime_type = 'image/png';
+        $file->size = 6;
+        $file->created_by = $userId;
+        $file->updated_by = $userId;
+        $file->save(false);
+
+        if ($commentId !== null) {
+            $file->updateAttributes([
+                'object_model' => Comment::class,
+                'object_id' => $commentId,
+                'content_id' => Comment::findOne(['id' => $commentId])->content_id,
+            ]);
+        }
+
+        return $file;
     }
 
     public function testCommentShape(ApiTester $I)
@@ -405,5 +430,80 @@ class CommentApiCest
 
         $I->sendGet('comment/' . $commentId);
         $I->seeResponseCodeIs(403);
+    }
+
+    /**
+     * The edit form lists the attached files through the file API, deletes one the user removes at once and stores
+     * the description of an image, all without saving the comment: its payload, which is cached, follows.
+     */
+    public function testEditFormChangesTheAttachedFilesThroughTheFileApi(ApiTester $I)
+    {
+        $I->wantTo('remove and describe the attached files of my comment, and read the comment as it is then');
+        Yii::$app->getModule('comment')->payloadCacheTtl = 3600;
+
+        $kept = $this->seedFile(2, 'kept.png');
+        $removed = $this->seedFile(2, 'removed.png');
+
+        $I->amLoggedInAs(2);
+        $this->withCsrf($I);
+
+        $I->sendPost('comment', ['contentId' => 10, 'message' => 'With files', 'fileList' => [$kept->guid, $removed->guid]]);
+        $I->seeResponseCodeIs(201);
+        $commentId = (int)$I->grabDataFromResponseByJsonPath('$.id')[0];
+        // The edit form lists the files by the comment's record id
+        $recordId = (int)$I->grabDataFromResponseByJsonPath('$.recordId')[0];
+
+        $I->sendGet("comment/$commentId");
+        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.files[*]'));
+
+        $I->sendGet('file', ['recordId' => $recordId]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.results[*]'));
+
+        $I->sendDelete('file/' . $removed->id);
+        $I->seeResponseCodeIs(204);
+        $I->sendPatch('file/' . $kept->id, ['altText' => 'What is kept']);
+        $I->seeResponseCodeIs(200);
+
+        $I->sendGet("comment/$commentId");
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([$kept->guid], $I->grabDataFromResponseByJsonPath('$.files[*].guid'));
+        $I->seeResponseContainsJson(['files' => [['guid' => $kept->guid, 'altText' => 'What is kept']]]);
+
+        $I->sendGet('content/10/comments', ['commentId' => $commentId]);
+        $I->dontSeeResponseContainsJson(['files' => [['guid' => $removed->guid]]]);
+
+        // An update attaches the files it names; those attached already stay
+        $added = $this->seedFile(2, 'added.png');
+        $I->sendPatch("comment/$commentId", ['message' => 'With other files', 'fileList' => [$added->guid]]);
+        $I->seeResponseCodeIs(200);
+        $guids = $I->grabDataFromResponseByJsonPath('$.files[*].guid');
+        sort($guids);
+        $expected = [$kept->guid, $added->guid];
+        sort($expected);
+        Assert::assertSame($expected, $guids);
+    }
+
+    public function testAttachedFilesWithoutEditPermission(ApiTester $I)
+    {
+        $I->wantTo('see the files of a comment I may not edit, but neither delete nor describe them');
+
+        // User1's comment: Admin may moderate it, not edit it (see testPermissionsAsModerator())
+        $commentId = $this->seedComment(10, 2, 'By User1');
+        $attached = $this->seedFile(2, 'attached.png', $commentId);
+
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendGet("comment/$commentId");
+        $I->sendGet('file', ['recordId' => (int)$I->grabDataFromResponseByJsonPath('$.recordId')[0]]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([$attached->guid], $I->grabDataFromResponseByJsonPath('$.results[*].guid'));
+
+        $I->sendDelete('file/' . $attached->id);
+        $I->seeResponseCodeIs(403);
+        $I->sendPatch('file/' . $attached->id, ['altText' => 'Taken over']);
+        $I->seeResponseCodeIs(403);
+        Assert::assertNotNull(File::findOne(['id' => $attached->id]));
     }
 }

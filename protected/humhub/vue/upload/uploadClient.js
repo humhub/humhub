@@ -13,14 +13,16 @@
  * @since 1.20
  */
 import { apiUrl, client } from '@humhub/vue';
+import { uploadByHandler, uploadByHandlers } from './uploadHandlers.js';
 
 /**
  * @param {File[]} files the browser File objects to upload
  * @param {(percent: number) => void} [onProgress] called with 0..100 while the body uploads
+ * @param {string} [target] for a module's upload handler (`uploadHandlers.js`): `'attachment'` or `'richtext'`
  * @returns {Promise} resolves with the client Response, rejects with it on an HTTP error
  */
-export function uploadFiles(files, onProgress) {
-    return post(files, onProgress);
+export function uploadFiles(files, onProgress, target = 'attachment') {
+    return uploadByHandlers(files, target, (rest) => post(rest, onProgress)) || post(files, onProgress);
 }
 
 /**
@@ -28,10 +30,11 @@ export function uploadFiles(files, onProgress) {
  *
  * @param {File} file the browser File object to upload
  * @param {(percent: number) => void} [onProgress] called with 0..100 while the body uploads
+ * @param {string} [target] see `uploadFiles()`
  * @returns {Promise} like `uploadFiles()`; its `abort()` cancels the running request
  */
-export function uploadFile(file, onProgress) {
-    return post([file], onProgress);
+export function uploadFile(file, onProgress, target = 'attachment') {
+    return uploadByHandler(file, onProgress, target) || post([file], onProgress);
 }
 
 function post(files, onProgress) {

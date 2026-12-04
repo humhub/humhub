@@ -292,6 +292,8 @@
   };
   const fetchComment = (id) => vue.client.get(vue.apiUrl(`comment/${id}`)).then(mapComment);
   const fetchCommentPermissions = (id) => vue.client.get(vue.apiUrl(`comment/${id}/permissions`));
+  const fetchRecordFiles = (recordId) => vue.client.get(vue.apiUrl("file", { recordId })).then((response) => response && response.results || []);
+  const deleteFile = (id) => vue.client.del(vue.apiUrl(`file/${id}`));
   const fetchLikeStates = (recordIds) => recordIds.length ? vue.client.get(vue.apiUrl("like/states", { recordIds: recordIds.join(",") })).then((response) => response.results || {}) : Promise.resolve({});
   const collectRecordIds = (comments) => {
     const ids = [];
@@ -330,7 +332,11 @@
       // When set, this form edits an existing comment instead of creating one.
       editCommentId: { type: Number, default: null },
       // Edit mode only: the raw markdown to prefill the editor with once booted.
-      initialMessage: { type: String, default: null }
+      initialMessage: { type: String, default: null },
+      // Edit mode only: the files attached beside the text (API file shapes) - see "Attachments"
+      initialFiles: { type: Array, default: () => [] },
+      // Edit mode only: called with an attached file the form has deleted - see "Attachments"
+      fileDeleted: { type: Function, default: null }
     },
     emits: ["created", "updated"],
     data() {
@@ -341,9 +347,11 @@
         triggerTarget: null,
         // While the height-limited editor scrolls (see "Editor" above)
         scrollActive: false,
-        // Files attached in THIS editing session (API file shapes, owned by the
-        // UploadField below) - see the "Attachments" docblock section.
-        files: [],
+        // The listed files (API file shapes, owned by the UploadField below): the
+        // comment's attached files in edit mode, then those added - see "Attachments".
+        files: [...this.initialFiles],
+        // The attached files being deleted (edit mode), see removeFile()
+        deleting: 0,
         // True while the upload field has a request in flight, so the submit button
         // stays disabled until the guids it would submit actually exist.
         uploadBusy: false
@@ -360,6 +368,10 @@
       // What the send button says while files upload (FileModule.base, which CommentSection preloads)
       uploadingText() {
         return vue.i18n.t("FileModule.base", "Files are still uploading.");
+      },
+      // What it says while an attached file is being deleted
+      deletingText() {
+        return vue.i18n.t("FileModule.base", "A file is still being deleted.");
       },
       // The legacy form's upload button label - again a ContentModule.base key
       // CommentSection preloads.
@@ -417,13 +429,18 @@
         if (event) {
           event.preventDefault();
         }
-        if (this.busy || this.uploadBusy) {
+        if (this.busy || this.uploadBusy || this.deleting) {
+          return;
+        }
+        if (this.$refs.upload && !this.$refs.upload.checkAltTexts()) {
           return;
         }
         const isEdit = this.editCommentId !== null;
+        const initialGuids = new Set(this.initialFiles.map((file) => file.guid));
         const payload = {
           message: this.$refs.richtext.getValue(),
-          fileList: this.files.map((file) => file.guid)
+          // The files attached already stay attached
+          fileList: this.files.map((file) => file.guid).filter((guid) => !initialGuids.has(guid))
         };
         this.busy = true;
         this.$refs.form.clearErrors();
@@ -446,6 +463,31 @@
           } else {
             vue.log.error(response, true);
           }
+        });
+      },
+      /**
+       * The upload field's `removeFile`: an attached file the user removes is deleted at once (see
+       * "Attachments"), which is announced. A file added in this session only leaves the list.
+       *
+       * @returns {Promise|null} the deletion; rejected when the file is still there, so its row stays
+       */
+      removeFile(file) {
+        if (!this.initialFiles.some((attached) => attached.guid === file.guid)) {
+          return null;
+        }
+        this.deleting++;
+        return deleteFile(file.id).catch((response) => {
+          if (!response || response.status !== 404) {
+            vue.log.error(response, true);
+            throw response;
+          }
+        }).then(() => {
+          if (this.fileDeleted) {
+            this.fileDeleted(file);
+          }
+          vue.announce(vue.i18n.t("base", "The file has been deleted."));
+        }).finally(() => {
+          this.deleting--;
         });
       },
       /** Proxies to the richtext field so callers (reply toggle, section toggle) don't touch jQuery/legacy widgets. */
@@ -555,7 +597,7 @@
                       loader: false,
                       class: "btn btn-accent btn-comment-submit btn-sm btn-icon-only",
                       "aria-label": $options.sendLabel,
-                      waiting: $data.uploadBusy ? $options.uploadingText : null,
+                      waiting: $data.uploadBusy ? $options.uploadingText : $data.deleting ? $options.deletingText : null,
                       onClick: $options.onSubmit
                     }, {
                       default: vue$1.withCtx(() => [..._cache[4] || (_cache[4] = [
@@ -594,18 +636,21 @@
           handlers: $options.fileHandlers,
           title: $options.attachLabel,
           "trigger-target": $data.triggerTarget,
+          "remove-file": $options.removeFile,
           onBusy: _cache[3] || (_cache[3] = ($event) => $data.uploadBusy = $event)
-        }, null, 8, ["modelValue", "max", "handlers", "title", "trigger-target"])
+        }, null, 8, ["modelValue", "max", "handlers", "title", "trigger-target", "remove-file"])
       ]),
       _: 1
       /* STABLE */
     }, 8, ["busy", "onSubmit"]);
   }
   const CommentForm = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
-  function handOverFocus(removed, neighbourId, fallback) {
+  function isFocusLost(within = null) {
     const active = document.activeElement;
-    const lost = !active || active === document.body || !active.isConnected || removed && removed.contains(active);
-    if (!lost) {
+    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active));
+  }
+  function handOverFocus(removed, neighbourId, fallback) {
+    if (!isFocusLost(removed)) {
       return;
     }
     const neighbour = neighbourId === null ? null : document.getElementById("comment_" + neighbourId);
@@ -767,6 +812,8 @@
         replyOpen: false,
         editing: false,
         editMessage: null,
+        // The files attached beside the text, which the edit form lists (see onEdit())
+        editFiles: [],
         // Blocked-author masking is purely client-side (see commentApi.js's
         // `blocked` derivation): revealing is a local display toggle, no refetch —
         // the payload always carries the full comment.
@@ -909,8 +956,13 @@
           return;
         }
         this.busyEdit = true;
-        fetchComment(this.comment.id).then((comment) => {
+        const files = fetchRecordFiles(this.comment.recordId).catch((e) => {
+          vue.log.error(e);
+          return [];
+        });
+        Promise.all([fetchComment(this.comment.id), files]).then(([comment, files2]) => {
           this.editMessage = comment.message;
+          this.editFiles = files2;
           this.editing = true;
         }).catch((e) => {
           vue.log.error(e, true);
@@ -924,11 +976,33 @@
         }
         this.editing = false;
         this.editMessage = null;
+        this.editFiles = [];
+        this.$nextTick(() => this.$el.focus());
+      },
+      /**
+       * The edit form deleted an attached file: it leaves the comment shown here as well, also after Cancel (the
+       * form calls this even when it is closed by then). In
+       * place, as the comment is the list's own: handing a new one up (`entry-updated`) would remount this
+       * entry, and close the edit form with it.
+       */
+      onEditFileDeleted(file) {
+        const index = this.comment.files.findIndex((attached) => attached.guid === file.guid);
+        if (index !== -1) {
+          this.comment.files.splice(index, 1);
+        }
       },
       onEditSaved(comment) {
         this.editing = false;
         this.editMessage = null;
-        this.$emit("entry-updated", { id: this.comment.id, comment });
+        this.editFiles = [];
+        const id = this.comment.id;
+        this.$emit("entry-updated", { id, comment });
+        this.$nextTick(() => {
+          var _a;
+          if (isFocusLost()) {
+            (_a = document.getElementById("comment_" + id)) == null ? void 0 : _a.focus();
+          }
+        });
       },
       onReplyCreated(comment) {
         if (this.isKnownId(comment.id)) {
@@ -1119,8 +1193,8 @@
     const _component_CommentForm = vue$1.resolveComponent("CommentForm");
     const _component_RichTextOutput = vue$1.resolveComponent("RichTextOutput");
     const _component_AttachedFiles = vue$1.resolveComponent("AttachedFiles");
-    const _component_LikeButton = vue$1.resolveComponent("LikeButton");
     const _component_ExtensionSlot = vue$1.resolveComponent("ExtensionSlot");
+    const _component_LikeButton = vue$1.resolveComponent("LikeButton");
     const _component_CommentEntry = vue$1.resolveComponent("CommentEntry", true);
     const _component_CommentDeleteModal = vue$1.resolveComponent("CommentDeleteModal");
     const _directive_additions = vue$1.resolveDirective("additions");
@@ -1247,14 +1321,16 @@
                 "content-id": $props.comment.contentId,
                 "edit-comment-id": $props.comment.id,
                 "initial-message": $data.editMessage,
-                onUpdated: $options.onEditSaved
-              }, null, 8, ["content-id", "edit-comment-id", "initial-message", "onUpdated"]),
+                "initial-files": $data.editFiles,
+                onUpdated: $options.onEditSaved,
+                "file-deleted": $options.onEditFileDeleted
+              }, null, 8, ["content-id", "edit-comment-id", "initial-message", "initial-files", "onUpdated", "file-deleted"]),
               vue$1.createElementVNode(
-                "a",
+                "button",
                 {
-                  href: "#",
-                  class: "comment-cancel-edit-link",
-                  onClick: _cache[1] || (_cache[1] = vue$1.withModifiers((...args) => $options.cancelEdit && $options.cancelEdit(...args), ["prevent"]))
+                  type: "button",
+                  class: "btn btn-light btn-sm mt-2 comment-cancel-edit-link",
+                  onClick: _cache[1] || (_cache[1] = (...args) => $options.cancelEdit && $options.cancelEdit(...args))
                 },
                 vue$1.toDisplayString($options.cancelEditLabel),
                 1
@@ -1280,7 +1356,11 @@
                 files: $props.comment.files,
                 "gallery-id": "gallery-comment-" + $props.comment.id,
                 "exclude-media": $options.excludeMediaFiles
-              }, null, 8, ["files", "gallery-id", "exclude-media"])) : vue$1.createCommentVNode("v-if", true)
+              }, null, 8, ["files", "gallery-id", "exclude-media"])) : vue$1.createCommentVNode("v-if", true),
+              vue$1.createVNode(_component_ExtensionSlot, {
+                name: "comment.addons",
+                context: { comment: $props.comment }
+              }, null, 8, ["context"])
             ],
             64
             /* STABLE_FRAGMENT */
@@ -1882,8 +1962,9 @@
     // way for CommentEntry's online-status overlay label (`onlineLabel`), and 'base'
     // for the profile-image alt phrase `UserImage` builds itself (see its docblock),
     // matching the exact keys `user\widgets\Image::run()` uses. 'FileModule.base' for the
-    // upload button and the file pickers of the comment form.
-    i18nCategories: ["CommentModule.base", "ContentModule.base", "FileModule.base", "UserModule.base", "base"],
+    // upload button and the file pickers of the comment form, 'ContentModule.richtexteditor' for
+    // the dialog describing an attached image (`ImageAltTextModal`).
+    i18nCategories: ["CommentModule.base", "ContentModule.base", "ContentModule.richtexteditor", "FileModule.base", "UserModule.base", "base"],
     components: { CommentList, CommentForm },
     props: {
       contentId: { type: Number, required: true },

@@ -66,6 +66,7 @@ class FileSerializer
      *     width: int|null,
      *     height: int|null,
      *     duration: float|null,
+     *     altText: string|null,
      * }
      */
     public static function file(File $file): array
@@ -106,6 +107,9 @@ class FileSerializer
             'width' => $mediaInfo?->width,
             'height' => $mediaInfo?->height,
             'duration' => $mediaInfo?->duration,
+            // The description of an image for people who cannot see it, given by its author; `null` if none. A client
+            // shows the file name instead. @since 1.20
+            'altText' => $file->getAltText(),
         ];
     }
 

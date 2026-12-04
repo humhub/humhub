@@ -428,6 +428,9 @@ components:
           description: Markdown message, must not be empty when sent
         fileList:
           type: array
-          description: Guids of the files to attach — replaces the current attachment list
+          description: |
+            Guids of already uploaded files to attach; the files attached already stay. An attached
+            file is removed through `DELETE /file/{id}`, the files of a comment are listed by
+            `GET /file?recordId=…` (the comment's `recordId`).
           items:
             type: string

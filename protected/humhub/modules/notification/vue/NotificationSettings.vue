@@ -62,7 +62,7 @@
                                         :class="{ 'badge-accent': category.channels[channel.id] }"
                                         :data-channel="channel.id"
                                         :data-on="category.channels[channel.id] ? 'true' : 'false'"
-                                    >{{ channel.title }}<span class="visually-hidden">: {{ category.channels[channel.id] ? labels.on : labels.off }}</span></span>
+                                    >{{ channel.title }}<span class="visually-hidden">: {{ category.channels[channel.id] ? labels.on : labels.off }}<template v-if="!category.fixed && isFixedChannel(category, channel.id)">, {{ labels.alwaysOn }}</template></span></span>
                                 </span>
                                 <span v-if="category.fixed" class="accordion-static-icon" :title="labels.alwaysOn">
                                     <i class="ti ti-lock" aria-hidden="true"></i><span class="visually-hidden">{{ labels.alwaysOn }}</span>
@@ -75,9 +75,11 @@
                                     <CheckboxField
                                         v-for="channel in channelsOf(category)"
                                         :key="channel.id"
-                                        :model-value="category.channels[channel.id]"
+                                        :model-value="isFixedChannel(category, channel.id) || category.channels[channel.id]"
                                         :attribute="`categories.${category.id}.${channel.id}`"
                                         :label="channel.title"
+                                        :disabled="isFixedChannel(category, channel.id)"
+                                        :hint="isFixedChannel(category, channel.id) ? labels.alwaysOn : null"
                                         @update:model-value="setSwitch(category, channel.id, $event)"
                                     />
                                 </div>
@@ -211,7 +213,9 @@ let radioUid = 0;
  *   category's header is the accordion button revealing a checkbox per channel — and, for
  *   the `content` category, the spaces whose new content notifies (the core `PickerFilterControl`
  *   searching the spaces the caller may see, with the space module's images); a category that
- *   cannot be switched off is a static header (`.accordion-button-static`) with a lock.
+ *   cannot be switched off is a static header (`.accordion-button-static`) with a lock. A channel the
+ *   category is always on for (`fixedChannels`) is a checked, disabled checkbox described by
+ *   *Always on*, and the profiles leave it on.
  * - Global scope: the network's privacy mode of mails and push (`privacy`) — a radio group of
  *   *Full details*, *Hide content* and *Minimal*, each with an example line; disabled with a
  *   note when the configuration file sets it (`privacy.fixed`).
@@ -363,9 +367,13 @@ export default {
         channelsOf(category) {
             return this.channels.filter((channel) => Object.prototype.hasOwnProperty.call(category.channels, channel.id));
         },
+        // Whether the category is always on for the channel: not switchable, or one of its `fixedChannels`.
+        isFixedChannel(category, channelId) {
+            return !!category.fixed || (category.fixedChannels || []).includes(channelId);
+        },
         // What the profile sets the channel of the category to.
         profileValue(profileId, category, channelId) {
-            if (category.fixed) {
+            if (this.isFixedChannel(category, channelId)) {
                 return true;
             }
             switch (profileId) {
@@ -411,7 +419,7 @@ export default {
             }
             const patch = { categories: {} };
             this.categories.filter((category) => !category.fixed).forEach((category) => {
-                Object.keys(category.channels).forEach((channelId) => {
+                Object.keys(category.channels).filter((channelId) => !this.isFixedChannel(category, channelId)).forEach((channelId) => {
                     const value = this.profileValue(profileId, category, channelId);
                     category.channels[channelId] = value;
                     patch.categories[category.id] = patch.categories[category.id] || {};

@@ -31,17 +31,14 @@ class WebHelper extends Module
     }
 
     /**
-     * Initializes modules defined in @tests/codeception/config/test.config.php
-     * Note the config key in test.config.php is modules and not humhubModules!
+     * Enables exactly the modules listed under `modules` in the suite's tests/config/test.php
+     * and disables every other non-core module.
+     *
+     * @see SuiteModules
      */
     protected function initModules()
     {
-        $cfg = \Codeception\Configuration::config();
-        if (!empty($cfg['humhub_modules'])) {
-            foreach ($cfg['humhub_modules'] as $moduleId) {
-                Yii::$app->moduleManager->getModule($moduleId)->enable();
-            }
-        }
+        SuiteModules::apply(__METHOD__);
     }
 
     /**

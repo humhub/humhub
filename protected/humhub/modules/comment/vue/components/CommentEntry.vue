@@ -63,9 +63,11 @@
                         :content-id="comment.contentId"
                         :edit-comment-id="comment.id"
                         :initial-message="editMessage"
+                        :initial-files="editFiles"
                         @updated="onEditSaved"
+                        :file-deleted="onEditFileDeleted"
                     />
-                    <a href="#" class="comment-cancel-edit-link" @click.prevent="cancelEdit">{{ cancelEditLabel }}</a>
+                    <button type="button" class="btn btn-light btn-sm mt-2 comment-cancel-edit-link" @click="cancelEdit">{{ cancelEditLabel }}</button>
                 </template>
                 <template v-else>
                     <RichTextOutput
@@ -82,6 +84,7 @@
                         :gallery-id="'gallery-comment-' + comment.id"
                         :exclude-media="excludeMediaFiles"
                     />
+                    <ExtensionSlot name="comment.addons" :context="{ comment }" />
                 </template>
             </div>
 
@@ -166,7 +169,11 @@
  * `<ExtensionSlot name="comment.links">` at the end of `.wall-entry-controls` lets a
  * module add its own entry link (e.g. a reaction/report action) alongside the core
  * Reply/Like links above, without forking this template - see docs/develop/ui-js-vuejs.md,
- * "Extension slots". `CommentControls` (the `⋮` dropdown) exposes its items as a
+ * "Extension slots". `<ExtensionSlot name="comment.addons">` below the text and the attached
+ * files (not while editing) is the counterpart of a wall entry's `WallEntryAddons`: a module
+ * shows its own output for the comment there, read from its own endpoint, as the payload stays
+ * the serializer's and caller-neutral (`CommentPayloadCache` shares it with every reader).
+ * `CommentControls` (the `⋮` dropdown) exposes its items as a
  * `comment.controls` menu (`registerMenuEntry()`/`removeMenuEntry()`, see
  * docs/develop/ui-js-vuejs-extensions.md, "Menu entries") rather than a slot - see its own
  * docblock.
@@ -302,8 +309,10 @@ import { announce, getConfig, i18n, log } from '@humhub/vue';
 import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
-import { deleteComment, fetchComment, fetchCommentPermissions, fetchWindow, isAdminDelete } from './commentApi.js';
-import { handOverFocus } from '../focusHandOver.js';
+import {
+    deleteComment, fetchComment, fetchCommentPermissions, fetchRecordFiles, fetchWindow, isAdminDelete,
+} from './commentApi.js';
+import { handOverFocus, isFocusLost } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
 // RichTextOutput/UserImage are NOT imported here — RichTextOutput lives at
@@ -356,6 +365,8 @@ export default {
             replyOpen: false,
             editing: false,
             editMessage: null,
+            // The files attached beside the text, which the edit form lists (see onEdit())
+            editFiles: [],
             // Blocked-author masking is purely client-side (see commentApi.js's
             // `blocked` derivation): revealing is a local display toggle, no refetch —
             // the payload always carries the full comment.
@@ -506,10 +517,19 @@ export default {
             }
             this.busyEdit = true;
             // The API shape already carries the raw markdown `message` —
-            // a fresh single fetch just guards against editing a stale copy.
-            fetchComment(this.comment.id)
-                .then((comment) => {
+            // a fresh single fetch just guards against editing a stale copy. The
+            // attached files come from the file API, as they are now and not as
+            // the cached payload has them. Without them the editor still opens,
+            // with an empty list: the text can be edited and files added.
+            const files = fetchRecordFiles(this.comment.recordId).catch((e) => {
+                log.error(e);
+
+                return [];
+            });
+            Promise.all([fetchComment(this.comment.id), files])
+                .then(([comment, files]) => {
                     this.editMessage = comment.message;
+                    this.editFiles = files;
                     this.editing = true;
                 })
                 .catch((e) => {
@@ -527,11 +547,35 @@ export default {
             }
             this.editing = false;
             this.editMessage = null;
+            this.editFiles = [];
+            // The button goes with the form: the comment keeps the focus (docs/ui/keyboard.md, "Moving the focus")
+            this.$nextTick(() => this.$el.focus());
+        },
+        /**
+         * The edit form deleted an attached file: it leaves the comment shown here as well, also after Cancel (the
+         * form calls this even when it is closed by then). In
+         * place, as the comment is the list's own: handing a new one up (`entry-updated`) would remount this
+         * entry, and close the edit form with it.
+         */
+        onEditFileDeleted(file) {
+            const index = this.comment.files.findIndex((attached) => attached.guid === file.guid);
+            if (index !== -1) {
+                this.comment.files.splice(index, 1);
+            }
         },
         onEditSaved(comment) {
             this.editing = false;
             this.editMessage = null;
-            this.$emit('entry-updated', { id: this.comment.id, comment });
+            this.editFiles = [];
+            const id = this.comment.id;
+            this.$emit('entry-updated', { id, comment });
+            // The form goes and the entry is rendered anew: the saved comment keeps the focus (docs/ui/keyboard.md),
+            // unless the user moved on while it was saving
+            this.$nextTick(() => {
+                if (isFocusLost()) {
+                    document.getElementById('comment_' + id)?.focus();
+                }
+            });
         },
         onReplyCreated(comment) {
             // Guards the same own-create-vs-live race CommentSection's own

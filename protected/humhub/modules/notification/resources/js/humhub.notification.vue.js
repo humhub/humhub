@@ -1109,10 +1109,14 @@
       channelsOf(category) {
         return this.channels.filter((channel) => Object.prototype.hasOwnProperty.call(category.channels, channel.id));
       },
+      // Whether the category is always on for the channel: not switchable, or one of its `fixedChannels`.
+      isFixedChannel(category, channelId) {
+        return !!category.fixed || (category.fixedChannels || []).includes(channelId);
+      },
       // What the profile sets the channel of the category to.
       profileValue(profileId, category, channelId) {
         var _a, _b;
-        if (category.fixed) {
+        if (this.isFixedChannel(category, channelId)) {
           return true;
         }
         switch (profileId) {
@@ -1158,7 +1162,7 @@
         }
         const patch = { categories: {} };
         this.categories.filter((category) => !category.fixed).forEach((category) => {
-          Object.keys(category.channels).forEach((channelId) => {
+          Object.keys(category.channels).filter((channelId) => !this.isFixedChannel(category, channelId)).forEach((channelId) => {
             const value = this.profileValue(profileId, category, channelId);
             category.channels[channelId] = value;
             patch.categories[category.id] = patch.categories[category.id] || {};
@@ -1565,13 +1569,26 @@
                                               1
                                               /* TEXT */
                                             ),
-                                            vue$1.createElementVNode(
-                                              "span",
-                                              _hoisted_19,
-                                              ": " + vue$1.toDisplayString(category.channels[channel.id] ? $options.labels.on : $options.labels.off),
-                                              1
-                                              /* TEXT */
-                                            )
+                                            vue$1.createElementVNode("span", _hoisted_19, [
+                                              vue$1.createTextVNode(
+                                                ": " + vue$1.toDisplayString(category.channels[channel.id] ? $options.labels.on : $options.labels.off),
+                                                1
+                                                /* TEXT */
+                                              ),
+                                              !category.fixed && $options.isFixedChannel(category, channel.id) ? (vue$1.openBlock(), vue$1.createElementBlock(
+                                                vue$1.Fragment,
+                                                { key: 0 },
+                                                [
+                                                  vue$1.createTextVNode(
+                                                    ", " + vue$1.toDisplayString($options.labels.alwaysOn),
+                                                    1
+                                                    /* TEXT */
+                                                  )
+                                                ],
+                                                64
+                                                /* STABLE_FRAGMENT */
+                                              )) : vue$1.createCommentVNode("v-if", true)
+                                            ])
                                           ], 10, _hoisted_18);
                                         }),
                                         128
@@ -1623,11 +1640,13 @@
                                       vue$1.renderList($options.channelsOf(category), (channel) => {
                                         return vue$1.openBlock(), vue$1.createBlock(_component_CheckboxField, {
                                           key: channel.id,
-                                          "model-value": category.channels[channel.id],
+                                          "model-value": $options.isFixedChannel(category, channel.id) || category.channels[channel.id],
                                           attribute: `categories.${category.id}.${channel.id}`,
                                           label: channel.title,
+                                          disabled: $options.isFixedChannel(category, channel.id),
+                                          hint: $options.isFixedChannel(category, channel.id) ? $options.labels.alwaysOn : null,
                                           "onUpdate:modelValue": ($event) => $options.setSwitch(category, channel.id, $event)
-                                        }, null, 8, ["model-value", "attribute", "label", "onUpdate:modelValue"]);
+                                        }, null, 8, ["model-value", "attribute", "label", "disabled", "hint", "onUpdate:modelValue"]);
                                       }),
                                       128
                                       /* KEYED_FRAGMENT */

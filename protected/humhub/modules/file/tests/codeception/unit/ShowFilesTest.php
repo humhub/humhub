@@ -71,6 +71,7 @@ class ShowFilesTest extends HumHubDbTestCase
             'width',
             'height',
             'duration',
+            'altText',
         ], array_keys($props['files'][0]));
         $this->assertSame($file->guid, $props['files'][0]['guid']);
         $this->assertSame('notes.txt', $props['files'][0]['fileName']);

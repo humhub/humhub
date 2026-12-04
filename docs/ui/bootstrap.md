@@ -170,8 +170,8 @@ filled from the Sass variables. Its rules only use these variables:
 ## Where HumHub differs from Bootstrap
 
 HumHub takes Bootstrap's defaults for type, spacing, control sizes and radii. `1rem` is the
-browser's font size, as the Bootstrap docs assume. These are all the size overrides
-(`variables.scss`); a new one needs a reason as good as these:
+browser's font size, as the Bootstrap docs assume. These are all the size overrides and the
+caret (`variables.scss`); a new one needs a reason as good as these:
 
 | Variable | HumHub | Bootstrap | Why |
 |---|---|---|---|
@@ -190,6 +190,7 @@ browser's font size, as the Bootstrap docs assume. These are all the size overri
 | `$tooltip-max-width` | `400px` | `200px` | Tooltips show cut-off text in full. |
 | `$form-check-padding-start` | `2em` | `1.5em` | Labels with several lines. |
 | `$form-range-thumb-bg`, `$form-range-track-bg` | `var(--hh-primary-fg)` (in the dark mode its high contrast value), `var(--hh-input-border-color)` | `$component-active-bg` (the compiled primary), `var(--bs-secondary-bg)` | The thumb shows a range's value, readable in the dark mode too (the primary was 1.7:1 there); the track as the border of a field, 3:1 (was 1.1:1; WCAG 1.4.11). |
+| `$enable-caret` | `false` | `true` | The caret of a `.dropdown-toggle` is Tabler's chevron as in the design system (`_dropdown.scss`, [Context Menu](context-menu.md)), not Bootstrap's triangle. |
 
 Own additions:
 
@@ -260,7 +261,7 @@ The class names each component gets. Details are on the component pages.
 | [Filter Bar](filter-bar.md) | fields on `.form-control`, the toggle, clear and tag filters on `.btn`, the count on `.badge`, checkbox filters on `.form-check` | `.filter-bar`, `-body`, `-item`, `-toggle`, `-count`, `-panel`, `-clear`; `.search-field`; `.filter-tags`, `.filter-check` |
 | [Data Table](data-table.md) | `.card`, `.table.table-hover`, `.pagination`, chips on `.badge`, skeleton on `.placeholder` | `.data-table`, `-col-<type>`, `-main`, `-sort`, `-chips`, `-row-details`, `-footer`; later `-bulk`; `.card-header-actions` |
 | [Entity Browser](entity-browser.md) | notice on `.alert`, "Show more" on `.btn` | `.entity-browser`, `-notice`; `.entity-grid`, `-cells`, `-cell`, `-cell-skeleton`, `-message`, `-error`, `-more` |
-| [Entity Card](entity-card.md) | `.card`, stat pill and tags on `.badge`, skeleton on `.placeholder` | `.entity-card`, `-cover`, `-avatar`, `-image`, `-pill`, `-header`, `-title`, `-body`, `-tags`, `-footer`, `-skeleton`; `.people-card`, `.space-card`, `.module-card` |
+| [Entity Card](entity-card.md) | `.card`, stat pill and tags on `.badge`, skeleton on `.placeholder` | `.entity-card`, `-cover`, `-avatar`, `-image`, `-pill`, `-header`, `-title`, `-body`, `-tags`, `-footer`, `-skeleton`; `.user-card`, `.space-card`, `.module-card` |
 | [Item Browser](item-browser.md) | path bar on `.breadcrumb`, view switch on `.btn-check`, checkbox `.form-check-input`, skeleton `.placeholder` | `.path-bar`, `.selection-menu`, `.tile-grid`, `.tile`, `.drop-zone`, `.progress-frame` |
 | [Settings Page](settings-page.md) | `.card`, `.accordion`, `.alert` | `.settings-page`, `.settings-control` |
 
@@ -285,7 +286,7 @@ content card, the entity card and the item browser.
 | `.c-select…` | `.select-menu…`; listbox on `.dropdown-menu` / `.dropdown-item` (`.is-active` → `.is-focused`, `.is-selected` → `.active`) |
 | `.c-picker…`, `.c-picker-filter…`, `.c-user-filter…` | `.picker…`, `.picker-filter…`, `.user-filter…` |
 | `.c-filter-tags…`, `.c-filter-check` | `.filter-tags…` with `.btn` toggle buttons, `.filter-check` on `.form-check` |
-| `.c-entity-card…`, `.c-people-card…`, `.c-space-card…`, `.c-module-card…` | `.card.entity-card` with `.entity-card-…`, `.people-card…`, `.space-card…`, `.module-card…` |
+| `.c-entity-card…`, `.c-people-card…`, `.c-space-card…`, `.c-module-card…` | `.card.entity-card` with `.entity-card-…`, `.user-card…`, `.space-card…`, `.module-card…` |
 | `_item-browser.scss` (`.c-path-bar`, `.c-tile-grid`, `.c-view-switch`, …) | `.path-bar` + `.breadcrumb`, `.tile-grid` / `.tile`, `.btn-group` + `.btn-check`, … |
 | Marketplace: `.c-mp-notice…`, `.c-mp-dialog…`, `.c-mp-settings…`, `.c-licence-…`, `.c-install-dialog…` | `.alert.marketplace-alert`, `.nav-pills-secondary`, `.list-group.licence-list`, `.progress`; parts `marketplace-dialog-…`, `marketplace-settings-…`, `install-dialog-…` |
 | Notification settings: `.c-notification-settings__…`, own profile radio cards, own category rows and channel pills | `.notification-settings-…` in `.card.content-card`; profiles on `.form-check-cards` / `.form-check-card`; categories on `.accordion` (`.accordion-icon`, `-title`, `-subtitle`, `.accordion-button-static`); channels on `.badge.badge-accent` / plain `.badge`; saving on `.spinner-border-sm` |

@@ -166,6 +166,56 @@ describe('NotificationSettings', () => {
         expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(0);
     });
 
+    describe('a category with fixed channels', () => {
+        // The module's announcements: always on the web and by mobile, the e-mail switchable
+        const withFixedChannels = () => {
+            const data = payload();
+            data.categories[3] = categoryData('announcements', { web: true, email: true, mobile: true }, {
+                module: true,
+                fixedChannels: ['web', 'mobile'],
+            });
+            data.defaults.announcements = { web: true, email: true, mobile: true };
+            delete data.defaults.chat;
+            return data;
+        };
+
+        it('shows a fixed channel as a checked, disabled checkbox described as always on', async () => {
+            wrapper = mount(NotificationSettings, { ...mountOptions(), props: props({ initial: withFixedChannels() }) });
+            await expand('announcements');
+
+            const web = checkbox('announcements', 'web');
+            expect(web.element.checked).toBe(true);
+            expect(web.attributes('aria-disabled')).toBe('true');
+            const hint = wrapper.find(`#${web.attributes('aria-describedby')}`);
+            expect(hint.text()).toBe('Always on');
+            expect(checkbox('announcements', 'mobile').attributes('aria-disabled')).toBe('true');
+
+            // Reachable by keyboard, but a press neither changes nor sends it
+            await web.trigger('click');
+            await flushPromises();
+            expect(web.element.checked).toBe(true);
+            expect(sent()).toHaveLength(0);
+
+            const email = checkbox('announcements', 'email');
+            expect(email.attributes('aria-disabled')).toBeUndefined();
+            expect(email.attributes('aria-describedby')).toBeUndefined();
+
+            // The badge says it too
+            expect(row('announcements').find('[data-channel="web"]').text()).toBe('Web: on, Always on');
+            expect(row('announcements').find('[data-channel="email"]').text()).toBe('E-Mail: on');
+        });
+
+        it('leaves a fixed channel out of a profile', async () => {
+            wrapper = mount(NotificationSettings, { ...mountOptions(), props: props({ initial: withFixedChannels() }) });
+
+            await wrapper.find('[data-profile="important"]').trigger('click');
+            await flushPromises();
+
+            expect(sent()[0].categories.announcements).toEqual({ email: false });
+            expect(selectedProfile()).toBe('important');
+        });
+    });
+
     it('expands a category with a disclosure button, the spaces with the content category', async () => {
         wrapper = mount(NotificationSettings, { ...mountOptions(), props: props() });
 

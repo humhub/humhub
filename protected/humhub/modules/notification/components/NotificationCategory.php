@@ -25,7 +25,8 @@ use yii\base\InvalidArgumentException;
  *
  * A switchable category is on for every channel unless its {@see $offByDefault} names the channel;
  * the administrator's defaults and the user's own switches override that, see
- * {@see \humhub\modules\notification\services\NotificationSettingsService}.
+ * {@see \humhub\modules\notification\services\NotificationSettingsService}. A channel named in
+ * {@see $fixedChannels} is always on and cannot be switched off, while the others stay switchable.
  *
  * A module needing several categories constructs them itself, with ids prefixed by its module id:
  *
@@ -68,6 +69,9 @@ final readonly class NotificationCategory
      * @param string[] $permissions global permission classes (e.g. `ManageUsers::class`) of which a
      * user needs any to see the category on the settings page; `[]` for everyone. Space
      * permissions are not supported.
+     * @param string[] $fixedChannels the ids of the channels (targets) the category is always on for and cannot
+     * be switched off, while its other channels stay switchable, e.g. `[WebTarget::ID, MobileTarget::ID]`;
+     * see {@see isFixed()}
      */
     public function __construct(
         public string $id,
@@ -79,6 +83,7 @@ final readonly class NotificationCategory
         public string $icon = self::DEFAULT_ICON,
         public array $offByDefault = [],
         public array $permissions = [],
+        public array $fixedChannels = [],
     ) {
     }
 
@@ -201,12 +206,21 @@ final readonly class NotificationCategory
     }
 
     /**
+     * Whether the category is always on for the channel and cannot be switched off: the category is
+     * not switchable, or {@see $fixedChannels} names the channel.
+     */
+    public function isFixed(string $targetId): bool
+    {
+        return !$this->switchable || in_array($targetId, $this->fixedChannels, true);
+    }
+
+    /**
      * Whether the category is on for the channel when neither the user nor the administrator
-     * switched it - always for a category that is not switchable.
+     * switched it - always for a channel that is fixed ({@see isFixed()}).
      */
     public function isEnabledByDefault(string $targetId): bool
     {
-        return !$this->switchable || !in_array($targetId, $this->offByDefault, true);
+        return $this->isFixed($targetId) || !in_array($targetId, $this->offByDefault, true);
     }
 
     /**

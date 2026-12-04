@@ -73,7 +73,7 @@ humhub.module('ui.gallery', function (module, require, $) {
             download: original,
             open: el.getAttribute('data-ui-gallery-open-url') || '',
             subtitles: el.getAttribute('data-ui-gallery-subtitles-url') || '',
-            alt: thumb ? thumb.getAttribute('alt') || '' : '',
+            alt: el.getAttribute('data-ui-gallery-alt') || (thumb ? thumb.getAttribute('alt') || '' : ''),
             caption: el.getAttribute('title') || '',
             msrc: thumb && thumb !== el ? (thumb.currentSrc || thumb.src) : undefined,
             width: size.width,
@@ -269,13 +269,18 @@ humhub.module('ui.gallery', function (module, require, $) {
         });
     };
 
-    // The subtitles of a file changed (the manager saved or deleted one): the next slide asks again
+    // The subtitles of a file changed (the manager saved or deleted one): the next slide asks again. A video of a rich
+    // text asks by the guid of its file
     var forgetVariants = function (evt) {
-        var fileId = evt.detail && evt.detail.fileId;
+        var keys = [evt.detail && evt.detail.fileId, evt.detail && evt.detail.fileGuid].filter(function (key) {
+            return key !== undefined && key !== null && key !== '';
+        });
         variantRequests.forEach(function (request, url) {
-            if (new RegExp('(^|[/=])file/' + fileId + '/variants').test(url)) {
-                variantRequests.delete(url);
-            }
+            keys.forEach(function (key) {
+                if (new RegExp('(^|[/=])file/' + String(key).replace(/[^\w-]/g, '') + '/variants').test(url)) {
+                    variantRequests.delete(url);
+                }
+            });
         });
     };
 
@@ -589,6 +594,8 @@ humhub.module('ui.gallery', function (module, require, $) {
         init: init,
         open: open,
         items: items,
+        // The subtitles of a file as tracks of a video outside the viewer, e.g. in a rich text
+        addTracks: addTracks,
         sortOrder: 100
     });
 });

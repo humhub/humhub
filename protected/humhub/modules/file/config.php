@@ -20,9 +20,14 @@ return [
     // HTTP API (see docs/develop/concept-api.md) — the endpoint the Vue upload field posts to.
     'urlManagerRules' => [
         ['pattern' => 'api/v2/file', 'route' => 'file/api/file/create', 'verb' => 'POST'],
+        // The files of a record: `?recordId=<id>`
+        ['pattern' => 'api/v2/file', 'route' => 'file/api/file/index', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/file/<id:\d+>', 'route' => 'file/api/file/delete', 'verb' => 'DELETE'],
+        ['pattern' => 'api/v2/file/<id:\d+>', 'route' => 'file/api/file/update', 'verb' => 'PATCH'],
         ['pattern' => 'api/v2/file/<id:\d+>/versions', 'route' => 'file/api/file/versions', 'verb' => ['GET', 'HEAD']],
-        ['pattern' => 'api/v2/file/<id:\d+>/variants', 'route' => 'file/api/file/variants', 'verb' => ['GET', 'HEAD']],
+        // By id, or by guid for a file of a rich text (`file-guid:`)
+        ['pattern' => 'api/v2/file/<id:[\da-f-]+>/variants', 'route' => 'file/api/file/variants', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => 'api/v2/file/<id:[\da-f-]+>/handlers', 'route' => 'file/api/file/handlers', 'verb' => ['GET', 'HEAD']],
     ],
     'events' => [
         ['class' => WallEntryAddons::class, 'event' => WallEntryAddons::EVENT_INIT, 'callback' => [Events::class, 'onWallEntryAddonInit']],

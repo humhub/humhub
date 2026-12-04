@@ -200,6 +200,31 @@ describe('AttachedMedia "+N"', () => {
     });
 });
 
+// The description of an image for people who cannot see it (`file.altText`), else its file name
+describe('AttachedMedia image descriptions', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('names an image by its description, in the viewer too', () => {
+        const described = { ...image('d'), altText: 'A red bicycle' };
+        const six = Array.from({ length: 6 }, (_, n) => image(`i${n}`));
+        const wrapper = render([described, image('p'), ...six, { ...image('h'), altText: 'A lake' }, image('k')]);
+
+        const alts = wrapper.findAll('img').map((img) => img.attributes('alt'));
+        expect(alts.slice(0, 2)).toEqual(['A red bicycle', 'p.jpg']);
+        const hidden = wrapper.findAll('a[hidden]');
+        expect(hidden.map((link) => link.attributes('data-ui-gallery-alt')).slice(-2)).toEqual(['A lake', 'k.jpg']);
+    });
+
+    it('names the tile of the hidden ones by the description of its image', () => {
+        const t = vi.spyOn(globalThis.humhubStubs.i18n, 't');
+        const five = Array.from({ length: 5 }, (_, n) => image(`i${n}`));
+
+        render([...five, { ...image('i5'), altText: 'A red bicycle' }, image('x'), image('y')]);
+
+        expect(t).toHaveBeenCalledWith('FileModule.base', expect.stringContaining('other{# more images}'), { fileName: 'A red bicycle', count: 2 });
+    });
+});
+
 describe('AttachedMedia viewer attributes', () => {
     afterEach(() => vi.restoreAllMocks());
 

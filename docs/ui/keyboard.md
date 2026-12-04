@@ -70,7 +70,8 @@ the focus goes away, the component that removed it hands the focus on:
 - **Loaded content** ("Show more", the next page of comments) gets the focus on the first new
   entry, or on the loaded continuation link.
 - **An edited entry** keeps the focus: after saving in place, the focus is on the entry, not at
-  the top of the stream.
+  the top of the stream, unless the user moved on while it was saving. Cancelling the edit of a
+  comment gives it to the comment, as its Cancel button goes with the form.
 - **A pjax swap** focuses the new content, unless the new content sets the focus itself.
 
 ## Feeds
@@ -146,9 +147,13 @@ feed, and a text field or editor keeps them.
   (`aria-activedescendant`), so it is read while the focus stays in the text. How many there are is
   said ("Suggestions: 3", "No results"). The editor stays a `textbox`: a multi-line text is no
   `combobox` and has no `aria-expanded`.
-- The dialog of a link, an image, a table, an audio or a video (`prompt.js`) is a modal
-  `role="dialog"` named by its title, with labelled fields: Tab stays inside, Escape closes it and
-  the focus returns to where it came from. A required field is `aria-required`; when it is left
+- An image, a video or an audio file in the text is selected with the arrow keys; Enter then opens its dialog, as
+  its pencil on hover does. The dialog of an uploaded video or audio file offers the edit handlers of the file (its
+  subtitles).
+- The dialog of a link, an image, a table, an audio or a video (`prompt.js`) is a modal of HumHub
+  (Bootstrap's modal, its fields as a form's) with `role="dialog"`, named by its title, with labelled fields: Tab stays
+  inside, Escape closes it and the focus returns to where it came from. Enter in a field applies it; on a button
+  (Cancel, an action such as "Subtitles") Enter does what the button says. A required field is `aria-required`; when it is left
   empty, the error stays below it until it is changed, linked with `aria-describedby`, and the field
   is `aria-invalid` and gets the focus.
 

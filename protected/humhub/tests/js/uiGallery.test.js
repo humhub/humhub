@@ -190,6 +190,14 @@ describe('ui.gallery', () => {
             expect(second).toMatchObject({ src: '/file/2.png', download: '/file/2.png', alt: '', caption: '' });
         });
 
+        // A hidden link of an attachment list has no thumbnail to read the text alternative from
+        it('takes the alt of a link without a thumbnail from data-ui-gallery-alt', () => {
+            html('<a id="h1" href="/file/5.jpg" data-ui-gallery="g" data-ui-gallery-alt="A red bicycle" hidden>5.jpg</a>');
+            const [hidden] = gallery.items([byId('h1')]);
+
+            expect(hidden.alt).toBe('A red bicycle');
+        });
+
         it('takes a link with a video type as a video', () => {
             html(groupMarkup);
             const [video] = gallery.items([byId('a3')]);
@@ -632,6 +640,24 @@ describe('ui.gallery', () => {
                 // Another file's change keeps it
                 document.dispatchEvent(new CustomEvent('humhub:file:variants-changed', { detail: { fileId: 33 } }));
                 loadVideo();
+                await flush();
+                expect(get).toHaveBeenCalledTimes(2);
+            });
+
+            // A video of a rich text is known by its guid (`file-guid:`), see `RichText` of ui.richtext.prosemirror
+            it('adds the tracks to a video of a page, and forgets them by the guid too', async () => {
+                const get = vi.fn(() => Promise.resolve({ results: variants }));
+                globalThis.humhubStubs.client.get = get;
+                html('<video id="inline" data-file-guid="g-3"></video>');
+                const url = '/api/v2/file/g-3/variants';
+
+                gallery.addTracks(byId('inline'), url);
+                await flush();
+                expect(get).toHaveBeenCalledWith(url);
+                expect([...byId('inline').querySelectorAll('track')].map((t) => t.getAttribute('srclang'))).toEqual(['de', 'en']);
+
+                document.dispatchEvent(new CustomEvent('humhub:file:variants-changed', { detail: { fileId: 3, fileGuid: 'g-3' } }));
+                gallery.addTracks(document.createElement('video'), url);
                 await flush();
                 expect(get).toHaveBeenCalledTimes(2);
             });

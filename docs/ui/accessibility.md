@@ -5,10 +5,11 @@
 > *Accessibility* section of each component page.
 > · For developers: [Accessibility](../develop/accessibility.md) (building and checking)
 
-HumHub aims for **WCAG 2.2, level AA**. In the EU this is what the harmonised standard
-EN 301 549 asks of web content (from its version 4.1.1; the BITV 2.0 and the European
-Accessibility Act refer to it). Accessibility is part of every component, not an option
-([Principles](principles.md), 28).
+HumHub meets **WCAG 2.2, level AA**: required for every component and feature of the core, the
+target for modules; a gap at level A never ships. In the EU this is what the harmonised standard EN 301 549 asks of web content (from
+its version 4.1.1; the BITV 2.0 and the European Accessibility Act refer to it). Accessibility is
+part of every component, not an option ([Principles](principles.md), 28), and a change counts as
+done once it is checked ([Part of every change](../develop/accessibility.md#part-of-every-change)).
 
 ## What users can set
 
@@ -24,7 +25,7 @@ users who never chose in *Administration → Appearance*; *System* follows the o
 | **Keep messages open** | A [Toast](toast.md) stays until it is closed (WCAG 2.2.1) | Off |
 
 Only for the administrator: **Alternative text for images** (*off*, *optional*, *required*):
-whether the editor asks for a description of an uploaded image.
+whether the editor and the attachments of a form ask for a description of an uploaded image.
 
 A component therefore works in each combination of colour mode and high contrast, with reduced
 motion, and also with what the browser sets: zoom up to 400 %, a larger font size, and the forced
