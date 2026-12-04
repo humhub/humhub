@@ -63,7 +63,6 @@ return [
     'Do you really want to delete your title image?' => '',
     'Email addresses' => '',
     'Everyone can enter' => '',
-    'Filter by {tag}' => '',
     'Follow' => '',
     'Followers' => '',
     'Following' => '',
