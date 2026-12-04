@@ -10,9 +10,6 @@ humhub.module('space', function (module, require, $) {
     var event = require('event');
     var i18n = require('i18n');
 
-    // Current space options (guid, image)
-    var options;
-
     module.requiredI18nCategories = ['base'];
 
     var isSpacePage = function () {
@@ -28,8 +25,18 @@ humhub.module('space', function (module, require, $) {
         }
     };
 
+    /**
+     * The guid of the Space the page shows, `null` outside of a Space.
+     *
+     * `setSpace()` only runs on pjax requests, so after a full page load there are no options: the guid then is the
+     * one of the current content container, which is this Space on a Space page (and a user on a profile).
+     */
     var guid = function () {
-        return (options) ? options.guid : null;
+        if (module.options) {
+            return module.options.guid;
+        }
+
+        return (module.isSpacePage() && require('content.container').guid()) || null;
     };
 
     var archive = function (evt) {
