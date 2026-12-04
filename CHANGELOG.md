@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #XXXX: Admin Space settings: JavaScript error on load; a private default visibility did not lock the default join policy and content visibility
 - Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
 - Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
 - Fix #8835: `Yii::$app->user->can()` answered for the previous user after a login, logout or switch of the identity in the same request
