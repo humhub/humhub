@@ -107,7 +107,7 @@ $form-choice-target-size: 1.5rem !default;
         &:before {
             font: #{$input-font-size}/#{$input-line-height} 'tabler-icons';
             content: "\eb1c"; /* Tabler search */
-            color: var(--bs-secondary-bg);
+            color: var(--bs-secondary-color); // As the filter bar's `.search-field-icon` (_filter-bar.scss)
             position: absolute;
             top: calc(#{$input-padding-y} + #{$input-border-width});
             left: $input-padding-x;
