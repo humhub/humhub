@@ -4,6 +4,8 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Fix #8868: No orphan separator in the header line of a stream entry
+- Fix #8860: Tests: the acceptance helper `createProfileField()` selects the field type by its id (the `ProfileCest` failure since #8854)
+- Fix #8865: Administration and My Settings no longer scroll sideways on a narrow screen when a menu entry shows the waiting dot
 - Fix #8855: Message extraction no longer stops at an `i18n.t()` example in a JS comment; the stray `Category` message files are removed
 - Fix #8836: Chips and pills (data table, Marketplace, Space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
 - Enh #8854: Requests address records by `recordId` and profile field types by id instead of class names
@@ -248,6 +250,11 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8871: The label of a checkbox or radio list names its group for screen readers (`role="group"`, `aria-labelledby`)
+- Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
+- Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
+- Fix #8835: `Yii::$app->user->can()` answered for the previous user after a login, logout or switch of the identity in the same request
+- Fix #8828: Updating a module on the command line (`module/update`, `module/update-all`) failed if the module has settings in the configuration file
 - Fix #8794: Files in a Space's about text were accessible to users who cannot view the Space
 - Fix #8813: Closing a guide on its last step (close button, Escape key or a click outside the guide window) started the next guide or opened the dashboard instead of just ending it
 - Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
@@ -258,9 +265,11 @@ HumHub Changelog
 - Fix #8818: Pages of a Space without a description (e.g. created by a console command) failed with HTTP 500
 - Fix #8820: The per-container name and description of a module (`getContentContainerName()`, `getContentContainerDescription()`) were not HTML-encoded in the module lists of Spaces and profiles, and the module name was not encoded in the tooltip of disabled picker entries (e.g. the target Space picker when moving content)
 - Fix #8810: The user picker search now applies the same visibility rules as the mention search
+- Fix #8827: `module/update-all` and `module/list-online` used a cached module list and missed recently released module updates
 - Fix #8819: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
 - Fix #8811: Space member and invite searches respect user visibility and "Hide Members"; Member search requires login
 - Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
+- Fix #8823: Update `symfony/http-client`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `twig/twig`, `league/flysystem` and `web-token/jwt-library` (security fixes)
 
 1.19.5 (November 25, 2026)
 --------------------------

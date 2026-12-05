@@ -220,6 +220,21 @@ class ThemeHelperTest extends HumHubDbTestCase
         }
     }
 
+    /**
+     * The visually hidden text of a dot is `position: absolute`: without a positioned box around it, it sticks out of
+     * a menu that scrolls sideways and widens the page on a narrow screen (WCAG 1.4.10)
+     */
+    public function testBuildCssKeepsTheHiddenTextOfADotInsideAScrollingMenu()
+    {
+        $theme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
+        $this->assertTrue(ThemeHelper::buildCss($theme, false));
+
+        $css = Yii::$app->fs->getAssetsMount()->read(Yii::$app->assetManager->normalizePath($this->getThemeCssPath($theme)));
+        $this->assertMatchesRegularExpression('/\.badge-dot ?\{[^}]*position: ?relative/', $css);
+        $this->assertMatchesRegularExpression('/\.nav-section ?\{[^}]*position: ?relative[^}]*overflow-x: ?auto/', $css);
+        $this->assertMatchesRegularExpression('/\.nav-scroller ?\{[^}]*position: ?relative[^}]*overflow-x: ?auto/', $css);
+    }
+
     public function testGetThemeByPathIgnoresThemeWithoutVariablesFile()
     {
         // An empty/incomplete theme directory (e.g. a `themes/HumHub` skeleton left
