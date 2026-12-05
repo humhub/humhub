@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix: Editing a text that mentions a deleted user or Space no longer breaks the mention
 - Fix #8874: Pressing Enter on a Space selected in the Space chooser search did not open it, and clicking the edge of a Space caused a JavaScript error
 - Fix #8871: The label of a checkbox or radio list names its group for screen readers (`role="group"`, `aria-labelledby`)
 - Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
