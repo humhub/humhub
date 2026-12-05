@@ -2,6 +2,9 @@
 
 Breaking changes, new APIs and deprecations of the 1.19 release cycle.
 
+- Added `humhub\modules\post\widgets\Form::getSpaceMentioningUrl($container)` (1.19.6): the URL of the mention search
+  of a post form, the members of the Space when the current user may create posts in it, else `null` (the editor's
+  default search). The create and the edit form of a post use it.
 - Only one Select2 build is served now. `kartik\select2\Select2Asset` is emptied through the
   asset manager configuration and depends on `humhub\assets\Select2Asset` instead, so Krajee
   widgets (`kartik\select2\Select2` and subclasses such as `humhub\modules\ui\form\widgets\IconPicker`)
