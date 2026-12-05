@@ -52,6 +52,12 @@ class FileVariants
     public const RECOGNIZED_TEXT = 'recognized-text.txt';
 
     /**
+     * The text of what is said in a video or audio file (e.g. transcribed by a module with AI): for the search, and
+     * to read instead of listening
+     */
+    public const TRANSCRIPT = 'transcript.txt';
+
+    /**
      * @var array[]|null the writable types by key (see {@see self::getTypes()})
      */
     private static ?array $types = null;
@@ -75,6 +81,15 @@ class FileVariants
     public static function getTypes(): array
     {
         if (self::$types === null) {
+            $plainText = [
+                'maxSize' => 1048576,
+                'contentType' => 'text/plain; charset=utf-8',
+                'prepare' => static fn(string $content): string => trim(WebVtt::normalize($content)),
+                'validate' => static fn(string $content): array => $content === ''
+                    ? [Yii::t('FileModule.base', 'The text is empty.')]
+                    : [],
+            ];
+
             self::$types = [
                 'subtitles' => [
                     'pattern' => '/^(?:subtitles|captions)-[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\.vtt$/',
@@ -87,12 +102,12 @@ class FileVariants
                 'recognizedText' => [
                     'pattern' => '/^recognized-text\.txt$/',
                     'mimeTypes' => ['image/', 'application/pdf'],
-                    'maxSize' => 1048576,
-                    'contentType' => 'text/plain; charset=utf-8',
-                    'prepare' => static fn(string $content): string => trim(WebVtt::normalize($content)),
-                    'validate' => static fn(string $content): array => $content === ''
-                        ? [Yii::t('FileModule.base', 'The text is empty.')]
-                        : [],
+                    ...$plainText,
+                ],
+                'transcript' => [
+                    'pattern' => '/^transcript\.txt$/',
+                    'mimeTypes' => ['video/', 'audio/'],
+                    ...$plainText,
                 ],
             ];
         }

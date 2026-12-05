@@ -26,7 +26,7 @@ class FileVariantsTest extends HumHubDbTestCase
 
     public function testDefaultPersistentVariants(): void
     {
-        $this->assertSame(['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt'], Yii::$app->getModule('file')->persistentVariants);
+        $this->assertSame(['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt', 'transcript.txt'], Yii::$app->getModule('file')->persistentVariants);
     }
 
     public function testWritableNames(): void
@@ -120,6 +120,22 @@ class FileVariantsTest extends HumHubDbTestCase
 
         $this->assertArrayHasKey('content', (new FileVariants($this->prepareFile('image/png')))->put(FileVariants::RECOGNIZED_TEXT, " \n "));
         $this->assertArrayHasKey('name', (new FileVariants($this->prepareFile('video/mp4')))->put(FileVariants::RECOGNIZED_TEXT, 'Text'));
+    }
+
+    public function testTranscriptOfVideoAndAudioFiles(): void
+    {
+        $this->assertTrue(FileVariants::isWritable(FileVariants::TRANSCRIPT));
+        $this->assertSame('text/plain; charset=utf-8', FileVariants::getContentType(FileVariants::TRANSCRIPT));
+        $this->assertTrue(FileVariants::isPersistent(FileVariants::TRANSCRIPT), 'Paid for, nothing creates it again');
+
+        foreach (['video/mp4', 'audio/mpeg'] as $mimeType) {
+            $file = $this->prepareFile($mimeType);
+            $this->assertSame([], (new FileVariants($file))->put(FileVariants::TRANSCRIPT, "\r\n Guten Morgen\r\nZeile 2 \n"), $mimeType);
+            $this->assertSame("Guten Morgen\nZeile 2", $file->store->getContent(FileVariants::TRANSCRIPT));
+        }
+
+        $this->assertArrayHasKey('content', (new FileVariants($this->prepareFile('video/mp4')))->put(FileVariants::TRANSCRIPT, " \n "));
+        $this->assertArrayHasKey('name', (new FileVariants($this->prepareFile('image/png')))->put(FileVariants::TRANSCRIPT, 'Text'));
     }
 
     public function testVariantsSurviveNewContent(): void

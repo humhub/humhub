@@ -487,6 +487,19 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
     }
 
+    public function testTranscriptOfRecordings(): void
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'The recording of the meeting']);
+        $post->save();
+        $audio = $this->attachMediaFile($post, 'meeting.mp3', 'audio/mpeg');
+
+        (new FileVariants($audio))->put(FileVariants::TRANSCRIPT, 'Wir besprechen das Kranichprojekt');
+
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
+    }
+
     private function attachMediaFile(ActiveRecord $record, string $fileName = 'talk.mp4', string $mimeType = 'video/mp4'): File
     {
         $file = new File(['file_name' => $fileName, 'mime_type' => $mimeType]);
