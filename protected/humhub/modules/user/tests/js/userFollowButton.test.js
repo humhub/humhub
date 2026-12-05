@@ -62,8 +62,7 @@ describe('UserFollowButton', () => {
     it('shows the "Follow" icon while not following, the check while following', async () => {
         const wrapper = mountButton({
             initial: followState(),
-            followIconHtml: '<i class="ti ti-send"></i>',
-            checkIconHtml: '<i class="ti ti-check"></i>',
+            followIcon: 'send',
         });
 
         expect(wrapper.find('button .ti-send').exists()).toBe(true);
@@ -76,21 +75,20 @@ describe('UserFollowButton', () => {
         expect(wrapper.find('button').text()).toBe('Following');
     });
 
-    it('puts the icon of both states in the icon column of a menu entry', async () => {
+    it('puts the icon of both states first in a menu entry, where the icon column takes it', async () => {
         const wrapper = mountButton({
             initial: followState(),
             followClass: 'dropdown-item',
             followingClass: 'dropdown-item',
-            followIconHtml: '<i class="ti ti-send"></i>',
-            checkIconHtml: '<i class="ti ti-check"></i>',
+            followIcon: 'send',
         });
 
-        expect(wrapper.find('button.dropdown-item > .dropdown-item-icon:first-child > .ti-send').exists()).toBe(true);
+        expect(wrapper.find('button.dropdown-item > i.ti-send:first-child').exists()).toBe(true);
         expect(wrapper.find('button').attributes('aria-pressed')).toBe('false');
 
         await wrapper.find('button').trigger('click');
         await flushPromises();
-        expect(wrapper.find('button.dropdown-item > .dropdown-item-icon:first-child > .ti-check').exists()).toBe(true);
+        expect(wrapper.find('button.dropdown-item > i.ti-check:first-child').exists()).toBe(true);
         expect(wrapper.find('button').attributes('aria-pressed')).toBe('true');
         expect(wrapper.find('button').text()).toBe('Following');
     });
@@ -122,7 +120,6 @@ describe('UserFollowButton', () => {
         const wrapper = mountButton({
             initial: followState(),
             followingClass: 'btn btn-light',
-            checkIconHtml: '<i class="ti ti-check"></i>',
         });
 
         await wrapper.find('button').trigger('click');

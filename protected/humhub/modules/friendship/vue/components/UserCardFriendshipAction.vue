@@ -13,7 +13,6 @@
         :plus-icon-html="icons.plus || ''"
         :clock-icon-html="icons.clock || ''"
         :hourglass-icon-html="icons.hourglass || ''"
-        :times-icon-html="icons.times || ''"
         @change="$emit('friendship-change', $event)"
     />
 </template>

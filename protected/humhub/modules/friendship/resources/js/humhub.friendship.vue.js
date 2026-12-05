@@ -37,8 +37,7 @@
       plusIconHtml: { type: String, default: "" },
       clockIconHtml: { type: String, default: "" },
       // The sent request's icon; the clock when empty.
-      hourglassIconHtml: { type: String, default: "" },
-      timesIconHtml: { type: String, default: "" }
+      hourglassIconHtml: { type: String, default: "" }
     },
     emits: ["change"],
     data() {
@@ -196,10 +195,9 @@
   const _hoisted_5 = { class: "visually-hidden" };
   const _hoisted_6 = { class: "dropdown-menu" };
   const _hoisted_7 = ["innerHTML"];
-  const _hoisted_8 = ["innerHTML"];
-  const _hoisted_9 = { class: "text-truncate" };
-  const _hoisted_10 = ["innerHTML"];
-  const _hoisted_11 = { class: "text-truncate" };
+  const _hoisted_8 = { class: "text-truncate" };
+  const _hoisted_9 = ["innerHTML"];
+  const _hoisted_10 = { class: "text-truncate" };
   function _sfc_render$1(_ctx, _cache, $props, $setup, $data, $options) {
     return $options.isNone ? (vue.openBlock(), vue.createElementBlock(
       "a",
@@ -210,10 +208,7 @@
         onClick: _cache[0] || (_cache[0] = vue.withModifiers((...args) => $options.request && $options.request(...args), ["prevent"]))
       },
       [
-        vue.createElementVNode("span", {
-          class: "dropdown-item-icon",
-          innerHTML: $props.plusIconHtml
-        }, null, 8, _hoisted_1),
+        vue.createElementVNode("span", { innerHTML: $props.plusIconHtml }, null, 8, _hoisted_1),
         vue.createElementVNode(
           "span",
           _hoisted_2,
@@ -239,10 +234,7 @@
             onClick: _cache[1] || (_cache[1] = vue.withModifiers((...args) => $options.accept && $options.accept(...args), ["prevent"]))
           },
           [
-            vue.createElementVNode("span", {
-              class: "dropdown-item-icon",
-              innerHTML: $props.clockIconHtml
-            }, null, 8, _hoisted_3),
+            vue.createElementVNode("span", { innerHTML: $props.clockIconHtml }, null, 8, _hoisted_3),
             vue.createElementVNode(
               "span",
               _hoisted_4,
@@ -282,10 +274,16 @@
               class: "dropdown-item",
               onClick: _cache[2] || (_cache[2] = vue.withModifiers((...args) => $options.deny && $options.deny(...args), ["prevent"]))
             }, [
-              vue.createElementVNode("span", {
-                class: "dropdown-item-icon",
-                innerHTML: $props.timesIconHtml
-              }, null, 8, _hoisted_7),
+              _cache[5] || (_cache[5] = vue.createElementVNode(
+                "i",
+                {
+                  class: "ti ti-x",
+                  "aria-hidden": "true"
+                },
+                null,
+                -1
+                /* CACHED */
+              )),
               vue.createTextVNode(
                 vue.toDisplayString($options.denyLabel),
                 1
@@ -307,12 +305,11 @@
       },
       [
         vue.createElementVNode("span", {
-          class: "dropdown-item-icon",
           innerHTML: $props.hourglassIconHtml || $props.clockIconHtml
-        }, null, 8, _hoisted_8),
+        }, null, 8, _hoisted_7),
         vue.createElementVNode(
           "span",
-          _hoisted_9,
+          _hoisted_8,
           vue.toDisplayString($options.pendingLabel),
           1
           /* TEXT */
@@ -329,13 +326,10 @@
         onClick: _cache[4] || (_cache[4] = vue.withModifiers((...args) => $options.end && $options.end(...args), ["prevent"]))
       },
       [
-        vue.createElementVNode("span", {
-          class: "dropdown-item-icon",
-          innerHTML: $props.checkIconHtml
-        }, null, 8, _hoisted_10),
+        vue.createElementVNode("span", { innerHTML: $props.checkIconHtml }, null, 8, _hoisted_9),
         vue.createElementVNode(
           "span",
-          _hoisted_11,
+          _hoisted_10,
           vue.toDisplayString($options.friendsLabel),
           1
           /* TEXT */
@@ -378,9 +372,8 @@
       "plus-icon-html": $props.icons.plus || "",
       "clock-icon-html": $props.icons.clock || "",
       "hourglass-icon-html": $props.icons.hourglass || "",
-      "times-icon-html": $props.icons.times || "",
       onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("friendship-change", $event))
-    }, null, 8, ["user-id", "user-name", "initial", "check-icon-html", "plus-icon-html", "clock-icon-html", "hourglass-icon-html", "times-icon-html"])) : vue.createCommentVNode("v-if", true);
+    }, null, 8, ["user-id", "user-name", "initial", "check-icon-html", "plus-icon-html", "clock-icon-html", "hourglass-icon-html"])) : vue.createCommentVNode("v-if", true);
   }
   const UserCardFriendshipAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
   Object.entries(/* @__PURE__ */ Object.assign({ "./FriendshipButton.vue": __vite_glob_0_0 })).forEach(([path, component]) => {

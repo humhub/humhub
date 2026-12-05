@@ -113,7 +113,7 @@ describe('FollowButton', () => {
         expect(cfg.method).toBe('PUT');
         const button = wrapper.find('button');
         expect(button.text()).toBe('Following');
-        expect(button.find('.dropdown-item-icon:first-child > i.ti-check').exists()).toBe(true);
+        expect(button.find('i.ti-check').exists()).toBe(true);
         expect(button.classes()).toContain('active');
         expect(button.attributes('aria-pressed')).toBe('true');
         expect(changes.payloads).toEqual([

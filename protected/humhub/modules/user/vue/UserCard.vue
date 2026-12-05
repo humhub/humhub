@@ -69,7 +69,7 @@ let warnedNoConfig = false;
  *   placeholder stands in for the footer; without a state (a guest: no request) there is none.
  * - The icons and whether following and friendship are on come from the page's `user.card`
  *   config, registered by `humhub\components\VueExtensions::register($view, 'user.card')`
- *   (`user\Module::getCardConfig()`): `icons` (`check`, `plus`, `clock`, `hourglass`, `times`),
+ *   (`user\Module::getCardConfig()`): `icons` (`check`, `plus`, `clock`, `hourglass`),
  *   `followEnabled`, `friendshipEnabled`. Without it (a page that did not register its cards) the
  *   card has no actions, and a warning goes to the log.
  * - Tags: a host's `@filter-tag` (the function prop `onFilterTag`) gets the tag on a click;
