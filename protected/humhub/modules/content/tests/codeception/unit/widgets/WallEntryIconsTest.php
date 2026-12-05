@@ -8,6 +8,7 @@
 
 namespace tests\codeception\unit\modules\content\widgets;
 
+use humhub\modules\content\helpers\ContentContainerHelper;
 use humhub\modules\content\tests\codeception\unit\widgets\WallEntryIconsTestIcon;
 use humhub\modules\content\widgets\HiddenIcon;
 use humhub\modules\content\widgets\LockCommentsIcon;
@@ -27,6 +28,13 @@ use yii\base\Event;
  */
 class WallEntryIconsTest extends HumHubDbTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The current container is static and outlives a test; with it, the header line leaves out its own container
+        ContentContainerHelper::setCurrent(null);
+    }
+
     protected function tearDown(): void
     {
         Event::off(WallEntryIcons::class, WallEntryIcons::EVENT_INIT);

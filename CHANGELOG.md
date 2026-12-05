@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix #8868: The header line of a stream entry shows a separator only between the parts it has: none after the date without a status icon, none before it without author or Space
+- Fix #8868: No orphan separator in the header line of a stream entry
 - Fix #8855: Message extraction no longer stops at an `i18n.t()` example in a JS comment; the stray `Category` message files are removed
 - Fix #8836: Chips and pills (data table, Marketplace, Space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
 - Enh #8854: Requests address records by `recordId` and profile field types by id instead of class names
