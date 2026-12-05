@@ -487,7 +487,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
     }
 
-    public function testTranscriptOfRecordings(): void
+    public function testTranscriptOfRecordings()
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
