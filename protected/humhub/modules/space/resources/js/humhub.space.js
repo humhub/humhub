@@ -10,9 +10,6 @@ humhub.module('space', function (module, require, $) {
     var event = require('event');
     var i18n = require('i18n');
 
-    // Current space options (guid, image)
-    var options;
-
     module.requiredI18nCategories = ['base'];
 
     var isSpacePage = function () {
@@ -26,10 +23,6 @@ humhub.module('space', function (module, require, $) {
                 event.trigger('humhub:space:changed', $.extend({}, module.options));
             }
         }
-    };
-
-    var guid = function () {
-        return (options) ? options.guid : null;
     };
 
     var archive = function (evt) {
@@ -98,7 +91,6 @@ humhub.module('space', function (module, require, $) {
     module.export({
         init: init,
         initOnPjaxLoad: true,
-        guid: guid,
         archive: archive,
         unarchive: unarchive,
         leave: leave,

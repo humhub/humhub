@@ -18,6 +18,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.
   - `#[WithoutModuleAutoload]` takes the actions that load the modules nevertheless:
     `#[WithoutModuleAutoload(except: ['warm'])]`.
+- **Removed `humhub.modules.space.guid()`** (`require('space').guid()`). It read a variable that nothing assigned, so
+  it returned `null` on every page since 1.2. The guid of the current Space is `content.container.guid()` on a page
+  where `space.isSpacePage()` is true (on a profile the content container is the user); after a pjax navigation
+  `require('space').options.guid` holds it as well, and `humhub:space:changed` announces a change of Space.
 - **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
   are not installed, so neither bundle could be published.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
@@ -2402,6 +2406,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     and `@user/views/security/_layout.php` render the page header (title = the account menu
     entry, the section's tabs in its body) and a content card around `$content`.
     Module views rendered into them need no change.
+  - A tab or ⋮ menu handed to `PageHeader` or `ContentCard` as an object (`->tabs(new AccountSettingsMenu())`: the
+    account, security, appearance, notification, friendship, Administration › Information, user edit
+    (`/admin/user/edit`), group and space-settings layouts) is created with `new` and rendered with `run()`, as is
+    every menu of a `SidebarCard`: it triggers `EVENT_INIT`, but not `Widget::EVENT_CREATE`, `EVENT_BEFORE_RUN` or
+    `EVENT_AFTER_RUN`. A module adds, changes or removes the entries of such a menu on `EVENT_INIT`; replacing its
+    class on `EVENT_CREATE` (`$event->config['class']`) no longer has an effect. For a `SidebarCard` given entries,
+    `EVENT_INIT` fires before they are added, so there it can only add entries.
   - A module page rendered directly into the account layout (`@user/views/account/_layout.php`)
     still works with its own `.panel-heading`. To match core, it renders `PageHeader::title(…)`
     and a `ContentCard` itself; the layout then drops its panel.
