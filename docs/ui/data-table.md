@@ -197,14 +197,11 @@ Reduced motion turns all of this into instant changes.
 - Pager: `<nav aria-label="Users pages">`, "Previous page", "Next page", "Page 2" with
   `aria-current="page"`.
 - Live region for "2 selected" and for result counts after filtering.
-- After a row action from the ⋮ menu, the focus never falls to `<body>`
-  ([Moving the focus](keyboard.md#moving-the-focus)). A row that stays has the focus on its ⋮
-  menu again (on its first link or button when it has no menu any more). When the row is gone,
-  the focus goes to the ⋮ menu of the row that took its place, else of the last row, else to
-  the table's title, or to the table itself when it has none. Only a focus that is lost or
-  still in the closing confirmation is moved, not one the user moved on meanwhile. The new
-  count is read from the footer's live region (after the last row: the empty message), the
-  endpoint's message from the status bar.
+- After an action the focus never falls to `<body>` ([Moving the focus](keyboard.md#moving-the-focus)),
+  also when a dialog reloads the table. A row's action: the row's ⋮ menu (its first link or button
+  without one), else the ⋮ of the row in its place or of the last row. A bulk action or "Clear
+  selection": the checkbox of the page. Else the table's title, or the table. A focus the user
+  moved on meanwhile stays. The footer's live region reads the new count.
 - Focus rings are drawn inside the row so they are never clipped.
 
 ## Markup and styles

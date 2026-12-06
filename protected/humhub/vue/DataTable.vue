@@ -77,6 +77,7 @@
                                     type="checkbox"
                                     :checked="pageSelected === 'all'"
                                     :indeterminate.prop="pageSelected === 'some'"
+                                    ref="pageCheckbox"
                                     :disabled="!rows.length"
                                     :aria-label="texts.selectPage"
                                     @change="selectPage($event.target.checked)"
@@ -288,6 +289,7 @@ import HeaderActions from './header/HeaderActions.vue';
 import TableCell from './table/TableCell.vue';
 import UiModal from './UiModal.vue';
 import { defaultValues, isDefault, requestParams } from './filter/filterQuery.js';
+import { focusFirst, isFocusLost } from './focus/handOver.js';
 import { resolveMenuEntries } from './menu/resolveMenuEntries.js';
 
 // The space a column needs before it folds into the row details (docs/ui/data-table.md,
@@ -331,9 +333,7 @@ let uid = 0;
  *   the row with the answer's `row` (or removes it with `removed: true`; any other answer reloads
  *   the page), then dispatches the DOM event `humhub:data-table:row-action` (bubbling, not on
  *   the event bus; `detail: {tableId, actionId, rowId, response}`) from the table's root
- *   element. `confirm` asks first. When the row or its ⋮ menu went with the keyboard focus on
- *   it, the focus goes to the ⋮ menu of the row, else of the row that took its place, else of
- *   the last row, else to the table's title or the table (`handOverFocus()`).
+ *   element. `confirm` asks first.
  * - Paging: 25 / 50 / 100 rows per page, the choice remembered per table (`tableId`) in this
  *   browser, offered only when there are more rows than the smallest size;
  *   the pager shows at most five slots.
@@ -347,6 +347,8 @@ let uid = 0;
  *   35" (every row of the filters, across pages), "Clear selection". A bulk action POSTs `ids`
  *   (or `all` with the filters in the query) to its `bulkUrl` and reloads the page. A filter or
  *   sort change clears the selection.
+ * - Focus: when an action (a row's, a bulk action, a dialog reloading the table) took the element
+ *   holding the keyboard focus, `handOverFocus()` hands it on (docs/ui/data-table.md, "Accessibility").
  * - Columns chooser (▦ in the header, for tables with optional columns — all but the main one —
  *   or a bulk action): a dialog with a switch per optional column and "Bulk select" (the
  *   checkbox column, key `_select`; at most `maxColumns` of them, the others then locked; a
@@ -508,7 +510,16 @@ export default {
                     onClick: () => { this.allSelected = true; },
                 });
             }
-            entries.push({ id: 'bulk-clear', label: this.texts.clearSelection, sortOrder: 920, onClick: () => this.clearSelection() });
+            entries.push({
+                id: 'bulk-clear',
+                label: this.texts.clearSelection,
+                sortOrder: 920,
+                // The selection menu goes with the focus in it
+                onClick: () => {
+                    this.clearSelection();
+                    this.$nextTick(() => this.handOverFocus());
+                },
+            });
             return entries;
         },
         optionalColumns() {
@@ -637,6 +648,8 @@ export default {
         this.requestSeq = 0;
         this.started = false;
         this.uid = ++uid;
+        // Where the focus goes when a dialog of this table (a row's `modal` action, a bulk dialog) reloads it (rememberDialogFocus())
+        this.dialogFocus = null;
     },
     mounted() {
         this.started = true;
@@ -647,8 +660,10 @@ export default {
         }
         this.onRefresh = (evt, data) => {
             if (!data || !data.tableId || data.tableId === this.tableId) {
-                this.clearSelection();
-                this.fetch();
+                // A reload another dialog asked for leaves that dialog's focus to it
+                const target = this.dialogFocus || { ownDialog: false };
+                this.dialogFocus = null;
+                this.reloadAfterAction(target);
             }
         };
         events.on(REFRESH_EVENT, this.onRefresh);
@@ -931,6 +946,7 @@ export default {
                 const params = this.allSelected
                     ? new URLSearchParams({ ...requestParams(this.shownFilters, this.values), all: 1 })
                     : new URLSearchParams(this.bulkIds(action).map((id) => ['ids[]', id]));
+                this.rememberDialogFocus({});
                 return modal.load(action.bulkUrl + (action.bulkUrl.includes('?') ? '&' : '?') + params.toString());
             }
             const body = count === null
@@ -954,8 +970,7 @@ export default {
                     if (response && response.message) {
                         status('success', response.message);
                     }
-                    this.clearSelection();
-                    return this.fetch();
+                    return this.reloadAfterAction();
                 }).catch((response) => {
                     status('error', this.errorText(response));
                     log.error(response);
@@ -1076,6 +1091,7 @@ export default {
                 }
                 switch (action.kind) {
                     case 'modal':
+                        this.rememberDialogFocus({ rowId: row.id, index: this.rows.findIndex((candidate) => candidate.id === row.id) });
                         return modal.load(action.url);
                     case 'post':
                         return this.submitPost(action.url);
@@ -1110,36 +1126,43 @@ export default {
             document.body.appendChild(form);
             form.submit();
         },
-        // Hands the keyboard focus on once a row action took the element that held it
-        // (docs/ui/keyboard.md, "Moving the focus"): to the ⋮ menu of the row (else its first link
-        // or button), else of the row now in its place, else of the last one, else to the table's
-        // title or the table. Only a focus that is lost (on <body> or a removed element) or still
-        // in the closing confirmation, not one the user moved on meanwhile.
-        handOverFocus(rowId, index) {
-            const active = document.activeElement;
-            const lost = !active || active === document.body || !active.isConnected;
-            // Bootstrap removes `.show` when the dialog starts to hide
-            if (!this.$refs.table || (!lost && !active.closest('.modal:not(.show)'))) {
+        // Hands the keyboard focus on once an action took the element that held it (docs/ui/keyboard.md,
+        // "Moving the focus"). After a row's action: to the ⋮ menu of the row (else its first link or
+        // button), else of the row now in its place, else of the last one. After a bulk action (no
+        // `rowId`): to the checkbox of the page. Else to the table's title or the table. Only a focus
+        // that is lost or still in the closing dialog, not one the user moved on meanwhile. Not
+        // `ownDialog`: while a dialog the table did not open is there, it gives the focus back itself.
+        handOverFocus({ rowId = null, index = 0, ownDialog = true } = {}) {
+            if (!this.$refs.table || !isFocusLost() || (!ownDialog && document.body.classList.contains('modal-open'))) {
                 return;
             }
-            const rows = [...this.$refs.table.querySelectorAll('tbody > tr[data-id]')];
+            const rows = rowId === null ? [] : [...this.$refs.table.querySelectorAll('tbody > tr[data-id]')];
             const row = rows.find((candidate) => candidate.dataset.id === String(rowId)) || rows[Math.min(index, rows.length - 1)];
             const targets = row
                 ? [row.querySelector('.data-table-actions-toggle'), ...row.querySelectorAll('a[href], button'), row]
                 : [];
-            [...targets, this.$refs.title, this.$refs.table].some((target) => target && this.focusElement(target));
+            focusFirst(...targets, this.$refs.pageCheckbox, this.$refs.title, this.$refs.table);
         },
-        // Through `ui.focus` where the legacy runtime is there: it skips a hidden or disabled element
-        focusElement(element) {
-            const focus = window.humhub?.modules?.ui?.focus;
-            if (focus) {
-                return focus.focus(element);
-            }
-            if (!element.matches('a[href], button, [tabindex]')) {
-                element.setAttribute('tabindex', '-1');
-            }
-            element.focus({ preventScroll: true });
-            return document.activeElement === element;
+        // Where the focus goes should the form of a dialog this table opened reload it
+        // (`humhub:data-table:refresh`), forgotten once the dialog closed without.
+        rememberDialogFocus(target) {
+            this.dialogFocus = target;
+            document.getElementById('globalModal')?.addEventListener('hidden.bs.modal', () => {
+                if (this.dialogFocus === target) {
+                    this.dialogFocus = null;
+                }
+            }, { once: true });
+        },
+        // Loads the page again after an action, and clears the selection only then: the selection
+        // menu, which may hold the focus or be the trigger of the closing dialog, stays until the
+        // focus can be handed on (`target`: see handOverFocus()).
+        reloadAfterAction(target = {}) {
+            return this.fetch()
+                .then(() => {
+                    this.clearSelection();
+                    return this.$nextTick();
+                })
+                .then(() => this.handOverFocus(target));
         },
         request(row, action) {
             this.busy = { ...this.busy, [row.id]: true };
@@ -1159,7 +1182,7 @@ export default {
                     changed = this.fetch();
                 }
                 // The row, or its menu, may have gone with the focus on it
-                changed.then(() => this.$nextTick(() => this.handOverFocus(row.id, index)));
+                changed.then(() => this.$nextTick(() => this.handOverFocus({ rowId: row.id, index })));
                 if (response && response.message) {
                     status('success', response.message);
                 }

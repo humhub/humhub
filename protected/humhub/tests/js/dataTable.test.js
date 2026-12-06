@@ -444,6 +444,7 @@ describe('DataTable', () => {
 
         afterEach(() => {
             document.querySelectorAll('.modal').forEach((dialog) => dialog.remove());
+            document.body.classList.remove('modal-open');
             delete globalThis.humhub.modules.ui;
         });
 
@@ -544,6 +545,60 @@ describe('DataTable', () => {
             await removeRow(1);
             expect(focus).toHaveBeenCalledTimes(2);
             expect(document.activeElement).toBe(wrapper.find('tr[data-id="2"] .data-table-main-name').element);
+        });
+
+        it('follows the row whose dialog reloads the table', async () => {
+            const approvable = (id, name) => row(id, name, { actions: [{ id: 'approve', url: `/approve?id=${id}` }] });
+            await mountRows([approvable(1, 'Emma'), approvable(2, 'Noah'), approvable(3, 'Mia')], {
+                actions: [{ id: 'approve', label: 'Approve', kind: 'modal' }],
+            });
+            await wrapper.find('tr[data-id="2"] .dropdown-item').trigger('click');
+            await flushPromises();
+
+            // As ModalClose does once the form is saved: the dialog closes, the table loads again
+            document.body.classList.add('modal-open');
+            document.body.insertAdjacentHTML('beforeend', '<div class="modal"><button type="button">Save</button></div>');
+            document.querySelector('.modal button').focus();
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([approvable(1, 'Emma'), approvable(3, 'Mia')])));
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(toggle(3));
+        });
+
+        it('leaves the focus to a dialog the table did not open while it is there', async () => {
+            await mountRows([row(1, 'Emma'), row(2, 'Noah')], { title: 'Overview' });
+            // E.g. a dialog of the page header, saved (ModalClose): its content is swapped, the focus
+            // on <body>; closing, it gives the focus back to its own trigger
+            document.body.classList.add('modal-open');
+            blur();
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(document.body);
+
+            // Without a dialog, a lost focus is handed on
+            document.body.classList.remove('modal-open');
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(wrapper.find('.card-title').element);
+        });
+
+        it('forgets the row of a dialog that closed without reloading the table', async () => {
+            const approvable = (id, name) => row(id, name, { actions: [{ id: 'approve', url: `/approve?id=${id}` }] });
+            await mountRows([approvable(1, 'Emma'), approvable(2, 'Noah')], {
+                actions: [{ id: 'approve', label: 'Approve', kind: 'modal' }],
+            });
+            document.body.insertAdjacentHTML('beforeend', '<div id="globalModal" class="modal"></div>');
+            await wrapper.find('tr[data-id="2"] .dropdown-item').trigger('click');
+            await flushPromises();
+            // Cancelled
+            document.getElementById('globalModal').dispatchEvent(new Event('hidden.bs.modal'));
+
+            // Another dialog reloads the table
+            document.body.classList.add('modal-open');
+            blur();
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(document.body);
         });
     });
 
@@ -848,6 +903,66 @@ describe('DataTable', () => {
             await wrapper.find('.data-table-sort').trigger('click');
             await flushPromises();
             expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+        });
+
+        describe('the focus', () => {
+            const selectPage = () => wrapper.find('thead .data-table-col-select input').element;
+            const bulkItem = (label) => wrapper.findAll('.data-table-bulk .dropdown-item').find((item) => item.text() === label);
+            const selectWithFocusOnMenu = async (actionsProp = bulkActions) => {
+                wrapper = mountTable({ actions: actionsProp, columnChoice: withSelect });
+                await flushPromises();
+                await checkbox(1).trigger('click');
+                await checkbox(2).trigger('click');
+                wrapper.find('.data-table-bulk-toggle').element.focus();
+            };
+
+            afterEach(() => {
+                document.querySelectorAll('.modal').forEach((dialog) => dialog.remove());
+            });
+
+            it('goes to the checkbox of the page after a bulk action, the selection menu kept until the reload', async () => {
+                await selectWithFocusOnMenu();
+                let answer;
+                globalThis.humhubStubs.client.get = vi.fn(() => new Promise((resolve) => { answer = resolve; }));
+                await bulkItem('Disable (2)').trigger('click');
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk-toggle').element).toBe(document.activeElement);
+
+                answer(envelope([offering(3, 'Mia', ['enable'])]));
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+                expect(document.activeElement).toBe(selectPage());
+            });
+
+            it('goes to the table after a bulk action that left no row', async () => {
+                await selectWithFocusOnMenu();
+                globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([])));
+                await bulkItem('Disable (2)').trigger('click');
+                await flushPromises();
+                expect(document.activeElement).toBe(wrapper.find('table').element);
+            });
+
+            it('goes to the checkbox of the page once a bulk dialog reloaded the table', async () => {
+                globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([offering(1, 'Emma', ['message']), offering(2, 'Noah', ['message'])])));
+                await selectWithFocusOnMenu([{ id: 'message', label: 'Message', kind: 'modal', bulkUrl: '/bulk/message', bulkModal: true }]);
+                await bulkItem('Message (2)').trigger('click');
+                await flushPromises();
+
+                document.body.insertAdjacentHTML('beforeend', '<div class="modal"><button type="button">Send</button></div>');
+                document.querySelector('.modal button').focus();
+                globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+                expect(document.activeElement).toBe(selectPage());
+            });
+
+            it('goes to the checkbox of the page when "Clear selection" closes the selection menu', async () => {
+                await selectWithFocusOnMenu();
+                await bulkItem('Clear selection').trigger('click');
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+                expect(document.activeElement).toBe(selectPage());
+            });
         });
     });
 });
