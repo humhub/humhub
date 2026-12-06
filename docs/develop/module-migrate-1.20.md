@@ -22,6 +22,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   it returned `null` on every page since 1.2. The guid of the current Space is `content.container.guid()` on a page
   where `space.isSpacePage()` is true (on a profile the content container is the user); after a pjax navigation
   `require('space').options.guid` holds it as well, and `humhub:space:changed` announces a change of Space.
+- **Removed the styles of `.form-group-search` and `.form-control.form-search`**, the magnifier in front of a field
+  and the room for it; core no longer renders them. A search field with a magnifier is the core's `.search-field`
+  ([Filter Bar](../ui/filter-bar.md#markup-and-styles)): `<div class="search-field">` with
+  `<i class="ti ti-search search-field-icon" aria-hidden="true"></i>` and
+  `<input class="form-control search-field-input">`. The filters of the directories (`form.form-search`) are not
+  affected.
 - **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
   are not installed, so neither bundle could be published.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
