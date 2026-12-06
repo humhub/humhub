@@ -88,6 +88,13 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertArrayHasKey(LikeVueAsset::class, Yii::$app->view->assetBundles);
     }
 
+    public function testPreloadsTheFilesOfTheComponent()
+    {
+        VueComponent::widget(['name' => 'LikeButton']);
+
+        $this->assertMatchesRegularExpression('#href="[^"]+/js/vue/chunks/LikeButton-[\w-]+\.js" rel="modulepreload"#', implode("\n", Yii::$app->view->linkTags));
+    }
+
     public function testSingleWordNameThrows()
     {
         $this->expectException(InvalidConfigException::class);

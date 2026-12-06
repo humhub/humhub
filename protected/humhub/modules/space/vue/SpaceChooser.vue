@@ -119,7 +119,6 @@ const MIN_KEYWORD_LENGTH = 2;
 
 export default {
     components: { SpaceChooserItem },
-    i18nCategories: ['SpaceModule.chooser', 'base'],
     props: {
         // Entries per page.
         pageSize: { type: Number, default: 25 },

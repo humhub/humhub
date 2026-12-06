@@ -1,6 +1,6 @@
 # Vue.js Integration
 
-> **Status: implemented since 1.20** ([#8403](https://github.com/humhub/humhub/pull/8403)): the Vue runtime, the `humhub.vue` registry/mounter, build tooling, the `VueComponent`/`VueWidget` PHP widgets, the core component set, extension slots and menu entries, the `HumHubForm` suite, and islands for the like link, the comment section, notifications, activities, the space chooser, membership and friendship buttons, attached files, the content context menu and the status bar — all fed by the platform's own HTTP API (`/api/v2`, see [HTTP API framework](concept-api.md)). Open work is listed in the [Roadmap](ui-js-vuejs-roadmap.md); dynamic imports and a component override mechanism are still design-level. This document defines the architecture for integrating Vue.js into HumHub as an island framework on top of the existing JavaScript layer ([overview](ui-js-overview.md)).
+> **Status: implemented since 1.20** ([#8403](https://github.com/humhub/humhub/pull/8403)): the Vue runtime (`@humhub/vue`, native ES modules behind an import map: registry, overrides, mounting by custom elements, loading on first use), build tooling, the `VueComponent`/`VueWidget` PHP widgets, the core component set, extension slots and menu entries, the `HumHubForm` suite, and islands for the like link, the comment section, notifications, activities, the space chooser, membership and friendship buttons, attached files, the content context menu and the status bar — all fed by the platform's own HTTP API (`/api/v2`, see [HTTP API framework](concept-api.md)). Open work is listed in the [Roadmap](ui-js-vuejs-roadmap.md). This document defines the architecture for integrating Vue.js into HumHub as an island framework on top of the existing JavaScript layer ([overview](ui-js-overview.md)).
 
 ## Chapters
 
@@ -28,7 +28,7 @@ The goal is to gradually replace server-side rendered interactive components wit
 - Full integration with the existing platform: PJAX navigation, AJAX-injected content (modals, stream), `registerJsConfig`, the client i18n layer, asset bundles, themes.
 - Extensible by modules: any module can ship its own components and hook into extension points of other modules' components.
 - **No npm/node requirement for installing or running HumHub, and none for module developers who don't touch `.vue` files.** Compiled artifacts are committed to the repository; only developers actively editing Vue sources run a watcher.
-- A shared Vue runtime loaded exactly once; module components loaded only on pages that use them.
+- A shared Vue runtime loaded exactly once; module components loaded only when they are used.
 
 **Non-goals**
 
@@ -43,32 +43,37 @@ Two platform constraints shape the whole design:
 1. **CSP without `unsafe-eval`.** HumHub's Content-Security-Policy forbids runtime code generation in all rule sets. Vue's runtime template compiler generates render code as strings and evaluates them at runtime, which the policy blocks — it is therefore unusable. Only the **runtime-only** build of Vue can ship, which means all templates must be compiled ahead of time — `.vue` single-file components (SFCs) require a compile step by definition. The question is not *whether* to build, only *where and when*.
 2. **The production pipeline has no JS bundler.** `grunt build-assets` (`php yii asset`) concatenates and minifies finished JavaScript files; it cannot compile SFCs. Module developers today need zero npm tooling — a property worth preserving.
 
-Consequence: **compiled artifacts are committed** (see [Build tooling](ui-js-vuejs-build.md#build-tooling)), exactly like the pre-built richtext editor is consumed today. The asset pipeline keeps treating them as plain JS files.
+Consequence: **compiled artifacts are committed** (see [Build tooling](ui-js-vuejs-build.md#build-tooling)), exactly like the pre-built richtext editor is consumed today. They are native ES modules, published as they are: the browser resolves their imports through the page's import map, and the asset pipeline leaves them out of its concatenated bundles.
+
+Import maps set the browser floor of the islands: Safari and iOS 16.4, Chrome and Android WebView 89, Firefox 108.
 
 ## Architecture overview
 
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ Server-rendered page (Yii views, widgets, themes)          │
+│   <script type="importmap"> vue, @humhub/vue               │
 │                                                            │
 │   <like-button content-id="42"></like-button>   ← island   │
 │   <comment-section ...>                          ← island   │
 │      └─ <LikeButton> inside its Vue template               │
 └────────────────────────────────────────────────────────────┘
-             ▲ mounts / unmounts
+             ▲ custom elements: mount when connected,
+             │ unmount when gone
 ┌────────────────────────────────────────────────────────────┐
-│ humhub.vue (core JS module)                                │
-│   component registry · island mounter · lifecycle ·        │
-│   composables bridging to client/i18n/modal/event/log      │
+│ @humhub/vue — the runtime (protected/humhub/vue/runtime/)  │
+│   registry · overrides · mounting · loader ·               │
+│   bridges to client/i18n/modal/event/log                   │
+│   also the legacy module humhub.modules.vue                │
 └────────────────────────────────────────────────────────────┘
-             ▲ registers components
+             ▲ register() / lazy(), loaded on first use
 ┌────────────────────────────────────────────────────────────┐
-│ Per-module artifacts (committed, plain JS asset bundles)   │
-│   resources/js/humhub.<module>.vue.js                      │
+│ Per-module artifacts (committed ES modules)                │
+│   resources/js/vue/humhub.<module>.vue.js + chunks/        │
 └────────────────────────────────────────────────────────────┘
-             ▲ external/global
+             ▲ import 'vue'
 ┌────────────────────────────────────────────────────────────┐
-│ Vue 3 runtime-only (loaded once via core bundle)           │
+│ Vue 3 runtime-only, ES module build (once per page)        │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -76,8 +81,8 @@ Consequence: **compiled artifacts are committed** (see [Build tooling](ui-js-vue
 
 1. **`LikeButton`** — the minimal leaf. Proves registry, tag mounting, the `client`/`i18n` bridge, and the PJAX lifecycle end to end, in a component small enough to review in one sitting.
 2. **Comment section** — the flagship, implemented. `humhub\modules\comment\widgets\Comments`
-   renders a `<comment-section>` island (`CommentVueAsset`, depending on `LikeVueAsset` so
-   `<LikeButton>` nesting resolves) fed by the API's serialized comment window (`comment\serializers\CommentSerializer`) - no
+   renders a `<comment-section>` island (`CommentVueAsset`; the runtime loads the like module's
+   bundle for the nested `<LikeButton>`) fed by the API's serialized comment window (`comment\serializers\CommentSerializer`) - no
    comment HTML is server-rendered anymore. It exercises every piece of the architecture
    this document describes: cross-module nesting (`<LikeButton>` inside `CommentEntry.vue`),
    list state (show-more both directions with real counts, one level of collapsed replies),

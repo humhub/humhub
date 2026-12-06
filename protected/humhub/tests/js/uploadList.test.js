@@ -4,9 +4,9 @@ import { nextTick, TransitionGroup } from 'vue';
 import FileRow from '../../vue/FileRow.vue';
 import UploadList from '../../vue/UploadList.vue';
 import { UPLOAD_EVENTS } from '../../vue/upload/uploadBridge.js';
+import { unmountElement } from '../../vue/runtime/mount.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 
@@ -494,7 +494,7 @@ describe('UploadList bridge', () => {
     it('stops listening when it is unmounted', async () => {
         const { tag } = await mountIsland({ items: [] });
 
-        vueModule.unmountElement(tag);
+        unmountElement(tag);
         await send(tag, UPLOAD_EVENTS.ADD, { key: 1, file: staged('a.pdf') });
 
         expect(tag.hasAttribute('data-upload-ready')).toBe(false);

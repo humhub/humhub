@@ -1,0 +1,17 @@
+{
+    "version": "0ff78b039678",
+    "entry": "humhub.space.vue.js",
+    "components": {
+        "FollowButton": "humhub.space.vue.js",
+        "MembershipButton": "humhub.space.vue.js",
+        "SpaceCard": "humhub.space.vue.js",
+        "SpaceCardFollowAction": "humhub.space.vue.js",
+        "SpaceCardMembershipAction": "humhub.space.vue.js",
+        "SpaceCardSkeleton": "humhub.space.vue.js",
+        "SpaceChooser": "humhub.space.vue.js",
+        "SpaceChooserToggle": "humhub.space.vue.js",
+        "SpaceFilterControl": "humhub.space.vue.js",
+        "SpaceImage": "humhub.space.vue.js",
+        "SpacesBrowser": "humhub.space.vue.js"
+    }
+}

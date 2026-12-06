@@ -93,7 +93,6 @@ let warnedNoConfig = false;
  */
 export default {
     name: 'SpaceCard',
-    i18nCategories: ['SpaceModule.base', 'base'],
     // `EntityCard` and `ExtensionSlot` are core components (CoreVueAsset), the actions are
     // registered into their slot by `vue/index.js` — all resolved through the global registry.
     components: { SpaceImage },

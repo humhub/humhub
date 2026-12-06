@@ -26,11 +26,9 @@ globalThis.humhub.module('log', function (module) {
 // ui.status actually runs against.
 await import('../../resources/js/humhub/humhub.util.js');
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 await import('../../resources/js/humhub/humhub.ui.status.js');
 
 const status = globalThis.humhub.modules['ui.status'];
-const vueModule = globalThis.humhub.modules.vue;
 const log = globalThis.humhub.modules.log;
 const { Response } = globalThis.humhubStubs.client;
 
@@ -38,11 +36,50 @@ let sent;
 
 beforeEach(() => {
     sent = [];
-    vi.spyOn(vueModule, 'status').mockImplementation((...args) => sent.push(args));
+    status.setHandler((entry) => sent.push([entry.level, entry.message, entry.details, entry.closeAfter]));
+});
+
+afterEach(() => {
+    status.setHandler(null);
+});
+
+describe('ui.status queue', () => {
+    it('keeps the messages until a handler takes them, in order', () => {
+        status.setHandler(null);
+        status.success('Saved');
+        status.show('error', 'Raw <b>text</b>', 'trace', 1000);
+        expect(sent).toEqual([]);
+
+        status.setHandler((entry) => sent.push([entry.level, entry.message, entry.details, entry.closeAfter]));
+
+        expect(sent).toEqual([
+            ['success', 'Saved', undefined, undefined],
+            ['error', 'Raw <b>text</b>', 'trace', 1000],
+        ]);
+    });
+
+    it('hands a message to the handler at once once there is one', () => {
+        status.info('Now');
+
+        expect(sent).toEqual([['info', 'Now', undefined, undefined]]);
+    });
+
+    it('lets a handler report a message while the queue is handed over', () => {
+        status.setHandler(null);
+        status.warn('First');
+        status.setHandler((entry) => {
+            sent.push([entry.level, entry.message]);
+            if (entry.message === 'First') {
+                status.error('Second');
+            }
+        });
+
+        expect(sent).toEqual([['warn', 'First'], ['error', 'Second']]);
+    });
 });
 
 describe('ui.status façade', () => {
-    it('forwards each level to the bridge with the caller\'s closeAfter', () => {
+    it('forwards each level to the status bar with the caller\'s closeAfter', () => {
         status.success('Saved');
         status.info('Heads up', 3000);
         status.warn('Careful', undefined, 500);
@@ -191,7 +228,7 @@ describe('ui.status announce()', () => {
     });
 
     it('is reached from Vue through the bridge', () => {
-        vueModule.announce('From an island');
+        globalThis.humhub.modules.vue.announce('From an island');
         vi.advanceTimersByTime(100);
 
         expect(region().textContent).toBe('From an island');

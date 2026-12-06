@@ -134,7 +134,6 @@ const wait = (ms) => new Promise((resolve) => {
  */
 export default {
     name: 'MarketplaceBrowser',
-    i18nCategories: ['MarketplaceModule.base', 'base'],
     components: { CoreVersionInfo, InstallDialog, ModuleCard, SettingsDialog },
     props: {
         filters: { type: Array, required: true },

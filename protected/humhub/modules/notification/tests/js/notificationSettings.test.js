@@ -7,7 +7,6 @@ import PickerFilterControl from '../../../../vue/PickerFilterControl.vue';
 import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const mountOptions = () => ({
     global: { components: { HumHubForm, CheckboxField, PickerFilterControl, SpaceImage } },
@@ -96,7 +95,7 @@ beforeEach(() => {
     };
     globalThis.humhubStubs.client.get = () => Promise.resolve({ results: [] });
     globalThis.humhubStubs.modal.confirm = () => Promise.resolve(true);
-    globalThis.humhub.modules.vue.setStatusHandler((entry) => statuses.push(entry));
+    globalThis.humhub.require('ui.status').setHandler((entry) => statuses.push(entry));
 });
 
 afterEach(() => {
@@ -104,7 +103,7 @@ afterEach(() => {
     wrapper = undefined;
     vi.useRealTimers();
     vi.restoreAllMocks();
-    globalThis.humhub.modules.vue.setStatusHandler(null);
+    globalThis.humhub.require('ui.status').setHandler(null);
 });
 
 // The status bar's messages, `[level, message]`

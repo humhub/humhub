@@ -4,7 +4,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import FilterBar, { TEXT_DEBOUNCE_MS } from '../../vue/FilterBar.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const filters = [
     { key: 'q', type: 'text', label: 'Search', placeholder: 'Name…' },

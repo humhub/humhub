@@ -1,0 +1,9 @@
+{
+    "version": "e086d7427f60",
+    "entry": "humhub.file.vue.js",
+    "components": {
+        "AttachedFiles": "chunks/AttachedFiles-CPN4v1Rl.js",
+        "FileVersions": "chunks/FileVersions-sWdFaZjZ.js",
+        "SubtitleManager": "chunks/SubtitleManager-BEbRBQZg.js"
+    }
+}

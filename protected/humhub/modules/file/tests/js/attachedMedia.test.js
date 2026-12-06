@@ -3,7 +3,6 @@ import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import AttachedMedia from '../../vue/components/AttachedMedia.vue';
 
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 vi.stubGlobal('ResizeObserver', class {
     observe() {}

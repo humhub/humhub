@@ -5,7 +5,6 @@ import StatusBar from '../../vue/StatusBar.vue';
 // The component talks to the real bridge (it registers itself as the status
 // handler on mount), so the runtime module has to be loaded here as well.
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 
@@ -29,8 +28,8 @@ const shown = () => content().exists() && content().classes().includes('show') &
 beforeEach(() => {
     vi.useFakeTimers();
     // Drop anything a previous test queued, then re-arm queueing (public API only).
-    vueModule.setStatusHandler(() => {});
-    vueModule.setStatusHandler(null);
+    globalThis.humhub.require('ui.status').setHandler(() => {});
+    globalThis.humhub.require('ui.status').setHandler(null);
 });
 
 afterEach(() => {

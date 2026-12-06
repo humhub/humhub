@@ -1,4 +1,5 @@
-import { getMenuEntries, isRegistered } from '@humhub/vue';
+import { isRegistered } from '@humhub/vue';
+import { getMenuEntries } from '../runtime/registry/menus.js';
 
 /**
  * The entries a `DropdownMenu` shows: its built-in `entries`, overridden in place by registry

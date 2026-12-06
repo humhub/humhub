@@ -17243,9 +17243,9 @@
     if (!vue || typeof vue.isRegistered !== "function" || !vue.isRegistered(name2)) {
       return null;
     }
-    const host = document.createElement("div");
-    host.setAttribute("data-vue-component", name2);
-    host.setAttribute("data-props", JSON.stringify(props || {}));
+    const tag = name2.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").toLowerCase();
+    const host = document.createElement(tag);
+    host.setAttribute("props", JSON.stringify(props || {}));
     document.body.appendChild(host);
     Promise.resolve(vue.mountElement(host)).then((app) => {
       if (!app) {

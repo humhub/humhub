@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import ExtensionSlot from '../../vue/ExtensionSlot.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 

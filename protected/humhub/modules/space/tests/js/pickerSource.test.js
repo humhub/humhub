@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { spacePickerSource, spacePickerImageProps } from '../../vue/components/pickerSource.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 describe('space picker source', () => {
     beforeEach(() => {

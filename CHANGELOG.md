@@ -3,6 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Chg #XXXX: Vue islands on native ES modules: import map, components loaded on first use, custom elements, `override()`
+- Fix #XXXX: `humhub.i18n.preload()` no longer resolves before the categories asked for while a batch loads
 - Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
 - Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
 - Fix: Activity mails link with "View online" like the notification mails

@@ -42,7 +42,6 @@ import UserCardSkeleton from './UserCardSkeleton.vue';
  */
 export default {
     name: 'PeopleBrowser',
-    i18nCategories: ['UserModule.base', 'base'],
     // `EntityBrowser` is a core component, resolved through the global registry (CoreVueAsset).
     components: { UserCard, UserCardSkeleton },
     props: {

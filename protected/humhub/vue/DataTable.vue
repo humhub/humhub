@@ -281,7 +281,8 @@
 </template>
 
 <script>
-import { client, events, getMenuEntries, i18n, log, modal, status } from '@humhub/vue';
+import { client, events, i18n, log, modal, status } from '@humhub/vue';
+import { getMenuEntries } from './runtime/registry/menus.js';
 import DropdownMenu from './DropdownMenu.vue';
 import FilterBar from './FilterBar.vue';
 import FilterSelect from './FilterSelect.vue';

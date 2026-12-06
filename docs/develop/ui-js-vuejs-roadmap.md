@@ -41,8 +41,6 @@ Web routes an endpoint duplicates, still in place because other consumers depend
   deprecated HTML fallback of `GET /api/v2/content/<id>/controls`.
 - **Presence** as its own component, driven by live events (the live poll already refreshes
   the caller's own status) — replaces the removed `online` field of the user shape.
-- **Dynamic imports** for heavy components, and a **component override** mechanism for themes
-  and modules (see [Extending islands](ui-js-vuejs-extensions.md#component-override)).
 
 ## Directory pages
 

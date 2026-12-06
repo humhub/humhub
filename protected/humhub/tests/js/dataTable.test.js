@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import DataTable from '../../vue/DataTable.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const columns = [
     { key: 'name', type: 'main', label: 'Name', priority: 1, sort: 'name' },

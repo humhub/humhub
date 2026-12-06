@@ -7,7 +7,6 @@ import UiModal from '../../../../vue/UiModal.vue';
 import { marketplaceModule } from './support/marketplaceFixtures.mjs';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // `v-additions` is registered by the island runtime on the real app; DropdownMenu's `html`
 // entry branch carries it (see dropdownMenu.test.js for the same stub).
@@ -397,11 +396,11 @@ describe('MarketplaceBrowser', () => {
 
         beforeEach(() => {
             statuses = [];
-            globalThis.humhub.modules.vue.setStatusHandler((entry) => statuses.push(entry));
+            globalThis.humhub.require('ui.status').setHandler((entry) => statuses.push(entry));
         });
 
         afterEach(() => {
-            globalThis.humhub.modules.vue.setStatusHandler(null);
+            globalThis.humhub.require('ui.status').setHandler(null);
         });
 
         it('counts an open install dialog as busy for every other install and update', async () => {

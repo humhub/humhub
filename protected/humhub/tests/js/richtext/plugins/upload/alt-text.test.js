@@ -20,7 +20,7 @@ const stubVue = (registered = true) => {
     return vue;
 };
 
-const dialogs = () => document.querySelectorAll('body > [data-vue-component="ImageAltTextModal"]');
+const dialogs = () => document.querySelectorAll('body > image-alt-text-modal');
 
 const answer = (alt) => dialogs()[0].dispatchEvent(new CustomEvent('altText:save', {detail: {alt}}));
 
@@ -40,7 +40,7 @@ describe("Plugin:upload, the alt text of an uploaded image", () => {
         await flush();
 
         expect(dialogs()).toHaveLength(1);
-        expect(JSON.parse(dialogs()[0].getAttribute('data-props'))).toEqual({src: 'https://x.test/a.png', required: false});
+        expect(JSON.parse(dialogs()[0].getAttribute('props'))).toEqual({src: 'https://x.test/a.png', required: false});
         expect(vue.mountElement).toHaveBeenCalledWith(dialogs()[0]);
 
         answer('A red bicycle');
@@ -78,10 +78,10 @@ describe("Plugin:upload, the alt text of an uploaded image", () => {
         await flush();
 
         expect(dialogs()).toHaveLength(1);
-        expect(dialogs()[0].getAttribute('data-props')).to.contain('a.png');
+        expect(dialogs()[0].getAttribute('props')).to.contain('a.png');
         answer('First');
         expect(dialogs()).toHaveLength(1);
-        expect(dialogs()[0].getAttribute('data-props')).to.contain('c.png');
+        expect(dialogs()[0].getAttribute('props')).to.contain('c.png');
         answer('Second');
         expect(dialogs()).toHaveLength(0);
 
@@ -94,7 +94,7 @@ describe("Plugin:upload, the alt text of an uploaded image", () => {
         stubVue();
         await flush();
 
-        expect(JSON.parse(dialogs()[0].getAttribute('data-props'))).toEqual({src: 'https://x.test/a.png', required: true});
+        expect(JSON.parse(dialogs()[0].getAttribute('props'))).toEqual({src: 'https://x.test/a.png', required: true});
         expect(serialize()).to.equal('![a.png](file-guid:g1 "a.png")Before');
 
         skip();

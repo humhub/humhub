@@ -4,7 +4,6 @@ import HumHubForm from '../../vue/HumHubForm.vue';
 import PickerField from '../../vue/PickerField.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const options = [{ id: '1', text: 'One' }, { id: '2', text: 'Two' }];
 

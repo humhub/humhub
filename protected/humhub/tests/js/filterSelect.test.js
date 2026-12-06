@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils';
 import FilterSelect from '../../vue/FilterSelect.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const options = [
     { value: '', label: 'All' },

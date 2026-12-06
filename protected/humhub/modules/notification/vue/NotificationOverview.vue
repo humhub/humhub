@@ -83,7 +83,6 @@ const SET_COUNT_EVENT = 'humhub:notification:setCount';
 
 export default {
     components: { NotificationFilter, NotificationList },
-    i18nCategories: ['NotificationModule.base', 'UserModule.base', 'base'],
     props: {
         // First page, inlined by the controller: {results, unseenCount, nextCursor}.
         initial: { type: Object, default: null },

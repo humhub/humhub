@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import ImageAltTextModal from '../../vue/ImageAltTextModal.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 let wrapper;
 let host;

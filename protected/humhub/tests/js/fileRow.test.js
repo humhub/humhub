@@ -4,7 +4,6 @@ import FileRow from '../../vue/FileRow.vue';
 import * as audioPlayer from '../../vue/audio/audioPlayer.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 // The API's file shape (file\serializers\FileSerializer::file()).
 const file = (overrides = {}) => ({

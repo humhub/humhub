@@ -8,9 +8,9 @@ import EntityCard from '../../../../vue/EntityCard.vue';
 import UserCardFollowAction from '../../vue/components/UserCardFollowAction.vue';
 import UserCardFriendshipAction from '../../../../modules/friendship/vue/components/UserCardFriendshipAction.vue';
 import * as userStates from '../../vue/components/userStates.js';
+import { getSlotComponents, resetSlots } from '../../../../vue/runtime/registry/slots.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // The entries of the `user.card-actions` slot, registered as in production.
 await import('../../vue/index.js');
 await import('../../../../modules/friendship/vue/index.js');
@@ -327,7 +327,7 @@ describe('UserCard', () => {
 
         // Removals are permanent, so every test starts from the production registrations.
         const restoreRegistrations = async () => {
-            vueModule.resetSlotRegistry();
+            resetSlots();
             vi.resetModules();
             await import('../../vue/index.js');
             await import('../../../../modules/friendship/vue/index.js');
@@ -336,7 +336,7 @@ describe('UserCard', () => {
         afterEach(restoreRegistrations);
 
         it('are the core\'s own entries friendship and follow, in that order', async () => {
-            expect(vueModule.getSlotComponents('user.card-actions')).toEqual([
+            expect(getSlotComponents('user.card-actions')).toEqual([
                 { id: 'friendship', component: 'UserCardFriendshipAction', sortOrder: 100 },
                 { id: 'follow', component: 'UserCardFollowAction', sortOrder: 200 },
             ]);

@@ -4,7 +4,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import ContentCard from '../../vue/ContentCard.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 describe('ContentCard', () => {
     it('renders a section labelled by its h2 title, with the content as body', () => {

@@ -8,32 +8,19 @@
 
 namespace humhub\components\assets;
 
-use humhub\assets\CoreVueAsset;
+use humhub\components\VueRuntime;
 use Yii;
 use yii\base\InvalidConfigException;
+use yii\web\View;
 
 /**
- * Base class of the asset bundle shipping a module's compiled Vue components — the committed
- * artifact `resources/js/humhub.<module>.vue.js` that `grunt build-vue --module=<module>`
- * writes (see docs/develop/ui-js-vuejs.md).
+ * The Vue bundle of a module (`resources/js/vue/humhub.<id>.vue.js`), an ES module.
  *
- * The module a bundle belongs to follows from its class: the [[\humhub\components\ModuleManager]]
- * knows every registered module's namespace ({@see \humhub\components\ModuleManager::getModuleIdByClass()}),
- * so a subclass declares nothing - source path (`@<module>/resources`) and artifact file
- * (`js/humhub.<module>.vue.js`) are derived. A bundle class therefore has to live inside its
- * module's namespace, which is where every module keeps its asset bundles anyway.
- * The bundle always depends on [[CoreVueAsset]], and the dependency is load-bearing rather
- * than cosmetic: the artifact registers its components against the runtime that bundle
- * provides, and Yii emits bundles in registration order — a widget in a view registers its
- * bundle before the layout registers the core bundle, so without the edge the module script
- * would run first and fail. Components a module's templates reference by tag only
- * (`<LikeButton>`, `<UserImage>`, …) must likewise be registered before the artifact runs,
- * or Vue warns "Failed to resolve component" and renders nothing there — list the providing
- * modules' `*VueAsset` bundles in [[$depends]]; the core dependency is prepended automatically.
+ * A subclass in the module's namespace declares nothing: register it where the module's registrations are needed up
+ * front, e.g. its slot entries (see [[\humhub\components\VueExtensions]]). Its components load on first use without
+ * it, and a component of another module it nests loads that module's bundle by itself.
  *
- * Module artifacts are loaded on demand (only pages rendering one of the module's islands
- * register the bundle) and must not be added to the compressed core bundle.
- *
+ * @see docs/develop/ui-js-vuejs-components.md#loading-and-bundling
  * @since 1.20
  */
 abstract class VueAssetBundle extends AssetBundle
@@ -41,26 +28,52 @@ abstract class VueAssetBundle extends AssetBundle
     /**
      * @inheritdoc
      */
+    public $defer = false;
+
+    /**
+     * @inheritdoc
+     */
+    public $jsPosition = View::POS_HEAD;
+
+    /**
+     * @inheritdoc
+     */
+    public $jsOptions = ['type' => 'module'];
+
+    /**
+     * @inheritdoc
+     */
     public function init()
     {
-        $moduleId = Yii::$app->moduleManager->getModuleIdByClass(static::class);
+        if ($this->sourcePath === null || $this->js === []) {
+            $moduleId = Yii::$app->moduleManager->getModuleIdByClass(static::class);
 
-        if ($moduleId === null) {
-            throw new InvalidConfigException(
-                static::class . ' belongs to no registered module: a Vue asset bundle has to live in its module\'s namespace.',
-            );
-        }
+            if ($moduleId === null) {
+                throw new InvalidConfigException(
+                    static::class . ' belongs to no registered module: a Vue asset bundle has to live in its module\'s namespace.',
+                );
+            }
 
-        $this->sourcePath ??= '@' . $moduleId . '/resources';
+            $this->sourcePath ??= '@' . $moduleId . '/resources';
 
-        if ($this->js === []) {
-            $this->js = ['js/humhub.' . $moduleId . '.vue.js'];
-        }
-
-        if (!in_array(CoreVueAsset::class, $this->depends, true)) {
-            array_unshift($this->depends, CoreVueAsset::class);
+            if ($this->js === []) {
+                $this->js = ['js/vue/humhub.' . $moduleId . '.vue.js'];
+            }
         }
 
         parent::init();
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * With the version of the build instead of the timestamp: the import map and the runtime's loader name the file
+     * alike (see [[VueRuntime::entryUrl()]]).
+     */
+    public function registerAssetFiles($view)
+    {
+        foreach ($this->js as $js) {
+            $view->registerJsFile(VueRuntime::entryUrl($this, $js), ['appendTimestamp' => false] + $this->jsOptions);
+        }
     }
 }

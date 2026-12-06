@@ -1,0 +1,7 @@
+{
+    "version": "2e09f5f66969",
+    "entry": "humhub.topic.vue.js",
+    "components": {
+        "TopicFilterControl": "humhub.topic.vue.js"
+    }
+}

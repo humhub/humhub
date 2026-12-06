@@ -1,0 +1,8 @@
+{
+    "version": "30f9baa1de3e",
+    "entry": "humhub.activity.vue.js",
+    "components": {
+        "ActivityBox": "chunks/ActivityBox-Q-HOZviz.js",
+        "ContentActivity": "chunks/ContentActivity-CnPvbcLl.js"
+    }
+}

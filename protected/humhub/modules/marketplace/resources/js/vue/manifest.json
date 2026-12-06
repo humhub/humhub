@@ -1,0 +1,7 @@
+{
+    "version": "ace4ba603961",
+    "entry": "humhub.marketplace.vue.js",
+    "components": {
+        "MarketplaceBrowser": "chunks/MarketplaceBrowser-4G9fb6er.js"
+    }
+}

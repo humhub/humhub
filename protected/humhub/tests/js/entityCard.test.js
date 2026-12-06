@@ -4,7 +4,6 @@ import { mount } from '@vue/test-utils';
 import EntityCard from '../../vue/EntityCard.vue';
 import EntityCardSkeleton from '../../vue/EntityCardSkeleton.vue';
 
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const mountCard = (props = {}, slots = {}) => mount(EntityCard, { props: { title: 'Intro to Vue', ...props }, slots });
 

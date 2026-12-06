@@ -63,7 +63,6 @@ const MEMBERSHIP_CHANGED = 'space:membership-changed';
 const STATE_MEMBER = 'member';
 
 export default {
-    i18nCategories: ['SpaceModule.base'],
     props: {
         spaceId: { type: Number, required: true },
         // Used in the unfollow confirmation, as escaped markup (see `spaceNameHtml`).

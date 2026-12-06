@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import FilterPicker, { SEARCH_DEBOUNCE_MS } from '../../vue/FilterPicker.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const staticOptions = [
     { value: '', label: 'All' },

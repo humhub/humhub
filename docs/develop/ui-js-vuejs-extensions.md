@@ -1,10 +1,10 @@
 # Extending Vue.js Islands
 
-> Part of the [Vue.js integration](ui-js-vuejs.md) documentation. This chapter covers how a module extends another module's island from the outside: loading its bundle where the area is shown, extension slots, menu entries, filter types, module data served by a module's own endpoint, domain events on the bus, and the (planned) component override mechanism. For motivation, goals, constraints and the overall architecture, see the [overview](ui-js-vuejs.md).
+> Part of the [Vue.js integration](ui-js-vuejs.md) documentation. This chapter covers how a module extends another module's island from the outside: loading its bundle where the area is shown, extension slots, menu entries, filter types, module data served by a module's own endpoint, domain events on the bus, and component overrides. For motivation, goals, constraints and the overall architecture, see the [overview](ui-js-vuejs.md).
 
 ## Loading the bundle: `VueExtensions`
 
-A module's slot entries, menu entries and components live in its own bundle, which must be on every page that shows what they extend. The page says once which areas of islands it shows, `humhub\components\VueExtensions::register($view, $area)`, and every module that extends an area hooks in by its name: it subscribes to `VueExtensions::EVENT_REGISTER` in its `config.php` and registers its bundle (and its config) on the event's view. The event (`humhub\events\VueExtensionsEvent`: `view`, `area`, `is($area)`) is triggered once per view and area.
+A module's slot entries, menu entries, filter types and picker sources are registered by its bundle, which must be on every page that shows what they extend (a component alone needs no such care: the runtime loads its bundle when it is used, see [Components: loading and bundling](ui-js-vuejs-components.md#loading-and-bundling)). The page says once which areas of islands it shows, `humhub\components\VueExtensions::register($view, $area)`, and every module that extends an area hooks in by its name: it subscribes to `VueExtensions::EVENT_REGISTER` in its `config.php` and registers its bundle (and its config) on the event's view. The event (`humhub\events\VueExtensionsEvent`: `view`, `area`, `is($area)`) is triggered once per view and area.
 
 | Area | Registered by | Extended through |
 |---|---|---|
@@ -63,7 +63,7 @@ registerSlotComponent('user.card-actions', 'MyFollowAction', { id: 'follow', sor
 removeSlotComponent('space.card-actions', 'follow');                                           // no follow button on space cards
 ```
 
-**Translations of an entry:** an island preloads the `i18nCategories` of its top-level component only. A slot component of another module declares its own `i18nCategories`, and a menu entry the categories of its label (`i18nCategories: ['ReportcontentModule.base']`, `label: () => i18n.t('ReportcontentModule.base', 'Report')`): the entry shows once they are loaded (`getSlotComponents()` and `getMenuEntries()` load them and leave the entry out until then). No texts passed through a module's JS config.
+**Translations of an entry:** a slot component brings the categories the build found in it (see [Components: translations](ui-js-vuejs-components.md#translations)); a menu entry declares those of its label (`i18nCategories: ['ReportcontentModule.base']`, `label: () => i18n.t('ReportcontentModule.base', 'Report')`). The slot and the menu load them and leave the entry out until they are there. No texts passed through a module's JS config.
 
 **Registration order is unconstrained** — `registerSlotComponent()` does not require `componentName` to be registered yet, and `register()` does not require any slot referencing it to exist yet. Whichever half arrives second, `ExtensionSlot` picks it up reactively (no remount), as it does a replacement or a removal. A slot with nothing registered — or nothing *currently registered* — renders nothing: no placeholder, no warning; modules stay entirely optional.
 
@@ -437,11 +437,21 @@ The endpoint may answer caller-specific values (`mine` above), and it is the sam
 
 ## Domain events on the bus
 
-Beyond named extension points, islands can react to domain-specific occurrences that other islands (or legacy code) emit on the shared event bus, via `useEvents()` (see [Components: bridge layer](ui-js-vuejs-components.md#bridge-layer-composables)). The comment island, for example, fires `humhub:modules:comment:live:NewComment` when a live update inserts a comment (see the comment-section pilot in the [overview](ui-js-vuejs.md#pilots-and-migration-path)). Unlike `ExtensionSlot`, this is unstructured, ad hoc pub/sub: any island — or any legacy `humhub.module` — can listen, and the emitting component makes no registration-time guarantee about who's listening. Reach for a domain event when reacting to something happening elsewhere; reach for an extension slot when rendering *into* a specific place in another component's output.
+Beyond named extension points, islands can react to domain-specific occurrences that other islands (or legacy code) emit on the shared event bus, via `events` of `@humhub/vue` (see [Components: bridge layer](ui-js-vuejs-components.md#bridge-layer-composables)). The comment island, for example, fires `humhub:modules:comment:live:NewComment` when a live update inserts a comment (see the comment-section pilot in the [overview](ui-js-vuejs.md#pilots-and-migration-path)). Unlike `ExtensionSlot`, this is unstructured, ad hoc pub/sub: any island — or any legacy `humhub.module` — can listen, and the emitting component makes no registration-time guarantee about who's listening. Reach for a domain event when reacting to something happening elsewhere; reach for an extension slot when rendering *into* a specific place in another component's output.
 
 ## Component override
 
-**Status: planned, not implemented.** Themes and modules can already override PHP widget views (see [View and mail overrides](theme-views.md)); the equivalent for islands — a theme or module replacing a specific named component's registration with its own implementation, the same relationship a view override has to a widget's default view — has no implementation yet. The registry's current "first registration wins" rule (see [Components: component registry](ui-js-vuejs-components.md#component-registry)) is what would need to change to support this; no design or timeline is attached.
+As a theme or module overrides a widget's view (see [View and mail overrides](theme-views.md)), it can replace a registered component with its own implementation. A `.vue` file in its `vue/overrides/` overrides the component of its filename — `vue/overrides/LikeButton.vue` replaces `LikeButton` —, or an entry calls it itself:
+
+```js
+import { lazy, override } from '@humhub/vue';
+
+override('LikeButton', lazy(() => import('./MyLikeButton.vue')));
+```
+
+- A theme's override wins over a module's (`override(name, component, { theme: true })`; generated so in a module with a `themes/` directory), of several overrides the one loaded last. The original registration comes last.
+- An override applies whether it loads before or after the component it replaces; islands mounted before keep the component they mounted with. Load the bundle on the areas where the component shows (see [Loading the bundle](#loading-the-bundle-vueextensions)), or on `VueExtensions::PAGE`.
+- The override takes the props and emits the events of the original: they are its contract. Translations, nested components and the rest work as for any registered component.
 
 ## Migrating a legacy widget-stack extension
 

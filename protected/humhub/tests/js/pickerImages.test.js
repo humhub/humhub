@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { toImage } from '../../vue/picker/images.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 describe('picker images', () => {
     beforeEach(() => {

@@ -1,0 +1,7 @@
+{
+    "version": "c25d18c40f0e",
+    "entry": "humhub.like.vue.js",
+    "components": {
+        "LikeButton": "chunks/LikeButton-BAPZL1dP.js"
+    }
+}

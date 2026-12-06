@@ -4,7 +4,6 @@ import { mount } from '@vue/test-utils';
 import PageHeader from '../../vue/PageHeader.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const actions = [
     { id: 'create', icon: 'plus', label: 'Create Space', url: '/space/create', modal: true, primary: true },

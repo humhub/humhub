@@ -104,7 +104,6 @@ const setRowHeight = (el) => {
 export default {
     name: 'UploadList',
     components: { UploadRow, ImageAltTextModal },
-    i18nCategories: ['FileModule.base', 'ContentModule.richtexteditor', 'base'],
     props: {
         items: { type: Array, default: () => [] },
         action: { type: String, default: 'remove', validator: (value) => ['remove', 'download'].includes(value) },

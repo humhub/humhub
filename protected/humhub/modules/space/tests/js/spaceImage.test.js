@@ -4,7 +4,6 @@ import SpaceImage from '../../vue/SpaceImage.vue';
 
 // colorContrast() of @humhub/vue
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // The serialized space shape (space\serializers\SpaceSerializer::short()).
 const space = (overrides = {}) => ({

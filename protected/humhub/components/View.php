@@ -417,7 +417,10 @@ class View extends \yii\web\View
 
         $this->js[self::POS_HEAD] = null;
 
-        return parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        // Before any module script of the page
+        $importMap = Yii::$app->request->isAjax ? '' : VueRuntime::renderImportMap() . "\n";
+
+        return $importMap . parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
     }
 
     /**
@@ -425,7 +428,8 @@ class View extends \yii\web\View
      */
     public function registerJsFile($url, $options = [], $key = null)
     {
-        $cacheBustedUrl = $this->addCacheBustQuery($url);
+        // An ES module is one module per URL: the modules importing it name it without a query
+        $cacheBustedUrl = ($options['type'] ?? null) === 'module' ? $url : $this->addCacheBustQuery($url);
         foreach (static::$preload as $fileName) {
             if (strpos($url, (string)$fileName)) {
                 $this->registerPreload($cacheBustedUrl, 'script');
@@ -433,7 +437,7 @@ class View extends \yii\web\View
         }
 
         Html::setNonce($options);
-        parent::registerJsFile($this->addCacheBustQuery($url), $options, $key);
+        parent::registerJsFile($cacheBustedUrl, $options, $key);
     }
 
     /**

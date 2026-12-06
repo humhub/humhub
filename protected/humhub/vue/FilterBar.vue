@@ -93,7 +93,8 @@
 
 <script>
 
-import { client, getFilterType, i18n, isRegistered, log } from '@humhub/vue';
+import { client, i18n, isRegistered, log } from '@humhub/vue';
+import { getFilterType } from './runtime/registry/filterTypes.js';
 import FilterControl from './filter/FilterControl.vue';
 import {
     defaultValue, defaultValues, fixedSignature, isDefault, readValues, sanitizeValue, sanitizeValues, writeQuery,

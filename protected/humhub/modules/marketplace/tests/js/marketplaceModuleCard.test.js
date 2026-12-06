@@ -4,7 +4,6 @@ import ModuleCard from '../../vue/components/ModuleCard.vue';
 import { marketplaceModule } from './support/marketplaceFixtures.mjs';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const mountCard = (module, props = {}) => mount(ModuleCard, {
     props: { module, professionalEditionUrl: '/pe', ...props },

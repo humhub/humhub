@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { getPickerSource } from '../../vue/runtime/registry/pickers.js';
 
 // The core `config` module (humhub.core.js): `get(moduleId)` answers the module's config object.
 globalThis.humhub.module('config', function (module) {
@@ -10,7 +11,6 @@ globalThis.humhub.module('config', function (module) {
 
 await import('../../resources/js/humhub/humhub.util.js');
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 await import('../../resources/js/humhub/humhub.ui.picker.js');
 
 const picker = globalThis.humhub.modules['ui.picker'];
@@ -24,13 +24,15 @@ const render = (html) => {
 
 describe('ui.picker bridge', () => {
     beforeAll(() => {
-        vi.spyOn(vueModule, 'mountElement').mockImplementation(() => Promise.resolve());
+        // The core component set is not loaded here: the element stays inert
+        vi.spyOn(vueModule, 'isRegistered').mockImplementation((name) => name === 'PickerInput');
     });
 
     afterEach(() => {
         document.body.innerHTML = '';
-        vueModule.mountElement.mockClear();
     });
+
+    const hosts = () => document.querySelectorAll('picker-input');
 
     it('mounts a PickerInput right after each picker select, once', () => {
         const select = render('<select id="a1" data-ui-picker></select><div class="invalid-feedback"></div>');
@@ -38,11 +40,11 @@ describe('ui.picker bridge', () => {
         picker.bind(select);
 
         const host = select.nextElementSibling;
+        expect(host.localName).toBe('picker-input');
         expect(host.classList.contains('picker-host')).toBe(true);
-        expect(host.getAttribute('data-vue-component')).toBe('PickerInput');
-        expect(JSON.parse(host.getAttribute('data-props'))).toEqual({ selectId: 'a1' });
+        expect(JSON.parse(host.getAttribute('props'))).toEqual({ selectId: 'a1' });
         expect(host.nextElementSibling.classList.contains('invalid-feedback')).toBe(true);
-        expect(vueModule.mountElement).toHaveBeenCalledTimes(1);
+        expect(hosts()).toHaveLength(1);
     });
 
     it('binds a copy of a bound select again (a cloned form row), dropping the copied host', () => {
@@ -61,15 +63,15 @@ describe('ui.picker bridge', () => {
         picker.bind(clone);
 
         expect(copy.querySelectorAll('.picker-host')).toHaveLength(1);
-        expect(JSON.parse(clone.nextElementSibling.getAttribute('data-props'))).toEqual({ selectId: 'r2' });
+        expect(JSON.parse(clone.nextElementSibling.getAttribute('props'))).toEqual({ selectId: 'r2' });
         expect(clone.classList.contains('visually-hidden')).toBe(false);
         expect(clone.hasAttribute('tabindex')).toBe(false);
         expect(clone.hasAttribute('aria-hidden')).toBe(false);
-        expect(vueModule.mountElement).toHaveBeenCalledTimes(2);
+        expect(hosts()).toHaveLength(2);
 
         // The original stays bound once.
         picker.bind(select);
-        expect(vueModule.mountElement).toHaveBeenCalledTimes(2);
+        expect(hosts()).toHaveLength(2);
     });
 
     it('binds the matches of the picker UI addition', () => {
@@ -78,7 +80,7 @@ describe('ui.picker bridge', () => {
         const $match = $(selector);
         handler.call($match, $match);
 
-        expect(vueModule.mountElement).toHaveBeenCalledTimes(2);
+        expect(hosts()).toHaveLength(2);
         expect(document.getElementById('d3').nextElementSibling).toBeNull();
     });
 
@@ -217,7 +219,7 @@ describe('ui.picker bridge', () => {
     });
 
     it('registers the icon source, which searches the names of the ui.picker config', async () => {
-        const factory = vueModule.getPickerSource('icon');
+        const factory = getPickerSource('icon');
         expect(factory).toBe(picker.iconSource);
 
         // Names are read on search: set after the source was created.

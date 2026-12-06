@@ -1,0 +1,9 @@
+{
+    "version": "8354659d956a",
+    "entry": "humhub.notification.vue.js",
+    "components": {
+        "NotificationMenu": "chunks/NotificationMenu-DpofxPfz.js",
+        "NotificationOverview": "chunks/NotificationOverview-DUzU6_6L.js",
+        "NotificationSettings": "chunks/NotificationSettings-0LYUDFK5.js"
+    }
+}

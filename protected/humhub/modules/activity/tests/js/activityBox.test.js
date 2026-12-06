@@ -5,7 +5,6 @@ import UserImage from '../../../../modules/user/vue/UserImage.vue';
 import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // `v-additions` is registered by the island runtime on the real app; here it stands in for
 // that registration, so the entries hand themselves to the legacy enhancer pipeline the same

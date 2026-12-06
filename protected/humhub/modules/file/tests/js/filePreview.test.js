@@ -17,7 +17,6 @@ await import('../../../../resources/js/humhub/humhub.util.js');
 await import('../../resources/js/humhub.file.js');
 await import('../../resources/js/humhub.ActiveFileUpload.js');
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const fileModule = globalThis.humhub.modules.file;
 const vueModule = globalThis.humhub.modules.vue;

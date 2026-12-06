@@ -50,7 +50,6 @@ import { apiUrl, client, getConfig, i18n, log } from '@humhub/vue';
 const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
 
 export default {
-    i18nCategories: ['FileModule.base', 'base'],
     props: {
         /** The id of the platform file (not of the record it is attached to). */
         fileId: { type: Number, required: true },
