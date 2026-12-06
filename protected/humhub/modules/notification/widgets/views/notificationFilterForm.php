@@ -23,7 +23,7 @@ use humhub\widgets\form\ActiveForm;
         <?= $form->field($filterForm, 'allFilter')->checkbox() ?>
 
         <?= $form->field($filterForm, 'categoryFilter')
-            ->checkboxList($filterForm->getCategoryFilterSelection())
+            ->checkboxList($filterForm->getCategoryFilterSelection(), ['aria-label' => Yii::t('NotificationModule.base', 'Filter')])
             ->label(false) ?>
     </div>
 

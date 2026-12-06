@@ -61,13 +61,6 @@ humhub.module('space.chooser', function (module, require, $) {
 
         var that = this;
 
-        // Forward click events to actual link
-        this.$.on('click', SELECTOR_ITEM, function (evt) {
-            if (this === evt.target) {
-                $(this).find('a')[0].click();
-            }
-        });
-
         // Focus on search on open and clear item selection when closed
         this.$menu.parent().on('shown.bs.dropdown', function () {
             if (!view.isSmall()) {
@@ -203,7 +196,7 @@ humhub.module('space.chooser', function (module, require, $) {
                     break;
                 case 13: // Enter
                     if ($selection.length) {
-                        $selection.find('a')[0].click();
+                        $selection[0].click();
                     }
                     break;
                 default:
