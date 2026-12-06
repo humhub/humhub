@@ -211,7 +211,7 @@ export default {
         },
         /**
          * Replaces the editor's content (e.g. to edit an existing text), a draft typed onto it is restored. The
-         * editor renders anew: one that had the focus keeps it.
+         * editor renders anew: one that had the focus keeps it, with the caret at the end.
          */
         setValue(markdown) {
             const editor = this.getEditorInstance();
@@ -220,7 +220,7 @@ export default {
                 editor.editor.init(markdown || '');
                 editor.$.trigger('restoreBackup');
                 if (hadFocus) {
-                    editor.focus();
+                    editor.focus(true);
                 }
             }
         },
@@ -231,10 +231,11 @@ export default {
                 editor.$.trigger('clear');
             }
         },
-        focus() {
+        /** @param {boolean} atEnd with the caret at the end of the text */
+        focus(atEnd = false) {
             const editor = this.getEditorInstance();
             if (editor) {
-                editor.focus();
+                editor.focus(atEnd);
             }
         },
         /**

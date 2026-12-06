@@ -491,9 +491,9 @@
         });
       },
       /** Proxies to the richtext field so callers (reply toggle, section toggle) don't touch jQuery/legacy widgets. */
-      focus() {
+      focus(atEnd = false) {
         if (this.$refs.richtext) {
-          this.$refs.richtext.focus();
+          this.$refs.richtext.focus(atEnd);
         }
       },
       /**
@@ -979,7 +979,7 @@
           this.$nextTick(() => {
             var _a;
             if (isFocusLost(this.$el)) {
-              (_a = this.$refs.editForm) == null ? void 0 : _a.focus();
+              (_a = this.$refs.editForm) == null ? void 0 : _a.focus(true);
             }
           });
         }).catch((e) => {

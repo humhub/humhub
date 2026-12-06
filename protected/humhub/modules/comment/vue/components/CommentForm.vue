@@ -328,9 +328,9 @@ export default {
                 });
         },
         /** Proxies to the richtext field so callers (reply toggle, section toggle) don't touch jQuery/legacy widgets. */
-        focus() {
+        focus(atEnd = false) {
             if (this.$refs.richtext) {
-                this.$refs.richtext.focus();
+                this.$refs.richtext.focus(atEnd);
             }
         },
         /**

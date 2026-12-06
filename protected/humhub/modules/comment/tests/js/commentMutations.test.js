@@ -1044,7 +1044,8 @@ describe('Comment mutations + live updates', () => {
                 await edit();
                 answer();
                 await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
-                await vi.waitFor(() => expect(editor().focus).toHaveBeenCalled());
+                // At the end of the text
+                await vi.waitFor(() => expect(editor().focus).toHaveBeenCalledWith(true));
 
                 await findCancelEdit(wrapper).trigger('click');
                 await edit();

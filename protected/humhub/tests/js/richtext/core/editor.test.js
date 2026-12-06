@@ -33,6 +33,17 @@ describe("MarkdownEditor:init", () => {
         expect(editor.$.data('richtextInstance')).to.equal(editor2);
     });
 
+    it("puts the caret at the end of the text when focused at the end", () => {
+        let editor = initEditor('First paragraph\n\nSecond paragraph');
+        editor.focus();
+        expect(editor.view.state.selection.from).to.equal(1);
+
+        editor.focus(true);
+        const doc = editor.view.state.doc;
+        expect(editor.view.state.selection.from).to.equal(doc.content.size - 1);
+        expect(editor.view.state.selection.empty).to.be.true;
+    });
+
     it("test editor destroy removes the editor view", () => {
         let editor = initEditor('Initial content');
         editor.destroy();

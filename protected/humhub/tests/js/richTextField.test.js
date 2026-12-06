@@ -140,7 +140,8 @@ describe('RichTextField', () => {
         expect(wrapper.vm.getValue()).toBe('');
 
         wrapper.vm.focus();
-        expect(editorOf(wrapper).focus).toHaveBeenCalledTimes(1);
+        wrapper.vm.focus(true);
+        expect(editorOf(wrapper).focus.mock.calls).toEqual([[false], [true]]);
     });
 
     it('keeps the focus in the editor when its content is replaced', () => {
@@ -156,7 +157,8 @@ describe('RichTextField', () => {
 
         editor.$.find('[contenteditable]')[0].focus();
         wrapper.vm.setValue('two');
-        expect(editor.focus).toHaveBeenCalledTimes(1);
+        // At the end of the new text
+        expect(editor.focus).toHaveBeenCalledExactlyOnceWith(true);
     });
 
     it('hands the editor its backup interval, and stops the editor when it unmounts', () => {

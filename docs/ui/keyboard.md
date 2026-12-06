@@ -70,9 +70,9 @@ the focus goes away, the component that removed it hands the focus on:
   the previous one, else to the head of the list (its filter or its heading).
 - **Loaded content** ("Show more", the next page of comments) gets the focus on the first new
   entry, or on the loaded continuation link.
-- **An edited entry** keeps the focus: opening the edit of a comment puts it in the editor, and
-  after saving in place, the focus is on the entry, not at the top of the stream, unless the user
-  moved on while it was loading or saving. Cancelling the edit of a
+- **An edited entry** keeps the focus: opening the edit of a comment puts it in the editor, at the
+  end of the text, and after saving in place, the focus is on the entry, not at the top of the
+  stream, unless the user moved on while it was loading or saving. Cancelling the edit of a
   comment gives it to the comment, as its Cancel button goes with the form.
 - **A pjax swap** focuses the new content, unless the new content sets the focus itself.
 
