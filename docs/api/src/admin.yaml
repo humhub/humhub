@@ -996,7 +996,7 @@ components:
       description: |
         A row of a data table: the cells by column key — `{text, subtitle?, image?, url?}` for
         the main column (without an image, `initials` and `color` for a coloured tile instead),
-        `[{text, value?}]` for a chip column, `{value, text, title}` for a date, `{text}`
+        `[{text, value?}]` for a badge column, `{value, text, title}` for a date, `{text}`
         otherwise — and the actions the caller may take on it, each with its URL.
         The table's definitions (columns, actions) come with the page.
       properties:

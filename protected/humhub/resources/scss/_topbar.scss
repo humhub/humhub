@@ -161,10 +161,13 @@ $topbar-brand-font-size: $font-size-base * 1.5 !default; // 21px: the network's 
             }
 
             // The count on the button's corner, small enough to leave the icon's middle free: a click on the icon
-            // must reach the button (the acceptance tests click it there)
+            // must reach the button (the acceptance tests click it there). The one solid badge: what waits unread
+            // stands out (docs/ui/badges.md)
             .btn-group > .badge {
+                --bs-badge-color: var(--hh-danger-contrast);
                 --bs-badge-padding-x: #{$spacer * .25};
                 --bs-badge-padding-y: #{$spacer * .25};
+                background-color: var(--bs-danger);
                 position: absolute;
                 top: -$spacer * .5;
                 right: -$spacer * .5;

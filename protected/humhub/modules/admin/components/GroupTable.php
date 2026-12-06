@@ -44,7 +44,7 @@ class GroupTable extends DataTable
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('AdminModule.user', 'Name'), sort: 'name', sortOrder: 100),
             new ColumnDefinition('members', ColumnDefinition::TYPE_NUMBER, Yii::t('AdminModule.user', 'Members'), priority: 1, sort: 'members', sortOrder: 200),
             new ColumnDefinition('managers', ColumnDefinition::TYPE_NUMBER, Yii::t('AdminModule.user', 'Managers'), priority: 2, sort: 'managers', sortOrder: 300),
-            new ColumnDefinition('type', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Type'), priority: 1, sort: 'type', filter: 'type', sortOrder: 400),
+            new ColumnDefinition('type', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Type'), priority: 1, sort: 'type', filter: 'type', sortOrder: 400),
         ];
     }
 

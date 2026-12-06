@@ -2977,7 +2977,7 @@
   const _hoisted_5$f = { class: "filter-bar-toggle-label" };
   const _hoisted_6$e = {
     key: 0,
-    class: "badge rounded-pill filter-bar-count",
+    class: "badge badge-accent filter-bar-count",
     "aria-hidden": "true"
   };
   const _hoisted_7$b = {
@@ -3184,7 +3184,7 @@
     },
     emits: ["filter"],
     computed: {
-      chips() {
+      badges() {
         return Array.isArray(this.cell) ? this.cell : [this.cell];
       },
       // The icon or the initials on the record's colour: in white or black, whichever is readable (WCAG 1.4.3)
@@ -3193,8 +3193,8 @@
       }
     },
     methods: {
-      filterLabel(chip) {
-        return vue$1.i18n.t("base", "Filter by {value}", { value: chip.text });
+      filterLabel(badge) {
+        return vue$1.i18n.t("base", "Filter by {value}", { value: badge.text });
       }
     }
   };
@@ -3215,7 +3215,7 @@
   };
   const _hoisted_7$a = {
     key: 1,
-    class: "data-table-chips"
+    class: "data-table-badges"
   };
   const _hoisted_8$9 = ["data-bs-title", "aria-label", "onClick"];
   const _hoisted_9$7 = ["datetime", "title"];
@@ -3281,32 +3281,32 @@
           /* TEXT */
         )) : vue.createCommentVNode("v-if", true)
       ])
-    ])) : $props.column.type === "chip" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_7$a, [
+    ])) : $props.column.type === "badge" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_7$a, [
       (vue.openBlock(true), vue.createElementBlock(
         vue.Fragment,
         null,
-        vue.renderList($options.chips, (chip) => {
+        vue.renderList($options.badges, (badge) => {
           return vue.openBlock(), vue.createElementBlock(
             vue.Fragment,
             {
-              key: chip.value || chip.text
+              key: badge.value || badge.text
             },
             [
-              $props.column.filter && chip.value !== void 0 ? (vue.openBlock(), vue.createElementBlock("button", {
+              $props.column.filter && badge.value !== void 0 ? (vue.openBlock(), vue.createElementBlock("button", {
                 key: 0,
                 type: "button",
-                class: vue.normalizeClass(["badge", chip.tone ? `badge-${chip.tone}` : null]),
+                class: vue.normalizeClass(["badge", badge.tone ? `badge-${badge.tone}` : null]),
                 "data-bs-toggle": "tooltip",
-                "data-bs-title": $options.filterLabel(chip),
-                "aria-label": $options.filterLabel(chip),
-                onClick: vue.withModifiers(($event) => _ctx.$emit("filter", $props.column.filter, chip.value), ["stop"])
-              }, vue.toDisplayString(chip.text), 11, _hoisted_8$9)) : (vue.openBlock(), vue.createElementBlock(
+                "data-bs-title": $options.filterLabel(badge),
+                "aria-label": $options.filterLabel(badge),
+                onClick: vue.withModifiers(($event) => _ctx.$emit("filter", $props.column.filter, badge.value), ["stop"])
+              }, vue.toDisplayString(badge.text), 11, _hoisted_8$9)) : (vue.openBlock(), vue.createElementBlock(
                 "span",
                 {
                   key: 1,
-                  class: vue.normalizeClass(["badge", chip.tone ? `badge-${chip.tone}` : null])
+                  class: vue.normalizeClass(["badge", badge.tone ? `badge-${badge.tone}` : null])
                 },
-                vue.toDisplayString(chip.text),
+                vue.toDisplayString(badge.text),
                 3
                 /* TEXT, CLASS */
               ))
@@ -3510,7 +3510,7 @@
     ]);
   }
   const C33 = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["render", _sfc_render$v]]);
-  const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
+  const COLUMN_WIDTHS = { main: 240, badge: 160, date: 120, number: 90, text: 150 };
   const SIDE_COLUMN_WIDTH = 48;
   const REFRESH_EVENT = "humhub:data-table:refresh";
   const ROW_ACTION_EVENT = "humhub:data-table:row-action";

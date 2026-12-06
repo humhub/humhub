@@ -1,6 +1,6 @@
 # Tooltip
 
-> Found in the design: every icon button, truncated names (files, tables), counters, chips that
+> Found in the design: every icon button, truncated names (files, tables), counters, badges that
 > filter ("Filter by Marketing")
 > · Core: Bootstrap 5 tooltips via `humhub.ui.tooltip` (`.tt`, `data-bs-toggle="tooltip"`,
 > `Button::tooltip()`)
@@ -77,7 +77,7 @@ own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 **Today:** Bootstrap 5 tooltips, bound by delegation by `humhub.ui.tooltip` on `.tt` and
 `[data-bs-toggle="tooltip"]` elements, so elements added later (Vue) get one too.
 `Button::tooltip()` sets them. Some Vue components still use the native `title` attribute instead
-(e.g. `PageToolbar` actions); chips and pills use the shared tooltip.
+(e.g. `PageToolbar` actions); badges and pills use the shared tooltip.
 
 **Gaps:**
 

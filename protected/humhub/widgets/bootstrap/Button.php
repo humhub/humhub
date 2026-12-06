@@ -53,7 +53,7 @@ class Button extends \yii\bootstrap5\Button
     public static function asBadge(?string $label = null, ?string $color = null): static
     {
         return self::none($label)
-            ->cssClass(['badge', 'text-bg-' . $color]);
+            ->cssClass(array_filter(['badge', Badge::toneClass($color)]));
     }
 
     public static function back($url, $label = null): static
