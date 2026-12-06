@@ -13,8 +13,8 @@
         @blur="onBlur"
     >
         <span v-if="busy" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-        <span v-else-if="isFollowing" v-html="checkIconHtml"></span>
-        <span v-else-if="followIconHtml" v-html="followIconHtml"></span>{{ label }}
+        <i v-else-if="isFollowing" class="ti ti-check" aria-hidden="true"></i>
+        <i v-else-if="followIcon" :class="'ti ti-' + followIcon" aria-hidden="true"></i>{{ label }}
     </button>
 </template>
 
@@ -73,10 +73,8 @@ export default {
         initial: { type: Object, default: null },
         followClass: { type: String, default: 'btn btn-primary' },
         followingClass: { type: String, default: 'btn btn-outline-primary' },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`): the check of
-        // the "Following" state, and an optional icon of the "Follow" state.
-        checkIconHtml: { type: String, default: '' },
-        followIconHtml: { type: String, default: '' },
+        // Optional Tabler icon name of the "Follow" state, resolved by the widget (`icon.alias`).
+        followIcon: { type: String, default: '' },
     },
     emits: ['change'],
     data() {

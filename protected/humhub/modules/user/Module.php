@@ -299,7 +299,6 @@ class Module extends \humhub\components\Module
                 'plus' => Icon::get('plus')->asString(),
                 'clock' => Icon::get('clock')->asString(),
                 'hourglass' => Icon::get('hourglass')->asString(),
-                'times' => Icon::get('x')->asString(),
             ],
             'followEnabled' => !$this->disableFollow,
             'friendshipEnabled' => Yii::$app->getModule('friendship')->isFriendshipEnabled(),

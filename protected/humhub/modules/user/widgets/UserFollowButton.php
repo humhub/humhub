@@ -8,10 +8,10 @@
 
 namespace humhub\modules\user\widgets;
 
+use humhub\components\icon\TablerIconProvider;
 use humhub\modules\user\assets\UserVueAsset;
 use humhub\modules\user\models\User;
 use humhub\modules\user\serializers\FollowSerializer;
-use humhub\widgets\Icon;
 use humhub\widgets\VueWidget;
 use Yii;
 
@@ -112,8 +112,7 @@ class UserFollowButton extends VueWidget
             'initial' => $this->getState(),
             'followClass' => $this->followOptions['class'] ?? '',
             'followingClass' => $this->unfollowOptions['class'] ?? '',
-            'checkIconHtml' => Icon::get('check')->asString(),
-            'followIconHtml' => $this->followIcon ? Icon::get($this->followIcon)->asString() : '',
+            'followIcon' => $this->followIcon ? TablerIconProvider::resolveName($this->followIcon) : '',
         ];
     }
 
