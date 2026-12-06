@@ -40,7 +40,7 @@ class UserinfoServiceTest extends HumHubDbTestCase
 
         $claims = (new UserinfoService())->getClaims($user, ['email']);
 
-        $this->assertSame(['sub' => $user->guid, 'email' => 'user1@example.com'], $claims);
+        $this->assertSame(['sub' => $user->guid, 'email' => 'user1@example.com', 'email_verified' => true], $claims);
     }
 
     public function testFullReturnsEveryClaim()
@@ -50,7 +50,7 @@ class UserinfoServiceTest extends HumHubDbTestCase
 
         $claims = (new UserinfoService())->getClaims($user, ['full']);
 
-        $this->assertSame([...self::PROFILE_CLAIMS, 'email'], array_keys($claims));
+        $this->assertSame([...self::PROFILE_CLAIMS, 'email', 'email_verified'], array_keys($claims));
         $this->assertSame('Europe/Berlin', $claims['zoneinfo']);
     }
 
@@ -67,6 +67,13 @@ class UserinfoServiceTest extends HumHubDbTestCase
         // without a time zone of their own, the user's is the default one
         $this->assertSame(Yii::$app->settings->get('defaultTimeZone', Yii::$app->timeZone), $claims['zoneinfo']);
         $this->assertSame('Peter', $claims['given_name']);
+    }
+
+    public function testOpenidScopeReturnsTheSubjectOnly()
+    {
+        $user = User::findOne(['id' => 2]);
+
+        $this->assertSame(['sub' => $user->guid], (new UserinfoService())->getClaims($user, ['openid']));
     }
 
     public function testOtherScopesReturnTheSubjectOnly()

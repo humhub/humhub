@@ -113,8 +113,8 @@
 <text x="24" y="558" class="legend">3  Sortable header: ↑ sorted, ⇕ sortable</text>
 <text x="24" y="578" class="legend">4  Select all on this page: none / some / all</text>
 <text x="24" y="598" class="legend">5  Main column: image, name, subtitle; never hidden</text>
-<text x="414" y="518" class="legend">6  Chip column; a chip can filter the table</text>
-<text x="414" y="538" class="legend">7  Status chip with tone</text>
+<text x="414" y="518" class="legend">6  Badge column; a badge can filter the table</text>
+<text x="414" y="538" class="legend">7  Status badge with tone</text>
 <text x="414" y="558" class="legend">8  Row actions: ⋮ menu, or one icon button</text>
 <text x="414" y="578" class="legend">9  While rows are selected, ⋮ becomes the selection menu</text>
 <text x="414" y="598" class="legend">10 Footer: count · pager · rows per page</text>

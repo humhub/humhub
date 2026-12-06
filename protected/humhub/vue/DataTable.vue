@@ -294,7 +294,7 @@ import { resolveMenuEntries } from './menu/resolveMenuEntries.js';
 
 // The space a column needs before it folds into the row details (docs/ui/data-table.md,
 // "Mobile"), by column type; plus the details and actions columns.
-const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
+const COLUMN_WIDTHS = { main: 240, badge: 160, date: 120, number: 90, text: 150 };
 const SIDE_COLUMN_WIDTH = 48;
 // Asks a table to load its rows again, e.g. from the dialog of a bulk action: `{tableId}`
 const REFRESH_EVENT = 'humhub:data-table:refresh';
@@ -318,7 +318,7 @@ let uid = 0;
  * and `filters` props, `row()` the rows).
  *
  * - Columns (`{key, type, label, priority, sort?, filter?}`): `main` (image, linked name,
- *   subtitle — the row header), `chip` (badges; with a `filter`, each one a button setting it),
+ *   subtitle — the row header), `badge` (badges; with a `filter`, each one a button setting it),
  *   `date`, `number`, `text`. A column with `sort` sorts by its header: ascending → descending →
  *   the list's default order (`sort=<key>` / `sort=-<key>`), back on page 1.
  * - Folding: when the table gets too narrow (its own width, not the viewport's), columns fold

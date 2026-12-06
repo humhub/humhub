@@ -46,7 +46,7 @@ class PendingRegistrationTable extends DataTable
         return [
             new ColumnDefinition('email', ColumnDefinition::TYPE_MAIN, Yii::t('AdminModule.user', 'Email'), sort: 'email', sortOrder: 100),
             new ColumnDefinition('invitedBy', ColumnDefinition::TYPE_TEXT, Yii::t('AdminModule.user', 'Invited by'), priority: 2, sortOrder: 200),
-            new ColumnDefinition('source', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Source'), priority: 1, sort: 'source', filter: 'source', sortOrder: 300),
+            new ColumnDefinition('source', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Source'), priority: 1, sort: 'source', filter: 'source', sortOrder: 300),
             new ColumnDefinition('language', ColumnDefinition::TYPE_TEXT, Yii::t('AdminModule.user', 'Language'), priority: 3, sortOrder: 350, visible: false, narrow: true),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Created'), priority: 2, sort: 'createdAt', sortOrder: 400),
         ];

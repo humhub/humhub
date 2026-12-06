@@ -5,6 +5,8 @@ HumHub Changelog
 -------------------
 - Enh #8879: Mention suggestions can show a second line under the name (`description` of an item of the mention search)
 - Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
+- Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
+- Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
 - Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
 - Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
 - Fix: Activity mails link with "View online" like the notification mails

@@ -54,7 +54,7 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
 
 - Rows are items (notification kinds), columns are targets (Web, E-mail, Mobile), and each cell
   holds a switch.
-- Column headers stay readable. A row's name may carry a source chip ("CORE", "CALENDAR"), see
+- Column headers stay readable. A row's name may carry a source badge ("CORE", "CALENDAR"), see
   [Badges & Status](badges.md).
 - On narrow screens the matrix scrolls sideways **inside its own box**, never the page.
 

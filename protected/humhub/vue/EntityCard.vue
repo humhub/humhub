@@ -103,7 +103,7 @@ import { i18n } from '@humhub/vue';
  *   row line up.
  * - **Tags** (`tags`, trimmed, empty ones dropped, at most `maxTags`): buttons calling the host's
  *   `@filter-tag` (the function prop `onFilterTag`) with the tag when it passes one; else links to
- *   `tagUrl` (a string with `{tag}`) when given; else plain chips. A filter button or link has
+ *   `tagUrl` (a string with `{tag}`) when given; else plain badges. A filter button or link has
  *   "Filter by …" as label and tooltip. The `tags` slot replaces them.
  * - **Footer**: the `actions` slot, each action a `.entity-card-action`; with `actionsLoading` a
  *   disabled placeholder instead, while the viewer's state loads.

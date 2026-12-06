@@ -16,6 +16,20 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class ButtonWidgetTest extends HumHubDbTestCase
 {
+    /**
+     * A button as a badge has the look of a badge of that colour: a tone is pale, any other colour neutral.
+     */
+    public function testAsBadgeHasTheLookOfABadge()
+    {
+        $html = (string)Button::asBadge('Marketing', 'success');
+        $this->assertMatchesRegularExpression('/<button [^>]*class="[^"]*\\bbadge badge-success\\b/', $html);
+        $this->assertStringNotContainsString('text-bg-', $html);
+
+        $html = (string)Button::asBadge('Marketing', 'primary');
+        $this->assertMatchesRegularExpression('/<button [^>]*class="badge"/', $html);
+        $this->assertStringNotContainsString('text-bg-', $html);
+    }
+
     public function testIconBeforeALabelCarriesTheGap()
     {
         $html = (string)Button::none('Users')->icon('user');

@@ -37,7 +37,7 @@ placeholder and a disabled item are lighter.
 A link is black next to the grey body text, below 3:1. In running text it is underlined, so its
 colour is not the only thing that sets it apart (WCAG 1.4.1): in rendered rich text, a paragraph,
 the hint of a field and an alert (`_link.scss`). Links that are controls (a button, a menu item, a
-tab, a chip: `$hh-link-underline-exclude`) stay without the line; high contrast underlines every
+tab, a badge: `$hh-link-underline-exclude`) stay without the line; high contrast underlines every
 other link too.
 
 Bootstrap's `light` theme colour, the neutral button (`Button::light()`), is a step of the surface

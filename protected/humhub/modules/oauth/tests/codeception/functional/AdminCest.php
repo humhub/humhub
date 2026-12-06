@@ -410,6 +410,29 @@ class AdminCest
         $I->dontSee($secret);
     }
 
+    public function testTheClientPageShowsWhatARelyingPartyNeeds(FunctionalTester $I)
+    {
+        $client = $this->adminClient();
+
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        $I->seeInField('#oauth-client-id', $client->client_id);
+        $I->seeInField('#oauth-discovery-url', Module::instance()->getIssuer() . '/.well-known/openid-configuration');
+        $I->seeElement('button[aria-label="Copy Client ID"]');
+        $I->seeElement('button[aria-label="Copy Discovery URL"]');
+
+        $I->submitForm('#oauth-client-form', [
+            'ClientForm[name]' => 'Research Agent',
+            'ClientForm[redirectUris]' => 'https://example.org/cb',
+            'ClientForm[postLogoutRedirectUris]' => 'https://example.org/signed-out',
+            'ClientForm[confidential]' => '1',
+            'ClientForm[scopes]' => ['spaces:read'],
+            'ClientForm[isActive]' => '1',
+        ]);
+        $client->refresh();
+        Assert::assertSame(['https://example.org/signed-out'], $client->getPostLogoutRedirectUris());
+    }
+
     public function testClientIsEditedAndDeactivated(FunctionalTester $I)
     {
         $client = $this->adminClient();
