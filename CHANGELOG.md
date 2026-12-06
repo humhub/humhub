@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Chg #8866: Removed `humhub.modules.space.guid()`, which always returned `null`; use `content.container.guid()` with `space.isSpacePage()`
 - Enh #8861: Docs: a menu handed to `PageHeader`, `ContentCard` or `SidebarCard` as an object fires `EVENT_INIT` only
 - Fix #8868: No orphan separator in the header line of a stream entry
 - Fix #8860: Tests: the acceptance helper `createProfileField()` selects the field type by its id (the `ProfileCest` failure since #8854)

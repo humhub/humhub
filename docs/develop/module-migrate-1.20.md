@@ -18,6 +18,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.
   - `#[WithoutModuleAutoload]` takes the actions that load the modules nevertheless:
     `#[WithoutModuleAutoload(except: ['warm'])]`.
+- **Removed `humhub.modules.space.guid()`** (`require('space').guid()`). It read a variable that nothing assigned, so
+  it returned `null` on every page since 1.2. The guid of the current Space is `content.container.guid()` on a page
+  where `space.isSpacePage()` is true (on a profile the content container is the user); after a pjax navigation
+  `require('space').options.guid` holds it as well, and `humhub:space:changed` announces a change of Space.
 - **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
   are not installed, so neither bundle could be published.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
