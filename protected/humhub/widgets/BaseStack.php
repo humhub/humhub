@@ -78,6 +78,17 @@ class BaseStack extends Widget
     {
         $this->trigger(self::EVENT_RUN);
 
+        return str_replace('{content}', $this->renderWidgets(), $this->template);
+    }
+
+    /**
+     * Renders the widgets of the stack in their order, joined by the separator, without the template.
+     *
+     * @return string an empty string when no widget has anything to show
+     * @since 1.20
+     */
+    protected function renderWidgets(): string
+    {
         $content = '';
 
         $hasContent = false;
@@ -95,7 +106,7 @@ class BaseStack extends Widget
             }
         }
 
-        return str_replace('{content}', $content, $this->template);
+        return $content;
     }
 
     /**
