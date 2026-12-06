@@ -170,11 +170,13 @@ class ActivityTest extends HumHubDbTestCase
 
         $this->assertSame($followed->getUrl(false), $activity->getUrl());
         $this->assertSame($followed->getUrl(true), $activity->getUrl(true));
-        // the summary mail links absolute
+        // the summary mail links absolute, with the "View online" of the notification mails
+        $renderService = new RenderService($activity->record);
         $this->assertStringContainsString(
-            urldecode((string)$followed->getUrl(true)),
-            (new RenderService($activity->record))->getMailText(),
+            'View online: ' . urldecode((string)$followed->getUrl(true)),
+            $renderService->getMailText(),
         );
+        $this->assertStringContainsString('>View online</a>', $renderService->getMailHtml());
     }
 
     private function latestLiveEvent(): ?LiveEvent
