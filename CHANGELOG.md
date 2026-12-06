@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #8867: Image upload buttons (appearance settings, profile and Space header) reachable by keyboard and named
 - Chg #8866: Removed `humhub.modules.space.guid()`, which always returned `null`; use `content.container.guid()` with `space.isSpacePage()`
 - Enh #8861: Docs: a menu handed to `PageHeader`, `ContentCard` or `SidebarCard` as an object fires `EVENT_INIT` only
 - Fix #8868: No orphan separator in the header line of a stream entry

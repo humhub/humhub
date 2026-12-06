@@ -472,20 +472,16 @@ $file-list-transition: .2s ease-in-out !default;
             position: absolute;
             right: $spacer * .25;
             bottom: $spacer * .25;
-            display: none;
-
-            // The upload control is a <span class="btn"> wrapping an invisible (opacity: 0) native
-            // <input type="file">. Tab moves focus to that input, not the span, so the ring is
-            // drawn on the span.
-            .fileinput-button:has(:focus-visible) {
-                @include hh-focus-ring;
-            }
         }
 
-        &:hover,
-        &:focus-within {
-            .image-upload-buttons {
-                display: block;
+        // Over an image (avatar, cover) the buttons are hidden until it is hovered or holds the focus.
+        // Opacity, not display: the buttons stay in the tab order and show the moment one takes the
+        // focus. A touch screen has no hover and always shows them, as does an image setting of a
+        // form (`.image-upload-static`), whose box may be empty (docs/ui/keyboard.md, "What hover
+        // shows, focus shows").
+        @media (hover: hover) {
+            &:not(.image-upload-static, :hover, :focus-within) .image-upload-buttons {
+                opacity: 0;
             }
         }
 

@@ -51,8 +51,9 @@ $profileImageUpload = Upload::withName('images', ['url' => $imageUploadUrl]);
                 <div style="position:absolute;right:5px;bottom:5px">
                     <?= $profileImageUpload->button([
                         'cssButtonClass' => 'btn btn-accent btn-sm profile-image-upload',
-                        'tooltip' => false,
+                        'tooltip' => Yii::t('TourModule.base', 'Upload profile image'),
                         'dropZone' => '#welcome-modal-profile-image',
+                        'buttonOptions' => ['aria-label' => Yii::t('TourModule.base', 'Upload profile image')],
                         'options' => ['class' => 'profile-upload-input']]) ?>
                 </div>
             </div>
