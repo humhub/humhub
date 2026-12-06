@@ -29,6 +29,7 @@ class ClientForm extends Model
     public $description;
     public $confidential = false;
     public $redirectUris = '';
+    public $postLogoutRedirectUris = '';
     public $scopes = [];
     public $skipConsent = false;
     public $isActive = true;
@@ -52,6 +53,7 @@ class ClientForm extends Model
             $this->description = $this->client->description;
             $this->confidential = $this->client->isConfidential();
             $this->redirectUris = implode("\n", $this->client->getRedirectUris());
+            $this->postLogoutRedirectUris = implode("\n", $this->client->getPostLogoutRedirectUris());
             // Scopes no longer offered would block saving
             $this->scopes = array_values(array_intersect($this->client->getAllowedScopes(), array_keys($this->getScopeOptions())));
             $this->skipConsent = (bool)$this->client->skip_consent;
@@ -66,7 +68,7 @@ class ClientForm extends Model
     public function scenarios()
     {
         return [
-            self::SCENARIO_ADMIN => ['name', 'description', 'redirectUris', 'scopes', 'confidential', 'skipConsent', 'isActive', 'restrictToGroups', 'groupIds'],
+            self::SCENARIO_ADMIN => ['name', 'description', 'redirectUris', 'postLogoutRedirectUris', 'scopes', 'confidential', 'skipConsent', 'isActive', 'restrictToGroups', 'groupIds'],
         ];
     }
 
@@ -81,6 +83,7 @@ class ClientForm extends Model
             ['scopes', 'each', 'rule' => ['in', 'range' => array_keys($this->getScopeOptions())]],
             ['skipConsent', 'validateSkipConsent'],
             ['redirectUris', 'validateRedirectUris'],
+            ['postLogoutRedirectUris', 'validatePostLogoutRedirectUris'],
             ['groupIds', 'each', 'rule' => ['in', 'range' => array_keys($this->getGroupOptions())]],
             ['groupIds', 'validateGroupIds', 'skipOnEmpty' => false],
         ];
@@ -93,6 +96,7 @@ class ClientForm extends Model
             'description' => Yii::t('OauthModule.base', 'Description'),
             'confidential' => Yii::t('OauthModule.base', 'Confidential client (has a secret, e.g. a server application)'),
             'redirectUris' => Yii::t('OauthModule.base', 'Redirect URIs (one per line)'),
+            'postLogoutRedirectUris' => Yii::t('OauthModule.base', 'Post-logout redirect URIs (one per line)'),
             'scopes' => Yii::t('OauthModule.base', 'Allowed access'),
             'skipConsent' => Yii::t('OauthModule.base', 'Trusted: skip the consent page'),
             'isActive' => Yii::t('OauthModule.base', 'Active'),
@@ -131,11 +135,12 @@ class ClientForm extends Model
     }
 
     /**
-     * @return array<string, string> scope id => label, as allowed in the current scenario
+     * @return array<string, string> scope id => label, as allowed in the current scenario; `openid` is allowed for
+     * every client and not offered
      */
     public function getScopeOptions(): array
     {
-        $ids = array_keys(ScopeRegistry::getScopes());
+        $ids = array_diff(array_keys(ScopeRegistry::getScopes()), [ScopeRegistry::OPENID]);
         if (!$this->canSetPrivileged()) {
             $ids = array_diff($ids, [ScopeRegistry::FULL]);
         }
@@ -200,6 +205,23 @@ class ClientForm extends Model
     }
 
     /**
+     * Optional; the same rules as for redirect URIs.
+     */
+    public function validatePostLogoutRedirectUris(string $attribute): void
+    {
+        if (!is_string($this->postLogoutRedirectUris)) {
+            $this->addError($attribute, Yii::t('OauthModule.base', 'Invalid input.'));
+            return;
+        }
+
+        foreach (self::parseUriList($this->postLogoutRedirectUris) as $uri) {
+            if (!self::isAllowedRedirectUri($uri, (bool)$this->confidential)) {
+                $this->addError($attribute, Yii::t('OauthModule.base', 'Not allowed: {uri}', ['uri' => $uri]));
+            }
+        }
+    }
+
+    /**
      * https, loopback http (any port) and, for public clients, reverse-domain private-use schemes.
      */
     public static function isAllowedRedirectUri(string $uri, bool $confidential): bool
@@ -244,11 +266,15 @@ class ClientForm extends Model
      */
     public function getRedirectUriList(): array
     {
-        if (!is_string($this->redirectUris)) {
-            return [];
-        }
+        return is_string($this->redirectUris) ? self::parseUriList($this->redirectUris) : [];
+    }
 
-        $uris = array_filter(array_map('trim', preg_split('/\R/', $this->redirectUris)));
+    /**
+     * @return string[] the URIs of a field, one per line
+     */
+    private static function parseUriList(string $value): array
+    {
+        $uris = array_filter(array_map('trim', preg_split('/\R/', $value)));
 
         // The scheme is case-insensitive; the exact match at the authorization endpoint is not
         $uris = array_map(
@@ -278,6 +304,8 @@ class ClientForm extends Model
         $client->name = $this->name;
         $client->description = $this->description ?: null;
         $client->redirect_uris = json_encode($this->getRedirectUriList());
+        $postLogoutUris = is_string($this->postLogoutRedirectUris) ? self::parseUriList($this->postLogoutRedirectUris) : [];
+        $client->post_logout_redirect_uris = $postLogoutUris === [] ? null : json_encode($postLogoutUris);
         // `full` set by a system administrator stays when someone else edits the client
         $scopes = $this->hasLockedFullAccess() ? [ScopeRegistry::FULL] : array_values((array)$this->scopes);
         $client->scopes = json_encode(array_values(array_unique($scopes)));

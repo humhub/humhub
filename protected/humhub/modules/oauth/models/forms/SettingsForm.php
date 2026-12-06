@@ -68,7 +68,7 @@ class SettingsForm extends Model
      */
     public function rules()
     {
-        $scopeIds = array_keys(ScopeRegistry::getScopes());
+        $scopeIds = array_diff(array_keys(ScopeRegistry::getScopes()), [ScopeRegistry::OPENID]);
 
         return [
             [['allowApp', 'allowClients', 'allowPersonalAccessTokens', 'revokeOnPasswordChange'], 'boolean'],
@@ -217,13 +217,13 @@ class SettingsForm extends Model
     }
 
     /**
-     * @return array<string, string> scope labels by id
+     * @return array<string, string> scope labels by id; `openid` is no scope of tokens
      */
     public function getScopeOptions(): array
     {
         $options = [];
         foreach (ScopeRegistry::getScopes() as $scope) {
-            if ($scope->id === ScopeRegistry::FULL && !$this->canSetFullAccess()) {
+            if ($scope->id === ScopeRegistry::OPENID || ($scope->id === ScopeRegistry::FULL && !$this->canSetFullAccess())) {
                 continue;
             }
             $options[$scope->id] = $scope->label;

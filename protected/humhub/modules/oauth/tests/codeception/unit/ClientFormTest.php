@@ -78,7 +78,8 @@ class ClientFormTest extends HumHubDbTestCase
     {
         $form = $this->form(['scopes' => ['full']]);
 
-        $this->assertSame(array_keys(ScopeRegistry::getScopes()), array_keys($form->getScopeOptions()));
+        // `openid` is allowed for every client, it is not offered
+        $this->assertSame(array_values(array_diff(array_keys(ScopeRegistry::getScopes()), ['openid'])), array_keys($form->getScopeOptions()));
         $this->assertTrue($form->validate());
     }
 
@@ -126,6 +127,21 @@ class ClientFormTest extends HumHubDbTestCase
         $edit->confidential = false;
         $this->assertTrue($edit->save());
         $this->assertNull(Client::findOne(['id' => $form->client->id])->secret_hash);
+    }
+
+    public function testPostLogoutRedirectUrisAreOptionalAndFollowTheRulesOfRedirectUris()
+    {
+        $form = $this->form();
+        $this->assertTrue($form->save());
+        $this->assertSame([], Client::findOne(['id' => $form->client->id])->getPostLogoutRedirectUris());
+
+        $form = $this->form(['postLogoutRedirectUris' => "https://example.org/signed-out\nHTTPS://example.org/bye"]);
+        $this->assertTrue($form->save());
+        $this->assertSame(['https://example.org/signed-out', 'https://example.org/bye'], Client::findOne(['id' => $form->client->id])->getPostLogoutRedirectUris());
+
+        $form = $this->form(['postLogoutRedirectUris' => 'http://example.org/signed-out']);
+        $this->assertFalse($form->validate());
+        $this->assertTrue($form->hasErrors('postLogoutRedirectUris'));
     }
 
     public function testAdminClient()

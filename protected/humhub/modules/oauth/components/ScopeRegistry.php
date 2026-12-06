@@ -45,6 +45,12 @@ final class ScopeRegistry
     public const EMAIL = 'email';
 
     /**
+     * Signing in with OpenID Connect: the token response carries an ID token. Every admin client
+     * may request it, it is no scope of personal access tokens.
+     */
+    public const OPENID = 'openid';
+
+    /**
      * Scopes contributed by modules are prefixed with the module id.
      */
     public const MODULE_SCOPE_PATTERN = '/^[a-z0-9-]+:[a-z0-9:_-]+$/';
@@ -126,6 +132,7 @@ final class ScopeRegistry
     {
         return [
             new Scope(self::FULL, Yii::t('OauthModule.base', 'Full access to your account')),
+            new Scope(self::OPENID, Yii::t('OauthModule.base', 'Sign you in with your account')),
             new Scope(self::PROFILE, Yii::t('OauthModule.base', 'Read your name, username and profile picture')),
             new Scope(self::EMAIL, Yii::t('OauthModule.base', 'Read your e-mail address')),
             new Scope('account:read', Yii::t('OauthModule.base', 'Read your account and settings')),

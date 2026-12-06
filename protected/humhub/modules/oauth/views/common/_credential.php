@@ -28,7 +28,10 @@ use humhub\widgets\bootstrap\Button;
                 <?= Button::light(Yii::t('OauthModule.base', 'Copy'))
                     ->icon('copy')
                     ->cssClass('oauth-credential-copy')
-                    ->options(['data-target' => $field['id']])
+                    ->options([
+                        'data-target' => $field['id'],
+                        'aria-label' => Yii::t('OauthModule.base', 'Copy {label}', ['label' => $field['label']]),
+                    ])
                     ->loader(false) ?>
             <?php endif ?>
         </div>

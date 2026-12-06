@@ -22,6 +22,7 @@ use Yii;
  * @property string|null $description
  * @property string|null $secret_hash
  * @property string $redirect_uris JSON list
+ * @property string|null $post_logout_redirect_uris JSON list, for RP-initiated logout
  * @property string $scopes JSON list of allowed scopes
  * @property string|null $group_ids JSON list of the ids of the groups whose members may use the client; null: every user
  * @property int $skip_consent
@@ -85,6 +86,14 @@ class Client extends ActiveRecord
         }
 
         return self::decodeList($this->redirect_uris);
+    }
+
+    /**
+     * @return string[] where a relying party may send the user after signing out (RP-initiated logout)
+     */
+    public function getPostLogoutRedirectUris(): array
+    {
+        return self::decodeList($this->post_logout_redirect_uris);
     }
 
     /**

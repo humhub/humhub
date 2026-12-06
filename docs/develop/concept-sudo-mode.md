@@ -22,11 +22,18 @@ now - lastSudoAt <= idle window        (default 15 minutes, see Settings)
 Every protected request that passes **refreshes** `lastSudoAt`. The window slides with the
 user's activity in protected areas and only runs out after a pause.
 
+The time of the confirmation itself, `confirmedAt`, is kept next to it and is not refreshed
+(`SudoMode::getConfirmedAt()`). OpenID Connect reports it as `auth_time`, and
+`SudoFilter::$confirmedSince` asks again when it is older than a given time, even while sudo
+mode is active (`prompt=login` and `max_age` of the [OAuth authorization](concept-oauth.md#openid-connect)).
+
 **What starts it:**
 
 - An **interactive login** through the login controller (`AuthController::EVENT_AFTER_LOGIN`):
   password, LDAP, SSO. Right after signing in nothing asks again.
 - A **confirmation** in the dialog or on the confirmation page.
+
+Both record `confirmedAt` (`SudoMode::recordConfirmation()`).
 
 **What does not count:**
 
@@ -140,10 +147,20 @@ changed (the "General" tab of the account settings does this for username and e-
 ],
 ```
 
+An action that needs a recent confirmation, not just an active sudo mode, returns the time the
+confirmation must not be older than from `confirmedSince` (null: any):
+
+```php
+'sudo' => [
+    'class' => SudoFilter::class,
+    'confirmedSince' => fn() => time() - 300,
+],
+```
+
 An API controller serving the module's administration sets `protected bool $administration = true;`,
 so the browser session reaches it only in sudo mode while the administration asks for it.
 
-`SudoMode::isActive()` and `SudoMode::confirm()` are public for other uses (a module that
+`SudoMode::isActive()`, `SudoMode::getConfirmedAt()` and `SudoMode::confirm()` are public for other uses (a module that
 wants to hide a button until confirmed, a module with a flow of its own).
 
 ## Migration
@@ -155,7 +172,8 @@ wants to hide a button until confirmed, a module with a flow of its own).
 
 ## Tests
 
-- **Unit** (`SudoMode`): window and refresh, start by login, cookie login drops the state,
+- **Unit** (`SudoMode`): window and refresh, the confirmation time kept while the window
+  slides, start by login, cookie login drops the state,
   impersonation never active, throttle, factor selection (password client / none).
 - **Functional**: filter answers per request class; the account actions and the token form
   are refused without sudo mode and pass with it; the administration only with the setting on;

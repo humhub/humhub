@@ -38,6 +38,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
         // the OpenID Connect names of the userinfo scopes, as SSO clients send them
         $this->assertContains('profile', $ids);
         $this->assertContains('email', $ids);
+        $this->assertContains('openid', $ids);
         $this->assertSame(
             ['account:read', 'notifications:read', 'users:read', 'spaces:read', 'content:read'],
             ScopeRegistry::getDefaultRestrictedScopeIds(),

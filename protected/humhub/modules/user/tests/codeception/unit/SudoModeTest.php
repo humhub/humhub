@@ -9,6 +9,7 @@
 namespace humhub\modules\user\tests\codeception\unit;
 
 use humhub\modules\user\components\SudoMode;
+use humhub\modules\user\Events;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -92,6 +93,50 @@ class SudoModeTest extends HumHubDbTestCase
 
             $this->assertTrue($sudo->confirm(self::PASSWORD));
             $this->assertTrue($sudo->isActive());
+        } finally {
+            Yii::$app->session->destroy();
+        }
+    }
+
+    public function testTheTimeOfTheConfirmationStaysWhileTheWindowSlides()
+    {
+        $sudo = new SudoMode(User::findOne(['id' => 2]));
+        Yii::$app->session->open();
+
+        try {
+            SudoMode::forget();
+            $this->assertNull($sudo->getConfirmedAt());
+
+            $this->assertTrue($sudo->confirm(self::PASSWORD));
+            $this->assertEqualsWithDelta(time(), $sudo->getConfirmedAt(), 2);
+
+            // A protected request refreshes the window, not the time of the confirmation
+            $confirmedAt = time() - 100;
+            Yii::$app->session->set(SudoMode::SESSION_KEY, ['userId' => 2, 'time' => $confirmedAt, 'confirmedAt' => $confirmedAt]);
+            $sudo->touch();
+            $this->assertTrue($sudo->isActive());
+            $this->assertSame($confirmedAt, $sudo->getConfirmedAt());
+
+            // Refreshing alone is no confirmation
+            SudoMode::forget();
+            $sudo->touch();
+            $this->assertNull($sudo->getConfirmedAt());
+        } finally {
+            Yii::$app->session->destroy();
+        }
+    }
+
+    public function testAnInteractiveLoginIsAConfirmation()
+    {
+        $this->becomeUser('User1');
+        Yii::$app->session->open();
+
+        try {
+            SudoMode::forget();
+            Events::onAuthAfterLogin(null);
+
+            $this->assertTrue(SudoMode::forCurrentUser()->isActive());
+            $this->assertEqualsWithDelta(time(), SudoMode::forCurrentUser()->getConfirmedAt(), 2);
         } finally {
             Yii::$app->session->destroy();
         }

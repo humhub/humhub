@@ -13,8 +13,8 @@ use humhub\modules\user\models\User;
 use yii\helpers\Url;
 
 /**
- * The claims of the userinfo endpoint, named as in OpenID Connect (Core 1.0, section 5.1), so
- * that SSO clients map them without configuration and OpenID Connect can follow later.
+ * The claims of the userinfo endpoint and the ID token, named as in OpenID Connect (Core 1.0,
+ * section 5.1), so that SSO clients map them without configuration.
  *
  * @since 1.20
  */
@@ -27,7 +27,7 @@ class UserinfoService
 
     /**
      * @param string[] $scopes the effective scopes of the grant
-     * @return array<string, string> the claims the scopes allow; claims without a value are omitted
+     * @return array<string, string|bool> the claims the scopes allow; claims without a value are omitted
      */
     public function getClaims(User $user, array $scopes): array
     {
@@ -50,10 +50,13 @@ class UserinfoService
             ];
         }
 
-        if ($full || in_array(ScopeRegistry::EMAIL, $scopes, true)) {
-            $claims['email'] = $user->email;
+        $claims = array_map('strval', array_filter($claims, static fn($value) => $value !== null && $value !== ''));
+
+        // Every address counts as verified: relying parties link accounts only by a verified one
+        if (($full || in_array(ScopeRegistry::EMAIL, $scopes, true)) && !empty($user->email)) {
+            $claims += ['email' => $user->email, 'email_verified' => true];
         }
 
-        return array_map('strval', array_filter($claims, static fn($value) => $value !== null && $value !== ''));
+        return $claims;
     }
 }
