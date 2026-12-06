@@ -576,6 +576,29 @@
     );
   }
   const C1 = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["render", _sfc_render$F]]);
+  const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
+  function isFocusLost(within = null) {
+    const active = document.activeElement;
+    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active)) || Boolean(active.closest(".modal:not(.show)"));
+  }
+  function focusFirst(...elements) {
+    return elements.some((element) => element && focusElement(element));
+  }
+  function focusElement(element) {
+    var _a, _b, _c;
+    const focus = (_c = (_b = (_a = window.humhub) == null ? void 0 : _a.modules) == null ? void 0 : _b.ui) == null ? void 0 : _c.focus;
+    if (typeof (focus == null ? void 0 : focus.focus) === "function") {
+      return focus.focus(element);
+    }
+    if (!element.isConnected) {
+      return false;
+    }
+    if (!element.matches(FOCUSABLE)) {
+      element.setAttribute("tabindex", "-1");
+    }
+    element.focus({ preventScroll: true });
+    return document.activeElement === element;
+  }
   function resolveMenuEntries(menuId, entries = [], context = {}) {
     if (!menuId) {
       return [];
@@ -727,8 +750,16 @@
         this.$emit("open");
       },
       onHidden() {
+        var _a;
         this.shown = false;
         this.pointerPosition = null;
+        if ((_a = this.$refs.menu) == null ? void 0 : _a.contains(document.activeElement)) {
+          this.focusToggle();
+        }
+      },
+      focusToggle() {
+        var _a;
+        (_a = this.$refs.toggle) == null ? void 0 : _a.focus({ preventScroll: true });
       },
       resolveLabel(entry) {
         return typeof entry.label === "function" ? entry.label(this.context) : entry.label;
@@ -742,6 +773,12 @@
         }
         event.preventDefault();
         entry.onClick(this.context);
+        this.$nextTick(() => {
+          var _a;
+          if (isFocusLost() || ((_a = this.$refs.menu) == null ? void 0 : _a.contains(document.activeElement))) {
+            this.focusToggle();
+          }
+        });
       }
     }
   };
@@ -783,6 +820,7 @@
           vue.createElementVNode(
             "ul",
             {
+              ref: "menu",
               class: vue.normalizeClass(["dropdown-menu", { "dropdown-menu-end": $props.alignEnd }])
             },
             [
@@ -3624,7 +3662,16 @@
             }
           });
         }
-        entries.push({ id: "bulk-clear", label: this.texts.clearSelection, sortOrder: 920, onClick: () => this.clearSelection() });
+        entries.push({
+          id: "bulk-clear",
+          label: this.texts.clearSelection,
+          sortOrder: 920,
+          // The selection menu goes with the focus in it
+          onClick: () => {
+            this.clearSelection();
+            this.$nextTick(() => this.handOverFocus());
+          }
+        });
         return entries;
       },
       optionalColumns() {
@@ -3747,6 +3794,7 @@
       this.requestSeq = 0;
       this.started = false;
       this.uid = ++uid$4;
+      this.dialogFocus = null;
     },
     mounted() {
       this.started = true;
@@ -3757,8 +3805,9 @@
       }
       this.onRefresh = (evt, data) => {
         if (!data || !data.tableId || data.tableId === this.tableId) {
-          this.clearSelection();
-          this.fetch();
+          const target = this.dialogFocus || { ownDialog: false };
+          this.dialogFocus = null;
+          this.reloadAfterAction(target);
         }
       };
       vue$1.events.on(REFRESH_EVENT, this.onRefresh);
@@ -3834,7 +3883,11 @@
         if (page < 1 || page > this.pages || page === this.page) {
           return;
         }
+        const hiding = page <= 1 && document.activeElement === this.$refs.previous || page >= this.pages && document.activeElement === this.$refs.next;
         this.page = page;
+        if (hiding) {
+          this.$nextTick(() => focusFirst(this.$el.querySelector('.data-table-pager [aria-current="page"]')));
+        }
         this.fetch().then(() => {
           var _a, _b;
           return (_b = (_a = this.$refs.root) == null ? void 0 : _a.scrollIntoView) == null ? void 0 : _b.call(_a, { block: "start", behavior: "smooth" });
@@ -4021,6 +4074,7 @@
         this.closeMenus();
         if (action.bulkModal) {
           const params = this.allSelected ? new URLSearchParams({ ...requestParams(this.shownFilters, this.values), all: 1 }) : new URLSearchParams(this.bulkIds(action).map((id) => ["ids[]", id]));
+          this.rememberDialogFocus({});
           return vue$1.modal.load(action.bulkUrl + (action.bulkUrl.includes("?") ? "&" : "?") + params.toString());
         }
         const body = count === null ? vue$1.i18n.t("base", 'Apply "{action}" to all {count} entries?', { action: action.label, count: this.total }) : vue$1.i18n.t("base", 'Apply "{action}" to {count} selected entries?', { action: action.label, count });
@@ -4041,8 +4095,7 @@
             if (response && response.message) {
               vue$1.status("success", response.message);
             }
-            this.clearSelection();
-            return this.fetch();
+            return this.reloadAfterAction();
           }).catch((response) => {
             vue$1.status("error", this.errorText(response));
             vue$1.log.error(response);
@@ -4155,6 +4208,7 @@
           }
           switch (action.kind) {
             case "modal":
+              this.rememberDialogFocus({ rowId: row.id, index: this.rows.findIndex((candidate) => candidate.id === row.id) });
               return vue$1.modal.load(action.url);
             case "post":
               return this.submitPost(action.url);
@@ -4192,20 +4246,57 @@
         document.body.appendChild(form);
         form.submit();
       },
+      // Hands the keyboard focus on once an action took the element that held it (docs/ui/keyboard.md,
+      // "Moving the focus"). After a row's action: to the ⋮ menu of the row (else its first link or
+      // button), else of the row now in its place, else of the last one. After a bulk action (no
+      // `rowId`): to the checkbox of the page. Else to the table's title or the table. Only a focus
+      // that is lost or still in the closing dialog, not one the user moved on meanwhile. Not
+      // `ownDialog`: while a dialog the table did not open is there, it gives the focus back itself.
+      handOverFocus({ rowId = null, index = 0, ownDialog = true } = {}) {
+        if (!this.$refs.table || !isFocusLost() || !ownDialog && document.body.classList.contains("modal-open")) {
+          return;
+        }
+        const rows2 = rowId === null ? [] : [...this.$refs.table.querySelectorAll("tbody > tr[data-id]")];
+        const row = rows2.find((candidate) => candidate.dataset.id === String(rowId)) || rows2[Math.min(index, rows2.length - 1)];
+        const targets = row ? [row.querySelector(".data-table-actions-toggle"), ...row.querySelectorAll("a[href], button"), row] : [];
+        focusFirst(...targets, this.$refs.pageCheckbox, this.$refs.title, this.$refs.table);
+      },
+      // Where the focus goes should the form of a dialog this table opened reload it
+      // (`humhub:data-table:refresh`), forgotten once the dialog closed without.
+      rememberDialogFocus(target) {
+        var _a;
+        this.dialogFocus = target;
+        (_a = document.getElementById("globalModal")) == null ? void 0 : _a.addEventListener("hidden.bs.modal", () => {
+          if (this.dialogFocus === target) {
+            this.dialogFocus = null;
+          }
+        }, { once: true });
+      },
+      // Loads the page again after an action, and clears the selection only then: the selection
+      // menu, which may hold the focus or be the trigger of the closing dialog, stays until the
+      // focus can be handed on (`target`: see handOverFocus()).
+      reloadAfterAction(target = {}) {
+        return this.fetch().then(() => {
+          this.clearSelection();
+          return this.$nextTick();
+        }).then(() => this.handOverFocus(target));
+      },
       request(row, action) {
         this.busy = { ...this.busy, [row.id]: true };
         return vue$1.client.post(action.url).then((response) => {
+          const index = this.rows.findIndex((candidate) => candidate.id === row.id);
+          let changed = Promise.resolve();
           if (response && response.removed) {
             this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
             this.total = Math.max(0, this.total - 1);
           } else if (response && response.row) {
-            const index = this.rows.findIndex((candidate) => candidate.id === row.id);
             if (index !== -1) {
               this.rows.splice(index, 1, response.row);
             }
           } else {
-            this.fetch();
+            changed = this.fetch();
           }
+          changed.then(() => this.$nextTick(() => this.handOverFocus({ rowId: row.id, index })));
           if (response && response.message) {
             vue$1.status("success", response.message);
           }
@@ -4381,6 +4472,7 @@
         $props.title ? (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent($props.embedded ? "h3" : "h2"), {
           key: 1,
           id: $options.titleId,
+          ref: "title",
           class: "card-title"
         }, {
           default: vue.withCtx(() => [
@@ -4478,6 +4570,7 @@
           _hoisted_7$9,
           [
             vue.createElementVNode("table", {
+              ref: "table",
               class: vue.normalizeClass(["table table-hover", { "is-loading": $data.loading && $data.rows.length > 0 }]),
               "aria-label": $props.label,
               "aria-busy": $data.loading ? "true" : "false"
@@ -4514,6 +4607,7 @@
                       type: "checkbox",
                       checked: $options.pageSelected === "all",
                       ".indeterminate": $options.pageSelected === "some",
+                      ref: "pageCheckbox",
                       disabled: !$data.rows.length,
                       "aria-label": $options.texts.selectPage,
                       onChange: _cache[1] || (_cache[1] = ($event) => $options.selectPage($event.target.checked))
@@ -4909,6 +5003,7 @@
               },
               [
                 vue.createElementVNode("button", {
+                  ref: "previous",
                   type: "button",
                   class: "page-link",
                   "aria-label": $options.texts.previous,
@@ -4964,6 +5059,7 @@
               },
               [
                 vue.createElementVNode("button", {
+                  ref: "next",
                   type: "button",
                   class: "page-link",
                   "aria-label": $options.texts.next,

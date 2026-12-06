@@ -195,8 +195,14 @@ Reduced motion turns all of this into instant changes.
 - Row controls include the record's name: "Select Emma Williams", "More actions for Emma
   Williams", "Disable Emma Williams".
 - Pager: `<nav aria-label="Users pages">`, "Previous page", "Next page", "Page 2" with
-  `aria-current="page"`.
+  `aria-current="page"`. "Previous page" and "Next page" hide on the first and last page; the
+  focus on one goes to the current page.
 - Live region for "2 selected" and for result counts after filtering.
+- After an action the focus never falls to `<body>` ([Moving the focus](keyboard.md#moving-the-focus)),
+  also when a dialog reloads the table. A row's action: the row's ⋮ menu (its first link or button
+  without one), else the ⋮ of the row in its place or of the last row. A bulk action or "Clear
+  selection": the checkbox of the page. Else the table's title, or the table. A focus the user
+  moved on meanwhile stays. The footer's live region reads the new count.
 - Focus rings are drawn inside the row so they are never clipped.
 
 ## Markup and styles

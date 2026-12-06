@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { config, mount } from '@vue/test-utils';
+import { config, flushPromises, mount } from '@vue/test-utils';
 import DropdownMenu from '../../vue/DropdownMenu.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
@@ -733,5 +733,45 @@ describe('DropdownMenu', () => {
             // had — the toggle's own click is all that is left, and it must still happen.
             expect(clicks).toBe(1);
         });
+    });
+
+    it('gives the focus back to the toggle when it closes with the focus on an entry', () => {
+        const wrapper = mount(DropdownMenu, {
+            attachTo: document.body,
+            props: { toggleAriaLabel: 'Toggle menu', menuId: 'test.dropdown.refocus', entries: [{ id: 'all', label: 'Select all', onClick: () => {} }] },
+        });
+        const toggle = wrapper.find('a[data-bs-toggle="dropdown"]').element;
+
+        // An entry that acted in place: Bootstrap closes the menu with the focus on it
+        wrapper.find('.dropdown-item').element.focus();
+        toggle.dispatchEvent(new Event('hidden.bs.dropdown'));
+        expect(document.activeElement).toBe(toggle);
+
+        // The focus went elsewhere (a click outside, a dialog): it stays there
+        document.body.insertAdjacentHTML('beforeend', '<button type="button" id="elsewhere">Elsewhere</button>');
+        const elsewhere = document.getElementById('elsewhere');
+        elsewhere.focus();
+        toggle.dispatchEvent(new Event('hidden.bs.dropdown'));
+        expect(document.activeElement).toBe(elsewhere);
+
+        elsewhere.remove();
+        wrapper.unmount();
+    });
+
+    it('gives the focus back to the toggle when the chosen entry goes with it', async () => {
+        const wrapper = mount(DropdownMenu, {
+            attachTo: document.body,
+            props: { toggleAriaLabel: 'Toggle menu', menuId: 'test.dropdown.refocus-gone', entries: [{ id: 'all', label: 'Select all' }] },
+        });
+        // Once chosen, "Select all" is no longer offered
+        await wrapper.setProps({ entries: [{ id: 'all', label: 'Select all', onClick: () => wrapper.setProps({ entries: [] }) }] });
+        const item = wrapper.find('.dropdown-item');
+        item.element.focus();
+        await item.trigger('click');
+        await flushPromises();
+
+        expect(wrapper.find('.dropdown-item').exists()).toBe(false);
+        expect(document.activeElement).toBe(wrapper.find('a[data-bs-toggle="dropdown"]').element);
+        wrapper.unmount();
     });
 });

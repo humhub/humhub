@@ -312,7 +312,8 @@ import CommentForm from './CommentForm.vue';
 import {
     deleteComment, fetchComment, fetchCommentPermissions, fetchRecordFiles, fetchWindow, isAdminDelete,
 } from './commentApi.js';
-import { handOverFocus, isFocusLost } from '../focusHandOver.js';
+import { isFocusLost } from '../../../../vue/focus/handOver.js';
+import { handOverFocus } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
 // RichTextOutput/UserImage are NOT imported here — RichTextOutput lives at

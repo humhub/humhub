@@ -1992,6 +1992,10 @@
       }
     };
   }
+  function isFocusLost(within = null) {
+    const active = document.activeElement;
+    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active)) || Boolean(active.closest(".modal:not(.show)"));
+  }
   const IDLE = Object.freeze({ error: null, update: null });
   const UPDATED_MS = 1200;
   const REMOVE_MS = 360;
@@ -2000,7 +2004,6 @@
     const motion = document.documentElement.getAttribute("data-hh-motion");
     return motion ? motion === "reduce" : typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   };
-  const focusLost = () => !document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected;
   const wait = (ms) => new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
@@ -2175,7 +2178,7 @@
         }
         if (installed) {
           this.$nextTick(() => {
-            if (focusLost()) {
+            if (isFocusLost()) {
               this.focusCard(module.id);
             }
           });
@@ -2214,7 +2217,7 @@
           this.setState(id, { update: "removing" });
           await wait(REMOVE_MS);
         }
-        this.replaceModule(updated, this.hasFocusIn(id) || hadFocus && focusLost());
+        this.replaceModule(updated, this.hasFocusIn(id) || hadFocus && isFocusLost());
         this.setState(id, { update: "done" });
       },
       async updateOne(module) {

@@ -13,7 +13,7 @@
                 :title="toggleTitle"
             ><slot name="toggle"></slot></a>
 
-            <ul class="dropdown-menu" :class="{ 'dropdown-menu-end': alignEnd }">
+            <ul ref="menu" class="dropdown-menu" :class="{ 'dropdown-menu-end': alignEnd }">
                 <slot />
                 <li v-if="loading">
                     <span class="dropdown-item disabled d-flex align-items-center gap-2">
@@ -64,6 +64,8 @@
  * `.dropdown-menu`), not how it was rendered, so Vue-rendered markup works
  * identically to server-rendered markup — proven in production by the
  * comment island's own controls dropdown before this component existed.
+ * One addition: an entry that acts in place leaves the focus in the closed
+ * menu, so the menu gives it back to the toggle, as Escape does.
  *
  * ## Slot contract
  *
@@ -211,6 +213,7 @@
  * @since 1.20
  */
 import { i18n } from '@humhub/vue';
+import { isFocusLost } from './focus/handOver.js';
 import { resolveMenuEntries } from './menu/resolveMenuEntries.js';
 
 export default {
@@ -375,6 +378,14 @@ export default {
             // Back to the toggle for the next open, so a plain click on the ⋮ after a
             // right-click does not reuse a stale cursor position.
             this.pointerPosition = null;
+            // An entry that acted in place (no dialog, no other page) left the focus in the
+            // closed menu: back to the toggle, as Escape does (docs/ui/keyboard.md)
+            if (this.$refs.menu?.contains(document.activeElement)) {
+                this.focusToggle();
+            }
+        },
+        focusToggle() {
+            this.$refs.toggle?.focus({ preventScroll: true });
         },
         resolveLabel(entry) {
             return typeof entry.label === 'function' ? entry.label(this.context) : entry.label;
@@ -393,6 +404,13 @@ export default {
 
             event.preventDefault();
             entry.onClick(this.context);
+            // An entry that acts in place may also take the focus along when it goes (e.g. "Select
+            // all" is no longer offered once chosen): back to the toggle as well
+            this.$nextTick(() => {
+                if (isFocusLost() || this.$refs.menu?.contains(document.activeElement)) {
+                    this.focusToggle();
+                }
+            });
         },
     },
 };

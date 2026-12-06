@@ -91,6 +91,7 @@ import ModuleCard from './components/ModuleCard.vue';
 import SettingsDialog from './components/SettingsDialog.vue';
 import { errorMessage, fetchCoreVersion, fetchModules, updateModule } from './components/marketplaceApi.js';
 import { createUpdateQueue } from './components/updateQueue.js';
+import { isFocusLost } from '../../../vue/focus/handOver.js';
 
 const IDLE = Object.freeze({ error: null, update: null });
 
@@ -110,8 +111,6 @@ const reducedMotion = () => {
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 
-// Focus went nowhere: on the body, or on an element that was removed.
-const focusLost = () => !document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected;
 
 const wait = (ms) => new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -304,7 +303,7 @@ export default {
             }
             if (installed) {
                 this.$nextTick(() => {
-                    if (focusLost()) {
+                    if (isFocusLost()) {
                         this.focusCard(module.id);
                     }
                 });
@@ -343,7 +342,7 @@ export default {
                 this.setState(id, { update: 'removing' });
                 await wait(REMOVE_MS);
             }
-            this.replaceModule(updated, this.hasFocusIn(id) || (hadFocus && focusLost()));
+            this.replaceModule(updated, this.hasFocusIn(id) || (hadFocus && isFocusLost()));
             this.setState(id, { update: 'done' });
         },
         async updateOne(module) {
