@@ -444,9 +444,10 @@ Beyond named extension points, islands can react to domain-specific occurrences 
 As a theme or module overrides a widget's view (see [View and mail overrides](theme-views.md)), it can replace a registered component with its own implementation. A `.vue` file in its `vue/overrides/` overrides the component of its filename — `vue/overrides/LikeButton.vue` replaces `LikeButton` —, or an entry calls it itself:
 
 ```js
-import { lazy, override } from '@humhub/vue';
+import { override } from '@humhub/vue';
+import MyLikeButton from './MyLikeButton.vue';
 
-override('LikeButton', lazy(() => import('./MyLikeButton.vue')));
+override('LikeButton', MyLikeButton);
 ```
 
 - A theme's override wins over a module's (`override(name, component, { theme: true })`; generated so in a module with a `themes/` directory), of several overrides the one loaded last. The original registration comes last.

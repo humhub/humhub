@@ -1,7 +1,7 @@
 {
-    "version": "2c7a5a991cce",
+    "version": "e98e21176f4b",
     "entry": "humhub.comment.vue.js",
-    "components": {
-        "CommentSection": "chunks/CommentSection-B9I-ifm4.js"
-    }
+    "components": [
+        "CommentSection"
+    ]
 }

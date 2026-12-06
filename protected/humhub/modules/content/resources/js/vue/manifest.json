@@ -1,7 +1,7 @@
 {
-    "version": "45f52c71030e",
+    "version": "61f2c73cd6e3",
     "entry": "humhub.content.vue.js",
-    "components": {
-        "ContentControls": "chunks/ContentControls-IDFn2cn0.js"
-    }
+    "components": [
+        "ContentControls"
+    ]
 }

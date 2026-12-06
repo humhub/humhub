@@ -30,7 +30,7 @@ class VueRuntimeTest extends HumHubDbTestCase
         $map = Json::decode(strip_tags($html));
         $this->assertMatchesRegularExpression('#/vue\.runtime\.esm-browser\.prod\.js\?v=3\.\d+\.\d+$#', $map['imports']['vue']);
         $version = VueRuntime::readManifest('@humhub/resources')['version'];
-        $this->assertStringEndsWith('/js/vue/humhub-vue.js?v=' . $version, $map['imports']['@humhub/vue']);
+        $this->assertStringEndsWith('/js/vue/humhub.core.vue.js?v=' . $version, $map['imports']['@humhub/vue']);
     }
 
     /**
@@ -44,7 +44,7 @@ class VueRuntimeTest extends HumHubDbTestCase
         $this->assertSame('like', $config['components']['LikeButton']);
         $this->assertSame('user', $config['components']['UserImage']);
         $this->assertStringEndsWith('/js/vue/humhub.like.vue.js?v=' . VueRuntime::readManifest('@like/resources')['version'], $config['modules']['like']);
-        // The core components are on every page, nothing to load
+        // The core components are in the runtime, nothing to load
         $this->assertArrayNotHasKey('DataTable', $config['components']);
     }
 
@@ -60,22 +60,23 @@ class VueRuntimeTest extends HumHubDbTestCase
         $this->assertStringContainsString('src="' . VueRuntime::getJsConfig()['modules']['like'] . '"', implode("\n", array_merge(...array_values($view->jsFiles))));
     }
 
-    public function testPreloadsTheBundleAndTheChunkOfAComponent()
+    public function testPreloadsTheBundleOfTheModuleOfAComponent()
     {
         $view = new View();
         VueRuntime::preload($view, 'LikeButton');
 
-        $links = implode("\n", $view->linkTags);
-        $this->assertMatchesRegularExpression('#href="[^"]+/js/vue/humhub\.like\.vue\.js\?v=\w+" rel="modulepreload"#', $links);
-        $this->assertMatchesRegularExpression('#href="[^"]+/js/vue/chunks/LikeButton-[\w-]+\.js" rel="modulepreload"#', $links);
+        $this->assertSame(VueRuntime::getJsConfig()['modules']['like'], $this->hrefOf($view));
     }
 
-    public function testPreloadsTheChunkOfACoreComponent()
+    /**
+     * The core components are in the runtime, which every page loads anyway.
+     */
+    public function testPreloadsNothingForACoreComponent()
     {
         $view = new View();
         VueRuntime::preload($view, 'DataTable');
 
-        $this->assertMatchesRegularExpression('#href="[^"]+/js/vue/chunks/DataTable-[\w-]+\.js" rel="modulepreload"#', implode("\n", $view->linkTags));
+        $this->assertSame([], $view->linkTags);
     }
 
     public function testPreloadsNothingForAnUnknownComponent()
@@ -84,5 +85,13 @@ class VueRuntimeTest extends HumHubDbTestCase
         VueRuntime::preload($view, 'NoSuchComponent');
 
         $this->assertSame([], $view->linkTags);
+    }
+
+    private function hrefOf(View $view): string
+    {
+        $this->assertCount(1, $view->linkTags);
+        preg_match('#href="([^"]+)" rel="modulepreload"#', reset($view->linkTags), $match);
+
+        return html_entity_decode($match[1] ?? '');
     }
 }

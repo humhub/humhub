@@ -11,8 +11,8 @@ namespace humhub\assets;
 use humhub\components\assets\VueAssetBundle;
 
 /**
- * The Vue runtime (`@humhub/vue`) and the core component set, on every page: the runtime is also the legacy module
- * `humhub.modules.vue`.
+ * The Vue runtime (`@humhub/vue`) with the core component set, one file on every page. The runtime is also the legacy
+ * module `humhub.modules.vue`.
  *
  * Built from protected/humhub/vue/ via `grunt build-vue --module=core`, see docs/develop/ui-js-vuejs-build.md.
  *
@@ -21,9 +21,9 @@ use humhub\components\assets\VueAssetBundle;
 class CoreVueAsset extends VueAssetBundle
 {
     /**
-     * The runtime, what the import map points `@humhub/vue` to
+     * The runtime with the core components, what the import map points `@humhub/vue` to
      */
-    public const RUNTIME = 'js/vue/humhub-vue.js';
+    public const RUNTIME = 'js/vue/humhub.core.vue.js';
 
     /**
      * @inheritdoc
@@ -35,6 +35,5 @@ class CoreVueAsset extends VueAssetBundle
      */
     public $js = [
         self::RUNTIME,
-        'js/vue/humhub.core.vue.js',
     ];
 }

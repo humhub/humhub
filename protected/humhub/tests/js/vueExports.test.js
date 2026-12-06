@@ -5,7 +5,7 @@ import * as shim from './support/humhubVueShim.mjs';
 // The API of `@humhub/vue` (runtime/api.js): what modules build against. A change here is a change of the API.
 const API = [
     'announce', 'apiUrl', 'client', 'colorContrast', 'createStateStore', 'events', 'getConfig', 'i18n', 'isRegistered',
-    'lazy', 'log', 'modal', 'mountElement', 'oembed', 'override', 'pageTitle', 'register', 'registerFilterType',
+    'log', 'modal', 'mountElement', 'oembed', 'override', 'pageTitle', 'register', 'registerFilterType',
     'registerMenuEntry', 'registerPickerImage', 'registerPickerSource', 'registerSlotComponent',
     'registerUploadHandler', 'removeMenuEntry', 'removeSlotComponent', 'status', 'url',
 ];

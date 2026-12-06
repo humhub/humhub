@@ -1,14 +1,14 @@
 {
-    "version": "d746118a2581",
+    "version": "14dda6e79e5e",
     "entry": "humhub.user.vue.js",
-    "components": {
-        "PeopleBrowser": "humhub.user.vue.js",
-        "UserCard": "humhub.user.vue.js",
-        "UserCardFollowAction": "humhub.user.vue.js",
-        "UserCardSkeleton": "humhub.user.vue.js",
-        "UserFilterControl": "humhub.user.vue.js",
-        "UserFollowButton": "humhub.user.vue.js",
-        "UserImage": "humhub.user.vue.js",
-        "UserList": "humhub.user.vue.js"
-    }
+    "components": [
+        "PeopleBrowser",
+        "UserCard",
+        "UserCardFollowAction",
+        "UserCardSkeleton",
+        "UserFilterControl",
+        "UserFollowButton",
+        "UserImage",
+        "UserList"
+    ]
 }

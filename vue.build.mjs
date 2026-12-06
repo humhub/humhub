@@ -1,12 +1,11 @@
 /**
- * Zero-config Vue build for HumHub modules: compiles a module's `vue/` sources into committed ES modules in
- * `<module>/resources/js/vue/` — the entry `humhub.<id>.vue.js`, a chunk per component in `chunks/` (named by content
- * hash), sourcemaps and `manifest.json` (the components and the version of the build, `?v=` of the entry URLs).
- * `vue` and `@humhub/vue` stay bare imports, resolved by the import map of the page.
+ * Zero-config Vue build for HumHub modules: compiles a module's `vue/` sources into one committed ES module,
+ * `<module>/resources/js/vue/humhub.<id>.vue.js`, with its sourcemap and `manifest.json` (the components and the
+ * version of the build, `?v=` of the bundle's URL). `vue` and `@humhub/vue` stay bare imports, resolved by the import
+ * map of the page. One file per module: the runtime loads it when one of its components is used first.
  *
- * - Every `.vue` file directly in `vue/` registers under its filename, loaded on first use
- *   (`register('LikeButton', lazy(() => import('./LikeButton.vue')))`). The name must be PascalCase with a dashed tag
- *   (`LikeButton` -> `<like-button>`), checked here.
+ * - Every `.vue` file directly in `vue/` registers under its filename (`register('LikeButton', LikeButton)`). The name
+ *   must be PascalCase with a dashed tag (`LikeButton` -> `<like-button>`), checked here.
  * - Every `.vue` file in `vue/overrides/` overrides the component of its filename (`override()`); in a theme module
  *   (one with a `themes/` directory) as the override of a theme.
  * - Other subdirectories hold internal building blocks, bundled where they are imported.
@@ -16,9 +15,10 @@
  * protected/humhub/vue/runtime/components.js `metaOf()`): the translation categories of `i18n.t()` calls and the
  * components its templates use by name, in the component and in the files it imports.
  *
- * `--module core` builds the core: the runtime (`humhub-vue.js`, what `@humhub/vue` points to) and the core component
- * set (`humhub.core.vue.js`) into protected/humhub/resources/js/vue/. `--module all` builds the core and every core
- * module with Vue sources (CI checks the committed artifacts with it, see .github/workflows/js-test.yml).
+ * `--module core` builds the core into protected/humhub/resources/js/vue/humhub.core.vue.js: the runtime from
+ * protected/humhub/vue/runtime/ and the core component set, what `@humhub/vue` points to. `--module all` builds the
+ * core and every core module with Vue sources (CI checks the committed artifacts with it, see
+ * .github/workflows/js-test.yml).
  *
  * See docs/develop/ui-js-vuejs-build.md
  *
@@ -190,12 +190,21 @@ function entryOf(modulePath, isCore) {
         throw new Error(`Nothing to build in ${vueDir}: no vue/index.js and no .vue file directly in vue/`);
     }
 
-    const lazyOf = (path) => `lazy(() => import(${JSON.stringify(path)}), ${META}(${JSON.stringify(relative(modulePath, path).split(sep).join('/'))}))`;
-    const lines = ["import { register, override, lazy } from '@humhub/vue';"];
+    // In the core, the bundle is `@humhub/vue` itself: it exports the API of the runtime
+    const imports = [
+        ...(isCore ? [`export * from ${JSON.stringify(runtimeEntry)};`] : []),
+        "import { register, override } from '@humhub/vue';",
+    ];
+    const calls = [];
+    const importOf = (path) => {
+        const local = `__hhImport${imports.length}`;
+        imports.push(`import ${local} from ${JSON.stringify(path)};`);
+        return local;
+    };
     let components = [];
 
     if (hasIndex) {
-        lines.push(`import ${JSON.stringify(indexPath)};`);
+        imports.push(`import ${JSON.stringify(indexPath)};`);
         // What index.js registers under a literal name, and the files it registers by filename
         const source = readFileSync(indexPath, 'utf8');
         components = [...source.matchAll(/\bregister\(\s*['"]([A-Za-z0-9]+)['"]/g)].map((match) => match[1]);
@@ -206,16 +215,16 @@ function entryOf(modulePath, isCore) {
         files.forEach((file) => {
             const name = file.slice(0, -'.vue'.length);
             components.push(name);
-            lines.push(`register(${JSON.stringify(name)}, ${lazyOf(resolve(vueDir, file))});`);
+            calls.push(`register(${JSON.stringify(name)}, ${importOf(resolve(vueDir, file))});`);
         });
     }
 
     overrides.forEach((file) => {
         const name = file.slice(0, -'.vue'.length);
-        lines.push(`override(${JSON.stringify(name)}, ${lazyOf(resolve(vueDir, 'overrides', file))}${isTheme && !isCore ? ', { theme: true }' : ''});`);
+        calls.push(`override(${JSON.stringify(name)}, ${importOf(resolve(vueDir, 'overrides', file))}${isTheme && !isCore ? ', { theme: true }' : ''});`);
     });
 
-    return { code: lines.join('\n') + '\n', components: [...new Set(components)].sort() };
+    return { code: [...imports, ...calls].join('\n') + '\n', components: [...new Set(components)].sort() };
 }
 
 async function buildModule(target) {
@@ -228,7 +237,7 @@ async function buildModule(target) {
     const entryName = `humhub.${moduleId}.vue`;
     const { code, components } = entryOf(modulePath, isCore);
 
-    const input = isCore ? { 'humhub-vue': runtimeEntry, [entryName]: VIRTUAL_ENTRY_ID } : { [entryName]: VIRTUAL_ENTRY_ID };
+    const input = { [entryName]: VIRTUAL_ENTRY_ID };
 
     const result = await build({
         configFile: false,
@@ -245,23 +254,15 @@ async function buildModule(target) {
             {
                 name: 'humhub-vue-manifest',
                 generateBundle(options, bundle) {
-                    // The file each component of the module is in: its chunk, or the entry for an eager one
-                    const files = {};
-                    Object.values(bundle).forEach((chunk) => {
-                        const name = chunk.type === 'chunk' && chunk.facadeModuleId && chunk.facadeModuleId.endsWith('.vue')
-                            ? chunk.facadeModuleId.split(/[\\/]/).pop().slice(0, -'.vue'.length) : null;
-                        if (name && components.includes(name) && dirname(chunk.facadeModuleId) === resolve(modulePath, 'vue')) {
-                            files[name] = chunk.fileName;
-                        }
-                    });
-                    // The version of the build, appended to the URLs of the entries (`?v=`): chunks carry their hash
-                    const hash = createHash('sha256');
-                    Object.values(bundle).filter((file) => file.type === 'chunk').sort((a, b) => a.fileName.localeCompare(b.fileName))
-                        .forEach((chunk) => hash.update(chunk.fileName).update(chunk.code));
+                    const chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
+                    if (chunks.length !== 1) {
+                        this.error(`A module's Vue code builds into one file, not ${chunks.length}: ${chunks.map((chunk) => chunk.fileName).join(', ')}`);
+                    }
                     const manifest = {
-                        version: hash.digest('hex').slice(0, 12),
-                        entry: `${entryName}.js`,
-                        components: Object.fromEntries(components.map((name) => [name, files[name] || `${entryName}.js`])),
+                        // The version of the build, appended to the URL of the bundle (`?v=`)
+                        version: createHash('sha256').update(chunks[0].code).digest('hex').slice(0, 12),
+                        entry: chunks[0].fileName,
+                        components,
                     };
                     this.emitFile({ type: 'asset', fileName: 'manifest.json', source: JSON.stringify(manifest, null, 4) + '\n' });
                 },
@@ -290,14 +291,12 @@ async function buildModule(target) {
             rollupOptions: {
                 input,
                 external: isCore ? ['vue'] : ['vue', '@humhub/vue'],
-                // An entry exports what its module exports, nothing internal of a shared chunk
+                // The bundle exports what its entry exports: in the core the API of `@humhub/vue`
                 preserveEntrySignatures: 'strict',
                 output: {
-                    // The runtime's own modules in one chunk, imported by both core entries
-                    manualChunks: isCore ? (id) => (id.startsWith(runtimeDir + sep) ? 'runtime' : undefined) : undefined,
                     entryFileNames: '[name].js',
-                    // A changed chunk gets a new URL: browsers keep no stale chunk next to a new entry
-                    chunkFileNames: 'chunks/[name]-[hash].js',
+                    // One file: an `import()` in a module's code is bundled in, not split off
+                    inlineDynamicImports: true,
                     // `/*!` survives minifiers. No timestamp: the artifact must be byte-reproducible
                     banner: `/*!\n * AUTO-GENERATED FILE — do not edit.\n * Compiled from ${isCore ? 'protected/humhub' : moduleId}/vue/ via \`grunt build-vue --module=${moduleId}\`.\n * See docs/develop/ui-js-vuejs-build.md\n */`,
                 },

@@ -7,7 +7,6 @@ const vueModule = () => globalThis.humhub.modules.vue;
 export const register = (...args) => vueModule().register(...args);
 export const isRegistered = (...args) => vueModule().isRegistered(...args);
 export const override = (...args) => vueModule().override(...args);
-export const lazy = (...args) => vueModule().lazy(...args);
 export const registerSlotComponent = (...args) => vueModule().registerSlotComponent(...args);
 export const removeSlotComponent = (...args) => vueModule().removeSlotComponent(...args);
 export const registerMenuEntry = (...args) => vueModule().registerMenuEntry(...args);

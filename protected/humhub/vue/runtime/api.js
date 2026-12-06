@@ -6,7 +6,7 @@
  *
  * See docs/develop/ui-js-vuejs-components.md#the-humhubvue-api
  */
-export { register, override, lazy, isRegistered } from './components.js';
+export { register, override, isRegistered } from './components.js';
 export { mountElement } from './mount.js';
 export { registerSlotComponent, removeSlotComponent } from './registry/slots.js';
 export { registerMenuEntry, removeMenuEntry } from './registry/menus.js';

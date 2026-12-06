@@ -5,12 +5,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 - **The Vue islands run on native ES modules** ([Vue.js Integration](ui-js-vuejs.md)). A module with Vue sources
   rebuilds its bundle (`grunt build-vue --module=<path>`) and commits `resources/js/vue/` instead of
   `resources/js/humhub.<id>.vue.js`:
-  - The build writes ES modules: the entry `humhub.<id>.vue.js`, a chunk per component and `manifest.json`. `vue` and
+  - The build writes one ES module per module, `humhub.<id>.vue.js`, and `manifest.json`. `vue` and
     `@humhub/vue` are resolved by the import map of the page; a host serving the assets from another origin has to
     send CORS headers. The Vue files are no part of the compressed bundles (`humhub-app.js`, `humhub-bundle.js`).
     Import maps need Safari/iOS 16.4, Chrome 89 and Firefox 108.
-  - A component loads on first use (`lazy()`), and the runtime loads the bundle of the module that provides a
-    component used by name: a `*VueAsset` no longer lists the bundles of the components it nests. It is registered
+  - The runtime loads the bundle of a module when one of its components is used first, on the page or by name in
+    a template: a `*VueAsset` no longer lists the bundles of the components it nests. It is registered
     where the module's own registrations are needed (slot entries, filter types, picker sources).
   - Islands mount on their custom element (`<like-button>`) once it is in the document, and unmount once it left it.
     `data-vue-component`/`data-props` is gone: create the element (`document.createElement('like-button')`, JSON props

@@ -28,7 +28,7 @@ The goal is to gradually replace server-side rendered interactive components wit
 - Full integration with the existing platform: PJAX navigation, AJAX-injected content (modals, stream), `registerJsConfig`, the client i18n layer, asset bundles, themes.
 - Extensible by modules: any module can ship its own components and hook into extension points of other modules' components.
 - **No npm/node requirement for installing or running HumHub, and none for module developers who don't touch `.vue` files.** Compiled artifacts are committed to the repository; only developers actively editing Vue sources run a watcher.
-- A shared Vue runtime loaded exactly once; module components loaded only when they are used.
+- A shared Vue runtime loaded exactly once; a module's components loaded only when one of them is used, one file per module.
 
 **Non-goals**
 
@@ -66,10 +66,10 @@ Import maps set the browser floor of the islands: Safari and iOS 16.4, Chrome an
 │   bridges to client/i18n/modal/event/log                   │
 │   also the legacy module humhub.modules.vue                │
 └────────────────────────────────────────────────────────────┘
-             ▲ register() / lazy(), loaded on first use
+             ▲ register(), a module's bundle loaded on first use
 ┌────────────────────────────────────────────────────────────┐
 │ Per-module artifacts (committed ES modules)                │
-│   resources/js/vue/humhub.<module>.vue.js + chunks/        │
+│   resources/js/vue/humhub.<module>.vue.js, one per module  │
 └────────────────────────────────────────────────────────────┘
              ▲ import 'vue'
 ┌────────────────────────────────────────────────────────────┐

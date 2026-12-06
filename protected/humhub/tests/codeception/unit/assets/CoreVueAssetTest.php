@@ -16,15 +16,13 @@ use Yii;
 
 class CoreVueAssetTest extends HumHubDbTestCase
 {
-    public function testArtifactFilesExistAfterBuild()
+    public function testArtifactIsOneFileAfterBuild()
     {
         $path = Yii::getAlias('@humhub/resources/js/vue');
-        foreach (['humhub-vue.js', 'humhub.core.vue.js'] as $file) {
-            $this->assertFileExists($path . '/' . $file);
-            $this->assertFileExists($path . '/' . $file . '.map');
-        }
-        $this->assertNotEmpty(glob($path . '/chunks/runtime-*.js'));
-        $this->assertFileExists($path . '/manifest.json');
+        $files = array_map('basename', glob($path . '/*'));
+        sort($files);
+
+        $this->assertSame(['humhub.core.vue.js', 'humhub.core.vue.js.map', 'manifest.json'], $files);
     }
 
     /**
@@ -36,7 +34,7 @@ class CoreVueAssetTest extends HumHubDbTestCase
         $this->assertContains(CoreVueAsset::class, (new \ReflectionClass(CoreBundleAsset::class))->getDefaultProperties()['depends']);
     }
 
-    public function testRegistersTheRuntimeAndTheCoreComponentsAsModulesWithTheVersionOfTheBuild()
+    public function testRegistersTheRuntimeAsModuleWithTheVersionOfTheBuild()
     {
         $view = new View();
         CoreVueAsset::register($view);
@@ -44,7 +42,6 @@ class CoreVueAssetTest extends HumHubDbTestCase
 
         $scripts = implode("\n", array_merge(...array_values($view->jsFiles)));
         $version = \humhub\components\VueRuntime::readManifest('@humhub/resources')['version'];
-        $this->assertMatchesRegularExpression('#<script type="module" src="[^"?]+/js/vue/humhub-vue\.js\?v=' . $version . '"#', $scripts);
         $this->assertMatchesRegularExpression('#<script type="module" src="[^"?]+/js/vue/humhub\.core\.vue\.js\?v=' . $version . '"#', $scripts);
     }
 }

@@ -312,47 +312,39 @@ describe('humhub.vue', () => {
     });
 
     describe('loading', () => {
-        it('loads a lazy component on its first mount', async () => {
-            const load = vi.fn(() => Promise.resolve({ default: { render: () => Vue.h('i', 'lazy') } }));
-            vueModule.register('TestLazyUpsilon', vueModule.lazy(load, { i18n: [], uses: [] }));
-            expect(load).not.toHaveBeenCalled();
-
-            const first = createTag('test-lazy-upsilon');
-            const second = createTag('test-lazy-upsilon');
-            await Promise.all([vueModule.mountElement(first), vueModule.mountElement(second)]);
-
-            expect(first.querySelector('i').textContent).toBe('lazy');
-            expect(second.querySelector('i').textContent).toBe('lazy');
-            expect(load).toHaveBeenCalledTimes(1);
-        });
-
-        it('loads the lazy components an island uses by name before it renders: its mounted() finds them', async () => {
-            vueModule.register('TestLazyChildPsi', vueModule.lazy(
-                () => Promise.resolve({ default: { render: () => Vue.h('mark', 'child') } }),
-                { i18n: [], uses: [] },
-            ));
+        it('loads the bundles of the modules whose components an island uses by name before it renders: its mounted() finds them', async () => {
+            const config = globalThis.humhub.config.module('vue');
+            const source = "globalThis.humhub.modules.vue.register('TestAutoChildPsi', { render: () => globalThis.Vue.h('mark', 'child') });";
+            config.components = { TestAutoChildPsi: 'child' };
+            config.modules = { child: 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source) };
             let found = null;
-            vueModule.register('TestLazyParentPsi', {
-                __hhMeta: { i18n: [], uses: ['test-lazy-child-psi'] },
+            vueModule.register('TestParentPsi', {
+                __hhMeta: { i18n: [], uses: ['test-auto-child-psi'] },
                 mounted() {
                     found = this.$el.querySelector('mark');
                 },
-                render: () => Vue.h('div', [Vue.h(Vue.resolveComponent('TestLazyChildPsi'))]),
+                render: () => Vue.h('div', [Vue.h(Vue.resolveComponent('TestAutoChildPsi'))]),
             });
 
-            await vueModule.mountElement(createTag('test-lazy-parent-psi'));
+            try {
+                await vueModule.mountElement(createTag('test-parent-psi'));
 
-            expect(found && found.textContent).toBe('child');
+                expect(found && found.textContent).toBe('child');
+            } finally {
+                delete config.components;
+                delete config.modules;
+            }
         });
 
         it('preloads the categories the build found, of the components it uses by name too, and those declared', async () => {
             const preload = vi.spyOn(globalThis.humhubStubs.i18n, 'preload');
             const child = { render: () => Vue.h('i'), __hhMeta: { i18n: ['ChildModule.base'], uses: [] } };
             vueModule.register('TestMetaChildPhi', child);
-            vueModule.register('TestMetaParentPhi', vueModule.lazy(
-                () => Promise.resolve({ default: { i18nCategories: ['ParentModule.extra'], render: () => Vue.h('b') } }),
-                { i18n: ['ParentModule.base'], uses: ['test-meta-child-phi', 'test-unknown-phi'] },
-            ));
+            vueModule.register('TestMetaParentPhi', {
+                i18nCategories: ['ParentModule.extra'],
+                render: () => Vue.h('b'),
+                __hhMeta: { i18n: ['ParentModule.base'], uses: ['test-meta-child-phi', 'test-unknown-phi'] },
+            });
 
             await vueModule.mountElement(createTag('test-meta-parent-phi'));
 

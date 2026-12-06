@@ -8,7 +8,7 @@
  * See docs/develop/ui-js-vuejs-components.md#mounting-and-lifecycle
  */
 import { createApp } from 'vue';
-import { appComponent, definitionOf, isRegistered, metaOf, nameOfTag, onRegistered, registeredNames, toTagName } from './components.js';
+import { componentOf, onRegistered, registeredNames, toTagName } from './components.js';
 import { ensureComponents, nameOfUse } from './loader.js';
 import { categoriesOf, preloadCategories } from './translations.js';
 import { jQuery, legacy } from './legacy.js';
@@ -110,7 +110,7 @@ const createIsland = (name, component, element) => {
     const app = createApp(component, parseProps(element, component));
 
     // Every registered component is known in every island: islands nest each other by name
-    registeredNames().forEach((registered) => app.component(registered, appComponent(registered)));
+    registeredNames().forEach((registered) => app.component(registered, componentOf(registered)));
     app.directive('additions', additions);
     app.config.errorHandler = (error, instance, info) => {
         log.error('Vue component error in "' + name + '" (' + info + ')', error);
@@ -120,27 +120,13 @@ const createIsland = (name, component, element) => {
     return app;
 };
 
-// The component and the components it uses by name, as far as they are registered
-const closureOf = (name, seen = new Set()) => {
-    if (name && !seen.has(name)) {
-        seen.add(name);
-        ((metaOf(name) || {}).uses || []).forEach((tag) => closureOf(nameOfTag(tag), seen));
-    }
-
-    return seen;
-};
-
+// The bundles of the modules whose components it uses, and its translations: loaded before the island renders, as a
+// component it imports would be, so that a parent's mounted() finds its children
 const prepare = async (name) => {
-    const own = isRegistered(name) ? definitionOf(name) : null;
     await ensureComponents([name]);
-    // Loaded before the island renders, as a component it imports would be: a parent's mounted() finds its children
-    const used = Array.from(closureOf(name)).filter((used) => used !== name).map((used) => definitionOf(used).catch((error) => {
-        log.error('Vue component "' + used + '" could not be loaded', error);
-    }));
-    const [component] = await Promise.all([own || definitionOf(name), ...used]);
     await preloadCategories(categoriesOf(name));
 
-    return component;
+    return componentOf(name);
 };
 
 /**
@@ -224,7 +210,7 @@ onRegistered((name) => {
     defineElement(name);
     apps.forEach((app) => {
         if (isApp(app) && !app.component(name)) {
-            app.component(name, appComponent(name));
+            app.component(name, componentOf(name));
         }
     });
 });

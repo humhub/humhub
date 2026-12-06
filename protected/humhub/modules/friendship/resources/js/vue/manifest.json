@@ -1,8 +1,8 @@
 {
-    "version": "4b14d0bcf67b",
+    "version": "6f26481358e6",
     "entry": "humhub.friendship.vue.js",
-    "components": {
-        "FriendshipButton": "humhub.friendship.vue.js",
-        "UserCardFriendshipAction": "humhub.friendship.vue.js"
-    }
+    "components": [
+        "FriendshipButton",
+        "UserCardFriendshipAction"
+    ]
 }

@@ -5,7 +5,7 @@
  *
  * See docs/develop/ui-js-vuejs-components.md#loading-and-bundling
  */
-import { isRegistered, metaOf, nameOfTag, toTagName } from './components.js';
+import { isRegistered, isValidName, metaOf, nameOfTag, toTagName } from './components.js';
 import { log } from './log.js';
 
 const config = () => window.humhub.config.module('vue');
@@ -13,7 +13,8 @@ const config = () => window.humhub.config.module('vue');
 // module id -> the import of its bundle
 const loading = new Map();
 
-export const autoloadNames = () => Object.keys(config().components || {});
+// A broken manifest of one module does not stop the others
+export const autoloadNames = () => Object.keys(config().components || {}).filter(isValidName);
 
 const moduleOf = (name) => (config().components || {})[name];
 

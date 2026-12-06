@@ -88,6 +88,8 @@ class VueAssetBundleTest extends HumHubDbTestCase
             $this->assertFileExists($artifact, $class);
             $this->assertFileExists($artifact . '.map', $class);
             $this->assertFileExists($bundle->sourcePath . '/js/vue/manifest.json', $class);
+            // One file per module
+            $this->assertDirectoryDoesNotExist($bundle->sourcePath . '/js/vue/chunks', $class);
         }
     }
 }

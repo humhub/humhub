@@ -19,14 +19,13 @@ protected/humhub/modules/like/
 │   └── overrides/                    # optional: overrides of other modules' components, by filename
 └── resources/
     └── js/
-        └── vue/                      # committed build artifacts, ES modules
-            ├── humhub.like.vue.js    # the entry: registers the module's components
-            ├── chunks/LikeButton-<hash>.js  # a component, loaded on its first use
-            ├── manifest.json         # the components the module provides
-            └── *.js.map
+        └── vue/                      # committed build artifacts
+            ├── humhub.like.vue.js    # the bundle, an ES module: the module's components and their registrations
+            ├── humhub.like.vue.js.map
+            └── manifest.json         # the components the module provides
 ```
 
-Every `.vue` file directly inside `vue/` is registered under its filename — `LikeButton.vue` becomes `register('LikeButton', lazy(() => import('./LikeButton.vue')))`, no code required: a chunk of its own, loaded the first time the component is used. The filename is therefore a component name in the same sense as a registered name below: PascalCase with a dashed tag form, enforced at build time (a violating filename fails the build with a message naming the offending file). Files inside subdirectories of `vue/` are internal building blocks — imported by the public, top-level components but never registered themselves. A `.vue` file in `vue/overrides/` [overrides](#component-registry) the component of its filename.
+Every `.vue` file directly inside `vue/` is registered under its filename — `LikeButton.vue` becomes `register('LikeButton', LikeButton)`, no code required. The module's bundle loads the first time one of its components is used. The filename is therefore a component name in the same sense as a registered name below: PascalCase with a dashed tag form, enforced at build time (a violating filename fails the build with a message naming the offending file). Files inside subdirectories of `vue/` are internal building blocks — imported by the public, top-level components but never registered themselves. A `.vue` file in `vue/overrides/` [overrides](#component-registry) the component of its filename.
 
 An optional `vue/index.js` replaces the generated registrations when a module needs custom registration logic (the overrides stay generated). The build still checks the filenames of the top-level `.vue` files — such an entry registers them under their filenames as well (see `import.meta.glob` below) — so components an entry registers under other names live in subdirectories. That is where explicit `register()` calls against `@humhub/vue` go:
 
@@ -57,7 +56,7 @@ External modules use the identical layout relative to their module root.
 
 ## Core component set
 
-Core ships its own components at `protected/humhub/vue/`, built via `grunt build-vue --module core` together with the runtime into `protected/humhub/resources/js/vue/` (`humhub.core.vue.js` registers them, each in a chunk of its own; `CoreVueAsset`) — infrastructure shared platform-wide, not tied to any single module, and registered on every page, wherever any other module's island might nest them (`CoreVueAsset` is a dependency of `CoreBundleAsset`). Each loads on its first use.
+Core ships its own components at `protected/humhub/vue/`, built via `grunt build-vue --module core` together with the runtime into one file, `protected/humhub/resources/js/vue/humhub.core.vue.js` (`CoreVueAsset`) — infrastructure shared platform-wide, not tied to any single module, and registered on every page, wherever any other module's island might nest them (`CoreVueAsset` is a dependency of `CoreBundleAsset`).
 
 - **`RichTextOutput`** — renders a rich text message (the processed markdown `RichText::outputMarkdown()` returns) inside an island: loads the message's oembed previews, then boots the richtext display widget on the `RichText::output()` envelope via `v-additions`. See [Legacy interop: RichTextOutput](ui-js-vuejs-interop.md#richtextoutput) for the envelope, the oembed and the XSS-safety contract.
 - **`DropdownMenu`** — a generic dropdown-toggle menu, the Vue analog of the `nav nav-pills preferences` / `.dropdown-toggle` + `.dropdown-menu` markup pattern PHP widgets render throughout the app (e.g. `humhub\widgets\PanelMenu`, `content\widgets\WallEntryControls`). Any island's template can reach for `<DropdownMenu>` instead of hand-rolling this structure again; its default slot holds free-form menu items, and an optional `menuId`/`entries` mode renders a data-driven, `registerMenuEntry()`/`removeMenuEntry()`-extensible item list after the slot — see [Extending islands: menu entries](ui-js-vuejs-extensions.md#menu-entries). Toggling, closing (click-away/Escape) and keyboard navigation are handled entirely by Bootstrap's own dropdown JS via `data-bs-toggle="dropdown"` — nothing here is Vue-owned, so Vue-rendered markup behaves identically to server-rendered markup. A public `open(event)` method lets the host raise the menu from somewhere other than its own toggle; handed a mouse event it opens **at the pointer**, which is what gives a list of Vue-rendered rows the right-click context menus the platform's legacy `$.fn.contextMenu` gave server-rendered ones.
@@ -140,10 +139,10 @@ Core's own component set above is one instance of a more general pattern: **any*
 All Vue code is native ES modules. The page's import map (`humhub\components\VueRuntime::renderImportMap()`, written first into `<head>` by `View::renderHeadHtml()` on every full page) resolves the two bare imports every artifact keeps:
 
 - **`vue`** — Vue 3, the runtime-only ES module build (`vue.runtime.esm-browser.js` in debug mode, with warnings and Vue Devtools support, `.prod.js` otherwise), from `npm-asset/vue`. `VueAsset` publishes it and registers no script.
-- **`@humhub/vue`** — the runtime, `protected/humhub/resources/js/vue/humhub-vue.js`, built with the core from `protected/humhub/vue/runtime/` (see [The @humhub/vue API](#the-humhubvue-api)). `CoreVueAsset` loads it and the core component set (`humhub.core.vue.js`) on every page: it is a dependency of `CoreBundleAsset`. The runtime is also the legacy module `humhub.modules.vue` (see [Legacy interop](ui-js-vuejs-interop.md#reaching-vue-from-legacy-code)).
-- **Module components** — each module ships its entry (`resources/js/vue/humhub.<module>.vue.js`), which registers its components, and a chunk per component, loaded on its first use. A `humhub\components\assets\VueAssetBundle` subclass that declares nothing loads the entry; it is registered where the module's registrations are needed up front — its slot entries, menu entries, filter types or picker sources (see [Loading the bundle](ui-js-vuejs-extensions.md#loading-the-bundle-vueextensions)), or by a [VueWidget](#using-components-from-php).
-- **Bundles of other modules load by themselves.** The JS config `vue` (`VueRuntime::getJsConfig()`, read from the `manifest.json` the build writes) names the module of every component of the enabled modules and the URL of its bundle. Before an island mounts, the runtime loads the bundles of the components it uses by name, and the components themselves, so that it renders at once; an element of a component whose module is not loaded yet loads it too. A module's asset bundle lists no other module's bundle for the components it nests.
-- **One module per URL.** A chunk carries the hash of its content in its name; an entry carries the version of its build (`?v=`, the `version` of `manifest.json`) instead of a timestamp. The import map, the runtime's loader, a preload and the script tag name a file alike, so it is evaluated once, and a new build gets new URLs. An ES module repeated in a pjax or ajax response is not run again.
+- **`@humhub/vue`** — the runtime from `protected/humhub/vue/runtime/` (see [The @humhub/vue API](#the-humhubvue-api)) with the core component set, one file: `protected/humhub/resources/js/vue/humhub.core.vue.js`. `CoreVueAsset` loads it on every page: it is a dependency of `CoreBundleAsset`. The runtime is also the legacy module `humhub.modules.vue` (see [Legacy interop](ui-js-vuejs-interop.md#reaching-vue-from-legacy-code)).
+- **Module components** — each module ships one bundle (`resources/js/vue/humhub.<module>.vue.js`), which holds and registers its components. A `humhub\components\assets\VueAssetBundle` subclass that declares nothing loads it; it is registered where the module's registrations are needed up front — its slot entries, menu entries, filter types or picker sources (see [Loading the bundle](ui-js-vuejs-extensions.md#loading-the-bundle-vueextensions)), or by a [VueWidget](#using-components-from-php).
+- **Bundles of other modules load by themselves.** The JS config `vue` (`VueRuntime::getJsConfig()`, read from the `manifest.json` the build writes) names the module of every component of the enabled modules and the URL of its bundle. Before an island mounts, the runtime loads the bundles of the components it uses by name, so that it renders at once; an element of a component whose module is not loaded yet loads it too. A module's asset bundle lists no other module's bundle for the components it nests.
+- **One module per URL.** A bundle carries the version of its build (`?v=`, the `version` of `manifest.json`) instead of a timestamp. The import map, the runtime's loader, a preload and the script tag name a file alike, so it is evaluated once, and a new build gets new URLs. An ES module repeated in a pjax or ajax response is not run again.
 - **Not part of the compressed bundles.** `grunt build-assets` concatenates classic scripts; ES modules with imports cannot be concatenated, so `VueAsset` and `CoreVueAsset` are no part of `AppAsset::STATIC_DEPENDS`/`CoreBundleAsset::STATIC_DEPENDS`.
 - **Asset hosts.** Module scripts are fetched in CORS mode: an asset host other than the page's origin (a CDN mount) must send `Access-Control-Allow-Origin`.
 
@@ -154,14 +153,13 @@ Module scripts run once the page is parsed, in document order with the deferred 
 Every component is registered by name:
 
 ```js
-import { lazy, register } from '@humhub/vue';
+import { register } from '@humhub/vue';
 import LikeButton from './LikeButton.vue';
 
 register('LikeButton', LikeButton);
-register('MembersMap', lazy(() => import('./MembersMap.vue')));
 ```
 
-Modules normally never write this code themselves — the filename convention (see [Module file layout](#module-file-layout)) generates it, with `lazy()`, for every top-level component. `register()` remains the underlying API for a `vue/index.js` with custom registration logic.
+Modules normally never write this code themselves — the filename convention (see [Module file layout](#module-file-layout)) generates it for every top-level component. `register()` remains the underlying API for a `vue/index.js` with custom registration logic.
 
 - **Names are platform-wide unique**, PascalCase with a dashed tag form (`LikeButton` → `<like-button>`, `HButton` → `<h-button>`, `PDFViewer` → `<pdf-viewer>`) — analogous to PHP class names sharing one autoloader. The tag is the name of the component's custom element.
 - **The first registration wins.** The same component again is ignored; another component for a taken name is an error, and two names deriving the same tag are an error. Replacing a component is what `override()` is for.
@@ -219,7 +217,7 @@ Two equivalent ways:
 ]) ?>
 ```
 
-`VueComponent::widget()` renders the tag form, JSON-encodes non-scalar props, preloads the module's bundle and the component's chunk (`<link rel="modulepreload">`, `VueRuntime::preload()`) so that the island mounts without waiting for them, and registers the asset bundle passed via `assetBundle` (for the module's registrations, see [Loading and bundling](#loading-and-bundling)). No inline `<script>` per instance is ever emitted — props live in attributes, which keeps CSP nonces and PJAX re-execution out of the picture.
+`VueComponent::widget()` renders the tag form, JSON-encodes non-scalar props, preloads the module's bundle (`<link rel="modulepreload">`, `VueRuntime::preload()`) so that the island mounts without waiting for it, and registers the asset bundle passed via `assetBundle` (for the module's registrations, see [Loading and bundling](#loading-and-bundling)). No inline `<script>` per instance is ever emitted — props live in attributes, which keeps CSP nonces and PJAX re-execution out of the picture.
 
 **Reserved prop names:** the client-side registry never reads the attributes `class`, `id`, `style`, `props` or anything starting with `data-` as props — `VueComponent` therefore throws when a prop maps onto one of them, or when a prop collides with an entry in `options`. Prop keys must be static, developer-controlled strings.
 
@@ -235,7 +233,7 @@ What a module's Vue code imports from `@humhub/vue` (`protected/humhub/vue/runti
 
 | Group | Exports |
 |---|---|
-| Components | `register()`, `override()`, `lazy()`, `isRegistered()`, `mountElement()` — see [Component registry](#component-registry), [Mounting and lifecycle](#mounting-and-lifecycle) |
+| Components | `register()`, `override()`, `isRegistered()`, `mountElement()` — see [Component registry](#component-registry), [Mounting and lifecycle](#mounting-and-lifecycle) |
 | Extending islands | `registerSlotComponent()`, `removeSlotComponent()`, `registerMenuEntry()`, `removeMenuEntry()`, `registerFilterType()`, `registerPickerSource()`, `registerPickerImage()` — see [Extending islands](ui-js-vuejs-extensions.md); `registerUploadHandler()` (provisional, an interim hook) |
 | Platform services | `i18n`, `client`, `apiUrl()`, `url()`, `getConfig()`, `modal`, `oembed`, `events`, `pageTitle()`, `status()`, `announce()`, `log`, `createStateStore()`, `colorContrast()` — see [Bridge layer](#bridge-layer-composables) |
 

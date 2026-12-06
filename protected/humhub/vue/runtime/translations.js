@@ -5,7 +5,7 @@
  * See docs/develop/ui-js-vuejs-components.md#translations
  */
 import { reactive } from 'vue';
-import { loadedDefinitionOf, metaOf, nameOfTag } from './components.js';
+import { componentOf, metaOf, nameOfTag } from './components.js';
 import { legacy } from './legacy.js';
 import { log } from './log.js';
 
@@ -20,7 +20,7 @@ export const categoriesOf = (name, seen = new Set()) => {
     seen.add(name);
 
     const meta = metaOf(name) || {};
-    const definition = loadedDefinitionOf(name);
+    const definition = componentOf(name);
     const categories = new Set([...(meta.i18n || []), ...((definition && definition.i18nCategories) || [])]);
 
     (meta.uses || []).forEach((tag) => categoriesOf(nameOfTag(tag), seen).forEach((category) => categories.add(category)));

@@ -3,6 +3,7 @@
  * the humhub.module() registration API, the legacy modules it requires, and the jQuery/Vue globals — and loads the
  * runtime, which registers `humhub.modules.vue`.
  */
+import { afterAll } from 'vitest';
 import jQuery from 'jquery';
 import * as Vue from 'vue';
 import { config } from '@vue/test-utils';
@@ -267,3 +268,12 @@ globalThis.humhub = {
 
 // The runtime: registers `humhub.modules.vue`
 await import('../../../vue/runtime/index.js');
+
+// The islands a test file leaves in the document unmount while it is still there: on its teardown they would unmount
+// once `window` is gone
+afterAll(async () => {
+    document.body.replaceChildren();
+    await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+    });
+});
