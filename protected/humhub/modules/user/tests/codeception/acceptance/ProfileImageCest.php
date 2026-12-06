@@ -64,7 +64,7 @@ class ProfileImageCest
             $I->waitForElement($upload);
             $I->executeJS('document.querySelector(' . json_encode($upload) . ').focus();');
             $I->waitForElementVisible($upload);
-            $I->assertTrue($I->executeJS('return document.activeElement.matches(' . json_encode($upload) . ');'));
+            $I->waitForJS('return document.activeElement.matches(' . json_encode($upload) . ');');
         }
     }
 
