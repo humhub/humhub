@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
 - Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
 - Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
 - Fix: Activity mails link with "View online" like the notification mails
