@@ -9,6 +9,8 @@
 
 namespace tests\codeception\unit\modules\content;
 
+use humhub\modules\content\permissions\ManageContent;
+use humhub\modules\space\permissions\InviteUsers;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use humhub\modules\space\models\Space;
@@ -60,5 +62,38 @@ class ContentContainerActiveRecordTest extends HumHubDbTestCase
         $space = Space::findOne(['id' => 1]);
 
         $this->assertFalse($space->is(null));
+    }
+
+    public function testPermissionManagerFollowsTheIdentity()
+    {
+        // User2 is a member of Space 1, User3 is not
+        $space = Space::findOne(['id' => 1]);
+
+        $this->becomeUser('User2');
+        $this->assertTrue($space->can(InviteUsers::class));
+
+        $this->becomeUser('User3');
+        $this->assertFalse($space->can(InviteUsers::class), 'not the result of the previous identity');
+
+        $this->becomeUser('User2');
+        $this->assertTrue($space->can(InviteUsers::class));
+
+        Yii::$app->user->logout();
+        $this->assertFalse($space->can(InviteUsers::class));
+    }
+
+    public function testProfilePermissionManagerFollowsTheIdentity()
+    {
+        // Managing the content of a profile is the profile owner's
+        $profile = User::findOne(['username' => 'User1']);
+
+        $this->becomeUser('User1');
+        $this->assertTrue($profile->can(ManageContent::class));
+
+        $this->becomeUser('User2');
+        $this->assertFalse($profile->can(ManageContent::class), 'not the result of the previous identity');
+
+        Yii::$app->user->logout();
+        $this->assertFalse($profile->can(ManageContent::class));
     }
 }
