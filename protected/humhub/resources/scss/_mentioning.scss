@@ -69,6 +69,18 @@
         color: var(--hh-danger-fg);
     }
 
+    // The optional second line of a mention suggestion (`description` of an item): one line, cut with an ellipsis;
+    // the full text stays in the option's accessible name
+    .atwho-view .mention-description,
+    .atwho-view .cur .mention-description {
+        @include hh-text-style(meta, false);
+        color: var(--bs-secondary-color);
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     // The match is marked by its background, not by its weight
     .atwho-view strong, .atwho-view b {
         font-weight: inherit;

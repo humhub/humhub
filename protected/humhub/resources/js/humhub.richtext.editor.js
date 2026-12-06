@@ -48516,13 +48516,13 @@
       this.provider.reset();
     }
     addMention(item) {
+      const { mention: mention2 } = this.state.schema.nodes;
+      const { mentionQuery } = this.state.schema.marks;
       if (!item || !item.name || !item.guid) {
         this.view.dispatch(this.state.tr.removeMark(0, this.state.doc.nodeSize - 2, mentionQuery));
         this.reset();
         return;
       }
-      const { mention: mention2 } = this.state.schema.nodes;
-      const { mentionQuery } = this.state.schema.marks;
       const nodes2 = [mention2.create({
         name: item.name,
         guid: item.guid,
@@ -51952,6 +51952,9 @@
         const $li = item.image ? $("<li>" + item.image + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
         $li.find("a").contents().unwrap();
         $li.find("img").attr("alt", "");
+        if (item.description) {
+          $li.append($('<small class="mention-description">').text(item.description));
+        }
         $li.attr({ role: "option", id: that.listId + "-" + index, "aria-selected": "false" });
         $li.data("item", item).on("click", () => {
           that.setCurrent($li);

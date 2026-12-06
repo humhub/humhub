@@ -47,6 +47,29 @@ describe("Plugin:suggestions", () => {
         expect(view.dom.hasAttribute('aria-controls')).toBe(false);
     });
 
+    it("shows the optional description of an item as text on a second line, read after the name", () => {
+        const view = fakeView();
+        const provider = new MentionProvider({minInput: 0});
+        provider.state = {view};
+        provider.$node = $('<span>').appendTo('body');
+        provider.result = [
+            {name: 'Garden team', description: 'Group · 8 <b>members</b>'},
+            {name: 'Bob'},
+        ];
+        provider.update();
+
+        const $options = provider.$container.find('[role="option"]');
+        const $description = $options.eq(0).children('small.mention-description');
+        expect($description.length).toBe(1);
+        // Text, never markup
+        expect($description.text()).toBe('Group · 8 <b>members</b>');
+        expect($description.find('b').length).toBe(0);
+        // After the name, so the option is read "name, description"
+        expect($options.eq(0).text().trim()).toBe('Garden teamGroup · 8 <b>members</b>');
+        // Items without a description are unchanged
+        expect($options.eq(1).find('.mention-description').length).toBe(0);
+    });
+
     it("lists the emojis as options of the listbox itself and points the editor to the current one", () => {
         const view = fakeView();
         const autocomplete = new Autocomplete(view);

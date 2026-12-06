@@ -2,6 +2,16 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **New: a second line in the mention suggestions** ([Rich Text](concept-richtext.md)). An item of the mention search
+  may carry a `description`, shown as text under its name in the list only, e.g. for an item a module adds on
+  `MentioningController::EVENT_SPACE_MENTIONING`:
+
+  ```php
+  $event->parameters['results'][] = [
+      'guid' => 'example-group-12', 'name' => 'Garden team', 'image' => $iconHtml, 'link' => $url,
+      'description' => Yii::t('ExampleModule.base', 'Group · {count} members', ['count' => 8]),
+  ];
+  ```
 - **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
   below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
   A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from

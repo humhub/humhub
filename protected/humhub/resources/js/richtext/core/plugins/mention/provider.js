@@ -123,6 +123,11 @@ MentionProvider.prototype.update = function (loading) {
             // An option holds no other control, and its name is the name: the image without its link and its alt text
             $li.find('a').contents().unwrap();
             $li.find('img').attr('alt', '');
+
+            // An optional second line, e.g. the kind and size of a group a module offers; read after the name
+            if (item.description) {
+                $li.append($('<small class="mention-description">').text(item.description));
+            }
             $li.attr({role: 'option', id: that.listId + '-' + index, 'aria-selected': 'false'});
             $li.data('item', item).on('click', () => {
                 that.setCurrent($li);
