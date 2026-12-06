@@ -32,7 +32,7 @@ Bootstrap doesn't have.
 | Form fields, select | `.form-control`, `.form-select`, `.form-label`, `.form-text`, `.invalid-feedback` |
 | Switch, checkbox, radio | `.form-check`, `.form-switch`, `.form-check-input` |
 | Field with an action (show password, copy) | `.input-group` |
-| Badges, chips, counts | `.badge` |
+| Badges, counts | `.badge` |
 | Toast | `.toast`, `.toast-container` |
 | Tooltip | `.tooltip` (Bootstrap's Tooltip JS) |
 | Hover card | `.popover` (Bootstrap's Popover JS) |
@@ -156,7 +156,7 @@ filled from the Sass variables. Its rules only use these variables:
 
 - Bootstrap utility classes (`d-flex`, `gap-2`, `ms-auto`, `w-100`, `visually-hidden`) are fine
   for layout in views.
-- A component's **look** never depends on utilities. A chip is `.badge.badge-success`, not
+- A component's **look** never depends on utilities. A status badge is `.badge.badge-success`, not
   `.badge.text-bg-success` plus spacing utilities, so the look can change in one place.
 
 ### 9. Responsiveness
@@ -182,7 +182,7 @@ caret (`variables.scss`); a new one needs a reason as good as these:
 | `$headings-font-weight`, `$headings-color` (`-dark`) | 600, `var(--bs-emphasis-color)` | 500, `inherit` | A heading tag has the weight and colour of the title styles. |
 | `$table-th-font-weight` | 600 | none (the browser's bold) | A column's header, at Meta's size ([Typography](typography.md#special-cases-of-components)). |
 | `$badge-font-size` | `.875em` | `.75em` | As secondary text; Bootstrap's 10.5px is below the smallest text. |
-| `$badge-font-weight`, `$badge-border-radius` | 600, `50rem` (`$border-radius-pill`) | 700, `$border-radius` | A chip is semibold, one of the three weights, and fully rounded ([Badges](badges.md)). |
+| `$badge-font-weight`, `$badge-border-radius` | 600, `50rem` (`$border-radius-pill`) | 700, `$border-radius` | A badge is semibold, one of the three weights, and fully rounded ([Badges](badges.md)). |
 | `$container-max-widths` | Bootstrap's, without `sm` | with `sm: 540px` | The full width below `md` (phones, also in landscape), as the mobile layout's cards from edge to edge. |
 | `$dropdown-padding-x` | `.5rem` | `0` | A menu's rows are inset, with rounded corners. |
 | `$dropdown-item-padding-x`, `-y` | `.5rem` | `1rem`, `.25rem` | Rows as high as a button (37px), their content half a spacer from the row's rounded edge. |
@@ -221,7 +221,7 @@ A value between two steps is not written; take the nearer step.
 
 `$border-radius-sm` (4px): checkboxes, small controls, legacy panels. `$border-radius`
 (6px): buttons, fields, dropdowns. `$border-radius-lg` (8px): cards, dialogs, popovers.
-`$border-radius-pill`: badges and chips, pill tabs, avatars, counters.
+`$border-radius-pill`: badges, picker chips, pill tabs, avatars, counters.
 
 ### What stays in px
 
@@ -259,7 +259,7 @@ The class names each component gets. Details are on the component pages.
 | [Hover Card](hover-card.md) | `.popover` | `.hover-card`, `-cover`, `-image`, `-title`, `-subtitle`, `-actions` |
 | [Loading, Empty & Error](loading-empty-error.md) | `.placeholder`, `.spinner-border` | `.empty-state`, `-error`, `-icon`, `-title`, `-text`; `.is-reloading` |
 | [Filter Bar](filter-bar.md) | fields on `.form-control`, the toggle, clear and tag filters on `.btn`, the count on `.badge`, checkbox filters on `.form-check` | `.filter-bar`, `-body`, `-item`, `-toggle`, `-count`, `-panel`, `-clear`; `.search-field`; `.filter-tags`, `.filter-check` |
-| [Data Table](data-table.md) | `.card`, `.table.table-hover`, `.pagination`, chips on `.badge`, skeleton on `.placeholder` | `.data-table`, `-col-<type>`, `-main`, `-sort`, `-chips`, `-row-details`, `-footer`; later `-bulk`; `.card-header-actions` |
+| [Data Table](data-table.md) | `.card`, `.table.table-hover`, `.pagination`, badges on `.badge`, skeleton on `.placeholder` | `.data-table`, `-col-<type>`, `-main`, `-sort`, `-badges`, `-row-details`, `-footer`; later `-bulk`; `.card-header-actions` |
 | [Entity Browser](entity-browser.md) | notice on `.alert`, "Show more" on `.btn` | `.entity-browser`, `-notice`; `.entity-grid`, `-cells`, `-cell`, `-cell-skeleton`, `-message`, `-error`, `-more` |
 | [Entity Card](entity-card.md) | `.card`, stat pill and tags on `.badge`, skeleton on `.placeholder` | `.entity-card`, `-cover`, `-avatar`, `-image`, `-pill`, `-header`, `-title`, `-body`, `-tags`, `-footer`, `-skeleton`; `.user-card`, `.space-card`, `.module-card` |
 | [Item Browser](item-browser.md) | path bar on `.breadcrumb`, view switch on `.btn-check`, checkbox `.form-check-input`, skeleton `.placeholder` | `.path-bar`, `.selection-menu`, `.tile-grid`, `.tile`, `.drop-zone`, `.progress-frame` |

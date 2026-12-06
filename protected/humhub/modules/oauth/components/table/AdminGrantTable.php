@@ -46,9 +46,9 @@ class AdminGrantTable extends DataTable
     {
         return [
             new ColumnDefinition('user', ColumnDefinition::TYPE_MAIN, Yii::t('OauthModule.base', 'User'), sort: 'user', sortOrder: 100),
-            new ColumnDefinition('type', ColumnDefinition::TYPE_CHIP, Yii::t('OauthModule.base', 'Type'), priority: 2, sort: 'type', filter: 'type', sortOrder: 200),
+            new ColumnDefinition('type', ColumnDefinition::TYPE_BADGE, Yii::t('OauthModule.base', 'Type'), priority: 2, sort: 'type', filter: 'type', sortOrder: 200),
             new ColumnDefinition('name', ColumnDefinition::TYPE_TEXT, Yii::t('OauthModule.base', 'Name / client'), priority: 1, sortOrder: 300),
-            new ColumnDefinition('scopes', ColumnDefinition::TYPE_CHIP, Yii::t('OauthModule.base', 'Scopes'), priority: 3, sortOrder: 350, visible: false),
+            new ColumnDefinition('scopes', ColumnDefinition::TYPE_BADGE, Yii::t('OauthModule.base', 'Scopes'), priority: 3, sortOrder: 350, visible: false),
             new ColumnDefinition('lastUsed', ColumnDefinition::TYPE_DATE, Yii::t('OauthModule.base', 'Last used'), priority: 2, sort: 'lastUsed', sortOrder: 400),
             new ColumnDefinition('expires', ColumnDefinition::TYPE_DATE, Yii::t('OauthModule.base', 'Expires'), priority: 3, sort: 'expires', sortOrder: 500, visible: false),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('OauthModule.base', 'Created'), priority: 3, sort: 'createdAt', sortOrder: 600, visible: false),

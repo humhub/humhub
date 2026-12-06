@@ -17,12 +17,21 @@ use yii\bootstrap5\Widget;
  *
  * Usage example: `Badge::danger('New')->icon('user')->right()`.
  *
+ * A tone (`accent()`, `success()`, `info()`, `warning()`, `danger()`) is the pale badge `.badge-<tone>`, any other
+ * colour the neutral `.badge` (docs/ui/badges.md).
+ *
  * @since 1.18
  * @see https://getbootstrap.com/docs/5.3/components/badge/
  */
 class Badge extends Widget
 {
     use BootstrapVariationsTrait;
+
+    /**
+     * The colours that are badge tones (`.badge-<tone>`)
+     * @since 1.20
+     */
+    public const TONES = ['accent', 'success', 'info', 'warning', 'danger'];
 
     /**
      * @var string|null the label of the badge.
@@ -86,10 +95,21 @@ class Badge extends Widget
      */
     public static function instance(?string $text = null, ?string $color = null): static
     {
+        $toneClass = static::toneClass($color);
+
         return new static([
             'label' => $text,
-            'options' => $color ? ['class' => ['text-bg-' . $color]] : [],
+            'options' => $toneClass ? ['class' => [$toneClass]] : [],
         ]);
+    }
+
+    /**
+     * @return string|null the class of the colour's tone, `null` for the neutral badge
+     * @since 1.20
+     */
+    public static function toneClass(?string $color): ?string
+    {
+        return in_array($color, self::TONES, true) ? 'badge-' . $color : null;
     }
 
     public function sortOrder($sortOrder): static
