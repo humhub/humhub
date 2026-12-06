@@ -8,13 +8,17 @@
 
 namespace tests\codeception\unit\modules\content\widgets;
 
+use humhub\modules\content\helpers\ContentContainerHelper;
 use humhub\modules\content\tests\codeception\unit\widgets\WallEntryIconsTestIcon;
 use humhub\modules\content\widgets\HiddenIcon;
 use humhub\modules\content\widgets\LockCommentsIcon;
+use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
 use humhub\modules\content\widgets\UpdatedIcon;
 use humhub\modules\content\widgets\VisibilityIcon;
 use humhub\modules\content\widgets\WallEntryIcons;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
+use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\base\Event;
@@ -24,15 +28,32 @@ use yii\base\Event;
  */
 class WallEntryIconsTest extends HumHubDbTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The current container is static and outlives a test; with it, the header line leaves out its own container
+        ContentContainerHelper::setCurrent(null);
+    }
+
     protected function tearDown(): void
     {
         Event::off(WallEntryIcons::class, WallEntryIcons::EVENT_INIT);
         parent::tearDown();
     }
 
-    private function renderEntry(Post $post): string
+    private function renderEntry(Post $post, ?WallStreamEntryOptions $renderOptions = null): string
     {
-        return Yii::createObject(['class' => $post->wallEntryClass, 'model' => $post])->run();
+        return Yii::createObject(['class' => $post->wallEntryClass, 'model' => $post, 'renderOptions' => $renderOptions])->run();
+    }
+
+    /**
+     * The content of the header line (`.wall-entry-meta`) of a rendered entry.
+     */
+    private function metaLine(string $html): string
+    {
+        $this->assertSame(1, preg_match('#<div class="h5 wall-entry-meta">(.*?)</div>\s*</div>#s', $html, $matches));
+
+        return trim($matches[1]);
     }
 
     /**
@@ -113,6 +134,74 @@ class WallEntryIconsTest extends HumHubDbTestCase
 
         $this->assertStringNotContainsString(trim((string) HiddenIcon::getByModel($post)), $html);
         $this->assertStringContainsString(trim((string) LockCommentsIcon::getByModel($post)), $html);
+    }
+
+    public function testWithoutAnyIconTheHeaderLineEndsWithoutASeparator()
+    {
+        $this->becomeUser('Admin');
+        $post = Post::findOne(['id' => 1]);
+        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) {
+            $event->sender->removeWidget(VisibilityIcon::class);
+        });
+
+        $this->assertSame('', WallEntryIcons::widget(['object' => $post]));
+
+        $html = $this->renderEntry($post);
+
+        $this->assertStringNotContainsString('wall-entry-icons', $html);
+        // Nothing follows the link of the date in the header line: no separator without an item after it
+        $this->assertMatchesRegularExpression('#</time>\s*</a>\s*</div>#', $html);
+    }
+
+    public function testSeparatorsOfTheHeaderLineAreHiddenFromAssistiveTechnology()
+    {
+        $this->becomeUser('Admin');
+
+        $html = $this->renderEntry(Post::findOne(['id' => 1]));
+
+        $this->assertMatchesRegularExpression(
+            '#</a>\s*<span aria-hidden="true">&middot;</span>\s*<div class="wall-entry-icons">#',
+            $html,
+        );
+        $this->assertSame(substr_count($html, '&middot;'), substr_count($html, '<span aria-hidden="true">&middot;</span>'));
+    }
+
+    public function testHeaderLineOfAnEntryOnAnotherUsersProfileStartsWithTheDate()
+    {
+        $this->becomeUser('Admin');
+        $post = Post::findOne(['id' => 1]);
+        $profile = User::findOne(['id' => 2]);
+        $this->assertFalse($profile->is($post->content->createdBy));
+        $post->content->setContainer($profile);
+
+        $renderOptions = new WallStreamEntryOptions();
+        // The profile is to be named, but not in the title, and the header line names no author: nothing before the date
+        $this->assertTrue($renderOptions->isShowContainerInformationInSubTitle($post));
+        $this->assertFalse($renderOptions->isShowAuthorInformationInSubHeadLine($post));
+
+        $line = $this->metaLine($this->renderEntry($post, $renderOptions));
+
+        $this->assertStringStartsWith('<a href=', $line);
+        $this->assertStringNotContainsString('wall-entry-container-link', $line);
+        $this->assertSame(1, substr_count($line, '&middot;'));
+    }
+
+    public function testHeaderLineWithAuthorDateAndIconsHasTwoSeparators()
+    {
+        $this->becomeUser('Admin');
+        $post = Post::findOne(['id' => 1]);
+        $post->content->setContainer(Space::findOne(['id' => 1]));
+
+        $line = $this->metaLine($this->renderEntry($post, (new WallStreamEntryOptions())->enableSubHeadlineAuthor()));
+
+        $separator = '\s*<span aria-hidden="true">&middot;</span>\s*';
+        $this->assertMatchesRegularExpression(
+            '#^<a class="wall-entry-container-link link-accent"[^>]*>[^<]+</a>\s*<i [^>]*></i>\s*<a class="wall-entry-container-link link-accent"[^>]*>[^<]+</a>'
+            . $separator . '<a href="[^"]+"><time.*</time>\s*</a>'
+            . $separator . '<div class="wall-entry-icons">.+$#s',
+            $line,
+        );
+        $this->assertSame(2, substr_count($line, '&middot;'));
     }
 
     public function testModuleIconRendersAmongTheIconsOfTheHeaderLine()

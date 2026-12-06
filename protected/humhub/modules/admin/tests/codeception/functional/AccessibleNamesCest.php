@@ -47,4 +47,31 @@ class AccessibleNamesCest
             $I->see($label, 'label.visually-hidden[for="' . $attribute . '"]');
         }
     }
+
+    /**
+     * The upload and remove buttons of an image setting are always shown (no hover-only controls in a form) and
+     * say which image they act on (WCAG 2.1.1, 4.1.2)
+     */
+    public function testImageSettingButtonsAreShownAndNamed(FunctionalTester $I)
+    {
+        $I->amAdmin();
+        $I->amOnRoute('/admin/appearance/images');
+
+        $images = [
+            'logo' => 'logo',
+            'icon' => 'icon',
+            'loginBg' => 'login background',
+            'mailHeader' => 'email header image',
+        ];
+        foreach ($images as $key => $name) {
+            $box = '#' . $key . '-upload.image-upload-container.image-upload-static .image-upload-buttons ';
+            $I->seeElement($box . 'button#admin-' . $key . '-upload-button[aria-label="Upload ' . $name . '"]');
+            $I->seeElement($box . 'button#admin-delete-' . $key . '-image[aria-label="Remove ' . $name . '"]');
+        }
+        $I->dontSeeElement('.image-upload-buttons .btn:not([aria-label])');
+
+        $I->amOnRoute('/admin/appearance/dark-mode');
+        $I->seeElement('.image-upload-static button#admin-logoDark-upload-button[aria-label="Upload dark logo"]');
+        $I->seeElement('.image-upload-static button#admin-delete-logoDark-image[aria-label="Remove dark logo"]');
+    }
 }

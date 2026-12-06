@@ -219,7 +219,33 @@ class ActiveField extends \yii\bootstrap5\ActiveField
             };
         }
 
-        return parent::radioList($items, $options);
+        return parent::radioList($items, $this->labelGroup($options));
+    }
+
+    /**
+     * The container is a `role="group"` named by the label of the field, without `aria-required`
+     * @inheritdoc
+     */
+    public function checkboxList($items, $options = []): self
+    {
+        $options['role'] ??= 'group';
+        $options['aria-required'] ??= false; // not allowed on role="group"
+
+        return parent::checkboxList($items, $this->labelGroup($options));
+    }
+
+    /**
+     * A `<label>` cannot point to the container of a list, so the container points to the label (WCAG 1.3.1, ARIA17)
+     */
+    private function labelGroup(array $options): array
+    {
+        // A label disabled or rendered before the list has no id to point to
+        if (!isset($options['aria-label']) && $this->enableLabel && !isset($this->parts['{label}'])) {
+            $this->labelOptions['id'] ??= ($options['id'] ?? $this->getInputId()) . '-label';
+            $options['aria-labelledby'] ??= $this->labelOptions['id'];
+        }
+
+        return $options;
     }
 
     /**

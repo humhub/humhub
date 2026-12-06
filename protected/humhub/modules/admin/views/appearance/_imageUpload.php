@@ -17,6 +17,8 @@ use yii\base\Model;
  * @var $changeAction string
  * @var $deleteAction string
  * @var $deleteImage string the image parameter of `/admin/appearance/delete-image`
+ * @var $uploadLabel string the name of the upload button, e.g. "Upload logo"
+ * @var $deleteLabel string the name of the remove button, e.g. "Remove logo"
  */
 ?>
 <div class="bg-light p-3 mt-2">
@@ -26,7 +28,7 @@ use yii\base\Model;
         'class' => 'd-none',
         'name' => $attribute . '[]',
     ]) ?>
-    <div class="image-upload-container" id="<?= $key ?>-upload" style="min-height:40px">
+    <div class="image-upload-container image-upload-static" id="<?= $key ?>-upload" style="min-height:40px">
         <?= Html::tag('img', '', [
             'src' => $url ?: null,
             'alt' => $model->getAttributeLabel($attribute),
@@ -39,7 +41,7 @@ use yii\base\Model;
             <?= Button::accent()
                 ->id('admin-' . $key . '-upload-button')
                 ->icon('cloud-upload')
-                ->options(['aria-label' => Yii::t('AdminModule.settings', 'Upload')])
+                ->tooltip($uploadLabel)
                 ->sm()
                 ->loader(false) ?>
 
@@ -47,7 +49,7 @@ use yii\base\Model;
                 ->id('admin-delete-' . $key . '-image')
                 ->icon('remove')
                 ->action($deleteAction, ['/admin/appearance/delete-image', 'image' => $deleteImage])
-                ->options(['aria-label' => Yii::t('AdminModule.settings', 'Remove')])
+                ->tooltip($deleteLabel)
                 ->cssClass($exists ? '' : 'd-none')
                 ->sm()
                 ->loader(false) ?>

@@ -183,6 +183,31 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->assertSame('space', Yii::$app->moduleManager->getModuleIdByClass(\humhub\modules\space\modules\manage\Module::class));
     }
 
+    /**
+     * A module entry of the configuration file has no class until the module is registered,
+     * e.g. in console commands that don't load third-party modules.
+     *
+     * @throws Exception
+     * @throws InvalidConfigException
+     */
+    public function testGetModuleWithOnlyConfigFileEntry()
+    {
+        [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/module1');
+
+        // Marked as enabled first, so that reset() also removes the entry from the application
+        $this->moduleManager->myEnabledModules()[] = $this->moduleId;
+        Yii::$app->setModule($this->moduleId, ['defaultRoute' => 'custom']);
+
+        static::assertNull($this->moduleManager->getModule($this->moduleId, false));
+
+        // The configuration file entry still applies once the module is registered
+        $this->moduleManager->register($basePath, $config);
+
+        $module = $this->moduleManager->getModule($this->moduleId);
+        static::assertInstanceOf(Module1::class, $module);
+        static::assertEquals('custom', $module->defaultRoute);
+    }
+
     public function testRegisterNonExistingModulePath()
     {
         $basePath = static::$testModuleRoot . '/nonExistingModule';

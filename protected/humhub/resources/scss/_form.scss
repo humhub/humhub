@@ -69,12 +69,6 @@ $form-choice-target-size: 1.5rem !default;
             background-color: $input-disabled-bg;
             opacity: 1;
         }
-
-        // Room for the icon of `.form-group-search`
-        &.form-search {
-            border-radius: $border-radius-pill;
-            padding-left: $input-padding-x + $input-font-size + $spacer * .5;
-        }
     }
 
     .form-control {
@@ -98,27 +92,6 @@ $form-choice-target-size: 1.5rem !default;
     // An editable field under the pointer: its border in the accent; focus adds the ring
     :is(.form-control, .form-select):hover:not(:disabled, [readonly], [aria-disabled=true], .is-invalid, .is-valid) {
         border-color: $input-hover-border-color;
-    }
-
-    .form-group-search {
-        position: relative;
-
-        // On the field's line of text, where the text would start
-        &:before {
-            font: #{$input-font-size}/#{$input-line-height} 'tabler-icons';
-            content: "\eb1c"; /* Tabler search */
-            color: var(--bs-secondary-bg);
-            position: absolute;
-            top: calc(#{$input-padding-y} + #{$input-border-width});
-            left: $input-padding-x;
-        }
-
-        .form-button-search {
-            position: absolute;
-            top: $spacer * .25;
-            right: $spacer * .25;
-            border-radius: $border-radius-pill;
-        }
     }
 
     select.form-control:not([multiple]) {
