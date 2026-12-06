@@ -271,10 +271,12 @@ RP-initiated logout (OpenID Connect RP-Initiated Logout 1.0) at `/oauth/logout`
 - `/oauth/logout` takes a POST without a CSRF token, as relying parties may post the request
   across sites. The session cookie is `SameSite=Lax` and does not come with it, so the POST
   continues as GET (`303` with the same parameters), which carries it.
-- Signing out ends the HumHub session only (`yii\web\User::logout()`). Unlike the logout
-  action of the user module there is no Single Logout at an identity provider HumHub signs in
-  with (SAML, an OIDC auth client): its redirect would not come back to the post-logout
-  redirect URI. The provider's session stays.
+- Signing out ends the HumHub session (`yii\web\User::logout()`). Unlike the logout action of
+  the user module there is no Single Logout redirect to an identity provider HumHub signs in
+  with (SAML, an OIDC auth client): that redirect would not come back to the post-logout
+  redirect URI. Core leaves the provider's session alone; a module listening to
+  `yii\web\User::EVENT_AFTER_LOGOUT` may still end it without a redirect, e.g. through the
+  provider's API.
 - The relying party's grant stays; the sign-out ends the session at HumHub, not the client's
   tokens.
 

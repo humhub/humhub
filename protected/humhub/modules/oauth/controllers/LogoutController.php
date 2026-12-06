@@ -116,7 +116,8 @@ class LogoutController extends Controller
     }
 
     /**
-     * Ends the HumHub session only: a session at an identity provider HumHub signs in with stays.
+     * Ends the HumHub session without a Single Logout redirect to an identity provider HumHub signs in with; a module
+     * listening to `yii\web\User::EVENT_AFTER_LOGOUT` may still end the provider's session.
      */
     private function signOut(?string $target): Response
     {
