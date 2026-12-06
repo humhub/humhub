@@ -32,7 +32,7 @@ class MentioningExtension extends RichTextLinkExtension
             if (!$contentContainer || !$contentContainer->getPolymorphicRelation()) {
                 // If no user or space was found we leave out the url in the non edit mode.
                 return $richtext->edit
-                    ? static::buildExtensionLink($match->getText(), $match->getText(), $match->getTitle())
+                    ? static::buildExtensionLink($match->getText(), $match->getExtensionId(), $match->getTitle())
                     : static::buildMentioningNotFound($match->getText(), $match->getExtensionId());
             }
 
