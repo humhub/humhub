@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8875: The post edit form suggested all users instead of the members of the Space when mentioning
 - Fix #8869: Dialogs rendered with `Modal::widget()` logged a JavaScript error (`Cannot read properties of undefined (reading 'backdrop')`)
 - Fix #8864: Admin Space settings: JavaScript error on load; a private default visibility did not lock the default join policy and content visibility
 - Fix #8874: Pressing Enter on a Space selected in the Space chooser search did not open it, and clicking the edge of a Space caused a JavaScript error
