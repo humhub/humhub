@@ -38,6 +38,12 @@ $data-table-pager-size: calc(#{$btn-line-height * $btn-font-size} + #{$btn-paddi
 $data-table-pager-gap: $spacer * .25 !default;
 $data-table-page-size-width: 5rem !default; // Three digits and the chevron
 
+// The island's element, whichever look is chosen: a custom element is inline by default, so a width given from
+// outside (below a page header: `.page-header ~ *`) would not apply and the card would span the whole column
+data-table {
+    display: block;
+}
+
 @if not $prev-data-table {
     .data-table > .card-body {
         display: flex;
