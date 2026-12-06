@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Chg #8866: Removed `humhub.modules.space.guid()`, which always returned `null`; use `content.container.guid()` with `space.isSpacePage()`
+- Enh #8861: Docs: a menu handed to `PageHeader`, `ContentCard` or `SidebarCard` as an object fires `EVENT_INIT` only
 - Fix #8868: No orphan separator in the header line of a stream entry
 - Fix #8860: Tests: the acceptance helper `createProfileField()` selects the field type by its id (the `ProfileCest` failure since #8854)
 - Fix #8865: Administration and My Settings no longer scroll sideways on a narrow screen when a menu entry shows the waiting dot
@@ -11,6 +12,7 @@ HumHub Changelog
 - Fix #8836: Chips and pills (data table, Marketplace, Space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
 - Enh #8854: Requests address records by `recordId` and profile field types by id instead of class names
 - Fix #8847: The edit form of a comment lists its attached files again and removes them
+- Fix #8859: Data table: the table below a page header is as wide as the header on a wide screen (`<data-table>` is a block)
 - Fix: The Attach button of the editor is pressed like the other buttons; in the comments it keeps its edge
 - Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
 - Enh #8850: Tests: a suite runs with exactly the modules it lists
