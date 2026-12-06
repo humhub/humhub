@@ -123,6 +123,9 @@ const ensureComponents = async (names, seen = /* @__PURE__ */ new Set()) => {
 };
 const legacy = (id) => window.humhub.require(id);
 const jQuery$1 = () => window.jQuery;
+const ready = () => window.humhub.initialized ? Promise.resolve() : new Promise((resolve) => {
+  jQuery$1()(document).one("humhub:ready", () => resolve());
+});
 const categoriesOf = (name, seen = /* @__PURE__ */ new Set()) => {
   if (!name || seen.has(name)) {
     return [];
@@ -248,6 +251,7 @@ const createIsland = (name, component, element) => {
   return app;
 };
 const prepare = async (name) => {
+  await ready();
   await ensureComponents([name]);
   await preloadCategories(categoriesOf(name));
   return componentOf(name);

@@ -1,6 +1,5 @@
 {
     "version": "b1b9affc3087",
-    "entry": "humhub.marketplace.vue.js",
     "components": [
         "MarketplaceBrowser"
     ]

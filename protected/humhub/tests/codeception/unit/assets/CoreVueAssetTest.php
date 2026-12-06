@@ -18,11 +18,10 @@ class CoreVueAssetTest extends HumHubDbTestCase
 {
     public function testArtifactIsOneFileAfterBuild()
     {
-        $path = Yii::getAlias('@humhub/resources/js/vue');
-        $files = array_map('basename', glob($path . '/*'));
+        $files = array_map('basename', glob(Yii::getAlias('@humhub/resources/js') . '/humhub.core.vue.*'));
         sort($files);
 
-        $this->assertSame(['humhub.core.vue.js', 'humhub.core.vue.js.map', 'manifest.json'], $files);
+        $this->assertSame(['humhub.core.vue.js', 'humhub.core.vue.js.map', 'humhub.core.vue.json'], $files);
     }
 
     /**
@@ -41,7 +40,7 @@ class CoreVueAssetTest extends HumHubDbTestCase
         $view->getAssetManager()->getBundle(CoreVueAsset::class)->registerAssetFiles($view);
 
         $scripts = implode("\n", array_merge(...array_values($view->jsFiles)));
-        $version = \humhub\components\VueRuntime::readManifest('@humhub/resources')['version'];
-        $this->assertMatchesRegularExpression('#<script type="module" src="[^"?]+/js/vue/humhub\.core\.vue\.js\?v=' . $version . '"#', $scripts);
+        $version = \humhub\components\VueRuntime::readManifest('@humhub/resources', CoreVueAsset::RUNTIME)['version'];
+        $this->assertMatchesRegularExpression('#<script type="module" src="[^"?]+/js/humhub\.core\.vue\.js\?v=' . $version . '"#', $scripts);
     }
 }

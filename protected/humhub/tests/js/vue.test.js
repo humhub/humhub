@@ -233,6 +233,32 @@ describe('humhub.vue', () => {
 
             preload.mockRestore();
         });
+
+        it('mounts once the legacy modules are initialised (humhub:ready), not before', async () => {
+            const preload = vi.spyOn(globalThis.humhubStubs.i18n, 'preload');
+            globalThis.humhub.initialized = false;
+
+            try {
+                vueModule.register('TestReadyOmega', {
+                    render: () => Vue.h('b', 'ready'),
+                    __hhMeta: { i18n: ['TestModule.ready'], uses: [] },
+                });
+                const el = createTag('test-ready-omega');
+
+                await new Promise((resolve) => { setTimeout(resolve, 0); });
+                expect(preload).not.toHaveBeenCalled();
+                expect(el.querySelector('b')).toBeNull();
+
+                globalThis.humhub.initialized = true;
+                globalThis.jQuery(document).trigger('humhub:ready', [false, globalThis.humhub]);
+
+                await vi.waitFor(() => expect(el.querySelector('b')).not.toBeNull());
+                expect(preload).toHaveBeenCalledWith(['TestModule.ready']);
+            } finally {
+                globalThis.humhub.initialized = true;
+                preload.mockRestore();
+            }
+        });
     });
 
     describe('registry', () => {

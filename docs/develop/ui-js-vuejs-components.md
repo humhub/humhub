@@ -13,16 +13,15 @@ Each panel is one composition of core components drawn as a UI sketch; a tag nam
 ```
 protected/humhub/modules/like/
 ├── assets/
-│   └── LikeVueAsset.php              # VueAssetBundle; its namespace names the module → js/vue/humhub.like.vue.js
+│   └── LikeVueAsset.php              # VueAssetBundle; its namespace names the module → js/humhub.like.vue.js
 ├── vue/                              # sources — plain source code like views/, never published
 │   ├── LikeButton.vue                # registered under its filename
 │   └── overrides/                    # optional: overrides of other modules' components, by filename
 └── resources/
-    └── js/
-        └── vue/                      # committed build artifacts
-            ├── humhub.like.vue.js    # the bundle, an ES module: the module's components and their registrations
-            ├── humhub.like.vue.js.map
-            └── manifest.json         # the components the module provides
+    └── js/                           # committed build artifacts, next to the module's other scripts
+        ├── humhub.like.vue.js        # the bundle, an ES module: the module's components and their registrations
+        ├── humhub.like.vue.js.map
+        └── humhub.like.vue.json      # its manifest: the components the module provides, the version of the build
 ```
 
 Every `.vue` file directly inside `vue/` is registered under its filename — `LikeButton.vue` becomes `register('LikeButton', LikeButton)`, no code required. The module's bundle loads the first time one of its components is used. The filename is therefore a component name in the same sense as a registered name below: PascalCase with a dashed tag form, enforced at build time (a violating filename fails the build with a message naming the offending file). Files inside subdirectories of `vue/` are internal building blocks — imported by the public, top-level components but never registered themselves. A `.vue` file in `vue/overrides/` [overrides](#component-registry) the component of its filename.
@@ -56,7 +55,7 @@ External modules use the identical layout relative to their module root.
 
 ## Core component set
 
-Core ships its own components at `protected/humhub/vue/`, built via `grunt build-vue --module core` together with the runtime into one file, `protected/humhub/resources/js/vue/humhub.core.vue.js` (`CoreVueAsset`) — infrastructure shared platform-wide, not tied to any single module, and registered on every page, wherever any other module's island might nest them (`CoreVueAsset` is a dependency of `CoreBundleAsset`).
+Core ships its own components at `protected/humhub/vue/`, built via `grunt build-vue --module core` together with the runtime into one file, `protected/humhub/resources/js/humhub.core.vue.js` (`CoreVueAsset`) — infrastructure shared platform-wide, not tied to any single module, and registered on every page, wherever any other module's island might nest them (`CoreVueAsset` is a dependency of `CoreBundleAsset`).
 
 - **`RichTextOutput`** — renders a rich text message (the processed markdown `RichText::outputMarkdown()` returns) inside an island: loads the message's oembed previews, then boots the richtext display widget on the `RichText::output()` envelope via `v-additions`. See [Legacy interop: RichTextOutput](ui-js-vuejs-interop.md#richtextoutput) for the envelope, the oembed and the XSS-safety contract.
 - **`DropdownMenu`** — a generic dropdown-toggle menu, the Vue analog of the `nav nav-pills preferences` / `.dropdown-toggle` + `.dropdown-menu` markup pattern PHP widgets render throughout the app (e.g. `humhub\widgets\PanelMenu`, `content\widgets\WallEntryControls`). Any island's template can reach for `<DropdownMenu>` instead of hand-rolling this structure again; its default slot holds free-form menu items, and an optional `menuId`/`entries` mode renders a data-driven, `registerMenuEntry()`/`removeMenuEntry()`-extensible item list after the slot — see [Extending islands: menu entries](ui-js-vuejs-extensions.md#menu-entries). Toggling, closing (click-away/Escape) and keyboard navigation are handled entirely by Bootstrap's own dropdown JS via `data-bs-toggle="dropdown"` — nothing here is Vue-owned, so Vue-rendered markup behaves identically to server-rendered markup. A public `open(event)` method lets the host raise the menu from somewhere other than its own toggle; handed a mouse event it opens **at the pointer**, which is what gives a list of Vue-rendered rows the right-click context menus the platform's legacy `$.fn.contextMenu` gave server-rendered ones.
@@ -139,14 +138,14 @@ Core's own component set above is one instance of a more general pattern: **any*
 All Vue code is native ES modules. The page's import map (`humhub\components\VueRuntime::renderImportMap()`, written first into `<head>` by `View::renderHeadHtml()` on every full page) resolves the two bare imports every artifact keeps:
 
 - **`vue`** — Vue 3, the runtime-only ES module build (`vue.runtime.esm-browser.js` in debug mode, with warnings and Vue Devtools support, `.prod.js` otherwise), from `npm-asset/vue`. `VueAsset` publishes it and registers no script.
-- **`@humhub/vue`** — the runtime from `protected/humhub/vue/runtime/` (see [The @humhub/vue API](#the-humhubvue-api)) with the core component set, one file: `protected/humhub/resources/js/vue/humhub.core.vue.js`. `CoreVueAsset` loads it on every page: it is a dependency of `CoreBundleAsset`. The runtime is also the legacy module `humhub.modules.vue` (see [Legacy interop](ui-js-vuejs-interop.md#reaching-vue-from-legacy-code)).
-- **Module components** — each module ships one bundle (`resources/js/vue/humhub.<module>.vue.js`), which holds and registers its components. A `humhub\components\assets\VueAssetBundle` subclass that declares nothing loads it; it is registered where the module's registrations are needed up front — its slot entries, menu entries, filter types or picker sources (see [Loading the bundle](ui-js-vuejs-extensions.md#loading-the-bundle-vueextensions)), or by a [VueWidget](#using-components-from-php).
-- **Bundles of other modules load by themselves.** The JS config `vue` (`VueRuntime::getJsConfig()`, read from the `manifest.json` the build writes) names the module of every component of the enabled modules and the URL of its bundle. Before an island mounts, the runtime loads the bundles of the components it uses by name, so that it renders at once; an element of a component whose module is not loaded yet loads it too. A module's asset bundle lists no other module's bundle for the components it nests.
-- **One module per URL.** A bundle carries the version of its build (`?v=`, the `version` of `manifest.json`) instead of a timestamp. The import map, the runtime's loader, a preload and the script tag name a file alike, so it is evaluated once, and a new build gets new URLs. An ES module repeated in a pjax or ajax response is not run again.
+- **`@humhub/vue`** — the runtime from `protected/humhub/vue/runtime/` (see [The @humhub/vue API](#the-humhubvue-api)) with the core component set, one file: `protected/humhub/resources/js/humhub.core.vue.js`. `CoreVueAsset` loads it on every page: it is a dependency of `CoreBundleAsset`. The runtime is also the legacy module `humhub.modules.vue` (see [Legacy interop](ui-js-vuejs-interop.md#reaching-vue-from-legacy-code)).
+- **Module components** — each module ships one bundle (`resources/js/humhub.<module>.vue.js`), which holds and registers its components. A `humhub\components\assets\VueAssetBundle` subclass that declares nothing loads it; it is registered where the module's registrations are needed up front — its slot entries, menu entries, filter types or picker sources (see [Loading the bundle](ui-js-vuejs-extensions.md#loading-the-bundle-vueextensions)), or by a [VueWidget](#using-components-from-php).
+- **Bundles of other modules load by themselves.** The JS config `vue` (`VueRuntime::getJsConfig()`, read from the manifests the build writes next to the bundles, `humhub.<module>.vue.json`) names the module of every component of the enabled modules and the URL of its bundle. Before an island mounts, the runtime loads the bundles of the components it uses by name, so that it renders at once; an element of a component whose module is not loaded yet loads it too. A module's asset bundle lists no other module's bundle for the components it nests.
+- **One module per URL.** A bundle carries the version of its build (`?v=`, the `version` of its manifest) instead of a timestamp. The import map, the runtime's loader, a preload and the script tag name a file alike, so it is evaluated once, and a new build gets new URLs. An ES module repeated in a pjax or ajax response is not run again.
 - **Not part of the compressed bundles.** `grunt build-assets` concatenates classic scripts; ES modules with imports cannot be concatenated, so `VueAsset` and `CoreVueAsset` are no part of `AppAsset::STATIC_DEPENDS`/`CoreBundleAsset::STATIC_DEPENDS`.
 - **Asset hosts.** Module scripts are fetched in CORS mode: an asset host other than the page's origin (a CDN mount) must send `Access-Control-Allow-Origin`.
 
-Module scripts run once the page is parsed, in document order with the deferred scripts, and before `humhub:ready`.
+Module scripts run once the page is parsed, in document order with the deferred scripts, and before `humhub:ready`. Islands mount from `humhub:ready` on, when the legacy modules they use are initialised.
 
 ## Component registry
 
@@ -172,7 +171,7 @@ Modules normally never write this code themselves — the filename convention (s
 
 Every registered component — and every component of an enabled module whose bundle is not loaded yet — defines its custom element. The browser drives the lifecycle from there:
 
-- An element **mounts** when it is in the document and its component is known: in the page's HTML, in the content of a pjax navigation, a modal or a stream entry, created by legacy code — and when its component registers later, the elements already there mount at once. Nothing has to call `ui.additions` for it, and "HTML first, script afterwards" is uncritical.
+- An element **mounts** when it is in the document and its component is known, once the page is initialised (`humhub:ready`): in the page's HTML, in the content of a pjax navigation, a modal or a stream entry, created by legacy code — and when its component registers later, the elements already there mount at once. Nothing has to call `ui.additions` for it, and "HTML first, script afterwards" is uncritical.
 - An element **unmounts** once it has left the document: the pjax navigation swapping `#layout-content`'s content, a closed modal, a deleted stream entry. The check runs after the task, so an element moved within the document keeps its island. The runtime does **not** hook the module-lifecycle `unload()`: that fires when a navigation *starts*, before the swap a cancelled unsaved-changes confirm may prevent entirely.
 - `mountElement(element)` is for legacy code that needs the app: it returns the promise of the (single) mount, `null` when the element's component cannot be mounted.
 

@@ -1,6 +1,5 @@
 {
     "version": "1aad109aa544",
-    "entry": "humhub.file.vue.js",
     "components": [
         "AttachedFiles",
         "FileVersions",

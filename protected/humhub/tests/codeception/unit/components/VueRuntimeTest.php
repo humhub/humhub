@@ -29,8 +29,8 @@ class VueRuntimeTest extends HumHubDbTestCase
         $this->assertStringStartsWith('<script type="importmap"', $html);
         $map = Json::decode(strip_tags($html));
         $this->assertMatchesRegularExpression('#/vue\.runtime\.esm-browser\.prod\.js\?v=3\.\d+\.\d+$#', $map['imports']['vue']);
-        $version = VueRuntime::readManifest('@humhub/resources')['version'];
-        $this->assertStringEndsWith('/js/vue/humhub.core.vue.js?v=' . $version, $map['imports']['@humhub/vue']);
+        $version = VueRuntime::readManifest('@humhub/resources', 'js/humhub.core.vue.js')['version'];
+        $this->assertStringEndsWith('/js/humhub.core.vue.js?v=' . $version, $map['imports']['@humhub/vue']);
     }
 
     /**
@@ -43,7 +43,7 @@ class VueRuntimeTest extends HumHubDbTestCase
 
         $this->assertSame('like', $config['components']['LikeButton']);
         $this->assertSame('user', $config['components']['UserImage']);
-        $this->assertStringEndsWith('/js/vue/humhub.like.vue.js?v=' . VueRuntime::readManifest('@like/resources')['version'], $config['modules']['like']);
+        $this->assertStringEndsWith('/js/humhub.like.vue.js?v=' . VueRuntime::readManifest('@like/resources', 'js/humhub.like.vue.js')['version'], $config['modules']['like']);
         // The core components are in the runtime, nothing to load
         $this->assertArrayNotHasKey('DataTable', $config['components']);
     }

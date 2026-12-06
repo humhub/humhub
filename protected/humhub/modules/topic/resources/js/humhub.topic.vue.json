@@ -1,6 +1,5 @@
 {
     "version": "65e3ab3a63ce",
-    "entry": "humhub.topic.vue.js",
     "components": [
         "TopicFilterControl"
     ]

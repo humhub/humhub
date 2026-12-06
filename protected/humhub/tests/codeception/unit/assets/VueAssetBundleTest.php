@@ -31,7 +31,7 @@ class VueAssetBundleTest extends HumHubDbTestCase
         $bundle = new CommentVueAsset();
 
         $this->assertSame(Yii::getAlias('@comment/resources'), $bundle->sourcePath);
-        $this->assertSame(['js/vue/humhub.comment.vue.js'], $bundle->js);
+        $this->assertSame(['js/humhub.comment.vue.js'], $bundle->js);
         $this->assertSame('module', $bundle->jsOptions['type']);
     }
 
@@ -56,8 +56,8 @@ class VueAssetBundleTest extends HumHubDbTestCase
         $view->getAssetManager()->getBundle(LikeVueAsset::class)->registerAssetFiles($view);
 
         $scripts = implode("\n", array_merge(...array_values($view->jsFiles)));
-        $version = \humhub\components\VueRuntime::readManifest('@like/resources')['version'];
-        $this->assertMatchesRegularExpression('#<script type="module" src="[^"?]+/js/vue/humhub\.like\.vue\.js\?v=' . $version . '"#', $scripts);
+        $version = \humhub\components\VueRuntime::readManifest('@like/resources', 'js/humhub.like.vue.js')['version'];
+        $this->assertMatchesRegularExpression('#<script type="module" src="[^"?]+/js/humhub\.like\.vue\.js\?v=' . $version . '"#', $scripts);
     }
 
     /**
@@ -82,14 +82,12 @@ class VueAssetBundleTest extends HumHubDbTestCase
             $bundle = new $class();
             $this->assertInstanceOf(VueAssetBundle::class, $bundle, $class);
             $this->assertSame(Yii::getAlias('@' . $moduleId . '/resources'), $bundle->sourcePath, $class);
-            $this->assertSame(['js/vue/humhub.' . $moduleId . '.vue.js'], $bundle->js, $class);
+            $this->assertSame(['js/humhub.' . $moduleId . '.vue.js'], $bundle->js, $class);
 
-            $artifact = $bundle->sourcePath . '/' . $bundle->js[0];
-            $this->assertFileExists($artifact, $class);
-            $this->assertFileExists($artifact . '.map', $class);
-            $this->assertFileExists($bundle->sourcePath . '/js/vue/manifest.json', $class);
-            // One file per module
-            $this->assertDirectoryDoesNotExist($bundle->sourcePath . '/js/vue/chunks', $class);
+            $artifact = $bundle->sourcePath . '/js/humhub.' . $moduleId . '.vue';
+            $this->assertFileExists($artifact . '.js', $class);
+            $this->assertFileExists($artifact . '.js.map', $class);
+            $this->assertFileExists($artifact . '.json', $class);
         }
     }
 }

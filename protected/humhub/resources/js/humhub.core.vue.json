@@ -1,6 +1,5 @@
 {
-    "version": "3647c3b69ae6",
-    "entry": "humhub.core.vue.js",
+    "version": "647450ab7c48",
     "components": [
         "CheckboxField",
         "ColorField",

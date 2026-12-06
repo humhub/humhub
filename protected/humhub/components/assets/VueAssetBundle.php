@@ -14,7 +14,7 @@ use yii\base\InvalidConfigException;
 use yii\web\View;
 
 /**
- * The Vue bundle of a module (`resources/js/vue/humhub.<id>.vue.js`), an ES module.
+ * The Vue bundle of a module (`resources/js/humhub.<id>.vue.js`), an ES module.
  *
  * A subclass in the module's namespace declares nothing: register it where the module's registrations are needed up
  * front, e.g. its slot entries (see [[\humhub\components\VueExtensions]]). Its components load on first use without
@@ -57,7 +57,7 @@ abstract class VueAssetBundle extends AssetBundle
             $this->sourcePath ??= '@' . $moduleId . '/resources';
 
             if ($this->js === []) {
-                $this->js = ['js/vue/humhub.' . $moduleId . '.vue.js'];
+                $this->js = [VueRuntime::bundleFile($moduleId)];
             }
         }
 

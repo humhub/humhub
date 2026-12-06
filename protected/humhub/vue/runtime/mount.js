@@ -2,8 +2,8 @@
  * Islands: a registered component mounted as a Vue app of its own on its custom element (`<like-button>`).
  *
  * The browser drives the lifecycle: an element mounts once it is in the document and its component is known — on
- * the first page, after a pjax navigation, in a modal, or when its component registers later — and unmounts once it
- * has left the document.
+ * the first page (from `humhub:ready` on), after a pjax navigation, in a modal, or when its component registers
+ * later — and unmounts once it has left the document.
  *
  * See docs/develop/ui-js-vuejs-components.md#mounting-and-lifecycle
  */
@@ -11,7 +11,7 @@ import { createApp } from 'vue';
 import { componentOf, onRegistered, registeredNames, toTagName } from './components.js';
 import { ensureComponents, nameOfUse } from './loader.js';
 import { categoriesOf, preloadCategories } from './translations.js';
-import { jQuery, legacy } from './legacy.js';
+import { jQuery, legacy, ready } from './legacy.js';
 import { log } from './log.js';
 
 // element -> its app, or the reservation token of a mount in progress
@@ -121,8 +121,10 @@ const createIsland = (name, component, element) => {
 };
 
 // The bundles of the modules whose components it uses, and its translations: loaded before the island renders, as a
-// component it imports would be, so that a parent's mounted() finds its children
+// component it imports would be, so that a parent's mounted() finds its children. An island uses the legacy modules
+// (translations, additions, modals), so it waits until they are initialised.
 const prepare = async (name) => {
+    await ready();
     await ensureComponents([name]);
     await preloadCategories(categoriesOf(name));
 

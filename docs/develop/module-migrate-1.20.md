@@ -3,9 +3,9 @@
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
 - **The Vue islands run on native ES modules** ([Vue.js Integration](ui-js-vuejs.md)). A module with Vue sources
-  rebuilds its bundle (`grunt build-vue --module=<path>`) and commits `resources/js/vue/` instead of
-  `resources/js/humhub.<id>.vue.js`:
-  - The build writes one ES module per module, `humhub.<id>.vue.js`, and `manifest.json`. `vue` and
+  rebuilds its bundle (`grunt build-vue --module=<path>`) and commits it with its new manifest:
+  - The build writes one ES module per module, `resources/js/humhub.<id>.vue.js` as before, with its sourcemap
+    and the manifest `humhub.<id>.vue.json` (the components and the version of the build). `vue` and
     `@humhub/vue` are resolved by the import map of the page; a host serving the assets from another origin has to
     send CORS headers. The Vue files are no part of the compressed bundles (`humhub-app.js`, `humhub-bundle.js`).
     Import maps need Safari/iOS 16.4, Chrome 89 and Firefox 108.

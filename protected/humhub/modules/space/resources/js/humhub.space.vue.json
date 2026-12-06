@@ -1,6 +1,5 @@
 {
     "version": "f2d55fb6a109",
-    "entry": "humhub.space.vue.js",
     "components": [
         "FollowButton",
         "MembershipButton",

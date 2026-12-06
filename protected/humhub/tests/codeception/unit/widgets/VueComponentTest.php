@@ -92,7 +92,7 @@ class VueComponentTest extends HumHubDbTestCase
     {
         VueComponent::widget(['name' => 'LikeButton']);
 
-        $this->assertMatchesRegularExpression('#href="[^"]+/js/vue/humhub\.like\.vue\.js\?v=\w+" rel="modulepreload"#', implode("\n", Yii::$app->view->linkTags));
+        $this->assertMatchesRegularExpression('#href="[^"]+/js/humhub\.like\.vue\.js\?v=\w+" rel="modulepreload"#', implode("\n", Yii::$app->view->linkTags));
     }
 
     public function testSingleWordNameThrows()

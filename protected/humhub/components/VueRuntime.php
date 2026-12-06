@@ -18,7 +18,7 @@ use yii\helpers\Json;
 /**
  * Where the Vue runtime and the Vue bundles are: the import map of a page, and the JS config with which the runtime
  * loads the bundle of a module when one of its components is used first. Read from the manifests the build writes
- * (`resources/js/vue/manifest.json`).
+ * next to the bundles (`resources/js/humhub.<id>.vue.json`).
  *
  * @see docs/develop/ui-js-vuejs-components.md#loading-and-bundling
  * @since 1.20
@@ -79,13 +79,14 @@ class VueRuntime
             foreach ($moduleIds as $moduleId) {
                 // Published as its VueAssetBundle publishes it: the same URL
                 $sourcePath = '@' . $moduleId . '/resources';
-                $manifest = self::readManifest($sourcePath);
+                $file = self::bundleFile($moduleId);
+                $manifest = self::readManifest($sourcePath, $file);
                 if ($manifest === null) {
                     continue;
                 }
 
                 $baseUrl = Yii::$app->assetManager->publish($sourcePath)[1];
-                $bundles['modules'][$moduleId] = $baseUrl . '/js/vue/' . $manifest['entry'] . '?v=' . $manifest['version'];
+                $bundles['modules'][$moduleId] = $baseUrl . '/' . $file . '?v=' . $manifest['version'];
                 foreach ($manifest['components'] as $name) {
                     $bundles['components'][$name] ??= $moduleId;
                 }
@@ -96,27 +97,36 @@ class VueRuntime
     }
 
     /**
-     * The URL of a Vue bundle (`js/vue/humhub.<id>.vue.js`) with the version of its build: an ES module is one module
-     * per URL, so the script tag, the import map and the runtime's loader name it alike.
+     * The Vue bundle of a module, relative to its resources directory.
+     */
+    public static function bundleFile(string $moduleId): string
+    {
+        return 'js/humhub.' . $moduleId . '.vue.js';
+    }
+
+    /**
+     * The URL of a Vue bundle (`js/humhub.<id>.vue.js`) with the version of its build: an ES module is one module per
+     * URL, so the script tag, the import map and the runtime's loader name it alike.
      */
     public static function entryUrl(AssetBundle $bundle, string $file): string
     {
-        $manifest = self::readManifest($bundle->sourcePath);
+        $manifest = self::readManifest($bundle->sourcePath, $file);
 
         return $bundle->baseUrl . '/' . $file . ($manifest !== null ? '?v=' . $manifest['version'] : '');
     }
 
     /**
-     * The manifest the build wrote into a resources directory, or `null`.
+     * The manifest the build wrote next to a bundle (`js/humhub.<id>.vue.json` for `js/humhub.<id>.vue.js`), or
+     * `null`.
      */
-    public static function readManifest(string $sourcePath): ?array
+    public static function readManifest(string $sourcePath, string $file): ?array
     {
-        $file = Yii::getAlias($sourcePath . '/js/vue/manifest.json', false);
+        $path = Yii::getAlias($sourcePath . '/' . preg_replace('/\.js$/', '.json', $file), false);
 
-        return Yii::$app->runtimeCache->getOrSet([self::class, $file], function () use ($file) {
-            $manifest = ($file !== false && is_file($file)) ? Json::decode(file_get_contents($file)) : null;
+        return Yii::$app->runtimeCache->getOrSet([self::class, $path], function () use ($path) {
+            $manifest = ($path !== false && is_file($path)) ? Json::decode(file_get_contents($path)) : null;
 
-            return isset($manifest['version'], $manifest['entry'], $manifest['components']) ? $manifest : null;
+            return isset($manifest['version'], $manifest['components']) ? $manifest : null;
         });
     }
 }

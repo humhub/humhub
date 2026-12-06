@@ -1,6 +1,5 @@
 {
     "version": "6061d07ce660",
-    "entry": "humhub.like.vue.js",
     "components": [
         "LikeButton"
     ]

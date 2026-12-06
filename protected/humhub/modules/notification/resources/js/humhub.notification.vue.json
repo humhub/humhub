@@ -1,6 +1,5 @@
 {
     "version": "be0bb14a3a4a",
-    "entry": "humhub.notification.vue.js",
     "components": [
         "NotificationMenu",
         "NotificationOverview",

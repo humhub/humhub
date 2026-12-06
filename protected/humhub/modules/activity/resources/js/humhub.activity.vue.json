@@ -1,6 +1,5 @@
 {
     "version": "f7229858c849",
-    "entry": "humhub.activity.vue.js",
     "components": [
         "ActivityBox",
         "ContentActivity"

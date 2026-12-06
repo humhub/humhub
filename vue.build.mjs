@@ -1,7 +1,7 @@
 /**
  * Zero-config Vue build for HumHub modules: compiles a module's `vue/` sources into one committed ES module,
- * `<module>/resources/js/vue/humhub.<id>.vue.js`, with its sourcemap and `manifest.json` (the components and the
- * version of the build, `?v=` of the bundle's URL). `vue` and `@humhub/vue` stay bare imports, resolved by the import
+ * `<module>/resources/js/humhub.<id>.vue.js`, with its sourcemap and its manifest `humhub.<id>.vue.json` (the
+ * components and the version of the build, `?v=` of the bundle's URL). `vue` and `@humhub/vue` stay bare imports, resolved by the import
  * map of the page. One file per module: the runtime loads it when one of its components is used first.
  *
  * - Every `.vue` file directly in `vue/` registers under its filename (`register('LikeButton', LikeButton)`). The name
@@ -15,7 +15,7 @@
  * protected/humhub/vue/runtime/components.js `metaOf()`): the translation categories of `i18n.t()` calls and the
  * components its templates use by name, in the component and in the files it imports.
  *
- * `--module core` builds the core into protected/humhub/resources/js/vue/humhub.core.vue.js: the runtime from
+ * `--module core` builds the core into protected/humhub/resources/js/humhub.core.vue.js: the runtime from
  * protected/humhub/vue/runtime/ and the core component set, what `@humhub/vue` points to. `--module all` builds the
  * core and every core module with Vue sources (CI checks the committed artifacts with it, see
  * .github/workflows/js-test.yml).
@@ -28,7 +28,7 @@
 import { build } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import MagicString from 'magic-string';
-import { existsSync, readFileSync, readdirSync, rmSync, utimesSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, utimesSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,7 +95,7 @@ function discoverBuildTargets() {
  */
 function touchResourcesDirs(modulePath) {
     const now = new Date();
-    for (const dir of ['resources', 'resources/js', 'resources/js/vue']) {
+    for (const dir of ['resources', 'resources/js']) {
         try {
             utimesSync(resolve(modulePath, dir), now, now);
         } catch {
@@ -233,7 +233,7 @@ async function buildModule(target) {
     const coreModulePath = resolve(coreDir, 'modules', target);
     const modulePath = isCore ? coreDir : (existsSync(coreModulePath) ? coreModulePath : resolve(target));
     const moduleId = isCore ? 'core' : modulePath.split(/[\\/]/).filter(Boolean).pop();
-    const outDir = resolve(modulePath, 'resources/js/vue');
+    const outDir = resolve(modulePath, 'resources/js');
     const entryName = `humhub.${moduleId}.vue`;
     const { code, components } = entryOf(modulePath, isCore);
 
@@ -261,10 +261,9 @@ async function buildModule(target) {
                     const manifest = {
                         // The version of the build, appended to the URL of the bundle (`?v=`)
                         version: createHash('sha256').update(chunks[0].code).digest('hex').slice(0, 12),
-                        entry: chunks[0].fileName,
                         components,
                     };
-                    this.emitFile({ type: 'asset', fileName: 'manifest.json', source: JSON.stringify(manifest, null, 4) + '\n' });
+                    this.emitFile({ type: 'asset', fileName: `${entryName}.json`, source: JSON.stringify(manifest, null, 4) + '\n' });
                 },
             },
         ],
@@ -275,9 +274,12 @@ async function buildModule(target) {
         define: {
             'process.env.NODE_ENV': JSON.stringify('production'),
         },
+        // A module's `public/` is no asset of the build
+        publicDir: false,
         build: {
             outDir,
-            emptyOutDir: true,
+            // Shared with the module's other scripts: the build overwrites its own three files only
+            emptyOutDir: false,
             sourcemap: true,
             // What import maps need anyway (Safari 16.4, Chrome 89, Firefox 108): no helpers for class fields
             target: 'es2022',
@@ -303,10 +305,6 @@ async function buildModule(target) {
             },
         },
     });
-
-    // The artifacts before the ES modules
-    rmSync(resolve(modulePath, `resources/js/humhub.${moduleId}.vue.js`), { force: true });
-    rmSync(resolve(modulePath, `resources/js/humhub.${moduleId}.vue.js.map`), { force: true });
 
     if (args.includes('--watch')) {
         result.on('event', (event) => {

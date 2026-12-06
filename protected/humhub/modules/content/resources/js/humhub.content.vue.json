@@ -1,6 +1,5 @@
 {
     "version": "61f2c73cd6e3",
-    "entry": "humhub.content.vue.js",
     "components": [
         "ContentControls"
     ]

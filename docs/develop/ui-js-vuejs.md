@@ -69,7 +69,7 @@ Import maps set the browser floor of the islands: Safari and iOS 16.4, Chrome an
              ▲ register(), a module's bundle loaded on first use
 ┌────────────────────────────────────────────────────────────┐
 │ Per-module artifacts (committed ES modules)                │
-│   resources/js/vue/humhub.<module>.vue.js, one per module  │
+│   resources/js/humhub.<module>.vue.js, one per module      │
 └────────────────────────────────────────────────────────────┘
              ▲ import 'vue'
 ┌────────────────────────────────────────────────────────────┐

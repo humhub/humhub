@@ -300,8 +300,8 @@ class TopicFilterTest extends HumHubDbTestCase
         $bundle = new TopicVueAsset();
 
         $this->assertSame(Yii::getAlias('@topic/resources'), $bundle->sourcePath);
-        $this->assertSame(['js/vue/humhub.topic.vue.js'], $bundle->js);
-        $this->assertFileExists(Yii::getAlias('@topic/resources/js/vue/humhub.topic.vue.js'));
+        $this->assertSame(['js/humhub.topic.vue.js'], $bundle->js);
+        $this->assertFileExists(Yii::getAlias('@topic/resources/js/humhub.topic.vue.js'));
     }
 }
 

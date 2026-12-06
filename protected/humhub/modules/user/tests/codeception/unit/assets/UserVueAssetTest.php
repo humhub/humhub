@@ -9,9 +9,9 @@ class UserVueAssetTest extends HumHubDbTestCase
 {
     public function testArtifactFilesExistAfterBuild()
     {
-        $path = Yii::getAlias('@user/resources/js/vue');
+        $path = Yii::getAlias('@user/resources/js');
         $this->assertFileExists($path . '/humhub.user.vue.js');
         $this->assertFileExists($path . '/humhub.user.vue.js.map');
-        $this->assertFileExists($path . '/manifest.json');
+        $this->assertFileExists($path . '/humhub.user.vue.json');
     }
 }

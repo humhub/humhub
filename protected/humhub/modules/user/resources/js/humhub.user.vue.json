@@ -1,6 +1,5 @@
 {
     "version": "14dda6e79e5e",
-    "entry": "humhub.user.vue.js",
     "components": [
         "PeopleBrowser",
         "UserCard",

@@ -23,7 +23,7 @@ class CoreVueAsset extends VueAssetBundle
     /**
      * The runtime with the core components, what the import map points `@humhub/vue` to
      */
-    public const RUNTIME = 'js/vue/humhub.core.vue.js';
+    public const RUNTIME = 'js/humhub.core.vue.js';
 
     /**
      * @inheritdoc
