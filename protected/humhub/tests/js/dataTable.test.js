@@ -293,6 +293,38 @@ describe('DataTable', () => {
         expect(slots()).toEqual(['1', '…', '10', '11', '12']);
     });
 
+    it('moves the focus from "Next" or "Previous" to the current page when it hides at the end', async () => {
+        globalThis.humhubStubs.client.get = vi.fn((url) => {
+            const page = Number(params(url).get('page'));
+            return Promise.resolve(envelope([row(page, `User ${page}`)], { total: 50, page, pages: 2 }));
+        });
+        wrapper = mountTable();
+        await flushPromises();
+        const current = () => wrapper.find('.pagination [aria-current="page"]').element;
+
+        const next = wrapper.findAll('.pagination button').at(-1);
+        next.element.focus();
+        await next.trigger('click');
+        await flushPromises();
+        expect(wrapper.findAll('.pagination .page-item').at(-1).classes()).toContain('invisible');
+        expect(current().textContent).toBe('2');
+        expect(document.activeElement).toBe(current());
+
+        const previous = wrapper.findAll('.pagination button').at(0);
+        previous.element.focus();
+        await previous.trigger('click');
+        await flushPromises();
+        expect(document.activeElement).toBe(current());
+        expect(current().textContent).toBe('1');
+
+        // A page button keeps it
+        const second = wrapper.findAll('.pagination button').find((button) => button.text() === '2');
+        second.element.focus();
+        await second.trigger('click');
+        await flushPromises();
+        expect(document.activeElement).toBe(second.element);
+    });
+
     it('hides the rows per page while all rows fit on the smallest page', async () => {
         wrapper = mountTable();
         await flushPromises();

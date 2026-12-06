@@ -576,6 +576,29 @@
     );
   }
   const C1 = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["render", _sfc_render$F]]);
+  const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
+  function isFocusLost(within = null) {
+    const active = document.activeElement;
+    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active)) || Boolean(active.closest(".modal:not(.show)"));
+  }
+  function focusFirst(...elements) {
+    return elements.some((element) => element && focusElement(element));
+  }
+  function focusElement(element) {
+    var _a, _b, _c;
+    const focus = (_c = (_b = (_a = window.humhub) == null ? void 0 : _a.modules) == null ? void 0 : _b.ui) == null ? void 0 : _c.focus;
+    if (typeof (focus == null ? void 0 : focus.focus) === "function") {
+      return focus.focus(element);
+    }
+    if (!element.isConnected) {
+      return false;
+    }
+    if (!element.matches(FOCUSABLE)) {
+      element.setAttribute("tabindex", "-1");
+    }
+    element.focus({ preventScroll: true });
+    return document.activeElement === element;
+  }
   function resolveMenuEntries(menuId, entries = [], context = {}) {
     if (!menuId) {
       return [];
@@ -727,8 +750,16 @@
         this.$emit("open");
       },
       onHidden() {
+        var _a;
         this.shown = false;
         this.pointerPosition = null;
+        if ((_a = this.$refs.menu) == null ? void 0 : _a.contains(document.activeElement)) {
+          this.focusToggle();
+        }
+      },
+      focusToggle() {
+        var _a;
+        (_a = this.$refs.toggle) == null ? void 0 : _a.focus({ preventScroll: true });
       },
       resolveLabel(entry) {
         return typeof entry.label === "function" ? entry.label(this.context) : entry.label;
@@ -742,6 +773,12 @@
         }
         event.preventDefault();
         entry.onClick(this.context);
+        this.$nextTick(() => {
+          var _a;
+          if (isFocusLost() || ((_a = this.$refs.menu) == null ? void 0 : _a.contains(document.activeElement))) {
+            this.focusToggle();
+          }
+        });
       }
     }
   };
@@ -783,6 +820,7 @@
           vue.createElementVNode(
             "ul",
             {
+              ref: "menu",
               class: vue.normalizeClass(["dropdown-menu", { "dropdown-menu-end": $props.alignEnd }])
             },
             [
@@ -3472,29 +3510,6 @@
     ]);
   }
   const C33 = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["render", _sfc_render$v]]);
-  const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
-  function isFocusLost(within = null) {
-    const active = document.activeElement;
-    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active)) || Boolean(active.closest(".modal:not(.show)"));
-  }
-  function focusFirst(...elements) {
-    return elements.some((element) => element && focusElement(element));
-  }
-  function focusElement(element) {
-    var _a, _b, _c;
-    const focus = (_c = (_b = (_a = window.humhub) == null ? void 0 : _a.modules) == null ? void 0 : _b.ui) == null ? void 0 : _c.focus;
-    if (typeof (focus == null ? void 0 : focus.focus) === "function") {
-      return focus.focus(element);
-    }
-    if (!element.isConnected) {
-      return false;
-    }
-    if (!element.matches(FOCUSABLE)) {
-      element.setAttribute("tabindex", "-1");
-    }
-    element.focus({ preventScroll: true });
-    return document.activeElement === element;
-  }
   const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
   const SIDE_COLUMN_WIDTH = 48;
   const REFRESH_EVENT = "humhub:data-table:refresh";
@@ -3868,7 +3883,11 @@
         if (page < 1 || page > this.pages || page === this.page) {
           return;
         }
+        const hiding = page <= 1 && document.activeElement === this.$refs.previous || page >= this.pages && document.activeElement === this.$refs.next;
         this.page = page;
+        if (hiding) {
+          this.$nextTick(() => focusFirst(this.$el.querySelector('.data-table-pager [aria-current="page"]')));
+        }
         this.fetch().then(() => {
           var _a, _b;
           return (_b = (_a = this.$refs.root) == null ? void 0 : _a.scrollIntoView) == null ? void 0 : _b.call(_a, { block: "start", behavior: "smooth" });
@@ -4984,6 +5003,7 @@
               },
               [
                 vue.createElementVNode("button", {
+                  ref: "previous",
                   type: "button",
                   class: "page-link",
                   "aria-label": $options.texts.previous,
@@ -5039,6 +5059,7 @@
               },
               [
                 vue.createElementVNode("button", {
+                  ref: "next",
                   type: "button",
                   class: "page-link",
                   "aria-label": $options.texts.next,

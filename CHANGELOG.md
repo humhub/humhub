@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix #8870: The data table no longer loses the keyboard focus after a row action, a bulk action or a dialog that reloads it
+- Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
 - Fix #8862: Profile header menu: the "Follow" entry lines up with the other entries
 - Fix #8857: Highlighted code blocks follow the dark mode and high contrast; their colours reach 4.5:1
 - Chg: Removed the styles of `.form-group-search` and `.form-control.form-search`; use `.search-field`

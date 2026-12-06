@@ -216,7 +216,7 @@
             <nav v-if="pages > 1" class="data-table-pager" :aria-label="texts.pages">
                 <ul class="pagination">
                     <li class="page-item" :class="{ invisible: page <= 1 }">
-                        <button type="button" class="page-link" :aria-label="texts.previous" :disabled="page <= 1" @click="goTo(page - 1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+                        <button ref="previous" type="button" class="page-link" :aria-label="texts.previous" :disabled="page <= 1" @click="goTo(page - 1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
                     </li>
                     <li v-for="(slot, index) in pagerSlots" :key="index" class="page-item" :class="{ active: slot === page, disabled: slot === null }">
                         <span v-if="slot === null" class="page-link" aria-hidden="true">…</span>
@@ -230,7 +230,7 @@
                         >{{ slot }}</button>
                     </li>
                     <li class="page-item" :class="{ invisible: page >= pages }">
-                        <button type="button" class="page-link" :aria-label="texts.next" :disabled="page >= pages" @click="goTo(page + 1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+                        <button ref="next" type="button" class="page-link" :aria-label="texts.next" :disabled="page >= pages" @click="goTo(page + 1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
                     </li>
                 </ul>
             </nav>
@@ -738,7 +738,13 @@ export default {
             if (page < 1 || page > this.pages || page === this.page) {
                 return;
             }
+            // "Previous" and "Next" hide on the first and last page: the focus on one goes to the current page
+            const hiding = (page <= 1 && document.activeElement === this.$refs.previous)
+                || (page >= this.pages && document.activeElement === this.$refs.next);
             this.page = page;
+            if (hiding) {
+                this.$nextTick(() => focusFirst(this.$el.querySelector('.data-table-pager [aria-current="page"]')));
+            }
             this.fetch().then(() => this.$refs.root?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
         },
         setPageSize(size) {

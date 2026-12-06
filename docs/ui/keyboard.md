@@ -106,7 +106,8 @@ feed, and a text field or editor keeps them.
   stops the event once it hid a tooltip, so the dialog behind it stays. What closes returns the
   focus to its trigger.
 - **Dropdowns** are Bootstrap's: Enter, Space or ArrowDown on the toggle opens, the arrow keys
-  move between the items, Escape closes and refocuses the toggle. Items are links with an `href`
+  move between the items, Escape closes and refocuses the toggle, and so does an item that acts in
+  place (no dialog, no other page; the Vue `DropdownMenu`). Items are links with an `href`
   or buttons, never a bare `<a>` or `<li>`, otherwise Tab and the arrows skip them. The toggle
   has `aria-expanded`. See [Context Menu](context-menu.md).
 - **Tooltips** appear on focus as they do on hover, but only when the focus came from the
