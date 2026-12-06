@@ -97,6 +97,7 @@ the disabled colour, which is exempt from contrast and holds no text that has to
 | Text on a fill in a theme colour: a primary button, an accent badge, the topbar | `--hh-{color}-contrast` | `$hh-{color}-contrast` | `$color-contrast-light` (white) where it reaches `$min-contrast-ratio` (4.5:1) on the fill, otherwise `$color-contrast-dark` (black) | same | |
 | Status text on its subtle fill (an alert) | `--bs-{color}-text-emphasis` | Bootstrap's `${color}-text-emphasis` | Bootstrap's (`shade-color($color, 60%)`) | Bootstrap's (`tint-color($color, 40%)`) | made readable (4.5:1) on `--bs-{color}-bg-subtle` (`maps.scss`) |
 | Inline code | `--bs-code-color` | `$code-color` | `#197a88` | `#499ba7` | the accent, readable (4.5:1) on its fill `--hh-accent-bg-soft` |
+| Highlighted code in a code block | `--hh-{color}-fg` | | | | the theme colours as text, on the block's fill (`--bs-tertiary-bg`, in a comment `--bs-secondary-bg`); `_vendor.scss` |
 
 In high contrast the body and muted colours reach 7:1 on the text surfaces, a `-fg` colour on the
 reference surface and its subtle fill; the placeholder stays at 4.5:1 on the field, and a disabled
