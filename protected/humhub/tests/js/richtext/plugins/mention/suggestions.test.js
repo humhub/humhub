@@ -55,19 +55,35 @@ describe("Plugin:suggestions", () => {
         provider.result = [
             {name: 'Garden team', description: 'Group · 8 <b>members</b>'},
             {name: 'Bob'},
+            {name: 'Alice', image: '<span class="avatar"><img src="a.jpg" alt=""></span>', description: 'Gardener'},
         ];
         provider.update();
 
         const $options = provider.$container.find('[role="option"]');
-        const $description = $options.eq(0).children('small.mention-description');
+        const $description = $options.eq(0).find('small.mention-description');
         expect($description.length).toBe(1);
         // Text, never markup
         expect($description.text()).toBe('Group · 8 <b>members</b>');
         expect($description.find('b').length).toBe(0);
         // After the name, so the option is read "name, description"
         expect($options.eq(0).text().trim()).toBe('Garden teamGroup · 8 <b>members</b>');
-        // Items without a description are unchanged
-        expect($options.eq(1).find('.mention-description').length).toBe(0);
+        // Every name of the list in a column beside the image, the line in the column of its name
+        expect(provider.$container.find('[role="listbox"]').hasClass('mention-two-lines')).toBe(true);
+        expect($options.eq(1).html()).toBe('<span class="mention-text">Bob</span>');
+        expect($options.eq(2).children('.avatar').length).toBe(1);
+        expect($options.eq(2).children('.mention-text').html()).toBe('Alice<small class="mention-description">Gardener</small>');
+    });
+
+    it("keeps a list without descriptions on one line per option", () => {
+        const view = fakeView();
+        const provider = new MentionProvider({minInput: 0});
+        provider.state = {view};
+        provider.$node = $('<span>').appendTo('body');
+        provider.result = [{name: 'Bob'}];
+        provider.update();
+
+        expect(provider.$container.find('[role="listbox"]').hasClass('mention-two-lines')).toBe(false);
+        expect(provider.$container.find('[role="option"]').html()).toBe('Bob');
     });
 
     it("lists the emojis as options of the listbox itself and points the editor to the current one", () => {

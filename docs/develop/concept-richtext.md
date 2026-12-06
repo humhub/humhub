@@ -99,8 +99,12 @@ queries (a JSON list of items, see below); `backupInterval` (seconds, default 3,
 The mention search answers a JSON list of items: `guid` (stored in the mention), `name` (shown and
 inserted), `image` (HTML before the name in the list, e.g. a profile picture), `link` (the URL of
 the mention) and, since 1.20, an optional `description`: a second line under the name, shown in the
-list only (as text, cut to one line, read after the name by screen readers), e.g. the kind and
-size of a group a module offers. A module adds its own items to the Space search through
+list only (as text, cut to one line, read after the name by screen readers). A user carries the
+line under the name the platform shows everywhere (`User::getDisplayNameSub()`, the profile's title
+unless configured otherwise); an item a module adds may say e.g. the kind and size of a group. With
+a line in the list, every image is 2.5rem high, at the top beside name and line: the profile images
+of users and Spaces follow `--hh-content-container-image-width`/`-height`, the image of a module's
+item should too. A module adds its own items to the Space search through
 `MentioningController::EVENT_SPACE_MENTIONING` (`$event->parameters['results']`). An item without
 `guid` cannot be inserted: selecting it only closes the list.
 

@@ -3,8 +3,8 @@
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
 - **New: a second line in the mention suggestions** ([Rich Text](concept-richtext.md)). An item of the mention search
-  may carry a `description`, shown as text under its name in the list only, e.g. for an item a module adds on
-  `MentioningController::EVENT_SPACE_MENTIONING`:
+  may carry a `description`, shown as text under its name in the list only. Users carry their
+  `User::getDisplayNameSub()`; an item a module adds on `MentioningController::EVENT_SPACE_MENTIONING` may set its own:
 
   ```php
   $event->parameters['results'][] = [

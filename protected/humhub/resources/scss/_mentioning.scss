@@ -69,6 +69,31 @@
         color: var(--hh-danger-fg);
     }
 
+    // A list with second lines: each image as high as name and line (2.5rem, as the picker's with sub texts,
+    // `_picker.scss`) at the top of its option, beside the column of name and line; a name alone stands centred
+    .atwho-view .mention-two-lines li {
+        --hh-content-container-image-width: 2.5rem;
+        --hh-content-container-image-height: 2.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: $spacer * .5;
+    }
+
+    // The image's wrapper and the column without the padding of `.atwho-view span` below; the wrapper as high as
+    // its image, without the line box below it
+    .atwho-view .mention-two-lines li > span {
+        display: flex;
+        padding: 0;
+    }
+
+    .atwho-view .mention-text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-self: center;
+        min-width: 0;
+    }
+
     // The optional second line of a mention suggestion (`description` of an item): one line, cut with an ellipsis;
     // the full text stays in the option's accessible name
     .atwho-view .mention-description,

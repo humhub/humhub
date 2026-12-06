@@ -51943,17 +51943,18 @@
     });
     const that = this;
     if (this.result && this.result.length) {
+      const twoLines = this.result.some((item) => item.description);
       let $list = $('<ul role="listbox" style="list-style-type: none;padding:0px;margin:0px;">').attr({
         id: this.listId,
         "aria-label": this.getView() ? translate$1(this.getView(), "Suggestions") : "Suggestions"
-      });
+      }).toggleClass("mention-two-lines", twoLines);
       this.result.forEach(function(item, index) {
-        const name2 = encode$2(item.name);
+        const name2 = twoLines ? '<span class="mention-text">' + encode$2(item.name) + "</span>" : encode$2(item.name);
         const $li = item.image ? $("<li>" + item.image + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
         $li.find("a").contents().unwrap();
         $li.find("img").attr("alt", "");
         if (item.description) {
-          $li.append($('<small class="mention-description">').text(item.description));
+          $li.children(".mention-text").append($('<small class="mention-description">').text(item.description));
         }
         $li.attr({ role: "option", id: that.listId + "-" + index, "aria-selected": "false" });
         $li.data("item", item).on("click", () => {

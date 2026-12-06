@@ -112,21 +112,24 @@ MentionProvider.prototype.update = function (loading) {
 
     const that = this;
     if (this.result && this.result.length) {
+        // An optional second line under the name, e.g. a user's title or the kind and size of a group a module offers.
+        // With one in the list, every name stands in a column beside a larger image, as in the picker; the line is
+        // read after the name
+        const twoLines = this.result.some((item) => item.description);
         let $list = $('<ul role="listbox" style="list-style-type: none;padding:0px;margin:0px;">').attr({
             id: this.listId,
             'aria-label': this.getView() ? translate(this.getView(), 'Suggestions') : 'Suggestions',
-        });
+        }).toggleClass('mention-two-lines', twoLines);
         this.result.forEach(function (item, index) {
-            const name = encode(item.name);
+            const name = twoLines ? '<span class="mention-text">' + encode(item.name) + '</span>' : encode(item.name);
             const $li = (item.image) ? $('<li>' + item.image + ' ' + name + '</li>') : $('<li>' + name + '</li>');
 
             // An option holds no other control, and its name is the name: the image without its link and its alt text
             $li.find('a').contents().unwrap();
             $li.find('img').attr('alt', '');
 
-            // An optional second line, e.g. the kind and size of a group a module offers; read after the name
             if (item.description) {
-                $li.append($('<small class="mention-description">').text(item.description));
+                $li.children('.mention-text').append($('<small class="mention-description">').text(item.description));
             }
             $li.attr({role: 'option', id: that.listId + '-' + index, 'aria-selected': 'false'});
             $li.data('item', item).on('click', () => {

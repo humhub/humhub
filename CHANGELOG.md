@@ -3,8 +3,9 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #8879: Mention suggestions can show a second line under the name (`description` of an item of the mention search)
+- Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, or a module's `description`
 - Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
+- Fix #8879: Mention suggestions no longer read a user's online status before the name
 - Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
 - Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
 - Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
