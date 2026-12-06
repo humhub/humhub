@@ -976,6 +976,12 @@
           this.editMessage = comment.message;
           this.editFiles = files2;
           this.editing = true;
+          this.$nextTick(() => {
+            var _a;
+            if (isFocusLost(this.$el)) {
+              (_a = this.$refs.editForm) == null ? void 0 : _a.focus();
+            }
+          });
         }).catch((e) => {
           vue.log.error(e, true);
         }).finally(() => {

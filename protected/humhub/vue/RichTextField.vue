@@ -209,12 +209,19 @@ export default {
             const editor = this.getEditorInstance();
             return editor ? editor.editor.serialize() : '';
         },
-        /** Replaces the editor's content (e.g. to edit an existing text), a draft typed onto it is restored. */
+        /**
+         * Replaces the editor's content (e.g. to edit an existing text), a draft typed onto it is restored. The
+         * editor renders anew: one that had the focus keeps it.
+         */
         setValue(markdown) {
             const editor = this.getEditorInstance();
             if (editor) {
+                const hadFocus = editor.$[0].contains(document.activeElement);
                 editor.editor.init(markdown || '');
                 editor.$.trigger('restoreBackup');
+                if (hadFocus) {
+                    editor.focus();
+                }
             }
         },
         /** Empties the editor and drops its draft. */

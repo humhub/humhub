@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: Editing a comment puts the keyboard focus into the editor
 - Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
 - Fix: Activity mails link with "View online" like the notification mails
 - Fix #8862: Profile header menu: the "Follow" entry lines up with the other entries

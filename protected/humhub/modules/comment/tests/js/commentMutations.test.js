@@ -1014,6 +1014,53 @@ describe('Comment mutations + live updates', () => {
             }
         });
 
+        it('puts the focus into the editor, unless the user moved on while it was loading', async () => {
+            const comment = makeComment({ id: 1, message: 'before' });
+            // The comment and its files load together
+            const pending = [];
+            globalThis.humhubStubs.client.get = vi.fn(() => new Promise((resolve) => {
+                pending.push(() => resolve(makeComment({ id: 1, message: 'raw' })));
+            }));
+            const answer = () => pending.splice(0).forEach((resolve) => resolve());
+            const elsewhere = document.createElement('input');
+            document.body.appendChild(elsewhere);
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+            const editor = () => jQuery(wrapper.find('#comment_editarea_1 ' + RICHTEXT_SELECTOR).element).data('humhub-ui-richtexteditor');
+            const edit = async () => {
+                await openCommentMenu(wrapper);
+                const item = wrapper.findAll('.dropdown-item').find((candidate) => candidate.text() === 'Edit');
+                item.element.focus();
+                await item.trigger('click');
+            };
+
+            try {
+                await edit();
+                answer();
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+                await vi.waitFor(() => expect(editor().focus).toHaveBeenCalled());
+
+                await findCancelEdit(wrapper).trigger('click');
+                await edit();
+                // The user moves on before the comment is loaded
+                elsewhere.focus();
+                answer();
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+                await wrapper.vm.$nextTick();
+                expect(editor().focus).not.toHaveBeenCalled();
+                expect(document.activeElement).toBe(elsewhere);
+            } finally {
+                wrapper.unmount();
+                elsewhere.remove();
+            }
+        });
+
         it('discards the fetched message and leaves the entry untouched on cancel', async () => {
             const comment = makeComment({ id: 1, message: 'original' });
             globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(makeComment({ id: 1, message: 'raw markdown' })));

@@ -532,6 +532,12 @@ export default {
                     this.editMessage = comment.message;
                     this.editFiles = files;
                     this.editing = true;
+                    // Into the editor (docs/ui/keyboard.md), unless the user moved on while it was loading
+                    this.$nextTick(() => {
+                        if (isFocusLost(this.$el)) {
+                            this.$refs.editForm?.focus();
+                        }
+                    });
                 })
                 .catch((e) => {
                     log.error(e, true);
