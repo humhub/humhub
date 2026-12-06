@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: Activity mails link with "View online" like the notification mails
 - Fix #8862: Profile header menu: the "Follow" entry lines up with the other entries
 - Fix #8857: Highlighted code blocks follow the dark mode and high contrast; their colours reach 4.5:1
 - Chg: Removed the styles of `.form-group-search` and `.form-control.form-search`; use `.search-field`
