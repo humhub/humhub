@@ -45,6 +45,13 @@ class Module extends \humhub\components\Module
     public ?string $publicKey = null;
 
     /**
+     * @var string|null the public key of the next key pair (PEM or `file://` path), published in the JWKS ahead of a
+     * rotation, when the key pair is configured with [[privateKey]] and [[publicKey]]
+     * @since 1.20
+     */
+    public ?string $nextPublicKey = null;
+
+    /**
      * @var string|null the defuse encryption key (ASCII-safe string or `file://` path), overrides the stored key
      */
     public ?string $encryptionKey = null;
@@ -103,6 +110,14 @@ class Module extends \humhub\components\Module
      * An endpoint URL on the issuer's host (the metadata must be consistent with `issuer`).
      * `Url::to()` already contains the base path, so only scheme, host and port are taken from the issuer.
      */
+    /**
+     * The OpenID Connect discovery URL: the issuer and `/.well-known/openid-configuration`.
+     */
+    public function getDiscoveryUrl(): string
+    {
+        return $this->getIssuer() . '/.well-known/openid-configuration';
+    }
+
     public function getEndpointUrl(array $route): string
     {
         $parts = parse_url($this->getIssuer());

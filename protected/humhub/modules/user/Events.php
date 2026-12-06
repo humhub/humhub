@@ -67,7 +67,7 @@ class Events extends BaseObject
      */
     public static function onAuthAfterLogin($event): void
     {
-        SudoMode::forCurrentUser()?->touch();
+        SudoMode::forCurrentUser()?->recordConfirmation();
     }
 
     public static function onContentDelete($event)

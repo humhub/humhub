@@ -92,6 +92,26 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertNull(Grant::findOne(['id' => $grant->id]));
     }
 
+    public function testEveryAdminClientMayUseOpenidConnect()
+    {
+        Module::instance()->settings->set('allowClients', true);
+        $client = $this->createClient(Client::TYPE_ADMIN, ['profile']);
+        $service = new GrantService();
+
+        $this->assertSame(['profile', 'openid'], $service->getAllowedScopes($client));
+        $grant = $service->createOAuthGrant(User::findOne(['id' => 1]), $client, ['openid', 'profile']);
+        $this->assertSame(['openid', 'profile'], $service->getEffectiveScopes($grant));
+
+        $this->assertSame(['full'], $service->getAllowedScopes(Client::findByClientId(Client::SYSTEM_CLIENT_ID)));
+    }
+
+    public function testOpenidIsNoScopeForTokens()
+    {
+        Module::instance()->settings->set('patScopes', json_encode(['openid', 'content:read']));
+
+        $this->assertSame(['content:read'], (new GrantService())->getEffectiveScopes($this->createPatGrant(['openid', 'content:read'])));
+    }
+
     private function createPatGrant(array $scopes): Grant
     {
         $grant = new Grant(['user_id' => 1, 'type' => Grant::TYPE_PAT, 'name' => 'PAT']);

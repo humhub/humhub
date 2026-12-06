@@ -89,7 +89,7 @@ class OAuthUserinfoCest
             $I->haveHttpHeader('Authorization', 'Bearer ' . $tokens['access_token']);
             $I->sendPost(self::BASE . 'oauth/userinfo');
             $I->seeResponseCodeIs(200);
-            Assert::assertSame(['sub', 'email'], array_keys(json_decode($I->grabResponse(), true)));
+            Assert::assertSame(['sub', 'email', 'email_verified'], array_keys(json_decode($I->grabResponse(), true)));
         } finally {
             $client->delete();
         }
