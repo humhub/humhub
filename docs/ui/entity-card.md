@@ -26,7 +26,7 @@ is a `<UserCard>`, a space a `<SpaceCard>`, anything else an `<EntityCard>` of i
 | 2 | **Stat pill** | Counts on the cover: friends or followers for people; followers and members for spaces. Each count opens the list in a dialog. |
 | 3 | **Title and subtitle** | The name links to the profile, space or marketplace page. The subtitle is the job title, the module version, or for spaces what a module adds through the `space.card-subtitle` slot (the Enterprise theme shows the space category there). |
 | 4 | **Body** | People: the profile fields chosen by the admin. Spaces and modules: the description. The body always keeps room for 3 lines, so cards in a row stay aligned. Descriptions are cut after 3 lines, and each profile field is one line with an ellipsis. |
-| 5 | **Tags** | Up to 5 uppercase chips. In a directory each one filters it by that tag; elsewhere a tag links to the directory filtered by it. |
+| 5 | **Tags** | Up to 5 uppercase badges. In a directory each one filters it by that tag; elsewhere a tag links to the directory filtered by it. |
 | 6 | **Footer** | The card's actions, sharing the full width. Icon-only actions (send message, changelog) are square and 39px high. |
 | 7 | **Badges** | Top right of the cover. Modules: featured ★, update available (↑ 1.4.2) or the type (Official, Partner, Community, Professional); featured and type filter the marketplace. A module's own card: e.g. a course's level. |
 
@@ -152,7 +152,7 @@ follow [Styling with Bootstrap 5](bootstrap.md).
   while the viewer's state loads). Slots: `image` (an avatar), `badges`, `title`,
   `subtitle`, default (the body, instead of `text`), `tags`, `actions`. Tags are buttons calling
   the host's `@filter-tag` listener (the function prop `onFilterTag`) when there is one, else
-  links to `tagUrl`, else plain chips. The host's class (`course-card`) lands on the root.
+  links to `tagUrl`, else plain badges. The host's class (`course-card`) lands on the root.
 - **People and Space cards** are `EntityCard`s: `UserCard.vue` (`<user-card>`, user module)
   and `SpaceCard.vue` (`<space-card>`, space module), with `UserCardSkeleton.vue` and
   `SpaceCardSkeleton.vue`. They are registered components, so any module's island shows them by
@@ -263,7 +263,7 @@ VueExtensions::USER_CARD)` or `SPACE_CARD` (see [Module migration 1.20](../devel
 |---|---|
 | Cover fallback is plain grey | The design generates a colour mesh from the space or user colour when there is no banner. Optional; decide if wanted. |
 | Send message on people cards | Not in core. It belongs to the mail module through `user.card-actions`. |
-| Tags vs. topics | Cards show profile and space tags. The design's chips look like topic chips. Keep tags, and confirm that topics are not meant. |
+| Tags vs. topics | Cards show profile and space tags. The design's tags look like topic badges. Keep tags, and confirm that topics are not meant. |
 
 ## Open questions
 

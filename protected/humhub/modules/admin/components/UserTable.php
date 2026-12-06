@@ -50,8 +50,8 @@ class UserTable extends DataTable
     {
         $columns = [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('UserModule.base', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('groups', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Groups'), priority: 3, filter: 'group', sortOrder: 200, visible: false),
-            new ColumnDefinition('status', ColumnDefinition::TYPE_CHIP, Yii::t('UserModule.base', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 260),
+            new ColumnDefinition('groups', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Groups'), priority: 3, filter: 'group', sortOrder: 200, visible: false),
+            new ColumnDefinition('status', ColumnDefinition::TYPE_BADGE, Yii::t('UserModule.base', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 260),
             new ColumnDefinition('lastLogin', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Last login'), priority: 2, sort: 'lastLogin', sortOrder: 300),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Registered'), priority: 3, sort: 'createdAt', sortOrder: 400, visible: false),
             new ColumnDefinition('username', ColumnDefinition::TYPE_TEXT, Yii::t('AdminModule.user', 'Username'), priority: 3, sortOrder: 150, visible: false),
@@ -60,7 +60,7 @@ class UserTable extends DataTable
 
         // The source of an account (e.g. LDAP), as the name column showed it to administrators
         if (Yii::$app->user->isAdmin()) {
-            $columns[] = new ColumnDefinition('source', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Source'), priority: 3, sort: 'source', filter: 'source', sortOrder: 250);
+            $columns[] = new ColumnDefinition('source', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Source'), priority: 3, sort: 'source', filter: 'source', sortOrder: 250);
         }
 
         return $columns;
@@ -201,7 +201,7 @@ class UserTable extends DataTable
     }
 
     /**
-     * The account's status as a chip setting the list's `status` filter.
+     * The account's status as a badge setting the list's `status` filter.
      */
     private static function statusCell(int $status): ?array
     {

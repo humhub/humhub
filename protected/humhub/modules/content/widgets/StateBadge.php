@@ -35,7 +35,7 @@ class StateBadge extends Widget
     {
         switch ($this->getState()) {
             case Content::STATE_DRAFT:
-                return Badge::danger(Yii::t('ContentModule.base', 'Draft'))->cssClass('badge-state-draft');
+                return Badge::warning(Yii::t('ContentModule.base', 'Draft'))->cssClass('badge-state-draft');
             case Content::STATE_SCHEDULED:
                 $scheduledDateTime = new DateTime($this->model->content->scheduled_at, new DateTimeZone('UTC'));
                 return Badge::warning(Yii::t('ContentModule.base', 'Scheduled for {dateTime}', [

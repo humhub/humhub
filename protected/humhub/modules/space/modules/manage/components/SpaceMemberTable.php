@@ -50,7 +50,7 @@ class SpaceMemberTable extends DataTable
     {
         return [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('SpaceModule.manage', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('role', ColumnDefinition::TYPE_CHIP, Yii::t('SpaceModule.manage', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200),
+            new ColumnDefinition('role', ColumnDefinition::TYPE_BADGE, Yii::t('SpaceModule.manage', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200),
             new ColumnDefinition('memberSince', ColumnDefinition::TYPE_DATE, Yii::t('SpaceModule.manage', 'Member since'), priority: 2, sort: 'memberSince', sortOrder: 300),
             new ColumnDefinition('lastVisit', ColumnDefinition::TYPE_DATE, Yii::t('SpaceModule.manage', 'Last visit'), priority: 3, sort: 'lastVisit', sortOrder: 400),
         ];
@@ -148,7 +148,7 @@ class SpaceMemberTable extends DataTable
     }
 
     /**
-     * The member's role as a chip setting the `role` filter; the owner's without, as no filter
+     * The member's role as a badge setting the `role` filter; the owner's without, as no filter
      * value names it.
      */
     private function roleCell(Membership $membership): array

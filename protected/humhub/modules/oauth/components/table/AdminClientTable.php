@@ -44,8 +44,8 @@ class AdminClientTable extends DataTable
     {
         return [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('OauthModule.base', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('type', ColumnDefinition::TYPE_CHIP, Yii::t('OauthModule.base', 'Type'), priority: 2, sort: 'type', sortOrder: 200),
-            new ColumnDefinition('status', ColumnDefinition::TYPE_CHIP, Yii::t('OauthModule.base', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 300, narrow: true),
+            new ColumnDefinition('type', ColumnDefinition::TYPE_BADGE, Yii::t('OauthModule.base', 'Type'), priority: 2, sort: 'type', sortOrder: 200),
+            new ColumnDefinition('status', ColumnDefinition::TYPE_BADGE, Yii::t('OauthModule.base', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 300, narrow: true),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('OauthModule.base', 'Created'), priority: 3, sort: 'createdAt', sortOrder: 400),
         ];
     }

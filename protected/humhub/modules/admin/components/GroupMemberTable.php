@@ -53,7 +53,7 @@ class GroupMemberTable extends DataTable
     {
         return [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('UserModule.base', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('role', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200, narrow: true),
+            new ColumnDefinition('role', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200, narrow: true),
             new ColumnDefinition('memberSince', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Member since'), priority: 2, sort: 'memberSince', sortOrder: 300),
         ];
     }
