@@ -22,7 +22,7 @@ submits references to them.
 | **Progress** | A line runs around the file row while it uploads, and fades when done. Once the file is sent, a segment runs around the row while the server processes it (with reduced motion the whole frame stands) |
 | **Error** | Red edge and the reason in the row: the server's ("Only files with these extensions are allowed: pdf."), else one by the failure: "The file is too large. Maximum: 64 MB" (refused before uploading), "The file is too large." (413 from a limit in front of PHP), "The connection was interrupted." (no answer), "The server could not process the file." (5xx), "Too many uploads. Please try again in a moment." (429), "The upload failed." |
 | **Long lists** | Show the first few rows, then "2 of 12 files · Show all". Never hide just one row. |
-| **Image setting** | Preview plus Upload / Delete, for logo, icon, avatar and cover. Avatar and cover open the crop dialog. |
+| **Image setting** | Preview plus Upload / Delete, for logo, icon, avatar and cover. Avatar and cover open the crop dialog. In a form (logo, icon) the buttons are always shown, also in an empty box; on an avatar or cover they show while it is hovered or holds the focus, and always on a touch screen. |
 
 ## Behaviour
 
@@ -82,6 +82,10 @@ submits references to them.
   description, it is invalid and described by the message.
 - "Show all" uses `aria-expanded`. Hidden rows are removed from the tab order.
 - Dropping is never the only way: the buttons always work.
+- The buttons of an image setting are in the Tab order and each says which image it acts on ("Upload logo", "Remove
+  login background", "Edit cover image"); the tooltip shows the same text. On an avatar or cover they are hidden by
+  `opacity: 0` under `@media (hover: hover)` only, never by `display: none`, so Tab reaches them and they show the
+  moment one takes the focus ([Keyboard](keyboard.md#reaching-everything)).
 - An audio file's play button is labelled "Play song.mp3" / "Pause song.mp3" (the tooltip follows the label). While the
   file is the current track, the seek line is a range labelled "Position in song.mp3" with the text "1:12 of 3:24"
   (just the time when the length is unknown). Left/right and up/down step 5 seconds (left and right swap in
@@ -113,7 +117,7 @@ File rows are a Bootstrap **`.list-group`**; errors use Bootstrap's `.is-invalid
 | `.file-row.is-current` + `.file-row-seek` | The file is the current track of the shared player: the position as "1:12 / 3:24" and the seek line (a `.form-range`) below the name |
 | `.file-row.is-failed` + `.file-row-reason` | The browser can't play the file: the reason replaces the play button, the download stays |
 | `.file-row-enter-*` / `.file-row-leave-*` | The transition classes of `UploadList`: a row grows in and collapses out |
-| `.image-setting` | Preview plus Upload / Delete |
+| `.image-setting` | Preview plus Upload / Delete (proposal; today `.image-upload-container` > `.image-upload-buttons`, with `.image-upload-static` on the container for the buttons that are always shown) |
 
 - The trailing action is a `.btn.btn-ghost.btn-icon-only` (`.btn-ghost-danger` for remove).
 - **File:** `_file.scss`, behind `$prev-file`.

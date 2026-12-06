@@ -197,6 +197,31 @@ class ThemeHelperTest extends HumHubDbTestCase
     }
 
     /**
+     * A code block (highlight.js) follows the colour mode: its fill and text are tokens, its highlighted parts the
+     * theme colours as text (`--hh-{color}-fg`, readable on the fills: see the tests above)
+     */
+    public function testBuildCssColorsHighlightedCodeByTokens()
+    {
+        $theme = $this->createTheme('HighlightedCode');
+        $this->assertTrue(ThemeHelper::buildCss($theme, false));
+
+        $css = Yii::$app->fs->getAssetsMount()->read(Yii::$app->assetManager->normalizePath($this->getThemeCssPath($theme)));
+        $this->assertMatchesRegularExpression('/\}\.hljs\{background: ?var\(--bs-tertiary-bg\);color: ?var\(--bs-body-color\)/', $css);
+        $this->assertMatchesRegularExpression('/\[data-ui-richtext\] pre code\.hljs\{background: ?(transparent|rgba\(0, ?0, ?0, ?0\))/', $css);
+        $this->assertMatchesRegularExpression('/\[data-ui-richtext\] pre\{background-color: ?var\(--bs-secondary-bg\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-keyword,[^{]*\{color: ?var\(--bs-body-color\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-comment,[^{]*\{color: ?var\(--hh-secondary-fg\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-string,[^{]*\{color: ?var\(--hh-danger-fg\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-deletion\{background: ?var\(--bs-danger-bg-subtle\)/', $css);
+        // Outside of the layers, as the CSS of highlight.js: after the utilities
+        $utilities = strpos($css, '.d-none{');
+        $code = strpos($css, '}.hljs{');
+        $this->assertNotFalse($utilities);
+        $this->assertNotFalse($code);
+        $this->assertGreaterThan($utilities, $code);
+    }
+
+    /**
      * The Custom SCSS brings back white text from 3:1 on (docs/admin/upgrade-v1.20.md)
      */
     public function testCustomScssLowersTheContrastRatioOfTheTextOnAFill()
@@ -218,6 +243,21 @@ class ThemeHelperTest extends HumHubDbTestCase
         } finally {
             Yii::$app->settings->delete('themeCustomScss');
         }
+    }
+
+    /**
+     * The visually hidden text of a dot is `position: absolute`: without a positioned box around it, it sticks out of
+     * a menu that scrolls sideways and widens the page on a narrow screen (WCAG 1.4.10)
+     */
+    public function testBuildCssKeepsTheHiddenTextOfADotInsideAScrollingMenu()
+    {
+        $theme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
+        $this->assertTrue(ThemeHelper::buildCss($theme, false));
+
+        $css = Yii::$app->fs->getAssetsMount()->read(Yii::$app->assetManager->normalizePath($this->getThemeCssPath($theme)));
+        $this->assertMatchesRegularExpression('/\.badge-dot ?\{[^}]*position: ?relative/', $css);
+        $this->assertMatchesRegularExpression('/\.nav-section ?\{[^}]*position: ?relative[^}]*overflow-x: ?auto/', $css);
+        $this->assertMatchesRegularExpression('/\.nav-scroller ?\{[^}]*position: ?relative[^}]*overflow-x: ?auto/', $css);
     }
 
     public function testGetThemeByPathIgnoresThemeWithoutVariablesFile()

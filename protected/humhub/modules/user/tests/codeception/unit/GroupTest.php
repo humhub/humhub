@@ -3,6 +3,7 @@
 namespace tests\codeception\unit;
 
 use tests\codeception\_support\HumHubDbTestCase;
+use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\models\Group;
 use Yii;
 
@@ -55,6 +56,27 @@ class GroupTest extends HumHubDbTestCase
         $groups = Group::getRegistrationGroups();
         $this->assertCount(1, $groups);
         $this->assertEquals(2, $groups[0]->id);
+    }
+
+    /**
+     * The form of Administration > Groups sends an empty string when the quota field is left empty
+     *
+     * @dataProvider emptyFileQuotaProvider
+     */
+    public function testEmptyFileQuotaIsUnlimited(array $data)
+    {
+        $group = new EditGroupForm();
+        $this->assertTrue($group->load(['name' => 'Quota group', 'type' => EditGroupForm::TYPE_NORMAL] + $data, ''));
+        $this->assertTrue($group->save(), json_encode($group->getErrors()));
+        $this->assertSame(0, Group::findOne(['id' => $group->id])->file_quota);
+    }
+
+    public static function emptyFileQuotaProvider(): array
+    {
+        return [
+            'not sent' => [[]],
+            'empty string' => [['file_quota' => '']],
+        ];
     }
 
 }

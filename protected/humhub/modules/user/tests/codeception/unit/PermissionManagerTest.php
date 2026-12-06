@@ -58,6 +58,24 @@ class PermissionManagerTest extends HumHubDbTestCase
         ]);
     }
 
+    public function testPermissionManagerFollowsTheIdentity()
+    {
+        $this->becomeUser('User1');
+        $this->setUserPermission(ManageUsers::class);
+        $this->assertTrue(Yii::$app->user->can(ManageUsers::class));
+        $this->assertSame('User1', Yii::$app->user->permissionManager->subject->username);
+        $this->assertSame('User1', Yii::$app->user->getAuthClientUserService()->user->username);
+
+        $this->becomeUser('User2');
+        $this->assertSame('User2', Yii::$app->user->permissionManager->subject->username);
+        $this->assertSame('User2', Yii::$app->user->getAuthClientUserService()->user->username);
+        $this->assertFalse(Yii::$app->user->can(ManageUsers::class), 'not the results of the previous identity');
+
+        Yii::$app->user->logout();
+        $this->assertNull(Yii::$app->user->permissionManager->subject);
+        $this->assertFalse(Yii::$app->user->can(ManageUsers::class));
+    }
+
     public function testSubgroupPermissions()
     {
         $user = $this->becomeUser('User2');

@@ -108,7 +108,7 @@ so `accent` and custom brand colours work. The look never depends on utilities s
 | Priority | `.badge.badge-<tone>` | low → info, mid → warning, high → danger |
 | Tag | `.badge` (neutral) | Clickable tags are `<a>` or `<button>`: an edge in their colour on hover, the focus ring on focus |
 | Count | `.badge.badge-count` (+ tone, default danger) | Pill (`rounded-pill` look built in), never rendered for 0 |
-| Dot | `.badge-dot.badge-dot-waiting` (red) / `.badge-dot-unsaved` (accent) | Empty element with visually hidden text inside |
+| Dot | `.badge-dot.badge-dot-waiting` (red) / `.badge-dot-unsaved` (accent) | Empty element with visually hidden text inside; the dot is `position: relative`, so that text stays with it in a strip that scrolls sideways |
 
 ```html
 <span class="badge badge-success">Enabled</span>

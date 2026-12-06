@@ -497,10 +497,8 @@
       initial: { type: Object, default: null },
       followClass: { type: String, default: "btn btn-primary" },
       followingClass: { type: String, default: "btn btn-outline-primary" },
-      // Server-rendered icon markup (the icon provider is pluggable, see `Icon`): the check of
-      // the "Following" state, and an optional icon of the "Follow" state.
-      checkIconHtml: { type: String, default: "" },
-      followIconHtml: { type: String, default: "" }
+      // Optional Tabler icon name of the "Follow" state, resolved by the widget (`icon.alias`).
+      followIcon: { type: String, default: "" }
     },
     emits: ["change"],
     data() {
@@ -650,8 +648,11 @@
     class: "spinner-border spinner-border-sm",
     "aria-hidden": "true"
   };
-  const _hoisted_3$1 = ["innerHTML"];
-  const _hoisted_4$1 = ["innerHTML"];
+  const _hoisted_3$1 = {
+    key: 1,
+    class: "ti ti-check",
+    "aria-hidden": "true"
+  };
   function _sfc_render$2(_ctx, _cache, $props, $setup, $data, $options) {
     return $options.visible ? (vue.openBlock(), vue.createElementBlock("button", {
       key: 0,
@@ -666,13 +667,17 @@
       onFocus: _cache[3] || (_cache[3] = ($event) => $data.focused = true),
       onBlur: _cache[4] || (_cache[4] = (...args) => $options.onBlur && $options.onBlur(...args))
     }, [
-      $data.busy ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$1)) : $data.isFollowing ? (vue.openBlock(), vue.createElementBlock("span", {
-        key: 1,
-        innerHTML: $props.checkIconHtml
-      }, null, 8, _hoisted_3$1)) : $props.followIconHtml ? (vue.openBlock(), vue.createElementBlock("span", {
-        key: 2,
-        innerHTML: $props.followIconHtml
-      }, null, 8, _hoisted_4$1)) : vue.createCommentVNode("v-if", true),
+      $data.busy ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$1)) : $data.isFollowing ? (vue.openBlock(), vue.createElementBlock("i", _hoisted_3$1)) : $props.followIcon ? (vue.openBlock(), vue.createElementBlock(
+        "i",
+        {
+          key: 2,
+          class: vue.normalizeClass("ti ti-" + $props.followIcon),
+          "aria-hidden": "true"
+        },
+        null,
+        2
+        /* CLASS */
+      )) : vue.createCommentVNode("v-if", true),
       vue.createTextVNode(
         vue.toDisplayString($options.label),
         1
@@ -871,7 +876,6 @@
     props: {
       user: { type: Object, required: true },
       state: { type: Object, required: true },
-      icons: { type: Object, default: () => ({}) },
       followEnabled: { type: Boolean, default: false },
       friendshipEnabled: { type: Boolean, default: false }
     },
@@ -896,9 +900,8 @@
       initial: $options.initial,
       "follow-class": "btn btn-accent",
       "following-class": "btn btn-light",
-      "check-icon-html": $props.icons.check || "",
       onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("follow-change", $event))
-    }, null, 8, ["user-id", "user-name", "initial", "check-icon-html"])) : vue.createCommentVNode("v-if", true);
+    }, null, 8, ["user-id", "user-name", "initial"])) : vue.createCommentVNode("v-if", true);
   }
   const UserCardFollowAction = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
   const PAGE_SIZE = 20;

@@ -82,6 +82,9 @@ $profileImageHeight = $container->image->defaultOptions['height'];
                 'cropUrl' => $coverCropUrl,
                 'deleteUrl' => $coverDeleteUrl,
                 'dropZone' => '.profile-banner-image-container',
+                'uploadLabel' => Yii::t('ContentModule.base', 'Upload cover image'),
+                'editLabel' => Yii::t('ContentModule.base', 'Edit cover image'),
+                'deleteLabel' => Yii::t('ContentModule.base', 'Delete cover image'),
                 'confirmBody' => $container instanceof Space
                     ? Yii::t('SpaceModule.base', 'Do you really want to delete the Space title image?')
                     : Yii::t('SpaceModule.base', 'Do you really want to delete your title image?'),
@@ -119,6 +122,15 @@ $profileImageHeight = $container->image->defaultOptions['height'];
                 'deleteUrl' => $imageDeleteUrl,
                 'cropUrl' => $imageCropUrl,
                 'dropZone' => '.profile-user-photo-container',
+                'uploadLabel' => $container instanceof Space
+                    ? Yii::t('ContentModule.base', 'Upload Space image')
+                    : Yii::t('ContentModule.base', 'Upload profile image'),
+                'editLabel' => $container instanceof Space
+                    ? Yii::t('ContentModule.base', 'Edit Space image')
+                    : Yii::t('ContentModule.base', 'Edit profile image'),
+                'deleteLabel' => $container instanceof Space
+                    ? Yii::t('ContentModule.base', 'Delete Space image')
+                    : Yii::t('ContentModule.base', 'Delete profile image'),
                 'confirmBody' => $container instanceof Space
                     ? Yii::t('SpaceModule.base', 'Do you really want to delete the Space image?')
                     : Yii::t('SpaceModule.base', 'Do you really want to delete your profile image?'),

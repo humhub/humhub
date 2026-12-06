@@ -59,28 +59,36 @@ $container = $model->content->container;
         <?php endif; ?>
     </h2>
 
+<?php
+// The parts of the line, joined by a separator: a part with nothing to show is left out with its separator
+$metaParts = [];
+
+$containerLinkOptions = ['class' => 'wall-entry-container-link link-accent'];
+$showAuthor = $renderOptions->isShowAuthorInformationInSubHeadLine($model);
+$origin = [];
+if ($showAuthor) {
+    $origin[] = Html::containerLink($model->content->createdBy, $containerLinkOptions);
+}
+// Without the author, only a Space is named here
+if ($renderOptions->isShowContainerInformationInSubTitle($model) && ($showAuthor || $container instanceof Space)) {
+    $origin[] = Html::containerLink($container, $containerLinkOptions);
+}
+if ($origin !== []) {
+    $metaParts[] = implode(' ' . Icon::get('caret-right') . ' ', $origin);
+}
+
+$metaParts[] = '<a href="' . $permaLink . '">'
+    . TimeAgo::widget(['timestamp' => $model->content->created_at, 'titlePrefixInfo' => Yii::t('ContentModule.base', 'Created at:') . ' '])
+    . '</a>';
+
+// A module may remove all the icons
+$icons = WallEntryIcons::widget(['object' => $model, 'renderOptions' => $renderOptions]);
+if ($icons !== '') {
+    $metaParts[] = $icons;
+}
+?>
+
     <div class="h5 wall-entry-meta">
-        <?php $containerLinkOptions = ['class' => 'wall-entry-container-link link-accent']; ?>
-        <?php if ($renderOptions->isShowAuthorInformationInSubHeadLine($model)) : ?>
-            <?= Html::containerLink($model->content->createdBy, $containerLinkOptions) ?>
-        <?php endif ?>
-        <?php if ($renderOptions->isShowContainerInformationInSubTitle($model)) : ?>
-            <?php if ($renderOptions->isShowAuthorInformationInSubHeadLine($model)) : ?>
-                <?= Icon::get('caret-right') ?>
-                <?= Html::containerLink($model->content->container, $containerLinkOptions) ?>
-            <?php elseif ($model->content->container instanceof Space) : ?>
-                <?= Html::containerLink($model->content->container, $containerLinkOptions) ?>
-            <?php endif; ?>
-        <?php endif; ?>
-
-        <?php if ($renderOptions->isShowAuthorInformationInSubHeadLine($model) || $renderOptions->isShowContainerInformationInSubTitle($model)) : ?>
-            &middot;
-        <?php endif; ?>
-
-        <a href="<?= $permaLink ?>"><?= TimeAgo::widget(['timestamp' => $model->content->created_at, 'titlePrefixInfo' => Yii::t('ContentModule.base', 'Created at:') . ' ']) ?></a>
-
-        &middot;
-
-        <?= WallEntryIcons::widget(['object' => $model, 'renderOptions' => $renderOptions]) ?>
+        <?= implode(' <span aria-hidden="true">&middot;</span> ', $metaParts) ?>
     </div>
 </div>
