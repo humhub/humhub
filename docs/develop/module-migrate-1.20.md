@@ -2,6 +2,19 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **A form answered with validation errors focuses its first invalid field** ([Keyboard](../ui/keyboard.md#moving-the-focus)):
+  once a page is loaded (also after pjax) and in a dialog (before its `autofocus` field), the first control of a field
+  with `aria-invalid="true"` (set by `ActiveField`) or `.is-invalid` (also input widgets) gets the focus and is
+  scrolled into view. A module that moved the focus to an invalid field of such a page or dialog itself can drop that
+  code. A module that replaces a form in place calls `humhub.ui.focus.focusFirstError(element)` (returns whether the
+  focus moved):
+
+  ```js
+  require('ui.focus').focusFirstError($form);
+  ```
+  - `humhub.ui.focus.focus()` no longer gives a `[contenteditable="true"]` element `tabindex="-1"`: a focused editor
+    stays a Tab stop.
+
 - **One badge, pale tones** (see [Badges & Status](../ui/badges.md)). `humhub\widgets\bootstrap\Badge::accent()`,
   `success()`, `info()`, `warning()` and `danger()` render the pale tone `.badge-<tone>` instead of Bootstrap's solid
   `.text-bg-<color>`; `light()`, `secondary()`, `primary()`, `dark()` and `none()` render the neutral `.badge`.

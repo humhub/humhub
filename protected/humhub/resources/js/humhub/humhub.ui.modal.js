@@ -505,6 +505,10 @@ humhub.module('ui.modal', function (module, require, $) {
     Modal.prototype.focus = function () {
         const that = this;
         setTimeout(function () {
+            // A form answered with errors: its first invalid field, not the one marked autofocus
+            if (focus.focusFirstError(that.$)) {
+                return;
+            }
             that.$.find('select[autofocus]:visible:not(:disabled), '
                 + 'input[autofocus]:visible:not(:disabled), '
                 + 'textarea[autofocus]:visible:not(:disabled), '

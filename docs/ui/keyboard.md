@@ -77,6 +77,9 @@ the focus goes away, the component that removed it hands the focus on:
   stream, unless the user moved on while it was loading or saving. Cancelling the edit of a
   comment gives it to the comment, as its Cancel button goes with the form.
 - **A pjax swap** focuses the new content, unless the new content sets the focus itself.
+- **A form answered with errors** puts the focus on its first invalid field and scrolls it into view:
+  a page once it is loaded (also after pjax), a dialog instead of its field marked `autofocus`.
+  ([Form fields](form-fields.md#validation); `humhub.ui.focus.focusFirstError()`.)
 
 ## Feeds
 
