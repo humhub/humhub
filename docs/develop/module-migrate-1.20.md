@@ -5,20 +5,24 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 - **The Vue islands run on native ES modules** ([Vue.js Integration](ui-js-vuejs.md)). A module with Vue sources
   rebuilds its bundle (`grunt build-vue --module=<path>`) and commits it with its new manifest:
   - The build writes one ES module per module, `resources/js/humhub.<id>.vue.js` as before, with its sourcemap
-    and the manifest `humhub.<id>.vue.json` (the components and the version of the build). `vue` and
+    and the manifest `humhub.<id>.vue.json` (the components, the overrides and the version of the build). `vue` and
     `@humhub/vue` are resolved by the import map of the page; a host serving the assets from another origin has to
     send CORS headers. The Vue files are no part of the compressed bundles (`humhub-app.js`, `humhub-bundle.js`).
     Import maps need Safari/iOS 16.4, Chrome 89 and Firefox 108.
   - The runtime loads the bundle of a module when one of its components is used first, on the page or by name in
     a template: a `*VueAsset` no longer lists the bundles of the components it nests. It is registered
-    where the module's own registrations are needed (slot entries, filter types, picker sources).
+    where the module's own registrations are needed (slot entries, filter types, picker sources). It is published
+    from the module's `resources/`: another `sourcePath` is an error.
   - Islands mount on their custom element (`<like-button>`) once it is in the document, and unmount once it left it.
     `data-vue-component`/`data-props` is gone: create the element (`document.createElement('like-button')`, JSON props
     in `props`).
   - The build records the translation categories a component uses (`i18n.t()` in it, its files and the components it
-    uses): drop `i18nCategories`, except for a category the build cannot see. Menu entries keep theirs.
+    uses): drop `i18nCategories`, except for categories of legacy code the component calls. Menu entries keep theirs.
+    `i18n.t()` takes the category as a string literal; a category in a variable fails the build.
   - `register()` keeps the first component of a name; another one for the name is an error. A module or theme
-    replaces a component with `override(name, component, {theme})` or a file in `vue/overrides/`.
+    replaces a component with `override(name, component, {theme})` or a file in `vue/overrides/`. Of two modules
+    providing the same name, the one whose id sorts first provides it; of several overrides, a theme's applies, then
+    the one of the module whose id sorts first. Both are warned about in the browser console.
   - Removed from `@humhub/vue`: `getSlotComponents()`, `getMenuEntries()`, `getFilterType()`, `getPickerSource()`,
     `getPickerImage()`, `getUploadHandlers()`, `setStatusHandler()`, `getApp()`, `unmountElement()`,
     `resetSlotRegistry()`, `resetMenuRegistry()`. A module registers; the core components render the registrations.

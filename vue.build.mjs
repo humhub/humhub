@@ -1,7 +1,7 @@
 /**
  * Zero-config Vue build for HumHub modules: compiles a module's `vue/` sources into one committed ES module,
  * `<module>/resources/js/humhub.<id>.vue.js`, with its sourcemap and its manifest `humhub.<id>.vue.json` (the
- * components and the version of the build, `?v=` of the bundle's URL). `vue` and `@humhub/vue` stay bare imports, resolved by the import
+ * components, the overrides and the version of the build, `?v=` of the bundle's URL). `vue` and `@humhub/vue` stay bare imports, resolved by the import
  * map of the page. One file per module: the runtime loads it when one of its components is used first.
  *
  * - Every `.vue` file directly in `vue/` registers under its filename (`register('LikeButton', LikeButton)`). The name
@@ -186,7 +186,7 @@ function metaPlugin(modulePath) {
 /**
  * The generated entry (see the header) and the manifest of what the module registers.
  */
-function entryOf(modulePath, isCore) {
+function entryOf(modulePath, isCore, moduleId) {
     const vueDir = resolve(modulePath, 'vue');
     const indexPath = resolve(vueDir, 'index.js');
     const files = vueFilesOf(vueDir);
@@ -219,6 +219,9 @@ function entryOf(modulePath, isCore) {
         return local;
     };
     let components = [];
+    // Which module registers or overrides: with it, the runtime follows the order of the JS config, see
+    // humhub\components\VueRuntime
+    const options = JSON.stringify({ module: moduleId });
 
     if (hasIndex) {
         imports.push(`import ${JSON.stringify(indexPath)};`);
@@ -232,16 +235,23 @@ function entryOf(modulePath, isCore) {
         files.forEach((file) => {
             const name = file.slice(0, -'.vue'.length);
             components.push(name);
-            calls.push(`register(${JSON.stringify(name)}, ${importOf(resolve(vueDir, file))});`);
+            calls.push(`register(${JSON.stringify(name)}, ${importOf(resolve(vueDir, file))}, ${options});`);
         });
     }
 
+    const themeOverrides = isTheme && !isCore;
     overrides.forEach((file) => {
         const name = file.slice(0, -'.vue'.length);
-        calls.push(`override(${JSON.stringify(name)}, ${importOf(resolve(vueDir, 'overrides', file))}${isTheme && !isCore ? ', { theme: true }' : ''});`);
+        const overrideOptions = themeOverrides ? JSON.stringify({ module: moduleId, theme: true }) : options;
+        calls.push(`override(${JSON.stringify(name)}, ${importOf(resolve(vueDir, 'overrides', file))}, ${overrideOptions});`);
     });
 
-    return { code: [...imports, ...calls].join('\n') + '\n', components: [...new Set(components)].sort() };
+    return {
+        code: [...imports, ...calls].join('\n') + '\n',
+        components: [...new Set(components)].sort(),
+        overrides: overrides.map((file) => file.slice(0, -'.vue'.length)),
+        theme: themeOverrides && overrides.length > 0,
+    };
 }
 
 async function buildModule(target) {
@@ -252,7 +262,7 @@ async function buildModule(target) {
     const moduleId = isCore ? 'core' : modulePath.split(/[\\/]/).filter(Boolean).pop();
     const outDir = resolve(modulePath, 'resources/js');
     const entryName = `humhub.${moduleId}.vue`;
-    const { code, components } = entryOf(modulePath, isCore);
+    const { code, components, overrides, theme } = entryOf(modulePath, isCore, moduleId);
 
     const input = { [entryName]: VIRTUAL_ENTRY_ID };
 
@@ -279,6 +289,9 @@ async function buildModule(target) {
                         // The version of the build, appended to the URL of the bundle (`?v=`)
                         version: createHash('sha256').update(chunks[0].code).digest('hex').slice(0, 12),
                         components,
+                        // The components of other modules it overrides (`vue/overrides/`), as a theme's overrides
+                        ...(overrides.length ? { overrides } : {}),
+                        ...(theme ? { theme } : {}),
                     };
                     this.emitFile({ type: 'asset', fileName: `${entryName}.json`, source: JSON.stringify(manifest, null, 4) + '\n' });
                 },

@@ -1681,7 +1681,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": ["FileModule.base", "base"], "uses": ["extension-slot", "picker-input"] };
-register("AttachedFiles", __hhComponent$2);
-register("FileVersions", __hhComponent$1);
-register("SubtitleManager", __hhComponent);
+register("AttachedFiles", __hhComponent$2, { "module": "file" });
+register("FileVersions", __hhComponent$1, { "module": "file" });
+register("SubtitleManager", __hhComponent, { "module": "file" });
 //# sourceMappingURL=humhub.file.vue.js.map

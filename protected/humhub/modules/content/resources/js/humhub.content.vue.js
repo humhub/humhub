@@ -134,5 +134,5 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": ["base"], "uses": ["dropdown-menu"] };
-register("ContentControls", __hhComponent);
+register("ContentControls", __hhComponent, { "module": "content" });
 //# sourceMappingURL=humhub.content.vue.js.map

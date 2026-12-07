@@ -2427,5 +2427,5 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": ["MarketplaceModule.base", "base"], "uses": ["core-version-info", "entity-browser", "entity-card", "entity-card-skeleton", "install-dialog", "module-card", "rich-text", "settings-dialog", "ui-modal"] };
-register("MarketplaceBrowser", __hhComponent);
+register("MarketplaceBrowser", __hhComponent, { "module": "marketplace" });
 //# sourceMappingURL=humhub.marketplace.vue.js.map

@@ -18,9 +18,17 @@ const entries = /* @__PURE__ */ new Map();
 const tags = /* @__PURE__ */ new Map();
 const generation = reactive({ count: 0 });
 const listeners = /* @__PURE__ */ new Set();
+const vueConfig = () => window.humhub && window.humhub.config && window.humhub.config.module("vue") || {};
+const providerOf = (name) => (vueConfig().components || {})[name];
+const overridersOf = (name) => (vueConfig().overrides || {})[name] || [];
+const winnerOf = (layer, name) => {
+  const ranked = overridersOf(name);
+  const listed = ranked.map((moduleId) => layer.find((entry) => entry.module === moduleId)).find(Boolean);
+  return (listed || layer.filter((entry) => !ranked.includes(entry.module)).at(-1) || {}).component;
+};
 const componentOf = (name) => {
   const entry = entries.get(name);
-  return entry ? entry.theme.at(-1) || entry.module.at(-1) || entry.base : void 0;
+  return entry ? winnerOf(entry.theme, name) || winnerOf(entry.module, name) || entry.base : void 0;
 };
 const changed = (name) => {
   generation.count++;
@@ -42,13 +50,18 @@ const entryFor = (name) => {
   }
   return entries.get(name);
 };
-const register$1 = (name, component) => {
+const register$1 = (name, component, options = {}) => {
   const entry = entryFor(name);
   if (!entry) {
     return;
   }
   if (!component) {
     log.error('No component given for Vue component "' + name + '"');
+    return;
+  }
+  const provider = providerOf(name);
+  if (options.module && provider && options.module !== provider) {
+    log.warn('Vue component "' + name + '" of the module "' + options.module + '" is ignored: the module "' + provider + '" provides it too');
     return;
   }
   if (entry.base) {
@@ -70,8 +83,8 @@ const override = (name, component, options = {}) => {
     return;
   }
   const layer = options.theme ? entry.theme : entry.module;
-  if (!layer.includes(component)) {
-    layer.push(component);
+  if (!layer.some((existing) => existing.component === component)) {
+    layer.push({ component, module: options.module || null });
     changed(name);
   }
 };
@@ -94,7 +107,7 @@ const metaOf = (name) => {
 const config = () => window.humhub.config.module("vue");
 const loading = /* @__PURE__ */ new Map();
 const autoloadNames = () => Object.keys(config().components || {}).filter(isValidName);
-const moduleOf = (name) => (config().components || {})[name];
+const reported = /* @__PURE__ */ new Set();
 const nameOfUse = (tag) => nameOfTag(tag) || autoloadNames().find((name) => toTagName(name) === tag);
 const load$1 = (moduleId) => {
   const url2 = (config().modules || {})[moduleId];
@@ -115,7 +128,15 @@ const load$1 = (moduleId) => {
 const ensureComponents = async (names, seen = /* @__PURE__ */ new Set()) => {
   const next = names.filter((name) => !seen.has(name));
   next.forEach((name) => seen.add(name));
-  await Promise.all(next.filter((name) => !isRegistered(name) && moduleOf(name)).map((name) => load$1(moduleOf(name))));
+  const moduleIds = next.flatMap((name) => {
+    const overriders = overridersOf(name);
+    if (overriders.length > 1 && !reported.has(name)) {
+      reported.add(name);
+      log.warn('Vue component "' + name + '" is overridden by several modules (' + overriders.join(", ") + '): the override of "' + overriders[0] + '" applies');
+    }
+    return [isRegistered(name) ? null : providerOf(name), overriders[0]];
+  });
+  await Promise.all([...new Set(moduleIds.filter(Boolean))].map(load$1));
   const used = next.flatMap((name) => ((metaOf(name) || {}).uses || []).map(nameOfUse).filter(Boolean));
   if (used.length) {
     await ensureComponents(used, seen);
@@ -13284,43 +13305,43 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": [], "uses": [] };
-register$1("CheckboxField", __hhComponent$H);
-register$1("ColorField", __hhComponent$F);
-register$1("ColorInput", __hhComponent$G);
-register$1("ContentCard", __hhComponent$C);
-register$1("DataTable", __hhComponent$u);
-register$1("DropZone", __hhComponent$t);
-register$1("DropdownMenu", __hhComponent$E);
-register$1("EntityBrowser", __hhComponent$p);
-register$1("EntityCard", __hhComponent$o);
-register$1("EntityCardSkeleton", __hhComponent$s);
-register$1("EntityGrid", __hhComponent$r);
-register$1("ExtensionSlot", __hhComponent$n);
-register$1("FileRow", __hhComponent$l);
-register$1("FilterBar", __hhComponent$x);
-register$1("FilterPicker", __hhComponent$A);
-register$1("FilterSelect", __hhComponent$z);
-register$1("HumHubForm", __hhComponent$k);
-register$1("ImageAltTextModal", __hhComponent$i);
-register$1("PageHeader", __hhComponent$q);
-register$1("PathBar", __hhComponent$h);
-register$1("PickerField", __hhComponent$e);
-register$1("PickerFilterControl", __hhComponent$d);
-register$1("PickerInput", __hhComponent$f);
-register$1("ProgressFrame", __hhComponent$m);
-register$1("RichTextField", __hhComponent$b);
-register$1("RichTextOutput", __hhComponent$a);
-register$1("SelectField", __hhComponent$9);
-register$1("SelectionMenu", __hhComponent$8);
-register$1("StatusBar", __hhComponent$7);
-register$1("SubmitButton", __hhComponent$6);
-register$1("TextField", __hhComponent$j);
-register$1("TextareaField", __hhComponent$5);
-register$1("TileGrid", __hhComponent$4);
-register$1("UiModal", __hhComponent$v);
-register$1("UploadField", __hhComponent$1);
-register$1("UploadList", __hhComponent$2);
-register$1("ViewSwitch", __hhComponent);
+register$1("CheckboxField", __hhComponent$H, { "module": "core" });
+register$1("ColorField", __hhComponent$F, { "module": "core" });
+register$1("ColorInput", __hhComponent$G, { "module": "core" });
+register$1("ContentCard", __hhComponent$C, { "module": "core" });
+register$1("DataTable", __hhComponent$u, { "module": "core" });
+register$1("DropZone", __hhComponent$t, { "module": "core" });
+register$1("DropdownMenu", __hhComponent$E, { "module": "core" });
+register$1("EntityBrowser", __hhComponent$p, { "module": "core" });
+register$1("EntityCard", __hhComponent$o, { "module": "core" });
+register$1("EntityCardSkeleton", __hhComponent$s, { "module": "core" });
+register$1("EntityGrid", __hhComponent$r, { "module": "core" });
+register$1("ExtensionSlot", __hhComponent$n, { "module": "core" });
+register$1("FileRow", __hhComponent$l, { "module": "core" });
+register$1("FilterBar", __hhComponent$x, { "module": "core" });
+register$1("FilterPicker", __hhComponent$A, { "module": "core" });
+register$1("FilterSelect", __hhComponent$z, { "module": "core" });
+register$1("HumHubForm", __hhComponent$k, { "module": "core" });
+register$1("ImageAltTextModal", __hhComponent$i, { "module": "core" });
+register$1("PageHeader", __hhComponent$q, { "module": "core" });
+register$1("PathBar", __hhComponent$h, { "module": "core" });
+register$1("PickerField", __hhComponent$e, { "module": "core" });
+register$1("PickerFilterControl", __hhComponent$d, { "module": "core" });
+register$1("PickerInput", __hhComponent$f, { "module": "core" });
+register$1("ProgressFrame", __hhComponent$m, { "module": "core" });
+register$1("RichTextField", __hhComponent$b, { "module": "core" });
+register$1("RichTextOutput", __hhComponent$a, { "module": "core" });
+register$1("SelectField", __hhComponent$9, { "module": "core" });
+register$1("SelectionMenu", __hhComponent$8, { "module": "core" });
+register$1("StatusBar", __hhComponent$7, { "module": "core" });
+register$1("SubmitButton", __hhComponent$6, { "module": "core" });
+register$1("TextField", __hhComponent$j, { "module": "core" });
+register$1("TextareaField", __hhComponent$5, { "module": "core" });
+register$1("TileGrid", __hhComponent$4, { "module": "core" });
+register$1("UiModal", __hhComponent$v, { "module": "core" });
+register$1("UploadField", __hhComponent$1, { "module": "core" });
+register$1("UploadList", __hhComponent$2, { "module": "core" });
+register$1("ViewSwitch", __hhComponent, { "module": "core" });
 export {
   announce,
   apiUrl,

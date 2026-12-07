@@ -49,6 +49,24 @@ class VueRuntimeTest extends HumHubDbTestCase
     }
 
     /**
+     * Which module provides a component and whose override applies does not depend on the order in which bundles
+     * load, nor on the order in which modules were enabled: the id that sorts first, a theme's override before a
+     * module's.
+     */
+    public function testJsConfigOrdersDuplicatesAndOverridesByModuleId()
+    {
+        $this->fakeManifest('user', ['UserImage'], ['DataTable']);
+        $this->fakeManifest('like', ['LikeButton', 'UserImage'], ['DataTable']);
+        $this->fakeManifest('space', ['SpaceImage'], ['DataTable', 'PageHeader'], true);
+
+        $config = VueRuntime::getJsConfig();
+
+        $this->assertSame('like', $config['components']['UserImage']);
+        $this->assertSame(['space', 'like', 'user'], $config['overrides']['DataTable']);
+        $this->assertSame(['space'], $config['overrides']['PageHeader']);
+    }
+
+    /**
      * An ES module is one module per URL: the runtime's loader imports the file the script tag loads.
      */
     public function testTheBundleUrlIsTheOneTheAssetBundleRegisters()
@@ -85,6 +103,17 @@ class VueRuntimeTest extends HumHubDbTestCase
         VueRuntime::preload($view, 'NoSuchComponent');
 
         $this->assertSame([], $view->linkTags);
+    }
+
+    /**
+     * A manifest as the build writes it, in place of the module's own for this request.
+     */
+    private function fakeManifest(string $moduleId, array $components, array $overrides, bool $theme = false): void
+    {
+        $path = Yii::getAlias(VueRuntime::sourcePath($moduleId) . '/js/humhub.' . $moduleId . '.vue.json');
+        $manifest = ['version' => 'test', 'components' => $components, 'overrides' => $overrides] + ($theme ? ['theme' => true] : []);
+
+        Yii::$app->runtimeCache->set([VueRuntime::class, $path], $manifest);
     }
 
     private function hrefOf(View $view): string

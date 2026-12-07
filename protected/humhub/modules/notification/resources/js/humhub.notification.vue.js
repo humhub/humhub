@@ -1827,7 +1827,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": ["NotificationModule.base", "base"], "uses": ["checkbox-field", "hum-hub-form", "picker-filter-control", "space-image"] };
-register("NotificationMenu", __hhComponent$3);
-register("NotificationOverview", __hhComponent$1);
-register("NotificationSettings", __hhComponent);
+register("NotificationMenu", __hhComponent$3, { "module": "notification" });
+register("NotificationOverview", __hhComponent$1, { "module": "notification" });
+register("NotificationSettings", __hhComponent, { "module": "notification" });
 //# sourceMappingURL=humhub.notification.vue.js.map

@@ -41,10 +41,14 @@ class VueRuntime
     }
 
     /**
-     * The JS config of the `vue` module: which module provides a component (`components`) and the URL of each
-     * module's bundle (`modules`). The core components are not listed: they are in the runtime.
+     * The JS config of the `vue` module: which module provides a component (`components`), which modules override one
+     * (`overrides`, the one whose override applies first) and the URL of each module's bundle (`modules`). The core
+     * components are not listed: they are in the runtime.
      *
-     * @return array{components: array<string, string>, modules: array<string, string>}
+     * Of two modules providing the same component, the one whose id sorts first provides it. Of several overrides of
+     * a component, a theme's applies before a module's, and among those the one whose id sorts first.
+     *
+     * @return array{components: array<string, string>, overrides: array<string, string[]>, modules: array<string, string>}
      */
     public static function getJsConfig(): array
     {
@@ -68,14 +72,17 @@ class VueRuntime
     /**
      * Read once per request (`runtimeCache`).
      *
-     * @return array{components: array<string, string>, modules: array<string, string>}
+     * @return array{components: array<string, string>, overrides: array<string, string[]>, modules: array<string, string>}
      */
     private static function getBundles(): array
     {
         return Yii::$app->runtimeCache->getOrSet(self::class, function () {
-            $bundles = ['components' => [], 'modules' => []];
+            $bundles = ['components' => [], 'overrides' => [], 'modules' => []];
+            $overrides = ['theme' => [], 'module' => []];
 
+            // Sorted: the order in which modules win does not depend on the order they were enabled in
             $moduleIds = array_keys(Yii::$app->moduleManager->getEnabledModules(['includeCoreModules' => true, 'returnClass' => true]));
+            sort($moduleIds);
             foreach ($moduleIds as $moduleId) {
                 // Published as its VueAssetBundle publishes it: the same URL
                 $sourcePath = self::sourcePath($moduleId);
@@ -90,6 +97,13 @@ class VueRuntime
                 foreach ($manifest['components'] as $name) {
                     $bundles['components'][$name] ??= $moduleId;
                 }
+                foreach ($manifest['overrides'] ?? [] as $name) {
+                    $overrides[empty($manifest['theme']) ? 'module' : 'theme'][$name][] = $moduleId;
+                }
+            }
+
+            foreach (array_keys($overrides['theme'] + $overrides['module']) as $name) {
+                $bundles['overrides'][$name] = array_merge($overrides['theme'][$name] ?? [], $overrides['module'][$name] ?? []);
             }
 
             return $bundles;

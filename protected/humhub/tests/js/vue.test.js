@@ -335,6 +335,49 @@ describe('humhub.vue', () => {
             await vueModule.mountElement(lastTheme);
             expect(lastTheme.querySelector('u')).not.toBeNull();
         });
+
+        it('overrides: the order of the JS config wins over the order of loading', async () => {
+            const config = globalThis.humhub.config.module('vue');
+            config.overrides = { TestOverrideKappa: ['theme', 'alpha', 'beta'] };
+            const render = (tag) => ({ render: () => Vue.h(tag) });
+            const rendered = async () => {
+                const el = createTag('test-override-kappa');
+                await vueModule.mountElement(el);
+                return el.firstElementChild.localName;
+            };
+
+            try {
+                vueModule.register('TestOverrideKappa', render('i'));
+                vueModule.override('TestOverrideKappa', render('b'), { module: 'beta' });
+                vueModule.override('TestOverrideKappa', render('em'), { module: 'alpha' });
+                // Neither loaded later nor without a module does an override beat the one the config names
+                vueModule.override('TestOverrideKappa', render('s'), { module: 'beta' });
+                vueModule.override('TestOverrideKappa', render('u'));
+                expect(await rendered()).toBe('em');
+
+                vueModule.override('TestOverrideKappa', render('strong'), { module: 'theme', theme: true });
+                expect(await rendered()).toBe('strong');
+            } finally {
+                delete config.overrides;
+            }
+        });
+
+        it('ignores the registration of a module other than the one the JS config names for the component', async () => {
+            const config = globalThis.humhub.config.module('vue');
+            config.components = { TestDuplicateLambda: 'alpha' };
+
+            try {
+                vueModule.register('TestDuplicateLambda', { render: () => Vue.h('b') }, { module: 'beta' });
+                expect(vueModule.isRegistered('TestDuplicateLambda')).toBe(false);
+                expect(globalThis.humhubStubs.logCalls.warn.length).toBe(1);
+
+                vueModule.register('TestDuplicateLambda', { render: () => Vue.h('i') }, { module: 'alpha' });
+                expect(vueModule.isRegistered('TestDuplicateLambda')).toBe(true);
+                expect(globalThis.humhubStubs.logCalls.error.length).toBe(0);
+            } finally {
+                delete config.components;
+            }
+        });
     });
 
     describe('loading', () => {
@@ -376,6 +419,26 @@ describe('humhub.vue', () => {
 
             expect(preload.mock.calls).toEqual([[['ParentModule.base', 'ParentModule.extra', 'ChildModule.base']]]);
             preload.mockRestore();
+        });
+
+        it('loads the bundle of the override that applies before the island renders, and warns of several', async () => {
+            const config = globalThis.humhub.config.module('vue');
+            const source = "globalThis.humhub.modules.vue.override('TestOverriddenMu', { render: () => globalThis.Vue.h('em', 'override') }, { module: 'first' });";
+            config.overrides = { TestOverriddenMu: ['first', 'second'] };
+            config.modules = { first: 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source) };
+            vueModule.register('TestOverriddenMu', { render: () => Vue.h('i', 'base') });
+
+            try {
+                const el = createTag('test-overridden-mu');
+                await vueModule.mountElement(el);
+                await vueModule.mountElement(createTag('test-overridden-mu'));
+
+                expect(el.querySelector('em').textContent).toBe('override');
+                expect(globalThis.humhubStubs.logCalls.warn.length).toBe(1);
+            } finally {
+                delete config.overrides;
+                delete config.modules;
+            }
         });
 
         it('loads the bundle of the module that provides a component (JS config `vue`)', async () => {

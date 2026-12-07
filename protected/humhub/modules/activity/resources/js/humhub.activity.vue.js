@@ -513,6 +513,6 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": ["ActivityModule.base", "base"], "uses": ["activity-entry", "space-image", "user-image"] };
-register("ActivityBox", __hhComponent$1);
-register("ContentActivity", __hhComponent);
+register("ActivityBox", __hhComponent$1, { "module": "activity" });
+register("ContentActivity", __hhComponent, { "module": "activity" });
 //# sourceMappingURL=humhub.activity.vue.js.map

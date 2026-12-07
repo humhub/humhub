@@ -292,5 +292,5 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": ["LikeModule.base", "base"], "uses": ["ui-modal", "user-list"] };
-register("LikeButton", __hhComponent);
+register("LikeButton", __hhComponent, { "module": "like" });
 //# sourceMappingURL=humhub.like.vue.js.map

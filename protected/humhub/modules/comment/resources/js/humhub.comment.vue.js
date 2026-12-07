@@ -2280,5 +2280,5 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent = /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render]]);
 __hhComponent.__hhMeta = { "i18n": ["CommentModule.base", "ContentModule.base", "FileModule.base", "base"], "uses": ["attached-files", "checkbox-field", "comment-controls", "comment-delete-modal", "comment-entry", "comment-form", "comment-list", "dropdown-menu", "extension-slot", "hum-hub-form", "like-button", "rich-text-field", "rich-text-output", "submit-button", "textarea-field", "ui-modal", "upload-field", "user-image"] };
-register("CommentSection", __hhComponent);
+register("CommentSection", __hhComponent, { "module": "comment" });
 //# sourceMappingURL=humhub.comment.vue.js.map

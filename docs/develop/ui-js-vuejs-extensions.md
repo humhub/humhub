@@ -450,8 +450,9 @@ import MyLikeButton from './MyLikeButton.vue';
 override('LikeButton', MyLikeButton);
 ```
 
-- A theme's override wins over a module's (`override(name, component, { theme: true })`; generated so in a module with a `themes/` directory), of several overrides the one loaded last. The original registration comes last.
-- An override applies whether it loads before or after the component it replaces; islands mounted before keep the component they mounted with. Load the bundle on the areas where the component shows (see [Loading the bundle](#loading-the-bundle-vueextensions)), or on `VueExtensions::PAGE`.
+- A theme's override wins over a module's (`override(name, component, { theme: true })`; generated so in a module with a `themes/` directory); of several, the one of the module whose id sorts first, with a warning in the browser console. The original registration comes last.
+- A `.vue` file in `vue/overrides/` needs no more: the manifest lists it, and the runtime loads the bundle of the override that applies before an island of the component mounts. An override an `index.js` calls itself is not listed: it applies only where no listed one does, the one loaded last; load its bundle on the areas where the component shows (see [Loading the bundle](#loading-the-bundle-vueextensions)), or on `VueExtensions::PAGE`.
+- An override applies whether it loads before or after the component it replaces; islands mounted before keep the component they mounted with.
 - The override takes the props and emits the events of the original: they are its contract. Translations, nested components and the rest work as for any registered component.
 
 ## Migrating a legacy widget-stack extension

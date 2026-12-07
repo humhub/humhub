@@ -1,11 +1,12 @@
 /**
- * Loads the bundle of the module that provides a component, on the component's first use. The JS config of the
- * `vue` module lists the components of the enabled modules (`components`: name -> module id) and the URLs of their
- * bundles (`modules`: module id -> URL), see humhub\components\VueRuntime.
+ * Loads the bundle of the module that provides a component, and of the module whose override of it applies, on the
+ * component's first use. The JS config of the `vue` module lists the components of the enabled modules
+ * (`components`: name -> module id), their overrides (`overrides`: name -> module ids, the one that applies first) and
+ * the URLs of their bundles (`modules`: module id -> URL), see humhub\components\VueRuntime.
  *
  * See docs/develop/ui-js-vuejs-components.md#loading-and-bundling
  */
-import { isRegistered, isValidName, metaOf, nameOfTag, toTagName } from './components.js';
+import { isRegistered, isValidName, metaOf, nameOfTag, overridersOf, providerOf, toTagName } from './components.js';
 import { log } from './log.js';
 
 const config = () => window.humhub.config.module('vue');
@@ -16,7 +17,8 @@ const loading = new Map();
 // A broken manifest of one module does not stop the others
 export const autoloadNames = () => Object.keys(config().components || {}).filter(isValidName);
 
-const moduleOf = (name) => (config().components || {})[name];
+// Names whose several overrides were reported
+const reported = new Set();
 
 /**
  * The name of a component by its tag (how the build records the components a template uses): a registered one, or
@@ -51,7 +53,18 @@ export const ensureComponents = async (names, seen = new Set()) => {
     const next = names.filter((name) => !seen.has(name));
     next.forEach((name) => seen.add(name));
 
-    await Promise.all(next.filter((name) => !isRegistered(name) && moduleOf(name)).map((name) => load(moduleOf(name))));
+    const moduleIds = next.flatMap((name) => {
+        const overriders = overridersOf(name);
+
+        if (overriders.length > 1 && !reported.has(name)) {
+            reported.add(name);
+            log.warn('Vue component "' + name + '" is overridden by several modules (' + overriders.join(', ') + '): the override of "' + overriders[0] + '" applies');
+        }
+
+        return [isRegistered(name) ? null : providerOf(name), overriders[0]];
+    });
+
+    await Promise.all([...new Set(moduleIds.filter(Boolean))].map(load));
 
     const used = next.flatMap((name) => ((metaOf(name) || {}).uses || []).map(nameOfUse).filter(Boolean));
 
