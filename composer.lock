@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cb29261d14dd7be4d38d20524dd0cfb8",
+    "content-hash": "c8b7f0c9a82249adaa6624d27a277006",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -10485,6 +10485,83 @@
                 }
             ],
             "time": "2024-04-08T12:51:34+00:00"
+        },
+        {
+            "name": "symfony/microsoft-graph-mailer",
+            "version": "v7.4.21",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/microsoft-graph-mailer.git",
+                "reference": "cb0658106e70807be91813a563f50f508f6306af"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/microsoft-graph-mailer/zipball/cb0658106e70807be91813a563f50f508f6306af",
+                "reference": "cb0658106e70807be91813a563f50f508f6306af",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2",
+                "symfony/clock": "^7.4|^8.0",
+                "symfony/http-client": "^6.4|^7.0|^8.0",
+                "symfony/mailer": "^7.4|^8.0"
+            },
+            "type": "symfony-mailer-bridge",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Mailer\\Bridge\\MicrosoftGraph\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Bob van de Vijver",
+                    "homepage": "https://github.com/bobvandevijver"
+                },
+                {
+                    "name": "Kevin Nguyen",
+                    "homepage": "https://github.com/nguyenk"
+                },
+                {
+                    "name": "The Coding Machine",
+                    "homepage": "https://github.com/thecodingmachine"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony Microsoft Graph Mailer Bridge",
+            "homepage": "https://symfony.com",
+            "support": {
+                "source": "https://github.com/symfony/microsoft-graph-mailer/tree/v7.4.21"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-10-01T23:08:41+00:00",
+            "published-time": "2026-10-14T06:45:21+00:00"
         },
         {
             "name": "symfony/mime",
