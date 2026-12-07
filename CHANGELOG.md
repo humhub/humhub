@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8881: Send e-mail through Microsoft 365 with the Graph API (`microsoftgraph+api://` DSN)
+- Fix: The icon of a module's stream entry is no extra tab stop and no "Permalink" link beside the title
 - Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
 - Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
 - Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
