@@ -78,10 +78,7 @@ use yii\web\View;
     <?= $form->field($model, 'refreshUsers')->checkbox() ?>
 
     <?php if (!empty($authClientOptions)): ?>
-    <?= $form->field($model, 'allowedAuthClientIds')->checkboxList(
-        $authClientOptions,
-        ['hint' => Yii::t('LdapModule.base', 'Select the authentication methods LDAP users may use. Unchecking "LDAP" disables direct LDAP password login and forces users through the other selected methods (e.g. SAML, OpenID Connect).')]
-    ) ?>
+    <?= $form->field($model, 'allowedAuthClientIds')->checkboxList($authClientOptions) ?>
     <?php endif; ?>
 
     <?= $form->field($model, 'ignoredDNs')->textarea(['style' => 'white-space:nowrap;']) ?>
