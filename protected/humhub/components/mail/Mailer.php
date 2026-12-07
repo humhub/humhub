@@ -9,9 +9,14 @@
 namespace humhub\components\mail;
 
 use humhub\interfaces\MailerInterface;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Crypto\SMimeSigner;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yii;
 use yii\mail\MessageInterface;
+use yii\symfonymailer\Logger;
 
 /**
  * Mailer implements a mailer based on SymfonyMailer.
@@ -174,9 +179,39 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     public function setTransport($transport): void
     {
         try {
+            if (is_array($transport) && isset($transport['dsn'])) {
+                if (array_key_exists('enableMailerLogging', $transport)) {
+                    $this->enableMailerLogging = $transport['enableMailerLogging'];
+                }
+                $transport = $this->createDsnTransport($transport['dsn']);
+            }
             parent::setTransport($transport);
         } catch (\Exception $ex) {
             Yii::error('Could not set mailer transport: ' . $ex->getMessage(), 'base');
         }
+    }
+
+    /**
+     * Unlike the parent, hands the transport factories an HTTP client, which the
+     * Microsoft Graph transport (`microsoftgraph+api://`) requires, and passes them
+     * as an array, so `failover(…)` and `roundrobin(…)` DSNs work.
+     */
+    private function createDsnTransport(string $dsn): TransportInterface
+    {
+        $factories = Transport::getDefaultFactories(
+            null,
+            $this->createHttpClient(),
+            $this->enableMailerLogging ? new Logger() : null,
+        );
+
+        return (new Transport(iterator_to_array($factories, false)))->fromString($dsn);
+    }
+
+    /**
+     * @since 1.20
+     */
+    protected function createHttpClient(): HttpClientInterface
+    {
+        return HttpClient::create();
     }
 }

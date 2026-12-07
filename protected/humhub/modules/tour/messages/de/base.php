@@ -25,6 +25,7 @@ return [
   'The account menu gives you access to your private settings and allows you to manage your public profile.' => 'Das Benutzerkonto-Menü gibt dir die Möglichkeit deine persönlichen Einstellungen zu ändern und dein öffentliches Profil zu verwalten.',
   'This action will remove the tour panel from your dashboard. You can reactivate it at<br>Account settings {icon} Settings.' => 'Diese Aktion entfernt das Tour-Panel von Deinem Dashboard. Du kannst es unter<br>Kontoeinstellungen {icon} Einstellungen wieder aktivieren.',
   'This is the most important menu and will probably be the one you use most often!<br><br>Access all the Spaces you have joined and create new Spaces here.<br><br>The next guide will show you how:' => 'Dies ist das wichtigste Menü und wird wahrscheinlich dasjenige sein, das du am häufigsten benutzt!<br /><br />Betrete alle deine Spaces und erstelle neue.<br /><br />Die folgende Anleitung wird dir zeigen wie:',
+  'Upload profile image' => 'Profilbild hochladen',
   'You are the first user here... Yehaaa! Be a shining example and complete your profile,<br>so that future users know who is the top dog here and to whom they can turn to if they have questions.' => 'Du bist hier der erste Benutzer ... Yehaaa! Sei ein gutes Vorbild und vervollständige dein Profil,<br />so dass künftige Benutzer wissen, wer die Verantwortung trägt und an wen sie sich wenden können, wenn sie Fragen haben.',
   'Your firstname' => 'Dein Vorname',
   'Your lastname' => 'Dein Nachname',

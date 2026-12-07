@@ -32,6 +32,7 @@ return [
     'The account menu gives you access to your private settings and allows you to manage your public profile.' => '',
     'This action will remove the tour panel from your dashboard. You can reactivate it at<br>Account settings {icon} Settings.' => '',
     'This is the most important menu and will probably be the one you use most often!<br><br>Access all the Spaces you have joined and create new Spaces here.<br><br>The next guide will show you how:' => '',
+    'Upload profile image' => '',
     'Your skills, knowledge and experience' => '',
     '{{current}} of {{total}}' => '',
 ];

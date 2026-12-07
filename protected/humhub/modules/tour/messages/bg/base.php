@@ -32,6 +32,7 @@ return [
     '&larr; Previous' => '',
     'Next &rarr;' => '',
     'This action will remove the tour panel from your dashboard. You can reactivate it at<br>Account settings {icon} Settings.' => '',
+    'Upload profile image' => '',
     'Your skills, knowledge and experience' => '',
     '{{current}} of {{total}}' => '',
 ];

@@ -6,6 +6,9 @@ HumHub Changelog
 - Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, or a module's `description`
 - Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
 - Fix #8879: Mention suggestions no longer read a user's online status before the name
+- Fix #8884: The data table shows the page before instead of "No results" when the last row of a page goes
+- Enh #8881: Send e-mail through Microsoft 365 with the Graph API (`microsoftgraph+api://` DSN)
+- Fix: The icon of a module's stream entry is no extra tab stop and no "Permalink" link beside the title
 - Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
 - Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
 - Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text

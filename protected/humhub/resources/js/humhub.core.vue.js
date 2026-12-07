@@ -3944,8 +3944,14 @@
           if (seq !== this.requestSeq) {
             return;
           }
-          this.rows = response.results || [];
-          this.total = response.total || 0;
+          const results = response.results || [];
+          const total = response.total || 0;
+          if (!results.length && total > 0 && this.page > 1) {
+            this.page = Math.max(1, Math.min(this.page - 1, response.pages || Math.ceil(total / this.pageSize)));
+            return this.fetch();
+          }
+          this.rows = results;
+          this.total = total;
           this.pages = response.pages || 0;
           this.page = response.page || this.page;
           this.expanded = {};
@@ -4289,6 +4295,10 @@
           if (response && response.removed) {
             this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
             this.total = Math.max(0, this.total - 1);
+            if (!this.rows.length && this.total > 0) {
+              this.page = Math.max(1, this.page - 1);
+              changed = this.fetch();
+            }
           } else if (response && response.row) {
             if (index !== -1) {
               this.rows.splice(index, 1, response.row);
