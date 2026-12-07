@@ -1,10 +1,11 @@
 # Sending e-mail through Microsoft 365
 
 Exchange Online is retiring Basic authentication for SMTP AUTH: at the end of December 2026 it is
-switched off by default for existing tenants and no longer available for new ones, and Microsoft
-announces the final removal date in 2027. A HumHub that logs in to `smtp.office365.com` with a
-user name and password then stops sending mail. Instead, HumHub can send through the Microsoft
-Graph API, signed in with OAuth as an app of the organisation's Microsoft Entra ID.
+switched off by default for existing tenants, where administrators can switch it back on for the
+time being, and unavailable by default for new ones. Microsoft announces the final removal date in
+the second half of 2027. A HumHub that logs in to `smtp.office365.com` with a user name and
+password then stops sending mail. Instead, HumHub can send through the Microsoft Graph API, signed
+in with OAuth as an app of the organisation's Microsoft Entra ID.
 
 ## Register the app
 
@@ -18,7 +19,8 @@ Graph API, signed in with OAuth as an app of the organisation's Microsoft Entra 
 ## Allow the app to send from one mailbox
 
 HumHub sends from its *E-mail sender address* (*Administration → Settings → Advanced → E-Mail*).
-It has to be a mailbox of the tenant; a shared mailbox needs no licence.
+It has to be a mailbox of the tenant; a shared mailbox needs no licence up to 50 GB. A module that
+sets a sender address of its own can only send from a mailbox of the tenant as well.
 
 Allow the app to send from this mailbox only, with
 [RBAC for Applications](https://learn.microsoft.com/exchange/permissions-exo/application-rbac) in

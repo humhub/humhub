@@ -180,6 +180,9 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     {
         try {
             if (is_array($transport) && isset($transport['dsn'])) {
+                if (array_key_exists('enableMailerLogging', $transport)) {
+                    $this->enableMailerLogging = $transport['enableMailerLogging'];
+                }
                 $transport = $this->createDsnTransport($transport['dsn']);
             }
             parent::setTransport($transport);
