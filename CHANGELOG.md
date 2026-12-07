@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix: `ColumnDefinition::TYPE_CHIP` kept as a deprecated alias of `TYPE_BADGE`, so a module that adds a data table column with it no longer fails
+- Fix #8882: `ColumnDefinition::TYPE_CHIP` kept as a deprecated alias of `TYPE_BADGE`, so a module that adds a data table column with it no longer fails
 - Enh #8881: Send e-mail through Microsoft 365 with the Graph API (`microsoftgraph+api://` DSN)
 - Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
 - Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
