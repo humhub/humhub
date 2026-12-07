@@ -64,6 +64,29 @@ class BadgeWidgetTest extends HumHubDbTestCase
         $this->assertStringNotContainsString(self::XSS_LABEL_ENCODED, $result);
     }
 
+    /**
+     * A tone is the pale `.badge-<tone>`, never Bootstrap's solid `.text-bg-<color>` (docs/ui/badges.md).
+     */
+    public function testToneIsThePaleBadgeOfThatTone()
+    {
+        foreach (['accent', 'success', 'info', 'warning', 'danger'] as $tone) {
+            $html = (string)Badge::instance('State', $tone);
+
+            $this->assertMatchesRegularExpression('/class="(badge-' . $tone . ' badge|badge badge-' . $tone . ')"/', $html, $tone);
+            $this->assertStringNotContainsString('text-bg-', $html, $tone);
+        }
+    }
+
+    /**
+     * The colours without a tone are the neutral badge: no colour of their own.
+     */
+    public function testColourWithoutAToneIsTheNeutralBadge()
+    {
+        foreach ([Badge::light('Fact'), Badge::secondary('Fact'), Badge::primary('Fact'), Badge::dark('Fact'), Badge::none('Fact')] as $badge) {
+            $this->assertMatchesRegularExpression('/^<span (id="w\\d+" )?class="badge">Fact<\\/span>$/', (string)$badge);
+        }
+    }
+
     public function testLabelIsNotEncodedWhenExplicitlyDisabled()
     {
         $badge = new Badge(['label' => '<b>markup</b>', 'encodeLabel' => false]);

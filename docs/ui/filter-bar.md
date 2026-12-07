@@ -34,7 +34,7 @@ Don't use it for forms that are submitted; use normal form fields there.
 | Text | Search field with clear × | string, applied after a short debounce | Name or Email, Search |
 | Select | Single select. Its placeholder is the "all" state, and a set value gets a × | one option | Status, Group, Source, Sort |
 | Picker | Searchable combobox with suggestions; chips | one or several record ids | User, Space, Topic, Group, Content type |
-| Tags | Toggle chips | several values | Marketplace categories |
+| Tags | Toggle buttons | several values | Marketplace categories |
 | Checkbox | Single checkbox | boolean | "Only installed" |
 | Date range | The label and two date fields, "From" and "To", in a cell of double width | `from..to`, ISO dates, days in the time zone of the user the list is built for (`ListContext`); an open end stays empty (`2026-01-01..`) | Period, Last Sign-In |
 

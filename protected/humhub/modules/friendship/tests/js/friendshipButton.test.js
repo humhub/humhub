@@ -121,13 +121,13 @@ describe('FriendshipButton', () => {
         const received = () => state({ state: 'requestReceived' });
 
         it('renders the accept button with a deny entry', () => {
-            const wrapper = mountButton({ initial: received(), timesIconHtml: '<i class="ti ti-x"></i>' });
+            const wrapper = mountButton({ initial: received() });
 
             expect(wrapper.find('.btn-group').exists()).toBe(true);
             expect(wrapper.find('.dropdown-toggle').exists()).toBe(true);
             expect(wrapper.find('.btn-group > a').text()).toBe('Accept Friend Request');
             expect(wrapper.find('.dropdown-menu a').text()).toBe('Deny friend request');
-            expect(wrapper.find('.dropdown-menu i.ti-x').exists()).toBe(true);
+            expect(wrapper.find('.dropdown-menu .dropdown-item > i.ti-x:first-child').exists()).toBe(true);
         });
 
         it('accepts through the same PUT that sends a request', async () => {

@@ -140,7 +140,25 @@ describe('RichTextField', () => {
         expect(wrapper.vm.getValue()).toBe('');
 
         wrapper.vm.focus();
-        expect(editorOf(wrapper).focus).toHaveBeenCalledTimes(1);
+        wrapper.vm.focus(true);
+        expect(editorOf(wrapper).focus.mock.calls).toEqual([[false], [true]]);
+    });
+
+    it('keeps the focus in the editor when its content is replaced', () => {
+        const wrapper = field();
+        const editor = editorOf(wrapper);
+        // init() renders the editor anew, its old editable element goes with the focus
+        editor.$.append('<div contenteditable="true" tabindex="0"></div>');
+        editor.editor.init.mockImplementation(() => document.activeElement.blur());
+
+        // Not focused: it stays so
+        wrapper.vm.setValue('one');
+        expect(editor.focus).not.toHaveBeenCalled();
+
+        editor.$.find('[contenteditable]')[0].focus();
+        wrapper.vm.setValue('two');
+        // At the end of the new text
+        expect(editor.focus).toHaveBeenCalledExactlyOnceWith(true);
     });
 
     it('hands the editor its backup interval, and stops the editor when it unmounts', () => {

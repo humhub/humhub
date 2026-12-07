@@ -163,7 +163,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('<user-follow-button', $html, 'the follow entry is the UserFollowButton island');
         $this->assertStringContainsString(' follow-class="dropdown-item"', $html);
         $this->assertStringContainsString(' following-class="dropdown-item"', $html);
-        $this->assertStringContainsString('ti-send', $html, 'the "Follow" state has an icon, as the menu entries do');
+        $this->assertStringContainsString(' follow-icon="send-filled"', $html, 'the "Follow" state has an icon, as the menu entries do');
         $this->assertStringNotContainsString('profile/follow', $html);
         $this->assertStringNotContainsString('profile/unfollow', $html);
         $this->assertFalse($this->props($html)['initial']['isFollowing']);

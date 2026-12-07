@@ -44,7 +44,7 @@ class ModuleTable extends DataTable
         return [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('AdminModule.modules', 'Name'), sort: 'name', sortOrder: 100),
             new ColumnDefinition('version', ColumnDefinition::TYPE_TEXT, Yii::t('AdminModule.modules', 'Version'), priority: 2, sort: 'version', sortOrder: 200, narrow: true),
-            new ColumnDefinition('status', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.modules', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 400, narrow: true),
+            new ColumnDefinition('status', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.modules', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 400, narrow: true),
         ];
     }
 

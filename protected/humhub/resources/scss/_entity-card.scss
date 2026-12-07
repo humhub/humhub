@@ -2,7 +2,7 @@
 // Entity card: the card of a person, a space, a module or a module's item, after the HumHub
 // design system v2: the cover (banner, else plain grey; plain for a module; a 16:9 picture; or
 // none) with the image, the badges and the stat pill, the name and subtitle, a body of at least
-// three lines, tag chips and the footer's full-width buttons. Built on Bootstrap's `.card`: `.entity-card` sets the card's `--bs-card-*`
+// three lines, tag badges and the footer's full-width buttons. Built on Bootstrap's `.card`: `.entity-card` sets the card's `--bs-card-*`
 // variables (a plain `.card` keeps Bootstrap's look). The people, space and module cards
 // (`_people-browser.scss`, `_spaces-browser.scss`, `_marketplace.scss`) add only what is their
 // own; the skeleton is an entity card of Bootstrap placeholders (below); the grid comes from

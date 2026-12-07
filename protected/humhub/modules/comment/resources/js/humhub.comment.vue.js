@@ -491,9 +491,9 @@
         });
       },
       /** Proxies to the richtext field so callers (reply toggle, section toggle) don't touch jQuery/legacy widgets. */
-      focus() {
+      focus(atEnd = false) {
         if (this.$refs.richtext) {
-          this.$refs.richtext.focus();
+          this.$refs.richtext.focus(atEnd);
         }
       },
       /**
@@ -645,23 +645,35 @@
     }, 8, ["busy", "onSubmit"]);
   }
   const CommentForm = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3]]);
+  const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
   function isFocusLost(within = null) {
     const active = document.activeElement;
-    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active));
+    return !active || active === document.body || !active.isConnected || Boolean(within && within.contains(active)) || Boolean(active.closest(".modal:not(.show)"));
+  }
+  function focusFirst(...elements) {
+    return elements.some((element) => element && focusElement(element));
+  }
+  function focusElement(element) {
+    var _a, _b, _c;
+    const focus = (_c = (_b = (_a = window.humhub) == null ? void 0 : _a.modules) == null ? void 0 : _b.ui) == null ? void 0 : _c.focus;
+    if (typeof (focus == null ? void 0 : focus.focus) === "function") {
+      return focus.focus(element);
+    }
+    if (!element.isConnected) {
+      return false;
+    }
+    if (!element.matches(FOCUSABLE)) {
+      element.setAttribute("tabindex", "-1");
+    }
+    element.focus({ preventScroll: true });
+    return document.activeElement === element;
   }
   function handOverFocus(removed, neighbourId, fallback) {
     if (!isFocusLost(removed)) {
       return;
     }
     const neighbour = neighbourId === null ? null : document.getElementById("comment_" + neighbourId);
-    const target = neighbour && (neighbour.querySelector(".comment-heading a") || neighbour) || fallback;
-    if (!target || !target.isConnected) {
-      return;
-    }
-    if (!target.matches("a[href], button, input, select, textarea, [tabindex]")) {
-      target.setAttribute("tabindex", "-1");
-    }
-    target.focus({ preventScroll: true });
+    focusFirst(neighbour == null ? void 0 : neighbour.querySelector(".comment-heading a"), neighbour, fallback);
   }
   const GROW_MS = 200;
   const GROW_MAX_MS = 400;
@@ -964,6 +976,12 @@
           this.editMessage = comment.message;
           this.editFiles = files2;
           this.editing = true;
+          this.$nextTick(() => {
+            var _a;
+            if (isFocusLost(this.$el)) {
+              (_a = this.$refs.editForm) == null ? void 0 : _a.focus(true);
+            }
+          });
         }).catch((e) => {
           vue.log.error(e, true);
         }).finally(() => {

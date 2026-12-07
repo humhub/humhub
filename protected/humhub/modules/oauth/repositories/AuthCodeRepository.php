@@ -8,6 +8,8 @@
 
 namespace humhub\modules\oauth\repositories;
 
+use humhub\modules\oauth\components\ScopeRegistry;
+use humhub\modules\oauth\components\SignInContext;
 use humhub\modules\oauth\entities\AuthCodeEntity;
 use humhub\modules\oauth\models\AuthCode;
 use humhub\modules\oauth\models\Grant;
@@ -23,6 +25,13 @@ use yii\db\IntegrityException;
  */
 class AuthCodeRepository implements AuthCodeRepositoryInterface
 {
+    /**
+     * @param SignInContext $signIn what an issued code keeps; filled from the redeemed code
+     */
+    public function __construct(private readonly SignInContext $signIn = new SignInContext())
+    {
+    }
+
     public function getNewAuthCode(): AuthCodeEntityInterface
     {
         return new AuthCodeEntity();
@@ -39,6 +48,9 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
             (new AuthCode([
                 'id' => $authCodeEntity->getIdentifier(),
                 'grant_id' => $grant->id,
+                'openid' => (int)in_array(ScopeRegistry::OPENID, array_map(static fn($scope) => $scope->getIdentifier(), $authCodeEntity->getScopes()), true),
+                'nonce' => $this->signIn->nonce,
+                'auth_time' => $this->signIn->authTime,
                 'expires_at' => $authCodeEntity->getExpiryDateTime()->getTimestamp(),
                 'is_revoked' => 0,
             ]))->save(false);
@@ -78,6 +90,10 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
             $service->revoke($code->grant);
             return true;
         }
+
+        $this->signIn->openid = (bool)$code->openid;
+        $this->signIn->nonce = $code->nonce;
+        $this->signIn->authTime = $code->auth_time === null ? null : (int)$code->auth_time;
 
         return false;
     }

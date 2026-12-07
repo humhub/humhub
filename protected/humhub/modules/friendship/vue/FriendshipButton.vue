@@ -26,7 +26,7 @@
                     href="#"
                     class="dropdown-item"
                     @click.prevent="deny"
-                ><span v-html="timesIconHtml"></span>&nbsp;&nbsp;{{ denyLabel }}</a>
+                ><i class="ti ti-x" aria-hidden="true"></i>{{ denyLabel }}</a>
             </li>
         </ul>
     </div>
@@ -121,7 +121,6 @@ export default {
         clockIconHtml: { type: String, default: '' },
         // The sent request's icon; the clock when empty.
         hourglassIconHtml: { type: String, default: '' },
-        timesIconHtml: { type: String, default: '' },
     },
     emits: ['change'],
     data() {

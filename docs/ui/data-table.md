@@ -43,8 +43,8 @@ accent fill. Nothing ever scrolls sideways (see [Mobile](#mobile)).
 | Type | Shows | Sortable | Filter | Typical mobile priority |
 |---|---|---|---|---|
 | **Main** | Image (avatar, space image), icon (e.g. an app's, on its colour) or initials, linked name, subtitle | yes | search | always visible |
-| **Chip · status** | Uppercase chip whose tone comes with the value: success (Enabled), warning (Pending), danger (Blocked), info (Update available), neutral (Disabled) | yes | select | 1 |
-| **Chip · category** | Neutral chip (group, source, type). When its column has a select filter, the chip is a button that sets that filter, and pressing it again clears it. | yes | select | 2–3 |
+| **Badge · status** | Uppercase badge whose tone comes with the value: success (Enabled), warning (Pending), danger (Blocked), info (Update available), neutral (Disabled) | yes | select | 1 |
+| **Badge · category** | Neutral badge (group, source, type). When its column has a select filter, the badge is a button that sets that filter, and pressing it again clears it. | yes | select | 2–3 |
 | **Number** | Tabular figures. A number may open a dialog, e.g. a space's member count opens the member list. | yes | — | 1–3 |
 | **Date** | Date in the user's locale and format setting, with the full date and time on hover | yes | date | 3 |
 | **Text** | One line with ellipsis (version, publisher, branch) | yes | text | 3 |
@@ -71,7 +71,7 @@ inline editing. See Open questions.
 
 - Search and filters come from the [Filter Bar](filter-bar.md) and apply immediately. Any change
   returns to page 1, and the state is reflected in the URL.
-- **Chips as filters:** a category chip whose column has a select filter sets that filter when
+- **Badges as filters:** a category badge whose column has a select filter sets that filter when
   pressed. The tooltip reads "Filter by Marketing".
 - **Filters follow the columns:** a filter that belongs to a column (the column's `filter`) is
   shown only while its column is chosen; filters of no column (the search) always. A hidden
@@ -175,7 +175,7 @@ Reduced motion turns all of this into instant changes.
   clearly enough room, so columns don't flicker at the threshold.
 - **Expandable rows.** As soon as a column has folded away, every row gets a chevron that
   toggles its details (a row that opens no record toggles them with a click anywhere). An expanded row shows the hidden columns as **label / value
-  pairs**, rendered the same way as in the table (chips stay chips, links stay links).
+  pairs**, rendered the same way as in the table (badges stay badges, links stay links).
 - **Nothing scrolls sideways.**
 - **Filter bar:** folds behind the filter button ([Filter Bar](filter-bar.md)).
 - **Footer:** count and rows per page share the first line, and the pager moves to its own line
@@ -195,8 +195,14 @@ Reduced motion turns all of this into instant changes.
 - Row controls include the record's name: "Select Emma Williams", "More actions for Emma
   Williams", "Disable Emma Williams".
 - Pager: `<nav aria-label="Users pages">`, "Previous page", "Next page", "Page 2" with
-  `aria-current="page"`.
+  `aria-current="page"`. "Previous page" and "Next page" hide on the first and last page; the
+  focus on one goes to the current page.
 - Live region for "2 selected" and for result counts after filtering.
+- After an action the focus never falls to `<body>` ([Moving the focus](keyboard.md#moving-the-focus)),
+  also when a dialog reloads the table. A row's action: the row's ⋮ menu (its first link or button
+  without one), else the ⋮ of the row in its place or of the last row. A bulk action or "Clear
+  selection": the checkbox of the page. Else the table's title, or the table. A focus the user
+  moved on meanwhile stays. The footer's live region reads the new count.
 - Focus rings are drawn inside the row so they are never clipped.
 
 ## Markup and styles
@@ -216,7 +222,7 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
                 <tbody>
                     <tr data-id="7">
                         <th scope="row" class="data-table-col-main"><div class="data-table-main">…</div></th>
-                        <td class="data-table-col-chip"><button class="badge">Users</button></td>
+                        <td class="data-table-col-badge"><button class="badge">Users</button></td>
                         <td class="data-table-col-date"><time datetime="…" title="…">Oct 25, 2026</time></td>
                         <td class="data-table-col-actions">…</td>
                     </tr>
@@ -236,10 +242,10 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 |---|---|
 | `.card.content-card.data-table`, `.card-header`, `.card-header-actions`, `.card-body`, `.card-footer` | The [Content Card](card.md) |
 | `.table.table-hover` | The table; rows without dividers, a hover fill |
-| `.data-table-col-<type>` | A column's cells (`main`, `chip`, `date`, `number`, `text`, `details`, `actions`); all but the main column as narrow as their content |
+| `.data-table-col-<type>` | A column's cells (`main`, `badge`, `date`, `number`, `text`, `details`, `actions`); all but the main column as narrow as their content |
 | `.data-table-main`, `-main-image`, `-main-icon`, `-main-initials`, `-main-text`, `-main-name`, `-main-subtitle` | The main cell (the row's header, `th scope="row"`); without an image, an icon (a Tabler name, e.g. an app's) or the initials |
 | `.data-table-sort` (`.active`) | A sortable column's header button; `aria-sort` on the `<th>` |
-| `.data-table-chips` | The badges of a chip cell (a plain `.badge`, a tone as `.badge-<tone>`); with a column filter each is a `<button>` |
+| `.data-table-badges` | The badges of a badge cell (a plain `.badge`, a tone as `.badge-<tone>`); with a column filter each is a `<button>` |
 | `.data-table-row-link`, `.data-table-row-toggle` | A row opening its record on click; a row without one toggling its details (with folded columns) |
 | `.data-table-details-toggle`, `.data-table-row-details` | With folded columns: the chevron and the details row (a `<dl>`) |
 | `.data-table-skeleton`, `.data-table-message`, `.data-table-error` | Skeleton rows (`.placeholder-glow`), the empty or error row, a failed later page (`.alert`) |
@@ -305,15 +311,15 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
   descending `sort=-<key>`.
 - **First consumer:** Administration › Users — `admin\widgets\UserTable` (the island and its
   skeleton placeholder, card title "Overview"), `admin\components\UserTable` (columns: name,
-  source for administrators, status — a chip in the status's tone —, last login, and on request
-  username, groups, registered; source and status sort and their chips set their filter; the
+  source for administrators, status — a badge in the status's tone —, last login, and on request
+  username, groups, registered; source and status sort and their badges set their filter; the
   status filter is optional — without it the enabled and deactivated accounts, the deleted ones
   only on request;
   actions with icons: edit, enable / disable, impersonate, view profile, delete), `admin\components\AdminUserList` and `GET /api/v2/admin/user`,
   `POST /api/v2/admin/user/<id>/enable|disable`.
 - **Further consumers:** Administration › Groups (`admin\components\GroupTable`,
   `AdminGroupList`, `GET /api/v2/admin/group`: name with description, members, managers, type
-  chips with Default / Protected; a group manager sees the groups they manage), Spaces
+  badges with Default / Protected; a group manager sees the groups they manage), Spaces
   (`SpaceTable`, `AdminSpaceList`, `GET /api/v2/admin/space`: name, members, visibility, status,
   and on request owner and created; modules add columns and filters on `EVENT_INIT`, e.g. the
   Enterprise Theme's category) and Modules (`ModuleTable`, `AdminModuleList` over the installed
@@ -398,6 +404,10 @@ pagers.
   the outline joins Bootstrap's inset cell fill). The pager is Bootstrap's `.pagination` as square ghost buttons (`--bs-pagination-*`,
   `$data-table-pager-size`, `$data-table-pager-gap`), the current page filled; ‹ / › are hidden
   (`.invisible`, keeping their place) on the first / last page.
+- **Island element:** `<data-table>` is a block (`display: block`, not behind `$prev-data-table`;
+  a custom element is inline by default), so it takes a width given from outside: below a
+  [page header](page-header.md) the table's card is as wide as the header, also where the
+  container is no flex column.
 - **Layout:** `table-layout: fixed` with a `<colgroup>`: checkbox and details 2rem, actions
   3.5rem, a narrow column (`ColumnDefinition::$narrow`, short values like a version)
   `$data-table-narrow-column-width` (7rem); of what these fixed columns leave, the main column

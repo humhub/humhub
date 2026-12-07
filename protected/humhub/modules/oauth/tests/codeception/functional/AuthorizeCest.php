@@ -8,14 +8,20 @@
 
 namespace humhub\modules\oauth\tests\codeception\functional;
 
+use DateTimeImmutable;
 use FunctionalTester;
+use humhub\components\psr\HttpFactory;
+use humhub\modules\oauth\components\AuthorizationServerFactory;
+use humhub\modules\oauth\models\AuthCode;
 use humhub\modules\oauth\models\Client;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\notifications\GrantCreatedNotification;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\services\GrantService;
+use humhub\modules\oauth\services\IdTokenService;
 use humhub\modules\oauth\tests\codeception\_support\OAuthTestHelper;
+use humhub\modules\user\components\SudoMode;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
 use Yii;
@@ -252,7 +258,7 @@ class AuthorizeCest
         $I->amOnRoute('/oauth/authorize/index', $this->params('unknown-client'));
         $I->seeResponseCodeIs(400);
         Assert::assertSame('', $this->location());
-        $I->see('Client authentication failed');
+        $I->see('The app is unknown, or the address it wants to return to is not registered for it.');
 
         $I->amOnRoute('/oauth/authorize/index', $this->params(Client::SYSTEM_CLIENT_ID, '', 'https://evil.example/cb'));
         $I->seeResponseCodeIs(400);
@@ -449,5 +455,309 @@ class AuthorizeCest
         $I->click('Allow');
         Assert::assertStringContainsString('error=access_denied', $this->location());
         Assert::assertSame(0, (int)Grant::find()->where(['user_id' => 1])->count());
+    }
+
+    private function oidcParams(array $extra = [], string $scope = 'openid content:read'): array
+    {
+        return $extra + $this->params('agent', $scope, 'http://127.0.0.1/callback');
+    }
+
+    /**
+     * The sudo mode is active, its last confirmation is the given seconds ago.
+     */
+    private function confirmedAgo(int $seconds): void
+    {
+        Yii::$app->session->set(SudoMode::SESSION_KEY, ['userId' => 1, 'time' => time(), 'confirmedAt' => time() - $seconds]);
+    }
+
+    public function testTheCodeKeepsNonceAndAuthTime(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['nonce' => 'n-0S6_WzA2Mj']));
+        $I->see('Sign you in with your account');
+        $I->stopFollowingRedirects();
+        $I->click('Allow');
+        Assert::assertStringContainsString('code=', $this->location());
+
+        $code = AuthCode::findOne(['grant_id' => Grant::findOne(['user_id' => 1])->id]);
+        Assert::assertTrue((bool)$code->openid);
+        Assert::assertSame('n-0S6_WzA2Mj', $code->nonce);
+        Assert::assertEqualsWithDelta(time(), (int)$code->auth_time, 60, 'the interactive login');
+    }
+
+    public function testTheIdTokenOfASignInCarriesNonceAndAuthTime(FunctionalTester $I)
+    {
+        $this->createAdminClient(['skip_consent' => 1]);
+        $I->amAdmin();
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['nonce' => 'n-0S6_WzA2Mj'], 'openid'));
+        parse_str((string)parse_url($this->location(), PHP_URL_QUERY), $query);
+
+        $request = HttpFactory::instance()->createServerRequest('POST', 'http://localhost/oauth/token')->withParsedBody([
+            'grant_type' => 'authorization_code', 'client_id' => 'agent', 'redirect_uri' => 'http://127.0.0.1/callback',
+            'code' => $query['code'], 'code_verifier' => str_repeat('v', 64),
+        ]);
+        $response = AuthorizationServerFactory::createAuthorizationServer()->respondToAccessTokenRequest($request, HttpFactory::instance()->createResponse());
+        $idToken = json_decode((string)$response->getBody(), true)['id_token'];
+        $claims = json_decode(base64_decode(strtr(explode('.', $idToken)[1], '-_', '+/')), true);
+
+        Assert::assertSame(User::findOne(['id' => 1])->guid, $claims['sub']);
+        Assert::assertSame('n-0S6_WzA2Mj', $claims['nonce']);
+        Assert::assertEqualsWithDelta(time(), $claims['auth_time'], 60, 'the interactive login');
+    }
+
+    public function testATooLongNonceIsRejected(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['nonce' => str_repeat('n', 256)]));
+        Assert::assertStringContainsString('error=invalid_request', $this->location());
+    }
+
+    public function testPromptNoneSendsAGuestBackWithLoginRequired(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none']));
+        $I->seeResponseCodeIsRedirection();
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+        Assert::assertStringContainsString('error=login_required', $this->location());
+        Assert::assertStringContainsString('state=xyz', $this->location());
+    }
+
+    public function testPromptNoneNeverRedirectsToAnUnregisteredUri(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none', 'redirect_uri' => 'https://evil.example/cb']));
+        Assert::assertStringNotContainsString('evil.example', $this->location());
+    }
+
+    public function testPromptNoneCannotBeCombined(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none login']));
+        Assert::assertStringContainsString('error=invalid_request', $this->location());
+    }
+
+    public function testPromptNoneAnswersConsentRequired(FunctionalTester $I)
+    {
+        // A public client asks for the consent every time
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none']));
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+        Assert::assertStringContainsString('error=consent_required', $this->location());
+    }
+
+    public function testPromptNoneAnswersLoginRequiredInsteadOfTheSudoMode(FunctionalTester $I)
+    {
+        $this->createAdminClient(['skip_consent' => 1]);
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none']));
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+        Assert::assertStringContainsString('error=login_required', $this->location());
+        Assert::assertEquals(0, Grant::find()->where(['user_id' => 1])->count());
+    }
+
+    public function testPromptNoneSignsInSilently(FunctionalTester $I)
+    {
+        $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
+        (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId('agent'), ['openid', 'content:read']);
+
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none']));
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+        Assert::assertStringContainsString('code=', $this->location());
+    }
+
+    public function testPromptLoginAsksForThePasswordAgain(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $this->confirmedAgo(120);
+
+        // The sudo mode is active, that is enough without the prompt
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams());
+        $I->see('Research Agent');
+
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'login']));
+        $I->seeCurrentUrlMatches('~user%2Fsudo%2Fconfirm~');
+        $I->submitForm('#sudo-confirm-form', ['SudoConfirmForm[password]' => 'admin&humhub@PASS%worD!']);
+        $I->see('Research Agent');
+    }
+
+    public function testSigningInOnTheWayCountsForPromptLogin(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'login']));
+        $I->fillField('Login[username]', 'admin');
+        $I->click('#continue-button');
+        $I->fillField('Login[password]', 'admin&humhub@PASS%worD!');
+        $I->stopFollowingRedirects();
+        $I->click('#login-button');
+
+        // The arrival before the login counts, also when the return comes seconds after it
+        sleep(2);
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'login']));
+        $I->seeResponseCodeIs(200);
+        $I->see('Research Agent');
+    }
+
+    public function testSigningInAgainWithSsoCountsForPromptLogin(FunctionalTester $I)
+    {
+        // "Sign in again" of the sudo mode (users without a password) ends the session: the arrival outlives it
+        $this->createAdminClient();
+        $I->amAdmin();
+        $this->confirmedAgo(120);
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'login']));
+        $I->seeCurrentUrlMatches('~user%2Fsudo%2Fconfirm~');
+
+        // Not amAdmin(): its login page flushes the cache
+        Yii::$app->user->logout();
+        $I->amOnRoute('/user/auth/login');
+        $I->fillField('Login[username]', 'admin');
+        $I->click('#continue-button');
+        $I->fillField('Login[password]', 'admin&humhub@PASS%worD!');
+        $I->click('#login-button');
+        sleep(2);
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'login']));
+        $I->see('Research Agent');
+    }
+
+    public function testMaxAgeAsksForThePasswordWhenTheConfirmationIsOlder(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $this->confirmedAgo(600);
+
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['max_age' => '3600']));
+        $I->see('Research Agent');
+
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['max_age' => '300']));
+        $I->seeCurrentUrlMatches('~user%2Fsudo%2Fconfirm~');
+    }
+
+    public function testMaxAgeAfterALoginByCookieAsksForThePassword(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        // Active, but no confirmation recorded: as after a login by cookie and a protected request
+        Yii::$app->session->set(SudoMode::SESSION_KEY, ['userId' => 1, 'time' => time()]);
+
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['max_age' => '3600']));
+        $I->seeCurrentUrlMatches('~user%2Fsudo%2Fconfirm~');
+    }
+
+    public function testPromptConsentAsksAgain(FunctionalTester $I)
+    {
+        $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
+        (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId('agent'), ['openid', 'content:read']);
+        $I->amAdmin();
+
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'consent']));
+        $I->seeResponseCodeIs(200);
+        $I->see('Research Agent');
+    }
+
+    private function idToken(int $userId, string $clientId = 'agent', string $expires = '+1 hour'): string
+    {
+        return (new IdTokenService())->create(User::findOne(['id' => $userId]), $clientId, ['openid'], new DateTimeImmutable($expires));
+    }
+
+    /**
+     * A confidential client whose grant holds the scopes: it signs in without a page.
+     */
+    private function createSilentClient(): void
+    {
+        $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
+        (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId('agent'), ['openid', 'content:read']);
+    }
+
+    public function testAHintOfAnotherUserAnswersLoginRequired(FunctionalTester $I)
+    {
+        $this->createSilentClient();
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none', 'id_token_hint' => $this->idToken(2)]));
+        Assert::assertStringContainsString('error=login_required', $this->location());
+    }
+
+    public function testAHintOfAnotherUserIsRefusedWithoutPromptNone(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['id_token_hint' => $this->idToken(2)]));
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+        Assert::assertStringContainsString('error=login_required', $this->location());
+    }
+
+    public function testAnExpiredHintOfTheUserSignsInSilently(FunctionalTester $I)
+    {
+        $this->createSilentClient();
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none', 'id_token_hint' => $this->idToken(1, 'agent', '-1 day')]));
+        Assert::assertStringContainsString('code=', $this->location());
+    }
+
+    public function testAHintThatDoesNotVerifyIsIgnored(FunctionalTester $I)
+    {
+        $this->createSilentClient();
+        $I->amLoggedInAs(User::findOne(['id' => 1]));
+        $I->stopFollowingRedirects();
+
+        $retired = $this->idToken(2);
+        Module::instance()->getKeyStore()->rotateKeyPair(compromised: true);
+        foreach (['not-a-token', $retired, $this->idToken(2, 'other-client')] as $hint) {
+            $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'none', 'id_token_hint' => $hint]));
+            Assert::assertStringContainsString('code=', $this->location());
+        }
+    }
+
+    public function testAPostedRequestContinuesAsGet(FunctionalTester $I)
+    {
+        // OpenID Connect allows the authorization request as POST, also cross-site without a CSRF token
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->stopFollowingRedirects();
+        $I->sendAjaxPostRequest(Url::to(['/oauth/authorize/index']), $this->oidcParams(['nonce' => 'n-1']));
+
+        $I->seeResponseCodeIs(303);
+        parse_str((string)parse_url($this->location(), PHP_URL_QUERY), $query);
+        Assert::assertSame('agent', $query['client_id'] ?? null);
+        Assert::assertSame('n-1', $query['nonce'] ?? null);
+    }
+
+    public function testRequestObjectsAreNotSupported(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->stopFollowingRedirects();
+
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['request' => 'eyJhbGciOiJub25lIn0.e30.']));
+        Assert::assertStringStartsWith('http://127.0.0.1/callback?', $this->location());
+        Assert::assertStringContainsString('error=request_not_supported', $this->location());
+
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['request_uri' => 'https://rp.example.org/request.jwt']));
+        Assert::assertStringContainsString('error=request_uri_not_supported', $this->location());
+    }
+
+    public function testAnUnregisteredRedirectUriIsExplained(FunctionalTester $I)
+    {
+        $this->createAdminClient();
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['redirect_uri' => 'https://evil.example/cb']));
+
+        $I->seeResponseCodeIs(400);
+        $I->see('The app is unknown, or the address it wants to return to is not registered for it.');
     }
 }

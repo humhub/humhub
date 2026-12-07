@@ -31,6 +31,10 @@ return [
         ['pattern' => 'api/v2/admin/oauth-grant/<id:\d+>/revoke', 'route' => 'oauth/api/admin-grant/revoke', 'verb' => 'POST'],
         ['pattern' => 'oauth/web-session', 'route' => 'oauth/web-session/index', 'verb' => ['GET']],
         ['pattern' => '.well-known/oauth-authorization-server', 'route' => 'oauth/metadata/index', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => '.well-known/openid-configuration', 'route' => 'oauth/metadata/index', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => 'oauth/jwks', 'route' => 'oauth/metadata/jwks', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => 'oauth/logout', 'route' => 'oauth/logout/index', 'verb' => ['GET', 'POST']],
+        ['pattern' => 'oauth/logout/confirm', 'route' => 'oauth/logout/confirm', 'verb' => 'POST'],
     ],
     'events' => [
         [CronController::class, CronController::EVENT_ON_DAILY_RUN, [Events::class, 'onCronDailyRun']],

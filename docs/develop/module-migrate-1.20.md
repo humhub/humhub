@@ -2,6 +2,17 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **One badge, pale tones** (see [Badges & Status](../ui/badges.md)). `humhub\widgets\bootstrap\Badge::accent()`,
+  `success()`, `info()`, `warning()` and `danger()` render the pale tone `.badge-<tone>` instead of Bootstrap's solid
+  `.text-bg-<color>`; `light()`, `secondary()`, `primary()`, `dark()` and `none()` render the neutral `.badge`.
+  `Button::asBadge()` likewise. Core's own badges built in JavaScript follow (stream, post form, topics), only the
+  unread counts in the top bar stay solid (`.notifications .btn-group > .badge`, `_topbar.scss`; a theme that replaces
+  the top bar styles with `$prev-topbar` gives its counts that fill and text itself). A test, a tour or a
+  style that finds a badge by `.text-bg-*` uses `.badge` or the tone instead. A module that writes badge markup itself
+  uses `.badge` and `.badge-<tone>`, not `.text-bg-*` or `bg-*`. The Draft badge of a content (`StateBadge`) is
+  `warning`, was `danger`.
+  - The data table's column type `chip` is called `badge`: `ColumnDefinition::TYPE_BADGE` (was `TYPE_CHIP`, new in
+    1.20), the classes `.data-table-col-badge` and `.data-table-badges`.
 - **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
   below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
   A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from
@@ -18,6 +29,16 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.
   - `#[WithoutModuleAutoload]` takes the actions that load the modules nevertheless:
     `#[WithoutModuleAutoload(except: ['warm'])]`.
+- **Removed `humhub.modules.space.guid()`** (`require('space').guid()`). It read a variable that nothing assigned, so
+  it returned `null` on every page since 1.2. The guid of the current Space is `content.container.guid()` on a page
+  where `space.isSpacePage()` is true (on a profile the content container is the user); after a pjax navigation
+  `require('space').options.guid` holds it as well, and `humhub:space:changed` announces a change of Space.
+- **Removed the styles of `.form-group-search` and `.form-control.form-search`**, the magnifier in front of a field
+  and the room for it; core no longer renders them. A search field with a magnifier is the core's `.search-field`
+  ([Filter Bar](../ui/filter-bar.md#markup-and-styles)): `<div class="search-field">` with
+  `<i class="ti ti-search search-field-icon" aria-hidden="true"></i>` and
+  `<input class="form-control search-field-input">`. The filters of the directories (`form.form-search`) are not
+  affected.
 - **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
   are not installed, so neither bundle could be published.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
@@ -2334,7 +2355,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     space; `POST /api/v2/admin/group/<id>/member/<userId>/manager|member|remove`,
     `POST /api/v2/space/<id>/member/<userId>/role/<role>|remove` and both `…/member/bulk/remove`.
     A module adds row actions on the tables' `EVENT_INIT`.
-  - **Changed:** the role is no longer a select in the row but a chip, changed through the row's
+  - **Changed:** the role is no longer a select in the row but a badge, changed through the row's
     actions; the group manager select likewise. `admin/group/add-members` answers a `GET` with
     the "Add members" dialog and an AJAX `POST` with an HTML redirect to the member page (a
     plain `POST` still redirects). The views `@admin/views/group/members.php` and
@@ -2402,6 +2423,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     and `@user/views/security/_layout.php` render the page header (title = the account menu
     entry, the section's tabs in its body) and a content card around `$content`.
     Module views rendered into them need no change.
+  - A tab or ⋮ menu handed to `PageHeader` or `ContentCard` as an object (`->tabs(new AccountSettingsMenu())`: the
+    account, security, appearance, notification, friendship, Administration › Information, user edit
+    (`/admin/user/edit`), group and space-settings layouts) is created with `new` and rendered with `run()`, as is
+    every menu of a `SidebarCard`: it triggers `EVENT_INIT`, but not `Widget::EVENT_CREATE`, `EVENT_BEFORE_RUN` or
+    `EVENT_AFTER_RUN`. A module adds, changes or removes the entries of such a menu on `EVENT_INIT`; replacing its
+    class on `EVENT_CREATE` (`$event->config['class']`) no longer has an effect. For a `SidebarCard` given entries,
+    `EVENT_INIT` fires before they are added, so there it can only add entries.
   - A module page rendered directly into the account layout (`@user/views/account/_layout.php`)
     still works with its own `.panel-heading`. To match core, it renders `PageHeader::title(…)`
     and a `ContentCard` itself; the layout then drops its panel.
@@ -3101,7 +3129,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
   | Removed | Replacement |
   |---|---|
-  | `.label`, `.label-{default,info,success,warning,danger}` | `Badge` widget / `.badge .text-bg-{light,accent,success,warning,danger}` |
+  | `.label`, `.label-{default,info,success,warning,danger}` | `Badge` widget / `.badge` (neutral), `.badge-{accent,info,success,warning,danger}` |
   | `.panel-info`, `.panel-primary`, `.panel-warning` | `.panel` (or `ContentCard`), a border utility if needed |
   | `.panel.profile .controls` | - |
   | `.media-list`, `.media-left`, `.media-body`, `.media > .pull-left`, `.activities li.activity-entry` | `.d-flex` / `.flex-grow-1`, `.hh-list` |

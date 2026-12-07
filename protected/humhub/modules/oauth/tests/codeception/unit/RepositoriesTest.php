@@ -22,6 +22,7 @@ use humhub\modules\oauth\models\Scope;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\repositories\AccessTokenRepository;
 use humhub\modules\oauth\repositories\AuthCodeRepository;
+use humhub\modules\oauth\components\SignInContext;
 use humhub\modules\oauth\repositories\ClientRepository;
 use humhub\modules\oauth\repositories\RefreshTokenRepository;
 use humhub\modules\oauth\repositories\ScopeRepository;
@@ -175,6 +176,67 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertFalse($repository->isAuthCodeRevoked('ac-1'));
         $this->assertTrue($repository->isAuthCodeRevoked('ac-1'));
         $this->assertNull(Grant::findOne(['id' => $grant->id]));
+    }
+
+    public function testCodesKeepTheOpenidConnectRequestForTheIdToken()
+    {
+        $grant = $this->systemGrant();
+        $repository = new AuthCodeRepository(new SignInContext('n-0S6_WzA2Mj', 1700000000));
+        $code = $repository->getNewAuthCode();
+        $code->setIdentifier('ac-oidc');
+        $code->setUserIdentifier($grant->guid);
+        $code->setClient(new ClientEntity($grant->client));
+        $code->setExpiryDateTime(new DateTimeImmutable('+1 minute'));
+        $code->addScope(new ScopeEntity('openid'));
+        $repository->persistNewAuthCode($code);
+
+        $signIn = new SignInContext();
+        $this->assertFalse((new AuthCodeRepository($signIn))->isAuthCodeRevoked('ac-oidc'));
+
+        $this->assertTrue($signIn->openid);
+        $this->assertSame('n-0S6_WzA2Mj', $signIn->nonce);
+        $this->assertSame(1700000000, $signIn->authTime);
+    }
+
+    public function testRefreshTokensCarryTheSignInOn()
+    {
+        $grant = $this->systemGrant();
+        $accessToken = (new AccessTokenRepository())->getNewToken(new ClientEntity($grant->client), [new ScopeEntity('openid')], $grant->guid);
+        $accessToken->setIdentifier(bin2hex(random_bytes(20)));
+        $accessToken->setExpiryDateTime(new DateTimeImmutable('+1 hour'));
+        (new AccessTokenRepository())->persistNewAccessToken($accessToken);
+
+        $repository = new RefreshTokenRepository(new SignInContext('n-0S6_WzA2Mj', 1700000000, true));
+        $refreshToken = $repository->getNewRefreshToken();
+        $refreshToken->setIdentifier('rt-oidc');
+        $refreshToken->setExpiryDateTime(new DateTimeImmutable('+1 hour'));
+        $refreshToken->setAccessToken($accessToken);
+        $repository->persistNewRefreshToken($refreshToken);
+
+        $signIn = new SignInContext();
+        $this->assertFalse((new RefreshTokenRepository($signIn))->isRefreshTokenRevoked('rt-oidc'));
+
+        $this->assertTrue($signIn->openid);
+        $this->assertSame(1700000000, $signIn->authTime);
+        $this->assertNull($signIn->nonce, 'the nonce belongs to the first ID token only');
+    }
+
+    public function testCodesWithoutTheOpenidScopeAreNoOpenidConnectRequest()
+    {
+        $grant = $this->systemGrant();
+        $repository = new AuthCodeRepository();
+        $code = $repository->getNewAuthCode();
+        $code->setIdentifier('ac-plain');
+        $code->setUserIdentifier($grant->guid);
+        $code->setClient(new ClientEntity($grant->client));
+        $code->setExpiryDateTime(new DateTimeImmutable('+1 minute'));
+        $code->addScope(new ScopeEntity('full'));
+        $repository->persistNewAuthCode($code);
+
+        $row = AuthCode::findOne(['id' => 'ac-plain']);
+        $this->assertFalse((bool)$row->openid);
+        $this->assertNull($row->nonce);
+        $this->assertNull($row->auth_time);
     }
 
     public function testFinalizeScopesNarrowsToTheEffectiveScopes()

@@ -30,6 +30,8 @@ $img = Yii::$app->img;
     'changeAction' => 'admin.changeLogo',
     'deleteAction' => 'admin.deletePageLogo',
     'deleteImage' => 'logo',
+    'uploadLabel' => Yii::t('AdminModule.settings', 'Upload logo'),
+    'deleteLabel' => Yii::t('AdminModule.settings', 'Remove logo'),
 ]) ?>
 
 <?= $this->render('_imageUpload', [
@@ -42,6 +44,8 @@ $img = Yii::$app->img;
     'changeAction' => 'admin.changeIcon',
     'deleteAction' => 'admin.deletePageIcon',
     'deleteImage' => 'icon',
+    'uploadLabel' => Yii::t('AdminModule.settings', 'Upload icon'),
+    'deleteLabel' => Yii::t('AdminModule.settings', 'Remove icon'),
 ]) ?>
 
 <?= $this->render('_imageUpload', [
@@ -54,6 +58,8 @@ $img = Yii::$app->img;
     'changeAction' => 'admin.changeLoginBg',
     'deleteAction' => 'admin.deleteLoginBg',
     'deleteImage' => 'login-background',
+    'uploadLabel' => Yii::t('AdminModule.settings', 'Upload login background'),
+    'deleteLabel' => Yii::t('AdminModule.settings', 'Remove login background'),
 ]) ?>
 
 <?= $this->render('_imageUpload', [
@@ -69,6 +75,8 @@ $img = Yii::$app->img;
     'changeAction' => 'admin.changeMailHeader',
     'deleteAction' => 'admin.deleteMailHeader',
     'deleteImage' => 'mail-header',
+    'uploadLabel' => Yii::t('AdminModule.settings', 'Upload email header image'),
+    'deleteLabel' => Yii::t('AdminModule.settings', 'Remove email header image'),
 ]) ?>
 
 <hr>

@@ -325,11 +325,7 @@
             float: right;
             white-space: normal;
 
-            .badge {
-                background-color: var(--bs-body-bg);
-            }
-
-            .btn, .badge {
+            .btn {
                 box-shadow: 0 0 2px var(--bs-secondary-color);
             }
         }

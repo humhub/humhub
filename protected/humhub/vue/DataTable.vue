@@ -8,7 +8,7 @@
                 :aria-label="backLabel || texts.back"
                 :title="backLabel || texts.back"
             ><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
-            <component :is="embedded ? 'h3' : 'h2'" v-if="title" :id="titleId" class="card-title">{{ title }}</component>
+            <component :is="embedded ? 'h3' : 'h2'" v-if="title" :id="titleId" ref="title" class="card-title">{{ title }}</component>
             <HeaderActions
                 :actions="headerActions"
                 :menu="selectedCount ? [] : headerMenu"
@@ -52,6 +52,7 @@
             />
             <div ref="wrap" class="data-table-wrap">
                 <table
+                    ref="table"
                     class="table table-hover"
                     :class="{ 'is-loading': loading && rows.length > 0 }"
                     :aria-label="label"
@@ -76,6 +77,7 @@
                                     type="checkbox"
                                     :checked="pageSelected === 'all'"
                                     :indeterminate.prop="pageSelected === 'some'"
+                                    ref="pageCheckbox"
                                     :disabled="!rows.length"
                                     :aria-label="texts.selectPage"
                                     @change="selectPage($event.target.checked)"
@@ -214,7 +216,7 @@
             <nav v-if="pages > 1" class="data-table-pager" :aria-label="texts.pages">
                 <ul class="pagination">
                     <li class="page-item" :class="{ invisible: page <= 1 }">
-                        <button type="button" class="page-link" :aria-label="texts.previous" :disabled="page <= 1" @click="goTo(page - 1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+                        <button ref="previous" type="button" class="page-link" :aria-label="texts.previous" :disabled="page <= 1" @click="goTo(page - 1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
                     </li>
                     <li v-for="(slot, index) in pagerSlots" :key="index" class="page-item" :class="{ active: slot === page, disabled: slot === null }">
                         <span v-if="slot === null" class="page-link" aria-hidden="true">…</span>
@@ -228,7 +230,7 @@
                         >{{ slot }}</button>
                     </li>
                     <li class="page-item" :class="{ invisible: page >= pages }">
-                        <button type="button" class="page-link" :aria-label="texts.next" :disabled="page >= pages" @click="goTo(page + 1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+                        <button ref="next" type="button" class="page-link" :aria-label="texts.next" :disabled="page >= pages" @click="goTo(page + 1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
                     </li>
                 </ul>
             </nav>
@@ -287,11 +289,12 @@ import HeaderActions from './header/HeaderActions.vue';
 import TableCell from './table/TableCell.vue';
 import UiModal from './UiModal.vue';
 import { defaultValues, isDefault, requestParams } from './filter/filterQuery.js';
+import { focusFirst, isFocusLost } from './focus/handOver.js';
 import { resolveMenuEntries } from './menu/resolveMenuEntries.js';
 
 // The space a column needs before it folds into the row details (docs/ui/data-table.md,
 // "Mobile"), by column type; plus the details and actions columns.
-const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
+const COLUMN_WIDTHS = { main: 240, badge: 160, date: 120, number: 90, text: 150 };
 const SIDE_COLUMN_WIDTH = 48;
 // Asks a table to load its rows again, e.g. from the dialog of a bulk action: `{tableId}`
 const REFRESH_EVENT = 'humhub:data-table:refresh';
@@ -315,7 +318,7 @@ let uid = 0;
  * and `filters` props, `row()` the rows).
  *
  * - Columns (`{key, type, label, priority, sort?, filter?}`): `main` (image, linked name,
- *   subtitle — the row header), `chip` (badges; with a `filter`, each one a button setting it),
+ *   subtitle — the row header), `badge` (badges; with a `filter`, each one a button setting it),
  *   `date`, `number`, `text`. A column with `sort` sorts by its header: ascending → descending →
  *   the list's default order (`sort=<key>` / `sort=-<key>`), back on page 1.
  * - Folding: when the table gets too narrow (its own width, not the viewport's), columns fold
@@ -344,6 +347,8 @@ let uid = 0;
  *   35" (every row of the filters, across pages), "Clear selection". A bulk action POSTs `ids`
  *   (or `all` with the filters in the query) to its `bulkUrl` and reloads the page. A filter or
  *   sort change clears the selection.
+ * - Focus: when an action (a row's, a bulk action, a dialog reloading the table) took the element
+ *   holding the keyboard focus, `handOverFocus()` hands it on (docs/ui/data-table.md, "Accessibility").
  * - Columns chooser (▦ in the header, for tables with optional columns — all but the main one —
  *   or a bulk action): a dialog with a switch per optional column and "Bulk select" (the
  *   checkbox column, key `_select`; at most `maxColumns` of them, the others then locked; a
@@ -505,7 +510,16 @@ export default {
                     onClick: () => { this.allSelected = true; },
                 });
             }
-            entries.push({ id: 'bulk-clear', label: this.texts.clearSelection, sortOrder: 920, onClick: () => this.clearSelection() });
+            entries.push({
+                id: 'bulk-clear',
+                label: this.texts.clearSelection,
+                sortOrder: 920,
+                // The selection menu goes with the focus in it
+                onClick: () => {
+                    this.clearSelection();
+                    this.$nextTick(() => this.handOverFocus());
+                },
+            });
             return entries;
         },
         optionalColumns() {
@@ -634,6 +648,8 @@ export default {
         this.requestSeq = 0;
         this.started = false;
         this.uid = ++uid;
+        // Where the focus goes when a dialog of this table (a row's `modal` action, a bulk dialog) reloads it (rememberDialogFocus())
+        this.dialogFocus = null;
     },
     mounted() {
         this.started = true;
@@ -644,8 +660,10 @@ export default {
         }
         this.onRefresh = (evt, data) => {
             if (!data || !data.tableId || data.tableId === this.tableId) {
-                this.clearSelection();
-                this.fetch();
+                // A reload another dialog asked for leaves that dialog's focus to it
+                const target = this.dialogFocus || { ownDialog: false };
+                this.dialogFocus = null;
+                this.reloadAfterAction(target);
             }
         };
         events.on(REFRESH_EVENT, this.onRefresh);
@@ -720,7 +738,13 @@ export default {
             if (page < 1 || page > this.pages || page === this.page) {
                 return;
             }
+            // "Previous" and "Next" hide on the first and last page: the focus on one goes to the current page
+            const hiding = (page <= 1 && document.activeElement === this.$refs.previous)
+                || (page >= this.pages && document.activeElement === this.$refs.next);
             this.page = page;
+            if (hiding) {
+                this.$nextTick(() => focusFirst(this.$el.querySelector('.data-table-pager [aria-current="page"]')));
+            }
             this.fetch().then(() => this.$refs.root?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
         },
         setPageSize(size) {
@@ -928,6 +952,7 @@ export default {
                 const params = this.allSelected
                     ? new URLSearchParams({ ...requestParams(this.shownFilters, this.values), all: 1 })
                     : new URLSearchParams(this.bulkIds(action).map((id) => ['ids[]', id]));
+                this.rememberDialogFocus({});
                 return modal.load(action.bulkUrl + (action.bulkUrl.includes('?') ? '&' : '?') + params.toString());
             }
             const body = count === null
@@ -951,8 +976,7 @@ export default {
                     if (response && response.message) {
                         status('success', response.message);
                     }
-                    this.clearSelection();
-                    return this.fetch();
+                    return this.reloadAfterAction();
                 }).catch((response) => {
                     status('error', this.errorText(response));
                     log.error(response);
@@ -1073,6 +1097,7 @@ export default {
                 }
                 switch (action.kind) {
                     case 'modal':
+                        this.rememberDialogFocus({ rowId: row.id, index: this.rows.findIndex((candidate) => candidate.id === row.id) });
                         return modal.load(action.url);
                     case 'post':
                         return this.submitPost(action.url);
@@ -1107,22 +1132,63 @@ export default {
             document.body.appendChild(form);
             form.submit();
         },
+        // Hands the keyboard focus on once an action took the element that held it (docs/ui/keyboard.md,
+        // "Moving the focus"). After a row's action: to the ⋮ menu of the row (else its first link or
+        // button), else of the row now in its place, else of the last one. After a bulk action (no
+        // `rowId`): to the checkbox of the page. Else to the table's title or the table. Only a focus
+        // that is lost or still in the closing dialog, not one the user moved on meanwhile. Not
+        // `ownDialog`: while a dialog the table did not open is there, it gives the focus back itself.
+        handOverFocus({ rowId = null, index = 0, ownDialog = true } = {}) {
+            if (!this.$refs.table || !isFocusLost() || (!ownDialog && document.body.classList.contains('modal-open'))) {
+                return;
+            }
+            const rows = rowId === null ? [] : [...this.$refs.table.querySelectorAll('tbody > tr[data-id]')];
+            const row = rows.find((candidate) => candidate.dataset.id === String(rowId)) || rows[Math.min(index, rows.length - 1)];
+            const targets = row
+                ? [row.querySelector('.data-table-actions-toggle'), ...row.querySelectorAll('a[href], button'), row]
+                : [];
+            focusFirst(...targets, this.$refs.pageCheckbox, this.$refs.title, this.$refs.table);
+        },
+        // Where the focus goes should the form of a dialog this table opened reload it
+        // (`humhub:data-table:refresh`), forgotten once the dialog closed without.
+        rememberDialogFocus(target) {
+            this.dialogFocus = target;
+            document.getElementById('globalModal')?.addEventListener('hidden.bs.modal', () => {
+                if (this.dialogFocus === target) {
+                    this.dialogFocus = null;
+                }
+            }, { once: true });
+        },
+        // Loads the page again after an action, and clears the selection only then: the selection
+        // menu, which may hold the focus or be the trigger of the closing dialog, stays until the
+        // focus can be handed on (`target`: see handOverFocus()).
+        reloadAfterAction(target = {}) {
+            return this.fetch()
+                .then(() => {
+                    this.clearSelection();
+                    return this.$nextTick();
+                })
+                .then(() => this.handOverFocus(target));
+        },
         request(row, action) {
             this.busy = { ...this.busy, [row.id]: true };
 
             return client.post(action.url).then((response) => {
+                const index = this.rows.findIndex((candidate) => candidate.id === row.id);
+                let changed = Promise.resolve();
                 if (response && response.removed) {
                     this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
                     this.total = Math.max(0, this.total - 1);
                 } else if (response && response.row) {
-                    const index = this.rows.findIndex((candidate) => candidate.id === row.id);
                     if (index !== -1) {
                         this.rows.splice(index, 1, response.row);
                     }
                 } else {
                     // An answer without the new row (e.g. another API's own shape): reload the page
-                    this.fetch();
+                    changed = this.fetch();
                 }
+                // The row, or its menu, may have gone with the focus on it
+                changed.then(() => this.$nextTick(() => this.handOverFocus({ rowId: row.id, index })));
                 if (response && response.message) {
                     status('success', response.message);
                 }

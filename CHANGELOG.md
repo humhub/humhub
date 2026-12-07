@@ -3,6 +3,18 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
+- Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
+- Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
+- Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
+- Fix: Activity mails link with "View online" like the notification mails
+- Fix #8862: Profile header menu: the "Follow" entry lines up with the other entries
+- Fix #8857: Highlighted code blocks follow the dark mode and high contrast; their colours reach 4.5:1
+- Chg: Removed the styles of `.form-group-search` and `.form-control.form-search`; use `.search-field`
+- Fix #8873: Creating a group with an empty file storage quota no longer fails; an empty quota is saved as 0 (unlimited)
+- Fix #8867: Image upload buttons (appearance settings, profile and Space header) reachable by keyboard and named
+- Chg #8866: Removed `humhub.modules.space.guid()`, which always returned `null`; use `content.container.guid()` with `space.isSpacePage()`
+- Enh #8861: Docs: a menu handed to `PageHeader`, `ContentCard` or `SidebarCard` as an object fires `EVENT_INIT` only
 - Fix #8868: No orphan separator in the header line of a stream entry
 - Fix #8860: Tests: the acceptance helper `createProfileField()` selects the field type by its id (the `ProfileCest` failure since #8854)
 - Fix #8865: Administration and My Settings no longer scroll sideways on a narrow screen when a menu entry shows the waiting dot
@@ -10,6 +22,7 @@ HumHub Changelog
 - Fix #8836: Chips and pills (data table, Marketplace, Space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
 - Enh #8854: Requests address records by `recordId` and profile field types by id instead of class names
 - Fix #8847: The edit form of a comment lists its attached files again and removes them
+- Fix #8859: Data table: the table below a page header is as wide as the header on a wide screen (`<data-table>` is a block)
 - Fix: The Attach button of the editor is pressed like the other buttons; in the comments it keeps its edge
 - Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
 - Enh #8850: Tests: a suite runs with exactly the modules it lists

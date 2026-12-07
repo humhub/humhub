@@ -22,7 +22,8 @@ use Yii;
  *
  * The state is the time of the last confirmation in the session, bound to the user. It is active while that time is
  * younger than the idle window and is refreshed by every protected request that passes ({@see touch()}). An
- * interactive login starts it, a cookie login drops it, and while impersonating it is never active.
+ * interactive login starts it, a cookie login drops it, and while impersonating it is never active. The time of the
+ * confirmation itself is kept apart ({@see getConfirmedAt()}), refreshing does not move it.
  *
  * @since 1.20
  */
@@ -77,21 +78,41 @@ class SudoMode
         return (bool)self::getModule()->settings->get('auth.sudoAdmin', false);
     }
 
-    public function isActive(): bool
+    /**
+     * @param int|null $confirmedSince a time the last confirmation must not be older than, as for OpenID Connect's
+     * `prompt=login` and `max_age`
+     */
+    public function isActive(?int $confirmedSince = null): bool
     {
-        $lastConfirmation = $this->getLastConfirmation();
+        $time = $this->getState()['time'] ?? null;
 
-        return $lastConfirmation !== null && $lastConfirmation >= time() - self::getIdleSeconds();
+        return $time !== null && $time >= time() - self::getIdleSeconds()
+            && ($confirmedSince === null || ($this->getConfirmedAt() ?? 0) >= $confirmedSince);
     }
 
     /**
-     * Records a confirmation, or refreshes it: a protected request that passed, or an interactive login.
+     * @return int|null the time of the last confirmation itself, an interactive login or the password; null when the
+     * session has none, e.g. after a login by cookie
+     */
+    public function getConfirmedAt(): ?int
+    {
+        return $this->getState()['confirmedAt'] ?? null;
+    }
+
+    /**
+     * Records a confirmation: an interactive login or the password. It starts the sudo mode.
+     */
+    public function recordConfirmation(): void
+    {
+        $this->store(time());
+    }
+
+    /**
+     * Refreshes the sudo mode: a protected request that passed. The time of the confirmation stays.
      */
     public function touch(): void
     {
-        if (Yii::$app->has('session')) {
-            Yii::$app->session->set(self::SESSION_KEY, ['userId' => (int)$this->user->id, 'time' => time()]);
-        }
+        $this->store($this->getConfirmedAt());
     }
 
     /**
@@ -119,7 +140,7 @@ class SudoMode
 
         if ($password !== null && $password !== '' && $this->verifyPassword($password)) {
             Yii::$app->cache->delete($this->getThrottleKey());
-            $this->touch();
+            $this->recordConfirmation();
             return true;
         }
 
@@ -171,10 +192,20 @@ class SudoMode
         return $client instanceof BaseFormClient && !$client instanceof PasswordClient ? $client : null;
     }
 
+    private function store(?int $confirmedAt): void
+    {
+        if (Yii::$app->has('session')) {
+            Yii::$app->session->set(self::SESSION_KEY, array_filter(
+                ['userId' => (int)$this->user->id, 'time' => time(), 'confirmedAt' => $confirmedAt],
+                static fn($value) => $value !== null,
+            ));
+        }
+    }
+
     /**
-     * @return int|null the time of the last confirmation recorded for this user in the session
+     * @return array{time: int, confirmedAt?: int}|null the state recorded for this user in the session
      */
-    private function getLastConfirmation(): ?int
+    private function getState(): ?array
     {
         if (!Yii::$app->has('session') || !Yii::$app->session->getIsActive()
             || Yii::$app->user->getImpersonation()->isActive()) {
@@ -186,7 +217,7 @@ class SudoMode
             return null;
         }
 
-        return $state['time'];
+        return ['time' => $state['time']] + (is_int($state['confirmedAt'] ?? null) ? ['confirmedAt' => $state['confirmedAt']] : []);
     }
 
     private function getThrottleKey(): string

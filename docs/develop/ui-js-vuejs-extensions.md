@@ -86,7 +86,7 @@ Context:
 |---|---|
 | `user` | the list item (`GET /api/v2/user`, `UserSerializer::list()`) |
 | `state` | the viewer's `user/states` entry of the user (`isSelf` always `false` here, `isFollowing`, `canFollow`, `friendship`, `isOnline`) |
-| `icons` | rendered icon markup: `check`, `plus`, `clock`, `hourglass`, `times` |
+| `icons` | rendered icon markup: `check`, `plus`, `clock`, `hourglass` |
 | `followEnabled`, `friendshipEnabled` | whether the platform offers following and friendship |
 | `onFollowChange`, `onFriendshipChange` | the card's `follow-change`/`friendship-change` callbacks, with the `change` payload of the `UserFollowButton` (`{userId, isFollowing, followerCount, canFollow}`) and the `FriendshipButton` (`{userId, state, isFollowing}`); the page's state store merges the same changes from the `user:follow-changed` / `user:friendship-changed` events. An action declaring `emits: ['follow-change']` reaches `onFollowChange` by emitting. |
 
