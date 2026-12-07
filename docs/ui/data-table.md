@@ -283,7 +283,8 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 - **Row action kinds:** `link` (opens the URL), `modal` (the global modal), `post` (a form POST
   to a web route, e.g. one answering with a redirect), `request` (an API call answering the new
   `row`, or `removed: true`; with neither — e.g. an action of another endpoint — the table
-  reloads its page). `confirm` asks first.
+  reloads its page). `confirm` asks first. When the last row of a page goes, or a reload finds
+  the page empty while other pages have rows, the table shows the page before.
 - **After a row action:** once a `request` action succeeded, the table's root element
   dispatches the bubbling DOM event `humhub:data-table:row-action` with
   `detail: {tableId, actionId, rowId, response}` (`response`: the endpoint's answer). A page
