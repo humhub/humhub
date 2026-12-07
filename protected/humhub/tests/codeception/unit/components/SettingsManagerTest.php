@@ -228,6 +228,10 @@ class SettingsManagerTest extends HumHubDbTestCase
         Yii::$app->params['fixed-settings'][$module]['test.first'] = 'staticValueFromFixedConfig';
         $this->assertEquals($sm->get('test.first'), 'staticValueFromFixedConfig');
 
+        // Test simple value which is also the name of a PHP function
+        Yii::$app->params['fixed-settings'][$module]['test.first'] = 'file';
+        $this->assertEquals($sm->get('test.first'), 'file');
+
         // Reset fixed value
         Yii::$app->params['fixed-settings'][$module]['test.first'] = null;
         $this->assertEquals($sm->get('test.first'), 'firstValueDB');

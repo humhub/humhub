@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #XXXX: A fixed setting whose value is the name of a PHP function (e.g. `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=file`) called that function and broke the application
 - Fix #8876: Editing a text that mentions a deleted user or Space no longer breaks the mention
 - Fix #8875: The post edit form suggested all users instead of the members of the Space when mentioning
 - Fix #8869: Dialogs rendered with `Modal::widget()` logged a JavaScript error (`Cannot read properties of undefined (reading 'backdrop')`)
