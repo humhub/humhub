@@ -26,6 +26,7 @@ return [
     'See online:' => '',
     'There are no activities yet.' => '',
     'View online' => '',
+    'View online:' => '',
     'Weekly' => '',
     'You will only receive an e-mail if there is something new.' => '',
     'Your daily summary' => '',

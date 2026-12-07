@@ -25,6 +25,7 @@ return [
   'Spaces' => 'Spaces',
   'There are no activities yet.' => 'Noch keine Aktivitäten.',
   'View online' => 'Online ansehen',
+  'View online:' => 'Online ansehen:',
   'Weekly' => 'Wöchentlich',
   'You will only receive an e-mail if there is something new.' => 'Du erhältst nur E-Mails, wenn Neuigkeiten vorliegen.',
   'Your daily summary' => 'Deine tägliche Übersicht',

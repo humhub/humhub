@@ -30,6 +30,7 @@ return [
     'See online:' => '',
     'There are no activities yet.' => '',
     'View online' => '',
+    'View online:' => '',
     'Your monthly summary' => '',
     'Your network sends e-mail summaries only with the number of new activities.' => '',
     'Your network sends e-mail summaries without content.' => '',
