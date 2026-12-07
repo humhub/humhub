@@ -30,6 +30,10 @@ class ColumnDefinition
 {
     public const TYPE_MAIN = 'main';
     public const TYPE_BADGE = 'badge';
+    /**
+     * @deprecated since 1.20, use {@see self::TYPE_BADGE} instead. Will be removed in 1.21.
+     */
+    public const TYPE_CHIP = self::TYPE_BADGE;
     public const TYPE_NUMBER = 'number';
     public const TYPE_DATE = 'date';
     public const TYPE_TEXT = 'text';

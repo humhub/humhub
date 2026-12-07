@@ -12,7 +12,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   uses `.badge` and `.badge-<tone>`, not `.text-bg-*` or `bg-*`. The Draft badge of a content (`StateBadge`) is
   `warning`, was `danger`.
   - The data table's column type `chip` is called `badge`: `ColumnDefinition::TYPE_BADGE` (was `TYPE_CHIP`, new in
-    1.20), the classes `.data-table-col-badge` and `.data-table-badges`.
+    1.20), the classes `.data-table-col-badge` and `.data-table-badges`. `TYPE_CHIP` is deprecated and aliased to
+    `TYPE_BADGE` (the value is `badge`), so a module that adds a column with it keeps working; it will be removed in
+    1.21. The string `'chip'` itself and the classes `.data-table-col-chip` and `.data-table-chips` have no alias.
 - **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
   below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
   A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from
