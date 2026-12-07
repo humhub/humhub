@@ -48,7 +48,7 @@ class ApprovalTable extends DataTable
     {
         $columns = [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('UserModule.base', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('groups', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Groups'), priority: 2, sortOrder: 200),
+            new ColumnDefinition('groups', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Groups'), priority: 2, sortOrder: 200),
             new ColumnDefinition('invitedBy', ColumnDefinition::TYPE_TEXT, Yii::t('AdminModule.user', 'Invited by'), priority: 3, sortOrder: 300, visible: false),
             new ColumnDefinition('messages', ColumnDefinition::TYPE_NUMBER, Yii::t('AdminModule.user', 'Messages sent'), priority: 3, sortOrder: 350, visible: false, narrow: true),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Registered'), priority: 1, sort: 'createdAt', sortOrder: 400),

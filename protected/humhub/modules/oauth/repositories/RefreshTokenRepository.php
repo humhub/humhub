@@ -9,6 +9,7 @@
 namespace humhub\modules\oauth\repositories;
 
 use humhub\modules\oauth\entities\RefreshTokenEntity;
+use humhub\modules\oauth\components\SignInContext;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\models\RefreshToken;
 use humhub\modules\oauth\services\GrantService;
@@ -24,6 +25,13 @@ use yii\db\IntegrityException;
  */
 class RefreshTokenRepository implements RefreshTokenRepositoryInterface
 {
+    /**
+     * @param SignInContext $signIn the sign-in a new refresh token carries on; filled from the redeemed one
+     */
+    public function __construct(private readonly SignInContext $signIn = new SignInContext())
+    {
+    }
+
     public function getNewRefreshToken(): ?RefreshTokenEntityInterface
     {
         return new RefreshTokenEntity();
@@ -42,6 +50,8 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
                 'id' => $refreshTokenEntity->getIdentifier(),
                 'grant_id' => $grant->id,
                 'access_token_id' => $accessToken->getIdentifier(),
+                'openid' => (int)$this->signIn->openid,
+                'auth_time' => $this->signIn->authTime,
                 'expires_at' => $refreshTokenEntity->getExpiryDateTime()->getTimestamp(),
                 'is_revoked' => 0,
             ]))->save(false);
@@ -83,6 +93,11 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
             $service->revoke($token->grant);
             return true;
         }
+
+        // A refreshed ID token repeats the original authentication, without the nonce
+        $this->signIn->openid = (bool)$token->openid;
+        $this->signIn->nonce = null;
+        $this->signIn->authTime = $token->auth_time === null ? null : (int)$token->auth_time;
 
         return false;
     }

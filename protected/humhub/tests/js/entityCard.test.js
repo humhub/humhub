@@ -143,7 +143,7 @@ describe('EntityCard', () => {
             expect(link.attributes('data-bs-title')).toBe('Filter by R&D');
         });
 
-        it('are plain chips without either, and respect maxTags', () => {
+        it('are plain badges without either, and respect maxTags', () => {
             const wrapper = mountCard({ tags, maxTags: 2 });
             expect(wrapper.findAll('span.entity-card-tag').map((tag) => tag.text())).toEqual(['Design', 'Ops']);
         });

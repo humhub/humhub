@@ -5,6 +5,8 @@ HumHub Changelog
 -------------------
 - Chg #8878: Vue islands on native ES modules: import map, one bundle per module loaded on first use, custom elements, `override()`
 - Fix #8878: `humhub.i18n.preload()` no longer resolves before the categories asked for while a batch loads
+- Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
+- Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
 - Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
 - Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
 - Fix: Activity mails link with "View online" like the notification mails

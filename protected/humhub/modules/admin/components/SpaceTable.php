@@ -44,8 +44,8 @@ class SpaceTable extends DataTable
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('SpaceModule.base', 'Name'), sort: 'name', sortOrder: 100),
             new ColumnDefinition('members', ColumnDefinition::TYPE_NUMBER, Yii::t('SpaceModule.base', 'Members'), priority: 1, sort: 'members', sortOrder: 200),
             new ColumnDefinition('owner', ColumnDefinition::TYPE_TEXT, Yii::t('SpaceModule.base', 'Owner'), priority: 3, sort: 'owner', sortOrder: 300, visible: false),
-            new ColumnDefinition('visibility', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.space', 'Visibility'), priority: 2, sort: 'visibility', filter: 'visibility', sortOrder: 400),
-            new ColumnDefinition('status', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.space', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 500),
+            new ColumnDefinition('visibility', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.space', 'Visibility'), priority: 2, sort: 'visibility', filter: 'visibility', sortOrder: 400),
+            new ColumnDefinition('status', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.space', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 500),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.space', 'Created'), priority: 3, sort: 'createdAt', sortOrder: 600, visible: false),
         ];
     }
@@ -124,7 +124,7 @@ class SpaceTable extends DataTable
     }
 
     /**
-     * The space's status as a chip setting the list's `status` filter.
+     * The space's status as a badge setting the list's `status` filter.
      */
     private static function statusCell(int $status): ?array
     {

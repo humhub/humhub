@@ -20,19 +20,19 @@
             <span v-if="cell.subtitle" class="data-table-main-subtitle">{{ cell.subtitle }}</span>
         </span>
     </div>
-    <span v-else-if="column.type === 'chip'" class="data-table-chips">
-        <template v-for="chip in chips" :key="chip.value || chip.text">
+    <span v-else-if="column.type === 'badge'" class="data-table-badges">
+        <template v-for="badge in badges" :key="badge.value || badge.text">
             <button
-                v-if="column.filter && chip.value !== undefined"
+                v-if="column.filter && badge.value !== undefined"
                 type="button"
                 class="badge"
-                :class="chip.tone ? `badge-${chip.tone}` : null"
+                :class="badge.tone ? `badge-${badge.tone}` : null"
                 data-bs-toggle="tooltip"
-                :data-bs-title="filterLabel(chip)"
-                :aria-label="filterLabel(chip)"
-                @click.stop="$emit('filter', column.filter, chip.value)"
-            >{{ chip.text }}</button>
-            <span v-else class="badge" :class="chip.tone ? `badge-${chip.tone}` : null">{{ chip.text }}</span>
+                :data-bs-title="filterLabel(badge)"
+                :aria-label="filterLabel(badge)"
+                @click.stop="$emit('filter', column.filter, badge.value)"
+            >{{ badge.text }}</button>
+            <span v-else class="badge" :class="badge.tone ? `badge-${badge.tone}` : null">{{ badge.text }}</span>
         </template>
     </span>
     <time v-else-if="column.type === 'date' && cell.value" :datetime="cell.value" :title="cell.title">{{ cell.text }}</time>
@@ -44,7 +44,7 @@ import { colorContrast, i18n } from '@humhub/vue';
 
 /**
  * One cell of a `DataTable` (internal, see `DataTable.vue`), rendered by its column's type: the
- * main column's image (or a Tabler icon or the initials on a coloured tile), linked name and subtitle, the badges of a chip column (buttons setting the
+ * main column's image (or a Tabler icon or the initials on a coloured tile), linked name and subtitle, the badges of a badge column (buttons setting the
  * column's filter when it has one), a date with its full date and time as tooltip, or a text.
  *
  * @since 1.20
@@ -57,7 +57,7 @@ export default {
     },
     emits: ['filter'],
     computed: {
-        chips() {
+        badges() {
             return Array.isArray(this.cell) ? this.cell : [this.cell];
         },
         // The icon or the initials on the record's colour: in white or black, whichever is readable (WCAG 1.4.3)
@@ -68,8 +68,8 @@ export default {
         },
     },
     methods: {
-        filterLabel(chip) {
-            return i18n.t('base', 'Filter by {value}', { value: chip.text });
+        filterLabel(badge) {
+            return i18n.t('base', 'Filter by {value}', { value: badge.text });
         },
     },
 };

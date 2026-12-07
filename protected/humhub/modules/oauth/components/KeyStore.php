@@ -25,6 +25,10 @@ final class KeyStore
     public const SETTING_PRIVATE_KEY = 'privateKey';
     public const SETTING_PUBLIC_KEY = 'publicKey';
     public const SETTING_ENCRYPTION_KEY = 'encryptionKey';
+    public const SETTING_NEXT_PRIVATE_KEY = 'nextPrivateKey';
+    public const SETTING_NEXT_PUBLIC_KEY = 'nextPublicKey';
+    public const SETTING_PREVIOUS_PUBLIC_KEY = 'previousPublicKey';
+    public const SETTING_ROTATED_AT = 'keyRotatedAt';
 
     /**
      * Prefix of the `kid` header — how `TokenAuth` recognizes its own tokens.
@@ -56,7 +60,67 @@ final class KeyStore
 
     public function getKeyId(): string
     {
-        return self::KEY_ID_PREFIX . substr(hash('sha256', $this->getPublicKey()), 0, 8);
+        return self::keyIdOf($this->getPublicKey());
+    }
+
+    /**
+     * The public keys as JSON Web Keys (RFC 7517) for the JWKS endpoint: the current one; the next one, so relying
+     * parties know it before a rotation; after a rotation the previous one while tokens signed with it can still be
+     * valid.
+     *
+     * @return array<int, array<string, string>>
+     */
+    public function getJsonWebKeys(): array
+    {
+        $keys = [$this->getPublicKey()];
+        $settings = $this->module->settings;
+
+        if ($this->isOverridden()) {
+            if ($this->module->nextPublicKey !== null) {
+                $keys[] = $this->resolve($this->module->nextPublicKey, 'nextPublicKey');
+            }
+        } else {
+            $next = $settings->get(self::SETTING_NEXT_PUBLIC_KEY);
+            if (!empty($next)) {
+                $keys[] = $next;
+            }
+            $previous = $settings->get(self::SETTING_PREVIOUS_PUBLIC_KEY);
+            if (!empty($previous) && (int)$settings->get(self::SETTING_ROTATED_AT) >= time() - $this->module->accessTokenLifetime) {
+                $keys[] = $previous;
+            }
+        }
+
+        return array_map(static function (string $pem) {
+            $rsa = openssl_pkey_get_details(openssl_pkey_get_public($pem))['rsa'];
+            return [
+                'kty' => 'RSA',
+                'use' => 'sig',
+                'alg' => 'RS256',
+                'kid' => self::keyIdOf($pem),
+                'n' => self::base64UrlEncode($rsa['n']),
+                'e' => self::base64UrlEncode($rsa['e']),
+            ];
+        }, $keys);
+    }
+
+    /**
+     * @return string|null the public key that verifies a token signed under the key id: the current key, or the one
+     * before the last rotation
+     */
+    public function findPublicKey(string $kid): ?string
+    {
+        $keys = [$this->getPublicKey()];
+        if (!$this->isOverridden()) {
+            $keys[] = $this->module->settings->get(self::SETTING_PREVIOUS_PUBLIC_KEY);
+        }
+
+        foreach ($keys as $key) {
+            if (!empty($key) && self::keyIdOf($key) === $kid) {
+                return $key;
+            }
+        }
+
+        return null;
     }
 
     public function isOverridden(): bool
@@ -71,8 +135,12 @@ final class KeyStore
     {
         $settings = $this->module->settings;
 
-        if (empty($settings->get(self::SETTING_PRIVATE_KEY)) || empty($settings->get(self::SETTING_PUBLIC_KEY))) {
-            $this->rotateKeyPair();
+        foreach ([[self::SETTING_PRIVATE_KEY, self::SETTING_PUBLIC_KEY], [self::SETTING_NEXT_PRIVATE_KEY, self::SETTING_NEXT_PUBLIC_KEY]] as [$private, $public]) {
+            if (empty($settings->get($private)) || empty($settings->get($public))) {
+                [$privateKey, $publicKey] = self::createKeyPair();
+                $settings->set($private, $privateKey);
+                $settings->set($public, $publicKey);
+            }
         }
 
         if (empty($settings->get(self::SETTING_ENCRYPTION_KEY))) {
@@ -81,14 +149,36 @@ final class KeyStore
     }
 
     /**
-     * Replaces the stored key pair. Access tokens signed with the old key stop validating;
-     * refresh tokens (encrypted, not signed) keep working.
+     * Signs with the next key pair from now on, which the JWKS published ahead, and creates a new next one. Access
+     * tokens signed with the old key stop validating; refresh tokens (encrypted, not signed) keep working. The old
+     * public key stays in the JWKS while ID tokens signed with it can still be valid ({@see getJsonWebKeys()}).
+     *
+     * @param bool $compromised replaces the current and the next key pair (stored next to each other) at once and
+     * drops the old key from the JWKS
      */
-    public function rotateKeyPair(): void
+    public function rotateKeyPair(bool $compromised = false): void
     {
-        [$privateKey, $publicKey] = self::createKeyPair();
-        $this->module->settings->set(self::SETTING_PRIVATE_KEY, $privateKey);
-        $this->module->settings->set(self::SETTING_PUBLIC_KEY, $publicKey);
+        $settings = $this->module->settings;
+
+        if ($compromised) {
+            $settings->delete(self::SETTING_PREVIOUS_PUBLIC_KEY);
+            $settings->delete(self::SETTING_ROTATED_AT);
+        } elseif (!empty($settings->get(self::SETTING_PUBLIC_KEY))) {
+            $settings->set(self::SETTING_PREVIOUS_PUBLIC_KEY, $settings->get(self::SETTING_PUBLIC_KEY));
+            $settings->set(self::SETTING_ROTATED_AT, time());
+        }
+
+        $privateKey = $settings->get(self::SETTING_NEXT_PRIVATE_KEY);
+        $publicKey = $settings->get(self::SETTING_NEXT_PUBLIC_KEY);
+        if ($compromised || empty($privateKey) || empty($publicKey)) {
+            [$privateKey, $publicKey] = self::createKeyPair();
+        }
+        $settings->set(self::SETTING_PRIVATE_KEY, $privateKey);
+        $settings->set(self::SETTING_PUBLIC_KEY, $publicKey);
+
+        [$nextPrivateKey, $nextPublicKey] = self::createKeyPair();
+        $settings->set(self::SETTING_NEXT_PRIVATE_KEY, $nextPrivateKey);
+        $settings->set(self::SETTING_NEXT_PUBLIC_KEY, $nextPublicKey);
     }
 
     /**
@@ -103,6 +193,16 @@ final class KeyStore
         }
 
         return [$privateKey, $details['key']];
+    }
+
+    private static function keyIdOf(string $publicKey): string
+    {
+        return self::KEY_ID_PREFIX . substr(hash('sha256', $publicKey), 0, 8);
+    }
+
+    private static function base64UrlEncode(string $data): string
+    {
+        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
     }
 
     private function assertNoPartialOverride(): void

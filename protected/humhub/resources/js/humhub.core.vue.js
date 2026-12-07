@@ -3645,7 +3645,7 @@ const _hoisted_4$j = ["aria-expanded", "aria-controls", "aria-label", "title"];
 const _hoisted_5$f = { class: "filter-bar-toggle-label" };
 const _hoisted_6$e = {
   key: 0,
-  class: "badge rounded-pill filter-bar-count",
+  class: "badge badge-accent filter-bar-count",
   "aria-hidden": "true"
 };
 const _hoisted_7$b = {
@@ -3853,7 +3853,7 @@ const _sfc_main$w = {
   },
   emits: ["filter"],
   computed: {
-    chips() {
+    badges() {
       return Array.isArray(this.cell) ? this.cell : [this.cell];
     },
     // The icon or the initials on the record's colour: in white or black, whichever is readable (WCAG 1.4.3)
@@ -3862,8 +3862,8 @@ const _sfc_main$w = {
     }
   },
   methods: {
-    filterLabel(chip) {
-      return i18n.t("base", "Filter by {value}", { value: chip.text });
+    filterLabel(badge) {
+      return i18n.t("base", "Filter by {value}", { value: badge.text });
     }
   }
 };
@@ -3884,7 +3884,7 @@ const _hoisted_6$d = {
 };
 const _hoisted_7$a = {
   key: 1,
-  class: "data-table-chips"
+  class: "data-table-badges"
 };
 const _hoisted_8$9 = ["data-bs-title", "aria-label", "onClick"];
 const _hoisted_9$7 = ["datetime", "title"];
@@ -3950,32 +3950,32 @@ function _sfc_render$w(_ctx, _cache, $props, $setup, $data, $options) {
         /* TEXT */
       )) : createCommentVNode("v-if", true)
     ])
-  ])) : $props.column.type === "chip" ? (openBlock(), createElementBlock("span", _hoisted_7$a, [
+  ])) : $props.column.type === "badge" ? (openBlock(), createElementBlock("span", _hoisted_7$a, [
     (openBlock(true), createElementBlock(
       Fragment,
       null,
-      renderList($options.chips, (chip) => {
+      renderList($options.badges, (badge) => {
         return openBlock(), createElementBlock(
           Fragment,
           {
-            key: chip.value || chip.text
+            key: badge.value || badge.text
           },
           [
-            $props.column.filter && chip.value !== void 0 ? (openBlock(), createElementBlock("button", {
+            $props.column.filter && badge.value !== void 0 ? (openBlock(), createElementBlock("button", {
               key: 0,
               type: "button",
-              class: normalizeClass(["badge", chip.tone ? `badge-${chip.tone}` : null]),
+              class: normalizeClass(["badge", badge.tone ? `badge-${badge.tone}` : null]),
               "data-bs-toggle": "tooltip",
-              "data-bs-title": $options.filterLabel(chip),
-              "aria-label": $options.filterLabel(chip),
-              onClick: withModifiers(($event) => _ctx.$emit("filter", $props.column.filter, chip.value), ["stop"])
-            }, toDisplayString(chip.text), 11, _hoisted_8$9)) : (openBlock(), createElementBlock(
+              "data-bs-title": $options.filterLabel(badge),
+              "aria-label": $options.filterLabel(badge),
+              onClick: withModifiers(($event) => _ctx.$emit("filter", $props.column.filter, badge.value), ["stop"])
+            }, toDisplayString(badge.text), 11, _hoisted_8$9)) : (openBlock(), createElementBlock(
               "span",
               {
                 key: 1,
-                class: normalizeClass(["badge", chip.tone ? `badge-${chip.tone}` : null])
+                class: normalizeClass(["badge", badge.tone ? `badge-${badge.tone}` : null])
               },
-              toDisplayString(chip.text),
+              toDisplayString(badge.text),
               3
               /* TEXT, CLASS */
             ))
@@ -4181,7 +4181,7 @@ function _sfc_render$v(_ctx, _cache, $props, $setup, $data, $options) {
 }
 const __hhComponent$v = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["render", _sfc_render$v]]);
 __hhComponent$v.__hhMeta = { "i18n": [], "uses": [] };
-const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
+const COLUMN_WIDTHS = { main: 240, badge: 160, date: 120, number: 90, text: 150 };
 const SIDE_COLUMN_WIDTH = 48;
 const REFRESH_EVENT = "humhub:data-table:refresh";
 const ROW_ACTION_EVENT = "humhub:data-table:row-action";

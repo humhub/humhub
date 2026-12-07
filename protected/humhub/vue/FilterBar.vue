@@ -43,7 +43,7 @@
                     <i class="ti ti-filter" aria-hidden="true"></i>
                     <template v-if="hasPanel">
                         <span class="filter-bar-toggle-label">{{ panelLabel }}</span>
-                        <span v-if="activePanelCount" class="badge rounded-pill filter-bar-count" aria-hidden="true">{{ activePanelCount }}</span>
+                        <span v-if="activePanelCount" class="badge badge-accent filter-bar-count" aria-hidden="true">{{ activePanelCount }}</span>
                         <span v-if="activePanelCount" class="visually-hidden">{{ activePanelCountLabel }}</span>
                     </template>
                 </button>

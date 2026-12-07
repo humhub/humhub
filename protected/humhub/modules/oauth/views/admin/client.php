@@ -4,6 +4,7 @@ use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\forms\ClientForm;
+use humhub\modules\oauth\Module;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\MultiSelect;
@@ -23,10 +24,14 @@ $action = $client->isNewRecord ? ['/oauth/admin/client'] : ['/oauth/admin/client
 </h3>
 
 <?php if (!$client->isNewRecord): ?>
-    <p>
-        <?= Yii::t('OauthModule.base', 'Client ID') ?>:
-        <span class="font-monospace"><?= Html::encode($client->client_id) ?></span>
-    </p>
+    <?= $this->render('@oauth/views/common/_credential', [
+        'hint' => Yii::t('OauthModule.base', 'Apps that sign in with OpenID Connect need the client ID and the discovery URL.'),
+        'fields' => [
+            ['id' => 'oauth-client-id', 'label' => Yii::t('OauthModule.base', 'Client ID'), 'value' => $client->client_id, 'copy' => true],
+            ['id' => 'oauth-discovery-url', 'label' => Yii::t('OauthModule.base', 'Discovery URL'), 'value' => Module::instance()->getDiscoveryUrl(), 'copy' => true],
+        ],
+        'copied' => Yii::t('OauthModule.base', 'Copied to your clipboard.'),
+    ]) ?>
 <?php endif ?>
 
 <?php $form = ActiveForm::begin(['action' => $action, 'id' => 'oauth-client-form']) ?>
@@ -36,6 +41,8 @@ $action = $client->isNewRecord ? ['/oauth/admin/client'] : ['/oauth/admin/client
 <?= $form->field($model, 'description')->textarea(['rows' => 2, 'maxlength' => 1000]) ?>
 <?= $form->field($model, 'redirectUris')->textarea(['rows' => 3, 'class' => 'form-control font-monospace'])
     ->hint(Yii::t('OauthModule.base', 'https:// URIs, loopback URIs such as http://127.0.0.1/callback (any port) or, for public clients, a reverse-domain scheme such as com.example.app:/callback.')) ?>
+<?= $form->field($model, 'postLogoutRedirectUris')->textarea(['rows' => 2, 'class' => 'form-control font-monospace'])
+    ->hint(Yii::t('OauthModule.base', 'Optional. Where the app may send the user after signing them out of {name}.', ['name' => Html::encode(Yii::$app->name)])) ?>
 <?= $form->field($model, 'confidential')->checkbox() ?>
 <?php if ($model->hasLockedFullAccess()): ?>
     <div class="mb-3">

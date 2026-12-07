@@ -6,7 +6,7 @@ await import('../../resources/js/humhub/humhub.url.js');
 
 const columns = [
     { key: 'name', type: 'main', label: 'Name', priority: 1, sort: 'name' },
-    { key: 'groups', type: 'chip', label: 'Groups', priority: 2, filter: 'group' },
+    { key: 'groups', type: 'badge', label: 'Groups', priority: 2, filter: 'group' },
     { key: 'lastLogin', type: 'date', label: 'Last login', priority: 1, sort: 'lastLogin' },
     { key: 'createdAt', type: 'date', label: 'Registered', priority: 3 },
 ];
@@ -158,7 +158,7 @@ describe('DataTable', () => {
         expect(wrapper.findAll('th')[1].attributes('aria-sort')).toBeUndefined();
     });
 
-    it('sets the column filter when a chip is pressed', async () => {
+    it('sets the column filter when a badge is pressed', async () => {
         wrapper = mountTable();
         await flushPromises();
 
@@ -655,7 +655,7 @@ describe('DataTable', () => {
         await flushPromises();
         const wrap = wrapper.find('.data-table-wrap').element;
 
-        // main 240 + chip 160 + 2 dates 240 + actions 48: 688 do not fit into 520.
+        // main 240 + badge 160 + 2 dates 240 + actions 48: 688 do not fit into 520.
         Object.defineProperty(wrap, 'clientWidth', { configurable: true, value: 520 });
         wrapper.vm.fold();
         await wrapper.vm.$nextTick();
@@ -714,7 +714,7 @@ describe('DataTable', () => {
     describe('the columns chooser', () => {
         const optional = [
             { key: 'name', type: 'main', label: 'Name' },
-            { key: 'groups', type: 'chip', label: 'Groups', priority: 2 },
+            { key: 'groups', type: 'badge', label: 'Groups', priority: 2 },
             { key: 'lastLogin', type: 'date', label: 'Last login', priority: 1 },
             { key: 'createdAt', type: 'date', label: 'Registered', priority: 3, visible: false },
             { key: 'username', type: 'text', label: 'Username', priority: 3, visible: false },

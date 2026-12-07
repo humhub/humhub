@@ -23,7 +23,7 @@ Don't use an accordion for:
 |---|---|---|
 | 1 | Icon | Optional. 36px box with the topic's icon. |
 | 2 | Title | Required. One line with ellipsis. |
-| 3 | Chip | Optional. States where the content comes from: a module ("CALENDAR"), "CORE" or a source. |
+| 3 | Badge | Optional. States where the content comes from: a module ("CALENDAR"), "CORE" or a source. |
 | — | Subtitle | Optional. A short explanation under the title, which can be updated by script. |
 | 4 | Chevron | On the right. It rotates when the group opens. |
 | 5 | Body | Any content: switch rows, fields, tables. A thin divider separates it from the header. |
@@ -36,7 +36,7 @@ It is not a card of its own.
 
 | Variant | Use |
 |---|---|
-| **Default** | Settings group with title, optional icon, chip and subtitle |
+| **Default** | Settings group with title, optional icon, badge and subtitle |
 | **Compact** | Dense lists (e.g. a dialog's shared-with list): smaller header, the icon without its box |
 | **Set (one open at a time)** | Several groups where opening one closes the others. This is the default on settings pages. |
 | **Independent** | Groups open and close independently, e.g. when users compare groups |
@@ -72,7 +72,7 @@ This mechanic is new.
   width.
 - Content wider than the group (e.g. a settings matrix with Web / Email / Mobile columns) scrolls
   inside the body, not the page.
-- Header actions keep their size. Title and chip get the remaining space.
+- Header actions keep their size. Title and badge get the remaining space.
 
 ## Accessibility
 
@@ -157,7 +157,7 @@ on leaving with unsaved data. There is no group-level changed state and no group
 <?php Accordion::begin([
     'title' => Yii::t('AdminModule.settings', 'Links'),
     'icon' => 'link',
-    'chip' => Yii::t('AdminModule.settings', 'Mobile App'),
+    'badge' => Yii::t('AdminModule.settings', 'Mobile App'),
     'subtitle' => Yii::t('AdminModule.settings', 'How links from e-mails and push messages open'),
     'open' => true,
     'set' => 'mobile-app',          // one open at a time within this set

@@ -13,7 +13,7 @@
     <span
         v-if="unseenCount > 0"
         id="badge-notifications"
-        class="text-bg-danger badge badge-notifications"
+        class="badge badge-danger badge-notifications"
         aria-hidden="true"
     >{{ unseenCount }}</span>
 

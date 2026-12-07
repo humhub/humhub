@@ -490,7 +490,7 @@ const _hoisted_2$3 = { class: "visually-hidden" };
 const _hoisted_3$3 = {
   key: 0,
   id: "badge-notifications",
-  class: "text-bg-danger badge badge-notifications",
+  class: "badge badge-danger badge-notifications",
   "aria-hidden": "true"
 };
 const _hoisted_4$3 = {

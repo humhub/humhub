@@ -48,7 +48,7 @@
 <text x="244" y="86" class="name">Emma Williams</text><text x="244" y="104" class="sub">emma.williams@example.com</text>
 <text x="560" y="94" class="sub">image or glyph, linked name, subtitle</text>
 <rect x="28" y="116" width="744" height="1" fill="#eee"/>
-<text x="40" y="148" class="name">Chip · status</text>
+<text x="40" y="148" class="name">Badge · status</text>
 <rect x="200" y="135" width="65" height="20" rx="10" fill="#e3f1e5"/><text x="232.5" y="149" class="chipt" fill="#1c822a" text-anchor="middle">ENABLED</text>
 <rect x="271" y="135" width="65" height="20" rx="10" fill="#f6ecd9"/><text x="303.5" y="149" class="chipt" fill="#8a5600" text-anchor="middle">PENDING</text>
 <rect x="342" y="135" width="65" height="20" rx="10" fill="#f8e1e1"/><text x="374.5" y="149" class="chipt" fill="#b42225" text-anchor="middle">BLOCKED</text>
@@ -56,7 +56,7 @@
 <rect x="477" y="135" width="72" height="20" rx="10" fill="#efefef"/><text x="513.0" y="149" class="chipt" fill="#555" text-anchor="middle">DISABLED</text>
 <text x="560" y="150" class="sub">tone comes with the value</text>
 <rect x="28" y="172" width="744" height="1" fill="#eee"/>
-<text x="40" y="204" class="name">Chip · category</text>
+<text x="40" y="204" class="name">Badge · category</text>
 <rect x="200" y="191" width="79" height="20" rx="10" fill="#efefef" stroke="#555" stroke-opacity=".35" stroke-dasharray="2 2"/><text x="239.5" y="205" class="chipt" fill="#555" text-anchor="middle">MARKETING</text>
 <rect x="285" y="191" width="44" height="20" rx="10" fill="#efefef"/><text x="307.0" y="205" class="chipt" fill="#555" text-anchor="middle">OKTA</text>
 <text x="560" y="206" class="sub">neutral; can filter the table</text>
