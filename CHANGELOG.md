@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix: A form answered with validation errors puts the focus on its first invalid field, in dialogs too
+- Fix #8887: A form answered with validation errors puts the focus on its first invalid field, in dialogs too
 - Fix #8884: The data table shows the page before instead of "No results" when the last row of a page goes
 - Enh #8881: Send e-mail through Microsoft 365 with the Graph API (`microsoftgraph+api://` DSN)
 - Fix: The icon of a module's stream entry is no extra tab stop and no "Permalink" link beside the title
