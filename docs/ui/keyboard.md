@@ -47,6 +47,8 @@ messages are announced (4.1.3).
   `<main id="main-content">` and the footer menu into a `<footer>`; the panel title is their `<h1>`.
 - An avatar next to the linked name of the same person (a stream entry, a comment) is out of the tab
   order (`tabindex="-1"`), so a person is one tab stop; it stays in the accessibility tree.
+- The icon of a module's stream entry links to the same place as the title next to it: it is out of
+  the tab order and hidden from assistive technology (`tabindex="-1"`, `aria-hidden="true"`).
 - One `<h1>` per page, rendered by the [Page Header](page-header.md). A widget's title is a
   heading below it, never an `<h1>`.
 - The current page in a navigation carries `aria-current="page"`.
