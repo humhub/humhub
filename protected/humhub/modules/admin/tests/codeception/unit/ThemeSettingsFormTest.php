@@ -38,7 +38,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
             $coreTheme->activate();
             Yii::$app->view->theme = $coreTheme;
             FileHelper::removeDirectory($this->otherThemePath);
-            (new ReflectionProperty(ThemeHelper::class, '_themes'))->setValue(null, null);
+            ThemeHelper::flushThemes();
         }
         ActiveThemeService::flush();
 
