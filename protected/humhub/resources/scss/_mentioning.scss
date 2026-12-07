@@ -86,6 +86,28 @@
         padding: 0;
     }
 
+    // The box of the image (2.5rem, the image size of the list): the image fills it, an icon stands centred in it
+    .atwho-view .mention-two-lines .mention-image {
+        align-items: center;
+        flex: none;
+        height: var(--hh-content-container-image-height);
+        justify-content: center;
+        width: var(--hh-content-container-image-width);
+
+        > * {
+            height: 100%;
+            width: 100%;
+        }
+    }
+
+    // Name and line as high as the image together (tighter than the text's own line height), so that the space above
+    // the name and below the line is the same
+    .atwho-view .mention-two-lines .mention-text,
+    .atwho-view .mention-two-lines .mention-description,
+    .atwho-view .mention-two-lines .cur .mention-description {
+        line-height: 1.25;
+    }
+
     .atwho-view .mention-text {
         display: flex;
         flex: 1 1 auto;

@@ -51950,7 +51950,8 @@
       }).toggleClass("mention-two-lines", twoLines);
       this.result.forEach(function(item, index) {
         const name2 = twoLines ? '<span class="mention-text">' + encode$2(item.name) + "</span>" : encode$2(item.name);
-        const $li = item.image ? $("<li>" + item.image + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
+        const image2 = item.image && twoLines ? '<span class="mention-image">' + item.image + "</span>" : item.image;
+        const $li = image2 ? $("<li>" + image2 + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
         $li.find("a").contents().unwrap();
         $li.find("img").attr("alt", "");
         if (item.description) {

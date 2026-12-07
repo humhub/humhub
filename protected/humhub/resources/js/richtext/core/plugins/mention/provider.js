@@ -122,7 +122,10 @@ MentionProvider.prototype.update = function (loading) {
         }).toggleClass('mention-two-lines', twoLines);
         this.result.forEach(function (item, index) {
             const name = twoLines ? '<span class="mention-text">' + encode(item.name) + '</span>' : encode(item.name);
-            const $li = (item.image) ? $('<li>' + item.image + ' ' + name + '</li>') : $('<li>' + name + '</li>');
+            // With second lines, the image stands in a box of the image size: the names line up whatever the image
+            // (an avatar, a module's icon), and a module need not know the size
+            const image = (item.image && twoLines) ? '<span class="mention-image">' + item.image + '</span>' : item.image;
+            const $li = (image) ? $('<li>' + image + ' ' + name + '</li>') : $('<li>' + name + '</li>');
 
             // An option holds no other control, and its name is the name: the image without its link and its alt text
             $li.find('a').contents().unwrap();

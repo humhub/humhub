@@ -47,4 +47,19 @@ class MentioningCest
         // Without a title (Peter Tester), no second line
         Assert::assertNull($items[User::findOne(['id' => 2])->guid]['description']);
     }
+
+    public function testSpaceSaysItIsOnlyLinked(FunctionalTester $I)
+    {
+        $I->wantTo('see that a Space mention notifies nobody, as the description of its suggestion');
+
+        $I->amAdmin();
+        $I->amOnRoute('/user/mentioning', ['keyword' => 'Space']);
+        $I->seeResponseCodeIs(200);
+
+        $spaces = array_filter(json_decode($I->grabPageSource(), true), static fn(array $item) => $item['type'] === 's');
+        Assert::assertNotEmpty($spaces);
+        foreach ($spaces as $space) {
+            Assert::assertSame('Space · a link only, nobody is notified', $space['description']);
+        }
+    }
 }

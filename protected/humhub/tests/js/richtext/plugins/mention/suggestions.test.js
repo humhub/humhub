@@ -70,7 +70,8 @@ describe("Plugin:suggestions", () => {
         // Every name of the list in a column beside the image, the line in the column of its name
         expect(provider.$container.find('[role="listbox"]').hasClass('mention-two-lines')).toBe(true);
         expect($options.eq(1).html()).toBe('<span class="mention-text">Bob</span>');
-        expect($options.eq(2).children('.avatar').length).toBe(1);
+        // The image in a box of the image size, so the names line up whatever the image
+        expect($options.eq(2).children('.mention-image').children('.avatar').length).toBe(1);
         expect($options.eq(2).children('.mention-text').html()).toBe('Alice<small class="mention-description">Gardener</small>');
     });
 
@@ -79,11 +80,14 @@ describe("Plugin:suggestions", () => {
         const provider = new MentionProvider({minInput: 0});
         provider.state = {view};
         provider.$node = $('<span>').appendTo('body');
-        provider.result = [{name: 'Bob'}];
+        provider.result = [{name: 'Bob'}, {name: 'Alice', image: '<span class="avatar"></span>'}];
         provider.update();
 
         expect(provider.$container.find('[role="listbox"]').hasClass('mention-two-lines')).toBe(false);
-        expect(provider.$container.find('[role="option"]').html()).toBe('Bob');
+        expect(provider.$container.find('[role="option"]').eq(0).html()).toBe('Bob');
+        // The image as it is, without the box of a list with second lines
+        expect(provider.$container.find('.mention-image').length).toBe(0);
+        expect(provider.$container.find('[role="option"]').eq(1).children('.avatar').length).toBe(1);
     });
 
     it("lists the emojis as options of the listbox itself and points the editor to the current one", () => {

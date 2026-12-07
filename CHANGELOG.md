@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, or a module's `description`
+- Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, "a link only" for a Space, or a module's `description`; the images stand in boxes of one size
 - Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
 - Fix #8879: Mention suggestions no longer read a user's online status before the name
 - Fix #8884: The data table shows the page before instead of "No results" when the last row of a page goes
