@@ -32,6 +32,7 @@ import { existsSync, readFileSync, readdirSync, utimesSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isValidName, toTagName } from './protected/humhub/vue/runtime/names.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const coreDir = resolve(root, 'protected/humhub');
@@ -49,19 +50,22 @@ const getArg = (name) => {
     return value === undefined || value.startsWith('--') ? null : value;
 };
 
-// As protected/humhub/vue/runtime/components.js
-const NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
-const toTagName = (name) => name
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-    .toLowerCase();
-const isValidName = (name) => NAME_PATTERN.test(name) && toTagName(name).includes('-');
 
 // '\0' marks a virtual module id (Rollup convention): never written to disk, no machine paths in sourcemaps
 const VIRTUAL_ENTRY_ID = '\0virtual:humhub-vue-entry';
 const META = '__HUMHUB_VUE_META__';
-const I18N_CALL = /\bi18n\s*\.\s*t\s*\(\s*(['"`])([^'"`]+)\1/g;
+// `i18n.t('Module.Category', …)`: the category a string literal, the only form the message extraction reads too
+const I18N_CALL = /\bi18n\s*\.\s*t\s*\(\s*(['"`])([^'"`$]+)\1/g;
+// Every other use of `i18n.t` (a category in a variable, a destructured or passed on `t`) fails the build
+const I18N_USE = /\bi18n\s*\.\s*t\b/g;
+const I18N_DESTRUCTURED = /\{[^{}]*\bt\b[^{}]*\}\s*=\s*i18n\b/;
+// A component a template uses by name; one chosen at runtime (`<component :is>`) is not seen
 const COMPONENT_USE = /resolveComponent\(\s*"([^"]+)"/g;
+
+const stripComments = (code) => code
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    // Not `https://` or `'//cdn…'`
+    .replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
 
 const vueFilesOf = (dir) => (existsSync(dir)
     ? readdirSync(dir, { withFileTypes: true })
@@ -141,6 +145,19 @@ function metaPlugin(modulePath) {
     return {
         name: 'humhub-vue-meta',
         enforce: 'post',
+        moduleParsed(info) {
+            if (!ownModule(info.id) || !info.code) {
+                return;
+            }
+            const code = stripComments(info.code);
+            if ([...code.matchAll(I18N_USE)].length !== [...code.matchAll(I18N_CALL)].length || I18N_DESTRUCTURED.test(code)) {
+                this.error(
+                    `${relativeId(info.id)}: call i18n.t() with the category as a string literal, i18n.t('Module.Category', `
+                    + "'Message'): only that form is found by the message extraction, and by the build, which preloads "
+                    + 'the categories of a component before it mounts.',
+                );
+            }
+        },
         transform(code, id) {
             const index = id.endsWith('.vue') ? code.lastIndexOf('\nexport default ') : -1;
             if (index === -1) {

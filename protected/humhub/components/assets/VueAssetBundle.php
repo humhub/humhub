@@ -45,20 +45,28 @@ abstract class VueAssetBundle extends AssetBundle
      */
     public function init()
     {
-        if ($this->sourcePath === null || $this->js === []) {
-            $moduleId = Yii::$app->moduleManager->getModuleIdByClass(static::class);
+        $moduleId = Yii::$app->moduleManager->getModuleIdByClass(static::class);
 
-            if ($moduleId === null) {
+        if ($moduleId !== null) {
+            // Where VueRuntime loads the bundle from when a component is used by name: another path would be another
+            // URL, and the bundle would run twice
+            $sourcePath = VueRuntime::sourcePath($moduleId);
+
+            if ($this->sourcePath !== null && rtrim(Yii::getAlias($this->sourcePath), '/\\') !== Yii::getAlias($sourcePath)) {
                 throw new InvalidConfigException(
-                    static::class . ' belongs to no registered module: a Vue asset bundle has to live in its module\'s namespace.',
+                    static::class . ': the Vue bundle of a module is published from ' . $sourcePath . ', not from ' . $this->sourcePath . '.',
                 );
             }
 
-            $this->sourcePath ??= '@' . $moduleId . '/resources';
+            $this->sourcePath = $sourcePath;
 
             if ($this->js === []) {
                 $this->js = [VueRuntime::bundleFile($moduleId)];
             }
+        } elseif ($this->sourcePath === null || $this->js === []) {
+            throw new InvalidConfigException(
+                static::class . ' belongs to no registered module: a Vue asset bundle has to live in its module\'s namespace.',
+            );
         }
 
         parent::init();

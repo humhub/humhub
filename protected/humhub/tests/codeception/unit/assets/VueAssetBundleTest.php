@@ -35,6 +35,20 @@ class VueAssetBundleTest extends HumHubDbTestCase
         $this->assertSame('module', $bundle->jsOptions['type']);
     }
 
+    /**
+     * The runtime's loader loads the bundle from the module's `resources/` when a component is used by name: from
+     * another directory it would be another URL, and the bundle would run twice.
+     */
+    public function testRefusesAnotherSourcePath()
+    {
+        $this->assertSame(Yii::getAlias('@comment/resources'), (new CommentVueAsset(['sourcePath' => '@comment/resources/']))->sourcePath);
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('published from @comment/resources, not from @comment/assets');
+
+        new CommentVueAsset(['sourcePath' => '@comment/assets']);
+    }
+
     public function testRefusesABundleOutsideEveryModuleNamespace()
     {
         $this->expectException(InvalidConfigException::class);

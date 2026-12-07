@@ -5,18 +5,9 @@
  */
 import { reactive } from 'vue';
 import { log } from './log.js';
+import { isValidName, toTagName } from './names.mjs';
 
-// PascalCase; its tag form must contain a dash, as the name of a custom element (LikeButton -> like-button)
-export const NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
-
-export const toTagName = (name) => name
-    // likeButton -> like-Button
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    // PDFViewer -> PDF-Viewer
-    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-    .toLowerCase();
-
-export const isValidName = (name) => typeof name === 'string' && NAME_PATTERN.test(name) && toTagName(name).includes('-');
+export { NAME_PATTERN, isValidName, toTagName } from './names.mjs';
 
 // name -> { base, module: [...], theme: [...] }: the registration and the overrides in the order they arrived
 const entries = new Map();

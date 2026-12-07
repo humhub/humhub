@@ -469,6 +469,27 @@ $min-contrast-ratio: 3;
 White text then shows again from 3:1 on, which is below the AA level and may be flagged by
 accessibility checks.
 
+## Browsers and asset hosts
+
+**HumHub 1.20 needs Chrome or Edge 111, Firefox 121 or Safari 16.4 or newer.** Parts of the
+interface, such as the notification bell, the status messages and the data tables, are JavaScript
+modules loaded through an import map; in older browsers they stay empty. Colours and some layouts
+need these versions too. Devices that cannot be updated past iOS 15 (iPhone 6s and 7, the first
+iPhone SE) are affected.
+
+**An asset host has to allow CORS.** If the assets are served from another origin than the pages
+(a CDN or an asset domain set as the asset manager's `baseUrl`), that host must send an
+`Access-Control-Allow-Origin` header for them. Browsers load JavaScript modules with CORS: without
+the header those parts of the interface stay empty, and only the browser console says why (a
+request blocked "by CORS policy"). Assets served by HumHub itself need nothing. On nginx, for
+example:
+
+```nginx
+location /assets/ {
+    add_header Access-Control-Allow-Origin "https://humhub.example.com";
+}
+```
+
 ## Modules
 
 Module code that used the `@webroot` alias may need updating — it now resolves to `public/`, and the

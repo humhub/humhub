@@ -78,7 +78,7 @@ class VueRuntime
             $moduleIds = array_keys(Yii::$app->moduleManager->getEnabledModules(['includeCoreModules' => true, 'returnClass' => true]));
             foreach ($moduleIds as $moduleId) {
                 // Published as its VueAssetBundle publishes it: the same URL
-                $sourcePath = '@' . $moduleId . '/resources';
+                $sourcePath = self::sourcePath($moduleId);
                 $file = self::bundleFile($moduleId);
                 $manifest = self::readManifest($sourcePath, $file);
                 if ($manifest === null) {
@@ -94,6 +94,15 @@ class VueRuntime
 
             return $bundles;
         });
+    }
+
+    /**
+     * The directory a module's Vue bundle is published from, its `resources/`: the same for its
+     * [[\humhub\components\assets\VueAssetBundle]] and for the runtime's loader.
+     */
+    public static function sourcePath(string $moduleId): string
+    {
+        return '@' . $moduleId . '/resources';
     }
 
     /**
