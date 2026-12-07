@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix: The hint of the LDAP "allowed authentication methods" was not shown, and the e-mail summary form gave its activity list a stray `labeloptions` attribute
 - Fix #8876: Editing a text that mentions a deleted user or Space no longer breaks the mention
 - Fix #8875: The post edit form suggested all users instead of the members of the Space when mentioning
 - Fix #8869: Dialogs rendered with `Modal::widget()` logged a JavaScript error (`Cannot read properties of undefined (reading 'backdrop')`)
