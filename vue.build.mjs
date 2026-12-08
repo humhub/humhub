@@ -23,9 +23,9 @@
  * See docs/develop/ui-js-vuejs-build.md
  *
  * Usage:
- *   node vue.build.mjs --module <all | core | core-module-id | path-to-module> [--watch] [--minify]
+ *   node vue.build.mjs --module <all | core | core-module-id | path-to-module> [--watch] [--no-minify]
  */
-import { build } from 'vite';
+import { build, transformWithEsbuild } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import MagicString from 'magic-string';
 import { existsSync, readFileSync, readdirSync, utimesSync } from 'node:fs';
@@ -184,6 +184,39 @@ function metaPlugin(modulePath) {
 }
 
 /**
+ * Minifies the bundle: what the browser loads; its sourcemap leads to the sources, `--no-minify` keeps the output
+ * readable. Not Vite's `build.minify` and not in `renderChunk`: Vite keeps the whitespace of an ES library for the
+ * bundlers that would consume it, and prints the chunk again after the plugins' `renderChunk`. Before the manifest,
+ * whose version is the hash of the code. The header stays in place (`legalComments: 'inline'`).
+ */
+function minifyPlugin() {
+    return {
+        name: 'humhub-vue-minify',
+        async generateBundle(options, bundle) {
+            if (args.includes('--no-minify')) {
+                return;
+            }
+            for (const chunk of Object.values(bundle).filter((file) => file.type === 'chunk')) {
+                const mapName = `${chunk.fileName}.map`;
+                const code = chunk.code.replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n');
+                const result = await transformWithEsbuild(code, chunk.fileName, {
+                    minify: true,
+                    format: 'esm',
+                    target: 'es2022',
+                    legalComments: 'inline',
+                    sourcemap: true,
+                }, chunk.map);
+
+                chunk.code = `${result.code}//# sourceMappingURL=${mapName.split('/').pop()}\n`;
+                if (bundle[mapName]) {
+                    bundle[mapName].source = JSON.stringify({ ...result.map, file: chunk.fileName.split('/').pop() });
+                }
+            }
+        },
+    };
+}
+
+/**
  * The generated entry (see the header) and the manifest of what the module registers.
  */
 function entryOf(modulePath, isCore, moduleId) {
@@ -278,6 +311,7 @@ async function buildModule(target) {
                 load: (id) => (id === VIRTUAL_ENTRY_ID ? code : null),
             },
             metaPlugin(modulePath),
+            minifyPlugin(),
             {
                 name: 'humhub-vue-manifest',
                 generateBundle(options, bundle) {
@@ -313,7 +347,8 @@ async function buildModule(target) {
             sourcemap: true,
             // What import maps need anyway (Safari 16.4, Chrome 89, Firefox 108): no helpers for class fields
             target: 'es2022',
-            minify: args.includes('--minify') ? 'esbuild' : false,
+            // See minifyPlugin()
+            minify: false,
             watch: args.includes('--watch') ? {} : null,
             lib: {
                 // Not read: `rollupOptions.input` wins (it can name the virtual entry)
@@ -349,7 +384,7 @@ async function buildModule(target) {
 
 const moduleArg = getArg('--module');
 if (!moduleArg) {
-    console.error('Usage: node vue.build.mjs --module <all | core | core-module-id | path-to-module> [--watch] [--minify]');
+    console.error('Usage: node vue.build.mjs --module <all | core | core-module-id | path-to-module> [--watch] [--no-minify]');
     process.exit(1);
 }
 

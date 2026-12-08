@@ -7,7 +7,7 @@
 This document covers motivation, goals, constraints and the overall architecture — the conceptual anchor for the rest of the design, which is split into focused chapters:
 
 - [Components](ui-js-vuejs-components.md) — authoring and using components: an [overview diagram](ui-js-vuejs-components.md#overview) of the component kit, module file layout, the core component set, the registry, mounting, the `VueComponent` PHP widget, and the composable bridge into existing platform services.
-- [Build tooling](ui-js-vuejs-build.md) — `grunt build-vue`/`watch`/`minify`, the committed-artifact contract, development mode, and the vitest test infrastructure.
+- [Build tooling](ui-js-vuejs-build.md) — `grunt build-vue`/`watch`/`no-minify`, the committed-artifact contract, development mode, and the vitest test infrastructure.
 - [Extending islands](ui-js-vuejs-extensions.md) — extension slots, menu entries, server-described menu entries, module data served by a module's own endpoint, domain events, and migrating a legacy widget-stack extension.
 - [Legacy interop](ui-js-vuejs-interop.md) — `v-additions`, `RichTextOutput`, the rich text editor, and other patterns for bridging into pre-existing jQuery widgets.
 - [Form suite](ui-js-vuejs-forms.md) — `HumHubForm`, native field components, `SubmitButton`, the Yii-parity markup/naming convention, the error contract, and `RichTextField` as a legacy-citizen field.
