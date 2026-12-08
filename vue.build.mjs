@@ -27,6 +27,7 @@
  */
 import { build, transformWithEsbuild } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import * as vueCompiler from 'vue/compiler-sfc';
 import MagicString from 'magic-string';
 import { existsSync, readFileSync, readdirSync, utimesSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -320,7 +321,9 @@ async function buildModule(target) {
         root: modulePath,
         logLevel: 'info',
         plugins: [
-            vue(),
+            // The core's compiler: the plugin would take one of a module's own node_modules first, and the bundle would
+            // differ from the one CI builds (vue-build workflow)
+            vue({ compiler: vueCompiler }),
             {
                 name: 'humhub-vue-virtual-entry',
                 resolveId: (id) => (id === VIRTUAL_ENTRY_ID ? VIRTUAL_ENTRY_ID : null),
