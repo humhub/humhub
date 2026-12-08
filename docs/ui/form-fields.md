@@ -161,7 +161,7 @@ and it reaches every existing form at once.
 |---|---|
 | Empty/filled fill, accent focus, red invalid icon | Theme styles on `form-control` / `form-select` (`:placeholder-shown`, `:focus`, `.is-invalid`) |
 | Error summary on top | `ActiveForm::errorSummary()` exists. Render it in the new style, and in Vue as a `HumHubForm` slot. |
-| Focus first error on submit (PHP) | A small JS addition for `ActiveForm` (Vue already has `focusFirstError()`) |
+| Focus first error on submit (PHP) | Done since 1.20: `humhub.ui.focus.focusFirstError()` on a loaded page and in a dialog (fields with `aria-invalid="true"` or `.is-invalid`) |
 | Field with action (show password, copy) | An `ActiveField::inputAction()` / Vue `action` slot |
 | Paired fields | A form row helper that pairs two fields at ≥ 240px each |
 | Shake on repeated submit | Optional, CSS only |

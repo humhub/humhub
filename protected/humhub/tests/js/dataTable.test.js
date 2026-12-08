@@ -158,6 +158,19 @@ describe('DataTable', () => {
         expect(wrapper.findAll('th')[1].attributes('aria-sort')).toBeUndefined();
     });
 
+    it('renders a tone as the pale badge of that tone, and neutral as the plain badge', async () => {
+        const groups = [{ text: 'Active', tone: 'success' }, { text: 'Disabled', tone: 'neutral' }, { text: 'Sales' }];
+        globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([row(1, 'Emma', {
+            cells: { ...row(1, 'Emma').cells, groups },
+        })])));
+        wrapper = mountTable({ columns: columns.map((column) => (column.key === 'groups' ? { ...column, filter: undefined } : column)) });
+        await flushPromises();
+
+        const badges = wrapper.findAll('tr[data-id="1"] .data-table-badges .badge');
+        expect(badges.map((badge) => badge.text())).toEqual(['Active', 'Disabled', 'Sales']);
+        expect(badges.map((badge) => badge.classes())).toEqual([['badge', 'badge-success'], ['badge'], ['badge']]);
+    });
+
     it('sets the column filter when a badge is pressed', async () => {
         wrapper = mountTable();
         await flushPromises();

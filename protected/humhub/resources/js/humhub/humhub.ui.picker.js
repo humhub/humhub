@@ -60,6 +60,15 @@ humhub.module('ui.picker', function (module, require, $) {
         if (hosts) {
             hosts.add(host);
         }
+
+        vue.mountElement(host).then(function () {
+            // The picker hides the select: a select that has the focus (ui.focus.focusFirstError() runs
+            // on page load, before the picker is mounted) hands it to the picker's input
+            var input = host.querySelector('input');
+            if (input && document.activeElement === select) {
+                input.focus();
+            }
+        });
     };
 
     // An image description read from an option (as nativeSelect.js readOption()): a JSON

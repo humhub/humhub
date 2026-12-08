@@ -198,7 +198,7 @@ Emits `update:modelValue`. In native mode the `<select>` is the model (see [Nati
 
 1. Skips a `<select>` it already bound (marker `data-picker-bound`); gives it an id when it has none. A copy of a bound `<select>` (a cloned form row, then `additions.applyTo()`) is bound again: the copied host and the island's marks on the copy go.
 2. Inserts `<picker-input class="picker-host" props='{"selectId":"…"}'>` right after the `<select>` (before any `.invalid-feedback`, so Bootstrap's `.is-invalid ~ .invalid-feedback` still applies); the element mounts the island by itself. Without the Vue runtime or the `PickerInput` component the `<select>` stays as it is.
-3. Only once the island is mounted, hides the `<select>` visually (`.visually-hidden`, `tabindex="-1"`, `aria-hidden`; its `autofocus` moves to the picker's input). It is not `hidden`, so scripts and WebDriver's `selectOption()` still reach it, as with Select2. A failed mount leaves the native `<select>` visible and working.
+3. Only once the island is mounted, hides the `<select>` visually (`.visually-hidden`, `tabindex="-1"`, `aria-hidden`; its `autofocus` moves to the picker's input, and so does the focus when the `<select>` has it, e.g. from `ui.focus.focusFirstError()` on page load). It is not `hidden`, so scripts and WebDriver's `selectOption()` still reach it, as with Select2. A failed mount leaves the native `<select>` visible and working.
 
 `PickerInput` in native mode:
 

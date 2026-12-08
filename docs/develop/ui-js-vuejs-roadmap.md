@@ -10,9 +10,6 @@ only what is still to do, and is intentionally brief.
   miss — would take a 19-comment window from 77 SELECTs to roughly ten.
 - **HTTP caching** on top of the server-side payload cache (ETag/Last-Modified, shared caches
   for guest-visible content) — core has no infrastructure for it yet.
-- **Rate limiting** for the session-reachable endpoints: always-available API endpoints
-  multiply request volume from every logged-in browser. Decide before the API is declared
-  stable.
 - **Portable message formats**: a `messageFormat` parameter (`richtext`, `markdown`, `html`,
   `plaintext`) for rich text fields, backed by `RichText::convert()`, the format part of the
   payload cache key; writes keep accepting richtext only.
@@ -47,8 +44,3 @@ Web routes an endpoint duplicates, still in place because other consumers depend
 - **Search page on the entity browser kit** — the content search (`content/search`,
   `SearchFilters`) is the last core user of `humhub\widgets\DirectoryFilters` and
   `humhub.cards.js` (`CardsAsset`); both can be deprecated once it moves.
-
-## Core bugs found along the way
-
-Separate PRs: the `AssetBundle` `defaultDepends` typo, the `additions.extend()` `applyOnInit`
-string bug, the selector-less timeago addition registration.

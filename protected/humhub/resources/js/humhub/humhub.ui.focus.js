@@ -6,9 +6,11 @@
  * @since 1.20
  */
 humhub.module('ui.focus', function (module, require, $) {
-    var FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
+    var FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]';
     var CONTROLS = 'a[href], button, input, select, textarea, video[controls], audio[controls], [tabindex]:not([tabindex="-1"])';
     var CONTENT = ['.layout-content-container', '#main-content'];
+    // A field the server marked invalid: `aria-invalid` (ActiveField), `.is-invalid` (also input widgets)
+    var INVALID = '[aria-invalid="true"], .is-invalid';
 
     /**
      * The jQuery data key under which a dialog keeps the element to give the focus back to on close
@@ -106,6 +108,33 @@ humhub.module('ui.focus', function (module, require, $) {
             }
         });
         return result;
+    };
+
+    /**
+     * Moves the focus to the first control inside an element that belongs to a field marked invalid, and
+     * scrolls it into view (docs/ui/form-fields.md, "Validation").
+     *
+     * @param {Element|jQuery} el
+     * @returns {boolean} whether the focus was moved
+     * @since 1.20
+     */
+    var focusFirstError = function (el) {
+        var control = controls(el).find(function (candidate) {
+            return candidate.closest(INVALID);
+        });
+        if (control) {
+            var field = control.closest(INVALID);
+            // The control marked invalid itself (a picker's input, not the "Remove" button of a chip in
+            // front of it); in a rich text field its editor, not the toolbar in front of it
+            control = controls(field).find(function (candidate) {
+                return candidate.matches(INVALID);
+            }) || (control.closest('[role="toolbar"]') && field.querySelector('[contenteditable="true"]')) || control;
+        }
+        if (!control || !focus(control)) {
+            return false;
+        }
+        control.scrollIntoView({block: 'center'});
+        return true;
     };
 
     /**
@@ -275,6 +304,13 @@ humhub.module('ui.focus', function (module, require, $) {
                 cancelAnimationFrame(resizeFrame);
                 resizeFrame = requestAnimationFrame(updateSkipLinks);
             });
+            // A page the server answered with errors (also after pjax, after the additions have run): the
+            // focus goes to its first invalid field. A dialog does the same in `ui.modal`'s focus().
+            require('event').on('humhub:ready', function () {
+                if (!document.querySelector('.modal.show')) {
+                    focusFirstError(document.body);
+                }
+            });
         }
     };
 
@@ -284,6 +320,7 @@ humhub.module('ui.focus', function (module, require, $) {
         TRIGGER_KEY: TRIGGER_KEY,
         isFocusable: isFocusable,
         focus: focus,
+        focusFirstError: focusFirstError,
         controls: controls,
         trap: trap,
         focusContent: focusContent,

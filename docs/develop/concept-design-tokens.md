@@ -95,12 +95,12 @@ the disabled colour, which is exempt from contrast and holds no text that has to
 | Disabled: the text and the icon of a disabled item | `--bs-tertiary-color` | `$body-tertiary-color` | `#aaa` | `#808080` | the middle between the body colour and the surface: `mix($body-color, $body-bg, 50%)`; exempt from contrast |
 | A theme colour as text on a surface: a link, an icon, a label, a status message | `--hh-{color}-fg` | `$hh-{color}-fg` | the colour, darker where needed | the colour, lighter where needed | the theme colour, readable (4.5:1) on the reference surface and on its own subtle fill (`--bs-{color}-bg-subtle`) |
 | Text on a fill in a theme colour: a primary button, an accent badge, the topbar | `--hh-{color}-contrast` | `$hh-{color}-contrast` | `$color-contrast-light` (white) where it reaches `$min-contrast-ratio` (4.5:1) on the fill, otherwise `$color-contrast-dark` (black) | same | |
-| Status text on its subtle fill (an alert) | `--bs-{color}-text-emphasis` | Bootstrap's `${color}-text-emphasis` | Bootstrap's (`shade-color($color, 60%)`) | Bootstrap's (`tint-color($color, 40%)`) | made readable (4.5:1) on `--bs-{color}-bg-subtle` (`maps.scss`) |
+| Status text on its subtle fill (an alert) | `--bs-{color}-text-emphasis` | Bootstrap's `${color}-text-emphasis` | Bootstrap's (`shade-color($color, 60%)`) | Bootstrap's (`tint-color($color, 40%)`) | made readable (4.5:1) on `--bs-{color}-bg-subtle` and the darkest (lightest) surface (`maps.scss`) |
 | Inline code | `--bs-code-color` | `$code-color` | `#197a88` | `#499ba7` | the accent, readable (4.5:1) on its fill `--hh-accent-bg-soft` |
 | Highlighted code in a code block | `--hh-{color}-fg` | | | | the theme colours as text, on the block's fill (`--bs-tertiary-bg`, in a comment `--bs-secondary-bg`); `_vendor.scss` |
 
-In high contrast the body and muted colours reach 7:1 on the text surfaces, a `-fg` colour on the
-reference surface and its subtle fill; the placeholder stays at 4.5:1 on the field, and a disabled
+In high contrast the body and muted colours reach 7:1 on the text surfaces, a `-fg` colour and a
+`--bs-{color}-text-emphasis` on the reference surface and its subtle fill; the placeholder stays at 4.5:1 on the field, and a disabled
 item takes the placeholder colour, so it is readable and still set apart.
 
 `--bs-secondary-color` is Bootstrap's muted text (`.text-body-secondary`, formerly `.text-muted`;
