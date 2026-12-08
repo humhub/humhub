@@ -41,6 +41,15 @@ class SudoCest
         $I->resetCookie('PHPSESSID');
     }
 
+    /**
+     * The dialog's handlers are bound once the page's scripts are initialized: a click before that is a plain page
+     * request, which gets the confirmation as a page of its own
+     */
+    private function waitForTheScripts(AcceptanceTester $I): void
+    {
+        $I->waitForJS('return !!(window.humhub && humhub.initialized);', 10);
+    }
+
     public function testTheDialogConfirmsAndTheActionRuns(AcceptanceTester $I)
     {
         $I->wantTo('confirm my password in the dialog before my username changes');
@@ -48,6 +57,7 @@ class SudoCest
 
         $I->amOnRoute('/user/account/edit-settings');
         $I->waitForElementVisible('form#account-settings-form[data-sudo-required]');
+        $this->waitForTheScripts($I);
         $I->fillField('AccountSettings[username]', 'User1Confirmed');
         $I->click('Save', '#account-settings-form');
 
@@ -72,6 +82,7 @@ class SudoCest
 
         $I->amOnRoute('/user/account/edit-settings');
         $I->waitForElementVisible('#account-settings-form');
+        $this->waitForTheScripts($I);
         $I->fillField('AccountSettings[email]', 'user1-cancelled@example.com');
         $I->click('Save', '#account-settings-form');
 
@@ -91,6 +102,7 @@ class SudoCest
 
         $I->amOnRoute('/user/account/edit-settings');
         $I->waitForElementVisible('form#account-settings-form[data-sudo-required]');
+        $this->waitForTheScripts($I);
         $I->click('Save', '#account-settings-form');
 
         $I->seeSuccess();
@@ -104,6 +116,7 @@ class SudoCest
         $this->amSignedInByCookie($I, 'Admin', 'admin&humhub@PASS%worD!');
 
         $I->amOnDashboard();
+        $this->waitForTheScripts($I);
         $I->clickAccountDropDown();
         $I->click('Administration');
 
