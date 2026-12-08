@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: The text of an alert or pale badge also reads on the surfaces in the dark mode and reaches 7:1 in high contrast
 - Fix: An invalid picker gets the focus of a form answered with errors: its input, not the hidden select or a chosen item's remove button
 - Fix: A private default visibility in the Space settings disables the join policy and content visibility again
 - Enh #8894: `Badge` named by meaning: `neutral()`, `success()`, `info()`, `warning()`, `danger()`; Bootstrap colours deprecated
