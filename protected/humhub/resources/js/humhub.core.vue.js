@@ -2606,7 +2606,7 @@ const _hoisted_4$m = {
 };
 const _hoisted_5$i = {
   key: 1,
-  class: "ti ti-chevron-up select-menu-chevron",
+  class: "ti ti-chevron-down select-menu-chevron",
   "aria-hidden": "true"
 };
 const _hoisted_6$h = ["disabled", "aria-hidden", "aria-label", "title"];
@@ -3045,7 +3045,7 @@ const _hoisted_3$n = ["id"];
 const _hoisted_4$l = ["aria-label"];
 const _hoisted_5$h = {
   key: 2,
-  class: "ti ti-chevron-up select-menu-chevron",
+  class: "ti ti-chevron-down select-menu-chevron",
   "aria-hidden": "true"
 };
 const _hoisted_6$g = ["disabled", "aria-hidden", "aria-label", "title"];
@@ -4660,8 +4660,14 @@ const _sfc_main$u = {
         if (seq !== this.requestSeq) {
           return;
         }
-        this.rows = response.results || [];
-        this.total = response.total || 0;
+        const results = response.results || [];
+        const total = response.total || 0;
+        if (!results.length && total > 0 && this.page > 1) {
+          this.page = Math.max(1, Math.min(this.page - 1, response.pages || Math.ceil(total / this.pageSize)));
+          return this.fetch();
+        }
+        this.rows = results;
+        this.total = total;
         this.pages = response.pages || 0;
         this.page = response.page || this.page;
         this.expanded = {};
@@ -4999,6 +5005,10 @@ const _sfc_main$u = {
         if (response && response.removed) {
           this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
           this.total = Math.max(0, this.total - 1);
+          if (!this.rows.length && this.total > 0) {
+            this.page = Math.max(1, this.page - 1);
+            changed2 = this.fetch();
+          }
         } else if (response && response.row) {
           if (index !== -1) {
             this.rows.splice(index, 1, response.row);

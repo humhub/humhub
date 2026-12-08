@@ -62,6 +62,8 @@ describe('FilterPicker', () => {
         expect(field.attributes('aria-controls')).toBe(wrapper.find('[role="listbox"]').attributes('id'));
         expect(wrapper.classes()).not.toContain('is-open');
         expect(wrapper.find('.select-menu-clear').attributes('disabled')).toBeDefined();
+        // Points down while closed, like a form select: the open state turns it up
+        expect(wrapper.find('.select-menu-chevron').classes()).toContain('ti-chevron-down');
     });
 
     it('opens on a click with the static options, without the empty one', async () => {

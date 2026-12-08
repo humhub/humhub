@@ -5,6 +5,9 @@ HumHub Changelog
 -------------------
 - Chg #8878: Vue islands on native ES modules: import map, one bundle per module loaded on first use, custom elements, `override()`
 - Fix #8878: `humhub.i18n.preload()` no longer resolves before the categories asked for while a batch loads
+- Fix #8886: The chevron of a closed filter select points down, like the form selects
+- Fix #8890: The themes of a module enabled in a running process (e.g. by a test suite) are listed
+- Fix #8884: The data table shows the page before instead of "No results" when the last row of a page goes
 - Enh #8881: Send e-mail through Microsoft 365 with the Graph API (`microsoftgraph+api://` DSN)
 - Fix: The icon of a module's stream entry is no extra tab stop and no "Permalink" link beside the title
 - Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout

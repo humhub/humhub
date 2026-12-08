@@ -30,6 +30,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     not when its script runs.
   - Tests: the core's `setup.mjs` loads the runtime, `humhub.vue.js` is no longer imported. Status messages are read
     with `humhub.require('ui.status').setHandler()`.
+- **New: `humhub\helpers\ThemeHelper::flushThemes()`** drops the list of themes `getThemes()` keeps for the
+  process. `ModuleManager::flushCache()` calls it, so the themes of a module appear when it is enabled and disappear
+  when it is disabled in the same process (also for a test suite's `humhub_modules`). A test that reset
+  `ThemeHelper::$_themes` by reflection calls it instead.
+
 - **One badge, pale tones** (see [Badges & Status](../ui/badges.md)). `humhub\widgets\bootstrap\Badge::accent()`,
   `success()`, `info()`, `warning()` and `danger()` render the pale tone `.badge-<tone>` instead of Bootstrap's solid
   `.text-bg-<color>`; `light()`, `secondary()`, `primary()`, `dark()` and `none()` render the neutral `.badge`.

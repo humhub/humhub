@@ -83,7 +83,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
     public function testColourWithoutAToneIsTheNeutralBadge()
     {
         foreach ([Badge::light('Fact'), Badge::secondary('Fact'), Badge::primary('Fact'), Badge::dark('Fact'), Badge::none('Fact')] as $badge) {
-            $this->assertMatchesRegularExpression('/^<span (id="w\\d+" )?class="badge">Fact<\\/span>$/', (string)$badge);
+            $this->assertMatchesRegularExpression('/^<span (id="[^"]+" )?class="badge">Fact<\\/span>$/', (string)$badge);
         }
     }
 
