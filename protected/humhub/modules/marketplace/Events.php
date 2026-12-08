@@ -57,7 +57,7 @@ class Events extends BaseObject
         $menu = $event->sender;
 
         $updatesCount = (new MarketplaceService())->getPendingModuleUpdateCount();
-        $updatesCountInfo = $updatesCount > 0 ? ' ' . Badge::light($updatesCount) : '';
+        $updatesCountInfo = $updatesCount > 0 ? ' ' . Badge::neutral($updatesCount) : '';
 
         $menu->addEntry(new MenuLink([
             'label' => Html::encode(Yii::t('MarketplaceModule.base', 'Marketplace')) . $updatesCountInfo,

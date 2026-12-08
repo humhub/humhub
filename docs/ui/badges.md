@@ -36,7 +36,8 @@ meaningful across 100 pages.
 
 - **"Off" is not an error.** A disabled user or an archived space is a deliberate choice, so it
   gets the neutral tone, not danger.
-- No other colours. A module that needs a new meaning maps it to one of these five.
+- No other colours. A module that needs a new meaning maps it to one of these five. Accent is no tone: it only marks
+  a selection (see Count badges).
 - A tone is a pale fill with strong text of the same colour, never a solid fill: a solid badge would shout
   louder than everything around it. The one exception are the unread counts in the top bar (see Count badges).
 - Badges are real text. The uppercase comes from CSS, so screen readers read normal case.
@@ -103,12 +104,12 @@ below 3:1 on a dark surface (WCAG 1.4.11).
 
 All families are Bootstrap's **`.badge`**. A plain `.badge` is **neutral**; a tone is one
 modifier `.badge-<tone>`, generated in a loop over `$badge-tones` from the theme's subtle colours,
-so `accent` and custom brand colours work. The look never depends on utilities such as
+so custom brand colours work. Its text reaches 4.5:1 on the fill for every colour (`hh-readable()` in `maps.scss`). The look never depends on utilities such as
 `.text-bg-*`. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 | Family | Classes | Notes |
 |---|---|---|
-| Status badge, fact badge | `.badge` (neutral) or `.badge.badge-<tone>` (`accent`, `success`, `info`, `warning`, `danger`) | Subtle fill and text from `--bs-<colour>-bg-subtle` / `--bs-<colour>-text-emphasis`; neutral from `--bs-secondary-bg` / `--bs-secondary-color` |
+| Status badge, fact badge | `.badge` (neutral) or `.badge.badge-<tone>` (`success`, `info`, `warning`, `danger`) | Subtle fill and text from `--bs-<colour>-bg-subtle` / `--bs-<colour>-text-emphasis`; neutral from `--bs-secondary-bg` / `--bs-secondary-color` |
 | Priority | `.badge.badge-<tone>` | low → info, mid → warning, high → danger |
 | Tag | `.badge` (neutral) | Clickable tags are `<a>` or `<button>`: an edge in their colour on hover, the focus ring on focus |
 | Count | `.badge.badge-danger` (`.badge-accent` for a selection) | Never rendered for 0. In the top bar's buttons solid red (`_topbar.scss`) |
@@ -125,8 +126,8 @@ so `accent` and custom brand colours work. The look never depends on utilities s
   `.badge-dot-unsaved`, accent; `$badge-dot-size`; first user: the unsaved groups of
   `ActiveForm::beginCollapsibleFields()`), the neutral plain `.badge`
   (`$badge-color` and the background), the tones `.badge-<tone>` for the colours in
-  `$badge-tones` (`accent`, `success`, `info`, `warning`, `danger`) and clickable badges. There is
-  no `.badge-light` / `-dark` / `-primary` / `-secondary`. A badge with only a background
+  `$badge-tones` (`accent`, `success`, `info`, `warning`, `danger`; `accent` only to mark a selection) and clickable
+  badges. There is no `.badge-light` / `-dark` / `-primary` / `-secondary` / `-neutral`. A badge with only a background
   utility (`badge bg-success`) or Bootstrap's `.text-bg-*` gets the theme's contrast colour as text;
   core no longer renders either. The unread counts of the top bar are solid in `_topbar.scss`.
 - **Sass variables:** Bootstrap's `$badge-font-size`, `$badge-font-weight`, `$badge-padding-x/y`,
@@ -135,26 +136,32 @@ so `accent` and custom brand colours work. The look never depends on utilities s
 
 ## Implementation in core
 
-**PHP:** `humhub\widgets\bootstrap\Badge` is the one badge of the PHP views. A tone renders
-`.badge-<tone>`, every other colour (`light()`, `secondary()`, `primary()`, `dark()`, `none()`) the
-neutral `.badge`, never Bootstrap's solid `.text-bg-*`. `Button::asBadge()` (a clickable badge) does the
-same.
+**PHP:** `humhub\widgets\bootstrap\Badge` is the one badge of the PHP views. Its methods are named after what a
+badge means, the tones above: `neutral()`, `success()`, `info()`, `warning()`, `danger()`. A tone renders
+`.badge-<tone>`, `neutral()` the plain `.badge`, never Bootstrap's solid `.text-bg-*`.
 
 ```php
-Badge::success(Yii::t('UserModule.base', 'Enabled'));     // <span class="badge badge-success">
+Badge::neutral(Yii::t('AdminModule.user', 'Default'));     // <span class="badge">
+Badge::success(Yii::t('UserModule.base', 'Enabled'));      // <span class="badge badge-success">
 Badge::warning(Yii::t('ContentModule.base', 'Draft'));     // <span class="badge badge-warning">
-Badge::light(Yii::t('AdminModule.user', 'Default'));       // <span class="badge">
 ```
 
+- `Badge::instance($label, $color)` takes the tone as a string, e.g. from a module's map of states; `neutral` and any
+  other colour render the plain `.badge`.
+- `Badge::none()` is a badge without a colour whose look the caller sets itself, e.g. `TopicBadge`.
+- Bootstrap's colours are no badges: `primary()`, `secondary()`, `accent()`, `light()` and `dark()` are deprecated
+  (`DeprecatedBadgeColorsTrait`) and render like `neutral()`.
+- `Button::asBadge()` (a clickable badge) takes the same tones.
+
 **Vue:** the same classes. A column of type `badge` of a [Data Table](data-table.md) renders them from
-its cells (`{text, tone}`), the [Entity Card](entity-card.md) its tags.
+its cells (`{text, tone}`, the tone `neutral` or none the plain `.badge`), the [Entity Card](entity-card.md) its tags.
 
 Uses whose job is still open:
 
 | Today | Job | Becomes |
 |---|---|---|
-| `ContentActiveRecord` labels: `Badge::danger('Pinned')`, `Badge::warning('Archived')`, `Badge::info('Public')`, `Badge::light($contentName)` | Facts about content | Pale tones for now; Pinned and Archived get other tones later. See Open questions. |
-| Marketplace `Events`: `Badge::light($count)` in a menu label | Waiting count | **Count badge** on the menu entry, **dot** on tabs (see [Pill Tabs](tabs.md)); `AdminMenu` and `UserMenu` already show the dot (`MenuLink::$count`) |
+| `ContentActiveRecord` labels: `Badge::danger('Pinned')`, `Badge::warning('Archived')`, `Badge::info('Public')`, `Badge::neutral($contentName)` | Facts about content | Pale tones for now; Pinned and Archived get other tones later. See Open questions. |
+| Marketplace `Events`: `Badge::neutral($count)` in a menu label | Waiting count | **Count badge** on the menu entry, **dot** on tabs (see [Pill Tabs](tabs.md)); `AdminMenu` and `UserMenu` already show the dot (`MenuLink::$count`) |
 | `topic\widgets\TopicBadge` | Topic | Stays a topic badge (own spec for the stream) |
 
 **Proposal for what is still open:**

@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8894: `Badge` named by meaning: `neutral()`, `success()`, `info()`, `warning()`, `danger()`; Bootstrap colours deprecated
 - Fix #8887: A form answered with validation errors puts the focus on its first invalid field, in dialogs too
 - Fix #8886: The chevron of a closed filter select points down, like the form selects
 - Fix #8890: The themes of a module enabled in a running process (e.g. by a test suite) are listed
