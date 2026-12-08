@@ -3508,3 +3508,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   enabled by another suite, or by an earlier run on the same database, lists it now, the module under test included
   (e.g. a theme module whose `modules` is empty or missing). Removed: the step `HumHubHelper::initModules()`
   (`$I->initModules()`); the suite's `modules` list replaces it.
+  - A listed module that is enabled already is not enabled again before each test. Its `enable()` no longer runs after
+    the fixtures have loaded, so data it installs there (e.g. default records the fixtures delete) is set up by the
+    test after `parent::setUp()`. The event handlers of its `config.php` are attached once instead of twice: a test that
+    passed only because a handler ran twice fails now.
