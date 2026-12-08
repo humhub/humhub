@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Fix: An invalid picker gets the focus of a form answered with errors: its input, not the hidden select or a chosen item's remove button
+- Fix: A private default visibility in the Space settings disables the join policy and content visibility again
 - Enh #8894: `Badge` named by meaning: `neutral()`, `success()`, `info()`, `warning()`, `danger()`; Bootstrap colours deprecated
 - Fix #8887: A form answered with validation errors puts the focus on its first invalid field, in dialogs too
 - Fix #8886: The chevron of a closed filter select points down, like the form selects
