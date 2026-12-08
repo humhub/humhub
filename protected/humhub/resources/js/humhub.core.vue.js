@@ -1884,7 +1884,7 @@
   };
   const _hoisted_5$i = {
     key: 1,
-    class: "ti ti-chevron-up select-menu-chevron",
+    class: "ti ti-chevron-down select-menu-chevron",
     "aria-hidden": "true"
   };
   const _hoisted_6$h = ["disabled", "aria-hidden", "aria-label", "title"];
@@ -2326,7 +2326,7 @@
   const _hoisted_4$l = ["aria-label"];
   const _hoisted_5$h = {
     key: 2,
-    class: "ti ti-chevron-up select-menu-chevron",
+    class: "ti ti-chevron-down select-menu-chevron",
     "aria-hidden": "true"
   };
   const _hoisted_6$g = ["disabled", "aria-hidden", "aria-label", "title"];
