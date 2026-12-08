@@ -121,6 +121,14 @@ describe('ui.focus', () => {
             expect(document.activeElement.id).toBe('picker');
         });
 
+        it('focuses the picker\'s input, not the remove button of a chosen item in front of it', () => {
+            html('<form id="f"><div class="mb-3"><div class="form-control picker-field is-invalid">'
+                + '<span class="picker-chip">Space A<button type="button" id="remove" aria-label="Remove Space A"></button></span>'
+                + '<input id="picker" aria-invalid="true"></div></div></form>');
+            expect(focus.focusFirstError(byId('f'))).toBe(true);
+            expect(document.activeElement.id).toBe('picker');
+        });
+
         it('skips an invalid field that is not shown, and returns false without one', () => {
             html('<form id="f"><div class="mb-3" style="display: none"><input id="a" aria-invalid="true"></div>'
                 + '<div class="mb-3"><input id="b" aria-invalid="true"></div></form>');

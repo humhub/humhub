@@ -45,6 +45,32 @@ describe('ui.picker bridge', () => {
         expect(vueModule.mountElement).toHaveBeenCalledTimes(1);
     });
 
+    it('hands the focus of the select to the picker\'s input once mounted, and takes no other focus', async () => {
+        // What the island does on mount: renders its input and hides the select.
+        const mount = (host) => {
+            const select = host.previousElementSibling;
+            host.innerHTML = `<input id="${select.id}-input">`;
+            select.classList.add('visually-hidden');
+            select.setAttribute('tabindex', '-1');
+            return Promise.resolve();
+        };
+
+        // focusFirstError() on page load focused the invalid select before the picker was mounted
+        let select = render('<select id="f1" class="is-invalid" aria-invalid="true" data-ui-picker></select>');
+        select.focus();
+        vueModule.mountElement.mockImplementationOnce(mount);
+        picker.bind(select);
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(document.activeElement.id).toBe('f1-input');
+
+        select = render('<input id="other"><select id="f2" data-ui-picker></select>');
+        document.getElementById('other').focus();
+        vueModule.mountElement.mockImplementationOnce(mount);
+        picker.bind(select);
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(document.activeElement.id).toBe('other');
+    });
+
     it('binds a copy of a bound select again (a cloned form row), dropping the copied host', () => {
         const select = render('<div class="row"><select id="r1" data-ui-picker></select></div>');
         picker.bind(select);

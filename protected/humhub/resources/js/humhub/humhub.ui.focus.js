@@ -122,9 +122,13 @@ humhub.module('ui.focus', function (module, require, $) {
         var control = controls(el).find(function (candidate) {
             return candidate.closest(INVALID);
         });
-        // A rich text field: its editor, not the toolbar in front of it
-        if (control && control.closest('[role="toolbar"]')) {
-            control = control.closest(INVALID).querySelector('[contenteditable="true"]') || control;
+        if (control) {
+            var field = control.closest(INVALID);
+            // The control marked invalid itself (a picker's input, not the "Remove" button of a chip in
+            // front of it); in a rich text field its editor, not the toolbar in front of it
+            control = controls(field).find(function (candidate) {
+                return candidate.matches(INVALID);
+            }) || (control.closest('[role="toolbar"]') && field.querySelector('[contenteditable="true"]')) || control;
         }
         if (!control || !focus(control)) {
             return false;
