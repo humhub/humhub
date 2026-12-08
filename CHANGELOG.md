@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: Leaving the editor's full screen right after entering it keeps the focus on the button instead of moving it back into the editor
 - Enh #8896: The browser floor is declared once (`browserslist` of `package.json`): the Vue build's target, checked by Stylelint and ESLint
 - Fix: The Vue build compiles a module with the core's Vue compiler, not with one in the module's own `node_modules`
 - Chg #8878: Vue islands on native ES modules: import map, one bundle per module loaded on first use, custom elements, `override()`

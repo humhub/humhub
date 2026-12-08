@@ -50161,6 +50161,8 @@
   function minimize(context, menuItem) {
     let $editor = context.editor.$;
     if ($editor.is(".fullscreen")) {
+      clearTimeout(context.fullScreenFocusTimer);
+      context.fullScreenFocusTimer = null;
       if (!$(".modal.show").length) {
         $("body").removeClass("modal-open");
       }
@@ -50179,7 +50181,8 @@
     let $editor = context.editor.$;
     if (!$editor.is(".fullscreen")) {
       document.activeElement.blur();
-      setTimeout(() => {
+      context.fullScreenFocusTimer = setTimeout(() => {
+        context.fullScreenFocusTimer = null;
         context.editor.view.focus();
       }, 200);
       $("body").addClass("modal-open");

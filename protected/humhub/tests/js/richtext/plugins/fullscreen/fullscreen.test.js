@@ -35,6 +35,17 @@ describe("Plugin:fullscreen", () => {
         expect(document.activeElement).to.equal(button());
     });
 
+    it("test leaving the full screen right away keeps the focus on the button", async () => {
+        const editor = initEditor('Test');
+        clickMenuItem('resizeNav');
+        clickMenuItem('fullScreen');
+
+        keydown(editor.view.dom, 'Escape');
+        await new Promise((resolve) => setTimeout(resolve, 250));
+
+        expect(document.activeElement).to.equal(button());
+    });
+
     it("test Escape does not reach a dialog around the editor", () => {
         const editor = initEditor('Test');
         clickMenuItem('fullScreen');
