@@ -2,6 +2,35 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **The Vue islands run on native ES modules** ([Vue.js Integration](ui-js-vuejs.md)). A module with Vue sources
+  rebuilds its bundle (`grunt build-vue --module=<path>`) and commits it with its new manifest:
+  - The build writes one ES module per module, `resources/js/humhub.<id>.vue.js` as before, with its sourcemap
+    and the manifest `humhub.<id>.vue.json` (the components, the overrides and the version of the build). `vue` and
+    `@humhub/vue` are resolved by the import map of the page; a host serving the assets from another origin has to
+    send CORS headers. The Vue files are no part of the compressed bundles (`humhub-app.js`, `humhub-bundle.js`).
+    Import maps need Safari/iOS 16.4, Chrome 89 and Firefox 108.
+  - The runtime loads the bundle of a module when one of its components is used first, on the page or by name in
+    a template, and when a page names a filter type, picker source or picker image it registers: a `*VueAsset` no
+    longer has to list the bundles of the components it nests or of the filter types and pickers its page uses. It is
+    registered where the module's slot and menu entries are needed (`VueExtensions`). It is published from the
+    module's `resources/`: another `sourcePath` is an error.
+  - Islands mount on their custom element (`<like-button>`) once it is in the document, and unmount once it left it.
+    `data-vue-component`/`data-props` is gone: create the element (`document.createElement('like-button')`, JSON props
+    in `props`).
+  - The build records the translation categories a component uses (`i18n.t()` in it, its files and the components it
+    uses): drop `i18nCategories`, except for categories of legacy code the component calls. Menu entries keep theirs.
+    `i18n.t()` takes the category as a string literal; a category in a variable fails the build.
+  - `register()` keeps the first component of a name; another one for the name is an error. A module or theme
+    replaces a component with `override(name, component, {theme})` or a file in `vue/overrides/`. Of two modules
+    providing the same name, the one whose id sorts first provides it; of several overrides, a theme's applies, then
+    the one of the module whose id sorts first. Both are warned about in the browser console.
+  - Removed from `@humhub/vue`: `getSlotComponents()`, `getMenuEntries()`, `getFilterType()`, `getPickerSource()`,
+    `getPickerImage()`, `getUploadHandlers()`, `setStatusHandler()`, `getApp()`, `unmountElement()`,
+    `resetSlotRegistry()`, `resetMenuRegistry()`. A module registers; the core components render the registrations.
+  - `humhub.modules.vue` (`require('vue')`) is there once the page is parsed: legacy code calls it from `init()` on,
+    not when its script runs.
+  - Tests: the core's `setup.mjs` loads the runtime, `humhub.vue.js` is no longer imported. Status messages are read
+    with `humhub.require('ui.status').setHandler()`.
 - **New: a second line in the mention suggestions** ([Rich Text](concept-richtext.md)). An item of the mention search
   may carry a `description`, shown as text under its name in the list only. Users carry their
   `User::getDisplayNameSub()`, Spaces "Space · no notification"; an item a module adds on
@@ -1500,9 +1529,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     of `yii\helpers\Url::to()` for default-routed endpoints, usable from any `humhub.module()` via
     `require('url').to(route, params)`. Purely additive; `@humhub/vue`'s `url()` now delegates to it.
   - Added `humhub\components\assets\VueAssetBundle`, the base class of a module's `*VueAsset`
-    bundle: it derives source path and artifact from the module the class belongs to and always
-    depends on `humhub\assets\CoreVueAsset`, so a module lists only the `*VueAsset` bundles of
-    the modules whose components it nests. The module is found through the new
+    bundle: it derives source path and artifact from the module the class belongs to. The module is found through the new
     `ModuleManager::getModuleIdByClass()`, which answers the id of the registered module whose
     namespace a class lives in — usable wherever a class has to be attributed to its module. Added `humhub\widgets\VueWidget`, the base class of a PHP widget
     rendering an island (`getProps()`/`getOptions()`/`getPlaceholder()` over `VueComponent`).
@@ -1562,8 +1589,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     itself is unaffected and still used directly by several external modules, e.g.
     `humhub/mail`, `humhub/polls`, for their own unrelated user lists). `LikeButton.vue`'s
     like-count link now opens a `<UiModal>` containing `<UserList>` instead of delegating to
-    `#globalModal`; `LikeVueAsset` gained `CoreVueAsset`/`UserVueAsset` dependencies for
-    `<UiModal>`/`<UserList>`. Guest access is unchanged (`user-list` was never in
+    `#globalModal`. Guest access is unchanged (`user-list` was never in
     `guestAllowedActions`, only `info` was). `LikeService::getUserQuery()`'s ordering gained a
     `like.id DESC` tiebreaker after `like.created_at DESC` — the datetime column's
     one-second resolution otherwise made offset/limit pagination over ties non-deterministic
@@ -1594,9 +1620,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `humhub:comment:countChanged` listener keeps the wall entry's "Comment (n)" badge
     (rendered by `CommentLink`, unchanged) in sync with the island. Every other export
     (`Comment`, `Form`, `showMore`) and their prototypes are gone. `CommentAsset` (the bridge)
-    stays part of `CoreBundleAsset`; the new `CommentVueAsset` (depends on `LikeVueAsset` +
-    `CoreApiAsset` - `LikeVueAsset` must register first so `<LikeButton>` resolves inside
-    `CommentEntry.vue`) is registered on demand by the widget. `CommentLink` is
+    stays part of `CoreBundleAsset`; the new `CommentVueAsset` is registered on demand by the widget. `CommentLink` is
     unchanged/kept (`CommentEntryLinks` and `AdminDeleteModal` are removed later in this
     same cycle, see the REST-convergence entry below) -
     islandizing `CommentLink` itself is a documented follow-up, not part of this change.
@@ -1780,9 +1804,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - **The status bar is a Vue island** (`StatusBar`, `protected/humhub/vue/StatusBar.vue`),
     mounted by `humhub\widgets\StatusBar` as `<status-bar id="status-bar">`. The `ui.status`
     JS module keeps its **public API unchanged** — `success`/`info`/`warn`/`error` with the
-    same signatures, plus the `humhub:modules:log:setStatus` listener — and forwards to the
-    island through the bridge (`humhub.vue.js`'s `status()`/`setStatusHandler()`, which
-    queues messages triggered before the island mounts). None of the 18 modules calling
+    same signatures, plus the `humhub:modules:log:setStatus` listener — and keeps the
+    messages triggered before the island mounts until it takes them (`show()`/`setHandler()`). None of the 18 modules calling
     `require('ui.status')` needs a change. Details:
     - **Removed** from `humhub.ui.status.js`: the `StatusBar` class (and its `module.statusBar`
       instance), `module.template` and `module.initState` — all internals of the jQuery

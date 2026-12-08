@@ -1,4 +1,6 @@
-import { client, getPickerSource, log } from '@humhub/vue';
+import { client, log } from '@humhub/vue';
+import { getPickerSource } from '../runtime/registry/pickers.js';
+import { ensureRegistration } from '../runtime/loader.js';
 import { toImage } from './images.js';
 
 /**
@@ -71,24 +73,52 @@ export const legacySource = (url, itemKey = 'id') => ({
 });
 
 /**
- * The source of a picker: the named `source` registered with `registerPickerSource()`, else
- * the legacy `url`, else the static `options` (also when the named source is not registered —
- * its module's bundle is missing —, with a warning).
+ * The source of a picker: the named `source` registered with `registerPickerSource()` (its
+ * module's bundle loaded first when the JS config names the module), else the legacy `url`, else
+ * the static `options` (also when the named source is not registered, with a warning).
  */
 export const createSource = ({ source = null, url = null, options = [], itemKey = 'id', params = {} } = {}) => {
     if (source) {
-        const factory = getPickerSource(source);
-        if (factory) {
-            const named = factory({ itemKey, params });
-            return {
-                remote: true,
-                newImage: named.newImage ?? null,
-                search: (term) => Promise.resolve(named.search(term)).then((items) => (Array.isArray(items) ? items : []).filter((item) => hasKey(item, itemKey)).map((item) => normalizeItem(item, itemKey))),
-            };
+        const named = namedSource(source, itemKey, params);
+        if (named) {
+            return named;
         }
-        log.warn(`Picker source "${source}" is not registered — the picker offers its static options only`);
-        return staticSource(options);
+        const pending = ensureRegistration('pickerSource', source);
+        if (!pending) {
+            log.warn(`Picker source "${source}" is not registered — the picker offers its static options only`);
+            return staticSource(options);
+        }
+        // Its module's bundle is loading: a search waits for it
+        let resolved = null;
+        const loaded = pending.then(() => {
+            resolved = namedSource(source, itemKey, params);
+            if (!resolved) {
+                log.warn(`Picker source "${source}" is not registered — the picker offers its static options only`);
+                resolved = staticSource(options);
+            }
+            return resolved;
+        });
+        return {
+            remote: true,
+            get newImage() {
+                return resolved ? resolved.newImage : null;
+            },
+            search: (term) => loaded.then((loadedSource) => loadedSource.search(term)),
+        };
     }
 
     return url ? legacySource(url, itemKey) : staticSource(options);
+};
+
+const namedSource = (source, itemKey, params) => {
+    const factory = getPickerSource(source);
+    if (!factory) {
+        return null;
+    }
+    const named = factory({ itemKey, params });
+    return {
+        remote: true,
+        newImage: named.newImage ?? null,
+        search: (term) => Promise.resolve(named.search(term)).then((items) => (Array.isArray(items) ? items : []).filter((item) => hasKey(item, itemKey)).map((item) => normalizeItem(item, itemKey))),
+    };
 };

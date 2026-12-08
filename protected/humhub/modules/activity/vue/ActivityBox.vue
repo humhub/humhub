@@ -77,7 +77,6 @@ const LIVE_DEBOUNCE_MS = 1000;
 
 export default {
     components: { ActivityEntry },
-    i18nCategories: ['ActivityModule.base', 'base'],
     props: {
         // First page as `ActivityListService::page()` returns it: {results, nextCursor}.
         initial: { type: Object, default: () => ({ results: [], nextCursor: null }) },

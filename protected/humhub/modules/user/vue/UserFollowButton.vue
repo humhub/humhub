@@ -64,7 +64,6 @@ const FOLLOW_CHANGED = 'user:follow-changed';
 const FRIENDSHIP_CHANGED = 'user:friendship-changed';
 
 export default {
-    i18nCategories: ['UserModule.base', 'SpaceModule.base'],
     props: {
         userId: { type: Number, required: true },
         // Used in the unfollow confirmation, as escaped markup (see `userNameHtml`).

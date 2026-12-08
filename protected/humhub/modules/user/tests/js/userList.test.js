@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import UserList from '../../vue/UserList.vue';
 import UserImage from '../../vue/UserImage.vue';
 
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // UserList references <UserImage> by tag only (resolved through the global Vue
 // component registry in production - see UserList.vue's own docblock and

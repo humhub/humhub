@@ -9,7 +9,6 @@ import UserCardFriendshipAction from '../../../../modules/friendship/vue/compone
 import * as userStates from '../../vue/components/userStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // The entries of the `user.card-actions` slot, registered as in production.
 await import('../../vue/index.js');
 await import('../../../../modules/friendship/vue/index.js');

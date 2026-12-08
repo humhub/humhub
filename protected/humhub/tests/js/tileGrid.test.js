@@ -3,9 +3,8 @@ import { h, nextTick, toRaw } from 'vue';
 import { mount } from '@vue/test-utils';
 import TileGrid from '../../vue/TileGrid.vue';
 
-// TileGrid reads `i18n` from `@humhub/vue` for its labels - needs the real humhub.vue.js module
+// TileGrid reads `i18n` from `@humhub/vue` for its labels - needs the runtime (support/setup.mjs)
 // registered so the @humhub/vue shim has something to delegate to (see pathBar.test.js).
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const items = [
     { id: 'f:1', title: 'Brand' },

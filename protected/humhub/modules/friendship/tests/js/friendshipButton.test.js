@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import FriendshipButton from '../../vue/FriendshipButton.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // PUT (set) and DELETE (remove) both go through the vue bridge's put()/del() → client.ajax();
 // `put`/`del` answer each verb separately.

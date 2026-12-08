@@ -41,7 +41,6 @@ import SpaceCardSkeleton from './SpaceCardSkeleton.vue';
  */
 export default {
     name: 'SpacesBrowser',
-    i18nCategories: ['SpaceModule.base', 'base'],
     // `EntityBrowser` is a core component, resolved through the global registry (CoreVueAsset).
     components: { SpaceCard, SpaceCardSkeleton },
     props: {

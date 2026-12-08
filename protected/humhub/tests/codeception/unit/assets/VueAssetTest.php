@@ -16,49 +16,26 @@ use Yii;
 
 class VueAssetTest extends HumHubDbTestCase
 {
-    public function testRuntimeFilesExist()
+    public function testTheEsModuleBuildsExist()
     {
         $path = Yii::getAlias('@npm/vue/dist');
-        $this->assertFileExists($path . '/vue.runtime.global.js');
-        $this->assertFileExists($path . '/vue.runtime.global.prod.js');
+        $this->assertFileExists($path . '/vue.runtime.esm-browser.js');
+        $this->assertFileExists($path . '/vue.runtime.esm-browser.prod.js');
     }
 
-    public function testDebugAndProductionVariantsAreConfigured()
+    public function testTheProductionBuildOutsideDebugMode()
     {
-        $defaults = (new \ReflectionClass(VueAsset::class))->getDefaultProperties();
-        $this->assertSame(['vue.runtime.global.js'], $defaults['js']);
-        $this->assertSame(['vue.runtime.global.prod.js'], $defaults['jsProd']);
-    }
-
-    public function testBundleIsPartOfTheAppAsset()
-    {
-        $this->assertContains(VueAsset::class, AppAsset::STATIC_DEPENDS);
+        // The test environment uses the production assets
+        $this->assertSame('vue.runtime.esm-browser.prod.js', VueAsset::moduleFile());
     }
 
     /**
-     * `yii asset` writes every bundle it compressed into a target as "no source path, no
-     * files" into `assets-prod.php` (see `humhub\commands\AssetController`) - the runtime
-     * lives in `js/humhub-app.js` from then on. The bundle must not put its production
-     * variant back on the page from there: with no source path there is nothing to publish
-     * it from, so it would be registered as `/vue.runtime.global.prod.js` and 404 on every
-     * single page request.
+     * The import map points `vue` to it: the bundle registers no script, and the compressed bundles do not contain it.
      */
-    public function testCompressedBundleRegistersNoFilesOfItsOwn()
+    public function testRegistersNoScriptAndIsNoPartOfTheCompressedBundles()
     {
-        $bundle = Yii::createObject([
-            'class' => VueAsset::class,
-            'sourcePath' => null,
-            'js' => [],
-            'css' => [],
-            'depends' => [AppAsset::BUNDLE_NAME],
-        ]);
-
-        $this->assertSame([], $bundle->js);
-    }
-
-    public function testCoreApiDependsOnTheVueRuntime()
-    {
-        $defaults = (new \ReflectionClass(CoreApiAsset::class))->getDefaultProperties();
-        $this->assertContains(VueAsset::class, $defaults['depends']);
+        $this->assertSame([], (new VueAsset())->js);
+        $this->assertNotContains(VueAsset::class, AppAsset::STATIC_DEPENDS);
+        $this->assertNotContains(VueAsset::class, (new \ReflectionClass(CoreApiAsset::class))->getDefaultProperties()['depends']);
     }
 }

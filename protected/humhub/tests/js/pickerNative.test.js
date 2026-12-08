@@ -4,7 +4,6 @@ import PickerInput from '../../vue/PickerInput.vue';
 import { readConfig, readSelection, writeSelection } from '../../vue/picker/nativeSelect.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const mounted = [];
 const render = (html) => {

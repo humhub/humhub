@@ -8,7 +8,6 @@ import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 import PageHeader from '../../../../vue/PageHeader.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const mountOptions = () => ({ global: { components: { UserImage, SpaceImage, PageHeader } } });
 

@@ -19,13 +19,13 @@ import UiModal from '../../../../vue/UiModal.vue';
 import UserList from '../../../../modules/user/vue/UserList.vue';
 import TextareaField from '../../../../vue/TextareaField.vue';
 import CheckboxField from '../../../../vue/CheckboxField.vue';
+import { resetMenus } from '../../../../vue/runtime/registry/menus.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 
-// v-additions is registered per Vue *app* by humhub.vue.js's island mounter,
+// v-additions is registered per Vue *app* by the runtime's island mounter (runtime/mount.js),
 // not globally on the Vue runtime - mirrors coreInterop.test.js's stand-in
 // verbatim so spying on it observes exactly what production wiring calls.
 const additionsDirective = {
@@ -1312,13 +1312,13 @@ describe('CommentSection', () => {
     // CommentControls.vue's own built-in Edit/Delete entries are keyed under, so every test
     // below shares that one production id.
     describe('menu entries (comment.controls)', () => {
-        // resetMenuRegistry() is a TEST-ONLY seam (see its own docblock in humhub.vue.js) that
+        // resetMenus() is a TEST-ONLY seam (runtime/registry/menus.js) that
         // wipes every registerMenuEntry()/removeMenuEntry() call — including the otherwise
         // PERMANENT removals a test below makes (there is no "un-remove", see
         // removeMenuEntry()'s own docblock) — so each test starts from a clean registry
         // instead of depending on running order relative to the others in this block.
         beforeEach(() => {
-            vueModule.resetMenuRegistry();
+            resetMenus();
         });
 
         it('renders a registered component entry, passing the comment via context', () => {

@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import PickerInput, { SEARCH_DEBOUNCE_MS } from '../../vue/PickerInput.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const items = [{ id: '1', text: 'One' }, { id: '2', text: 'Two' }, { id: '3', text: 'Three' }];
 const mounted = [];

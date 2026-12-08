@@ -1,0 +1,27 @@
+{
+    "version": "80f92f2dc084",
+    "components": [
+        "FollowButton",
+        "MembershipButton",
+        "SpaceCard",
+        "SpaceCardFollowAction",
+        "SpaceCardMembershipAction",
+        "SpaceCardSkeleton",
+        "SpaceChooser",
+        "SpaceChooserToggle",
+        "SpaceFilterControl",
+        "SpaceImage",
+        "SpacesBrowser"
+    ],
+    "registrations": {
+        "filterType": [
+            "space"
+        ],
+        "pickerImage": [
+            "space"
+        ],
+        "pickerSource": [
+            "space"
+        ]
+    }
+}

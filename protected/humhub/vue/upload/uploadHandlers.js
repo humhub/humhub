@@ -8,7 +8,8 @@
  *
  * @since 1.20
  */
-import { getUploadHandlers, log } from '@humhub/vue';
+import { log } from '@humhub/vue';
+import { getUploadHandlers } from '../runtime/uploadHandlers.js';
 
 // Each file is decided once: the size check, the upload and a second look agree
 const decided = new WeakMap();

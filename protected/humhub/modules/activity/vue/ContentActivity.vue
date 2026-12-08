@@ -41,7 +41,6 @@ import ActivityEntry from './components/ActivityEntry.vue';
 import { fetchActivities } from './components/activityApi.js';
 
 export default {
-    i18nCategories: ['ActivityModule.base', 'base'],
     components: { ActivityEntry },
     props: {
         /** The content whose history this is. */

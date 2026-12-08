@@ -59,17 +59,6 @@ import { client, i18n, log } from '@humhub/vue';
  */
 export default {
     name: 'UserList',
-    // INERT for every consumer of this component today: the mounter (humhub.vue.js's
-    // mountElement()) only ever reads `i18nCategories` off the TOP-LEVEL component it
-    // mounts as an island, and `UserList` is always nested (e.g. inside `LikeButton`'s
-    // user-list modal) rather than mounted directly - see
-    // docs/develop/ui-js-vuejs-components.md, "Mounting and lifecycle", "i18n
-    // preloading". Left declared (rather than removed) because it becomes live and
-    // correct the moment some future caller mounts `<user-list>` directly as its own
-    // island; until then, every current top-level consumer must declare
-    // `UserModule.base` itself (`LikeButton.vue` does, alongside `base` for the same
-    // reason - see its own `i18nCategories` comment).
-    i18nCategories: ['UserModule.base'],
     props: {
         url: { type: String, required: true },
         pageSize: { type: Number, default: null },

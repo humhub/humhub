@@ -147,17 +147,6 @@ const collectKnownIds = (comments) => {
 };
 
 export default {
-    // 'ContentModule.base' is preloaded here (rather than declared again on
-    // CommentForm, which isn't a directly-mounted island and so has no
-    // i18nCategories of its own) for CommentForm's submit button label - see
-    // that component's own docblock for why it reuses this category instead
-    // of a CommentModule.base key. 'UserModule.base' is preloaded the same
-    // way for CommentEntry's online-status overlay label (`onlineLabel`), and 'base'
-    // for the profile-image alt phrase `UserImage` builds itself (see its docblock),
-    // matching the exact keys `user\widgets\Image::run()` uses. 'FileModule.base' for the
-    // upload button and the file pickers of the comment form, 'ContentModule.richtexteditor' for
-    // the dialog describing an attached image (`ImageAltTextModal`).
-    i18nCategories: ['CommentModule.base', 'ContentModule.base', 'ContentModule.richtexteditor', 'FileModule.base', 'UserModule.base', 'base'],
     components: { CommentList, CommentForm },
     props: {
         contentId: { type: Number, required: true },
@@ -268,18 +257,8 @@ export default {
         this.ensureLikeStates(this.comments);
     },
     mounted() {
-        // The island runtime (humhub.vue.js) mounts INSIDE the original mount
-        // point (the server-rendered `#comment_<IdHelper-format>` element,
-        // e.g. `#comment_C42P` - see the class docblock above) — Vue 3's
-        // app.mount() replaces the container's *content*, not the container
-        // itself. So this component's own root node ends up as a CHILD of
-        // that element, reachable via `this.$el.parentElement`.
-        // `parentElement` works the same whether `this.$el` is currently a
-        // real Element (the rendered <div class="comment-container">) or a
-        // Comment-node render placeholder (would only happen for a top-level
-        // v-if that resolves false) — both Node types expose it identically,
-        // so no special-casing is needed even though this template has no
-        // such v-if today.
+        // The island renders into its element (`<comment-section id="comment_C42P">`, see the class docblock):
+        // the root node's parent is that element, which receives the toggle event.
         this.mountEl = this.$el.parentElement;
         if (this.mountEl) {
             this.mountEl.addEventListener('humhub:comment:toggle', this.onToggle);

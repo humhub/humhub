@@ -119,10 +119,6 @@ const LIVE_RELOAD_DELAY = 500;
 
 export default {
     components: { NotificationList },
-    // Preloaded for this island AND for the shared components it nests (UserImage's own alt
-    // phrase from `base`, `UserModule.base`), since the mounter only preloads the categories of
-    // the top-level island component.
-    i18nCategories: ['NotificationModule.base', 'UserModule.base', 'base'],
     props: {
         // First page, inlined by the widget: {results, unseenCount, nextCursor}.
         initial: { type: Object, default: null },

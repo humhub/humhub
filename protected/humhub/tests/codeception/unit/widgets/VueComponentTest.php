@@ -54,6 +54,19 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertStringContainsString('<h-button', $html);
     }
 
+    /**
+     * The list the JS runtime, the build and the richtext bridge are tested against (vueTagNames.test.js).
+     */
+    public function testDerivesTheTagsOfTheSharedList()
+    {
+        $tagNames = Json::decode(file_get_contents(Yii::getAlias('@humhub/tests/js/support/vueTagNames.json')));
+
+        $this->assertNotEmpty($tagNames);
+        foreach ($tagNames as $name => $tag) {
+            $this->assertSame($tag, VueComponent::toAttributeName($name), $name);
+        }
+    }
+
     public function testComplexPropsAreJsonEncodedIntoPropsAttribute()
     {
         $html = VueComponent::widget([
@@ -86,6 +99,13 @@ class VueComponentTest extends HumHubDbTestCase
         ]);
 
         $this->assertArrayHasKey(LikeVueAsset::class, Yii::$app->view->assetBundles);
+    }
+
+    public function testPreloadsTheBundleOfTheComponent()
+    {
+        VueComponent::widget(['name' => 'LikeButton']);
+
+        $this->assertMatchesRegularExpression('#href="[^"]+/js/humhub\.like\.vue\.js\?v=\w+" rel="modulepreload"#', implode("\n", Yii::$app->view->linkTags));
     }
 
     public function testSingleWordNameThrows()

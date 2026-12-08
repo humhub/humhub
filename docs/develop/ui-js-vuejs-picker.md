@@ -20,7 +20,7 @@ Out of scope: date, time and duration pickers.
 PHP (BasePicker, Html::dropDownList)
   └─ renders <select name="Model[attr][]" data-ui-picker …> with <option selected …>   ← the value lives here
 UI addition "picker" (humhub.ui.picker.js, rewritten)
-  └─ hides the <select>, inserts <div data-vue-component="PickerInput"> after it, mounts it
+  └─ inserts <picker-input> after the <select>, which mounts the island; it hides the <select>
 PickerInput.vue
   ├─ reads the initial state from the <select>, writes every change back, fires "change"
   ├─ comboboxMixin            shared with FilterPicker / PickerFilterControl
@@ -117,7 +117,7 @@ A source is `{ search(term) → Promise<item[]>, newImage? }`. `newImage`, an im
   - `space` (space module): `GET /api/v2/space?purpose=picker&q=…` plus `scope` from `params` (default `member`); `id` by `itemKey` (`guid` by default), `text` = `name`, `subText` = `description`, image `space`.
   - `icon` (core, registered by `ui.picker` in `humhub.ui.picker.js`): the names of `params.lib` (default `ti`) from the `ui.picker` config `iconNames.<lib>` (registered by `IconPicker`, read on every search) containing the term, case-insensitive; `id` = `text` = the name, image `icon` for Tabler, none for another library.
   - `topic` (topic module): `GET /api/v2/topic/picker?q=…` plus `containerId` from `params`; `id` = the topic id, `text` = `name`, image `color` when the topic has a colour, else `icon` with the topic module's icon.
-- An unregistered source name falls back to static, with a debug warning.
+- A source registered under a literal name is in its module's manifest: a picker naming it loads the module's bundle, and its first search waits for it. A source no module registers falls back to static, with a warning. Image types load alike.
 - **Suggestions before typing** (remote sources — a static source always lists its options, filtered by the typed text): when the list opens with nothing typed, the picker shows
   - `defaultResults` from the config when the server rendered some (e.g. `TopicPicker`'s `showDefaults`, as today), else
   - with `suggested` > 0 the first `suggested` items of `search('')`, with `minInput` 0 the first `maxResults` items of `search('')`, else nothing (the list says `inputTooShort`);
@@ -197,7 +197,7 @@ Emits `update:modelValue`. In native mode the `<select>` is the model (see [Nati
 `humhub.ui.picker.js` is rewritten as the UI addition `picker` on `select[data-ui-picker], select[data-ui-select2]`:
 
 1. Skips a `<select>` it already bound (marker `data-picker-bound`); gives it an id when it has none. A copy of a bound `<select>` (a cloned form row, then `additions.applyTo()`) is bound again: the copied host and the island's marks on the copy go.
-2. Inserts `<div data-vue-component="PickerInput" data-props='{"selectId":"…"}'>` right after the `<select>` (before any `.invalid-feedback`, so Bootstrap's `.is-invalid ~ .invalid-feedback` still applies) and mounts it through `humhub.vue.mountElement()`.
+2. Inserts `<picker-input class="picker-host" props='{"selectId":"…"}'>` right after the `<select>` (before any `.invalid-feedback`, so Bootstrap's `.is-invalid ~ .invalid-feedback` still applies); the element mounts the island by itself. Without the Vue runtime or the `PickerInput` component the `<select>` stays as it is.
 3. Only once the island is mounted, hides the `<select>` visually (`.visually-hidden`, `tabindex="-1"`, `aria-hidden`; its `autofocus` moves to the picker's input, and so does the focus when the `<select>` has it, e.g. from `ui.focus.focusFirstError()` on page load). It is not `hidden`, so scripts and WebDriver's `selectOption()` still reach it, as with Select2. A failed mount leaves the native `<select>` visible and working.
 
 `PickerInput` in native mode:
@@ -205,7 +205,7 @@ Emits `update:modelValue`. In native mode the `<select>` is the model (see [Nati
 - **Reads** its props from the `<select>`'s `data-picker-*`/`data-picker-config` and its items from the `<option>`s.
 - **Writes** each change to the `<select>`: a chosen item gets an `<option selected>` (created with `value`, `data-text`, `data-sub-text`, `data-image` when it is new, in the order chosen), a removed item's option is unselected (pickers remove it), then it dispatches a bubbling `change` on the `<select>`. `yii.activeForm` validation, the unsaved-changes check and module code listen to that.
 - **Follows** the `<select>`: a `change` it did not dispatch itself (module code setting `.val()`, appending an `<option selected>`), options a script adds or removes without a `change` (a `MutationObserver`; the selection is read again only when it differs as a set, so chips keep their chosen order) and `form.reset()` (the `reset` event of the form) re-read the options. `disabled` and the `is-invalid` class of the `<select>` are mirrored onto the field (a `MutationObserver` on those attributes), so `yii.activeForm`'s error state shows on the picker.
-- **On unmount** (the `MutationObserver` of the Vue runtime) restores the `<select>` (class, `tabindex`, `aria-hidden`, `autofocus`) if it is still in the document, so re-binding is idempotent.
+- **On unmount** (its element left the document) restores the `<select>` (class, `tabindex`, `aria-hidden`, `autofocus`) if it is still in the document, so re-binding is idempotent.
 
 A module that changes a picker from JS changes the `<select>` and dispatches `change`. `humhub.modules.ui.picker` offers helpers that do exactly that, for core code and modules alike:
 
@@ -289,7 +289,7 @@ Kept: every property, `getItemText()`, `getItemImage()`, `getItemKey()`, `loadIt
 
 - **vitest**: `comboboxMixin` and `drawerPosition` (the existing `FilterPicker`/`PickerFilterControl` suites unchanged and green); `PickerInput` (single, multiple, `listed`, locked, disabled, `maxSelection`, `allowNew` and `_add:`, suggestions, highlighting, feedback rows, keyboard); `sources` (legacy shape, ordering, cache, failure); `images` (string reading, HTML refused, registry); `nativeSelect` (read, write, `change`, external change, `form.reset()`, `is-invalid`/`disabled` mirroring, idempotent re-binding, failed mount leaves the `<select>`).
 - **PHP unit**: `BasePicker` markup and config, single vs multiple, locked/disabled, `getSource()` of every picker, image descriptions; `Html::getDropDownListOptions()`; `Chooser::getSpaceResult()`; the `displayNameSub` of the user picker answer (api suite).
-- **Acceptance**: `AcceptanceTester::selectFromPicker($selector, $search)` and `selectUserFromPicker()` keep their signatures and drive the new markup (`$selector` is the `<select>`; the input is `$selector + [data-vue-component] .picker-input`, the option `.select-menu-option`), so the core and module acceptance tests run unchanged. Existing picker scenarios (invite, move content, topics, group edit, content type filter) stay green.
+- **Acceptance**: `AcceptanceTester::selectFromPicker($selector, $search)` and `selectUserFromPicker()` keep their signatures and drive the new markup (`$selector` is the `<select>`; the input is `$selector + .picker-host .picker-input`, the option `.select-menu-option`), so the core and module acceptance tests run unchanged. Existing picker scenarios (invite, move content, topics, group edit, content type filter) stay green.
 
 ## Documentation
 

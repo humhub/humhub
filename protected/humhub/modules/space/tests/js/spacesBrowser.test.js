@@ -11,7 +11,6 @@ import UiModal from '../../../../vue/UiModal.vue';
 import * as spaceStates from '../../vue/components/spaceStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // The entries of the `space.card-actions` slot, registered as in production.
 await import('../../vue/index.js');
 

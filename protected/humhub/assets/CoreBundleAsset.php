@@ -33,7 +33,6 @@ class CoreBundleAsset extends AssetBundle
 
     public const STATIC_DEPENDS = [
         AppAsset::class,
-        CoreVueAsset::class,
         JqueryHighlightAsset::class,
         JqueryAutosizeAsset::class,
         JqueryWidgetAsset::class,
@@ -58,5 +57,9 @@ class CoreBundleAsset extends AssetBundle
         StreamAsset::class,
     ];
 
-    public $depends = self::STATIC_DEPENDS;
+    /**
+     * @inheritdoc
+     * The Vue runtime and the core components are ES modules: no part of the compressed bundle.
+     */
+    public $depends = [...self::STATIC_DEPENDS, CoreVueAsset::class];
 }

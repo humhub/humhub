@@ -61,7 +61,6 @@
 import { apiUrl, client, i18n, log } from '@humhub/vue';
 
 export default {
-    i18nCategories: ['base'],
     props: {
         /** The content id whose menu this is — NOT the owning record's own primary key. */
         contentId: { type: Number, required: true },

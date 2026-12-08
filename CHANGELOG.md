@@ -3,6 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Chg #8878: Vue islands on native ES modules: import map, one bundle per module loaded on first use, custom elements, `override()`
+- Fix #8878: `humhub.i18n.preload()` no longer resolves before the categories asked for while a batch loads
 - Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, "no notification" for a Space, or a module's `description`
 - Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
 - Fix #8879: Mention suggestions no longer read a user's online status before the name

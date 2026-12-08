@@ -3,7 +3,6 @@ import { config, flushPromises, mount } from '@vue/test-utils';
 import DropdownMenu from '../../vue/DropdownMenu.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 

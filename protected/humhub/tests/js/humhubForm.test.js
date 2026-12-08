@@ -9,9 +9,8 @@ import SelectField from '../../vue/SelectField.vue';
 import SubmitButton from '../../vue/SubmitButton.vue';
 
 // SubmitButton reads `i18n` from `@humhub/vue` for its busy-loader label - needs the real
-// humhub.vue.js module registered so the @humhub/vue shim (see support/humhubVueShim.mjs)
+// runtime registered (support/setup.mjs) so the @humhub/vue shim (see support/humhubVueShim.mjs)
 // has something to delegate to, mirroring userImage.test.js's own setup for the same reason.
-await import('../../resources/js/humhub/humhub.vue.js');
 
 /** Mounts a `HumHubForm` with the given field vnodes as its default slot content. */
 const mountForm = (props, fields, options = {}) => mount(HumHubForm, {

@@ -324,9 +324,18 @@ class AcceptanceTester extends BaseTester
         $this->amOnPage('/u/user3/user/profile/home');
     }
 
+    /**
+     * Opens (or closes) the notification dropdown once its island has mounted.
+     */
+    public function toggleNotifications()
+    {
+        $this->waitForElementVisible('.notifications .ti-bell', 10);
+        $this->click('.notifications .ti-bell');
+    }
+
     public function seeInNotifications($text, $click = false)
     {
-        $this->click('.notifications .ti-bell');
+        $this->toggleNotifications();
         $this->waitForText('Notifications', 5, '.notifications');
         $this->waitForText($text, 5, '.notifications');
 
@@ -334,7 +343,7 @@ class AcceptanceTester extends BaseTester
             $this->click($text, '.notifications');
             $this->wait(2);
         } else {
-            $this->click('.notifications .ti-bell');
+            $this->toggleNotifications();
         }
 
     }
@@ -376,10 +385,10 @@ class AcceptanceTester extends BaseTester
 
     public function dontSeeInNotifications($text)
     {
-        $this->click('.notifications');
+        $this->toggleNotifications();
         $this->wait(1);
         $this->dontSee($text);
-        $this->click('.notifications');
+        $this->toggleNotifications();
     }
 
     public function scrollTop()

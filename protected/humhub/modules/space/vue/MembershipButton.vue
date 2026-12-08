@@ -166,8 +166,6 @@ const STATE_MEMBER = 'member';
 const MEMBERSHIP_CHANGED = 'space:membership-changed';
 
 export default {
-    // `base` covers the modal's own Cancel/Close labels, `SpaceModule.base` everything else.
-    i18nCategories: ['SpaceModule.base', 'base'],
     props: {
         spaceId: { type: Number, required: true },
         // Used in the confirmation dialogs ("... membership in Space <name>?"), as trusted

@@ -10,9 +10,9 @@ import SpaceCardFollowAction from '../../vue/components/SpaceCardFollowAction.vu
 import SpaceCardMembershipAction from '../../vue/components/SpaceCardMembershipAction.vue';
 import UiModal from '../../../../vue/UiModal.vue';
 import * as spaceStates from '../../vue/components/spaceStates.js';
+import { getSlotComponents, resetSlots } from '../../../../vue/runtime/registry/slots.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // The entries of the `space.card-actions` slot, registered as in production.
 await import('../../vue/index.js');
 
@@ -280,7 +280,7 @@ describe('SpaceCard', () => {
 
         // Removals are permanent, so every test starts from the production registrations.
         const restoreRegistrations = async () => {
-            vueModule.resetSlotRegistry();
+            resetSlots();
             vi.resetModules();
             await import('../../vue/index.js');
         };
@@ -288,7 +288,7 @@ describe('SpaceCard', () => {
         afterEach(restoreRegistrations);
 
         it('are the core\'s own entries membership and follow, in that order', async () => {
-            expect(vueModule.getSlotComponents('space.card-actions')).toEqual([
+            expect(getSlotComponents('space.card-actions')).toEqual([
                 { id: 'membership', component: 'SpaceCardMembershipAction', sortOrder: 100 },
                 { id: 'follow', component: 'SpaceCardFollowAction', sortOrder: 200 },
             ]);

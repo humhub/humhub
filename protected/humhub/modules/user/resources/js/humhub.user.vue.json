@@ -1,0 +1,24 @@
+{
+    "version": "c5dd729e7bf0",
+    "components": [
+        "PeopleBrowser",
+        "UserCard",
+        "UserCardFollowAction",
+        "UserCardSkeleton",
+        "UserFilterControl",
+        "UserFollowButton",
+        "UserImage",
+        "UserList"
+    ],
+    "registrations": {
+        "filterType": [
+            "user"
+        ],
+        "pickerImage": [
+            "user"
+        ],
+        "pickerSource": [
+            "user"
+        ]
+    }
+}

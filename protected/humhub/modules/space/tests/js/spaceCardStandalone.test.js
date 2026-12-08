@@ -10,7 +10,6 @@ import SpaceCardMembershipAction from '../../vue/components/SpaceCardMembershipA
 import * as spaceStates from '../../vue/components/spaceStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 await import('../../vue/index.js');
 
 const spaceItem = (id, overrides = {}) => ({

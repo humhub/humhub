@@ -1,0 +1,10 @@
+{
+    "LikeButton": "like-button",
+    "UserFilterControl": "user-filter-control",
+    "HButton": "h-button",
+    "PDFViewer": "pdf-viewer",
+    "OAuthClientList": "o-auth-client-list",
+    "XMLHttpRequestView": "xml-http-request-view",
+    "Button2Fa": "button2-fa",
+    "Step2Settings": "step2-settings"
+}

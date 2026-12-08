@@ -3,9 +3,8 @@ import { mount } from '@vue/test-utils';
 import ColorInput, { normalizeHex } from '../../vue/ColorInput.vue';
 import ColorField from '../../vue/ColorField.vue';
 
-// `ColorInput` reads `log` from `@humhub/vue` - needs the real humhub.vue.js module registered so
+// `ColorInput` reads `log` from `@humhub/vue` - needs the runtime registered (support/setup.mjs) so
 // the shim (see support/humhubVueShim.mjs) has something to delegate to.
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const mounted = [];
 /** A form holding the given fixture markup (static test markup, parsed by DOMParser). */

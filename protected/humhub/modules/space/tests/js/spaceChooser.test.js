@@ -5,7 +5,6 @@ import SpaceChooserToggle from '../../vue/SpaceChooserToggle.vue';
 import SpaceImage from '../../vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const additionsDirective = {
     mounted(el) {

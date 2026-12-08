@@ -3,7 +3,6 @@ import { highlightParts } from '../../vue/components/highlight.js';
 import { emphasis, strongParts } from '../../vue/components/messages.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const marked = (parts) => parts.filter((part) => part.mark).map((part) => part.text);
 const joined = (parts) => parts.map((part) => part.text).join('');

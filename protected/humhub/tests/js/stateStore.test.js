@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const { createStateStore } = globalThis.humhub.modules.vue;
 

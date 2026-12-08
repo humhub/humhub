@@ -3,7 +3,6 @@ import {
     enableModule, fetchCoreVersion, fetchModules, installModule, payload, registerLicenceKey, saveSettings, updateModule,
 } from '../../vue/components/marketplaceApi.js';
 
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 describe('marketplaceApi requests', () => {
     beforeEach(() => {

@@ -316,13 +316,8 @@ import { isFocusLost } from '../../../../vue/focus/handOver.js';
 import { handOverFocus } from '../focusHandOver.js';
 import { growIn, shrinkOut } from '../listMotion.js';
 
-// RichTextOutput/UserImage are NOT imported here — RichTextOutput lives at
-// protected/humhub/vue/ (core component set) and UserImage at
-// protected/humhub/modules/user/vue/ (see docs/develop/ui-js-vuejs.md) — both resolve
-// through the global Vue component registry (every registered component is available in
-// every island, see humhub.vue.js's register()). CoreVueAsset/UserVueAsset must each
-// register before this island's own script runs — enforced via CommentVueAsset::$depends,
-// not by import order here.
+// RichTextOutput (core) and UserImage (user module) are not imported: they resolve by name through the
+// component registry, and the runtime loads them before the island mounts.
 export default {
     name: 'CommentEntry',
     components: { CommentControls, CommentDeleteModal, CommentForm },

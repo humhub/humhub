@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import UserFilterControl, { SEARCH_DEBOUNCE_MS } from '../../vue/UserFilterControl.vue';
 import FilterBar from '../../../../vue/FilterBar.vue';
+import { getFilterType } from '../../../../vue/runtime/registry/filterTypes.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // Registers the component and the `user` filter type, as in production.
 await import('../../vue/index.js');
 
@@ -75,7 +75,7 @@ describe('UserFilterControl', () => {
     });
 
     it('is registered as the `user` filter type', () => {
-        expect(vueModule.getFilterType('user')).toBe('UserFilterControl');
+        expect(getFilterType('user')).toBe('UserFilterControl');
         expect(vueModule.isRegistered('UserFilterControl')).toBe(true);
     });
 

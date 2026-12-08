@@ -6,7 +6,6 @@ import UiModal from '../../../../vue/UiModal.vue';
 import { marketplaceModule } from './support/marketplaceFixtures.mjs';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const mountDialog = (component, props = {}) => mount(component, {
     props,
@@ -44,7 +43,7 @@ beforeEach(() => {
     document.body.replaceChildren();
     setReducedMotion(true);
     statuses = [];
-    globalThis.humhub.modules.vue.setStatusHandler((entry) => statuses.push(entry));
+    globalThis.humhub.require('ui.status').setHandler((entry) => statuses.push(entry));
     globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ results: [] }));
     globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({}));
     globalThis.humhubStubs.client.ajax = vi.fn(() => Promise.resolve({}));
@@ -53,7 +52,7 @@ beforeEach(() => {
 afterEach(() => {
     wrapper?.unmount();
     wrapper = null;
-    globalThis.humhub.modules.vue.setStatusHandler(null);
+    globalThis.humhub.require('ui.status').setHandler(null);
     delete window.matchMedia;
     vi.useRealTimers();
 });

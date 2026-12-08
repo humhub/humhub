@@ -127,12 +127,8 @@
 import { announce, getConfig, i18n, log, url } from '@humhub/vue';
 import { createComment, deleteFile, extractFieldErrors, updateComment } from './commentApi.js';
 
-// HumHubForm/RichTextField/SubmitButton/UploadField are NOT
-// imported here — they live at protected/humhub/vue/ (see docs/develop/ui-js-vuejs.md)
-// and resolve through the global Vue component registry (every registered component is
-// available in every island, see humhub.vue.js's register()). CoreVueAsset must register
-// before this island's own script runs — enforced via CommentVueAsset::$depends, not by
-// import order here.
+// HumHubForm/RichTextField/SubmitButton/UploadField (core) are not imported: they resolve by name through the
+// component registry, and the runtime loads them before the island mounts.
 export default {
     props: {
         contentId: { type: Number, required: true },

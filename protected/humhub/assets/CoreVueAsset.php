@@ -8,22 +8,23 @@
 
 namespace humhub\assets;
 
-use humhub\components\assets\AssetBundle;
+use humhub\components\assets\VueAssetBundle;
 
 /**
- * Compiled Vue components shared platform-wide (e.g. `RichTextOutput`,
- * `LegacyFormWrapper`) — core infrastructure, not tied to any single module.
+ * The Vue runtime (`@humhub/vue`) with the core component set, one file on every page. The runtime is also the legacy
+ * module `humhub.modules.vue`.
  *
- * Source: `protected/humhub/vue/`, built via `grunt build-vue --module=core`.
- * The artifact is committed — see docs/develop/ui-js-vuejs.md.
- *
- * Listed in `CoreBundleAsset::STATIC_DEPENDS` so these components are always
- * available wherever any other module's island might nest them.
+ * Built from protected/humhub/vue/ via `grunt build-vue --module=core`, see docs/develop/ui-js-vuejs-build.md.
  *
  * @since 1.20
  */
-class CoreVueAsset extends AssetBundle
+class CoreVueAsset extends VueAssetBundle
 {
+    /**
+     * The runtime with the core components, what the import map points `@humhub/vue` to
+     */
+    public const RUNTIME = 'js/humhub.core.vue.js';
+
     /**
      * @inheritdoc
      */
@@ -33,13 +34,6 @@ class CoreVueAsset extends AssetBundle
      * @inheritdoc
      */
     public $js = [
-        'js/humhub.core.vue.js',
-    ];
-
-    /**
-     * @inheritdoc
-     */
-    public $depends = [
-        CoreApiAsset::class,
+        self::RUNTIME,
     ];
 }

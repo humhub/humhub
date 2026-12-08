@@ -20,7 +20,6 @@ import TextareaField from '../../../../vue/TextareaField.vue';
 import CheckboxField from '../../../../vue/CheckboxField.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 
@@ -29,7 +28,7 @@ const LIVE_NEW_COMMENT = 'humhub:modules:comment:live:NewComment';
 const findCancelEdit = (wrapper) => wrapper.findAll('#comment_editarea_1 button').find((button) => button.text() === 'Cancel Edit');
 const RICHTEXT_SELECTOR = '[data-ui-widget="ui.richtext.prosemirror.RichTextEditor"]';
 
-// v-additions is registered per Vue *app* by humhub.vue.js's island mounter,
+// v-additions is registered per Vue *app* by the runtime's island mounter (runtime/mount.js),
 // not globally on the Vue runtime - mirrors commentSection.test.js's stand-in
 // verbatim so spying on it observes exactly what production wiring calls.
 const additionsDirective = {

@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import FollowButton from '../../vue/FollowButton.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const FOLLOW_CHANGED = 'space:follow-changed';
 const MEMBERSHIP_CHANGED = 'space:membership-changed';

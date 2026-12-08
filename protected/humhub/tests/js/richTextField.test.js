@@ -5,12 +5,11 @@ import RichTextField from '../../vue/RichTextField.vue';
 import HumHubForm from '../../vue/HumHubForm.vue';
 
 // The upload reaches the platform client through `@humhub/vue`, which delegates to the real
-// humhub.vue.js module (see support/humhubVueShim.mjs).
-await import('../../resources/js/humhub/humhub.vue.js');
+// runtime (see support/humhubVueShim.mjs).
 
 const RICHTEXT_SELECTOR = '[data-ui-widget="ui.richtext.prosemirror.RichTextEditor"]';
 
-// Stands in for humhub.vue.js's per-app `v-additions` (see coreInterop.test.js).
+// Stands in for the runtime's per-app `v-additions` (see coreInterop.test.js).
 const additionsDirective = {
     mounted(el) {
         globalThis.humhubStubs.additions.applyTo(jQuery(el));

@@ -90,6 +90,39 @@ describe('humhub.i18n', () => {
         expect(warnings().length).toBe(0);
     });
 
+    it('loads the categories asked for while a batch loads in a batch of their own', async () => {
+        const first = cat('First');
+        const second = cat('Second');
+        const pending = [];
+        ajax.mockImplementation(({ data }) => {
+            const deferred = $.Deferred();
+            pending.push(() => deferred.resolve({ locale: 'en', messages: Object.fromEntries(data.category.split(',').map((c) => [c, {}])) }));
+            return deferred.promise();
+        });
+
+        const firstLoad = i18n.preload([first]);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(ajax).toHaveBeenCalledTimes(1);
+
+        // Asked for while the first batch is in flight
+        let secondDone = false;
+        const secondLoad = i18n.preload([second]).then(() => {
+            secondDone = true;
+        });
+        pending[0]();
+        await firstLoad;
+        await Promise.resolve();
+        expect(secondDone).toBe(false);
+        expect(i18n.isLoaded(second)).toBe(false);
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(ajax).toHaveBeenCalledTimes(2);
+        expect(ajax.mock.calls[1][0].data.category).toBe(second);
+        pending[1]();
+        await secondLoad;
+        expect(i18n.isLoaded(second)).toBe(true);
+    });
+
     it('still warns for a category that was never preloaded', () => {
         const never = cat('never');
 

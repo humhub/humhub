@@ -4,10 +4,9 @@ import { mount } from '@vue/test-utils';
 import PathBar from '../../vue/PathBar.vue';
 
 // PathBar reads `i18n` from `@humhub/vue` for the back button's and nav landmark's labels -
-// needs the real humhub.vue.js module registered so the @humhub/vue shim (see
+// needs the runtime registered (support/setup.mjs) so the @humhub/vue shim (see
 // support/humhubVueShim.mjs) has something to delegate to, mirroring dropZone.test.js's /
 // selectionMenu.test.js's own setup for the same reason.
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const path = [
     { id: 3, title: 'Brand', url: '/f?fid=3' },

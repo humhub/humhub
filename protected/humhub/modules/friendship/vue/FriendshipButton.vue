@@ -101,7 +101,6 @@ const STATE_FRIENDS = 'friends';
 const FRIENDSHIP_CHANGED = 'user:friendship-changed';
 
 export default {
-    i18nCategories: ['FriendshipModule.base', 'base'],
     props: {
         userId: { type: Number, required: true },
         // Used in the confirmation dialogs, as trusted markup — see `userNameHtml`.

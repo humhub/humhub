@@ -1,0 +1,8 @@
+{
+    "version": "852ae8f93718",
+    "components": [
+        "NotificationMenu",
+        "NotificationOverview",
+        "NotificationSettings"
+    ]
+}

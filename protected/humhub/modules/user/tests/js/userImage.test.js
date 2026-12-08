@@ -5,10 +5,9 @@ import UserImage from '../../vue/UserImage.vue';
 // UserImage reads `i18n` from `@humhub/vue` for the online-status
 // aria-label/title (the same 'UserModule.base' strings CommentEntry.vue used
 // to build inline before this component existed) - needs the real
-// humhub.vue.js module registered so the @humhub/vue shim (see
+// runtime registered (support/setup.mjs) so the @humhub/vue shim (see
 // protected/humhub/tests/js/support/humhubVueShim.mjs) has something to delegate to, mirroring
 // likeButton.test.js's own setup for the same reason.
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const author = (overrides = {}) => ({
     guid: 'user-guid-1',

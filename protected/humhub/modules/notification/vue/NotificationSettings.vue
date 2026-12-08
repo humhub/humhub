@@ -232,7 +232,6 @@ let radioUid = 0;
  */
 export default {
     name: 'NotificationSettings',
-    i18nCategories: ['NotificationModule.base', 'base'],
     props: {
         initial: { type: Object, required: true },
         settingsUrl: { type: String, required: true },
