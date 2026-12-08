@@ -1,6 +1,17 @@
 {
   "name": "humhub",
   "license": "AGPL-3.0-only",
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 121",
+    "safari >= 16.4",
+    "ios_saf >= 16.4",
+    "and_chr >= 111",
+    "and_ff >= 121",
+    "samsung >= 22",
+    "opera >= 97"
+  ],
   "repository": {
     "type": "git",
     "url": "git://github.com/humhub/humhub.git"
@@ -10,6 +21,7 @@
     "build:richtext": "node richtext.build.mjs",
     "build:emoji": "node emoji.build.mjs",
     "test:js": "vitest run",
+    "lint:js": "eslint",
     "lint:scss": "stylelint \"protected/humhub/resources/scss/**/*.scss\" \"protected/humhub/themes/HumHub/scss/**/*.scss\""
   },
   "devDependencies": {
@@ -21,9 +33,13 @@
     "@vue/test-utils": "^2.4.6",
     "@web-alchemy/fonttools": "^1.4.0",
     "axe-core": "4.14.0",
+    "browserslist": "^4.29.6",
+    "browserslist-to-esbuild": "^2.1.1",
     "crelt": "^1.0.6",
     "emoji-picker-element": "^1.29.1",
     "emojibase-data": "^18.0.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-es-x": "^10.1.0",
     "grunt": "^1.5.3",
     "grunt-contrib-clean": "^1.1.0",
     "grunt-contrib-concat": "^1.0.1",
@@ -54,8 +70,11 @@
     "prosemirror-view": "^1.42.6",
     "stylelint": "^17.16.0",
     "stylelint-config-recommended-scss": "^17.0.1",
+    "stylelint-no-unsupported-browser-features": "^8.1.2",
+    "stylelint-plugin-use-baseline": "^1.5.0",
     "vite": "^6.3.5",
     "vitest": "^3.1.4",
-    "vue": "~3.5.13"
+    "vue": "~3.5.13",
+    "vue-eslint-parser": "^10.5.1"
   }
 }

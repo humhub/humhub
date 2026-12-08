@@ -447,6 +447,8 @@ $file-list-transition: .2s ease-in-out !default;
     .file-row-leave-to {
         transform: translateX($spacer * .5);
 
+        // Chrome before 120 lacks :dir(): there the row leaves to the right in a right-to-left page too
+        // stylelint-disable-next-line plugin/no-unsupported-browser-features
         &:dir(rtl) {
             transform: translateX(-$spacer * .5);
         }

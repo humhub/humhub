@@ -26,6 +26,8 @@
  *   node vue.build.mjs --module <all | core | core-module-id | path-to-module> [--watch] [--no-minify]
  */
 import { build, transformWithEsbuild } from 'vite';
+import browserslist from 'browserslist';
+import browserslistToEsbuild from 'browserslist-to-esbuild';
 import vue from '@vitejs/plugin-vue';
 import * as vueCompiler from 'vue/compiler-sfc';
 import MagicString from 'magic-string';
@@ -40,6 +42,8 @@ const coreDir = resolve(root, 'protected/humhub');
 const runtimeDir = resolve(coreDir, 'vue/runtime');
 const runtimeEntry = resolve(runtimeDir, 'index.js');
 const args = process.argv.slice(2);
+// The browser floor (`browserslist` of package.json), as esbuild targets: what the output may use
+const esbuildTargets = browserslistToEsbuild(browserslist.loadConfig({ path: root }));
 
 const getArg = (name) => {
     const index = args.indexOf(name);
@@ -217,7 +221,7 @@ function minifyPlugin() {
                 const result = await transformWithEsbuild(code, chunk.fileName, {
                     minify: true,
                     format: 'esm',
-                    target: 'es2022',
+                    target: esbuildTargets,
                     legalComments: 'inline',
                     sourcemap: true,
                 }, chunk.map);
@@ -368,8 +372,8 @@ async function buildModule(target) {
             // Shared with the module's other scripts: the build overwrites its own three files only
             emptyOutDir: false,
             sourcemap: true,
-            // What import maps need anyway (Safari 16.4, Chrome 89, Firefox 108): no helpers for class fields
-            target: 'es2022',
+            // The browser floor (`browserslist` of package.json)
+            target: esbuildTargets,
             // See minifyPlugin()
             minify: false,
             watch: args.includes('--watch') ? {} : null,
