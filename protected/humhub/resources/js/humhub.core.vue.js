@@ -144,9 +144,37 @@ const ensureComponents = async (names, seen = /* @__PURE__ */ new Set()) => {
 };
 const legacy = (id) => window.humhub.require(id);
 const jQuery$1 = () => window.jQuery;
-const ready = () => window.humhub.initialized ? Promise.resolve() : new Promise((resolve) => {
+let navigation = null;
+let finish = null;
+const ready = () => window.humhub.initialized ? navigation || Promise.resolve() : new Promise((resolve) => {
   jQuery$1()(document).one("humhub:ready", () => resolve());
 });
+const watchNavigations = () => {
+  jQuery$1()(document).on("pjax:send", () => {
+    if (!finish) {
+      navigation = new Promise((resolve) => {
+        finish = resolve;
+      });
+    }
+  }).on("humhub:ready", (event, isPjax) => {
+    if (!isPjax || !finish) {
+      return;
+    }
+    const resolve = finish;
+    const current2 = navigation;
+    finish = null;
+    const scripts = Array.from(document.querySelectorAll('body script[type="module"][src]'));
+    Promise.all(scripts.map((script) => import(
+      /* @vite-ignore */
+      script.src
+    ).catch(() => null))).then(() => {
+      if (navigation === current2) {
+        navigation = null;
+      }
+      resolve();
+    });
+  });
+};
 const categoriesOf = (name, seen = /* @__PURE__ */ new Set()) => {
   if (!name || seen.has(name)) {
     return [];
@@ -708,6 +736,7 @@ window.humhub.module("vue", (module, require2) => {
   module.log = require2("log").module(module);
 });
 autoloadNames().forEach(defineElement);
+watchNavigations();
 const FORM_CONTEXT_KEY = "humhubForm";
 const ID_REPLACEMENTS = [
   ["[]", ""],

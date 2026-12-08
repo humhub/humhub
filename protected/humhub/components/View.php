@@ -418,7 +418,7 @@ class View extends \yii\web\View
         $this->js[self::POS_HEAD] = null;
 
         // Before any module script of the page
-        $importMap = Yii::$app->request->isAjax ? '' : VueRuntime::renderImportMap() . "\n";
+        $importMap = Yii::$app->request->isAjax ? '' : VueRuntime::renderImportMap() . "\n" . VueRuntime::renderBrowserCheck() . "\n";
 
         return $importMap . parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
     }

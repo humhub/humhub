@@ -473,9 +473,10 @@ accessibility checks.
 
 **HumHub 1.20 needs Chrome or Edge 111, Firefox 121 or Safari 16.4 or newer.** Parts of the
 interface, such as the notification bell, the status messages and the data tables, are JavaScript
-modules loaded through an import map; in older browsers they stay empty. Colours and some layouts
-need these versions too. Devices that cannot be updated past iOS 15 (iPhone 6s and 7, the first
-iPhone SE) are affected.
+modules loaded through an import map; in older browsers they stay empty, and HumHub shows a notice
+at the top of every page that asks to update the browser. Colours and some layouts need these
+versions too. Devices that cannot be updated past iOS 15 (iPhone 6s and 7, the first iPhone SE) are
+affected.
 
 **An asset host has to allow CORS.** If the assets are served from another origin than the pages
 (a CDN or an asset domain set as the asset manager's `baseUrl`), that host must send an

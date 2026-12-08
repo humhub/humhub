@@ -9,6 +9,7 @@
 import * as api from './api.js';
 import { defineElement } from './mount.js';
 import { autoloadNames } from './loader.js';
+import { watchNavigations } from './legacy.js';
 
 export * from './api.js';
 
@@ -22,3 +23,5 @@ window.humhub.module('vue', (module, require) => {
 
 // The elements of the components of other modules, which load their bundle when one appears
 autoloadNames().forEach(defineElement);
+
+watchNavigations();

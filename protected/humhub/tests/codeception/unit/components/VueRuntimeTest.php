@@ -34,6 +34,20 @@ class VueRuntimeTest extends HumHubDbTestCase
     }
 
     /**
+     * In a browser without import maps the runtime cannot start: a classic inline script shows a notice.
+     */
+    public function testBrowserCheckIsAClassicScriptCalledWithTheMessage()
+    {
+        $html = VueRuntime::renderBrowserCheck();
+
+        // With the nonce of the content security policy, when there is one
+        $this->assertMatchesRegularExpression('#^<script( nonce="[^"]+")?>/\*\*#', $html);
+        $this->assertStringContainsString("HTMLScriptElement.supports('importmap')", $html);
+        $this->assertStringContainsString("role', 'alert'", $html);
+        $this->assertStringEndsWith('})("Your browser is outdated, so parts of this site do not work. Please update it or use another browser.");</script>', $html);
+    }
+
+    /**
      * The runtime loads the bundle of a module when one of its components is used: by the manifests of the enabled
      * modules, core modules included.
      */

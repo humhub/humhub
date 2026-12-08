@@ -259,6 +259,37 @@ describe('humhub.vue', () => {
                 preload.mockRestore();
             }
         });
+
+        it('mounts the islands of a pjax navigation once it is done: its humhub:ready, the module scripts it brought', async () => {
+            let guestSeen = null;
+            vueModule.register('TestPjaxHostNu', {
+                mounted() {
+                    guestSeen = vueModule.isRegistered('TestPjaxGuestNu');
+                },
+                render: () => Vue.h('b', 'host'),
+            });
+            const source = "globalThis.humhub.modules.vue.register('TestPjaxGuestNu', { render: () => globalThis.Vue.h('i') });";
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source);
+
+            globalThis.jQuery(document).trigger('pjax:send');
+            // The new content, with the module script jQuery runs through a copy
+            document.body.append(script);
+            const el = createTag('test-pjax-host-nu');
+
+            try {
+                await new Promise((resolve) => { setTimeout(resolve, 0); });
+                expect(el.querySelector('b')).toBeNull();
+
+                globalThis.jQuery(document).trigger('humhub:ready', [true, globalThis.humhub]);
+
+                await vi.waitFor(() => expect(el.querySelector('b')).not.toBeNull());
+                expect(guestSeen).toBe(true);
+            } finally {
+                script.remove();
+            }
+        });
     });
 
     describe('registry', () => {

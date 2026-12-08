@@ -122,7 +122,7 @@ const createIsland = (name, component, element) => {
 
 // The bundles of the modules whose components it uses, and its translations: loaded before the island renders, as a
 // component it imports would be, so that a parent's mounted() finds its children. An island uses the legacy modules
-// (translations, additions, modals), so it waits until they are initialised.
+// (translations, additions, modals), so it waits until they are initialised, after a pjax navigation too.
 const prepare = async (name) => {
     await ready();
     await ensureComponents([name]);

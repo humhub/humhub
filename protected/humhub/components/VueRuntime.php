@@ -41,6 +41,18 @@ class VueRuntime
     }
 
     /**
+     * The notice in a browser without import maps, where the runtime cannot start: a classic inline script that checks
+     * `HTMLScriptElement.supports('importmap')` (`resources/js/humhub.browser-check.js`).
+     */
+    public static function renderBrowserCheck(): string
+    {
+        $script = file_get_contents(Yii::getAlias('@humhub/resources/js/humhub.browser-check.js'));
+        $message = Yii::t('base', 'Your browser is outdated, so parts of this site do not work. Please update it or use another browser.');
+
+        return Html::script(trim($script) . '(' . Json::htmlEncode($message) . ');');
+    }
+
+    /**
      * The JS config of the `vue` module: which module provides a component (`components`), which modules override one
      * (`overrides`, the one whose override applies first) and the URL of each module's bundle (`modules`). The core
      * components are not listed: they are in the runtime.
