@@ -235,6 +235,10 @@ Two equivalent ways:
 
 What a module's Vue code imports from `@humhub/vue` (`protected/humhub/vue/runtime/api.js`); everything else of the runtime is internal. The legacy module `humhub.modules.vue` has the same functions.
 
+**A stable API from 1.20 on.** The exports below (pinned by `tests/js/vueExports.test.js`) and their documented parameters change only after a deprecation: a deprecated function keeps working for at least one minor release, with a warning in the browser console, and is listed in the `module-migrate-<version>.md` of the release that removes it. `registerUploadHandler()` is excluded, it is provisional. Not part of the API: the files of `vue/runtime/` other than `api.js`, the build's `__hhMeta`, the JS config `vue` and the manifest format.
+
+**Editors.** The repository's `jsconfig.json` resolves `@humhub/vue` to `api.js`: an editor (VS Code, PhpStorm) completes the API and checks the parameters by its JSDoc, for the core, the core modules and the modules in `protected/modules/`.
+
 | Group | Exports |
 |---|---|
 | Components | `register()`, `override()`, `isRegistered()`, `mountElement()` — see [Component registry](#component-registry), [Mounting and lifecycle](#mounting-and-lifecycle) |
