@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh: The browser floor is declared once (`browserslist` of `package.json`): the Vue build's target, checked by Stylelint and ESLint
+- Enh #8896: The browser floor is declared once (`browserslist` of `package.json`): the Vue build's target, checked by Stylelint and ESLint
 - Fix: The Vue build compiles a module with the core's Vue compiler, not with one in the module's own `node_modules`
 - Chg #8878: Vue islands on native ES modules: import map, one bundle per module loaded on first use, custom elements, `override()`
 - Fix #8878: `humhub.i18n.preload()` no longer resolves before the categories asked for while a batch loads
