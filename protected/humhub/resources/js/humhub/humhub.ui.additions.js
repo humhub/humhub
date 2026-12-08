@@ -214,8 +214,26 @@ humhub.module('ui.additions', function (module, require, $) {
         // phones also move the field up until the dropdown fits below it.
         // Must run before the first Select2 is initialised, which copies these prototype methods.
         var allowScrollingWithOpenDropdown = function () {
-            var Utils = $.fn.select2.amd.require('select2/utils');
             var AttachBody = $.fn.select2.amd.require('select2/dropdown/attachBody');
+
+            // Scrolling does not move a field in a fixed container, only the page behind it
+            var isInFixedContainer = function (adapter) {
+                return adapter.$container.parentsUntil(adapter.$container.closest('.modal')[0] || document.documentElement)
+                    .filter(function () {
+                        return $(this).css('position') === 'fixed';
+                    }).length > 0;
+            };
+
+            // In a modal render the dropdown inside of it, so it scrolls natively along with the field.
+            // Moving it by script on each scroll event lags behind, especially on iOS.
+            var showDropdown = AttachBody.prototype._showDropdown;
+            AttachBody.prototype._showDropdown = function () {
+                var $modalContent = this.$element.closest('.modal-content');
+                if ($modalContent.length && $modalContent.css('overflow') !== 'hidden' && !this.options.get('dropdownParent')) {
+                    this.$dropdownParent = $modalContent;
+                }
+                showDropdown.apply(this, arguments);
+            };
 
             var makeRoomBelow = function (adapter) {
                 var viewport = window.visualViewport; // excludes the on-screen keyboard
@@ -229,10 +247,17 @@ humhub.module('ui.additions', function (module, require, $) {
                 }
 
                 var $modal = adapter.$container.closest('.modal');
-                // Temporary space, otherwise e.g. the last field of a form cannot be scrolled up
+                if (isInFixedContainer(adapter)) {
+                    return;
+                }
+
+                var scroller = $modal[0] || document.scrollingElement;
+                // Temporary space, otherwise e.g. the last field of a form cannot be scrolled up. It has
+                // to fill the empty area below content which is shorter than the screen too.
                 adapter.$spacer = adapter.$spacer || $('<div>').appendTo($modal[0] || document.body);
-                adapter.$spacer.height(adapter.$spacer.height() + distance);
-                ($modal[0] || document.scrollingElement).scrollTop += distance;
+                var height = distance + scroller.clientHeight - adapter.$spacer[0].getBoundingClientRect().top;
+                adapter.$spacer.height(Math.max(adapter.$spacer.height(), height));
+                scroller.scrollTop += distance;
             };
 
             AttachBody.prototype._attachPositioningHandler = function (decorated, container) {
@@ -247,10 +272,22 @@ humhub.module('ui.additions', function (module, require, $) {
                     reposition();
                 };
 
-                this.$container.parents().filter(Utils.hasScroll).on('scroll' + namespace, reposition);
-                $(window).on('scroll' + namespace + ' resize' + namespace + ' orientationchange' + namespace, reposition);
-                // On-screen keyboard, which opens after the search field got the focus
-                $(window.visualViewport).on('resize' + namespace, update);
+                // Only needed if the field scrolls independently of the element containing the dropdown
+                this.$container.parentsUntil(this.$dropdownParent).on('scroll' + namespace, reposition);
+                $(window).on('resize' + namespace + ' orientationchange' + namespace, reposition);
+                if (isInFixedContainer(this)) {
+                    $(window).on('scroll' + namespace, reposition);
+                }
+                // On-screen keyboard, which opens after the search field got the focus. Smaller changes,
+                // like a reappearing address bar, must not undo the scrolling of the user.
+                var viewportHeight = window.visualViewport.height;
+                $(window.visualViewport).on('resize' + namespace, function () {
+                    var isKeyboard = viewportHeight - window.visualViewport.height > 100;
+                    if (isKeyboard || window.visualViewport.height > viewportHeight) {
+                        viewportHeight = window.visualViewport.height;
+                    }
+                    (isKeyboard ? update : reposition)();
+                });
                 // Opening and results loaded later on
                 this.dropdownObserver = new ResizeObserver(update);
                 this.dropdownObserver.observe(this.$dropdown[0]);
