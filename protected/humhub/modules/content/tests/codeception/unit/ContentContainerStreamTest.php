@@ -111,7 +111,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         // Check draft is not visible for other users
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds($this->space, 5);
-        $this->assertTrue(!in_array($draft1Id, $ids));
+        $this->assertFalse(in_array($draft1Id, $ids));
     }
 
     public function testHiddenContent()
@@ -183,7 +183,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $ids = $this->getStreamActionIds($this->space, 3);
 
         // Deleted Content should not appear in stream
-        $this->assertTrue(!in_array($deleteId, $ids));
+        $this->assertFalse(in_array($deleteId, $ids));
     }
 
     private function getStreamActionIds($container, $limit = 4, $filters = [], $topics = []): array
