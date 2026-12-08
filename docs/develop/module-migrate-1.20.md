@@ -2,6 +2,9 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **The browser floor is declared** ([Browser support](browser-support.md)): Chrome and Edge 111, Firefox 121, Safari
+  16.4, the `browserslist` entry of the core's `package.json`. The core builds a module's Vue code for it. A module uses
+  ECMAScript up to ES2023 and newer CSS only as an enhancement the page works without.
 - **The Vue islands run on native ES modules** ([Vue.js Integration](ui-js-vuejs.md)). A module with Vue sources
   rebuilds its bundle (`grunt build-vue --module=<path>`) and commits it with its new manifest:
   - The build writes one ES module per module, `resources/js/humhub.<id>.vue.js` as before, with its sourcemap

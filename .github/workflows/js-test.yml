@@ -60,6 +60,10 @@ jobs:
             - name: Run vitest
               run: npm run test:js
 
+            # ES2024 and later are above the browser floor (eslint.config.mjs, docs/develop/browser-support.md)
+            - name: Lint the JavaScript against the browser floor
+              run: npm run lint:js
+
             - name: Rebuild every Vue artifact
               run: node vue.build.mjs --module all
 
