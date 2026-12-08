@@ -191,7 +191,8 @@ describe('FilterSelect', () => {
 
         await wrapper.setProps({ loading: false });
         expect(button(wrapper).attributes('aria-disabled')).toBeUndefined();
-        expect(wrapper.find('.select-menu-chevron').exists()).toBe(true);
+        // Points down while closed, like a form select: the open state turns it up
+        expect(wrapper.find('.select-menu-chevron').classes()).toContain('ti-chevron-down');
     });
 
     it('stays in the Tab order while disabled, and neither opens nor changes', async () => {

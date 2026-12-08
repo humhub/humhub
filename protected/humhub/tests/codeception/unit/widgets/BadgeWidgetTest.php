@@ -69,7 +69,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
      */
     public function testToneIsThePaleBadgeOfThatTone()
     {
-        foreach (['accent', 'success', 'info', 'warning', 'danger'] as $tone) {
+        foreach (['success', 'info', 'warning', 'danger'] as $tone) {
             $html = (string)Badge::instance('State', $tone);
 
             $this->assertMatchesRegularExpression('/class="(badge-' . $tone . ' badge|badge badge-' . $tone . ')"/', $html, $tone);
@@ -78,12 +78,26 @@ class BadgeWidgetTest extends HumHubDbTestCase
     }
 
     /**
-     * The colours without a tone are the neutral badge: no colour of their own.
+     * The neutral badge, the deprecated Bootstrap colours and any other colour (e.g. from a module's colour map) are the
+     * plain `.badge`, without a colour of their own.
      */
-    public function testColourWithoutAToneIsTheNeutralBadge()
+    public function testNeutralAndEveryOtherColourIsThePlainBadge()
     {
-        foreach ([Badge::light('Fact'), Badge::secondary('Fact'), Badge::primary('Fact'), Badge::dark('Fact'), Badge::none('Fact')] as $badge) {
-            $this->assertMatchesRegularExpression('/^<span (id="w\\d+" )?class="badge">Fact<\\/span>$/', (string)$badge);
+        $badges = [
+            Badge::neutral('Fact'),
+            Badge::none('Fact'),
+            Badge::primary('Fact'),
+            Badge::secondary('Fact'),
+            Badge::accent('Fact'),
+            Badge::light('Fact'),
+            Badge::dark('Fact'),
+            Badge::instance('Fact', 'neutral'),
+            Badge::instance('Fact', 'primary'),
+            Badge::instance('Fact', 'accent'),
+        ];
+
+        foreach ($badges as $badge) {
+            $this->assertMatchesRegularExpression('/^<span (id="[^"]+" )?class="badge">Fact<\\/span>$/', (string)$badge);
         }
     }
 

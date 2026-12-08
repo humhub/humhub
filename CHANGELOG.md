@@ -3,9 +3,16 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, "a link only" for a Space, or a module's `description`; the images stand in boxes of one size
+- Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, "no notification" for a Space, or a module's `description`
 - Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
 - Fix #8879: Mention suggestions no longer read a user's online status before the name
+- Fix: The text of an alert or pale badge also reads on the surfaces in the dark mode and reaches 7:1 in high contrast
+- Fix: An invalid picker gets the focus of a form answered with errors: its input, not the hidden select or a chosen item's remove button
+- Fix: A private default visibility in the Space settings disables the join policy and content visibility again
+- Enh #8894: `Badge` named by meaning: `neutral()`, `success()`, `info()`, `warning()`, `danger()`; Bootstrap colours deprecated
+- Fix #8887: A form answered with validation errors puts the focus on its first invalid field, in dialogs too
+- Fix #8886: The chevron of a closed filter select points down, like the form selects
+- Fix #8890: The themes of a module enabled in a running process (e.g. by a test suite) are listed
 - Fix #8884: The data table shows the page before instead of "No results" when the last row of a page goes
 - Enh #8881: Send e-mail through Microsoft 365 with the Graph API (`microsoftgraph+api://` DSN)
 - Fix: The icon of a module's stream entry is no extra tab stop and no "Permalink" link beside the title

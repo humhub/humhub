@@ -82,19 +82,7 @@ $badge-dot-size: .5rem !default; // 8px, grows with the text it stands beside
         }
     }
 
-    // High contrast in the dark mode: the tone's colour as text, which reaches 7:1 on its subtle fill (`--hh-<tone>-fg`,
-    // _root.scss); in the light mode the emphasis text does already
-    :root {
-        @include hh-high-contrast {
-            &[data-bs-theme="dark"] {
-                @each $tone in $badge-tones {
-                    .badge-#{$tone} {
-                        --bs-badge-color: var(--hh-#{$tone}-fg);
-                    }
-                }
-            }
-        }
-    }
+    // In high contrast the text reaches 7:1 on the fill: `--bs-<tone>-text-emphasis` follows it (_root.scss)
 
     // Badges coloured with a background utility only (`badge bg-success`, Bootstrap 5.0 style):
     // the contrast colour on it, as with `text-bg-*` above

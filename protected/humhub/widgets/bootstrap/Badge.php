@@ -15,23 +15,30 @@ use yii\bootstrap5\Widget;
 /**
  * Badge renders a bootstrap badge component.
  *
- * Usage example: `Badge::danger('New')->icon('user')->right()`.
+ * Usage example: `Badge::danger('Failed')->icon('alert-triangle')->right()`.
  *
- * A tone (`accent()`, `success()`, `info()`, `warning()`, `danger()`) is the pale badge `.badge-<tone>`, any other
- * colour the neutral `.badge` (docs/ui/badges.md).
+ * A badge says what it means (docs/ui/badges.md): `neutral()` a fact or a state that was chosen, `success()`, `info()`,
+ * `warning()` or `danger()` a status. A tone is the pale badge `.badge-<tone>`, the neutral one the plain `.badge`.
+ * `none()` is a badge without a colour whose look the caller sets, e.g. a topic.
  *
  * @since 1.18
  * @see https://getbootstrap.com/docs/5.3/components/badge/
  */
 class Badge extends Widget
 {
-    use BootstrapVariationsTrait;
+    use BootstrapVariationsTrait, DeprecatedBadgeColorsTrait {
+        DeprecatedBadgeColorsTrait::primary insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::secondary insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::accent insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::light insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::dark insteadof BootstrapVariationsTrait;
+    }
 
     /**
-     * The colours that are badge tones (`.badge-<tone>`)
+     * The tones of a badge (`.badge-<tone>`); `neutral` and any other colour are the plain `.badge`
      * @since 1.20
      */
-    public const TONES = ['accent', 'success', 'info', 'warning', 'danger'];
+    public const TONES = ['success', 'info', 'warning', 'danger'];
 
     /**
      * @var string|null the label of the badge.
@@ -101,6 +108,15 @@ class Badge extends Widget
             'label' => $text,
             'options' => $toneClass ? ['class' => [$toneClass]] : [],
         ]);
+    }
+
+    /**
+     * The neutral badge: a fact, or a state that was chosen (Disabled, Sales, Core)
+     * @since 1.20
+     */
+    public static function neutral(?string $label = null): static
+    {
+        return static::instance($label, 'neutral');
     }
 
     /**

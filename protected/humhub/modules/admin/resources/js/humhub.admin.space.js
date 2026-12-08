@@ -1,4 +1,5 @@
 humhub.module('admin.space', function (module, require, $) {
+    var event = require('event');
     var modal = require('ui.modal');
     var i18n = require('i18n');
 
@@ -7,7 +8,7 @@ humhub.module('admin.space', function (module, require, $) {
     var init = function () {
         event.on('humhub:ready', function () {
             $('#spacesettingsform-defaultvisibility').on('change', function () {
-                if (this.value === 0) {
+                if (this.value === '0') {
                     $('#spacesettingsform-defaultjoinpolicy, #spacesettingsform-defaultcontentvisibility').val('0').prop('disabled', true);
                 } else {
                     $('#spacesettingsform-defaultjoinpolicy, #spacesettingsform-defaultcontentvisibility').val('0').prop('disabled', false);
