@@ -81,6 +81,20 @@ class VueRuntimeTest extends HumHubDbTestCase
     }
 
     /**
+     * The filter types, picker sources and images of the modules: the runtime loads a module's bundle when the data of
+     * a page names one.
+     */
+    public function testJsConfigListsTheRegistrationsOfTheModules()
+    {
+        $config = VueRuntime::getJsConfig();
+
+        // From the committed manifests of the core modules
+        $this->assertSame('user', $config['registrations']['filterType']['user']);
+        $this->assertSame('topic', $config['registrations']['pickerSource']['topic']);
+        $this->assertSame('space', $config['registrations']['pickerImage']['space']);
+    }
+
+    /**
      * An ES module is one module per URL: the runtime's loader imports the file the script tag loads.
      */
     public function testTheBundleUrlIsTheOneTheAssetBundleRegisters()

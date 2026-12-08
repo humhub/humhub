@@ -117,7 +117,7 @@ A source is `{ search(term) → Promise<item[]>, newImage? }`. `newImage`, an im
   - `space` (space module): `GET /api/v2/space?purpose=picker&q=…` plus `scope` from `params` (default `member`); `id` by `itemKey` (`guid` by default), `text` = `name`, `subText` = `description`, image `space`.
   - `icon` (core, registered by `ui.picker` in `humhub.ui.picker.js`): the names of `params.lib` (default `ti`) from the `ui.picker` config `iconNames.<lib>` (registered by `IconPicker`, read on every search) containing the term, case-insensitive; `id` = `text` = the name, image `icon` for Tabler, none for another library.
   - `topic` (topic module): `GET /api/v2/topic/picker?q=…` plus `containerId` from `params`; `id` = the topic id, `text` = `name`, image `color` when the topic has a colour, else `icon` with the topic module's icon.
-- An unregistered source name falls back to static, with a debug warning.
+- A source registered under a literal name is in its module's manifest: a picker naming it loads the module's bundle, and its first search waits for it. A source no module registers falls back to static, with a warning. Image types load alike.
 - **Suggestions before typing** (remote sources — a static source always lists its options, filtered by the typed text): when the list opens with nothing typed, the picker shows
   - `defaultResults` from the config when the server rendered some (e.g. `TopicPicker`'s `showDefaults`, as today), else
   - with `suggested` > 0 the first `suggested` items of `search('')`, with `minInput` 0 the first `maxResults` items of `search('')`, else nothing (the list says `inputTooShort`);

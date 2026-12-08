@@ -91,6 +91,34 @@ describe('createSource', () => {
         expect(createSource({ options: [] }).newImage).toBeNull();
     });
 
+    it('waits for the bundle of the module that registers a named source (JS config `registrations`)', async () => {
+        const config = globalThis.humhub.config.module('vue');
+        const source = "globalThis.humhub.modules.vue.registerPickerSource('test.sources.autoload', () => ({ search: () => Promise.resolve([{ id: 'a', text: 'Autoloaded' }]), newImage: { type: 'icon', name: 'star' } }));";
+        config.registrations = { pickerSource: { 'test.sources.autoload': 'autoload' } };
+        config.modules = { autoload: 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source) };
+
+        const warnings = globalThis.humhubStubs.logCalls.warn.length;
+
+        try {
+            const deferred = createSource({ source: 'test.sources.autoload', options: [{ id: 's', text: 'Static' }] });
+
+            expect(deferred.remote).toBe(true);
+            expect((await deferred.search('')).map((item) => item.id)).toEqual(['a']);
+            expect(deferred.newImage).toEqual({ type: 'icon', name: 'star' });
+            expect(globalThis.humhubStubs.logCalls.warn).toHaveLength(warnings);
+        } finally {
+            delete config.registrations;
+            delete config.modules;
+        }
+    });
+
+    it('offers the static items of a source no module is known for, at once', async () => {
+        const unknown = createSource({ source: 'test.sources.unknown', options: [{ id: 's', text: 'Static' }] });
+
+        expect(unknown.remote).toBe(false);
+        expect((await unknown.search('')).map((item) => item.id)).toEqual(['s']);
+    });
+
     it('drops raw items without an id', async () => {
         globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve([{ text: 'No id' }, null, { id: 5, text: 'Ok' }]));
         expect((await createSource({ url: '/legacy' }).search('')).map((item) => item.id)).toEqual(['5']);

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getFilterType } from '../../vue/runtime/registry/filterTypes.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
@@ -62,5 +62,20 @@ describe('humhub.vue filter type registry', () => {
 
         vueModule.registerFilterType('test.registry.reactive', 'TestRegistryReactiveFilter');
         expect(type.value).toBe('TestRegistryReactiveFilter');
+    });
+
+    it('loads the bundle of the module that registers a type the page names (JS config `registrations`)', async () => {
+        const config = globalThis.humhub.config.module('vue');
+        const source = "globalThis.humhub.modules.vue.registerFilterType('test.registry.autoload', 'TestRegistryAutoloadFilter');";
+        config.registrations = { filterType: { 'test.registry.autoload': 'autoload' } };
+        config.modules = { autoload: 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source) };
+
+        try {
+            expect(getFilterType('test.registry.autoload')).toBeNull();
+            await vi.waitFor(() => expect(getFilterType('test.registry.autoload')).toBe('TestRegistryAutoloadFilter'));
+        } finally {
+            delete config.registrations;
+            delete config.modules;
+        }
     });
 });

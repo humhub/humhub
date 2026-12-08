@@ -61,6 +61,12 @@ const I18N_USE = /\bi18n\s*\.\s*t\b/g;
 const I18N_DESTRUCTURED = /\{[^{}]*\bt\b[^{}]*\}\s*=\s*i18n\b/;
 // A component a template uses by name; one chosen at runtime (`<component :is>`) is not seen
 const COMPONENT_USE = /resolveComponent\(\s*"([^"]+)"/g;
+// The registrations the data of a page names, under a literal key: the runtime loads the bundle for them
+const REGISTRATIONS = {
+    filterType: /\bregisterFilterType\(\s*(['"`])([^'"`$]+)\1/g,
+    pickerSource: /\bregisterPickerSource\(\s*(['"`])([^'"`$]+)\1/g,
+    pickerImage: /\bregisterPickerImage\(\s*(['"`])([^'"`$]+)\1/g,
+};
 
 const stripComments = (code) => code
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -111,7 +117,7 @@ function touchResourcesDirs(modulePath) {
 /**
  * Records `__hhMeta` (see the header): appended to every component, and filled in once the module graph is known.
  */
-function metaPlugin(modulePath) {
+function metaPlugin(modulePath, registrations) {
     const relativeId = (id) => relative(modulePath, id).split(sep).join('/');
     const ownModule = (id) => id.startsWith(modulePath + sep) && !id.startsWith(runtimeDir + sep) && !id.includes(`${sep}node_modules${sep}`);
     const tagOf = (name) => (name.includes('-') ? name.toLowerCase() : toTagName(name));
@@ -145,11 +151,19 @@ function metaPlugin(modulePath) {
     return {
         name: 'humhub-vue-meta',
         enforce: 'post',
+        buildStart() {
+            Object.keys(registrations).forEach((kind) => delete registrations[kind]);
+        },
         moduleParsed(info) {
             if (!ownModule(info.id) || !info.code) {
                 return;
             }
             const code = stripComments(info.code);
+            Object.entries(REGISTRATIONS).forEach(([kind, pattern]) => {
+                for (const match of code.matchAll(pattern)) {
+                    (registrations[kind] ??= new Set()).add(match[2]);
+                }
+            });
             if ([...code.matchAll(I18N_USE)].length !== [...code.matchAll(I18N_CALL)].length || I18N_DESTRUCTURED.test(code)) {
                 this.error(
                     `${relativeId(info.id)}: call i18n.t() with the category as a string literal, i18n.t('Module.Category', `
@@ -296,6 +310,8 @@ async function buildModule(target) {
     const outDir = resolve(modulePath, 'resources/js');
     const entryName = `humhub.${moduleId}.vue`;
     const { code, components, overrides, theme } = entryOf(modulePath, isCore, moduleId);
+    // Filled by metaPlugin(): kind -> the keys the module registers
+    const registrations = {};
 
     const input = { [entryName]: VIRTUAL_ENTRY_ID };
 
@@ -310,7 +326,7 @@ async function buildModule(target) {
                 resolveId: (id) => (id === VIRTUAL_ENTRY_ID ? VIRTUAL_ENTRY_ID : null),
                 load: (id) => (id === VIRTUAL_ENTRY_ID ? code : null),
             },
-            metaPlugin(modulePath),
+            metaPlugin(modulePath, registrations),
             minifyPlugin(),
             {
                 name: 'humhub-vue-manifest',
@@ -326,6 +342,10 @@ async function buildModule(target) {
                         // The components of other modules it overrides (`vue/overrides/`), as a theme's overrides
                         ...(overrides.length ? { overrides } : {}),
                         ...(theme ? { theme } : {}),
+                        // The keys of the filter types, picker sources and images it registers
+                        ...(Object.keys(registrations).length ? {
+                            registrations: Object.fromEntries(Object.keys(registrations).sort().map((kind) => [kind, [...registrations[kind]].sort()])),
+                        } : {}),
                     };
                     this.emitFile({ type: 'asset', fileName: `${entryName}.json`, source: JSON.stringify(manifest, null, 4) + '\n' });
                 },

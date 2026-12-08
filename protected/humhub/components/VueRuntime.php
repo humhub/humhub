@@ -54,13 +54,15 @@ class VueRuntime
 
     /**
      * The JS config of the `vue` module: which module provides a component (`components`), which modules override one
-     * (`overrides`, the one whose override applies first) and the URL of each module's bundle (`modules`). The core
+     * (`overrides`, the one whose override applies first), which module registers a filter type, picker source or
+     * picker image (`registrations`: kind -> key -> module) and the URL of each module's bundle (`modules`). The core
      * components are not listed: they are in the runtime.
      *
-     * Of two modules providing the same component, the one whose id sorts first provides it. Of several overrides of
-     * a component, a theme's applies before a module's, and among those the one whose id sorts first.
+     * Of two modules providing the same component or registration, the one whose id sorts first provides it. Of
+     * several overrides of a component, a theme's applies before a module's, and among those the one whose id sorts
+     * first.
      *
-     * @return array{components: array<string, string>, overrides: array<string, string[]>, modules: array<string, string>}
+     * @return array{components: array<string, string>, overrides: array<string, string[]>, registrations: array<string, array<string, string>>, modules: array<string, string>}
      */
     public static function getJsConfig(): array
     {
@@ -84,12 +86,12 @@ class VueRuntime
     /**
      * Read once per request (`runtimeCache`).
      *
-     * @return array{components: array<string, string>, overrides: array<string, string[]>, modules: array<string, string>}
+     * @return array{components: array<string, string>, overrides: array<string, string[]>, registrations: array<string, array<string, string>>, modules: array<string, string>}
      */
     private static function getBundles(): array
     {
         return Yii::$app->runtimeCache->getOrSet(self::class, function () {
-            $bundles = ['components' => [], 'overrides' => [], 'modules' => []];
+            $bundles = ['components' => [], 'overrides' => [], 'registrations' => [], 'modules' => []];
             $overrides = ['theme' => [], 'module' => []];
 
             // Sorted: the order in which modules win does not depend on the order they were enabled in
@@ -111,6 +113,11 @@ class VueRuntime
                 }
                 foreach ($manifest['overrides'] ?? [] as $name) {
                     $overrides[empty($manifest['theme']) ? 'module' : 'theme'][$name][] = $moduleId;
+                }
+                foreach ($manifest['registrations'] ?? [] as $kind => $keys) {
+                    foreach ((array)$keys as $key) {
+                        $bundles['registrations'][$kind][$key] ??= $moduleId;
+                    }
                 }
             }
 

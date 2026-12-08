@@ -9,5 +9,16 @@
         "UserFollowButton",
         "UserImage",
         "UserList"
-    ]
+    ],
+    "registrations": {
+        "filterType": [
+            "user"
+        ],
+        "pickerImage": [
+            "user"
+        ],
+        "pickerSource": [
+            "user"
+        ]
+    }
 }

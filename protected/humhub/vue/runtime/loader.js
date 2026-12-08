@@ -44,6 +44,21 @@ const load = (moduleId) => {
 };
 
 /**
+ * Loads the bundle of the module that registers `key` of a registry the data of a page names (`filterType`: a filter
+ * definition's type, `pickerSource`, `pickerImage`), as for a component used by name. The JS config `registrations`
+ * lists the keys the modules register under a literal name.
+ *
+ * @param {'filterType'|'pickerSource'|'pickerImage'} kind
+ * @param {string} key
+ * @returns {Promise<void>|null} `null` for a key no module is known for
+ */
+export const ensureRegistration = (kind, key) => {
+    const moduleId = ((config().registrations || {})[kind] || {})[key];
+
+    return moduleId ? load(moduleId) : null;
+};
+
+/**
  * Makes sure the components and the components they use are registered: loads the bundles of their modules.
  *
  * @param {string[]} names

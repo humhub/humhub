@@ -2,5 +2,13 @@
     "version": "816ca12f104c",
     "components": [
         "TopicFilterControl"
-    ]
+    ],
+    "registrations": {
+        "filterType": [
+            "topic"
+        ],
+        "pickerSource": [
+            "topic"
+        ]
+    }
 }

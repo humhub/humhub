@@ -10,9 +10,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     send CORS headers. The Vue files are no part of the compressed bundles (`humhub-app.js`, `humhub-bundle.js`).
     Import maps need Safari/iOS 16.4, Chrome 89 and Firefox 108.
   - The runtime loads the bundle of a module when one of its components is used first, on the page or by name in
-    a template: a `*VueAsset` no longer lists the bundles of the components it nests. It is registered
-    where the module's own registrations are needed (slot entries, filter types, picker sources). It is published
-    from the module's `resources/`: another `sourcePath` is an error.
+    a template, and when a page names a filter type, picker source or picker image it registers: a `*VueAsset` no
+    longer has to list the bundles of the components it nests or of the filter types and pickers its page uses. It is
+    registered where the module's slot and menu entries are needed (`VueExtensions`). It is published from the
+    module's `resources/`: another `sourcePath` is an error.
   - Islands mount on their custom element (`<like-button>`) once it is in the document, and unmount once it left it.
     `data-vue-component`/`data-props` is gone: create the element (`document.createElement('like-button')`, JSON props
     in `props`).

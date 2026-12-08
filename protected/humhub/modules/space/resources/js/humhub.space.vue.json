@@ -12,5 +12,16 @@
         "SpaceFilterControl",
         "SpaceImage",
         "SpacesBrowser"
-    ]
+    ],
+    "registrations": {
+        "filterType": [
+            "space"
+        ],
+        "pickerImage": [
+            "space"
+        ],
+        "pickerSource": [
+            "space"
+        ]
+    }
 }

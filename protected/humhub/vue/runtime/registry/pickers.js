@@ -5,6 +5,7 @@
  */
 import { reactive } from 'vue';
 import { isValidName } from '../components.js';
+import { ensureRegistration } from '../loader.js';
 import { log } from '../log.js';
 import { isNonEmptyString } from './lists.js';
 
@@ -78,6 +79,13 @@ export const registerPickerImage = (type, componentName, toProps) => {
 };
 
 /**
- * `{component, toProps}` of the picker image type `type`, or `null`. Reactive.
+ * `{component, toProps}` of the picker image type `type`, or `null`. Reactive: the image of a module's type shows once
+ * its bundle, loaded here, registered it.
  */
-export const getPickerImage = (type) => images[type] || null;
+export const getPickerImage = (type) => {
+    if (!images[type] && !CORE_IMAGES.includes(type)) {
+        ensureRegistration('pickerImage', type);
+    }
+
+    return images[type] || null;
+};

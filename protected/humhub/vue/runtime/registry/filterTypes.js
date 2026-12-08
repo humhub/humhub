@@ -5,6 +5,7 @@
  */
 import { reactive } from 'vue';
 import { isValidName } from '../components.js';
+import { ensureRegistration } from '../loader.js';
 import { log } from '../log.js';
 import { isNonEmptyString } from './lists.js';
 
@@ -49,4 +50,11 @@ export const registerFilterType = (type, componentName) => {
 /**
  * The component name of the filter type `type`, or `null`. Reactive.
  */
-export const getFilterType = (type) => types[type] || null;
+export const getFilterType = (type) => {
+    if (!types[type]) {
+        // A module's type: its bundle registers it, and the reactive registry shows it then
+        ensureRegistration('filterType', type);
+    }
+
+    return types[type] || null;
+};
