@@ -209,6 +209,67 @@ humhub.module('ui.additions', function (module, require, $) {
             $match.timeago();
         });
 
+        // Select2 freezes the scrollable parents of the field while its dropdown is open, which made
+        // options below the fold unreachable. Let them scroll and move the dropdown along instead, on
+        // phones also move the field up until the dropdown fits below it.
+        // Must run before the first Select2 is initialised, which copies these prototype methods.
+        var allowScrollingWithOpenDropdown = function () {
+            var Utils = $.fn.select2.amd.require('select2/utils');
+            var AttachBody = $.fn.select2.amd.require('select2/dropdown/attachBody');
+
+            var makeRoomBelow = function (adapter) {
+                var viewport = window.visualViewport; // excludes the on-screen keyboard
+                var fieldTop = adapter.$container[0].getBoundingClientRect().top;
+                var overflow = adapter.$dropdown[0].getBoundingClientRect().bottom - viewport.offsetTop - viewport.height;
+                var distance = Math.ceil(Math.min(overflow, fieldTop));
+
+                if (distance <= 0 || !adapter.$dropdown.hasClass('select2-dropdown--below')
+                    || !window.matchMedia('(max-width: 767.98px)').matches) {
+                    return;
+                }
+
+                var $modal = adapter.$container.closest('.modal');
+                // Temporary space, otherwise e.g. the last field of a form cannot be scrolled up
+                adapter.$spacer = adapter.$spacer || $('<div>').appendTo($modal[0] || document.body);
+                adapter.$spacer.height(adapter.$spacer.height() + distance);
+                ($modal[0] || document.scrollingElement).scrollTop += distance;
+            };
+
+            AttachBody.prototype._attachPositioningHandler = function (decorated, container) {
+                var adapter = this;
+                var namespace = '.select2.' + container.id;
+                var reposition = function () {
+                    adapter._positionDropdown();
+                    adapter._resizeDropdown();
+                };
+                var update = function () {
+                    makeRoomBelow(adapter);
+                    reposition();
+                };
+
+                this.$container.parents().filter(Utils.hasScroll).on('scroll' + namespace, reposition);
+                $(window).on('scroll' + namespace + ' resize' + namespace + ' orientationchange' + namespace, reposition);
+                // On-screen keyboard, which opens after the search field got the focus
+                $(window.visualViewport).on('resize' + namespace, update);
+                // Opening and results loaded later on
+                this.dropdownObserver = new ResizeObserver(update);
+                this.dropdownObserver.observe(this.$dropdown[0]);
+            };
+
+            AttachBody.prototype._detachPositioningHandler = function (decorated, container) {
+                this.$container.parents().add(window).add(window.visualViewport).off('.select2.' + container.id);
+                this.dropdownObserver.disconnect();
+
+                if (this.$spacer) {
+                    // Delayed, otherwise the layout may shift under the tap which closed the dropdown
+                    setTimeout(this.$spacer.remove.bind(this.$spacer), 300);
+                    this.$spacer = null;
+                }
+            };
+        };
+
+        allowScrollingWithOpenDropdown();
+
         // Forces the Select2 dropdown to always open below the field, regardless of
         // available viewport space (Select2's default auto up/down detection is disabled).
         //

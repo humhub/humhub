@@ -29,6 +29,7 @@ HumHub Changelog
 - Fix #8811: Space member and invite searches respect user visibility and "Hide Members"; Member search requires login
 - Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
 - Fix #8823: Update `symfony/http-client`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `twig/twig`, `league/flysystem` and `web-token/jwt-library` (security fixes)
+- Fix #8892: Forms can be scrolled while a select dropdown is open; on phones the field moves up so that all options are reachable
 
 1.19.5 (November 25, 2026)
 --------------------------
