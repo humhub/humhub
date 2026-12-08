@@ -212,6 +212,7 @@ class MentioningController extends Controller
             'name' => $container->getDisplayName(),
             'image' => null,
             'link' => $container->getUrl(),
+            'description' => null,
         ], $params);
     }
 
@@ -219,7 +220,10 @@ class MentioningController extends Controller
     {
         return $this->getContainerResult($user, [
             'type' => 'u',
-            'image' => UserImage::widget(['user' => $user, 'width' => 20]),
+            // Without the online status: the list unwraps the image's link, and with it the class placing the dot
+            'image' => UserImage::widget(['user' => $user, 'width' => 20, 'hideOnlineStatus' => true]),
+            // The line under the name the platform shows everywhere (the profile's title unless configured otherwise)
+            'description' => $user->getDisplayNameSub() ?: null,
         ]);
     }
 
@@ -228,6 +232,8 @@ class MentioningController extends Controller
         return $this->getContainerResult($space, [
             'type' => 's',
             'image' => SpaceImage::widget(['space' => $space, 'width' => 20]),
+            // A Space is only linked in the text: unlike a user, nobody is notified
+            'description' => Yii::t('UserModule.base', 'Space · no notification'),
         ]);
     }
 

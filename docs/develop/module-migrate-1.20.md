@@ -2,6 +2,21 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **New: a second line in the mention suggestions** ([Rich Text](concept-richtext.md)). An item of the mention search
+  may carry a `description`, shown as text under its name in the list only. Users carry their
+  `User::getDisplayNameSub()`, Spaces "Space · no notification"; an item a module adds on
+  `MentioningController::EVENT_SPACE_MENTIONING` may set its own. In a list with second lines, each image stands in a
+  box of the image size (`.mention-image`, 2.5rem) and fills it; a module image that sets its own size in the module's
+  CSS keeps it (the core's CSS is in a cascade layer): let it fill the box (`width`/`height: 100%` under
+  `.mention-image`):
+
+  ```php
+  $event->parameters['results'][] = [
+      'guid' => 'example-group-12', 'name' => 'Garden team', 'image' => $iconHtml, 'link' => $url,
+      'description' => Yii::t('ExampleModule.base', 'Group · {count} members', ['count' => 8]),
+  ];
+  ```
+
 - **A form answered with validation errors focuses its first invalid field** ([Keyboard](../ui/keyboard.md#moving-the-focus)):
   once a page is loaded (also after pjax) and in a dialog (before its `autofocus` field), the first control of a field
   with `aria-invalid="true"` (set by `ActiveField`) or `.is-invalid` (also input widgets) gets the focus and is

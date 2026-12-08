@@ -3,6 +3,9 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, "no notification" for a Space, or a module's `description`
+- Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
+- Fix #8879: Mention suggestions no longer read a user's online status before the name
 - Fix: The text of an alert or pale badge also reads on the surfaces in the dark mode and reaches 7:1 in high contrast
 - Fix: An invalid picker gets the focus of a form answered with errors: its input, not the hidden select or a chosen item's remove button
 - Fix: A private default visibility in the Space settings disables the join policy and content visibility again
