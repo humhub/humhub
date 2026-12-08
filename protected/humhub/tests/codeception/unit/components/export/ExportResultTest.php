@@ -56,7 +56,7 @@ class ExportResultTest extends Unit
         $exportResult = $this->createExportResult();
 
         $spreadsheet = $exportResult->newSpreadsheet();
-        $this->assertTrue($spreadsheet instanceof Spreadsheet);
+        $this->assertInstanceOf(Spreadsheet::class, $spreadsheet);
     }
 
     /**

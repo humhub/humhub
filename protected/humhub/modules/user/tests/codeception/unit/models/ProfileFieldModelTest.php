@@ -39,7 +39,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
     public function testReturnCategoryRelationship()
     {
         $model = new ProfileField();
-        $this->assertTrue($model->getCategory() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getCategory());
     }
 
     public function testReturnArrayOfAttributeLabels()

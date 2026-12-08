@@ -276,7 +276,7 @@ class GroupTest extends HumHubDbTestCase
     public function testReturnSpaceRelationship()
     {
         $model = new Group();
-        static::assertTrue($model->getGroupSpaces() instanceof ActiveQuery);
+        static::assertInstanceOf(ActiveQuery::class, $model->getGroupSpaces());
     }
 
     public function testNotifyAdminsForUserApproval()
