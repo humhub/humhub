@@ -69,13 +69,14 @@ export class MentionState {
     }
 
     addMention(item) {
+        const { mention } = this.state.schema.nodes;
+        const { mentionQuery} = this.state.schema.marks;
+
         if(!item || !item.name || !item.guid) {
             this.view.dispatch(this.state.tr.removeMark(0, this.state.doc.nodeSize -2, mentionQuery));
             this.reset();
             return;
         }
-        const { mention } = this.state.schema.nodes;
-        const { mentionQuery} = this.state.schema.marks;
 
         const nodes = [mention.create({
             name: item.name,

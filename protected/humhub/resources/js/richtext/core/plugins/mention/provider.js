@@ -112,17 +112,28 @@ MentionProvider.prototype.update = function (loading) {
 
     const that = this;
     if (this.result && this.result.length) {
+        // An optional second line under the name, e.g. a user's title or the kind and size of a group a module offers.
+        // With one in the list, every name stands in a column beside a larger image, as in the picker; the line is
+        // read after the name
+        const twoLines = this.result.some((item) => item.description);
         let $list = $('<ul role="listbox" style="list-style-type: none;padding:0px;margin:0px;">').attr({
             id: this.listId,
             'aria-label': this.getView() ? translate(this.getView(), 'Suggestions') : 'Suggestions',
-        });
+        }).toggleClass('mention-two-lines', twoLines);
         this.result.forEach(function (item, index) {
-            const name = encode(item.name);
-            const $li = (item.image) ? $('<li>' + item.image + ' ' + name + '</li>') : $('<li>' + name + '</li>');
+            const name = twoLines ? '<span class="mention-text">' + encode(item.name) + '</span>' : encode(item.name);
+            // With second lines, the image stands in a box of the image size: the names line up whatever the image
+            // (an avatar, a module's icon), and a module need not know the size
+            const image = (item.image && twoLines) ? '<span class="mention-image">' + item.image + '</span>' : item.image;
+            const $li = (image) ? $('<li>' + image + ' ' + name + '</li>') : $('<li>' + name + '</li>');
 
             // An option holds no other control, and its name is the name: the image without its link and its alt text
             $li.find('a').contents().unwrap();
             $li.find('img').attr('alt', '');
+
+            if (item.description) {
+                $li.children('.mention-text').append($('<small class="mention-description">').text(item.description));
+            }
             $li.attr({role: 'option', id: that.listId + '-' + index, 'aria-selected': 'false'});
             $li.data('item', item).on('click', () => {
                 that.setCurrent($li);

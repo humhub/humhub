@@ -48516,13 +48516,13 @@
       this.provider.reset();
     }
     addMention(item) {
+      const { mention: mention2 } = this.state.schema.nodes;
+      const { mentionQuery } = this.state.schema.marks;
       if (!item || !item.name || !item.guid) {
         this.view.dispatch(this.state.tr.removeMark(0, this.state.doc.nodeSize - 2, mentionQuery));
         this.reset();
         return;
       }
-      const { mention: mention2 } = this.state.schema.nodes;
-      const { mentionQuery } = this.state.schema.marks;
       const nodes2 = [mention2.create({
         name: item.name,
         guid: item.guid,
@@ -51943,15 +51943,20 @@
     });
     const that = this;
     if (this.result && this.result.length) {
+      const twoLines = this.result.some((item) => item.description);
       let $list = $('<ul role="listbox" style="list-style-type: none;padding:0px;margin:0px;">').attr({
         id: this.listId,
         "aria-label": this.getView() ? translate$1(this.getView(), "Suggestions") : "Suggestions"
-      });
+      }).toggleClass("mention-two-lines", twoLines);
       this.result.forEach(function(item, index) {
-        const name2 = encode$2(item.name);
-        const $li = item.image ? $("<li>" + item.image + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
+        const name2 = twoLines ? '<span class="mention-text">' + encode$2(item.name) + "</span>" : encode$2(item.name);
+        const image2 = item.image && twoLines ? '<span class="mention-image">' + item.image + "</span>" : item.image;
+        const $li = image2 ? $("<li>" + image2 + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
         $li.find("a").contents().unwrap();
         $li.find("img").attr("alt", "");
+        if (item.description) {
+          $li.children(".mention-text").append($('<small class="mention-description">').text(item.description));
+        }
         $li.attr({ role: "option", id: that.listId + "-" + index, "aria-selected": "false" });
         $li.data("item", item).on("click", () => {
           that.setCurrent($li);
