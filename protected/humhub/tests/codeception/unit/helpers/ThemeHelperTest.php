@@ -286,6 +286,23 @@ class ThemeHelperTest extends HumHubDbTestCase
         FileHelper::removeDirectory($themesDir);
     }
 
+    public function testModuleCacheFlushListsTheThemesAgain()
+    {
+        // A list from before a theme module was enabled, as in a test suite that enables its modules
+        $themes = new ReflectionProperty(ThemeHelper::class, '_themes');
+        $themes->setValue(null, []);
+        try {
+            $this->assertNull(ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME));
+
+            Yii::$app->moduleManager->flushCache();
+
+            $this->assertInstanceOf(Theme::class, ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME));
+        } finally {
+            // Never leave the empty list to the next tests
+            ThemeHelper::flushThemes();
+        }
+    }
+
     private function testTheme(?Theme $theme)
     {
         $this->assertInstanceOf(Theme::class, $theme);
