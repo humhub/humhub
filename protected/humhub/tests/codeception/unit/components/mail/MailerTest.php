@@ -20,6 +20,8 @@ class MailerTest extends HumHubDbTestCase
 {
     private const GRAPH_DSN = 'microsoftgraph+api://client-id:client-secret@default?tenantId=tenant-id&noSave=true';
 
+    protected $fixtureConfig = ['default'];
+
     public function testMicrosoftGraphDsnCreatesGraphTransport()
     {
         $mailer = new Mailer(['transport' => ['dsn' => self::GRAPH_DSN]]);

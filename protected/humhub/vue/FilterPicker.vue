@@ -42,7 +42,7 @@
             >
         </div>
         <span v-if="loading" class="spinner-border spinner-border-sm select-menu-spinner" aria-hidden="true"></span>
-        <i v-else class="ti ti-chevron-up select-menu-chevron" aria-hidden="true"></i>
+        <i v-else class="ti ti-chevron-down select-menu-chevron" aria-hidden="true"></i>
         <button
             type="button"
             class="select-menu-clear"

@@ -99,6 +99,17 @@ class ThemeHelper
     private static array $resolvedCss = [];
 
     /**
+     * Drops the list of themes, so the next {@see getThemes()} looks for them again, e.g. in a module that was
+     * enabled since (called by {@see \humhub\components\ModuleManager::flushCache()}).
+     *
+     * @since 1.20
+     */
+    public static function flushThemes(): void
+    {
+        static::$_themes = null;
+    }
+
+    /**
      * Returns an array of all available themes.
      *
      * @return Theme[] The themes

@@ -200,7 +200,7 @@ Kind Regards
   'Show group selection at registration' => 'Mostra la selezione del gruppo al momento della registrazione',
   'Source' => 'Sorgente',
   'Status' => 'Stato',
-  'Storage space each member may use for uploaded files, including versions and previews. Members get the highest quota of their groups. 0 = unlimited.' => '',
+  'Storage space each member may use for uploaded files, including versions and previews. Members get the highest quota of their groups. 0 = unlimited.' => 'Spazio di archiviazione che ciascun membro può utilizzare per i file caricati, incluse le versioni e le anteprime. Ai membri viene assegnata la quota più elevata tra quelle previste per i gruppi a cui appartengono. 0 = illimitato.',
   'Storage used' => 'Spazio utilizzato',
   'Subgroup' => 'Sottogruppo',
   'Subgroup(s)' => 'Sottogruppo(i)',
