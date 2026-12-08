@@ -427,6 +427,51 @@ describe('DataTable', () => {
         expect(wrapper.find('.data-table-count').text()).toBe('1 user');
     });
 
+    describe('a page left without rows', () => {
+        // 26 users, 25 per page: page 2 holds only Mia, until she is deleted
+        let total;
+        const firstPage = Array.from({ length: 25 }, (unused, i) => row(i + 1, `User ${i + 1}`));
+        const answer = (url) => {
+            const page = Number(params(url).get('page'));
+            const pages = Math.ceil(total / 25);
+            const results = page === 1 ? firstPage.slice(0, total) : (total > 25 ? [row(26, 'Mia')] : []);
+            return Promise.resolve(envelope(results, { total, page, pages }));
+        };
+        const openSecondPage = async () => {
+            total = 26;
+            globalThis.humhubStubs.client.get = vi.fn(answer);
+            wrapper = mountTable();
+            await flushPromises();
+            await wrapper.findAll('.pagination button').at(-1).trigger('click');
+            await flushPromises();
+            expect(wrapper.find('tr[data-id="26"]').exists()).toBe(true);
+            total = 25;
+        };
+
+        it('shows the page before after its last row was removed', async () => {
+            await openSecondPage();
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ removed: true }));
+            await wrapper.findAll('tr[data-id="26"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+
+            expect(lastRequest().get('page')).toBe('1');
+            expect(wrapper.findAll('tbody tr[data-id]')).toHaveLength(25);
+            expect(wrapper.find('.data-table-message').exists()).toBe(false);
+            expect(wrapper.find('.data-table-count').text()).toBe('25 users');
+        });
+
+        it('loads the last page when a reload finds the page empty', async () => {
+            await openSecondPage();
+            // E.g. after a bulk action, or the row deleted by someone else
+            await wrapper.vm.fetch();
+            await flushPromises();
+
+            expect(globalThis.humhubStubs.client.get.mock.calls.map(([url]) => params(url).get('page'))).toEqual(['1', '2', '2', '1']);
+            expect(wrapper.findAll('tbody tr[data-id]')).toHaveLength(25);
+            expect(wrapper.find('.data-table-message').exists()).toBe(false);
+        });
+    });
+
     it('tells the page after a request action changed a row, not after a failed or cancelled one', async () => {
         const answer = { removed: true, message: 'Deleted' };
         globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve(answer));
