@@ -233,7 +233,7 @@ class MentioningController extends Controller
             'type' => 's',
             'image' => SpaceImage::widget(['space' => $space, 'width' => 20]),
             // A Space is only linked in the text: unlike a user, nobody is notified
-            'description' => Yii::t('UserModule.base', 'Space · a link only, nobody is notified'),
+            'description' => Yii::t('UserModule.base', 'Space · no notification'),
         ]);
     }
 

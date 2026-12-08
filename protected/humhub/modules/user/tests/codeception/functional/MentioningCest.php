@@ -59,7 +59,7 @@ class MentioningCest
         $spaces = array_filter(json_decode($I->grabPageSource(), true), static fn(array $item) => $item['type'] === 's');
         Assert::assertNotEmpty($spaces);
         foreach ($spaces as $space) {
-            Assert::assertSame('Space · a link only, nobody is notified', $space['description']);
+            Assert::assertSame('Space · no notification', $space['description']);
         }
     }
 }

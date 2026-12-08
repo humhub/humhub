@@ -101,8 +101,8 @@ inserted), `image` (HTML before the name in the list, e.g. a profile picture), `
 the mention) and, since 1.20, an optional `description`: a second line under the name, shown in the
 list only (as text, cut to one line, read after the name by screen readers). A user carries the
 line under the name the platform shows everywhere (`User::getDisplayNameSub()`, the profile's title
-unless configured otherwise); a Space says that it is only linked ("Space · a link only, nobody is
-notified": unlike a user, a mentioned Space notifies nobody); an item a module adds may say e.g. the
+unless configured otherwise); a Space says that it notifies nobody ("Space · no notification": unlike
+a user, a mentioned Space is only linked); an item a module adds may say e.g. the
 kind and size of a group. With a line in the list, each image stands in a box of the image size
 (`.mention-image`, 2.5rem from `--hh-content-container-image-width`/`-height`) and fills it, beside
 name and line, so the names line up whatever the image; name and line are together as high as the
