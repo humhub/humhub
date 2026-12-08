@@ -20,10 +20,14 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   when it is disabled in the same process (also for a test suite's `humhub_modules`). A test that reset
   `ThemeHelper::$_themes` by reflection calls it instead.
 
-- **One badge, pale tones** (see [Badges & Status](../ui/badges.md)). `humhub\widgets\bootstrap\Badge::accent()`,
-  `success()`, `info()`, `warning()` and `danger()` render the pale tone `.badge-<tone>` instead of Bootstrap's solid
-  `.text-bg-<color>`; `light()`, `secondary()`, `primary()`, `dark()` and `none()` render the neutral `.badge`.
-  `Button::asBadge()` likewise. Core's own badges built in JavaScript follow (stream, post form, topics), only the
+- **One badge, pale tones, named by meaning** (see [Badges & Status](../ui/badges.md)). `humhub\widgets\bootstrap\Badge`
+  has `neutral()`, `success()`, `info()`, `warning()` and `danger()`: a tone renders the pale `.badge-<tone>` instead
+  of Bootstrap's solid `.text-bg-<color>`, `neutral()` the plain `.badge`. `none()` stays, a badge whose look the
+  caller sets. Bootstrap's colours are deprecated for badges and render like `neutral()`: `primary()`, `secondary()`,
+  `accent()`, `light()` and `dark()` (`DeprecatedBadgeColorsTrait`); use `neutral()` or the tone the badge means.
+  `Badge::instance($label, $color)` and `Button::asBadge()` take the tone as a string, `neutral` and any other colour
+  give the plain `.badge`. In a data table, a cell's `tone` is `success`, `info`, `warning`, `danger` or `neutral`.
+  Core's own badges built in JavaScript follow (stream, post form, topics), only the
   unread counts in the top bar stay solid (`.notifications .btn-group > .badge`, `_topbar.scss`; a theme that replaces
   the top bar styles with `$prev-topbar` gives its counts that fill and text itself). A test, a tour or a
   style that finds a badge by `.text-bg-*` uses `.badge` or the tone instead. A module that writes badge markup itself

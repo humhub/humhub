@@ -3193,6 +3193,10 @@
       }
     },
     methods: {
+      // A tone is the pale `.badge-<tone>`; `neutral` (or none) the plain `.badge`
+      toneClass(badge) {
+        return badge.tone && badge.tone !== "neutral" ? `badge-${badge.tone}` : null;
+      },
       filterLabel(badge) {
         return vue$1.i18n.t("base", "Filter by {value}", { value: badge.text });
       }
@@ -3295,7 +3299,7 @@
               $props.column.filter && badge.value !== void 0 ? (vue.openBlock(), vue.createElementBlock("button", {
                 key: 0,
                 type: "button",
-                class: vue.normalizeClass(["badge", badge.tone ? `badge-${badge.tone}` : null]),
+                class: vue.normalizeClass(["badge", $options.toneClass(badge)]),
                 "data-bs-toggle": "tooltip",
                 "data-bs-title": $options.filterLabel(badge),
                 "aria-label": $options.filterLabel(badge),
@@ -3304,7 +3308,7 @@
                 "span",
                 {
                   key: 1,
-                  class: vue.normalizeClass(["badge", badge.tone ? `badge-${badge.tone}` : null])
+                  class: vue.normalizeClass(["badge", $options.toneClass(badge)])
                 },
                 vue.toDisplayString(badge.text),
                 3

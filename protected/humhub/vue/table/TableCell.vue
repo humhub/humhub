@@ -26,13 +26,13 @@
                 v-if="column.filter && badge.value !== undefined"
                 type="button"
                 class="badge"
-                :class="badge.tone ? `badge-${badge.tone}` : null"
+                :class="toneClass(badge)"
                 data-bs-toggle="tooltip"
                 :data-bs-title="filterLabel(badge)"
                 :aria-label="filterLabel(badge)"
                 @click.stop="$emit('filter', column.filter, badge.value)"
             >{{ badge.text }}</button>
-            <span v-else class="badge" :class="badge.tone ? `badge-${badge.tone}` : null">{{ badge.text }}</span>
+            <span v-else class="badge" :class="toneClass(badge)">{{ badge.text }}</span>
         </template>
     </span>
     <time v-else-if="column.type === 'date' && cell.value" :datetime="cell.value" :title="cell.title">{{ cell.text }}</time>
@@ -68,6 +68,10 @@ export default {
         },
     },
     methods: {
+        // A tone is the pale `.badge-<tone>`; `neutral` (or none) the plain `.badge`
+        toneClass(badge) {
+            return badge.tone && badge.tone !== 'neutral' ? `badge-${badge.tone}` : null;
+        },
         filterLabel(badge) {
             return i18n.t('base', 'Filter by {value}', { value: badge.text });
         },
