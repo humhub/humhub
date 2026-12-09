@@ -10,6 +10,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   the side of the icon-only square. A theme or module with an icon-only button of another size sets `--hh-btn-height`
   on it instead of a `height` of its own. The links in the top bar's `.notifications .btn-group` (the bell, the
   Messenger's envelope) are `inline-flex` and square.
+- **Native `array` return type on methods that always return an array**, mostly Yii overrides like `rules()`,
+  `attributeLabels()`, `getAccessRules()` and `behaviors()`. Only in `final` classes and classes no module extends; base
+  classes like `Module`, `ContentContainerModule`, `ContentActiveRecord`, the base controllers and widgets keep their
+  signatures. A module class that still extends one of the typed classes and overrides such a method adds `: array` to
+  its override, otherwise PHP stops with a fatal error.
 - **The browser floor is declared** ([Browser support](browser-support.md)): Chrome and Edge 111, Firefox 121, Safari
   16.4, the `browserslist` entry of the core's `package.json`. The core builds a module's Vue code for it. A module uses
   ECMAScript up to ES2023 and newer CSS only as an enhancement the page works without.
