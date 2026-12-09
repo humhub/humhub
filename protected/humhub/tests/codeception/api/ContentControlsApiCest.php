@@ -146,7 +146,7 @@ class ContentControlsApiCest
         // a newer core knows without breaking against an older one.
         $I->sendGet('content/1/controls?suppress=edit,delete,move,not-a-real-entry');
         $I->seeResponseCodeIs(200);
-        Assert::assertSame($suppressed, count($this->entries($I)));
+        Assert::assertCount($suppressed, $this->entries($I));
     }
 
     public function testViewContextSelectsTheProfile(ApiTester $I)

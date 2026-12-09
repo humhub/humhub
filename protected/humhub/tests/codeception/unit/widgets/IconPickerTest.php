@@ -41,7 +41,7 @@ class IconPickerTest extends HumHubDbTestCase
         $names = $this->jsConfig()['ui.picker']['iconNames'][TablerIconProvider::ID];
         $list = explode(',', $names);
         $this->assertContains('star-filled', $list);
-        $this->assertSame(count($list), count(array_unique($list)), 'no duplicates on a second picker');
+        $this->assertCount(count($list), array_unique($list), 'no duplicates on a second picker');
     }
 
     public function testKeepsAnUnknownStoredValue()

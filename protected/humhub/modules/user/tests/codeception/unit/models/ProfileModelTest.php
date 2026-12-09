@@ -46,6 +46,6 @@ class ProfileModelTest extends HumHubDbTestCase
         $profile->save();
         $this->assertIsArray($profile->getProfileFieldCategories());
 
-        $this->assertEquals(count($categories), count($profile->getProfileFieldCategories()));
+        $this->assertCount(count($categories), $profile->getProfileFieldCategories());
     }
 }

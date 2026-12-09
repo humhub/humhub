@@ -31,12 +31,12 @@ class SpaceFollowTest extends HumHubDbTestCase
 
         // Get all spaces this user follows and check if the new space is included
         $spaces = Follow::getFollowedSpacesQuery(Yii::$app->user->getIdentity())->all();
-        $this->assertEquals(1, count($spaces));
+        $this->assertCount(1, $spaces);
         $this->assertEquals($spaces[0]->id, $space->id);
 
         // Get all followers of Space 2 and check if the user is included
         $followers = Follow::getFollowersQuery($space)->all();
-        $this->assertEquals(1, count($followers));
+        $this->assertCount(1, $followers);
 
         if ($followers[0]->id == $userId) {
             $this->assertTrue(true);

@@ -76,10 +76,10 @@ class ContentContainerTagTest extends HumHubDbTestCase
     {
         $space = Space::findOne(1);
         ContentContainerTagRelation::updateByContainer($space, ['Tag for deletion']);
-        $this->assertEquals(1, count($space->getTags()));
+        $this->assertCount(1, $space->getTags());
 
         ContentContainerTagRelation::deleteByContainer($space);
-        $this->assertEquals(0, count($space->getTags()));
+        $this->assertCount(0, $space->getTags());
     }
 
     public function testTagDeletionByContainer()

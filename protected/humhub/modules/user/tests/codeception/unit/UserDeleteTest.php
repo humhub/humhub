@@ -25,7 +25,7 @@ class UserDeleteTest extends HumHubDbTestCase
 
         $form = new UserDeleteForm(['user' => $user, 'deleteContributions' => false, 'deleteSpaces' => false]);
         $spaces = $form->getOwningSpaces();
-        $this->assertEquals(1, count($spaces));
+        $this->assertCount(1, $spaces);
         $this->assertEquals(2, $spaces[0]->id);
 
         $this->assertNotNull(User::findOne(['id' => 2]));
