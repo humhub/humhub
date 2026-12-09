@@ -14,6 +14,7 @@ use humhub\modules\admin\components\ModuleTable;
 use humhub\modules\admin\jobs\DisableModuleJob;
 use humhub\modules\admin\jobs\RemoveModuleJob;
 use humhub\modules\admin\permissions\ManageModules;
+use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\queue\helpers\QueueHelper;
 use Yii;
 use yii\helpers\ArrayHelper;
@@ -80,7 +81,8 @@ class ModuleController extends DataTableController
     /**
      * Enables the module. Enabling an enabled module answers its state (idempotent); a module
      * whose deactivation or removal is still queued answers `422`, as the web action refuses
-     * it; a module that refuses to enable for any other reason answers `500`.
+     * it; a module that refuses to enable for any other reason answers `500`. The configuration
+     * page is only answered to those who may manage settings, as the module table's "Configure".
      */
     public function actionEnable($id)
     {
@@ -104,7 +106,7 @@ class ModuleController extends DataTableController
             }
         }
 
-        $configUrl = (string)$module->getConfigUrl();
+        $configUrl = Yii::$app->user->can(ManageSettings::class) ? (string)$module->getConfigUrl() : '';
 
         return [
             'id' => $module->id,
