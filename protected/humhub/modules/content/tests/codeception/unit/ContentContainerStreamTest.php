@@ -106,7 +106,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $ids = $this->getStreamActionIds($this->space, 2);
 
         // Check draft is first for Author
-        $this->assertTrue($ids[0] === $draft1Id);
+        $this->assertSame($draft1Id, $ids[0]);
 
         // Check draft is not visible for other users
         $this->becomeUser('Admin');
@@ -123,18 +123,18 @@ class ContentContainerStreamTest extends HumHubDbTestCase
 
         // Not in Stream
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertTrue($ids[0] === $visiblePostId);
-        $this->assertFalse($ids[1] === $hiddenPostId);
+        $this->assertSame($visiblePostId, $ids[0]);
+        $this->assertNotSame($hiddenPostId, $ids[1]);
 
         // Single Stream Entry Request
         $hiddenPostId2 = $this->createPost('Hidden Post 2', ['hidden' => 1]);
         $ids = $this->getStreamActionIds($this->space, 1);
-        $this->assertTrue($ids[0] === $hiddenPostId2);
+        $this->assertSame($hiddenPostId2, $ids[0]);
 
         // Show Hidden Only Filter
         $ids = $this->getStreamActionIds($this->space, 2, [DefaultStreamFilter::FILTER_HIDDEN]);
-        $this->assertTrue($ids[0] === $hiddenPostId2);
-        $this->assertTrue($ids[1] === $hiddenPostId);
+        $this->assertSame($hiddenPostId2, $ids[0]);
+        $this->assertSame($hiddenPostId, $ids[1]);
     }
 
     public function testHiddenContentWithTopicFilter()
