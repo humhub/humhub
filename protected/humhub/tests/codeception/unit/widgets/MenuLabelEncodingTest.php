@@ -8,6 +8,7 @@
 
 namespace humhub\tests\codeception\unit\widgets;
 
+use Codeception\Attribute\DataProvider;
 use humhub\components\Event;
 use humhub\modules\ui\menu\MenuLink;
 use humhub\modules\ui\menu\widgets\Menu;
@@ -37,9 +38,7 @@ class MenuLabelEncodingTest extends HumHubDbTestCase
         ];
     }
 
-    /**
-     * @dataProvider menuProvider
-     */
+    #[DataProvider('menuProvider')]
     public function testLabelIsEncoded(string $menuClass, array $config)
     {
         $html = $this->renderMenuWith($menuClass, $config, ['label' => self::LABEL]);
@@ -48,9 +47,7 @@ class MenuLabelEncodingTest extends HumHubDbTestCase
         $this->assertStringContainsString('&lt;img src=x id=xss&gt;', $html);
     }
 
-    /**
-     * @dataProvider menuProvider
-     */
+    #[DataProvider('menuProvider')]
     public function testLabelIsNotEncodedWhenDisabled(string $menuClass, array $config)
     {
         $html = $this->renderMenuWith($menuClass, $config, ['label' => '<b>Bold</b>', 'encodeLabel' => false]);

@@ -27,13 +27,13 @@ class GroupTest extends HumHubDbTestCase
     public function testReturnArrayOfRules()
     {
         $model = new Group();
-        static::assertTrue(is_array($model->rules()));
+        static::assertIsArray($model->rules());
     }
 
     public function testReturnArrayOfAttributeLabels()
     {
         $model = new Group();
-        static::assertTrue(is_array($model->attributeLabels()));
+        static::assertIsArray($model->attributeLabels());
     }
 
     public function testSaveGroup()
@@ -123,13 +123,13 @@ class GroupTest extends HumHubDbTestCase
     public function testReturnRegistrationGroups()
     {
         $groups = Group::getRegistrationGroups();
-        static::assertTrue(is_array($groups));
+        static::assertIsArray($groups);
         static::assertEquals($groups, Group::find()->where(['is_admin_group' => 0, 'show_at_registration' => 1])->orderBy('name ASC')->all());
 
         $groupUsers = Group::findOne(['name' => 'Users']);
         Yii::$app->getModule('user')->setDefaultGroup($groupUsers->id);
         $groups = Group::getRegistrationGroups();
-        static::assertTrue(is_array($groups));
+        static::assertIsArray($groups);
         static::assertEquals($groups, [$groupUsers]);
     }
 
@@ -139,7 +139,7 @@ class GroupTest extends HumHubDbTestCase
         $adminGroup->show_at_registration = 1;
         static::assertTrue($adminGroup->save());
         // Must be ignored on save by scenario rule
-        $this->assertEquals($adminGroup->show_at_registration, 0);
+        $this->assertEquals(0, $adminGroup->show_at_registration);
 
         // Force show at registration for admin group
         $adminGroup->updateAttributes(['show_at_registration' => 1]);
@@ -153,7 +153,7 @@ class GroupTest extends HumHubDbTestCase
     public function testReturnDirectoryGroups()
     {
         $groups = Group::getDirectoryGroups();
-        static::assertTrue(is_array($groups));
+        static::assertIsArray($groups);
         static::assertEquals($groups, Group::find()->orderBy(['sort_order' => SORT_ASC, 'name' => SORT_ASC])->all());
     }
 

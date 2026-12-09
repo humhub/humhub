@@ -8,6 +8,7 @@
 
 namespace tests\codeception\unit\modules\content\widgets;
 
+use Codeception\Attribute\DataProvider;
 use humhub\modules\content\widgets\richtext\extensions\emoji\RichTextEmojiExtension;
 use humhub\modules\content\widgets\richtext\ProsemirrorRichTextEditor;
 use humhub\modules\content\widgets\richtext\RichText;
@@ -19,9 +20,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class RichTextEmojiExtensionTest extends HumHubDbTestCase
 {
-    /**
-     * @dataProvider legacyShortcodes
-     */
+    #[DataProvider('legacyShortcodes')]
     public function testConvertsLegacyShortcodes(string $text, string $expected)
     {
         $this->assertSame($expected, RichTextEmojiExtension::convertEmojiToUtf8($text));

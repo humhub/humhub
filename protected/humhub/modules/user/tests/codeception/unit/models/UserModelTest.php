@@ -16,23 +16,23 @@ class UserModelTest extends HumHubDbTestCase
     {
         $model = new User();
         $model->scenario = 'registration_email';
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
     public function testReturnArrayOfAttributeLabels()
     {
         $model = new User();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
     public function testReturnArrayOfScenarios()
     {
         $model = new User();
-        $this->assertTrue(is_array($model->scenarios()));
-        $this->assertTrue(array_key_exists('login', $model->scenarios()));
-        $this->assertTrue(array_key_exists('editAdmin', $model->scenarios()));
-        $this->assertTrue(array_key_exists('registration_email', $model->scenarios()));
-        $this->assertTrue(array_key_exists('registration', $model->scenarios()));
+        $this->assertIsArray($model->scenarios());
+        $this->assertArrayHasKey('login', $model->scenarios());
+        $this->assertArrayHasKey('editAdmin', $model->scenarios());
+        $this->assertArrayHasKey('registration_email', $model->scenarios());
+        $this->assertArrayHasKey('registration', $model->scenarios());
     }
 
     public function testFindIdentityByAccessToken()

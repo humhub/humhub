@@ -15,13 +15,13 @@ class ProfileFieldCategoryModelTest extends HumHubDbTestCase
     public function testReturnArrayOfRules()
     {
         $model = new ProfileFieldCategory();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
     public function testReturnArrayOfAttributeLabels()
     {
         $model = new ProfileFieldCategory();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
     public function testReturnTranslationCategory()

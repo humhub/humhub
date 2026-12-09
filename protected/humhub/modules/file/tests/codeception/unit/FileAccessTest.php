@@ -98,7 +98,7 @@ class FileAccessTest extends HumHubDbTestCase
         self::logout();
 
         $file->refresh();
-        $this->assertTrue(empty($file->object_model));
+        $this->assertEmpty($file->object_model);
         $this->assertFalse($file->isAssigned());
     }
 

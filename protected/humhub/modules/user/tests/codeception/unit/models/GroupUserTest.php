@@ -18,22 +18,22 @@ class GroupUserTest extends HumHubDbTestCase
     public function testReturnArrayOfRules()
     {
         $model = new GroupUser();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
     public function testReturnScenarios()
     {
         $model = new GroupUser();
         $scenarios = $model->scenarios();
-        $this->assertTrue(is_array($scenarios));
-        $this->assertTrue(array_key_exists(GroupUser::SCENARIO_REGISTRATION, $scenarios));
+        $this->assertIsArray($scenarios);
+        $this->assertArrayHasKey(GroupUser::SCENARIO_REGISTRATION, $scenarios);
         $this->assertEquals(['group_id'], $scenarios[GroupUser::SCENARIO_REGISTRATION]);
     }
 
     public function testReturnArrayOfAttributeLabels()
     {
         $model = new GroupUser();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
     public function testReturnGroupRelationship()

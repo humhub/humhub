@@ -19,7 +19,7 @@ class TablerIconProviderTest extends HumHubDbTestCase
 
     public function testRendersTablerMarkup()
     {
-        $this->assertEquals('<i class="ti ti-pencil" aria-hidden="true"></i>', (string)Icon::get('pencil'));
+        $this->assertSame('<i class="ti ti-pencil" aria-hidden="true"></i>', (string)Icon::get('pencil'));
     }
 
     public function testRendersOptions()

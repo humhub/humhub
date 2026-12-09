@@ -25,7 +25,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $file->setStoredFileContent('V3');
 
         // Test History creation
-        $this->assertEquals(2, count($file->historyFiles));
+        $this->assertCount(2, $file->historyFiles);
         $this->assertSame('V3', $file->store->getContent());
     }
 
@@ -61,7 +61,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('Version 2', $file->store->getContent());
         $this->assertSame(9, (int)$file->size);
         $this->assertSame(sha1('Version 2'), $file->hash_sha1);
-        $this->assertEquals(1, count($file->historyFiles));
+        $this->assertCount(1, $file->historyFiles);
     }
 
     public function testDeletingAVersionKeepsTheFileAndTheOtherVersions()
@@ -89,7 +89,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $file->setStoredFileContent('V2');
         $file->setStoredFileContent('V3');
 
-        $this->assertEquals(0, count($file->historyFiles));
+        $this->assertCount(0, $file->historyFiles);
         $this->assertSame('V3', $file->store->getContent());
     }
 

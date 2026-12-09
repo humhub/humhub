@@ -16,13 +16,13 @@ class GroupAdminTest extends HumHubDbTestCase
     public function testReturnArrayOfRules()
     {
         $model = new GroupAdmin();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
     public function testReturnArrayOfAttributeLabels()
     {
         $model = new GroupAdmin();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
     public function testReturnGroupRelationship()

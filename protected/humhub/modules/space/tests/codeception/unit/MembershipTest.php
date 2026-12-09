@@ -61,12 +61,12 @@ class MembershipTest extends HumHubDbTestCase
         // check cached version
         $membership = Membership::findMembership(1, Yii::$app->user->id);
         $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => Yii::$app->user->id]);
         $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         $this->becomeUser('Admin');
 
@@ -113,12 +113,12 @@ class MembershipTest extends HumHubDbTestCase
         // check cached version
         $membership = Membership::findMembership(1, Yii::$app->user->id);
         $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => Yii::$app->user->id]);
         $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         $this->becomeUser('Admin');
 

@@ -146,7 +146,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         $file->refresh();
 
         static::assertEquals($file->object_id, $post->id);
-        static::assertEquals($file->object_model, Post::class);
+        static::assertEquals(Post::class, $file->object_model);
     }
 
     /**
@@ -232,12 +232,12 @@ class RichTextPostProcessTest extends HumHubDbTestCase
 
 
         static::assertEquals($file->object_id, $post->id);
-        static::assertEquals($file->object_model, Post::class);
+        static::assertEquals(Post::class, $file->object_model);
 
         $file2->refresh();
 
         static::assertEquals($file2->object_id, $post->id);
-        static::assertEquals($file2->object_model, Post::class);
+        static::assertEquals(Post::class, $file2->object_model);
     }
 
     public function testProcessInvalidFile()
