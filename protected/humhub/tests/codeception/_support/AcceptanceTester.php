@@ -369,6 +369,8 @@ class AcceptanceTester extends BaseTester
             }
         } else {
             $input = $selector . ' + .picker-host .picker-input';
+            // The picker is an island: it renders once its scripts are loaded, after the page
+            $this->waitForElementVisible($input, 10);
             $this->fillField($input, $search);
             // The answer to the text is in (no spinner), then its first item is active.
             $this->waitForElementNotVisible($selector . ' + .picker-host .select-menu-spinner', 10);
