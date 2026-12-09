@@ -9,6 +9,7 @@
 namespace humhub\modules\marketplace\widgets;
 
 use humhub\components\Widget;
+use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\marketplace\models\Module;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
@@ -40,8 +41,9 @@ class ModuleInstalledActionButtons extends Widget
         $html = '';
 
         if ($this->module->getIsEnabled()) {
-            if ($this->module->getConfigUrl() != '') {
-                $html .= Link::to(Yii::t('MarketplaceModule.base', 'Configure'), $this->module->getConfigUrl())
+            $configUrl = Yii::$app->user->can(ManageSettings::class) ? $this->module->getConfigUrl() : '';
+            if ($configUrl !== '') {
+                $html .= Link::to(Yii::t('MarketplaceModule.base', 'Configure'), $configUrl)
                     ->cssClass('btn btn-sm btn-accent');
             }
             $html .= Button::accent(Yii::t('MarketplaceModule.base', 'Enabled'))

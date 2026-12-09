@@ -10,6 +10,7 @@ namespace humhub\modules\marketplace\controllers;
 
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\permissions\ManageModules;
+use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\marketplace\models\forms\GeneralModuleSettingsForm;
 use humhub\modules\marketplace\Module;
 use humhub\modules\marketplace\services\ModuleService;
@@ -90,7 +91,7 @@ class BrowseController extends Controller
         }
 
         return $this->renderAjax('enabled', [
-            'moduleConfigUrl' => $moduleService->module->getConfigUrl(),
+            'moduleConfigUrl' => Yii::$app->user->can(ManageSettings::class) ? $moduleService->module->getConfigUrl() : '',
         ]);
     }
 
