@@ -41,8 +41,6 @@ class ContentStateService extends Component
 
     /**
      * Allow a state for the Content
-     *
-     * @param int $state
      */
     public function allowState(int $state)
     {
@@ -53,8 +51,6 @@ class ContentStateService extends Component
 
     /**
      * Exclude a state from the allowed list
-     *
-     * @param int $state
      */
     public function denyState(int $state)
     {

@@ -248,7 +248,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     }
 
     /**
-     * @param $token
      * @return ContentContainerActiveRecord|null
      */
     public static function findByGuid($token)
@@ -261,7 +260,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * return false. Null values are accepted in order to safely enable calls as `$user->is(Yii::$app->user->getIdentity())`
      * which would otherwise fail in case of guest users.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @return bool
      * @since 1.7
      */
@@ -413,7 +411,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns user group for the given $user or current logged in user if no $user instance was provided.
      *
-     * @param User|null $user
      * @return string
      */
     public function getUserGroup(?User $user = null)
@@ -451,7 +448,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Checks the current visibility setting of this ContentContainerActiveRecord
-     * @param $visibility
      * @return bool
      */
     public function isVisibleFor($visibility)
@@ -512,7 +508,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Check if current container is blocked for the User
      *
-     * @param User|null $user
      * @return bool
      */
     public function isBlockedForUser(?User $user = null): bool
@@ -548,7 +543,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Block this container for the given or current User
      *
-     * @param User|null $user
      * @return bool
      */
     public function blockForUser(?User $user = null): bool
@@ -586,7 +580,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Block the current container for the User
      *
-     * @param User|null $user
      * @return bool
      */
     public function unblockForUser(?User $user = null): bool

@@ -47,7 +47,6 @@ interface MetaSearchProviderInterface
     /**
      * Run search process to get results
      *
-     * @param int $maxResults
      * @return array 'totalCount' - Number of total searched records,
      *               'results'    - Array of searched records MetaSearchResultInterface[]
      */

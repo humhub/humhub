@@ -1042,8 +1042,6 @@ class ModuleManagerTest extends HumHubDbTestCase
     }
 
     /**
-     * @param string $basePath
-     *
      * @return array
      */
     public function getModuleConfig(string $basePath): array

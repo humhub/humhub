@@ -256,7 +256,6 @@ class MigrationService extends Component
     }
 
     /**
-     * @param MigrationEvent $result
      *
      * @return bool
      * @throws InvalidConfigException

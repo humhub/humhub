@@ -187,7 +187,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * Returns the migration path of a given migration.
      * A map containing the path=>migration will be created by getNewMigrations method.
      *
-     * @param string $migration
      *
      * @return string
      * @throws Exception

@@ -115,7 +115,6 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderUrl($block)
@@ -126,7 +125,6 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
 
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderAutoUrl($block)
@@ -137,7 +135,6 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
 
     /**
      * Returns a plain text representation of an inline html
-     * @param $block
      * @return string
      */
     protected function renderInlineHtml($block)
@@ -152,7 +149,6 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
 
     /**
      * Returns a plain text representation of a html block
-     * @param $block
      * @return string
      */
     protected function renderHtml($block)

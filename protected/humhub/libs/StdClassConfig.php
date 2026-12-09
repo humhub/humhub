@@ -73,7 +73,6 @@ class StdClassConfig extends StdClass
     private readonly WeakReference $__StdClassConfig_parent;
 
     /**
-     * @param StdClassConfigurable $parent
      * @param mixed ...$initialValues
      *
      * @noinspection MagicMethodsValidityInspection

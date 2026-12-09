@@ -352,7 +352,6 @@ class AcceptanceTester extends BaseTester
      * Selects $userName for a given userPicker. Note this implementation will
      * just take the first result found for the given username.
      *
-     * @param $selector
      * @param string $userName
      * @throws Exception
      */

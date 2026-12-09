@@ -134,7 +134,6 @@ class Invite extends ActiveRecord
      * Generates a random token which doesn't end with "-" or "_",
      * because such a trailing character is often cut off when a link is auto-detected in texts.
      *
-     * @param int $length
      * @return string
      * @since 1.19.3
      */

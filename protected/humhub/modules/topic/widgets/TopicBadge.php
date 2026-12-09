@@ -24,7 +24,6 @@ class TopicBadge extends Badge
     /**
      * Get a badge instance for the given topic
      *
-     * @param Topic $topic
      * @param Content|ContentContainerActiveRecord|null $content Recommended to provide Content for proper topic URL,
      *                (Type ContentContainerActiveRecord is deprecated since 1.18.0-beta.7)
      * @return static

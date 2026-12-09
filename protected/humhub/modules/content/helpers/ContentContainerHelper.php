@@ -48,7 +48,6 @@ class ContentContainerHelper
 
     /**
      * Can be used to manually set the current container context.
-     * @param ContentContainerActiveRecord|null $container
      * @since 1.7
      */
     public static function setCurrent(?ContentContainerActiveRecord $container = null)

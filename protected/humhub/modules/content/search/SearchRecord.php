@@ -50,8 +50,6 @@ class SearchRecord implements MetaSearchResultInterface
     /**
      * Cut string to a word before first word contained the searched keyword
      *
-     * @param string $string
-     * @param int $maxWordNumberBeforeKeyword
      * @return string
      */
     private function cutStringToKeyword(string $string, int $maxWordNumberBeforeKeyword = 1): string

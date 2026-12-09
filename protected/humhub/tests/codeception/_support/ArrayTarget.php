@@ -35,8 +35,6 @@ class ArrayTarget extends Target
 
     /**
      * @param int|string[]|null $levels
-     * @param array|null $categories
-     * @param array|null $except
      *
      * @return array
      */

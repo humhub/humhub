@@ -79,7 +79,6 @@ class Migration extends \yii\db\Migration
     /**
      * Helper function for self::up() and self::down()
      *
-     * @param array $action
      *
      * @return bool|null
      * @since 1.15.0
@@ -129,10 +128,6 @@ class Migration extends \yii\db\Migration
     }
 
     /**
-     * @param string $table
-     * @param $columns
-     * @param string|null $options
-     *
      * @return bool indicates if the table has been created
      * @see static::createTable()
      * @noinspection PhpMissingReturnTypeInspection
@@ -149,7 +144,6 @@ class Migration extends \yii\db\Migration
     }
 
     /**
-     * @param string $table
      *
      * @return bool indicates if the table has been dropped
      * @see static::dropTable()
@@ -170,8 +164,6 @@ class Migration extends \yii\db\Migration
     /**
      * Check if the column already exists in the table
      *
-     * @param string $column
-     * @param string $table
      *
      * @return bool
      * @since 1.9.1
@@ -266,8 +258,6 @@ class Migration extends \yii\db\Migration
     /**
      * Check if the index already exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
      * @return bool
      * @throws Exception
@@ -283,10 +273,7 @@ class Migration extends \yii\db\Migration
     /**
      * Create an index if it doesn't exist yet
      *
-     * @param string $index
-     * @param string $table
      * @param string|array $columns
-     * @param bool $unique
      *
      * @return bool indicates if the index has been created
      * @throws Exception
@@ -308,8 +295,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop an index if it exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
      * @return bool indicates if the index has been dropped
      * @since 1.9.1
@@ -331,8 +316,6 @@ class Migration extends \yii\db\Migration
     /**
      * Add a primary index if it doesn't exist yet
      *
-     * @param string $index
-     * @param string $table
      * @param string|array $columns
      *
      * @return bool indicates if key has been added
@@ -354,8 +337,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop a primary index if it exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
      * @return bool indicates if key has been added
      * @since 1.9.1
@@ -377,13 +358,8 @@ class Migration extends \yii\db\Migration
     /**
      * Add a foreign index if it doesn't exist yet
      *
-     * @param string $index
-     * @param string $table
      * @param string|array $columns
-     * @param string $refTable
      * @param string|array $refColumns
-     * @param string|null $delete
-     * @param string|null $update
      *
      * @return bool indicates if key has been added
      * @since 1.9.1
@@ -404,8 +380,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop a foreign key if it exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
      * @return bool indicates if key has been dropped
      * @since 1.9.1
@@ -496,7 +470,6 @@ class Migration extends \yii\db\Migration
      * Returns the field configuration for a timestamp field that does not get automatically updated by mysql in case it
      * being the first timestamp column in the table.
      *
-     * @param $precision
      *
      * @return ColumnSchemaBuilder
      * @since 1.15
@@ -520,8 +493,6 @@ class Migration extends \yii\db\Migration
      *
      * This method is also required for 0.20 namespace migration!
      *
-     * @param string $oldClass
-     * @param string $newClass
      *
      * @throws Exception
      */
@@ -878,8 +849,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Required, since parent is private ...
-     *
-     * @param Throwable $t
      */
     private function printException(Throwable $t): void
     {

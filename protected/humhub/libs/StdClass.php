@@ -131,8 +131,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     }
 
     /**
-     * @param $name
-     * @param $value
      *
      * @return $this
      */
@@ -589,8 +587,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     /**
      * This function is used internally to validate property names
      *
-     * @param $name
-     * @param string $method
      * @param string|array $parameter
      *
      * @return void
@@ -778,7 +774,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      *          - invalid (true) or
      *          - valid (false).
      *        To get a list of all invalid classes, use `array_flip(array_filter((array)$found))`
-     * @param bool $throw
      * @param int|null $recursion recursion will be performed for the level as indicated by this parameter.
      *        If `null` the default value of 1 will be applied
      *

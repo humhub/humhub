@@ -177,7 +177,6 @@ class ThemeHelper
     /**
      * Return a Theme instance by given path
      *
-     * @param $path
      * @param array $options additional options for Theme instance
      * @return Theme|null
      */
@@ -227,7 +226,6 @@ class ThemeHelper
 
 
     /**
-     * @param Theme $theme
      * @param bool $includeCustomScss whether the variables of the Custom SCSS overwrite the ones of the theme files
      * @return array
      * @throws SassException if the custom SCSS doesn't compile, only when $includeCustomScss is true
@@ -407,7 +405,6 @@ class ThemeHelper
     /**
      * Returns an array of all used themes
      *
-     * @param Theme $theme
      * @param bool $includeBaseTheme should the given theme also included in the theme tree
      * @return Theme[] the parent themes
      */
@@ -436,7 +433,6 @@ class ThemeHelper
     }
 
     /**
-     * @param Theme $theme
      * @return Theme|null
      */
     public static function getThemeParent(Theme $theme)
@@ -457,7 +453,6 @@ class ThemeHelper
 
 
     /**
-     * @param Theme|null $theme
      * @return bool
      * @since 1.4
      */
@@ -578,7 +573,6 @@ class ThemeHelper
     }
 
     /**
-     * @param Theme|null $theme
      * @return true|string true if successfully compiled, string if error occurred
      * @throws \yii\base\Exception
      */
@@ -652,7 +646,6 @@ class ThemeHelper
     }
 
     /**
-     * @param string $filePath
      * @return string|null null if no error, otherwise a string with the error message
      */
     private static function getFilePermissionError(string $filePath): ?string

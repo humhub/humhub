@@ -120,7 +120,6 @@ class Controller extends \yii\web\Controller
     /**
      * Renders a string as Ajax including assets without end page so it can be called several times.
      *
-     * @param string $content
      *
      * @return string Rendered content
      */

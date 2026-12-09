@@ -96,7 +96,6 @@ class PasswordRecoveryService
     /**
      * Check the request token is valid for the User
      *
-     * @param string|null $token
      * @return bool
      */
     public function checkToken(?string $token): bool
@@ -117,7 +116,6 @@ class PasswordRecoveryService
     /**
      * Reset a password with checking a provided token
      *
-     * @param Password $password
      * @return bool
      */
     public function reset(Password $password): bool

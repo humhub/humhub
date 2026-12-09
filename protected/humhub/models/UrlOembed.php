@@ -243,7 +243,6 @@ class UrlOembed extends ActiveRecord
      *
      * > Note: Results will be cached for this request if an record was found.
      *
-     * @param $url
      * @return UrlOembed|null
      * @throws RestrictedCallException
      */
@@ -310,7 +309,6 @@ class UrlOembed extends ActiveRecord
     /**
      * Builds the oembed preview html result in case the given $data array is valid.
      *
-     * @param $url
      * @param []|null $data
      * @param UrlOembed $urlOembed
      * @return string|null
@@ -334,7 +332,6 @@ class UrlOembed extends ActiveRecord
     /**
      * Replace the embedded content with confirmation before display it
      *
-     * @param string $url
      * @return string
      */
     protected static function confirmationContent(string $url): string
@@ -377,7 +374,6 @@ class UrlOembed extends ActiveRecord
     /**
      * Checks if a given URL Supports OEmbed
      *
-     * @param string $url
      * @return bool
      */
     public static function hasOEmbedSupport(string $url): bool
@@ -388,7 +384,6 @@ class UrlOembed extends ActiveRecord
     /**
      * Find provider by pattern with provided URL
      *
-     * @param string $url
      * @return array|null
      */
     public static function getProviderByUrl(string $url): ?array
@@ -406,7 +401,6 @@ class UrlOembed extends ActiveRecord
     /**
      * Get provider option by URL
      *
-     * @param string $url
      * @param string $option 'name', 'pattern', 'endpoint'
      * @return array|null
      */
@@ -537,7 +531,6 @@ class UrlOembed extends ActiveRecord
     /**
      * Add a new allowed domain for oembed URLs to the current User settings
      *
-     * @param string $domain
      * @return bool
      */
     public static function saveAllowedDomain(string $domain): bool
@@ -564,7 +557,6 @@ class UrlOembed extends ActiveRecord
      * Restrict the domains always allowed for oembed URLs of the current User to the given ones.
      * Only already allowed domains are kept, new domains cannot be added this way.
      *
-     * @param array $domains
      * @return bool
      * @since 1.19
      */

@@ -122,7 +122,6 @@ abstract class MenuEntry extends BaseObject
 
     /**
      * Compares this entry with the given entry
-     * @param MenuEntry $entry
      * @return bool
      */
     public function compare(MenuEntry $entry)

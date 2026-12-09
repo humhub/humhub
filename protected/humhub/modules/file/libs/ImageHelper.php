@@ -189,7 +189,6 @@ class ImageHelper
     }
 
     /**
-     * @param string $filePath
      * @return bool
      * @throws Exception
      */

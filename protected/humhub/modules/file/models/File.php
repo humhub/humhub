@@ -391,7 +391,6 @@ class File extends ActiveRecord implements ViewableInterface
     /**
      * Checks if this file is attached to the given record
      *
-     * @param ActiveRecord $record
      *
      * @return bool
      */
@@ -496,7 +495,6 @@ class File extends ActiveRecord implements ViewableInterface
     /**
      * Returns all attached Files of the given $record.
      *
-     * @param ActiveRecord $record
      * @return File[]
      */
     public static function findByRecord(ActiveRecord $record): array

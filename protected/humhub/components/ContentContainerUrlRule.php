@@ -45,7 +45,6 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
     /**
      * Get Content Container by URL
      *
-     * @param string $url
      * @return ContentContainerActiveRecord
      */
     abstract protected static function getContentContainerByUrl(string $url): ?ContentContainerActiveRecord;
@@ -53,7 +52,6 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
     /**
      * Get Content Container by guid
      *
-     * @param string $guid
      * @return ContentContainerActiveRecord
      */
     abstract protected static function getContentContainerByGuid(string $guid): ?ContentContainerActiveRecord;
@@ -61,7 +59,6 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
     /**
      * Get URL map data from Content Container
      *
-     * @param ContentContainerActiveRecord $contentContainer
      * @return string|null
      */
     abstract protected static function getUrlMapFromContentContainer(ContentContainerActiveRecord $contentContainer): ?string;
@@ -69,7 +66,6 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
     /**
      * Check if the object is of proper instance
      *
-     * @param ContentContainerActiveRecord $contentContainer
      * @return bool
      */
     abstract protected static function isContentContainerInstance(ContentContainerActiveRecord $contentContainer): bool;
@@ -236,8 +232,6 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
      * Try to parse by simple rule
      *
      * @param UrlRule $rule
-     * @param string $containerUrlPath
-     * @param array $urlParams
      * @return array|false
      */
     private function parseRequestByRule($rule, string $containerUrlPath, array $urlParams)
@@ -272,7 +266,6 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
     /**
      * Gets Content Container url name by given guid
      *
-     * @param string $guid
      * @return string|null the Content Container url part
      */
     public static function getUrlByContentContainerGuid(string $guid): ?string

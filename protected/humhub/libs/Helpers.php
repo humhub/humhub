@@ -178,7 +178,6 @@ class Helpers
      *
      * This is mainly required for grouped notifications.
      *
-     * @param $event
      *
      * @since 1.2.1
      */

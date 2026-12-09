@@ -113,8 +113,6 @@ class UserPickerField extends ContentContainerPickerField
     /**
      * Renders self-selector for a user picker
      *
-     * @param string $selector
-     * @param string|null $label
      * @return Link
      * @since 1.19
      */

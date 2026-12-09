@@ -816,7 +816,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * This is the case if:
      *
      * - The current user is the owner of this content
-     * @param ContentContainerActiveRecord|null $container
      * @return bool determines if the current user is generally permitted to move content on the given container (or the related container if no container was provided)
      * @throws IntegrityException
      * @throws Throwable
@@ -891,7 +890,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Sets container (e.g. space or user record) for this content.
      *
-     * @param ContentContainerActiveRecord $container
      * @throws Exception
      */
     public function setContainer(ContentContainerActiveRecord $container)
@@ -1051,7 +1049,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks the given $permission of the current user in the contents content container.
      * This is short for `$this->getContainer()->getPermissionManager()->can()`.
      *
-     * @param $permission
      * @param array $params
      * @param bool $allowCaching
      * @return bool

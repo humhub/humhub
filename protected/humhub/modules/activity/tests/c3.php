@@ -212,7 +212,6 @@ if (!defined('C3_CODECOVERAGE_MEDIATE_STORAGE')) {
     }
 
     /**
-     * @param $filename
      * @param bool $lock Lock the file for writing?
      * @return [null|PHP_CodeCoverage|\SebastianBergmann\CodeCoverage\CodeCoverage, resource]
      */

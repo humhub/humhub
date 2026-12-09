@@ -74,7 +74,6 @@ abstract class WallCreateContentForm extends Widget
     /**
      * Returns the custom form implementation.
      *
-     * @param ActiveForm $form
      * @return string
      */
     public function renderActiveForm(ActiveForm $form): string
@@ -110,8 +109,6 @@ abstract class WallCreateContentForm extends Widget
      *
      * [See guide section](guide:dev-module-stream.md#CreateContentForm)
      *
-     * @param ContentActiveRecord $record
-     * @param ContentContainerActiveRecord|null $contentContainer
      * @param array|null $fileList GUIDs of the files to attach, default are all submitted with `fileList`
      * @return array json
      * @since 1.20 the `$fileList` parameter

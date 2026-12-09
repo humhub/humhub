@@ -104,7 +104,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
     /**
      * Translates links to either default markdown links or oembeds.
      *
-     * @param $text
      * @return mixed
      */
     private static function translateLinks(string $text): string
@@ -118,7 +117,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
     /**
      * Translates old mentionings to new markdown based mentionings.
      *
-     * @param $text
      * @return mixed
      */
     private static function translateMentionings(string $text): string

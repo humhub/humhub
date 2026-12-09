@@ -48,8 +48,6 @@ class StreamEntryResponse extends Model
     public $archived;
 
     /**
-     * @param Content $content
-     * @param StreamEntryOptions|null $renderOptions
      * @param null $widgetOptions
      * @return Response
      * @throws Exception
@@ -61,8 +59,6 @@ class StreamEntryResponse extends Model
     }
 
     /**
-     * @param Content $content
-     * @param StreamEntryOptions|null $renderOptions
      * @param null $widgetOptions
      * @return array
      * @throws Exception

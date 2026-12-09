@@ -158,7 +158,6 @@ class ModuleManager extends Component
      * Registers a module to the manager
      * This is usually done by config.php in modules root folder.
      *
-     * @param array $configs
      *
      * @throws InvalidConfigException Module configuration does not have both an id and class attribute
      * @see ModuleAutoLoader::bootstrap

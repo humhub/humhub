@@ -93,7 +93,6 @@ class ContentContainerModule extends Module
      * Returns the name of the module used in content container context.
      * By default the main module name is returned.
      *
-     * @param ContentContainerActiveRecord $container
      * @return string the module name
      */
     public function getContentContainerName(ContentContainerActiveRecord $container)
@@ -105,7 +104,6 @@ class ContentContainerModule extends Module
      * Returns the url to the module image shown in content containers module section.
      * By default the main module image url is returned.
      *
-     * @param ContentContainerActiveRecord $container
      * @return string the url to the image
      */
     public function getContentContainerImage(ContentContainerActiveRecord $container)
@@ -116,7 +114,6 @@ class ContentContainerModule extends Module
     /**
      * Returns the url to configure this module in a content container
      *
-     * @param ContentContainerActiveRecord $container
      * @return string the config url
      */
     public function getContentContainerConfigUrl(ContentContainerActiveRecord $container)
@@ -127,8 +124,6 @@ class ContentContainerModule extends Module
     /**
      * Enables this module on the given content container
      * Override this method e.g. to set default settings.
-     *
-     * @param ContentContainerActiveRecord $container
      */
     public function enableContentContainer(ContentContainerActiveRecord $container)
     {

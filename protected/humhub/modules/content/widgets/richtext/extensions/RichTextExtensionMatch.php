@@ -35,7 +35,6 @@ abstract class RichTextExtensionMatch extends Model
 
     /**
      * Returns the value of a given match index or null
-     * @param $index
      * @return string|null
      */
     public function getByIndex(int $index): ?string

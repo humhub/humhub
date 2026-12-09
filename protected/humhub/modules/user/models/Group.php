@@ -405,7 +405,6 @@ class Group extends ActiveRecord
     }
 
     /**
-     * @param $user
      * @return bool
      */
     public function isManager($user): bool
@@ -415,7 +414,6 @@ class Group extends ActiveRecord
     }
 
     /**
-     * @param $user
      * @return bool
      */
     public function isMember($user)
@@ -550,7 +548,6 @@ class Group extends ActiveRecord
     /**
      * Returns groups which are available in user registration
      *
-     * @param User|null $user
      * @return Group[] the groups which can be selected in registration
      */
     public static function getRegistrationGroups(?User $user = null)

@@ -52,7 +52,6 @@ class Link extends Button
     /**
      * Creates a link for opening a modal window
      *
-     * @param string|null $text
      * @param string|array $url
      * @return ModalButton
      * @since 1.19
@@ -63,7 +62,6 @@ class Link extends Button
     }
 
     /**
-     * @param $url
      * @return $this
      */
     public function post($url): static

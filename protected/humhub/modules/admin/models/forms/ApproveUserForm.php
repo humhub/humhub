@@ -512,7 +512,6 @@ class ApproveUserForm extends Model
     }
 
     /**
-     * @param int $userId
      * @return int
      * @throws \Throwable
      */

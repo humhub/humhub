@@ -331,7 +331,6 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      * Directly calling, e.g., `textInput($inputOptions)` does not merge the options into `ActiveField::$inputOptions`.
      * Since the `readonly` option is needed later for `$preventRendering`, the option is intercepted here.
      *
-     * @param array $options
      * @return void
      */
     private function setReadOnlyFromOptions(array $options): void

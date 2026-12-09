@@ -31,7 +31,6 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
     /**
      * Filter query by visible records for the given or current user
      *
-     * @param User|null $user
      * @return ActiveQuery
      */
     abstract public function visible(?User $user = null): ActiveQuery;
@@ -57,7 +56,6 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
     /**
      * Performs a container text search
      *
-     * @param string|array|null $keywords
      * @param array|null $fields if empty the fields will be used from the method getSearchableFields()
      * @return self
      */
@@ -128,7 +126,6 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
      * This is used to search for different apostrophes and quotes characters as for now.
      * Example: word "o'Surname", will create array ["o'Surname", "o’Surname", "o`Surname"]
      *
-     * @param $keyword
      * @return array
      */
     private function prepareKeywordVariants($keyword): array

@@ -92,9 +92,6 @@ abstract class BaseTypeVirtual extends BaseType
     /**
      * Returns the readonly virtual value for the given User
      *
-     * @param User $user
-     * @param bool $raw
-     * @param bool $encode
      * @return string
      */
     abstract protected function getVirtualUserValue(User $user, bool $raw = true, bool $encode = true): string;

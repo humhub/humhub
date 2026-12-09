@@ -15,7 +15,6 @@ use content\AcceptanceTester;
 class TopicCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testDeletePost(AcceptanceTester $I)

@@ -162,7 +162,6 @@ class DownloadAction extends Action
      * Loads the file by given guid
      *
      * @param string $guid
-     * @param string|null $token
      *
      * @throws HttpException
      */
@@ -285,8 +284,6 @@ class DownloadAction extends Action
      *
      * Only enabled users are returned, since the tokens do not expire.
      *
-     * @param string $token
-     * @param File $file
      * @return User|null
      */
     public static function getUserByDownloadToken(string $token, File $file)
@@ -306,8 +303,6 @@ class DownloadAction extends Action
     /**
      * Returns a token to access this file by JWT token
      *
-     * @param File $file
-     * @param User $user
      * @return string
      */
     public static function generateDownloadToken(File $file, User $user)

@@ -82,8 +82,6 @@ class ApiRules
     }
 
     /**
-     * @param array $rules
-     * @param string $prefix
      * @return array
      */
     protected static function prefix(array $rules, string $prefix): array

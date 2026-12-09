@@ -383,9 +383,6 @@ class BaseType extends Model
     /**
      * Returns the value of a given user of this field
      *
-     * @param User $user
-     * @param bool $raw
-     * @param bool $encode
      * @return string|null
      */
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
@@ -436,8 +433,6 @@ class BaseType extends Model
 
     /**
      * Load field type default settings to the profile
-     *
-     * @param Profile $profile
      */
     public function loadDefaults(Profile $profile)
     {
@@ -446,7 +441,6 @@ class BaseType extends Model
     /**
      * Validate options which must be as associative array with format Key=>Value
      *
-     * @param string $attribute
      * @return void
      */
     public function validateListOptions(string $attribute): void

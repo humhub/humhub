@@ -141,7 +141,6 @@ class WallCreateContentMenu extends Menu
     /**
      * Check if current User has a permission to create at least one entry on wall stream
      *
-     * @param ContentContainerActiveRecord|null $contentContainer
      * @param string $type 'any', 'form' - Entries which are created from Form, 'noform' - Entries which are created without form(like modal window or new page)
      * @return bool
      */

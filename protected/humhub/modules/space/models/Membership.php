@@ -305,7 +305,6 @@ class Membership extends ActiveRecord
     /**
      * Returns Space for user space membership
      *
-     * @param User $user
      * @param bool $memberOnly include only member status - no pending/invite states
      * @param bool|null $withNotifications include only memberships with sendNotification setting
      * @return ActiveQuery for space model
@@ -383,7 +382,6 @@ class Membership extends ActiveRecord
     /**
      * Returns a user query for space memberships
      *
-     * @param Space $space
      * @param bool $membersOnly Only return approved members
      * @param bool|null $withNotifications include only memberships with sendNotification setting
      * @return ActiveQueryUser
@@ -412,7 +410,6 @@ class Membership extends ActiveRecord
     /**
      * Selects the container id of spaces the given users is a member of.
      *
-     * @param User $user
      * @return Query
      * @since 1.8
      */

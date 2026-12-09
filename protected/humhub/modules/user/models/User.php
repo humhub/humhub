@@ -900,7 +900,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     /**
      * Check if this user has at least one authentication or the authentication with requested type
      *
-     * @param string|null $type
      * @return bool
      */
     public function hasAuth(?string $type = null): bool

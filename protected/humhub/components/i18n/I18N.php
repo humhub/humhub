@@ -129,8 +129,6 @@ class I18N extends BaseI18N
 
     /**
      * Sets the language locale of `Yii::$app->language` and `Yii::$app->formatter`.
-     *
-     * @param $locale
      */
     protected function setLocale($locale)
     {

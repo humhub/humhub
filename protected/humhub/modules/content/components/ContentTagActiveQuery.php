@@ -24,7 +24,6 @@ class ContentTagActiveQuery extends ActiveQuery
     /**
      * Only returns user readable records
      *
-     * @param User|null $user
      * @return self
      * @throws \Throwable
      */

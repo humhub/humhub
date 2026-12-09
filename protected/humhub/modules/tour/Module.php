@@ -51,7 +51,6 @@ class Module extends \humhub\components\Module
     /**
      * Check if the welcome tour window should be displayed automatically
      *
-     * @param User|null $user
      * @return bool
      */
     public function showWelcomeWindow(?User $user = null): bool

@@ -25,7 +25,6 @@ abstract class AbstractDriver extends Component
      * // Add private content, of User content containers where the user is friend or self
      * // Add all public content
      *
-     * @param SearchRequest $request
      * @return ResultSet
      */
     abstract public function search(SearchRequest $request): ResultSet;
@@ -33,7 +32,6 @@ abstract class AbstractDriver extends Component
     /**
      * Run search process and cache results
      *
-     * @param SearchRequest $request
      * @param int Number of pages that should be cached, 0 - don't cache
      * @return ResultSet
      */

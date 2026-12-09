@@ -14,7 +14,6 @@ use Exception;
 class ActivityStreamCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testSimpleStream(AcceptanceTester $I)

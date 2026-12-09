@@ -294,7 +294,6 @@ abstract class DirectoryFilters extends Widget
     /**
      * Get filter input ID
      *
-     * @param string $name
      * @return string
      */
     protected function getInputId(string $name): string

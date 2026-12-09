@@ -93,7 +93,6 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
     /**
      * Exclude blocked spaces for the given $user or for the current User
      *
-     * @param User|null $user
      * @return self
      */
     public function filterBlockedSpaces(?User $user = null): ActiveQuerySpace
@@ -121,7 +120,6 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
     /**
      * Filter to where the user is admin or owner of spaces
      *
-     * @param User|null $user
      * @return self
      */
     public function filterAdminOwner(?User $user = null): self

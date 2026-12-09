@@ -134,7 +134,6 @@ class Impersonation extends Component
      * be the current user, a System Administrator can only be impersonated by another System
      * Administrator, and the current user needs the `ManageUsers` permission.
      *
-     * @param UserModel $user
      * @return bool
      */
     public function canStart(UserModel $user): bool
@@ -158,7 +157,6 @@ class Impersonation extends Component
     /**
      * Starts impersonating the given user.
      *
-     * @param UserModel $user
      * @return bool whether the impersonation has been started
      */
     public function start(UserModel $user): bool

@@ -238,7 +238,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
      * Check when the column value can be normalized to correct format,
      * e.g. string formatted value '123' should be converted to integer value 123
      *
-     * @param ColumnSchema|null $column
      * @param mixed $value
      * @return bool
      */
@@ -281,8 +280,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
     /**
      * Remove attributes from all scenarios
      *
-     * @param array $scenarios
-     * @param string|array $attributes
      * @since 1.18
      */
     public function removeScenarioAttributes(array &$scenarios, string|array $attributes): void

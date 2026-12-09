@@ -110,7 +110,6 @@ class FileHelper extends \yii\helpers\FileHelper
     /**
      * Creates a file with options
      *
-     * @param File $file
      * @return string the rendered HTML link
      * @since 1.2
      */
@@ -187,7 +186,6 @@ class FileHelper extends \yii\helpers\FileHelper
     /**
      * Determines the content container of a File record
      *
-     * @param File $file
      * @return ContentContainerActiveRecord the content container or null
      * @since 1.2
      */

@@ -524,7 +524,6 @@ abstract class BasePicker extends JsInputWidget
      * themselves is preserved. Newly added items (picked via search) are unaffected, they are
      * simply appended after the initial selection by the picker widget on the client.
      *
-     * @param array $items
      * @return array
      */
     protected function sortLockedItemsFirst(array $items): array

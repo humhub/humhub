@@ -138,7 +138,6 @@ class Invite extends Model
     }
 
     /**
-     * @param bool $forceResetToken
      * @return string
      * @throws Exception
      */

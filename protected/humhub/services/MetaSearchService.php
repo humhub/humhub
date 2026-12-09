@@ -91,7 +91,6 @@ class MetaSearchService
      * Get a link target depending on URL,
      * external URLs should be opened in a new window
      *
-     * @param string|null $url
      * @return string|null
      */
     public function getLinkTarget(?string $url = null): ?string

@@ -28,9 +28,6 @@ class StreamQueryTest extends HumHubDbTestCase
     }
 
     /**
-     * @param $text
-     * @param $creation
-     * @param $update
      * @return Post
      * @throws Exception
      */

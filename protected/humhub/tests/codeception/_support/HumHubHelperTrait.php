@@ -362,7 +362,6 @@ trait HumHubHelperTrait
     }
 
     /**
-     * @param int $count
      *
      * @throws ModuleException
      * @since 1.3
@@ -468,8 +467,6 @@ trait HumHubHelperTrait
      * @param int|null $expected Number of records expected. Null for any number, but not none
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
      * @return void
      * @since 1.15
@@ -491,8 +488,6 @@ trait HumHubHelperTrait
     /**
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
      * @return void
      * @since 1.15
@@ -505,8 +500,6 @@ trait HumHubHelperTrait
     /**
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
      * @return void
      * @since 1.15
@@ -519,8 +512,6 @@ trait HumHubHelperTrait
     /**
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
      * @return void
      * @since 1.15
@@ -532,11 +523,8 @@ trait HumHubHelperTrait
 
     /**
      * @param int|string|null $expected Number of records expected. Null for any number, but not none
-     * @param string $column
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
      * @return void
      * @since 1.15

@@ -71,7 +71,6 @@ interface UserGateInterface
      * for a class never intercept such requests — e.g. most gates do not apply to
      * [[RequestClass::Api]] because they are enforced at credential issuance instead.
      *
-     * @param RequestClass $requestClass
      * @return bool
      */
     public function appliesTo(RequestClass $requestClass): bool;

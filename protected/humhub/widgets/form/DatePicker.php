@@ -188,7 +188,6 @@ class DatePicker extends BaseDatePicker
      * dropdown; there the bundled translations (standalone, capitalized forms) are kept unless the input
      * format requires ICU's (grammatical) form anyway. Numeric formats therefore stay untouched.
      *
-     * @param string $locale
      * @param string $juiDateFormat jQuery UI date format, e.g. `d M yy`
      * @return array{monthNames?: string[], monthNamesShort?: string[]}
      */
@@ -232,7 +231,6 @@ class DatePicker extends BaseDatePicker
      * literal always matches the corresponding character in a server-rendered value, even where ICU
      * itself is inconsistent about which one it picks in a given build (see the patch notes in run()).
      *
-     * @param string $value
      * @return string
      */
     private function normalizeIcuWhitespace(string $value): string

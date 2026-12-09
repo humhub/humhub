@@ -94,8 +94,6 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     }
 
     /**
-     * @param MessageInterface $message
-     *
      * @return void
      */
     public static function ensureHumHubDefaultFromValues(MessageInterface $message): MessageInterface

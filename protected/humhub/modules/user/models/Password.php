@@ -201,7 +201,6 @@ class Password extends ActiveRecord
     /**
      * Hashes a password
      *
-     * @param string $password
      * @return string Hashed password
      * @throws Exception
      */
@@ -220,7 +219,6 @@ class Password extends ActiveRecord
     /**
      * Sets a password and hash it
      *
-     * @param string $newPassword
      * @throws Exception
      */
     public function setPassword(string $newPassword)

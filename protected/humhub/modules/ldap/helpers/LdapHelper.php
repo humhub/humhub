@@ -91,7 +91,6 @@ class LdapHelper
      * Sanitizes a raw LDAP result array by removing numerical indices and 'count' keys, and unwrapping
      * single-value arrays.
      *
-     * @param array $rawEntry
      * @return array
      */
     public static function cleanLdapResponse(array $rawEntry): array

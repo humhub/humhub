@@ -423,7 +423,6 @@ class MarketplaceController extends Controller
     /**
      * Registers a license key for a paid module.
      *
-     * @param string $licenceKey
      * @throws ErrorException
      * @throws Exception
      * @throws InvalidConfigException

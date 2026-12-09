@@ -162,7 +162,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      * Options only affecting the result within the `onAfterParse` will not alter the cached result and therefore can
      * be used without prefix.
      *
-     * @param ContentOwner $content
      * @param string|null $prefix a prefix used for use-cases with specific parser options to not interfere with other results
      * @return string
      */
@@ -204,7 +203,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
 
     /**
      * Can be used to add additional richtext extensions
-     * @param RichTextExtension $extension
      */
     public function addExtension(RichTextExtension $extension)
     {
@@ -262,7 +260,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      * }
      * ```
      *
-     * @param $text
      * @return mixed|string
      */
     protected function onBeforeParse($text)
@@ -305,7 +302,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      *    return $text;
      * }
      * ```
-     * @param $text
      * @return mixed|string
      */
     protected function onAfterParse($text): string
@@ -346,7 +342,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
 
     /**
      * Extends parent regex patter in order to support extension metadata as image size ![Scaled Image](http://localhost/static/img/logo.png =150x)
-     * @param $markdown
      * @return array|bool
      */
     protected function parseLinkOrImage($markdown)
@@ -399,7 +394,6 @@ REGEXP;
      * e.g. The plaintext conversion of a mention extension `[Some Name](metion:guid)` will be handled by the
      * `MentioningExtension` class.
      *
-     * @param $block
      * @return string
      */
     protected function renderLink($block)
@@ -469,8 +463,6 @@ REGEXP;
     }
 
     /**
-     * @param RichTextLinkExtension $ext
-     * @param LinkParserBlock $linkBlock
      * @return string
      */
     protected function renderLinkExtension(RichTextLinkExtension $ext, LinkParserBlock $linkBlock): string
@@ -487,7 +479,6 @@ REGEXP;
     }
 
     /**
-     * @param LinkParserBlock $linkBlock
      * @return string
      */
     protected function renderPlainLink(LinkParserBlock $linkBlock): string
@@ -522,7 +513,6 @@ REGEXP;
     }
 
     /**
-     * @param LinkParserBlock $linkBlock
      * @return string
      */
     protected function renderPlainImage(LinkParserBlock $linkBlock): string
@@ -549,7 +539,6 @@ REGEXP;
 
     /**
      * Helper function to translate br tags to new lines
-     * @param $block
      * @return string
      */
     protected function br2nl($text)

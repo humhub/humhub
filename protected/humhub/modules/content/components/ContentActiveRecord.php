@@ -470,9 +470,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
 
     /**
      * This method is called after state of the Content of this Active Record has been changed
-     *
-     * @param int|null $newState
-     * @param int|null $previousState
      */
     public function afterStateChange(?int $newState, ?int $previousState): void
     {
@@ -628,7 +625,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
      * This function should also validate all existing sub-content entries to prevent data inconsistency.
      *
      * > Note: Default checks for the underlying content are automatically handled within the [[Content::canMove()]]
-     * @param ContentContainerActiveRecord|null $container
      * @return bool|string
      * @throws InvalidConfigException
      */
@@ -659,7 +655,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     /**
      * This function is called after the content hast been moved and can be overwritten
      * in order to define model specific logic as moving sub-content or other related.
-     * @param ContentContainerActiveRecord|null $container
      */
     public function afterMove(?ContentContainerActiveRecord $container = null)
     {

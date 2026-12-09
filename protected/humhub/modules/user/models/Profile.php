@@ -458,9 +458,6 @@ class Profile extends ActiveRecord
     /**
      * Get field value for this profile
      *
-     * @param string $field
-     * @param bool $raw
-     * @param bool $encode
      * @return string|null
      */
     public function getFieldValue(string $field, bool $raw = false, bool $encode = true): ?string

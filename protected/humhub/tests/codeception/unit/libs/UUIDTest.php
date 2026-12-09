@@ -495,7 +495,6 @@ class UUIDTest extends HumHubDbTestCase
     }
 
     /**
-     * @param string $normalized
      * @param mixed $input
      *
      * @return void
@@ -559,8 +558,6 @@ class UUIDTest extends HumHubDbTestCase
     }
 
     /**
-     * @param Model $model
-     * @param $attribute
      *
      * @return void
      */

@@ -50,7 +50,6 @@ interface StorageManagerInterface
     /**
      * Adds or overwrites the file by given UploadedFile in store.
      *
-     * @param UploadedFile $file
      * @param string|null $variant the variant identifier
      * @see File::setStoredFile() Use this method to set a new file.
      */
@@ -100,8 +99,6 @@ interface StorageManagerInterface
 
     /**
      * Sets the file for this storage manager instance
-     *
-     * @param File $file
      */
     public function setFile(File $file): void;
 
