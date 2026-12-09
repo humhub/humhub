@@ -10,7 +10,7 @@ use humhub\components\Migration;
 
 class m150924_133344_update_notification_fix extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->update('notification', ['class' => 'humhub\modules\admin\notifications\NewVersionAvailable'], ['class' => 'HumHubUpdateNotification']);
     }

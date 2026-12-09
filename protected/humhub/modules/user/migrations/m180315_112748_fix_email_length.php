@@ -10,7 +10,7 @@ use humhub\components\Migration;
 
 class m180315_112748_fix_email_length extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAlterColumn('user', 'email', $this->char(150)->null());
         $this->safeAlterColumn('user_invite', 'email', $this->char(150)->notNull());

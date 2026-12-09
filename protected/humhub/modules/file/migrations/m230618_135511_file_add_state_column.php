@@ -26,7 +26,7 @@ class m230618_135511_file_add_state_column extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn(
             $this->table,

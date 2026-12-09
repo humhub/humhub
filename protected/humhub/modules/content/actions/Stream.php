@@ -331,7 +331,6 @@ abstract class Stream extends Action
     /**
      * Adds entries to the response.
      *
-     * @param StreamResponse $response
      * @throws Exception
      * @throws Throwable
      * @since 1.7
@@ -349,7 +348,6 @@ abstract class Stream extends Action
     /**
      * Adds an error message to the stream response in certain cases.
      *
-     * @param StreamResponse $response
      * @throws Exception
      * @throws Throwable
      * @since 1.7
@@ -368,8 +366,6 @@ abstract class Stream extends Action
     }
 
     /**
-     * @param Content $content
-     * @param StreamEntryOptions|null $options
      * @return array|null
      * @throws Throwable
      */

@@ -11,7 +11,7 @@ class m190920_142605_fix_language_codes extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $changedCodes = [
             'en' => 'en-US',

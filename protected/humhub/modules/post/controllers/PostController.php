@@ -33,7 +33,6 @@ use yii\web\NotFoundHttpException;
 class PostController extends ContentContainerController
 {
     /**
-     * @param $id
      * @return string
      * @throws HttpException
      * @throws Throwable

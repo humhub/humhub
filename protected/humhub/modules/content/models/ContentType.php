@@ -64,7 +64,6 @@ class ContentType extends Model
     }
 
     /**
-     * @param ContentContainerActiveRecord|null $container
      * @return static[] existing content types of the given container
      */
     public static function getContentTypes(?ContentContainerActiveRecord $container = null)
@@ -93,7 +92,6 @@ class ContentType extends Model
     }
 
     /**
-     * @param ContentContainerActiveRecord|null $container
      * @return array content type selection array in form of [contentTypeClass => contentName]
      */
     public static function getContentTypeSelection(?ContentContainerActiveRecord $container = null)

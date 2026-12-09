@@ -30,7 +30,7 @@ class RichTextOembedTest extends HumHubDbTestCase
     {
         $result = OembedExtension::scanLinkExtension('[https://www.youtube.com/watch?v=yt1](oembed:https://www.youtube.com/watch?v=yt1)');
         static::assertCount(1, $result);
-        static::assertEquals($result[0]->getExtensionId(), 'https://www.youtube.com/watch?v=yt1');
+        static::assertEquals('https://www.youtube.com/watch?v=yt1', $result[0]->getExtensionId());
     }
 
     public function testLoadOembed()
@@ -48,7 +48,7 @@ class RichTextOembedTest extends HumHubDbTestCase
         $result = OembedExtension::scanLinkExtension('[https://www.youtube.com/watch?v=yt1](oembed:https://www.youtube.com/watch?v=yt1)');
         $oembed = UrlOembed::getOEmbed($result[0]->getExtensionId());
         static::assertNotNull($oembed);
-        static::assertEquals($oembed, 'yt1');
+        static::assertEquals('yt1', $oembed);
     }
 
     /**

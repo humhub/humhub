@@ -261,7 +261,6 @@ class StreamQuery extends Model
     /**
      * Builder function to add a single or multiple filters to the current set of active filters.
      *
-     * @param $filters
      * @return static
      */
     public function addFilter($filters)
@@ -704,7 +703,6 @@ class StreamQuery extends Model
     /**
      * Can be used to add multiple filter handlers at once.
      *
-     * @param $handlers
      * @param bool $overwrite
      * @return string[]|StreamQueryFilter[]
      * @throws InvalidConfigException
@@ -751,7 +749,6 @@ class StreamQuery extends Model
      * Check the filter handler is excluded
      *
      * @param string|StreamQueryFilter $handler
-     * @return bool
      */
     public function isExcludedFilterHandler($handler): bool
     {
@@ -763,7 +760,6 @@ class StreamQuery extends Model
      * Can be used to search for a filter handler by class.
      *
      * @param string|StreamQueryFilter $class
-     * @return StreamQueryFilter|null
      * @throws InvalidConfigException
      * @since 1.6
      */

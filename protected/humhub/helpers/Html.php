@@ -173,7 +173,6 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @param $options
      * @return bool
      * @since 1.3
      */
@@ -183,7 +182,6 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @param $options
      * @return bool
      * @since 1.4
      */
@@ -203,9 +201,6 @@ class Html extends \yii\bootstrap5\Html
     /**
      * Adds a tooltip to the given options array.
      * Note, this will overwrite the title attribute.
-     *
-     * @param $options
-     * @param $tooltip
      */
     public static function addTooltip(&$options, $tooltip)
     {
@@ -217,7 +212,6 @@ class Html extends \yii\bootstrap5\Html
      * Starts a Bootstrap container tag.
      *
      * @param $fluid null|boolean if null fluid will be used if supported by active theme
-     * @param $options
      *
      * @return string
      */

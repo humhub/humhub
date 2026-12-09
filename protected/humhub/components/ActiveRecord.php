@@ -155,7 +155,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
      *
      * @link http://php.net/manual/en/function.serialize.php
      * @since 1.2
-     * @return array
      */
     public function __serialize(): array
     {
@@ -238,9 +237,7 @@ class ActiveRecord extends \yii\db\ActiveRecord
      * Check when the column value can be normalized to correct format,
      * e.g. string formatted value '123' should be converted to integer value 123
      *
-     * @param ColumnSchema|null $column
      * @param mixed $value
-     * @return bool
      */
     private function columnValueCanBeNormalized(?ColumnSchema $column, $value): bool
     {
@@ -270,8 +267,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
      *
      * This will force the usage of the `BaseType` class when creating, deleting or querying the content relation.
      * This is used in cases in which a subclass extends the a base record class without implementing a custom content type.
-     *
-     * @return string
      */
     public static function getObjectModel(): string
     {
@@ -281,8 +276,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
     /**
      * Remove attributes from all scenarios
      *
-     * @param array $scenarios
-     * @param string|array $attributes
      * @since 1.18
      */
     public function removeScenarioAttributes(array &$scenarios, string|array $attributes): void

@@ -59,7 +59,7 @@ class m141106_185632_log_init extends Migration
         return $this->dbTargets;
     }
 
-    public function up()
+    public function up(): void
     {
         foreach ($this->getDbTargets() as $target) {
             $this->db = $target->db;
@@ -78,7 +78,7 @@ class m141106_185632_log_init extends Migration
         }
     }
 
-    public function down()
+    public function down(): void
     {
         foreach ($this->getDbTargets() as $target) {
             $this->db = $target->db;

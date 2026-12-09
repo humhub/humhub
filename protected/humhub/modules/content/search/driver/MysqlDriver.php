@@ -35,8 +35,6 @@ class MysqlDriver extends AbstractDriver
      * Minimum word length for "And Terms",
      * Words with less length are handled as "Or Terms"
      * NOTE: Using of the config value mysql.ft_min_word_len doesn't work properly.
-     *
-     * @var int $minAndTermLength
      */
     public int $minAndTermLength = 3;
 

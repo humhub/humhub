@@ -110,7 +110,6 @@ class FileHelper extends \yii\helpers\FileHelper
     /**
      * Creates a file with options
      *
-     * @param File $file
      * @return string the rendered HTML link
      * @since 1.2
      */
@@ -187,7 +186,6 @@ class FileHelper extends \yii\helpers\FileHelper
     /**
      * Determines the content container of a File record
      *
-     * @param File $file
      * @return ContentContainerActiveRecord the content container or null
      * @since 1.2
      */
@@ -278,7 +276,6 @@ class FileHelper extends \yii\helpers\FileHelper
      *
      * @param array|string|null $fileGuids GUIDs as array or comma separated string, as submitted with `fileList`
      * @param int|null $userId ID of the user who created the files, default is the current user
-     * @return bool
      * @since 1.19.5
      */
     public static function existsStreamFile(array|string|null $fileGuids, ?int $userId = null): bool

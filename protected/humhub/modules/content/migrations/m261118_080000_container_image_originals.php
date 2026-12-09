@@ -28,7 +28,7 @@ class m261118_080000_container_image_originals extends Migration
     /**
      * {@inheritdoc}
      */
-    public function up()
+    public function up(): void
     {
         $fs = Yii::$app->fs->getDataMount();
         $count = 0;

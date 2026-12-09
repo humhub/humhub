@@ -17,7 +17,7 @@ class m240422_162959_new_is_untouched_settings extends Migration
      *
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $rows = (new Query())
             ->select([

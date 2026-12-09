@@ -138,7 +138,7 @@ class PasswordLoginUserSourceTest extends HumHubDbTestCase
 
         $user = $this->logIn('DisabledUser');
 
-        $this->assertNotNull($user);
+        $this->assertInstanceOf(User::class, $user);
         $this->assertSame(User::STATUS_DEACTIVATED, (int) $user->status);
     }
 

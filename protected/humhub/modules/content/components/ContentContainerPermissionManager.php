@@ -92,7 +92,6 @@ class ContentContainerPermissionManager extends PermissionManager
      * Returns the group default state
      *
      * @param string $groupId
-     * @param BasePermission $permission
      * @return string|int the state
      */
     public function getSingleGroupDefaultState($groupId, BasePermission $permission)
@@ -110,7 +109,6 @@ class ContentContainerPermissionManager extends PermissionManager
      * This method returns null in case the default state for this permission or group is not stored in DB yet.
      *
      * @param int $groupId
-     * @param BasePermission $permission
      * @return int|null
      * @since 1.8
      */

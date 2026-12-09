@@ -8,6 +8,7 @@
 
 namespace tests\codeception\unit;
 
+use Codeception\Attribute\DataProvider;
 use humhub\modules\user\helpers\UserAgentHelper;
 use tests\codeception\_support\HumHubDbTestCase;
 
@@ -28,9 +29,7 @@ class UserAgentHelperTest extends HumHubDbTestCase
         ];
     }
 
-    /**
-     * @dataProvider userAgentProvider
-     */
+    #[DataProvider('userAgentProvider')]
     public function testDescribe(string $userAgent, string $expected, bool $isMobile): void
     {
         $this->assertSame($expected, UserAgentHelper::describe($userAgent));

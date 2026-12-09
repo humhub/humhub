@@ -21,7 +21,7 @@ class m260918_101500_1_20_theme_settings_to_state extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         if (!Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
             // Nothing to convert on a fresh installation

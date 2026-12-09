@@ -1041,11 +1041,6 @@ class ModuleManagerTest extends HumHubDbTestCase
         Yii::$app->set('cache', $oldCache);
     }
 
-    /**
-     * @param string $basePath
-     *
-     * @return array
-     */
     public function getModuleConfig(string $basePath): array
     {
         $this->config = require "$basePath/config.php";
@@ -1053,7 +1048,10 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleNS = str_replace('\\', '/', $this->config['namespace'] ?? '');
         $this->moduleClass = $this->config['class'];
 
-        return [$basePath, $this->config];
+        return [
+            $basePath,
+            $this->config,
+        ];
     }
 
     /**
@@ -1241,7 +1239,6 @@ class ModuleManagerTest extends HumHubDbTestCase
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function assertModuleNotActive(): void
@@ -1253,9 +1250,6 @@ class ModuleManagerTest extends HumHubDbTestCase
         ]));
     }
 
-    /**
-     * @return void
-     */
     public function reset(): void
     {
         if ($this->moduleManager) {

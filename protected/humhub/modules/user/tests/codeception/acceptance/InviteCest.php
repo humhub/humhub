@@ -15,7 +15,6 @@ use user\AcceptanceTester;
 class InviteCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testDashboardInviteByMail(AcceptanceTester $I)

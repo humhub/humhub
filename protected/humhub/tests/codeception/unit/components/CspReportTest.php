@@ -2,6 +2,7 @@
 
 namespace humhub\tests\codeception\unit\components;
 
+use Codeception\Attribute\DataProvider;
 use humhub\components\CspReport;
 use tests\codeception\_support\HumHubDbTestCase;
 use yii\log\Logger;
@@ -98,9 +99,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertStringNotContainsString("\n", $reports[0]->getSummary());
     }
 
-    /**
-     * @dataProvider invalidBodies
-     */
+    #[DataProvider('invalidBodies')]
     public function testInvalidBodiesYieldNoReports(string $body)
     {
         $this->assertSame([], CspReport::parse($body));

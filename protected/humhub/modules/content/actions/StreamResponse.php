@@ -48,7 +48,6 @@ class StreamResponse
 
     /**
      * StreamResponse constructor.
-     * @param StreamQuery $streamQuery
      */
     public function __construct(private readonly StreamQuery $streamQuery)
     {

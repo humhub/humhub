@@ -92,7 +92,7 @@ class m261006_100100_settings extends Migration
     /**
      * @inheritdoc
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $global = (new Query())
             ->select(['value', 'name'])

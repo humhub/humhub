@@ -154,9 +154,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Validates
-     * @param $attribute
-     * @param $params
-     * @param $validator
      */
     public function validateUnique($attribute, $params, $validator)
     {
@@ -302,7 +299,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Sets a ContentTagAddition for this instance, note you'll have to call `$tag->save()` manually
-     * @param ContentTagAddition $addition
      */
     public function setAddition(ContentTagAddition $addition)
     {
@@ -355,7 +351,6 @@ class ContentTag extends ActiveRecord
     /**
      * Adds content tag related fitler conditions to a given query.
      *
-     * @param ActiveQuery $query
      * @return ActiveQuery
      * @since 1.3
      */
@@ -415,7 +410,6 @@ class ContentTag extends ActiveRecord
     /**
      * Finds ContentTag for the given $moduleId
      *
-     * @param $moduleId
      * @return ActiveQuery
      */
     public static function findByModule($moduleId)
@@ -438,7 +432,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Finds instances by given name and optionally by contentContainer.
-     * @param $name
      * @param ContentContainerActiveRecord|int|null $contentContainer
      * @return ContentTagActiveQuery
      */
@@ -468,7 +461,6 @@ class ContentTag extends ActiveRecord
     /**
      * Returns Content related tags.
      *
-     * @param Content $content
      * @param null $type
      * @return ActiveQuery
      */
@@ -488,7 +480,6 @@ class ContentTag extends ActiveRecord
     /**
      * Returns all tag relations of the given type for the given $content.
      *
-     * @param Content $content
      * @return ContentTagRelation[]
      */
     public static function getTagContentRelations(Content $content, $includeGlobal = true)
@@ -513,8 +504,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Deletes all tag relations of the given type for the given $content.
-     *
-     * @param Content $content
      */
     public static function deleteContentRelations(Content $content, $includeGlobal = true)
     {
@@ -587,7 +576,6 @@ class ContentTag extends ActiveRecord
     /**
      * Searches for all content tags of this type.
      *
-     * @param $condition
      * @return ActiveRecord[]
      * @since 1.3.2
      */

@@ -164,7 +164,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         // Check markdown image tag is converted to html tag with JWT token in params
         $sourceMessage = '![test.txt](file-guid:' . $postedFile->guid . ' "test.txt")';
         $convertedMessage = RichTextToEmailHtmlConverter::process($sourceMessage, ['receiver' => $receiverUser]);
-        $this->assertTrue($sourceMessage != $convertedMessage);
+        $this->assertNotEquals($convertedMessage, $sourceMessage);
 
         // Grab token from the processed email message
         $tokenIsGenerated = preg_match('/<img src=".+&amp;token=(.+?)"/i', $convertedMessage, $parsedTokenData);

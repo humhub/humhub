@@ -44,7 +44,6 @@ interface SoftDeletable
      * A cron job will remove these content permanently.
      * If installed, such content can also be restored using the `recycle-bin` module.
      *
-     * @return bool
      * @since 1.14
      */
     public function softDelete(): bool;
@@ -59,7 +58,6 @@ interface SoftDeletable
     /**
      * Deletes this content record immediately and permanently
      *
-     * @return bool
      * @since 1.14
      */
     public function hardDelete(): bool;

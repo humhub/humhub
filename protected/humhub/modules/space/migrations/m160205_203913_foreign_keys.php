@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m160205_203913_foreign_keys extends Migration
 {
-    public function up()
+    public function up(): void
     {
         // Cleanup orphaned records
         $this->db->createCommand('DELETE space_module FROM space_module LEFT JOIN space s ON s.id=space_module.space_id WHERE s.id IS NULL and space_module.space_id != 0')->execute();

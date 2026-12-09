@@ -103,7 +103,6 @@ class RichTextLinkExtension extends RichTextContentExtension
 
     /**
      * @param array $match
-     * @return string
      */
     public function getRegex(): string
     {

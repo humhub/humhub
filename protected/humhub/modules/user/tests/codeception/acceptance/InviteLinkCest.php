@@ -14,7 +14,6 @@ use user\AcceptanceTester;
 class InviteLinkCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testLinkInvite(AcceptanceTester $I)
@@ -58,7 +57,6 @@ class InviteLinkCest
 
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testDisable(AcceptanceTester $I)

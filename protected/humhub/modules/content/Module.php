@@ -150,7 +150,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * @param ContentContainerActiveRecord $container
      * @return int
      * @since 1.6
      */

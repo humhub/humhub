@@ -74,18 +74,12 @@ class ApiRules
      * `CoreJsConfig` gives.
      *
      * @param string $path endpoint path below {@see self::PREFIX_V2}, empty for the prefix itself
-     * @return string
      */
     public static function url(string $path = ''): string
     {
         return rtrim(Url::base(), '/') . '/' . static::PREFIX_V2 . ltrim($path, '/');
     }
 
-    /**
-     * @param array $rules
-     * @param string $prefix
-     * @return array
-     */
     protected static function prefix(array $rules, string $prefix): array
     {
         foreach ($rules as $i => $rule) {

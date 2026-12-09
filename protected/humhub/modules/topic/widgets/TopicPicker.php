@@ -84,7 +84,6 @@ class TopicPicker extends ContentTagPicker
      * Determines if a topicpicker should be rendered for the current user. This is only the case if there are topics
      * available for the given container or the user is allowed to create topics.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @return bool
      */
     public static function showTopicPicker(?ContentContainerActiveRecord $container = null)
@@ -116,7 +115,6 @@ class TopicPicker extends ContentTagPicker
 
     /**
      * @inheritdoc
-     * @param $tags
      * @return array
      */
     public static function jsonResult($tags)

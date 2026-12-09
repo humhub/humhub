@@ -383,8 +383,6 @@ class Module extends \humhub\components\Module
 
     /**
      * Check the blocking users is allowed
-     *
-     * @return bool
      */
     public function allowBlockUsers(): bool
     {

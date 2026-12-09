@@ -270,7 +270,6 @@ class OnlineModuleManager extends Component
     /**
      * Updates a given module
      *
-     * @param $moduleId
      * @return void
      * @throws Exception
      * @throws InvalidConfigException
@@ -574,7 +573,6 @@ class OnlineModuleManager extends Component
     /**
      * Get only purchased modules
      *
-     * @param bool $cached
      * @return ModelModule[]
      */
     public function getPurchasedModules(bool $cached = true): array
@@ -608,9 +606,6 @@ class OnlineModuleManager extends Component
 
     /**
      * Get online module by ID
-     *
-     * @param string $id
-     * @return ModelModule|null
      */
     public function getModule(string $id): ?ModelModule
     {

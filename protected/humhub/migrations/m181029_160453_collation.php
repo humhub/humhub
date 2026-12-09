@@ -10,7 +10,7 @@ class m181029_160453_collation extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         try {
             $dbName = $this->db->createCommand('SELECT DATABASE()')->queryScalar();

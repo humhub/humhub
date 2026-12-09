@@ -41,8 +41,6 @@ class Followable extends Behavior
      *
      * Must match what {@see PolymorphicRelation} stores on insert, i.e. `ActiveRecord::getObjectModel()`,
      * which subclasses may override (e.g. a form model extending a content record).
-     *
-     * @return string
      */
     private function getOwnerObjectModel(): string
     {
@@ -70,7 +68,6 @@ class Followable extends Behavior
      * Builds the runtime cache key used by {@see getFollowRecord()}.
      *
      * @param int $userId
-     * @return string
      */
     private function getFollowRecordCacheKey($userId): string
     {

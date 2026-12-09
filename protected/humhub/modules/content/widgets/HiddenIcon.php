@@ -28,7 +28,6 @@ class HiddenIcon extends Icon
     /**
      * Returns a visibility icon with tooltip for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return Icon|string
      * @throws Throwable
      */

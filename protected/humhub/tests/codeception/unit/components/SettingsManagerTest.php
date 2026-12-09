@@ -192,7 +192,7 @@ class SettingsManagerTest extends HumHubDbTestCase
 
         $this->assertEquals('expected value', $sm->get($setting));
         $this->assertRecordValue('expected value', 'value', $table, ['name' => $setting, 'module_id' => $module]);
-        $this->assertEquals(1, (int)Setting::find()->where(['name' => $setting, 'module_id' => $module])->count());
+        $this->assertSame(1, (int)Setting::find()->where(['name' => $setting, 'module_id' => $module])->count());
     }
 
     public function testSettingFixedValues()
@@ -214,23 +214,23 @@ class SettingsManagerTest extends HumHubDbTestCase
         $sm->set('test.first', 'firstValueDB');
         $sm->set('test.second', 'secondValueDB');
 
-        $this->assertEquals($sm->get('test.first'), 'firstValueDB');
-        $this->assertEquals($sm->get('test.second'), 'secondValueDB');
+        $this->assertEquals('firstValueDB', $sm->get('test.first'));
+        $this->assertEquals('secondValueDB', $sm->get('test.second'));
 
         // Set special value for second param in order to force the first param from fixed config
         $sm->set('test.second', 'secondValueFixed1');
-        $this->assertEquals($sm->get('test.first'), 'value1FromFixedConfig');
+        $this->assertEquals('value1FromFixedConfig', $sm->get('test.first'));
 
         $sm->set('test.second', 'secondValueFixed2');
-        $this->assertEquals($sm->get('test.first'), 'value2FromFixedConfig');
+        $this->assertEquals('value2FromFixedConfig', $sm->get('test.first'));
 
         // Test simple value
         Yii::$app->params['fixed-settings'][$module]['test.first'] = 'staticValueFromFixedConfig';
-        $this->assertEquals($sm->get('test.first'), 'staticValueFromFixedConfig');
+        $this->assertEquals('staticValueFromFixedConfig', $sm->get('test.first'));
 
         // Reset fixed value
         Yii::$app->params['fixed-settings'][$module]['test.first'] = null;
-        $this->assertEquals($sm->get('test.first'), 'firstValueDB');
+        $this->assertEquals('firstValueDB', $sm->get('test.first'));
     }
 
     public function testSerialized()

@@ -66,22 +66,22 @@ class ContentTagTest extends HumHubDbTestCase
         $this->assertTrue($this->createOtherModuleTestTag('testTagZ', $space2));
 
         $allSpace1Tags = ContentTag::findByContainer($this->space)->all();
-        $this->assertEquals(6, count($allSpace1Tags));
+        $this->assertCount(6, $allSpace1Tags);
 
         $allSpace2Tags = ContentTag::findByContainer($space2)->all();
-        $this->assertEquals(3, count($allSpace2Tags));
+        $this->assertCount(3, $allSpace2Tags);
 
         $typedSpace1Tags = TestTag::findByContainer($this->space)->all();
-        $this->assertEquals(2, count($typedSpace1Tags));
+        $this->assertCount(2, $typedSpace1Tags);
 
         $typedSpace2Tags = TestTag::findByContainer($space2)->all();
-        $this->assertEquals(1, count($typedSpace2Tags));
+        $this->assertCount(1, $typedSpace2Tags);
 
         $otherModuleTags = TestTagOtherModule::findByContainer($this->space)->all();
-        $this->assertEquals(2, count($otherModuleTags));
+        $this->assertCount(2, $otherModuleTags);
 
         $otherModuleTagsS2 = TestTagOtherModule::findByContainer($space2)->all();
-        $this->assertEquals(1, count($otherModuleTagsS2));
+        $this->assertCount(1, $otherModuleTagsS2);
 
     }
 
@@ -91,11 +91,11 @@ class ContentTagTest extends HumHubDbTestCase
         $tag2 = new TestTagSameModule($content->getContainer(), 'test2');
         $tag2->save();
         (new ContentTagService($content))->addTag($tag2);
-        $this->assertEquals(1, count($content->tagRelations));
+        $this->assertCount(1, $content->tagRelations);
 
         $tag2->delete();
         $content->refresh();
-        $this->assertEquals(0, count($content->tagRelations));
+        $this->assertCount(0, $content->tagRelations);
 
     }
 
@@ -153,14 +153,14 @@ class ContentTagTest extends HumHubDbTestCase
         $this->assertTrue($this->createOtherTestTag('testTagB'));
         $this->assertTrue($this->createOtherTestTag('testTagC', $space2));
 
-        $this->assertEquals(4, count(TestTag::findAll(null)));
-        $this->assertEquals(3, count(TestTagSameModule::findAll(null)));
+        $this->assertCount(4, TestTag::findAll(null));
+        $this->assertCount(3, TestTagSameModule::findAll(null));
 
         $count = TestTagSameModule::deleteAll();
         $this->assertEquals(3, $count);
 
-        $this->assertEquals(4, count(TestTag::findAll(null)));
-        $this->assertEquals(0, count(TestTagSameModule::findAll(null)));
+        $this->assertCount(4, TestTag::findAll(null));
+        $this->assertCount(0, TestTagSameModule::findAll(null));
     }
 
     public function testContentDeletion()
@@ -210,35 +210,35 @@ class ContentTagTest extends HumHubDbTestCase
 
         // Try adding the same tag twice (should only be added once)
         $this->assertTrue((new ContentTagService($content))->addTag($tag));
-        $this->assertEquals(1, count($content->tags));
+        $this->assertCount(1, $content->tags);
 
         $this->assertTrue((new ContentTagService($content))->addTag($tag));
-        $this->assertEquals(1, count($content->tags));
+        $this->assertCount(1, $content->tags);
 
         $tag2 = new TestTagSameModule($content->getContainer(), 'test2');
         $this->assertTrue($tag2->save());
 
         $this->assertTrue((new ContentTagService($content))->addTag($tag2));
-        $this->assertEquals(2, count($content->tags));
+        $this->assertCount(2, $content->tags);
 
         $tag3 = new TestTagOtherModule($content->getContainer(), 'test3');
         $tag3->save();
         (new ContentTagService($content))->addTag($tag3);
-        $this->assertEquals(3, count($content->tags));
+        $this->assertCount(3, $content->tags);
 
         $sameModuleTags = TestTagSameModule::findByContent($content)->all();
-        $this->assertEquals(1, count($sameModuleTags));
+        $this->assertCount(1, $sameModuleTags);
 
         $tags = TestTag::findByContent($content)->all();
-        $this->assertEquals(1, count($tags));
+        $this->assertCount(1, $tags);
 
         TestTagSameModule::deleteContentRelations($content);
         $sameModuleTags = TestTagSameModule::findByContent($content)->all();
-        $this->assertEquals(0, count($sameModuleTags));
-        $this->assertEquals(2, count($content->tags));
+        $this->assertCount(0, $sameModuleTags);
+        $this->assertCount(2, $content->tags);
 
         ContentTag::deleteContentRelations($content);
-        $this->assertEquals(0, count($content->tags));
+        $this->assertCount(0, $content->tags);
     }
 
     protected function createTestTag($name, $container = null)

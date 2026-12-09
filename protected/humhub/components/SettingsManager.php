@@ -32,9 +32,6 @@ class SettingsManager extends BaseSettingsManager
 
     /**
      * Returns content container
-     *
-     * @param ContentContainerActiveRecord $container
-     * @return ContentContainerSettingsManager
      */
     public function contentContainer(ContentContainerActiveRecord $container): ContentContainerSettingsManager
     {
@@ -73,9 +70,7 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Returns ContentContainerSettingsManager for the given $user or current logged-in user
      *
-     * @param User|null $user
      *
-     * @return ContentContainerSettingsManager|null
      * @throws Throwable
      */
     public function user(?User $user = null): ?ContentContainerSettingsManager
@@ -93,7 +88,6 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Returns ContentContainerSettingsManager for the given $space or current controller space
      *
-     * @param Space|null $space
      *
      * @return ContentContainerSettingsManager
      */
@@ -117,9 +111,6 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Indicates this setting is fixed in configuration file and cannot be
      * changed at runtime.
-     *
-     * @param string $name
-     * @return bool
      */
     public function isFixed(string $name): bool
     {
@@ -129,7 +120,6 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Get the fixed setting value from configuration file.
      *
-     * @param string $name
      * @return mixed
      */
     public function getFixed(string $name)

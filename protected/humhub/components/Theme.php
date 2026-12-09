@@ -86,9 +86,6 @@ class Theme extends BaseTheme
      */
     protected $parents;
 
-    /**
-     * @var bool
-     */
     private bool $pathMapInitialized = false;
 
 

@@ -21,7 +21,6 @@ use Yii;
 class ScssHelper
 {
     /**
-     * @param Theme $theme
      * @return string
      */
     public static function getVariableFile(Theme $theme)
@@ -32,9 +31,7 @@ class ScssHelper
 
     /**
      * Returns all SCSS variables of a given file
-     * @param string $scssFilePath
      * @param bool $removeFlag Removes !default, !global, !optional and !important
-     * @return array
      * @throws RuntimeException
      */
     public static function getVariables(string $scssFilePath, bool $removeFlag = true): array
@@ -51,9 +48,7 @@ class ScssHelper
 
     /**
      * Returns all SCSS variables of a given SCSS content
-     * @param string $scss
      * @param bool $removeFlag Removes !default, !global, !optional and !important
-     * @return array
      * @throws RuntimeException
      */
     public static function parseVariables(string $scss, bool $removeFlag = true): array
@@ -331,7 +326,6 @@ class ScssHelper
      * Similar to Bootstrap's color-contrast() Sass function.
      *
      * @param string|null $color Hex, RGBA/RGB, or Sass variable
-     * @param float|null $minContrast
      * @return string|null Hex color ('#FFFFFF' or '#000000')
      */
     public static function getColorContrast(?string $color, ?float $minContrast = null): ?string

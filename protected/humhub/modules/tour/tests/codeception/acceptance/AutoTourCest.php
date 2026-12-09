@@ -16,7 +16,6 @@ class AutoTourCest
 {
     /**
      * @skip
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testAutoTour(AcceptanceTester $I)

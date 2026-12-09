@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m160517_132535_group extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('notification', 'group_key', $this->string(75));
         $this->createIndex('index_groupuser', 'notification', ['user_id', 'class', 'group_key']);

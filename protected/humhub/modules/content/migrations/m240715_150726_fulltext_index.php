@@ -12,7 +12,7 @@ class m240715_150726_fulltext_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // Try to create the fulltext index again only if it was not created correctly in previous migration
         if ($this->indexExists('ftx', 'content_fulltext')) {

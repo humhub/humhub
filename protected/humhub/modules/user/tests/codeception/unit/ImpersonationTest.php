@@ -8,6 +8,7 @@
 
 namespace tests\codeception\unit;
 
+use Codeception\Attribute\DataProvider;
 use humhub\components\access\ControllerAccess;
 use humhub\modules\content\models\Content;
 use humhub\modules\post\models\Post;
@@ -168,9 +169,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertSame($adminId, $data['id']);
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
+    #[DataProvider('configurationProvider')]
     public function testCanAccessPrivateContent(bool $allowPrivateContentAccess, bool $log)
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);
@@ -191,9 +190,7 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
+    #[DataProvider('configurationProvider')]
     public function testImpersonationIsLogged(bool $allowPrivateContentAccess, bool $log)
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);
@@ -221,9 +218,7 @@ class ImpersonationTest extends HumHubDbTestCase
         static::logReset();
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
+    #[DataProvider('configurationProvider')]
     public function testPrivateContentIsHidden(bool $allowPrivateContentAccess, bool $log)
     {
         $space = Space::findOne(['id' => self::VISIBLE_SPACE_ID]);
@@ -251,9 +246,7 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
+    #[DataProvider('configurationProvider')]
     public function testOwnPrivateContentIsHidden(bool $allowPrivateContentAccess, bool $log)
     {
         $user1 = User::findOne(['username' => 'User1']);
@@ -270,9 +263,7 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
+    #[DataProvider('configurationProvider')]
     public function testPrivateSpaceIsNotAccessible(bool $allowPrivateContentAccess, bool $log)
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);
@@ -307,9 +298,7 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
+    #[DataProvider('configurationProvider')]
     public function testControllerAccessRule(bool $allowPrivateContentAccess, bool $log)
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);

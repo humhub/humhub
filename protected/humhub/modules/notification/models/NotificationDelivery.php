@@ -79,7 +79,6 @@ class NotificationDelivery extends ActiveRecord
 
     /**
      * @inheritdoc
-     * @return ActiveQueryNotificationDelivery
      */
     public static function find(): ActiveQueryNotificationDelivery
     {

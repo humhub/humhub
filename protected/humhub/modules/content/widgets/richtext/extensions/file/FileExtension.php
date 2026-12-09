@@ -137,7 +137,6 @@ class FileExtension extends RichTextLinkExtension
 
     /**
      * Parses the base64 data string and creates and attaches the file to the record
-     * @param $dataStr
      * @return bool|FileUpload
      */
     private function parseBase64Data($dataStr, ActiveRecord $record)
@@ -193,7 +192,6 @@ class FileExtension extends RichTextLinkExtension
     /**
      * Decodes and validates base64 string
      *
-     * @param $s
      * @return bool|string
      */
     private function decode_base64($s)
@@ -216,7 +214,6 @@ class FileExtension extends RichTextLinkExtension
     /**
      * Creates a temp file with the given data
      *
-     * @param $data
      * @return bool|string
      */
     private function createTmpFile($data)

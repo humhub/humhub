@@ -154,7 +154,6 @@ class Friendship extends ActiveRecord
     /**
      * Returns a query for friends of a user
      *
-     * @param User $user
      * @return ActiveQuery
      */
     public static function getFriendsQuery(User $user)
@@ -175,7 +174,6 @@ class Friendship extends ActiveRecord
     /**
      * Returns a query selecting container ids of users the given $user has a friendship relation.
      *
-     * @param User $user
      * @return Query
      * @since 1.8
      */
@@ -193,7 +191,6 @@ class Friendship extends ActiveRecord
     /**
      * Returns a query for sent and not approved friend requests of an user
      *
-     * @param User $user
      * @return ActiveQuery
      */
     public static function getSentRequestsQuery(User $user)

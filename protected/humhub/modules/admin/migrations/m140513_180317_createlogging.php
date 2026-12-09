@@ -10,7 +10,7 @@ use yii\db\Migration;
 
 class m140513_180317_createlogging extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('logging', [
             'id' => 'pk',

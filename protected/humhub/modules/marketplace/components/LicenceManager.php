@@ -168,7 +168,6 @@ class LicenceManager extends Component
     /**
      * Request HumHub API backend
      *
-     * @param $url
      * @param array $params
      * @return array
      */

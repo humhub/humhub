@@ -26,9 +26,7 @@ trait RedirectsToFileModal
      * A modal is no page, so on a direct request (e.g. a copied link) it is opened on top of the
      * page of the underlying content instead
      *
-     * @param File $file
      * @param array $modalRoute route of the modal, e.g. `['/file/view', 'guid' => $file->guid]`
-     * @return Response
      */
     protected function redirectToFileModal(File $file, array $modalRoute): Response
     {

@@ -100,8 +100,6 @@ class FileSettingsForm extends Model
 
     /**
      * Saves the form
-     *
-     * @return bool
      */
     public function save(): bool
     {

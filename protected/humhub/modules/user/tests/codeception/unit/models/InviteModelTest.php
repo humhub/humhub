@@ -19,22 +19,22 @@ class InviteModelTest extends HumHubDbTestCase
     public function testReturnArrayOfRules()
     {
         $model = new Invite();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
     public function testReturnScenarios()
     {
         $model = new Invite();
         $scenarios = $model->scenarios();
-        $this->assertTrue(is_array($scenarios));
-        $this->assertTrue(array_key_exists('invite', $scenarios));
+        $this->assertIsArray($scenarios);
+        $this->assertArrayHasKey('invite', $scenarios);
         $this->assertEquals(['email'], $scenarios['invite']);
     }
 
     public function testReturnArrayOfAttributeLabels()
     {
         $model = new Invite();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
     public function testSelfInvite()

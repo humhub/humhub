@@ -186,9 +186,6 @@ class EditGroupForm extends Group
      * This is the single source of truth for the default space authorization: GroupController
      * uses it to decide which of the already selected spaces are rendered as locked in the
      * picker, updateDefaultSpaces() enforces it on save.
-     *
-     * @param Space|null $space
-     * @return bool
      */
     public function canManageDefaultSpace(?Space $space): bool
     {
