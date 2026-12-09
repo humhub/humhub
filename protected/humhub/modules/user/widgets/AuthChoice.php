@@ -11,7 +11,6 @@ namespace humhub\modules\user\widgets;
 use humhub\helpers\DeviceDetectorHelper;
 use humhub\helpers\Html;
 use humhub\modules\user\authclient\BaseFormClient;
-use humhub\modules\user\authclient\Collection;
 use Yii;
 use yii\authclient\ClientInterface;
 
