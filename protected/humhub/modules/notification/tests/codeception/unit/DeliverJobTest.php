@@ -8,9 +8,12 @@
 
 namespace humhub\modules\notification\tests\codeception\unit;
 
+use humhub\modules\content\models\Content;
+use humhub\modules\content\notifications\ContentCreatedNotification;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\components\NotificationPriority;
 use humhub\modules\notification\jobs\DeliverJob;
+use humhub\modules\notification\jobs\DispatchJob;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\models\NotificationDelivery;
 use humhub\modules\notification\services\NotificationSettingsService;
@@ -20,6 +23,7 @@ use humhub\modules\notification\tests\codeception\unit\notifications\TestFlakyNo
 use humhub\modules\notification\tests\codeception\unit\notifications\TestGroupedNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestStandaloneNotification;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use humhub\modules\user\services\IsOnlineService;
 use humhub\tests\codeception\unit\components\MutexMock;
@@ -371,6 +375,37 @@ class DeliverJobTest extends HumHubDbTestCase
 
         $this->assertCount(1, $this->mails());
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
+    }
+
+    public function testPendingDeliveriesAreSkippedAfterRemovalFromPrivateSpace()
+    {
+        Yii::$app->set('queue', new DelayingTestQueue());
+        $provider = $this->provider();
+        $this->setUpDelivery(['delays' => [60]], $provider);
+        $this->becomeUser('Admin');
+
+        // Space 5 is invisible, and user 2 is a member.
+        $space = Space::findOne(['id' => 5]);
+        $post = new Post($space, Content::VISIBILITY_PRIVATE, ['message' => 'Private post']);
+        $this->assertTrue($post->save());
+        ContentCreatedNotification::send([2], $post, User::findOne(['id' => 1]));
+        $this->runPushed(DispatchJob::class);
+
+        foreach (['email', 'mobile'] as $channel) {
+            $deliveries = $this->deliveries($channel, 2);
+            $this->assertCount(1, $deliveries);
+            $this->assertSame(NotificationDelivery::STATE_PENDING, (int)$deliveries[0]->state);
+        }
+
+        $this->assertTrue($space->removeMember(2));
+        $this->now += 60;
+
+        foreach (['email', 'mobile'] as $channel) {
+            $this->runDeliverJob($channel, 2);
+            $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->deliveries($channel, 2)[0]->state);
+        }
+        $this->assertCount(0, $this->mails());
+        $this->assertCount(0, $provider->batches);
     }
 
     public function testDisabledRecipientIsSkipped()

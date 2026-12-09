@@ -656,12 +656,13 @@ a due time, and pushes a `DeliverJob` for the recipient and channel, delayed to 
   result (`sent`/`failed`). The messages of one run count once for the adaptive delay.
 - **Skipping.** Right before sending, a row is skipped when the notification was seen in the
   meantime, when the channel is no longer active or enabled for it (category switch), when the
-  recipient is no longer enabled, or when the notification no longer loads (e.g. its source is
-  gone). The minute the first mail waits is what makes the seen rule work for a user on the site:
-  what they read right away is not mailed, while a user whose tab is open but who is away still
-  gets the mail. A channel with `skipWhenOnline` (off by default, also for mail) skips the rows
-  that are due while the user was active on the site within the last minute
-  (`IsOnlineService::isRecentlyActive()`); rows not due yet stay pending. It is off because
+  recipient is no longer enabled, when the notification no longer loads (e.g. its source is gone),
+  or when the recipient may no longer view its content (`isViewableByRecipient()`, e.g. after
+  being removed from a private space). The minute the first mail waits is what makes the seen rule
+  work for a user on the site: what they read right away is not mailed, while a user whose tab is
+  open but who is away still gets the mail. A channel with `skipWhenOnline` (off by default, also
+  for mail) skips the rows that are due while the user was active on the site within the last
+  minute (`IsOnlineService::isRecentlyActive()`); rows not due yet stay pending. It is off because
   "active within the last minute" includes an open tab polling the server, so it would also drop
   mails to users who are not at their screen.
 - **Rate limit.** Once the channel sent the recipient `rateLimit` notifications (200 by default)
