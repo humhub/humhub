@@ -350,16 +350,31 @@ $topbar-brand-font-size: $font-size-base * 1.5 !default; // 21px: the network's 
             form.dropdown-header {
                 margin: 0;
                 padding: $spacer $spacer $spacer * .5;
+
+                // The field, with or without the directory link: what the reset button sits in
+                > div {
+                    position: relative;
+                }
             }
 
-            // Shown only while there is a keyword (`v-show` in `SpaceChooser.vue`)
+            // Shown only while there is a keyword (`v-show` in `SpaceChooser.vue`): in the middle of the field's height,
+            // a target of 24px (WCAG 2.5.8)
             .search-reset {
                 position: absolute;
-                color: var(--bs-secondary-color);
-                margin: $spacer * .25;
-                top: 0;
+                top: 50%;
                 right: 2.5rem; // Beside the directory link (`.input-group-text`, its padding and icon)
                 z-index: 10;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 1.5rem;
+                height: 1.5rem;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                background: none;
+                color: var(--bs-secondary-color);
+                transform: translateY(-50%);
                 cursor: pointer;
             }
         }

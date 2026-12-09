@@ -201,6 +201,31 @@ describe('SpaceChooser', () => {
         vi.useRealTimers();
     });
 
+    it('clears the search with its reset button and keeps the menu open for the next one', async () => {
+        wrapper = mountInDropdown();
+        await openMenu();
+
+        const reset = wrapper.find('#space-search-reset');
+        expect(reset.element.tagName).toBe('BUTTON');
+        expect(reset.attributes('type')).toBe('button');
+        expect(reset.attributes('aria-label')).toBe('Clear search');
+        expect(reset.isVisible()).toBe(false);
+
+        await wrapper.find('#space-menu-search').setValue('product');
+        expect(reset.isVisible()).toBe(true);
+
+        // Bootstrap closes the menu on a click that reaches the document
+        const reachedDocument = vi.fn();
+        document.addEventListener('click', reachedDocument);
+        await reset.trigger('click');
+        document.removeEventListener('click', reachedDocument);
+
+        expect(wrapper.find('#space-menu-search').element.value).toBe('');
+        expect(reset.isVisible()).toBe(false);
+        expect(document.activeElement).toBe(wrapper.find('#space-menu-search').element);
+        expect(reachedDocument).not.toHaveBeenCalled();
+    });
+
     it('counts content arriving live in a space the caller is a member of', async () => {
         wrapper = mountInDropdown();
         await openMenu();
