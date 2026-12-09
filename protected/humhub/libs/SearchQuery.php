@@ -104,7 +104,6 @@ class SearchQuery
     /**
      * Prepare a term before using
      *
-     * @param string $term
      * @return string|null NULL - if the term must not be used at all
      */
     protected function prepareTerm(string $term): ?string

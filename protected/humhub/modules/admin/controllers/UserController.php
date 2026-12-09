@@ -83,8 +83,6 @@ class UserController extends Controller
 
     /**
      * Get a redirect URL depending on the requested action and current user permissions
-     *
-     * @return string|null
      */
     private function getPermissionRedirectUrl(string $actionId = 'index'): ?string
     {

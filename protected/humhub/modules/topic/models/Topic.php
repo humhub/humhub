@@ -61,8 +61,6 @@ class Topic extends ContentTag
     }
 
     /**
-     * @param ContentContainerActiveRecord|null $contentContainer
-     * @param array $options
      * @return string link to topic filter stream page
      */
     public function getUrl(?ContentContainerActiveRecord $contentContainer = null, array $options = [])

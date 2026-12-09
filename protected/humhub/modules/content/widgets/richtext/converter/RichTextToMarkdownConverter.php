@@ -118,7 +118,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
 
     /**
      * Returns a plain markdown representation of an email
-     * @param $block
      * @return string
      */
     protected function renderEmail($block)
@@ -127,7 +126,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderUrl($block)
@@ -137,7 +135,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderAutoUrl($block)
@@ -152,7 +149,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
 
     /**
      * Returns a plain text representation of a text paragraph
-     * @param $block
      * @return string
      */
     protected function renderParagraph($block)
@@ -162,7 +158,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
 
     /**
      * Returns a plain text representation of a list block
-     * @param $block
      * @return string
      */
     protected function renderList($block)
@@ -188,7 +183,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderCode($block)
@@ -198,7 +192,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderQuote($block)
@@ -207,7 +200,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderHeadline($block)
@@ -216,7 +208,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderHtml($block)
@@ -226,7 +217,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderHr($line)
@@ -241,7 +231,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
 
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderStrike($block)
@@ -250,7 +239,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderStrong($block)
@@ -259,7 +247,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderEmph($block)
@@ -268,7 +255,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderInlineCode($block)
@@ -277,7 +263,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderInlineHtml($block)
@@ -287,7 +272,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderText($block)
@@ -300,9 +284,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
 
     /**
      * Deactivates table parsing in caste [[identifyTable]] flag is false (default).
-     * @param $line
-     * @param $lines
-     * @param $current
      * @return bool
      */
     protected function identifyTable($line, $lines, $current)
@@ -314,7 +295,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
 
     /**
      * Deactivates quote parsing in caste [[identifyQuote]] flag is false (default).
-     * @param $line
      * @return false
      */
     protected function identifyQuote($line)

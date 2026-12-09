@@ -76,7 +76,6 @@ class Mentioning extends ActiveRecord
      * the other notifications of the same event; their ids are returned in `$userIds`.
      *
      * @template T
-     * @param ContentActiveRecord|ContentAddonActiveRecord $record
      * @param callable(): T $callback
      * @param int[] $userIds the ids of the users mentioned for the record by the callback
      * @return T the result of the callback
@@ -168,7 +167,6 @@ class Mentioning extends ActiveRecord
     }
 
     /**
-     * @param $source
      * @return User|null
      */
     private function getOriginatorBySource($source)

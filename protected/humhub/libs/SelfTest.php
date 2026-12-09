@@ -619,7 +619,6 @@ class SelfTest
      * whether the installation root beside the document root is reachable over the web.
      *
      * @param array $checks results collected so far
-     * @return array
      * @since 1.20
      */
     private static function getDocumentRootResults(array $checks): array
@@ -698,7 +697,6 @@ class SelfTest
      * files it shipped empty, are not reported - they say nothing about whether anything was moved.
      *
      * @param array $checks results collected so far
-     * @return array
      * @since 1.20
      */
     private static function getConfigDirectoryResults(array $checks): array
@@ -974,8 +972,6 @@ class SelfTest
      *  - hint
      *
      * @param array Results initialized before
-     *
-     * @return array
      */
     public static function getMarketplaceResults($checks = []): array
     {
@@ -1097,7 +1093,6 @@ class SelfTest
     /**
      * Returns an array with legacy HumHub configuration options.
      *
-     * @return array
      * @since 1.16
      */
     public static function getLegacyConfigSettings(): array

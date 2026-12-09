@@ -47,8 +47,6 @@ class AuthHelper
      * Find or generates a username based on given attributes provided
      * by an AuthClient.
      *
-     * @param $attributes
-     * @return string
      * @throws Exception
      */
     public static function generateUsernameByAttributes($attributes): string

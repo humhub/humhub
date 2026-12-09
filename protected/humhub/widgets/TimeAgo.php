@@ -112,7 +112,6 @@ class TimeAgo extends Widget
     }
 
     /**
-     * @param $elapsed
      * @return bool
      */
     private function isTimeAgoElapsed($elapsed)
@@ -123,7 +122,6 @@ class TimeAgo extends Widget
     /**
      * Show full date
      *
-     * @param $elapsed
      * @return string output of full date and time
      * @throws InvalidConfigException
      */
@@ -141,7 +139,6 @@ class TimeAgo extends Widget
     }
 
     /**
-     * @param $elapsed
      * @return bool
      */
     private function isHideTimeAfter($elapsed)

@@ -45,7 +45,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      *
      * @param string $text Contains the complete message
      * @param string $show show smilies or remove it (for activities and notifications)
-     * @return string
      */
     public static function translateEmojis(string $text): string
     {
@@ -103,9 +102,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates links to either default markdown links or oembeds.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateLinks(string $text): string
     {
@@ -117,9 +113,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates old mentionings to new markdown based mentionings.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateMentionings(string $text): string
     {

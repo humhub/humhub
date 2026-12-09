@@ -677,8 +677,6 @@ class MailSummaryTest extends HumHubDbTestCase
     }
 
     /**
-     * @param $user
-     * @param $interval
      * @return MailSummary
      * @throws InvalidConfigException
      */

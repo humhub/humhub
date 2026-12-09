@@ -179,9 +179,6 @@ class MentioningController extends Controller
 
     /**
      * Add space results if users number is not enough
-     *
-     * @param array $results
-     * @return array
      */
     private function appendMentioningSpaceResults(string $keyword, array $results): array
     {

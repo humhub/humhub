@@ -256,7 +256,6 @@ class AbstractRichTextEditor extends JsInputWidget
      *
      * This function will call [[RichText::output()]] with given richtext settings and `edit = true`.
      *
-     * @param $content
      * @return string
      * @internal param array $params
      */

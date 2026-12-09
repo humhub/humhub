@@ -45,9 +45,6 @@ class RichTextToEmailHtmlConverter extends RichTextToHtmlConverter
 
     /**
      * Convert style class to inline style
-     *
-     * @param LinkParserBlock $linkBlock
-     * @return LinkParserBlock
      */
     protected function convertClassToStyle(LinkParserBlock $linkBlock): LinkParserBlock
     {
@@ -68,9 +65,6 @@ class RichTextToEmailHtmlConverter extends RichTextToHtmlConverter
 
     /**
      * Append a param 'token' to the URL in order to allow see it when user is not logged in e.g. from email inbox
-     *
-     * @param LinkParserBlock $linkBlock
-     * @return LinkParserBlock
      */
     protected function tokenizeBlock(LinkParserBlock $linkBlock): LinkParserBlock
     {

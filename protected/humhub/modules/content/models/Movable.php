@@ -47,7 +47,6 @@ interface Movable
      *
      * This function may call [[afterMove()]] once the move has been performed successfully.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @param bool $force
      * @return bool
      */

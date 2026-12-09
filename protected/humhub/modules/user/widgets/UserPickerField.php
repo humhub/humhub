@@ -100,7 +100,6 @@ class UserPickerField extends ContentContainerPickerField
     /**
      * Renders self-selector for this user picker
      *
-     * @return string
      * @since 1.19
      */
     protected function renderSelfSelect(): string
@@ -113,9 +112,6 @@ class UserPickerField extends ContentContainerPickerField
     /**
      * Renders self-selector for a user picker
      *
-     * @param string $selector
-     * @param string|null $label
-     * @return Link
      * @since 1.19
      */
     public static function selfSelect(string $selector, ?string $label = null): Link

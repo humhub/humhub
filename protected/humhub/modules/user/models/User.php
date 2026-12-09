@@ -278,7 +278,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * Checks if user is a manager of at least one group
      *
      * @param bool $cached True to get a result from cache if available
-     * @return bool
      */
     public function isGroupManager(bool $cached = true): bool
     {
@@ -468,7 +467,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
     /**
      * Checks if the user has at least one group assigned.
-     * @return bool
      */
     public function hasGroup(): bool
     {
@@ -726,7 +724,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * Check if a default group can be assigned to the user.
      *
      * @param bool|null $forceResult Override the result
-     * @return bool
      */
     public function allowAssignDefaultGroup(?bool $forceResult = null): bool
     {
@@ -841,7 +838,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     /**
      * Checks if the user is allowed to manage all content
      *
-     * @return bool
      * @throws InvalidConfigException
      * @since 1.17
      */
@@ -878,7 +874,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     /**
      * User can manage other users
      *
-     * @return bool
      * @throws InvalidConfigException
      * @since 1.18
      */
@@ -899,9 +894,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
     /**
      * Check if this user has at least one authentication or the authentication with requested type
-     *
-     * @param string|null $type
-     * @return bool
      */
     public function hasAuth(?string $type = null): bool
     {

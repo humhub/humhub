@@ -83,7 +83,6 @@ class PostEditForm extends yii\base\Model
      * or ones already attached to an existing post. Files hidden in the stream (uploaded by the rich text
      * editor) are not counted, they are shown only when they are referenced in the message.
      *
-     * @return bool
      * @since 1.18.6
      */
     protected function hasAttachments(): bool

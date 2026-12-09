@@ -158,7 +158,6 @@ class Membership extends ActiveRecord
     }
 
     /**
-     * @return bool
      * @since 1.13
      */
     public function isPrivileged(): bool
@@ -305,7 +304,6 @@ class Membership extends ActiveRecord
     /**
      * Returns Space for user space membership
      *
-     * @param User $user
      * @param bool $memberOnly include only member status - no pending/invite states
      * @param bool|null $withNotifications include only memberships with sendNotification setting
      * @return ActiveQuery for space model
@@ -383,7 +381,6 @@ class Membership extends ActiveRecord
     /**
      * Returns a user query for space memberships
      *
-     * @param Space $space
      * @param bool $membersOnly Only return approved members
      * @param bool|null $withNotifications include only memberships with sendNotification setting
      * @return ActiveQueryUser
@@ -412,7 +409,6 @@ class Membership extends ActiveRecord
     /**
      * Selects the container id of spaces the given users is a member of.
      *
-     * @param User $user
      * @return Query
      * @since 1.8
      */
@@ -431,7 +427,6 @@ class Membership extends ActiveRecord
     /**
      * Checks if the current logged in user is the related user of this membership record.
      *
-     * @return bool
      * @since 1.3.9
      */
     public function isCurrentUser(): bool
@@ -444,8 +439,6 @@ class Membership extends ActiveRecord
      *
      * @param Space|int $space
      * @param User|int $user
-     *
-     * @return self|null
      */
     public static function findMembership($space, $user): ?self
     {

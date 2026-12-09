@@ -53,8 +53,6 @@ class FileUpload extends File
 
     /**
      * Sets uploaded file to this file model
-     *
-     * @param UploadedFile $uploadedFile
      */
     public function setUploadedFile(UploadedFile $uploadedFile)
     {

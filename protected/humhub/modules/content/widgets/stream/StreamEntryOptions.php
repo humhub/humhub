@@ -112,7 +112,6 @@ class StreamEntryOptions extends Model
     }
 
     /**
-     * @param $entryWidgetClass
      * @return StreamEntryOptions
      */
     public function overwriteWidgetClass($entryWidgetClass)
@@ -131,7 +130,6 @@ class StreamEntryOptions extends Model
 
     /**
      * Sets the viewMode
-     * @param $viewMode
      * @return $this
      */
     public function viewContext($viewMode)
@@ -174,7 +172,6 @@ class StreamEntryOptions extends Model
      * Checks if additional container information should be displayed in the current context. This usually should be the
      * case if the entry is rendered outside of the related container stream.
      *
-     * @param ContentActiveRecord $model
      * @return bool
      */
     public function isShowContainerInformation(ContentActiveRecord $model)
@@ -199,7 +196,6 @@ class StreamEntryOptions extends Model
     }
 
     /**
-     * @param ContentActiveRecord $model
      * @return bool whether or not this entry should be displayed as pinned in the current context
      * @throws Exception
      */

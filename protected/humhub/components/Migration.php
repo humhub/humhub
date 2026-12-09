@@ -79,9 +79,7 @@ class Migration extends \yii\db\Migration
     /**
      * Helper function for self::up() and self::down()
      *
-     * @param array $action
      *
-     * @return bool|null
      * @since 1.15.0
      */
     protected function saveUpDown(array $action): ?bool
@@ -129,10 +127,6 @@ class Migration extends \yii\db\Migration
     }
 
     /**
-     * @param string $table
-     * @param $columns
-     * @param string|null $options
-     *
      * @return bool indicates if the table has been created
      * @see static::createTable()
      * @noinspection PhpMissingReturnTypeInspection
@@ -149,7 +143,6 @@ class Migration extends \yii\db\Migration
     }
 
     /**
-     * @param string $table
      *
      * @return bool indicates if the table has been dropped
      * @see static::dropTable()
@@ -170,10 +163,7 @@ class Migration extends \yii\db\Migration
     /**
      * Check if the column already exists in the table
      *
-     * @param string $column
-     * @param string $table
      *
-     * @return bool
      * @since 1.9.1
      */
     protected function columnExists(string $column, string $table): bool
@@ -266,10 +256,7 @@ class Migration extends \yii\db\Migration
     /**
      * Check if the index already exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
-     * @return bool
      * @throws Exception
      * @since 1.9.1
      */
@@ -283,10 +270,7 @@ class Migration extends \yii\db\Migration
     /**
      * Create an index if it doesn't exist yet
      *
-     * @param string $index
-     * @param string $table
      * @param string|array $columns
-     * @param bool $unique
      *
      * @return bool indicates if the index has been created
      * @throws Exception
@@ -308,8 +292,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop an index if it exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
      * @return bool indicates if the index has been dropped
      * @since 1.9.1
@@ -331,8 +313,6 @@ class Migration extends \yii\db\Migration
     /**
      * Add a primary index if it doesn't exist yet
      *
-     * @param string $index
-     * @param string $table
      * @param string|array $columns
      *
      * @return bool indicates if key has been added
@@ -354,8 +334,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop a primary index if it exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
      * @return bool indicates if key has been added
      * @since 1.9.1
@@ -377,13 +355,8 @@ class Migration extends \yii\db\Migration
     /**
      * Add a foreign index if it doesn't exist yet
      *
-     * @param string $index
-     * @param string $table
      * @param string|array $columns
-     * @param string $refTable
      * @param string|array $refColumns
-     * @param string|null $delete
-     * @param string|null $update
      *
      * @return bool indicates if key has been added
      * @since 1.9.1
@@ -404,8 +377,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop a foreign key if it exists in the table
      *
-     * @param string $index
-     * @param string $table
      *
      * @return bool indicates if key has been dropped
      * @since 1.9.1
@@ -482,7 +453,6 @@ class Migration extends \yii\db\Migration
     /**
      * Returns the field configuration for a FK field
      *
-     * @return ColumnSchemaBuilder
      * @since 1.15
      * @noinspection PhpUnused
      */
@@ -496,9 +466,7 @@ class Migration extends \yii\db\Migration
      * Returns the field configuration for a timestamp field that does not get automatically updated by mysql in case it
      * being the first timestamp column in the table.
      *
-     * @param $precision
      *
-     * @return ColumnSchemaBuilder
      * @since 1.15
      * @see https://dev.mysql.com/doc/refman/8.0/en/timestamp-initialization.html
      */
@@ -520,8 +488,6 @@ class Migration extends \yii\db\Migration
      *
      * This method is also required for 0.20 namespace migration!
      *
-     * @param string $oldClass
-     * @param string $newClass
      *
      * @throws Exception
      */
@@ -641,7 +607,6 @@ class Migration extends \yii\db\Migration
      * {@see static::createTable()} and {@see static::safeConvertTableCollation()}. Returns `null` on a fresh
      * installation, where the `user` table does not exist yet.
      *
-     * @return string|null
      * @since 1.19
      */
     protected function getReferenceCollation(): ?string
@@ -655,7 +620,6 @@ class Migration extends \yii\db\Migration
      * Returns the collation of a table (MySQL/MariaDB only), or `null` if the table does not exist.
      *
      * @param string $table Table name without prefix braces
-     * @return string|null
      * @since 1.19
      */
     protected function getTableCollation(string $table): ?string
@@ -751,7 +715,6 @@ class Migration extends \yii\db\Migration
     /**
      * Returns whether this is a completely new installation with an empty database (installation process).
      *
-     * @return bool
      * @since 1.8
      */
     protected function isInitialInstallation(): bool
@@ -768,8 +731,6 @@ class Migration extends \yii\db\Migration
      * @since 1.9.3
      *
      * @param string $name 'host', 'port', 'dbname'
-     *
-     * @return string|null
      */
     private function getDsnAttribute(string $name): ?string
     {
@@ -782,7 +743,6 @@ class Migration extends \yii\db\Migration
      * @param string $message Message to be logged
      * @param array $params Parameters to translate in $message
      *
-     * @return void
      * @since 1.15.0
      */
     protected function logError(string $message, array $params = []): void
@@ -794,7 +754,6 @@ class Migration extends \yii\db\Migration
      * @param string $message Message to be logged
      * @param array $params Parameters to translate in $message
      *
-     * @return void
      * @since 1.15.0
      */
     protected function logWarning(string $message, array $params = []): void
@@ -806,7 +765,6 @@ class Migration extends \yii\db\Migration
      * @param string $message Message to be logged
      * @param array $params Parameters to translate in $message
      *
-     * @return void
      * @since 1.15.0
      * @noinspection PhpUnused
      */
@@ -819,7 +777,6 @@ class Migration extends \yii\db\Migration
      * @param string $message Message to be logged
      * @param array $params Parameters to translate in $message
      *
-     * @return void
      * @since 1.15.0
      */
     protected function logDebug(string $message, array $params = []): void
@@ -834,7 +791,6 @@ class Migration extends \yii\db\Migration
      * @param string $message Message to be logged
      * @param array $params Parameters to translate in $message
      *
-     * @return void
      * @since 1.15.0
      */
     protected function logTranslation(string $message, array $params = []): string
@@ -878,8 +834,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Required, since parent is private ...
-     *
-     * @param Throwable $t
      */
     private function printException(Throwable $t): void
     {

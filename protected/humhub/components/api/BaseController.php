@@ -370,7 +370,6 @@ abstract class BaseController extends Controller
      * missing parameter.
      *
      * @param Model|array<string, string[]> $errors
-     * @return array
      */
     protected function validationErrors(Model|array $errors): array
     {

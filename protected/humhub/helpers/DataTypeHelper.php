@@ -327,7 +327,6 @@ class DataTypeHelper
      *   - self::TYPE_CHECK_VALUE_IS_NULL: NULL value
      * ``
      *
-     * @return string|null
      * @throws InvalidArgumentTypeException|InvalidArgumentClassException|InvalidArgumentValueException
      * @noinspection PhpDocMissingThrowsInspection
      * @noinspection PhpUnhandledExceptionInspection
@@ -477,7 +476,6 @@ class DataTypeHelper
      * ``
      * @param bool $throwException throws an exception instead of returning `null`
      *
-     * @return int|null
      * @since 1.16
      */
     public static function filterInt($value, bool $strict = false, bool $throwException = false): ?int

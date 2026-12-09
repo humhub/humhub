@@ -10,7 +10,6 @@ class CreateSpaceCest
     /**
      * Create Private Spaces
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testCreateSpace(AcceptanceTester $I)

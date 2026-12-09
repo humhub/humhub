@@ -36,9 +36,6 @@ class Events extends BaseObject
         }
     }
 
-    /**
-     * @param $event
-     */
     public static function onSpaceSettingMenuInit($event)
     {
         /* @var DefaultMenu $menu */

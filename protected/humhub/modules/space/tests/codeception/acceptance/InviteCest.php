@@ -14,7 +14,6 @@ use space\AcceptanceTester;
 class InviteCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testSpaceUserInviteAccept(AcceptanceTester $I)
@@ -46,7 +45,6 @@ class InviteCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testSpaceUserInviteDecline(AcceptanceTester $I)
@@ -74,7 +72,6 @@ class InviteCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testSpaceUserInviteRevoke(AcceptanceTester $I)

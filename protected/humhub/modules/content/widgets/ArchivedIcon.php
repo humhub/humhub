@@ -29,7 +29,6 @@ class ArchivedIcon extends Icon
      * Renders an archive icon with tooltip for archived ContentActiveRecord models.
      * This function will return an empty string if the model was not archived.
      *
-     * @param ContentActiveRecord $model
      * @return Icon|string
      * @throws Exception
      */

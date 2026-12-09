@@ -153,8 +153,6 @@ class TimezoneHelper
     /**
      * Get a time value from time zone title
      *
-     * @param string $timeZone
-     * @return string
      * @since v1.17
      */
     public static function convertToTime(string $timeZone): string

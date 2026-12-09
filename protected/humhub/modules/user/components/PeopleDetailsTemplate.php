@@ -54,7 +54,6 @@ class PeopleDetailsTemplate
     }
 
     /**
-     * @param User $user
      * @return string the HTML of the user's details, empty when no template is set
      */
     public static function render(User $user): string

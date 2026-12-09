@@ -44,7 +44,6 @@ class DashboardStreamTest extends HumHubDbTestCase
     }
 
     /**
-     * @param $visibility
      * @return Space
      */
     public function getSpaceByVisibility($visibility)
@@ -54,7 +53,6 @@ class DashboardStreamTest extends HumHubDbTestCase
 
 
     /**
-     * @param $visibility
      * @return Space
      */
     public function getUserByVisibility($visibility)
@@ -63,7 +61,6 @@ class DashboardStreamTest extends HumHubDbTestCase
     }
 
     /**
-     * @param $visibility
      * @param null $container
      * @return Content
      * @throws Throwable

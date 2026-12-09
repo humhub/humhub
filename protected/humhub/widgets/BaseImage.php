@@ -66,7 +66,6 @@ class BaseImage extends Widget
      *
      * @param int|string $width in px
      * @param int|string $height in px
-     * @return string
      * @since 1.20
      */
     public static function getSizeStyle($width, $height): string
