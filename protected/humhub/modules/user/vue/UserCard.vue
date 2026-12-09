@@ -67,11 +67,10 @@ let warnedNoConfig = false;
  *   the card loads it while it shows the user, one `user/states` request for all cards of a
  *   tick, and follows the follow and friendship changes of the page. While it loads, a disabled
  *   placeholder stands in for the footer; without a state (a guest: no request) there is none.
- * - The icons and whether following and friendship are on come from the page's `user.card`
- *   config, registered by `humhub\components\VueExtensions::register($view, 'user.card')`
- *   (`user\Module::getCardConfig()`): `icons` (`check`, `plus`, `clock`, `hourglass`),
- *   `followEnabled`, `friendshipEnabled`. Without it (a page that did not register its cards) the
- *   card has no actions, and a warning goes to the log.
+ * - Whether following and friendship are on comes from the page's `user.card` config,
+ *   registered by `humhub\components\VueExtensions::register($view, 'user.card')`
+ *   (`user\Module::getCardConfig()`): `followEnabled`, `friendshipEnabled`. Without it (a page
+ *   that did not register its cards) the card has no actions, and a warning goes to the log.
  * - Tags: a host's `@filter-tag` (the function prop `onFilterTag`) gets the tag on a click;
  *   otherwise they link to `tagUrl` (with a `{tag}` placeholder), by default the People
  *   directory filtered by the tag.
@@ -81,7 +80,7 @@ let warnedNoConfig = false;
  *   `friendship` (sortOrder 100, the friendship module's `UserCardFriendshipAction`) and
  *   `follow` (200, `UserCardFollowAction`, only while the friendship system is off). Each
  *   action gets the context spread as props and renders a `.entity-card-action`, or nothing:
- *   `{user, state, icons, followEnabled, friendshipEnabled, onFollowChange,
+ *   `{user, state, followEnabled, friendshipEnabled, onFollowChange,
  *   onFriendshipChange}` — `state` is always a loaded entry of another user; the two callbacks
  *   are the card's `follow-change`/`friendship-change`.
  * - Slot `actions` (scoped, the context above — `state` `null` where the card has none): the
@@ -136,7 +135,6 @@ export default {
             return {
                 user: this.user,
                 state: this.currentState,
-                icons: this.config.icons || {},
                 followEnabled: this.followEnabled,
                 friendshipEnabled: this.friendshipEnabled,
                 onFollowChange: (payload) => this.$emit('follow-change', payload),

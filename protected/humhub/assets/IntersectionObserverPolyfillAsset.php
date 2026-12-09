@@ -12,7 +12,7 @@ use humhub\components\assets\AssetBundle;
 use yii\web\View;
 
 /**
- * animate.css
+ * IntersectionObserver polyfill
  *
  * @author buddha
  */

@@ -30,8 +30,8 @@ import UserCardSkeleton from './UserCardSkeleton.vue';
  * user search, see `UserList`), with the page header actions (`PeopleHeaderActions` as data)
  * and the filters (`UserList::definitions()`). Each `UserCard` loads the viewer's state from the
  * page's store (`components/userStates.js`: one `GET user/states` for the cards of a loaded
- * page), which follows the follow and friendship changes; the button classes, icons and the
- * follow and friendship switches are the page's `user.card` config.
+ * page), which follows the follow and friendship changes; the follow and friendship switches
+ * are the page's `user.card` config.
  *
  * A card's tag adds itself to the tag picker (`setFilter('tag', [tag], { add: true })`), or sets
  * the search where there is no tag filter.

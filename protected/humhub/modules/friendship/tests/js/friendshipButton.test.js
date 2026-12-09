@@ -41,7 +41,7 @@ describe('FriendshipButton', () => {
     });
 
     it('renders the add button from the inlined state without fetching', () => {
-        const wrapper = mountButton({ initial: state(), plusIconHtml: '<i class="ti ti-plus"></i>' });
+        const wrapper = mountButton({ initial: state() });
 
         const button = wrapper.find('a');
         expect(button.text()).toBe('Friends');
@@ -154,10 +154,7 @@ describe('FriendshipButton', () => {
     });
 
     it('ends a friendship after confirming', async () => {
-        const wrapper = mountButton({
-            initial: state({ state: 'friends', isFollowing: true }),
-            checkIconHtml: '<i class="ti ti-check"></i>',
-        });
+        const wrapper = mountButton({ initial: state({ state: 'friends', isFollowing: true }) });
 
         expect(wrapper.find('i.ti-check').exists()).toBe(true);
         await wrapper.find('a').trigger('click');

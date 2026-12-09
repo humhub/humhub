@@ -1,6 +1,5 @@
 <?php
 
-use humhub\helpers\Html;
 use humhub\modules\user\models\forms\AccountRecoverPassword;
 use humhub\widgets\form\CaptchaField;
 use humhub\widgets\modal\Modal;
@@ -39,12 +38,3 @@ use humhub\widgets\modal\ModalButton;
         </div>
     </div>
 <?php Modal::endFormDialog() ?>
-
-
-<script <?= Html::nonce() ?>>
-    <?php if ($model->hasErrors()): ?>
-    $('#password-recovery-form').removeClass('bounceIn');
-    $('#password-recovery-form').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php endif; ?>
-</script>

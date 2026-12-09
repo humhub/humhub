@@ -11,7 +11,7 @@ namespace humhub\assets;
 use humhub\components\assets\AssetBundle;
 
 /**
- * animate.css
+ * swiped-events: swipe events on touch devices
  *
  * @author buddha
  */

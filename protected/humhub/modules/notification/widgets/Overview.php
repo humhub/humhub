@@ -10,7 +10,6 @@ namespace humhub\modules\notification\widgets;
 
 use humhub\modules\notification\assets\NotificationVueAsset;
 use humhub\modules\notification\services\NotificationListService;
-use humhub\widgets\Icon;
 use humhub\widgets\VueWidget;
 use Yii;
 use yii\helpers\Url;
@@ -20,8 +19,7 @@ use yii\helpers\Url;
  *
  * A Vue island (`NotificationMenu`, see `docs/develop/ui-js-vuejs-components.md`) since 1.19 —
  * this widget renders its mount point and hands over what only the server knows: the first page
- * of notifications (so the first paint costs no request), the two routes the menu links to, and
- * the rendered icon markup (the icon provider is pluggable, so a client cannot build it).
+ * of notifications (so the first paint costs no request) and the two routes the menu links to.
  *
  * The element keeps its id and class (`#notification_widget.btn-group`), like the ids inside the
  * island itself, because theme CSS and the product tour address them.
@@ -65,9 +63,6 @@ class Overview extends VueWidget
             'pageSize' => NotificationListService::MENU_PAGE_SIZE,
             'overviewUrl' => Url::to(['/notification/overview']),
             'settingsUrl' => Url::to(['/notification/user']),
-            'bellIconHtml' => Icon::get('bell')->asString(),
-            'checkIconHtml' => Icon::get('check')->asString(),
-            'cogIconHtml' => Icon::get('settings')->asString(),
         ];
     }
 }

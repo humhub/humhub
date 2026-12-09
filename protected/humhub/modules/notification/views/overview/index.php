@@ -6,7 +6,6 @@
  */
 
 use humhub\modules\notification\assets\NotificationVueAsset;
-use humhub\widgets\Icon;
 use humhub\widgets\VueComponent;
 use yii\helpers\Url;
 
@@ -25,11 +24,6 @@ use yii\helpers\Url;
             'filters' => $filters,
             'pageSize' => humhub\modules\notification\services\NotificationListService::OVERVIEW_PAGE_SIZE,
             'settingsUrl' => Url::to(['/notification/user']),
-            'icons' => [
-                'all' => Icon::get('menu-2')->asString(),
-                'unseen' => Icon::get('eye-off')->asString(),
-                'seen' => Icon::get('eye')->asString(),
-            ],
         ],
     ]) ?>
 </div>

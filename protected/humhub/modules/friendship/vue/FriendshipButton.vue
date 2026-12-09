@@ -4,14 +4,14 @@
         href="#"
         :class="[buttonClass, { disabled: busy }]"
         @click.prevent="request"
-    ><span v-html="plusIconHtml"></span><span class="text-truncate">{{ friendsLabel }}</span></a>
+    ><i class="ti ti-plus" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
 
     <div v-else-if="isRequestReceived" :class="groupClass">
         <a
             href="#"
             :class="[stateClass, { disabled: busy }]"
             @click.prevent="accept"
-        ><span v-html="clockIconHtml"></span><span class="text-truncate">{{ acceptLabel }}</span></a>
+        ><i class="ti ti-clock" aria-hidden="true"></i><span class="text-truncate">{{ acceptLabel }}</span></a>
         <button
             type="button"
             class="dropdown-toggle"
@@ -36,14 +36,14 @@
         href="#"
         :class="[pendingClass || stateClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><span v-html="hourglassIconHtml || clockIconHtml"></span><span class="text-truncate">{{ pendingLabel }}</span></a>
+    ><i class="ti ti-hourglass" aria-hidden="true"></i><span class="text-truncate">{{ pendingLabel }}</span></a>
 
     <a
         v-else-if="isFriends"
         href="#"
         :class="[stateClass, { disabled: busy }]"
         @click.prevent="end"
-    ><span v-html="checkIconHtml"></span><span class="text-truncate">{{ friendsLabel }}</span></a>
+    ><i class="ti ti-check" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
 </template>
 
 <script>
@@ -76,9 +76,6 @@
  * received-request state, `pendingClass` — when given — the sent request's own look). The widget's own properties feed them. Deliberately fewer knobs
  * than the option array had: it allowed a separate class per button, which no caller ever
  * used — both core call sites give the three state buttons one look.
- *
- * Icons come as rendered markup because the icon provider is pluggable — a client cannot
- * build them.
  *
  * ## Domain events: the follow button next door
  *
@@ -114,12 +111,6 @@ export default {
         groupClass: { type: String, default: 'btn-group' },
         // The sent request's classes; `stateClass` when empty.
         pendingClass: { type: String, default: '' },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        checkIconHtml: { type: String, default: '' },
-        plusIconHtml: { type: String, default: '' },
-        clockIconHtml: { type: String, default: '' },
-        // The sent request's icon; the clock when empty.
-        hourglassIconHtml: { type: String, default: '' },
     },
     emits: ['change'],
     data() {

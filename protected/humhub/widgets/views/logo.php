@@ -44,6 +44,6 @@ if (Yii::$app->img->logo->exists()) {
         </a>
         <br>
     <?php else: ?>
-        <div id="app-title" class="h1 animated fadeIn"><?= Html::encode(Yii::$app->name) ?></div>
+        <div id="app-title" class="h1"><?= Html::encode(Yii::$app->name) ?></div>
     <?php endif; ?>
 <?php endif; ?>

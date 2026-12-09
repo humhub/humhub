@@ -9,7 +9,7 @@ use humhub\widgets\bootstrap\Alert;
  */
 
 ?>
-<div id="pretty-urls" class="card content-card animated fadeIn">
+<div id="pretty-urls" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?= Yii::t('InstallerModule.base', '<strong>Pretty URLs</strong>') ?></div>

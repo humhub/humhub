@@ -8,14 +8,16 @@ import { flushPromises, mount } from '@vue/test-utils';
  *
  * @param {object} store the card's state module (`userStates.js`, `spaceStates.js`)
  * @param {object} component the card
- * @param {object} options `props`, `state`, `config` (the `user.card` / `space.card` config),
+ * @param {object} options `props`, `state`, `config` (the `user.card` config) with its
  *        `configKey`, and anything `mount()` takes besides
  */
 export const mountWithState = async (store, component, { props, state, config, configKey, ...options }) => {
     store.reset();
-    const cardConfig = globalThis.humhub.config.module(configKey);
-    Object.keys(cardConfig).forEach((key) => delete cardConfig[key]);
-    Object.assign(cardConfig, config || {});
+    if (configKey) {
+        const cardConfig = globalThis.humhub.config.module(configKey);
+        Object.keys(cardConfig).forEach((key) => delete cardConfig[key]);
+        Object.assign(cardConfig, config || {});
+    }
 
     globalThis.humhubStubs.client.get = vi.fn((url) => {
         if (state === undefined) {

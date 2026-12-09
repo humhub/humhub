@@ -87,7 +87,6 @@ protected/humhub/resources/
     ├── 1a9ffd08/             ← FontAwesome (sourcePath = @npm/font-awesome)
     │   ├── css/
     │   └── fonts/
-    ├── 841b69df/             ← Animate.css
     └── ...one hash dir per external dep...
 ```
 

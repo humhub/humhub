@@ -7,7 +7,6 @@
         :is-member="!!state.isMember"
         follow-class="btn btn-accent"
         following-class="btn btn-light"
-        :check-icon-html="icons.check || ''"
         @change="$emit('follow-change', $event)"
     />
 </template>
@@ -34,7 +33,6 @@ export default {
     props: {
         space: { type: Object, required: true },
         state: { type: Object, required: true },
-        icons: { type: Object, default: () => ({}) },
         followerCount: { type: Number, default: null },
     },
     emits: ['follow-change'],

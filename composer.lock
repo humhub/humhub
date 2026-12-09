@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c8b7f0c9a82249adaa6624d27a277006",
+    "content-hash": "e6d883af411b8fe1f8e901abf09cd390",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -4427,18 +4427,6 @@
             "dist": {
                 "type": "tar",
                 "url": "https://registry.npmjs.org/@altcha/crypto/-/crypto-0.0.1.tgz"
-            },
-            "type": "npm-asset",
-            "license": [
-                "MIT"
-            ]
-        },
-        {
-            "name": "npm-asset/animate.css",
-            "version": "4.1.1",
-            "dist": {
-                "type": "tar",
-                "url": "https://registry.npmjs.org/animate.css/-/animate.css-4.1.1.tgz"
             },
             "type": "npm-asset",
             "license": [

@@ -6,7 +6,7 @@ use yii\helpers\Url;
 
 ?>
 
-<div class="card content-card animated fadeIn">
+<div class="card content-card">
 
     <div class="card-body text-center">
         <br>
