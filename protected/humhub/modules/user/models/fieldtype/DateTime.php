@@ -88,7 +88,7 @@ class DateTime extends BaseType
      * @param type $rules
      * @return type
      */
-    public function getFieldRules($rules = [])
+    public function getFieldRules($rules = []): array
     {
         $rules[] = [$this->profileField->internal_name, DbDateValidator::class, 'format' => Yii::$app->formatter->dateInputFormat];
         return parent::getFieldRules($rules);
