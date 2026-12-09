@@ -215,6 +215,36 @@ humhub.module('ui.additions', function (module, require, $) {
         // Must run before the first Select2 is initialised, which copies these prototype methods.
         var allowScrollingWithOpenDropdown = function () {
             var AttachBody = $.fn.select2.amd.require('select2/dropdown/attachBody');
+            var mousePressed = false;
+            var pendingUpdates = new Map();
+
+            var afterMousePress = function () {
+                mousePressed = false;
+                var updates = Array.from(pendingUpdates.values());
+                pendingUpdates.clear();
+                if (updates.length) {
+                    // Let the release finish before moving options under the pointer.
+                    setTimeout(function () {
+                        updates.forEach(function (update) {
+                            update();
+                        });
+                    }, 0);
+                }
+            };
+
+            window.addEventListener('pointerdown', function (evt) {
+                if (evt.pointerType === 'mouse' && evt.button === 0) {
+                    mousePressed = true;
+                }
+            }, true);
+            var finishMousePress = function (evt) {
+                if (evt.pointerType === 'mouse') {
+                    afterMousePress();
+                }
+            };
+            window.addEventListener('pointerup', finishMousePress, true);
+            window.addEventListener('pointercancel', finishMousePress, true);
+            window.addEventListener('blur', afterMousePress);
 
             // Scrolling does not move a field in a fixed container, only the page behind it
             var isInFixedContainer = function (adapter) {
@@ -232,13 +262,22 @@ humhub.module('ui.additions', function (module, require, $) {
                 if ($modalContent.length && $modalContent.css('overflow') !== 'hidden' && !this.options.get('dropdownParent')) {
                     this.$dropdownParent = $modalContent;
                 }
+                this.$dropdownContainer.off('keydown.humhub-select2');
+                if (this.$dropdownParent.closest('.modal').length) {
+                    this.$dropdownContainer.on('keydown.humhub-select2', function (evt) {
+                        if (evt.key === 'Escape') {
+                            evt.stopPropagation();
+                        }
+                    });
+                }
                 showDropdown.apply(this, arguments);
             };
 
             var makeRoomBelow = function (adapter) {
                 var viewport = window.visualViewport; // excludes the on-screen keyboard
                 var fieldTop = adapter.$container[0].getBoundingClientRect().top;
-                var overflow = adapter.$dropdown[0].getBoundingClientRect().bottom - viewport.offsetTop - viewport.height;
+                var viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+                var overflow = adapter.$dropdown[0].getBoundingClientRect().bottom - viewportBottom;
                 var distance = Math.ceil(Math.min(overflow, fieldTop));
 
                 if (distance <= 0 || !adapter.$dropdown.hasClass('select2-dropdown--below')
@@ -268,9 +307,17 @@ humhub.module('ui.additions', function (module, require, $) {
                     adapter._resizeDropdown();
                 };
                 var update = function () {
+                    if (adapter.updateDropdown !== update) {
+                        return;
+                    }
+                    if (mousePressed) {
+                        pendingUpdates.set(adapter, update);
+                        return;
+                    }
                     makeRoomBelow(adapter);
                     reposition();
                 };
+                this.updateDropdown = update;
 
                 // Only needed if the field scrolls independently of the element containing the dropdown
                 this.$container.parentsUntil(this.$dropdownParent).on('scroll' + namespace, reposition);
@@ -280,22 +327,34 @@ humhub.module('ui.additions', function (module, require, $) {
                 }
                 // On-screen keyboard, which opens after the search field got the focus. Smaller changes,
                 // like a reappearing address bar, must not undo the scrolling of the user.
-                var viewportHeight = window.visualViewport.height;
-                $(window.visualViewport).on('resize' + namespace, function () {
-                    var isKeyboard = viewportHeight - window.visualViewport.height > 100;
-                    if (isKeyboard || window.visualViewport.height > viewportHeight) {
-                        viewportHeight = window.visualViewport.height;
-                    }
-                    (isKeyboard ? update : reposition)();
-                });
+                var viewport = window.visualViewport;
+                if (viewport) {
+                    var viewportHeight = viewport.height;
+                    $(viewport).on('resize' + namespace, function () {
+                        var isKeyboard = viewportHeight - viewport.height > 100;
+                        if (isKeyboard || viewport.height > viewportHeight) {
+                            viewportHeight = viewport.height;
+                        }
+                        (isKeyboard ? update : reposition)();
+                    });
+                }
                 // Opening and results loaded later on
-                this.dropdownObserver = new ResizeObserver(update);
-                this.dropdownObserver.observe(this.$dropdown[0]);
+                if (window.ResizeObserver) {
+                    this.dropdownObserver = new ResizeObserver(update);
+                    this.dropdownObserver.observe(this.$dropdown[0]);
+                } else {
+                    update();
+                }
             };
 
             AttachBody.prototype._detachPositioningHandler = function (decorated, container) {
                 this.$container.parents().add(window).add(window.visualViewport).off('.select2.' + container.id);
-                this.dropdownObserver.disconnect();
+                pendingUpdates.delete(this);
+                this.updateDropdown = null;
+                if (this.dropdownObserver) {
+                    this.dropdownObserver.disconnect();
+                    this.dropdownObserver = null;
+                }
 
                 if (this.$spacer) {
                     // Delayed, otherwise the layout may shift under the tap which closed the dropdown
