@@ -185,7 +185,6 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     protected function renderMainContent()
     {
         $clients = $this->getClients();
-        $clientCount = count($clients);
 
         $this->view->registerCssFile(Yii::$app->assetManager->getPublishedUrl('@humhub/resources') . '/resources/user/authChoice.css');
 

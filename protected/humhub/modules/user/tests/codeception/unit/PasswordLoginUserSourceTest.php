@@ -98,7 +98,7 @@ class PasswordLoginUserSourceTest extends HumHubDbTestCase
     public function testUserOfSourceWithoutPasswordLoginIsRejected(): void
     {
         $this->registerSource('sso', ['oauth']);
-        $user = $this->moveToSource('User1', 'sso');
+        $this->moveToSource('User1', 'sso');
 
         $this->assertNull($this->logIn('User1'));
         $this->assertNull($this->createPasswordClient('User1')->getUserByLogin());

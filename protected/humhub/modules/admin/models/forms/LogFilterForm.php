@@ -104,7 +104,7 @@ class LogFilterForm extends Model
 
         $countQuery = clone $this->query;
 
-        $test = $this->getUrlParams();
+        $this->getUrlParams();
 
         $this->pagination = new Pagination([
             'totalCount' => $countQuery->count(),

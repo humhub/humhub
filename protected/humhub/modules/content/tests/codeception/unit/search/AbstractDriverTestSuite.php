@@ -269,7 +269,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(4, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space2->guid, $space3->guid];
-        $result = $this->searchDriver->search($request);
+        $this->searchDriver->search($request);
         $this->assertCount(5, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space1->guid, $space2->guid, $space3->guid];

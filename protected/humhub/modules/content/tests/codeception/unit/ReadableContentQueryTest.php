@@ -139,7 +139,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->allowGuestAccess(false);
         $this->logout();
 
-        $posts = Post::find()->contentContainer(null)->readable()->all();
+        Post::find()->contentContainer(null)->readable()->all();
 
         $this->assertPostCount(0);
     }
