@@ -236,7 +236,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertStringNotContainsString($searchStr, StreamEntryWidget::renderStreamEntry($model, $renderOptions));
     }
 
-    private function assertWallEntryContains(string $searchStr, $renderOptions): void
+    private function assertWallEntryContains(string $searchStr, WallStreamEntryOptions $renderOptions): void
     {
         $this->becomeUser('admin');
 
