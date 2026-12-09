@@ -75,7 +75,7 @@ class PollController extends Controller
      * Returns a list of new live events for the current user
      * The GET parameter is a unix timestamp of the last update.
      *
-     * @return string the json response
+     * @return array the json response
      */
     public function actionIndex(): array
     {
