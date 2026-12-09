@@ -69,7 +69,7 @@ class LicenceManager extends Component
      *
      * @return Licence
      */
-    private static function create()
+    private static function create(): Licence
     {
         $settings = static::getModule()->settings;
 
