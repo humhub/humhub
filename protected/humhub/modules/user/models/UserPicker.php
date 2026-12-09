@@ -90,7 +90,7 @@ class UserPicker
      * @param array $users array of user models
      * @return array user id array
      */
-    private static function getUserIdArray($users)
+    private static function getUserIdArray($users): array
     {
         $result = [];
         foreach ($users as $user) {
