@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\content\tests\codeception\unit\widgets;
 
 use humhub\helpers\Html;

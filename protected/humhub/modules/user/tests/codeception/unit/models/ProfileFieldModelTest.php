@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\models;
 
 use humhub\modules\user\models\fieldtype\BaseType;

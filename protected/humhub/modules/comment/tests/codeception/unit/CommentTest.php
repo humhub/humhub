@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\comment\components;
 
 use humhub\modules\notification\components\NotificationContext;
