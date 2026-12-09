@@ -584,7 +584,7 @@ class UserController extends Controller
      * Return array with columns for data export
      * @return array
      */
-    private function collectExportColumns()
+    private function collectExportColumns(): array
     {
         $userColumns = [
             'id',
