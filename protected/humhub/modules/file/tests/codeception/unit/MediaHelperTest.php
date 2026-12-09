@@ -192,7 +192,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $file->updateAttributes(['metadata' => null]);
 
         $paths = [];
-        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths) {
+        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths): MediaInfo {
             $paths[] = $path;
             $this->assertFileEquals($this->fixture('landscape.mp4'), $path);
 

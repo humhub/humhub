@@ -195,7 +195,7 @@ class ActiveField extends \yii\bootstrap5\ActiveField
                 $activeIcon = 'check-circle';
             }
 
-            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon) {
+            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon): string {
                 if (!$checked && empty($value) && empty($this->model->{$this->attribute})) {
                     $checked = true;
                 }

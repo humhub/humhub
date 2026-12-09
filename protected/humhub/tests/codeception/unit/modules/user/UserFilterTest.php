@@ -218,7 +218,7 @@ class UserFilterTest extends HumHubDbTestCase
 
     public function testSuggestsTheUsersItsCallbackNamesThatTheCallerMaySee(): void
     {
-        $filter = new UserFilter(definition: [], suggest: function (ListContext $context, int $limit) use (&$args) {
+        $filter = new UserFilter(definition: [], suggest: function (ListContext $context, int $limit) use (&$args): array {
             $args = [$context->user->id, $limit];
 
             return [3, 5, 2, 9999, 3, '1'];

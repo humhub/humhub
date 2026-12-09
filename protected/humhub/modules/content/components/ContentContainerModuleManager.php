@@ -381,7 +381,7 @@ class ContentContainerModuleManager extends Component
      */
     public function getContentClasses(): array
     {
-        return Yii::$app->runtimeCache->getOrSet(__METHOD__ . $this->contentContainer->contentcontainer_id, function () {
+        return Yii::$app->runtimeCache->getOrSet(__METHOD__ . $this->contentContainer->contentcontainer_id, function (): array {
             $contentClasses = [];
             foreach ($this->getEnabled() as $moduleId) {
                 $module = Yii::$app->getModule($moduleId);

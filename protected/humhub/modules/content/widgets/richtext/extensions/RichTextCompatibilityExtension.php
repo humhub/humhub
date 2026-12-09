@@ -123,7 +123,7 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      */
     private static function translateMentionings(string $text): string
     {
-        return preg_replace_callback('@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@', function ($hit) {
+        return preg_replace_callback('@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@', function ($hit): string {
             if ($hit[1] == 'u') {
                 $container = User::findOne(['guid' => $hit[2]]);
                 $name = ($container) ? $container->getDisplayName() : 'unknown';

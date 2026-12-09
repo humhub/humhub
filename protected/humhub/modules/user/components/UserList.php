@@ -386,7 +386,7 @@ class UserList extends FilterableList
             ->indexBy('internal_name')
             ->all();
 
-        return array_filter($fields, static function (ProfileField $field) {
+        return array_filter($fields, static function (ProfileField $field): bool {
             $fieldType = $field->getFieldType();
             $inputType = $fieldType ? ($fieldType->getFieldFormDefinition()[$field->internal_name]['type'] ?? null) : null;
 

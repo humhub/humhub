@@ -102,7 +102,7 @@ class StorageManager extends Component implements StorageManagerInterface
     {
         return $this->fs->listContents($this->getPath())
             ->filter(fn($f) => $f->isFile())
-            ->filter(function ($f) use ($except) {
+            ->filter(function ($f) use ($except): bool {
                 $name = basename($f->path());
                 if ($name === $this->originalFileName) {
                     return false;

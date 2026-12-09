@@ -90,7 +90,7 @@ final class KeyStore
             }
         }
 
-        return array_map(static function (string $pem) {
+        return array_map(static function (string $pem): array {
             $rsa = openssl_pkey_get_details(openssl_pkey_get_public($pem))['rsa'];
             return [
                 'kty' => 'RSA',

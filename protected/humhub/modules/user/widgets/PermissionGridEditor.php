@@ -67,7 +67,7 @@ class PermissionGridEditor extends GridView
                 [
                     'label' => Yii::t('UserModule.base', 'Permission'),
                     'attribute' => 'title',
-                    'content' => function ($data) {
+                    'content' => function ($data): string {
                         $module = Yii::$app->getModule($data['moduleId']);
                         // A space, not `&nbsp;`: the title's last word and the badge would be one piece that keeps
                         // the column from getting narrower (WCAG 1.4.10)
