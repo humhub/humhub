@@ -337,7 +337,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertTrue($accessCheck->run());
 
         // System Admin allowed
-        $space2 = Space::findOne(2);
+        Space::findOne(2);
         $accessCheck = new ContentContainerControllerAccess([
             'contentContainer' => $space4,
             'rules' => [[ControllerAccess::RULE_ADMIN_ONLY]],

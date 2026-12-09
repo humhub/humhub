@@ -7,7 +7,6 @@ use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\Module;
 use humhub\modules\content\search\driver\AbstractDriver;
-use humhub\modules\content\search\driver\ZendLucenceDriver;
 use humhub\modules\content\search\ResultSet;
 use humhub\modules\content\search\SearchRequest;
 use humhub\modules\content\services\ContentSearchService;
@@ -270,7 +269,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(4, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space2->guid, $space3->guid];
-        $result = $this->searchDriver->search($request);
+        $this->searchDriver->search($request);
         $this->assertCount(5, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space1->guid, $space2->guid, $space3->guid];

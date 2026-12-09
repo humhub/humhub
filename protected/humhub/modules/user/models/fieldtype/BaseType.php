@@ -67,7 +67,7 @@ class BaseType extends Model
      *
      * @var ProfileField
      */
-    public $profileField = null;
+    public $profileField;
 
     /**
      * @var bool is a virtual field (readonly)

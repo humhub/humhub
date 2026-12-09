@@ -44,7 +44,7 @@ class UserFilterTest extends HumHubDbTestCase
     /**
      * @var callable|null the {@see UserList::EVENT_BUILD} handler a test registered
      */
-    private $buildHandler = null;
+    private $buildHandler;
 
     protected function setUp(): void
     {

@@ -2,7 +2,6 @@
 
 use humhub\compat\HForm;
 use humhub\modules\user\services\LinkRegistrationService;
-use humhub\widgets\bootstrap\Button;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\modal\ModalButton;

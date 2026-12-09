@@ -73,25 +73,25 @@ class Module extends \humhub\components\Module
      * @since 1.7
      * @var string maximum image resolution before downscaling e.g. 1920x1080
      */
-    public $imageMaxResolution = null;
+    public $imageMaxResolution;
 
     /**
      * @since 1.7
      * @var int The JPEG quality for uploaded JPEG images. From 0 to 100.
      */
-    public $imageJpegQuality = null;
+    public $imageJpegQuality;
 
     /**
      * @since 1.7
      * @var int The PNG compression level for uploaded PNG images. From 0 to 9.
      */
-    public $imagePngCompressionLevel = null;
+    public $imagePngCompressionLevel;
 
     /**
      * @since 1.7
      * @var int The WebP quality for uploaded WebP files. From 0 to 100.
      */
-    public $imageWebpQuality = null;
+    public $imageWebpQuality;
 
     /**
      * @since 1.7
@@ -149,7 +149,7 @@ class Module extends \humhub\components\Module
      * configuration or a class name), instead of the one [[$ffprobePath]] selects
      * @since 1.20
      */
-    public $mediaInfoReader = null;
+    public $mediaInfoReader;
 
     /**
      * @var string[] Variants that go with the file, by exact name or, when the pattern ends in `*`, by

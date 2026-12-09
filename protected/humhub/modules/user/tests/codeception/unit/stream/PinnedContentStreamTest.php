@@ -83,7 +83,7 @@ class PinnedContentStreamTest extends ProfileStreamTest
         $spacePost = $this->createPost(Space::findOne(2), Content::VISIBILITY_PUBLIC, 'Space');
         $post1 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'First');
         $post2 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Second');
-        $post3 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Third');
+        $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Third');
 
         $this->pinPost($spacePost);
 

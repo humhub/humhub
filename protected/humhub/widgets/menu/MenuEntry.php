@@ -39,7 +39,7 @@ abstract class MenuEntry extends BaseObject
     /**
      * @var bool|null
      */
-    protected $isVisible = null;
+    protected $isVisible;
 
     /**
      * @var bool mark this entry as active

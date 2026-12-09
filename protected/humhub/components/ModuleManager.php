@@ -369,8 +369,6 @@ class ModuleManager extends Component
                 $eventAppend,
             );
         }
-
-        $events = null;
     }
 
     /**

@@ -21,7 +21,7 @@ class ContentContainerDefaultPermissionManager extends PermissionManager
     /**
      * @var string
      */
-    public $contentContainerClass = null;
+    public $contentContainerClass;
 
     /**
      * @inheritdoc

@@ -19,7 +19,6 @@ use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\base\Event;
-use yii\helpers\Console;
 
 class FileAccessTest extends HumHubDbTestCase
 {

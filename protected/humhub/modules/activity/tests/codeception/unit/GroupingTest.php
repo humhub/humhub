@@ -52,7 +52,7 @@ class GroupingTest extends HumHubDbTestCase
         $a2 = TestContentGroupActivity::send($post);
         $a3 = TestContentGroupActivity::send($post);
         $a4 = TestContentGroupActivity::send($post);
-        $a5 = TestContentGroupActivity::send($post);
+        TestContentGroupActivity::send($post);
 
         $a1->record->refresh();
         $this->assertEquals(
@@ -140,7 +140,7 @@ class GroupingTest extends HumHubDbTestCase
         TestActivity::send($post);
 
         $a1 = TestContentGroupActivity::send($post);
-        $a2 = TestContentGroupActivity::send($post);
+        TestContentGroupActivity::send($post);
         $a3 = TestContentGroupActivity::send($post);
 
         // Check is still ungrouped

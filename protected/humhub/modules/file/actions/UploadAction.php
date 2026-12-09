@@ -33,7 +33,7 @@ class UploadAction extends Action
      *
      * @var \humhub\components\ActiveRecord the records
      */
-    public $record = null;
+    public $record;
 
     /**
      * @var string the file model (you may want to overwrite this for own validations)
@@ -43,7 +43,7 @@ class UploadAction extends Action
     /**
      * @var string scenario for file upload validation
      */
-    protected $scenario = null;
+    protected $scenario;
 
     /**
      * @var string

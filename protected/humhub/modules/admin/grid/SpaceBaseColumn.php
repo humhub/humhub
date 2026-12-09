@@ -25,7 +25,7 @@ abstract class SpaceBaseColumn extends DataColumn
     /**
      * @var string|null name of space model attribute
      */
-    public $spaceAttribute = null;
+    public $spaceAttribute;
 
     /**
      * Returns the space record

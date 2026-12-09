@@ -9,7 +9,6 @@
 namespace content\functional;
 
 use content\FunctionalTester;
-use humhub\components\behaviors\PolymorphicRelation;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;

@@ -35,7 +35,7 @@ final class MobileTarget extends BaseTarget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

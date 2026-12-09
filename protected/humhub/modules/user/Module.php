@@ -44,7 +44,7 @@ class Module extends \humhub\components\Module
     /**
      * @var string redirect url after logout (if not set, home url will be used)
      */
-    public $logoutUrl = null;
+    public $logoutUrl;
 
     /**
      * @since 1.14
@@ -55,7 +55,7 @@ class Module extends \humhub\components\Module
     /**
      * @var string the default route for user profiles
      */
-    public $profileDefaultRoute = null;
+    public $profileDefaultRoute;
 
     /**
      * @var int the default pagination size of the user list lightbox
@@ -93,12 +93,12 @@ class Module extends \humhub\components\Module
      * @var callable a callback that returns the user displayName
      * @since 1.2
      */
-    public $displayNameCallback = null;
+    public $displayNameCallback;
 
     /**
      * @var callable a callback that returns the user displayName sub text
      */
-    public $displayNameSubCallback = null;
+    public $displayNameSubCallback;
 
     /**
      * @var bool defines if the user following is disabled or not.
@@ -137,7 +137,7 @@ class Module extends \humhub\components\Module
      * @var null|string
      * @since 1.17
      */
-    public $passwordHint = null;
+    public $passwordHint;
 
     /**
      * @var bool disable profile stream

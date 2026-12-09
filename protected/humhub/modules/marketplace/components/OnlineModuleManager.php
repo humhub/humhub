@@ -60,7 +60,7 @@ class OnlineModuleManager extends Component
      */
     public const FAILURE_CACHE_TTL = 120;
 
-    private $_modules = null;
+    private $_modules;
 
     /**
      * Installs latest compatible module version

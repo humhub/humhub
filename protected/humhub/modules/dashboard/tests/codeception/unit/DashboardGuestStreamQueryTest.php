@@ -27,14 +27,14 @@ class DashboardGuestStreamQueryTest extends DashboardStreamTest
 
     public function testGuestDoesNotSeePrivateContentOnPublicUserProfile(): void
     {
-        $content = $this->createContent(Content::VISIBILITY_PRIVATE, $this->getUserByVisibility(User::VISIBILITY_ALL));
+        $this->createContent(Content::VISIBILITY_PRIVATE, $this->getUserByVisibility(User::VISIBILITY_ALL));
         $stream = $this->fetchDashboardContent();
         static::assertCount(0, $stream);
     }
 
     public function testGuestDoesSeePublicContentOnMembersOnlyUserProfile(): void
     {
-        $content = $this->createContent(Content::VISIBILITY_PUBLIC, $this->getUserByVisibility(User::VISIBILITY_REGISTERED_ONLY));
+        $this->createContent(Content::VISIBILITY_PUBLIC, $this->getUserByVisibility(User::VISIBILITY_REGISTERED_ONLY));
         $stream = $this->fetchDashboardContent();
         static::assertCount(0, $stream);
     }
@@ -49,35 +49,35 @@ class DashboardGuestStreamQueryTest extends DashboardStreamTest
 
     public function testGuestDoeNotSeePrivateGlobalContent(): void
     {
-        $content = $this->createContent(Content::VISIBILITY_PRIVATE);
+        $this->createContent(Content::VISIBILITY_PRIVATE);
         $stream = $this->fetchDashboardContent();
         static::assertCount(0, $stream);
     }
 
     public function testGuestDoesNotSeePublicContentOnOnlyMemberSpace(): void
     {
-        $content = $this->createContent(Content::VISIBILITY_PRIVATE, $this->getSpaceByVisibility(Space::VISIBILITY_REGISTERED_ONLY));
+        $this->createContent(Content::VISIBILITY_PRIVATE, $this->getSpaceByVisibility(Space::VISIBILITY_REGISTERED_ONLY));
         $stream = $this->fetchDashboardContent();
         static::assertCount(0, $stream);
     }
 
     public function testGuestDoesNotSeePrivateContentOnPublicSpace(): void
     {
-        $content = $this->createContent(Content::VISIBILITY_PRIVATE, $this->getSpaceByVisibility(Space::VISIBILITY_ALL));
+        $this->createContent(Content::VISIBILITY_PRIVATE, $this->getSpaceByVisibility(Space::VISIBILITY_ALL));
         $stream = $this->fetchDashboardContent();
         static::assertCount(0, $stream);
     }
 
     public function testGuestDoesNotSeePrivateContentOnPrivateSpace(): void
     {
-        $content = $this->createContent(Content::VISIBILITY_PRIVATE, $this->getSpaceByVisibility(Space::VISIBILITY_NONE));
+        $this->createContent(Content::VISIBILITY_PRIVATE, $this->getSpaceByVisibility(Space::VISIBILITY_NONE));
         $stream = $this->fetchDashboardContent();
         static::assertCount(0, $stream);
     }
 
     public function testGuestDoesNotSeePublicContentOnPrivateSpace(): void
     {
-        $content = $this->createContent(Content::VISIBILITY_PUBLIC, $this->getSpaceByVisibility(Space::VISIBILITY_NONE));
+        $this->createContent(Content::VISIBILITY_PUBLIC, $this->getSpaceByVisibility(Space::VISIBILITY_NONE));
         $stream = $this->fetchDashboardContent();
         static::assertCount(0, $stream);
     }
@@ -94,7 +94,7 @@ class DashboardGuestStreamQueryTest extends DashboardStreamTest
     public function testGuestDoesNotSeePublicContentOfArchivedSpace(): void
     {
         $space = $this->getSpaceByVisibility(Space::VISIBILITY_ALL);
-        $content = $this->createContent(Content::VISIBILITY_PUBLIC, $this->getSpaceByVisibility(Space::VISIBILITY_ALL));
+        $this->createContent(Content::VISIBILITY_PUBLIC, $this->getSpaceByVisibility(Space::VISIBILITY_ALL));
 
         $space->archive();
 

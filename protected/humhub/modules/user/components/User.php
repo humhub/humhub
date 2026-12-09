@@ -35,7 +35,7 @@ class User extends \yii\web\User
     /**
      * @var PermissionManager
      */
-    protected $permissionManager = null;
+    protected $permissionManager;
 
     /**
      * @var string Route to force user to change password

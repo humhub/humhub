@@ -87,7 +87,7 @@ class ThemeHelper
     /**
      * @var Theme[] loaded themes
      */
-    protected static $_themes = null;
+    protected static $_themes;
 
     /**
      * @var string[] the CSS compiled by {@see resolveVariables()} in this process, by a hash of what it compiled.

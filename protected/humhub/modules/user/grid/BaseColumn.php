@@ -25,7 +25,7 @@ abstract class BaseColumn extends DataColumn
     /**
      * @var string|null name of user attribute
      */
-    public $userAttribute = null;
+    public $userAttribute;
 
     /**
      * Returns the user record
