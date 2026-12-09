@@ -8,7 +8,7 @@ class m251230_140508_content_id extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('comment', 'content_id', $this->integer()->after('id'));
         $this->safeAddColumn('comment', 'parent_comment_id', $this->integer()->after('content_id'));

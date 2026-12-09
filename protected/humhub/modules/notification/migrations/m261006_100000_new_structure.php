@@ -52,7 +52,7 @@ class m261006_100000_new_structure extends Migration
     private const SPACE_CLASS = 'humhub\modules\space\models\Space';
     private const USER_CLASS = 'humhub\modules\user\models\User';
 
-    public function up()
+    public function up(): void
     {
         // ---------------------------------------------------------------
         // Phase 1 — idempotent schema additions.

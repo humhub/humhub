@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m150429_223856_optimize extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createIndex('index_user_id', 'notification', 'user_id', false);
         $this->createIndex('index_seen', 'notification', 'seen', false);

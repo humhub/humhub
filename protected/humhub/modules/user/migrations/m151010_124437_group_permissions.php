@@ -6,7 +6,7 @@ use yii\db\Schema;
 
 class m151010_124437_group_permissions extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('group_permission', [
             'permission_id' => $this->string(150)->notNull(),

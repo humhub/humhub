@@ -11,7 +11,7 @@ class m210727_102150_follow_friend extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->execute('INSERT INTO user_follow (object_model, object_id, user_id, send_notifications)
             SELECT ' . $this->db->quoteValue(User::class) . ', user_friendship.friend_user_id, user_friendship.user_id, 0 FROM user_friendship

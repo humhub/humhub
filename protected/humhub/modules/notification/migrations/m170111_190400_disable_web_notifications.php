@@ -7,7 +7,7 @@ use yii\db\Migration;
  */
 class m170111_190400_disable_web_notifications extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('notification', 'send_web_notifications', 'boolean default "1"');
     }

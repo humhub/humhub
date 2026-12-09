@@ -18,7 +18,7 @@ class m261202_100000_file_total_size extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('file', 'total_size', $this->bigInteger()->unsigned()->notNull()->defaultValue(0)->after('size'));
 
@@ -31,7 +31,7 @@ class m261202_100000_file_total_size extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropIndex('idx_file_created_by_total_size', 'file');
         $this->safeDropColumn('file', 'total_size');

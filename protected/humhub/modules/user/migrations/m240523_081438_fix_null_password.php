@@ -12,7 +12,7 @@ class m240523_081438_fix_null_password extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         Password::deleteAll(['OR',
             ['IS', 'algorithm', new Expression('NULL')],

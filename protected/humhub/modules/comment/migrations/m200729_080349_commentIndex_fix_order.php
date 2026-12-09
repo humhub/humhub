@@ -10,7 +10,7 @@ class m200729_080349_commentIndex_fix_order extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         try {
             $this->dropIndex('idx_comment_target', 'comment');

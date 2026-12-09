@@ -26,7 +26,7 @@ class m260716_100000_file_add_public_standalone_columns extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn(
             $this->table,

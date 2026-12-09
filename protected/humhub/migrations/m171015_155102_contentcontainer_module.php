@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m171015_155102_contentcontainer_module extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->createTable('contentcontainer_module', [
             'contentcontainer_id' => $this->integer()->notNull(),

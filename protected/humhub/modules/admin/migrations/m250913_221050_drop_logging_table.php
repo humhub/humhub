@@ -10,7 +10,7 @@ class m250913_221050_drop_logging_table extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeDropTable('{{%logging}}');
     }
