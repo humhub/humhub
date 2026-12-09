@@ -262,8 +262,11 @@ humhub.module('ui.additions', function (module, require, $) {
                 if ($modalContent.length && $modalContent.css('overflow') !== 'hidden' && !this.options.get('dropdownParent')) {
                     this.$dropdownParent = $modalContent;
                 }
+                var $modal = this.$dropdownParent.closest('.modal');
                 this.$dropdownContainer.off('keydown.humhub-select2');
-                if (this.$dropdownParent.closest('.modal').length) {
+                if ($modal.length) {
+                    // Reattaching the dropdown must not restore a previous scroll position during a tap.
+                    $modal.css('overflow-anchor', 'none');
                     this.$dropdownContainer.on('keydown.humhub-select2', function (evt) {
                         if (evt.key === 'Escape') {
                             evt.stopPropagation();
@@ -302,6 +305,20 @@ humhub.module('ui.additions', function (module, require, $) {
             AttachBody.prototype._attachPositioningHandler = function (decorated, container) {
                 var adapter = this;
                 var namespace = '.select2.' + container.id;
+                var search = this.$search && this.$search[0];
+                var restoreSearchFocus;
+                if (mousePressed && search) {
+                    // Select2 focuses its search input when opening and again in a timeout.
+                    var focus = search.focus;
+                    search.focus = function () {
+                        focus.call(search, {preventScroll: true});
+                    };
+                    restoreSearchFocus = function () {
+                        search.focus = focus;
+                        restoreSearchFocus = null;
+                    };
+                    this.restoreSearchFocus = restoreSearchFocus;
+                }
                 var reposition = function () {
                     adapter._positionDropdown();
                     adapter._resizeDropdown();
@@ -315,9 +332,19 @@ humhub.module('ui.additions', function (module, require, $) {
                         return;
                     }
                     makeRoomBelow(adapter);
+                    if (restoreSearchFocus) {
+                        restoreSearchFocus();
+                        adapter.restoreSearchFocus = null;
+                        if (document.activeElement === search) {
+                            search.scrollIntoView({block: 'nearest', inline: 'nearest'});
+                        }
+                    }
                     reposition();
                 };
                 this.updateDropdown = update;
+                if (restoreSearchFocus) {
+                    pendingUpdates.set(adapter, update);
+                }
 
                 // Only needed if the field scrolls independently of the element containing the dropdown
                 this.$container.parentsUntil(this.$dropdownParent).on('scroll' + namespace, reposition);
@@ -351,6 +378,10 @@ humhub.module('ui.additions', function (module, require, $) {
                 this.$container.parents().add(window).add(window.visualViewport).off('.select2.' + container.id);
                 pendingUpdates.delete(this);
                 this.updateDropdown = null;
+                if (this.restoreSearchFocus) {
+                    this.restoreSearchFocus();
+                    this.restoreSearchFocus = null;
+                }
                 if (this.dropdownObserver) {
                     this.dropdownObserver.disconnect();
                     this.dropdownObserver = null;
