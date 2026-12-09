@@ -63,7 +63,7 @@ class UserController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules(): array
+    protected function getAccessRules()
     {
         return [
             [ControllerAccess::RULE_LOGGED_IN_ONLY],

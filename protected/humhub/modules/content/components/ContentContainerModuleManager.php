@@ -147,7 +147,7 @@ class ContentContainerModuleManager extends Component
      *
      * @return array a list of enabled module ids
      */
-    public function getEnabled(): array
+    public function getEnabled()
     {
         $enabled = [];
         $available = $this->getAvailable();
