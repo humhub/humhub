@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m151013_223814_include_dashboard extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('space_membership', 'show_at_dashboard', Schema::TYPE_BOOLEAN . ' DEFAULT 1');
     }

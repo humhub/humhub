@@ -19,7 +19,7 @@ use humhub\components\Migration;
  */
 class m260502_000001_add_user_source extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeAddColumn(
             'user',
@@ -33,7 +33,7 @@ class m260502_000001_add_user_source extends Migration
         }
     }
 
-    public function down()
+    public function down(): void
     {
         $this->safeDropColumn('user', 'user_source');
     }

@@ -19,7 +19,7 @@ class m260918_112000_disable_stale_webroot_core_theme extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         if (!Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
             // A new installation never had a webroot core theme

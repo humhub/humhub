@@ -11,7 +11,7 @@ class m201217_081828_fix_oembed_setting extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // Fix ONLY sample OEmbed endpoints if their URLs still have the HTTP protocol instead of HTTPS
         $sampleProviderPrefixes = [

@@ -13,7 +13,7 @@ class m261121_120000_dav_initial extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('dav_lock', [
             'id' => $this->primaryKey(),
@@ -32,7 +32,7 @@ class m261121_120000_dav_initial extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropTable('dav_lock');
     }

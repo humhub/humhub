@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m131023_170253_initial extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('comment', [
             'id' => 'pk',
@@ -20,7 +20,7 @@ class m131023_170253_initial extends Migration
         ]);
     }
 
-    public function down()
+    public function down(): void
     {
         $this->dropTable('comment');
     }

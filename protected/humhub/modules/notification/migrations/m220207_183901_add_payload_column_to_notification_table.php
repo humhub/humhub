@@ -10,7 +10,7 @@ class m220207_183901_add_payload_column_to_notification_table extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('notification', 'payload', $this->text());
     }
@@ -18,7 +18,7 @@ class m220207_183901_add_payload_column_to_notification_table extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->dropColumn('notification', 'payload');
     }

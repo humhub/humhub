@@ -10,7 +10,7 @@ class m200217_122108_profile_translation_fix extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->update('profile_field', ['translation_category' => 'UserModule.models_Profile'], ['translation_category' => 'UserModule.models_Profile']);
         $this->update('profile_field', ['title' => 'First name'], ['title' => 'Firstname', 'internal_name' => 'firstname']);

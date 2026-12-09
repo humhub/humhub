@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m171025_200312_utf8mb4_fixes extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAlterColumn('user_http_session', 'id', 'char(64) NOT NULL');
         $this->safeAlterColumn('contentcontainer', 'guid', 'char(36) NOT NULL');

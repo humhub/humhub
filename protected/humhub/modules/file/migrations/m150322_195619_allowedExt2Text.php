@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m150322_195619_allowedExt2Text extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $allowedExtensions = Yii::$app->getModule('file')->settings->get('allowedExtensions');
         if ($allowedExtensions != "") {

@@ -10,7 +10,7 @@ class m201130_073908_disable_legacy_richtextparser extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         if ($this->isInitialInstallation()) {
             $this->insert('setting', [

@@ -7,7 +7,7 @@ class m260701_111824_move_mobile_whitelisted_domains_to_urls extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $settingsManager = Yii::$app->settings;
 

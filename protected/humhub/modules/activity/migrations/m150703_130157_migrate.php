@@ -8,7 +8,7 @@ use yii\db\Query;
 
 class m150703_130157_migrate extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->renameClass('Activity', Activity::class);
 

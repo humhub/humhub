@@ -16,7 +16,7 @@ class m190211_133045_channel_length extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAlterColumn('queue', 'channel', $this->string(50)->notNull());
     }

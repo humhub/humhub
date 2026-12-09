@@ -17,7 +17,7 @@ class m261127_100000_file_exclude_media_files_preview_on extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         Yii::$app->getModule('file')->settings->set('excludeMediaFilesPreview', 1);
     }
