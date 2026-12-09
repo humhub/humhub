@@ -255,7 +255,7 @@ class UserController extends Controller
         // Add Profile Form: the categories that have fields, each a group of the accordion
         $categories = array_filter(
             $profile->getFormDefinition()['elements'],
-            fn($category) => !empty($category['elements']),
+            fn($category): bool => !empty($category['elements']),
         );
         if ($categories !== []) {
             $definition['elements']['Profile'] = [

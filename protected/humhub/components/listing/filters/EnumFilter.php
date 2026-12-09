@@ -103,7 +103,7 @@ class EnumFilter extends ConfigurableFilter
         $values = is_array($value) ? $value : explode(',', (string)$value);
         $values = array_values(array_unique(array_filter(
             array_map(static fn($item) => is_scalar($item) ? trim((string)$item) : '', $values),
-            static fn(string $item) => $item !== '',
+            static fn(string $item): bool => $item !== '',
         )));
 
         $messages = [];
@@ -150,7 +150,7 @@ class EnumFilter extends ConfigurableFilter
             }
         }
 
-        return array_filter(['type' => 'select', 'options' => $options !== [] ? $options : null], static fn($item) => $item !== null);
+        return array_filter(['type' => 'select', 'options' => $options !== [] ? $options : null], static fn($item): bool => $item !== null);
     }
 
     protected function accepts(string $value): bool

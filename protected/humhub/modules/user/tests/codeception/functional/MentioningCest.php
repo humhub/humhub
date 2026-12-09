@@ -56,7 +56,7 @@ class MentioningCest
         $I->amOnRoute('/user/mentioning', ['keyword' => 'Space']);
         $I->seeResponseCodeIs(200);
 
-        $spaces = array_filter(json_decode($I->grabPageSource(), true), static fn(array $item) => $item['type'] === 's');
+        $spaces = array_filter(json_decode($I->grabPageSource(), true), static fn(array $item): bool => $item['type'] === 's');
         Assert::assertNotEmpty($spaces);
         foreach ($spaces as $space) {
             Assert::assertSame('Space · no notification', $space['description']);

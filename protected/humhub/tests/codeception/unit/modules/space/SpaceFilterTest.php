@@ -96,7 +96,7 @@ class SpaceFilterTest extends HumHubDbTestCase
 
     public function testSuggestsTheSpacesItsCallbackNamesThatTheCallerMaySee(): void
     {
-        $filter = new SpaceFilter(definition: [], suggest: fn(ListContext $context, int $limit) => [5, 2, 9999, 1]);
+        $filter = new SpaceFilter(definition: [], suggest: fn(ListContext $context, int $limit): array => [5, 2, 9999, 1]);
 
         $suggestions = $filter->suggestions($this->context());
 

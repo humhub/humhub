@@ -42,7 +42,7 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testUnreachableServerIsAnOutage()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
                 'username' => 'humhub',
@@ -64,7 +64,7 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testMissingDatabaseIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => preg_replace('/dbname=[^;]*/', 'dbname=humhub_missing_db_test', $db->dsn),
                 'username' => $db->username,
@@ -87,7 +87,7 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testAuthenticationFailureIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => $db->dsn,
                 'username' => $db->username,
@@ -109,7 +109,7 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testMissingDatabaseNameIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => preg_replace('/;?dbname=[^;]*/', '', $db->dsn),
                 'username' => $db->username,

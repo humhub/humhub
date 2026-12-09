@@ -606,7 +606,7 @@ class UserListTest extends HumHubDbTestCase
     public function testOnlyATextFieldPickerTakesTheTypedText()
     {
         ProfileField::updateAll(['directory_filter' => 0]);
-        $options = implode("\n", array_map(static fn(int $i) => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
+        $options = implode("\n", array_map(static fn(int $i): string => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
         self::filterField('level', Select::class, ['options' => $options]);
         self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript", 'allowOther' => 1]);
         self::filterField('city', Text::class);
@@ -623,7 +623,7 @@ class UserListTest extends HumHubDbTestCase
 
     public function testADropdownWithManyOptionsIsAPickerOverThem()
     {
-        $options = implode("\n", array_map(static fn(int $i) => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
+        $options = implode("\n", array_map(static fn(int $i): string => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
         self::filterField('level', Select::class, ['options' => $options]);
 
         $definition = $this->definitions()['fields[level]'];
@@ -766,7 +766,7 @@ class UserListTest extends HumHubDbTestCase
 
     public function testTagFilterTakesAtMostTwentyTags()
     {
-        $tags = array_map(static fn(int $i) => 'tag' . $i, range(1, UserList::MAX_TAGS + 1));
+        $tags = array_map(static fn(int $i): string => 'tag' . $i, range(1, UserList::MAX_TAGS + 1));
 
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => $tags])));
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => implode(',', $tags)])), 'comma-separated as well');

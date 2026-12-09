@@ -150,10 +150,10 @@ class FilterableListTest extends HumHubDbTestCase
             $event->list->addFilter(new EnumFilter(
                 'shape',
                 values: ['round' => 'Round', 'long' => 'Long'],
-                apply: static fn(ArrayListBuilder $list, string $shape) => $list->filter(static fn(array $fruit) => $fruit['shape'] === $shape),
+                apply: static fn(ArrayListBuilder $list, string $shape) => $list->filter(static fn(array $fruit): bool => $fruit['shape'] === $shape),
                 definition: ['label' => 'Shape', 'sortOrder' => 150],
             ));
-            $event->list->addSort('shape', 'By shape', static fn(ArrayListBuilder $list) => $list->sort(static fn(array $a, array $b) => $a['shape'] <=> $b['shape']));
+            $event->list->addSort('shape', 'By shape', static fn(ArrayListBuilder $list) => $list->sort(static fn(array $a, array $b): int => $a['shape'] <=> $b['shape']));
         });
 
         $list = new FruitList();
@@ -172,7 +172,7 @@ class FilterableListTest extends HumHubDbTestCase
         $received = null;
         Event::on(FruitList::class, FilterableList::EVENT_BUILD, static function (ListEvent $event) use (&$received): void {
             $received = $event;
-            $event->builder->filter(static fn(array $fruit) => $fruit['name'] !== 'Lime');
+            $event->builder->filter(static fn(array $fruit): bool => $fruit['name'] !== 'Lime');
         });
 
         $this->assertSame(['Banana'], $this->names(['colour' => 'yellow,green'], new ListContext(purpose: 'market')));
@@ -290,7 +290,7 @@ class SecretFilter extends ListFilter
     public function apply(ListBuilder $list, FilterValue $value, ListContext $context): void
     {
         /** @var ArrayListBuilder $list */
-        $list->filter(static fn(array $fruit) => $fruit['colour'] !== 'red');
+        $list->filter(static fn(array $fruit): bool => $fruit['colour'] !== 'red');
     }
 
     public function definition(ListContext $context): ?FilterDefinition
@@ -312,7 +312,7 @@ class FruitList extends FilterableList
     {
         return [
             new SearchFilter('q', apply: static fn(ArrayListBuilder $list, string $q) => $list->filter(
-                static fn(array $fruit) => stripos($fruit['name'], $q) !== false,
+                static fn(array $fruit): bool => stripos($fruit['name'], $q) !== false,
             ), definition: ['label' => 'Search', 'sortOrder' => 100]),
             new EnumFilter(
                 'colour',
@@ -322,7 +322,7 @@ class FruitList extends FilterableList
                 definition: ['type' => 'tags', 'label' => 'Colour', 'multiple' => true, 'placement' => 'panel', 'sortOrder' => 300],
             ),
             new BoolFilter('sweet', apply: static fn(ArrayListBuilder $list, bool $sweet) => $list->filter(
-                static fn(array $fruit) => $fruit['sweet'] === $sweet,
+                static fn(array $fruit): bool => $fruit['sweet'] === $sweet,
             ), definition: ['label' => 'Sweet', 'sortOrder' => 400]),
             new IdsFilter('ids', apply: static fn(ArrayListBuilder $list, array $ids) => $list->setItems(array_intersect_key($list->items(), array_flip($ids)))),
             new SecretFilter(),

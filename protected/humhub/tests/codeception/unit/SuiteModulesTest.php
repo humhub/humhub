@@ -121,7 +121,7 @@ class SuiteModulesTest extends HumHubDbTestCase
 
         return count(array_filter(
             $events['valid'][ModuleManagerTest::class] ?? [],
-            static fn(array $handler) => $handler[0] === self::HANDLER,
+            static fn(array $handler): bool => $handler[0] === self::HANDLER,
         ));
     }
 }

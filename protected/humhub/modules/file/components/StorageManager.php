@@ -171,7 +171,7 @@ class StorageManager extends Component implements StorageManagerInterface
 
         $files = $this->fs->listContents($this->getPath(), false)
             ->filter(fn(StorageAttributes $attributes) => $attributes->isFile())
-            ->filter(fn(StorageAttributes $attribute) => !self::matchesAny(basename($attribute->path()), $except))
+            ->filter(fn(StorageAttributes $attribute): bool => !self::matchesAny(basename($attribute->path()), $except))
             ->map(fn(StorageAttributes $attributes) => $attributes->path())
             ->toArray();
 

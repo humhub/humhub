@@ -91,6 +91,6 @@ class RowAction
             'destructive' => $this->destructive ?: null,
             'bulkUrl' => $this->bulkUrl !== null ? Url::to($this->bulkUrl) : null,
             'bulkModal' => $this->bulkModal ?: null,
-        ], static fn($item) => $item !== null);
+        ], static fn($item): bool => $item !== null);
     }
 }

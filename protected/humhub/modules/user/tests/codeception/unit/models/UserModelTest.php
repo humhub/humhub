@@ -112,7 +112,7 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertEquals('Admin', $user->getDisplayName());
 
         $userModule = Yii::$app->getModule('user');
-        $userModule->displayNameCallback = (fn() => 'Callback display name');
+        $userModule->displayNameCallback = (fn(): string => 'Callback display name');
 
         Yii::$app->runtimeCache->flush();
         $this->assertEquals('Callback display name', $user->getDisplayName());

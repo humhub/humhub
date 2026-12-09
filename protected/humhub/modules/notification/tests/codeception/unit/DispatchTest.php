@@ -72,7 +72,7 @@ class DispatchTest extends HumHubDbTestCase
         TestContentNotification::send([1, 2, 3], $post, User::findOne(['id' => 2]));
 
         $rows = $this->rows(TestContentNotification::class);
-        $this->assertSame([1, 3], array_map(fn(Notification $n) => (int)$n->user_id, $rows));
+        $this->assertSame([1, 3], array_map(fn(Notification $n): int => (int)$n->user_id, $rows));
         foreach ($rows as $row) {
             $this->assertSame($post->content->id, (int)$row->content_id);
             $this->assertSame($post->content->contentcontainer_id, (int)$row->contentcontainer_id);
@@ -400,7 +400,7 @@ class DispatchTest extends HumHubDbTestCase
 
         $rows = $this->rows(TestNotification::class);
         $this->assertCount(2, $rows);
-        $listed = array_column(array_map(fn(Notification $row) => ['user' => $row->user_id, 'listed' => (int)$row->listed], $rows), 'listed', 'user');
+        $listed = array_column(array_map(fn(Notification $row): array => ['user' => $row->user_id, 'listed' => (int)$row->listed], $rows), 'listed', 'user');
         $this->assertSame([1 => 0, 3 => 1], $listed, 'still stored for the e-mail, but not listed');
         $this->assertSame(0, (int)Notification::find()->forUser(1)->listed()->count());
     }
@@ -466,7 +466,7 @@ class DispatchTest extends HumHubDbTestCase
         TestContentNotification::send([1], source: $post, originator: User::findOne(['id' => 2]), dedupe: false);
 
         $rows = $this->rows(TestContentNotification::class);
-        $this->assertSame([1, 2, 1], array_map(fn(Notification $row) => (int)$row->user_id, $rows));
+        $this->assertSame([1, 2, 1], array_map(fn(Notification $row): int => (int)$row->user_id, $rows));
         $this->assertSame(NotificationPriority::Normal->value, (int)$rows[0]->priority);
         $this->assertSame(['a' => 1], NotificationManager::fromRecord($rows[0])->payload);
 
@@ -481,7 +481,7 @@ class DispatchTest extends HumHubDbTestCase
         TestNotification::send([1], originator: User::findOne(['id' => 4]));
 
         $this->assertSame(2, TestNotification::revoke(originator: User::findOne(['id' => 2])));
-        $this->assertSame([4], array_map(fn(Notification $n) => (int)$n->originator_id, $this->rows(TestNotification::class)));
+        $this->assertSame([4], array_map(fn(Notification $n): int => (int)$n->originator_id, $this->rows(TestNotification::class)));
     }
 
     public function testMarkSeenMarksTheWholeGroupAndTriggersTheEvent()
@@ -678,7 +678,7 @@ class DispatchTest extends HumHubDbTestCase
      */
     private function recipientIds(string $class): array
     {
-        $ids = array_map(fn(Notification $n) => (int)$n->user_id, $this->rows($class));
+        $ids = array_map(fn(Notification $n): int => (int)$n->user_id, $this->rows($class));
         sort($ids);
 
         return $ids;

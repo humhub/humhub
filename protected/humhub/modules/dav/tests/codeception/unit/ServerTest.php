@@ -77,8 +77,8 @@ class ServerTest extends HumHubDbTestCase
     public function collectMounts(MountsEvent $event): void
     {
         $dir = $this->dir;
-        $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn() => new Directory($dir));
-        $event->mounts[] = new Mount('other', 'other:read', 'other:write', fn() => new class extends Collection {
+        $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn(): Directory => new Directory($dir));
+        $event->mounts[] = new Mount('other', 'other:read', 'other:write', fn(): object => new class extends Collection {
             public function getName()
             {
                 return 'other';
@@ -136,7 +136,7 @@ class ServerTest extends HumHubDbTestCase
             Yii::setLogger($logger);
         }
 
-        $errors = array_filter($messages, static fn($message) => $message[1] === Logger::LEVEL_ERROR && $message[2] === 'dav');
+        $errors = array_filter($messages, static fn($message): bool => $message[1] === Logger::LEVEL_ERROR && $message[2] === 'dav');
         $this->assertSame([], $errors);
     }
 
@@ -233,7 +233,7 @@ class ServerTest extends HumHubDbTestCase
     public function testTheWin32PropertiesOfWindowsAreConfirmedNotStored()
     {
         $client = $this->client(['test:read', 'test:write']);
-        $update = static fn(string $namespace, string $props) => '<?xml version="1.0" encoding="utf-8"?>'
+        $update = static fn(string $namespace, string $props): string => '<?xml version="1.0" encoding="utf-8"?>'
             . '<D:propertyupdate xmlns:D="DAV:" xmlns:Z="' . $namespace . '"><D:set><D:prop>' . $props . '</D:prop></D:set></D:propertyupdate>';
 
         // Windows takes a refusal for a failed copy; nothing on the server reads them
@@ -323,8 +323,8 @@ class ServerTest extends HumHubDbTestCase
     public function testAMountOfAnInvalidOrTakenNameIsIgnored()
     {
         $handler = static function (MountsEvent $event): void {
-            $event->mounts[] = new Mount('Test Files', 'test:read', 'test:write', fn() => new Directory('/tmp'));
-            $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn() => new Directory('/tmp'));
+            $event->mounts[] = new Mount('Test Files', 'test:read', 'test:write', fn(): Directory => new Directory('/tmp'));
+            $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn(): Directory => new Directory('/tmp'));
         };
         Event::on(Module::class, Module::EVENT_COLLECT_MOUNTS, $handler);
 

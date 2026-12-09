@@ -35,7 +35,7 @@ class AdminModuleApiCest
     public function testFiltersAndSorts(ApiTester $I)
     {
         $I->amLoggedInAs(1);
-        $disabled = array_keys(array_filter(Yii::$app->moduleManager->getModules(), static fn($module) => !$module->getIsEnabled()));
+        $disabled = array_keys(array_filter(Yii::$app->moduleManager->getModules(), static fn($module): bool => !$module->getIsEnabled()));
 
         $I->sendGet('admin/module', ['status' => 'disabled', 'pageSize' => 100]);
         $I->seeResponseContainsJson(['total' => count($disabled)]);

@@ -76,7 +76,7 @@ abstract class AbstractDriver extends Component
 
     protected function getSearchCacheKey(SearchRequest $request): string
     {
-        $requestFilters = array_filter($request->getAttributes(), fn($value) => is_scalar($value) || is_array($value));
+        $requestFilters = array_filter($request->getAttributes(), fn($value): bool => is_scalar($value) || is_array($value));
 
         return static::class . Yii::$app->user->id . sha1(json_encode($requestFilters));
     }

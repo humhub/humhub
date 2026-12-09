@@ -445,7 +445,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         }
         unset($status);
 
-        $fields = array_filter($fields, static fn($value) => $filter === null ? $value !== null : $value === $filter);
+        $fields = array_filter($fields, static fn($value): bool => $filter === null ? $value !== null : $value === $filter);
         $fields = count($fields) ? $fields : null;
 
         if ($fields !== null && $filter !== null) {

@@ -77,6 +77,6 @@ class ColumnDefinition
             'filter' => $this->filter,
             'visible' => $this->visible ? null : false,
             'narrow' => $this->narrow ?: null,
-        ], static fn($item) => $item !== null);
+        ], static fn($item): bool => $item !== null);
     }
 }

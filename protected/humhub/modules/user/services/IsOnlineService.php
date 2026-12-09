@@ -93,7 +93,7 @@ class IsOnlineService
         /* @var $module Module */
         $module = Yii::$app->getModule('user');
         if ($module->settings->get('auth.hideOnlineStatus')) {
-            return array_fill_keys(array_map(static fn(User $user) => (int)$user->id, $users), null);
+            return array_fill_keys(array_map(static fn(User $user): int => (int)$user->id, $users), null);
         }
 
         // What `$user->settings->get('hideOnlineStatus')` reads, for all users in one query.
@@ -112,7 +112,7 @@ class IsOnlineService
             }
         }
 
-        $keys = array_map(static fn(User $user) => self::CACHE_IS_ONLINE_PREFIX . $user->id, $users);
+        $keys = array_map(static fn(User $user): string => self::CACHE_IS_ONLINE_PREFIX . $user->id, $users);
         $online = Yii::$app->cache->multiGet($keys);
 
         $statuses = [];

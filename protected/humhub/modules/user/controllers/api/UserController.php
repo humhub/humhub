@@ -220,7 +220,7 @@ class UserController extends BaseController
         $ids = Yii::$app->request->get('ids', []);
         $ids = is_array($ids) ? $ids : explode(',', (string)$ids);
         $ids = array_slice(
-            array_values(array_unique(array_filter(array_map('intval', $ids), fn(int $id) => $id > 0))),
+            array_values(array_unique(array_filter(array_map('intval', $ids), fn(int $id): bool => $id > 0))),
             0,
             self::MAX_STATE_IDS,
         );
@@ -247,7 +247,7 @@ class UserController extends BaseController
             ->where(['user_id' => $me, 'object_model' => User::class, 'object_id' => $ids])
             ->column()));
 
-        $others = array_values(array_filter($users, static fn(User $user) => (int)$user->id !== $me));
+        $others = array_values(array_filter($users, static fn(User $user): bool => (int)$user->id !== $me));
         $friendships = $friendshipEnabled ? FriendshipSerializer::states($others, array_keys($following)) : [];
         $online = IsOnlineService::getStatuses($others);
         $counts = UserSerializer::counts($users);

@@ -434,7 +434,7 @@ abstract class BasePicker extends JsInputWidget
             $result['data-picker-max-results'] = $this->maxResults;
         }
 
-        $config = array_filter($config, static fn($value) => $value !== []);
+        $config = array_filter($config, static fn($value): bool => $value !== []);
         if ($config !== []) {
             $result['data-picker-config'] = $config;
         }

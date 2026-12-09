@@ -420,7 +420,7 @@ class GroupingTest extends HumHubDbTestCase
         (new LikeService($comment2))->like();
 
         $sizes = array_map(
-            static fn(Activity $record) => (int)$record->group_count,
+            static fn(Activity $record): int => (int)$record->group_count,
             Activity::find()->enableGrouping()
                 ->andWhere(['activity.class' => LikeActivity::class, 'activity.content_id' => $post->content->id])
                 ->all(),

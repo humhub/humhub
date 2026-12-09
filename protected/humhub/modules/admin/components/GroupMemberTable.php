@@ -63,7 +63,7 @@ class GroupMemberTable extends DataTable
      */
     protected function actions(): array
     {
-        $member = fn(string $route) => fn(GroupUser $groupUser) => [$route, 'id' => $this->group->id, 'userId' => $groupUser->user_id];
+        $member = fn(string $route) => fn(GroupUser $groupUser): array => [$route, 'id' => $this->group->id, 'userId' => $groupUser->user_id];
 
         return [
             new RowAction(
@@ -72,7 +72,7 @@ class GroupMemberTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(GroupUser $groupUser) => $groupUser->user->getUrl(),
                 icon: 'eye',
-                visible: static fn(GroupUser $groupUser) => (int)$groupUser->user->status === User::STATUS_ENABLED,
+                visible: static fn(GroupUser $groupUser): bool => (int)$groupUser->user->status === User::STATUS_ENABLED,
                 sortOrder: 100,
             ),
             new RowAction(
@@ -82,7 +82,7 @@ class GroupMemberTable extends DataTable
                 $member('/admin/api/group-member/manager'),
                 icon: 'shield',
                 confirm: Yii::t('AdminModule.user', 'Make this user a manager of the group?'),
-                visible: fn(GroupUser $groupUser) => !$groupUser->is_group_manager && $this->canChangeManagers(),
+                visible: fn(GroupUser $groupUser): bool => !$groupUser->is_group_manager && $this->canChangeManagers(),
                 sortOrder: 200,
             ),
             new RowAction(
@@ -92,7 +92,7 @@ class GroupMemberTable extends DataTable
                 $member('/admin/api/group-member/member'),
                 icon: 'shield-off',
                 confirm: Yii::t('AdminModule.user', 'Take the group manager role from this user?'),
-                visible: fn(GroupUser $groupUser) => $groupUser->is_group_manager && $this->canChangeManagers(),
+                visible: fn(GroupUser $groupUser): bool => $groupUser->is_group_manager && $this->canChangeManagers(),
                 sortOrder: 200,
             ),
             new RowAction(

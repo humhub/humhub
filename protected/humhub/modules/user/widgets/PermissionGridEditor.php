@@ -82,7 +82,7 @@ class PermissionGridEditor extends GridView
                     'label' => '',
                     'class' => DropDownGridColumn::class,
                     'attribute' => 'state',
-                    'readonly' => fn($data) => !($data['changeable']),
+                    'readonly' => fn($data): bool => !($data['changeable']),
                     'submitAttributes' => ['permissionId', 'moduleId'],
                     'dropDownOptions' => 'states',
                     'ariaLabel' => fn($data) => $data['title'],

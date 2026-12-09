@@ -40,7 +40,7 @@ final class Win32PropertiesPlugin extends ServerPlugin
         );
 
         if ($names !== []) {
-            $propPatch->handle(array_values($names), static fn() => true);
+            $propPatch->handle(array_values($names), static fn(): bool => true);
         }
     }
 

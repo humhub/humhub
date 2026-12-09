@@ -257,7 +257,7 @@ trait HumHubHelperTrait
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
         if ($logMessage !== null) {
-            $messages = array_filter($messages, static fn($text) => $text === $logMessage);
+            $messages = array_filter($messages, static fn($text): bool => $text === $logMessage);
         }
 
         static::assertCount($expectedCount, $messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));

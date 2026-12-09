@@ -112,7 +112,7 @@ class MediaHelperTest extends HumHubDbTestCase
     public function testGapsOfTheModuleReaderAreFilledByGetId3()
     {
         // As ffprobe does for a file it reads a duration of only
-        $this->getFileModule()->mediaInfoReader = $this->reader(fn() => new MediaInfo(null, null, 2.0));
+        $this->getFileModule()->mediaInfoReader = $this->reader(fn(): MediaInfo => new MediaInfo(null, null, 2.0));
 
         $file = $this->createFile('clip.mp4', 'video/mp4', 'rotated.mp4');
 

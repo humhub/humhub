@@ -179,7 +179,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
     private function plainMessages(array $window): array
     {
         return array_map(
-            fn(array $comment) => (string)$comment['message'],
+            fn(array $comment): string => (string)$comment['message'],
             $window['results'],
         );
     }

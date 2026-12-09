@@ -237,7 +237,7 @@ class UserFilterTest extends HumHubDbTestCase
     {
         $this->assertFalse((new UserFilter())->hasSuggestions());
         $this->assertSame([], (new UserFilter())->suggestions($this->context()));
-        $this->assertSame([], (new UserFilter(suggest: fn() => [5, 9999]))->suggestions($this->context()));
+        $this->assertSame([], (new UserFilter(suggest: fn(): array => [5, 9999]))->suggestions($this->context()));
         $this->assertLessThanOrEqual(
             HasSuggestions::LIMIT,
             count((new UserFilter(suggest: fn() => range(1, 20)))->suggestions($this->context())),
@@ -311,7 +311,7 @@ class UserFilterTestSuggestingList extends UserFilterTestList
     {
         return [
             new UserFilter('authorId', column: 'content.created_by', definition: ['label' => 'Author', 'sortOrder' => 100]),
-            new UserFilter(definition: ['sortOrder' => 200], suggest: fn() => [3, 2]),
+            new UserFilter(definition: ['sortOrder' => 200], suggest: fn(): array => [3, 2]),
         ];
     }
 
