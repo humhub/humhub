@@ -45,6 +45,6 @@ class HiddenIcon extends Icon
      */
     public function run()
     {
-        return $this->model === null ? parent::run() : (string) static::getByModel($this->model);
+        return !$this->model instanceof ContentActiveRecord ? parent::run() : (string) static::getByModel($this->model);
     }
 }

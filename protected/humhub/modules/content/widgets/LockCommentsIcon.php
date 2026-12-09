@@ -64,7 +64,7 @@ class LockCommentsIcon extends Icon
      */
     public function run()
     {
-        return $this->model === null ? parent::run() : static::getByModel($this->model);
+        return !$this->model instanceof ContentActiveRecord ? parent::run() : static::getByModel($this->model);
     }
 
     /**

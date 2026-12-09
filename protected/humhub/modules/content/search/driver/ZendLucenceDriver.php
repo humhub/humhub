@@ -336,7 +336,7 @@ class ZendLucenceDriver extends AbstractDriver
 
     private function getIndex(): Index
     {
-        if ($this->_index) {
+        if ($this->_index instanceof SearchIndexInterface) {
             return $this->_index;
         }
 

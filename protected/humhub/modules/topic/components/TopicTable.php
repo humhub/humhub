@@ -67,7 +67,7 @@ class TopicTable extends DataTable
     protected function actions(): array
     {
         $container = $this->container;
-        $route = static fn(string $global, string $own) => static fn(Topic $topic) => $container === null
+        $route = static fn(string $global, string $own) => static fn(Topic $topic) => !$container instanceof ContentContainerActiveRecord
             ? [$global, 'id' => $topic->id]
             : $container->createUrl($own, ['id' => $topic->id]);
 
@@ -125,7 +125,7 @@ class TopicTable extends DataTable
     public function canAccess(): bool
     {
         $container = $this->container;
-        if ($container === null) {
+        if (!$container instanceof ContentContainerActiveRecord) {
             return Yii::$app->user->can(ManageSettings::class);
         }
 

@@ -49,7 +49,7 @@ class SearchRequest extends Model
 
     public function init()
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             $this->user = Yii::$app->user->getIdentity();
         }
 
@@ -108,7 +108,7 @@ class SearchRequest extends Model
 
     public function getSearchQuery(): SearchQuery
     {
-        if ($this->searchQuery === null) {
+        if (!$this->searchQuery instanceof SearchQuery) {
             $this->searchQuery = new SearchQuery($this->keyword);
         }
 

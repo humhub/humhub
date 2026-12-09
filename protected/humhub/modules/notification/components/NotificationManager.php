@@ -223,7 +223,7 @@ class NotificationManager extends Component
      */
     private static function serializeSource(?ActiveRecord $source): ?array
     {
-        if ($source === null) {
+        if (!$source instanceof ActiveRecord) {
             return null;
         }
 
@@ -312,10 +312,10 @@ class NotificationManager extends Component
         }
 
         $condition = array_merge(['class' => $class], $sourceCondition);
-        if ($user !== null) {
+        if ($user instanceof User) {
             $condition['user_id'] = $user->id;
         }
-        if ($originator !== null) {
+        if ($originator instanceof User) {
             $condition['originator_id'] = $originator->id;
         }
 
@@ -405,7 +405,7 @@ class NotificationManager extends Component
      */
     private static function sourceCondition(?ActiveRecord $source): ?array
     {
-        if ($source === null) {
+        if (!$source instanceof ActiveRecord) {
             return [];
         }
 
@@ -603,7 +603,7 @@ class NotificationManager extends Component
             $categories[] = $category;
         }
 
-        if ($user !== null) {
+        if ($user instanceof User) {
             $categories = array_filter($categories, fn(NotificationCategory $category) => $category->isVisible($user));
         }
 

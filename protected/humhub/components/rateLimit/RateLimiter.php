@@ -235,7 +235,7 @@ class RateLimiter extends Component
         }
 
         $cache = $this->getPauseCache();
-        return $cache !== null && (int)$cache->get(self::PAUSE_KEY) > $this->now();
+        return $cache instanceof CacheInterface && (int)$cache->get(self::PAUSE_KEY) > $this->now();
     }
 
     /**

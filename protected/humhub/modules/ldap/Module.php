@@ -50,7 +50,7 @@ class Module extends \humhub\components\Module
      */
     public function getConnectionRegistry(): LdapConnectionRegistry
     {
-        if ($this->_registry === null) {
+        if (!$this->_registry instanceof LdapConnectionRegistry) {
             $configs = $this->connections;
 
             if (LdapSettings::isEnabled()) {

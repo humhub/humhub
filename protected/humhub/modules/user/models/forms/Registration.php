@@ -337,7 +337,7 @@ class Registration extends HForm
                 }
             }
 
-            if ($authClient !== null) {
+            if ($authClient instanceof ClientInterface) {
                 (new AuthClientUserService($this->models['User']))->add($authClient);
             }
 

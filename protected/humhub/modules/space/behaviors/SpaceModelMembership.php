@@ -114,7 +114,7 @@ class SpaceModelMembership extends Behavior
 
         $membership = $this->getMembership($userId);
 
-        return ($membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER);
+        return ($membership instanceof Membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER);
     }
 
     /**
@@ -511,7 +511,7 @@ class SpaceModelMembership extends Behavior
         $user = User::findOne(['id' => $userId]);
         $membership = $this->getMembership($userId);
 
-        if (!$membership) {
+        if (!$membership instanceof Membership) {
             return true;
         }
 

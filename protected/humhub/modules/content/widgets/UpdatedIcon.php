@@ -52,7 +52,7 @@ class UpdatedIcon extends Icon
      */
     public function run()
     {
-        if ($this->model === null) {
+        if (!$this->model instanceof ContentActiveRecord) {
             return parent::run();
         }
 

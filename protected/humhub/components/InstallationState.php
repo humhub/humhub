@@ -93,7 +93,7 @@ class InstallationState extends BaseObject implements StaticInstanceInterface
      */
     public function isDatabaseUnreachable(): bool
     {
-        return $this->databaseConnectionError !== null;
+        return $this->databaseConnectionError instanceof \Throwable;
     }
 
     /**

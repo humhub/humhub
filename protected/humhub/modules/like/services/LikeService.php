@@ -187,7 +187,7 @@ class LikeService
 
     public function canLike(): bool
     {
-        if (!(Yii::$app->getModule('like'))->isEnabled || !$this->user) {
+        if (!(Yii::$app->getModule('like'))->isEnabled || !$this->user instanceof User) {
             return false;
         }
 
@@ -204,7 +204,7 @@ class LikeService
 
     public function hasLiked(): bool
     {
-        if (!$this->user) {
+        if (!$this->user instanceof User) {
             return false;
         }
 
@@ -221,7 +221,7 @@ class LikeService
 
     public function like(): bool
     {
-        if (!$this->user) {
+        if (!$this->user instanceof User) {
             return false;
         }
 
@@ -241,14 +241,14 @@ class LikeService
             }
         }
 
-        if ($record === null) {
+        if (!$record instanceof Like) {
             return false;
         }
 
         $this->reset();
 
         $author = $this->getAuthor();
-        if ($author !== null) {
+        if ($author instanceof User) {
             NewLikeNotification::send($author, $this->getLikedRecord(), $this->user);
         }
 
@@ -268,13 +268,13 @@ class LikeService
     {
         // Re-check after waiting for the lock - a concurrent request may have
         // created the like in the meantime
-        if ($this->getCurrentLikeRecord()) {
+        if ($this->getCurrentLikeRecord() instanceof Like) {
             return null;
         }
 
         $record = new Like();
         $record->content_id = $this->content->id;
-        if ($this->contentAddon) {
+        if ($this->contentAddon instanceof ContentAddonActiveRecord) {
             $record->content_addon_record_id = RecordMap::getId($this->contentAddon);
         } else {
             $record->content_addon_record_id = new Expression('NULL');
@@ -304,24 +304,24 @@ class LikeService
         return sprintf(
             'like.%d.%d.%d',
             $this->content->id,
-            $this->contentAddon ? RecordMap::getId($this->contentAddon) : 0,
+            $this->contentAddon instanceof ContentAddonActiveRecord ? RecordMap::getId($this->contentAddon) : 0,
             $this->user->id,
         );
     }
 
     public function unlike(): bool
     {
-        if (!$this->user) {
+        if (!$this->user instanceof User) {
             return false;
         }
 
         $like = $this->getCurrentLikeRecord();
-        if ($like) {
+        if ($like instanceof Like) {
             $like->delete();
             $this->reset();
 
             $author = $this->getAuthor();
-            if ($author !== null) {
+            if ($author instanceof User) {
                 NewLikeNotification::revoke($this->getLikedRecord(), $author, $this->user);
             }
 
@@ -349,7 +349,7 @@ class LikeService
 
     private function getCurrentLikeRecord(): ?Like
     {
-        if (!$this->user) {
+        if (!$this->user instanceof User) {
             return null;
         }
 
@@ -389,7 +389,7 @@ class LikeService
     {
         $query->andWhere(['like.content_id' => $this->content->id]);
 
-        if ($this->contentAddon) {
+        if ($this->contentAddon instanceof ContentAddonActiveRecord) {
             $query->andWhere(['like.content_addon_record_id' => RecordMap::getId($this->contentAddon)]);
         } else {
             $query->andWhere('like.content_addon_record_id IS NULL');

@@ -140,7 +140,7 @@ final readonly class MessageParam
         bool $emphasizeContent = false,
         bool $redacted = false,
     ): string {
-        if ($this->content !== null) {
+        if ($this->content instanceof ContentOwner) {
             return $this->renderContent($format, $contentLength, $emphasizeContent, $redacted);
         }
 
