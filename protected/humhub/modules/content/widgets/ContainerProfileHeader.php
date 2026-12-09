@@ -119,7 +119,7 @@ class ContainerProfileHeader extends JsWidget
         ]);
     }
 
-    public function getAttributes()
+    public function getAttributes(): array
     {
         return [
             'class' => 'card content-card panel-profile',

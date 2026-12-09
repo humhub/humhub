@@ -28,7 +28,7 @@ class StatisticSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['trackingHtmlCode', 'safe'],
@@ -38,7 +38,7 @@ class StatisticSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'trackingHtmlCode' => Yii::t('AdminModule.settings', 'HTML tracking code'),
@@ -48,7 +48,7 @@ class StatisticSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'trackingHtmlCode' => Yii::t('AdminModule.settings', 'Inserted script tags must contain a nonce. e.g. {code}', [

@@ -43,7 +43,7 @@ class FileHistory extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['file_id', 'size', 'hash_sha1'], 'required'],

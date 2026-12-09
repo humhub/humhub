@@ -30,7 +30,7 @@ class SpaceSearch extends Space
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['id', 'visibility', 'join_policy'], 'integer'],
@@ -131,7 +131,7 @@ class SpaceSearch extends Space
         return $dataProvider;
     }
 
-    public static function getVisibilityAttributes()
+    public static function getVisibilityAttributes(): array
     {
         $countPublic = Space::find()->where(['visibility' => Space::VISIBILITY_ALL])->orWhere(['visibility' => Space::VISIBILITY_REGISTERED_ONLY])->count();
         $countPrivate = Space::find()->where(['visibility' => Space::VISIBILITY_NONE])->count();

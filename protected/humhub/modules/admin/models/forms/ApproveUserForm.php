@@ -127,7 +127,7 @@ class ApproveUserForm extends Model
      * The rules state that username and password are required,
      * and password needs to be authenticated.
      */
-    public function rules()
+    public function rules(): array
     {
         if ($this->_isBulkAction) {
             return [];
@@ -141,7 +141,7 @@ class ApproveUserForm extends Model
     /**
      * @inheritDoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'subject' => Yii::t('AdminModule.user', 'Subject'),

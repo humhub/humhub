@@ -59,14 +59,14 @@ class ApplicantController extends MembershipTableController
         ]);
     }
 
-    public function actionAccept($userId)
+    public function actionAccept($userId): array
     {
         $this->accept($this->findMembership((int)$userId, 'accept'));
 
         return ['removed' => true];
     }
 
-    public function actionDecline($userId)
+    public function actionDecline($userId): array
     {
         $this->space()->removeMember($this->findMembership((int)$userId, 'decline')->user_id);
 

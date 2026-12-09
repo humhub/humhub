@@ -113,7 +113,7 @@ class ControlsController extends BaseController
      * @param string|null $suppress comma-separated core entry names the caller renders itself
      *        and does not want from the server — see {@see self::SUPPRESSIBLE}.
      */
-    public function actionIndex($id, $viewContext = null, $suppress = null)
+    public function actionIndex($id, $viewContext = null, $suppress = null): array
     {
         $content = Content::findOne(['id' => (int)$id]);
 

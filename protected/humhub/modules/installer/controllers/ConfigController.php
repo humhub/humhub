@@ -167,7 +167,7 @@ class ConfigController extends Controller
      * so the admin can verify delivery before continuing. Returns JSON
      * {success: bool, message: string}.
      */
-    public function actionMailTest()
+    public function actionMailTest(): array
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
 

@@ -83,7 +83,7 @@ class Push extends BaseDriver
     /**
      * @inheritdoc
      */
-    public function getJsConfig()
+    public function getJsConfig(): array
     {
         return [
             'type' => 'humhub.modules.live.push.PushClient',

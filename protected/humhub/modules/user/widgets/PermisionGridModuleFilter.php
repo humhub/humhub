@@ -37,14 +37,14 @@ class PermisionGridModuleFilter extends JsWidget
         return Html::dropDownList('', [], ['all' => Yii::t('base', 'All')], $this->getOptions());
     }
 
-    public function getData()
+    public function getData(): array
     {
         return [
             'action-change' => 'change',
         ];
     }
 
-    public function getAttributes()
+    public function getAttributes(): array
     {
         return [
             'class' => 'form-control',

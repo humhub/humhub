@@ -40,7 +40,7 @@ class AppearanceGeneralForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['name', 'required'],
@@ -54,7 +54,7 @@ class AppearanceGeneralForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'name' => Yii::t('AdminModule.settings', 'Name of the application'),

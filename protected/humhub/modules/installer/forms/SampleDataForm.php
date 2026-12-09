@@ -26,7 +26,7 @@ class SampleDataForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['sampleData'], 'boolean'],
@@ -36,7 +36,7 @@ class SampleDataForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'sampleData' => Yii::t('InstallerModule.base', 'Set up example content (recommended)'),

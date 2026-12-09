@@ -56,7 +56,7 @@ class InvitationController extends MembershipTableController
         ]);
     }
 
-    public function actionCancel($userId)
+    public function actionCancel($userId): array
     {
         $membership = $this->findMembership((int)$userId, 'cancel');
         $this->space()->removeMember($membership->user_id);

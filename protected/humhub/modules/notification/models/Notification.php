@@ -69,7 +69,7 @@ class Notification extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['class', 'user_id'], 'required'],

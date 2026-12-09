@@ -145,7 +145,7 @@ class CommentController extends BaseController
      * The same methods the mutating actions enforce, so a menu built from this can never
      * offer more than the endpoint allows.
      */
-    public function actionPermissions($id)
+    public function actionPermissions($id): array
     {
         $comment = $this->findComment((int)$id);
         $this->assertViewable($comment->content);

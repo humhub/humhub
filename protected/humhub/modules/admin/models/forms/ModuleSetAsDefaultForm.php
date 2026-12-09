@@ -41,7 +41,7 @@ class ModuleSetAsDefaultForm extends Model
      *
      * @return array validation rules for model attributes.
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['userDefaultState', 'spaceDefaultState'], 'in', 'range' => ContentContainerModuleState::getStates()],
@@ -57,7 +57,7 @@ class ModuleSetAsDefaultForm extends Model
     /**
      * @inheritDoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'spaceDefaultState' => Yii::t('AdminModule.modules', 'Space default state'),

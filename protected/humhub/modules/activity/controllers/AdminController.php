@@ -16,7 +16,7 @@ use Yii;
  */
 class AdminController extends Controller
 {
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['permissions' => ManageSettings::class],

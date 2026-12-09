@@ -64,7 +64,7 @@ class MailSummaryForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['interval'], 'integer'],
@@ -77,7 +77,7 @@ class MailSummaryForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'interval' => Yii::t('ActivityModule.base', 'Interval'),
@@ -89,7 +89,7 @@ class MailSummaryForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'interval' => Yii::t('ActivityModule.base', 'You will only receive an e-mail if there is something new.'),
@@ -101,7 +101,7 @@ class MailSummaryForm extends Model
      *
      * @return array the modes
      */
-    public function getLimitSpaceModes()
+    public function getLimitSpaceModes(): array
     {
         return [
             static::LIMIT_MODE_EXCLUDE => Yii::t('ActivityModule.base', 'Exclude Spaces below from the mail summary'),
@@ -114,7 +114,7 @@ class MailSummaryForm extends Model
      *
      * @return array the intervals
      */
-    public function getIntervals()
+    public function getIntervals(): array
     {
         return [
             MailSummary::INTERVAL_NONE => Yii::t('ActivityModule.base', 'Never'),
@@ -207,7 +207,7 @@ class MailSummaryForm extends Model
     /**
      * @return string[]
      */
-    public static function getUserSettingNames()
+    public static function getUserSettingNames(): array
     {
         return [
             'mailSummaryInterval',

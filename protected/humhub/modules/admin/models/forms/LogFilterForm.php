@@ -64,7 +64,7 @@ class LogFilterForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['category', 'term'], 'string'],
@@ -76,7 +76,7 @@ class LogFilterForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'term' => Yii::t('AdminModule.information', 'Search term'),

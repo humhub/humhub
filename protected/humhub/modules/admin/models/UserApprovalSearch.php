@@ -28,7 +28,7 @@ class UserApprovalSearch extends User
         return array_merge(parent::attributes(), ['profile.firstname', 'profile.lastname', 'group.name', 'group.id']);
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             [['id', 'group.id'], 'integer'],

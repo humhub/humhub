@@ -56,7 +56,7 @@ class SearchRequest extends Model
         parent::init();
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             [['keyword', 'topic', 'author', 'contentContainerClass', 'contentContainer'], 'safe'],

@@ -60,7 +60,7 @@ class Application extends \yii\console\Application implements ApplicationInterfa
      *
      * @return array the configuration of the built-in commands.
      */
-    public function coreCommands()
+    public function coreCommands(): array
     {
         return [
             'help' => HelpController::class,
