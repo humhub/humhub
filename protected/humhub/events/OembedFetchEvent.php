@@ -11,7 +11,7 @@ class OembedFetchEvent extends Event
 
     private $providers;
 
-    private $result = null;
+    private $result;
 
     public function getResult()
     {

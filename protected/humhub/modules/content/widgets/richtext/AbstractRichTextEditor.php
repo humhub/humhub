@@ -118,7 +118,7 @@ class AbstractRichTextEditor extends JsInputWidget
      * Plugins registered with the `contexts` option are only active in the listed contexts.
      * @since 1.20
      */
-    public $contextId = null;
+    public $contextId;
 
     /**
      * Options for field of active form

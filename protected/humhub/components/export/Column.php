@@ -45,7 +45,7 @@ class Column extends BaseObject
      * @var string|null specify data type
      * @see https://phpspreadsheet.readthedocs.io/en/develop/topics/accessing-cells/#excel-datatypes
      */
-    public $dataType = null;
+    public $dataType;
     /**
      * @var array containing style information
      * @see https://phpspreadsheet.readthedocs.io/en/develop/topics/recipes/#styles

@@ -23,7 +23,7 @@ class ContentContainerPermissionManager extends PermissionManager
     /**
      * @var ContentContainerActiveRecord
      */
-    public $contentContainer = null;
+    public $contentContainer;
 
     /**
      * @inheritdoc

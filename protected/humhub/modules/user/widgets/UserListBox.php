@@ -46,7 +46,7 @@ class UserListBox extends Widget
     /**
      * @var int displayed users per page
      */
-    public $pageSize = null;
+    public $pageSize;
 
     public bool $hideOnlineStatus = false;
 

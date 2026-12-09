@@ -52,7 +52,7 @@ class ContentContainerController extends Controller
     /**
      * @var ContentContainerActiveRecord the content container (e.g. Space or User record)
      */
-    public $contentContainer = null;
+    public $contentContainer;
 
     /**
      * Limit this controller only for usage on given contentcontainer types (e.g. Space).
@@ -60,7 +60,7 @@ class ContentContainerController extends Controller
      * @since 1.3
      * @var array|null an array of valid content container classes. if null all container types (User & Space) are allowed.
      */
-    public $validContentContainerClasses = null;
+    public $validContentContainerClasses;
 
     /**
      * @inheritdoc

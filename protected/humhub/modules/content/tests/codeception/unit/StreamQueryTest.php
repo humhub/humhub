@@ -114,7 +114,7 @@ class StreamQueryTest extends HumHubDbTestCase
      */
     public function testFromUpdatedAt()
     {
-        $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
+        $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
@@ -134,7 +134,7 @@ class StreamQueryTest extends HumHubDbTestCase
      */
     public function testFromUpdatedAtWithEqualDate()
     {
-        $p1 = $this->createPost('Test1', '2020-02-18 10:00:00');
+        $this->createPost('Test1', '2020-02-18 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-18 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
@@ -156,7 +156,7 @@ class StreamQueryTest extends HumHubDbTestCase
         $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
-        $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
+        $this->createPost('Test4', '2020-02-18 10:00:00');
 
         $result = (new StreamQuery())->from($p3->content->id)->sort(Stream::SORT_CREATED_AT)->all();
         $this->assertCount(2, $result);
@@ -171,7 +171,7 @@ class StreamQueryTest extends HumHubDbTestCase
      */
     public function testToCreatedAt()
     {
-        $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
+        $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
@@ -192,7 +192,7 @@ class StreamQueryTest extends HumHubDbTestCase
         $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
-        $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
+        $this->createPost('Test3', '2020-02-16 10:00:00');
 
         $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->to($p4->content->id)->all();
         $this->assertCount(2, $result);
@@ -210,8 +210,8 @@ class StreamQueryTest extends HumHubDbTestCase
     {
         $p1 = $this->createPost('Test1', '2020-02-18 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-18 10:00:00');
-        $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
-        $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
+        $this->createPost('Test4', '2020-02-18 10:00:00');
+        $this->createPost('Test3', '2020-02-16 10:00:00');
 
         $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->to($p2->content->id)->all();
         // Result should include p3 and p4 whereas p1,p2,p4 have the same sort date but p1 was created prior to p2

@@ -98,9 +98,9 @@ class ContentContainerStreamTest extends HumHubDbTestCase
     {
         $this->becomeUser('User2');
         $draft1Id = $this->createPost('Some Draft', ['visibility' => Content::VISIBILITY_PRIVATE, 'state' => Content::STATE_DRAFT]);
-        $regular1Id = $this->createPost('Regular 1 by U2', ['visibility' => Content::VISIBILITY_PRIVATE]);
+        $this->createPost('Regular 1 by U2', ['visibility' => Content::VISIBILITY_PRIVATE]);
         $this->becomeUser('Admin');
-        $regular2Id = $this->createPost('Regular 2 by Admin', ['visibility' => Content::VISIBILITY_PRIVATE]);
+        $this->createPost('Regular 2 by Admin', ['visibility' => Content::VISIBILITY_PRIVATE]);
 
         $this->becomeUser('User2');
         $ids = $this->getStreamActionIds($this->space, 2);

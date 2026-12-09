@@ -73,7 +73,7 @@ abstract class BasePicker extends JsInputWidget
      *
      * @var string|null
      */
-    public $jsWidget = null;
+    public $jsWidget;
 
     /**
      * Disabled items

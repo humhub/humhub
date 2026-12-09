@@ -41,22 +41,22 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     /**
      * @var string|null Path for the sigining certificate. If provided emails will be digitally signed before sending.
      */
-    public $signingCertificatePath = null;
+    public $signingCertificatePath;
 
     /**
      * @var string|null Path for the sigining certificate private key. If provided emails will be digitally signed before sending.
      */
-    public $signingPrivateKeyPath = null;
+    public $signingPrivateKeyPath;
 
     /**
      * @var string|null A passphrase of the private key (if any)
      */
-    public $signingPrivateKeyPassphrase = null;
+    public $signingPrivateKeyPassphrase;
 
     /**
      * @var string|null Path for extra sigining certificates (i.e. intermidiate certificates).
      */
-    public $signingExtraCertsPath = null;
+    public $signingExtraCertsPath;
 
     /**
      * @var int Bitwise operator options for openssl_pkcs7_sign()
@@ -66,7 +66,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     /**
      * @var SMimeSigner|null
      */
-    private $signer = null;
+    private $signer;
 
     /**
      * @inheritDoc

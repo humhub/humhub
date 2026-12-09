@@ -47,22 +47,22 @@ class Registration extends HForm
     /**
      * @var User
      */
-    private $_user = null;
+    private $_user;
 
     /**
      * @var Password
      */
-    private $_password = null;
+    private $_password;
 
     /**
      * @var Group Id
      */
-    private $_groupUser = null;
+    private $_groupUser;
 
     /**
      * @var Profile
      */
-    private $_profile = null;
+    private $_profile;
 
     public function __construct(
         $definition = [],

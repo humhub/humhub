@@ -11,7 +11,6 @@ namespace tests\codeception\unit\modules\content;
 
 use humhub\modules\comment\models\Comment;
 use tests\codeception\_support\HumHubDbTestCase;
-use humhub\modules\post\models\Post;
 
 class CommentEditTest extends HumHubDbTestCase
 {

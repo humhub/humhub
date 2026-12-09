@@ -44,7 +44,7 @@ class Login extends Model
     /**
      * @var BaseFormClient auth client used to authenticate
      */
-    public $authClient = null;
+    public $authClient;
 
     /**
      * @inheritdoc

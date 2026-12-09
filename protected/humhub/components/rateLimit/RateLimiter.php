@@ -43,7 +43,7 @@ class RateLimiter extends Component
     /**
      * @var StorageInterface|array|null Instance or config; null selects the storage automatically
      */
-    public $storage = null;
+    public $storage;
 
     /**
      * @var string|null Separates the counters of instances sharing one store. Null or empty: the

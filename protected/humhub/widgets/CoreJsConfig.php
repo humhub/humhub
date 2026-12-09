@@ -15,7 +15,6 @@ use humhub\modules\admin\libs\CacheHelper;
 use humhub\modules\file\converter\DisplayImage;
 use humhub\modules\file\serializers\FileHandlerSerializer;
 use humhub\modules\file\validators\FileValidator;
-use humhub\widgets\Icon;
 use humhub\modules\user\models\User;
 use humhub\modules\user\models\UserPicker;
 use Yii;

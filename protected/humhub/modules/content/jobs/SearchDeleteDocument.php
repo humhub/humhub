@@ -8,7 +8,6 @@
 
 namespace humhub\modules\content\jobs;
 
-use humhub\modules\content\services\ContentSearchService;
 use humhub\modules\content\services\SearchDriverService;
 use humhub\modules\content\services\SearchJobService;
 use humhub\modules\queue\interfaces\ExclusiveJobInterface;

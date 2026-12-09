@@ -400,7 +400,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
 
         $user1->updateAttributes(['visibility' => $userVisibility, 'status' => $status]);
 
-        $content = $this->createContent($contentVisibility, $user1, $user1->username);
+        $this->createContent($contentVisibility, $user1, $user1->username);
         $stream = $this->fetchDashboardContent($user2);
         static::assertCount(0, $stream);
     }

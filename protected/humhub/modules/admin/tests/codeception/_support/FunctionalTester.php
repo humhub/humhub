@@ -5,7 +5,6 @@ namespace admin;
 use Codeception\Lib\Friend;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
-use Yii;
 
 /**
  * Inherited Methods

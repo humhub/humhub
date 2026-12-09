@@ -43,7 +43,7 @@ class Comments extends VueWidget
      * the island renders the replies itself.
      * @var ContentActiveRecord|CommentModel|null
      */
-    public $object = null;
+    public $object;
 
     public ?StreamEntryOptions $renderOptions = null;
 

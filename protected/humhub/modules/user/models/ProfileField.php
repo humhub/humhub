@@ -77,7 +77,7 @@ class ProfileField extends ActiveRecord
      *
      * @var BaseType
      */
-    private $_fieldType = null;
+    private $_fieldType;
 
     /**
      * @inheritdoc

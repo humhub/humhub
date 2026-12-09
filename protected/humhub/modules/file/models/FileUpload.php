@@ -24,7 +24,7 @@ class FileUpload extends File
     /**
      * @var UploadedFile the uploaded file
      */
-    public $uploadedFile = null;
+    public $uploadedFile;
 
     /**
      * @inheritdoc

@@ -101,7 +101,7 @@ class AccessControl extends ActionFilter
      *
      * @var array
      */
-    public $rules = null;
+    public $rules;
 
     /**
      * Action ids which are allowed when Guest Mode is enabled
