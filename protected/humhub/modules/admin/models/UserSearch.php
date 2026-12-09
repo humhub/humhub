@@ -46,7 +46,7 @@ class UserSearch extends User
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['id', 'status'], 'integer'],

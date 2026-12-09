@@ -23,7 +23,7 @@ class ContentTopicsForm extends Model
         $this->topics = Topic::findByContent($this->content);
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             ['topics', 'safe'],

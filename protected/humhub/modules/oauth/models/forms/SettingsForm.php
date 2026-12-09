@@ -66,7 +66,7 @@ class SettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         $scopeIds = array_diff(array_keys(ScopeRegistry::getScopes()), [ScopeRegistry::OPENID]);
 
@@ -101,7 +101,7 @@ class SettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'allowApp' => Yii::t('OauthModule.base', 'Allow the HumHub app to sign in'),
@@ -120,7 +120,7 @@ class SettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         $off = Yii::t('OauthModule.base', 'Switching this off also stops all existing sign-ins and tokens of this kind immediately; switching it on again restores them.');
 

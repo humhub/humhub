@@ -22,7 +22,7 @@ class OembedController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [['login']];
     }

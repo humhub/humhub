@@ -57,7 +57,7 @@ class AdminGrantController extends DataTableController
         ]);
     }
 
-    public function actionRevoke($id)
+    public function actionRevoke($id): array
     {
         $grant = Grant::findOne(['id' => (int)$id]);
         if ($grant === null) {

@@ -23,7 +23,7 @@ class DeviceTokenForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['name', 'trim'],
@@ -35,7 +35,7 @@ class DeviceTokenForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'name' => Yii::t('OauthModule.base', 'Name'),
@@ -45,7 +45,7 @@ class DeviceTokenForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'name' => Yii::t('OauthModule.base', 'The password is listed with this name under "Devices & Access", e.g. with the name of your device.'),

@@ -49,7 +49,7 @@ class PeopleSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['detail1', 'in', 'range' => $this->getDetailKeys()],
@@ -63,7 +63,7 @@ class PeopleSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'detail1' => Yii::t('AdminModule.user', 'Information 1'),
@@ -77,7 +77,7 @@ class PeopleSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'defaultSortingGroup' => Yii::t('AdminModule.user', 'Select a prioritised group whose members are displayed before all others when the sorting option \'Default\' is selected. The users within the group and the users outside the group are additionally sorted by their last login.'),
