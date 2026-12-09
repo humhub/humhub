@@ -1053,7 +1053,10 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleNS = str_replace('\\', '/', $this->config['namespace'] ?? '');
         $this->moduleClass = $this->config['class'];
 
-        return [$basePath, $this->config];
+        return [
+            $basePath,
+            $this->config,
+        ];
     }
 
     /**
