@@ -35,7 +35,7 @@ class ProfileController extends ContentContainerController
     /**
      * @inheritdoc
      */
-    public function behaviors(): array
+    public function behaviors()
     {
         return [
             'acl' => [
@@ -48,7 +48,7 @@ class ProfileController extends ContentContainerController
     /**
      * @inheritdoc
      */
-    public function actions(): array
+    public function actions()
     {
         return [
             'stream' => [

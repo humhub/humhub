@@ -157,7 +157,7 @@ class Chooser extends Widget
      * @param Space $space
      * @param bool $withChooserItem whether to include the rendered {@see SpaceChooserItem}
      */
-    public static function getSpaceResult($space, $withChooserItem = true, $itemOptions = []): array
+    public static function getSpaceResult($space, $withChooserItem = true, $itemOptions = [])
     {
         $spaceInfo = [
             'guid' => $space->guid,
