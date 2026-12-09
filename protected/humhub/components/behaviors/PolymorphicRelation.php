@@ -148,7 +148,7 @@ class PolymorphicRelation extends Behavior
      *
      * @return bool
      */
-    private function validateUnderlyingObjectType(?object $object)
+    private function validateUnderlyingObjectType(?object $object): bool
     {
         if (empty($this->mustBeInstanceOf)) {
             return true;

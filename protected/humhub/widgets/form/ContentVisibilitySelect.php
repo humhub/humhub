@@ -120,7 +120,7 @@ class ContentVisibilitySelect extends InputWidget
     /**
      * @return bool
      */
-    private function shouldHide()
+    private function shouldHide(): bool
     {
         $contentContainer = $this->getContentContainer();
 

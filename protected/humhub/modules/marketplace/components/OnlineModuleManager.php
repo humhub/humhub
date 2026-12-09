@@ -139,7 +139,7 @@ class OnlineModuleManager extends Component
         return (!is_dir($path));
     }
 
-    private function unzip($file, $folder)
+    private function unzip($file, $folder): bool
     {
         $zip = new ZipArchive();
         $res = $zip->open($file);
@@ -239,7 +239,7 @@ class OnlineModuleManager extends Component
     }
 
 
-    private function downloadFile(string $moduleId, $fileName, $url, $sha256 = null)
+    private function downloadFile(string $moduleId, $fileName, $url, $sha256 = null): bool
     {
         if (is_file($fileName) && !empty($sha256) && hash_file('sha256', $fileName) === $sha256) {
             // File already downloaded

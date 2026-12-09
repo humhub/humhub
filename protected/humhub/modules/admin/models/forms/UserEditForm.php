@@ -128,7 +128,7 @@ class UserEditForm extends User
      * @param int $groupId $groupId groupId or Group model object
      * @return bool true if user is member else false
      */
-    private function isCurrentlyMemberOf($groupId)
+    private function isCurrentlyMemberOf($groupId): bool
     {
         $groupId = ($groupId instanceof Group) ? $groupId->id : $groupId;
         foreach ($this->currentGroups as $userGroup) {
