@@ -212,7 +212,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         return $this->createPost('Public Post', ['visibility' => Content::VISIBILITY_PUBLIC]);
     }
 
-    private function createPost(string $message, $content = [])
+    private function createPost(string $message, array $content = [])
     {
         if (!isset($content['visibility'])) {
             $content['visibility'] = Content::VISIBILITY_PRIVATE;

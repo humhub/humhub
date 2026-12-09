@@ -131,7 +131,7 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         return $this->createTestContent('Public TestContent', ['visibility' => Content::VISIBILITY_PUBLIC]);
     }
 
-    private function createTestContent(string $message, $content = [], ?Space $space = null): int
+    private function createTestContent(string $message, array $content = [], ?Space $space = null): int
     {
         if (!isset($content['visibility'])) {
             $content['visibility'] = Content::VISIBILITY_PRIVATE;

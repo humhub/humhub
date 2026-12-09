@@ -108,7 +108,7 @@ class PermissionManager extends Component
      *
      * @return bool
      */
-    private function isVerifyAll($params = [])
+    private function isVerifyAll(array $params = [])
     {
         return $params['strict'] ?? $params['all'] ?? false;
     }

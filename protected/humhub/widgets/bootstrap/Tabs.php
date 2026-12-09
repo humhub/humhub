@@ -87,7 +87,7 @@ class Tabs extends \yii\bootstrap5\Tabs
      * @param $item
      * @return array
      */
-    private function getParams($item)
+    private function getParams(array $item)
     {
         return $item['params'] ?? ($this->params ?: []);
     }
