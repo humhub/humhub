@@ -100,7 +100,7 @@ class TimezoneHelper
      * @return array
      * @throws \Exception
      */
-    public static function generateList($includeUTC = false, $withOffset = true)
+    public static function generateList($includeUTC = false, $withOffset = true): array
     {
         $regions = [
             DateTimeZone::AFRICA,

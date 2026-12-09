@@ -223,7 +223,7 @@ class LogFilterForm extends Model
     /**
      * @return array
      */
-    public function getLevelSelection()
+    public function getLevelSelection(): array
     {
         $levelsArr = Log::find()->select('level')->distinct()->asArray()->all();
 
@@ -266,7 +266,7 @@ class LogFilterForm extends Model
     /**
      * @return array
      */
-    public function getCategorySelection()
+    public function getCategorySelection(): array
     {
         $categoryArr = Log::find()->select('category')->distinct()->asArray()->all();
 
