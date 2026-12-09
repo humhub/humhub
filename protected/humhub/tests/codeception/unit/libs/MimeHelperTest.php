@@ -8,6 +8,7 @@
 
 namespace humhub\tests\codeception\unit;
 
+use Codeception\Attribute\DataProvider;
 use Codeception\Test\Unit;
 use humhub\libs\MimeHelper;
 use humhub\modules\file\models\File;
@@ -19,8 +20,8 @@ class MimeHelperTest extends Unit
 {
     /**
      * Test valid extension
-     * @dataProvider dataValidExtension
      */
+    #[DataProvider('dataValidExtension')]
     public function testValidExtension($expected, $actual)
     {
         $this->assertEquals($expected, MimeHelper::getMimeIconClassByExtension($actual));
@@ -28,8 +29,8 @@ class MimeHelperTest extends Unit
 
     /**
      * Test valid extension
-     * @dataProvider dataValidExtension
      */
+    #[DataProvider('dataValidExtension')]
     public function testValidExtensionFileObject($expected, $actual)
     {
         $temp = new File();
@@ -75,9 +76,7 @@ class MimeHelperTest extends Unit
         $this->assertEquals(MimeHelper::ICON_FILE, MimeHelper::getMimeIconClassByExtension($temp));
     }
 
-    /**
-     * @dataProvider dataIconNames
-     */
+    #[DataProvider('dataIconNames')]
     public function testIconNameByExtension($expected, $extension)
     {
         $this->assertSame($expected, MimeHelper::getIconNameByExtension($extension));

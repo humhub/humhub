@@ -8,6 +8,7 @@
 
 namespace humhub\modules\oauth\tests\codeception\unit;
 
+use Codeception\Attribute\DataProvider;
 use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\Client;
 use humhub\modules\oauth\models\forms\ClientForm;
@@ -28,9 +29,7 @@ class ClientFormTest extends HumHubDbTestCase
         return $form;
     }
 
-    /**
-     * @dataProvider redirectUriProvider
-     */
+    #[DataProvider('redirectUriProvider')]
     public function testRedirectUris(string $uris, bool $confidential, bool $valid)
     {
         $form = $this->form(['redirectUris' => $uris, 'confidential' => $confidential]);

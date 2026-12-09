@@ -8,6 +8,7 @@
 
 namespace humhub\tests\codeception\unit\controllers;
 
+use Codeception\Attribute\DataProvider;
 use humhub\components\i18n\PhpMessageSource;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -34,9 +35,7 @@ class I18nControllerTest extends HumHubDbTestCase
         ];
     }
 
-    /**
-     * @dataProvider invalidCategoryProvider
-     */
+    #[DataProvider('invalidCategoryProvider')]
     public function testRejectsCategoryThatIsNotAPlainName(string $category)
     {
         $this->becomeUser('User1');

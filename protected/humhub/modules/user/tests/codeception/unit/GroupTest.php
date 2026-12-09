@@ -6,6 +6,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\models\Group;
 use Yii;
+use Codeception\Attribute\DataProvider;
 
 class GroupTest extends HumHubDbTestCase
 {
@@ -60,9 +61,8 @@ class GroupTest extends HumHubDbTestCase
 
     /**
      * The form of Administration > Groups sends an empty string when the quota field is left empty
-     *
-     * @dataProvider emptyFileQuotaProvider
      */
+    #[DataProvider('emptyFileQuotaProvider')]
     public function testEmptyFileQuotaIsUnlimited(array $data)
     {
         $group = new EditGroupForm();
