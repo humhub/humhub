@@ -28,7 +28,7 @@ final class MailSummaryProcessor
      *
      * @param int $interval
      */
-    public static function process($interval)
+    public static function process($interval): void
     {
         $users = User::find()->distinct()->joinWith(['httpSessions', 'profile'])->active();
 
