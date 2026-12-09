@@ -731,7 +731,7 @@ class RichTextPlaintextConverterTest extends HumHubDbTestCase
         );
     }
 
-    private function assertConversionResult($markdown, $expected = null): void
+    private function assertConversionResult(string $markdown, $expected = null): void
     {
         if ($expected === null) {
             $expected = $markdown;

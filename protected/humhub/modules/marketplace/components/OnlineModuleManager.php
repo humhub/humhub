@@ -120,7 +120,7 @@ class OnlineModuleManager extends Component
     }
 
 
-    private function removeModuleDir($path)
+    private function removeModuleDir(string $path)
     {
         if (is_dir($path)) {
             $files = new RecursiveIteratorIterator(
@@ -139,7 +139,7 @@ class OnlineModuleManager extends Component
         return (!is_dir($path));
     }
 
-    private function unzip($file, $folder): bool
+    private function unzip(string $file, $folder): bool
     {
         $zip = new ZipArchive();
         $res = $zip->open($file);
@@ -152,7 +152,7 @@ class OnlineModuleManager extends Component
         return true;
     }
 
-    private function checkRequirements($moduleId, $moduleZipFile): void
+    private function checkRequirements($moduleId, string $moduleZipFile): void
     {
         $dependencyService = new ModuleDependencyService($this->readPackageModuleInfo($moduleId, $moduleZipFile));
         $unmetDependencies = $dependencyService->getUnmetDependencies();
@@ -239,7 +239,7 @@ class OnlineModuleManager extends Component
     }
 
 
-    private function downloadFile(string $moduleId, $fileName, $url, $sha256 = null): bool
+    private function downloadFile(string $moduleId, string $fileName, $url, $sha256 = null): bool
     {
         if (is_file($fileName) && !empty($sha256) && hash_file('sha256', $fileName) === $sha256) {
             // File already downloaded

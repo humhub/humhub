@@ -131,7 +131,7 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
      * @param $keyword
      * @return array
      */
-    private function prepareKeywordVariants($keyword): array
+    private function prepareKeywordVariants(string $keyword): array
     {
         $variants = [$keyword];
 
