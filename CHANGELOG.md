@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8883: A fixed setting whose value is the name of a PHP function (e.g. `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=file`) called that function and broke the application
 - Fix #8893: `module/list` listed the core modules as `disabled`
 - Fix #8891: Closing a dialog with a post form (e.g. a module's preview of the dashboard) asked to confirm unsaved changes when nothing was changed
 - Fix #8889: A dialog whose content fails to load (e.g. a URL answering 404) shows the error and closes instead of loading forever
