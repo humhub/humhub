@@ -192,7 +192,7 @@ class SettingsManagerTest extends HumHubDbTestCase
 
         $this->assertEquals('expected value', $sm->get($setting));
         $this->assertRecordValue('expected value', 'value', $table, ['name' => $setting, 'module_id' => $module]);
-        $this->assertEquals(1, (int)Setting::find()->where(['name' => $setting, 'module_id' => $module])->count());
+        $this->assertSame(1, (int)Setting::find()->where(['name' => $setting, 'module_id' => $module])->count());
     }
 
     public function testSettingFixedValues()
