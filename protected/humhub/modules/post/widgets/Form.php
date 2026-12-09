@@ -34,8 +34,6 @@ class Form extends WallCreateContentForm
 
     /**
      * Get params for form rendering
-     *
-     * @return array
      */
     public function getRenderParams(array $additionalParams = []): array
     {

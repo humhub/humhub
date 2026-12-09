@@ -312,7 +312,6 @@ class SpaceModelMembership extends Behavior
     /**
      * Returns user query for admins of the space
      *
-     * @return ActiveQueryUser
      * @since 1.3
      */
     public function getAdminsQuery(): ActiveQueryUser
@@ -399,7 +398,6 @@ class SpaceModelMembership extends Behavior
      * @param bool $silent add member without any notifications
      * @param bool $showAtDashboard add member without any notifications
      * @param User|null $originator the user who approves a membership request; the current user when not given
-     * @return bool
      * @throws Throwable
      * @throws InvalidConfigException
      */

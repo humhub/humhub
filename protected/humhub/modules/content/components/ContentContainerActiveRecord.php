@@ -126,7 +126,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns the display name of content container
      *
-     * @return string
      * @since 0.11.0
      */
     abstract public function getDisplayName(): string;
@@ -134,7 +133,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns a descriptive sub title of this container used in the frontend.
      *
-     * @return mixed
      * @since 1.4
      */
     abstract public function getDisplayNameSub(): string;
@@ -272,9 +270,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
         return $container->contentcontainer_id === $this->contentcontainer_id;
     }
 
-    /**
-     * @return ContentContainerSettingsManager
-     */
     abstract public function getSettings(): ContentContainerSettingsManager;
 
     /**
@@ -507,8 +502,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Check if current container is blocked for the User
-     *
-     * @return bool
      */
     public function isBlockedForUser(?User $user = null): bool
     {
@@ -529,8 +522,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Check the blocking users is allowed by users module
-     *
-     * @return bool
      */
     public function allowBlockUsers(): bool
     {
@@ -542,8 +533,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Block this container for the given or current User
-     *
-     * @return bool
      */
     public function blockForUser(?User $user = null): bool
     {
@@ -579,8 +568,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Block the current container for the User
-     *
-     * @return bool
      */
     public function unblockForUser(?User $user = null): bool
     {

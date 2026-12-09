@@ -92,8 +92,6 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
 
     /**
      * Exclude blocked spaces for the given $user or for the current User
-     *
-     * @return self
      */
     public function filterBlockedSpaces(?User $user = null): ActiveQuerySpace
     {
@@ -119,8 +117,6 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
 
     /**
      * Filter to where the user is admin or owner of spaces
-     *
-     * @return self
      */
     public function filterAdminOwner(?User $user = null): self
     {
@@ -143,9 +139,6 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
         ]);
     }
 
-    /**
-     * @return ActiveQuerySpace
-     */
     public function defaultOrderBy(): ActiveQuerySpace
     {
         $this->orderBy(['space.sort_order' => SORT_ASC, 'space.name' => SORT_ASC]);

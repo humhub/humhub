@@ -509,7 +509,6 @@ class PermissionManager extends Component
      * otherwise a delegated admin could grant themselves (or others) permissions they
      * don't have, escalating their own privileges.
      *
-     * @return bool
      * @since 1.18.6
      */
     public function currentUserCanGrant(BasePermission $permission): bool
@@ -520,7 +519,6 @@ class PermissionManager extends Component
     /**
      * @param int|string $groupId
      *
-     * @return array|null
      * @throws InvalidConfigException
      * @throws HttpException
      * @throws StaleObjectException

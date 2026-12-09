@@ -17,7 +17,6 @@ class ControllerHelper
      *
      * @param string|array $controllerIds
      * @param string|array $actionIds
-     * @return bool
      */
     public static function isActivePath(?string $moduleId = null, $controllerIds = [], $actionIds = [], array $queryParams = []): bool
     {

@@ -17,7 +17,6 @@ interface StorageManagerInterface
      * Checks if the requested file or version exists.
      *
      * @param string|null $variant optional the variant string
-     * @return bool
      */
     public function has(?string $variant = null): bool;
 

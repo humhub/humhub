@@ -158,7 +158,6 @@ class Membership extends ActiveRecord
     }
 
     /**
-     * @return bool
      * @since 1.13
      */
     public function isPrivileged(): bool
@@ -428,7 +427,6 @@ class Membership extends ActiveRecord
     /**
      * Checks if the current logged in user is the related user of this membership record.
      *
-     * @return bool
      * @since 1.3.9
      */
     public function isCurrentUser(): bool
@@ -441,8 +439,6 @@ class Membership extends ActiveRecord
      *
      * @param Space|int $space
      * @param User|int $user
-     *
-     * @return self|null
      */
     public static function findMembership($space, $user): ?self
     {

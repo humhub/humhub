@@ -89,8 +89,6 @@ class Impersonation extends Component
      * browser session) — otherwise the private-content restriction below would silently not
      * apply to the platform's own frontend calling the API while impersonating. See
      * [[User::isSessionBased()]].
-     *
-     * @return bool
      */
     public function isActive(): bool
     {
@@ -103,8 +101,6 @@ class Impersonation extends Component
     /**
      * Determines if the current session may access private content.
      * Only `false` while an impersonation is active and [[$allowPrivateContentAccess]] is disabled.
-     *
-     * @return bool
      */
     public function canAccessPrivateContent(): bool
     {
@@ -133,8 +129,6 @@ class Impersonation extends Component
      * impersonation must be enabled ([[AdminModule::$allowUserImpersonate]]), the given user must not
      * be the current user, a System Administrator can only be impersonated by another System
      * Administrator, and the current user needs the `ManageUsers` permission.
-     *
-     * @return bool
      */
     public function canStart(UserModel $user): bool
     {

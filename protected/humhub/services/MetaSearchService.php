@@ -43,8 +43,6 @@ class MetaSearchService
 
     /**
      * Run search process and cache results
-     *
-     * @return void
      */
     public function search(): void
     {
@@ -72,8 +70,6 @@ class MetaSearchService
 
     /**
      * Get URL to all results filtered with keyword
-     *
-     * @return string
      */
     public function getUrl(): string
     {
@@ -90,8 +86,6 @@ class MetaSearchService
     /**
      * Get a link target depending on URL,
      * external URLs should be opened in a new window
-     *
-     * @return string|null
      */
     public function getLinkTarget(?string $url = null): ?string
     {
@@ -113,8 +107,6 @@ class MetaSearchService
 
     /**
      * Check if a searching has been done
-     *
-     * @return bool
      */
     public function isSearched(): bool
     {
@@ -123,8 +115,6 @@ class MetaSearchService
 
     /**
      * Get number of results
-     *
-     * @return int
      */
     public function getTotal(): int
     {
@@ -133,8 +123,6 @@ class MetaSearchService
 
     /**
      * Has at least one searched result
-     *
-     * @return bool
      */
     public function hasResults(): bool
     {

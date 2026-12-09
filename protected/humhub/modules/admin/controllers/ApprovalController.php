@@ -57,7 +57,6 @@ class ApprovalController extends Controller
      *
      * @param array $rule
      * @param DelegateAccessValidator $access
-     * @return bool
      */
     public function checkCanManageUsers($rule, $access): bool
     {

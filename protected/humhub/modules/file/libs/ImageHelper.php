@@ -189,7 +189,6 @@ class ImageHelper
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public static function checkMaxDimensions(string $filePath): bool

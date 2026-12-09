@@ -26,7 +26,6 @@ class TopicBadge extends Badge
      *
      * @param Content|ContentContainerActiveRecord|null $content Recommended to provide Content for proper topic URL,
      *                (Type ContentContainerActiveRecord is deprecated since 1.18.0-beta.7)
-     * @return static
      */
     public static function forTopic(Topic $topic, Content|ContentContainerActiveRecord|null $content = null): static
     {

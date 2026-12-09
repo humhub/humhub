@@ -188,7 +188,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * A map containing the path=>migration will be created by getNewMigrations method.
      *
      *
-     * @return string
      * @throws Exception
      */
     public function getMigrationPath(string $migration): string

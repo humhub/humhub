@@ -191,7 +191,6 @@ class Button extends \yii\bootstrap5\Button
     /**
      * Sets the label to be HTML encoded.
      *
-     * @return static
      * @since 1.18.1
      */
     public function encodeLabel(bool $encodeLabel): static

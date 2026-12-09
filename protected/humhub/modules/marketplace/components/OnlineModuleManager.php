@@ -606,8 +606,6 @@ class OnlineModuleManager extends Component
 
     /**
      * Get online module by ID
-     *
-     * @return ModelModule|null
      */
     public function getModule(string $id): ?ModelModule
     {

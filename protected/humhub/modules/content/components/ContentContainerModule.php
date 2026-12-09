@@ -230,8 +230,6 @@ class ContentContainerModule extends Module
 
     /**
      * Returns all content classes provided by the module.
-     *
-     * @return array
      */
     public function getContentClasses(): array
     {

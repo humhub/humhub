@@ -171,7 +171,6 @@ class ApproveUserForm extends Model
 
     /**
      * Sends a message to the user requesting an account
-     * @return bool
      */
     public function sendMessage(): bool
     {
@@ -192,7 +191,6 @@ class ApproveUserForm extends Model
 
     /**
      * Approves user by sending approval mail and updating user status and running initial approval logic.
-     * @return bool
      */
     public function approve(): bool
     {
@@ -217,7 +215,6 @@ class ApproveUserForm extends Model
 
     /**
      * Declines user by sending denial mail and deleting the user.
-     * @return bool
      * @throws Throwable
      * @throws StaleObjectException
      */
@@ -289,9 +286,6 @@ class ApproveUserForm extends Model
         return true;
     }
 
-    /**
-     * @return bool
-     */
     public function send(): bool
     {
         $mail = Yii::$app->mailer->compose(['html' => '@humhub/views/mail/TextOnly'], [
@@ -512,7 +506,6 @@ class ApproveUserForm extends Model
     }
 
     /**
-     * @return int
      * @throws \Throwable
      */
     public static function getNumberMessageSent(int $userId): int

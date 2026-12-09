@@ -120,8 +120,6 @@ class FileHistory extends ActiveRecord
 
     /**
      * Copies the current contents of a file to the history.
-     *
-     * @return bool
      */
     public static function createEntryForFile(File $file): bool
     {

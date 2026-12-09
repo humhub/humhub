@@ -30,16 +30,12 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
 
     /**
      * Filter query by visible records for the given or current user
-     *
-     * @return ActiveQuery
      */
     abstract public function visible(?User $user = null): ActiveQuery;
 
     /**
      * Returns a list of fields to be included in a container search.
      * If additional tables are needed, they must be added via `joinWith`.
-     *
-     * @return array
      */
     abstract protected function getSearchableFields(): array;
 
@@ -48,8 +44,6 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
      * Only values of the fields are stored in DB, so we need to do a searching
      * in titles which may be translatable, e.g. counties list.
      * If additional tables are needed, they must be added via `joinWith`.
-     *
-     * @return array
      */
     abstract protected function getSearchableFieldTitles(): array;
 
@@ -74,7 +68,6 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
 
     /**
      * @param string|array $keywords
-     * @return array
      */
     private function setUpKeywords($keywords): array
     {
@@ -125,8 +118,6 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
      * This function will look through keyword and prepare other variants of the words according to config
      * This is used to search for different apostrophes and quotes characters as for now.
      * Example: word "o'Surname", will create array ["o'Surname", "o’Surname", "o`Surname"]
-     *
-     * @return array
      */
     private function prepareKeywordVariants($keyword): array
     {

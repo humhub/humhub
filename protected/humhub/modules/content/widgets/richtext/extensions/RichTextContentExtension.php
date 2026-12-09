@@ -13,9 +13,6 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
      */
     public $key;
 
-    /**
-     * @return string
-     */
     public function onAfterConvert(string $text, string $format, array $options = []): string
     {
         return $text;
@@ -29,7 +26,6 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
 
     /**
      * @param array $match
-     * @return string
      */
     abstract public function getRegex(): string;
 
@@ -41,9 +37,6 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
         return static::instance()->scanExtension($text);
     }
 
-    /**
-     * @return string
-     */
     public static function replace($text, callable $callback): string
     {
         return static::instance()->replaceExtension($text, $callback);

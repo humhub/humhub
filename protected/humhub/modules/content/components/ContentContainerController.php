@@ -145,9 +145,6 @@ class ContentContainerController extends Controller
         }
     }
 
-    /**
-     * @return ContentContainerActiveRecord|null
-     */
     private function getContentContainerByGuid(?string $guid): ?ContentContainerActiveRecord
     {
         if (empty($guid)) {

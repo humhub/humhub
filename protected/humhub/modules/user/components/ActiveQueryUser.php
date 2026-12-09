@@ -228,7 +228,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
     /**
      * Filter users which are available for the given $user or for the current User
      *
-     * @return ActiveQueryUser
      * @since 1.13
      */
     public function available(?User $user = null): ActiveQueryUser

@@ -91,9 +91,6 @@ class ViewMeta extends BaseObject
         $this->content = $content;
     }
 
-    /**
-     * @return string
-     */
     public function getDescription(): string
     {
         return $this->description;
@@ -131,9 +128,6 @@ class ViewMeta extends BaseObject
         }
     }
 
-    /**
-     * @return string
-     */
     public function getTitle(): string
     {
         return $this->title;

@@ -99,7 +99,6 @@ class Invite extends Model
     /**
      * Checks if external user invitation setting is enabled
      *
-     * @return bool
      * @throws InvalidConfigException
      * @throws Throwable
      */
@@ -116,7 +115,6 @@ class Invite extends Model
     /**
      * Checks if external user invitation setting is enabled
      *
-     * @return bool
      * @throws Throwable
      * @throws InvalidConfigException
      */
@@ -138,7 +136,6 @@ class Invite extends Model
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     public function getInviteLink(bool $forceResetToken = false): string

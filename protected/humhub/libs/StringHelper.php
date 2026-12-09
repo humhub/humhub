@@ -57,7 +57,6 @@ class StringHelper extends \yii\helpers\StringHelper
      * @param string|null $type returns the input type. If the input is an object, it returns its class. For diagnostic
      *        output you can use `echo static::toString($input, $type) ?? $type;`
      *
-     * @return string|null
      * @since 1.15
      */
     public static function toString(&$string, ?string &$type = null): ?string
@@ -100,7 +99,6 @@ class StringHelper extends \yii\helpers\StringHelper
     /**
      * @param mixed $string String to test, and if $convert is true, to turn into string
      *
-     * @return bool
      * @since 1.15
      */
     public static function isStringable(&$string, bool $convert = true): bool

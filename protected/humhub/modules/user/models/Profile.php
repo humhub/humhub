@@ -391,7 +391,6 @@ class Profile extends ActiveRecord
      *
      * @param bool $skipVirtual if provided and true, virtual fields will be omitted
      *
-     * @return array
      * @since 1.15
      * @noinspection PhpDocMissingThrowsInspection
      */
@@ -457,8 +456,6 @@ class Profile extends ActiveRecord
 
     /**
      * Get field value for this profile
-     *
-     * @return string|null
      */
     public function getFieldValue(string $field, bool $raw = false, bool $encode = true): ?string
     {

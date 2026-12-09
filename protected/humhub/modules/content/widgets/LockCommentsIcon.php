@@ -48,7 +48,6 @@ class LockCommentsIcon extends Icon
     /**
      * Returns a comments status icon with tooltip for the given $model.
      *
-     * @return string
      * @throws Throwable
      */
     public static function getByModel(ContentActiveRecord $model, bool $displayEnabledIcon = false): string
@@ -70,8 +69,6 @@ class LockCommentsIcon extends Icon
 
     /**
      * Returns a comments status icon name for the given $model.
-     *
-     * @return string
      */
     private static function getCommentsStatusIcon(ContentActiveRecord $model): string
     {
@@ -81,7 +78,6 @@ class LockCommentsIcon extends Icon
     /**
      * Determines the tooltip text for the given $model.
      *
-     * @return string
      * @throws Throwable
      */
     private static function getCommentsStatusIconTitle(ContentActiveRecord $model): string

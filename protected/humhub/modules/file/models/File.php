@@ -336,7 +336,6 @@ class File extends ActiveRecord implements ViewableInterface
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
  *
-     * @return bool
      * @throws IntegrityException
      * @throws InvalidConfigException
      * @throws Throwable
@@ -442,9 +441,6 @@ class File extends ActiveRecord implements ViewableInterface
         }
     }
 
-    /**
-     * @return Metadata
-     */
     public function getMetadata(): Metadata
     {
         /** @var Metadata|null $metadata */
@@ -463,8 +459,6 @@ class File extends ActiveRecord implements ViewableInterface
 
     /**
      * @param string|array $metadata
-     *
-     * @return File
      */
     public function setMetadata($metadata): File
     {
@@ -506,8 +500,6 @@ class File extends ActiveRecord implements ViewableInterface
      * Get File History by ID
      *
      * @param int $fileHistoryId
-     *
-     * @return FileHistory|null
      */
     public function getFileHistoryById($fileHistoryId): ?FileHistory
     {

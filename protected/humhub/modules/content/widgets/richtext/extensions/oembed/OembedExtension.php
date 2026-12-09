@@ -102,8 +102,6 @@ class OembedExtension extends RichTextLinkExtension
     /**
      * Scans the given text for oembed extension links and preloads the oembed urls. All oembed urls will be added
      * to `$result['oembed']`.
-     *
-     * @return string
      */
     public function onPostProcess(string $text, ActiveRecord $record, ?string $attribute, array &$result): string
     {

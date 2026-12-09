@@ -247,8 +247,6 @@ class StdClassConfigurable extends StdClass
      * This function is used internally to validate property names
      *
      * @param string|array $parameter
-     *
-     * @return void
      */
     protected function validatePropertyName($name, string $method, string $parameter = '$name'): ?string
     {

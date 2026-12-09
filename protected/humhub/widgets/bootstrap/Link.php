@@ -53,7 +53,6 @@ class Link extends Button
      * Creates a link for opening a modal window
      *
      * @param string|array $url
-     * @return ModalButton
      * @since 1.19
      */
     public static function modal(?string $text = null, $url = '#'): ModalButton

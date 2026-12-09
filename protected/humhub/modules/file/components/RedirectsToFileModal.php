@@ -27,7 +27,6 @@ trait RedirectsToFileModal
      * page of the underlying content instead
      *
      * @param array $modalRoute route of the modal, e.g. `['/file/view', 'guid' => $file->guid]`
-     * @return Response
      */
     protected function redirectToFileModal(File $file, array $modalRoute): Response
     {

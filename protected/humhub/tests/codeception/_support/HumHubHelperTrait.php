@@ -105,7 +105,6 @@ trait HumHubHelperTrait
     }
 
     /**
-     * @return Yii2
      * @throws ModuleException
      */
     public function getYiiModule(): Yii2
@@ -468,7 +467,6 @@ trait HumHubHelperTrait
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordCount(?int $expected, $tables, $condition = null, ?array $params = [], string $message = ''): void
@@ -489,7 +487,6 @@ trait HumHubHelperTrait
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordExists($tables, $condition = null, ?array $params = [], string $message = 'Record does not exist'): void
@@ -501,7 +498,6 @@ trait HumHubHelperTrait
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordNotExists($tables, $condition = null, ?array $params = [], string $message = 'Record exists'): void
@@ -513,7 +509,6 @@ trait HumHubHelperTrait
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordExistsAny($tables, $condition = null, ?array $params = [], string $message = 'Record does not exist'): void
@@ -526,7 +521,6 @@ trait HumHubHelperTrait
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordValue($expected, string $column, $tables, $condition = null, ?array $params = [], string $message = ''): void

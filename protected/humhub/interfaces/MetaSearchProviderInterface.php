@@ -18,29 +18,21 @@ interface MetaSearchProviderInterface
 {
     /**
      * Get name of the Search Provider
-     *
-     * @return string
      */
     public function getName(): string;
 
     /**
      * Get sort order
-     *
-     * @return int
      */
     public function getSortOrder(): int;
 
     /**
      * Get text of link to go to all results
-     *
-     * @return string
      */
     public function getAllResultsText(): string;
 
     /**
      * Get a route to provider page
-     *
-     * @return string|array
      */
     public function getRoute(): string|array;
 
@@ -59,15 +51,11 @@ interface MetaSearchProviderInterface
 
     /**
      * Get a service for searching
-     *
-     * @return MetaSearchService
      */
     public function getService(): MetaSearchService;
 
     /**
      * Get a current keyword
-     *
-     * @return string|null
      */
     public function getKeyword(): ?string;
 }

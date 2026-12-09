@@ -458,7 +458,6 @@ abstract class BasePicker extends JsInputWidget
      * Used to retrieve the option sub text (the second line in the result list) of a given $item.
      *
      * @param mixed $item
-     * @return string|null
      * @since 1.20
      */
     protected function getItemSubText($item): ?string
@@ -523,8 +522,6 @@ abstract class BasePicker extends JsInputWidget
      * usort() is stable since PHP 8, so the relative order within the locked/removable groups
      * themselves is preserved. Newly added items (picked via search) are unaffected, they are
      * simply appended after the initial selection by the picker widget on the client.
-     *
-     * @return array
      */
     protected function sortLockedItemsFirst(array $items): array
     {
@@ -545,7 +542,6 @@ abstract class BasePicker extends JsInputWidget
      * $itemKey = 'id').
      *
      * @param mixed $item
-     * @return bool
      */
     protected function isLockedItem($item): bool
     {

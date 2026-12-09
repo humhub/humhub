@@ -462,9 +462,6 @@ REGEXP;
         ]));
     }
 
-    /**
-     * @return string
-     */
     protected function renderLinkExtension(RichTextLinkExtension $ext, LinkParserBlock $linkBlock): string
     {
         if ($linkBlock->getResult()) {
@@ -478,9 +475,6 @@ REGEXP;
         return $this->renderPlainLink($linkBlock);
     }
 
-    /**
-     * @return string
-     */
     protected function renderPlainLink(LinkParserBlock $linkBlock): string
     {
         $block = $linkBlock->block;
@@ -512,9 +506,6 @@ REGEXP;
             . '>' . $this->renderAbsy($block['text']) . '</a>';
     }
 
-    /**
-     * @return string
-     */
     protected function renderPlainImage(LinkParserBlock $linkBlock): string
     {
         $block = $linkBlock->block;

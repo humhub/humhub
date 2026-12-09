@@ -58,15 +58,11 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
 
     /**
      * Get URL map data from Content Container
-     *
-     * @return string|null
      */
     abstract protected static function getUrlMapFromContentContainer(ContentContainerActiveRecord $contentContainer): ?string;
 
     /**
      * Check if the object is of proper instance
-     *
-     * @return bool
      */
     abstract protected static function isContentContainerInstance(ContentContainerActiveRecord $contentContainer): bool;
 

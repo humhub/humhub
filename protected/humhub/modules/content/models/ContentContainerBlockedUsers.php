@@ -191,8 +191,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
 
     /**
      * Get Content Container(Space/User) of this relation
-     *
-     * @return ContentContainerActiveRecord|null
      */
     public function getContentContainer(): ?ContentContainerActiveRecord
     {
@@ -207,8 +205,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
 
     /**
      * Get blocked User of this relation
-     *
-     * @return User|null
      */
     public function getUser(): ?User
     {

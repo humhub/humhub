@@ -153,9 +153,6 @@ class Module extends \humhub\components\Module
         ];
     }
 
-    /**
-     * @return SpaceSettingsForm
-     */
     public function getDefaultSettings(): SpaceSettingsForm
     {
         if ($this->defaultSettings === null) {

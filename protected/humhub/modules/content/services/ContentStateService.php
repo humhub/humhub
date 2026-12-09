@@ -64,7 +64,6 @@ class ContentStateService extends Component
      * Check if the Content has the requested state
      *
      * @param int|string|null $state
-     * @return bool
      */
     public function is($state): bool
     {
@@ -79,7 +78,6 @@ class ContentStateService extends Component
     }
 
     /**
-     * @return bool
      * @since 1.14.3
      */
     public function wasPublished(): bool
@@ -106,7 +104,6 @@ class ContentStateService extends Component
      * Check if the requested state can be set to the Content
      *
      * @param int|string|null $state
-     * @return bool
      */
     public function canChange($state): bool
     {

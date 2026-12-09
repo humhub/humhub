@@ -227,7 +227,6 @@ class ThemeHelper
 
     /**
      * @param bool $includeCustomScss whether the variables of the Custom SCSS overwrite the ones of the theme files
-     * @return array
      * @throws SassException if the custom SCSS doesn't compile, only when $includeCustomScss is true
      * @throws RuntimeException if the custom SCSS is malformed, only when $includeCustomScss is true -
      *                          reading without it is free of both, which is the point of the parameter
@@ -387,7 +386,6 @@ class ThemeHelper
      * sets the new name too (see `variables-deprecated.scss`)
      *
      * @param array $variables the variables of one theme file, or of the custom SCSS
-     * @return array
      * @since 1.20
      */
     protected static function renameDeprecatedVariables(array $variables): array
@@ -469,7 +467,6 @@ class ThemeHelper
      * Imports Bootstrap, the core and the theme stylesheets into the cascade layers of [[CSS_LAYERS]]
      *
      * @param string[] $themeBuildFiles the `build.scss` of each theme, parent theme first
-     * @return string
      * @since 1.20
      */
     protected static function getLayersScss(array $themeBuildFiles): string

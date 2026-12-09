@@ -497,7 +497,6 @@ class UUIDTest extends HumHubDbTestCase
     /**
      * @param mixed $input
      *
-     * @return void
      * @noinspection PhpRedundantOptionalArgumentInspection
      */
     public function runValidationTest(string $normalized, $input): void
@@ -557,10 +556,6 @@ class UUIDTest extends HumHubDbTestCase
         Debug::debug(sprintf('Test Configuration Case %d: allowNull=%d; strict=%d; autofillWith=%s', $case, (int)$validator->getAllowNull(), (int)$validator->strict, $autofillWith));
     }
 
-    /**
-     *
-     * @return void
-     */
     public static function assertError(Model $model, string $attribute, ?string $error = null): void
     {
         $errors = $model->getErrors($attribute);

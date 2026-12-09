@@ -230,8 +230,6 @@ class DatePicker extends BaseDatePicker
      * U+202F NARROW NO-BREAK SPACE, U+00A0 NO-BREAK SPACE) with a plain space, so a jQuery UI dateFormat
      * literal always matches the corresponding character in a server-rendered value, even where ICU
      * itself is inconsistent about which one it picks in a given build (see the patch notes in run()).
-     *
-     * @return string
      */
     private function normalizeIcuWhitespace(string $value): string
     {

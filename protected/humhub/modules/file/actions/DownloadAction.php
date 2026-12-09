@@ -245,8 +245,6 @@ class DownloadAction extends Action
 
     /**
      * Returns the file module
-     *
-     * @return Module
      */
     protected function getModule(): Module
     {

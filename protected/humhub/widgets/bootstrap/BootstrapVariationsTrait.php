@@ -201,9 +201,6 @@ trait BootstrapVariationsTrait
         return (string)$this;
     }
 
-    /**
-     * @return static
-     */
     public function setLabel(string $label): static
     {
         $this->label = $label;

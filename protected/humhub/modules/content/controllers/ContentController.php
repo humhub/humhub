@@ -244,7 +244,6 @@ class ContentController extends Controller
      *
      * @param int $id Content id
      * @param bool $lockComments True to lock comments, False to unlock
-     * @return Response
      * @throws Exception
      * @throws InvalidConfigException
      * @throws Throwable

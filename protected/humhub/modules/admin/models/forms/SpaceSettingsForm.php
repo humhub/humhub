@@ -151,9 +151,6 @@ class SpaceSettingsForm extends Model
         }
     }
 
-    /**
-     * @return void
-     */
     public function loadBySettings(): void
     {
         /** @var Module $module */
@@ -175,9 +172,6 @@ class SpaceSettingsForm extends Model
         $this->allowSpaceTopics = $this->settingsManager->get('allowSpaceTopics', true);
     }
 
-    /**
-     * @return bool
-     */
     public function save(): bool
     {
         if (!$this->validate()) {

@@ -187,7 +187,6 @@ class Password extends ActiveRecord
      * Validates a given password against database record
      *
      * @param string $password unhashed password
-     * @return bool
      */
     public function validatePassword(string $password): bool
     {

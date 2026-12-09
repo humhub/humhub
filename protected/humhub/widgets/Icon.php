@@ -1048,9 +1048,6 @@ class Icon extends Widget implements \Stringable
         return '';
     }
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
         try {

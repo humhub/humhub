@@ -366,8 +366,6 @@ class ProfileField extends ActiveRecord
 
     /**
      * Returns the users value for this profile field.
-     *
-     * @return string|null
      */
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
     {

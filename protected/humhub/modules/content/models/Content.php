@@ -502,7 +502,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Marks the Content as deleted.
      * (It must be called only from ContentActiveRecord)
      *
-     * @return bool
      * @since 1.19
      */
     public function softDeleteInternal(): bool
@@ -527,7 +526,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Deletes this content immediately and permanently
      * including the underlying record and its files.
      *
-     * @return bool
      * @throws Throwable
      * @throws StaleObjectException
      * @since 1.14
@@ -544,7 +542,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Deletes this content immediately and permanently.
      * (It must be called only from ContentActiveRecord)
      *
-     * @return bool
      * @since 1.19
      */
     public function hardDeleteInternal(): bool
@@ -588,8 +585,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
     /**
      * Checks if comments are locked for the content.
-     *
-     * @return bool
      */
     public function isLockedComments(): bool
     {
@@ -598,8 +593,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
     /**
      * Checks if the content object is pinned
-     *
-     * @return bool
      */
     public function isPinned(): bool
     {
@@ -629,7 +622,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks if the user can pin this content.
      * This is only allowed for workspace owner.
      *
-     * @return bool
      * @throws Exception
      * @throws InvalidConfigException
      */
@@ -664,7 +656,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Checks if current content object is archived
      *
-     * @return bool
      * @throws Exception
      */
     public function isArchived(): bool
@@ -677,7 +668,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * The content owner and the workspace admin can archive contents.
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
-     * @return bool
      */
     public function canArchive($user = null): bool
     {
@@ -1025,7 +1015,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks if the user can lock comments for this content.
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
-     * @return bool
      * @throws Exception
      */
     public function canLockComments($user = null): bool

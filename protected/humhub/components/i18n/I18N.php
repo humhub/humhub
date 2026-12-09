@@ -204,7 +204,6 @@ class I18N extends BaseI18N
      *
      * @since 1.12.2
      * @param string|null $language NULL - to get a language from browser
-     * @return string|null
      */
     public function getAllowedLanguage(?string $language = null): ?string
     {

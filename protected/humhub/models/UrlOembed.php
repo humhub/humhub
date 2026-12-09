@@ -112,8 +112,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Returns the OEmbed API Url if exists
-     *
-     * @return string|null
      */
     public function getProviderUrl(): ?string
     {
@@ -331,8 +329,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Replace the embedded content with confirmation before display it
-     *
-     * @return string
      */
     protected static function confirmationContent(string $url): string
     {
@@ -373,8 +369,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Checks if a given URL Supports OEmbed
-     *
-     * @return bool
      */
     public static function hasOEmbedSupport(string $url): bool
     {
@@ -383,8 +377,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Find provider by pattern with provided URL
-     *
-     * @return array|null
      */
     public static function getProviderByUrl(string $url): ?array
     {
@@ -511,8 +503,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Get domains always allowed to be displayed for current User
-     *
-     * @return array
      */
     public static function getAllowedDomains(): array
     {
@@ -530,8 +520,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Add a new allowed domain for oembed URLs to the current User settings
-     *
-     * @return bool
      */
     public static function saveAllowedDomain(string $domain): bool
     {
@@ -557,7 +545,6 @@ class UrlOembed extends ActiveRecord
      * Restrict the domains always allowed for oembed URLs of the current User to the given ones.
      * Only already allowed domains are kept, new domains cannot be added this way.
      *
-     * @return bool
      * @since 1.19
      */
     public static function restrictAllowedDomains(array $domains): bool

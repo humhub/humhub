@@ -35,8 +35,6 @@ class ArrayTarget extends Target
 
     /**
      * @param int|string[]|null $levels
-     *
-     * @return array
      */
     public function &getMessages($levels = 0, ?array $categories = null, ?array $except = null): array
     {

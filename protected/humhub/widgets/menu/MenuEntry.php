@@ -228,7 +228,6 @@ abstract class MenuEntry extends BaseObject
      * {@see \humhub\modules\content\controllers\api\ControlsController}). The base
      * implementation returns null, so an entry type is only describable once it says so.
      *
-     * @return array|null
      * @since 1.20
      */
     public function describe(): ?array

@@ -73,8 +73,6 @@ abstract class WallCreateContentForm extends Widget
 
     /**
      * Returns the custom form implementation.
-     *
-     * @return string
      */
     public function renderActiveForm(ActiveForm $form): string
     {

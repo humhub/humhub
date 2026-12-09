@@ -32,7 +32,6 @@ class ScssHelper
     /**
      * Returns all SCSS variables of a given file
      * @param bool $removeFlag Removes !default, !global, !optional and !important
-     * @return array
      * @throws RuntimeException
      */
     public static function getVariables(string $scssFilePath, bool $removeFlag = true): array
@@ -50,7 +49,6 @@ class ScssHelper
     /**
      * Returns all SCSS variables of a given SCSS content
      * @param bool $removeFlag Removes !default, !global, !optional and !important
-     * @return array
      * @throws RuntimeException
      */
     public static function parseVariables(string $scss, bool $removeFlag = true): array

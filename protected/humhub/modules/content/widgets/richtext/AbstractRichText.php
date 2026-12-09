@@ -293,7 +293,6 @@ abstract class AbstractRichText extends JsWidget
     }
 
     /**
-     * @return string
      * @since 1.8
      */
     public static function getConverterClass(): string
@@ -301,9 +300,6 @@ abstract class AbstractRichText extends JsWidget
         return static::$converterClass;
     }
 
-    /**
-     * @return string
-     */
     public static function getEditorClass(): string
     {
         return static::$editorClass;
@@ -372,7 +368,6 @@ abstract class AbstractRichText extends JsWidget
      *
      * @param string $format
      * @param array $options
-     * @return string
      * @throws InvalidConfigException
      * @since 1.8
      * @see AbstractRichTextConverter

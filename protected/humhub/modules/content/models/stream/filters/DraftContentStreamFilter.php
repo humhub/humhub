@@ -39,9 +39,6 @@ class DraftContentStreamFilter extends StreamQueryFilter
         ];
     }
 
-    /**
-     * @return void
-     */
     private function fetchDraftContent(): void
     {
         $draftQuery = clone $this->query;
