@@ -130,22 +130,22 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * A initial group for the user assigned while registration.
      * @var string|int
      */
-    public $registrationGroupId = null;
+    public $registrationGroupId;
 
     /**
      * @var bool|null is system admin (cached)
      */
-    private $_isSystemAdmin = null;
+    private $_isSystemAdmin;
 
     /**
      * @var bool|null is a manager of at least one group (cached)
      */
-    private $_isGroupManager = null;
+    private $_isGroupManager;
 
     /**
      * @var bool|null can a default group be assigned to the user (cached)
      */
-    private $_allowAssignDefaultGroup = null;
+    private $_allowAssignDefaultGroup;
 
     /**
      * @inheritdoc

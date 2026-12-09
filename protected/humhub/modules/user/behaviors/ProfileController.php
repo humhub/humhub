@@ -31,7 +31,7 @@ class ProfileController extends Behavior
     /**
      * @var User the user
      */
-    public $user = null;
+    public $user;
 
     /**
      * @inheritdoc

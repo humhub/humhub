@@ -134,7 +134,7 @@ class File extends ActiveRecord implements ViewableInterface
      *
      * @codingStandardsIgnoreStart PSR2.Methods.MethodDeclaration.Underscore
      **/
-    private $_store = null;
+    private $_store;
     /* @codingStandardsIgnoreEnd PSR2.Methods.MethodDeclaration.Underscore */
 
     /**

@@ -22,7 +22,7 @@ class AdminDeleteModal extends Widget
     /**
      * @var AdminDeleteContentForm
      */
-    public $model = null;
+    public $model;
 
     /**
      * Executes the widget.

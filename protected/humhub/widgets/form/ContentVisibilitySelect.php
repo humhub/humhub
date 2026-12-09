@@ -49,7 +49,7 @@ class ContentVisibilitySelect extends InputWidget
     /**
      * @var bool|null Readonly mode (automatically determined if null)
      */
-    public $readonly = null;
+    public $readonly;
 
     /**
      * @var string Property name who is real content owner (For cases when original model is a form model)

@@ -153,7 +153,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * @var ContentContainerActiveRecord the Container (e.g. Space or User) where this content belongs to.
      */
-    protected $_container = null;
+    protected $_container;
 
     /**
      * @event Event is used when a Content state is changed.

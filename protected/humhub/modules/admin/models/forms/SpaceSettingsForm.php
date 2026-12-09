@@ -45,17 +45,17 @@ class SpaceSettingsForm extends Model
     /**
      * @var string|null
      */
-    public $defaultIndexRoute = null;
+    public $defaultIndexRoute;
 
     /**
      * @var string|null
      */
-    public $defaultIndexGuestRoute = null;
+    public $defaultIndexGuestRoute;
 
     /**
      * @var string|null
      */
-    public $defaultStreamSort = null;
+    public $defaultStreamSort;
 
     /**
      * @var bool

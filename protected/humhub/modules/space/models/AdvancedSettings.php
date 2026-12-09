@@ -32,22 +32,22 @@ class AdvancedSettings extends Model
     /**
      * @var string|null
      */
-    public $url = null;
+    public $url;
 
     /**
      * @var string|null
      */
-    public $indexUrl = null;
+    public $indexUrl;
 
     /**
      * @var string|null
      */
-    public $indexGuestUrl = null;
+    public $indexGuestUrl;
 
     /**
      * @var string|null
      */
-    public $defaultStreamSort = null;
+    public $defaultStreamSort;
 
     /**
      * @var bool

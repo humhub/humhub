@@ -30,7 +30,7 @@ class LicenceManager extends Component
     /**
      * @var Licence
      */
-    private static $_licence = null;
+    private static $_licence;
 
     /**
      * @event Event an event that is triggered when the current license is requested

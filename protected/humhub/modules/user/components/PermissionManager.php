@@ -45,7 +45,7 @@ class PermissionManager extends Component
      * Cached Permission array.
      * @var array
      */
-    protected $permissions = null;
+    protected $permissions;
 
     /**
      * Permission access cache.

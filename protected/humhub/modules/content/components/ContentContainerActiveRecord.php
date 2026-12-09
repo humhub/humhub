@@ -79,7 +79,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * @var ContentContainerPermissionManager
      */
-    protected $permissionManager = null;
+    protected $permissionManager;
 
     /**
      * @var int|string|null the id of the identity $permissionManager was created for (null for a guest)
@@ -89,7 +89,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * @var ContentContainerModuleManager
      */
-    private $_moduleManager = null;
+    private $_moduleManager;
 
     private ?AssetImage $_image = null;
     private ?AssetImage $_bannerImage = null;
@@ -100,7 +100,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * @see ContentContainerController
      * @var string class name of additional the controller behavior
      */
-    public $controllerBehavior = null;
+    public $controllerBehavior;
 
     /**
      * @var string the default route

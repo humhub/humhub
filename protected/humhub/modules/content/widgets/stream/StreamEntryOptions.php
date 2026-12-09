@@ -51,7 +51,7 @@ class StreamEntryOptions extends Model
     /**
      * @var string used to overwrite the widget class while rendering
      */
-    public $widgetClass = null;
+    public $widgetClass;
 
     /**
      * @var bool

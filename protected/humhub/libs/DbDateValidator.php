@@ -38,7 +38,7 @@ class DbDateValidator extends DateValidator
     /**
      * @var string attribute name to save converted value to
      */
-    public $targetAttribute = null;
+    public $targetAttribute;
 
     /**
      * @inheritdoc

@@ -62,8 +62,8 @@ class Module extends BaseModule
      * @var array A list of module ids that cannot be installed.
      */
     public $moduleBlacklist = [];
-    private $_onlineModuleManager = null;
-    private $_humhubApi = null;
+    private $_onlineModuleManager;
+    private $_humhubApi;
 
     /**
      * @inheritdoc

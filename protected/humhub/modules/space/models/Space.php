@@ -102,7 +102,7 @@ class Space extends ContentContainerActiveRecord
     /**
      * @var AdvancedSettings|null
      */
-    private $_advancedSettings = null;
+    private $_advancedSettings;
 
     /**
      * @inheritdoc

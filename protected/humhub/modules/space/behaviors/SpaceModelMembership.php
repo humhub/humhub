@@ -39,7 +39,7 @@ use yii\validators\EmailValidator;
  */
 class SpaceModelMembership extends Behavior
 {
-    private $_spaceOwner = null;
+    private $_spaceOwner;
 
     /**
      * Checks if given userId is Member of this Space.

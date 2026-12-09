@@ -25,7 +25,7 @@ class MutexMock extends Mutex
      * @var callable|null called while the lock is being acquired, to simulate
      * what a concurrent request did before this one got the lock
      */
-    public $onAcquire = null;
+    public $onAcquire;
 
     protected function acquireLock($name, $timeout = 0)
     {

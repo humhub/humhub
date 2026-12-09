@@ -155,7 +155,7 @@ abstract class AbstractRichText extends JsWidget
      * @see ProsemirrorRichText
      * @since 1.20
      */
-    public $contextId = null;
+    public $contextId;
 
     /**
      * @var string [[AbstractRichTextEditor]] subclass, used for rendering the editor widget.
