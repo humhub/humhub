@@ -44,7 +44,6 @@ class CheckPasswordValidator extends Validator
      * Checks if current user has a password set.
      *
      * @param ModelUser $user the user or null for current
-     * @return bool
      */
     public static function hasPassword(?ModelUser $user = null): bool
     {

@@ -101,8 +101,6 @@ class Events extends BaseObject
     /**
      * Delete notifications after X months
      *
-     * @param bool $seen
-     * @param int $months
      * @return int Number of deleted notifications
      */
     private static function deleteNotifications(bool $seen, int $months): int

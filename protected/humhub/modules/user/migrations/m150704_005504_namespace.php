@@ -6,7 +6,7 @@ use humhub\modules\user\models\User;
 
 class m150704_005504_namespace extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $this->update('profile_field', ['field_type_class' => 'humhub\modules\user\models\fieldtype\Text'], ['field_type_class' => 'ProfileFieldTypeText']);

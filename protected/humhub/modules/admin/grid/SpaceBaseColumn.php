@@ -30,7 +30,6 @@ abstract class SpaceBaseColumn extends DataColumn
     /**
      * Returns the space record
      *
-     * @param ActiveRecord $record
      * @return Space the space model
      */
     public function getSpace(ActiveRecord $record)

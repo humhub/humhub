@@ -10,7 +10,7 @@ class m230127_195245_content_state extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn(
             'content',

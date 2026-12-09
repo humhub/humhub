@@ -49,7 +49,6 @@ class StateBadge extends Widget
     }
 
     /**
-     * @return int|null
      * @since 1.16
      */
     public function getState(): ?int

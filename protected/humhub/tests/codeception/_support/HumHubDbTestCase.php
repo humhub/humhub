@@ -162,9 +162,6 @@ class HumHubDbTestCase extends Unit
         ];
     }
 
-    /**
-     * @param bool $allow
-     */
     public static function allowGuestAccess(bool $allow = true)
     {
         Yii::$app

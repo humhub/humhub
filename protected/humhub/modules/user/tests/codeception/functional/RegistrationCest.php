@@ -15,18 +15,12 @@ use Yii;
 
 class RegistrationCest
 {
-    /**
-     * @param \FunctionalTester $I
-     */
     public function _before(\FunctionalTester $I)
     {
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', 1);
         Yii::$app->getModule('user')->settings->set('auth.needApproval', false);
     }
 
-    /**
-     * @param FunctionalTester $I
-     */
     public function testRegisterInvalidEmail(FunctionalTester $I)
     {
         $I->amOnRoute('user/auth/register');
@@ -37,9 +31,6 @@ class RegistrationCest
         $I->see('Email is not a valid email address.');
     }
 
-    /**
-     * @param FunctionalTester $I
-     */
     public function testRegister(FunctionalTester $I)
     {
         $I->amOnRoute('user/auth/register');
@@ -83,8 +74,6 @@ class RegistrationCest
      * Regression test for https://github.com/humhub/humhub/pull/8283:
      * disabling anonymousRegistration used to also hide the form on an
      * otherwise valid invite-by-e-mail link.
-     *
-     * @param FunctionalTester $I
      */
     public function testRegisterWithInviteTokenWhenSelfRegistrationDisabled(FunctionalTester $I)
     {

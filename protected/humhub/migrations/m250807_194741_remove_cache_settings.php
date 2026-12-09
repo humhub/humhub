@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m250807_194741_remove_cache_settings extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         Setting::deleteAll([
             'AND',

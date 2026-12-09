@@ -75,7 +75,6 @@ class ModuleSetAsDefaultForm extends Model
     }
 
     /**
-     * @param $id
      * @return $this
      */
     public function setModule($id): self

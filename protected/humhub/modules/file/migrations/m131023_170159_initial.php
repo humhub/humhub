@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m131023_170159_initial extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('file', [
             'id' => 'pk',

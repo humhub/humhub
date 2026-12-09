@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m170110_151419_membership_notifications extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('space_membership', 'send_notifications', 'boolean default "0"');
     }

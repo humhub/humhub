@@ -51,8 +51,6 @@ class WallCreateContentFormContainer extends Widget
 
     /**
      * Get top sorted Form class
-     *
-     * @return string|null
      */
     public function getTopSortedFormClass(): ?string
     {

@@ -6,7 +6,7 @@ use humhub\modules\space\models\Space;
 
 class m150704_005452_namespace extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->renameClass('Space', Space::class);
     }

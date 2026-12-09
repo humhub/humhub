@@ -10,7 +10,6 @@ class ProfileImageCest
     /**
      * Create Private Spaces
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testBannerUploadAndDelete(AcceptanceTester $I)
@@ -49,7 +48,6 @@ class ProfileImageCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testProfileImageUploadAndDelete(AcceptanceTester $I)

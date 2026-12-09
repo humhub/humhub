@@ -25,7 +25,6 @@ class UUID
     /**
      * Creates a v4 UUID
      *
-     * @return String
      * @noinspection PhpUnhandledExceptionInspection
      * @noinspection PhpDocMissingThrowsInspection
      */

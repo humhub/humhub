@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140701_074404_protect_default_profilefields extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $this->addColumn('profile_field_category', 'is_system', 'int(1) DEFAULT NULL');

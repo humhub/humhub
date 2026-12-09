@@ -45,9 +45,6 @@ class ScheduledContentStreamFilter extends StreamQueryFilter
         ];
     }
 
-    /**
-     * @return void
-     */
     private function fetchScheduledContent(): void
     {
         $scheduledQuery = clone $this->query;

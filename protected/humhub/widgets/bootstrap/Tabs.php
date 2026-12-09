@@ -84,7 +84,6 @@ class Tabs extends \yii\bootstrap5\Tabs
      * Returns the params for the given $item, if the $item does not provide own parameter settigns we use the global
      * params or an empty array if no params are provided at all.
      *
-     * @param $item
      * @return array
      */
     private function getParams($item)

@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m160205_203939_foreign_keys extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addForeignKey('fk_notification-user_id', 'notification', 'user_id', 'user', 'id', 'CASCADE', 'CASCADE');
     }

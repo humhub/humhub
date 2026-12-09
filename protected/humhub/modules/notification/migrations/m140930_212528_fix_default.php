@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m140930_212528_fix_default extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeAlterColumn('notification', 'emailed', 'tinyint(4) NOT NULL DEFAULT \'0\'');
         $this->safeAlterColumn('notification', 'updated_by', "int(11) DEFAULT NULL");

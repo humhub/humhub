@@ -57,7 +57,6 @@ class CommentCest
     /**
      * Mirrors the legacy scenario: empty-submit validation, then a successful create.
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testCreateComment(AcceptanceTester $I)
@@ -86,7 +85,6 @@ class CommentCest
     /**
      * Replies to the comment created above and checks the parent's "Reply (n)" link.
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testReplyToComment(AcceptanceTester $I)
@@ -114,7 +112,6 @@ class CommentCest
     /**
      * Deletes the comment created above via the shared confirm modal.
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testDeleteComment(AcceptanceTester $I)

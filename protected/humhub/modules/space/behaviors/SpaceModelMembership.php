@@ -312,7 +312,6 @@ class SpaceModelMembership extends Behavior
     /**
      * Returns user query for admins of the space
      *
-     * @return ActiveQueryUser
      * @since 1.3
      */
     public function getAdminsQuery(): ActiveQueryUser
@@ -395,13 +394,10 @@ class SpaceModelMembership extends Behavior
      * This can happens after an clicking "Request Membership" Link
      * after Approval or accepting an invite.
      *
-     * @param int $userId
      * @param int $canLeave 0: user cannot cancel membership | 1: can cancel membership | 2: depending on space flag members_can_leave
      * @param bool $silent add member without any notifications
      * @param bool $showAtDashboard add member without any notifications
-     * @param string $groupId
      * @param User|null $originator the user who approves a membership request; the current user when not given
-     * @return bool
      * @throws Throwable
      * @throws InvalidConfigException
      */
@@ -539,8 +535,6 @@ class SpaceModelMembership extends Behavior
     /**
      * Responsible for event,activity and notification handling in case of a space membership removal.
      *
-     * @param Membership $membership
-     * @param User $user
      * @throws Exception
      * @throws Throwable
      * @throws InvalidConfigException
@@ -564,7 +558,6 @@ class SpaceModelMembership extends Behavior
     }
 
     /**
-     * @param User $user
      * @throws Exception
      */
     private function handleCancelMemberEvent(User $user)
@@ -584,8 +577,6 @@ class SpaceModelMembership extends Behavior
      * Handles the cancellation of an invitation. An invitation can be declined by the invited user or canceled by a
      * space admin.
      *
-     * @param Membership $membership
-     * @param User $user
      * @throws InvalidConfigException
      */
     private function handleCancelInvitationEvent(Membership $membership, User $user)
@@ -606,8 +597,6 @@ class SpaceModelMembership extends Behavior
      * Handles the cancellation of an space application. An application can be canceled by the applicant himself or
      * declined by an space admin.
      *
-     * @param Membership $membership
-     * @param User $user
      * @throws InvalidConfigException
      */
     private function handleCancelApplicantEvent(Membership $membership, User $user)

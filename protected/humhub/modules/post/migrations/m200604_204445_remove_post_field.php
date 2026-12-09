@@ -10,7 +10,7 @@ class m200604_204445_remove_post_field extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->dropColumn('post', 'message_2trash');
     }

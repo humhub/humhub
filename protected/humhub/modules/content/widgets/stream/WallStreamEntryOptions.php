@@ -106,7 +106,6 @@ class WallStreamEntryOptions extends StreamEntryOptions
 
     /**
      * Checks if the author information should be rendered in the sub headline for the given $model
-     * @param ContentActiveRecord $model
      * @return bool
      */
     public function isShowAuthorInformationInSubHeadLine(ContentActiveRecord $model)
@@ -234,7 +233,6 @@ class WallStreamEntryOptions extends StreamEntryOptions
 
     /**
      * Disables a given menu entry either by widget class or id.
-     * @param $menuEntryIdentity
      * @return $this
      */
     public function disableControlsEntry($menuEntryIdentity)
@@ -245,7 +243,6 @@ class WallStreamEntryOptions extends StreamEntryOptions
 
     /**
      * Checks if a given menu entry was disabled
-     * @param MenuEntry $entry
      * @return bool
      */
     public function isContextMenuEntryDisabled(MenuEntry $entry)
@@ -267,7 +264,6 @@ class WallStreamEntryOptions extends StreamEntryOptions
 
     /**
      * Checks if the container information in the main title was enabled
-     * @param ContentActiveRecord $model
      * @return bool
      */
     public function isShowContainerInformationInTitle(ContentActiveRecord $model)
@@ -277,7 +273,6 @@ class WallStreamEntryOptions extends StreamEntryOptions
 
     /**
      * Checks if the container information in sub title should be rendered
-     * @param ContentActiveRecord $model
      * @return bool
      */
     public function isShowContainerInformationInSubTitle(ContentActiveRecord $model)

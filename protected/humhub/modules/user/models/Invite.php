@@ -134,8 +134,6 @@ class Invite extends ActiveRecord
      * Generates a random token which doesn't end with "-" or "_",
      * because such a trailing character is often cut off when a link is auto-detected in texts.
      *
-     * @param int $length
-     * @return string
      * @since 1.19.3
      */
     public static function generateToken(int $length): string
@@ -202,8 +200,6 @@ class Invite extends ActiveRecord
 
     /**
      * Sends the invite e-mail
-     *
-     * @return bool
      */
     public function sendInviteMail(): bool
     {
@@ -277,8 +273,6 @@ class Invite extends ActiveRecord
 
     /**
      * Check if user already registered with the requested email
-     *
-     * @return bool
      */
     public function isRegisteredUser(): bool
     {
@@ -288,8 +282,6 @@ class Invite extends ActiveRecord
 
     /**
      * Sends e-mail for user which already is registered with requested email
-     *
-     * @return bool
      */
     public function sendAlreadyRegisteredUserMail(): bool
     {

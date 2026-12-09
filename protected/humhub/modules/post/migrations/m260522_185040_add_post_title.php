@@ -10,7 +10,7 @@ class m260522_185040_add_post_title extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('post', 'title', $this->string(255)->null()->after('id'));
     }
@@ -18,7 +18,7 @@ class m260522_185040_add_post_title extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->dropColumn('post', 'title');
     }

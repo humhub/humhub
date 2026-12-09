@@ -89,9 +89,6 @@ class Module extends BaseModule
         }
     }
 
-    /**
-     * @return bool
-     */
     public static function isMarketplaceEnabled(): bool
     {
         /* @var Module $marketplaceModule */

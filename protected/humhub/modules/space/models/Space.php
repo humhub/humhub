@@ -235,8 +235,6 @@ class Space extends ContentContainerActiveRecord
 
     /**
      * Returns advanced space settings
-     *
-     * @return AdvancedSettings
      */
     public function getAdvancedSettings(): AdvancedSettings
     {
@@ -345,7 +343,6 @@ class Space extends ContentContainerActiveRecord
      * whether immediate membership without admin approval is allowed.
      *
      * @param int|string|null $userId User ID
-     * @return bool
      */
     public function canJoin($userId = null): bool
     {
@@ -381,7 +378,6 @@ class Space extends ContentContainerActiveRecord
      * as a guard directly before calling addMember().
      *
      * @param int|string|null $userId User ID
-     * @return bool
      */
     public function canJoinFree($userId = null): bool
     {
@@ -696,7 +692,6 @@ class Space extends ContentContainerActiveRecord
     }
 
     /**
-     * @return MemberListService
      * @since 1.14
      */
     public function getMemberListService(): MemberListService

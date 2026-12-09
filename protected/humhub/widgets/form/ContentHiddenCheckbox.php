@@ -36,9 +36,6 @@ class ContentHiddenCheckbox extends InputWidget
     public const TYPE_CONTENTCONTAINER = 2;
     public const TYPE_GLOBAL = 3;
 
-    /**
-     * @var int
-     */
     public int $type = self::TYPE_CONTENT;
 
     public array $hintOptions = ['tag' => 'p', 'class' => 'text-body-secondary'];

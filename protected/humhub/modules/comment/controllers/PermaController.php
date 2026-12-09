@@ -25,7 +25,6 @@ class PermaController extends Controller
     /**
      * Action to process comment permalink URL
      *
-     * @param $id
      * @return \yii\console\Response|Response
      * @throws NotFoundHttpException
      */

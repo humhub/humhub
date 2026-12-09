@@ -5,7 +5,7 @@ use humhub\components\Migration;
 
 class m140907_140822_zip_field_to_text extends Migration
 {
-    public function up()
+    public function up(): void
     {
         if (!$this->isInitialInstallation()) {
 
@@ -18,7 +18,7 @@ class m140907_140822_zip_field_to_text extends Migration
         }
     }
 
-    public function down()
+    public function down(): void
     {
         $this->safeAlterColumn('profile', 'birthday', 'INT(11) DEFAULT NULL');
 

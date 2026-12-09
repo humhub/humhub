@@ -42,8 +42,6 @@ abstract class Menu extends JsWidget
 
     /**
      * Add new menu entry to the navigation
-     *
-     * @param MenuEntry $entry
      */
     public function addEntry(MenuEntry $entry)
     {
@@ -263,8 +261,6 @@ abstract class Menu extends JsWidget
 
     /**
      * Sets an menu entry active and inactive all other entries
-     *
-     * @param MenuEntry $entry
      */
     public function setEntryActive(MenuEntry $entry)
     {

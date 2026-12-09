@@ -27,7 +27,6 @@ class RequestMembershipCest
     private const REQUEST_MODAL = '.modal.show';
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testRequestMembershipAccept(AcceptanceTester $I)
@@ -62,7 +61,6 @@ class RequestMembershipCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testRequestMembershipDecline(AcceptanceTester $I)
@@ -106,7 +104,6 @@ class RequestMembershipCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
     public function testRequestMembershipRevoke(AcceptanceTester $I)

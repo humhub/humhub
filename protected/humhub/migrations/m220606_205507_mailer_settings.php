@@ -11,7 +11,7 @@ class m220606_205507_mailer_settings extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $setting = Setting::findOne(['name' => 'mailerEncryption', 'module_id' => 'base']);
         if ($setting !== null) {
