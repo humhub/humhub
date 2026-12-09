@@ -65,7 +65,7 @@ class IncompleteSetupWarning extends Widget
      *
      * @return array
      */
-    protected function getProblems()
+    protected function getProblems(): array
     {
         $problems = [];
 

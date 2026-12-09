@@ -30,7 +30,7 @@ class Live extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['contentcontainer_id', 'visibility', 'created_at'], 'integer'],

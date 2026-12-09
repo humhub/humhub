@@ -28,7 +28,7 @@ class GroupAdmin extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['user_id', 'group_id'], 'required'],
@@ -40,7 +40,7 @@ class GroupAdmin extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',

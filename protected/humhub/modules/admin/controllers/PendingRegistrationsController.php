@@ -39,7 +39,7 @@ class PendingRegistrationsController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             [

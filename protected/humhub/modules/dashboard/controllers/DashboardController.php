@@ -35,7 +35,7 @@ class DashboardController extends Controller
     /**
      * @inheritdoc
      */
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             'acl' => [
@@ -51,7 +51,7 @@ class DashboardController extends Controller
     /**
      * @inheritdoc
      */
-    public function actions()
+    public function actions(): array
     {
         return [
             'stream' => [

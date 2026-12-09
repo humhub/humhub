@@ -28,7 +28,7 @@ class MailingDefaultsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['receive_email_notifications', 'receive_email_activities'], 'integer'],
@@ -38,7 +38,7 @@ class MailingDefaultsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [];
     }

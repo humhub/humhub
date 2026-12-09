@@ -51,7 +51,7 @@ class InformationController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['permissions' => SeeAdminInformation::class],

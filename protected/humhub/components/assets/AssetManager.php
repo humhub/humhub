@@ -85,7 +85,7 @@ class AssetManager extends \yii\web\AssetManager
         return $this->setPublished($path, parent::publish($path, $options));
     }
 
-    protected function publishFile($src)
+    protected function publishFile($src): array
     {
         $dir = $this->hash($src);
         $fileName = basename($src);
@@ -106,7 +106,7 @@ class AssetManager extends \yii\web\AssetManager
         return [$dstFile, $this->baseUrl . "/$dir/$fileName"];
     }
 
-    protected function publishDirectory($src, $options)
+    protected function publishDirectory($src, $options): array
     {
         $dstDir = $this->hash($src);
 
