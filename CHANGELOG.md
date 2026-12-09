@@ -3,8 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix: The "Profile" entry of "My Settings" stays active on its "Tags" tab
-- Enh: Radio cards (e.g. the notification profiles) blend their edge and fill in on hover and when chosen
+- Fix #8910: The "Profile" entry of "My Settings" stays active on its "Tags" tab
+- Enh #8910: Radio cards (e.g. the notification profiles) blend their edge and fill in on hover and when chosen
 - Enh #8905: Tests: `void` return type on public methods of tests
 - Enh #8906: Code: removed null property defaults, unused imports and unused variable assigns
 - Enh #8902: Code: `void` return type on public methods of final classes
