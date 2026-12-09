@@ -43,7 +43,7 @@ class PublishScheduledContentTest extends HumHubDbTestCase
         $this->assertEquals(Content::STATE_SCHEDULED, $postD->content->state);
     }
 
-    private function createScheduledPost($date): Post
+    private function createScheduledPost(string $date): Post
     {
         $datetime = (new DateTime($date))->format('Y-m-d H:i:s');
 

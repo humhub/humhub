@@ -207,7 +207,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         ]));
     }
 
-    private function assertWallEntryControlsNotContains($searchStr, $renderOptions): void
+    private function assertWallEntryControlsNotContains(string $searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -224,7 +224,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         ]));
     }
 
-    private function assertWallEntryNotContains($searchStr, $renderOptions): void
+    private function assertWallEntryNotContains(string $searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -236,7 +236,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertStringNotContainsString($searchStr, StreamEntryWidget::renderStreamEntry($model, $renderOptions));
     }
 
-    private function assertWallEntryContains($searchStr, $renderOptions): void
+    private function assertWallEntryContains(string $searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 

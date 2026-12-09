@@ -31,7 +31,7 @@ class ComponentLoader implements BootstrapInterface
         return !ArrayHelper::keyExists($component, self::$loadedComponents);
     }
 
-    private function updateComponentDefinition($app, $component, $definition): void
+    private function updateComponentDefinition($app, string $component, $definition): void
     {
         self::$loadedComponents[$component] = true;
 

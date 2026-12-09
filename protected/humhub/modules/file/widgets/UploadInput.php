@@ -236,7 +236,7 @@ class UploadInput extends JsWidget
         return $result;
     }
 
-    private static function endsWith($needle, $haystack)
+    private static function endsWith(string $needle, $haystack)
     {
         return str_ends_with((string) $haystack, (string) $needle);
     }

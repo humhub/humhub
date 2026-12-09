@@ -335,7 +335,7 @@ Admin Tester", $form->message);
         $this->assertEquals(User::STATUS_ENABLED, $user->status);
     }
 
-    private function setSendMessage($message): void
+    private function setSendMessage(string $message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationSendMessageMailContent = $message;
@@ -349,7 +349,7 @@ Admin Tester", $form->message);
         $this->assertTrue($authSettings->save());
     }
 
-    private function setDenialMessage($message): void
+    private function setDenialMessage(string $message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationDenialMailContent = $message;

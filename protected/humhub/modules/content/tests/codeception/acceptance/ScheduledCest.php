@@ -56,7 +56,7 @@ class ScheduledCest
             : 'DRAFT';
     }
 
-    private function updateSchedulingOptions(AcceptanceTester $I, ?Datetime $datetime = null, $labelSelector = '.badge-content-state'): void
+    private function updateSchedulingOptions(AcceptanceTester $I, ?Datetime $datetime = null, string $labelSelector = '.badge-content-state'): void
     {
         $I->waitForText('Schedule publication');
         $I->jsClick('.dropdown-menu.show [data-action-click=scheduleOptions]');
