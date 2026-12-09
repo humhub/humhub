@@ -45,10 +45,12 @@ GET request; the response markup must be the `modal-dialog`:
 ```js
 modal.global.load(url).then(function (response) {
     // modal filled with response markup
-}).catch(function (e) {
-    module.log.error(e, true);
 });
 ```
+
+If the request fails (e.g. the URL answers 404), the modal shows the error, closes, and the promise rejects. A
+`catch()` is only needed for what the caller does on top; it does not show the error again. The same goes for
+`post()`.
 
 The view rendered server-side:
 
