@@ -61,7 +61,7 @@ class Module extends ContentContainerModule
     /**
      * @inheritdoc
      */
-    public function getPermissions($contentContainer = null)
+    public function getPermissions($contentContainer = null): array
     {
         if ($contentContainer !== null) {
             return [

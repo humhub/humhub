@@ -44,7 +44,7 @@ class UserController extends Controller
      */
     public $force;
 
-    public function options($actionID)
+    public function options($actionID): array
     {
         if (in_array($actionID, ['delete', 'delete-disabled'])) {
             return ['full', 'force'];

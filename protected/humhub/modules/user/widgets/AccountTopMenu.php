@@ -123,7 +123,7 @@ class AccountTopMenu extends Menu
     /**
      * @inheritdoc
      */
-    public function getAttributes()
+    public function getAttributes(): array
     {
         return [
             'class' => 'nav',

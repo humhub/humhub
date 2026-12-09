@@ -32,7 +32,7 @@ class GroupPermission extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['permission_id', 'group_id', 'module_id'], 'required'],
@@ -44,7 +44,7 @@ class GroupPermission extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'permission_id' => 'Permission ID',

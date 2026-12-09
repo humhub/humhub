@@ -25,7 +25,7 @@ class ManageController extends ContentContainerController
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['login'],
@@ -94,7 +94,7 @@ class ManageController extends ContentContainerController
         ]);
     }
 
-    public function actionDelete($id)
+    public function actionDelete($id): array
     {
         $this->forcePostRequest();
 

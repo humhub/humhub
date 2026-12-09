@@ -85,7 +85,7 @@ class InviteForm extends Model
      * The rules state that username and password are required,
      * and password needs to be authenticated.
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['withoutInvite', 'allRegisteredUsers', 'addDefaultSpace'], 'boolean'],
@@ -97,7 +97,7 @@ class InviteForm extends Model
     /**
      * Declares attribute labels.
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'invite' => Yii::t('SpaceModule.base', 'Invites'),

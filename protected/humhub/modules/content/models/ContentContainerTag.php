@@ -36,7 +36,7 @@ class ContentContainerTag extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['name', 'contentcontainer_class'], 'required'],

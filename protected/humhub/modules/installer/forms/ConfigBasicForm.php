@@ -26,7 +26,7 @@ class ConfigBasicForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['name', 'required'],
@@ -36,7 +36,7 @@ class ConfigBasicForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'name' => Yii::t('InstallerModule.base', 'Name of your network'),

@@ -132,7 +132,7 @@ class SpaceController extends BaseController
      * records. `newItems` is measured against the membership's last visit and is therefore `0`
      * without one.
      */
-    public function actionStates()
+    public function actionStates(): array
     {
         // Repeated (`ids[]=`) or comma-separated, like `like/states`' `recordIds`.
         $ids = Yii::$app->request->get('ids', []);

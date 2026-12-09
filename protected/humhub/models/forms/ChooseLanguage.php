@@ -25,7 +25,7 @@ class ChooseLanguage extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['language', 'in', 'range' => array_keys(Yii::$app->i18n->getAllowedLanguages())],
@@ -35,7 +35,7 @@ class ChooseLanguage extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'language' => Yii::t('base', 'Language'),

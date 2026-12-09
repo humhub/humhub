@@ -55,7 +55,7 @@ class BasicSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['baseUrl', 'paginationSize'], 'required'],
@@ -73,7 +73,7 @@ class BasicSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'baseUrl' => Yii::t('AdminModule.settings', 'Base URL'),
@@ -95,7 +95,7 @@ class BasicSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'baseUrl' => Yii::t('AdminModule.settings', 'E.g. http://example.com/humhub'),

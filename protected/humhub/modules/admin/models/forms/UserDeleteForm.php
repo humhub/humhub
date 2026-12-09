@@ -72,7 +72,7 @@ class UserDeleteForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'deleteContributions' => Yii::t('AdminModule.user', 'Delete all contributions of this user'),
@@ -83,7 +83,7 @@ class UserDeleteForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'deleteContributions' => Yii::t('AdminModule.user', 'Using this option any contributions (e.g. contents, comments or likes) of this user will be irrevocably deleted.'),

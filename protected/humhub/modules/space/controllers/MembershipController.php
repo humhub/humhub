@@ -37,7 +37,7 @@ class MembershipController extends ContentContainerController
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['permission' => [InviteUsers::class], 'actions' => ['invite', 'search-invite']],

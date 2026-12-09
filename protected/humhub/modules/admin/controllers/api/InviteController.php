@@ -68,7 +68,7 @@ class InviteController extends DataTableController
         return ['row' => $this->getTable()->row($invite), 'message' => Yii::t('AdminModule.user', 'Resend invitation email')];
     }
 
-    public function actionDelete($id)
+    public function actionDelete($id): array
     {
         $this->findInvite((int)$id)->delete();
 

@@ -31,7 +31,7 @@ class FileController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             [ControllerAccess::RULE_LOGGED_IN_ONLY => ['upload', 'delete']],
@@ -41,7 +41,7 @@ class FileController extends Controller
     /**
      * @inheritdoc
      */
-    public function actions()
+    public function actions(): array
     {
         return [
             'download' => [
@@ -53,7 +53,7 @@ class FileController extends Controller
         ];
     }
 
-    public function actionDelete()
+    public function actionDelete(): array
     {
         $this->forcePostRequest();
 

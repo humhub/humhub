@@ -40,7 +40,7 @@ class ContentContainer extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['pk', 'owner_user_id'], 'integer'],
@@ -60,7 +60,7 @@ class ContentContainer extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
@@ -74,7 +74,7 @@ class ContentContainer extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             [

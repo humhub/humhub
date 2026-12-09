@@ -26,7 +26,7 @@ class LogsSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function getOptions()
+    public function getOptions(): array
     {
         return [
             '-1 week' => Yii::t('AdminModule.settings', '1 week'),
@@ -42,7 +42,7 @@ class LogsSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['logsDateLimit', 'in', 'range' => array_keys($this->options)],
@@ -52,7 +52,7 @@ class LogsSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'logsDateLimit' => Yii::t('AdminModule.settings', 'Maximum allowed age for logs.'),

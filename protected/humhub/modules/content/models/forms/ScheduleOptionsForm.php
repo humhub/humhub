@@ -54,7 +54,7 @@ class ScheduleOptionsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['enabled', 'boolean'],
@@ -66,7 +66,7 @@ class ScheduleOptionsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'enabled' => Yii::t('ContentModule.base', 'Activate scheduling'),

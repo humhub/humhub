@@ -49,7 +49,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         return 'comment';
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             [['message'], 'required', 'message' => Yii::t('CommentModule.base', 'The comment must not be empty!')],

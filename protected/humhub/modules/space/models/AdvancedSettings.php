@@ -90,7 +90,7 @@ class AdvancedSettings extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['sortOrder', 'topicSidebarSortOrder'], 'required'],
@@ -105,7 +105,7 @@ class AdvancedSettings extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'url' => 'URL',
@@ -124,7 +124,7 @@ class AdvancedSettings extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'indexUrl' => Yii::t('SpaceModule.base', 'The default homepage for members of this Space'),

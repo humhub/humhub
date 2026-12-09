@@ -33,7 +33,7 @@ class Setting extends SettingActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['name', 'module_id'], 'required'],
@@ -44,7 +44,7 @@ class Setting extends SettingActiveRecord
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',

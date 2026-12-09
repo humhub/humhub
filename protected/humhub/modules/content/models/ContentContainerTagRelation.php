@@ -27,7 +27,7 @@ class ContentContainerTagRelation extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['contentcontainer_id', 'tag_id'], 'required'],

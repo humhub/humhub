@@ -102,7 +102,7 @@ class LikeController extends BaseController
      * request - a client asking for a window it just received should not lose the whole
      * response because one record became invisible in between.
      */
-    public function actionStates()
+    public function actionStates(): array
     {
         $recordIds = $this->getRequestedRecordIds();
 

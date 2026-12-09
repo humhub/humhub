@@ -26,7 +26,7 @@ class SudoController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             [ControllerAccess::RULE_LOGGED_IN_ONLY],

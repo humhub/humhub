@@ -57,7 +57,7 @@ class AppearanceImagesForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['logo', 'image', 'extensions' => 'png, jpg, jpeg', 'minWidth' => static::LOGO_MIN_WIDTH, 'minHeight' => static::LOGO_MIN_WIDTH],
@@ -71,7 +71,7 @@ class AppearanceImagesForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'logo' => Yii::t('AdminModule.settings', 'Logo upload'),
@@ -84,7 +84,7 @@ class AppearanceImagesForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'logo' => Yii::t('AdminModule.settings', 'Recommended minimum height: {recommendedMinHeight}px (minimum {minWidth} x {minHeight} px).', [
