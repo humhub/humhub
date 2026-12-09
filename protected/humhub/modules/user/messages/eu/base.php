@@ -93,6 +93,7 @@ return [
     'Sign up now' => '',
     'Sort' => '',
     'Source' => '',
+    'Space · no notification' => '',
     'The Group Manager can approve pending registrations of this group.' => '',
     'The user has been blocked for you.' => '',
     'The user has been unblocked for you.' => '',

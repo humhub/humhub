@@ -118,6 +118,7 @@ return [
     'Provider' => '',
     'Search people...' => '',
     'Sort' => '',
+    'Space · no notification' => '',
     'The Group Manager can approve pending registrations of this group.' => '',
     'This login method is not allowed for your account.' => '',
     'Unknown value "{value}".' => '',

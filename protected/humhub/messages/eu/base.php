@@ -205,6 +205,7 @@ return [
     'You cannot choose more than {n}.' => '',
     'You must first install and enable the {moduleName} module.' => '',
     'You must first upgrade the {moduleName} module to version {version} or later.' => '',
+    'Your browser is outdated, so parts of this site do not work. Please update it or use another browser.' => '',
     'Zoom' => '',
     'code text here' => '',
     'emphasized text' => '',

@@ -210,6 +210,7 @@ return [
     'You cannot choose more than {n}.' => '',
     'You must first install and enable the {moduleName} module.' => '',
     'You must first upgrade the {moduleName} module to version {version} or later.' => '',
+    'Your browser is outdated, so parts of this site do not work. Please update it or use another browser.' => '',
     'Zoom' => '',
     'verify your upload_max_filesize and post_max_size php settings.' => '',
     '{attribute} has been empty. The system-configured function to fill empty values has returned an invalid value. Please try again or contact your administrator.' => '',

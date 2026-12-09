@@ -86,6 +86,7 @@ return [
     'Sort' => '',
     'Sort order' => '',
     'Source' => '',
+    'Space · no notification' => '',
     'Status' => '',
     'Tags' => '',
     'The Group Manager can approve pending registrations of this group.' => '',

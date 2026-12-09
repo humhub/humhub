@@ -124,6 +124,7 @@ return [
     'Filter by module' => '',
     'Person' => '',
     'Search people...' => '',
+    'Space · no notification' => '',
     'User not found.' => '',
     '{count} Followers' => '',
     '{count} Friends' => '',
