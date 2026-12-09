@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8903: Code: native types on closures, arrow functions and private methods
 - Enh #8897: Tests: specific PHPUnit asserts instead of `assertTrue()` on an expression
 - Fix: Leaving the editor's full screen right after entering it keeps the focus on the button instead of moving it back into the editor
 - Enh #8896: The browser floor is declared once (`browserslist` of `package.json`): the Vue build's target, checked by Stylelint and ESLint
