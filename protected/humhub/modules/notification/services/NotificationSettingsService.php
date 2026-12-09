@@ -174,12 +174,12 @@ final readonly class NotificationSettingsService
 
         return [
             'scope' => $this->user === null ? 'global' : 'user',
-            'channels' => array_map(fn(BaseTarget $target) => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
+            'channels' => array_map(fn(BaseTarget $target): array => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
             'categories' => $categoryData,
-            'defaults' => $defaults === null ? null : (object)array_map(fn(array $switches) => (object)$switches, $defaultData),
+            'defaults' => $defaults === null ? null : (object)array_map(fn(array $switches): object => (object)$switches, $defaultData),
             'spaces' => [
                 'selected' => array_map(SpaceSerializer::short(...), $this->getSpaces()),
-                'enabled' => array_filter($categories, fn(NotificationCategory $category) => $category->id === NotificationCategory::ID_CONTENT) !== [],
+                'enabled' => array_filter($categories, fn(NotificationCategory $category): bool => $category->id === NotificationCategory::ID_CONTENT) !== [],
             ],
             'privacy' => $this->user === null ? [
                 'mode' => self::module()->getPrivacy()->value,
@@ -266,7 +266,7 @@ final readonly class NotificationSettingsService
         $spaceGuids = null;
         if (array_key_exists('spaces', $data)) {
             $ids = is_array($data['spaces']) ? $data['spaces'] : null;
-            if ($ids === null || array_filter($ids, fn($id) => !is_int($id) && !(is_string($id) && ctype_digit($id))) !== []) {
+            if ($ids === null || array_filter($ids, fn($id): bool => !is_int($id) && !(is_string($id) && ctype_digit($id))) !== []) {
                 $errors['spaces'][] = Yii::t('NotificationModule.base', 'Invalid Spaces.');
             } else {
                 $query = Space::find()->andWhere(['space.id' => array_map('intval', $ids)]);
@@ -333,7 +333,7 @@ final readonly class NotificationSettingsService
     private function getCategories(): array
     {
         $categories = Yii::$app->notification->getCategories($this->user);
-        usort($categories, fn(NotificationCategory $a, NotificationCategory $b) => $b->isCore() <=> $a->isCore());
+        usort($categories, fn(NotificationCategory $a, NotificationCategory $b): int => $b->isCore() <=> $a->isCore());
 
         return $categories;
     }
@@ -346,7 +346,7 @@ final readonly class NotificationSettingsService
     private function getTargets(): array
     {
         $targets = Yii::$app->notification->getTargets($this->user);
-        usort($targets, fn(BaseTarget $a, BaseTarget $b) => ($b instanceof WebTarget) <=> ($a instanceof WebTarget));
+        usort($targets, fn(BaseTarget $a, BaseTarget $b): int => ($b instanceof WebTarget) <=> ($a instanceof WebTarget));
 
         return $targets;
     }

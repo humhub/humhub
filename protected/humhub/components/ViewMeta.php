@@ -141,7 +141,7 @@ class ViewMeta extends BaseObject
     /**
      * Automatically sets default values
      */
-    private function setDefaults()
+    private function setDefaults(): void
     {
         if (empty($this->title)) {
             $this->title = $this->view->getPageTitle();
@@ -176,7 +176,7 @@ class ViewMeta extends BaseObject
     /**
      * Add metadata to view to preview the content with Open Graph protocol
      */
-    private function addMetaTags()
+    private function addMetaTags(): void
     {
         $this->view->registerLinkTag(['rel' => 'canonical', 'href' => $this->url]);
 

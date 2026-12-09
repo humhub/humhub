@@ -47,7 +47,7 @@ use yii\web\View;
 
 <?php $form = ActiveForm::begin([
     'id' => 'authentication-settings-form',
-    'fieldConfig' => fn($model, $attribute) => [
+    'fieldConfig' => fn($model, $attribute): array => [
         'inputOptions' => [
             'class' => 'form-control',
             'readonly' => Yii::$app->getModule('user')->settings->isFixed('auth.ldap.' . $attribute)

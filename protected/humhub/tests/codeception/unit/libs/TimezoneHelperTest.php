@@ -53,7 +53,7 @@ class TimezoneHelperTest extends HumHubDbTestCase
         $current = DateTimeZone::listIdentifiers();
         $from = (new DateTime('1970-01-01'))->getTimestamp();
         $to = (new DateTime('2040-01-01'))->getTimestamp();
-        $strip = fn(array $transitions) => array_map(fn($t) => [$t['ts'], $t['offset'], $t['isdst']], $transitions);
+        $strip = fn(array $transitions) => array_map(fn($t): array => [$t['ts'], $t['offset'], $t['isdst']], $transitions);
 
         foreach (TimezoneHelper::LEGACY_IDENTIFIERS as $legacy => $replacement) {
             $this->assertContains($replacement, $current, "Replacement for $legacy must be a current identifier");

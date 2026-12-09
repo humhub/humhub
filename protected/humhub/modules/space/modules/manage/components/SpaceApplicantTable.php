@@ -60,7 +60,7 @@ class SpaceApplicantTable extends DataTable
      */
     protected function actions(): array
     {
-        $applicant = fn(string $route) => fn(Membership $membership) => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id];
+        $applicant = fn(string $route) => fn(Membership $membership): array => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id];
 
         return [
             new RowAction(
@@ -78,7 +78,7 @@ class SpaceApplicantTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(Membership $membership) => $membership->user->getUrl(),
                 icon: 'eye',
-                visible: static fn(Membership $membership) => (int)$membership->user->status === User::STATUS_ENABLED,
+                visible: static fn(Membership $membership): bool => (int)$membership->user->status === User::STATUS_ENABLED,
                 sortOrder: 200,
             ),
             new RowAction(

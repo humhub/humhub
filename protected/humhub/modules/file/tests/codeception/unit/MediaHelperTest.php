@@ -112,7 +112,7 @@ class MediaHelperTest extends HumHubDbTestCase
     public function testGapsOfTheModuleReaderAreFilledByGetId3()
     {
         // As ffprobe does for a file it reads a duration of only
-        $this->getFileModule()->mediaInfoReader = $this->reader(fn() => new MediaInfo(null, null, 2.0));
+        $this->getFileModule()->mediaInfoReader = $this->reader(fn(): MediaInfo => new MediaInfo(null, null, 2.0));
 
         $file = $this->createFile('clip.mp4', 'video/mp4', 'rotated.mp4');
 
@@ -192,7 +192,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $file->updateAttributes(['metadata' => null]);
 
         $paths = [];
-        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths) {
+        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths): MediaInfo {
             $paths[] = $path;
             $this->assertFileEquals($this->fixture('landscape.mp4'), $path);
 
@@ -255,7 +255,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $audio->updateAttributes(['metadata' => (string)new Metadata(['origin' => 'import'])]);
 
         $seen = [];
-        CollectFileMetadata::collect(function (File $f) use (&$seen) {
+        CollectFileMetadata::collect(function (File $f) use (&$seen): void {
             $seen[] = $f->id;
         });
 

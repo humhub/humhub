@@ -165,7 +165,7 @@ class CspReportTest extends HumHubDbTestCase
             'disposition' => 'report',
         ], $override);
 
-        return json_encode(['csp-report' => array_filter($report, fn($value) => $value !== null)]);
+        return json_encode(['csp-report' => array_filter($report, fn($value): bool => $value !== null)]);
     }
 
     private function reportingApiEntry(array $override = []): array

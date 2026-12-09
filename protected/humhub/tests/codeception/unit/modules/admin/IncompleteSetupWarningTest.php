@@ -30,7 +30,7 @@ class IncompleteSetupWarningTest extends Unit
         return new DocumentRootProbeService(
             documentRoot: $documentRoot,
             baseUrl: $baseUrl,
-            fetch: fn(string $url) => $served
+            fetch: fn(string $url): array => $served
                 ? ['status' => 200, 'content' => '# HumHub', 'contentType' => 'text/markdown']
                 : ['status' => 404, 'content' => '', 'contentType' => 'text/html'],
         );

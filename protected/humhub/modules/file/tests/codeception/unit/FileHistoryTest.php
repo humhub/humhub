@@ -97,7 +97,7 @@ class FileHistoryTest extends HumHubDbTestCase
     /**
      * @return File
      */
-    private function prepareFile()
+    private function prepareFile(): File
     {
         // A file can only be attached by its own creator, so we need an authenticated
         // user in context for both creating and attaching the file (see FileManager::attach()).

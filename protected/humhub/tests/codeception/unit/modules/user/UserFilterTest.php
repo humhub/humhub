@@ -141,7 +141,7 @@ class UserFilterTest extends HumHubDbTestCase
 
     public function testFollowsTheRestrictionsModulesAddToThePicker(): void
     {
-        $this->onUserListBuild(static function (ListEvent $event) {
+        $this->onUserListBuild(static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_PICKER) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
@@ -155,7 +155,7 @@ class UserFilterTest extends HumHubDbTestCase
     {
         // What the control's suggestions saw: the picker without the host list's purpose or
         // container - a restriction of those must not refuse a user it suggested.
-        $this->onUserListBuild(static function (ListEvent $event) {
+        $this->onUserListBuild(static function (ListEvent $event): void {
             if ($event->context->container !== null || $event->context->purpose === 'tasks.board') {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
@@ -193,7 +193,7 @@ class UserFilterTest extends HumHubDbTestCase
     public function testNarrowsByItsCallback(): void
     {
         $applied = null;
-        $filter = new UserFilter('author', column: 'content.created_by', apply: static function (ListBuilder $list, int $id) use (&$applied) {
+        $filter = new UserFilter('author', column: 'content.created_by', apply: static function (ListBuilder $list, int $id) use (&$applied): void {
             $applied = $id;
         });
         $list = new QueryListBuilder(Content::find());
@@ -218,7 +218,7 @@ class UserFilterTest extends HumHubDbTestCase
 
     public function testSuggestsTheUsersItsCallbackNamesThatTheCallerMaySee(): void
     {
-        $filter = new UserFilter(definition: [], suggest: function (ListContext $context, int $limit) use (&$args) {
+        $filter = new UserFilter(definition: [], suggest: function (ListContext $context, int $limit) use (&$args): array {
             $args = [$context->user->id, $limit];
 
             return [3, 5, 2, 9999, 3, '1'];
@@ -237,7 +237,7 @@ class UserFilterTest extends HumHubDbTestCase
     {
         $this->assertFalse((new UserFilter())->hasSuggestions());
         $this->assertSame([], (new UserFilter())->suggestions($this->context()));
-        $this->assertSame([], (new UserFilter(suggest: fn() => [5, 9999]))->suggestions($this->context()));
+        $this->assertSame([], (new UserFilter(suggest: fn(): array => [5, 9999]))->suggestions($this->context()));
         $this->assertLessThanOrEqual(
             HasSuggestions::LIMIT,
             count((new UserFilter(suggest: fn() => range(1, 20)))->suggestions($this->context())),
@@ -311,7 +311,7 @@ class UserFilterTestSuggestingList extends UserFilterTestList
     {
         return [
             new UserFilter('authorId', column: 'content.created_by', definition: ['label' => 'Author', 'sortOrder' => 100]),
-            new UserFilter(definition: ['sortOrder' => 200], suggest: fn() => [3, 2]),
+            new UserFilter(definition: ['sortOrder' => 200], suggest: fn(): array => [3, 2]),
         ];
     }
 

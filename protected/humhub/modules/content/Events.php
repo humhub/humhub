@@ -195,7 +195,7 @@ class Events extends BaseObject
             || time() >= $lastPublishTime + self::getModule()->publishScheduledInterval * 60;
     }
 
-    private static function publishScheduledContent()
+    private static function publishScheduledContent(): void
     {
         if (Yii::$app->queue->push(new jobs\PublishScheduledContents())) {
             self::getModule()->settings->set('lastPublishScheduledTS', time());

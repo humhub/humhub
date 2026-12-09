@@ -138,7 +138,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
 
         $legacy = array_values(array_filter(
             $controls->getEntries(),
-            fn($entry) => $entry instanceof WidgetMenuEntry,
+            fn($entry): bool => $entry instanceof WidgetMenuEntry,
         ));
         $this->assertCount(1, $legacy);
         $this->assertSame(WallEntryControlLink::class, $legacy[0]->getEntryClass());

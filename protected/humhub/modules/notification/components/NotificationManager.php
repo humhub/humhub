@@ -607,7 +607,7 @@ class NotificationManager extends Component
             $categories = array_filter($categories, fn(NotificationCategory $category) => $category->isVisible($user));
         }
 
-        usort($categories, fn(NotificationCategory $a, NotificationCategory $b) => [$a->sortOrder, $a->title] <=> [$b->sortOrder, $b->title]);
+        usort($categories, fn(NotificationCategory $a, NotificationCategory $b): int => [$a->sortOrder, $a->title] <=> [$b->sortOrder, $b->title]);
 
         return $categories;
     }

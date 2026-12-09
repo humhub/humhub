@@ -44,7 +44,7 @@ class DataTableTest extends HumHubDbTestCase
 
         $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'createdAt', 'storage'], array_column($definitions['columns'], 'key'));
         // Shown until the user chooses: groups and last login
-        $this->assertSame(['username', 'groups', 'createdAt', 'storage'], array_keys(array_filter(array_column($definitions['columns'], 'visible', 'key'), static fn($visible) => $visible === false)));
+        $this->assertSame(['username', 'groups', 'createdAt', 'storage'], array_keys(array_filter(array_column($definitions['columns'], 'visible', 'key'), static fn($visible): bool => $visible === false)));
         $this->assertSame(['key' => 'name', 'type' => 'main', 'label' => 'Name', 'priority' => 1, 'sort' => 'name'], $definitions['columns'][0]);
         $this->assertSame('group', $definitions['columns'][2]['filter']);
         // The destructive actions last.
@@ -78,14 +78,14 @@ class DataTableTest extends HumHubDbTestCase
     public function testAModuleAddsAColumnAndAnActionAndRemovesOne()
     {
         $this->becomeUser('Admin');
-        Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event) {
+        Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event): void {
             /** @var DataTable $table */
             $table = $event->sender;
             $table->addColumn(new ColumnDefinition('language', ColumnDefinition::TYPE_TEXT, 'Language', priority: 3, sortOrder: 350,
-                value: static fn(User $user) => ['text' => $user->language]));
+                value: static fn(User $user): array => ['text' => $user->language]));
             $table->addAction(new RowAction('reset-twofa', 'Reset 2FA', RowAction::KIND_POST,
-                static fn(User $user) => ['/twofa/admin/reset-user', 'id' => $user->id],
-                confirm: 'Sure?', visible: static fn(User $user) => $user->id !== 1, sortOrder: 150));
+                static fn(User $user): array => ['/twofa/admin/reset-user', 'id' => $user->id],
+                confirm: 'Sure?', visible: static fn(User $user): bool => $user->id !== 1, sortOrder: 150));
             $table->removeAction('impersonate');
         });
 

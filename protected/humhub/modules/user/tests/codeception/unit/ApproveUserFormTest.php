@@ -289,7 +289,7 @@ Admin Tester", $form->message);
         $this->assertUnapproved();
     }
 
-    private function assertSendMessage(?User $user = null)
+    private function assertSendMessage(?User $user = null): void
     {
         if (!$user) {
             $user = $this->unapprovedUser;
@@ -300,7 +300,7 @@ Admin Tester", $form->message);
         $this->assertEqualsLastEmailTo($user->email);
     }
 
-    private function assertDeclined(?User $user = null)
+    private function assertDeclined(?User $user = null): void
     {
         if (!$user) {
             $user = $this->unapprovedUser;
@@ -312,7 +312,7 @@ Admin Tester", $form->message);
         $this->assertNull(User::findOne(['id' => $this->unapprovedUser->id]));
     }
 
-    private function assertUnapproved(?User $user = null)
+    private function assertUnapproved(?User $user = null): void
     {
         if (!$user) {
             $user = $this->unapprovedUser;
@@ -322,7 +322,7 @@ Admin Tester", $form->message);
         $this->assertEquals(User::STATUS_NEED_APPROVAL, $user->status);
     }
 
-    private function assertApproved(?User $user = null)
+    private function assertApproved(?User $user = null): void
     {
         if (!$user) {
             $user = $this->unapprovedUser;
@@ -335,21 +335,21 @@ Admin Tester", $form->message);
         $this->assertEquals(User::STATUS_ENABLED, $user->status);
     }
 
-    private function setSendMessage($message)
+    private function setSendMessage(string $message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationSendMessageMailContent = $message;
         $this->assertTrue($authSettings->save());
     }
 
-    private function setApprovalMessage($message)
+    private function setApprovalMessage($message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationApprovalMailContent = $message;
         $this->assertTrue($authSettings->save());
     }
 
-    private function setDenialMessage($message)
+    private function setDenialMessage(string $message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationDenialMailContent = $message;

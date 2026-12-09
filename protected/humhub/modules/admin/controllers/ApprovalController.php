@@ -102,7 +102,7 @@ class ApprovalController extends Controller
             $model->setDefaults();
         }
 
-        $model->ids = array_map(static fn(User $user) => (int)$user->id, $users);
+        $model->ids = array_map(static fn(User $user): int => (int)$user->id, $users);
 
         return $this->renderAjax('bulk-message', ['model' => $model]);
     }
@@ -124,7 +124,7 @@ class ApprovalController extends Controller
 
         $action = $table->getAction('message');
 
-        return array_values(array_filter($query->all(), static fn(User $user) => $action === null || $action->isVisibleFor($user)));
+        return array_values(array_filter($query->all(), static fn(User $user): bool => $action === null || $action->isVisibleFor($user)));
     }
 
     /**
@@ -155,7 +155,7 @@ class ApprovalController extends Controller
 
         return $this->handleApprovalForm($model, [
             // Approved even if the notification could not be sent
-            'run' => static fn() => $model->approve()
+            'run' => static fn(): bool => $model->approve()
                 || (int)User::find()->select('status')->where(['id' => $userId])->scalar() === User::STATUS_ENABLED,
             'title' => Html::encode(Yii::t('AdminModule.user', 'Accept user: {displayName}', ['displayName' => $model->user->displayName])),
             'submit' => Yii::t('AdminModule.user', 'Send & save'),
@@ -175,7 +175,7 @@ class ApprovalController extends Controller
 
         return $this->handleApprovalForm($model, [
             // Declined even if the notification could not be sent
-            'run' => static fn() => $model->decline() || !User::find()->where(['id' => $userId])->exists(),
+            'run' => static fn(): bool => $model->decline() || !User::find()->where(['id' => $userId])->exists(),
             'title' => Html::encode(Yii::t('AdminModule.user', 'Decline & delete user: {displayName}', ['displayName' => $model->user->displayName])),
             'submit' => Yii::t('AdminModule.user', 'Send & decline'),
             'success' => Yii::t('AdminModule.user', 'The registration was declined and the user was notified by email.'),

@@ -61,7 +61,7 @@ class LikeServiceTest extends HumHubDbTestCase
         // Simulate a concurrent request that created the like while this one
         // was still waiting for the lock
         $mutex = new MutexMock();
-        $mutex->onAcquire = function () use ($post, $userId) {
+        $mutex->onAcquire = function () use ($post, $userId): void {
             Yii::$app->db->createCommand()->insert(Like::tableName(), [
                 'content_id' => $post->content->id,
                 'content_addon_record_id' => null,

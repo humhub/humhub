@@ -396,7 +396,7 @@ abstract class BasePicker extends JsInputWidget
 
         if (!empty($data['default-results'])) {
             $config['defaultResults'] = array_values(array_map(
-                static function ($option) {
+                static function (array $option): array {
                     // buildItemOption() keys, or the JSON shape of a legacy search answer
                     $image = $option['data-image'] ?? $option['image'] ?? null;
                     return [
@@ -431,7 +431,7 @@ abstract class BasePicker extends JsInputWidget
             $result['data-picker-max-results'] = $this->maxResults;
         }
 
-        $config = array_filter($config, static fn($value) => $value !== []);
+        $config = array_filter($config, static fn($value): bool => $value !== []);
         if ($config !== []) {
             $result['data-picker-config'] = $config;
         }
@@ -522,7 +522,7 @@ abstract class BasePicker extends JsInputWidget
      */
     protected function sortLockedItemsFirst(array $items): array
     {
-        usort($items, function ($a, $b) {
+        usort($items, function ($a, $b): int {
             return (int)!$this->isLockedItem($a) <=> (int)!$this->isLockedItem($b);
         });
 

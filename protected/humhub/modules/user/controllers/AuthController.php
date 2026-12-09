@@ -514,7 +514,7 @@ class AuthController extends Controller
      * @param array $redirectUrl
      * @return array
      */
-    private function doLogin($user, $authClient, $redirectUrl)
+    private function doLogin($user, $authClient, $redirectUrl): array
     {
         $duration = 0;
 

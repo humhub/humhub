@@ -580,7 +580,7 @@ class UserApiCest
     public function testThePickerIsTheListForThePickerPurpose(ApiTester $I)
     {
         $I->wantTo('see a module restricting the picker purpose restrict the picker');
-        $build = static function (ListEvent $event) {
+        $build = static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_PICKER) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 3]);
             }
@@ -615,14 +615,14 @@ class UserApiCest
     {
         $I->wantTo('let a module add its own filter and restrict the list by the purpose');
         $received = null;
-        $init = static function (ListEvent $event) {
+        $init = static function (ListEvent $event): void {
             $event->list->addFilter(new EnumFilter(
                 'interest',
                 values: ['sara' => 'Sara'],
                 apply: static fn(QueryListBuilder $list) => $list->query()->andWhere(['user.id' => [2, 3]]),
             ));
         };
-        $build = static function (ListEvent $event) use (&$received) {
+        $build = static function (ListEvent $event) use (&$received): void {
             $received = ['purpose' => $event->context->purpose, 'interest' => $event->value('interest')];
             if ($event->context->purpose === UserList::PURPOSE_MENTIONING) {
                 $event->builder->query()->andWhere(['user.id' => 3]);
@@ -927,7 +927,7 @@ class UserApiCest
         Profile::updateAll(['mobile' => '777'], ['user_id' => 3]);
         $this->tag(1, ['PHP']);
         $this->tag(3, ['Secret']);
-        $build = static function (ListEvent $event) {
+        $build = static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 3]);
             }

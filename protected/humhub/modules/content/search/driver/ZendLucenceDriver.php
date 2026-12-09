@@ -362,7 +362,7 @@ class ZendLucenceDriver extends AbstractDriver
         return $path;
     }
 
-    private function commit()
+    private function commit(): void
     {
         try {
             $this->getIndex()->commit();

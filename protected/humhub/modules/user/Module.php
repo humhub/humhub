@@ -320,7 +320,7 @@ class Module extends \humhub\components\Module
      * @return array the default rules for password validation
      * @since 1.6.5
      */
-    private function getDefaultPasswordStrength()
+    private function getDefaultPasswordStrength(): array
     {
         return [
             '/^.{5,255}$/' => Yii::t('UserModule.base', 'Password needs to be at least {chars} characters long.', ['chars' => 5]),

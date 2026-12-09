@@ -72,7 +72,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
 
     private function addModuleIcon(int $sortOrder): void
     {
-        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) use ($sortOrder) {
+        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) use ($sortOrder): void {
             /** @var WallEntryIcons $stack */
             $stack = $event->sender;
             $stack->addWidget(WallEntryIconsTestIcon::class, ['object' => $stack->object], ['sortOrder' => $sortOrder]);
@@ -126,7 +126,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
     public function testModuleRemovesACoreIcon()
     {
         $post = $this->postWithAllIcons();
-        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) {
+        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event): void {
             $event->sender->removeWidget(HiddenIcon::class);
         });
 
@@ -140,7 +140,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
-        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) {
+        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event): void {
             $event->sender->removeWidget(VisibilityIcon::class);
         });
 

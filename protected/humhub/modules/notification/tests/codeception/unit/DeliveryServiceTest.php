@@ -74,7 +74,7 @@ class DeliveryServiceTest extends HumHubDbTestCase
 
         $this->assertSame(
             [[NotificationDelivery::STATE_PENDING, $old], [NotificationDelivery::STATE_SENT, $recent]],
-            array_map(fn(NotificationDelivery $d) => [(int)$d->state, $d->created_at], $this->deliveries()),
+            array_map(fn(NotificationDelivery $d): array => [(int)$d->state, $d->created_at], $this->deliveries()),
         );
     }
 }

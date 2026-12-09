@@ -110,10 +110,10 @@ class FilePreviewTest extends HumHubDbTestCase
         $items = [$this->createFile('photo.jpg'), $this->createFile('notes.txt')];
 
         $list = $this->grabProps(FilePreview::widget(['items' => $items, 'excludeMediaFilesPreview' => true]));
-        $this->assertSame(['notes.txt'], array_map(fn($item) => $item['file']['fileName'], $list['items']));
+        $this->assertSame(['notes.txt'], array_map(fn(array $item) => $item['file']['fileName'], $list['items']));
 
         $form = $this->grabProps(FilePreview::widget(['items' => $items, 'excludeMediaFilesPreview' => true, 'edit' => true]));
-        $this->assertSame(['photo.jpg', 'notes.txt'], array_map(fn($item) => $item['file']['fileName'], $form['items']));
+        $this->assertSame(['photo.jpg', 'notes.txt'], array_map(fn(array $item) => $item['file']['fileName'], $form['items']));
 
         // Nothing left to show
         $this->assertStringContainsString('display:none', FilePreview::widget([

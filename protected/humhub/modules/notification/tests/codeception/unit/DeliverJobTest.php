@@ -163,7 +163,7 @@ class DeliverJobTest extends HumHubDbTestCase
         // one entry: the group's sentence, not "2 new notifications"
         $this->assertStringContainsString('did 3 things', $mails[1]->getSubject());
         $this->assertStringContainsString('did 3 things', $mails[1]->getSymfonyEmail()->getTextBody());
-        $this->assertSame([NotificationDelivery::STATE_SENT], array_values(array_unique(array_map(fn($d) => (int)$d->state, $this->deliveries()))));
+        $this->assertSame([NotificationDelivery::STATE_SENT], array_values(array_unique(array_map(fn($d): int => (int)$d->state, $this->deliveries()))));
     }
 
     public function testPendingRowsOfTheDeliveredGroupGoAlong()

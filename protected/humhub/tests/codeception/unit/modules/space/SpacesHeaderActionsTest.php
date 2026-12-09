@@ -45,7 +45,7 @@ class SpacesHeaderActionsTest extends HumHubDbTestCase
         $this->becomeUser('User3');
         $this->assertSame([], array_values(array_filter(
             (new SpacesHeaderActions())->getEntriesData(),
-            static fn(array $action) => $action['id'] === 'create-space-button',
+            static fn(array $action): bool => $action['id'] === 'create-space-button',
         )));
     }
 }

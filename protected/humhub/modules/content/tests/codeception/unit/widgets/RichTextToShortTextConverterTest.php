@@ -68,7 +68,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    private function assertConversionResult($markdown, $expected = null, $options = [])
+    private function assertConversionResult(string $markdown, $expected = null, $options = []): void
     {
         $result = RichText::convert($markdown, RichText::FORMAT_SHORT_TEXT, $options);
 

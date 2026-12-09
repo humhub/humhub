@@ -86,7 +86,7 @@ class Tabs extends \yii\bootstrap5\Tabs
      *
      * @return array
      */
-    private function getParams($item)
+    private function getParams(array $item)
     {
         return $item['params'] ?? ($this->params ?: []);
     }
@@ -150,11 +150,11 @@ class Tabs extends \yii\bootstrap5\Tabs
     /**
      * Sorts the item attribute by sortOrder
      */
-    private function sortItems()
+    private function sortItems(): void
     {
         $this->beforeSortItems();
 
-        usort($this->items, function ($a, $b) {
+        usort($this->items, function (array $a, array $b) {
             if ($a['sortOrder'] == $b['sortOrder']) {
                 return 0;
             } elseif ($a['sortOrder'] < $b['sortOrder']) {

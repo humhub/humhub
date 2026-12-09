@@ -50,7 +50,7 @@ class RichTextContextTest extends HumHubDbTestCase
 
     public function testPluginAssetsAreRegisteredByEvent()
     {
-        $handler = static function (RichTextPluginAssetsEvent $event) {
+        $handler = static function (RichTextPluginAssetsEvent $event): void {
             $event->assets[] = JqueryAutosizeAsset::class;
         };
         Event::on(ProseMirrorRichTextAsset::class, ProseMirrorRichTextAsset::EVENT_REGISTER_PLUGIN_ASSETS, $handler);
@@ -70,7 +70,7 @@ class RichTextContextTest extends HumHubDbTestCase
     public function testPluginAssetsAreRegisteredAgainAfterTheViewIsCleared()
     {
         $count = 0;
-        $handler = static function () use (&$count) {
+        $handler = static function () use (&$count): void {
             $count++;
         };
         Event::on(ProseMirrorRichTextAsset::class, ProseMirrorRichTextAsset::EVENT_REGISTER_PLUGIN_ASSETS, $handler);
@@ -90,7 +90,7 @@ class RichTextContextTest extends HumHubDbTestCase
     public function testPluginAssetsEventIsTriggeredOncePerView()
     {
         $count = 0;
-        $handler = static function () use (&$count) {
+        $handler = static function () use (&$count): void {
             $count++;
         };
         Event::on(ProseMirrorRichTextAsset::class, ProseMirrorRichTextAsset::EVENT_REGISTER_PLUGIN_ASSETS, $handler);

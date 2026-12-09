@@ -159,7 +159,7 @@ class PersonalAccessTokenService
             return [...self::LIFETIMES, null];
         }
 
-        $options = array_values(array_filter(self::LIFETIMES, static fn(int $days) => $days <= $max));
+        $options = array_values(array_filter(self::LIFETIMES, static fn(int $days): bool => $days <= $max));
         return $options !== [] ? $options : [$max];
     }
 

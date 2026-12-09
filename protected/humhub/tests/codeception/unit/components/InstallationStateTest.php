@@ -42,13 +42,13 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testUnreachableServerIsAnOutage()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
                 'username' => 'humhub',
                 'password' => 'humhub',
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertTrue($state->isDatabaseUnreachable());
                 $this->assertInstanceOf(Throwable::class, $state->getDatabaseConnectionError());
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
@@ -64,14 +64,14 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testMissingDatabaseIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => preg_replace('/dbname=[^;]*/', 'dbname=humhub_missing_db_test', $db->dsn),
                 'username' => $db->username,
                 'password' => $db->password,
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A missing database is not an outage');
                 $this->assertNull($state->getDatabaseConnectionError());
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
@@ -87,14 +87,14 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testAuthenticationFailureIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => $db->dsn,
                 'username' => $db->username,
                 'password' => $db->password . '_wrong_xyz',
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'An auth failure is not an outage');
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
             },
@@ -109,14 +109,14 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testMissingDatabaseNameIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => preg_replace('/;?dbname=[^;]*/', '', $db->dsn),
                 'username' => $db->username,
                 'password' => $db->password,
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A missing database name is not an outage');
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
             },

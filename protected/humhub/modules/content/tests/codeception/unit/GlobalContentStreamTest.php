@@ -109,7 +109,7 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         $this->assertNotContains($containerContentId, $ids);
     }
 
-    private function getStreamActionIds($limit = 4, $filters = []): array
+    private function getStreamActionIds(int $limit = 4, $filters = []): array
     {
         $action = new GlobalContentStream('stream', Yii::$app->controller, [
             'limit' => $limit,
@@ -131,7 +131,7 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         return $this->createTestContent('Public TestContent', ['visibility' => Content::VISIBILITY_PUBLIC]);
     }
 
-    private function createTestContent($message, $content = [], ?Space $space = null): int
+    private function createTestContent(string $message, array $content = [], ?Space $space = null): int
     {
         if (!isset($content['visibility'])) {
             $content['visibility'] = Content::VISIBILITY_PRIVATE;

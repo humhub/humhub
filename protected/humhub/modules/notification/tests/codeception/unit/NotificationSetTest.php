@@ -206,7 +206,7 @@ class NotificationSetTest extends HumHubDbTestCase
      */
     private function recipientIds(string $class): array
     {
-        $ids = array_map(fn(Notification $n) => (int)$n->user_id, $this->rows($class));
+        $ids = array_map(fn(Notification $n): int => (int)$n->user_id, $this->rows($class));
         sort($ids);
 
         return $ids;

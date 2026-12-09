@@ -161,10 +161,10 @@ class SecuritySettingsCest
 
     public function testModuleTabAndSection(FunctionalTester $I)
     {
-        $tabHandler = function ($event) {
+        $tabHandler = function ($event): void {
             $event->sender->addEntry(new MenuLink(['label' => 'Two-Factor Test', 'url' => ['/dashboard'], 'sortOrder' => 200]));
         };
-        $sectionHandler = function ($event) {
+        $sectionHandler = function ($event): void {
             $event->sender->addWidget(TestExportSection::class, [], ['sortOrder' => 100]);
         };
         Event::on(SecuritySettingsMenu::class, SecuritySettingsMenu::EVENT_INIT, $tabHandler);
@@ -184,7 +184,7 @@ class SecuritySettingsCest
 
     public function testModuleSectionInDevicesAndAccessTab(FunctionalTester $I)
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $event->sender->addWidget(TestExportSection::class, [], ['sortOrder' => 200]);
         };
         Event::on(SecuritySessionSections::class, SecuritySessionSections::EVENT_INIT, $handler);

@@ -209,7 +209,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         return [$parentGroup, $subGroup];
     }
 
-    private function checkPermissions($tests): void
+    private function checkPermissions(array $tests): void
     {
         foreach ($tests as $test) {
             $this->assertEquals($test[0], Yii::$app->user->can($test[1], $test[2] ?? []));

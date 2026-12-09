@@ -195,7 +195,7 @@ class Module extends Model
             explode(',', (string)$this->useCases),
         );
 
-        return array_values(array_filter($useCases, static fn(string $useCase) => $useCase !== ''));
+        return array_values(array_filter($useCases, static fn(string $useCase): bool => $useCase !== ''));
     }
 
     public function getVersion(): string

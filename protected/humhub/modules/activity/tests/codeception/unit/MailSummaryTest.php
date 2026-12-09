@@ -662,7 +662,7 @@ class MailSummaryTest extends HumHubDbTestCase
         return $record;
     }
 
-    private function assertContainsActivity($activityClass, $activities, $message = null)
+    private function assertContainsActivity($activityClass, $activities, $message = null): void
     {
         foreach ($activities as $record) {
             $activity = ActivityManager::load($record);

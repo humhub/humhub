@@ -33,7 +33,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
     private function queries(callable $call): int
     {
         // The server's own statement counter of this session - independent of logging setup.
-        $count = fn() => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
+        $count = fn(): int => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
 
         $before = $count();
         $call();
@@ -75,7 +75,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
 
         // Without the batch, every space asks for its own membership and follow.
         Yii::$app->runtimeCache->flush();
-        $perSpace = $this->queries(function () use ($many) {
+        $perSpace = $this->queries(function () use ($many): void {
             foreach ($many as $space) {
                 MembershipSerializer::state($space);
             }

@@ -112,7 +112,7 @@ class FileExtension extends RichTextLinkExtension
         return $text;
     }
 
-    private function attach(ActiveRecord $record, $fileGuid)
+    private function attach(ActiveRecord $record, $fileGuid): bool
     {
         try {
             $file = File::findOne(['guid' => $fileGuid]);

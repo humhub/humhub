@@ -119,7 +119,7 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
      * This is used to search for different apostrophes and quotes characters as for now.
      * Example: word "o'Surname", will create array ["o'Surname", "o’Surname", "o`Surname"]
      */
-    private function prepareKeywordVariants($keyword): array
+    private function prepareKeywordVariants(string $keyword): array
     {
         $variants = [$keyword];
 

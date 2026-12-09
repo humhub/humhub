@@ -48,7 +48,7 @@ class ServiceWorkerServiceTest extends Unit
         Event::on(
             ServiceWorkerService::class,
             ServiceWorkerService::EVENT_BUILD_SCRIPT,
-            function (ServiceWorkerScriptEvent $event) {
+            function (ServiceWorkerScriptEvent $event): void {
                 $event->append('/* module script */');
             },
         );

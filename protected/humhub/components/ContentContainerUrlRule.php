@@ -290,7 +290,7 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
      * @param UrlRule $rule
      * @return string[]|false
      */
-    private function getRuleParts($rule)
+    private function getRuleParts($rule): array|bool
     {
         foreach ($this->routePrefixes as $routePrefix) {
             if (str_starts_with((string) $rule->name, $routePrefix . '/')) {

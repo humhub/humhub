@@ -210,7 +210,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
      */
     private function ids(?ActiveQueryUser $query): array
     {
-        $ids = array_unique(array_map(fn(User $user) => (int)$user->id, $query?->all() ?? []));
+        $ids = array_unique(array_map(fn(User $user): int => (int)$user->id, $query?->all() ?? []));
         sort($ids);
 
         return array_values($ids);
@@ -222,7 +222,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
      */
     private function spaceIds(array $spaces): array
     {
-        $ids = array_unique(array_map(fn(Space $space) => (int)$space->id, $spaces));
+        $ids = array_unique(array_map(fn(Space $space): int => (int)$space->id, $spaces));
         sort($ids);
 
         return array_values($ids);

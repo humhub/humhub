@@ -229,7 +229,7 @@ class GroupingTest extends HumHubDbTestCase
     private function groupSizes(): array
     {
         $sizes = array_map(
-            fn(Notification $row) => (int)$row->group_count,
+            fn(Notification $row): int => (int)$row->group_count,
             Notification::find()->forUser(1)->andWhere(['notification.class' => TestConfigurableGroupingNotification::class])->grouped()->all(),
         );
         rsort($sizes);

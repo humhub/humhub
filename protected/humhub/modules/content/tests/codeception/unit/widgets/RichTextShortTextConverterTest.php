@@ -939,7 +939,7 @@ class RichTextShortTextConverterTest extends HumHubDbTestCase
         static::assertEquals('ShouldNotBeCached', $test);
     }
 
-    private function assertConversionResult($markdown, $expected = null, $options = [])
+    private function assertConversionResult(string $markdown, $expected = null, $options = []): void
     {
         if ($expected === null) {
             $expected = $markdown;

@@ -23,7 +23,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         return __DIR__ . '/../_data/media/' . $name;
     }
 
-    private function assertInfo(?MediaInfo $info, ?int $width, ?int $height, ?float $duration)
+    private function assertInfo(?MediaInfo $info, ?int $width, ?int $height, ?float $duration): void
     {
         $this->assertInstanceOf(MediaInfo::class, $info);
         $this->assertSame($width, $info->width);

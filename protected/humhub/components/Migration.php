@@ -719,7 +719,7 @@ class Migration extends \yii\db\Migration
      */
     protected function isInitialInstallation(): bool
     {
-        return Yii::$app->runtimeCache->getOrSet(__METHOD__, function () {
+        return Yii::$app->runtimeCache->getOrSet(__METHOD__, function (): bool {
             Yii::$app->settings->reload();
             return (!Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED));
         });
@@ -803,7 +803,7 @@ class Migration extends \yii\db\Migration
         }
 
         // enclose keys in curly brackets
-        $params = array_combine(array_map(static fn($key) => "{{$key}}", array_keys($params)), $params);
+        $params = array_combine(array_map(static fn($key): string => "{{$key}}", array_keys($params)), $params);
 
         // replace "{key}" with "value"
         return strtr($message, $params);

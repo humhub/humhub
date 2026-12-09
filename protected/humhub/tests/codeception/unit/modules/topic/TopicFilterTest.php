@@ -221,7 +221,7 @@ class TopicFilterTest extends HumHubDbTestCase
     public function testNarrowsByItsCallback(): void
     {
         $applied = null;
-        $filter = new TopicFilter('topics', apply: static function (ListBuilder $list, array $ids) use (&$applied) {
+        $filter = new TopicFilter('topics', apply: static function (ListBuilder $list, array $ids) use (&$applied): void {
             $applied = $ids;
         });
         $list = new QueryListBuilder(Content::find());
@@ -263,7 +263,7 @@ class TopicFilterTest extends HumHubDbTestCase
 
     public function testSuggestsTheTopicsItsCallbackNamesThatTheCallerMaySee(): void
     {
-        $filter = new TopicFilter(definition: [], suggest: fn(ListContext $context, int $limit) => [
+        $filter = new TopicFilter(definition: [], suggest: fn(ListContext $context, int $limit): array => [
             $this->topics['Private'],
             $this->topics['Public'],
             $this->topics['Global'],

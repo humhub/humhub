@@ -186,7 +186,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertNotContainsEquals($deleteId, $ids);
     }
 
-    private function getStreamActionIds($container, $limit = 4, $filters = [], $topics = []): array
+    private function getStreamActionIds($container, int $limit = 4, $filters = [], $topics = []): array
     {
         $action = new ContentContainerStream('stream', Yii::$app->controller, [
             'contentContainer' => $container,
@@ -212,7 +212,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         return $this->createPost('Public Post', ['visibility' => Content::VISIBILITY_PUBLIC]);
     }
 
-    private function createPost($message, $content = [])
+    private function createPost(string $message, array $content = [])
     {
         if (!isset($content['visibility'])) {
             $content['visibility'] = Content::VISIBILITY_PRIVATE;

@@ -339,7 +339,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         parent::afterSave($insert, $changedAttributes);
     }
 
-    private function processNewContent($insert)
+    private function processNewContent($insert): void
     {
         if (!$this->getStateService()->isPublished()) {
             // Don't notify about not published Content
@@ -402,7 +402,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Creates the activity of this new content; its notifications wait until the record is saved completely,
      * see {@see notifyNewContent()}.
      */
-    private function notifyContentCreated()
+    private function notifyContentCreated(): void
     {
         /** @var ContentProvider $contentSource */
         $contentSource = $this->getPolymorphicRelation();

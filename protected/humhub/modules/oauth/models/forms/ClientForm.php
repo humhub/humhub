@@ -61,7 +61,7 @@ class ClientForm extends Model
             $groupIds = $this->client->getGroupIds();
             $this->restrictToGroups = $groupIds !== null;
             // Groups deleted since are not offered: saving then asks for a selection, the client stays restricted
-            $this->groupIds = array_values(array_filter($groupIds ?? [], fn(int $id) => isset($this->getGroupOptions()[$id])));
+            $this->groupIds = array_values(array_filter($groupIds ?? [], fn(int $id): bool => isset($this->getGroupOptions()[$id])));
         }
     }
 
@@ -76,7 +76,7 @@ class ClientForm extends Model
     {
         return [
             [['name', 'redirectUris'], 'required'],
-            ['scopes', 'required', 'when' => fn() => !$this->hasLockedFullAccess()],
+            ['scopes', 'required', 'when' => fn(): bool => !$this->hasLockedFullAccess()],
             ['name', 'string', 'max' => 100],
             ['description', 'string', 'max' => 1000],
             [['confidential', 'skipConsent', 'isActive', 'restrictToGroups'], 'boolean'],

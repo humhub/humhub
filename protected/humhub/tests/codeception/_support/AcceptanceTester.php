@@ -435,7 +435,7 @@ class AcceptanceTester extends BaseTester
     public function pressKeyboard(string ...$keys): void
     {
         $modifiers = [WebDriverKeys::SHIFT, WebDriverKeys::CONTROL, WebDriverKeys::ALT, WebDriverKeys::META];
-        $this->executeInSelenium(function (RemoteWebDriver $webDriver) use ($keys, $modifiers) {
+        $this->executeInSelenium(function (RemoteWebDriver $webDriver) use ($keys, $modifiers): void {
             $actions = $webDriver->action();
             $held = [];
             foreach ($keys as $key) {

@@ -58,7 +58,7 @@ class MailLinkService
             : $text;
     }
 
-    private function callbackReplaceUrl($matches)
+    private function callbackReplaceUrl($matches): string
     {
         return $this->buildUrl($matches[0]);
     }

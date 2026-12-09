@@ -210,7 +210,7 @@ class View extends \yii\web\View
      * Render of ending page with all attached assets.
      * This method doesn't mark a page is ended in order to allow to call it several times.
      */
-    private function renderEndPage()
+    private function renderEndPage(): void
     {
         $this->trigger(self::EVENT_END_PAGE);
 
@@ -587,7 +587,7 @@ class View extends \yii\web\View
     /**
      * Registers the client viewContext.
      */
-    private function registerViewContext()
+    private function registerViewContext(): void
     {
         if (!empty(static::$viewContext)) {
             $this->registerJs(

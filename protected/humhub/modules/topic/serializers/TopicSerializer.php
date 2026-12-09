@@ -63,7 +63,7 @@ class TopicSerializer
     public static function batch(array $topics): array
     {
         $ids = array_values(array_unique(array_filter(array_map(
-            static fn(Topic $topic) => $topic->contentcontainer_id !== null ? (int)$topic->contentcontainer_id : null,
+            static fn(Topic $topic): ?int => $topic->contentcontainer_id !== null ? (int)$topic->contentcontainer_id : null,
             $topics,
         ))));
 

@@ -62,7 +62,7 @@ class MenuLabelEncodingTest extends HumHubDbTestCase
     {
         $this->becomeUser('Admin');
 
-        $handler = function ($event) use ($entryConfig) {
+        $handler = function ($event) use ($entryConfig): void {
             $event->sender->addEntry(new MenuLink(array_merge([
                 'id' => 'label-encoding-test',
                 'url' => '/label-encoding-test',

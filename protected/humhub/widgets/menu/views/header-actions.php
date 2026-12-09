@@ -26,7 +26,7 @@ $button = static function (MenuLink $entry, string $variant): string {
     // A button class the entry carries for another look gives way to the role's look.
     $classes = array_filter(
         preg_split('/\s+/', implode(' ', (array)($options['class'] ?? [])), -1, PREG_SPLIT_NO_EMPTY),
-        static fn(string $class) => $class !== 'btn' && !str_starts_with($class, 'btn-'),
+        static fn(string $class): bool => $class !== 'btn' && !str_starts_with($class, 'btn-'),
     );
     $label = strip_tags((string)$entry->getLabel());
     $options['class'] = array_merge(['btn', 'btn-' . $variant, 'btn-icon-only'], $classes);

@@ -20,7 +20,7 @@ use Throwable;
 
 class RichTextPostProcessTest extends HumHubDbTestCase
 {
-    private function addTestOEmbedRecords()
+    private function addTestOEmbedRecords(): void
     {
         (new UrlOembed([
             'url' => 'https://www.youtube.com/watch?v=yt1',

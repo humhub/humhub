@@ -236,7 +236,7 @@ class DatePicker extends BaseDatePicker
         return preg_replace('/[\x{00A0}\x{2000}-\x{200A}\x{202F}\x{205F}\x{FEFF}]/u', ' ', $value);
     }
 
-    private function registerLanguageAsset()
+    private function registerLanguageAsset(): void
     {
         $assetBundle = DatePickerLanguageAsset::register($this->getView());
         if (str_starts_with((string) $this->pickerLanguage, 'en')) {

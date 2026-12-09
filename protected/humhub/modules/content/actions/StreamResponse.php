@@ -140,7 +140,7 @@ class StreamResponse
     /**
      * @param $isLast bool sets the isLast flag of the response
      */
-    private function isLast($isLast)
+    private function isLast($isLast): void
     {
         $this->result['isLast'] = $isLast;
     }

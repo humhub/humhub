@@ -47,7 +47,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
 
     public function testModulesAppendScopes()
     {
-        $this->handler = function (ScopesEvent $event) {
+        $this->handler = function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('calendar:read', 'Read calendars');
             // reserved and duplicate ids are ignored
             $event->scopes[] = new Scope('full', 'Hijack');
@@ -64,7 +64,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
 
     public function testModuleScopesNeedAModulePrefix()
     {
-        $this->handler = function (ScopesEvent $event) {
+        $this->handler = function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('calendar:entries:read', 'Read entries');
             $event->scopes[] = new Scope('calendar', 'No prefix');
             $event->scopes[] = new Scope('Calendar:read', 'Upper case');

@@ -121,7 +121,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         $this->markStoredState();
 
         $state = Yii::$app->settings->getSerialized(ActiveThemeService::SETTING_KEY);
-        $state['mtimes'] = array_map(static fn() => 1, $state['mtimes']);
+        $state['mtimes'] = array_map(static fn(): int => 1, $state['mtimes']);
         Yii::$app->settings->setSerialized(ActiveThemeService::SETTING_KEY, $state);
         $this->forgetMemoizedState();
 

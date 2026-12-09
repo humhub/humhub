@@ -417,7 +417,7 @@ class UserListTest extends HumHubDbTestCase
     public function testAModuleSortReplacesTheOrderOfACoreKey()
     {
         $this->becomeUser('User3');
-        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addSort('lastname', 'Last name', static fn(QueryListBuilder $list) => $list->query()->orderBy(['user.id' => SORT_DESC]));
         });
 
@@ -473,7 +473,7 @@ class UserListTest extends HumHubDbTestCase
     {
         $this->becomeUser('User3');
         $received = null;
-        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addFilter(new EnumFilter(
                 'interest',
                 values: ['sara' => 'Sara', 'team' => 'Team'],
@@ -481,7 +481,7 @@ class UserListTest extends HumHubDbTestCase
                 definition: ['label' => 'Interest', 'sortOrder' => 250],
             ));
         });
-        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) use (&$received) {
+        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) use (&$received): void {
             $received = $event;
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
@@ -606,7 +606,7 @@ class UserListTest extends HumHubDbTestCase
     public function testOnlyATextFieldPickerTakesTheTypedText()
     {
         ProfileField::updateAll(['directory_filter' => 0]);
-        $options = implode("\n", array_map(static fn(int $i) => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
+        $options = implode("\n", array_map(static fn(int $i): string => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
         self::filterField('level', Select::class, ['options' => $options]);
         self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript", 'allowOther' => 1]);
         self::filterField('city', Text::class);
@@ -623,7 +623,7 @@ class UserListTest extends HumHubDbTestCase
 
     public function testADropdownWithManyOptionsIsAPickerOverThem()
     {
-        $options = implode("\n", array_map(static fn(int $i) => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
+        $options = implode("\n", array_map(static fn(int $i): string => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
         self::filterField('level', Select::class, ['options' => $options]);
 
         $definition = $this->definitions()['fields[level]'];
@@ -766,7 +766,7 @@ class UserListTest extends HumHubDbTestCase
 
     public function testTagFilterTakesAtMostTwentyTags()
     {
-        $tags = array_map(static fn(int $i) => 'tag' . $i, range(1, UserList::MAX_TAGS + 1));
+        $tags = array_map(static fn(int $i): string => 'tag' . $i, range(1, UserList::MAX_TAGS + 1));
 
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => $tags])));
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => implode(',', $tags)])), 'comma-separated as well');
@@ -825,7 +825,7 @@ class UserListTest extends HumHubDbTestCase
         $this->tag(2, ['PHP']);
         $this->tag(3, ['Secret']);
         // A module hides user 3 from the directory, and only from it.
-        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 3]);
             }

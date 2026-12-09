@@ -252,7 +252,7 @@ class DataTypeHelper
      * @see self::matchType()
      * @see InvalidArgumentTypeException
      */
-    private static function filterType($value, $allowedTypes, bool $throwException = false)
+    private static function filterType($value, array $allowedTypes, bool $throwException = false)
     {
         return self::matchType($value, $allowedTypes, $throwException) === null
             ? null

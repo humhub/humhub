@@ -124,7 +124,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
      * Filters out clients which need login form
      * @return BaseFormClient[]
      */
-    private static function filterClients($clients)
+    private static function filterClients($clients): array
     {
         $result = [];
         foreach ($clients as $client) {

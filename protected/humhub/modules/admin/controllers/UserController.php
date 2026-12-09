@@ -253,7 +253,7 @@ class UserController extends Controller
         // Add Profile Form: the categories that have fields, each a group of the accordion
         $categories = array_filter(
             $profile->getFormDefinition()['elements'],
-            fn($category) => !empty($category['elements']),
+            fn(array $category): bool => !empty($category['elements']),
         );
         if ($categories !== []) {
             $definition['elements']['Profile'] = [
@@ -360,7 +360,7 @@ class UserController extends Controller
 
         $fields = $elements['User']['elements'];
         $access = array_intersect_key($fields, array_flip(['groupSelection', 'status', 'visibility']));
-        if (array_filter($access, fn($field) => $field['isVisible'] ?? true) === []) {
+        if (array_filter($access, fn(array $field) => $field['isVisible'] ?? true) === []) {
             $access = [];
         }
 
@@ -582,7 +582,7 @@ class UserController extends Controller
      * Return array with columns for data export
      * @return array
      */
-    private function collectExportColumns()
+    private function collectExportColumns(): array
     {
         $userColumns = [
             'id',

@@ -62,7 +62,7 @@ class PrivacySettings extends Model
             [['blockedUsers', 'allowedExternalSources'], 'safe'],
             [['hideOnlineStatus'], 'boolean'],
             ['visibility', 'in', 'range' => array_keys($this->getVisibilityOptions()),
-                'when' => fn(self $model) => $model->isVisibilityViewable() && $model->isVisibilityEditable()],
+                'when' => fn(self $model): bool => $model->isVisibilityViewable() && $model->isVisibilityEditable()],
         ];
     }
 

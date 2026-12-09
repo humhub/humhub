@@ -48,7 +48,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
     private function queries(callable $call): int
     {
         // The server's own statement counter of this session - independent of logging setup.
-        $count = fn() => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
+        $count = fn(): int => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
 
         $before = $count();
         $call();

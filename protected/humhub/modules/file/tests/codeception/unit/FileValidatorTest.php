@@ -97,7 +97,7 @@ class FileValidatorTest extends HumHubDbTestCase
 
     }
 
-    private function createFile($name)
+    private function createFile($name): FileUpload
     {
         $file = new FileUpload();
         $file->setUploadedFile(new UploadedFile(['name' => $name]));

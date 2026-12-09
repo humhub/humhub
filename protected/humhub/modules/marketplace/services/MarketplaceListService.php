@@ -89,7 +89,7 @@ class MarketplaceListService
             $results[] = ['id' => $id, 'name' => self::humanizeUseCase($id), 'count' => $count];
         }
 
-        usort($results, static fn(array $a, array $b) => $a['name'] <=> $b['name']);
+        usort($results, static fn(array $a, array $b): int => $a['name'] <=> $b['name']);
 
         return $results;
     }

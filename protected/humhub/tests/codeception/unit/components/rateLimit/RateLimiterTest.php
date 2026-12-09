@@ -276,7 +276,7 @@ class RateLimiterTest extends Unit
     {
         $redis = $this->createMock(ConnectionInterface::class);
         $calls = [];
-        $redis->method('executeCommand')->willReturnCallback(function (string $name, array $params) use (&$calls) {
+        $redis->method('executeCommand')->willReturnCallback(function (string $name, array $params) use (&$calls): array {
             $calls[] = [$name, $params];
             return ['3', '4'];
         });
