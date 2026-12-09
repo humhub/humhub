@@ -25,7 +25,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
 
     private function assertInfo(?MediaInfo $info, ?int $width, ?int $height, ?float $duration)
     {
-        $this->assertNotNull($info);
+        $this->assertInstanceOf(MediaInfo::class, $info);
         $this->assertSame($width, $info->width);
         $this->assertSame($height, $info->height);
         if ($duration === null) {
