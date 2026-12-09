@@ -87,7 +87,7 @@ class ThemeHelper
     /**
      * @var Theme[] loaded themes
      */
-    protected static $_themes = null;
+    protected static $_themes;
 
     /**
      * @var string[] the CSS compiled by {@see resolveVariables()} in this process, by a hash of what it compiled.
@@ -177,7 +177,6 @@ class ThemeHelper
     /**
      * Return a Theme instance by given path
      *
-     * @param $path
      * @param array $options additional options for Theme instance
      * @return Theme|null
      */
@@ -227,9 +226,7 @@ class ThemeHelper
 
 
     /**
-     * @param Theme $theme
      * @param bool $includeCustomScss whether the variables of the Custom SCSS overwrite the ones of the theme files
-     * @return array
      * @throws SassException if the custom SCSS doesn't compile, only when $includeCustomScss is true
      * @throws RuntimeException if the custom SCSS is malformed, only when $includeCustomScss is true -
      *                          reading without it is free of both, which is the point of the parameter
@@ -389,7 +386,6 @@ class ThemeHelper
      * sets the new name too (see `variables-deprecated.scss`)
      *
      * @param array $variables the variables of one theme file, or of the custom SCSS
-     * @return array
      * @since 1.20
      */
     protected static function renameDeprecatedVariables(array $variables): array
@@ -407,7 +403,6 @@ class ThemeHelper
     /**
      * Returns an array of all used themes
      *
-     * @param Theme $theme
      * @param bool $includeBaseTheme should the given theme also included in the theme tree
      * @return Theme[] the parent themes
      */
@@ -436,7 +431,6 @@ class ThemeHelper
     }
 
     /**
-     * @param Theme $theme
      * @return Theme|null
      */
     public static function getThemeParent(Theme $theme)
@@ -457,7 +451,6 @@ class ThemeHelper
 
 
     /**
-     * @param Theme|null $theme
      * @return bool
      * @since 1.4
      */
@@ -474,7 +467,6 @@ class ThemeHelper
      * Imports Bootstrap, the core and the theme stylesheets into the cascade layers of [[CSS_LAYERS]]
      *
      * @param string[] $themeBuildFiles the `build.scss` of each theme, parent theme first
-     * @return string
      * @since 1.20
      */
     protected static function getLayersScss(array $themeBuildFiles): string
@@ -578,7 +570,6 @@ class ThemeHelper
     }
 
     /**
-     * @param Theme|null $theme
      * @return true|string true if successfully compiled, string if error occurred
      * @throws \yii\base\Exception
      */
@@ -652,7 +643,6 @@ class ThemeHelper
     }
 
     /**
-     * @param string $filePath
      * @return string|null null if no error, otherwise a string with the error message
      */
     private static function getFilePermissionError(string $filePath): ?string

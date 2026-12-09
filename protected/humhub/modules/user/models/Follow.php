@@ -163,7 +163,6 @@ class Follow extends ActiveRecord
      * Returns all followed spaces of the given user as ActiveQuery.
      * If $withNotifications is set only follower with the given send_notifications setting are returned.
      *
-     * @param User $user
      * @param bool|null $withNotifications by notification setting (default is null without notification handling)
      * @return ActiveQuery Space query of all followed spaces
      * @since 1.2
@@ -186,7 +185,6 @@ class Follow extends ActiveRecord
     }
 
     /**
-     * @param User $user
      * @param null $withNotifications
      * @return ActiveQueryUser
      */
@@ -209,7 +207,6 @@ class Follow extends ActiveRecord
      * Returns a query searching for all container ids the user is following. If $containerClass is given we only search
      * for a certain container type.
      *
-     * @param User $user
      * @param string $containerClass
      * @return Query
      * @since 1.8
@@ -234,7 +231,6 @@ class Follow extends ActiveRecord
      * By default only the followers visible to the current user are returned. Set $applyVisibility to false
      * to select the recipients of a notification, which must not depend on who triggers it.
      *
-     * @param ActiveRecord $target
      * @param bool $withNotifications
      * @param bool $applyVisibility Since 1.19.5
      * @return ActiveQueryUser

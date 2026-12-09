@@ -6,11 +6,9 @@ use humhub\modules\notification\components\NotificationContext;
 use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\notification\components\NotificationBlock;
 use humhub\modules\comment\models\Comment;
-use humhub\modules\content\widgets\richtext\ProsemirrorRichText;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
-use humhub\modules\user\models\Mentioning;
 use humhub\modules\user\models\User;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
@@ -23,7 +21,7 @@ class MentionTest extends HumHubDbTestCase
     /**
      * @throws Exception
      */
-    public function testPostMention()
+    public function testPostMention(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 1]);
@@ -43,7 +41,7 @@ class MentionTest extends HumHubDbTestCase
         $this->assertSame($post->content->getUrl(), $notification->getUrl());
     }
 
-    public function testMentionAuthor()
+    public function testMentionAuthor(): void
     {
         $this->becomeUser('User2');
 
@@ -61,7 +59,7 @@ class MentionTest extends HumHubDbTestCase
         $this->assertMailSent(1);
     }
 
-    public function testMentionNonAuthor()
+    public function testMentionNonAuthor(): void
     {
         $this->becomeUser('User2');
 
@@ -79,7 +77,7 @@ class MentionTest extends HumHubDbTestCase
         $this->assertMailSent(2);
     }
 
-    public function testMentionInACommentIsAboutTheComment()
+    public function testMentionInACommentIsAboutTheComment(): void
     {
         $this->becomeUser('User2');
 

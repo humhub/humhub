@@ -6,7 +6,7 @@ class ScheduledCest
 {
     public const DATE_FORMAT = 'short';
 
-    public function testCreateScheduledPost(AcceptanceTester $I)
+    public function testCreateScheduledPost(AcceptanceTester $I): void
     {
         $I->amSpaceAdmin(false, 3);
 
@@ -56,7 +56,7 @@ class ScheduledCest
             : 'DRAFT';
     }
 
-    private function updateSchedulingOptions(AcceptanceTester $I, ?Datetime $datetime = null, $labelSelector = '.badge-content-state')
+    private function updateSchedulingOptions(AcceptanceTester $I, ?Datetime $datetime = null, string $labelSelector = '.badge-content-state'): void
     {
         $I->waitForText('Schedule publication');
         $I->jsClick('.dropdown-menu.show [data-action-click=scheduleOptions]');
@@ -76,7 +76,7 @@ class ScheduledCest
         $I->waitForText($this->getLabelText($datetime), 5, $labelSelector);
     }
 
-    private function disableSchedulingOptions(AcceptanceTester $I)
+    private function disableSchedulingOptions(AcceptanceTester $I): void
     {
         $this->updateSchedulingOptions($I, null, '.badge-state-draft');
     }

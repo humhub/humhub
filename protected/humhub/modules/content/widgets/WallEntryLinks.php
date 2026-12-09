@@ -19,7 +19,7 @@ class WallEntryLinks extends BaseStack
     /**
      * @var ContentActiveRecord
      */
-    public $object = null;
+    public $object;
 
     /**
      * @inheritdoc

@@ -196,8 +196,6 @@ abstract class FilterNavigation extends JsWidget
      * Adds a new filter block to the given `$panel`.
      *
      * @param $id string filter block id
-     * @param $definition
-     * @param $panel
      */
     public function addFilterBlock($id, $definition, $panel)
     {
@@ -259,7 +257,6 @@ abstract class FilterNavigation extends JsWidget
     /**
      * Checks if the given $filterId is allowed by the definition.
      *
-     * @param $filterId
      * @return bool
      */
     public function isAllowedFilter($filterId)

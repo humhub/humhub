@@ -14,7 +14,7 @@ class ProfileCest
     /**
      * @skip
      */
-    public function testSaveProfile(AcceptanceTester $I)
+    public function testSaveProfile(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that saving the account works');
 
@@ -70,7 +70,7 @@ class ProfileCest
         $I->seeLink('Communication');
     }
 
-    public function testViewAboutPage(AcceptanceTester $I)
+    public function testViewAboutPage(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that my profile works as expected.');
 
@@ -96,7 +96,7 @@ class ProfileCest
         $I->dontSee('About');
     }
 
-    public function testHomePageUrl(AcceptanceTester $I)
+    public function testHomePageUrl(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that my profile home page URL alias routed as expected.');
 
@@ -113,7 +113,7 @@ class ProfileCest
         $I->seeCurrentUrlEquals('/u/user2/home');
     }
 
-    public function testAboutPageUrl(AcceptanceTester $I)
+    public function testAboutPageUrl(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that my profile about page URL alias routed as expected.');
 
@@ -130,7 +130,7 @@ class ProfileCest
         $I->seeCurrentUrlEquals('/u/user2/about');
     }
 
-    public function testProfileSettings(AcceptanceTester $I)
+    public function testProfileSettings(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that profile settings are displayed correctly.');
 

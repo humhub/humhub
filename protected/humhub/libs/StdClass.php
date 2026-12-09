@@ -82,9 +82,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         self::SERIALIZE_VALUE__DATA,
     ];
 
-    /**
-     * @var \stdClass|null
-     */
     protected static ?\stdClass $validatedObject = null;
 
     /**
@@ -131,8 +128,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     }
 
     /**
-     * @param $name
-     * @param $value
      *
      * @return $this
      */
@@ -445,7 +440,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         }
         unset($status);
 
-        $fields = array_filter($fields, static fn($value) => $filter === null ? $value !== null : $value === $filter);
+        $fields = array_filter($fields, static fn($value): bool => $filter === null ? $value !== null : $value === $filter);
         $fields = count($fields) ? $fields : null;
 
         if ($fields !== null && $filter !== null) {
@@ -589,11 +584,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     /**
      * This function is used internally to validate property names
      *
-     * @param $name
-     * @param string $method
      * @param string|array $parameter
-     *
-     * @return void
      */
     protected function validatePropertyName($name, string $method, string $parameter = '$name'): ?string
     {
@@ -778,11 +769,9 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      *          - invalid (true) or
      *          - valid (false).
      *        To get a list of all invalid classes, use `array_flip(array_filter((array)$found))`
-     * @param bool $throw
      * @param int|null $recursion recursion will be performed for the level as indicated by this parameter.
      *        If `null` the default value of 1 will be applied
      *
-     * @return bool
      * @throws InvalidConfigTypeException
      */
     protected function validateClassIncomplete(&$serialized, ?array &$found = null, bool $throw = true, ?int $recursion = 1): bool

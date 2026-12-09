@@ -50,7 +50,7 @@ class MailTargetTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testDispatchSendsOneMail()
+    public function testDispatchSendsOneMail(): void
     {
         $this->dispatch(TestContentNotification::class);
 
@@ -75,7 +75,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringContainsString('View online: ' . $notification->getEntryUrl(), $text);
     }
 
-    public function testCategorySwitchedOffSendsNothing()
+    public function testCategorySwitchedOffSendsNothing(): void
     {
         (new NotificationSettingsService($this->recipient()))->setCategory(new MailTarget(), NotificationCategory::content(), false);
         $this->dispatch(TestContentNotification::class);
@@ -83,7 +83,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertCount(0, $this->mails());
     }
 
-    public function testDirectCategoryIgnoresItsSwitch()
+    public function testDirectCategoryIgnoresItsSwitch(): void
     {
         Yii::$app->getModule('notification')->settings->user($this->recipient())->set('email.category.direct', 0);
         $this->dispatch(TestDirectNotification::class);
@@ -91,7 +91,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertCount(1, $this->mails());
     }
 
-    public function testRecipientWithoutEmailGetsNoMail()
+    public function testRecipientWithoutEmailGetsNoMail(): void
     {
         User::updateAll(['email' => null], ['id' => 1]);
         static::logInitialize();
@@ -103,7 +103,7 @@ class MailTargetTest extends HumHubDbTestCase
         static::assertLogRegexCount(0, '/delivery through email failed/', null, ['notification']);
     }
 
-    public function testChannelIsInactiveForAUserWithoutEmail()
+    public function testChannelIsInactiveForAUserWithoutEmail(): void
     {
         $target = new MailTarget();
         $this->assertTrue($target->isActive(), 'the global defaults');
@@ -118,7 +118,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertFalse($target->isEnabled(TestContentNotification::class, $this->recipient()));
     }
 
-    public function testDeliveringToAUserWithoutEmailFails()
+    public function testDeliveringToAUserWithoutEmailFails(): void
     {
         User::updateAll(['email' => null], ['id' => 1]);
         $this->dispatch(TestDirectNotification::class);
@@ -132,7 +132,7 @@ class MailTargetTest extends HumHubDbTestCase
         }
     }
 
-    public function testMailThatIsNotSentFails()
+    public function testMailThatIsNotSentFails(): void
     {
         $this->stopMailing();
         $this->dispatch(TestDirectNotification::class);
@@ -151,7 +151,7 @@ class MailTargetTest extends HumHubDbTestCase
         }
     }
 
-    public function testLocaleOfTheRecipientIsRestored()
+    public function testLocaleOfTheRecipientIsRestored(): void
     {
         $language = Yii::$app->language;
         User::updateAll(['language' => 'de'], ['id' => 1]);
@@ -166,7 +166,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('showUnsubscribe', Yii::$app->view->params);
     }
 
-    public function testInvalidAddressIsLoggedAndTheOthersStillGetTheirMail()
+    public function testInvalidAddressIsLoggedAndTheOthersStillGetTheirMail(): void
     {
         User::updateAll(['email' => 'not-an-address'], ['id' => 1]);
         static::logInitialize();
@@ -179,7 +179,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertSame(['user2@example.com'], array_keys($mails[0]->getTo()));
     }
 
-    public function testMultilineSubjectIsOneLine()
+    public function testMultilineSubjectIsOneLine(): void
     {
         $this->dispatch(TestMultilineNotification::class);
 
@@ -188,7 +188,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertSame('Peter Tester wrote two lines', $mails[0]->getSubject());
     }
 
-    public function testBatchOfSeveralNotifications()
+    public function testBatchOfSeveralNotifications(): void
     {
         // stop the dispatch from mailing, then deliver both in one batch
         $this->stopMailing();
@@ -233,7 +233,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringContainsString(Url::to(['/notification/overview'], true), $text);
     }
 
-    public function testSingleBatch()
+    public function testSingleBatch(): void
     {
         $this->stopMailing();
         $this->dispatch(TestDirectNotification::class);
@@ -247,7 +247,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertTrue($batch->isHighPriority());
     }
 
-    public function testSingleMailShowsTheBlocks()
+    public function testSingleMailShowsTheBlocks(): void
     {
         TestBlocksNotification::$testBlocks = static fn(): array => [
             NotificationBlock::heading('Release <2.0>'),
@@ -293,7 +293,7 @@ class MailTargetTest extends HumHubDbTestCase
         }
     }
 
-    public function testViewOnlineButtonIsAppendedWithoutButtons()
+    public function testViewOnlineButtonIsAppendedWithoutButtons(): void
     {
         TestBlocksNotification::$testBlocks = static fn(): array => [NotificationBlock::text('Only text')];
         // post 2: public post on the admin's profile, so the notification has a URL
@@ -308,7 +308,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringContainsString("Only text\n\nView online: " . $notification->getEntryUrl(), $mails[0]->getSymfonyEmail()->getTextBody());
     }
 
-    public function testNoButtonWithoutUrl()
+    public function testNoButtonWithoutUrl(): void
     {
         TestBlocksNotification::$testBlocks = static fn(): array => [NotificationBlock::text('Only text')];
         TestBlocksNotification::send([1], originator: User::findOne(['id' => 2]));
@@ -320,7 +320,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('View online', $mails[0]->getSymfonyEmail()->getTextBody());
     }
 
-    public function testBatchMailShowsNoBlocks()
+    public function testBatchMailShowsNoBlocks(): void
     {
         $this->stopMailing();
         $this->dispatch(TestNotification::class);
@@ -343,7 +343,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertSame([], TestBlocksNotification::$contexts);
     }
 
-    public function testStandaloneNotificationAdjustsItsOwnMail()
+    public function testStandaloneNotificationAdjustsItsOwnMail(): void
     {
         // the hook runs after the site-wide reply-to is set, and under every privacy mode
         Yii::$app->settings->set('mailerSystemEmailReplyTo', 'noreply@example.com');
@@ -359,7 +359,7 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertSame(NotificationPrivacy::Redacted, TestSenderNotification::$contexts[0]->privacy);
     }
 
-    public function testNotificationThatIsNotStandaloneDoesNotAdjustItsMail()
+    public function testNotificationThatIsNotStandaloneDoesNotAdjustItsMail(): void
     {
         TestSenderNotification::$standalone = false;
         $this->dispatch(TestSenderNotification::class);

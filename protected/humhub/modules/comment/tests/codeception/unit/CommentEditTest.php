@@ -11,11 +11,10 @@ namespace tests\codeception\unit\modules\content;
 
 use humhub\modules\comment\models\Comment;
 use tests\codeception\_support\HumHubDbTestCase;
-use humhub\modules\post\models\Post;
 
 class CommentEditTest extends HumHubDbTestCase
 {
-    public function testNewCommentIsNotEdited()
+    public function testNewCommentIsNotEdited(): void
     {
         $this->becomeUser('User2');
         $comment = new Comment([
@@ -31,7 +30,7 @@ class CommentEditTest extends HumHubDbTestCase
         $this->assertFalse($comment->content->isUpdated());
     }
 
-    public function testEditedContentIsEdited()
+    public function testEditedContentIsEdited(): void
     {
         $this->becomeUser('User2');
         $comment = new Comment([

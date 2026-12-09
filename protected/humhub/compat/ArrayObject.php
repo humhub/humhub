@@ -322,8 +322,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
 
     /**
      * Serialize an ArrayObject
-     *
-     * @return array
      */
     public function __serialize(): array
     {

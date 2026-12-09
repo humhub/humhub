@@ -130,22 +130,22 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * A initial group for the user assigned while registration.
      * @var string|int
      */
-    public $registrationGroupId = null;
+    public $registrationGroupId;
 
     /**
      * @var bool|null is system admin (cached)
      */
-    private $_isSystemAdmin = null;
+    private $_isSystemAdmin;
 
     /**
      * @var bool|null is a manager of at least one group (cached)
      */
-    private $_isGroupManager = null;
+    private $_isGroupManager;
 
     /**
      * @var bool|null can a default group be assigned to the user (cached)
      */
-    private $_allowAssignDefaultGroup = null;
+    private $_allowAssignDefaultGroup;
 
     /**
      * @inheritdoc
@@ -180,7 +180,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             [['username'], 'unique'],
             [['username'], 'string', 'max' => $userModule->maximumUsernameLength, 'min' => $userModule->minimumUsernameLength],
             // Client validation is disable due to invalid client pattern validation
-            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => fn($model, $attribute) => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute)],
+            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => fn($model, $attribute): bool => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute)],
             [['created_by', 'updated_by'], 'integer'],
             [['status'], 'in', 'range' => array_keys(self::getStatusOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],
             [['visibility'], 'in', 'range' => array_keys(self::getVisibilityOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],
@@ -278,7 +278,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * Checks if user is a manager of at least one group
      *
      * @param bool $cached True to get a result from cache if available
-     * @return bool
      */
     public function isGroupManager(bool $cached = true): bool
     {
@@ -468,7 +467,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
     /**
      * Checks if the user has at least one group assigned.
-     * @return bool
      */
     public function hasGroup(): bool
     {
@@ -679,7 +677,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     }
 
 
-    private function setUpApproved()
+    private function setUpApproved(): void
     {
         $userInvite = Invite::findOne(['email' => $this->email]);
         $spaceToRequest = null;
@@ -726,7 +724,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * Check if a default group can be assigned to the user.
      *
      * @param bool|null $forceResult Override the result
-     * @return bool
      */
     public function allowAssignDefaultGroup(?bool $forceResult = null): bool
     {
@@ -841,7 +838,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     /**
      * Checks if the user is allowed to manage all content
      *
-     * @return bool
      * @throws InvalidConfigException
      * @since 1.17
      */
@@ -878,7 +874,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     /**
      * User can manage other users
      *
-     * @return bool
      * @throws InvalidConfigException
      * @since 1.18
      */
@@ -899,9 +894,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
     /**
      * Check if this user has at least one authentication or the authentication with requested type
-     *
-     * @param string|null $type
-     * @return bool
      */
     public function hasAuth(?string $type = null): bool
     {

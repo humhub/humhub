@@ -46,7 +46,7 @@ class AdminGroupMemberApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].id');
     }
 
-    public function testListsTheMembersManagersFirst(ApiTester $I)
+    public function testListsTheMembersManagersFirst(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -67,7 +67,7 @@ class AdminGroupMemberApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testMakesAndUnmakesAGroupManager(ApiTester $I)
+    public function testMakesAndUnmakesAGroupManager(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -86,7 +86,7 @@ class AdminGroupMemberApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testRemovesOnlyMembersInAnotherGroup(ApiTester $I)
+    public function testRemovesOnlyMembersInAnotherGroup(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -102,7 +102,7 @@ class AdminGroupMemberApiCest
         Assert::assertNull(GroupUser::findOne(['group_id' => 3, 'user_id' => 4]));
     }
 
-    public function testAGroupManagerSeesTheMembersButMakesNoManagers(ApiTester $I)
+    public function testAGroupManagerSeesTheMembersButMakesNoManagers(ApiTester $I): void
     {
         $I->amLoggedInAs(3);
 

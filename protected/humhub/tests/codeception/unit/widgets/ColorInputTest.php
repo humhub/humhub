@@ -18,7 +18,7 @@ use yii\base\DynamicModel;
  */
 class ColorInputTest extends HumHubDbTestCase
 {
-    public function testRendersTheInputAndTheMountPoint()
+    public function testRendersTheInputAndTheMountPoint(): void
     {
         $model = new DynamicModel(['color' => '#435f6f']);
 
@@ -32,7 +32,7 @@ class ColorInputTest extends HumHubDbTestCase
         $this->assertGreaterThan(strpos($html, '<input'), strpos($html, '<color-input'));
     }
 
-    public function testRendersWithoutAModel()
+    public function testRendersWithoutAModel(): void
     {
         $html = ColorInput::widget(['name' => 'color', 'value' => '#abcdef']);
 

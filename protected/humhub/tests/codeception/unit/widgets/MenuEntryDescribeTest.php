@@ -25,7 +25,7 @@ use yii\helpers\Html;
  */
 class MenuEntryDescribeTest extends HumHubDbTestCase
 {
-    public function testMenuLinkDescribesItself()
+    public function testMenuLinkDescribesItself(): void
     {
         $entry = new MenuLink([
             'id' => 'permalink',
@@ -44,7 +44,7 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
         $this->assertSame('/content/perma?id=3', $descriptor['url']);
     }
 
-    public function testDescribeIconStripsTheFaPrefix()
+    public function testDescribeIconStripsTheFaPrefix(): void
     {
         $this->assertSame('pencil', MenuLink::describeIcon('ti-pencil'));
         $this->assertSame('pencil', MenuLink::describeIcon('pencil'));
@@ -52,7 +52,7 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
         $this->assertNull(MenuLink::describeIcon(null));
     }
 
-    public function testDividerDescribesItself()
+    public function testDividerDescribesItself(): void
     {
         $descriptor = (new DropdownDivider(['sortOrder' => 25]))->describe();
 
@@ -60,12 +60,12 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
         $this->assertSame(25, $descriptor['sortOrder']);
     }
 
-    public function testPlainEntryIsNotDescribable()
+    public function testPlainEntryIsNotDescribable(): void
     {
         $this->assertNull((new UndescribableTestEntry())->describe());
     }
 
-    public function testLegacyControlLinkConvertsToAMenuLinkWithItsActionOptions()
+    public function testLegacyControlLinkConvertsToAMenuLinkWithItsActionOptions(): void
     {
         $link = (new WallEntryControlLink([
             'label' => 'Delete',
@@ -81,7 +81,7 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
         $this->assertSame('content.delete', $descriptor['htmlOptions']['data-action-click']);
     }
 
-    public function testTheIdFallbackIsTheKebabCasedClassName()
+    public function testTheIdFallbackIsTheKebabCasedClassName(): void
     {
         $this->assertSame('delete-link', MenuEntry::describeIdFor(\humhub\modules\content\widgets\DeleteLink::class));
         $this->assertSame('content-topic-button', WidgetMenuEntry::describeIdFor(
@@ -89,7 +89,7 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
         ));
     }
 
-    public function testAControlLinkThatPreventsItsOwnRenderIsNotConverted()
+    public function testAControlLinkThatPreventsItsOwnRenderIsNotConverted(): void
     {
         $this->assertNull((new PreventedTestControlLink(['label' => 'Hidden']))->toMenuLink());
     }
@@ -99,12 +99,12 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
      * from the base class' properties, so it must fall through to the HTML path instead of
      * yielding an entry with an empty label or a dead `#` link.
      */
-    public function testASubclassRenderingItsOwnLinkIsNotConverted()
+    public function testASubclassRenderingItsOwnLinkIsNotConverted(): void
     {
         $this->assertNull((new OwnLinkTestControlLink(['label' => 'Ignored']))->toMenuLink());
     }
 
-    public function testAWidgetEntryDescribesNothingItself()
+    public function testAWidgetEntryDescribesNothingItself(): void
     {
         $entry = new WidgetMenuEntry([
             'widgetClass' => WallEntryControlLink::class,
@@ -119,7 +119,7 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
      * `EditLink`), and each one has to reach a real method. A rename on either side would
      * otherwise silently stop suppressing, and the host would get a duplicate entry.
      */
-    public function testEverySuppressibleEntryNameMapsToARealOption()
+    public function testEverySuppressibleEntryNameMapsToARealOption(): void
     {
         $reflection = new \ReflectionClass(ControlsController::class);
         $names = $reflection->getConstant('SUPPRESSIBLE');
@@ -135,7 +135,7 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
         }
     }
 
-    public function testAnUnknownWidgetClassIsNotDescribed()
+    public function testAnUnknownWidgetClassIsNotDescribed(): void
     {
         $entry = new WidgetMenuEntry(['widgetClass' => 'Not\\A\\Class']);
 

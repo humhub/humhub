@@ -13,7 +13,7 @@ class BaseImageTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    public function testSizeStyleCanBeOverriddenByCssVariables()
+    public function testSizeStyleCanBeOverriddenByCssVariables(): void
     {
         $this->assertSame(
             'width: var(--hh-content-container-image-width, 32px); height: var(--hh-content-container-image-height, 40px);',
@@ -21,7 +21,7 @@ class BaseImageTest extends HumHubDbTestCase
         );
     }
 
-    public function testUserImageWritesItsSizeByTheCssVariables()
+    public function testUserImageWritesItsSizeByTheCssVariables(): void
     {
         $html = UserImage::widget(['user' => User::findOne(['id' => 1]), 'width' => 32, 'link' => false]);
 
@@ -29,7 +29,7 @@ class BaseImageTest extends HumHubDbTestCase
         $this->assertStringContainsString('height: var(--hh-content-container-image-height, 32px)', $html);
     }
 
-    public function testSpaceImageWritesItsSizeByTheCssVariables()
+    public function testSpaceImageWritesItsSizeByTheCssVariables(): void
     {
         $html = SpaceImage::widget(['space' => Space::findOne(['id' => 1]), 'width' => 50, 'link' => false]);
 

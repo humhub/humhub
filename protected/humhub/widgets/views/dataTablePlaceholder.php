@@ -22,7 +22,7 @@ use humhub\helpers\Html;
  */
 // About as the component (which measures the table): the main column twice as wide as each
 // other one that is not narrow; a table column ignores a `calc()` with percentages
-$others = count(array_filter($columns, static fn(ColumnDefinition $column) => !$column->narrow));
+$others = count(array_filter($columns, static fn(ColumnDefinition $column): bool => !$column->narrow));
 $mainWidth = $others > 0 ? round(200 / ($others + 2), 4) . '%' : null;
 ?>
 <section class="content-card data-table <?= $embedded ? 'data-table-embedded' : 'card' ?>" aria-busy="true">

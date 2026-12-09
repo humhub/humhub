@@ -36,7 +36,7 @@ class AdminUserApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].id');
     }
 
-    public function testListsTheActiveUsersNewestFirst(ApiTester $I)
+    public function testListsTheActiveUsersNewestFirst(ApiTester $I): void
     {
         $I->wantTo('list the active users, the newest account first');
         $I->amLoggedInAs(1);
@@ -65,7 +65,7 @@ class AdminUserApiCest
         Assert::assertSame(['edit', 'disable', 'impersonate', 'profile', 'delete'], $I->grabDataFromResponseByJsonPath('$.results[3].actions[*].id'));
     }
 
-    public function testSearchesFiltersAndSorts(ApiTester $I)
+    public function testSearchesFiltersAndSorts(ApiTester $I): void
     {
         $I->wantTo('narrow and order the users like the table does');
         $I->amLoggedInAs(1);
@@ -97,7 +97,7 @@ class AdminUserApiCest
         Assert::assertSame(5, $this->ids($I)[5]);
     }
 
-    public function testShowsAndSortsTheStorageUsed(ApiTester $I)
+    public function testShowsAndSortsTheStorageUsed(ApiTester $I): void
     {
         $I->wantTo('see and order the users by the storage their files use');
         $I->amLoggedInAs(1);
@@ -122,7 +122,7 @@ class AdminUserApiCest
         Assert::assertSame([1, 4, 8, 2, 3], $this->ids($I));
     }
 
-    public function testFiltersBySourceForAdministrators(ApiTester $I)
+    public function testFiltersBySourceForAdministrators(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -135,7 +135,7 @@ class AdminUserApiCest
         $I->seeResponseContainsJson(['total' => 6]);
     }
 
-    public function testPagesTheList(ApiTester $I)
+    public function testPagesTheList(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -145,7 +145,7 @@ class AdminUserApiCest
         Assert::assertSame([3, 2], $this->ids($I));
     }
 
-    public function testRejectsUnknownParametersAndValues(ApiTester $I)
+    public function testRejectsUnknownParametersAndValues(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -160,7 +160,7 @@ class AdminUserApiCest
         $I->seeResponseContainsJson(['errors' => ['color' => ['Unknown parameter.']]]);
     }
 
-    public function testRequiresTheUserAdministration(ApiTester $I)
+    public function testRequiresTheUserAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(2);
 
@@ -169,14 +169,14 @@ class AdminUserApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testRequiresAuthentication(ApiTester $I)
+    public function testRequiresAuthentication(ApiTester $I): void
     {
         $I->sendGet('admin/user');
 
         $I->seeResponseCodeIs(401);
     }
 
-    public function testDisablesAndEnablesAUser(ApiTester $I)
+    public function testDisablesAndEnablesAUser(ApiTester $I): void
     {
         $I->wantTo('disable and enable a user and get the new row back');
         $I->amLoggedInAs(1);
@@ -195,7 +195,7 @@ class AdminUserApiCest
         Assert::assertEquals(User::STATUS_ENABLED, User::findOne(2)->status);
     }
 
-    public function testRefusesWhatTheRowDoesNotOffer(ApiTester $I)
+    public function testRefusesWhatTheRowDoesNotOffer(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -211,7 +211,7 @@ class AdminUserApiCest
         Assert::assertEquals(User::STATUS_ENABLED, User::findOne(2)->status);
     }
 
-    public function testChangingTheStatusWithoutACsrfTokenIsRefused(ApiTester $I)
+    public function testChangingTheStatusWithoutACsrfTokenIsRefused(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -221,7 +221,7 @@ class AdminUserApiCest
         Assert::assertEquals(User::STATUS_ENABLED, User::findOne(2)->status);
     }
 
-    public function testDisablesAndEnablesTheSelectedUsers(ApiTester $I)
+    public function testDisablesAndEnablesTheSelectedUsers(ApiTester $I): void
     {
         $I->wantTo('change the status of several users at once');
         $I->amLoggedInAs(1);
@@ -244,7 +244,7 @@ class AdminUserApiCest
         Assert::assertEquals(User::STATUS_ENABLED, User::findOne(5)->status);
     }
 
-    public function testRefusesAnInvalidBulkRequest(ApiTester $I)
+    public function testRefusesAnInvalidBulkRequest(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -262,7 +262,7 @@ class AdminUserApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testTheBulkChangeRequiresTheUserAdministration(ApiTester $I)
+    public function testTheBulkChangeRequiresTheUserAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(2);
         $this->withCsrf($I);

@@ -42,14 +42,14 @@ class SudoFilter extends ActionFilter
      * username but not one that only changes other settings; it gets the action
      * @since 1.20
      */
-    public $when = null;
+    public $when;
 
     /**
      * @var callable|null returns a time the last confirmation must not be older than, or null; an older one asks
      * again even while the sudo mode is active. It gets the action.
      * @since 1.20
      */
-    public $confirmedSince = null;
+    public $confirmedSince;
 
     /**
      * @inheritdoc

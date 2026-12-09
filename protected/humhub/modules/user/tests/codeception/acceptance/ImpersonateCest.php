@@ -6,7 +6,7 @@ use user\AcceptanceTester;
 
 class ImpersonateCest
 {
-    public function testUserImpersonation(AcceptanceTester $I)
+    public function testUserImpersonation(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that impersonation works');
         $I->amAdmin();

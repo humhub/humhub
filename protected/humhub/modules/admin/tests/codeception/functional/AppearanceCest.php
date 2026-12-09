@@ -16,7 +16,7 @@ use Yii;
 
 class AppearanceCest
 {
-    public function testTabs(FunctionalTester $I)
+    public function testTabs(FunctionalTester $I): void
     {
         $I->amAdmin();
 
@@ -34,14 +34,14 @@ class AppearanceCest
         }
     }
 
-    public function testOldRouteRedirects(FunctionalTester $I)
+    public function testOldRouteRedirects(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/setting/design');
         $I->seeInCurrentUrl('appearance%2Ftheme');
     }
 
-    public function testSaveGeneral(FunctionalTester $I)
+    public function testSaveGeneral(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/appearance/index');
@@ -53,7 +53,7 @@ class AppearanceCest
         Assert::assertSame('Appearance Test', Yii::$app->settings->get('name'));
     }
 
-    public function testSaveDarkModeAndAccessibility(FunctionalTester $I)
+    public function testSaveDarkModeAndAccessibility(FunctionalTester $I): void
     {
         $I->amAdmin();
 
@@ -85,7 +85,7 @@ class AppearanceCest
         $I->seeInSource('"image":{"altText":"required"}');
     }
 
-    public function testGeneralSettingsKeepTheFormerAppearanceFields(FunctionalTester $I)
+    public function testGeneralSettingsKeepTheFormerAppearanceFields(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/setting/basic');

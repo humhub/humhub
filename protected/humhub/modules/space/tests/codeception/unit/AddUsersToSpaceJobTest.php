@@ -10,7 +10,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class AddUsersToSpaceJobTest extends HumHubDbTestCase
 {
-    public function testForcedMembershipNotifiesEachAddedUser()
+    public function testForcedMembershipNotifiesEachAddedUser(): void
     {
         $this->becomeUser('Admin');
 

@@ -140,6 +140,6 @@ final class FilterDefinition
             'wide' => $this->wide,
             'placement' => $this->placement,
             'props' => $this->props !== [] ? $this->props : null,
-        ], static fn($value) => $value !== null);
+        ], static fn($value): bool => $value !== null);
     }
 }

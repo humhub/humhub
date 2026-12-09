@@ -37,7 +37,7 @@ class BaseNotificationTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testLoadsTheRecordAndRendersPerChannel()
+    public function testLoadsTheRecordAndRendersPerChannel(): void
     {
         $post = Post::findOne(['id' => 1]);
         $record = new Notification([
@@ -84,7 +84,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertNull(TestContentNotification::grouping());
     }
 
-    public function testGoneContentRecordRendersDeleted()
+    public function testGoneContentRecordRendersDeleted(): void
     {
         $post = $this->createPost('Soon gone');
         $record = new Notification([
@@ -105,7 +105,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertEquals([NotificationBlock::button('View online', $n->getEntryUrl())], $n->getBlocks(new NotificationContext(MailTarget::ID)));
     }
 
-    public function testSourceRecordThroughRecordMap()
+    public function testSourceRecordThroughRecordMap(): void
     {
         $comment = $this->createComment();
         $record = new Notification([
@@ -122,7 +122,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertSame($comment->getUrl(), $n->getUrl());
     }
 
-    public function testGoneSourceRecordIsAnIntegrityError()
+    public function testGoneSourceRecordIsAnIntegrityError(): void
     {
         $comment = $this->createComment();
         $record = new Notification(['class' => TestNotification::class, 'user_id' => 1, 'source_record_id' => RecordMap::getId($comment)]);
@@ -135,7 +135,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         NotificationManager::load($record);
     }
 
-    public function testUnknownClassIsAnIntegrityError()
+    public function testUnknownClassIsAnIntegrityError(): void
     {
         $record = new Notification(['class' => 'humhub\modules\notification\DoesNotExist', 'user_id' => 1]);
         $record->save();
@@ -143,7 +143,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         NotificationManager::load($record);
     }
 
-    public function testPayloadPriorityAndListingDefaults()
+    public function testPayloadPriorityAndListingDefaults(): void
     {
         $record = new Notification(['class' => TestNotification::class, 'user_id' => 1, 'payload' => Json::encode(['count' => 3])]);
         $this->assertTrue($record->save());
@@ -154,7 +154,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertTrue(TestNotification::listed());
     }
 
-    public function testWithoutOriginator()
+    public function testWithoutOriginator(): void
     {
         $record = new Notification(['class' => TestNotification::class, 'user_id' => 1]);
         $record->save();
@@ -164,7 +164,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertSame(' did a thing', $n->asMailText());
     }
 
-    public function testLoadsTheNewestMemberOfAGroup()
+    public function testLoadsTheNewestMemberOfAGroup(): void
     {
         $post = Post::findOne(['id' => 1]);
         $a = new Notification(['class' => TestGroupedNotification::class, 'user_id' => 1, 'originator_id' => 2, 'content_id' => $post->content->id]);
@@ -189,7 +189,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertStringContainsString('did 2 things', $n->asMailText());
     }
 
-    public function testMailTextAndSubjectArePlainText()
+    public function testMailTextAndSubjectArePlainText(): void
     {
         $post = $this->createPost('Let\'s go & say "hi" <now>');
 
@@ -210,7 +210,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('&quot;', $n->asMailSubject() . $n->asPush());
     }
 
-    public function testPushAndSubjectCarryTheShortPreview()
+    public function testPushAndSubjectCarryTheShortPreview(): void
     {
         $long = str_repeat('Lorem ipsum dolor sit amet ', 10);
         $post = $this->createPost($long);
@@ -223,14 +223,14 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertLessThan(mb_strlen($n->asMailText()), mb_strlen($n->asMailSubject()));
     }
 
-    public function testPriorityAndListingOverrides()
+    public function testPriorityAndListingOverrides(): void
     {
         $this->assertSame(NotificationPriority::High, TestHighPriorityNotification::priority());
         $this->assertSame(NotificationPriority::Low, TestHighPriorityNotification::category()->priority);
         $this->assertFalse(TestHighPriorityNotification::listed());
     }
 
-    public function testContainerOnlyNotification()
+    public function testContainerOnlyNotification(): void
     {
         $space = Space::findOne(['id' => 1]);
         $record = new Notification(['class' => TestNotification::class, 'user_id' => 1, 'originator_id' => 2, 'contentcontainer_id' => $space->contentcontainer_id]);
@@ -240,7 +240,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertSame($space->getUrl(), $n->getUrl());
     }
 
-    public function testClassThatIsNoNotificationIsAnIntegrityError()
+    public function testClassThatIsNoNotificationIsAnIntegrityError(): void
     {
         $record = new Notification(['class' => Notification::class, 'user_id' => 1]);
         $record->save();
@@ -248,7 +248,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         NotificationManager::load($record);
     }
 
-    public function testAndMoreCountsAllOtherOriginators()
+    public function testAndMoreCountsAllOtherOriginators(): void
     {
         // four others besides the recipient (1) and the newest originator (2); user 5 is disabled,
         // so not named, but still counted
@@ -263,7 +263,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertStringContainsString('<strong>' . Html::encode(User::findOne(['id' => 8])->displayName) . '</strong>', $n->asWeb());
     }
 
-    public function testRecipientIsNeverNamed()
+    public function testRecipientIsNeverNamed(): void
     {
         $n = $this->createGroup([1, 3, 2]);
         $this->assertStringContainsString(Yii::t('NotificationModule.base', '{displayName1} and {displayName2}', [
@@ -273,7 +273,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertStringNotContainsString(User::findOne(['id' => 1])->displayName, $n->asMailText());
     }
 
-    public function testGroupWithoutOriginatorNamesTheOthersOnly()
+    public function testGroupWithoutOriginatorNamesTheOthersOnly(): void
     {
         $n = $this->createGroup([3, null]);
         $this->assertNull($n->originator);
@@ -282,7 +282,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('<strong></strong>', $n->asWeb());
     }
 
-    public function testPayloadGivenAsArray()
+    public function testPayloadGivenAsArray(): void
     {
         $record = new Notification(['class' => TestNotification::class, 'user_id' => 1, 'payload' => ['a' => 1]]);
         $this->assertTrue($record->save());
@@ -290,7 +290,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertSame(['a' => 1], $n->payload);
     }
 
-    public function testCategoryDefaultsToTheModule()
+    public function testCategoryDefaultsToTheModule(): void
     {
         $category = TestDefaultCategoryNotification::category();
         $this->assertEquals(NotificationCategory::ofModule(TestDefaultCategoryNotification::class), $category);
@@ -307,7 +307,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         ));
     }
 
-    public function testExtraParamsAreRenderedPerChannel()
+    public function testExtraParamsAreRenderedPerChannel(): void
     {
         $record = new Notification(['class' => TestParamsNotification::class, 'user_id' => 1, 'originator_id' => 2, 'payload' => ['title' => 'A & <B>', 'note' => 'x < y']]);
         $this->assertTrue($record->save());

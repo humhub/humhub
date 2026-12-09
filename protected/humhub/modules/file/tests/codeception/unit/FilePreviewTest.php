@@ -16,7 +16,7 @@ use yii\helpers\Json;
 
 class FilePreviewTest extends HumHubDbTestCase
 {
-    public function testRendersTheContainerOfTheWidgetWithTheIslandInside()
+    public function testRendersTheContainerOfTheWidgetWithTheIslandInside(): void
     {
         $html = FilePreview::widget([
             'id' => 'post-files',
@@ -32,7 +32,7 @@ class FilePreviewTest extends HumHubDbTestCase
         $this->assertStringEndsWith('</upload-list></div>', $html);
     }
 
-    public function testHidesTheContainerWithoutFiles()
+    public function testHidesTheContainerWithoutFiles(): void
     {
         $html = FilePreview::widget(['id' => 'post-files']);
 
@@ -40,7 +40,7 @@ class FilePreviewTest extends HumHubDbTestCase
         $this->assertSame([], $this->grabProps($html)['items']);
     }
 
-    public function testHonoursTheJsWidgetAndTheOptions()
+    public function testHonoursTheJsWidgetAndTheOptions(): void
     {
         $html = FilePreview::widget([
             'id' => 'image-preview',
@@ -52,7 +52,7 @@ class FilePreviewTest extends HumHubDbTestCase
         $this->assertStringContainsString('class="col-md-8 previewContainer"', $html);
     }
 
-    public function testTheIslandStartsWithTheFilesInTheApiShapeKeyedByGuid()
+    public function testTheIslandStartsWithTheFilesInTheApiShapeKeyedByGuid(): void
     {
         $file = $this->createFile('notes.txt');
 
@@ -80,7 +80,7 @@ class FilePreviewTest extends HumHubDbTestCase
         $this->assertSame('notes.txt', $props['items'][0]['file']['fileName']);
     }
 
-    public function testRemoveInAFormDownloadOtherwise()
+    public function testRemoveInAFormDownloadOtherwise(): void
     {
         $file = $this->createFile('notes.txt');
 
@@ -95,7 +95,7 @@ class FilePreviewTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('data-ui-init', $list);
     }
 
-    public function testThePopoverPositionReachesTheRows()
+    public function testThePopoverPositionReachesTheRows(): void
     {
         $file = $this->createFile('photo.jpg');
 
@@ -105,15 +105,15 @@ class FilePreviewTest extends HumHubDbTestCase
         $this->assertStringContainsString('popover-placement=""', FilePreview::widget(['items' => [$file], 'preventPopover' => true]));
     }
 
-    public function testMediaFilesAreOnlyExcludedWithoutEdit()
+    public function testMediaFilesAreOnlyExcludedWithoutEdit(): void
     {
         $items = [$this->createFile('photo.jpg'), $this->createFile('notes.txt')];
 
         $list = $this->grabProps(FilePreview::widget(['items' => $items, 'excludeMediaFilesPreview' => true]));
-        $this->assertSame(['notes.txt'], array_map(fn($item) => $item['file']['fileName'], $list['items']));
+        $this->assertSame(['notes.txt'], array_map(fn(array $item) => $item['file']['fileName'], $list['items']));
 
         $form = $this->grabProps(FilePreview::widget(['items' => $items, 'excludeMediaFilesPreview' => true, 'edit' => true]));
-        $this->assertSame(['photo.jpg', 'notes.txt'], array_map(fn($item) => $item['file']['fileName'], $form['items']));
+        $this->assertSame(['photo.jpg', 'notes.txt'], array_map(fn(array $item) => $item['file']['fileName'], $form['items']));
 
         // Nothing left to show
         $this->assertStringContainsString('display:none', FilePreview::widget([
@@ -122,7 +122,7 @@ class FilePreviewTest extends HumHubDbTestCase
         ]));
     }
 
-    public function testTheUploadHelperRendersTheFilesOfAForm()
+    public function testTheUploadHelperRendersTheFilesOfAForm(): void
     {
         $file = $this->createFile('notes.txt');
 

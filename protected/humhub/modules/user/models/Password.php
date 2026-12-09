@@ -187,7 +187,6 @@ class Password extends ActiveRecord
      * Validates a given password against database record
      *
      * @param string $password unhashed password
-     * @return bool
      */
     public function validatePassword(string $password): bool
     {
@@ -201,7 +200,6 @@ class Password extends ActiveRecord
     /**
      * Hashes a password
      *
-     * @param string $password
      * @return string Hashed password
      * @throws Exception
      */
@@ -220,7 +218,6 @@ class Password extends ActiveRecord
     /**
      * Sets a password and hash it
      *
-     * @param string $newPassword
      * @throws Exception
      */
     public function setPassword(string $newPassword)
@@ -235,7 +232,7 @@ class Password extends ActiveRecord
         return $this->hasOne(User::class, ['id' => 'user_id']);
     }
 
-    private function validateAdvancedPasswordRules(string $attribute)
+    private function validateAdvancedPasswordRules(string $attribute): void
     {
         $userModule = Yii::$app->getModule('user');
         $additionalRules = $userModule->getPasswordStrength();

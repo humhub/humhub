@@ -220,7 +220,7 @@ class SetupController extends Controller
         return $this->redirect(['/installer/config']);
     }
 
-    private function initDatabase()
+    private function initDatabase(): void
     {
         // Flush Caches
         Yii::$app->cache->flush();

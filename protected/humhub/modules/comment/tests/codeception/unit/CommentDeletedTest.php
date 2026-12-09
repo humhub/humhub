@@ -30,7 +30,7 @@ class CommentDeletedTest extends HumHubDbTestCase
      * Regression test for the stored XSS via the admin deletion reason (issue #1311).
      * The reason is a raw form string and must be HTML encoded in the notification.
      */
-    public function testDeletionReasonIsEncoded()
+    public function testDeletionReasonIsEncoded(): void
     {
         $html = $this->buildNotification('<script>alert(1)</script>', 'a comment')->asWeb();
 
@@ -42,7 +42,7 @@ class CommentDeletedTest extends HumHubDbTestCase
      * The comment preview is stored as plain text: the web sentence encodes it once, the
      * plain text channels carry it as is.
      */
-    public function testCommentTextIsEncodedOnce()
+    public function testCommentTextIsEncodedOnce(): void
     {
         $notification = $this->buildNotification('a reason', '<b>hi</b>');
         $html = $notification->asWeb();

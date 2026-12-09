@@ -2,9 +2,6 @@
 
 namespace tests\codeception\unit\models;
 
-use humhub\modules\user\models\Profile;
-use humhub\modules\user\models\ProfileField;
-use humhub\modules\user\models\ProfileFieldCategory;
 use humhub\modules\user\models\User;
 use humhub\modules\user\models\UserFilter;
 use tests\codeception\_support\HumHubDbTestCase;
@@ -12,7 +9,7 @@ use Yii;
 
 class UserFilterTest extends HumHubDbTestCase
 {
-    public function testReturnInstanceForUser()
+    public function testReturnInstanceForUser(): void
     {
         $user = UserFilter::findOne(['username' => 'Admin']);
         $user2 = UserFilter::findOne(['username' => 'User1']);
@@ -21,19 +18,19 @@ class UserFilterTest extends HumHubDbTestCase
         $this->assertEquals($user2, UserFilter::forUser($user2));
     }
 
-    public function testFilterByPermission()
+    public function testFilterByPermission(): void
     {
         $users = User::find()->all();
 
-        $this->assertTrue(is_array(UserFilter::filterByPermission($users, null)));
-        $this->assertEquals(count($users), count(UserFilter::filterByPermission($users, null)));
+        $this->assertIsArray(UserFilter::filterByPermission($users, null));
+        $this->assertCount(count($users), UserFilter::filterByPermission($users, null));
     }
 
-    public function testReturnFilteredUsers()
+    public function testReturnFilteredUsers(): void
     {
         $users = UserFilter::filter(User::find(), 'Admin', 5);
 
-        $this->assertEquals(2, count($users));
+        $this->assertCount(2, $users);
         $this->assertEquals('Admin', $users[0]->username);
     }
 

@@ -7,25 +7,25 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class HtmlDropDownListTest extends HumHubDbTestCase
 {
-    public function testEnhancesWithSearchFromFiveOptions()
+    public function testEnhancesWithSearchFromFiveOptions(): void
     {
         $this->assertSame(['data-ui-picker' => true, 'data-picker-search' => 5], Html::getDropDownListOptions());
     }
 
-    public function testPromptCountsNotAsOption()
+    public function testPromptCountsNotAsOption(): void
     {
         // The picker counts the options without the prompt.
         $this->assertSame(5, Html::getDropDownListOptions(['prompt' => 'Select'])['data-picker-search']);
     }
 
-    public function testMinimumResultsForSearchIsTranslated()
+    public function testMinimumResultsForSearchIsTranslated(): void
     {
         $options = Html::getDropDownListOptions(['minimumResultsForSearch' => -1]);
         $this->assertSame(-1, $options['data-picker-search']);
         $this->assertArrayNotHasKey('minimumResultsForSearch', $options);
     }
 
-    public function testAllowNewAlwaysSearches()
+    public function testAllowNewAlwaysSearches(): void
     {
         $options = Html::getDropDownListOptions(['data-ui-select2-allow-new' => true, 'data-ui-select2-new-sign' => '(new)']);
         $this->assertSame(0, $options['data-picker-search']);
@@ -35,7 +35,7 @@ class HtmlDropDownListTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('data-picker-new-prefix', $options, 'an enhanced select posts the plain text');
     }
 
-    public function testFalseAllowNewDoesNotAllowNew()
+    public function testFalseAllowNewDoesNotAllowNew(): void
     {
         foreach (['data-ui-select2-allow-new', 'data-picker-allow-new'] as $key) {
             $options = Html::getDropDownListOptions([$key => false]);
@@ -44,13 +44,13 @@ class HtmlDropDownListTest extends HumHubDbTestCase
         }
     }
 
-    public function testSelect2OptOutIsKept()
+    public function testSelect2OptOutIsKept(): void
     {
         $this->assertFalse(Html::getDropDownListOptions(['data-ui-select2' => false])['data-ui-picker']);
         $this->assertArrayNotHasKey('data-ui-select2', Html::getDropDownListOptions(['data-ui-select2' => true]));
     }
 
-    public function testRendersTheAttributes()
+    public function testRendersTheAttributes(): void
     {
         $html = Html::dropDownList('size', 'm', ['s' => 'S', 'm' => 'M']);
         $this->assertStringContainsString('data-ui-picker', $html);

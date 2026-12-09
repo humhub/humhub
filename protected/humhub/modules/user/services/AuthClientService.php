@@ -125,8 +125,6 @@ class AuthClientService
 
     /**
      * Returns all users which are using an given authclient
-     *
-     * @return ActiveQueryUser
      */
     public function getUsersQuery(): ActiveQueryUser
     {
@@ -205,7 +203,6 @@ class AuthClientService
     }
 
     /**
-     * @return bool
      * @since 1.15
      */
     public function allowSelfRegistration(): bool

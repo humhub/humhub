@@ -15,7 +15,7 @@ use admin\FunctionalTester;
  */
 class AccessibleNamesCest
 {
-    public function testProfileFieldFlagsAreTextNotDisabledCheckboxes(FunctionalTester $I)
+    public function testProfileFieldFlagsAreTextNotDisabledCheckboxes(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user-profile');
@@ -27,7 +27,7 @@ class AccessibleNamesCest
         $I->seeElement('.grid-view > .table-responsive > table');
     }
 
-    public function testPermissionDropdownsAreNamed(FunctionalTester $I)
+    public function testPermissionDropdownsAreNamed(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user-permissions');
@@ -38,7 +38,7 @@ class AccessibleNamesCest
         $I->dontSeeElement('.permission-grid-editor select[class*="form-controleditableCell"]');
     }
 
-    public function testLogFilterFieldsHaveLabels(FunctionalTester $I)
+    public function testLogFilterFieldsHaveLabels(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/logging');
@@ -52,7 +52,7 @@ class AccessibleNamesCest
      * The upload and remove buttons of an image setting are always shown (no hover-only controls in a form) and
      * say which image they act on (WCAG 2.1.1, 4.1.2)
      */
-    public function testImageSettingButtonsAreShownAndNamed(FunctionalTester $I)
+    public function testImageSettingButtonsAreShownAndNamed(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/appearance/images');

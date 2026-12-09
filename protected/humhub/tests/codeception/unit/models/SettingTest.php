@@ -15,19 +15,19 @@ class SettingTest extends SettingActiveRecordTest
 {
     protected $fixtureConfig = ['default'];
 
-    public function testGetCacheKeyFormat()
+    public function testGetCacheKeyFormat(): void
     {
         /** @noinspection PhpClassConstantAccessedViaChildClassInspection */
         $this->assertEquals('settings-%s', Setting::CACHE_KEY_FORMAT, "Cache key format changed!");
     }
 
-    public function testGetCacheKeyFields()
+    public function testGetCacheKeyFields(): void
     {
         /** @noinspection PhpClassConstantAccessedViaChildClassInspection */
         $this->assertEquals(['module_id'], Setting::CACHE_KEY_FIELDS, "Cache key format changed!");
     }
 
-    public function testDeleteAll()
+    public function testDeleteAll(): void
     {
         $settingBefore = Setting::findAll(['module_id' => 'base', 'name' => 'testSetting']);
         $this->assertNotEmpty($settingBefore, "Setting 'testSetting' for 'base' not found.");

@@ -24,7 +24,7 @@ class CleanupTest extends HumHubDbTestCase
         return (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
     }
 
-    public function testExpiredAndAbandonedRecordsAreRemoved()
+    public function testExpiredAndAbandonedRecordsAreRemoved(): void
     {
         $used = $this->grant();
         $used->updateAttributes(['last_used_at' => time()]);

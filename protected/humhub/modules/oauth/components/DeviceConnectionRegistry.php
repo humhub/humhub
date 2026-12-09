@@ -66,7 +66,7 @@ final class DeviceConnectionRegistry
                 Yii::warning('Ignored the duplicate device connection "' . $connection->id . '".', 'oauth');
                 continue;
             }
-            $unknown = array_filter($connection->scopes, static fn($scope) => !ScopeRegistry::has($scope));
+            $unknown = array_filter($connection->scopes, static fn($scope): bool => !ScopeRegistry::has($scope));
             if ($connection->scopes === [] || $unknown !== []) {
                 Yii::warning('Ignored the device connection "' . $connection->id . '": unknown scopes ' . implode(', ', $unknown) . '.', 'oauth');
                 continue;

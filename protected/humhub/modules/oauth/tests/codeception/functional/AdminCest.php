@@ -29,12 +29,12 @@ class AdminCest
         'patScopes', 'patMaxLifetimeDays', 'maxPersonalAccessTokensPerUser', 'refreshTokenLifetimeDays', 'grantMaxLifetimeDays', 'revokeOnPasswordChange',
     ];
 
-    public function _before(FunctionalTester $I)
+    public function _before(FunctionalTester $I): void
     {
         $this->cleanUp();
     }
 
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         $this->cleanUp();
     }
@@ -55,7 +55,7 @@ class AdminCest
         Module::instance()->maxPersonalAccessTokensPerUser = null;
     }
 
-    public function testMenuEntryAndPageForAdmin(FunctionalTester $I)
+    public function testMenuEntryAndPageForAdmin(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/authentication');
@@ -66,7 +66,7 @@ class AdminCest
         $I->see('Personal access tokens');
     }
 
-    public function testEnabledFeatureWithoutGroupPermissionIsFlagged(FunctionalTester $I)
+    public function testEnabledFeatureWithoutGroupPermissionIsFlagged(FunctionalTester $I): void
     {
         Module::instance()->settings->set('allowPersonalAccessTokens', true);
         $I->amAdmin();
@@ -79,7 +79,7 @@ class AdminCest
         $I->dontSee('No group has the permission "Create personal access tokens" yet');
     }
 
-    public function testTokenSettingsAreHiddenWhileTokensAreOff(FunctionalTester $I)
+    public function testTokenSettingsAreHiddenWhileTokensAreOff(FunctionalTester $I): void
     {
         Module::instance()->settings->set('allowPersonalAccessTokens', false);
         $I->amAdmin();
@@ -96,7 +96,7 @@ class AdminCest
         $I->see('No group has the permission "Create personal access tokens" yet', '#oauth-pat-settings');
     }
 
-    public function testSettingsAreSaved(FunctionalTester $I)
+    public function testSettingsAreSaved(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/index');
@@ -124,7 +124,7 @@ class AdminCest
         Assert::assertTrue($module->revokesOnPasswordChange());
     }
 
-    public function testSystemAdminSetsAppIds(FunctionalTester $I)
+    public function testSystemAdminSetsAppIds(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/index');
@@ -152,7 +152,7 @@ class AdminCest
         Assert::assertSame(['com.humhub.app', 'com.acme.app', 'de.example.intranet'], Module::instance()->getAppIds());
     }
 
-    public function testOnlySystemAdminsChangeAppIds(FunctionalTester $I)
+    public function testOnlySystemAdminsChangeAppIds(FunctionalTester $I): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.acme.app']));
         $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
@@ -182,7 +182,7 @@ class AdminCest
         Assert::assertSame(['com.humhub.app', 'com.acme.app'], Module::instance()->getAppIds());
     }
 
-    public function testOnlySystemAdminsChangeFullAccessForTokens(FunctionalTester $I)
+    public function testOnlySystemAdminsChangeFullAccessForTokens(FunctionalTester $I): void
     {
         $settings = Module::instance()->settings;
         $settings->set('allowPersonalAccessTokens', true);
@@ -230,7 +230,7 @@ class AdminCest
         Assert::assertSame(['content:read'], Module::instance()->getPatScopes());
     }
 
-    public function testConfiguredTokenLimitIsReadOnly(FunctionalTester $I)
+    public function testConfiguredTokenLimitIsReadOnly(FunctionalTester $I): void
     {
         Module::instance()->settings->set('maxPersonalAccessTokensPerUser', 4);
         Module::instance()->maxPersonalAccessTokensPerUser = 9;
@@ -249,7 +249,7 @@ class AdminCest
         Assert::assertSame(9, Module::instance()->getMaxPersonalAccessTokensPerUser());
     }
 
-    public function testConfiguredAppIdsAreReadOnly(FunctionalTester $I)
+    public function testConfiguredAppIdsAreReadOnly(FunctionalTester $I): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.stored.app']));
         Module::instance()->appIds = ['com.configured.app'];
@@ -269,7 +269,7 @@ class AdminCest
         Assert::assertSame(json_encode(['com.stored.app']), Module::instance()->settings->get('appIds'));
     }
 
-    public function testRefreshTokenLifetimeOfZeroIsRejected(FunctionalTester $I)
+    public function testRefreshTokenLifetimeOfZeroIsRejected(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/index');
@@ -284,7 +284,7 @@ class AdminCest
         Assert::assertSame(90, Module::instance()->getRefreshTokenLifetimeDays());
     }
 
-    public function testDefaultScopeSelectionStaysUnset(FunctionalTester $I)
+    public function testDefaultScopeSelectionStaysUnset(FunctionalTester $I): void
     {
         $default = ScopeRegistry::getDefaultRestrictedScopeIds();
         Module::instance()->settings->set('patScopes', json_encode(['content:read']));
@@ -301,7 +301,7 @@ class AdminCest
         Assert::assertNull(Module::instance()->settings->get('patScopes'));
     }
 
-    public function testUnregisteredStoredScopeDoesNotBlockSaving(FunctionalTester $I)
+    public function testUnregisteredStoredScopeDoesNotBlockSaving(FunctionalTester $I): void
     {
         Module::instance()->settings->set('patScopes', json_encode(['content:read', 'gone:read']));
         Assert::assertSame(['content:read'], (new SettingsForm())->patScopes);
@@ -318,7 +318,7 @@ class AdminCest
         Assert::assertTrue(Module::instance()->allowsClients());
     }
 
-    public function testNormalUserIsForbidden(FunctionalTester $I)
+    public function testNormalUserIsForbidden(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/oauth/admin/index');
@@ -358,7 +358,7 @@ class AdminCest
         return $match[1];
     }
 
-    public function testClientsAreListedAndSystemClientIsProtected(FunctionalTester $I)
+    public function testClientsAreListedAndSystemClientIsProtected(FunctionalTester $I): void
     {
         $this->adminClient();
         $system = Client::findByClientId(Client::SYSTEM_CLIENT_ID);
@@ -378,7 +378,7 @@ class AdminCest
         Assert::assertNotNull(Client::findByClientId(Client::SYSTEM_CLIENT_ID));
     }
 
-    public function testClientIsCreatedAndSecretShownOnce(FunctionalTester $I)
+    public function testClientIsCreatedAndSecretShownOnce(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/client');
@@ -410,7 +410,7 @@ class AdminCest
         $I->dontSee($secret);
     }
 
-    public function testTheClientPageShowsWhatARelyingPartyNeeds(FunctionalTester $I)
+    public function testTheClientPageShowsWhatARelyingPartyNeeds(FunctionalTester $I): void
     {
         $client = $this->adminClient();
 
@@ -433,7 +433,7 @@ class AdminCest
         Assert::assertSame(['https://example.org/signed-out'], $client->getPostLogoutRedirectUris());
     }
 
-    public function testClientIsEditedAndDeactivated(FunctionalTester $I)
+    public function testClientIsEditedAndDeactivated(FunctionalTester $I): void
     {
         $client = $this->adminClient();
         $grant = $this->grant(2, $client);
@@ -465,7 +465,7 @@ class AdminCest
         Assert::assertFalse((new GrantService())->isUsable(Grant::findOne(['id' => $grant->id])));
     }
 
-    public function testGroupsArePickedInASearchableDropdown(FunctionalTester $I)
+    public function testGroupsArePickedInASearchableDropdown(FunctionalTester $I): void
     {
         $client = $this->adminClient();
 
@@ -493,7 +493,7 @@ class AdminCest
         $I->seeElement('select[name="ClientForm[groupIds][]"] option[value="3"][selected]');
     }
 
-    public function testSecretIsRegenerated(FunctionalTester $I)
+    public function testSecretIsRegenerated(FunctionalTester $I): void
     {
         $client = $this->adminClient();
 
@@ -512,7 +512,7 @@ class AdminCest
         Assert::assertTrue($client->validateSecret($secret));
     }
 
-    public function testClientIsDeletedWithItsGrants(FunctionalTester $I)
+    public function testClientIsDeletedWithItsGrants(FunctionalTester $I): void
     {
         $client = $this->adminClient();
         $grant = $this->grant(2, $client);
@@ -527,7 +527,7 @@ class AdminCest
         Assert::assertFalse(Grant::find()->where(['id' => $grant->id])->exists());
     }
 
-    public function testGrantsPageShowsTheTable(FunctionalTester $I)
+    public function testGrantsPageShowsTheTable(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/grants');
@@ -536,7 +536,7 @@ class AdminCest
         $I->seeElement('.data-table');
     }
 
-    public function testClientAndGrantPagesAreForbiddenForUsers(FunctionalTester $I)
+    public function testClientAndGrantPagesAreForbiddenForUsers(FunctionalTester $I): void
     {
         $I->amUser1();
         foreach (['clients', 'client', 'grants'] as $action) {
@@ -545,7 +545,7 @@ class AdminCest
         }
     }
 
-    public function testPostOnlyActionsDoNotMutateOnGet(FunctionalTester $I)
+    public function testPostOnlyActionsDoNotMutateOnGet(FunctionalTester $I): void
     {
         $client = $this->adminClient();
         $grant = $this->grant(2, $client);
@@ -556,7 +556,7 @@ class AdminCest
         Assert::assertTrue(Client::findOne(['id' => $client->id])->validateSecret('old-secret'));
     }
 
-    public function testOnlySystemAdminsSetFullAndSkipConsent(FunctionalTester $I)
+    public function testOnlySystemAdminsSetFullAndSkipConsent(FunctionalTester $I): void
     {
         $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
         $privileged = $this->adminClient(['scopes' => json_encode(['full']), 'skip_consent' => 1]);
@@ -599,7 +599,7 @@ class AdminCest
         Assert::assertSame(1, (int)$privileged->skip_consent);
     }
 
-    public function testNoSecretIsCreatedWhileImpersonating(FunctionalTester $I)
+    public function testNoSecretIsCreatedWhileImpersonating(FunctionalTester $I): void
     {
         $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
         $client = $this->adminClient();

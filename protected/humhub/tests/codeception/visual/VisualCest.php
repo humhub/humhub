@@ -300,7 +300,7 @@ class VisualCest
         $file = $directory . '/' . $name . '.png';
 
         // A full page by Chrome's DevTools: a larger window would first have to lay out the page anew
-        $I->executeInSelenium(function (RemoteWebDriver $webDriver) use ($file, $fullPage) {
+        $I->executeInSelenium(function (RemoteWebDriver $webDriver) use ($file, $fullPage): void {
             $parameters = ['format' => 'png'];
             if ($fullPage) {
                 [$width, $height] = $webDriver->executeScript('return [document.documentElement.clientWidth,'

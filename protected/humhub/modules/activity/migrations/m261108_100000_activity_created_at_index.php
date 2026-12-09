@@ -17,7 +17,7 @@ class m261108_100000_activity_created_at_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateIndex('idx_activity_created_at', 'activity', ['created_at']);
     }
@@ -25,7 +25,7 @@ class m261108_100000_activity_created_at_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropIndex('idx_activity_created_at', 'activity');
     }

@@ -156,14 +156,14 @@ class UserListTest extends HumHubDbTestCase
         return ProfileField::findOne(['internal_name' => $name]);
     }
 
-    public function testListsAvailableUsersOnly()
+    public function testListsAvailableUsersOnly(): void
     {
         $this->becomeUser('User3');
 
         $this->assertSame([1, 2, 3, 4, 8], $this->sorted($this->ids()), 'no disabled or unapproved users');
     }
 
-    public function testTheCurrentUsersContext()
+    public function testTheCurrentUsersContext(): void
     {
         $this->becomeUser('User3');
         Yii::$app->getModule('user')->settings->set('auth.blockUsers', true);
@@ -176,7 +176,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertNotContains(2, $ids, "the current user's blocks apply");
     }
 
-    public function testNeverListsHiddenUsers()
+    public function testNeverListsHiddenUsers(): void
     {
         User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['id' => 3]);
 
@@ -185,7 +185,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([], $this->ids(['ids' => [3]], 1), 'ids never widen availability');
     }
 
-    public function testAHiddenUserFindsThemselves()
+    public function testAHiddenUserFindsThemselves(): void
     {
         User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['id' => 3]);
 
@@ -193,7 +193,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertNotContains(3, $this->ids([], 2));
     }
 
-    public function testTheDirectoryLeavesOutTheCurrentUser()
+    public function testTheDirectoryLeavesOutTheCurrentUser(): void
     {
         $this->becomeUser('User3');
 
@@ -202,7 +202,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertContains(4, $this->ids(), 'absent purpose is neutral');
     }
 
-    public function testFiltersUsersWhoBlockedTheCaller()
+    public function testFiltersUsersWhoBlockedTheCaller(): void
     {
         $this->becomeUser('User3');
         Yii::$app->getModule('user')->settings->set('auth.blockUsers', true);
@@ -214,7 +214,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertNotContains(2, $this->ids());
     }
 
-    public function testSearches()
+    public function testSearches(): void
     {
         $this->becomeUser('User3');
 
@@ -222,7 +222,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([1, 2, 3, 4, 8], $this->sorted($this->ids(['q' => '  '])), 'blank keywords are no restriction');
     }
 
-    public function testScopeFollowingAndFollowers()
+    public function testScopeFollowingAndFollowers(): void
     {
         $this->becomeUser('Admin');
         $this->seedFollow(1, 2);
@@ -235,7 +235,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([1, 2, 3, 4, 8], $this->sorted($this->ids(['scope' => 'all'], 1)));
     }
 
-    public function testScopeFriendsAndPendingFriends()
+    public function testScopeFriendsAndPendingFriends(): void
     {
         $this->becomeUser('User3');
         $this->seedRequest(4, 2);
@@ -247,7 +247,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([3], $this->ids(['scope' => 'pendingFriends']), 'my unanswered requests, not the ones I received');
     }
 
-    public function testScopesAreOnlyAvailableWithTheirFeature()
+    public function testScopesAreOnlyAvailableWithTheirFeature(): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', 0);
         $this->assertSame(['all', 'following', 'followers'], UserList::availableScopes());
@@ -265,14 +265,14 @@ class UserListTest extends HumHubDbTestCase
         }
     }
 
-    public function testScopesAreEmptyWithoutAUser()
+    public function testScopesAreEmptyWithoutAUser(): void
     {
         $this->logout();
 
         $this->assertSame([], $this->ids(['scope' => 'following'], null));
     }
 
-    public function testGroupIncludesSubGroups()
+    public function testGroupIncludesSubGroups(): void
     {
         $this->becomeUser('User3');
         $this->assertTrue($this->addUserToGroup('User3', 4));
@@ -285,7 +285,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([3, 4], $this->sorted($this->ids(['groupId' => 3])));
     }
 
-    public function testGroupMustBeShownInTheDirectory()
+    public function testGroupMustBeShownInTheDirectory(): void
     {
         Group::updateAll(['show_at_directory' => 0], ['id' => 3]);
 
@@ -296,7 +296,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame(['groupId'], array_keys($this->refused(['groupId' => '2'])), 'without a directory group there is no group filter');
     }
 
-    public function testSpaceMembers()
+    public function testSpaceMembers(): void
     {
         $this->becomeUser('User3');
 
@@ -304,7 +304,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([2], $this->ids(['spaceId' => 2]));
     }
 
-    public function testSpaceMustShowItsMembers()
+    public function testSpaceMustShowItsMembers(): void
     {
         $this->becomeUser('User3');
 
@@ -316,7 +316,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame(['spaceId'], array_keys($this->refused(['spaceId' => '2'])), 'hidden members');
     }
 
-    public function testFieldsSelect()
+    public function testFieldsSelect(): void
     {
         $this->becomeUser('User3');
         self::filterField('gender', Select::class, ['options' => "male=>Male\nfemale=>Female"]);
@@ -329,7 +329,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertCount(5, $this->ids(['fields' => ['gender' => '']]), 'an empty value is no restriction');
     }
 
-    public function testFieldsCheckboxListIncludingOther()
+    public function testFieldsCheckboxListIncludingOther(): void
     {
         $this->becomeUser('User3');
         self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript", 'allowOther' => 1]);
@@ -345,7 +345,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([], $this->ids(['fields' => ['test_skills' => 'Go']]), 'a stale "Other:" value does not match once it is not allowed');
     }
 
-    public function testFieldsTextMatchesAPart()
+    public function testFieldsTextMatchesAPart(): void
     {
         $this->becomeUser('User3');
         self::filterField('gender', Select::class, ['options' => "male=>Male\nfemale=>Female"]);
@@ -358,13 +358,13 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([2, 3], $this->ids(['fields' => ['city' => 'Ham'], 'sort' => 'firstname']), 'the profile joined for the order too');
     }
 
-    public function testFieldsMustBeDirectoryFilters()
+    public function testFieldsMustBeDirectoryFilters(): void
     {
         $this->assertSame(['fields[firstname]'], array_keys($this->refused(['fields' => ['firstname' => 'Sara']])));
         $this->assertSame(['fields'], array_keys($this->refused(['fields' => 'Sara'])), 'no field named');
     }
 
-    public function testFilterFieldsAreVisibleFieldsOfASupportedType()
+    public function testFilterFieldsAreVisibleFieldsOfASupportedType(): void
     {
         ProfileField::updateAll(['directory_filter' => 1], ['internal_name' => ['birthday', 'firstname', 'mobile']]);
         ProfileField::updateAll(['visible' => 0], ['internal_name' => 'mobile']);
@@ -380,7 +380,7 @@ class UserListTest extends HumHubDbTestCase
         }
     }
 
-    public function testSortOrders()
+    public function testSortOrders(): void
     {
         $this->becomeUser('User3');
         foreach ([1 => '2020-01-03', 2 => '2020-01-05', 3 => null, 4 => '2020-01-01', 8 => '2020-01-04'] as $id => $lastLogin) {
@@ -393,7 +393,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([2, 8, 1, 4, 3], $this->ids(), "the administrator's default is the last login");
     }
 
-    public function testDefaultSortFollowsTheAdministrator()
+    public function testDefaultSortFollowsTheAdministrator(): void
     {
         $this->becomeUser('User3');
         foreach ([1 => '2020-01-03', 2 => '2020-01-05', 3 => null, 4 => '2020-01-01', 8 => '2020-01-04'] as $id => $lastLogin) {
@@ -414,17 +414,17 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([2, 8, 1, 4, 3], $this->ids(['sort' => 'default']));
     }
 
-    public function testAModuleSortReplacesTheOrderOfACoreKey()
+    public function testAModuleSortReplacesTheOrderOfACoreKey(): void
     {
         $this->becomeUser('User3');
-        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addSort('lastname', 'Last name', static fn(QueryListBuilder $list) => $list->query()->orderBy(['user.id' => SORT_DESC]));
         });
 
         $this->assertSame([8, 4, 3, 2, 1], $this->ids(['sort' => 'lastname']));
     }
 
-    public function testIdsAndExclude()
+    public function testIdsAndExclude(): void
     {
         $this->becomeUser('User3');
 
@@ -434,7 +434,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([1, 2, 3, 4, 8], $this->sorted($this->ids(['ids' => []])), 'no ids, no restriction');
     }
 
-    public function testRejectsUnknownValuesAndParameters()
+    public function testRejectsUnknownValuesAndParameters(): void
     {
         $this->assertEqualsCanonicalizing(
             ['scope', 'sort', 'purpose', 'groupId', 'spaceId', 'ids', 'exclude', 'fields[nothing]', 'interest'],
@@ -452,7 +452,7 @@ class UserListTest extends HumHubDbTestCase
         );
     }
 
-    public function testBuildAppliesTheParameters()
+    public function testBuildAppliesTheParameters(): void
     {
         $this->becomeUser('User3');
 
@@ -469,11 +469,11 @@ class UserListTest extends HumHubDbTestCase
         ]));
     }
 
-    public function testModulesAddAFilterAndRestrictTheList()
+    public function testModulesAddAFilterAndRestrictTheList(): void
     {
         $this->becomeUser('User3');
         $received = null;
-        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addFilter(new EnumFilter(
                 'interest',
                 values: ['sara' => 'Sara', 'team' => 'Team'],
@@ -481,7 +481,7 @@ class UserListTest extends HumHubDbTestCase
                 definition: ['label' => 'Interest', 'sortOrder' => 250],
             ));
         });
-        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) use (&$received) {
+        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) use (&$received): void {
             $received = $event;
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
@@ -503,7 +503,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame(['q', 'groupId', 'sort', 'interest', 'scope'], array_keys($this->definitions()));
     }
 
-    public function testDirectoryDefinitions()
+    public function testDirectoryDefinitions(): void
     {
         ProfileField::updateAll(['directory_filter' => 0]);
         $definitions = $this->definitions();
@@ -541,7 +541,7 @@ class UserListTest extends HumHubDbTestCase
         }
     }
 
-    public function testGroupsShownInTheDirectoryOnly()
+    public function testGroupsShownInTheDirectoryOnly(): void
     {
         Group::updateAll(['show_at_directory' => 0], ['id' => [1, 3]]);
         $this->assertSame(['Editors', 'Users'], array_column($this->definitions()['groupId']['options'], 'label'));
@@ -550,7 +550,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('groupId', $this->definitions());
     }
 
-    public function testScopeDefinitionOfTheEnabledFeaturesOnly()
+    public function testScopeDefinitionOfTheEnabledFeaturesOnly(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
@@ -570,7 +570,7 @@ class UserListTest extends HumHubDbTestCase
         }
     }
 
-    public function testOneFilterPerProfileFieldFilter()
+    public function testOneFilterPerProfileFieldFilter(): void
     {
         ProfileField::updateAll(['directory_filter' => 0]);
         self::filterField('gender', Select::class, ['options' => "male=>Male\nfemale=>Female"]);
@@ -603,10 +603,10 @@ class UserListTest extends HumHubDbTestCase
         );
     }
 
-    public function testOnlyATextFieldPickerTakesTheTypedText()
+    public function testOnlyATextFieldPickerTakesTheTypedText(): void
     {
         ProfileField::updateAll(['directory_filter' => 0]);
-        $options = implode("\n", array_map(static fn(int $i) => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
+        $options = implode("\n", array_map(static fn(int $i): string => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
         self::filterField('level', Select::class, ['options' => $options]);
         self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript", 'allowOther' => 1]);
         self::filterField('city', Text::class);
@@ -621,9 +621,9 @@ class UserListTest extends HumHubDbTestCase
         }
     }
 
-    public function testADropdownWithManyOptionsIsAPickerOverThem()
+    public function testADropdownWithManyOptionsIsAPickerOverThem(): void
     {
-        $options = implode("\n", array_map(static fn(int $i) => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
+        $options = implode("\n", array_map(static fn(int $i): string => 'o' . $i . '=>Option ' . $i, range(1, ProfileFieldFilter::MAX_SELECT_OPTIONS + 1)));
         self::filterField('level', Select::class, ['options' => $options]);
 
         $definition = $this->definitions()['fields[level]'];
@@ -632,14 +632,14 @@ class UserListTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('optionsUrl', $definition);
     }
 
-    public function testStaticOptionsOfACheckboxListWithoutOther()
+    public function testStaticOptionsOfACheckboxListWithoutOther(): void
     {
         self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript\nother=>Other:"]);
 
         $this->assertSame(['php', 'js'], array_column($this->definitions()['fields[test_skills]']['options'], 'value'), 'no "Other:" option');
     }
 
-    public function testNoFilterForAnUnsupportedFieldType()
+    public function testNoFilterForAnUnsupportedFieldType(): void
     {
         ProfileField::updateAll(['directory_filter' => 1], ['internal_name' => ['birthday', 'firstname']]);
 
@@ -649,7 +649,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertNotContains('fields[birthday]', $keys);
     }
 
-    public function testFilterValuesOfADropdown()
+    public function testFilterValuesOfADropdown(): void
     {
         $this->becomeUser('User3');
         $field = self::filterField('gender', Select::class, ['options' => "male=>Male\nfemale=>Female"]);
@@ -665,7 +665,7 @@ class UserListTest extends HumHubDbTestCase
         );
     }
 
-    public function testFilterValuesOfACheckboxListIncludeOtherValues()
+    public function testFilterValuesOfACheckboxListIncludeOtherValues(): void
     {
         $this->becomeUser('User3');
         $field = self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript", 'allowOther' => 1]);
@@ -692,7 +692,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertCount(2, (new UserList())->filterValues(ProfileField::findOne(['internal_name' => 'test_skills']), new ListContext($this->user(4))));
     }
 
-    public function testFilterValuesOfATextFieldAreWhatUsersEntered()
+    public function testFilterValuesOfATextFieldAreWhatUsersEntered(): void
     {
         $this->becomeUser('User3');
         $field = self::filterField('city', Text::class);
@@ -714,7 +714,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertCount(2, (new UserList())->filterValues($field, new ListContext($this->user(4)), '  '), 'a blank search is none');
     }
 
-    public function testFilterValuesOfACountryFieldAreThePickedCountries()
+    public function testFilterValuesOfACountryFieldAreThePickedCountries(): void
     {
         $this->becomeUser('User3');
         $field = self::filterField('country', CountrySelect::class);
@@ -732,7 +732,7 @@ class UserListTest extends HumHubDbTestCase
         );
     }
 
-    public function testTagFilterListsUsersHavingAllTags()
+    public function testTagFilterListsUsersHavingAllTags(): void
     {
         $this->becomeUser('User3');
         $this->tag(2, ['PHP', 'Go']);
@@ -748,7 +748,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertCount(5, $this->ids(['tag' => []]), 'no tags, no restriction');
     }
 
-    public function testTagFilterNeverWidensAvailability()
+    public function testTagFilterNeverWidensAvailability(): void
     {
         $this->becomeUser('User3');
         $this->tag(2, ['PHP']);
@@ -758,29 +758,29 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([2], $this->ids(['tag' => ['PHP']]));
     }
 
-    public function testTagFilterRefusesInvalidTags()
+    public function testTagFilterRefusesInvalidTags(): void
     {
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => ['a,b']])), 'no comma inside a tag');
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => [str_repeat('x', UserList::MAX_TAG_LENGTH + 1)]])));
     }
 
-    public function testTagFilterTakesAtMostTwentyTags()
+    public function testTagFilterTakesAtMostTwentyTags(): void
     {
-        $tags = array_map(static fn(int $i) => 'tag' . $i, range(1, UserList::MAX_TAGS + 1));
+        $tags = array_map(static fn(int $i): string => 'tag' . $i, range(1, UserList::MAX_TAGS + 1));
 
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => $tags])));
         $this->assertSame(['tag'], array_keys($this->refused(['tag' => implode(',', $tags)])), 'comma-separated as well');
         $this->assertSame([], $this->ids(['tag' => array_slice($tags, 0, UserList::MAX_TAGS)]));
     }
 
-    public function testSearchIsAtMost255Characters()
+    public function testSearchIsAtMost255Characters(): void
     {
         $this->assertSame(['q'], array_keys($this->refused(['q' => str_repeat('x', UserList::MAX_SEARCH_LENGTH + 1)])));
         $this->assertSame([], $this->ids(['q' => str_repeat('x', UserList::MAX_SEARCH_LENGTH)]));
         $this->assertSame([], $this->ids(['q' => '  ' . str_repeat('x', UserList::MAX_SEARCH_LENGTH) . '  ']), 'trimmed first');
     }
 
-    public function testTagPickerOnlyWhileUsersHaveTags()
+    public function testTagPickerOnlyWhileUsersHaveTags(): void
     {
         $this->assertArrayNotHasKey('tag', $this->definitions());
 
@@ -794,7 +794,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame(['q', 'groupId', 'tag'], array_slice(array_keys($this->definitions()), 0, 3), 'after the group');
     }
 
-    public function testTagValuesAreTheTopTagsOfTheUsersTheListShows()
+    public function testTagValuesAreTheTopTagsOfTheUsersTheListShows(): void
     {
         $this->becomeUser('User3');
         $this->tag(2, ['PHP', 'Go']);
@@ -816,7 +816,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame([], (new UserList())->tagValues(new ListContext($this->user(4)), 'Spacey'));
     }
 
-    public function testSuggestionsFollowTheRestrictionsOfModules()
+    public function testSuggestionsFollowTheRestrictionsOfModules(): void
     {
         $this->becomeUser('User3');
         $field = self::filterField('city', Text::class);
@@ -825,7 +825,7 @@ class UserListTest extends HumHubDbTestCase
         $this->tag(2, ['PHP']);
         $this->tag(3, ['Secret']);
         // A module hides user 3 from the directory, and only from it.
-        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 3]);
             }
@@ -845,7 +845,7 @@ class UserListTest extends HumHubDbTestCase
         $this->assertContains('tag', array_column((new UserList())->definitions(new ListContext($this->user(4))), 'key'));
     }
 
-    public function testSuggestionsAreSortedByFrequencyWhateverTheDirectoryOrder()
+    public function testSuggestionsAreSortedByFrequencyWhateverTheDirectoryOrder(): void
     {
         $this->becomeUser('User3');
         Yii::$app->settings->set('people.defaultSorting', UserList::SORT_FIRSTNAME);

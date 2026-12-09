@@ -98,7 +98,7 @@ class SpaceMembershipApiCest
         Yii::$app->db->createCommand()->update('space', ['join_policy' => $policy], ['id' => $spaceId])->execute();
     }
 
-    public function testReadsTheStateOfANonMember(ApiTester $I)
+    public function testReadsTheStateOfANonMember(ApiTester $I): void
     {
         $I->wantTo('read my membership state in a space I am not a member of');
         $I->amLoggedInAs(3);
@@ -117,7 +117,7 @@ class SpaceMembershipApiCest
         ]);
     }
 
-    public function testJoinsAFreeSpaceAndLeavesAgain(ApiTester $I)
+    public function testJoinsAFreeSpaceAndLeavesAgain(ApiTester $I): void
     {
         $I->wantTo('join a free space and leave it again');
         $I->amLoggedInAs(3);
@@ -134,7 +134,7 @@ class SpaceMembershipApiCest
         Assert::assertNull($this->membership(self::SPACE_FREE, 3));
     }
 
-    public function testApplyingToASpaceThatApprovesKeepsTheMessage(ApiTester $I)
+    public function testApplyingToASpaceThatApprovesKeepsTheMessage(ApiTester $I): void
     {
         $I->wantTo('apply for membership with a message');
         $I->amLoggedInAs(2);
@@ -159,7 +159,7 @@ class SpaceMembershipApiCest
         Assert::assertNull($this->membership(self::SPACE_APPROVAL, 2));
     }
 
-    public function testApplyingWithoutAMessageIsAValidationFailure(ApiTester $I)
+    public function testApplyingWithoutAMessageIsAValidationFailure(ApiTester $I): void
     {
         $I->wantTo('see the application message required, as in the web form');
         $I->amLoggedInAs(2);
@@ -171,7 +171,7 @@ class SpaceMembershipApiCest
         Assert::assertNull($this->membership(self::SPACE_APPROVAL, 2));
     }
 
-    public function testAcceptsAnInvite(ApiTester $I)
+    public function testAcceptsAnInvite(ApiTester $I): void
     {
         $I->wantTo('accept an invite through the same PUT that joins');
         $this->seedInvite(self::SPACE_PRIVATE, 3);
@@ -191,7 +191,7 @@ class SpaceMembershipApiCest
         Assert::assertTrue($this->space(self::SPACE_PRIVATE)->isMember(3));
     }
 
-    public function testDeclinesAnInvite(ApiTester $I)
+    public function testDeclinesAnInvite(ApiTester $I): void
     {
         $I->wantTo('decline an invite');
         $this->seedInvite(self::SPACE_PRIVATE, 3);
@@ -205,7 +205,7 @@ class SpaceMembershipApiCest
         Assert::assertNull($this->membership(self::SPACE_PRIVATE, 3));
     }
 
-    public function testAffirmingWhatIsAlreadyAffirmedIsASuccess(ApiTester $I)
+    public function testAffirmingWhatIsAlreadyAffirmedIsASuccess(ApiTester $I): void
     {
         $I->wantTo('see a PUT on an existing membership answer the state instead of an error');
         $I->amLoggedInAs(3);
@@ -222,7 +222,7 @@ class SpaceMembershipApiCest
         Assert::assertTrue($this->space(self::SPACE_FREE)->isMember(3));
     }
 
-    public function testCannotJoinASpaceThatDoesNotAllowIt(ApiTester $I)
+    public function testCannotJoinASpaceThatDoesNotAllowIt(ApiTester $I): void
     {
         $I->wantTo('be refused when the space allows no self-join');
         $this->setJoinPolicy(self::SPACE_FREE, Space::JOIN_POLICY_NONE);
@@ -239,7 +239,7 @@ class SpaceMembershipApiCest
         Assert::assertNull($this->membership(self::SPACE_FREE, 3));
     }
 
-    public function testTheOwnerCannotLeave(ApiTester $I)
+    public function testTheOwnerCannotLeave(ApiTester $I): void
     {
         $I->wantTo('be refused when leaving a space I own');
         $I->amLoggedInAs(2);
@@ -259,7 +259,7 @@ class SpaceMembershipApiCest
         Assert::assertTrue($this->space(self::SPACE_FREE)->isMember(2));
     }
 
-    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I)
+    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I): void
     {
         $I->wantTo('be refused without a CSRF token');
         $I->amLoggedInAs(3);
@@ -269,7 +269,7 @@ class SpaceMembershipApiCest
         Assert::assertNull($this->membership(self::SPACE_FREE, 3));
     }
 
-    public function testUnknownAndInvisibleSpaces(ApiTester $I)
+    public function testUnknownAndInvisibleSpaces(ApiTester $I): void
     {
         $I->wantTo('get nothing for a space that does not exist or is invisible to me');
         $I->amLoggedInAs(3);
@@ -281,7 +281,7 @@ class SpaceMembershipApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest');
 
@@ -292,7 +292,7 @@ class SpaceMembershipApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testWrongVerbsDoNotReachTheController(ApiTester $I)
+    public function testWrongVerbsDoNotReachTheController(ApiTester $I): void
     {
         $I->wantTo('find no POST route on the membership endpoint - it is set with PUT');
         $I->amLoggedInAs(1);

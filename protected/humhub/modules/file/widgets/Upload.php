@@ -142,7 +142,6 @@ class Upload extends Widget
     /**
      * Static initializer for model based forms.
      *
-     * @param $model
      * @param string $attribute
      * @param array $cfg
      * @return static
@@ -156,7 +155,6 @@ class Upload extends Widget
     /**
      * Static initializer for simple form name based uploads
      *
-     * @param $submitName
      * @param string|array $uploadName
      * @param array $cfg
      * @return static

@@ -31,7 +31,7 @@ class ApiGuardCest
      * frontend does (token requests are covered by the OAuth cests). `amLoggedInAs()` must
      * run before the first request of a test.
      */
-    public function testApiActionIsUnreachableOutsideTheApiPrefix(ApiTester $I)
+    public function testApiActionIsUnreachableOutsideTheApiPrefix(ApiTester $I): void
     {
         $I->wantTo('be refused when calling an API action outside the API URL space');
         $I->amLoggedInAs(1);
@@ -58,7 +58,7 @@ class ApiGuardCest
      * action cannot EXECUTE on a wrong method should a rule ever be registered without verb
      * constraints.)
      */
-    public function testWrongVerbNeverReachesTheAction(ApiTester $I)
+    public function testWrongVerbNeverReachesTheAction(ApiTester $I): void
     {
         $I->wantTo('see a method a route was not registered for refused');
         $I->amLoggedInAs(1);
@@ -79,7 +79,7 @@ class ApiGuardCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testSessionAuthenticatedWriteRequiresCsrfToken(ApiTester $I)
+    public function testSessionAuthenticatedWriteRequiresCsrfToken(ApiTester $I): void
     {
         $I->wantTo('see a session-authenticated write rejected without a CSRF token');
         $I->amLoggedInAs(1);
@@ -98,7 +98,7 @@ class ApiGuardCest
         $I->seeResponseContainsJson(['message' => 'With CSRF']);
     }
 
-    public function testEverythingUnderTheApiPrefixAnswersJson(ApiTester $I)
+    public function testEverythingUnderTheApiPrefixAnswersJson(ApiTester $I): void
     {
         $I->wantTo('get a JSON error body for whatever goes wrong under the API prefix');
         $I->amLoggedInAs(1);
@@ -117,7 +117,7 @@ class ApiGuardCest
         $I->seeResponseContainsJson(['status' => 404]);
     }
 
-    public function testReadsNeedNoCsrfToken(ApiTester $I)
+    public function testReadsNeedNoCsrfToken(ApiTester $I): void
     {
         $I->wantTo('read without a CSRF token');
         $I->amLoggedInAs(1);
@@ -134,7 +134,7 @@ class ApiGuardCest
      * so an intercepting gate answers the way it answers any AJAX request: 401 with its id
      * and URL.
      */
-    public function testSessionAuthenticatedRequestIsSubjectToUserGates(ApiTester $I)
+    public function testSessionAuthenticatedRequestIsSubjectToUserGates(ApiTester $I): void
     {
         $I->wantTo('see a user gate intercept a session-authenticated API request');
         $I->amLoggedInAs(1);
@@ -185,7 +185,7 @@ class ApiGuardCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testGuestIsUnauthorizedWithoutGuestAccess(ApiTester $I)
+    public function testGuestIsUnauthorizedWithoutGuestAccess(ApiTester $I): void
     {
         $I->wantTo('see guests rejected while guest access is disabled');
 
@@ -195,7 +195,7 @@ class ApiGuardCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testUnknownRecordsAndContentAnswerWithStatusCodes(ApiTester $I)
+    public function testUnknownRecordsAndContentAnswerWithStatusCodes(ApiTester $I): void
     {
         $I->wantTo('see plain HTTP status codes instead of an envelope');
         $I->amLoggedInAs(1);

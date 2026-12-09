@@ -7,7 +7,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class SpaceDisplayNameTest extends HumHubDbTestCase
 {
-    public function testDisplayNameSubWithoutDescription()
+    public function testDisplayNameSubWithoutDescription(): void
     {
         $this->becomeUser('Admin');
 

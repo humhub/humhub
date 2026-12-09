@@ -10,14 +10,14 @@ use yii\data\ArrayDataProvider;
 
 class ImageColumnTest extends HumHubDbTestCase
 {
-    public function testHeaderNamesTheColumnForScreenReaders()
+    public function testHeaderNamesTheColumnForScreenReaders(): void
     {
         $html = $this->renderGrid(['class' => ImageColumn::class]);
 
         $this->assertStringContainsString('<th scope="col"><span class="visually-hidden">Image</span></th>', $html);
     }
 
-    public function testOwnLabelIsKept()
+    public function testOwnLabelIsKept(): void
     {
         $html = $this->renderGrid(['class' => ImageColumn::class, 'label' => 'Author']);
 

@@ -2,6 +2,7 @@
 
 namespace humhub\tests\codeception\unit\components;
 
+use Codeception\Attribute\DataProvider;
 use humhub\components\CspReport;
 use tests\codeception\_support\HumHubDbTestCase;
 use yii\log\Logger;
@@ -10,14 +11,14 @@ class CspReportTest extends HumHubDbTestCase
 {
     private const POLICY = "script-src 'nonce-SECRETNONCE123' 'self'";
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         self::logInitialize();
         self::logFlush();
     }
 
-    public function testLegacyReportOnly()
+    public function testLegacyReportOnly(): void
     {
         $reports = CspReport::parse($this->legacyBody());
 
@@ -29,7 +30,7 @@ class CspReportTest extends HumHubDbTestCase
         );
     }
 
-    public function testLegacyEnforced()
+    public function testLegacyEnforced(): void
     {
         $reports = CspReport::parse($this->legacyBody(['disposition' => 'enforce']));
 
@@ -38,7 +39,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertStringStartsWith('CSP violation (enforced): ', $reports[0]->getSummary());
     }
 
-    public function testMissingDispositionCountsAsEnforced()
+    public function testMissingDispositionCountsAsEnforced(): void
     {
         $reports = CspReport::parse($this->legacyBody(['disposition' => null]));
 
@@ -46,7 +47,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertFalse($reports[0]->isReportOnly());
     }
 
-    public function testReportOnlyUrlOverridesMissingDisposition()
+    public function testReportOnlyUrlOverridesMissingDisposition(): void
     {
         $reports = CspReport::parse($this->legacyBody(['disposition' => null]), true);
 
@@ -55,7 +56,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertStringStartsWith('CSP violation (report-only): ', $reports[0]->getSummary());
     }
 
-    public function testReportOnlyUrlAppliesToReportingApiEntries()
+    public function testReportOnlyUrlAppliesToReportingApiEntries(): void
     {
         $reports = CspReport::parse(json_encode([$this->reportingApiEntry(['disposition' => 'enforce'])]), true);
 
@@ -63,7 +64,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertTrue($reports[0]->isReportOnly());
     }
 
-    public function testReportingApiUsesOnlyCspViolations()
+    public function testReportingApiUsesOnlyCspViolations(): void
     {
         $reports = CspReport::parse(json_encode([
             $this->reportingApiEntry(),
@@ -80,7 +81,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertFalse($reports[1]->isReportOnly());
     }
 
-    public function testSummaryFallsBackToViolatedDirective()
+    public function testSummaryFallsBackToViolatedDirective(): void
     {
         $reports = CspReport::parse($this->legacyBody([
             'effective-directive' => null,
@@ -91,17 +92,15 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertSame('CSP violation (report-only): script-src-elem', $reports[0]->getSummary());
     }
 
-    public function testSummaryStripsControlCharacters()
+    public function testSummaryStripsControlCharacters(): void
     {
         $reports = CspReport::parse($this->legacyBody(['blocked-uri' => "https://cdn.example.org/x.js\nFAKE LINE"]));
 
         $this->assertStringNotContainsString("\n", $reports[0]->getSummary());
     }
 
-    /**
-     * @dataProvider invalidBodies
-     */
-    public function testInvalidBodiesYieldNoReports(string $body)
+    #[DataProvider('invalidBodies')]
+    public function testInvalidBodiesYieldNoReports(string $body): void
     {
         $this->assertSame([], CspReport::parse($body));
     }
@@ -119,7 +118,7 @@ class CspReportTest extends HumHubDbTestCase
         ];
     }
 
-    public function testOversizedBodyIsDiscarded()
+    public function testOversizedBodyIsDiscarded(): void
     {
         $body = $this->legacyBody(['script-sample' => str_repeat('a', CspReport::MAX_BODY_SIZE)]);
 
@@ -127,7 +126,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertSame([], CspReport::parse($body));
     }
 
-    public function testLogLevels()
+    public function testLogLevels(): void
     {
         CspReport::parse($this->legacyBody())[0]->log();
         CspReport::parse($this->legacyBody(['disposition' => 'enforce']))[0]->log();
@@ -140,7 +139,7 @@ class CspReportTest extends HumHubDbTestCase
         $this->assertSame('web.security', $messages[1][2]);
     }
 
-    public function testLogMasksNonceInBothFormats()
+    public function testLogMasksNonceInBothFormats(): void
     {
         CspReport::parse($this->legacyBody())[0]->log();
         CspReport::parse(json_encode([$this->reportingApiEntry()]))[0]->log();
@@ -166,7 +165,7 @@ class CspReportTest extends HumHubDbTestCase
             'disposition' => 'report',
         ], $override);
 
-        return json_encode(['csp-report' => array_filter($report, fn($value) => $value !== null)]);
+        return json_encode(['csp-report' => array_filter($report, fn($value): bool => $value !== null)]);
     }
 
     private function reportingApiEntry(array $override = []): array

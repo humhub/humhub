@@ -34,7 +34,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->now = date('Y-m-d H:i:s', intdiv(time(), 900) * 900 + 60);
     }
 
-    public function testGroupsAtThresholdAndReKeysToTheNewest()
+    public function testGroupsAtThresholdAndReKeysToTheNewest(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -52,7 +52,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testNoGroupingWithoutAQuery()
+    public function testNoGroupingWithoutAQuery(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestNotification::class, 1, 2, $content);
@@ -60,7 +60,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$a->record->id => $a->record->id, $b->record->id => $b->record->id]);
     }
 
-    public function testOtherRecipientIsNeverGrouped()
+    public function testOtherRecipientIsNeverGrouped(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 3, $content);
@@ -68,14 +68,14 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$a->record->id => $a->record->id, $b->record->id => $b->record->id]);
     }
 
-    public function testOtherContentIsNotGrouped()
+    public function testOtherContentIsNotGrouped(): void
     {
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $this->content(1));
         $b = $this->insert(TestGroupedNotification::class, 1, 3, $this->content(2));
         $this->assertKeys([$a->record->id => $a->record->id, $b->record->id => $b->record->id]);
     }
 
-    public function testOutsideTheTimeBucketIsNotGrouped()
+    public function testOutsideTheTimeBucketIsNotGrouped(): void
     {
         $content = $this->content(1);
         $hourAgo = date('Y-m-d H:i:s', strtotime($this->now) - 3600);
@@ -92,7 +92,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testDeletingBelowThresholdDestroysTheGroup()
+    public function testDeletingBelowThresholdDestroysTheGroup(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -103,7 +103,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$a->record->id => $a->record->id]);
     }
 
-    public function testDeletingTheNonHeadOfAPairDestroysTheGroup()
+    public function testDeletingTheNonHeadOfAPairDestroysTheGroup(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -113,7 +113,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$b->record->id => $b->record->id]);
     }
 
-    public function testDeletingAnUngroupedNotificationIsANoOp()
+    public function testDeletingAnUngroupedNotificationIsANoOp(): void
     {
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $this->content(1));
         $b = $this->insert(TestGroupedNotification::class, 1, 3, $this->content(2));
@@ -122,7 +122,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$b->record->id => $b->record->id]);
     }
 
-    public function testDeletingTheHeadReKeysToTheNewestRemaining()
+    public function testDeletingTheHeadReKeysToTheNewestRemaining(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -139,7 +139,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$b->record->id => $d->record->id, $d->record->id => $d->record->id]);
     }
 
-    public function testDeletingTheHeadReKeysToTheHighestIdNotTheLatestCreatedAt()
+    public function testDeletingTheHeadReKeysToTheHighestIdNotTheLatestCreatedAt(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -157,7 +157,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testDeletingAGroupedRowActsOnItsOwnRow()
+    public function testDeletingAGroupedRowActsOnItsOwnRow(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -174,7 +174,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$b->record->id => $c->record->id, $c->record->id => $c->record->id]);
     }
 
-    public function testLoadsTheNewestMemberWithTheGroupCount()
+    public function testLoadsTheNewestMemberWithTheGroupCount(): void
     {
         $content = $this->content(1);
         $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -192,7 +192,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertStringContainsString('did 3 things', $n->asWeb());
     }
 
-    public function testGroupedUsersExcludeOriginatorAndRecipient()
+    public function testGroupedUsersExcludeOriginatorAndRecipient(): void
     {
         $content = $this->content(1);
         $this->insert(TestGroupedNotification::class, 1, 2, $content);
@@ -208,7 +208,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertSame(1, $head->getGroupingService()->countOtherGroupedUsers());
     }
 
-    public function testAfterUpdateRegroupsAMovedNotification()
+    public function testAfterUpdateRegroupsAMovedNotification(): void
     {
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $this->content(1));
         $b = $this->insert(TestGroupedNotification::class, 1, 3, $this->content(1));
@@ -226,7 +226,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testAfterUpdateWithoutAQueryIsANoOp()
+    public function testAfterUpdateWithoutAQueryIsANoOp(): void
     {
         $a = $this->insert(TestNotification::class, 1, 2, $this->content(1));
         $b = $this->insert(TestNotification::class, 1, 3, $this->content(1));
@@ -235,7 +235,7 @@ class GroupingServiceTest extends HumHubDbTestCase
         $this->assertKeys([$a->record->id => $a->record->id, $b->record->id => $b->record->id]);
     }
 
-    public function testAfterUpdateMovingTheHeadKeepsTheRemainingGroup()
+    public function testAfterUpdateMovingTheHeadKeepsTheRemainingGroup(): void
     {
         $content = $this->content(1);
         $a = $this->insert(TestGroupedNotification::class, 1, 2, $content);

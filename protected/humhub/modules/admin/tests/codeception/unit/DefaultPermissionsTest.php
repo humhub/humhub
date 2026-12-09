@@ -11,7 +11,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class DefaultPermissionsTest extends HumHubDbTestCase
 {
-    public function testSetDefaultSpacePermission()
+    public function testSetDefaultSpacePermission(): void
     {
         $this->becomeUser('Admin');
 
@@ -38,7 +38,7 @@ class DefaultPermissionsTest extends HumHubDbTestCase
         $this->assertEquals($spacePermissionManager->getSingleGroupDefaultState($testGroupId, $spacePermission), $testState);
     }
 
-    public function testSetDefaultUserPermission()
+    public function testSetDefaultUserPermission(): void
     {
         $this->becomeUser('Admin');
 

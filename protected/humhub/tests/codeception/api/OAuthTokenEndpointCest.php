@@ -22,12 +22,12 @@ class OAuthTokenEndpointCest
 {
     private const BASE = 'http://localhost:8080/';
 
-    public function _before(ApiTester $I)
+    public function _before(ApiTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
     }
 
-    public function testMetadata(ApiTester $I)
+    public function testMetadata(ApiTester $I): void
     {
         $I->sendGet(self::BASE . '.well-known/oauth-authorization-server');
         $I->seeResponseCodeIs(200);
@@ -45,7 +45,7 @@ class OAuthTokenEndpointCest
         $I->seeResponseContainsJson(['revocation_endpoint_auth_methods_supported' => ['none', 'client_secret_basic', 'client_secret_post']]);
     }
 
-    public function testCodeExchangeAndRefreshWithRotation(ApiTester $I)
+    public function testCodeExchangeAndRefreshWithRotation(ApiTester $I): void
     {
         $verifier = bin2hex(random_bytes(32));
         $code = OAuthTestHelper::issueAuthorizationCode(1, $verifier);
@@ -76,7 +76,7 @@ class OAuthTokenEndpointCest
         $I->seeResponseCodeIs(400);
     }
 
-    public function testWrongVerifierIsRejected(ApiTester $I)
+    public function testWrongVerifierIsRejected(ApiTester $I): void
     {
         $code = OAuthTestHelper::issueAuthorizationCode(1, bin2hex(random_bytes(32)));
 
@@ -88,7 +88,7 @@ class OAuthTokenEndpointCest
         $I->seeResponseContainsJson(['error' => 'invalid_grant']);
     }
 
-    public function testRefreshTokenReuseRevokesTheGrant(ApiTester $I)
+    public function testRefreshTokenReuseRevokesTheGrant(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
 
@@ -104,7 +104,7 @@ class OAuthTokenEndpointCest
         $I->seeResponseCodeIs(400);
     }
 
-    public function testRevokeDeletesTheGrant(ApiTester $I)
+    public function testRevokeDeletesTheGrant(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
         $grantCount = Grant::find()->count();
@@ -122,7 +122,7 @@ class OAuthTokenEndpointCest
         $I->seeResponseCodeIs(400);
     }
 
-    public function testRevokeRequiresAValidClient(ApiTester $I)
+    public function testRevokeRequiresAValidClient(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
 
@@ -132,7 +132,7 @@ class OAuthTokenEndpointCest
         $I->seeResponseJsonMatchesJsonPath('$.error_description');
     }
 
-    public function testRevokeByAnotherClientLeavesTheGrant(ApiTester $I)
+    public function testRevokeByAnotherClientLeavesTheGrant(ApiTester $I): void
     {
         Module::instance()->settings->set('allowClients', true);
         // the api suite does not roll back, so the client gets a unique id and is removed afterwards
@@ -157,7 +157,7 @@ class OAuthTokenEndpointCest
         }
     }
 
-    public function testRevokeByAccessToken(ApiTester $I)
+    public function testRevokeByAccessToken(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
         $grantCount = Grant::find()->count();
@@ -167,7 +167,7 @@ class OAuthTokenEndpointCest
         Assert::assertSame($grantCount - 1, (int)Grant::find()->count());
     }
 
-    public function testTokenResponseIsNotCacheable(ApiTester $I)
+    public function testTokenResponseIsNotCacheable(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
 
@@ -176,7 +176,7 @@ class OAuthTokenEndpointCest
         $I->seeHttpHeader('Cache-Control', 'no-store');
     }
 
-    public function testCodeReuseRevokesTheGrant(ApiTester $I)
+    public function testCodeReuseRevokesTheGrant(ApiTester $I): void
     {
         $verifier = bin2hex(random_bytes(32));
         $code = OAuthTestHelper::issueAuthorizationCode(1, $verifier);
@@ -196,7 +196,7 @@ class OAuthTokenEndpointCest
         $I->seeResponseCodeIs(400);
     }
 
-    public function testRevokeWithoutTokenIsAnInvalidRequest(ApiTester $I)
+    public function testRevokeWithoutTokenIsAnInvalidRequest(ApiTester $I): void
     {
         $I->sendPost(self::BASE . 'oauth/revoke', ['client_id' => 'humhub-app']);
         $I->seeResponseCodeIs(400);

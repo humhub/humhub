@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m150928_103711_permissions extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('contentcontainer_permission', [
             'permission_id' => $this->string(150)->notNull(),

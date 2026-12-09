@@ -5,6 +5,14 @@ HumHub Changelog
 -------------------
 - Fix #8899: Icon-only buttons and dropdown toggles are as high as a labelled button; the notification bell is square
 - Enh #8899: Removed animate.css (`AnimateCssAsset`), whose version 3 class names had no effect
+- Enh #8905: Tests: `void` return type on public methods of tests
+- Enh #8906: Code: removed null property defaults, unused imports and unused variable assigns
+- Enh #8902: Code: `void` return type on public methods of final classes
+- Enh #8903: Code: native types on closures, arrow functions and private methods
+- Enh #8901: Tests: specific PHPUnit asserts and Codeception `DataProvider` attribute
+- Enh #8900: Code: removed `@param`, `@return` and `@var` tags that repeat the native type
+- Enh #8904: Code: `void` return type on public methods of migrations
+- Enh #8897: Tests: specific PHPUnit asserts instead of `assertTrue()` on an expression
 - Fix: Leaving the editor's full screen right after entering it keeps the focus on the button instead of moving it back into the editor
 - Enh #8896: The browser floor is declared once (`browserslist` of `package.json`): the Vue build's target, checked by Stylelint and ESLint
 - Fix: The Vue build compiles a module with the core's Vue compiler, not with one in the module's own `node_modules`
@@ -280,6 +288,7 @@ HumHub Changelog
 - Fix #8816: Notification lists no longer show content previews and Space badges for content the user can no longer view
 - Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
 - Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
+- Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
 
 1.19.6 (Unreleased)
 -------------------

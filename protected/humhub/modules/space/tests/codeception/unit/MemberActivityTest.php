@@ -15,7 +15,7 @@ use Yii;
 
 class MemberActivityTest extends HumHubDbTestCase
 {
-    public function testMemberAddedInSpaceContextLinksToMemberProfile()
+    public function testMemberAddedInSpaceContextLinksToMemberProfile(): void
     {
         $this->becomeUser('Admin');
 
@@ -31,7 +31,7 @@ class MemberActivityTest extends HumHubDbTestCase
         $this->assertSame($user->getUrl(false), $activity->getUrl(false));
     }
 
-    public function testMemberRemovedInSpaceContextLinksToMemberProfile()
+    public function testMemberRemovedInSpaceContextLinksToMemberProfile(): void
     {
         $this->becomeUser('Admin');
 
@@ -46,7 +46,7 @@ class MemberActivityTest extends HumHubDbTestCase
         $this->assertSame($user->getUrl(false), $activity->getUrl(false));
     }
 
-    public function testMemberAddedOutsideSpaceLinksToSpace()
+    public function testMemberAddedOutsideSpaceLinksToSpace(): void
     {
         $this->becomeUser('Admin');
 
@@ -57,12 +57,12 @@ class MemberActivityTest extends HumHubDbTestCase
 
         // Global/dashboard stream (no space context): the entry highlights the
         // space ("joined the Space {spaceName}"), so it keeps the space link.
-        $this->assertFalse(Yii::$app->controller instanceof ContentContainerController);
+        $this->assertNotInstanceOf(ContentContainerController::class, Yii::$app->controller);
         $this->assertSame(1, $activity->groupCount);
         $this->assertSame($space->getUrl(false), $activity->getUrl(false));
     }
 
-    public function testGroupedMemberAddedLinksToSpaceEvenInSpaceContext()
+    public function testGroupedMemberAddedLinksToSpaceEvenInSpaceContext(): void
     {
         $this->becomeUser('Admin');
 

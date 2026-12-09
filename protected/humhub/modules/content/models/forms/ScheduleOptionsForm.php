@@ -43,7 +43,7 @@ class ScheduleOptionsForm extends Model
         }
     }
 
-    private function initTime()
+    private function initTime(): void
     {
         if ($this->date === null) {
             $this->time = '';
@@ -122,7 +122,7 @@ class ScheduleOptionsForm extends Model
         return Yii::$app->request->post('state') == Content::STATE_SCHEDULED;
     }
 
-    private function normalizeDate()
+    private function normalizeDate(): void
     {
         if ($this->date === null) {
             return;

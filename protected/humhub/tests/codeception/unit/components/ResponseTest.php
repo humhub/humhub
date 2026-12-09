@@ -34,7 +34,7 @@ class ResponseTest extends Unit
         return $response;
     }
 
-    public function testHtmlDocumentGetsEveryHeader()
+    public function testHtmlDocumentGetsEveryHeader(): void
     {
         $headers = $this->prepared(Response::FORMAT_HTML)->headers;
 
@@ -47,7 +47,7 @@ class ResponseTest extends Unit
      * A Content-Security-Policy governs a document. Sending one with a JSON payload protects
      * nothing, so it is left out while the remaining headers still apply.
      */
-    public function testNonDocumentKeepsHeadersButDropsThePolicy()
+    public function testNonDocumentKeepsHeadersButDropsThePolicy(): void
     {
         $headers = $this->prepared(Response::FORMAT_JSON, self::HEADERS, ['a' => 1])->headers;
 
@@ -56,7 +56,7 @@ class ResponseTest extends Unit
         $this->assertNull($headers->get('Content-Security-Policy'));
     }
 
-    public function testReportOnlyPolicyIsTreatedLikeThePolicy()
+    public function testReportOnlyPolicyIsTreatedLikeThePolicy(): void
     {
         $headers = ['Content-Security-Policy-Report-Only' => "default-src 'self'"];
 
@@ -66,7 +66,7 @@ class ResponseTest extends Unit
             ->get('Content-Security-Policy-Report-Only'));
     }
 
-    public function testEmptyHeaderValuesAreNotSent()
+    public function testEmptyHeaderValuesAreNotSent(): void
     {
         $headers = $this->prepared(Response::FORMAT_HTML, ['X-Frame-Options' => ''])->headers;
 
@@ -77,7 +77,7 @@ class ResponseTest extends Unit
      * Without the placeholder no nonce is created at all - a header carrying it is the only
      * switch there is.
      */
-    public function testNoNonceWithoutThePlaceholder()
+    public function testNoNonceWithoutThePlaceholder(): void
     {
         $response = $this->prepared(Response::FORMAT_HTML);
 
@@ -85,7 +85,7 @@ class ResponseTest extends Unit
         $this->assertFalse($response->isCspReportingEnabled());
     }
 
-    public function testReportingIsDetectedFromThePlaceholder()
+    public function testReportingIsDetectedFromThePlaceholder(): void
     {
         $response = new Response([
             'defaultHeaders' => ['Content-Security-Policy' => 'default-src *; report-uri ' . Response::REPORT_URI_PLACEHOLDER],
@@ -98,7 +98,7 @@ class ResponseTest extends Unit
      * Reports of a Report-Only policy go to their own URL, so they are logged as warnings
      * even when the browser omits the disposition.
      */
-    public function testReportOnlyPolicyReportsWithDisposition()
+    public function testReportOnlyPolicyReportsWithDisposition(): void
     {
         $headers = $this->prepared(Response::FORMAT_HTML, [
             'Content-Security-Policy' => 'default-src *; report-uri ' . Response::REPORT_URI_PLACEHOLDER,

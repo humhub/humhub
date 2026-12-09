@@ -42,7 +42,7 @@ class UserDeleteForm extends Model
     /**
      * @var Space[]
      */
-    protected $_spaces = null;
+    protected $_spaces;
 
     /**
      * @inheritdoc

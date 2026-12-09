@@ -10,7 +10,6 @@ namespace humhub\modules\ldap;
 
 use humhub\modules\ldap\connection\LdapConnectionRegistry;
 use humhub\modules\ldap\models\LdapSettings;
-use Yii;
 
 class Module extends \humhub\components\Module
 {

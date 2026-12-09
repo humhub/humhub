@@ -159,7 +159,7 @@ trait DeliveryTestTrait
      */
     protected function deliverJobPushes(): array
     {
-        return array_values(array_filter($this->pushes, fn(PushEvent $event) => $event->job instanceof DeliverJob));
+        return array_values(array_filter($this->pushes, fn(PushEvent $event): bool => $event->job instanceof DeliverJob));
     }
 
     /**

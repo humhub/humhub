@@ -8,7 +8,7 @@ use user\FunctionalTester;
 
 class LinkInviteCest
 {
-    public function testDisabledLinkInvite(FunctionalTester $I)
+    public function testDisabledLinkInvite(FunctionalTester $I): void
     {
         $I->wantTo('ensure that invitation links are correctly disabled');
 
@@ -30,7 +30,7 @@ class LinkInviteCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testInvalidToken(FunctionalTester $I)
+    public function testInvalidToken(FunctionalTester $I): void
     {
         $I->wantTo('ensure that invite by link is without valid token');
 
@@ -40,7 +40,7 @@ class LinkInviteCest
         $I->seeResponseCodeIs(400);
     }
 
-    public function testValidTokenDifferentTarget(FunctionalTester $I)
+    public function testValidTokenDifferentTarget(FunctionalTester $I): void
     {
         $I->wantTo('ensure that invitation links are different between targets');
 
@@ -79,7 +79,7 @@ class LinkInviteCest
         $I->seeResponseCodeIs(200); // The second people token is valid now
     }
 
-    public function testValidTokenDifferentSpaceId(FunctionalTester $I)
+    public function testValidTokenDifferentSpaceId(FunctionalTester $I): void
     {
         $I->wantTo('ensure that invite by link is with valid token and different space ID');
 
@@ -102,7 +102,7 @@ class LinkInviteCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testSpaceInvite(FunctionalTester $I)
+    public function testSpaceInvite(FunctionalTester $I): void
     {
         $I->wantTo('ensure that invited users become member of the space');
 

@@ -14,7 +14,7 @@ class m240423_170311_profile_checkbox_list_field extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $fields = ProfileField::find()
             ->where(['IN', 'field_type_class', [CheckboxList::class, Select::class]]);

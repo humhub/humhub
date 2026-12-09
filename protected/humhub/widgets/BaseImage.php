@@ -14,7 +14,7 @@ class BaseImage extends Widget
     /**
      * @var int the height of the image
      */
-    public $height = null;
+    public $height;
 
     /**
      * @var array html options for the generated tag
@@ -41,7 +41,7 @@ class BaseImage extends Widget
      * @var string the tooltip text (default is users or spaces display name)
      * @since 1.3
      */
-    public $tooltipText = null;
+    public $tooltipText;
 
     /**
      * @var array optional html options for the image tag
@@ -66,7 +66,6 @@ class BaseImage extends Widget
      *
      * @param int|string $width in px
      * @param int|string $height in px
-     * @return string
      * @since 1.20
      */
     public static function getSizeStyle($width, $height): string

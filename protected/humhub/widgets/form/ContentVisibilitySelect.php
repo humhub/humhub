@@ -49,7 +49,7 @@ class ContentVisibilitySelect extends InputWidget
     /**
      * @var bool|null Readonly mode (automatically determined if null)
      */
-    public $readonly = null;
+    public $readonly;
 
     /**
      * @var string Property name who is real content owner (For cases when original model is a form model)
@@ -103,7 +103,7 @@ class ContentVisibilitySelect extends InputWidget
     }
 
 
-    private function setDefaultValue()
+    private function setDefaultValue(): void
     {
         $model = $this->model;
         $attribute = $this->attribute;
@@ -120,7 +120,7 @@ class ContentVisibilitySelect extends InputWidget
     /**
      * @return bool
      */
-    private function shouldHide()
+    private function shouldHide(): bool
     {
         $contentContainer = $this->getContentContainer();
 

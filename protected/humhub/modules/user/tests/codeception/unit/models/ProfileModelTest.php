@@ -3,40 +3,39 @@
 namespace tests\codeception\unit\models;
 
 use humhub\modules\user\models\Profile;
-use humhub\modules\user\models\ProfileField;
 use humhub\modules\user\models\ProfileFieldCategory;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 
 class ProfileModelTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('profile', Profile::tableName());
     }
 
-    public function testReturnScenarios()
+    public function testReturnScenarios(): void
     {
         $model = new Profile();
         $scenarios = $model->scenarios();
-        $this->assertTrue(array_key_exists(Profile::SCENARIO_EDIT_ADMIN, $scenarios));
-        $this->assertTrue(array_key_exists(Profile::SCENARIO_REGISTRATION, $scenarios));
-        $this->assertTrue(array_key_exists(Profile::SCENARIO_EDIT_PROFILE, $scenarios));
+        $this->assertArrayHasKey(Profile::SCENARIO_EDIT_ADMIN, $scenarios);
+        $this->assertArrayHasKey(Profile::SCENARIO_REGISTRATION, $scenarios);
+        $this->assertArrayHasKey(Profile::SCENARIO_EDIT_PROFILE, $scenarios);
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new Profile();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnArrayOfFormDefinition()
+    public function testReturnArrayOfFormDefinition(): void
     {
         $model = new Profile();
-        $this->assertTrue(is_array($model->getFormDefinition()));
+        $this->assertIsArray($model->getFormDefinition());
     }
 
-    public function testReturnArrayOfProfileFieldCategories()
+    public function testReturnArrayOfProfileFieldCategories(): void
     {
         $categories = ProfileFieldCategory::find()->all();
 
@@ -44,8 +43,8 @@ class ProfileModelTest extends HumHubDbTestCase
         $profile->mobile = '11111111';
         $profile->url = 'http://test-url.com';
         $profile->save();
-        $this->assertTrue(is_array($profile->getProfileFieldCategories()));
+        $this->assertIsArray($profile->getProfileFieldCategories());
 
-        $this->assertEquals(count($categories), count($profile->getProfileFieldCategories()));
+        $this->assertCount(count($categories), $profile->getProfileFieldCategories());
     }
 }

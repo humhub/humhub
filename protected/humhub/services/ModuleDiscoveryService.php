@@ -10,7 +10,6 @@ namespace humhub\services;
 
 use Yii;
 use yii\base\InvalidArgumentException;
-use yii\helpers\ArrayHelper;
 use yii\helpers\FileHelper;
 use yii\helpers\Json;
 

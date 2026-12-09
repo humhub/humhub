@@ -20,7 +20,7 @@ use yii\helpers\Url;
  */
 class SubtitlesCest
 {
-    public function testUnknownFileIsNotFound(FunctionalTester $I)
+    public function testUnknownFileIsNotFound(FunctionalTester $I): void
     {
         $I->amAdmin();
 
@@ -29,7 +29,7 @@ class SubtitlesCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testNonMediaFileIsNotFound(FunctionalTester $I)
+    public function testNonMediaFileIsNotFound(FunctionalTester $I): void
     {
         $I->amAdmin();
         $file = $this->createFile('text/plain');
@@ -39,7 +39,7 @@ class SubtitlesCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testUserWhoCannotEditIsForbidden(FunctionalTester $I)
+    public function testUserWhoCannotEditIsForbidden(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4');
         $I->amUser3();
@@ -49,7 +49,7 @@ class SubtitlesCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testModalRendersTheManagerIsland(FunctionalTester $I)
+    public function testModalRendersTheManagerIsland(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4', 'Holiday <b>clip</b>.mp4');
         $I->amAdmin();
@@ -69,7 +69,7 @@ class SubtitlesCest
         Assert::assertStringNotContainsString('<b>clip</b>', $source);
     }
 
-    public function testDirectRequestRedirectsAndOpensTheModal(FunctionalTester $I)
+    public function testDirectRequestRedirectsAndOpensTheModal(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4');
         $I->amAdmin();
@@ -84,7 +84,7 @@ class SubtitlesCest
 
     private const VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:03.500\nHello\n";
 
-    public function testSavesUpdatesAndDeletesSubtitles(FunctionalTester $I)
+    public function testSavesUpdatesAndDeletesSubtitles(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4');
         $I->amAdmin();
@@ -116,7 +116,7 @@ class SubtitlesCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testRefusesInvalidInput(FunctionalTester $I)
+    public function testRefusesInvalidInput(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4');
         $I->amAdmin();
@@ -150,7 +150,7 @@ class SubtitlesCest
         Assert::assertTrue(File::findOne(['id' => $file->id])->store->has('preview-image'));
     }
 
-    public function testNonMediaFileIsNotFoundForWrites(FunctionalTester $I)
+    public function testNonMediaFileIsNotFoundForWrites(FunctionalTester $I): void
     {
         $file = $this->createFile('text/plain');
         $I->amAdmin();
@@ -160,7 +160,7 @@ class SubtitlesCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testUserWhoCannotEditMayNotWrite(FunctionalTester $I)
+    public function testUserWhoCannotEditMayNotWrite(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4');
         (new \humhub\modules\file\libs\FileVariants($file))->put('subtitles-de.vtt', self::VTT);
@@ -174,7 +174,7 @@ class SubtitlesCest
         Assert::assertTrue(File::findOne(['id' => $file->id])->store->has('subtitles-de.vtt'));
     }
 
-    public function testWritesArePostOnly(FunctionalTester $I)
+    public function testWritesArePostOnly(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4');
         $I->amAdmin();
@@ -186,7 +186,7 @@ class SubtitlesCest
         $I->seeResponseCodeIs(405);
     }
 
-    public function testGuestsCannotWrite(FunctionalTester $I)
+    public function testGuestsCannotWrite(FunctionalTester $I): void
     {
         $file = $this->createFile('video/mp4');
 

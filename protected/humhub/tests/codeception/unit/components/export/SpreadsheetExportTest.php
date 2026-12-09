@@ -56,7 +56,7 @@ class SpreadsheetExportTest extends Unit
      * @throws \PhpOffice\PhpSpreadsheet\Writer\Exception
      * @throws \yii\base\InvalidConfigException
      */
-    public function testExport()
+    public function testExport(): void
     {
         $exporter = new SpreadsheetExport([
             'dataProvider' => new ArrayDataProvider([
@@ -74,7 +74,7 @@ class SpreadsheetExportTest extends Unit
         ]);
 
         $result = $exporter->export();
-        $this->assertTrue($result instanceof ExportResult);
+        $this->assertInstanceOf(ExportResult::class, $result);
 
         $result->saveAs(self::TEST_FILE);
         $this->assertFileExists(self::TEST_FILE, 'Result file does not exist.');

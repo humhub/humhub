@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m160523_105732_profile_searchable extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('profile_field', 'searchable', $this->boolean()->defaultValue(true));
     }

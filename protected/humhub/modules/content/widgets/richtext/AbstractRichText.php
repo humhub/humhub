@@ -155,7 +155,7 @@ abstract class AbstractRichText extends JsWidget
      * @see ProsemirrorRichText
      * @since 1.20
      */
-    public $contextId = null;
+    public $contextId;
 
     /**
      * @var string [[AbstractRichTextEditor]] subclass, used for rendering the editor widget.
@@ -252,8 +252,6 @@ abstract class AbstractRichText extends JsWidget
     }
 
     /**
-     * @param $extensionKey
-     * @param $extensionClass
      * @return mixed
      * @since 1.8
      */
@@ -295,7 +293,6 @@ abstract class AbstractRichText extends JsWidget
     }
 
     /**
-     * @return string
      * @since 1.8
      */
     public static function getConverterClass(): string
@@ -303,9 +300,6 @@ abstract class AbstractRichText extends JsWidget
         return static::$converterClass;
     }
 
-    /**
-     * @return string
-     */
     public static function getEditorClass(): string
     {
         return static::$editorClass;
@@ -372,10 +366,8 @@ abstract class AbstractRichText extends JsWidget
      * In case of 'html' you can switch from only supporting basic HTML (e.g. used for mails) to extended HTML support by
      * setting the 'minimal' option to true. The result may differ between different RichText implementations.
      *
-     * @param string|null $content
      * @param string $format
      * @param array $options
-     * @return string
      * @throws InvalidConfigException
      * @since 1.8
      * @see AbstractRichTextConverter

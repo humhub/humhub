@@ -331,12 +331,11 @@ abstract class Stream extends Action
     /**
      * Adds entries to the response.
      *
-     * @param StreamResponse $response
      * @throws Exception
      * @throws Throwable
      * @since 1.7
      */
-    private function addResponseEntries($entries, StreamResponse $response)
+    private function addResponseEntries($entries, StreamResponse $response): void
     {
         foreach ($entries as $content) {
             $streamEntry = $this->getStreamEntryResult($content, $this->streamEntryOptions);
@@ -349,12 +348,11 @@ abstract class Stream extends Action
     /**
      * Adds an error message to the stream response in certain cases.
      *
-     * @param StreamResponse $response
      * @throws Exception
      * @throws Throwable
      * @since 1.7
      */
-    private function handleEmptyResponse(StreamResponse $response)
+    private function handleEmptyResponse(StreamResponse $response): void
     {
         if ($this->streamQuery->isSingleContentQuery()) {
             $content = Content::findOne(['id' => $this->streamQuery->contentId]);
@@ -368,8 +366,6 @@ abstract class Stream extends Action
     }
 
     /**
-     * @param Content $content
-     * @param StreamEntryOptions|null $options
      * @return array|null
      * @throws Throwable
      */

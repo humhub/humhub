@@ -33,11 +33,11 @@ class ContentContainerModuleManagerStateTest extends HumHubDbTestCase
                 return [Space::class];
             }
 
-            public function enableContentContainer(ContentContainerActiveRecord $container)
+            public function enableContentContainer(ContentContainerActiveRecord $container): void
             {
             }
 
-            public function disableContentContainer(ContentContainerActiveRecord $container)
+            public function disableContentContainer(ContentContainerActiveRecord $container): void
             {
             }
         };
@@ -55,7 +55,7 @@ class ContentContainerModuleManagerStateTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testIsEnabledRightAfterEnable()
+    public function testIsEnabledRightAfterEnable(): void
     {
         $this->assertFalse($this->moduleManager->isEnabled(self::MODULE_ID));
 
@@ -65,7 +65,7 @@ class ContentContainerModuleManagerStateTest extends HumHubDbTestCase
         $this->assertContains(self::MODULE_ID, $this->moduleManager->getEnabled());
     }
 
-    public function testIsDisabledRightAfterDisable()
+    public function testIsDisabledRightAfterDisable(): void
     {
         $this->assertTrue($this->moduleManager->enable(self::MODULE_ID));
 

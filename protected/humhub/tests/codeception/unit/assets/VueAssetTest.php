@@ -16,14 +16,14 @@ use Yii;
 
 class VueAssetTest extends HumHubDbTestCase
 {
-    public function testTheEsModuleBuildsExist()
+    public function testTheEsModuleBuildsExist(): void
     {
         $path = Yii::getAlias('@npm/vue/dist');
         $this->assertFileExists($path . '/vue.runtime.esm-browser.js');
         $this->assertFileExists($path . '/vue.runtime.esm-browser.prod.js');
     }
 
-    public function testTheProductionBuildOutsideDebugMode()
+    public function testTheProductionBuildOutsideDebugMode(): void
     {
         // The test environment uses the production assets
         $this->assertSame('vue.runtime.esm-browser.prod.js', VueAsset::moduleFile());
@@ -32,7 +32,7 @@ class VueAssetTest extends HumHubDbTestCase
     /**
      * The import map points `vue` to it: the bundle registers no script, and the compressed bundles do not contain it.
      */
-    public function testRegistersNoScriptAndIsNoPartOfTheCompressedBundles()
+    public function testRegistersNoScriptAndIsNoPartOfTheCompressedBundles(): void
     {
         $this->assertSame([], (new VueAsset())->js);
         $this->assertNotContains(VueAsset::class, AppAsset::STATIC_DEPENDS);

@@ -29,7 +29,7 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
         Yii::$app->assetManager->clear();
     }
 
-    public function testFindsTheBundlesOfTheCoreAndTheModules()
+    public function testFindsTheBundlesOfTheCoreAndTheModules(): void
     {
         $classes = (new CacheWarmupService())->getAssetBundleClasses();
 
@@ -37,7 +37,7 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
         $this->assertContains(CommentAsset::class, $classes);
     }
 
-    public function testReportsAFailingDependencyUnderItsOwnClass()
+    public function testReportsAFailingDependencyUnderItsOwnClass(): void
     {
         $bundles = Yii::$app->assetManager->bundles;
         Yii::$app->assetManager->bundles[JuiAsset::class] = ['sourcePath' => '@humhub/does-not-exist'];
@@ -52,7 +52,7 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey(JuiBootstrapBridgeAsset::class, $errors);
     }
 
-    public function testPublishesAllBundles()
+    public function testPublishesAllBundles(): void
     {
         $this->assertSame([], (new CacheWarmupService())->warmAssetBundles());
 
@@ -60,7 +60,7 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
         $this->assertTrue(Yii::$app->fs->getAssetsMount()->directoryExists($this->getPublishedDir('@humhub/resources')));
     }
 
-    public function testPublishesTheModuleResources()
+    public function testPublishesTheModuleResources(): void
     {
         $this->assertSame([], (new CacheWarmupService())->warmModuleResources());
 
@@ -68,7 +68,7 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
         $this->assertTrue(Yii::$app->fs->getAssetsMount()->directoryExists($this->getPublishedDir($module->getAssetPath())));
     }
 
-    public function testBuildsTheThemeCssOnlyWhenMissing()
+    public function testBuildsTheThemeCssOnlyWhenMissing(): void
     {
         $service = new CacheWarmupService();
         $cssFile = Yii::$app->view->theme->getPublishedResourcesPath() . '/css/theme.css';
@@ -79,7 +79,7 @@ class CacheWarmupServiceTest extends HumHubDbTestCase
         $this->assertFalse($service->warmTheme());
     }
 
-    public function testCachesTheSchemaOfAllTables()
+    public function testCachesTheSchemaOfAllTables(): void
     {
         $this->assertSame(
             count(Yii::$app->db->getSchema()->getTableNames()),

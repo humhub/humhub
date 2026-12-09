@@ -386,7 +386,7 @@ class UserList extends FilterableList
             ->indexBy('internal_name')
             ->all();
 
-        return array_filter($fields, static function (ProfileField $field) {
+        return array_filter($fields, static function (ProfileField $field): bool {
             $fieldType = $field->getFieldType();
             $inputType = $fieldType ? ($fieldType->getFieldFormDefinition()[$field->internal_name]['type'] ?? null) : null;
 
@@ -418,7 +418,7 @@ class UserList extends FilterableList
         $fieldType = $field->getFieldType();
         $name = $field->internal_name;
         $search = $search !== null && trim($search) !== '' ? trim($search) : null;
-        $matches = static fn(string $label) => $search === null || mb_stripos($label, $search) !== false;
+        $matches = static fn(string $label): bool => $search === null || mb_stripos($label, $search) !== false;
 
         if ($fieldType instanceof CountrySelect) {
             // Stored are the country codes: searched by name, over every country users picked.
@@ -491,7 +491,7 @@ class UserList extends FilterableList
             ->limit(self::MAX_FILTER_VALUES)
             ->all();
 
-        return array_map(static fn(array $row) => [
+        return array_map(static fn(array $row): array => [
             'id' => (string)$row['name'],
             'name' => (string)$row['name'],
             'count' => (int)$row['count'],
@@ -570,7 +570,7 @@ class UserList extends FilterableList
             ->createCommand()
             ->queryAll();
 
-        return array_map(static fn(array $row) => ['value' => (string)$row['value'], 'count' => (int)$row['count']], $rows);
+        return array_map(static fn(array $row): array => ['value' => (string)$row['value'], 'count' => (int)$row['count']], $rows);
     }
 
     /**
@@ -606,7 +606,7 @@ class UserList extends FilterableList
         $me = (int)$context->user->id;
 
         // `$follower` follows `$followed`, both SQL expressions (`user.id` or the user's id).
-        $follow = static fn(string $follower, string $followed) => [
+        $follow = static fn(string $follower, string $followed): array => [
             'exists',
             Follow::find()
                 ->where(['user_follow.object_model' => User::class])
@@ -615,7 +615,7 @@ class UserList extends FilterableList
         ];
 
         // `$from` asked `$to` - a friendship is a row in each direction, a request one row.
-        $request = static fn(string $from, string $to) => [
+        $request = static fn(string $from, string $to): array => [
             'exists',
             Friendship::find()
                 ->where('user_friendship.user_id = ' . $from)

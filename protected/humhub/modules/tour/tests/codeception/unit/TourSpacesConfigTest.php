@@ -8,7 +8,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class TourSpacesConfigTest extends HumHubDbTestCase
 {
-    public function testSpaceAdminGetsGuideInManagedSpace()
+    public function testSpaceAdminGetsGuideInManagedSpace(): void
     {
         $this->becomeUser('User1');
 
@@ -21,7 +21,7 @@ class TourSpacesConfigTest extends HumHubDbTestCase
         );
     }
 
-    public function testSpaceMemberGetsGuide()
+    public function testSpaceMemberGetsGuide(): void
     {
         // User2 is a member of spaces but manages none of them
         $this->becomeUser('User2');
@@ -29,7 +29,7 @@ class TourSpacesConfigTest extends HumHubDbTestCase
         $this->assertSpacesTourInVisibleSpace($this->getSpacesTourConfig());
     }
 
-    public function testUserWithoutMembershipGetsGuide()
+    public function testUserWithoutMembershipGetsGuide(): void
     {
         // User3 is not a member of any space
         $this->becomeUser('User3');
@@ -37,7 +37,7 @@ class TourSpacesConfigTest extends HumHubDbTestCase
         $this->assertSpacesTourInVisibleSpace($this->getSpacesTourConfig());
     }
 
-    public function testGuideIsHiddenWithoutVisibleSpace()
+    public function testGuideIsHiddenWithoutVisibleSpace(): void
     {
         Space::updateAll(['visibility' => Space::VISIBILITY_NONE]);
         $this->becomeUser('User3');

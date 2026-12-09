@@ -10,45 +10,45 @@ use yii\db\ActiveQuery;
 
 class GroupUserTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('group_user', GroupUser::tableName());
     }
 
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new GroupUser();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
-    public function testReturnScenarios()
+    public function testReturnScenarios(): void
     {
         $model = new GroupUser();
         $scenarios = $model->scenarios();
-        $this->assertTrue(is_array($scenarios));
-        $this->assertTrue(array_key_exists(GroupUser::SCENARIO_REGISTRATION, $scenarios));
+        $this->assertIsArray($scenarios);
+        $this->assertArrayHasKey(GroupUser::SCENARIO_REGISTRATION, $scenarios);
         $this->assertEquals(['group_id'], $scenarios[GroupUser::SCENARIO_REGISTRATION]);
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new GroupUser();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnGroupRelationship()
+    public function testReturnGroupRelationship(): void
     {
         $model = new GroupUser();
-        $this->assertTrue($model->getGroup() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getGroup());
     }
 
-    public function testReturnUserRelationship()
+    public function testReturnUserRelationship(): void
     {
         $model = new GroupUser();
-        $this->assertTrue($model->getUser() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getUser());
     }
 
-    public function testValidateGroupId()
+    public function testValidateGroupId(): void
     {
         $model = new GroupUser();
         $model->scenario = GroupUser::SCENARIO_REGISTRATION;
@@ -66,7 +66,7 @@ class GroupUserTest extends HumHubDbTestCase
         $this->assertTrue($model->validate());
     }
 
-    public function testCreateNewUserGroup()
+    public function testCreateNewUserGroup(): void
     {
         $model = new GroupUser();
         $model->load([

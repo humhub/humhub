@@ -55,7 +55,7 @@ class ActiveQueryNotificationTest extends HumHubDbTestCase
         return array_map(fn(int $n): int => $this->ids[$n], $numbers);
     }
 
-    public function testGroupedListOfUser2()
+    public function testGroupedListOfUser2(): void
     {
         $query = Notification::find()->forUser(User::findOne(['id' => 2]))->listed()->grouped();
         $records = $query->limit(6)->all();
@@ -68,7 +68,7 @@ class ActiveQueryNotificationTest extends HumHubDbTestCase
         $this->assertSame($this->ids[12], (int)$page2[0]->id);
     }
 
-    public function testGroupedRowCarriesTheGroupSizeAndNewestId()
+    public function testGroupedRowCarriesTheGroupSizeAndNewestId(): void
     {
         Notification::updateAll(['grouping_key' => $this->ids[18]], ['id' => $this->ids(16, 17, 18)]);
         $records = Notification::find()->forUser(2)->listed()->grouped()->limit(1)->all();
@@ -77,7 +77,7 @@ class ActiveQueryNotificationTest extends HumHubDbTestCase
         $this->assertSame(16, Notification::find()->forUser(2)->listed()->grouped()->count());
     }
 
-    public function testUnseenCountsGroupsOnce()
+    public function testUnseenCountsGroupsOnce(): void
     {
         Notification::updateAll(['grouping_key' => $this->ids[18]], ['id' => $this->ids(16, 17, 18)]);
         Notification::updateAll(['seen_at' => '2014-08-08 06:00:00'], ['id' => $this->ids(1, 2)]);
@@ -91,7 +91,7 @@ class ActiveQueryNotificationTest extends HumHubDbTestCase
         $this->assertSame(3, Notification::find()->forUser(2)->listed()->seen()->grouped()->count());
     }
 
-    public function testSeenFilterIndependentOfCallOrder()
+    public function testSeenFilterIndependentOfCallOrder(): void
     {
         Notification::updateAll(['grouping_key' => $this->ids[18]], ['id' => $this->ids(16, 17, 18)]);
         Notification::updateAll(['seen_at' => '2014-08-08 06:00:00'], ['id' => $this->ids(1, 2, 16, 17)]);
@@ -110,7 +110,7 @@ class ActiveQueryNotificationTest extends HumHubDbTestCase
         $this->assertCount(14, $query->all());
     }
 
-    public function testGroupedRowCarriesGroupUnseen()
+    public function testGroupedRowCarriesGroupUnseen(): void
     {
         Notification::updateAll(['grouping_key' => $this->ids[18]], ['id' => $this->ids(16, 17, 18)]);
         Notification::updateAll(['seen_at' => '2014-08-08 06:00:00'], ['id' => $this->ids(15, 16, 17)]);
@@ -128,13 +128,13 @@ class ActiveQueryNotificationTest extends HumHubDbTestCase
         $this->assertSame(1, $head->group_unseen);
     }
 
-    public function testListedFiltersUnlistedRows()
+    public function testListedFiltersUnlistedRows(): void
     {
         Notification::updateAll(['listed' => 0], ['id' => $this->ids(1, 2, 3)]);
         $this->assertSame(15, Notification::find()->forUser(2)->listed()->grouped()->count());
     }
 
-    public function testTimeBucket()
+    public function testTimeBucket(): void
     {
         // the 900 s bucket containing 05:40:05 is 05:30:00 ≤ created_at < 05:45:00: rows 1–9
         $this->assertSame(9, Notification::find()->forUser(2)->timeBucket(900, '2014-08-08 05:40:05')->count());

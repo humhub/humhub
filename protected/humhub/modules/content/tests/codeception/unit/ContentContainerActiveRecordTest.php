@@ -18,7 +18,7 @@ use Yii;
 
 class ContentContainerActiveRecordTest extends HumHubDbTestCase
 {
-    public function testUserIsNotASpace()
+    public function testUserIsNotASpace(): void
     {
         $user = User::findOne(['id' => 1]);
         $space = Space::findOne(['id' => 2]);
@@ -26,7 +26,7 @@ class ContentContainerActiveRecordTest extends HumHubDbTestCase
         $this->assertFalse($user->is($space));
     }
 
-    public function testSpaceIsSameSpace()
+    public function testSpaceIsSameSpace(): void
     {
         $space = Space::findOne(['id' => 1]);
         $space1 = Space::findOne(['id' => 1]);
@@ -34,7 +34,7 @@ class ContentContainerActiveRecordTest extends HumHubDbTestCase
         $this->assertTrue($space->is($space1));
     }
 
-    public function testUserIsNotAnotherUser()
+    public function testUserIsNotAnotherUser(): void
     {
         $user = User::findOne(['id' => 1]);
         $user2 = User::findOne(['id' => 2]);
@@ -42,7 +42,7 @@ class ContentContainerActiveRecordTest extends HumHubDbTestCase
         $this->assertFalse($user->is($user2));
     }
 
-    public function testUserIsSameUser()
+    public function testUserIsSameUser(): void
     {
         $user = User::findOne(['id' => 1]);
         $user1 = User::findOne(['id' => 1]);
@@ -50,21 +50,21 @@ class ContentContainerActiveRecordTest extends HumHubDbTestCase
         $this->assertTrue($user->is($user1));
     }
 
-    public function testGuestISNotUser()
+    public function testGuestISNotUser(): void
     {
         $user = User::findOne(['id' => 1]);
 
         $this->assertFalse($user->is(Yii::$app->user->getIdentity()));
     }
 
-    public function testNullISNotUser()
+    public function testNullISNotUser(): void
     {
         $space = Space::findOne(['id' => 1]);
 
         $this->assertFalse($space->is(null));
     }
 
-    public function testPermissionManagerFollowsTheIdentity()
+    public function testPermissionManagerFollowsTheIdentity(): void
     {
         // User2 is a member of Space 1, User3 is not
         $space = Space::findOne(['id' => 1]);
@@ -82,7 +82,7 @@ class ContentContainerActiveRecordTest extends HumHubDbTestCase
         $this->assertFalse($space->can(InviteUsers::class));
     }
 
-    public function testProfilePermissionManagerFollowsTheIdentity()
+    public function testProfilePermissionManagerFollowsTheIdentity(): void
     {
         // Managing the content of a profile is the profile owner's
         $profile = User::findOne(['username' => 'User1']);

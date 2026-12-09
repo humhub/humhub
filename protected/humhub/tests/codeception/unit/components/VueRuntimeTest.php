@@ -22,7 +22,7 @@ class VueRuntimeTest extends HumHubDbTestCase
         Yii::$app->runtimeCache->flush();
     }
 
-    public function testImportMapPointsVueAndTheRuntime()
+    public function testImportMapPointsVueAndTheRuntime(): void
     {
         $html = VueRuntime::renderImportMap();
 
@@ -36,7 +36,7 @@ class VueRuntimeTest extends HumHubDbTestCase
     /**
      * In a browser without import maps the runtime cannot start: a classic inline script shows a notice.
      */
-    public function testBrowserCheckIsAClassicScriptCalledWithTheMessage()
+    public function testBrowserCheckIsAClassicScriptCalledWithTheMessage(): void
     {
         $html = VueRuntime::renderBrowserCheck();
 
@@ -51,7 +51,7 @@ class VueRuntimeTest extends HumHubDbTestCase
      * The runtime loads the bundle of a module when one of its components is used: by the manifests of the enabled
      * modules, core modules included.
      */
-    public function testJsConfigListsTheComponentsOfTheModulesAndTheirBundles()
+    public function testJsConfigListsTheComponentsOfTheModulesAndTheirBundles(): void
     {
         $config = VueRuntime::getJsConfig();
 
@@ -67,7 +67,7 @@ class VueRuntimeTest extends HumHubDbTestCase
      * load, nor on the order in which modules were enabled: the id that sorts first, a theme's override before a
      * module's.
      */
-    public function testJsConfigOrdersDuplicatesAndOverridesByModuleId()
+    public function testJsConfigOrdersDuplicatesAndOverridesByModuleId(): void
     {
         $this->fakeManifest('user', ['UserImage'], ['DataTable']);
         $this->fakeManifest('like', ['LikeButton', 'UserImage'], ['DataTable']);
@@ -84,7 +84,7 @@ class VueRuntimeTest extends HumHubDbTestCase
      * The filter types, picker sources and images of the modules: the runtime loads a module's bundle when the data of
      * a page names one.
      */
-    public function testJsConfigListsTheRegistrationsOfTheModules()
+    public function testJsConfigListsTheRegistrationsOfTheModules(): void
     {
         $config = VueRuntime::getJsConfig();
 
@@ -97,7 +97,7 @@ class VueRuntimeTest extends HumHubDbTestCase
     /**
      * An ES module is one module per URL: the runtime's loader imports the file the script tag loads.
      */
-    public function testTheBundleUrlIsTheOneTheAssetBundleRegisters()
+    public function testTheBundleUrlIsTheOneTheAssetBundleRegisters(): void
     {
         $view = new View();
         $bundle = Yii::$app->assetManager->getBundle(\humhub\modules\like\assets\LikeVueAsset::class);
@@ -106,7 +106,7 @@ class VueRuntimeTest extends HumHubDbTestCase
         $this->assertStringContainsString('src="' . VueRuntime::getJsConfig()['modules']['like'] . '"', implode("\n", array_merge(...array_values($view->jsFiles))));
     }
 
-    public function testPreloadsTheBundleOfTheModuleOfAComponent()
+    public function testPreloadsTheBundleOfTheModuleOfAComponent(): void
     {
         $view = new View();
         VueRuntime::preload($view, 'LikeButton');
@@ -117,7 +117,7 @@ class VueRuntimeTest extends HumHubDbTestCase
     /**
      * The core components are in the runtime, which every page loads anyway.
      */
-    public function testPreloadsNothingForACoreComponent()
+    public function testPreloadsNothingForACoreComponent(): void
     {
         $view = new View();
         VueRuntime::preload($view, 'DataTable');
@@ -125,7 +125,7 @@ class VueRuntimeTest extends HumHubDbTestCase
         $this->assertSame([], $view->linkTags);
     }
 
-    public function testPreloadsNothingForAnUnknownComponent()
+    public function testPreloadsNothingForAnUnknownComponent(): void
     {
         $view = new View();
         VueRuntime::preload($view, 'NoSuchComponent');

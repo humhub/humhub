@@ -22,7 +22,7 @@ class SubtitlesDownloadCest
 {
     private const VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:03.500\nHello\n";
 
-    public function testSubtitlesAreServedAsInlineWebVtt(FunctionalTester $I)
+    public function testSubtitlesAreServedAsInlineWebVtt(FunctionalTester $I): void
     {
         $I->wantTo('get the subtitles as text/vtt without a redirect');
         $I->amAdmin();
@@ -36,7 +36,7 @@ class SubtitlesDownloadCest
         Assert::assertSame(self::VTT, $I->grabPageSource());
     }
 
-    public function testOtherVariantsKeepTheirContentType(FunctionalTester $I)
+    public function testOtherVariantsKeepTheirContentType(FunctionalTester $I): void
     {
         $I->wantTo('get another variant as before');
         $I->amAdmin();
@@ -49,7 +49,7 @@ class SubtitlesDownloadCest
         Assert::assertStringStartsWith('attachment;', Yii::$app->response->headers->get('Content-Disposition'));
     }
 
-    public function testMissingSubtitlesAreNotFound(FunctionalTester $I)
+    public function testMissingSubtitlesAreNotFound(FunctionalTester $I): void
     {
         $I->amAdmin();
         $file = $this->createMediaFile();

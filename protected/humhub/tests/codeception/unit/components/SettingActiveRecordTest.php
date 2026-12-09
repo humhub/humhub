@@ -17,7 +17,7 @@ class SettingActiveRecordTest extends HumHubDbTestCase
 {
     public function testGetCacheKeyFormat()
     {
-        $this->assertEquals('settings-%s', SettingActiveRecord::CACHE_KEY_FORMAT, "Cache key format changed!");
+        $this->assertSame('settings-%s', SettingActiveRecord::CACHE_KEY_FORMAT, "Cache key format changed!");
     }
 
     public function testGetCacheKeyFields()

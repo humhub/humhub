@@ -10,10 +10,9 @@ class ProfileImageCest
     /**
      * Create Private Spaces
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testBannerUploadAndDelete(AcceptanceTester $I)
+    public function testBannerUploadAndDelete(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user banner');
@@ -54,7 +53,7 @@ class ProfileImageCest
      * The buttons on an image are hidden by their opacity until the image is hovered: they stay in the Tab order
      * and show as soon as one of them has the focus
      */
-    public function testButtonsShowOnKeyboardFocus(AcceptanceTester $I)
+    public function testButtonsShowOnKeyboardFocus(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnProfile();
@@ -69,10 +68,9 @@ class ProfileImageCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testProfileImageUploadAndDelete(AcceptanceTester $I)
+    public function testProfileImageUploadAndDelete(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user profile image');
@@ -109,7 +107,7 @@ class ProfileImageCest
         $I->dontSeeElement('.profile-user-photo-container .image-upload-buttons .profile-image-crop');
     }
 
-    public function testBannerCrop(AcceptanceTester $I)
+    public function testBannerCrop(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user banner');
@@ -132,7 +130,7 @@ class ProfileImageCest
         $I->seeSuccess();
     }
 
-    public function testProfileImageCrop(AcceptanceTester $I)
+    public function testProfileImageCrop(AcceptanceTester $I): void
     {
         $I->wantToTest('the space banner upload');
         $I->amGoingTo('upload a new space banner');
@@ -155,7 +153,7 @@ class ProfileImageCest
         $I->seeSuccess();
     }
 
-    public function testUploadInvalidFile(AcceptanceTester $I)
+    public function testUploadInvalidFile(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user banner');
@@ -168,7 +166,7 @@ class ProfileImageCest
         $I->seeError();
     }
 
-    private function deleteImage(AcceptanceTester $I, $containerClass)
+    private function deleteImage(AcceptanceTester $I, string $containerClass): void
     {
         $I->jsClick($containerClass . ' .image-upload-buttons .btn-danger');
         $I->wait(1);

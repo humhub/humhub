@@ -131,7 +131,7 @@ class BaseStack extends Widget
     protected function getWidgets()
     {
 
-        usort($this->widgets, function ($a, $b) {
+        usort($this->widgets, function (array $a, array $b) {
             $sortA = $a[2]['sortOrder'] ?? static::DEFAULT_SORT_ORDER;
             $sortB = $b[2]['sortOrder'] ?? static::DEFAULT_SORT_ORDER;
 

@@ -59,7 +59,7 @@ class Theme extends BaseTheme
     /**
      * @inheritdoc
      */
-    private $_baseUrl = null;
+    private $_baseUrl;
 
     /**
      * @var array|null memoized `[path, url]` of [[publish()]]
@@ -74,21 +74,18 @@ class Theme extends BaseTheme
     /**
      * @var ThemeVariables
      */
-    public $variables = null;
+    public $variables;
 
     /**
      * @var ThemeViews
      */
-    public $views = null;
+    public $views;
 
     /**
      * @var Theme[] the parent themes
      */
     protected $parents;
 
-    /**
-     * @var bool
-     */
     private bool $pathMapInitialized = false;
 
 

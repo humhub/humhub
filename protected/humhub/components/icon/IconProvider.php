@@ -49,7 +49,6 @@ interface IconProvider
      *
      * > Note: If the provider does not support this feature, it should return null.
      *
-     * @param $listDefinition
      * @return $
      */
     public function renderList($listDefinition);

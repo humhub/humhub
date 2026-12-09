@@ -42,7 +42,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testCoreEntriesAreMenuLinksBuiltFromTheArrayDefinitions()
+    public function testCoreEntriesAreMenuLinksBuiltFromTheArrayDefinitions(): void
     {
         $this->becomeUser('Admin');
         $controls = $this->controls(Post::findOne(['id' => 1]));
@@ -57,7 +57,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $this->assertNotContains(WidgetMenuEntry::class, $classes, 'no core entry is a widget any more');
     }
 
-    public function testRendersTheSameAnchorsTheWidgetsDid()
+    public function testRendersTheSameAnchorsTheWidgetsDid(): void
     {
         $this->becomeUser('Admin');
         $html = $this->controls(Post::findOne(['id' => 1]))->run();
@@ -76,7 +76,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('<li><li>', $compact);
     }
 
-    public function testInlineEditRendersTheHiddenCancelAnchorToo()
+    public function testInlineEditRendersTheHiddenCancelAnchorToo(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
@@ -106,7 +106,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('id', $htmlOptions);
     }
 
-    public function testAnEntryTheUserMayNotUseIsHidden()
+    public function testAnEntryTheUserMayNotUseIsHidden(): void
     {
         $this->becomeUser('User2');
         // Admin's own post: User2 may neither edit nor delete it.
@@ -116,7 +116,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $this->assertSame('', $link->render());
     }
 
-    public function testAnEntryIsStillPreventedByItsClass()
+    public function testAnEntryIsStillPreventedByItsClass(): void
     {
         $this->becomeUser('Admin');
         $options = new WallStreamEntryOptions();
@@ -130,7 +130,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $this->assertNotContains(PinLink::class, $classes);
     }
 
-    public function testALegacyWidgetDefinitionStaysAWidgetEntry()
+    public function testALegacyWidgetDefinitionStaysAWidgetEntry(): void
     {
         $this->becomeUser('Admin');
         $controls = $this->controls(Post::findOne(['id' => 1]));
@@ -138,7 +138,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
 
         $legacy = array_values(array_filter(
             $controls->getEntries(),
-            fn($entry) => $entry instanceof WidgetMenuEntry,
+            fn($entry): bool => $entry instanceof WidgetMenuEntry,
         ));
         $this->assertCount(1, $legacy);
         $this->assertSame(WallEntryControlLink::class, $legacy[0]->getEntryClass());

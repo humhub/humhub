@@ -13,7 +13,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class VueWidgetTest extends HumHubDbTestCase
 {
-    public function testRendersTheDeclaredComponentWithPropsOptionsAndPlaceholder()
+    public function testRendersTheDeclaredComponentWithPropsOptionsAndPlaceholder(): void
     {
         $html = TestIslandWidget::widget(['count' => 3]);
 
@@ -25,7 +25,7 @@ class VueWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('</test-island>', $html);
     }
 
-    public function testRendersNothingWhenBeforeRunDeclines()
+    public function testRendersNothingWhenBeforeRunDeclines(): void
     {
         $this->assertSame('', TestIslandWidget::widget(['count' => 3, 'hidden' => true]));
     }

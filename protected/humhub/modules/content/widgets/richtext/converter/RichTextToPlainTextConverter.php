@@ -142,7 +142,6 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
 
     /**
      * Returns a plain text representation of an email
-     * @param $block
      * @return string
      */
     protected function renderEmail($block)

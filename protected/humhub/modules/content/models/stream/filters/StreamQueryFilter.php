@@ -58,7 +58,6 @@ abstract class StreamQueryFilter extends QueryFilter
     }
 
     /**
-     * @return bool
      * @since v1.15
      */
     public function allowPinContent(): bool
@@ -73,7 +72,6 @@ abstract class StreamQueryFilter extends QueryFilter
     /**
      * Check if a not published content can be visible
      *
-     * @return bool
      * @since v1.15
      */
     public function allowStateContent(): bool

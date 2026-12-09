@@ -23,7 +23,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testSpecialCharsRemainUnencoded()
+    public function testSpecialCharsRemainUnencoded(): void
     {
         $this->assertConversionResult(
             "Test special chars like & or <test>>",
@@ -34,7 +34,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testConvertLinkWithSpecialCharRemainsUnencoded()
+    public function testConvertLinkWithSpecialCharRemainsUnencoded(): void
     {
         $this->assertConversionResult(
             'Test [Link &< Link](https://www.humhub.com/de)',
@@ -45,7 +45,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testConvertTextWithMaxLength()
+    public function testConvertTextWithMaxLength(): void
     {
         $this->assertConversionResult(
             'Test **text** truncation',
@@ -57,7 +57,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testShortHtmlFormatStaysEncoded()
+    public function testShortHtmlFormatStaysEncoded(): void
     {
         static::assertEquals(
             "Test Link &amp;&lt; Link",
@@ -68,7 +68,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    private function assertConversionResult($markdown, $expected = null, $options = [])
+    private function assertConversionResult(string $markdown, $expected = null, $options = []): void
     {
         $result = RichText::convert($markdown, RichText::FORMAT_SHORT_TEXT, $options);
 

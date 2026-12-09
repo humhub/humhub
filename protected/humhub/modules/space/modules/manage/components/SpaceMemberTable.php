@@ -70,7 +70,7 @@ class SpaceMemberTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(Membership $membership) => $membership->user->getUrl(),
                 icon: 'eye',
-                visible: static fn(Membership $membership) => (int)$membership->user->status === User::STATUS_ENABLED,
+                visible: static fn(Membership $membership): bool => (int)$membership->user->status === User::STATUS_ENABLED,
                 sortOrder: 100,
             ),
         ];
@@ -89,7 +89,7 @@ class SpaceMemberTable extends DataTable
                 RowAction::KIND_REQUEST,
                 $member('/space/api/member/role', ['role' => $role]),
                 icon: $icon,
-                visible: fn(Membership $membership) => $membership->group_id !== $role && !$this->isOwner($membership),
+                visible: fn(Membership $membership): bool => $membership->group_id !== $role && !$this->isOwner($membership),
                 sortOrder: $sortOrder++,
             );
         }
@@ -102,7 +102,7 @@ class SpaceMemberTable extends DataTable
             icon: 'user-minus',
             confirm: Yii::t('SpaceModule.manage', 'Are you sure you want to remove this member.'),
             destructive: true,
-            visible: fn(Membership $membership) => !$this->isOwner($membership),
+            visible: fn(Membership $membership): bool => !$this->isOwner($membership),
             sortOrder: 100,
             bulkUrl: ['/space/api/member/bulk-remove', 'id' => $this->space->id],
         );

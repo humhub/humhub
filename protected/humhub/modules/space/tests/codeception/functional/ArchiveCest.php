@@ -14,7 +14,7 @@ use humhub\modules\space\models\Space;
 
 class ArchiveCest
 {
-    public function testSpaceArchiveAccess(FunctionalTester $I)
+    public function testSpaceArchiveAccess(FunctionalTester $I): void
     {
         $I->assertSpaceAccessFalse(Space::USERGROUP_GUEST, '/space/manage/default/archive');
         $I->assertSpaceAccessFalse(Space::USERGROUP_MEMBER, '/space/manage/default/archive');
@@ -25,7 +25,7 @@ class ArchiveCest
         $I->assertSpaceAccessTrue(Space::USERGROUP_OWNER, '/space/manage/default/archive', true);
     }
 
-    public function testSpaceArchiveSpace(FunctionalTester $I)
+    public function testSpaceArchiveSpace(FunctionalTester $I): void
     {
         $space = $I->loginBySpaceUserGroup(Space::USERGROUP_OWNER);
         $I->amOnSpace($space, '/space/manage/default/archive', true);

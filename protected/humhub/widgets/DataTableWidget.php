@@ -158,7 +158,7 @@ abstract class DataTableWidget extends VueWidget
     {
         $shown = array_filter(
             $this->getTable()->getColumns(),
-            static fn(ColumnDefinition $column) => $column->type !== ColumnDefinition::TYPE_MAIN && $column->visible,
+            static fn(ColumnDefinition $column): bool => $column->type !== ColumnDefinition::TYPE_MAIN && $column->visible,
         );
 
         return $this->render('@humhub/widgets/views/dataTablePlaceholder', [

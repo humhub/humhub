@@ -26,7 +26,7 @@ class LogoutCest
 {
     private const SIGNED_OUT = 'https://rp.example.org/signed-out';
 
-    public function _before(FunctionalTester $I)
+    public function _before(FunctionalTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
         $this->cleanUp();
@@ -39,7 +39,7 @@ class LogoutCest
         ]))->save(false);
     }
 
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         $this->cleanUp();
     }
@@ -68,7 +68,7 @@ class LogoutCest
         $signedIn ? $I->seeResponseCodeIs(200) : Assert::assertMatchesRegularExpression('~user(/|%2F)auth(/|%2F)login~', $this->location());
     }
 
-    public function testTheUserOfAVerifiedHintIsSignedOutAtOnce(FunctionalTester $I)
+    public function testTheUserOfAVerifiedHintIsSignedOutAtOnce(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->stopFollowingRedirects();
@@ -78,7 +78,7 @@ class LogoutCest
         $this->seeSignedIn($I, false);
     }
 
-    public function testWithoutAHintTheUserConfirms(FunctionalTester $I)
+    public function testWithoutAHintTheUserConfirms(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/logout/index', ['client_id' => 'agent', 'post_logout_redirect_uri' => self::SIGNED_OUT, 'state' => 'abc']);
@@ -90,7 +90,7 @@ class LogoutCest
         $this->seeSignedIn($I, false);
     }
 
-    public function testAHintOfAnotherUserIsConfirmed(FunctionalTester $I)
+    public function testAHintOfAnotherUserIsConfirmed(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/logout/index', ['id_token_hint' => $this->hint(2)]);
@@ -98,7 +98,7 @@ class LogoutCest
         $this->seeSignedIn($I, true);
     }
 
-    public function testDecliningKeepsTheUserSignedIn(FunctionalTester $I)
+    public function testDecliningKeepsTheUserSignedIn(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/logout/index', ['client_id' => 'agent', 'post_logout_redirect_uri' => self::SIGNED_OUT]);
@@ -109,7 +109,7 @@ class LogoutCest
         $this->seeSignedIn($I, true);
     }
 
-    public function testAnUnregisteredPostLogoutUriIsRefused(FunctionalTester $I)
+    public function testAnUnregisteredPostLogoutUriIsRefused(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->stopFollowingRedirects();
@@ -119,7 +119,7 @@ class LogoutCest
         $this->seeSignedIn($I, true);
     }
 
-    public function testClientIdAndHintMustAgree(FunctionalTester $I)
+    public function testClientIdAndHintMustAgree(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->stopFollowingRedirects();
@@ -129,7 +129,7 @@ class LogoutCest
         $this->seeSignedIn($I, true);
     }
 
-    public function testAGuestIsSentOnAtOnce(FunctionalTester $I)
+    public function testAGuestIsSentOnAtOnce(FunctionalTester $I): void
     {
         $I->stopFollowingRedirects();
         $I->amOnRoute('/oauth/logout/index', ['client_id' => 'agent', 'post_logout_redirect_uri' => self::SIGNED_OUT, 'state' => 'abc']);
@@ -137,7 +137,7 @@ class LogoutCest
         Assert::assertSame(self::SIGNED_OUT . '?state=abc', $this->location());
     }
 
-    public function testWithoutAPostLogoutUriTheUserLandsHere(FunctionalTester $I)
+    public function testWithoutAPostLogoutUriTheUserLandsHere(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->stopFollowingRedirects();
@@ -147,7 +147,7 @@ class LogoutCest
         $this->seeSignedIn($I, false);
     }
 
-    public function testACrossSitePostContinuesAsGet(FunctionalTester $I)
+    public function testACrossSitePostContinuesAsGet(FunctionalTester $I): void
     {
         // A cross-site POST carries no Lax session cookie: the redirect to a GET does
         $I->amAdmin();

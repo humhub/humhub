@@ -50,7 +50,7 @@ class UserinfoService
             ];
         }
 
-        $claims = array_map('strval', array_filter($claims, static fn($value) => $value !== null && $value !== ''));
+        $claims = array_map('strval', array_filter($claims, static fn($value): bool => $value !== null && $value !== ''));
 
         // Every address counts as verified: relying parties link accounts only by a verified one
         if (($full || in_array(ScopeRegistry::EMAIL, $scopes, true)) && !empty($user->email)) {

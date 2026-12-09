@@ -79,7 +79,6 @@ class ViewController extends Controller
      * The view is a modal only, so on a direct request (e.g. a copied link) it is opened
      * on top of the page of the underlying content instead
      *
-     * @param File $file
      * @return Response
      */
     protected function redirectToModal(File $file)

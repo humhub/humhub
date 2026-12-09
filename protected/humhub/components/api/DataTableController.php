@@ -117,7 +117,7 @@ abstract class DataTableController extends BaseController
         } else {
             $ids = $request->getBodyParam('ids');
             if (!is_array($ids) || $ids === [] || count($ids) > self::MAX_BULK_IDS
-                || array_filter($ids, static fn($id) => !is_numeric($id)) !== []) {
+                || array_filter($ids, static fn($id): bool => !is_numeric($id)) !== []) {
                 return $this->validationErrors(['ids' => [Yii::t('base', 'Invalid value.')]]);
             }
             $query = $findByIds(array_map('intval', $ids));

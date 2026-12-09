@@ -40,14 +40,14 @@ class DocumentRootServiceTest extends Unit
         parent::tearDown();
     }
 
-    public function testPublicDirectorySitsBelowTheInstallationRoot()
+    public function testPublicDirectorySitsBelowTheInstallationRoot(): void
     {
         $service = new DocumentRootService('/var/www/humhub');
 
         $this->assertSame('/var/www/humhub/public', $service->getPublicPath());
     }
 
-    public function testTrailingSeparatorsOnTheInstallationRootAreIgnored()
+    public function testTrailingSeparatorsOnTheInstallationRootAreIgnored(): void
     {
         $service = new DocumentRootService('/var/www/humhub/');
 
@@ -55,7 +55,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('/var/www/humhub/public', $service->getPublicPath());
     }
 
-    public function testWithoutALegacyEntryScriptTheInstallationRunsOnTheDocumentRoot()
+    public function testWithoutALegacyEntryScriptTheInstallationRunsOnTheDocumentRoot(): void
     {
         $service = new DocumentRootService('/var/www/humhub');
 
@@ -63,7 +63,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertNull($service->getLegacyEntryScriptPath());
     }
 
-    public function testALegacyEntryScriptIsReportedWithItsDirectory()
+    public function testALegacyEntryScriptIsReportedWithItsDirectory(): void
     {
         $service = new DocumentRootService('/var/www/humhub', legacyEntryScriptPath: '/var/www/humhub');
 
@@ -71,7 +71,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('/var/www/humhub', $service->getLegacyEntryScriptPath());
     }
 
-    public function testOnTheDocumentRootTheWebUrlIsTheRequestBaseUrl()
+    public function testOnTheDocumentRootTheWebUrlIsTheRequestBaseUrl(): void
     {
         $service = new DocumentRootService('/var/www/humhub');
 
@@ -79,7 +79,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('/humhub', $service->getWebUrl('/humhub'));
     }
 
-    public function testTheLegacyEntryScriptPrefixesTheWebUrlWithTheDocumentRootDirectory()
+    public function testTheLegacyEntryScriptPrefixesTheWebUrlWithTheDocumentRootDirectory(): void
     {
         $service = new DocumentRootService('/var/www/humhub', legacyEntryScriptPath: '/var/www/humhub');
 
@@ -91,7 +91,7 @@ class DocumentRootServiceTest extends Unit
      * The prefix is derived from the real paths rather than assembled from the directory name, so a
      * document root that is not a direct child of the legacy entry script still resolves.
      */
-    public function testTheWebUrlPrefixSpansEveryLevelBetweenEntryScriptAndDocumentRoot()
+    public function testTheWebUrlPrefixSpansEveryLevelBetweenEntryScriptAndDocumentRoot(): void
     {
         $service = new DocumentRootService(
             '/var/www/humhub',
@@ -102,7 +102,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('/htdocs/public', $service->getWebUrl(''));
     }
 
-    public function testTheConfiguredPublicUrlWinsOverTheDerivedPrefix()
+    public function testTheConfiguredPublicUrlWinsOverTheDerivedPrefix(): void
     {
         $service = new DocumentRootService(
             '/var/www/humhub',
@@ -114,7 +114,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertFalse($service->hasUnresolvableWebUrl());
     }
 
-    public function testTheConfiguredPublicUrlAlsoAppliesWithoutALegacyEntryScript()
+    public function testTheConfiguredPublicUrlAlsoAppliesWithoutALegacyEntryScript(): void
     {
         $service = new DocumentRootService('/var/www/humhub', publicUrlOverride: 'https://cdn.example.com');
 
@@ -125,7 +125,7 @@ class DocumentRootServiceTest extends Unit
      * A hosting setup whose document root is not below the entry script cannot have its URL derived.
      * That has to surface as a check rather than as silently broken asset URLs.
      */
-    public function testADocumentRootOutsideTheLegacyEntryScriptCannotBeDerived()
+    public function testADocumentRootOutsideTheLegacyEntryScriptCannotBeDerived(): void
     {
         $service = new DocumentRootService(
             '/var/www/humhub',
@@ -137,7 +137,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('/humhub', $service->getWebUrl('/humhub'));
     }
 
-    public function testWithoutALegacyEntryScriptTheWebUrlIsAlwaysResolvable()
+    public function testWithoutALegacyEntryScriptTheWebUrlIsAlwaysResolvable(): void
     {
         $service = new DocumentRootService('/var/www/humhub', publicPath: '/srv/docroot');
 
@@ -148,7 +148,7 @@ class DocumentRootServiceTest extends Unit
      * A base URL ending in the document root's directory name means the web server hands out the
      * level above it - that level is the installation root.
      */
-    public function testAnInstallationRootUrlIsDerivedFromABaseUrlEndingInTheDocumentRoot()
+    public function testAnInstallationRootUrlIsDerivedFromABaseUrlEndingInTheDocumentRoot(): void
     {
         $service = new DocumentRootService('/var/www/humhub');
 
@@ -156,7 +156,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('https://example.com/humhub', $service->getInstallationRootUrl('https://example.com/humhub/public/'));
     }
 
-    public function testAProperlyServedDocumentRootExposesNoInstallationRootUrl()
+    public function testAProperlyServedDocumentRootExposesNoInstallationRootUrl(): void
     {
         $service = new DocumentRootService('/var/www/humhub');
 
@@ -167,7 +167,7 @@ class DocumentRootServiceTest extends Unit
     /**
      * A path segment that merely ends in the directory name is a different directory.
      */
-    public function testASegmentMerelyEndingInTheDocumentRootNameIsNotAMatch()
+    public function testASegmentMerelyEndingInTheDocumentRootNameIsNotAMatch(): void
     {
         $service = new DocumentRootService('/var/www/humhub');
 
@@ -178,7 +178,7 @@ class DocumentRootServiceTest extends Unit
      * The deprecated entry script is served from the installation root, so the base URL already is
      * the installation root's URL - no derivation involved.
      */
-    public function testTheLegacyEntryScriptPutsTheInstallationRootOnTheBaseUrl()
+    public function testTheLegacyEntryScriptPutsTheInstallationRootOnTheBaseUrl(): void
     {
         $service = new DocumentRootService('/var/www/humhub', legacyEntryScriptPath: '/var/www/humhub');
 
@@ -186,7 +186,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('https://example.com/humhub', $service->getInstallationRootUrl('https://example.com/humhub'));
     }
 
-    public function testTheInstanceIsBuiltFromTheInstallationRootAlias()
+    public function testTheInstanceIsBuiltFromTheInstallationRootAlias(): void
     {
         $service = DocumentRootService::instance();
 
@@ -194,7 +194,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertFalse($service->isLegacyEntryScript());
     }
 
-    public function testTheInstancePicksUpTheLegacyEntryScriptMarker()
+    public function testTheInstancePicksUpTheLegacyEntryScriptMarker(): void
     {
         $_ENV[DocumentRootService::ENV_LEGACY_ENTRY_SCRIPT] = '/var/www/humhub';
 
@@ -204,7 +204,7 @@ class DocumentRootServiceTest extends Unit
         $this->assertSame('/var/www/humhub', $service->getLegacyEntryScriptPath());
     }
 
-    public function testTheInstancePicksUpTheConfiguredPublicUrl()
+    public function testTheInstancePicksUpTheConfiguredPublicUrl(): void
     {
         $_ENV[DocumentRootService::ENV_PUBLIC_URL] = '/docroot';
 
@@ -215,7 +215,7 @@ class DocumentRootServiceTest extends Unit
      * An empty marker is an unset marker - `HUMHUB_LEGACY_ENTRY_SCRIPT=` in a `.env` file must not
      * put the installation into legacy mode.
      */
-    public function testAnEmptyMarkerDoesNotEnableLegacyMode()
+    public function testAnEmptyMarkerDoesNotEnableLegacyMode(): void
     {
         $_ENV[DocumentRootService::ENV_LEGACY_ENTRY_SCRIPT] = '';
 

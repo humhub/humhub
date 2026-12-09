@@ -8,7 +8,7 @@ class m260327_092412_module_version extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('module_enabled', 'version', $this->string(16)->notNull()->defaultValue(''));
 
@@ -27,7 +27,7 @@ class m260327_092412_module_version extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn('module_enabled', 'version');
     }

@@ -10,14 +10,12 @@
 namespace tests\codeception\unit\modules\content;
 
 use Yii;
-use humhub\modules\friendship\models\Friendship;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\content\models\Content;
-use humhub\modules\content\actions\ContentContainerStream;
 
 class SpaceContentPermissionTest extends HumHubDbTestCase
 {

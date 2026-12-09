@@ -13,7 +13,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class CommentDeleteServiceTest extends HumHubDbTestCase
 {
-    public function testPlainDeleteRemovesCommentAndReplies()
+    public function testPlainDeleteRemovesCommentAndReplies(): void
     {
         $this->becomeUser('User2');
 
@@ -27,7 +27,7 @@ class CommentDeleteServiceTest extends HumHubDbTestCase
         $this->assertNull(Notification::findOne(['class' => CommentDeletedNotification::class]));
     }
 
-    public function testDeleteWithNotificationInformsTheAuthor()
+    public function testDeleteWithNotificationInformsTheAuthor(): void
     {
         $this->becomeUser('User2');
         ($comment = new Comment(['message' => 'To be moderated', 'content_id' => 11]))->save();

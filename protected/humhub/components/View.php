@@ -147,7 +147,6 @@ class View extends \yii\web\View
      *      ]
      * ]);
      * ```
-     * @param $module
      * @param null $params
      */
     public function registerJsConfig($module, $params = null)
@@ -190,7 +189,6 @@ class View extends \yii\web\View
     /**
      * Renders a string as Ajax including assets without end page so it can be called several times.
      *
-     * @param string $content
      * @return string Rendered content
      */
     public function renderAjaxPartial(string $content): string
@@ -212,7 +210,7 @@ class View extends \yii\web\View
      * Render of ending page with all attached assets.
      * This method doesn't mark a page is ended in order to allow to call it several times.
      */
-    private function renderEndPage()
+    private function renderEndPage(): void
     {
         $this->trigger(self::EVENT_END_PAGE);
 
@@ -589,7 +587,7 @@ class View extends \yii\web\View
     /**
      * Registers the client viewContext.
      */
-    private function registerViewContext()
+    private function registerViewContext(): void
     {
         if (!empty(static::$viewContext)) {
             $this->registerJs(
@@ -647,7 +645,6 @@ class View extends \yii\web\View
 
     /**
      * Sets the currently active viewContext.
-     * @param $vctx
      * @since 1.7
      */
     public function setViewContext($vctx)

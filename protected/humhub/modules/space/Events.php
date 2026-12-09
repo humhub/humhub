@@ -33,8 +33,6 @@ class Events extends BaseObject
 {
     /**
      * Callback on user soft deletion
-     *
-     * @param UserEvent $event
      */
     public static function onUserSoftDelete(UserEvent $event)
     {

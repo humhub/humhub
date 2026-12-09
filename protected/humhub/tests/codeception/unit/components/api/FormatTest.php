@@ -28,11 +28,11 @@ class FormatTest extends HumHubDbTestCase
         }
     }
 
-    public function testStoredDateTimeIsEmittedAsIso8601Utc()
+    public function testStoredDateTimeIsEmittedAsIso8601Utc(): void
     {
         // Stored values carry no timezone information and are written in the application's
         // timezone — the API reads them as such and answers in UTC.
-        $this->withTimeZone('Europe/Berlin', function () {
+        $this->withTimeZone('Europe/Berlin', function (): void {
             // CEST (+02:00) in August
             $this->assertSame('2026-08-22T08:00:00+00:00', Format::dateTime('2026-08-22 10:00:00'));
             // CET (+01:00) in January — the offset must follow DST, not be assumed
@@ -40,21 +40,21 @@ class FormatTest extends HumHubDbTestCase
         });
     }
 
-    public function testUtcInstallationRoundTripsUnchanged()
+    public function testUtcInstallationRoundTripsUnchanged(): void
     {
-        $this->withTimeZone('UTC', function () {
+        $this->withTimeZone('UTC', function (): void {
             $this->assertSame('2026-08-22T10:00:00+00:00', Format::dateTime('2026-08-22 10:00:00'));
         });
     }
 
-    public function testOutputDoesNotDependOnTheCallersProfileTimeZone()
+    public function testOutputDoesNotDependOnTheCallersProfileTimeZone(): void
     {
         // The formatter's user timezone must not leak into API output — two callers get the
         // same string for the same record.
         $previous = Yii::$app->formatter->timeZone;
 
         try {
-            $this->withTimeZone('UTC', function () {
+            $this->withTimeZone('UTC', function (): void {
                 Yii::$app->formatter->timeZone = 'America/New_York';
                 $first = Format::dateTime('2026-08-22 10:00:00');
 
@@ -69,7 +69,7 @@ class FormatTest extends HumHubDbTestCase
         }
     }
 
-    public function testEmptyValuesBecomeNull()
+    public function testEmptyValuesBecomeNull(): void
     {
         $this->assertNull(Format::dateTime(null));
         $this->assertNull(Format::dateTime(''));

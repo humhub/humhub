@@ -50,7 +50,7 @@ class CacheHelperTest extends HumHubDbTestCase
      * admin's theme with the core theme - and the same happens whenever an admin presses
      * "Flush caches" while the module providing the theme is disabled.
      */
-    public function testFlushCacheKeepsAThemeSelectionItCannotResolve()
+    public function testFlushCacheKeepsAThemeSelectionItCannotResolve(): void
     {
         // The situation ActiveThemeService::build() leaves behind for an unresolvable
         // name: the choice stays stored, the request renders with the core theme

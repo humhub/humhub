@@ -55,7 +55,7 @@ class AccountController extends BaseAccountController
             'sudo' => [
                 'class' => SudoFilter::class,
                 'only' => ['edit-settings'],
-                'when' => function () {
+                'when' => function (): bool {
                     $model = $this->getSettingsForm();
                     return $model->load(Yii::$app->request->post()) && $model->changesCredentials();
                 },

@@ -20,7 +20,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class RichTextShortPlainConverterTest extends HumHubDbTestCase
 {
-    public function testKeepsAmpersand()
+    public function testKeepsAmpersand(): void
     {
         $this->assertEquals(
             'test & test',
@@ -28,7 +28,7 @@ class RichTextShortPlainConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testKeepsAngleBrackets()
+    public function testKeepsAngleBrackets(): void
     {
         $this->assertEquals(
             'This is <em>bold text</em>',
@@ -36,7 +36,7 @@ class RichTextShortPlainConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testKeepsSingleQuote()
+    public function testKeepsSingleQuote(): void
     {
         $this->assertEquals(
             "test ' test",
@@ -44,7 +44,7 @@ class RichTextShortPlainConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertsImage()
+    public function testConvertsImage(): void
     {
         $this->assertEquals(
             '[Image]',

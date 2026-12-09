@@ -38,7 +38,7 @@ class Controller extends \yii\web\Controller
      * @var null|string the name of the sub layout to be applied to this controller's views.
      * This property mainly affects the behavior of [[render()]].
      */
-    public $subLayout = null;
+    public $subLayout;
 
     /**
      * @var string title of the rendered page
@@ -120,7 +120,6 @@ class Controller extends \yii\web\Controller
     /**
      * Renders a string as Ajax including assets without end page so it can be called several times.
      *
-     * @param string $content
      *
      * @return string Rendered content
      */

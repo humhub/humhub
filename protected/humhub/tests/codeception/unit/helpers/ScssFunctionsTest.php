@@ -18,12 +18,12 @@ use Yii;
  */
 class ScssFunctionsTest extends HumHubDbTestCase
 {
-    public function testReadableKeepsAColorThatReads()
+    public function testReadableKeepsAColorThatReads(): void
     {
         $this->assertSame('#435f6f', $this->readable('#435f6f', '#ededed'));
     }
 
-    public function testReadableDarkensOnALightBackground()
+    public function testReadableDarkensOnALightBackground(): void
     {
         $color = $this->readable('#21a1b3', '#ededed');
 
@@ -31,7 +31,7 @@ class ScssFunctionsTest extends HumHubDbTestCase
         $this->assertGreaterThanOrEqual(4.5, ScssHelper::getContrastRatio($color, '#ededed'));
     }
 
-    public function testReadableLightensOnADarkBackground()
+    public function testReadableLightensOnADarkBackground(): void
     {
         $color = $this->readable('#1700c7', '#393939');
 
@@ -39,12 +39,12 @@ class ScssFunctionsTest extends HumHubDbTestCase
         $this->assertGreaterThan(ScssHelper::getRelativeLuminance('#1700c7'), ScssHelper::getRelativeLuminance($color));
     }
 
-    public function testReadableTakesTheRatio()
+    public function testReadableTakesTheRatio(): void
     {
         $this->assertGreaterThanOrEqual(7, ScssHelper::getContrastRatio($this->readable('#21a1b3', '#ffffff', 7), '#ffffff'));
     }
 
-    public function testReadableLeavesWhatIsNotAColor()
+    public function testReadableLeavesWhatIsNotAColor(): void
     {
         $this->assertSame('var(--bs-accent)', $this->readable('var(--bs-accent)', '#ffffff'));
     }

@@ -167,8 +167,6 @@ class MigrationService extends Component
     /**
      * @param string $action Must be MigrationService::MIGRATION_ACTION_UP to run migrations,
      * or MigrationService::MIGRATION_ACTION_NEW to check for pending migrations
-     *
-     * @return bool|null
      */
     private function migrate(string $action): ?bool
     {
@@ -256,9 +254,7 @@ class MigrationService extends Component
     }
 
     /**
-     * @param MigrationEvent $result
      *
-     * @return bool
      * @throws InvalidConfigException
      * @throws Throwable
      */

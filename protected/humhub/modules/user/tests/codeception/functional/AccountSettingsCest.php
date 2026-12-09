@@ -23,7 +23,7 @@ use yii\helpers\Url;
  */
 class AccountSettingsCest
 {
-    public function testAccountMenuEntries(FunctionalTester $I)
+    public function testAccountMenuEntries(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit');
@@ -38,7 +38,7 @@ class AccountSettingsCest
         $I->seeElement('.section-menu [data-menu-id="account-settings-profile"].active');
     }
 
-    public function testProfileCategoriesAreTheTabsOfThePage(FunctionalTester $I)
+    public function testProfileCategoriesAreTheTabsOfThePage(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit');
@@ -63,9 +63,9 @@ class AccountSettingsCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testModuleTabOnTheProfilePage(FunctionalTester $I)
+    public function testModuleTabOnTheProfilePage(FunctionalTester $I): void
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $event->sender->addEntry(new MenuLink(['label' => 'My location', 'url' => ['/dashboard'], 'sortOrder' => 150]));
         };
         Event::on(AccountProfileMenu::class, AccountProfileMenu::EVENT_INIT, $handler);
@@ -81,7 +81,7 @@ class AccountSettingsCest
         }
     }
 
-    public function testSavingACategoryValidatesOnlyItsFields(FunctionalTester $I)
+    public function testSavingACategoryValidatesOnlyItsFields(FunctionalTester $I): void
     {
         $I->amUser1();
         // An empty required field of another category, e.g. one the administrator added later
@@ -97,7 +97,7 @@ class AccountSettingsCest
         $I->see('Last name cannot be blank');
     }
 
-    public function testTagsPageSavesTheTags(FunctionalTester $I)
+    public function testTagsPageSavesTheTags(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit-tags');
@@ -113,7 +113,7 @@ class AccountSettingsCest
         Assert::assertSame([], User::findOne(['username' => 'User1'])->getTags());
     }
 
-    public function testGeneralTabIsOneFormWithTheCurrentValues(FunctionalTester $I)
+    public function testGeneralTabIsOneFormWithTheCurrentValues(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit-settings');
@@ -129,7 +129,7 @@ class AccountSettingsCest
         $I->seeElement('.section-menu [data-menu-id="account-settings-settings"].active');
     }
 
-    public function testChangeUsername(FunctionalTester $I)
+    public function testChangeUsername(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit-settings');
@@ -142,7 +142,7 @@ class AccountSettingsCest
         Assert::assertNotNull(User::findOne(['username' => 'User1Renamed']));
     }
 
-    public function testChangeUsernameErrorsStayAtTheField(FunctionalTester $I)
+    public function testChangeUsernameErrorsStayAtTheField(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit-settings');
@@ -155,7 +155,7 @@ class AccountSettingsCest
         Assert::assertSame('User1', User::findOne(['id' => 2])->username);
     }
 
-    public function testChangeEmailSendsAConfirmationAndItsLinkAppliesTheChange(FunctionalTester $I)
+    public function testChangeEmailSendsAConfirmationAndItsLinkAppliesTheChange(FunctionalTester $I): void
     {
         $I->amUser1();
         $oldEmail = User::findOne(['username' => 'User1'])->email;
@@ -180,7 +180,7 @@ class AccountSettingsCest
         Assert::assertSame('user1-new@example.com', User::findOne(['username' => 'User1'])->email);
     }
 
-    public function testTheIntroductionTourIsSavedWithTheSameButton(FunctionalTester $I)
+    public function testTheIntroductionTourIsSavedWithTheSameButton(FunctionalTester $I): void
     {
         $I->amUser1();
         $settings = Yii::$app->getModule('tour')->settings;
@@ -205,7 +205,7 @@ class AccountSettingsCest
         }
     }
 
-    public function testModulesPageIsATabOfTheAccountPage(FunctionalTester $I)
+    public function testModulesPageIsATabOfTheAccountPage(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit-modules');
@@ -216,7 +216,7 @@ class AccountSettingsCest
         $I->seeElement('.section-menu [data-menu-id="account-settings-settings"].active');
     }
 
-    public function testTopicsPageIsATabOfTheAccountPage(FunctionalTester $I)
+    public function testTopicsPageIsATabOfTheAccountPage(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/topic/manage', ['cguid' => User::findOne(['username' => 'User1'])->guid]);

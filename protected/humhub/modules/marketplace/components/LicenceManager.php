@@ -30,7 +30,7 @@ class LicenceManager extends Component
     /**
      * @var Licence
      */
-    private static $_licence = null;
+    private static $_licence;
 
     /**
      * @event Event an event that is triggered when the current license is requested
@@ -69,7 +69,7 @@ class LicenceManager extends Component
      *
      * @return Licence
      */
-    private static function create()
+    private static function create(): Licence
     {
         $settings = static::getModule()->settings;
 
@@ -168,7 +168,6 @@ class LicenceManager extends Component
     /**
      * Request HumHub API backend
      *
-     * @param $url
      * @param array $params
      * @return array
      */
@@ -181,7 +180,7 @@ class LicenceManager extends Component
     /**
      * @return array some basic stats
      */
-    private static function getStats()
+    private static function getStats(): array
     {
         return [
             'tua' => User::find()->andWhere(['status' => User::STATUS_ENABLED])->count(),

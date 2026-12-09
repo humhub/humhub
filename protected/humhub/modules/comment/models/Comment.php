@@ -160,7 +160,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
      * Force search update of underlying content object.
      * (This has also indexed the comments.)
      */
-    private function updateContentSearch()
+    private function updateContentSearch(): void
     {
         if ($this->content) {
             (new ContentSearchService($this->content))->update();

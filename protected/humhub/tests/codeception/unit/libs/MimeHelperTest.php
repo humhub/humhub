@@ -8,6 +8,7 @@
 
 namespace humhub\tests\codeception\unit;
 
+use Codeception\Attribute\DataProvider;
 use Codeception\Test\Unit;
 use humhub\libs\MimeHelper;
 use humhub\modules\file\models\File;
@@ -19,18 +20,18 @@ class MimeHelperTest extends Unit
 {
     /**
      * Test valid extension
-     * @dataProvider dataValidExtension
      */
-    public function testValidExtension($expected, $actual)
+    #[DataProvider('dataValidExtension')]
+    public function testValidExtension($expected, $actual): void
     {
         $this->assertEquals($expected, MimeHelper::getMimeIconClassByExtension($actual));
     }
 
     /**
      * Test valid extension
-     * @dataProvider dataValidExtension
      */
-    public function testValidExtensionFileObject($expected, $actual)
+    #[DataProvider('dataValidExtension')]
+    public function testValidExtensionFileObject($expected, $actual): void
     {
         $temp = new File();
         $temp->file_name = uniqid() . '.' . $actual;
@@ -59,7 +60,7 @@ class MimeHelperTest extends Unit
     /**
      * Test unknown extension
      */
-    public function testUnknownExtension()
+    public function testUnknownExtension(): void
     {
         $this->assertEquals(MimeHelper::ICON_FILE, MimeHelper::getMimeIconClassByExtension('unknown'));
     }
@@ -67,7 +68,7 @@ class MimeHelperTest extends Unit
     /**
      * Test unknown extension
      */
-    public function testUnknownExtensionFileObject()
+    public function testUnknownExtensionFileObject(): void
     {
         $temp = new File();
         $temp->file_name = 'test.unknown';
@@ -75,15 +76,13 @@ class MimeHelperTest extends Unit
         $this->assertEquals(MimeHelper::ICON_FILE, MimeHelper::getMimeIconClassByExtension($temp));
     }
 
-    /**
-     * @dataProvider dataIconNames
-     */
-    public function testIconNameByExtension($expected, $extension)
+    #[DataProvider('dataIconNames')]
+    public function testIconNameByExtension($expected, $extension): void
     {
         $this->assertSame($expected, MimeHelper::getIconNameByExtension($extension));
     }
 
-    public function testIconNameByFileObject()
+    public function testIconNameByFileObject(): void
     {
         $file = new File();
         $file->file_name = 'Report.PDF';

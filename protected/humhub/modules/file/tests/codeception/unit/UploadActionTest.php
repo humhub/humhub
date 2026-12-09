@@ -39,7 +39,7 @@ class UploadActionTest extends HumHubDbTestCase
         return $action->record;
     }
 
-    public function testContentTheUserMayEdit()
+    public function testContentTheUserMayEdit(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
@@ -50,7 +50,7 @@ class UploadActionTest extends HumHubDbTestCase
         $this->assertSame($post->id, $record->id);
     }
 
-    public function testCommentTheUserMayEdit()
+    public function testCommentTheUserMayEdit(): void
     {
         $this->becomeUser('Admin');
         $comment = new Comment(['message' => 'With files', 'content_id' => Post::findOne(['id' => 1])->content->id]);
@@ -62,14 +62,14 @@ class UploadActionTest extends HumHubDbTestCase
         $this->assertSame($comment->id, $record->id);
     }
 
-    public function testContentTheUserMayNotEdit()
+    public function testContentTheUserMayNotEdit(): void
     {
         $this->becomeUser('User2');
 
         $this->assertNull($this->uploadRecord(['recordId' => RecordMap::getId(Post::findOne(['id' => 1]))]));
     }
 
-    public function testRecordThatIsNoContentAttachesItsFilesItself()
+    public function testRecordThatIsNoContentAttachesItsFilesItself(): void
     {
         $this->becomeUser('Admin');
 
@@ -79,14 +79,14 @@ class UploadActionTest extends HumHubDbTestCase
         $this->assertNull($this->uploadRecord(['recordId' => [1]]));
     }
 
-    public function testClassNameAndIdAreNotAcceptedAnymore()
+    public function testClassNameAndIdAreNotAcceptedAnymore(): void
     {
         $this->becomeUser('Admin');
 
         $this->assertNull($this->uploadRecord(['objectModel' => Post::class, 'objectId' => 1]));
     }
 
-    public function testErrorResponseNamesTheReasonsOfTheUploadedFile()
+    public function testErrorResponseNamesTheReasonsOfTheUploadedFile(): void
     {
         $file = new FileUpload(['file_name' => 'movie.mp4']);
         $file->addError('uploadedFile', 'Only files with these extensions are allowed: pdf.');
@@ -99,7 +99,7 @@ class UploadActionTest extends HumHubDbTestCase
         $this->assertSame('movie.mp4', $response['name']);
     }
 
-    public function testErrorResponseNamesTheReasonsOfOtherAttributes()
+    public function testErrorResponseNamesTheReasonsOfOtherAttributes(): void
     {
         $file = new FileUpload(['file_name' => str_repeat('a', 300) . '.mp4', 'mime_type' => 'video/mp4']);
         $this->assertFalse($file->validate(['file_name', 'mime_type']));
@@ -114,7 +114,7 @@ class UploadActionTest extends HumHubDbTestCase
         $this->assertStringContainsString('255', $response['errors'][0]);
     }
 
-    public function testErrorResponseWithoutAReasonSaysTheFileCouldNotBeUploaded()
+    public function testErrorResponseWithoutAReasonSaysTheFileCouldNotBeUploaded(): void
     {
         $file = new FileUpload(['file_name' => 'a&b.pdf']);
 

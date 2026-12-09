@@ -10,7 +10,7 @@ use Yii;
 
 class DatabaseCleanupTest extends HumHubDbTestCase
 {
-    public function testRemovesOnlyExpiredEvents()
+    public function testRemovesOnlyExpiredEvents(): void
     {
         $driver = new Poll(['maxLiveEventAge' => 600]);
         Yii::$app->live->driver = $driver;

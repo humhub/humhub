@@ -8,6 +8,7 @@
 
 namespace tests\codeception\unit;
 
+use Codeception\Attribute\DataProvider;
 use humhub\components\access\ControllerAccess;
 use humhub\modules\content\models\Content;
 use humhub\modules\post\models\Post;
@@ -42,7 +43,7 @@ class ImpersonationTest extends HumHubDbTestCase
      */
     private const PRIVATE_SPACE_ID = 5;
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
 
@@ -67,7 +68,7 @@ class ImpersonationTest extends HumHubDbTestCase
         ];
     }
 
-    public function testDefaults()
+    public function testDefaults(): void
     {
         $impersonation = new Impersonation();
 
@@ -78,7 +79,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertTrue($impersonation->log, 'By default impersonations are logged');
     }
 
-    public function testComponentConfiguration()
+    public function testComponentConfiguration(): void
     {
         Yii::$app->user->impersonation = ['allowPrivateContentAccess' => false, 'log' => false];
 
@@ -86,7 +87,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertFalse(Yii::$app->user->impersonation->log);
     }
 
-    public function testStartAndStop()
+    public function testStartAndStop(): void
     {
         $this->becomeUser('Admin');
         $this->assertFalse(Yii::$app->user->impersonation->isActive());
@@ -99,7 +100,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertSame('Admin', Yii::$app->user->getIdentity()->username);
     }
 
-    public function testStartWithoutPermission()
+    public function testStartWithoutPermission(): void
     {
         $this->becomeUser('User3');
         $user2 = User::findOne(['username' => 'User2']);
@@ -110,14 +111,14 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertSame('User3', Yii::$app->user->getIdentity()->username);
     }
 
-    public function testCannotStartForTheCurrentUser()
+    public function testCannotStartForTheCurrentUser(): void
     {
         $this->becomeUser('Admin');
 
         $this->assertFalse(Yii::$app->user->impersonation->canStart(User::findOne(['username' => 'Admin'])));
     }
 
-    public function testCanBeDisabledCompletely()
+    public function testCanBeDisabledCompletely(): void
     {
         Yii::$app->getModule('admin')->allowUserImpersonate = false;
 
@@ -135,7 +136,7 @@ class ImpersonationTest extends HumHubDbTestCase
      * @see \humhub\modules\user\components\User::isSessionBased()
      * @see \humhub\components\api\SessionAuth
      */
-    public function testIsActiveOnASessionAuthenticatedApiRequest()
+    public function testIsActiveOnASessionAuthenticatedApiRequest(): void
     {
         $this->becomeUser('Admin');
         $this->impersonate('User1');
@@ -156,7 +157,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertFalse(Yii::$app->user->impersonation->canAccessPrivateContent());
     }
 
-    public function testOnlyTheUserIdIsStoredInTheSession()
+    public function testOnlyTheUserIdIsStoredInTheSession(): void
     {
         $this->becomeUser('Admin');
         $adminId = Yii::$app->user->getIdentity()->id;
@@ -168,10 +169,8 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertSame($adminId, $data['id']);
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
-    public function testCanAccessPrivateContent(bool $allowPrivateContentAccess, bool $log)
+    #[DataProvider('configurationProvider')]
+    public function testCanAccessPrivateContent(bool $allowPrivateContentAccess, bool $log): void
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);
 
@@ -191,10 +190,8 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
-    public function testImpersonationIsLogged(bool $allowPrivateContentAccess, bool $log)
+    #[DataProvider('configurationProvider')]
+    public function testImpersonationIsLogged(bool $allowPrivateContentAccess, bool $log): void
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);
 
@@ -221,10 +218,8 @@ class ImpersonationTest extends HumHubDbTestCase
         static::logReset();
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
-    public function testPrivateContentIsHidden(bool $allowPrivateContentAccess, bool $log)
+    #[DataProvider('configurationProvider')]
+    public function testPrivateContentIsHidden(bool $allowPrivateContentAccess, bool $log): void
     {
         $space = Space::findOne(['id' => self::VISIBLE_SPACE_ID]);
         $publicContent = $this->createPost($space, Content::VISIBILITY_PUBLIC);
@@ -251,10 +246,8 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
-    public function testOwnPrivateContentIsHidden(bool $allowPrivateContentAccess, bool $log)
+    #[DataProvider('configurationProvider')]
+    public function testOwnPrivateContentIsHidden(bool $allowPrivateContentAccess, bool $log): void
     {
         $user1 = User::findOne(['username' => 'User1']);
         $ownContent = $this->createPost($user1, Content::VISIBILITY_PRIVATE, 'User1');
@@ -270,10 +263,8 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
-    public function testPrivateSpaceIsNotAccessible(bool $allowPrivateContentAccess, bool $log)
+    #[DataProvider('configurationProvider')]
+    public function testPrivateSpaceIsNotAccessible(bool $allowPrivateContentAccess, bool $log): void
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);
         $this->becomeUser('Admin');
@@ -307,10 +298,8 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    /**
-     * @dataProvider configurationProvider
-     */
-    public function testControllerAccessRule(bool $allowPrivateContentAccess, bool $log)
+    #[DataProvider('configurationProvider')]
+    public function testControllerAccessRule(bool $allowPrivateContentAccess, bool $log): void
     {
         $this->configureImpersonation($allowPrivateContentAccess, $log);
         $this->becomeUser('Admin');
@@ -322,7 +311,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertSame($allowPrivateContentAccess, $this->runDenyImpersonatedRule());
     }
 
-    public function testStopFailsClosedWhenTheImpersonatorCannotBeRestored()
+    public function testStopFailsClosedWhenTheImpersonatorCannotBeRestored(): void
     {
         $this->becomeUser('Admin');
         $adminId = Yii::$app->user->getIdentity()->id;
@@ -345,7 +334,7 @@ class ImpersonationTest extends HumHubDbTestCase
         );
     }
 
-    public function testLegacySessionMarkerFailsClosed()
+    public function testLegacySessionMarkerFailsClosed(): void
     {
         $this->becomeUser('Admin');
         $this->impersonate('User1');
@@ -361,7 +350,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertTrue(Yii::$app->user->isGuest);
     }
 
-    public function testLogoutWithoutDestroyingTheSessionEndsTheImpersonation()
+    public function testLogoutWithoutDestroyingTheSessionEndsTheImpersonation(): void
     {
         $this->becomeUser('Admin');
         $this->impersonate('User1');
@@ -373,7 +362,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->assertNull(Yii::$app->session->get(Impersonation::SESSION_KEY));
     }
 
-    public function testLoginEndsAStaleImpersonation()
+    public function testLoginEndsAStaleImpersonation(): void
     {
         $this->becomeUser('Admin');
         $this->impersonate('User1');

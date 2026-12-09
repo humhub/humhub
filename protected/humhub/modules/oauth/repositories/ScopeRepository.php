@@ -58,6 +58,6 @@ class ScopeRepository implements ScopeRepositoryInterface
             throw OAuthServerException::invalidGrant('The authorization is no longer valid.');
         }
 
-        return array_map(static fn(string $id) => new ScopeEntity($id), $service->getEffectiveScopes($grant));
+        return array_map(static fn(string $id): ScopeEntity => new ScopeEntity($id), $service->getEffectiveScopes($grant));
     }
 }

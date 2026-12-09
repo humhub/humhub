@@ -25,7 +25,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * On a healthy, installed system the state resolves to INSTALLED and the
      * database is never flagged as unreachable.
      */
-    public function testHealthyDatabaseIsNotUnreachable()
+    public function testHealthyDatabaseIsNotUnreachable(): void
     {
         $state = InstallationState::instance(true);
 
@@ -39,16 +39,16 @@ class InstallationStateTest extends HumHubDbTestCase
      * a real outage: it must NOT fall back to a lower state that presents the
      * installer for an already installed instance.
      */
-    public function testUnreachableServerIsAnOutage()
+    public function testUnreachableServerIsAnOutage(): void
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
                 'username' => 'humhub',
                 'password' => 'humhub',
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertTrue($state->isDatabaseUnreachable());
                 $this->assertInstanceOf(Throwable::class, $state->getDatabaseConnectionError());
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
@@ -61,17 +61,17 @@ class InstallationStateTest extends HumHubDbTestCase
      * install, MySQL 1049): not an outage — keep showing the installer, which
      * creates the database.
      */
-    public function testMissingDatabaseIsNotUnreachable()
+    public function testMissingDatabaseIsNotUnreachable(): void
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => preg_replace('/dbname=[^;]*/', 'dbname=humhub_missing_db_test', $db->dsn),
                 'username' => $db->username,
                 'password' => $db->password,
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A missing database is not an outage');
                 $this->assertNull($state->getDatabaseConnectionError());
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
@@ -84,17 +84,17 @@ class InstallationStateTest extends HumHubDbTestCase
      * 1045/1698): the server responded, so it is not an outage — keep showing
      * the installer rather than returning a 503.
      */
-    public function testAuthenticationFailureIsNotUnreachable()
+    public function testAuthenticationFailureIsNotUnreachable(): void
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => $db->dsn,
                 'username' => $db->username,
                 'password' => $db->password . '_wrong_xyz',
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'An auth failure is not an outage');
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
             },
@@ -106,17 +106,17 @@ class InstallationStateTest extends HumHubDbTestCase
      * database is selected (MySQL 1046). This must be handled gracefully (no
      * uncaught error) and treated as a not-yet-configured install.
      */
-    public function testMissingDatabaseNameIsNotUnreachable()
+    public function testMissingDatabaseNameIsNotUnreachable(): void
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => preg_replace('/;?dbname=[^;]*/', '', $db->dsn),
                 'username' => $db->username,
                 'password' => $db->password,
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A missing database name is not an outage');
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
             },

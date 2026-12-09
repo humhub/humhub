@@ -12,11 +12,10 @@ namespace user\functional;
 use humhub\modules\user\models\User;
 use user\FunctionalTester;
 use Yii;
-use yii\helpers\Url;
 
 class ProfileImageAccessCest
 {
-    public function testUploadAccessForCurrentUser(FunctionalTester $I)
+    public function testUploadAccessForCurrentUser(FunctionalTester $I): void
     {
         $I->wantTo('ensure that system admins can access profile image upload if adminCanChangeUserProfileImages is active');
 
@@ -31,7 +30,7 @@ class ProfileImageAccessCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testUploadAccessForOtherUser(FunctionalTester $I)
+    public function testUploadAccessForOtherUser(FunctionalTester $I): void
     {
         $I->wantTo('ensure that other users can not access profile image upload');
 
@@ -46,7 +45,7 @@ class ProfileImageAccessCest
         $I->seeInCurrentUrl('login');
     }
 
-    public function testUploadAccessForSystemAdminWithGlobalEditActive(FunctionalTester $I)
+    public function testUploadAccessForSystemAdminWithGlobalEditActive(FunctionalTester $I): void
     {
         $I->wantTo('ensure that system admins can access profile image upload if adminCanChangeUserProfileImages is active');
 
@@ -63,7 +62,7 @@ class ProfileImageAccessCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testUploadAccessForSystemAdminWithGlobalEditInactive(FunctionalTester $I)
+    public function testUploadAccessForSystemAdminWithGlobalEditInactive(FunctionalTester $I): void
     {
         $I->wantTo('ensure that system admins can not access profile image upload if adminCanChangeUserProfileImages is not active');
 
@@ -84,7 +83,7 @@ class ProfileImageAccessCest
      * The buttons on the cover and the profile image are in the Tab order and say which image they act on
      * (WCAG 2.1.1, 4.1.2)
      */
-    public function testImageButtonsAreNamed(FunctionalTester $I)
+    public function testImageButtonsAreNamed(FunctionalTester $I): void
     {
         $I->amUser2();
         $I->amOnRoute('/user/profile', ['cguid' => User::findOne(['id' => 3])->guid]);

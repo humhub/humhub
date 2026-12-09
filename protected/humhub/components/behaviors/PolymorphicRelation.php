@@ -88,8 +88,6 @@ class PolymorphicRelation extends Behavior
 
     /**
      * Sets the related object
-     *
-     * @param object|null $object
      */
     public function setPolymorphicRelation(?object $object)
     {
@@ -148,7 +146,7 @@ class PolymorphicRelation extends Behavior
      *
      * @return bool
      */
-    private function validateUnderlyingObjectType(?object $object)
+    private function validateUnderlyingObjectType(?object $object): bool
     {
         if (empty($this->mustBeInstanceOf)) {
             return true;
@@ -167,9 +165,7 @@ class PolymorphicRelation extends Behavior
     /**
      * Loads an active record based on classname and primary key.
      *
-     * @param string|null $className
      * @param string|int $primaryKey
-     *
      * @return null|ActiveRecord|ActiveRecordInterface
      */
     public static function loadActiveRecord(?string $className, $primaryKey): ?ActiveRecordInterface

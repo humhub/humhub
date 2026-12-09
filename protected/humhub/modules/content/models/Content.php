@@ -153,7 +153,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * @var ContentContainerActiveRecord the Container (e.g. Space or User) where this content belongs to.
      */
-    protected $_container = null;
+    protected $_container;
 
     /**
      * @event Event is used when a Content state is changed.
@@ -339,7 +339,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         parent::afterSave($insert, $changedAttributes);
     }
 
-    private function processNewContent($insert)
+    private function processNewContent($insert): void
     {
         if (!$this->getStateService()->isPublished()) {
             // Don't notify about not published Content
@@ -402,7 +402,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Creates the activity of this new content; its notifications wait until the record is saved completely,
      * see {@see notifyNewContent()}.
      */
-    private function notifyContentCreated()
+    private function notifyContentCreated(): void
     {
         /** @var ContentProvider $contentSource */
         $contentSource = $this->getPolymorphicRelation();
@@ -502,7 +502,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Marks the Content as deleted.
      * (It must be called only from ContentActiveRecord)
      *
-     * @return bool
      * @since 1.19
      */
     public function softDeleteInternal(): bool
@@ -527,7 +526,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Deletes this content immediately and permanently
      * including the underlying record and its files.
      *
-     * @return bool
      * @throws Throwable
      * @throws StaleObjectException
      * @since 1.14
@@ -544,7 +542,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Deletes this content immediately and permanently.
      * (It must be called only from ContentActiveRecord)
      *
-     * @return bool
      * @since 1.19
      */
     public function hardDeleteInternal(): bool
@@ -588,8 +585,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
     /**
      * Checks if comments are locked for the content.
-     *
-     * @return bool
      */
     public function isLockedComments(): bool
     {
@@ -598,8 +593,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
     /**
      * Checks if the content object is pinned
-     *
-     * @return bool
      */
     public function isPinned(): bool
     {
@@ -629,7 +622,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks if the user can pin this content.
      * This is only allowed for workspace owner.
      *
-     * @return bool
      * @throws Exception
      * @throws InvalidConfigException
      */
@@ -664,7 +656,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Checks if current content object is archived
      *
-     * @return bool
      * @throws Exception
      */
     public function isArchived(): bool
@@ -677,7 +668,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * The content owner and the workspace admin can archive contents.
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
-     * @return bool
      */
     public function canArchive($user = null): bool
     {
@@ -816,7 +806,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * This is the case if:
      *
      * - The current user is the owner of this content
-     * @param ContentContainerActiveRecord|null $container
      * @return bool determines if the current user is generally permitted to move content on the given container (or the related container if no container was provided)
      * @throws IntegrityException
      * @throws Throwable
@@ -891,7 +880,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Sets container (e.g. space or user record) for this content.
      *
-     * @param ContentContainerActiveRecord $container
      * @throws Exception
      */
     public function setContainer(ContentContainerActiveRecord $container)
@@ -1027,7 +1015,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks if the user can lock comments for this content.
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
-     * @return bool
      * @throws Exception
      */
     public function canLockComments($user = null): bool
@@ -1051,7 +1038,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks the given $permission of the current user in the contents content container.
      * This is short for `$this->getContainer()->getPermissionManager()->can()`.
      *
-     * @param $permission
      * @param array $params
      * @param bool $allowCaching
      * @return bool

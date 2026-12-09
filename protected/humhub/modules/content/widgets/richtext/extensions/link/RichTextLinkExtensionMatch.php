@@ -25,9 +25,6 @@ class RichTextLinkExtensionMatch extends RichTextExtensionMatch
      */
     public $match;
 
-    /**
-     * @return string
-     */
     public function getFull(): string
     {
         return $this->getByIndex(static::INDEX_FULL);

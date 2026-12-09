@@ -26,7 +26,7 @@ class CoreMessagesTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testNewLike()
+    public function testNewLike(): void
     {
         $this->assertStringStartsWith($this->name(2) . ' likes your ', $this->load(NewLikeNotification::class, [2])->asMailText());
         $grouped = $this->load(NewLikeNotification::class, [3, 2]);
@@ -40,7 +40,7 @@ class CoreMessagesTest extends HumHubDbTestCase
         $this->assertSame($this->name(2) . ' and ' . $this->name(3) . ' like your Post.', $grouped->asRedactedText());
     }
 
-    public function testNewComment()
+    public function testNewComment(): void
     {
         $this->assertStringStartsWith($this->name(2) . ' commented ', $this->load(NewCommentNotification::class, [2])->asMailText());
         $this->assertStringStartsWith(
@@ -56,7 +56,7 @@ class CoreMessagesTest extends HumHubDbTestCase
         );
     }
 
-    public function testFollowed()
+    public function testFollowed(): void
     {
         $this->assertSame($this->name(2) . ' is now following you.', $this->load(FollowedNotification::class, [2], false)->asMailText());
         $this->assertSame(
@@ -69,7 +69,7 @@ class CoreMessagesTest extends HumHubDbTestCase
         );
     }
 
-    public function testContentCreated()
+    public function testContentCreated(): void
     {
         $this->assertStringStartsWith($this->name(2) . ' created ', $this->load(ContentCreatedNotification::class, [2])->asMailText());
         $this->assertSame($this->name(2) . ' created 2 new entries.', $this->load(ContentCreatedNotification::class, [2, 2])->asMailText());
@@ -78,7 +78,7 @@ class CoreMessagesTest extends HumHubDbTestCase
         $this->assertSame($this->name(2) . ' created 2 new entries.', $this->load(ContentCreatedNotification::class, [2, 2])->asRedactedText());
     }
 
-    public function testContentCreatedOnAProfileOrInASpace()
+    public function testContentCreatedOnAProfileOrInASpace(): void
     {
         // post 1 is on the recipient's profile
         $this->assertSame($this->name(2) . ' posted on your profile.', $this->loadInContainer(Post::findOne(['id' => 1]))->asRedactedText());

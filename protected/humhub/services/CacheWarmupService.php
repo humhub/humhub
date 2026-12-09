@@ -134,7 +134,7 @@ class CacheWarmupService
 
         return array_values(array_filter(
             array_unique($classes),
-            fn($class) => is_subclass_of($class, AssetBundle::class) && !(new ReflectionClass($class))->isAbstract(),
+            fn($class): bool => is_subclass_of($class, AssetBundle::class) && !(new ReflectionClass($class))->isAbstract(),
         ));
     }
 

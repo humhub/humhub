@@ -38,7 +38,7 @@ class LogMaskVarsTest extends Unit
         $_GET = $this->getBackup;
     }
 
-    public function testSecretsAreMasked()
+    public function testSecretsAreMasked(): void
     {
         $secrets = [
             'HUMHUB_CONFIG__COMPONENTS__DB__PASSWORD' => 'db-pass-1',
@@ -68,7 +68,7 @@ class LogMaskVarsTest extends Unit
         $this->assertStringContainsString('***', $context);
     }
 
-    public function testNonSecretsAreKept()
+    public function testNonSecretsAreKept(): void
     {
         $_SERVER = array_merge($_SERVER, [
             'REQUEST_URI' => '/index.php?r=dashboard',
@@ -87,7 +87,7 @@ class LogMaskVarsTest extends Unit
         $this->assertStringContainsString('dashboard/dashboard', $context);
     }
 
-    public function testTargetsAddedOutsideCoreConfigAreMasked()
+    public function testTargetsAddedOutsideCoreConfigAreMasked(): void
     {
         $_SERVER = array_merge($_SERVER, [
             'HUB_LOG_SMTP_PASSWORD' => 'smtp-pass-1',
@@ -111,7 +111,7 @@ class LogMaskVarsTest extends Unit
         $this->assertStringContainsString('jdoe', $context);
     }
 
-    public function testTargetsAddedAtRunTimeAreMasked()
+    public function testTargetsAddedAtRunTimeAreMasked(): void
     {
         $_SERVER['LATE_TARGET_SECRET'] = 'late-secret-1';
 

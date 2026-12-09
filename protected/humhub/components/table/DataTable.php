@@ -146,7 +146,7 @@ abstract class DataTable extends Component
     public function getColumns(): array
     {
         $columns = array_values($this->columns);
-        usort($columns, static fn(ColumnDefinition $a, ColumnDefinition $b) => $a->sortOrder <=> $b->sortOrder);
+        usort($columns, static fn(ColumnDefinition $a, ColumnDefinition $b): int => $a->sortOrder <=> $b->sortOrder);
 
         return $columns;
     }
@@ -175,7 +175,7 @@ abstract class DataTable extends Component
     public function getActions(): array
     {
         $actions = array_values($this->actions);
-        usort($actions, static fn(RowAction $a, RowAction $b) => [$a->destructive, $a->sortOrder] <=> [$b->destructive, $b->sortOrder]);
+        usort($actions, static fn(RowAction $a, RowAction $b): int => [$a->destructive, $a->sortOrder] <=> [$b->destructive, $b->sortOrder]);
 
         return $actions;
     }

@@ -36,7 +36,7 @@ class DataTableTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testDefinitionsHaveColumnsActionsAndFilters()
+    public function testDefinitionsHaveColumnsActionsAndFilters(): void
     {
         $this->becomeUser('Admin');
 
@@ -44,7 +44,7 @@ class DataTableTest extends HumHubDbTestCase
 
         $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'createdAt', 'storage'], array_column($definitions['columns'], 'key'));
         // Shown until the user chooses: groups and last login
-        $this->assertSame(['username', 'groups', 'createdAt', 'storage'], array_keys(array_filter(array_column($definitions['columns'], 'visible', 'key'), static fn($visible) => $visible === false)));
+        $this->assertSame(['username', 'groups', 'createdAt', 'storage'], array_keys(array_filter(array_column($definitions['columns'], 'visible', 'key'), static fn($visible): bool => $visible === false)));
         $this->assertSame(['key' => 'name', 'type' => 'main', 'label' => 'Name', 'priority' => 1, 'sort' => 'name'], $definitions['columns'][0]);
         $this->assertSame('group', $definitions['columns'][2]['filter']);
         // The destructive actions last.
@@ -53,14 +53,14 @@ class DataTableTest extends HumHubDbTestCase
         $this->assertSame(['q', 'status', 'group', 'source'], array_column($definitions['filters'], 'key'));
     }
 
-    public function testTheSourceColumnIsForAdministratorsOnly()
+    public function testTheSourceColumnIsForAdministratorsOnly(): void
     {
         $this->becomeUser('User1');
 
         $this->assertNull((new UserTable())->getColumn('source'));
     }
 
-    public function testARowHasItsCellsAndTheActionsItOffers()
+    public function testARowHasItsCellsAndTheActionsItOffers(): void
     {
         $this->becomeUser('Admin');
 
@@ -75,17 +75,17 @@ class DataTableTest extends HumHubDbTestCase
         $this->assertSame(\yii\helpers\Url::to(['/admin/api/user/disable', 'id' => 3]), $row['actions'][1]['url']);
     }
 
-    public function testAModuleAddsAColumnAndAnActionAndRemovesOne()
+    public function testAModuleAddsAColumnAndAnActionAndRemovesOne(): void
     {
         $this->becomeUser('Admin');
-        Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event) {
+        Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event): void {
             /** @var DataTable $table */
             $table = $event->sender;
             $table->addColumn(new ColumnDefinition('language', ColumnDefinition::TYPE_TEXT, 'Language', priority: 3, sortOrder: 350,
-                value: static fn(User $user) => ['text' => $user->language]));
+                value: static fn(User $user): array => ['text' => $user->language]));
             $table->addAction(new RowAction('reset-twofa', 'Reset 2FA', RowAction::KIND_POST,
-                static fn(User $user) => ['/twofa/admin/reset-user', 'id' => $user->id],
-                confirm: 'Sure?', visible: static fn(User $user) => $user->id !== 1, sortOrder: 150));
+                static fn(User $user): array => ['/twofa/admin/reset-user', 'id' => $user->id],
+                confirm: 'Sure?', visible: static fn(User $user): bool => $user->id !== 1, sortOrder: 150));
             $table->removeAction('impersonate');
         });
 
@@ -98,7 +98,7 @@ class DataTableTest extends HumHubDbTestCase
         $this->assertNotContains('reset-twofa', array_column($table->row(User::findOne(1))['actions'], 'id'));
     }
 
-    public function testANonAdministratorIsOfferedNothingOnASystemAdministrator()
+    public function testANonAdministratorIsOfferedNothingOnASystemAdministrator(): void
     {
         $this->becomeUser('User1');
 

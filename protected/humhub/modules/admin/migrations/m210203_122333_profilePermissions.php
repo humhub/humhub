@@ -10,7 +10,7 @@ class m210203_122333_profilePermissions extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // Dont change behavior for existing installations
         if (!$this->isInitialInstallation()) {

@@ -9,7 +9,7 @@ class UrlOembedTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         UrlOembedMock::setClient(new UrlOembedClientMock());
@@ -22,25 +22,25 @@ class UrlOembedTest extends HumHubDbTestCase
         UrlOembedMock::flush();
     }
 
-    public function testProviderUrl()
+    public function testProviderUrl(): void
     {
         $oembed = new UrlOembedMock(['url' => UrlOembedMock::TEST_VIDEO_URL_A]);
         $this->assertEquals(UrlOembedMock::TEST_PROVIDER_URL_PREFIX . urlencode(UrlOembedMock::TEST_VIDEO_URL_A), $oembed->getProviderUrl());
     }
 
-    public function testInvalidProviderUrl()
+    public function testInvalidProviderUrl(): void
     {
         $oembed = new UrlOembed(['url' => 'https://www.youtube.com']);
         $this->assertNull($oembed->getProviderUrl());
     }
 
-    public function testHasOEmbedSupport()
+    public function testHasOEmbedSupport(): void
     {
         $this->assertTrue(UrlOembed::hasOEmbedSupport(UrlOembedMock::TEST_VIDEO_URL_A));
         $this->assertFalse(UrlOembed::hasOEmbedSupport('https://www.youtube.com'));
     }
 
-    public function testFetchValidUrl()
+    public function testFetchValidUrl(): void
     {
         $result = UrlOembedMock::getOEmbed(UrlOembedMock::TEST_VIDEO_URL_A);
         $this->assertNotNull($result);
@@ -48,14 +48,14 @@ class UrlOembedTest extends HumHubDbTestCase
         $this->assertEquals(1, $this->getOembedRecordCount());
     }
 
-    public function testFetchInvalidUrl()
+    public function testFetchInvalidUrl(): void
     {
         $result = UrlOembedMock::getOEmbed('https://www.youtube.com');
         $this->assertNull($result);
         $this->assertEquals(0, $this->getOembedRecordCount());
     }
 
-    public function testGetOembedFetchLimit()
+    public function testGetOembedFetchLimit(): void
     {
         UrlOembedMock::$maxUrlFetchLimit = 3;
         UrlOembedMock::getOEmbed(UrlOembedMock::TEST_VIDEO_URL_A . '&a=1');
@@ -78,7 +78,7 @@ class UrlOembedTest extends HumHubDbTestCase
         $this->assertFalse(UrlOembedMock::isCached(UrlOembedMock::TEST_VIDEO_URL_A . '&a=6'));
     }
 
-    public function testPreloadFetchLimit()
+    public function testPreloadFetchLimit(): void
     {
         UrlOembedMock::$maxUrlFetchLimit = 3;
 
@@ -93,7 +93,7 @@ class UrlOembedTest extends HumHubDbTestCase
         $this->assertEquals(3, UrlOembedMock::getFetchUrlCount());
     }
 
-    public function testUrlLoadException()
+    public function testUrlLoadException(): void
     {
         UrlOembedMock::$maxUrlFetchLimit = 6;
 
@@ -124,7 +124,7 @@ class UrlOembedTest extends HumHubDbTestCase
         $this->assertEquals(2, UrlOembedMock::getFetchLoadCount());
     }
 
-    public function testConfirmationContentEncodesUrl()
+    public function testConfirmationContentEncodesUrl(): void
     {
         $url = 'https:youtube.com<script>alert(1)</script>';
         $html = UrlOembedMock::buildConfirmationContent($url);
@@ -139,7 +139,7 @@ class UrlOembedTest extends HumHubDbTestCase
         return UrlOembedMock::find()->count();
     }
 
-    public function testRestrictAllowedDomains()
+    public function testRestrictAllowedDomains(): void
     {
         $this->becomeUser('User1');
 

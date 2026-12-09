@@ -17,7 +17,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ContentContainerTagTest extends HumHubDbTestCase
 {
-    public function testCreation()
+    public function testCreation(): void
     {
         // Test Tag validation/constructor
         $this->assertTrue($this->createTestSpaceTag('First Space tag name'));
@@ -37,7 +37,7 @@ class ContentContainerTagTest extends HumHubDbTestCase
         $this->assertTrue($this->createTestSpaceTag('First User tag name'));
     }
 
-    public function testFindByContainer()
+    public function testFindByContainer(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestSpaceTag('testTag1'));
@@ -55,12 +55,12 @@ class ContentContainerTagTest extends HumHubDbTestCase
         $this->assertEquals(3, ContentContainerTag::findByContainer($space2)->count());
     }
 
-    public function testGetTags()
+    public function testGetTags(): void
     {
         $space = Space::findOne(1);
         ContentContainerTagRelation::updateByContainer($space, ['Space Tag 1', 'Tag 2', 'Tag 3']);
 
-        $this->assertEquals($space->getTags(), ['Space Tag 1', 'Tag 2', 'Tag 3']);
+        $this->assertEquals(['Space Tag 1', 'Tag 2', 'Tag 3'], $space->getTags());
 
         $user = User::findOne(1);
         ContentContainerTagRelation::updateByContainer($user, ['User Tag 1', 'Tag 2']);
@@ -72,17 +72,17 @@ class ContentContainerTagTest extends HumHubDbTestCase
         $this->assertEquals(2, ContentContainerTag::find()->where(['contentcontainer_class' => User::class])->count());
     }
 
-    public function testTagDeletion()
+    public function testTagDeletion(): void
     {
         $space = Space::findOne(1);
         ContentContainerTagRelation::updateByContainer($space, ['Tag for deletion']);
-        $this->assertEquals(1, count($space->getTags()));
+        $this->assertCount(1, $space->getTags());
 
         ContentContainerTagRelation::deleteByContainer($space);
-        $this->assertEquals(0, count($space->getTags()));
+        $this->assertCount(0, $space->getTags());
     }
 
-    public function testTagDeletionByContainer()
+    public function testTagDeletionByContainer(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestSpaceTag('testTag1'));
@@ -97,7 +97,7 @@ class ContentContainerTagTest extends HumHubDbTestCase
         $this->assertEquals(0, ContentContainerTagRelation::find()->count());
     }
 
-    public function testDeleteAll()
+    public function testDeleteAll(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestSpaceTag('testTag1'));

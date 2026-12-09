@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m140702_143912_notify_notification_unify extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->delete('notification', 'class=:class', [':class' => 'PostCreatedNotification']);
         $this->delete('notification', 'class=:class', [':class' => 'NoteCreatedNotification']);

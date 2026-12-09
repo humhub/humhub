@@ -57,7 +57,7 @@ class UserSearchProviderTest extends HumHubDbTestCase
     {
         $this->becomeUser('Admin');
         $purposes = [];
-        $handler = function (ListEvent $event) use (&$purposes) {
+        $handler = function (ListEvent $event) use (&$purposes): void {
             $purposes[] = $event->context->purpose;
             $event->builder->query()->andWhere('0 = 1');
         };

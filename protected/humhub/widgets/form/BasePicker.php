@@ -73,7 +73,7 @@ abstract class BasePicker extends JsInputWidget
      *
      * @var string|null
      */
-    public $jsWidget = null;
+    public $jsWidget;
 
     /**
      * Disabled items
@@ -243,7 +243,6 @@ abstract class BasePicker extends JsInputWidget
     /**
      * Shows the chosen items as rows below the field instead of chips in it.
      *
-     * @var bool
      * @since 1.20
      */
     public bool $listed = false;
@@ -252,7 +251,6 @@ abstract class BasePicker extends JsInputWidget
      * Items a named source suggests on focus, before anything is typed (0: none). Ignored
      * when $defaultResults are given.
      *
-     * @var int
      * @since 1.20
      */
     public int $suggested = 0;
@@ -260,7 +258,6 @@ abstract class BasePicker extends JsInputWidget
     /**
      * Items a search lists at most; null: 8 for a remote source, all for static options.
      *
-     * @var int|null
      * @since 1.20
      */
     public ?int $maxResults = null;
@@ -399,7 +396,7 @@ abstract class BasePicker extends JsInputWidget
 
         if (!empty($data['default-results'])) {
             $config['defaultResults'] = array_values(array_map(
-                static function ($option) {
+                static function (array $option): array {
                     // buildItemOption() keys, or the JSON shape of a legacy search answer
                     $image = $option['data-image'] ?? $option['image'] ?? null;
                     return [
@@ -434,7 +431,7 @@ abstract class BasePicker extends JsInputWidget
             $result['data-picker-max-results'] = $this->maxResults;
         }
 
-        $config = array_filter($config, static fn($value) => $value !== []);
+        $config = array_filter($config, static fn($value): bool => $value !== []);
         if ($config !== []) {
             $result['data-picker-config'] = $config;
         }
@@ -458,7 +455,6 @@ abstract class BasePicker extends JsInputWidget
      * Used to retrieve the option sub text (the second line in the result list) of a given $item.
      *
      * @param mixed $item
-     * @return string|null
      * @since 1.20
      */
     protected function getItemSubText($item): ?string
@@ -523,13 +519,10 @@ abstract class BasePicker extends JsInputWidget
      * usort() is stable since PHP 8, so the relative order within the locked/removable groups
      * themselves is preserved. Newly added items (picked via search) are unaffected, they are
      * simply appended after the initial selection by the picker widget on the client.
-     *
-     * @param array $items
-     * @return array
      */
     protected function sortLockedItemsFirst(array $items): array
     {
-        usort($items, function ($a, $b) {
+        usort($items, function ($a, $b): int {
             return (int)!$this->isLockedItem($a) <=> (int)!$this->isLockedItem($b);
         });
 
@@ -546,7 +539,6 @@ abstract class BasePicker extends JsInputWidget
      * $itemKey = 'id').
      *
      * @param mixed $item
-     * @return bool
      */
     protected function isLockedItem($item): bool
     {

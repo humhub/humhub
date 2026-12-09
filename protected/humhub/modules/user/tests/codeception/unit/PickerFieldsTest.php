@@ -34,7 +34,7 @@ class PickerFieldsTest extends HumHubDbTestCase
         return json_decode($match[1], true);
     }
 
-    public function testUserPickerUsesTheUserSourceAndUserImages()
+    public function testUserPickerUsesTheUserSourceAndUserImages(): void
     {
         $this->becomeUser('Admin');
         $user = User::findOne(['username' => 'User1']);
@@ -50,7 +50,7 @@ class PickerFieldsTest extends HumHubDbTestCase
         $this->assertNotEmpty($image['imageUrl']);
     }
 
-    public function testUserPickerWithOwnUrlStaysLegacy()
+    public function testUserPickerWithOwnUrlStaysLegacy(): void
     {
         $this->becomeUser('Admin');
         $html = UserPickerField::widget(['name' => 'users', 'url' => '/custom/search']);
@@ -59,7 +59,7 @@ class PickerFieldsTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('data-picker-source', $html);
     }
 
-    public function testCustomizedSubclassesStayLegacy()
+    public function testCustomizedSubclassesStayLegacy(): void
     {
         $this->becomeUser('Admin');
 
@@ -74,7 +74,7 @@ class PickerFieldsTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-picker-source="space"', SpacePickerField::widget(['name' => 'spaces']));
     }
 
-    public function testSelfSelectUsesThePickerAction()
+    public function testSelfSelectUsesThePickerAction(): void
     {
         $this->becomeUser('Admin');
         $html = UserPickerField::widget(['name' => 'users', 'id' => 'self-test', 'selfSelect' => true]);
@@ -83,7 +83,7 @@ class PickerFieldsTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-action-click-target="#self-test"', $html);
     }
 
-    public function testSpacePickerUsesTheSpaceSourceAndSpaceImages()
+    public function testSpacePickerUsesTheSpaceSourceAndSpaceImages(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 1]);
@@ -96,7 +96,7 @@ class PickerFieldsTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('<img', html_entity_decode($html));
     }
 
-    public function testChooserSpaceResultHasNoHtmlImage()
+    public function testChooserSpaceResultHasNoHtmlImage(): void
     {
         $space = Space::findOne(['id' => 1]);
         $result = Chooser::getSpaceResult($space, false);
@@ -106,7 +106,7 @@ class PickerFieldsTest extends HumHubDbTestCase
         $this->assertSame($space->name, $result['title']);
     }
 
-    public function testGroupPickerShowsTheGroupIcon()
+    public function testGroupPickerShowsTheGroupIcon(): void
     {
         $this->becomeUser('Admin');
         $html = GroupPicker::widget(['name' => 'groups', 'items' => [5 => 'Sales'], 'selection' => [5]]);

@@ -145,7 +145,7 @@ final class LinkRegistrationService
         return $invite;
     }
 
-    public function storeInSession()
+    public function storeInSession(): void
     {
         Yii::$app->session->set(self::class . '::token', $this->token);
         Yii::$app->session->set(self::class . '::spaceId', $this->space->id ?? null);

@@ -38,14 +38,14 @@ class AfterCommitTest extends HumHubDbTestCase
         AfterCommit::$immediate = false;
     }
 
-    public function testRunsAtOnceWithoutTransaction()
+    public function testRunsAtOnceWithoutTransaction(): void
     {
         AfterCommit::run($this->record('a'), $this->db);
 
         $this->assertSame(['a'], $this->calls);
     }
 
-    public function testRunsOnceAfterTheOutermostCommitInRegistrationOrder()
+    public function testRunsOnceAfterTheOutermostCommitInRegistrationOrder(): void
     {
         $transaction = $this->db->beginTransaction();
         AfterCommit::run($this->record('a'), $this->db);
@@ -62,7 +62,7 @@ class AfterCommitTest extends HumHubDbTestCase
         $this->assertSame(['a', 'b'], $this->calls);
     }
 
-    public function testOutermostRollbackDropsTheCallbacks()
+    public function testOutermostRollbackDropsTheCallbacks(): void
     {
         $transaction = $this->db->beginTransaction();
         AfterCommit::run($this->record('a'), $this->db);
@@ -72,7 +72,7 @@ class AfterCommitTest extends HumHubDbTestCase
         $this->assertSame([], $this->calls);
     }
 
-    public function testRollbackToASavepointKeepsTheCallbacks()
+    public function testRollbackToASavepointKeepsTheCallbacks(): void
     {
         $transaction = $this->db->beginTransaction();
         $nested = $this->db->beginTransaction();
@@ -83,7 +83,7 @@ class AfterCommitTest extends HumHubDbTestCase
         $this->assertSame(['a'], $this->calls);
     }
 
-    public function testAFailingCallbackIsLoggedAndDoesNotStopTheOthers()
+    public function testAFailingCallbackIsLoggedAndDoesNotStopTheOthers(): void
     {
         $transaction = $this->db->beginTransaction();
         AfterCommit::run(fn() => throw new RuntimeException('boom'), $this->db);
@@ -96,7 +96,7 @@ class AfterCommitTest extends HumHubDbTestCase
         static::assertLogCount(1, null, Logger::LEVEL_ERROR, ['db']);
     }
 
-    public function testCallbacksOfAClosedConnectionAreDroppedOnTheNextBegin()
+    public function testCallbacksOfAClosedConnectionAreDroppedOnTheNextBegin(): void
     {
         $this->db->beginTransaction();
         AfterCommit::run($this->record('stale'), $this->db);
@@ -111,7 +111,7 @@ class AfterCommitTest extends HumHubDbTestCase
         $this->assertSame(['a'], $this->calls);
     }
 
-    public function testImmediateIgnoresTheTransaction()
+    public function testImmediateIgnoresTheTransaction(): void
     {
         AfterCommit::$immediate = true;
         $transaction = $this->db->beginTransaction();
@@ -123,7 +123,7 @@ class AfterCommitTest extends HumHubDbTestCase
 
     private function record(string $name): callable
     {
-        return function () use ($name) {
+        return function () use ($name): void {
             $this->calls[] = $name;
         };
     }

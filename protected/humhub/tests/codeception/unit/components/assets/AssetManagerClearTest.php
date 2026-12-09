@@ -18,7 +18,7 @@ class AssetManagerClearTest extends HumHubDbTestCase
      * such as the `assets/.gitignore` shipped with the installation, have to
      * survive a cache flush.
      */
-    public function testClearRemovesPublishedContentButKeepsDotFiles()
+    public function testClearRemovesPublishedContentButKeepsDotFiles(): void
     {
         $fs = Yii::$app->fs->getAssetsMount();
 

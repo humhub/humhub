@@ -33,7 +33,7 @@ class UploadAction extends Action
      *
      * @var \humhub\components\ActiveRecord the records
      */
-    public $record = null;
+    public $record;
 
     /**
      * @var string the file model (you may want to overwrite this for own validations)
@@ -43,7 +43,7 @@ class UploadAction extends Action
     /**
      * @var string scenario for file upload validation
      */
-    protected $scenario = null;
+    protected $scenario;
 
     /**
      * @var string
@@ -111,7 +111,6 @@ class UploadAction extends Action
     /**
      * Is called after a file has been successfully uploaded and saved.
      *
-     * @param File $file
      * @since 1.7
      */
     protected function afterFileUpload(File $file)
@@ -144,7 +143,6 @@ class UploadAction extends Action
     /**
      * Returns the error response for a file upload as array
      *
-     * @param File $file
      * @return array the upload error information
      */
     protected function getErrorResponse(File $file)

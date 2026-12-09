@@ -91,8 +91,6 @@ class ModuleManager extends Component
 
     /**
      * Create a backup on module folder deletion
-     *
-     * @var bool
      */
     public bool $createBackup = true;
 
@@ -115,8 +113,6 @@ class ModuleManager extends Component
 
     /**
      * List of all enabled module ids
-     *
-     * @var array
      */
     protected array $enabledModules = [];
 
@@ -135,8 +131,6 @@ class ModuleManager extends Component
     /**
      * List of module paths that should be overwritten
      * Key - module id, Value - absolute path to module folder
-     *
-     * @var array
      */
     public array $overwriteModuleBasePath = [];
 
@@ -158,7 +152,6 @@ class ModuleManager extends Component
      * Registers a module to the manager
      * This is usually done by config.php in modules root folder.
      *
-     * @param array $configs
      *
      * @throws InvalidConfigException Module configuration does not have both an id and class attribute
      * @see ModuleAutoLoader::bootstrap
@@ -376,8 +369,6 @@ class ModuleManager extends Component
                 $eventAppend,
             );
         }
-
-        $events = null;
     }
 
     /**

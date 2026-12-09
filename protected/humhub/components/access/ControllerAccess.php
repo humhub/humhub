@@ -401,7 +401,6 @@ class ControllerAccess extends BaseObject
     /**
      * Extracts the ruleName from a given rule option array.
      *
-     * @param $arr
      * @return mixed|null
      */
     protected function getName($arr)
