@@ -28,6 +28,7 @@ HumHub Changelog
 - Fix #8899: Icon-only buttons and dropdown toggles are as high as a labelled button; the notification bell is square
 - Enh #8899: Removed animate.css (`AnimateCssAsset`), whose version 3 class names had no effect
 - Fix #8909: The Marketplace no longer offers "Configure" after activating a module to administrators without the Manage Settings permission
+- Chg #8907: Code: native `array` return type on methods that always return an array in final classes and classes no module extends
 - Enh #8905: Tests: `void` return type on public methods of tests
 - Enh #8906: Code: removed null property defaults, unused imports and unused variable assigns
 - Enh #8902: Code: `void` return type on public methods of final classes
