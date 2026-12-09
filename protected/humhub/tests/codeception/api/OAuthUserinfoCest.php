@@ -23,7 +23,7 @@ class OAuthUserinfoCest
 {
     private const BASE = 'http://localhost:8080/';
 
-    public function _before(ApiTester $I)
+    public function _before(ApiTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
     }
@@ -43,7 +43,7 @@ class OAuthUserinfoCest
         return $client;
     }
 
-    public function testWithoutTokenIsUnauthorized(ApiTester $I)
+    public function testWithoutTokenIsUnauthorized(ApiTester $I): void
     {
         $I->sendGet(self::BASE . 'oauth/userinfo');
         $I->seeResponseCodeIs(401);
@@ -51,7 +51,7 @@ class OAuthUserinfoCest
         $I->seeResponseContainsJson(['error' => 'invalid_token']);
     }
 
-    public function testInvalidTokenIsUnauthorized(ApiTester $I)
+    public function testInvalidTokenIsUnauthorized(ApiTester $I): void
     {
         $I->haveHttpHeader('Authorization', 'Bearer not-a-token');
         $I->sendGet(self::BASE . 'oauth/userinfo');
@@ -59,7 +59,7 @@ class OAuthUserinfoCest
         $I->seeHttpHeader('WWW-Authenticate', 'Bearer error="invalid_token"');
     }
 
-    public function testProfileAndEmailScopes(ApiTester $I)
+    public function testProfileAndEmailScopes(ApiTester $I): void
     {
         $client = $this->adminClient(['profile', 'email']);
         try {
@@ -80,7 +80,7 @@ class OAuthUserinfoCest
         }
     }
 
-    public function testPostIsAccepted(ApiTester $I)
+    public function testPostIsAccepted(ApiTester $I): void
     {
         $client = $this->adminClient(['email']);
         try {
@@ -95,7 +95,7 @@ class OAuthUserinfoCest
         }
     }
 
-    public function testGrantWithoutUserinfoScopeIsForbidden(ApiTester $I)
+    public function testGrantWithoutUserinfoScopeIsForbidden(ApiTester $I): void
     {
         $client = $this->adminClient(['account:read']);
         try {
@@ -110,7 +110,7 @@ class OAuthUserinfoCest
         }
     }
 
-    public function testFullGetsEveryClaim(ApiTester $I)
+    public function testFullGetsEveryClaim(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(2);
 
@@ -120,7 +120,7 @@ class OAuthUserinfoCest
         $I->seeResponseContainsJson(['preferred_username' => 'User1', 'email' => 'user1@example.com']);
     }
 
-    public function testDisabledUserIsUnauthorized(ApiTester $I)
+    public function testDisabledUserIsUnauthorized(ApiTester $I): void
     {
         $client = $this->adminClient(['profile']);
         $user = User::findOne(['id' => 2]);

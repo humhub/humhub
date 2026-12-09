@@ -18,7 +18,7 @@ use modules\content\tests\codeception\_support\ContentModelTest;
 
 class ContentTypeTest extends ContentModelTest
 {
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         ContentType::flush();
@@ -29,7 +29,7 @@ class ContentTypeTest extends ContentModelTest
         };
     }
 
-    public function testContainerContentTypes()
+    public function testContainerContentTypes(): void
     {
         $user = User::findOne(['id' => 1]);
         $this->assertEmpty(ContentType::getContentTypes($user));
@@ -64,7 +64,7 @@ class ContentTypeTest extends ContentModelTest
         $this->assertEquals($testPost->getContentName(), $select[Post::class]);
     }
 
-    public function testGlobalContentTypes()
+    public function testGlobalContentTypes(): void
     {
         $this->assertEmpty(ContentType::getContentTypes());
 

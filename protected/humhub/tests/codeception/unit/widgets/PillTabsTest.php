@@ -29,7 +29,7 @@ class PillTabsTest extends HumHubDbTestCase
         return $tabs;
     }
 
-    public function testRendersANavOfPills()
+    public function testRendersANavOfPills(): void
     {
         $html = $this->tabs(['label' => '<strong>People</strong>'])->run();
 
@@ -40,7 +40,7 @@ class PillTabsTest extends HumHubDbTestCase
         $this->assertDoesNotMatchRegularExpression('#href="/groups"[^>]*aria-current#', $html);
     }
 
-    public function testShowsADotForWhatWaits()
+    public function testShowsADotForWhatWaits(): void
     {
         $tabs = $this->tabs();
         $tabs->addEntry(new MenuLink(['id' => 'approvals', 'label' => 'Approvals & co', 'url' => '/approvals', 'count' => 3, 'sortOrder' => 30]));
@@ -51,14 +51,14 @@ class PillTabsTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('#href="/none"[^>]*>None</a>#', $html);
     }
 
-    public function testTheSecondaryVariant()
+    public function testTheSecondaryVariant(): void
     {
         $html = $this->tabs(['variant' => PillTabs::VARIANT_SECONDARY])->run();
 
         $this->assertStringContainsString('<ul class="nav nav-pills nav-pills-secondary">', $html);
     }
 
-    public function testASingleTabIsNotRenderedUnlessAsked()
+    public function testASingleTabIsNotRenderedUnlessAsked(): void
     {
         $tabs = new PillTabsTestTabs();
         $tabs->addEntry(new MenuLink(['id' => 'users', 'label' => 'Users', 'url' => '/users']));
@@ -69,7 +69,7 @@ class PillTabsTest extends HumHubDbTestCase
         $this->assertStringContainsString('nav-pills', $tabs->run());
     }
 
-    public function testThePageHeaderPutsTheTabsIntoItsBodyLabelledByTheTitle()
+    public function testThePageHeaderPutsTheTabsIntoItsBodyLabelledByTheTitle(): void
     {
         $html = (string)PageHeader::title('People')->tabs($this->tabs());
 

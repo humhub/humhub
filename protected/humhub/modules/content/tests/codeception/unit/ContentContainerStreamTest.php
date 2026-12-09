@@ -20,13 +20,13 @@ class ContentContainerStreamTest extends HumHubDbTestCase
      */
     private $space;
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         $this->space = Space::findOne(['id' => 2]);
     }
 
-    public function testPrivateContent()
+    public function testPrivateContent(): void
     {
         $this->becomeUser('User2');
 
@@ -39,7 +39,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertContainsEquals($w2, $ids);
     }
 
-    public function testPublicContent()
+    public function testPublicContent(): void
     {
         $this->becomeUser('User2');
 
@@ -53,7 +53,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertContainsEquals($w2, $ids);
     }
 
-    public function testManageAllContentPermission()
+    public function testManageAllContentPermission(): void
     {
         $this->becomeUser('User1');
         $w1 = $this->createPrivatePost();
@@ -94,7 +94,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertContainsEquals($w2, $ids);
     }
 
-    public function testDraftContent()
+    public function testDraftContent(): void
     {
         $this->becomeUser('User2');
         $draft1Id = $this->createPost('Some Draft', ['visibility' => Content::VISIBILITY_PRIVATE, 'state' => Content::STATE_DRAFT]);
@@ -114,7 +114,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertNotContainsEquals($draft1Id, $ids);
     }
 
-    public function testHiddenContent()
+    public function testHiddenContent(): void
     {
         $this->becomeUser('User2');
 
@@ -137,7 +137,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertSame($hiddenPostId, $ids[1]);
     }
 
-    public function testHiddenContentWithTopicFilter()
+    public function testHiddenContentWithTopicFilter(): void
     {
         $this->becomeUser('User2');
 
@@ -172,7 +172,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
     }
 
 
-    public function testDeletedContent()
+    public function testDeletedContent(): void
     {
         $this->becomeUser('User2');
         $deleteId = $this->createPost('Something to delete', ['visibility' => Content::VISIBILITY_PRIVATE]);

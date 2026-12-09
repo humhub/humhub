@@ -30,7 +30,7 @@ class ContentDeletedTest extends HumHubDbTestCase
      * Regression test for the stored XSS via the admin deletion reason (issue #1311).
      * The reason is a raw form string and must be HTML encoded in the notification.
      */
-    public function testDeletionReasonIsEncoded()
+    public function testDeletionReasonIsEncoded(): void
     {
         $html = $this->buildNotification('<script>alert(1)</script>', 'post "hello"')->asWeb();
 
@@ -42,7 +42,7 @@ class ContentDeletedTest extends HumHubDbTestCase
      * contentTitle is plain text (RichTextToPlainTextConverter does NOT encode),
      * so the web sentence must encode it to neutralize markup from the content body.
      */
-    public function testContentTitleIsEncoded()
+    public function testContentTitleIsEncoded(): void
     {
         $notification = $this->buildNotification('a reason', 'Post "<img src=x onerror=alert(1)>"');
         $html = $notification->asWeb();

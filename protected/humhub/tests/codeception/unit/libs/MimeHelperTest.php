@@ -22,7 +22,7 @@ class MimeHelperTest extends Unit
      * Test valid extension
      */
     #[DataProvider('dataValidExtension')]
-    public function testValidExtension($expected, $actual)
+    public function testValidExtension($expected, $actual): void
     {
         $this->assertEquals($expected, MimeHelper::getMimeIconClassByExtension($actual));
     }
@@ -31,7 +31,7 @@ class MimeHelperTest extends Unit
      * Test valid extension
      */
     #[DataProvider('dataValidExtension')]
-    public function testValidExtensionFileObject($expected, $actual)
+    public function testValidExtensionFileObject($expected, $actual): void
     {
         $temp = new File();
         $temp->file_name = uniqid() . '.' . $actual;
@@ -60,7 +60,7 @@ class MimeHelperTest extends Unit
     /**
      * Test unknown extension
      */
-    public function testUnknownExtension()
+    public function testUnknownExtension(): void
     {
         $this->assertEquals(MimeHelper::ICON_FILE, MimeHelper::getMimeIconClassByExtension('unknown'));
     }
@@ -68,7 +68,7 @@ class MimeHelperTest extends Unit
     /**
      * Test unknown extension
      */
-    public function testUnknownExtensionFileObject()
+    public function testUnknownExtensionFileObject(): void
     {
         $temp = new File();
         $temp->file_name = 'test.unknown';
@@ -77,12 +77,12 @@ class MimeHelperTest extends Unit
     }
 
     #[DataProvider('dataIconNames')]
-    public function testIconNameByExtension($expected, $extension)
+    public function testIconNameByExtension($expected, $extension): void
     {
         $this->assertSame($expected, MimeHelper::getIconNameByExtension($extension));
     }
 
-    public function testIconNameByFileObject()
+    public function testIconNameByFileObject(): void
     {
         $file = new File();
         $file->file_name = 'Report.PDF';

@@ -9,7 +9,7 @@ use Yii;
 
 class TimeAgoWidgetTest extends HumHubDbTestCase
 {
-    public function _before()
+    public function _before(): void
     {
         Yii::$app->params['formatter']['timeAgoStatic'] = false;
         Yii::$app->params['formatter']['timeAgoBefore'] = 172800;
@@ -18,7 +18,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
 
     //DateTime::createFromFormat("Y-m-d H:i:s", $timestamp)
 
-    public function testDefaultSettingsTimeAgoBeforeActiveInIntveral()
+    public function testDefaultSettingsTimeAgoBeforeActiveInIntveral(): void
     {
         // TS within default timAgoBefore interval (172800 s)
         $ts = time() - 60;
@@ -26,7 +26,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertTimeAgoActive($result);
     }
 
-    public function testOverwriteDefaultTimeAgoBefore()
+    public function testOverwriteDefaultTimeAgoBefore(): void
     {
         // TS outside of overwritten ts (50 s)
         $ts = time() - 60;
@@ -34,7 +34,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertTimeAgoNotActive($result);
     }
 
-    public function testDeactivateTimeAgoBeforeInWidget()
+    public function testDeactivateTimeAgoBeforeInWidget(): void
     {
         // TS outside of default but overwritten
         $ts = time() - (172800 + 10);
@@ -42,7 +42,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertTimeAgoActive($result);
     }
 
-    public function testActivateDefaultTimeAgoStatic()
+    public function testActivateDefaultTimeAgoStatic(): void
     {
         Yii::$app->params['formatter']['timeAgoStatic'] = true;
         $ts = time() - (172800 + 10);
@@ -50,7 +50,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertTimeAgoNotActive($result);
     }
 
-    public function testActivateTimeAgoStaticInWidget()
+    public function testActivateTimeAgoStaticInWidget(): void
     {
         Yii::$app->params['formatter']['timeAgoStatic'] = false;
         $ts = time() - (172800 + 10);
@@ -58,7 +58,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertTimeAgoNotActive($result);
     }
 
-    public function testDefaultSettingsTimeAgoBeforeActiveOutOfInterval()
+    public function testDefaultSettingsTimeAgoBeforeActiveOutOfInterval(): void
     {
         // TS outside of default timAgoBefore (172800 s)
         $ts = time() - (172800 + 10);
@@ -66,7 +66,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertTimeAgoNotActive($result);
     }
 
-    public function testDefaultSettingsTimeAgoBeforeNotActiveOutOfInterval()
+    public function testDefaultSettingsTimeAgoBeforeNotActiveOutOfInterval(): void
     {
         // TS outside of default 172800 but default deactivated
         Yii::$app->params['formatter']['timeAgoBefore'] = false;
@@ -75,7 +75,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertTimeAgoActive($result);
     }
 
-    public function testHideTimeAfterMatches()
+    public function testHideTimeAfterMatches(): void
     {
         // TS outside of default 172800 but default deactivated
         $ts = DateTime::createFromFormat('Y-m-d H:i:s', '2018-10-12 12:00:00')->getTimestamp();
@@ -83,7 +83,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('Oct 12, 2018</time>', $result);
     }
 
-    public function testHideTimeAfterNotMatches()
+    public function testHideTimeAfterNotMatches(): void
     {
         // TS outside of default 172800 but default deactivated
         $ts = (new DateTime())->setTime(12, 00, 00)->getTimestamp();
@@ -91,7 +91,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('12:00 PM</time>', $result);
     }
 
-    public function testHideTimeAfterDeactivated()
+    public function testHideTimeAfterDeactivated(): void
     {
         // TS outside of default 172800 but default deactivated
         $ts = DateTime::createFromFormat('Y-m-d H:i:s', '2018-10-12 12:00:00')->getTimestamp();

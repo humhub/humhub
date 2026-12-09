@@ -30,7 +30,7 @@ class ServiceWorkerServiceTest extends Unit
      * The base script is what makes the offline fallback work: it caches the offline page
      * while the service worker installs.
      */
-    public function testScriptCachesTheOfflinePage()
+    public function testScriptCachesTheOfflinePage(): void
     {
         $script = ServiceWorkerService::buildScript();
 
@@ -43,7 +43,7 @@ class ServiceWorkerServiceTest extends Unit
      * EVENT_BUILD_SCRIPT is the public extension point modules like `fcm-push` rely on.
      * Without it their service worker logic silently disappears from `/sw.js`.
      */
-    public function testModulesCanAppendTheirOwnScript()
+    public function testModulesCanAppendTheirOwnScript(): void
     {
         Event::on(
             ServiceWorkerService::class,

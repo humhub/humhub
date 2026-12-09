@@ -39,7 +39,7 @@ class MenuLabelEncodingTest extends HumHubDbTestCase
     }
 
     #[DataProvider('menuProvider')]
-    public function testLabelIsEncoded(string $menuClass, array $config)
+    public function testLabelIsEncoded(string $menuClass, array $config): void
     {
         $html = $this->renderMenuWith($menuClass, $config, ['label' => self::LABEL]);
 
@@ -48,7 +48,7 @@ class MenuLabelEncodingTest extends HumHubDbTestCase
     }
 
     #[DataProvider('menuProvider')]
-    public function testLabelIsNotEncodedWhenDisabled(string $menuClass, array $config)
+    public function testLabelIsNotEncodedWhenDisabled(string $menuClass, array $config): void
     {
         $html = $this->renderMenuWith($menuClass, $config, ['label' => '<b>Bold</b>', 'encodeLabel' => false]);
 

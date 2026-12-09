@@ -35,7 +35,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         }
     }
 
-    public function testGetId3Videos()
+    public function testGetId3Videos(): void
     {
         $reader = new GetId3Reader();
 
@@ -44,7 +44,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertInfo($reader->read($this->fixture('clip.webm')), 48, 32, 1.0);
     }
 
-    public function testGetId3AudioHasNoSize()
+    public function testGetId3AudioHasNoSize(): void
     {
         $reader = new GetId3Reader();
 
@@ -52,7 +52,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertInfo($reader->read($this->fixture('cover.mp3')), null, null, 1.04);
     }
 
-    public function testGetId3ReadsAnMp3WithPaddingByItsFileName()
+    public function testGetId3ReadsAnMp3WithPaddingByItsFileName(): void
     {
         // Stored without an extension, as the platform stores files
         $path = sys_get_temp_dir() . '/' . uniqid('media', true);
@@ -67,7 +67,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         }
     }
 
-    public function testGetId3UnreadableFiles()
+    public function testGetId3UnreadableFiles(): void
     {
         $reader = new GetId3Reader();
 
@@ -75,7 +75,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertNull($reader->read($this->fixture('README.md')));
     }
 
-    public function testFfprobeParseRotationFromSideData()
+    public function testFfprobeParseRotationFromSideData(): void
     {
         $json = json_encode([
             'streams' => [['codec_type' => 'video', 'width' => 64, 'height' => 36, 'side_data_list' => [['rotation' => -90]]]],
@@ -85,7 +85,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertInfo((new FfprobeReader('ffprobe'))->parse($json, ''), 36, 64, 2.5);
     }
 
-    public function testFfprobeParseRotationFromTags()
+    public function testFfprobeParseRotationFromTags(): void
     {
         $json = json_encode([
             'streams' => [['codec_type' => 'video', 'width' => 64, 'height' => 36, 'tags' => ['rotate' => '270']]],
@@ -100,7 +100,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertInfo((new FfprobeReader('ffprobe'))->parse($json, ''), 64, 36, 1.0);
     }
 
-    public function testFfprobeParseSkipsAttachedPicture()
+    public function testFfprobeParseSkipsAttachedPicture(): void
     {
         $json = json_encode([
             'streams' => [
@@ -113,7 +113,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertInfo((new FfprobeReader('ffprobe'))->parse($json, ''), null, null, 200.0);
     }
 
-    public function testFfprobeParseIgnoresEstimatedDuration()
+    public function testFfprobeParseIgnoresEstimatedDuration(): void
     {
         $json = json_encode([
             'streams' => [['codec_type' => 'audio']],
@@ -130,7 +130,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertInfo($reader->parse($json, 'Estimating duration from bitrate'), 64, 36, null);
     }
 
-    public function testFfprobeParseBrokenJson()
+    public function testFfprobeParseBrokenJson(): void
     {
         $reader = new FfprobeReader('ffprobe');
 
@@ -139,7 +139,7 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertNull($reader->parse('{}', ''));
     }
 
-    public function testFfprobeReadsFixtures()
+    public function testFfprobeReadsFixtures(): void
     {
         $binary = (new ExecutableFinder())->find('ffprobe');
         if ($binary === null) {
@@ -155,12 +155,12 @@ class MediaInfoReaderTest extends HumHubDbTestCase
         $this->assertNull($reader->read($this->fixture('missing.mp4')));
     }
 
-    public function testFfprobeMissingBinary()
+    public function testFfprobeMissingBinary(): void
     {
         $this->assertNull((new FfprobeReader('/nonexistent/ffprobe'))->read($this->fixture('landscape.mp4')));
     }
 
-    public function testModulePicksTheReader()
+    public function testModulePicksTheReader(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('file');

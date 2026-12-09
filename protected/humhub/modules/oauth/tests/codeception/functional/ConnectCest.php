@@ -30,13 +30,13 @@ class ConnectCest
 {
     private const CREATE = '/index-test.php?r=oauth%2Fconnect%2Fcreate&id=';
 
-    public function _before(FunctionalTester $I)
+    public function _before(FunctionalTester $I): void
     {
         $this->cleanUp();
         Event::on(DeviceConnectionRegistry::class, DeviceConnectionRegistry::EVENT_COLLECT_CONNECTIONS, [self::class, '_collect']);
     }
 
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         Event::off(DeviceConnectionRegistry::class, DeviceConnectionRegistry::EVENT_COLLECT_CONNECTIONS, [self::class, '_collect']);
         $this->cleanUp();
@@ -63,7 +63,7 @@ class ConnectCest
         );
     }
 
-    public function testTheDialogCreatesATokenWithTheScopesOfTheConnection(FunctionalTester $I)
+    public function testTheDialogCreatesATokenWithTheScopesOfTheConnection(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/oauth/connect/index', ['id' => 'test-drive']);
@@ -90,7 +90,7 @@ class ConnectCest
         $I->dontSee($match[0]);
     }
 
-    public function testThereIsNoDialogForAnUnknownConnectionOrWithoutTokens(FunctionalTester $I)
+    public function testThereIsNoDialogForAnUnknownConnectionOrWithoutTokens(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/oauth/connect/index', ['id' => 'other']);
@@ -104,7 +104,7 @@ class ConnectCest
         Assert::assertFalse(Grant::find()->exists());
     }
 
-    public function testTheLimitOfTokensIsKept(FunctionalTester $I)
+    public function testTheLimitOfTokensIsKept(FunctionalTester $I): void
     {
         Module::instance()->maxPersonalAccessTokensPerUser = 1;
         (new PersonalAccessTokenService())->issue(User::findOne(['id' => 2]), 'test-drive', 'Phone', ['content:read']);
@@ -118,7 +118,7 @@ class ConnectCest
         Assert::assertSame(1, (int)Grant::find()->count());
     }
 
-    public function testNoTokenIsCreatedWhileImpersonating(FunctionalTester $I)
+    public function testNoTokenIsCreatedWhileImpersonating(FunctionalTester $I): void
     {
         $I->amAdmin();
         Yii::$app->user->getImpersonation()->start(User::findOne(['id' => 2]));

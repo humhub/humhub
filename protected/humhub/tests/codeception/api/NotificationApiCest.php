@@ -64,7 +64,7 @@ class NotificationApiCest
         return array_map('intval', $I->grabDataFromResponseByJsonPath('$.results[*].id'));
     }
 
-    public function testListsTheCallersNotifications(ApiTester $I)
+    public function testListsTheCallersNotifications(ApiTester $I): void
     {
         $I->wantTo('read my own notifications');
         $mine = $this->seedNotification(1);
@@ -93,7 +93,7 @@ class NotificationApiCest
         Assert::assertGreaterThan(0, (int)$I->grabDataFromResponseByJsonPath('$.unseenCount')[0]);
     }
 
-    public function testPagesWithACursorAndStopsWhenExhausted(ApiTester $I)
+    public function testPagesWithACursorAndStopsWhenExhausted(ApiTester $I): void
     {
         $I->wantTo('page through my notifications with a cursor');
         $ids = [];
@@ -127,7 +127,7 @@ class NotificationApiCest
         Assert::assertNull($I->grabDataFromResponseByJsonPath('$.nextCursor')[0]);
     }
 
-    public function testClampsTheRequestedLimit(ApiTester $I)
+    public function testClampsTheRequestedLimit(ApiTester $I): void
     {
         $I->wantTo('not be able to ask for an unbounded page');
         for ($i = 0; $i < 4; $i++) {
@@ -145,7 +145,7 @@ class NotificationApiCest
         Assert::assertCount(1, $this->grabIds($I));
     }
 
-    public function testFiltersBySeenState(ApiTester $I)
+    public function testFiltersBySeenState(ApiTester $I): void
     {
         $I->wantTo('filter my notifications by their seen state');
         $unseen = $this->seedNotification(1);
@@ -179,7 +179,7 @@ class NotificationApiCest
         Assert::assertContains($unseen, $this->grabIds($I));
     }
 
-    public function testFiltersByCategory(ApiTester $I)
+    public function testFiltersByCategory(ApiTester $I): void
     {
         $I->wantTo('filter my notifications by notification category');
         // Real classes, since a category filter resolves to the notification classes the modules
@@ -216,7 +216,7 @@ class NotificationApiCest
         Assert::assertEmpty($this->grabIds($I));
     }
 
-    public function testDropsAnInconsistentNotificationInsteadOfFailing(ApiTester $I)
+    public function testDropsAnInconsistentNotificationInsteadOfFailing(ApiTester $I): void
     {
         $I->wantTo('get a usable list even when one notification is broken');
         $good = $this->seedNotification(1);
@@ -234,7 +234,7 @@ class NotificationApiCest
         Assert::assertNull(Notification::findOne(['id' => $broken]), 'the broken notification is deleted');
     }
 
-    public function testMarkAsSeenClearsTheUnseenCount(ApiTester $I)
+    public function testMarkAsSeenClearsTheUnseenCount(ApiTester $I): void
     {
         $I->wantTo('mark all my notifications as seen');
         $this->seedNotification(1);
@@ -252,7 +252,7 @@ class NotificationApiCest
         Assert::assertNull(Notification::findOne(['id' => $foreign])->seen_at, 'only my own were touched');
     }
 
-    public function testMarkAsSeenByIds(ApiTester $I)
+    public function testMarkAsSeenByIds(ApiTester $I): void
     {
         $I->wantTo('mark single entries as seen');
         $first = $this->seedNotification(1);
@@ -274,7 +274,7 @@ class NotificationApiCest
         Assert::assertNull(Notification::findOne(['id' => $foreign])->seen_at, 'a foreign id is ignored');
     }
 
-    public function testMarkAsSeenByCategories(ApiTester $I)
+    public function testMarkAsSeenByCategories(ApiTester $I): void
     {
         $I->wantTo('mark only the notifications of the filtered categories as seen');
         $followers = $this->seedNotification(1, FollowedNotification::class);
@@ -295,7 +295,7 @@ class NotificationApiCest
         Assert::assertNull(Notification::findOne(['id' => $direct])->seen_at, 'another category is untouched');
     }
 
-    public function testMarkAsSeenNeedsACsrfTokenAndThePostVerb(ApiTester $I)
+    public function testMarkAsSeenNeedsACsrfTokenAndThePostVerb(ApiTester $I): void
     {
         $I->wantTo('be refused without a CSRF token or with the wrong verb');
         $this->seedNotification(1);
@@ -309,7 +309,7 @@ class NotificationApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest');
 

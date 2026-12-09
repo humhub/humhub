@@ -20,7 +20,7 @@ use yii\base\Exception;
 
 class ContentVisibilityTest extends ContentModelTest
 {
-    public function testDefaultVisibilityPrivateSpace()
+    public function testDefaultVisibilityPrivateSpace(): void
     {
         $this->space->visibility = Space::VISIBILITY_NONE;
 
@@ -32,7 +32,7 @@ class ContentVisibilityTest extends ContentModelTest
         $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testDefaultVisibilityProtectedSpace()
+    public function testDefaultVisibilityProtectedSpace(): void
     {
         $this->space->visibility = Space::VISIBILITY_REGISTERED_ONLY;
 
@@ -44,7 +44,7 @@ class ContentVisibilityTest extends ContentModelTest
         $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testDefaultVisibilityPublicSpace()
+    public function testDefaultVisibilityPublicSpace(): void
     {
         $this->space->visibility = Space::VISIBILITY_ALL;
 
@@ -56,7 +56,7 @@ class ContentVisibilityTest extends ContentModelTest
         $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testCreatePublicContentOnPublicSpace()
+    public function testCreatePublicContentOnPublicSpace(): void
     {
         $this->space->visibility = Space::VISIBILITY_ALL;
 
@@ -68,7 +68,7 @@ class ContentVisibilityTest extends ContentModelTest
         $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testCreatePublicContentOnProtectedSpace()
+    public function testCreatePublicContentOnProtectedSpace(): void
     {
         $this->space->addMember(Yii::$app->user->id);
         $this->space->visibility = Space::VISIBILITY_REGISTERED_ONLY;
@@ -81,7 +81,7 @@ class ContentVisibilityTest extends ContentModelTest
         $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testCreateContentOnDefaultContentVisibilityPublic()
+    public function testCreateContentOnDefaultContentVisibilityPublic(): void
     {
         $this->space->visibility = Space::VISIBILITY_ALL;
         $this->space->default_content_visibility = Content::VISIBILITY_PUBLIC;
@@ -94,7 +94,7 @@ class ContentVisibilityTest extends ContentModelTest
         $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testCreateContentOnDefaultContentVisibilityPrivate()
+    public function testCreateContentOnDefaultContentVisibilityPrivate(): void
     {
         $this->space->visibility = Space::VISIBILITY_ALL;
         $this->space->default_content_visibility = Content::VISIBILITY_PRIVATE;
@@ -115,7 +115,7 @@ class ContentVisibilityTest extends ContentModelTest
      * @skip
      * @throws Exception
      */
-    public function testCreatePublicContentOnPrivateSpace()
+    public function testCreatePublicContentOnPrivateSpace(): void
     {
         $this->space->visibility = Space::VISIBILITY_NONE;
 
@@ -138,7 +138,7 @@ class ContentVisibilityTest extends ContentModelTest
      * moderation, or a space role that can manage/edit content but not create public content -
      * silently flipped it back to private for everyone else.
      */
-    public function testExistingPublicContentStaysPublicWhenEditorLacksCreatePublicContentPermission()
+    public function testExistingPublicContentStaysPublicWhenEditorLacksCreatePublicContentPermission(): void
     {
         $this->becomeUser('User1');
         $this->space->visibility = Space::VISIBILITY_REGISTERED_ONLY;
@@ -162,7 +162,7 @@ class ContentVisibilityTest extends ContentModelTest
      * The permission check must still block an *unauthorized* private -> public change - only the
      * "leave an already-public record alone" case (tested above) is exempted.
      */
-    public function testPrivateContentCannotBeEscalatedToPublicByUserWithoutCreatePublicContentPermission()
+    public function testPrivateContentCannotBeEscalatedToPublicByUserWithoutCreatePublicContentPermission(): void
     {
         $this->becomeUser('User1');
         $this->space->visibility = Space::VISIBILITY_REGISTERED_ONLY;

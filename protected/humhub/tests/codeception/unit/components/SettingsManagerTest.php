@@ -30,7 +30,7 @@ class SettingsManagerTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    public function testCreateWithoutModuleId()
+    public function testCreateWithoutModuleId(): void
     {
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('Module id not set!');
@@ -38,7 +38,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         new SettingsManager();
     }
 
-    public function testCreateWithEmptyModuleId()
+    public function testCreateWithEmptyModuleId(): void
     {
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('Empty module id!');
@@ -46,7 +46,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->s = new SettingsManager(['moduleId' => '']);
     }
 
-    public function testCreateForBaseModule()
+    public function testCreateForBaseModule(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -54,14 +54,14 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertInstanceOf(SettingsManager::class, $sm);
     }
 
-    public function testCreateForNonExistentModule()
+    public function testCreateForNonExistentModule(): void
     {
         $sm = new SettingsManager(['moduleId' => '_']);
 
         $this->assertInstanceOf(SettingsManager::class, $sm);
     }
 
-    public function testGetValuesForBaseModule()
+    public function testGetValuesForBaseModule(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -73,7 +73,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertNull($value);
     }
 
-    public function testSpace()
+    public function testSpace(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -94,7 +94,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertEquals($space, $smSpace->contentContainer);
     }
 
-    public function testUser()
+    public function testUser(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -126,7 +126,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertEquals($user, $smUser->contentContainer);
     }
 
-    public function testSettingValues()
+    public function testSettingValues(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -169,7 +169,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertEquals($value, $sm->get($setting));
     }
 
-    public function testSetConcurrentInsert()
+    public function testSetConcurrentInsert(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -195,7 +195,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertSame(1, (int)Setting::find()->where(['name' => $setting, 'module_id' => $module])->count());
     }
 
-    public function testSettingFixedValues()
+    public function testSettingFixedValues(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -233,7 +233,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertEquals('firstValueDB', $sm->get('test.first'));
     }
 
-    public function testSerialized()
+    public function testSerialized(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -271,7 +271,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         });
     }
 
-    public function testDelete()
+    public function testDelete(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -292,7 +292,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertNull($sm->get($setting));
     }
 
-    public function testDeleteAll()
+    public function testDeleteAll(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -340,7 +340,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertRecordNotExists($table, ['module_id' => $module]);
     }
 
-    public function testGetCached()
+    public function testGetCached(): void
     {
         $module = 'base';
         $table = Setting::tableName();

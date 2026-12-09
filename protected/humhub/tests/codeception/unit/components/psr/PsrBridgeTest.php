@@ -31,7 +31,7 @@ class PsrBridgeTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testServerRequestCarriesMethodUriHeadersAndBodies()
+    public function testServerRequestCarriesMethodUriHeadersAndBodies(): void
     {
         $_SERVER['REQUEST_METHOD'] = 'POST';
 
@@ -53,7 +53,7 @@ class PsrBridgeTest extends HumHubDbTestCase
         $this->assertSame('grant_type=refresh_token&refresh_token=abc', (string)$psr->getBody());
     }
 
-    public function testResponseIsCopiedIntoTheYiiResponse()
+    public function testResponseIsCopiedIntoTheYiiResponse(): void
     {
         $psr = HttpFactory::instance()->createResponse(302)
             ->withHeader('Location', 'com.humhub.app:/oauth/callback?code=x')

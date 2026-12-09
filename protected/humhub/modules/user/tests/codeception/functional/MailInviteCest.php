@@ -16,7 +16,7 @@ use yii\mail\MessageInterface;
 
 class MailInviteCest
 {
-    public function testInviteInDirectory(FunctionalTester $I)
+    public function testInviteInDirectory(FunctionalTester $I): void
     {
         $I->wantTo('ensure that users can be invited by mail within the directory');
 
@@ -62,7 +62,7 @@ class MailInviteCest
         $I->see('Dashboard');
     }
 
-    public function testInviteInAdminSection(FunctionalTester $I)
+    public function testInviteInAdminSection(FunctionalTester $I): void
     {
         $I->wantTo('ensure that users can be invited by mail within the directory');
 

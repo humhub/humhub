@@ -19,7 +19,7 @@ use yii\helpers\Url;
  */
 class ContentDeleteCest
 {
-    public function testDeleteByContentId(FunctionalTester $I)
+    public function testDeleteByContentId(FunctionalTester $I): void
     {
         $I->wantTo('delete a content by its id');
 
@@ -32,7 +32,7 @@ class ContentDeleteCest
         Assert::assertNull(Content::findOne(['id' => $contentId, 'state' => Content::STATE_PUBLISHED]));
     }
 
-    public function testFormerModelParameterIsRefused(FunctionalTester $I)
+    public function testFormerModelParameterIsRefused(FunctionalTester $I): void
     {
         $I->wantTo('ensure a request with the former model parameter deletes nothing');
 

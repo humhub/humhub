@@ -32,7 +32,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testDefaultEnabledExcludesStoredDisabled()
+    public function testDefaultEnabledExcludesStoredDisabled(): void
     {
         $this->setDefaults(ContentContainerModuleState::STATE_ENABLED, ContentContainerModuleState::STATE_ENABLED);
         $space = Space::findOne(['id' => 1]);
@@ -45,7 +45,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
         $this->assertFalse($this->isEnabled($space));
     }
 
-    public function testForceEnabledDefaultFollowsStoredDisabled()
+    public function testForceEnabledDefaultFollowsStoredDisabled(): void
     {
         $this->setDefaults(ContentContainerModuleState::STATE_FORCE_ENABLED, ContentContainerModuleState::STATE_FORCE_ENABLED);
         $space = Space::findOne(['id' => 1]);
@@ -56,7 +56,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
         $this->assertNotContains($space->contentcontainer_id, $this->queryIds());
     }
 
-    public function testNotAvailableDefaultExcludesStaleStoredEnabled()
+    public function testNotAvailableDefaultExcludesStaleStoredEnabled(): void
     {
         $this->setDefaults(ContentContainerModuleState::STATE_NOT_AVAILABLE, ContentContainerModuleState::STATE_ENABLED);
         $space = Space::findOne(['id' => 1]);
@@ -66,7 +66,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
         $this->assertNotContains($space->contentcontainer_id, $this->queryIds());
     }
 
-    public function testUnsupportedContainerTypeIsExcluded()
+    public function testUnsupportedContainerTypeIsExcluded(): void
     {
         Yii::$app->getModule(self::MODULE_ID)->containerTypes = [Space::class];
         $this->setDefaults(ContentContainerModuleState::STATE_ENABLED, ContentContainerModuleState::STATE_ENABLED);
@@ -81,7 +81,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
         $this->assertFalse($this->isEnabled($user));
     }
 
-    public function testDefaultDisabledIncludesStoredEnabled()
+    public function testDefaultDisabledIncludesStoredEnabled(): void
     {
         $this->setDefaults(ContentContainerModuleState::STATE_DISABLED, ContentContainerModuleState::STATE_DISABLED);
         $space = Space::findOne(['id' => 1]);
@@ -90,7 +90,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
         $this->assertSame([$space->contentcontainer_id], $this->queryIds());
     }
 
-    public function testDefaultEnabledIncludesContainerWithoutStoredState()
+    public function testDefaultEnabledIncludesContainerWithoutStoredState(): void
     {
         $this->setDefaults(ContentContainerModuleState::STATE_ENABLED, null);
 
@@ -100,7 +100,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
         $this->assertNotContains(User::findOne(['id' => 1])->contentcontainer_id, $ids);
     }
 
-    public function testDisableModuleRemovesPermissionsOfSkippedContainers()
+    public function testDisableModuleRemovesPermissionsOfSkippedContainers(): void
     {
         $this->setDefaults(ContentContainerModuleState::STATE_NOT_AVAILABLE, ContentContainerModuleState::STATE_ENABLED);
         $space = Space::findOne(['id' => 1]);
@@ -132,7 +132,7 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
      * The query matches what each container's module manager reports, for every combination of
      * supported types, defaults and stored states.
      */
-    public function testQueryMatchesGetEnabledForEveryContainer()
+    public function testQueryMatchesGetEnabledForEveryContainer(): void
     {
         $defaults = [
             null,

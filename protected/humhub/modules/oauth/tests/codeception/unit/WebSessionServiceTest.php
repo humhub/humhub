@@ -22,7 +22,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         return (new GrantService())->createOAuthGrant(User::findOne(['id' => 2]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
     }
 
-    public function testCodeIsStoredHashedAndRedeemedOnce()
+    public function testCodeIsStoredHashedAndRedeemedOnce(): void
     {
         $service = new WebSessionService();
         $grant = $this->appGrant();
@@ -37,7 +37,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNull($service->redeem($code, $secret), 'single use');
     }
 
-    public function testWrongSecretIsRejectedWithoutConsumingTheCode()
+    public function testWrongSecretIsRejectedWithoutConsumingTheCode(): void
     {
         $service = new WebSessionService();
         ['code' => $code, 'secret' => $secret] = $service->createCode($this->appGrant());
@@ -47,7 +47,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNotNull($service->redeem($code, $secret));
     }
 
-    public function testExpiredCodesAndUnusableGrantsAreRejected()
+    public function testExpiredCodesAndUnusableGrantsAreRejected(): void
     {
         $service = new WebSessionService();
         $grant = $this->appGrant();
@@ -61,7 +61,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNull($service->redeem($code, $secret));
     }
 
-    public function testOnlyAppGrantsGetCodes()
+    public function testOnlyAppGrantsGetCodes(): void
     {
         \humhub\modules\oauth\Module::instance()->settings->set('allowClients', true);
         $client = new Client([
@@ -75,7 +75,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         (new WebSessionService())->createCode($grant);
     }
 
-    public function testRedeemRejectsCodesOfNonAppGrants()
+    public function testRedeemRejectsCodesOfNonAppGrants(): void
     {
         \humhub\modules\oauth\Module::instance()->settings->set('allowClients', true);
         $client = new Client([
@@ -90,7 +90,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNull((new WebSessionService())->redeem('foreign', 'secret'));
     }
 
-    public function testBoundGrantIdIsNullWithoutSession()
+    public function testBoundGrantIdIsNullWithoutSession(): void
     {
         $this->assertNull((new WebSessionService())->getBoundGrantId());
     }

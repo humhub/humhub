@@ -42,7 +42,7 @@ class LikeApiCest
         return RecordMap::getId(Post::findOne(['id' => $postId]));
     }
 
-    public function testStateAndAddressing(ApiTester $I)
+    public function testStateAndAddressing(ApiTester $I): void
     {
         $I->wantTo('read the like state of a record addressed by its record id');
         $I->amLoggedInAs(1);
@@ -61,7 +61,7 @@ class LikeApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testBatchedStates(ApiTester $I)
+    public function testBatchedStates(ApiTester $I): void
     {
         $I->wantTo('read the like states of many records in one request');
         $I->amLoggedInAs(2);
@@ -95,7 +95,7 @@ class LikeApiCest
         $I->seeResponseContainsJson(['results' => [$visible => ['total' => 0, 'liked' => false]]]);
     }
 
-    public function testBatchedStatesAreGuestReadable(ApiTester $I)
+    public function testBatchedStatesAreGuestReadable(ApiTester $I): void
     {
         $I->wantTo('read like states as a guest');
 
@@ -112,7 +112,7 @@ class LikeApiCest
         }
     }
 
-    public function testLikeAndUnlike(ApiTester $I)
+    public function testLikeAndUnlike(ApiTester $I): void
     {
         $I->wantTo('like and unlike a record');
         $I->amLoggedInAs(1);
@@ -142,7 +142,7 @@ class LikeApiCest
         $I->seeResponseContainsJson(['total' => $before, 'liked' => false]);
     }
 
-    public function testPostDoesNotLike(ApiTester $I)
+    public function testPostDoesNotLike(ApiTester $I): void
     {
         $I->wantTo('see a like set with PUT only - POST is not a verb of the relationship');
         $I->amLoggedInAs(1);
@@ -161,7 +161,7 @@ class LikeApiCest
         $I->seeResponseContainsJson($before);
     }
 
-    public function testUserList(ApiTester $I)
+    public function testUserList(ApiTester $I): void
     {
         $I->wantTo('page through the users who liked a record');
         $I->amLoggedInAs(1);
@@ -197,7 +197,7 @@ class LikeApiCest
         Assert::assertLessThanOrEqual(100, (int)$I->grabDataFromResponseByJsonPath('$.pageSize')[0]);
     }
 
-    public function testLikingUnviewableContentIsRejected(ApiTester $I)
+    public function testLikingUnviewableContentIsRejected(ApiTester $I): void
     {
         $I->wantTo('be refused for content I cannot see');
         $I->amLoggedInAs(2);
@@ -213,7 +213,7 @@ class LikeApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testGuestAccess(ApiTester $I)
+    public function testGuestAccess(ApiTester $I): void
     {
         $I->wantTo('see guest access to the like state');
 

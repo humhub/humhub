@@ -58,7 +58,7 @@ class UUIDTest extends HumHubDbTestCase
         };
     }
 
-    public function testValidation()
+    public function testValidation(): void
     {
         static::assertNull(UUID::validate(null));
         static::assertNull(UUID::validate(1));
@@ -118,7 +118,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertNull(UUID::validate('12345678-AAAA-bbbb-cDeF-0123456789AX'));
     }
 
-    public function testFixtures()
+    public function testFixtures(): void
     {
         $toCheck = [
             '@content/tests/codeception/fixtures/data/contentcontainer.php' => 'guid',
@@ -147,7 +147,7 @@ class UUIDTest extends HumHubDbTestCase
         }
     }
 
-    public function testGenerator()
+    public function testGenerator(): void
     {
         // test a few random versions
         static::assertNotNull(UUID::validate(UUID::v4()));
@@ -155,7 +155,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertNotNull(UUID::validate(UUID::v4()));
     }
 
-    public function testUUIDValidatorConfig1()
+    public function testUUIDValidatorConfig1(): void
     {
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator());
 
@@ -163,7 +163,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertInstanceOf(UUIDValidator::class, Yii::createObject(UUIDValidator::class));
     }
 
-    public function testUUIDValidatorConfigAutofill()
+    public function testUUIDValidatorConfigAutofill(): void
     {
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => true]));
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => false]));
@@ -192,7 +192,7 @@ class UUIDTest extends HumHubDbTestCase
         self::assertEquals('{' . self::UUID . '}', $validator->setFormatWithDash(null)->setFormatWithCurlyBrackets(true)->getAutofillWith());
     }
 
-    public function testUUIDValidatorConfigAutofillNull()
+    public function testUUIDValidatorConfigAutofillNull(): void
     {
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => null]));
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => null, 'allowNull' => true]));
@@ -203,7 +203,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => null, 'allowNull' => false]);
     }
 
-    public function testUUIDValidatorConfigAutofillEmptyString()
+    public function testUUIDValidatorConfigAutofillEmptyString(): void
     {
         $this->expectException(InvalidArgumentValueException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be a valid UUID - empty string given.');
@@ -211,7 +211,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => '']);
     }
 
-    public function testUUIDValidatorConfigAutofillInvalidString()
+    public function testUUIDValidatorConfigAutofillInvalidString(): void
     {
         $this->expectException(InvalidArgumentValueException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be a valid UUID - xxx given.');
@@ -219,7 +219,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => 'xxx']);
     }
 
-    public function testUUIDValidatorConfigAutofillNumber()
+    public function testUUIDValidatorConfigAutofillNumber(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be one of the following types: NULL, bool, string, callable - int given.');
@@ -227,7 +227,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => 2]);
     }
 
-    public function testUUIDValidatorConfigAutofillArray()
+    public function testUUIDValidatorConfigAutofillArray(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be one of the following types: NULL, bool, string, callable - array given.');
@@ -235,7 +235,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => []]);
     }
 
-    public function testUUIDValidatorConfigAutofillObject()
+    public function testUUIDValidatorConfigAutofillObject(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be one of the following types: NULL, bool, string, callable - yii\base\BaseObject given.');
@@ -259,7 +259,7 @@ class UUIDTest extends HumHubDbTestCase
     }
 
     /** @noinspection PhpUnhandledExceptionInspection */
-    public function testUUIDValidatorValidation()
+    public function testUUIDValidatorValidation(): void
     {
         $closureUUID = [static::class, 'closureUUID'];
         $closureNull = [static::class, 'closureNull'];

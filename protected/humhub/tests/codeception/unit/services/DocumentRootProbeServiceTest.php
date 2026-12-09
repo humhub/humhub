@@ -63,7 +63,7 @@ class DocumentRootProbeServiceTest extends Unit
         return ['status' => $status, 'content' => $content, 'contentType' => $contentType];
     }
 
-    public function testAServedInstallationRootIsExposed()
+    public function testAServedInstallationRootIsExposed(): void
     {
         $service = $this->probeService([
             'https://example.com/README.md' => self::response(200, '# HumHub'),
@@ -72,7 +72,7 @@ class DocumentRootProbeServiceTest extends Unit
         $this->assertSame(DocumentRootProbeService::STATE_EXPOSED, $service->probe('https://example.com'));
     }
 
-    public function testANotFoundInstallationRootIsSafe()
+    public function testANotFoundInstallationRootIsSafe(): void
     {
         $service = $this->probeService([
             'https://example.com/README.md' => self::response(404, 'Not Found', 'text/html'),
@@ -85,7 +85,7 @@ class DocumentRootProbeServiceTest extends Unit
     /**
      * Servers that answer unknown paths with a styled 200 page must not read as a hit.
      */
-    public function testATwoHundredWithoutTheMarkerIsNotAHit()
+    public function testATwoHundredWithoutTheMarkerIsNotAHit(): void
     {
         $service = $this->probeService([
             'https://example.com/README.md' => self::response(200, 'Nothing here', 'text/plain'),
@@ -98,7 +98,7 @@ class DocumentRootProbeServiceTest extends Unit
     /**
      * Distribution packages may strip the README, so a second known installation root file is tried.
      */
-    public function testTheChangelogIsTriedWhenTheReadmeIsMissing()
+    public function testTheChangelogIsTriedWhenTheReadmeIsMissing(): void
     {
         $service = $this->probeService([
             'https://example.com/README.md' => self::response(404, '', 'text/html'),
@@ -108,7 +108,7 @@ class DocumentRootProbeServiceTest extends Unit
         $this->assertSame(DocumentRootProbeService::STATE_EXPOSED, $service->probe('https://example.com'));
     }
 
-    public function testAHitStopsFurtherRequests()
+    public function testAHitStopsFurtherRequests(): void
     {
         $requested = [];
         $service = $this->probeService([
@@ -120,7 +120,7 @@ class DocumentRootProbeServiceTest extends Unit
         $this->assertSame(['https://example.com/README.md'], $requested);
     }
 
-    public function testAnUnreachableSiteIsUnknownRatherThanSafe()
+    public function testAnUnreachableSiteIsUnknownRatherThanSafe(): void
     {
         $service = $this->probeService([]);
 
@@ -132,7 +132,7 @@ class DocumentRootProbeServiceTest extends Unit
      * anyway only costs a second timeout - on a single-worker setup, where the installation cannot
      * answer itself while it is busy asking, that doubles the wait on the administration page.
      */
-    public function testAnUnreachableSiteStopsAfterTheFirstProbe()
+    public function testAnUnreachableSiteStopsAfterTheFirstProbe(): void
     {
         $requested = [];
         $service = $this->probeService([
@@ -148,7 +148,7 @@ class DocumentRootProbeServiceTest extends Unit
      * for a file there reaches the application instead - which answers `text/html` and, being
      * HumHub, mentions HumHub. Only a response that is not an HTML document carries the file.
      */
-    public function testTheApplicationAnsweringInsteadOfTheFileIsNotAHit()
+    public function testTheApplicationAnsweringInsteadOfTheFileIsNotAHit(): void
     {
         $service = $this->probeService([
             'https://example.com/README.md' => self::response(200, '<html>HumHub</html>', 'text/html; charset=UTF-8'),
@@ -162,7 +162,7 @@ class DocumentRootProbeServiceTest extends Unit
      * If the deprecated entry script is served from the installation root, the root is exposed by
      * definition and there is nothing to ask the web server.
      */
-    public function testTheLegacyEntryScriptIsExposedWithoutARequest()
+    public function testTheLegacyEntryScriptIsExposedWithoutARequest(): void
     {
         $requested = [];
         $service = new DocumentRootProbeService(
@@ -178,7 +178,7 @@ class DocumentRootProbeServiceTest extends Unit
         $this->assertSame([], $requested);
     }
 
-    public function testAnUnaddressableInstallationRootIsSafeWithoutARequest()
+    public function testAnUnaddressableInstallationRootIsSafeWithoutARequest(): void
     {
         $requested = [];
         $service = new DocumentRootProbeService(
@@ -194,7 +194,7 @@ class DocumentRootProbeServiceTest extends Unit
         $this->assertSame([], $requested);
     }
 
-    public function testTheVerdictIsCachedAcrossCalls()
+    public function testTheVerdictIsCachedAcrossCalls(): void
     {
         $requested = [];
         $service = $this->probeService([
@@ -213,7 +213,7 @@ class DocumentRootProbeServiceTest extends Unit
      * check looks for invisible: reaching the app under `/public/index.php` while the setting still
      * says `https://example.com` derives no installation root URL and reports a clean bill.
      */
-    public function testTheBaseUrlComesFromTheRequestAndNotFromTheStoredSetting()
+    public function testTheBaseUrlComesFromTheRequestAndNotFromTheStoredSetting(): void
     {
         $this->setConfiguredBaseUrl('https://stale.example.com');
 
@@ -226,7 +226,7 @@ class DocumentRootProbeServiceTest extends Unit
      * console run would write its guess into the same cache the web request reads, masking a real
      * finding for an hour.
      */
-    public function testOutsideAWebRequestNothingIsConcluded()
+    public function testOutsideAWebRequestNothingIsConcluded(): void
     {
         $this->setConfiguredBaseUrl('https://cron.example.com');
         $webRequest = Yii::$app->get('request');
@@ -265,7 +265,7 @@ class DocumentRootProbeServiceTest extends Unit
      * An unreachable site must not freeze its verdict for an hour - the next look should try again.
      * One probe per attempt, since the first failure ends it.
      */
-    public function testAnUnknownVerdictIsNotCached()
+    public function testAnUnknownVerdictIsNotCached(): void
     {
         $requested = [];
         $service = $this->probeService([], $requested);

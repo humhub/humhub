@@ -15,7 +15,7 @@ use FunctionalTester;
  */
 class SpacesBrowserPageCest
 {
-    public function testRendersTheIsland(FunctionalTester $I)
+    public function testRendersTheIsland(FunctionalTester $I): void
     {
         $I->wantTo('see the spaces browser island with its placeholder');
         $I->amUser1();
@@ -30,7 +30,7 @@ class SpacesBrowserPageCest
         $I->dontSeeElement('.cards-end');
     }
 
-    public function testTheLoadMoreRouteIsGone(FunctionalTester $I)
+    public function testTheLoadMoreRouteIsGone(FunctionalTester $I): void
     {
         $I->wantTo('see that the cards are no longer rendered by the server');
         $I->amUser1();

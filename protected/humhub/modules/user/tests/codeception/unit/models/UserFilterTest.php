@@ -9,7 +9,7 @@ use Yii;
 
 class UserFilterTest extends HumHubDbTestCase
 {
-    public function testReturnInstanceForUser()
+    public function testReturnInstanceForUser(): void
     {
         $user = UserFilter::findOne(['username' => 'Admin']);
         $user2 = UserFilter::findOne(['username' => 'User1']);
@@ -18,7 +18,7 @@ class UserFilterTest extends HumHubDbTestCase
         $this->assertEquals($user2, UserFilter::forUser($user2));
     }
 
-    public function testFilterByPermission()
+    public function testFilterByPermission(): void
     {
         $users = User::find()->all();
 
@@ -26,7 +26,7 @@ class UserFilterTest extends HumHubDbTestCase
         $this->assertCount(count($users), UserFilter::filterByPermission($users, null));
     }
 
-    public function testReturnFilteredUsers()
+    public function testReturnFilteredUsers(): void
     {
         $users = UserFilter::filter(User::find(), 'Admin', 5);
 

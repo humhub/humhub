@@ -7,7 +7,7 @@ use yii\helpers\Url;
 
 class GroupManagerCest
 {
-    public function testCanApproveUsersOnlyFromManagerGroup(FunctionalTester $I)
+    public function testCanApproveUsersOnlyFromManagerGroup(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the group manager can approve users only from the manager group');
 
@@ -47,7 +47,7 @@ class GroupManagerCest
         $I->see('User not found!');
     }
 
-    public function testCanManageGroups(FunctionalTester $I)
+    public function testCanManageGroups(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the group manager can manage only groups(and subgroups) where he is a manager');
 
@@ -87,7 +87,7 @@ class GroupManagerCest
         $I->seeElement('.data-table');
     }
 
-    public function testMemberSearchIsRestrictedToManagedGroups(FunctionalTester $I)
+    public function testMemberSearchIsRestrictedToManagedGroups(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the group manager can search members only in groups he manages');
 

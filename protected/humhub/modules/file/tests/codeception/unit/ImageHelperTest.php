@@ -38,7 +38,7 @@ class ImageHelperTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testDownscaleImageResizesOversizedImage()
+    public function testDownscaleImageResizesOversizedImage(): void
     {
         $this->getFileModule()->imageMaxResolution = '50x50';
 
@@ -55,7 +55,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertEquals($file->store->fileSize(), $file->size);
     }
 
-    public function testFixJpegOrientationReadsExifFromStoredFile()
+    public function testFixJpegOrientationReadsExifFromStoredFile(): void
     {
         $file = $this->createImageFile($this->getExifOrientedJpeg());
 
@@ -70,7 +70,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertSame(40, $image->getSize()->getHeight());
     }
 
-    public function testDownscaleImageStoresFixedOrientation()
+    public function testDownscaleImageStoresFixedOrientation(): void
     {
         $this->getFileModule()->imageJpegQuality = 90;
 
@@ -83,7 +83,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertSame(40, $image->getSize()->getHeight());
     }
 
-    public function testDownscaleImageDecodesNothingWithoutAnOptionThatChangesTheImage()
+    public function testDownscaleImageDecodesNothingWithoutAnOptionThatChangesTheImage(): void
     {
         $content = $this->createJpeg(200, 100);
         $file = $this->createImageFile($content);
@@ -95,7 +95,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertSame($content, $file->store->getContent());
     }
 
-    public function testDownscaleImageDecodesNothingWithinTheMaximumResolution()
+    public function testDownscaleImageDecodesNothingWithinTheMaximumResolution(): void
     {
         $this->getFileModule()->imageMaxResolution = '200x100';
 
@@ -109,7 +109,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertSame($content, $file->store->getContent());
     }
 
-    public function testDownscaleImageComparesTheRotatedDimensionsWithTheMaximumResolution()
+    public function testDownscaleImageComparesTheRotatedDimensionsWithTheMaximumResolution(): void
     {
         // Stored 40×20 with EXIF orientation 6, i.e. shown as 20×40: within 30×40, as the decoded image after its rotation
         $this->getFileModule()->imageMaxResolution = '30x40';
@@ -132,7 +132,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertSame([15, 30], ImageHelper::getDimensions($file));
     }
 
-    public function testDownscaleImageDecodesAnImageWithoutStoredDimensions()
+    public function testDownscaleImageDecodesAnImageWithoutStoredDimensions(): void
     {
         $this->getFileModule()->imageMaxResolution = '50x50';
 
@@ -146,7 +146,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertSame([50, 25], ImageHelper::getDimensions($file));
     }
 
-    public function testDownscaleImageDecodesForAQualityOption()
+    public function testDownscaleImageDecodesForAQualityOption(): void
     {
         $this->getFileModule()->imageMaxResolution = '200x100';
         $this->getFileModule()->imageJpegQuality = 50;

@@ -19,7 +19,7 @@ use yii\helpers\ArrayHelper;
 
 class ScssHelperTest extends Unit
 {
-    public function testParseScssVariablesFile()
+    public function testParseScssVariablesFile(): void
     {
         $file = Yii::getAlias('@humhub/resources/scss/variables.scss');
         $accent = ScssHelper::getVariable($file, 'accent');
@@ -27,7 +27,7 @@ class ScssHelperTest extends Unit
         $this->assertEquals('#1b8291', $accent);
     }
 
-    public function testSimpleVariables()
+    public function testSimpleVariables(): void
     {
         $scss = <<<'SCSS'
 $color: red;
@@ -44,7 +44,7 @@ SCSS;
         $this->assertEmpty($otherCustomScss);
     }
 
-    public function testMaps()
+    public function testMaps(): void
     {
         $scss = <<<'SCSS'
 $theme-colors: (
@@ -67,7 +67,7 @@ SCSS;
         $this->assertEmpty($otherCustomScss);
     }
 
-    public function testMixedContent()
+    public function testMixedContent(): void
     {
         $scss = <<<'SCSS'
 $primary: blue;
@@ -95,7 +95,7 @@ SCSS;
         $this->assertStringContainsString('#header', $otherCustomScss);
     }
 
-    public function testIfElseBlocksGoToOtherScss()
+    public function testIfElseBlocksGoToOtherScss(): void
     {
         $scss = <<<'SCSS'
 $base-color: red;
@@ -134,7 +134,7 @@ SCSS;
         $this->assertStringContainsString('.dark-theme', $otherCustomScss);
     }
 
-    public function testMixinsAndFunctionsGoToOtherScss()
+    public function testMixinsAndFunctionsGoToOtherScss(): void
     {
         $scss = <<<'SCSS'
 $global-padding: 20px;
@@ -164,7 +164,7 @@ SCSS;
         $this->assertStringContainsString('@function calculate-rem', $otherCustomScss);
     }
 
-    public function testLoopsGoToOtherScss()
+    public function testLoopsGoToOtherScss(): void
     {
         $scss = <<<'SCSS'
 $columns: 12;
@@ -203,7 +203,7 @@ SCSS;
         $this->assertStringContainsString('@while $count', $otherCustomScss);
     }
 
-    public function testComplexNestedMaps()
+    public function testComplexNestedMaps(): void
     {
         $scss = <<<'SCSS'
 $border-color: gray;
@@ -240,7 +240,7 @@ SCSS;
         $this->assertStringContainsString('.container', $otherCustomScss);
     }
 
-    public function testMultilineDeclarations()
+    public function testMultilineDeclarations(): void
     {
         $scss = <<<'SCSS'
 $complex-map: (
@@ -275,7 +275,7 @@ SCSS;
         $this->assertStringContainsString('$long-value:', $customVariables);
     }
 
-    public function testEdgeCasesWithSpecialCharacters()
+    public function testEdgeCasesWithSpecialCharacters(): void
     {
         $scss = <<<'SCSS'
 $quoted-paren: "value with (parentheses)";
@@ -299,7 +299,7 @@ SCSS;
         $this->assertStringContainsString('$map-with-strings:', $customMaps);
     }
 
-    public function testReconstructionPreservesAllContent()
+    public function testReconstructionPreservesAllContent(): void
     {
         $scss = <<<'SCSS'
 $var1: red;
@@ -352,7 +352,7 @@ SCSS;
         $this->assertStringContainsString('#id', $reconstructed);
     }
 
-    public function testEmptyInput()
+    public function testEmptyInput(): void
     {
         [$customVariables, $customMaps, $otherCustomScss] = ScssHelper::extractVariablesAndMaps('');
 
@@ -361,7 +361,7 @@ SCSS;
         $this->assertEmpty($otherCustomScss);
     }
 
-    public function testRealWorldBootstrapExample()
+    public function testRealWorldBootstrapExample(): void
     {
         $scss = <<<'SCSS'
 $primary: #007bff;
@@ -423,7 +423,7 @@ SCSS;
         $this->assertStringContainsString('.btn', $otherCustomScss);
     }
 
-    public function testImportUrlStatements()
+    public function testImportUrlStatements(): void
     {
         $scss = <<<'SCSS'
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap");
@@ -460,7 +460,7 @@ SCSS;
     }
 
 
-    public function testMediaQueries()
+    public function testMediaQueries(): void
     {
         $scss = <<<'SCSS'
 $breakpoint: 768px;
@@ -489,7 +489,7 @@ SCSS;
         $this->assertStringContainsString('@media screen and', $otherCustomScss);
     }
 
-    public function testKeyframesAndFontFace()
+    public function testKeyframesAndFontFace(): void
     {
         $scss = <<<'SCSS'
 $animation-duration: 2s;
@@ -519,7 +519,7 @@ SCSS;
         $this->assertStringContainsString('@font-face', $otherCustomScss);
     }
 
-    public function testCharsetAndNamespace()
+    public function testCharsetAndNamespace(): void
     {
         $scss = <<<'SCSS'
 @charset "UTF-8";
@@ -540,7 +540,7 @@ SCSS;
         $this->assertStringContainsString('.icon', $otherCustomScss);
     }
 
-    public function testSupportsQuery()
+    public function testSupportsQuery(): void
     {
         $scss = <<<'SCSS'
 $use-grid: true;
@@ -568,7 +568,7 @@ SCSS;
         $this->assertStringContainsString('@supports not (display: flex)', $otherCustomScss);
     }
 
-    public function testUrlFunctionsInVariables()
+    public function testUrlFunctionsInVariables(): void
     {
         $scss = <<<'SCSS'
 $bg-image: url("images/background.jpg");
@@ -593,7 +593,7 @@ SCSS;
         $this->assertStringContainsString('url("pattern.png")', $customMaps);
     }
 
-    public function testCalcAndOtherFunctions()
+    public function testCalcAndOtherFunctions(): void
     {
         $scss = <<<'SCSS'
 $spacing: calc(100% - 20px);
@@ -617,7 +617,7 @@ SCSS;
         $this->assertStringContainsString('$complex-map:', $customMaps);
     }
 
-    public function testInterpolationAndEscaping()
+    public function testInterpolationAndEscaping(): void
     {
         $scss = <<<'SCSS'
 $name: "button";
@@ -639,7 +639,7 @@ SCSS;
         $this->assertStringContainsString('.#{$name}', $otherCustomScss);
     }
 
-    public function testComplexRealWorldScenario()
+    public function testComplexRealWorldScenario(): void
     {
         $scss = <<<'SCSS'
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap");
@@ -714,7 +714,7 @@ SCSS;
     /**
      * Make sure value of SCSS variables like @firstColor is replaced with real value like #FFF of the SCSS variable with name firstColor
      */
-    public function testGetAndParseLinkedScssVariables()
+    public function testGetAndParseLinkedScssVariables(): void
     {
         // Get SCSS variables from two sample files:
         $variables = ArrayHelper::merge(
@@ -744,7 +744,7 @@ SCSS;
         $this->assertNotEquals($variables['secondLinked2Color'], $variables['anotherFirstLinkedColor']);
     }
 
-    public function testRandomColorIsReadableUnderWhiteText()
+    public function testRandomColorIsReadableUnderWhiteText(): void
     {
         $colors = [];
         for ($i = 0; $i < 200; $i++) {
@@ -758,14 +758,14 @@ SCSS;
         $this->assertGreaterThan(50, count($colors));
     }
 
-    public function testRandomColorFollowsTheGivenContrast()
+    public function testRandomColorFollowsTheGivenContrast(): void
     {
         for ($i = 0; $i < 50; $i++) {
             $this->assertGreaterThanOrEqual(7, ScssHelper::getContrastRatio(ScssHelper::getRandomColor(7), '#ffffff'));
         }
     }
 
-    public function testColorContrastIsWhiteOrBlackWhicheverIsReadable()
+    public function testColorContrastIsWhiteOrBlackWhicheverIsReadable(): void
     {
         // Shared with colorContrast() of @humhub/vue, which must give the same
         $table = json_decode(file_get_contents(codecept_data_dir('color-contrast.json')), true);

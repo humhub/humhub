@@ -71,7 +71,7 @@ class AuthenticationTest extends HumHubDbTestCase
         $this->assertNull(OAuthModule::instance()->activeGrant);
     }
 
-    public function testATokenWithItsUsernameAuthenticatesWithoutASession()
+    public function testATokenWithItsUsernameAuthenticatesWithoutASession(): void
     {
         $this->assertTrue($this->authenticate('User1', $this->token));
 
@@ -80,29 +80,29 @@ class AuthenticationTest extends HumHubDbTestCase
         $this->assertSame((int)$this->grant->id, (int)OAuthModule::instance()->activeGrant->id);
     }
 
-    public function testTheEmailAddressInAnyCaseIsAUsernameToo()
+    public function testTheEmailAddressInAnyCaseIsAUsernameToo(): void
     {
         $email = User::findOne(['id' => 2])->email;
 
         $this->assertTrue($this->authenticate(strtoupper($email), $this->token));
     }
 
-    public function testNoCredentialsAreAChallenge()
+    public function testNoCredentialsAreAChallenge(): void
     {
         $this->assertRefused($this->authenticate(null, null));
     }
 
-    public function testTheUsernameMustBeTheOwners()
+    public function testTheUsernameMustBeTheOwners(): void
     {
         $this->assertRefused($this->authenticate('Admin', $this->token));
     }
 
-    public function testThePasswordOfTheAccountIsNoToken()
+    public function testThePasswordOfTheAccountIsNoToken(): void
     {
         $this->assertRefused($this->authenticate('User1', '123qweasdQWE'));
     }
 
-    public function testAnUnknownOrExpiredTokenIsRefused()
+    public function testAnUnknownOrExpiredTokenIsRefused(): void
     {
         $this->assertRefused($this->authenticate('User1', $this->token . 'x'));
 
@@ -110,7 +110,7 @@ class AuthenticationTest extends HumHubDbTestCase
         $this->assertRefused($this->authenticate('User1', $this->token));
     }
 
-    public function testAnImportedPasswordAuthenticatesOnlyWhereItsIssuerAsksForIt()
+    public function testAnImportedPasswordAuthenticatesOnlyWhereItsIssuerAsksForIt(): void
     {
         $user = User::findOne(['id' => 2]);
         $grant = (new PersonalAccessTokenService())->import($user, 'test-calendar', 'Earlier password', ['content:read'], 'an-earlier-password', null);
@@ -123,7 +123,7 @@ class AuthenticationTest extends HumHubDbTestCase
         $this->assertRefused($this->authenticate($user->username, 'an-earlier-password'));
     }
 
-    public function testNoTokenWorksWhileTokensAreNotAllowed()
+    public function testNoTokenWorksWhileTokensAreNotAllowed(): void
     {
         OAuthModule::instance()->settings->set('allowPersonalAccessTokens', false);
 

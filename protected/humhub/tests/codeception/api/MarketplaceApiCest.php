@@ -63,7 +63,7 @@ class MarketplaceApiCest
         $I->haveHttpHeader('X-CSRF-Token', Yii::$app->security->maskToken($rawToken));
     }
 
-    public function testListsModulesUpdatesFirst(ApiTester $I)
+    public function testListsModulesUpdatesFirst(ApiTester $I): void
     {
         $I->wantTo('list the marketplace modules, updates first');
         $I->amLoggedInAs(1);
@@ -78,7 +78,7 @@ class MarketplaceApiCest
         );
     }
 
-    public function testFiltersTheList(ApiTester $I)
+    public function testFiltersTheList(ApiTester $I): void
     {
         $I->wantTo('filter the module list by keyword, category, status and tag');
         $I->amLoggedInAs(1);
@@ -102,7 +102,7 @@ class MarketplaceApiCest
         Assert::assertSame(['calendar-x', 'polls-x'], $I->grabDataFromResponseByJsonPath('$.results[*].id'));
     }
 
-    public function testPagesTheList(ApiTester $I)
+    public function testPagesTheList(ApiTester $I): void
     {
         $I->wantTo('read the second page of the module list');
         $I->amLoggedInAs(1);
@@ -113,7 +113,7 @@ class MarketplaceApiCest
         Assert::assertSame(['pro-x', 'paid-x', 'bought-x'], $I->grabDataFromResponseByJsonPath('$.results[*].id'));
     }
 
-    public function testRejectsUnknownFilterValues(ApiTester $I)
+    public function testRejectsUnknownFilterValues(ApiTester $I): void
     {
         $I->wantTo('get a validation error for an unknown status');
         $I->amLoggedInAs(1);
@@ -124,7 +124,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.status');
     }
 
-    public function testRejectsUnknownParameters(ApiTester $I)
+    public function testRejectsUnknownParameters(ApiTester $I): void
     {
         $I->wantTo('get a validation error for a parameter the list does not know');
         $I->amLoggedInAs(1);
@@ -136,7 +136,7 @@ class MarketplaceApiCest
         $I->dontSeeResponseJsonMatchesJsonPath('$.errors.pageSize');
     }
 
-    public function testRejectsANonIntegerCategoryId(ApiTester $I)
+    public function testRejectsANonIntegerCategoryId(ApiTester $I): void
     {
         $I->wantTo('get a validation error for a categoryId that is not an integer');
         $I->amLoggedInAs(1);
@@ -147,7 +147,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.categoryId');
     }
 
-    public function testRejectsAnInvalidUseCase(ApiTester $I)
+    public function testRejectsAnInvalidUseCase(ApiTester $I): void
     {
         $I->wantTo('get a validation error for a use case that is not a lowercase id');
         $I->amLoggedInAs(1);
@@ -158,7 +158,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.useCase');
     }
 
-    public function testDescribesAvailability(ApiTester $I)
+    public function testDescribesAvailability(ApiTester $I): void
     {
         $I->wantTo('see what installing each module takes');
         $I->amLoggedInAs(1);
@@ -173,7 +173,7 @@ class MarketplaceApiCest
         ]]);
     }
 
-    public function testAnswers503WithoutACatalogue(ApiTester $I)
+    public function testAnswers503WithoutACatalogue(ApiTester $I): void
     {
         $I->wantTo('get 503 while humhub.com cannot be reached');
         $I->amLoggedInAs(1);
@@ -184,7 +184,7 @@ class MarketplaceApiCest
         $I->seeResponseCodeIs(503);
     }
 
-    public function testIsHiddenWhileTheMarketplaceIsDisabled(ApiTester $I)
+    public function testIsHiddenWhileTheMarketplaceIsDisabled(ApiTester $I): void
     {
         $I->wantTo('get 404 while the marketplace is disabled');
         $I->amLoggedInAs(1);
@@ -198,7 +198,7 @@ class MarketplaceApiCest
         }
     }
 
-    public function testRequiresTheManageModulesPermission(ApiTester $I)
+    public function testRequiresTheManageModulesPermission(ApiTester $I): void
     {
         $I->wantTo('be refused the module list as a normal user');
         $I->amLoggedInAs(2);
@@ -208,7 +208,7 @@ class MarketplaceApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testRequiresAuthentication(ApiTester $I)
+    public function testRequiresAuthentication(ApiTester $I): void
     {
         $I->wantTo('be refused the module list as a guest');
 
@@ -217,7 +217,7 @@ class MarketplaceApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testInstallingAnInstalledModuleIsIdempotent(ApiTester $I)
+    public function testInstallingAnInstalledModuleIsIdempotent(ApiTester $I): void
     {
         $I->wantTo('install a module that is installed already');
         $I->amLoggedInAs(1);
@@ -230,7 +230,7 @@ class MarketplaceApiCest
         Assert::assertNotNull($I->grabDataFromResponseByJsonPath('$.installedVersion')[0]);
     }
 
-    public function testInstallingWithoutACsrfTokenIsRefused(ApiTester $I)
+    public function testInstallingWithoutACsrfTokenIsRefused(ApiTester $I): void
     {
         $I->wantTo('be refused installing a module without a CSRF token');
         $I->amLoggedInAs(1);
@@ -240,7 +240,7 @@ class MarketplaceApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testRefusesToInstallWhatCannotBeInstalled(ApiTester $I)
+    public function testRefusesToInstallWhatCannotBeInstalled(ApiTester $I): void
     {
         $I->wantTo('be refused the installation of a Professional Edition module on a community licence');
         $I->amLoggedInAs(1);
@@ -252,7 +252,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.id');
     }
 
-    public function testInstallingAnUnknownModuleIsNotFound(ApiTester $I)
+    public function testInstallingAnUnknownModuleIsNotFound(ApiTester $I): void
     {
         $I->wantTo('get 404 installing a module the marketplace does not know');
         $I->amLoggedInAs(1);
@@ -263,7 +263,7 @@ class MarketplaceApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testUpdatingWithoutAnUpdateIsIdempotent(ApiTester $I)
+    public function testUpdatingWithoutAnUpdateIsIdempotent(ApiTester $I): void
     {
         $I->wantTo('update a module that is up to date');
         $I->amLoggedInAs(1);
@@ -275,7 +275,7 @@ class MarketplaceApiCest
         $I->seeResponseContainsJson(['id' => 'like', 'updateAvailable' => false]);
     }
 
-    public function testUpdatingANotInstalledModuleIsRefused(ApiTester $I)
+    public function testUpdatingANotInstalledModuleIsRefused(ApiTester $I): void
     {
         $I->wantTo('be refused the update of a module that is not installed');
         $I->amLoggedInAs(1);
@@ -287,7 +287,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.id');
     }
 
-    public function testListsCategories(ApiTester $I)
+    public function testListsCategories(ApiTester $I): void
     {
         $I->wantTo('list the categories with their module counts');
         $I->amLoggedInAs(1);
@@ -302,7 +302,7 @@ class MarketplaceApiCest
         ]]);
     }
 
-    public function testListsUseCases(ApiTester $I)
+    public function testListsUseCases(ApiTester $I): void
     {
         $I->wantTo('list the use cases with their module counts');
         $I->amLoggedInAs(1);
@@ -317,7 +317,7 @@ class MarketplaceApiCest
         ]]);
     }
 
-    public function testUseCasesAnswer503WithoutACatalogue(ApiTester $I)
+    public function testUseCasesAnswer503WithoutACatalogue(ApiTester $I): void
     {
         $I->wantTo('get 503 for use cases while humhub.com cannot be reached');
         $I->amLoggedInAs(1);
@@ -328,7 +328,7 @@ class MarketplaceApiCest
         $I->seeResponseCodeIs(503);
     }
 
-    public function testDescribesTheCoreVersion(ApiTester $I)
+    public function testDescribesTheCoreVersion(ApiTester $I): void
     {
         $I->wantTo('learn whether a newer HumHub version exists');
         $I->amLoggedInAs(1);
@@ -340,7 +340,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.updateUrl');
     }
 
-    public function testReadsAndChangesTheSettings(ApiTester $I)
+    public function testReadsAndChangesTheSettings(ApiTester $I): void
     {
         $I->wantTo('read and change the marketplace settings');
         $I->amLoggedInAs(1);
@@ -355,7 +355,7 @@ class MarketplaceApiCest
         Assert::assertTrue((bool)Yii::$app->getModule('marketplace')->settings->get('includeCommunityModules'));
     }
 
-    public function testRejectsANonBooleanSetting(ApiTester $I)
+    public function testRejectsANonBooleanSetting(ApiTester $I): void
     {
         $I->wantTo('get a validation error for a setting that is not a boolean');
         $I->amLoggedInAs(1);
@@ -367,7 +367,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.includeBetaUpdates');
     }
 
-    public function testRegisteringALicenceKeyNeedsAKey(ApiTester $I)
+    public function testRegisteringALicenceKeyNeedsAKey(ApiTester $I): void
     {
         $I->wantTo('get a validation error registering an empty licence key');
         $I->amLoggedInAs(1);
@@ -379,7 +379,7 @@ class MarketplaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.licenceKey');
     }
 
-    public function testActivatingAnEnabledModuleIsIdempotent(ApiTester $I)
+    public function testActivatingAnEnabledModuleIsIdempotent(ApiTester $I): void
     {
         $I->wantTo('enable a module that is enabled already');
         $I->amLoggedInAs(1);
@@ -391,7 +391,7 @@ class MarketplaceApiCest
         $I->seeResponseContainsJson(['id' => 'like', 'isEnabled' => true]);
     }
 
-    public function testActivatingAnUnknownModuleIsNotFound(ApiTester $I)
+    public function testActivatingAnUnknownModuleIsNotFound(ApiTester $I): void
     {
         $I->wantTo('get 404 enabling a module that is not installed');
         $I->amLoggedInAs(1);
@@ -402,7 +402,7 @@ class MarketplaceApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testActivationRequiresTheManageModulesPermission(ApiTester $I)
+    public function testActivationRequiresTheManageModulesPermission(ApiTester $I): void
     {
         $I->wantTo('be refused enabling a module as a normal user');
         $I->amLoggedInAs(2);

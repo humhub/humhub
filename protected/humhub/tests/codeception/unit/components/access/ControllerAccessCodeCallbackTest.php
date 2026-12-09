@@ -20,10 +20,10 @@ use yii\base\InvalidConfigException;
  */
 class ControllerAccessCodeCallbackTest extends HumHubDbTestCase
 {
-    public function testLegacyCodeCallbackValidatorThrows()
+    public function testLegacyCodeCallbackValidatorThrows(): void
     {
         $access = new class (['action' => 'test']) extends ControllerAccess {
-            public function init()
+            public function init(): void
             {
                 parent::init();
                 $this->registerValidator(LegacyCodeCallbackValidator::class);

@@ -57,7 +57,7 @@ class DeliverJobTest extends HumHubDbTestCase
         return ['delays' => [0, 300, 900, 1800], 'highPriorityDelay' => 0];
     }
 
-    public function testCollectsTheDueNotificationsInOneMail()
+    public function testCollectsTheDueNotificationsInOneMail(): void
     {
         $this->dispatchToAdmin();
         for ($i = 0; $i < 3; $i++) {
@@ -76,7 +76,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame([date('Y-m-d H:i:s', $this->now)], array_values($sentAt));
     }
 
-    public function testStandaloneNotificationsGoOutAlone()
+    public function testStandaloneNotificationsGoOutAlone(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -104,7 +104,7 @@ class DeliverJobTest extends HumHubDbTestCase
         }
     }
 
-    public function testStandaloneNotificationAloneIsOneMail()
+    public function testStandaloneNotificationAloneIsOneMail(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -119,7 +119,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SENT, (int)$this->lastDelivery()->state);
     }
 
-    public function testFailingStandaloneMessageFailsOnlyItsRows()
+    public function testFailingStandaloneMessageFailsOnlyItsRows(): void
     {
         $provider = $this->provider(false, function ($batch): void {
             if ($batch->first() instanceof TestStandaloneNotification) {
@@ -146,7 +146,7 @@ class DeliverJobTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Notification #' . $deliveries[1]->notification_id . ' for user 1: delivery through mobile failed/', Logger::LEVEL_ERROR, ['notification']);
     }
 
-    public function testGroupedNotificationsCollapseToOneEntry()
+    public function testGroupedNotificationsCollapseToOneEntry(): void
     {
         $post = Post::findOne(['id' => 2]);
         $this->dispatchToAdmin(NotificationPriority::Normal, TestGroupedNotification::class, $post, 2);
@@ -166,7 +166,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame([NotificationDelivery::STATE_SENT], array_values(array_unique(array_map(fn($d): int => (int)$d->state, $this->deliveries()))));
     }
 
-    public function testPendingRowsOfTheDeliveredGroupGoAlong()
+    public function testPendingRowsOfTheDeliveredGroupGoAlong(): void
     {
         $post = Post::findOne(['id' => 2]);
         // an unrelated first message, so the group members wait
@@ -196,7 +196,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertCount(2, $this->mails());
     }
 
-    public function testSeenNotificationIsSkipped()
+    public function testSeenNotificationIsSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -211,7 +211,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertNull($this->lastDelivery()->sent_at);
     }
 
-    public function testOnlineRecipientIsMailedByDefault()
+    public function testOnlineRecipientIsMailedByDefault(): void
     {
         (new IsOnlineService(User::findOne(['id' => 1])))->updateStatus();
 
@@ -221,7 +221,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SENT, (int)$this->lastDelivery()->state);
     }
 
-    public function testOnlineRecipientIsSkippedForMailButNotForPush()
+    public function testOnlineRecipientIsSkippedForMailButNotForPush(): void
     {
         $provider = $this->provider();
         $this->setUpDelivery(['skipWhenOnline' => true], $provider);
@@ -235,7 +235,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SENT, (int)$this->lastDelivery('mobile')->state);
     }
 
-    public function testOnlineRecipientKeepsTheRowsNotDueYet()
+    public function testOnlineRecipientKeepsTheRowsNotDueYet(): void
     {
         Yii::$app->set('queue', new DelayingTestQueue());
         $this->setUpDelivery(['skipWhenOnline' => true]);
@@ -265,7 +265,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SENT, (int)$this->deliveries()[0]->state);
     }
 
-    public function testFollowUpAfterANothingDueRunWithADelayingQueue()
+    public function testFollowUpAfterANothingDueRunWithADelayingQueue(): void
     {
         Yii::$app->set('queue', new DelayingTestQueue());
         $this->setUpDelivery();
@@ -282,7 +282,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(1700, $followUps[0]->delay);
     }
 
-    public function testChannelDisabledMeanwhileIsSkipped()
+    public function testChannelDisabledMeanwhileIsSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -296,7 +296,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
     }
 
-    public function testRecipientWithoutEmailGetsNoDelivery()
+    public function testRecipientWithoutEmailGetsNoDelivery(): void
     {
         User::updateAll(['email' => null], ['id' => 1]);
 
@@ -310,7 +310,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertCount(0, $this->mails());
     }
 
-    public function testPendingRowsOfARecipientWhoLostTheAddressAreSkipped()
+    public function testPendingRowsOfARecipientWhoLostTheAddressAreSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -324,7 +324,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
     }
 
-    public function testAddressAddedLaterGetsNothingFromBefore()
+    public function testAddressAddedLaterGetsNothingFromBefore(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -346,7 +346,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
     }
 
-    public function testMailThatIsNotSentMarksTheRowFailed()
+    public function testMailThatIsNotSentMarksTheRowFailed(): void
     {
         static::logInitialize();
         $cancel = static fn(MailEvent $event) => $event->isValid = false;
@@ -362,7 +362,7 @@ class DeliverJobTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/for user 1: delivery through email failed: .*was not sent/s', Logger::LEVEL_ERROR, ['notification']);
     }
 
-    public function testNotificationThatNoLongerLoadsIsSkipped()
+    public function testNotificationThatNoLongerLoadsIsSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -377,7 +377,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
     }
 
-    public function testPendingDeliveriesAreSkippedAfterRemovalFromPrivateSpace()
+    public function testPendingDeliveriesAreSkippedAfterRemovalFromPrivateSpace(): void
     {
         Yii::$app->set('queue', new DelayingTestQueue());
         $provider = $this->provider();
@@ -408,7 +408,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertCount(0, $provider->batches);
     }
 
-    public function testDisabledRecipientIsSkipped()
+    public function testDisabledRecipientIsSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -422,7 +422,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
     }
 
-    public function testRowsOfAGoneTargetAreSkipped()
+    public function testRowsOfAGoneTargetAreSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -439,7 +439,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
     }
 
-    public function testThrowingEnabledCheckIsSkipped()
+    public function testThrowingEnabledCheckIsSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -459,7 +459,7 @@ class DeliverJobTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/Could not check the channel email for .*TestFlakyNotification: .*Category lookup failed/s', Logger::LEVEL_ERROR, ['notification']);
     }
 
-    public function testNotificationThatFailsToConstructIsSkipped()
+    public function testNotificationThatFailsToConstructIsSkipped(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -486,7 +486,7 @@ class DeliverJobTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Notification #' . $deliveries[2]->notification_id . ' \\(group \\d+\\) for user 1 is not delivered through email, it does not load: .*Construction failed/s', Logger::LEVEL_WARNING, ['notification']);
     }
 
-    public function testFailingTargetMarksTheRowsFailed()
+    public function testFailingTargetMarksTheRowsFailed(): void
     {
         $this->setUpDelivery([], $this->provider(true));
         static::logInitialize();
@@ -500,7 +500,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertCount(1, $this->mails());
     }
 
-    public function testTakesAllPendingRowsAlong()
+    public function testTakesAllPendingRowsAlong(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -524,7 +524,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertCount(0, $this->deliverJobPushes());
     }
 
-    public function testFollowUpForARowWrittenWhileTheJobRuns()
+    public function testFollowUpForARowWrittenWhileTheJobRuns(): void
     {
         $dispatched = false;
         $provider = $this->provider(false, function () use (&$dispatched): void {
@@ -547,7 +547,7 @@ class DeliverJobTest extends HumHubDbTestCase
         }
     }
 
-    public function testRateLimitSkipsTheMessagesBeyondIt()
+    public function testRateLimitSkipsTheMessagesBeyondIt(): void
     {
         $this->setUpDelivery(['rateLimit' => 2, 'rateLimitWindow' => 3600]);
         $this->dispatchToAdmin();
@@ -577,7 +577,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertNotNull(Notification::findOne(['id' => $this->lastDelivery()->notification_id]), 'still in the web list');
     }
 
-    public function testRateLimitCountsWithinItsWindow()
+    public function testRateLimitCountsWithinItsWindow(): void
     {
         $this->setUpDelivery(['rateLimit' => 1, 'rateLimitWindow' => 600]);
         $this->dispatchToAdmin();
@@ -597,7 +597,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SENT, (int)$this->lastDelivery()->state);
     }
 
-    public function testNoRateLimit()
+    public function testNoRateLimit(): void
     {
         $this->setUpDelivery(['rateLimit' => null]);
         for ($i = 0; $i < 3; $i++) {
@@ -609,7 +609,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertCount(3, $this->mails());
     }
 
-    public function testNothingDueSendsNothing()
+    public function testNothingDueSendsNothing(): void
     {
         $this->runDeliverJob();
         $this->assertCount(0, $this->mails());
@@ -624,7 +624,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_PENDING, (int)$this->lastDelivery()->state);
     }
 
-    public function testDoubledJobIsHarmless()
+    public function testDoubledJobIsHarmless(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;
@@ -637,7 +637,7 @@ class DeliverJobTest extends HumHubDbTestCase
         $this->assertCount(2, $this->mails());
     }
 
-    public function testLockedChannelIsLeftToTheRunningJob()
+    public function testLockedChannelIsLeftToTheRunningJob(): void
     {
         $this->dispatchToAdmin();
         $this->now += 10;

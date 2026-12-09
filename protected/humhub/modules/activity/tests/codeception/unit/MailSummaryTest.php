@@ -28,7 +28,7 @@ use yii\helpers\Url;
 
 class MailSummaryTest extends HumHubDbTestCase
 {
-    public function testHourlyProcess()
+    public function testHourlyProcess(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -54,7 +54,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEquals('Latest news', $mail->getSubject());
     }
 
-    public function testDailyProcess()
+    public function testDailyProcess(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -80,7 +80,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEquals('Your daily summary', $mail->getSubject());
     }
 
-    public function testWeeklyProcess()
+    public function testWeeklyProcess(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -106,7 +106,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEquals('Your weekly summary', $mail->getSubject());
     }
 
-    public function testMonthlyProcess()
+    public function testMonthlyProcess(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -132,7 +132,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEquals('Your monthly summary', $mail->getSubject());
     }
 
-    public function testNoneProcess()
+    public function testNoneProcess(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -150,7 +150,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertMailSent(0);
     }
 
-    public function testUserWithoutEmailProcessor()
+    public function testUserWithoutEmailProcessor(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -171,7 +171,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertMailSent(0);
     }
 
-    public function testProcessByJob()
+    public function testProcessByJob(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -197,7 +197,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEquals('Your daily summary', $mail->getSubject());
     }
 
-    public function testInvalidProcessByJob()
+    public function testInvalidProcessByJob(): void
     {
         $this->becomeUser('Admin');
         (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
@@ -215,7 +215,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertMailSent(0);
     }
 
-    public function testMailSummaryDailyProcessor()
+    public function testMailSummaryDailyProcessor(): void
     {
         $this->assertMailSent(0);
 
@@ -245,7 +245,7 @@ class MailSummaryTest extends HumHubDbTestCase
     }
 
 
-    public function testResetUserSettings()
+    public function testResetUserSettings(): void
     {
         $user2 = User::findOne(['id' => 3]);
 
@@ -276,7 +276,7 @@ class MailSummaryTest extends HumHubDbTestCase
     }
 
 
-    public function testSummarySpaceExcludeFilter()
+    public function testSummarySpaceExcludeFilter(): void
     {
         // Create Post + Comment in Space3
         $this->becomeUser('Admin');
@@ -338,7 +338,7 @@ class MailSummaryTest extends HumHubDbTestCase
     }
 
 
-    public function testSummaryUserActivityFilter()
+    public function testSummaryUserActivityFilter(): void
     {
         $this->becomeUser('Admin');
         $post = new Post(Space::findOne(['id' => 3]), ['message' => 'Summary Test']);
@@ -372,7 +372,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertContainsActivity(NewCommentActivity::class, $user2Activities, 'User2 must contain ' . NewCommentActivity::class);
     }
 
-    public function testSummaryGlobalActivityFilter()
+    public function testSummaryGlobalActivityFilter(): void
     {
         $this->becomeUser('Admin');
         $post = new Post(Space::findOne(['id' => 3]), ['message' => 'Summary Test']);
@@ -411,7 +411,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertCount(0, $user2Activities);
     }
 
-    public function testSummaryNoFilter()
+    public function testSummaryNoFilter(): void
     {
         $summaryAdmin = $this->createSummary(User::findOne(['id' => 1]), MailSummary::INTERVAL_DAILY);
         $summaryUser1 = $this->createSummary(User::findOne(['id' => 2]), MailSummary::INTERVAL_DAILY);
@@ -453,7 +453,7 @@ class MailSummaryTest extends HumHubDbTestCase
     }
 
 
-    public function testSummaryExcludesContentOfPendingSpaceInvite()
+    public function testSummaryExcludesContentOfPendingSpaceInvite(): void
     {
         $space5 = Space::findOne(['id' => 5]);
         $space5->inviteMember(4, 1, false);
@@ -467,7 +467,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEmpty($summaryUser3->getActivities());
     }
 
-    public function testSummaryExcludesContentOfPendingMembershipRequest()
+    public function testSummaryExcludesContentOfPendingMembershipRequest(): void
     {
         $space5 = Space::findOne(['id' => 5]);
         $space5->requestMembership(4);
@@ -481,7 +481,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEmpty($summaryUser3->getActivities());
     }
 
-    public function testSummaryShowsTheUnreadNotificationCount()
+    public function testSummaryShowsTheUnreadNotificationCount(): void
     {
         $user = $this->userWithSummaryActivity();
         $this->notify($user, ['originator_id' => 3]);
@@ -501,7 +501,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertLessThan(strpos($text, 'Latest updates'), strpos($text, 'You have 2 unread notifications'), 'the count comes first');
     }
 
-    public function testSummaryWithoutUnreadNotificationsHasNoCountLine()
+    public function testSummaryWithoutUnreadNotificationsHasNoCountLine(): void
     {
         $user = $this->userWithSummaryActivity();
         $this->notify($user, ['seen_at' => date('Y-m-d H:i:s')]);
@@ -517,7 +517,7 @@ class MailSummaryTest extends HumHubDbTestCase
         }
     }
 
-    public function testNoSummaryForUnreadNotificationsAlone()
+    public function testNoSummaryForUnreadNotificationsAlone(): void
     {
         $user = $this->notificationSummaryUser();
         $this->notify($user);
@@ -527,7 +527,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertMailSent(0);
     }
 
-    public function testSendRestoresTheViewParams()
+    public function testSendRestoresTheViewParams(): void
     {
         $user = $this->userWithSummaryActivity();
         Yii::$app->view->params['unsubscribeUrl'] = 'previous';
@@ -542,7 +542,7 @@ class MailSummaryTest extends HumHubDbTestCase
         }
     }
 
-    public function testRedactedSummaryShowsNoContentAndNoSpaces()
+    public function testRedactedSummaryShowsNoContentAndNoSpaces(): void
     {
         $user = $this->userWithSecretActivities();
         Yii::$app->getModule('notification')->setPrivacy(NotificationPrivacy::Redacted);
@@ -566,7 +566,7 @@ class MailSummaryTest extends HumHubDbTestCase
         }
     }
 
-    public function testMinimalSummaryShowsTheNumberOfActivitiesOnly()
+    public function testMinimalSummaryShowsTheNumberOfActivitiesOnly(): void
     {
         $user = $this->userWithSecretActivities();
         Yii::$app->getModule('notification')->setPrivacy(NotificationPrivacy::Minimal);

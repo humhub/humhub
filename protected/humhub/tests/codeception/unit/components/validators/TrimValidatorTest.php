@@ -7,7 +7,7 @@ use yii\base\DynamicModel;
 
 class TrimValidatorTest extends HumHubDbTestCase
 {
-    public function testWhitespaceSuffixPrefix()
+    public function testWhitespaceSuffixPrefix(): void
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'trim');

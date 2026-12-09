@@ -32,7 +32,7 @@ use yii\base\Model;
  */
 class DataTypeHelperTest extends Unit
 {
-    public function testClassTypeHelperCase1()
+    public function testClassTypeHelperCase1(): void
     {
         static::assertNull(DataTypeHelperMock::matchTypeHelper(null, $value, ''));
         static::assertNull(DataTypeHelperMock::matchTypeHelper(1, $value, ''));
@@ -40,7 +40,7 @@ class DataTypeHelperTest extends Unit
         static::assertNull(DataTypeHelperMock::matchTypeHelper(true, $value, ''));
     }
 
-    public function testClassTypeHelperCase2()
+    public function testClassTypeHelperCase2(): void
     {
         $handle = fopen('php://memory', 'ab');
         fclose($handle);
@@ -102,7 +102,7 @@ class DataTypeHelperTest extends Unit
         }
     }
 
-    public function testClassTypeHelperCase3()
+    public function testClassTypeHelperCase3(): void
     {
         $value = new class implements Stringable {
             public function __toString(): string
@@ -160,7 +160,7 @@ class DataTypeHelperTest extends Unit
         );
     }
 
-    public function testParseTypeCase1()
+    public function testParseTypeCase1(): void
     {
         $types = null;
         static::assertEquals([], DataTypeHelperMock::parseTypes($types));
@@ -179,7 +179,7 @@ class DataTypeHelperTest extends Unit
         static::assertEquals(['string', 'int'], $types);
     }
 
-    public function testParseTypeCase2()
+    public function testParseTypeCase2(): void
     {
         $message = 'Argument $allowedTypes passed to humhub\helpers\DataTypeHelper::parseTypes must be one of string, string[], object[] - empty string given.';
 
@@ -190,7 +190,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelperMock::parseTypes($types);
     }
 
-    public function testParseTypeCase3()
+    public function testParseTypeCase3(): void
     {
         $message = 'Argument $allowedTypes passed to humhub\helpers\DataTypeHelper::parseTypes must be one of string, string[], object[] - [] given.';
 
@@ -201,7 +201,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelperMock::parseTypes($types);
     }
 
-    public function testParseTypeCase4()
+    public function testParseTypeCase4(): void
     {
         $message = 'Argument $allowedTypes[0] passed to humhub\helpers\DataTypeHelper::parseTypes must be a valid class/interface/trait name or an object instance - test given.';
 
@@ -220,7 +220,7 @@ class DataTypeHelperTest extends Unit
      * @depends testParseTypeCase2
      * @depends testParseTypeCase3
      */
-    public function testCheckTypeCase()
+    public function testCheckTypeCase(): void
     {
         $tests = [
             'boolean' => true,
@@ -284,7 +284,7 @@ class DataTypeHelperTest extends Unit
     /**
      * @depends testCheckTypeCase
      */
-    public function testFilterBoolStrict()
+    public function testFilterBoolStrict(): void
     {
         static::assertTrue(DataTypeHelper::filterBool(true, true));
         static::assertNull(DataTypeHelper::filterBool('true', true));
@@ -298,7 +298,7 @@ class DataTypeHelperTest extends Unit
     /**
      * @depends testCheckTypeCase
      */
-    public function testFilterBoolConversion()
+    public function testFilterBoolConversion(): void
     {
         static::assertTrue(DataTypeHelper::filterBool(true, null));
         static::assertTrue(DataTypeHelper::filterBool('true', null));
@@ -321,7 +321,7 @@ class DataTypeHelperTest extends Unit
     /**
      * @depends testCheckTypeCase
      */
-    public function testFilterBoolDefault()
+    public function testFilterBoolDefault(): void
     {
         static::assertTrue(DataTypeHelper::filterBool(true, false));
         static::assertTrue(DataTypeHelper::filterBool(1, false));
@@ -341,7 +341,7 @@ class DataTypeHelperTest extends Unit
     /**
      * @depends testCheckTypeCase
      */
-    public function testFilterFloat()
+    public function testFilterFloat(): void
     {
         static::assertEquals(1.1, DataTypeHelper::filterFloat(1.1, true));
         static::assertNull(DataTypeHelper::filterFloat('1.1', true));
@@ -356,7 +356,7 @@ class DataTypeHelperTest extends Unit
     /**
      * @depends testCheckTypeCase
      */
-    public function testFilterInt()
+    public function testFilterInt(): void
     {
         static::assertEquals(1, DataTypeHelper::filterInt(1, true));
         static::assertNull(DataTypeHelper::filterInt('1', true));
@@ -369,7 +369,7 @@ class DataTypeHelperTest extends Unit
     /**
      * @depends testCheckTypeCase
      */
-    public function testFilterScalar()
+    public function testFilterScalar(): void
     {
         static::assertEquals('', DataTypeHelper::filterScalar('', true));
         static::assertEquals(1, DataTypeHelper::filterScalar(1, true));
@@ -387,7 +387,7 @@ class DataTypeHelperTest extends Unit
     /**
      * @depends testCheckTypeCase
      */
-    public function testFilterString()
+    public function testFilterString(): void
     {
         static::assertEquals('', DataTypeHelper::filterString('', true));
         static::assertEquals('1', DataTypeHelper::filterString('1', true));
@@ -420,7 +420,7 @@ class DataTypeHelperTest extends Unit
         static::assertNull(DataTypeHelper::filterString((object)[]));
     }
 
-    public function testClassTypeCheckCase2()
+    public function testClassTypeCheckCase2(): void
     {
         $message = 'Argument $allowedTypes passed to humhub\helpers\DataTypeHelper::parseTypes must be one of string, string[], object[] - empty string given.';
 
@@ -431,7 +431,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::matchClassType(null, '');
     }
 
-    public function testClassTypeCheckCase3()
+    public function testClassTypeCheckCase3(): void
     {
         $message = 'Argument $allowedTypes passed to humhub\helpers\DataTypeHelper::parseTypes must be one of string, string[], object[] - [] given.';
 
@@ -442,7 +442,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::matchClassType(null, []);
     }
 
-    public function testClassTypeCheckCase4()
+    public function testClassTypeCheckCase4(): void
     {
         $message = 'Argument $allowedTypes passed to humhub\helpers\DataTypeHelper::parseTypes must be one of the following types: string, string[], object[], NULL - int given.';
 
@@ -453,7 +453,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::matchClassType(null, 0);
     }
 
-    public function testClassTypeCheckCase5()
+    public function testClassTypeCheckCase5(): void
     {
         $message = 'Argument $allowedTypes[0] passed to humhub\helpers\DataTypeHelper::parseTypes must be a valid class/interface/trait name or an object instance - \'0\' given.';
 
@@ -465,7 +465,7 @@ class DataTypeHelperTest extends Unit
     }
 
 
-    public function testClassTypeCheckCase6()
+    public function testClassTypeCheckCase6(): void
     {
         $message = 'Argument $allowedTypes[0] passed to humhub\helpers\DataTypeHelper::parseTypes must be a valid class/interface/trait name or an object instance - humhub\tests\codeception\unit\helpers\NonExistingClassName given.';
 
@@ -477,7 +477,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::matchClassType(null, NonExistingClassName::class);
     }
 
-    public function testClassTypeCheckCase7()
+    public function testClassTypeCheckCase7(): void
     {
         $message = 'Argument $allowedTypes[1] passed to humhub\helpers\DataTypeHelper::parseTypes must be a valid class/interface/trait name or an object instance - humhub\tests\codeception\unit\helpers\NonExistingClassName given.';
 
@@ -489,7 +489,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::matchClassType(null, [BaseObject::class, NonExistingClassName::class]);
     }
 
-    public function testClassTypeCheckCaseNull()
+    public function testClassTypeCheckCaseNull(): void
     {
         static::assertNull(
             DataTypeHelper::matchClassType(null, BaseObject::class),
@@ -508,7 +508,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::ensureClassType(null, BaseObject::class);
     }
 
-    public function testClassTypeCheckCaseEmptyString()
+    public function testClassTypeCheckCaseEmptyString(): void
     {
         static::assertNull(
             DataTypeHelper::matchClassType('', BaseObject::class),
@@ -523,7 +523,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::ensureClassType('', BaseObject::class);
     }
 
-    public function testClassTypeCheckCaseString()
+    public function testClassTypeCheckCaseString(): void
     {
         /** @noinspection PhpUndefinedClassInspection */
         static::assertNull(
@@ -540,7 +540,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::ensureClassType(NonExistingClassName::class, BaseObject::class);
     }
 
-    public function testClassTypeCheckCaseWrongClass()
+    public function testClassTypeCheckCaseWrongClass(): void
     {
         static::assertNull(
             DataTypeHelper::matchClassType(Exception::class, BaseObject::class),
@@ -555,7 +555,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::ensureClassType(Exception::class, BaseObject::class);
     }
 
-    public function testClassTypeCheckCaseWrongInstance()
+    public function testClassTypeCheckCaseWrongInstance(): void
     {
         static::assertNull(
             DataTypeHelper::matchClassType(new Exception('hello'), BaseObject::class),
@@ -570,7 +570,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::ensureClassType(new Exception('hello'), BaseObject::class);
     }
 
-    public function testClassTypeCheckCaseCorrectClass()
+    public function testClassTypeCheckCaseCorrectClass(): void
     {
         static::assertEquals(
             Exception::class,
@@ -605,7 +605,7 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::ensureClassType('#%' . Exception::class, Exception::class);
     }
 
-    public function testClassTypeCheckCaseCorrectInstance()
+    public function testClassTypeCheckCaseCorrectInstance(): void
     {
         static::assertEquals(
             Exception::class,

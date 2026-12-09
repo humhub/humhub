@@ -39,7 +39,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
     private $profilePrivatePost;
     private $posts = [];
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
 
@@ -114,7 +114,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
      * @throws Throwable
      * @throws Exception
      */
-    public function testGlobalContentAsMember()
+    public function testGlobalContentAsMember(): void
     {
         $this->becomeUser('User1');
         $posts = Post::find()->contentContainer(null)->readable()->all();
@@ -123,7 +123,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertEquals($this->globalPrivatePost->id, $posts[0]->id);
     }
 
-    public function testGlobalContentAsGuest()
+    public function testGlobalContentAsGuest(): void
     {
         $this->allowGuestAccess();
         $this->logout();
@@ -134,7 +134,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->globalPublicPost);
     }
 
-    public function testGlobalContentGuestNonGuestMode()
+    public function testGlobalContentGuestNonGuestMode(): void
     {
         $this->allowGuestAccess(false);
         $this->logout();
@@ -144,7 +144,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertPostCount(0);
     }
 
-    public function testPublicSpaceContentAsMember()
+    public function testPublicSpaceContentAsMember(): void
     {
         $this->becomeUser('User1');
 
@@ -155,7 +155,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->publicSpacePrivatePost);
     }
 
-    public function testPublicSpaceContentAsNonMember()
+    public function testPublicSpaceContentAsNonMember(): void
     {
         $this->becomeUser('User3');
 
@@ -165,7 +165,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->publicSpacePublicPost);
     }
 
-    public function testPublicSpaceContentAsGuest()
+    public function testPublicSpaceContentAsGuest(): void
     {
         $this->allowGuestAccess(true);
         $this->logout();
@@ -176,7 +176,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->publicSpacePublicPost);
     }
 
-    public function testPublicSpaceContentAsGuestNonGuestMode()
+    public function testPublicSpaceContentAsGuestNonGuestMode(): void
     {
         $this->allowGuestAccess(false);
         $this->logout();
@@ -186,7 +186,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertCount(0, $posts);
     }
 
-    public function testPublicSpaceManageAllContentPermission()
+    public function testPublicSpaceManageAllContentPermission(): void
     {
         $this->becomeUser('User3');
         $this->posts = Post::find()->contentContainer($this->publicSpace)->readable()->all();
@@ -226,7 +226,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->publicSpacePrivatePost);
     }
 
-    public function testPrivateSpaceManageAllContentPermission()
+    public function testPrivateSpaceManageAllContentPermission(): void
     {
         $this->becomeUser('User3');
         $this->posts = Post::find()->contentContainer($this->privateSpace)->readable()->all();
@@ -262,7 +262,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->privateSpacePrivatePost);
     }
 
-    public function testPrivateSpaceContentAsMember()
+    public function testPrivateSpaceContentAsMember(): void
     {
         $this->becomeUser('User1');
 
@@ -274,7 +274,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
     }
 
 
-    public function tesPrivateSpaceContentAsNonMember()
+    public function tesPrivateSpaceContentAsNonMember(): void
     {
         $this->becomeUser('User3');
 
@@ -284,7 +284,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
     }
 
 
-    public function testPrivateSpaceContentAsGuest()
+    public function testPrivateSpaceContentAsGuest(): void
     {
         $this->logout();
 
@@ -293,7 +293,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertPostCount(0);
     }
 
-    public function testProfileContentOfGlobalUserAsOwner()
+    public function testProfileContentOfGlobalUserAsOwner(): void
     {
         $this->becomeUser('User2');
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
@@ -305,7 +305,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePrivatePost);
     }
 
-    public function testProfileContentOfMembersOnlyUserAsOwner()
+    public function testProfileContentOfMembersOnlyUserAsOwner(): void
     {
         $this->becomeUser('User2');
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_REGISTERED_ONLY]);
@@ -317,7 +317,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePrivatePost);
     }
 
-    public function testProfileContentOfMembersOnlyUserManageAllContentPermission()
+    public function testProfileContentOfMembersOnlyUserManageAllContentPermission(): void
     {
         static::addUserToGroup('User3', 3);
         $this->becomeUser('User3');
@@ -338,7 +338,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePrivatePost);
     }
 
-    public function testProfileContentOfGlobalUserAsMember()
+    public function testProfileContentOfGlobalUserAsMember(): void
     {
         $this->becomeUser('User1');
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
@@ -349,7 +349,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePublicPost);
     }
 
-    public function testProfileContentOfMembersOnlyUser()
+    public function testProfileContentOfMembersOnlyUser(): void
     {
         $this->becomeUser('User1');
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_REGISTERED_ONLY]);
@@ -360,7 +360,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePublicPost);
     }
 
-    public function testProfileContentOfGlobalUserAsGuest()
+    public function testProfileContentOfGlobalUserAsGuest(): void
     {
         $this->allowGuestAccess();
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
@@ -373,7 +373,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePublicPost);
     }
 
-    public function testProfileContentOfGlobalUserAsGuestNonGuestMode()
+    public function testProfileContentOfGlobalUserAsGuestNonGuestMode(): void
     {
         $this->allowGuestAccess(false);
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
@@ -385,7 +385,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertPostCount(0);
     }
 
-    public function testProfileContentOfMembersOnlyUserAsGuest()
+    public function testProfileContentOfMembersOnlyUserAsGuest(): void
     {
         $this->allowGuestAccess();
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_REGISTERED_ONLY]);
@@ -397,7 +397,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertPostCount(0);
     }
 
-    public function testReadableOnlyAsMemberOfPrivateSpace()
+    public function testReadableOnlyAsMemberOfPrivateSpace(): void
     {
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
         $this->becomeUser('User1');
@@ -414,7 +414,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePublicPost);
     }
 
-    public function testReadableOnlyAsUserProfileOwner()
+    public function testReadableOnlyAsUserProfileOwner(): void
     {
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
         $this->becomeUser('User2');
@@ -429,7 +429,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePrivatePost);
     }
 
-    public function testReadableOnlyAsUserProfileOwnerWithNonMemberSpacePost()
+    public function testReadableOnlyAsUserProfileOwnerWithNonMemberSpacePost(): void
     {
         // Tests if the query includes posts a user created, but is not member of the related space anymore
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
@@ -455,7 +455,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($privateSpacePost);
     }
 
-    public function testReadableOnlyAsGuest()
+    public function testReadableOnlyAsGuest(): void
     {
         $this->allowGuestAccess();
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);

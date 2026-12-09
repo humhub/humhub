@@ -13,7 +13,7 @@ use Yii;
  */
 class ActivityIndexTest extends HumHubDbTestCase
 {
-    public function testCreatedAtIsIndexed()
+    public function testCreatedAtIsIndexed(): void
     {
         $columns = Yii::$app->db->createCommand(
             'SELECT COLUMN_NAME FROM information_schema.STATISTICS'

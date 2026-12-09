@@ -22,7 +22,7 @@ use yii\base\Event;
 
 class FileAccessTest extends HumHubDbTestCase
 {
-    public function testUnassignedFileIsOnlyViewableByCreator()
+    public function testUnassignedFileIsOnlyViewableByCreator(): void
     {
         $file = $this->createFile(['created_by' => 2]);
 
@@ -31,7 +31,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canView());
     }
 
-    public function testPublicFileIsViewableByEveryone()
+    public function testPublicFileIsViewableByEveryone(): void
     {
         $file = $this->createFile(['created_by' => 2, 'public' => 1]);
 
@@ -40,7 +40,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertTrue($file->canView());
     }
 
-    public function testPublicFlagOverridesObjectPermissions()
+    public function testPublicFlagOverridesObjectPermissions(): void
     {
         self::becomeUser('Admin');
 
@@ -60,7 +60,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertTrue($file->canView(User::findOne(3)));
     }
 
-    public function testStandaloneFileCannotBeDeletedViaGenericApi()
+    public function testStandaloneFileCannotBeDeletedViaGenericApi(): void
     {
         $file = $this->createFile(['created_by' => 2, 'standalone' => 1, 'public' => 1]);
 
@@ -68,14 +68,14 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canDelete(User::findOne(1)));
     }
 
-    public function testUnassignedFileCanBeDeleted()
+    public function testUnassignedFileCanBeDeleted(): void
     {
         $file = $this->createFile(['created_by' => 2]);
 
         $this->assertTrue($file->canDelete(User::findOne(2)));
     }
 
-    public function testUnassignedFileCannotBeDeletedByNonCreator()
+    public function testUnassignedFileCannotBeDeletedByNonCreator(): void
     {
         $file = $this->createFile(['created_by' => 2]);
 
@@ -83,7 +83,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canDelete());
     }
 
-    public function testUnassignedFileCannotBeAttachedByNonCreator()
+    public function testUnassignedFileCannotBeAttachedByNonCreator(): void
     {
         self::becomeUser('Admin');
         $post = new Post(Space::findOne(5), Content::VISIBILITY_PRIVATE, ['message' => 'Attach IDOR test']);
@@ -101,7 +101,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->isAssigned());
     }
 
-    public function testUnassignedFileCanBeAttachedByCreator()
+    public function testUnassignedFileCanBeAttachedByCreator(): void
     {
         self::becomeUser('Admin');
         $post = new Post(Space::findOne(5), Content::VISIBILITY_PRIVATE, ['message' => 'Attach by creator test']);
@@ -116,7 +116,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertEquals($post->id, $file->object_id);
     }
 
-    public function testCronCleanupKeepsStandaloneFiles()
+    public function testCronCleanupKeepsStandaloneFiles(): void
     {
         $standalone = $this->createFile(['standalone' => 1]);
         $unassigned = $this->createFile();
@@ -126,7 +126,7 @@ class FileAccessTest extends HumHubDbTestCase
         $unassigned->updateAttributes(['created_at' => $outdated]);
 
         Events::onCronDailyRun(new Event(['sender' => new class {
-            public function stdout($string, ...$args)
+            public function stdout($string, ...$args): void
             {
             }
         }]));
@@ -135,7 +135,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertNull(File::findOne(['id' => $unassigned->id]));
     }
 
-    public function testPrivateSpaceFileIsOnlyViewableWithSpaceAccess()
+    public function testPrivateSpaceFileIsOnlyViewableWithSpaceAccess(): void
     {
         self::allowGuestAccess();
         $space = Space::findOne(5);
@@ -156,7 +156,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canView(User::findOne(3)));
     }
 
-    public function testPrivateSpaceFileIsNotViewableByFormerMember()
+    public function testPrivateSpaceFileIsNotViewableByFormerMember(): void
     {
         $space = Space::findOne(5);
         $file = $this->createSpaceFile($space);
@@ -168,7 +168,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canView(User::findOne(2)));
     }
 
-    public function testPrivateSpaceFileAccessOfSystemAdminFollowsModuleSetting()
+    public function testPrivateSpaceFileAccessOfSystemAdminFollowsModuleSetting(): void
     {
         $space = Space::findOne(5);
         $file = $this->createSpaceFile($space);
@@ -188,7 +188,7 @@ class FileAccessTest extends HumHubDbTestCase
         }
     }
 
-    public function testRegisteredOnlySpaceFileIsNotViewableByGuests()
+    public function testRegisteredOnlySpaceFileIsNotViewableByGuests(): void
     {
         self::allowGuestAccess();
         $file = $this->createSpaceFile(Space::findOne(1));
@@ -198,7 +198,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertFalse($file->canView());
     }
 
-    public function testPublicSpaceFileFollowsGuestAccessSetting()
+    public function testPublicSpaceFileFollowsGuestAccessSetting(): void
     {
         $file = $this->createSpaceFile(Space::findOne(2));
 
@@ -219,7 +219,7 @@ class FileAccessTest extends HumHubDbTestCase
         return $file;
     }
 
-    public function testDownloadTokenOnlyResolvesEnabledUsers()
+    public function testDownloadTokenOnlyResolvesEnabledUsers(): void
     {
         $file = $this->createFile(['created_by' => 2]);
         $user = User::findOne(2);

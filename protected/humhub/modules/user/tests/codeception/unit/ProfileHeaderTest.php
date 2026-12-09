@@ -19,7 +19,7 @@ class ProfileHeaderTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testUserIsDetectedFromProfileController()
+    public function testUserIsDetectedFromProfileController(): void
     {
         $user = User::findOne(['id' => 2]);
 
@@ -31,7 +31,7 @@ class ProfileHeaderTest extends HumHubDbTestCase
         $this->assertEquals($user->id, $widget->user->id);
     }
 
-    public function testMissingUserThrowsException()
+    public function testMissingUserThrowsException(): void
     {
         $this->expectException(InvalidConfigException::class);
 

@@ -23,12 +23,12 @@ use yii\base\Event;
  */
 class RichTextContextTest extends HumHubDbTestCase
 {
-    public function testOutputWithoutContextIdHasNoContextData()
+    public function testOutputWithoutContextIdHasNoContextData(): void
     {
         $this->assertStringNotContainsString('data-context-id', RichText::output('Test'));
     }
 
-    public function testOutputHasContextIdData()
+    public function testOutputHasContextIdData(): void
     {
         $this->assertStringContainsString(
             'data-context-id="comment"',
@@ -36,7 +36,7 @@ class RichTextContextTest extends HumHubDbTestCase
         );
     }
 
-    public function testEditorHasContextIdData()
+    public function testEditorHasContextIdData(): void
     {
         $this->assertStringContainsString(
             'data-context-id="wiki.page"',
@@ -48,7 +48,7 @@ class RichTextContextTest extends HumHubDbTestCase
         );
     }
 
-    public function testPluginAssetsAreRegisteredByEvent()
+    public function testPluginAssetsAreRegisteredByEvent(): void
     {
         $handler = static function (RichTextPluginAssetsEvent $event): void {
             $event->assets[] = JqueryAutosizeAsset::class;
@@ -67,7 +67,7 @@ class RichTextContextTest extends HumHubDbTestCase
         }
     }
 
-    public function testPluginAssetsAreRegisteredAgainAfterTheViewIsCleared()
+    public function testPluginAssetsAreRegisteredAgainAfterTheViewIsCleared(): void
     {
         $count = 0;
         $handler = static function () use (&$count): void {
@@ -87,7 +87,7 @@ class RichTextContextTest extends HumHubDbTestCase
         }
     }
 
-    public function testPluginAssetsEventIsTriggeredOncePerView()
+    public function testPluginAssetsEventIsTriggeredOncePerView(): void
     {
         $count = 0;
         $handler = static function () use (&$count): void {

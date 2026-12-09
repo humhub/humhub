@@ -56,7 +56,7 @@ class SpreadsheetExportTest extends Unit
      * @throws \PhpOffice\PhpSpreadsheet\Writer\Exception
      * @throws \yii\base\InvalidConfigException
      */
-    public function testExport()
+    public function testExport(): void
     {
         $exporter = new SpreadsheetExport([
             'dataProvider' => new ArrayDataProvider([

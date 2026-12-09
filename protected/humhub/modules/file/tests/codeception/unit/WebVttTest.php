@@ -15,14 +15,14 @@ class WebVttTest extends HumHubDbTestCase
 {
     private const VALID = "WEBVTT\n\n1\n00:00:01.000 --> 00:00:03.500\nHello\n\n01:02.000 --> 01:04.000 align:start\nWorld\n";
 
-    public function testValidTextHasNoErrors()
+    public function testValidTextHasNoErrors(): void
     {
         $this->assertSame([], WebVtt::validate(self::VALID));
         $this->assertSame([], WebVtt::validate("WEBVTT - A title\n\n00:00:01.000 --> 00:00:02.000\nHi"));
         $this->assertSame([], WebVtt::validate("\xEF\xBB\xBFWEBVTT\r\n\r\n00:00:01.000 --> 100:00:02.000\r\nHi"));
     }
 
-    public function testMissingHeader()
+    public function testMissingHeader(): void
     {
         $errors = WebVtt::validate("00:00:01.000 --> 00:00:02.000\nHi");
 
@@ -30,7 +30,7 @@ class WebVttTest extends HumHubDbTestCase
         $this->assertNotEmpty(WebVtt::validate("WEBVTTX\n\n00:00:01.000 --> 00:00:02.000\nHi"));
     }
 
-    public function testInvalidTimingsNameTheirLine()
+    public function testInvalidTimingsNameTheirLine(): void
     {
         $errors = WebVtt::validate("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nOk\n\n00:00:03,000 --> 00:00:04.000\nComma\n\n0:03.000 --> 00:04.000\nShort");
 
@@ -39,7 +39,7 @@ class WebVttTest extends HumHubDbTestCase
         $this->assertStringStartsWith('Line 9: Invalid cue timing', $errors[1]);
     }
 
-    public function testStartMustBeBeforeEnd()
+    public function testStartMustBeBeforeEnd(): void
     {
         $this->assertSame(
             ['Line 3: The start of the cue must be before its end.'],
@@ -48,18 +48,18 @@ class WebVttTest extends HumHubDbTestCase
         $this->assertNotEmpty(WebVtt::validate("WEBVTT\n\n00:00:02.000 --> 00:00:02.000\nHi"));
     }
 
-    public function testTextWithoutCuesOrEmpty()
+    public function testTextWithoutCuesOrEmpty(): void
     {
         $this->assertSame(['The text contains no cue.'], WebVtt::validate("WEBVTT\n"));
         $this->assertSame(['The text is empty.'], WebVtt::validate("  \n"));
     }
 
-    public function testNormalize()
+    public function testNormalize(): void
     {
         $this->assertSame("WEBVTT\n\na\nb\n", WebVtt::normalize("\xEF\xBB\xBFWEBVTT\r\n\r\na\rb\n"));
     }
 
-    public function testSrtDetection()
+    public function testSrtDetection(): void
     {
         $srt = "1\n00:00:01,000 --> 00:00:03,500\nHello\n";
 
@@ -69,7 +69,7 @@ class WebVttTest extends HumHubDbTestCase
         $this->assertFalse(WebVtt::isSrt("Just some text"));
     }
 
-    public function testFromSrt()
+    public function testFromSrt(): void
     {
         $srt = "\xEF\xBB\xBF1\r\n00:00:01,000 --> 00:00:03,500\r\nHello, world\r\n\r\n2\r\n00:00:04,000 --> 00:00:05,000\r\n42\r\nLine two\r\n";
 
@@ -79,7 +79,7 @@ class WebVttTest extends HumHubDbTestCase
         $this->assertSame([], WebVtt::validate($vtt));
     }
 
-    public function testFromSrtPadsOneDigitHours()
+    public function testFromSrtPadsOneDigitHours(): void
     {
         $this->assertSame(
             "WEBVTT\n\n00:00:01.000 --> 00:00:02.500\nHi\n\n10:00:01.000 --> 11:00:02.000\nLate\n",
@@ -87,13 +87,13 @@ class WebVttTest extends HumHubDbTestCase
         );
     }
 
-    public function testPrepareConvertsSrtOnly()
+    public function testPrepareConvertsSrtOnly(): void
     {
         $this->assertSame("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi\n", WebVtt::prepare("1\n00:00:01,000 --> 00:00:02,000\nHi"));
         $this->assertSame(self::VALID, WebVtt::prepare(str_replace("\n", "\r\n", self::VALID)));
     }
 
-    public function testToTextKeepsTheCueTextOnly()
+    public function testToTextKeepsTheCueTextOnly(): void
     {
         $vtt = "\xEF\xBB\xBFWEBVTT Title\r\nKind: captions\r\n\r\n"
             . "NOTE Created automatically by AI Media\n\n"

@@ -42,14 +42,14 @@ class GateFilterRequestClassTest extends HumHubDbTestCase
         return $filter->classify();
     }
 
-    public function testStatelessRequestIsApiRegardlessOfAcceptHeader()
+    public function testStatelessRequestIsApiRegardlessOfAcceptHeader(): void
     {
         // REST/CalDAV set enableSession = false; whatever the client accepts, it is API
         $this->assertSame(RequestClass::Api, $this->classify(false, ['Accept' => 'text/html']));
         $this->assertSame(RequestClass::Api, $this->classify(false, ['Accept' => 'application/json']));
     }
 
-    public function testSessionRequestIsNeverApiEvenWithJsonAccept()
+    public function testSessionRequestIsNeverApiEvenWithJsonAccept(): void
     {
         // A cookie-authenticated request cannot downgrade itself to API via the Accept header
         $this->assertSame(RequestClass::FullPage, $this->classify(true, ['Accept' => 'application/json']));
@@ -57,7 +57,7 @@ class GateFilterRequestClassTest extends HumHubDbTestCase
         $this->assertSame(RequestClass::FullPage, $this->classify(true, ['Accept' => 'text/html']));
     }
 
-    public function testSessionXhrIsAjax()
+    public function testSessionXhrIsAjax(): void
     {
         $this->assertSame(RequestClass::Ajax, $this->classify(true, [
             'Accept' => 'application/json',
@@ -75,7 +75,7 @@ class GateFilterRequestClassTest extends HumHubDbTestCase
      * @see \humhub\modules\user\components\User::isSessionBased()
      * @see \humhub\components\api\SessionAuth
      */
-    public function testSessionAuthenticatedApiRequestIsNotApi()
+    public function testSessionAuthenticatedApiRequestIsNotApi(): void
     {
         $this->assertSame(RequestClass::Ajax, $this->classify(false, [
             'Accept' => 'application/json',
@@ -88,7 +88,7 @@ class GateFilterRequestClassTest extends HumHubDbTestCase
         ], true));
     }
 
-    public function testStatelessRequestStaysApiWithoutTheFlag()
+    public function testStatelessRequestStaysApiWithoutTheFlag(): void
     {
         // Token/machine clients keep the API classification — the flag is only set by
         // session authentication.

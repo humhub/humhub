@@ -18,7 +18,7 @@ class AutoTourCest
      * @skip
      * @throws Exception
      */
-    public function testAutoTour(AcceptanceTester $I)
+    public function testAutoTour(AcceptanceTester $I): void
     {
         $I->amAdmin();
 

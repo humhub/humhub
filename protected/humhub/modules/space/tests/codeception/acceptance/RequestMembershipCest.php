@@ -29,7 +29,7 @@ class RequestMembershipCest
     /**
      * @throws Exception
      */
-    public function testRequestMembershipAccept(AcceptanceTester $I)
+    public function testRequestMembershipAccept(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that accepting an users space membership works.');
 
@@ -63,7 +63,7 @@ class RequestMembershipCest
     /**
      * @throws Exception
      */
-    public function testRequestMembershipDecline(AcceptanceTester $I)
+    public function testRequestMembershipDecline(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that declining an users space membership works.');
 
@@ -106,7 +106,7 @@ class RequestMembershipCest
     /**
      * @throws Exception
      */
-    public function testRequestMembershipRevoke(AcceptanceTester $I)
+    public function testRequestMembershipRevoke(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that revoking an users space membership works.');
 

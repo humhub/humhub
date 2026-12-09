@@ -19,12 +19,12 @@ use yii\helpers\Json;
 
 class ShowFilesTest extends HumHubDbTestCase
 {
-    public function testRendersNothingWithoutFiles()
+    public function testRendersNothingWithoutFiles(): void
     {
         $this->assertSame('', ShowFiles::widget(['object' => $this->createPost()]));
     }
 
-    public function testRendersNothingWhenInactive()
+    public function testRendersNothingWhenInactive(): void
     {
         $post = $this->createPost();
         $this->attachFile($post, 'notes.txt');
@@ -32,7 +32,7 @@ class ShowFilesTest extends HumHubDbTestCase
         $this->assertSame('', ShowFiles::widget(['object' => $post, 'active' => false]));
     }
 
-    public function testRendersTheIslandMountPoint()
+    public function testRendersTheIslandMountPoint(): void
     {
         $post = $this->createPost();
         $this->attachFile($post, 'notes.txt');
@@ -48,7 +48,7 @@ class ShowFilesTest extends HumHubDbTestCase
         $this->assertStringContainsString('</attached-files>', $html);
     }
 
-    public function testFilePropsCarryTheApiShapePlusServerSideHints()
+    public function testFilePropsCarryTheApiShapePlusServerSideHints(): void
     {
         $post = $this->createPost();
         $file = $this->attachFile($post, 'notes.txt');
@@ -81,7 +81,7 @@ class ShowFilesTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('highlight', $props['files'][0]);
     }
 
-    public function testMediaExclusionFollowsTheModuleSettingAndOnlyAppliesWithPreviews()
+    public function testMediaExclusionFollowsTheModuleSettingAndOnlyAppliesWithPreviews(): void
     {
         $post = $this->createPost();
         $this->attachFile($post, 'notes.txt');

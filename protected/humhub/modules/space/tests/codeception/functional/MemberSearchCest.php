@@ -17,7 +17,7 @@ use yii\helpers\Url;
 
 class MemberSearchCest
 {
-    public function testGuestCannotSearchMembers(FunctionalTester $I)
+    public function testGuestCannotSearchMembers(FunctionalTester $I): void
     {
         $I->wantTo('ensure guests cannot search the members of a public space');
 
@@ -31,7 +31,7 @@ class MemberSearchCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testInvisibleMembersAreNotFound(FunctionalTester $I)
+    public function testInvisibleMembersAreNotFound(FunctionalTester $I): void
     {
         $I->wantTo('ensure the member search does not return invisible members');
 
@@ -50,7 +50,7 @@ class MemberSearchCest
         Assert::assertSame([], json_decode($I->grabPageSource(), true));
     }
 
-    public function testInvisibleUsersAreNotFoundForInvite(FunctionalTester $I)
+    public function testInvisibleUsersAreNotFoundForInvite(FunctionalTester $I): void
     {
         $I->wantTo('ensure the invite search does not return invisible users');
 
@@ -63,7 +63,7 @@ class MemberSearchCest
         Assert::assertSame([], json_decode($I->grabPageSource(), true));
     }
 
-    public function testNonMemberCannotSearchHiddenMembers(FunctionalTester $I)
+    public function testNonMemberCannotSearchHiddenMembers(FunctionalTester $I): void
     {
         $I->wantTo('ensure non-members cannot search the members if they are hidden');
 
@@ -75,7 +75,7 @@ class MemberSearchCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testMemberCanSearchHiddenMembers(FunctionalTester $I)
+    public function testMemberCanSearchHiddenMembers(FunctionalTester $I): void
     {
         $I->wantTo('ensure members can still search other members if they are hidden');
 

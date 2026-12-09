@@ -22,7 +22,7 @@ class MysqlDriverTest extends AbstractDriverTestSuite
     /**
      * @throws Exception
      */
-    public function testKeywords()
+    public function testKeywords(): void
     {
         parent::testKeywords();
 
@@ -124,7 +124,7 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         $this->assertCount(0, $this->getSearchResultByKeyword('humhub@test.com')->results);
     }
 
-    public function testALongTextIsCutToTheColumn()
+    public function testALongTextIsCutToTheColumn(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');

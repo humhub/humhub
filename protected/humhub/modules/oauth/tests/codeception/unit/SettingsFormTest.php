@@ -13,7 +13,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class SettingsFormTest extends HumHubDbTestCase
 {
-    public function testOpenidIsNoScopeForTokens()
+    public function testOpenidIsNoScopeForTokens(): void
     {
         $this->becomeUser('Admin');
         $form = new SettingsForm();

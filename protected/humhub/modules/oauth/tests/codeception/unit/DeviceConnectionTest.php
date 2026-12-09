@@ -50,7 +50,7 @@ class DeviceConnectionTest extends HumHubDbTestCase
         return new DeviceConnection($id, 'Connect a test drive', 'Your files on your computer.', 'Test drive', $scopes, ['Address' => 'https://example.org/dav/']);
     }
 
-    public function testModulesOfferConnectionsForTheUser()
+    public function testModulesOfferConnectionsForTheUser(): void
     {
         $this->offered = [self::connection()];
         $user = User::findOne(['id' => 2]);
@@ -63,7 +63,7 @@ class DeviceConnectionTest extends HumHubDbTestCase
         $this->assertStringContainsString('test-drive', $connections['test-drive']->getUrl());
     }
 
-    public function testThereAreNoneWhileTokensAreSwitchedOff()
+    public function testThereAreNoneWhileTokensAreSwitchedOff(): void
     {
         $this->offered = [self::connection()];
         Module::instance()->settings->set('allowPersonalAccessTokens', false);
@@ -71,7 +71,7 @@ class DeviceConnectionTest extends HumHubDbTestCase
         $this->assertSame([], DeviceConnectionRegistry::forUser(User::findOne(['id' => 2])));
     }
 
-    public function testInvalidConnectionsAreIgnored()
+    public function testInvalidConnectionsAreIgnored(): void
     {
         $this->offered = [
             self::connection('Not An Id'),

@@ -16,7 +16,7 @@ use yii\symfonymailer\Message;
 
 class RichTextToEmailHtmlConverterCest
 {
-    public function testSendEmailWithImageAndLink(FunctionalTester $I)
+    public function testSendEmailWithImageAndLink(FunctionalTester $I): void
     {
         $I->wantTo('see image and link in email message');
         $I->amUser1();

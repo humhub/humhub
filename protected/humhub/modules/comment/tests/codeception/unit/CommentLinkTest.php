@@ -22,7 +22,7 @@ use Yii;
  */
 class CommentLinkTest extends HumHubDbTestCase
 {
-    public function testPopupLinkOpensTheSectionByContentId()
+    public function testPopupLinkOpensTheSectionByContentId(): void
     {
         $this->becomeUser('User2');
         $content = Post::findOne(['id' => 11])->content;
@@ -42,7 +42,7 @@ class CommentLinkTest extends HumHubDbTestCase
     /**
      * Without comments the popup link shows the label without the counter, like the other variants, not "(0)".
      */
-    public function testPopupLinkWithoutCommentsHasNoCounter()
+    public function testPopupLinkWithoutCommentsHasNoCounter(): void
     {
         $this->becomeUser('User2');
         $post = new Post(['message' => 'No comments yet']);
@@ -55,7 +55,7 @@ class CommentLinkTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('(0)', $html);
     }
 
-    public function testCommentGivenAsObjectStandsForItsContent()
+    public function testCommentGivenAsObjectStandsForItsContent(): void
     {
         $this->becomeUser('User2');
         $content = Post::findOne(['id' => 11])->content;
@@ -73,7 +73,7 @@ class CommentLinkTest extends HumHubDbTestCase
      * The counter is part of the one translated text `Comment ({count})`; the link carries the text with the
      * placeholder and the one without the counter, the script only picks one.
      */
-    public function testLinkCarriesTheLabelWithAndWithoutTheCounter()
+    public function testLinkCarriesTheLabelWithAndWithoutTheCounter(): void
     {
         $this->becomeUser('User2');
         $content = Post::findOne(['id' => 11])->content;
@@ -88,7 +88,7 @@ class CommentLinkTest extends HumHubDbTestCase
         );
     }
 
-    public function testLabelOfTheCounter()
+    public function testLabelOfTheCounter(): void
     {
         $this->assertSame('Comment', CommentLink::getLabel(0));
         $this->assertSame('Comment (1)', CommentLink::getLabel(1));
@@ -100,7 +100,7 @@ class CommentLinkTest extends HumHubDbTestCase
     /**
      * Every language places the counter as it needs, the label without comments is the text without it.
      */
-    public function testLabelOfTheCounterInAnotherLanguage()
+    public function testLabelOfTheCounterInAnotherLanguage(): void
     {
         $language = Yii::$app->language;
         Yii::$app->language = 'de';
@@ -117,7 +117,7 @@ class CommentLinkTest extends HumHubDbTestCase
     /**
      * The content type is the noun of the key `Comment`; the link label is another key.
      */
-    public function testContentNameIsTheNoun()
+    public function testContentNameIsTheNoun(): void
     {
         $this->assertSame('Comment', (new Comment())->getContentName());
 

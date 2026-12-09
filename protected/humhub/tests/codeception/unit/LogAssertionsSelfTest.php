@@ -97,7 +97,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testNormalDebugMessage()
+    public function testNormalDebugMessage(): void
     {
         Yii::error("Foo", "error");
         self::assertEquals("  [error] 'Foo'\n", static::getClean());
@@ -116,7 +116,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         self::assertEquals(null, static::getClean());
     }
 
-    public function testInitializationRequired()
+    public function testInitializationRequired(): void
     {
         $this->expectException(yii\base\ErrorException::class);
         $this->expectExceptionMessage('Log has not been initialized');
@@ -127,7 +127,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     /**
      * @noinspection UnsetConstructsCanBeMergedInspection
      */
-    public function testAssertingDebugMessage()
+    public function testAssertingDebugMessage(): void
     {
         static::logInitialize();
 
@@ -286,7 +286,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     /**
      * @noinspection UnsetConstructsCanBeMergedInspection
      */
-    public function testInvalidRegex1()
+    public function testInvalidRegex1(): void
     {
         static::logInitialize();
 
@@ -303,7 +303,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     /**
      * @noinspection UnsetConstructsCanBeMergedInspection
      */
-    public function testInvalidRegex2()
+    public function testInvalidRegex2(): void
     {
         static::logInitialize();
 
@@ -317,7 +317,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '@Oo');
     }
 
-    public function testContainsRegex()
+    public function testContainsRegex(): void
     {
         $stringable = new class implements \Stringable {
             public function __toString(): string

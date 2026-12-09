@@ -16,7 +16,7 @@ use Yii;
 
 class CoreVueAssetTest extends HumHubDbTestCase
 {
-    public function testArtifactIsOneFileAfterBuild()
+    public function testArtifactIsOneFileAfterBuild(): void
     {
         $files = array_map('basename', glob(Yii::getAlias('@humhub/resources/js') . '/humhub.core.vue.*'));
         sort($files);
@@ -27,13 +27,13 @@ class CoreVueAssetTest extends HumHubDbTestCase
     /**
      * ES modules cannot be concatenated into the compressed bundles: the core bundle loads them on its own.
      */
-    public function testIsOnEveryPageButNoPartOfTheCompressedBundle()
+    public function testIsOnEveryPageButNoPartOfTheCompressedBundle(): void
     {
         $this->assertNotContains(CoreVueAsset::class, CoreBundleAsset::STATIC_DEPENDS);
         $this->assertContains(CoreVueAsset::class, (new \ReflectionClass(CoreBundleAsset::class))->getDefaultProperties()['depends']);
     }
 
-    public function testRegistersTheRuntimeAsModuleWithTheVersionOfTheBuild()
+    public function testRegistersTheRuntimeAsModuleWithTheVersionOfTheBuild(): void
     {
         $view = new View();
         CoreVueAsset::register($view);

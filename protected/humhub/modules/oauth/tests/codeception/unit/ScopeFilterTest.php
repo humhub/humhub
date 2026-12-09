@@ -54,13 +54,13 @@ class ScopeFilterTest extends HumHubDbTestCase
         return $filter->beforeAction(new Action($actionId, $controller));
     }
 
-    public function testRequestWithoutGrantPasses()
+    public function testRequestWithoutGrantPasses(): void
     {
         Module::instance()->activeGrant = null;
         $this->assertTrue($this->filter([], false));
     }
 
-    public function testFullPassesOnlyWithAllowFull()
+    public function testFullPassesOnlyWithAllowFull(): void
     {
         Module::instance()->activeGrant = $this->grant(['full']);
 
@@ -71,7 +71,7 @@ class ScopeFilterTest extends HumHubDbTestCase
         $this->assertSame(['error' => 'insufficient_scope', 'scope' => 'content:read'], Yii::$app->response->data);
     }
 
-    public function testAnyScopeOfAListSuffices()
+    public function testAnyScopeOfAListSuffices(): void
     {
         Module::instance()->activeGrant = $this->grant(['content:write']);
 
@@ -80,7 +80,7 @@ class ScopeFilterTest extends HumHubDbTestCase
         $this->assertSame(['error' => 'insufficient_scope', 'scope' => 'content:read spaces:read'], Yii::$app->response->data);
     }
 
-    public function testActionWithoutEntryNeedsFull()
+    public function testActionWithoutEntryNeedsFull(): void
     {
         $scopes = ['view' => 'content:read'];
 
@@ -92,7 +92,7 @@ class ScopeFilterTest extends HumHubDbTestCase
         $this->assertTrue($this->filter($scopes, true));
     }
 
-    public function testRequireDeclaredScopeRefusesUndeclaredActionEvenWithFull()
+    public function testRequireDeclaredScopeRefusesUndeclaredActionEvenWithFull(): void
     {
         $scopes = ['view' => 'content:read'];
 
@@ -105,7 +105,7 @@ class ScopeFilterTest extends HumHubDbTestCase
         $this->assertFalse($this->filter([], true, 'index', true));
     }
 
-    public function testRequireDeclaredScopePassesDeclaredScopeOrFull()
+    public function testRequireDeclaredScopePassesDeclaredScopeOrFull(): void
     {
         $scopes = ['view' => 'content:read', '*' => 'content:write'];
 
@@ -121,7 +121,7 @@ class ScopeFilterTest extends HumHubDbTestCase
         $this->assertSame(['error' => 'insufficient_scope', 'scope' => 'content:write'], Yii::$app->response->data);
     }
 
-    public function testRequireDeclaredScopeLetsRequestsWithoutGrantPass()
+    public function testRequireDeclaredScopeLetsRequestsWithoutGrantPass(): void
     {
         Module::instance()->activeGrant = null;
         $this->assertTrue($this->filter([], false, 'index', true));

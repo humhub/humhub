@@ -18,7 +18,7 @@ use Yii;
  */
 class AdminMenuCest
 {
-    public function testSectionMenu(FunctionalTester $I)
+    public function testSectionMenu(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user');
@@ -35,7 +35,7 @@ class AdminMenuCest
         Assert::assertContains('Modules', $labels);
     }
 
-    public function testPendingModuleUpdatesShowTheWaitingDot(FunctionalTester $I)
+    public function testPendingModuleUpdatesShowTheWaitingDot(FunctionalTester $I): void
     {
         /* @var MarketplaceModule $marketplace */
         $marketplace = Yii::$app->getModule('marketplace');

@@ -50,7 +50,7 @@ class TopicTableApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].cells.name.text');
     }
 
-    public function testListsTheGlobalTopicsBySortOrder(ApiTester $I)
+    public function testListsTheGlobalTopicsBySortOrder(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -64,14 +64,14 @@ class TopicTableApiCest
         Assert::assertSame(['Table Global B', 'Table Global A'], $this->names($I));
     }
 
-    public function testRequiresTheSettingsForTheGlobalTopics(ApiTester $I)
+    public function testRequiresTheSettingsForTheGlobalTopics(ApiTester $I): void
     {
         $I->amLoggedInAs(2);
         $I->sendGet('admin/topic');
         $I->seeResponseCodeIs(403);
     }
 
-    public function testListsTheTopicsOfASpace(ApiTester $I)
+    public function testListsTheTopicsOfASpace(ApiTester $I): void
     {
         // The space's administrator (as on the space's topic page, not every system administrator)
         $I->amLoggedInAs(2);
@@ -85,7 +85,7 @@ class TopicTableApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testListsTheOwnTopics(ApiTester $I)
+    public function testListsTheOwnTopics(ApiTester $I): void
     {
         $I->amLoggedInAs(4);
 

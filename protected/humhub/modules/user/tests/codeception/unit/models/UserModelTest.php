@@ -12,20 +12,20 @@ use yii\db\ActiveQuery;
 
 class UserModelTest extends HumHubDbTestCase
 {
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new User();
         $model->scenario = 'registration_email';
         $this->assertIsArray($model->rules());
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new User();
         $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnArrayOfScenarios()
+    public function testReturnArrayOfScenarios(): void
     {
         $model = new User();
         $this->assertIsArray($model->scenarios());
@@ -35,13 +35,13 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertArrayHasKey('registration', $model->scenarios());
     }
 
-    public function testFindIdentityByAccessToken()
+    public function testFindIdentityByAccessToken(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals($user, User::findIdentityByAccessToken($user->guid));
     }
 
-    public function testCheckForSystemAdmin()
+    public function testCheckForSystemAdmin(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertTrue($user->super_admin);
@@ -50,7 +50,7 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertFalse($user->super_admin);
     }
 
-    public function testManageAllContentPermission()
+    public function testManageAllContentPermission(): void
     {
         $user = User::findOne(['username' => 'User2']);
         $this->assertFalse($user->canManageAllContent());
@@ -64,7 +64,7 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertTrue($user->canManageAllContent());
     }
 
-    public function testGetProfileInfo()
+    public function testGetProfileInfo(): void
     {
         $user = new User();
         $user->scenario = 'registration';
@@ -77,31 +77,31 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertNotNull($user->profile);
     }
 
-    public function testReturnAuthKey()
+    public function testReturnAuthKey(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals($user->guid, $user->getAuthKey());
     }
 
-    public function testValidateAuthKey()
+    public function testValidateAuthKey(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertTrue($user->validateAuthKey($user->guid));
     }
 
-    public function testReturnPasswordRelationship()
+    public function testReturnPasswordRelationship(): void
     {
         $model = new User();
         $this->assertInstanceOf(ActiveQuery::class, $model->getCurrentPassword());
     }
 
-    public function testHasGroup()
+    public function testHasGroup(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertTrue($user->hasGroup());
     }
 
-    public function testReturnDisplayName()
+    public function testReturnDisplayName(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals('Admin Tester', $user->getDisplayName());
@@ -118,7 +118,7 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertEquals('Callback display name', $user->getDisplayName());
     }
 
-    public function testSetUpApproved()
+    public function testSetUpApproved(): void
     {
         Yii::$app->getModule('user')->settings->set('auth.defaultUserProfileVisibility', 2);
         $admin = User::findOne(['username' => 'Admin']);
@@ -150,7 +150,7 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertTrue($publicSpace2->isMember($user->id));
     }
 
-    public function testIsCurrentUser()
+    public function testIsCurrentUser(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertFalse($user->isCurrentUser());

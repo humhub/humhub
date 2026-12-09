@@ -22,21 +22,21 @@ class MailerTest extends HumHubDbTestCase
 
     protected $fixtureConfig = ['default'];
 
-    public function testMicrosoftGraphDsnCreatesGraphTransport()
+    public function testMicrosoftGraphDsnCreatesGraphTransport(): void
     {
         $mailer = new Mailer(['transport' => ['dsn' => self::GRAPH_DSN]]);
 
         $this->assertInstanceOf(MicrosoftGraphApiTransport::class, $mailer->getTransport());
     }
 
-    public function testFailoverDsnCreatesFailoverTransport()
+    public function testFailoverDsnCreatesFailoverTransport(): void
     {
         $mailer = new Mailer(['transport' => ['dsn' => 'failover(null://null smtp://localhost)']]);
 
         $this->assertInstanceOf(FailoverTransport::class, $mailer->getTransport());
     }
 
-    public function testMailIsSentThroughMicrosoftGraph()
+    public function testMailIsSentThroughMicrosoftGraph(): void
     {
         $requests = [];
         $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$requests) {

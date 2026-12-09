@@ -27,7 +27,7 @@ class ContentContainerImageEventTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testProfileImageCanBeReplacedByEvent()
+    public function testProfileImageCanBeReplacedByEvent(): void
     {
         Event::on(Space::class, ContentContainerActiveRecord::EVENT_INIT_PROFILE_IMAGE, function (ContentContainerImageEvent $event): void {
             $event->image = new AssetImage(['file' => '/tests/custom-profile.png'] + $event->config);
@@ -44,7 +44,7 @@ class ContentContainerImageEventTest extends HumHubDbTestCase
         $this->assertSame('/profile_image/' . $user->guid . '.jpg', $user->getImage()->file);
     }
 
-    public function testBannerImageCanBeCustomizedByEvent()
+    public function testBannerImageCanBeCustomizedByEvent(): void
     {
         Event::on(Space::class, ContentContainerActiveRecord::EVENT_INIT_BANNER_IMAGE, function (ContentContainerImageEvent $event): void {
             $event->image->defaultFile = Yii::getAlias('@humhub/resources/img/default_space.jpg');
@@ -54,7 +54,7 @@ class ContentContainerImageEventTest extends HumHubDbTestCase
         $this->assertStringEndsWith('default_space.jpg', $space->getBannerImage()->defaultFile);
     }
 
-    public function testInitImageEventIsTriggeredOncePerRecord()
+    public function testInitImageEventIsTriggeredOncePerRecord(): void
     {
         $calls = 0;
         Event::on(Space::class, ContentContainerActiveRecord::EVENT_INIT_PROFILE_IMAGE, function () use (&$calls): void {

@@ -18,7 +18,7 @@ use yii\helpers\Url;
 
 class ActivitySettingsCest
 {
-    public function testSimpleActivityLink(FunctionalTester $I)
+    public function testSimpleActivityLink(FunctionalTester $I): void
     {
         $I->wantTo('the activity link works');
         $I->amAdmin();
@@ -73,7 +73,7 @@ class ActivitySettingsCest
         return '[value="' . str_replace('\\', '\\\5c ', $className) . '"]';
     }
 
-    public function testUserPageIsATabOfTheNotificationSettings(FunctionalTester $I)
+    public function testUserPageIsATabOfTheNotificationSettings(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/activity/user');

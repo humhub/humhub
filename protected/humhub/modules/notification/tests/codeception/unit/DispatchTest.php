@@ -59,13 +59,13 @@ class DispatchTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testRejectsAClassThatIsNoNotification()
+    public function testRejectsAClassThatIsNoNotification(): void
     {
         $this->expectException(InvalidArgumentException::class);
         NotificationManager::dispatch(Post::class, [1]);
     }
 
-    public function testDispatchWritesOneRecordPerRecipientAndSkipsTheOriginator()
+    public function testDispatchWritesOneRecordPerRecipientAndSkipsTheOriginator(): void
     {
         // post 2: public post on the admin's profile, visible to all recipients
         $post = Post::findOne(['id' => 2]);
@@ -85,13 +85,13 @@ class DispatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testNotifyOriginatorOption()
+    public function testNotifyOriginatorOption(): void
     {
         TestContentNotification::send([1, 2], Post::findOne(['id' => 2]), User::findOne(['id' => 2]), notifyOriginator: true);
         $this->assertSame([1, 2], $this->recipientIds(TestContentNotification::class));
     }
 
-    public function testPriorityIsThatOfTheClass()
+    public function testPriorityIsThatOfTheClass(): void
     {
         TestNotification::send(1);
         $this->assertSame(NotificationPriority::Low->value, (int)$this->rows(TestNotification::class)[0]->priority);
@@ -100,7 +100,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(NotificationPriority::High->value, (int)$this->rows(TestHighPriorityNotification::class)[0]->priority);
     }
 
-    public function testDedupeSkipsASecondDispatchOfTheSameClassAndSource()
+    public function testDedupeSkipsASecondDispatchOfTheSameClassAndSource(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestContentNotification::send([1], $post);
@@ -112,7 +112,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertCount(3, $this->rows(TestContentNotification::class));
     }
 
-    public function testDedupeOff()
+    public function testDedupeOff(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestContentNotification::send([1], $post);
@@ -120,14 +120,14 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([1, 1], $this->recipientIds(TestContentNotification::class));
     }
 
-    public function testNoDedupeWithoutSource()
+    public function testNoDedupeWithoutSource(): void
     {
         TestNotification::send([1]);
         TestNotification::send([1]);
         $this->assertSame([1, 1], $this->recipientIds(TestNotification::class));
     }
 
-    public function testRecipientsAsQueryAndAsUser()
+    public function testRecipientsAsQueryAndAsUser(): void
     {
         TestNotification::send(User::find()->where(['user.id' => [1, 3]]));
         $this->assertSame([1, 3], $this->recipientIds(TestNotification::class));
@@ -140,14 +140,14 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([3, 4], $this->recipientIds(TestNotification::class));
     }
 
-    public function testDisabledUsersAreSkipped()
+    public function testDisabledUsersAreSkipped(): void
     {
         // user 5 is disabled
         TestNotification::send([1, 4, 5]);
         $this->assertSame([1, 4], $this->recipientIds(TestNotification::class));
     }
 
-    public function testRecipientBlockedByTheOriginatorIsSkipped()
+    public function testRecipientBlockedByTheOriginatorIsSkipped(): void
     {
         $originator = User::findOne(['id' => 2]);
         // writes user 3 into the originator's block list
@@ -159,7 +159,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([1, 4], $this->recipientIds(TestNotification::class));
     }
 
-    public function testRecipientBlockingTheOriginatorIsSkipped()
+    public function testRecipientBlockingTheOriginatorIsSkipped(): void
     {
         $originator = User::findOne(['id' => 2]);
         // writes the originator into user 3's block list
@@ -171,14 +171,14 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([1, 4], $this->recipientIds(TestNotification::class));
     }
 
-    public function testContentVisibilityIsChecked()
+    public function testContentVisibilityIsChecked(): void
     {
         // post 11: private post in space 2, of which only user 2 is a member
         TestContentNotification::send([2, 3, 4], Post::findOne(['id' => 11]));
         $this->assertSame([2], $this->recipientIds(TestContentNotification::class));
     }
 
-    public function testNonMembersOfAnInvisibleSpaceAreSkipped()
+    public function testNonMembersOfAnInvisibleSpaceAreSkipped(): void
     {
         $this->becomeUser('Admin');
         // space 5: invisible, of which users 1 and 2 are members. Its public content (e.g. from before
@@ -192,13 +192,13 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([2], $this->recipientIds(TestContentNotification::class));
     }
 
-    public function testCanReceiveFilters()
+    public function testCanReceiveFilters(): void
     {
         TestRejectingNotification::send([1, 3]);
         $this->assertSame([1], $this->recipientIds(TestRejectingNotification::class));
     }
 
-    public function testAFailingRecipientDoesNotAbortTheOthers()
+    public function testAFailingRecipientDoesNotAbortTheOthers(): void
     {
         static::logInitialize();
 
@@ -209,7 +209,7 @@ class DispatchTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Live event of notification .*TestThrowingNotification #\\d+ for user 3: .*Rendering failed for user 3/s', Logger::LEVEL_ERROR, ['notification']);
     }
 
-    public function testAFailingFilterDoesNotAbortTheOthers()
+    public function testAFailingFilterDoesNotAbortTheOthers(): void
     {
         static::logInitialize();
 
@@ -219,7 +219,7 @@ class DispatchTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Notification .*TestRejectingNotification #\\d+ for user 1: .*canReceive failed/s', Logger::LEVEL_ERROR, ['notification']);
     }
 
-    public function testBeforeDispatchEventCanVeto()
+    public function testBeforeDispatchEventCanVeto(): void
     {
         $handler = function (BeforeDispatchEvent $event): void {
             $this->assertSame(TestNotification::class, $event->class);
@@ -241,7 +241,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([], $this->rows(TestNotification::class));
     }
 
-    public function testBeforeDispatchEventCanRewriteRecipients()
+    public function testBeforeDispatchEventCanRewriteRecipients(): void
     {
         $handler = function (BeforeDispatchEvent $event): void {
             $event->recipients = [4];
@@ -256,7 +256,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([4], $this->recipientIds(TestNotification::class));
     }
 
-    public function testDispatchInsideATransactionIsQueuedAfterTheCommit()
+    public function testDispatchInsideATransactionIsQueuedAfterTheCommit(): void
     {
         $jobs = $this->capturePushedJobs(function (): void {
             $transaction = Yii::$app->db->beginTransaction();
@@ -270,7 +270,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([1], $jobs[0]->entries[0]['recipients']);
     }
 
-    public function testDispatchInsideARolledBackTransactionIsDropped()
+    public function testDispatchInsideARolledBackTransactionIsDropped(): void
     {
         $jobs = $this->capturePushedJobs(function (): void {
             $transaction = Yii::$app->db->beginTransaction();
@@ -281,7 +281,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([], $jobs);
     }
 
-    public function testPayloadAndSourceRecord()
+    public function testPayloadAndSourceRecord(): void
     {
         $comment = $this->createComment();
         TestNotification::send([1], $comment, User::findOne(['id' => 2]), payload: ['reason' => 'reply']);
@@ -297,7 +297,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(['reason' => 'reply'], $notification->payload);
     }
 
-    public function testRecordSource()
+    public function testRecordSource(): void
     {
         // a record that is neither a content nor a container: by its record map id only
         $source = Group::findOne(['id' => 1]);
@@ -309,7 +309,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertNotNull($row->source_record_id);
     }
 
-    public function testContainerSource()
+    public function testContainerSource(): void
     {
         TestNotification::send([1, 3], Space::findOne(['id' => 1]));
         $this->assertSame([1, 3], $this->recipientIds(TestNotification::class));
@@ -324,7 +324,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([1, 3], $this->recipientIds(TestHighPriorityNotification::class));
     }
 
-    public function testGoneSourceDispatchesNothing()
+    public function testGoneSourceDispatchesNothing(): void
     {
         foreach ([['content' => 999999], ['container' => 999999], ['record' => 999999]] as $source) {
             (new DispatchJob(['entries' => [['class' => TestNotification::class, 'recipients' => [1], 'source' => $source]]]))->run();
@@ -333,7 +333,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([], $this->rows(TestNotification::class));
     }
 
-    public function testGroupedDispatchRendersTheGroupedSentence()
+    public function testGroupedDispatchRendersTheGroupedSentence(): void
     {
         $post = Post::findOne(['id' => 2]);
         $live = Yii::$app->get('live');
@@ -368,7 +368,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame((int)$rows[1]->id, (int)$head->record->id);
     }
 
-    public function testLiveAndUnreadEventForListedNotificationsOnly()
+    public function testLiveAndUnreadEventForListedNotificationsOnly(): void
     {
         $count = 0;
         $handler = function () use (&$count): void {
@@ -385,14 +385,14 @@ class DispatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testListedFalseDoesNotCount()
+    public function testListedFalseDoesNotCount(): void
     {
         TestHighPriorityNotification::send([1]);
         $this->assertSame(0, (int)$this->rows(TestHighPriorityNotification::class)[0]->listed);
         $this->assertSame(0, (int)Notification::find()->forUser(1)->listed()->count());
     }
 
-    public function testWebSwitchedOffStoresTheRecordUnlisted()
+    public function testWebSwitchedOffStoresTheRecordUnlisted(): void
     {
         (new NotificationSettingsService(User::findOne(['id' => 1])))->setCategory(new WebTarget(), NotificationCategory::social(), false);
 
@@ -405,7 +405,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->forUser(1)->listed()->count());
     }
 
-    public function testNoChannelStoresNothing()
+    public function testNoChannelStoresNothing(): void
     {
         $settings = new NotificationSettingsService(User::findOne(['id' => 1]));
         $settings->setCategory(new WebTarget(), NotificationCategory::social(), false);
@@ -419,7 +419,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertCount(0, $this->rows(TestHighPriorityNotification::class));
     }
 
-    public function testDeleteByClassSourceAndUser()
+    public function testDeleteByClassSourceAndUser(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestContentNotification::send([1, 3, 4], $post);
@@ -442,7 +442,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([], $this->rows(TestContentNotification::class));
     }
 
-    public function testDeleteBySourceRecordAndContainer()
+    public function testDeleteBySourceRecordAndContainer(): void
     {
         $comment = $this->createComment();
         $this->assertSame(0, TestNotification::revoke(Group::findOne(['id' => 1])), 'no record map row - nothing to match');
@@ -453,7 +453,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(1, TestNotification::revoke(Space::findOne(['id' => 1])));
     }
 
-    public function testSendWithNamedArguments()
+    public function testSendWithNamedArguments(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestContentNotification::send(
@@ -475,7 +475,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->forUser(1)->unseen()->count());
     }
 
-    public function testDeleteByOriginator()
+    public function testDeleteByOriginator(): void
     {
         TestNotification::send([1, 3], originator: User::findOne(['id' => 2]));
         TestNotification::send([1], originator: User::findOne(['id' => 4]));
@@ -484,7 +484,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame([4], array_map(fn(Notification $n): int => (int)$n->originator_id, $this->rows(TestNotification::class)));
     }
 
-    public function testMarkSeenMarksTheWholeGroupAndTriggersTheEvent()
+    public function testMarkSeenMarksTheWholeGroupAndTriggersTheEvent(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestGroupedNotification::send([1], $post, User::findOne(['id' => 2]));
@@ -501,7 +501,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertNull($rows[2]->seen_at, 'other recipients stay unseen');
     }
 
-    public function testMarkSeenMarksTheGroupOfAMatchingMember()
+    public function testMarkSeenMarksTheGroupOfAMatchingMember(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestGroupedNotification::send([1], $post, User::findOne(['id' => 2]));
@@ -514,7 +514,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->forUser(1)->unseen()->count());
     }
 
-    public function testMarkRecordSeen()
+    public function testMarkRecordSeen(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestGroupedNotification::send([1], $post, User::findOne(['id' => 2]));
@@ -531,7 +531,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(0, $this->countUnreadEvents(fn() => NotificationManager::markRecordSeen($rows[1])));
     }
 
-    public function testMarkAllSeen()
+    public function testMarkAllSeen(): void
     {
         TestNotification::send([1, 3]);
         TestHighPriorityNotification::send([1]);
@@ -541,7 +541,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(1, (int)Notification::find()->forUser(3)->unseen()->count());
     }
 
-    public function testMarkSeenWithoutUnseenRowsFiresNoEvent()
+    public function testMarkSeenWithoutUnseenRowsFiresNoEvent(): void
     {
         $user = User::findOne(['id' => 1]);
         $this->assertSame(0, $this->countUnreadEvents(fn() => NotificationManager::markAllSeen($user)));
@@ -549,7 +549,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(0, $this->countUnreadEvents(fn() => TestNotification::markSeen(Group::findOne(['id' => 1]), $user)));
     }
 
-    public function testGetCategoriesListsCoreCategoriesThenModuleCategories()
+    public function testGetCategoriesListsCoreCategoriesThenModuleCategories(): void
     {
         $manager = $this->managerWithClasses([
             TestModuleCategoryNotification::class,
@@ -573,7 +573,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertNotContains(NotificationCategory::ID_ADMIN, $ids($manager->getCategories(User::findOne(['id' => 2]))));
     }
 
-    public function testGetNotificationsScansTheCoreModules()
+    public function testGetNotificationsScansTheCoreModules(): void
     {
         $manager = new NotificationManager(['targets' => []]);
         $classes = $manager->getNotifications();
@@ -608,7 +608,7 @@ class DispatchTest extends HumHubDbTestCase
         ], array_map(fn(NotificationCategory $g) => $g->id, $manager->getCategories()));
     }
 
-    public function testSearchEventCanAddNotificationClasses()
+    public function testSearchEventCanAddNotificationClasses(): void
     {
         $manager = $this->managerWithClasses([]);
         $manager->on(NotificationManager::EVENT_SEARCH_MODULE_NOTIFICATIONS, function ($event): void {
@@ -619,7 +619,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertContains('example-reports', array_map(fn(NotificationCategory $g) => $g->id, $manager->getCategories()));
     }
 
-    public function testTargetsAreDedupedById()
+    public function testTargetsAreDedupedById(): void
     {
         $manager = new NotificationManager(['targets' => [
             'web' => ['class' => WebTarget::class, 'delays' => [0]],
@@ -638,7 +638,7 @@ class DispatchTest extends HumHubDbTestCase
         $this->assertSame(60, $manager->getTarget('email')->lowPriorityDelay);
     }
 
-    public function testLegacyTargetKeysAreDroppedWithAWarning()
+    public function testLegacyTargetKeysAreDroppedWithAWarning(): void
     {
         static::logInitialize();
         $manager = new NotificationManager(['targets' => [
@@ -653,7 +653,7 @@ class DispatchTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/"defaultSetting" of the notification target "email" is ignored/', Logger::LEVEL_WARNING, ['notification']);
     }
 
-    public function testGetTargetById()
+    public function testGetTargetById(): void
     {
         $this->assertInstanceOf(MailTarget::class, Yii::$app->notification->getTarget('email'));
         $this->assertSame('email', Yii::$app->notification->getTarget('email')->id);

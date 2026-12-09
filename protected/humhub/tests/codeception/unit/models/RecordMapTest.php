@@ -19,7 +19,7 @@ class RecordMapTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    public function testManyRecordsGetTheirIdsInOneGo()
+    public function testManyRecordsGetTheirIdsInOneGo(): void
     {
         $spaces = Space::find()->orderBy('id')->limit(3)->all();
         $user = User::findOne(['id' => 1]);
@@ -39,7 +39,7 @@ class RecordMapTest extends HumHubDbTestCase
         }));
     }
 
-    public function testTheQueriesDoNotGrowWithTheRecords()
+    public function testTheQueriesDoNotGrowWithTheRecords(): void
     {
         $spaces = Space::find()->orderBy('id')->all();
         RecordMap::getIds($spaces);

@@ -15,7 +15,7 @@ use yii\helpers\Url;
 
 class PermissionCest
 {
-    public function testSeeAdminInformation(FunctionalTester $I)
+    public function testSeeAdminInformation(FunctionalTester $I): void
     {
         $I->wantTo('ensure that see admin information permission works');
 
@@ -47,7 +47,7 @@ class PermissionCest
         $I->dontSee('You are not permitted to access this section.');
     }
 
-    public function testCanManageUsers(FunctionalTester $I)
+    public function testCanManageUsers(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage users permission works as expected');
 
@@ -101,7 +101,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testManageUsersCannotEnableDisabledSystemAdmin(FunctionalTester $I)
+    public function testManageUsersCannotEnableDisabledSystemAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that non-admin user managers cannot enable disabled system admins');
 
@@ -117,7 +117,7 @@ class PermissionCest
         $I->seeRecord(User::class, ['id' => $admin->id, 'status' => User::STATUS_DEACTIVATED]);
     }
 
-    public function testManageUsersCanEnableDisabledNonAdminUser(FunctionalTester $I)
+    public function testManageUsersCanEnableDisabledNonAdminUser(FunctionalTester $I): void
     {
         $I->wantTo('ensure that non-admin user managers can still enable disabled non-admin users');
 
@@ -133,7 +133,7 @@ class PermissionCest
         $I->seeRecord(User::class, ['id' => $user->id, 'status' => User::STATUS_ENABLED]);
     }
 
-    public function testCanManageGroups(FunctionalTester $I)
+    public function testCanManageGroups(FunctionalTester $I): void
     {
         $I->wantTo('ensure that see manage groups permission works');
 
@@ -187,7 +187,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testCanManageSettings(FunctionalTester $I)
+    public function testCanManageSettings(FunctionalTester $I): void
     {
         $I->wantTo('ensure that see manage settings permission works');
 
@@ -257,7 +257,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testCanManageModules(FunctionalTester $I)
+    public function testCanManageModules(FunctionalTester $I): void
     {
         $I->wantTo('ensure that see manage modules permission works');
 
@@ -303,7 +303,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testCanManageSpaces(FunctionalTester $I)
+    public function testCanManageSpaces(FunctionalTester $I): void
     {
         $I->wantTo('ensure that see manage spaces permission works');
 

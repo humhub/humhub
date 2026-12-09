@@ -15,7 +15,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class FileHistoryTest extends HumHubDbTestCase
 {
-    public function testRecordWithEnabledHistory()
+    public function testRecordWithEnabledHistory(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -29,7 +29,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('V3', $file->store->getContent());
     }
 
-    public function testRollback()
+    public function testRollback(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -47,7 +47,7 @@ class FileHistoryTest extends HumHubDbTestCase
     }
 
 
-    public function testANewVersionFromAPathOnDiskIsAVersionLikeAnyOther()
+    public function testANewVersionFromAPathOnDiskIsAVersionLikeAnyOther(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -64,7 +64,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertCount(1, $file->historyFiles);
     }
 
-    public function testDeletingAVersionKeepsTheFileAndTheOtherVersions()
+    public function testDeletingAVersionKeepsTheFileAndTheOtherVersions(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -81,7 +81,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('V3', $file->store->getContent());
     }
 
-    public function testRecordWithDisabledHistory()
+    public function testRecordWithDisabledHistory(): void
     {
         $file = $this->prepareFile();
 

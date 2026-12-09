@@ -24,12 +24,12 @@ use Yii;
  */
 class OAuthWebSessionCest
 {
-    public function _before()
+    public function _before(): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
     }
 
-    public function testAppTokenGetsASingleUseUrl(ApiTester $I)
+    public function testAppTokenGetsASingleUseUrl(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(2);
 
@@ -46,7 +46,7 @@ class OAuthWebSessionCest
         Assert::assertStringNotContainsString($secret, $url);
     }
 
-    public function testOtherClientsAndSessionsGetNoCode(ApiTester $I)
+    public function testOtherClientsAndSessionsGetNoCode(ApiTester $I): void
     {
         Module::instance()->settings->set('allowClients', true);
         $client = new Client([
@@ -66,7 +66,7 @@ class OAuthWebSessionCest
         }
     }
 
-    public function testABoundSessionEndsWithItsGrant(ApiTester $I)
+    public function testABoundSessionEndsWithItsGrant(ApiTester $I): void
     {
         $grant = (new GrantService())->createOAuthGrant(User::findOne(['id' => 2]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
         $I->amLoggedInAs(2);
@@ -81,7 +81,7 @@ class OAuthWebSessionCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testATokenRequestLeavesABoundSessionAlone(ApiTester $I)
+    public function testATokenRequestLeavesABoundSessionAlone(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(2);
         $grant = Grant::find()->orderBy(['id' => SORT_DESC])->one();
@@ -95,7 +95,7 @@ class OAuthWebSessionCest
         Assert::assertSame($grant->id, (int)Yii::$app->session->get(WebSessionService::SESSION_KEY_GRANT));
     }
 
-    public function testSessionAuthenticationIsNotAccepted(ApiTester $I)
+    public function testSessionAuthenticationIsNotAccepted(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $I->sendPost('oauth/web-session');

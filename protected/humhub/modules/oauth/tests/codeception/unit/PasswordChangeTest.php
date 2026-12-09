@@ -48,7 +48,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertTrue($password->save());
     }
 
-    public function testChangeRevokesAllGrantsOfTheUserOnly()
+    public function testChangeRevokesAllGrantsOfTheUserOnly(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);
@@ -61,7 +61,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 3])->count());
     }
 
-    public function testGrantsStayWhenTheSettingIsOff()
+    public function testGrantsStayWhenTheSettingIsOff(): void
     {
         $this->createGrants(2);
         $this->changePassword(2);
@@ -69,7 +69,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testFirstPasswordRevokesNothing()
+    public function testFirstPasswordRevokesNothing(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         Password::deleteAll(['user_id' => 2]);
@@ -80,7 +80,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testUpdatingTheExistingRowRevokes()
+    public function testUpdatingTheExistingRowRevokes(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);
@@ -92,7 +92,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testUpdateWithoutPasswordChangeKeepsGrants()
+    public function testUpdateWithoutPasswordChangeKeepsGrants(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);
@@ -104,7 +104,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testTheGrantOfTheCurrentAppSessionSurvives()
+    public function testTheGrantOfTheCurrentAppSessionSurvives(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);

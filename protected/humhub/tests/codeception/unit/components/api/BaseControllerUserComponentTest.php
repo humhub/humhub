@@ -22,7 +22,7 @@ use yii\base\InlineAction;
  */
 class BaseControllerUserComponentTest extends HumHubDbTestCase
 {
-    public function testUserComponentKeepsTheImpersonationConfig()
+    public function testUserComponentKeepsTheImpersonationConfig(): void
     {
         Yii::$app->user->setImpersonation(['allowPrivateContentAccess' => false, 'log' => false]);
 
@@ -33,7 +33,7 @@ class BaseControllerUserComponentTest extends HumHubDbTestCase
         $this->assertFalse(Yii::$app->user->getImpersonation()->log);
     }
 
-    public function testUserComponentKeepsTheDefaultImpersonationConfig()
+    public function testUserComponentKeepsTheDefaultImpersonationConfig(): void
     {
         $this->runBeforeAction();
 

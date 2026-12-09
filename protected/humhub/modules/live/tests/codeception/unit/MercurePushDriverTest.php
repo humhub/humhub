@@ -13,7 +13,7 @@ class MercurePushDriverTest extends HumHubDbTestCase
         'jwtKeySubscriber' => 'test-subscriber-key-0123456789abcdef',
     ];
 
-    public function testInternalHubUrlFallsBackToHubUrl()
+    public function testInternalHubUrlFallsBackToHubUrl(): void
     {
         $driver = new MercurePushDriver(array_merge(self::JWT_KEYS, [
             'hubUrl' => 'https://social.example.com/.well-known/mercure',
@@ -26,7 +26,7 @@ class MercurePushDriverTest extends HumHubDbTestCase
         static::assertEquals('https://social.example.com/.well-known/mercure', $driver->internalHubUrl);
     }
 
-    public function testInternalHubUrlSplitsPublishFromSubscribe()
+    public function testInternalHubUrlSplitsPublishFromSubscribe(): void
     {
         $driver = new MercurePushDriver(array_merge(self::JWT_KEYS, [
             'hubUrl' => 'https://social.example.com/.well-known/mercure',
@@ -40,7 +40,7 @@ class MercurePushDriverTest extends HumHubDbTestCase
         static::assertEquals('https://social.example.com/.well-known/mercure', $driver->getJsConfig()['options']['url']);
     }
 
-    public function testHubUrlDefaultsToPublicSiteAddress()
+    public function testHubUrlDefaultsToPublicSiteAddress(): void
     {
         $driver = new MercurePushDriver(self::JWT_KEYS);
 

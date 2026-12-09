@@ -17,7 +17,7 @@ use Yii;
 
 class SpaceChooserCest
 {
-    public function testChooserTranslations(AcceptanceTester $I)
+    public function testChooserTranslations(AcceptanceTester $I): void
     {
         $this->ensureUserWithoutSpaces('User3');
         $I->wantTo('ensure space chooser js messages match Yii::t translations for language EN.');
@@ -65,7 +65,7 @@ class SpaceChooserCest
         $I->logout();
     }
 
-    public function testSearchReset(AcceptanceTester $I)
+    public function testSearchReset(AcceptanceTester $I): void
     {
         $I->wantTo('ensure the reset button of the space search shows with a keyword and clears it');
         $I->amAdmin();

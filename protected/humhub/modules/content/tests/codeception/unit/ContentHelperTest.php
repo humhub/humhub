@@ -15,7 +15,7 @@ use humhub\modules\post\models\Post;
 
 class ContentHelperTest extends HumHubDbTestCase
 {
-    public function testGetContentInfoWithPreview()
+    public function testGetContentInfoWithPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -23,7 +23,7 @@ class ContentHelperTest extends HumHubDbTestCase
         $this->assertEquals($post->message, ContentHelper::getContentInfo($post, false));
     }
 
-    public function testGetContentInfoFallsBackToContentNameOnEmptyPreview()
+    public function testGetContentInfoFallsBackToContentNameOnEmptyPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
         $post->updateAttributes(['message' => '']);
@@ -32,7 +32,7 @@ class ContentHelperTest extends HumHubDbTestCase
         $this->assertEquals('Post', ContentHelper::getContentInfo($post, false));
     }
 
-    public function testGetContentPlainTextInfoFallsBackToContentNameOnEmptyPreview()
+    public function testGetContentPlainTextInfoFallsBackToContentNameOnEmptyPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
         $post->updateAttributes(['message' => '']);

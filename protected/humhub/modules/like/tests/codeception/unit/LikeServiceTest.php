@@ -12,7 +12,7 @@ use Yii;
 
 class LikeServiceTest extends HumHubDbTestCase
 {
-    public function testConstructWithExplicitUser()
+    public function testConstructWithExplicitUser(): void
     {
         $this->becomeUser('User1');
         $post = Post::findOne(['id' => 1]);
@@ -27,7 +27,7 @@ class LikeServiceTest extends HumHubDbTestCase
         $this->assertTrue($serviceForLiker->hasLiked());
     }
 
-    public function testLikeRunsUnderMutex()
+    public function testLikeRunsUnderMutex(): void
     {
         $mutex = new MutexMock();
         Yii::$app->set('mutex', $mutex);
@@ -52,7 +52,7 @@ class LikeServiceTest extends HumHubDbTestCase
      * index on `like` cannot catch a concurrent duplicate here. The lock and the
      * re-check inside it have to.
      */
-    public function testSkipsLikeWhenConcurrentlyCreated()
+    public function testSkipsLikeWhenConcurrentlyCreated(): void
     {
         $this->becomeUser('User1');
         $post = Post::findOne(['id' => 1]);
@@ -79,7 +79,7 @@ class LikeServiceTest extends HumHubDbTestCase
             ->count());
     }
 
-    public function testLikesWhenMutexUnavailable()
+    public function testLikesWhenMutexUnavailable(): void
     {
         $mutex = new MutexMock(['available' => false]);
         Yii::$app->set('mutex', $mutex);

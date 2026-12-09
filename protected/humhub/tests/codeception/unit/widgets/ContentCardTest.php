@@ -32,7 +32,7 @@ class ContentCardTest extends HumHubDbTestCase
         return ob_get_clean();
     }
 
-    public function testRendersASectionLabelledByItsH2Title()
+    public function testRendersASectionLabelledByItsH2Title(): void
     {
         $html = $this->render(['title' => 'Users & groups']);
 
@@ -44,7 +44,7 @@ class ContentCardTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('card-footer', $html);
     }
 
-    public function testRendersTheDescriptionAndSecondaryTabs()
+    public function testRendersTheDescriptionAndSecondaryTabs(): void
     {
         $tabs = new ContentCardTestTabs();
         $tabs->addEntry(new MenuLink(['label' => 'General', 'url' => '/general', 'isActive' => true, 'sortOrder' => 10]));
@@ -58,7 +58,7 @@ class ContentCardTest extends HumHubDbTestCase
         $this->assertLessThan(strpos($html, 'card-body'), strpos($html, 'card-tabs'));
     }
 
-    public function testTellsTheLayoutThatTheViewBringsItsOwnCard()
+    public function testTellsTheLayoutThatTheViewBringsItsOwnCard(): void
     {
         $view = Yii::$app->view;
         unset($view->params[ContentCard::class]);
@@ -69,7 +69,7 @@ class ContentCardTest extends HumHubDbTestCase
         $this->assertTrue(ContentCard::isRendered($view));
     }
 
-    public function testRendersTheBackArrowOfASubPageBeforeTheTitle()
+    public function testRendersTheBackArrowOfASubPageBeforeTheTitle(): void
     {
         $html = $this->render(['title' => 'Edit user', 'backUrl' => '/admin/user', 'backLabel' => 'Back to overview']);
 
@@ -77,14 +77,14 @@ class ContentCardTest extends HumHubDbTestCase
         $this->assertLessThan(strpos($html, 'card-title'), strpos($html, 'card-back'));
     }
 
-    public function testRendersBadgesNextToTheTitle()
+    public function testRendersBadgesNextToTheTitle(): void
     {
         $html = $this->render(['title' => 'Administrators', 'badges' => '<span class="badge">Admin</span>']);
 
         $this->assertMatchesRegularExpression('#<div class="card-title-line">\s*<h2 [^>]*>Administrators</h2>\s*<span class="badge">Admin</span>#', $html);
     }
 
-    public function testIsAPlainDivWithoutTitleAndActions()
+    public function testIsAPlainDivWithoutTitleAndActions(): void
     {
         $html = $this->render(['footer' => '<span class="pager"></span>']);
 
@@ -93,7 +93,7 @@ class ContentCardTest extends HumHubDbTestCase
         $this->assertStringContainsString('<div class="card-footer"><span class="pager"></span></div>', $html);
     }
 
-    public function testRendersTheActionsWithGhostTools()
+    public function testRendersTheActionsWithGhostTools(): void
     {
         $actions = new ContentCardTestActions();
         $actions->addEntry(new MenuLink(['id' => 'add', 'label' => 'Add user', 'icon' => 'plus', 'url' => '/add', 'isPrimary' => true, 'sortOrder' => 10]));

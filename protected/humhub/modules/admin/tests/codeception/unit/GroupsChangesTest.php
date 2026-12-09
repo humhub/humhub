@@ -19,7 +19,7 @@ use Yii;
 
 class GroupsChangesTest extends HumHubDbTestCase
 {
-    public function testUserManagerTryToAssignAdminGroupOnHimself()
+    public function testUserManagerTryToAssignAdminGroupOnHimself(): void
     {
         $this->becomeUser('Admin');
 
@@ -55,7 +55,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertCount(1, $user1->getGroups()->all());
     }
 
-    public function testUserManagerTryToRemoveAdminGroupOnAdmin()
+    public function testUserManagerTryToRemoveAdminGroupOnAdmin(): void
     {
         $this->becomeUser('Admin');
 
@@ -91,7 +91,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertCount(2, $admin->getGroups()->all());
     }
 
-    public function testAdminAssignsAdminGroupToOtherUser()
+    public function testAdminAssignsAdminGroupToOtherUser(): void
     {
         $this->becomeUser('Admin');
 
@@ -112,7 +112,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertCount(1, $user1->getGroups()->all());
     }
 
-    public function testAddUserToGroupNotify()
+    public function testAddUserToGroupNotify(): void
     {
         $group = Group::findOne(['id' => 1]);
 
@@ -122,7 +122,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject(User::findOne(['id' => 1])->displayName . ' added you to group “' . $group->name . '”');
     }
 
-    public function testRemoveUserToGroupNotify()
+    public function testRemoveUserToGroupNotify(): void
     {
         $group = Group::findOne(['id' => 1]);
 
@@ -159,7 +159,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         return $managedGroup;
     }
 
-    public function testGroupManagerCanOnlyRemoveDefaultSpacesHeAdministers()
+    public function testGroupManagerCanOnlyRemoveDefaultSpacesHeAdministers(): void
     {
         $this->becomeUser('User1');
 
@@ -186,7 +186,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertEquals([$foreignSpace->id], array_map('intval', $remainingSpaceIds));
     }
 
-    public function testGroupManagerCanOnlyAddDefaultSpacesHeAdministers()
+    public function testGroupManagerCanOnlyAddDefaultSpacesHeAdministers(): void
     {
         $this->becomeUser('User1');
 

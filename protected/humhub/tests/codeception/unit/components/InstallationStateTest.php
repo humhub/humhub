@@ -25,7 +25,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * On a healthy, installed system the state resolves to INSTALLED and the
      * database is never flagged as unreachable.
      */
-    public function testHealthyDatabaseIsNotUnreachable()
+    public function testHealthyDatabaseIsNotUnreachable(): void
     {
         $state = InstallationState::instance(true);
 
@@ -39,7 +39,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * a real outage: it must NOT fall back to a lower state that presents the
      * installer for an already installed instance.
      */
-    public function testUnreachableServerIsAnOutage()
+    public function testUnreachableServerIsAnOutage(): void
     {
         $this->withDatabase(
             fn(Connection $db): array => [
@@ -61,7 +61,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * install, MySQL 1049): not an outage — keep showing the installer, which
      * creates the database.
      */
-    public function testMissingDatabaseIsNotUnreachable()
+    public function testMissingDatabaseIsNotUnreachable(): void
     {
         $this->withDatabase(
             fn(Connection $db): array => [
@@ -84,7 +84,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * 1045/1698): the server responded, so it is not an outage — keep showing
      * the installer rather than returning a 503.
      */
-    public function testAuthenticationFailureIsNotUnreachable()
+    public function testAuthenticationFailureIsNotUnreachable(): void
     {
         $this->withDatabase(
             fn(Connection $db): array => [
@@ -106,7 +106,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * database is selected (MySQL 1046). This must be handled gracefully (no
      * uncaught error) and treated as a not-yet-configured install.
      */
-    public function testMissingDatabaseNameIsNotUnreachable()
+    public function testMissingDatabaseNameIsNotUnreachable(): void
     {
         $this->withDatabase(
             fn(Connection $db): array => [

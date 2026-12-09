@@ -16,7 +16,7 @@ class InviteLinkCest
     /**
      * @throws Exception
      */
-    public function testLinkInvite(AcceptanceTester $I)
+    public function testLinkInvite(AcceptanceTester $I): void
     {
         $I->wantTo('Ensure that link invite is working.');
 
@@ -59,7 +59,7 @@ class InviteLinkCest
     /**
      * @throws Exception
      */
-    public function testDisable(AcceptanceTester $I)
+    public function testDisable(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that link invite is not shown when disabled.');
 

@@ -24,7 +24,7 @@ use yii\web\UnauthorizedHttpException;
  */
 class BaseControllerAuthTest extends HumHubDbTestCase
 {
-    public function testControllerWithoutAuthMethodsRejectsTheRequest()
+    public function testControllerWithoutAuthMethodsRejectsTheRequest(): void
     {
         static::allowGuestAccess(false);
 
@@ -36,7 +36,7 @@ class BaseControllerAuthTest extends HumHubDbTestCase
      * A browser session is not an authentication method of such a controller, so a logged-in
      * user is rejected as well rather than let through as a guest.
      */
-    public function testControllerWithoutAuthMethodsRejectsASessionUser()
+    public function testControllerWithoutAuthMethodsRejectsASessionUser(): void
     {
         static::allowGuestAccess(false);
         static::becomeUser('Admin');
@@ -45,7 +45,7 @@ class BaseControllerAuthTest extends HumHubDbTestCase
         $this->runAuthenticator($this->controllerWithoutAuthMethods());
     }
 
-    public function testControllerWithoutAuthMethodsRejectsAGuestAllowedActionWithoutGuestAccess()
+    public function testControllerWithoutAuthMethodsRejectsAGuestAllowedActionWithoutGuestAccess(): void
     {
         static::allowGuestAccess(false);
 
@@ -53,7 +53,7 @@ class BaseControllerAuthTest extends HumHubDbTestCase
         $this->runAuthenticator($this->controllerWithoutAuthMethods(['index']));
     }
 
-    public function testControllerWithoutAuthMethodsServesAGuestAllowedActionWithGuestAccess()
+    public function testControllerWithoutAuthMethodsServesAGuestAllowedActionWithGuestAccess(): void
     {
         static::allowGuestAccess(true);
 

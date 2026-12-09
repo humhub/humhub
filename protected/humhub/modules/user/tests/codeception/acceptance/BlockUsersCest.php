@@ -6,7 +6,7 @@ use user\AcceptanceTester;
 
 class BlockUsersCest
 {
-    public function testBlockUsers(AcceptanceTester $I)
+    public function testBlockUsers(AcceptanceTester $I): void
     {
         $I->wantTo('test users blocking');
 

@@ -17,14 +17,14 @@ use Yii;
  */
 class DateHelperTest extends Unit
 {
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         Yii::$app->timeZone = 'Europe/Berlin';
         Yii::$app->formatter->timeZone =  'UTC';
     }
 
-    public function testIsInDBFormat()
+    public function testIsInDBFormat(): void
     {
         $this->assertFalse(DateHelper::isInDbFormat('2019-12-01'));
         $this->assertTrue(DateHelper::isInDbFormat('2019-12-01 12:30:00'));

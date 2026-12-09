@@ -21,7 +21,7 @@ use Yii;
  */
 class PreviewImageDownloadCest
 {
-    public function testThePreviewIsCreatedOnItsFirstRequest(FunctionalTester $I)
+    public function testThePreviewIsCreatedOnItsFirstRequest(FunctionalTester $I): void
     {
         $I->wantTo('get the preview of an image created when it is first requested');
         $I->amAdmin();

@@ -35,14 +35,14 @@ class PwaServiceTest extends Unit
         parent::tearDown();
     }
 
-    public function testIsEnabledDefaultsToTrue()
+    public function testIsEnabledDefaultsToTrue(): void
     {
         unset(Yii::$app->params['pwa']);
 
         $this->assertTrue(PwaService::isEnabled());
     }
 
-    public function testIsEnabledFollowsParams()
+    public function testIsEnabledFollowsParams(): void
     {
         Yii::$app->params['pwa']['enabled'] = false;
 
@@ -53,7 +53,7 @@ class PwaServiceTest extends Unit
      * The manifest doubles as the site icon registry, so it stays useful with PWA support off —
      * only the members that make the site installable are dropped.
      */
-    public function testDisabledManifestKeepsIconsButDropsPwaMembers()
+    public function testDisabledManifestKeepsIconsButDropsPwaMembers(): void
     {
         Yii::$app->params['pwa']['enabled'] = false;
 
@@ -65,7 +65,7 @@ class PwaServiceTest extends Unit
         $this->assertArrayNotHasKey('theme_color', $manifest);
     }
 
-    public function testEnabledManifestIsInstallable()
+    public function testEnabledManifestIsInstallable(): void
     {
         Yii::$app->params['pwa']['enabled'] = true;
 

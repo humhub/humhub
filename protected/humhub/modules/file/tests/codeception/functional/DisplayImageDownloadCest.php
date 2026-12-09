@@ -19,7 +19,7 @@ use PHPUnit\Framework\Assert;
  */
 class DisplayImageDownloadCest
 {
-    public function testLargeImageIsScaledDown(FunctionalTester $I)
+    public function testLargeImageIsScaledDown(FunctionalTester $I): void
     {
         $I->wantTo('get a large image scaled down to the display bounds');
         $I->amAdmin();
@@ -33,7 +33,7 @@ class DisplayImageDownloadCest
         Assert::assertTrue($file->store->has(DisplayImage::VARIANT));
     }
 
-    public function testSmallImageIsServedAsItIs(FunctionalTester $I)
+    public function testSmallImageIsServedAsItIs(FunctionalTester $I): void
     {
         $I->wantTo('get a small image as it is under its display URL');
         $I->amAdmin();
@@ -47,7 +47,7 @@ class DisplayImageDownloadCest
         Assert::assertFalse($file->store->has(DisplayImage::VARIANT));
     }
 
-    public function testOtherFileIsServedAsItIs(FunctionalTester $I)
+    public function testOtherFileIsServedAsItIs(FunctionalTester $I): void
     {
         $I->wantTo('get a file the display version does not apply to as it is');
         $I->amAdmin();

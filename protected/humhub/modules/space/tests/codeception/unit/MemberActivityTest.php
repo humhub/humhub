@@ -15,7 +15,7 @@ use Yii;
 
 class MemberActivityTest extends HumHubDbTestCase
 {
-    public function testMemberAddedInSpaceContextLinksToMemberProfile()
+    public function testMemberAddedInSpaceContextLinksToMemberProfile(): void
     {
         $this->becomeUser('Admin');
 
@@ -31,7 +31,7 @@ class MemberActivityTest extends HumHubDbTestCase
         $this->assertSame($user->getUrl(false), $activity->getUrl(false));
     }
 
-    public function testMemberRemovedInSpaceContextLinksToMemberProfile()
+    public function testMemberRemovedInSpaceContextLinksToMemberProfile(): void
     {
         $this->becomeUser('Admin');
 
@@ -46,7 +46,7 @@ class MemberActivityTest extends HumHubDbTestCase
         $this->assertSame($user->getUrl(false), $activity->getUrl(false));
     }
 
-    public function testMemberAddedOutsideSpaceLinksToSpace()
+    public function testMemberAddedOutsideSpaceLinksToSpace(): void
     {
         $this->becomeUser('Admin');
 
@@ -62,7 +62,7 @@ class MemberActivityTest extends HumHubDbTestCase
         $this->assertSame($space->getUrl(false), $activity->getUrl(false));
     }
 
-    public function testGroupedMemberAddedLinksToSpaceEvenInSpaceContext()
+    public function testGroupedMemberAddedLinksToSpaceEvenInSpaceContext(): void
     {
         $this->becomeUser('Admin');
 

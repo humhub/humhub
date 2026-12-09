@@ -40,7 +40,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->setUpDelivery();
     }
 
-    public function testFirstMailWaitsAMinute()
+    public function testFirstMailWaitsAMinute(): void
     {
         $this->dispatchToAdmin();
 
@@ -62,7 +62,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(1, $this->mails());
     }
 
-    public function testFirstMailIsDroppedWhenSeenWithinTheMinute()
+    public function testFirstMailIsDroppedWhenSeenWithinTheMinute(): void
     {
         $this->dispatchToAdmin();
         NotificationManager::markAllSeen(User::findOne(['id' => 1]));
@@ -74,7 +74,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SKIPPED, (int)$this->lastDelivery()->state);
     }
 
-    public function testNoMailForAClassThatLeavesTheMailChannelOut()
+    public function testNoMailForAClassThatLeavesTheMailChannelOut(): void
     {
         TestOwnMailNotification::send([1], null, User::findOne(['id' => 2]));
 
@@ -98,7 +98,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(0, $this->mails());
     }
 
-    public function testNoMailForAFixedMailChannelThatTheClassLeavesOut()
+    public function testNoMailForAFixedMailChannelThatTheClassLeavesOut(): void
     {
         $this->dispatchToAdmin(class: TestFixedOwnMailNotification::class);
 
@@ -108,7 +108,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(0, $this->mails());
     }
 
-    public function testAClassThatLeavesTheMailChannelOutKeepsThePush()
+    public function testAClassThatLeavesTheMailChannelOutKeepsThePush(): void
     {
         $provider = $this->provider();
         $this->setUpDelivery([], $provider);
@@ -121,7 +121,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(1, $provider->batches);
     }
 
-    public function testAClassThatLeavesTheMailAndThePushOutIsOnlyListed()
+    public function testAClassThatLeavesTheMailAndThePushOutIsOnlyListed(): void
     {
         $provider = $this->provider();
         $this->setUpDelivery([], $provider);
@@ -135,7 +135,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(0, $provider->batches);
     }
 
-    public function testFirstPushGoesAtOnce()
+    public function testFirstPushGoesAtOnce(): void
     {
         $provider = $this->provider();
         $this->setUpDelivery([], $provider);
@@ -147,7 +147,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(1, $provider->batches);
     }
 
-    public function testSecondMessageWithinTheWindowWaitsFiveMinutes()
+    public function testSecondMessageWithinTheWindowWaitsFiveMinutes(): void
     {
         $this->sendFirstMail();
         $this->now += 10;
@@ -160,7 +160,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertSame(300, $this->deliverJobPushes()[1]->delay);
     }
 
-    public function testDelaysGrowWithEveryMessage()
+    public function testDelaysGrowWithEveryMessage(): void
     {
         $this->sendFirstMail();
 
@@ -178,7 +178,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(5, $this->mails());
     }
 
-    public function testExpiredWindowResetsTheDelay()
+    public function testExpiredWindowResetsTheDelay(): void
     {
         $this->sendFirstMail();
         $this->now += 3601;
@@ -187,7 +187,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertDueIn(60, $this->lastDelivery());
     }
 
-    public function testHighPriorityWaitsTheHighPriorityDelay()
+    public function testHighPriorityWaitsTheHighPriorityDelay(): void
     {
         $provider = $this->provider();
         $this->setUpDelivery([], $provider);
@@ -207,7 +207,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(2, $this->mails());
     }
 
-    public function testHighPriorityDelayZeroGoesAtOnce()
+    public function testHighPriorityDelayZeroGoesAtOnce(): void
     {
         $this->setUpDelivery(['highPriorityDelay' => 0]);
         $this->dispatchToAdmin(NotificationPriority::High);
@@ -217,7 +217,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(1, $this->mails());
     }
 
-    public function testLowPriorityWaitsAtLeastTheLowPriorityDelay()
+    public function testLowPriorityWaitsAtLeastTheLowPriorityDelay(): void
     {
         // even as the first message in a quiet hour
         $this->dispatchToAdmin(NotificationPriority::Low);
@@ -226,7 +226,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(0, $this->mails());
     }
 
-    public function testRidesAlongWithAnEarlierPendingMessage()
+    public function testRidesAlongWithAnEarlierPendingMessage(): void
     {
         $this->dispatchToAdmin();
         $carrier = $this->lastDelivery();
@@ -243,7 +243,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(1, $this->deliverJobPushes());
     }
 
-    public function testDoesNotRideAlongWithALaterPendingMessage()
+    public function testDoesNotRideAlongWithALaterPendingMessage(): void
     {
         $this->dispatchToAdmin(NotificationPriority::Low);
         $this->dispatchToAdmin();
@@ -264,7 +264,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertSame('2 new notifications', $mails[0]->getSubject());
     }
 
-    public function testNoCarrierDueWithinFiveSeconds()
+    public function testNoCarrierDueWithinFiveSeconds(): void
     {
         $this->dispatchToAdmin();
         // the pending one is due in 4 s: its job may be about to run
@@ -275,7 +275,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(2, $this->deliverJobPushes());
     }
 
-    public function testDisabledChannelCreatesNoRow()
+    public function testDisabledChannelCreatesNoRow(): void
     {
         (new NotificationSettingsService(User::findOne(['id' => 1])))->setCategory(new MailTarget(), TestNotification::category(), false);
         $this->dispatchToAdmin();
@@ -284,7 +284,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(0, $this->deliverJobPushes());
     }
 
-    public function testDelaysZeroMakesTheChannelInstant()
+    public function testDelaysZeroMakesTheChannelInstant(): void
     {
         $this->setUpDelivery(['delays' => [0]]);
 
@@ -297,7 +297,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertCount(3, $this->mails());
     }
 
-    public function testQueueWithoutDelayMakesEveryChannelInstant()
+    public function testQueueWithoutDelayMakesEveryChannelInstant(): void
     {
         Yii::$app->notification->instantDelivery = null;
         // the test queue runs every job at once
@@ -325,7 +325,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->assertTrue(DeliveryScheduler::isInstant());
     }
 
-    public function testEndToEndTwoDispatches()
+    public function testEndToEndTwoDispatches(): void
     {
         $this->dispatchToAdmin();
         $this->assertCount(0, $this->mails());

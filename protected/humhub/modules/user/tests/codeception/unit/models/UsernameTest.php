@@ -13,7 +13,7 @@ use humhub\modules\user\models\User;
 
 class UsernameTest extends HumHubDbTestCase
 {
-    public function testUserNameValidation()
+    public function testUserNameValidation(): void
     {
         $user = User::findOne(['id' => 1]);
         $user->username = 'valid';

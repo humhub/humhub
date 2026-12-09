@@ -47,7 +47,7 @@ class RateLimiterTest extends Unit
         $spy = new class () extends Logger {
             public array $seen = [];
 
-            public function log($message, $level, $category = 'application')
+            public function log($message, $level, $category = 'application'): void
             {
                 if ($category === 'rateLimit') {
                     $this->seen[] = [$level, $category, (string)$message];
@@ -68,7 +68,7 @@ class RateLimiterTest extends Unit
         return $limiter;
     }
 
-    public function testBurstWindowRefusesAfterTheLimit()
+    public function testBurstWindowRefusesAfterTheLimit(): void
     {
         $limiter = $this->limiter(['p' => ['burst' => ['limit' => 2, 'span' => 60]]]);
 
@@ -84,7 +84,7 @@ class RateLimiterTest extends Unit
         $this->assertTrue($limiter->hit('p', 'u2')->allowed, 'Other subjects have their own budget');
     }
 
-    public function testLongWindowRefusesWhileBurstStillAllows()
+    public function testLongWindowRefusesWhileBurstStillAllows(): void
     {
         $limiter = $this->limiter(['p' => ['burst' => ['limit' => 100, 'span' => 60], 'long' => ['limit' => 2, 'span' => 3600]]]);
 
@@ -97,7 +97,7 @@ class RateLimiterTest extends Unit
         $this->assertSame(3600 - 1000 % 3600, $result->retryAfter);
     }
 
-    public function testDecidingWindowIsTheOneWithTheFewestRemaining()
+    public function testDecidingWindowIsTheOneWithTheFewestRemaining(): void
     {
         $limiter = $this->limiter(['p' => ['burst' => ['limit' => 10, 'span' => 60], 'long' => ['limit' => 5, 'span' => 3600]]]);
 
@@ -110,14 +110,14 @@ class RateLimiterTest extends Unit
         $this->assertNull($result->retryAfter);
     }
 
-    public function testTieGoesToTheShorterWindow()
+    public function testTieGoesToTheShorterWindow(): void
     {
         $limiter = $this->limiter(['p' => ['long' => ['limit' => 5, 'span' => 3600], 'burst' => ['limit' => 5, 'span' => 60]]]);
 
         $this->assertSame('burst', $limiter->hit('p', 'u1')->window);
     }
 
-    public function testUnknownDisabledPolicyAndDisabledLimiterAreUnlimitedAndNotCounted()
+    public function testUnknownDisabledPolicyAndDisabledLimiterAreUnlimitedAndNotCounted(): void
     {
         $storage = new MemoryStorage();
         $limiter = $this->limiter(['off' => false, 'on' => ['w' => ['limit' => 1, 'span' => 60]]], $storage);
@@ -135,7 +135,7 @@ class RateLimiterTest extends Unit
         $this->assertSame([], $limiter->hit('on', 'u1')->toHeaders());
     }
 
-    public function testStorageFailureAllowsTheRequest()
+    public function testStorageFailureAllowsTheRequest(): void
     {
         $storage = new MemoryStorage();
         $storage->fail = true;
@@ -147,7 +147,7 @@ class RateLimiterTest extends Unit
         $this->assertSame([], $result->toHeaders());
     }
 
-    public function testStorageFailurePausesRateLimitingAcrossRequests()
+    public function testStorageFailurePausesRateLimitingAcrossRequests(): void
     {
         $policies = ['p' => ['burst' => ['limit' => 1, 'span' => 60]]];
         $storage = new MemoryStorage();
@@ -181,7 +181,7 @@ class RateLimiterTest extends Unit
         }
     }
 
-    public function testStorageFailurePausesOnlyThisRequestWhenTheCacheIsTheStore()
+    public function testStorageFailurePausesOnlyThisRequestWhenTheCacheIsTheStore(): void
     {
         Yii::$app->set('cache', new RedisCache(['redis' => $this->createMock(ConnectionInterface::class)]));
         $policies = ['p' => ['burst' => ['limit' => 1, 'span' => 60]]];
@@ -204,7 +204,7 @@ class RateLimiterTest extends Unit
         }
     }
 
-    public function testCacheStorageFailurePausesOnlyThisRequest()
+    public function testCacheStorageFailurePausesOnlyThisRequest(): void
     {
         $cache = $this->createMock(ArrayCache::class);
         $cache->expects($this->once())->method('add')->willThrowException(new Exception('cache down'));
@@ -215,7 +215,7 @@ class RateLimiterTest extends Unit
         $this->assertTrue($limiter->hit('p', 'u1')->allowed);
     }
 
-    public function testHeaders()
+    public function testHeaders(): void
     {
         $limiter = $this->limiter(['p' => ['burst' => ['limit' => 2, 'span' => 60], 'long' => ['limit' => 50, 'span' => 3600]]]);
 
@@ -230,7 +230,7 @@ class RateLimiterTest extends Unit
         $this->assertSame('20', (string)$headers['Retry-After']);
     }
 
-    public function testNewWindowStartResetsTheCount()
+    public function testNewWindowStartResetsTheCount(): void
     {
         $limiter = $this->limiter(['p' => ['burst' => ['limit' => 1, 'span' => 60]]], null, 1000);
 
@@ -241,7 +241,7 @@ class RateLimiterTest extends Unit
         $this->assertTrue($limiter->hit('p', 'u1')->allowed);
     }
 
-    public function testPolicyOverridesMergeByWindowNameAndKey()
+    public function testPolicyOverridesMergeByWindowNameAndKey(): void
     {
         $defaults = ['p' => ['burst' => ['limit' => 300, 'span' => 60], 'long' => ['limit' => 5000, 'span' => 3600]], 'q' => ['w' => ['limit' => 1, 'span' => 60]]];
 
@@ -259,7 +259,7 @@ class RateLimiterTest extends Unit
         $this->assertNotNull($off->getPolicy('q'));
     }
 
-    public function testInvalidWindowsAreSkipped()
+    public function testInvalidWindowsAreSkipped(): void
     {
         $limiter = $this->limiter(['p' => [
             'ok' => ['limit' => 5, 'span' => 60],
@@ -272,7 +272,7 @@ class RateLimiterTest extends Unit
         $this->assertNull($limiter->getPolicy('bad'));
     }
 
-    public function testRedisStorageCountsAllWindowsInOneScript()
+    public function testRedisStorageCountsAllWindowsInOneScript(): void
     {
         $redis = $this->createMock(ConnectionInterface::class);
         $calls = [];
@@ -290,7 +290,7 @@ class RateLimiterTest extends Unit
         $this->assertSame([2, 'k1', 'k2', 60, 5, 3600, 50], array_slice($calls[0][1], 1));
     }
 
-    public function testRedisScriptStopsAfterTheFirstExceededCounter()
+    public function testRedisScriptStopsAfterTheFirstExceededCounter(): void
     {
         $redis = new RedisConnection(['hostname' => '127.0.0.1', 'database' => 15, 'connectionTimeout' => 1]);
         try {
@@ -315,7 +315,7 @@ class RateLimiterTest extends Unit
         }
     }
 
-    public function testStorageAutodetection()
+    public function testStorageAutodetection(): void
     {
         $this->assertInstanceOf(CacheStorage::class, (new RateLimiter())->getStorage());
 
@@ -328,7 +328,7 @@ class RateLimiterTest extends Unit
         $this->assertInstanceOf(RedisStorage::class, (new RateLimiter())->getStorage());
     }
 
-    public function testKeysCarryTheInstancePrefix()
+    public function testKeysCarryTheInstancePrefix(): void
     {
         Yii::$app->set('cache', new ArrayCache(['keyPrefix' => 'inst1']));
 
@@ -341,7 +341,7 @@ class RateLimiterTest extends Unit
         $this->assertSame('inst2', (new RateLimiter())->getKeyPrefix());
     }
 
-    public function testKeyPrefixFallsBackToTheInstallationSecret()
+    public function testKeyPrefixFallsBackToTheInstallationSecret(): void
     {
         $secret = Yii::$app->settings->get('secret');
         try {
@@ -369,7 +369,7 @@ class RateLimiterTest extends Unit
         }
     }
 
-    public function testConfiguredKeyPrefixWins()
+    public function testConfiguredKeyPrefixWins(): void
     {
         Yii::$app->set('cache', new ArrayCache(['keyPrefix' => 'inst1']));
         $storage = new MemoryStorage();
@@ -380,7 +380,7 @@ class RateLimiterTest extends Unit
         $this->assertSame(['rateLimit:mine:p:w:u1:960'], array_keys($storage->counters));
     }
 
-    public function testRefusalIsLoggedOnlyOnce()
+    public function testRefusalIsLoggedOnlyOnce(): void
     {
         $original = Yii::getLogger();
         $spy = $this->logSpy();
@@ -398,7 +398,7 @@ class RateLimiterTest extends Unit
         $this->assertStringContainsString("subject 'u1', route 'api/v2/test'.", $spy->seen[0][2]);
     }
 
-    public function testLongerWindowsAreNotChargedOnceOneIsExhausted()
+    public function testLongerWindowsAreNotChargedOnceOneIsExhausted(): void
     {
         $storage = new MemoryStorage();
         // Configured long first: windows are counted by span, shortest first
@@ -418,7 +418,7 @@ class RateLimiterTest extends Unit
         $this->assertSame(['long', 'burst'], array_keys($result->windows), 'Headers keep the configured order');
     }
 
-    public function testShorterWindowsAreChargedWhenALongerOneIsExhausted()
+    public function testShorterWindowsAreChargedWhenALongerOneIsExhausted(): void
     {
         $storage = new MemoryStorage();
         $limiter = $this->limiter(['p' => ['burst' => ['limit' => 100, 'span' => 60], 'long' => ['limit' => 1, 'span' => 3600]]], $storage);
@@ -435,14 +435,14 @@ class RateLimiterTest extends Unit
         return "rateLimit:{$limiter->getKeyPrefix()}:p:$window:u1:$start";
     }
 
-    public function testLastSecondOfAWindowResetsInOne()
+    public function testLastSecondOfAWindowResetsInOne(): void
     {
         $limiter = $this->limiter(['p' => ['w' => ['limit' => 1, 'span' => 60]]], null, 1019);
 
         $this->assertSame(1, $limiter->hit('p', 'u1')->resetsIn);
     }
 
-    public function testCacheStorageCounts()
+    public function testCacheStorageCounts(): void
     {
         $storage = new CacheStorage();
         $counters = ['k' => ['ttl' => 60, 'limit' => 1], 'other' => ['ttl' => 3600, 'limit' => 10]];

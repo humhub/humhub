@@ -30,7 +30,7 @@ class ClientFormTest extends HumHubDbTestCase
     }
 
     #[DataProvider('redirectUriProvider')]
-    public function testRedirectUris(string $uris, bool $confidential, bool $valid)
+    public function testRedirectUris(string $uris, bool $confidential, bool $valid): void
     {
         $form = $this->form(['redirectUris' => $uris, 'confidential' => $confidential]);
         $this->assertSame($valid, $form->validate(), implode(', ', $form->getErrorSummary(true)));
@@ -65,7 +65,7 @@ class ClientFormTest extends HumHubDbTestCase
         ];
     }
 
-    public function testSchemeIsStoredInLowerCase()
+    public function testSchemeIsStoredInLowerCase(): void
     {
         $form = $this->form(['redirectUris' => "HTTPS://Example.org/cb\nCom.Example.App:/cb"]);
         $this->assertTrue($form->save());
@@ -73,7 +73,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertSame(['https://Example.org/cb', 'com.example.app:/cb'], Client::findOne(['id' => $form->client->id])->getRedirectUris());
     }
 
-    public function testAdminScenarioOffersAllScopes()
+    public function testAdminScenarioOffersAllScopes(): void
     {
         $form = $this->form(['scopes' => ['full']]);
 
@@ -82,7 +82,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertTrue($form->validate());
     }
 
-    public function testConfidentialClientGetsASecretOnce()
+    public function testConfidentialClientGetsASecretOnce(): void
     {
         $form = $this->form(['confidential' => true]);
         $this->assertTrue($form->save());
@@ -103,7 +103,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertTrue(Client::findOne(['id' => $client->id])->validateSecret($secret));
     }
 
-    public function testRegeneratingTheSecretChangesTheHash()
+    public function testRegeneratingTheSecretChangesTheHash(): void
     {
         $form = $this->form(['confidential' => true]);
         $form->save();
@@ -117,7 +117,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertTrue($client->validateSecret($form->getSecret()));
     }
 
-    public function testMakingAClientPublicDropsTheSecret()
+    public function testMakingAClientPublicDropsTheSecret(): void
     {
         $form = $this->form(['confidential' => true]);
         $form->save();
@@ -128,7 +128,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertNull(Client::findOne(['id' => $form->client->id])->secret_hash);
     }
 
-    public function testPostLogoutRedirectUrisAreOptionalAndFollowTheRulesOfRedirectUris()
+    public function testPostLogoutRedirectUrisAreOptionalAndFollowTheRulesOfRedirectUris(): void
     {
         $form = $this->form();
         $this->assertTrue($form->save());
@@ -143,7 +143,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertTrue($form->hasErrors('postLogoutRedirectUris'));
     }
 
-    public function testAdminClient()
+    public function testAdminClient(): void
     {
         $form = $this->form(['skipConsent' => true, 'isActive' => false]);
         $this->assertTrue($form->save());
@@ -160,7 +160,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertSame(0, (int)$client->is_active);
     }
 
-    public function testFullIsStoredAlone()
+    public function testFullIsStoredAlone(): void
     {
         $form = $this->form(['scopes' => ['content:read', 'full', 'spaces:read']]);
         $this->assertTrue($form->save());
@@ -169,7 +169,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertSame(['full'], Client::findOne(['id' => $form->client->id])->getAllowedScopes());
     }
 
-    public function testScopesNoLongerRegisteredAreDroppedOnEdit()
+    public function testScopesNoLongerRegisteredAreDroppedOnEdit(): void
     {
         $form = $this->form();
         $this->assertTrue($form->save());
@@ -180,7 +180,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertTrue($edit->save());
     }
 
-    public function testOnlySystemAdminsSetFullAndSkipConsent()
+    public function testOnlySystemAdminsSetFullAndSkipConsent(): void
     {
         // User 2 is no system administrator, e.g. a holder of "Manage settings"
         $form = $this->form(['scopes' => ['full']], actorId: 2);
@@ -198,7 +198,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertTrue($form->validate());
     }
 
-    public function testPrivilegedValuesStayWhenOthersEditTheClient()
+    public function testPrivilegedValuesStayWhenOthersEditTheClient(): void
     {
         $form = $this->form(['scopes' => ['full'], 'skipConsent' => true]);
         $this->assertTrue($form->save());
@@ -216,7 +216,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertSame(1, (int)$client->skip_consent);
     }
 
-    public function testClientIsRestrictedToGroups()
+    public function testClientIsRestrictedToGroups(): void
     {
         $form = $this->form(['restrictToGroups' => true, 'groupIds' => '']);
         $this->assertFalse($form->validate());
@@ -234,7 +234,7 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertNull(Client::findOne(['id' => $form->client->id])->getGroupIds());
     }
 
-    public function testClientRestrictedToDeletedGroupsStaysRestricted()
+    public function testClientRestrictedToDeletedGroupsStaysRestricted(): void
     {
         $form = $this->form(['restrictToGroups' => true, 'groupIds' => ['3']]);
         $this->assertTrue($form->save());

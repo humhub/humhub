@@ -13,7 +13,7 @@ use humhub\libs\SearchQuery;
 
 class SearchQueryTest extends Unit
 {
-    public function testTermsWithSigns()
+    public function testTermsWithSigns(): void
     {
         $query = new SearchQuery('Apple Pie +"Foo" -"Foo bar"');
         $this->assertEquals(['Apple*', 'Pie*', 'Foo'], $query->terms);
@@ -40,7 +40,7 @@ class SearchQueryTest extends Unit
         $this->assertEquals(['Orange', 'Apple pie', 'Banana tree'], $query->notTerms);
     }
 
-    public function testTermsWithWords()
+    public function testTermsWithWords(): void
     {
         $query = new SearchQuery('Apple Pie AND "Foo" NOT "Foo bar"');
         $this->assertEquals(['Apple*', 'Pie*', 'AND*', 'Foo'], $query->terms);
@@ -67,7 +67,7 @@ class SearchQueryTest extends Unit
         $this->assertEquals(['Orange*'], $query->notTerms);
     }
 
-    public function testInvalid()
+    public function testInvalid(): void
     {
         $query = new SearchQuery('Apple "Pie');
         $this->assertEquals(['Apple*', 'Pie*'], $query->terms);
@@ -94,7 +94,7 @@ class SearchQueryTest extends Unit
         $this->assertEquals([], $query->notTerms);
     }
 
-    public function testTermsWithNumbers()
+    public function testTermsWithNumbers(): void
     {
         $query = new SearchQuery('Quote 2024');
         $this->assertEquals(['Quote*', '2024*'], $query->terms);

@@ -66,7 +66,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         return (ActiveThemeService::getVariables()['marker'] ?? null) === 'kept';
     }
 
-    public function testBuildsStateForTheActiveTheme()
+    public function testBuildsStateForTheActiveTheme(): void
     {
         $coreTheme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
         $state = ActiveThemeService::getState();
@@ -78,14 +78,14 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         $this->assertArrayHasKey(Yii::getAlias('@humhub/resources'), $state['mtimes']);
     }
 
-    public function testKeepsAValidState()
+    public function testKeepsAValidState(): void
     {
         $this->markStoredState();
 
         $this->assertTrue($this->storedStateIsMarked());
     }
 
-    public function testRebuildsWhenTheThemeNameChanged()
+    public function testRebuildsWhenTheThemeNameChanged(): void
     {
         $this->markStoredState();
 
@@ -94,7 +94,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         $this->assertFalse($this->storedStateIsMarked());
     }
 
-    public function testRebuildsWhenTheSystemRevisionChanged()
+    public function testRebuildsWhenTheSystemRevisionChanged(): void
     {
         $this->markStoredState();
 
@@ -103,7 +103,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         $this->assertFalse($this->storedStateIsMarked());
     }
 
-    public function testRebuildsWhenTheCustomScssChanged()
+    public function testRebuildsWhenTheCustomScssChanged(): void
     {
         $this->markStoredState();
 
@@ -116,7 +116,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         }
     }
 
-    public function testRebuildsWhenAVariablesFileChanged()
+    public function testRebuildsWhenAVariablesFileChanged(): void
     {
         $this->markStoredState();
 
@@ -132,7 +132,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * Stands for the moved-installation scenario, the case that rules out storing
      * absolute paths without a check on them.
      */
-    public function testRebuildsWhenAStoredPathHasNoVariablesFile()
+    public function testRebuildsWhenAStoredPathHasNoVariablesFile(): void
     {
         $this->markStoredState();
 
@@ -152,7 +152,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * which is also what keeps the state valid instead of rebuilding on every
      * single request.
      */
-    public function testFallsBackToTheCoreThemeForAnUnknownName()
+    public function testFallsBackToTheCoreThemeForAnUnknownName(): void
     {
         $coreTheme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
 
@@ -173,7 +173,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * The state must still settle on the core theme AND stay valid - storing the
      * resolved name here instead of the requested one rebuilt on every single request.
      */
-    public function testAnEmptyThemeSettingSettlesOnTheCoreThemeWithoutRebuilding()
+    public function testAnEmptyThemeSettingSettlesOnTheCoreThemeWithoutRebuilding(): void
     {
         $coreTheme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
 
@@ -190,7 +190,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * A truncated or hand-edited row makes getSerialized() return the raw string
      * rather than null, so the validation has to survive being handed a non-array.
      */
-    public function testRebuildsWhenTheStoredStateIsNotValidJson()
+    public function testRebuildsWhenTheStoredStateIsNotValidJson(): void
     {
         ActiveThemeService::getState();
         Yii::$app->settings->set(ActiveThemeService::SETTING_KEY, '{"name":"HumHub её');
@@ -203,7 +203,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * The Custom SCSS is admin-supplied and may not compile. That must not take the
      * site down, so the state is built without it rather than not at all.
      */
-    public function testBuildsTheStateEvenWhenTheCustomScssDoesNotCompile()
+    public function testBuildsTheStateEvenWhenTheCustomScssDoesNotCompile(): void
     {
         try {
             Yii::$app->settings->set('themeCustomScss', '$x: (unclosed');
@@ -215,7 +215,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         }
     }
 
-    public function testGetThemeResolvesTheStoredPath()
+    public function testGetThemeResolvesTheStoredPath(): void
     {
         $coreTheme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
 
@@ -227,7 +227,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * The parent chain is stored as plain paths, so reading it back has to produce
      * Theme instances keyed by name - the shape ThemeHelper::getThemeTree() returns.
      */
-    public function testGetParentsResolvesTheStoredPathsKeyedByName()
+    public function testGetParentsResolvesTheStoredPathsKeyedByName(): void
     {
         $coreTheme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
 
@@ -248,7 +248,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * which an emptiness check cannot - the core theme has no parents, so that is the
      * ordinary case rather than an exotic one.
      */
-    public function testGetParentsMemoizesAnEmptyChain()
+    public function testGetParentsMemoizesAnEmptyChain(): void
     {
         $coreTheme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
 
@@ -280,7 +280,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
      * Losing any of these resets would keep handing out the previous one for the rest
      * of the request - invisible in every other test.
      */
-    public function testFlushDropsTheMemoizedObjects()
+    public function testFlushDropsTheMemoizedObjects(): void
     {
         $before = ActiveThemeService::getTheme();
         ActiveThemeService::getParents();
@@ -301,7 +301,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         }
     }
 
-    public function testModuleCacheFlushDropsTheStoredState()
+    public function testModuleCacheFlushDropsTheStoredState(): void
     {
         // A parent theme may come from a module that was not loaded when the state was built
         $this->markStoredState();
@@ -311,7 +311,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
         $this->assertFalse($this->storedStateIsMarked());
     }
 
-    public function testFlushDropsTheStoredState()
+    public function testFlushDropsTheStoredState(): void
     {
         ActiveThemeService::getState();
         ActiveThemeService::flush();

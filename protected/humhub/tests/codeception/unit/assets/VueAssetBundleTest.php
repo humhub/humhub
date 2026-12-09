@@ -25,7 +25,7 @@ use yii\base\InvalidConfigException;
 
 class VueAssetBundleTest extends HumHubDbTestCase
 {
-    public function testDerivesSourcePathAndArtifactFromTheModuleTheClassBelongsTo()
+    public function testDerivesSourcePathAndArtifactFromTheModuleTheClassBelongsTo(): void
     {
         // Nothing is declared: the class lives in humhub\modules\comment\assets, that is enough.
         $bundle = new CommentVueAsset();
@@ -39,7 +39,7 @@ class VueAssetBundleTest extends HumHubDbTestCase
      * The runtime's loader loads the bundle from the module's `resources/` when a component is used by name: from
      * another directory it would be another URL, and the bundle would run twice.
      */
-    public function testRefusesAnotherSourcePath()
+    public function testRefusesAnotherSourcePath(): void
     {
         $this->assertSame(Yii::getAlias('@comment/resources'), (new CommentVueAsset(['sourcePath' => '@comment/resources/']))->sourcePath);
 
@@ -49,7 +49,7 @@ class VueAssetBundleTest extends HumHubDbTestCase
         new CommentVueAsset(['sourcePath' => '@comment/assets']);
     }
 
-    public function testRefusesABundleOutsideEveryModuleNamespace()
+    public function testRefusesABundleOutsideEveryModuleNamespace(): void
     {
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('belongs to no registered module');
@@ -63,7 +63,7 @@ class VueAssetBundleTest extends HumHubDbTestCase
      * An ES module is one module per URL: the script tag names it as the runtime's loader does, with the version of
      * the build instead of the timestamp.
      */
-    public function testRegistersTheBundleWithTheVersionOfTheBuild()
+    public function testRegistersTheBundleWithTheVersionOfTheBuild(): void
     {
         $view = new View();
         LikeVueAsset::register($view);
@@ -78,7 +78,7 @@ class VueAssetBundleTest extends HumHubDbTestCase
      * Every core module shipping Vue components is built on the base class, is attributed to its module without
      * declaring it, and its committed artifacts exist — see `grunt build-vue --module=all`.
      */
-    public function testEveryCoreModuleBundleShipsItsArtifacts()
+    public function testEveryCoreModuleBundleShipsItsArtifacts(): void
     {
         $bundles = [
             'activity' => ActivityVueAsset::class,

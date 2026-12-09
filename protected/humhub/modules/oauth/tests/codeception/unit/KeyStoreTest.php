@@ -24,7 +24,7 @@ class KeyStoreTest extends HumHubDbTestCase
         Module::instance()->getKeyStore()->generateIfMissing();
     }
 
-    public function testKeysAndTheSystemClient()
+    public function testKeysAndTheSystemClient(): void
     {
         $keyStore = Module::instance()->getKeyStore();
 
@@ -40,7 +40,7 @@ class KeyStoreTest extends HumHubDbTestCase
         $this->assertSame(['com.humhub.app:/oauth/callback'], $client->getRedirectUris());
     }
 
-    public function testRotationChangesTheKeyIdAndKeepsTheEncryptionKey()
+    public function testRotationChangesTheKeyIdAndKeepsTheEncryptionKey(): void
     {
         $keyStore = Module::instance()->getKeyStore();
         $kid = $keyStore->getKeyId();
@@ -52,7 +52,7 @@ class KeyStoreTest extends HumHubDbTestCase
         $this->assertSame($encryptionKey, $keyStore->getEncryptionKey()->saveToAsciiSafeString());
     }
 
-    public function testJsonWebKeysPublishThePublicKey()
+    public function testJsonWebKeysPublishThePublicKey(): void
     {
         $keyStore = Module::instance()->getKeyStore();
         $rsa = openssl_pkey_get_details(openssl_pkey_get_public($keyStore->getPublicKey()))['rsa'];
@@ -69,7 +69,7 @@ class KeyStoreTest extends HumHubDbTestCase
         ]], $keys);
     }
 
-    public function testTheNextKeyIsPublishedAheadOfTheRotation()
+    public function testTheNextKeyIsPublishedAheadOfTheRotation(): void
     {
         $keyStore = Module::instance()->getKeyStore();
 
@@ -80,7 +80,7 @@ class KeyStoreTest extends HumHubDbTestCase
         $this->assertNotSame($kids[0], $kids[1]);
     }
 
-    public function testRotationPromotesTheNextKeyAndKeepsThePreviousWhileItsTokensAreValid()
+    public function testRotationPromotesTheNextKeyAndKeepsThePreviousWhileItsTokensAreValid(): void
     {
         $keyStore = Module::instance()->getKeyStore();
         [$currentKid, $nextKid] = array_column($keyStore->getJsonWebKeys(), 'kid');
@@ -98,7 +98,7 @@ class KeyStoreTest extends HumHubDbTestCase
         $this->assertSame([$kids[0], $kids[1]], array_column($keyStore->getJsonWebKeys(), 'kid'));
     }
 
-    public function testRotationAfterACompromiseReplacesEveryKey()
+    public function testRotationAfterACompromiseReplacesEveryKey(): void
     {
         $keyStore = Module::instance()->getKeyStore();
         $oldKids = array_column($keyStore->getJsonWebKeys(), 'kid');
@@ -111,7 +111,7 @@ class KeyStoreTest extends HumHubDbTestCase
         $this->assertNull($keyStore->findPublicKey($oldKids[0]));
     }
 
-    public function testThePublicKeyOfATokenIsFoundByItsKeyId()
+    public function testThePublicKeyOfATokenIsFoundByItsKeyId(): void
     {
         $keyStore = Module::instance()->getKeyStore();
         $kid = $keyStore->getKeyId();
@@ -126,7 +126,7 @@ class KeyStoreTest extends HumHubDbTestCase
         $this->assertNull($keyStore->findPublicKey('hh-00000000'));
     }
 
-    public function testModulePropertiesOverrideTheStoredKeys()
+    public function testModulePropertiesOverrideTheStoredKeys(): void
     {
         [$privateKey, $publicKey] = KeyStore::createKeyPair();
         $file = tempnam(sys_get_temp_dir(), 'oauth');
@@ -155,7 +155,7 @@ class KeyStoreTest extends HumHubDbTestCase
         }
     }
 
-    public function testPartialOverrideThrows()
+    public function testPartialOverrideThrows(): void
     {
         $module = Module::instance();
         $module->privateKey = 'file:///nonexistent';

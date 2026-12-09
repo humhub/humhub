@@ -59,7 +59,7 @@ class CommentCest
      *
      * @throws Exception
      */
-    public function testCreateComment(AcceptanceTester $I)
+    public function testCreateComment(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace2();
@@ -87,7 +87,7 @@ class CommentCest
      *
      * @throws Exception
      */
-    public function testReplyToComment(AcceptanceTester $I)
+    public function testReplyToComment(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace2();
@@ -114,7 +114,7 @@ class CommentCest
      *
      * @throws Exception
      */
-    public function testDeleteComment(AcceptanceTester $I)
+    public function testDeleteComment(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace2();

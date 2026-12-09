@@ -33,7 +33,7 @@ class FileHelperTest extends HumHubDbTestCase
 
     }
 
-    public function testHasExtension()
+    public function testHasExtension(): void
     {
         static::assertFalse(FileHelper::hasExtension(""));
         static::assertFalse(FileHelper::hasExtension("someDocument"));
@@ -43,7 +43,7 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertTrue(FileHelper::hasExtension("someDocument.doc"));
     }
 
-    public function testHasExtensionFalsePositives()
+    public function testHasExtensionFalsePositives(): void
     {
         // ToDo: False Positives
 
@@ -80,18 +80,18 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertTrue(self::hasExtension2("someDocument.doc"));
     }
 
-    public function testGetExtension()
+    public function testGetExtension(): void
     {
         static::assertEquals('', FileHelper::getExtension(null));
         static::assertEquals('', FileHelper::getExtension(null));
     }
 
-    public function testGetExtensionNotSupported()
+    public function testGetExtensionNotSupported(): void
     {
         static::assertEquals('', FileHelper::getExtension(new SplFileInfo(__FILE__)));
     }
 
-    public function testGetContentDispositionHeaderValue()
+    public function testGetContentDispositionHeaderValue(): void
     {
         // Plain ASCII names need no RFC 5987 variant
         static::assertEquals(
@@ -123,7 +123,7 @@ class FileHelperTest extends HumHubDbTestCase
         );
     }
 
-    public function testCreateLinkException()
+    public function testCreateLinkException(): void
     {
         $path = 'test_image.jpg';
 
@@ -137,7 +137,7 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertNull(FileHelper::createLink($file));
     }
 
-    public function testCreateLink()
+    public function testCreateLink(): void
     {
         $label = 'my label';
         $path = 'test_image.jpg';
@@ -197,7 +197,7 @@ class FileHelperTest extends HumHubDbTestCase
         );
     }
 
-    public function testGetFileInfosException()
+    public function testGetFileInfosException(): void
     {
         $path = 'test_image.jpg';
 
@@ -211,7 +211,7 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertNull(FileHelper::getFileInfos($file));
     }
 
-    public function testGetFileInfos()
+    public function testGetFileInfos(): void
     {
         $file = new File();
 
@@ -289,7 +289,7 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertEquals($expected, FileHelper::getFileInfos($file));
     }
 
-    public function testGetFileInfosDoesNotCreateThePreview()
+    public function testGetFileInfosDoesNotCreateThePreview(): void
     {
         $file = new File();
         $file->file_name = 'large.jpeg';
@@ -322,7 +322,7 @@ class FileHelperTest extends HumHubDbTestCase
         return (string)ob_get_clean();
     }
 
-    public function testExistsStreamFile()
+    public function testExistsStreamFile(): void
     {
         $hidden = $this->createStreamFile(['show_in_stream' => 0, 'created_by' => 3]);
         $visible = $this->createStreamFile(['show_in_stream' => 1, 'created_by' => 3]);
@@ -337,7 +337,7 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertTrue(FileHelper::existsStreamFile($hidden->guid . ', ' . $visible->guid, 3));
     }
 
-    public function testExistsStreamFileOfAnotherUserOrGuest()
+    public function testExistsStreamFileOfAnotherUserOrGuest(): void
     {
         $file = $this->createStreamFile(['show_in_stream' => 1, 'created_by' => 2]);
 
@@ -347,7 +347,7 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertFalse(FileHelper::existsStreamFile([$file->guid]));
     }
 
-    public function testFilterStreamFiles()
+    public function testFilterStreamFiles(): void
     {
         $hidden = $this->createStreamFile(['show_in_stream' => 0, 'created_by' => 3]);
         $visible = $this->createStreamFile(['show_in_stream' => 1, 'created_by' => 3]);

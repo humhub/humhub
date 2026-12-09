@@ -16,7 +16,7 @@ class ActivityStreamCest
     /**
      * @throws Exception
      */
-    public function testSimpleStream(AcceptanceTester $I)
+    public function testSimpleStream(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace3();

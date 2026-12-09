@@ -9,12 +9,12 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ProfileModelTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('profile', Profile::tableName());
     }
 
-    public function testReturnScenarios()
+    public function testReturnScenarios(): void
     {
         $model = new Profile();
         $scenarios = $model->scenarios();
@@ -23,19 +23,19 @@ class ProfileModelTest extends HumHubDbTestCase
         $this->assertArrayHasKey(Profile::SCENARIO_EDIT_PROFILE, $scenarios);
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new Profile();
         $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnArrayOfFormDefinition()
+    public function testReturnArrayOfFormDefinition(): void
     {
         $model = new Profile();
         $this->assertIsArray($model->getFormDefinition());
     }
 
-    public function testReturnArrayOfProfileFieldCategories()
+    public function testReturnArrayOfProfileFieldCategories(): void
     {
         $categories = ProfileFieldCategory::find()->all();
 

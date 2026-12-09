@@ -6,7 +6,7 @@ use user\AcceptanceTester;
 
 class UserFollowCest
 {
-    public function testBaseAccountSettings(AcceptanceTester $I)
+    public function testBaseAccountSettings(AcceptanceTester $I): void
     {
         $I->wantTo('test the user follow by directory link');
 

@@ -31,7 +31,7 @@ class PageHeaderTest extends HumHubDbTestCase
         return $menu;
     }
 
-    public function testRendersTheTitleAsH1LabellingTheSection()
+    public function testRendersTheTitleAsH1LabellingTheSection(): void
     {
         $html = (string)PageHeader::title('People & more');
 
@@ -43,14 +43,14 @@ class PageHeaderTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('page-header-back', $html);
     }
 
-    public function testTheArrayConfigurationRendersTheSame()
+    public function testTheArrayConfigurationRendersTheSame(): void
     {
         $html = PageHeader::widget(['title' => 'People', 'titleTag' => 'h2']);
 
         $this->assertMatchesRegularExpression('#<h2 id="[\w-]+-title" class="page-header-title">People</h2>#', $html);
     }
 
-    public function testRendersTheBackArrowBeforeTheTitle()
+    public function testRendersTheBackArrowBeforeTheTitle(): void
     {
         $html = (string)PageHeader::title('Users')->backUrl('/admin');
 
@@ -61,7 +61,7 @@ class PageHeaderTest extends HumHubDbTestCase
         $this->assertStringContainsString('aria-label="Back to Administration"', $html);
     }
 
-    public function testRendersTheToolsThePrimaryActionAndTheMenu()
+    public function testRendersTheToolsThePrimaryActionAndTheMenu(): void
     {
         $actions = $this->actions([
             new MenuLink(['id' => 'invite', 'label' => 'Invite', 'icon' => 'plus', 'url' => '/invite', 'isPrimary' => true, 'sortOrder' => 10]),
@@ -87,7 +87,7 @@ class PageHeaderTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('/hidden', $html);
     }
 
-    public function testShowsOnePrimaryAction()
+    public function testShowsOnePrimaryAction(): void
     {
         $groups = $this->actions([
             new MenuLink(['id' => 'first', 'label' => 'First', 'url' => '/first', 'isPrimary' => true, 'sortOrder' => 10]),
@@ -98,14 +98,14 @@ class PageHeaderTest extends HumHubDbTestCase
         $this->assertSame(['second'], array_map(static fn(MenuLink $entry) => $entry->getId(), $groups['tools']));
     }
 
-    public function testRendersNoActionsForAnEmptyMenu()
+    public function testRendersNoActionsForAnEmptyMenu(): void
     {
         $html = (string)PageHeader::title('People')->actions($this->actions([]));
 
         $this->assertStringNotContainsString('page-header-actions', $html);
     }
 
-    public function testRendersTheTabsInTheBody()
+    public function testRendersTheTabsInTheBody(): void
     {
         $html = (string)PageHeader::title('People')->tabs(PageHeaderTestTabs::class);
 

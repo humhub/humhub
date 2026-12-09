@@ -28,7 +28,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testCoreScopes()
+    public function testCoreScopes(): void
     {
         $ids = array_keys(ScopeRegistry::getScopes());
 
@@ -45,7 +45,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
         );
     }
 
-    public function testModulesAppendScopes()
+    public function testModulesAppendScopes(): void
     {
         $this->handler = function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('calendar:read', 'Read calendars');
@@ -62,7 +62,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
         $this->assertNotSame('Duplicate', ScopeRegistry::get('content:read')->label);
     }
 
-    public function testModuleScopesNeedAModulePrefix()
+    public function testModuleScopesNeedAModulePrefix(): void
     {
         $this->handler = function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('calendar:entries:read', 'Read entries');

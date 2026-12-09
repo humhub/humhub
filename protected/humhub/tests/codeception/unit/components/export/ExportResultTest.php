@@ -51,7 +51,7 @@ class ExportResultTest extends Unit
     /**
      * Test new Spreadsheet
      */
-    public function testNewSpreadsheet()
+    public function testNewSpreadsheet(): void
     {
         $exportResult = $this->createExportResult();
 
@@ -62,7 +62,7 @@ class ExportResultTest extends Unit
     /**
      * @depends testNewSpreadsheet
      */
-    public function testResultFileName()
+    public function testResultFileName(): void
     {
         $exportResult = $this->createExportResult([
             'fileBaseName' => 'newname',

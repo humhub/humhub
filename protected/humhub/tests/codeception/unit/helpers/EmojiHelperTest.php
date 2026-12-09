@@ -16,7 +16,7 @@ use Yii;
 class EmojiHelperTest extends HumHubDbTestCase
 {
     #[DataProvider('languages')]
-    public function testDataLocale(string $language, string $locale)
+    public function testDataLocale(string $language, string $locale): void
     {
         $this->assertSame($locale, EmojiHelper::getDataLocale($language));
     }
@@ -36,7 +36,7 @@ class EmojiHelperTest extends HumHubDbTestCase
         ];
     }
 
-    public function testDataFileExistsForLocale()
+    public function testDataFileExistsForLocale(): void
     {
         $this->assertFileExists(Yii::getAlias(EmojiHelper::DATA_PATH) . '/' . EmojiHelper::getDataLocale('de') . '.json');
     }
