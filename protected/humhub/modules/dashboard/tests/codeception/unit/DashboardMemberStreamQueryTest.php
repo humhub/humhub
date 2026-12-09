@@ -59,7 +59,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertSpaceMemberDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, 1, Space::STATUS_DISABLED);
     }
 
-    private function assertSpaceMemberDoesSee($spaceVisibility, $contentVisibility, $showAtDashboard = 1, $state = Space::STATUS_ENABLED)
+    private function assertSpaceMemberDoesSee($spaceVisibility, $contentVisibility, $showAtDashboard = 1, $state = Space::STATUS_ENABLED): void
     {
         $user = User::findOne(['id' => 3]);
         $space = Space::findOne(['id' => 1]);
@@ -76,7 +76,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         static::assertEquals($content->id, $stream[0]->id);
     }
 
-    private function assertSpaceMemberDoesNotSee($spaceVisibility, $contentVisibility, $show_at_dahsboard = 1, $state = Space::STATUS_ENABLED)
+    private function assertSpaceMemberDoesNotSee($spaceVisibility, $contentVisibility, $show_at_dahsboard = 1, $state = Space::STATUS_ENABLED): void
     {
         $user = User::findOne(['id' => 3]);
         $space = Space::findOne(['id' => 1]);
@@ -126,7 +126,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_NONE, Content::VISIBILITY_PRIVATE);
     }
 
-    private function assertNonSpaceMemberDoesNotSee($spaceVisibility, $contentVisibility)
+    private function assertNonSpaceMemberDoesNotSee($spaceVisibility, $contentVisibility): void
     {
         $user = User::findOne(['id' => 2]);
         $space = Space::findOne(['id' => 1]);
@@ -181,7 +181,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertSpaceFollowerDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, Space::STATUS_ARCHIVED);
     }
 
-    private function assertSpaceFollowerDoesSee($spaceVisibility, $contentVisibility, $state = Space::STATUS_ENABLED)
+    private function assertSpaceFollowerDoesSee($spaceVisibility, $contentVisibility, $state = Space::STATUS_ENABLED): void
     {
         $user = User::findOne(['id' => 2]);
         $space = Space::findOne(['id' => 1]);
@@ -194,7 +194,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         static::assertEquals($content->id, $stream[0]->id);
     }
 
-    private function assertSpaceFollowerDoesNotSee($spaceVisibility, $contentVisibility, $state = Space::STATUS_ENABLED)
+    private function assertSpaceFollowerDoesNotSee($spaceVisibility, $contentVisibility, $state = Space::STATUS_ENABLED): void
     {
         $user = User::findOne(['id' => 2]);
         $space = Space::findOne(['id' => 1]);
@@ -321,7 +321,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, User::findOne(['id' => 1]), User::STATUS_DEACTIVATED);
     }
 
-    private function assertUserDoesSeeProfileContent($userVisibility, $contentVisibility, $user = null, $status = User::STATUS_ENABLED)
+    private function assertUserDoesSeeProfileContent($userVisibility, $contentVisibility, $user = null, $status = User::STATUS_ENABLED): void
     {
         $user1 = User::findOne(['id' => 2]);
         $user2 = $user ?? User::findOne(['id' => 3]);
@@ -334,7 +334,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         static::assertEquals($content->id, $stream[0]->id);
     }
 
-    private function assertUserDoesNotSeeProfileContent($userVisibility, $contentVisibility, $user = null, $status = User::STATUS_ENABLED)
+    private function assertUserDoesNotSeeProfileContent($userVisibility, $contentVisibility, $user = null, $status = User::STATUS_ENABLED): void
     {
         $user1 = User::findOne(['id' => 2]);
         $user2 = $user ?? User::findOne(['id' => 3]);
@@ -374,7 +374,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertFollowingUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, User::STATUS_DEACTIVATED);
     }
 
-    private function assertFollowingUserDoesSeeProfileContent($userVisibility, $contentVisibility, $status = User::STATUS_ENABLED)
+    private function assertFollowingUserDoesSeeProfileContent($userVisibility, $contentVisibility, $status = User::STATUS_ENABLED): void
     {
         $user1 = User::findOne(['id' => 2]);
         $user2 = User::findOne(['id' => 3]);
@@ -390,7 +390,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         static::assertEquals($content->id, $stream[0]->id);
     }
 
-    private function assertFollowingUserDoesNotSeeProfileContent($userVisibility, $contentVisibility, $status = User::STATUS_ENABLED)
+    private function assertFollowingUserDoesNotSeeProfileContent($userVisibility, $contentVisibility, $status = User::STATUS_ENABLED): void
     {
         $user1 = User::findOne(['id' => 2]);
         $user2 = User::findOne(['id' => 3]);
@@ -435,7 +435,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertFriendUserDoesNotSeeProfileContent(Content::VISIBILITY_PRIVATE, true);
     }
 
-    private function assertFriendUserDoesSeeProfileContent($contentVisibility, $requested = false, $status = User::STATUS_ENABLED)
+    private function assertFriendUserDoesSeeProfileContent($contentVisibility, $requested = false, $status = User::STATUS_ENABLED): void
     {
         $this->enableFriendships();
 
@@ -459,7 +459,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         static::assertEquals($content->id, $stream[0]->id);
     }
 
-    private function assertFriendUserDoesNotSeeProfileContent($contentVisibility, $requested = false, $status = User::STATUS_ENABLED)
+    private function assertFriendUserDoesNotSeeProfileContent($contentVisibility, $requested = false, $status = User::STATUS_ENABLED): void
     {
         $this->enableFriendships();
 

@@ -168,7 +168,7 @@ class ProfileImageCest
         $I->seeError();
     }
 
-    private function deleteImage(AcceptanceTester $I, $containerClass)
+    private function deleteImage(AcceptanceTester $I, $containerClass): void
     {
         $I->jsClick($containerClass . ' .image-upload-buttons .btn-danger');
         $I->wait(1);

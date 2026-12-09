@@ -567,7 +567,7 @@ class SpaceModelMembership extends Behavior
      * @param User $user
      * @throws Exception
      */
-    private function handleCancelMemberEvent(User $user)
+    private function handleCancelMemberEvent(User $user): void
     {
         if (!$this->owner->settings->get('hideMembers')) {
             MemberRemovedActivity::send($this->owner, $user);
@@ -588,7 +588,7 @@ class SpaceModelMembership extends Behavior
      * @param User $user
      * @throws InvalidConfigException
      */
-    private function handleCancelInvitationEvent(Membership $membership, User $user)
+    private function handleCancelInvitationEvent(Membership $membership, User $user): void
     {
         if ($membership->originator && $membership->isCurrentUser()) {
             SpaceInviteDeclinedNotification::send(
@@ -610,7 +610,7 @@ class SpaceModelMembership extends Behavior
      * @param User $user
      * @throws InvalidConfigException
      */
-    private function handleCancelApplicantEvent(Membership $membership, User $user)
+    private function handleCancelApplicantEvent(Membership $membership, User $user): void
     {
         // Only send a declined notification if the user did not cancel the request himself.
         if (Yii::$app->user->identity && !$membership->isCurrentUser()) {

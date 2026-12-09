@@ -235,7 +235,7 @@ class Password extends ActiveRecord
         return $this->hasOne(User::class, ['id' => 'user_id']);
     }
 
-    private function validateAdvancedPasswordRules(string $attribute)
+    private function validateAdvancedPasswordRules(string $attribute): void
     {
         $userModule = Yii::$app->getModule('user');
         $additionalRules = $userModule->getPasswordStrength();

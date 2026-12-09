@@ -679,7 +679,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     }
 
 
-    private function setUpApproved()
+    private function setUpApproved(): void
     {
         $userInvite = Invite::findOne(['email' => $this->email]);
         $spaceToRequest = null;

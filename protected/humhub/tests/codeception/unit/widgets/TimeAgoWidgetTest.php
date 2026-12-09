@@ -99,12 +99,12 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('Oct 12, 2018 - 12:00 PM</time>', $result);
     }
 
-    private function assertTimeAgoActive($result)
+    private function assertTimeAgoActive($result): void
     {
         $this->assertStringContainsString('data-ui-addition="timeago"', $result);
     }
 
-    private function assertTimeAgoNotActive($result)
+    private function assertTimeAgoNotActive($result): void
     {
         $this->assertStringNotContainsString('data-ui-addition="timeago"', $result);
     }

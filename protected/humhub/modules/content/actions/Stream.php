@@ -336,7 +336,7 @@ abstract class Stream extends Action
      * @throws Throwable
      * @since 1.7
      */
-    private function addResponseEntries($entries, StreamResponse $response)
+    private function addResponseEntries($entries, StreamResponse $response): void
     {
         foreach ($entries as $content) {
             $streamEntry = $this->getStreamEntryResult($content, $this->streamEntryOptions);
@@ -354,7 +354,7 @@ abstract class Stream extends Action
      * @throws Throwable
      * @since 1.7
      */
-    private function handleEmptyResponse(StreamResponse $response)
+    private function handleEmptyResponse(StreamResponse $response): void
     {
         if ($this->streamQuery->isSingleContentQuery()) {
             $content = Content::findOne(['id' => $this->streamQuery->contentId]);

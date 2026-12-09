@@ -89,7 +89,7 @@ class ApprovalCest
         $I->seeResponseCodeIs(403);
     }
 
-    private function register(FunctionalTester $I)
+    private function register(FunctionalTester $I): void
     {
         $I->amOnRoute('/user/auth/register');
         $I->see('Sign up');
@@ -113,7 +113,7 @@ class ApprovalCest
         $I->see('After activating your account by the administrator');
     }
 
-    private function approveUser(FunctionalTester $I)
+    private function approveUser(FunctionalTester $I): void
     {
         Yii::$app->settings->set('displayNameFormat', '{profile.firstname} {profile.lastname}');
 

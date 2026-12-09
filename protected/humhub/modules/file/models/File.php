@@ -637,7 +637,7 @@ class File extends ActiveRecord implements ViewableInterface
      *
      * @throws Exception|IntegrityException|InvalidConfigException
      */
-    private function beforeNewStoredFile(bool $skipHistoryEntry)
+    private function beforeNewStoredFile(bool $skipHistoryEntry): void
     {
         if ($this->isNewRecord) {
             throw new Exception('File Record must be saved before setting a new file content.');
@@ -655,7 +655,7 @@ class File extends ActiveRecord implements ViewableInterface
     /**
      * Steps that must be performed after a new file content has been set.
      */
-    private function afterNewStoredFile()
+    private function afterNewStoredFile(): void
     {
         $store = $this->getStore();
 

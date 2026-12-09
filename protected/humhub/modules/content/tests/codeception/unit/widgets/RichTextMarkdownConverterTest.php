@@ -706,7 +706,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         );
     }
 
-    private function assertConversionResult($markdown, $expected = null)
+    private function assertConversionResult($markdown, $expected = null): void
     {
         if (!$expected) {
             $expected = $markdown;

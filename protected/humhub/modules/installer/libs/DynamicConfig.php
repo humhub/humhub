@@ -31,7 +31,7 @@ final class DynamicConfig
         }
     }
 
-    private function load()
+    private function load(): void
     {
         // Load config file with 'file_get_contents' and 'eval'
         // because 'require' don't reload the file when it's changed on runtime

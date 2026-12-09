@@ -61,7 +61,7 @@ class WallCreateContentMenu extends Menu
         $this->initEntries();
     }
 
-    private function initEntries()
+    private function initEntries(): void
     {
         if (!empty($this->entries)) {
             return;

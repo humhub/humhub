@@ -303,7 +303,7 @@ class ThemeHelperTest extends HumHubDbTestCase
         }
     }
 
-    private function testTheme(?Theme $theme)
+    private function testTheme(?Theme $theme): void
     {
         $this->assertInstanceOf(Theme::class, $theme);
         $this->assertTrue(ThemeHelper::buildCss($theme));

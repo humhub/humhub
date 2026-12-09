@@ -145,7 +145,7 @@ class Profile extends ActiveRecord
      *
      * Just holds message labels for the Yii Message Command
      */
-    private function translationOnly()
+    private function translationOnly(): void
     {
         Yii::t('UserModule.profile', 'First name');
         Yii::t('UserModule.profile', 'Last name');

@@ -142,7 +142,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertWallEntryControlsContains(Html::encode('Change to "Public"'), $options);
     }
 
-    private function testDisableControlsItem($searchStr, $renderOptions)
+    private function testDisableControlsItem($searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -190,7 +190,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         static::assertEquals(StreamEntryOptions::VIEW_CONTEXT_DASHBOARD, $wallEntryB->renderOptions->getViewContext());
     }
 
-    private function assertWallEntryControlsContains($searchStr, $renderOptions)
+    private function assertWallEntryControlsContains($searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -207,7 +207,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         ]));
     }
 
-    private function assertWallEntryControlsNotContains($searchStr, $renderOptions)
+    private function assertWallEntryControlsNotContains($searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -224,7 +224,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         ]));
     }
 
-    private function assertWallEntryNotContains($searchStr, $renderOptions)
+    private function assertWallEntryNotContains($searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -236,7 +236,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertStringNotContainsString($searchStr, StreamEntryWidget::renderStreamEntry($model, $renderOptions));
     }
 
-    private function assertWallEntryContains($searchStr, $renderOptions)
+    private function assertWallEntryContains($searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 

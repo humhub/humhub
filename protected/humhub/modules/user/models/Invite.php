@@ -305,7 +305,7 @@ class Invite extends ActiveRecord
         return $mail->send();
     }
 
-    private function refreshCaptchaCode()
+    private function refreshCaptchaCode(): void
     {
         foreach ($this->getActiveValidators('captcha') as $validator) {
             if ($validator instanceof CaptchaValidator) {

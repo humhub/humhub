@@ -103,7 +103,7 @@ class ContentVisibilitySelect extends InputWidget
     }
 
 
-    private function setDefaultValue()
+    private function setDefaultValue(): void
     {
         $model = $this->model;
         $attribute = $this->attribute;

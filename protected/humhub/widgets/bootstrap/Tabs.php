@@ -151,7 +151,7 @@ class Tabs extends \yii\bootstrap5\Tabs
     /**
      * Sorts the item attribute by sortOrder
      */
-    private function sortItems()
+    private function sortItems(): void
     {
         $this->beforeSortItems();
 

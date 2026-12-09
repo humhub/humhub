@@ -152,7 +152,7 @@ class OnlineModuleManager extends Component
         return true;
     }
 
-    private function checkRequirements($moduleId, $moduleZipFile)
+    private function checkRequirements($moduleId, $moduleZipFile): void
     {
         $dependencyService = new ModuleDependencyService($this->readPackageModuleInfo($moduleId, $moduleZipFile));
         $unmetDependencies = $dependencyService->getUnmetDependencies();
