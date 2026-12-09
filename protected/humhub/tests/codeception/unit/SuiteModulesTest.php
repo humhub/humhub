@@ -51,7 +51,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testModulesNotListedAreDisabled()
+    public function testModulesNotListedAreDisabled(): void
     {
         $this->enableTestModule('module1');
         (new ModuleEnabled(['module_id' => 'module-not-installed']))->save();
@@ -68,7 +68,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         $this->assertNotNull(Yii::$app->getModule('comment'));
     }
 
-    public function testListedModuleIsEnabled()
+    public function testListedModuleIsEnabled(): void
     {
         Yii::$app->moduleManager->register(self::MODULE_ROOT . '/module1');
 
@@ -79,7 +79,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         $this->assertSame(1, $this->countHandlers());
     }
 
-    public function testListedModulesStayEnabledOnce()
+    public function testListedModulesStayEnabledOnce(): void
     {
         // As in a functional suite: the module is enabled when the application of the test boots.
         $this->enableTestModule('module1');
@@ -92,7 +92,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         $this->assertSame(1, $this->countHandlers(), 'the handlers are attached once');
     }
 
-    public function testListedModuleWithoutRecordGetsItBack()
+    public function testListedModuleWithoutRecordGetsItBack(): void
     {
         // Registered in the running application, but its record is gone
         // (e.g. a fixture emptied `module_enabled` after the boot).

@@ -24,7 +24,7 @@ class CleanupTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testTheDailyRunRemovesExpiredLocksAndOldTemporaryFiles()
+    public function testTheDailyRunRemovesExpiredLocksAndOldTemporaryFiles(): void
     {
         $db = Yii::$app->db;
         $db->createCommand()->insert('dav_lock', ['token' => 'expired', 'uri' => 'a', 'created' => time() - 3600, 'timeout' => 1800])->execute();

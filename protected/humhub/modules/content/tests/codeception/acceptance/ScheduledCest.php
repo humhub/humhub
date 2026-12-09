@@ -6,7 +6,7 @@ class ScheduledCest
 {
     public const DATE_FORMAT = 'short';
 
-    public function testCreateScheduledPost(AcceptanceTester $I)
+    public function testCreateScheduledPost(AcceptanceTester $I): void
     {
         $I->amSpaceAdmin(false, 3);
 

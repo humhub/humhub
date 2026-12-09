@@ -11,14 +11,14 @@ use yii\queue\sync\Queue;
 
 class ConvertTopicsToGlobalJobTest extends Unit
 {
-    public function _before()
+    public function _before(): void
     {
         Yii::$app->set('queue', [
             'class' => Queue::class,
         ]);
     }
 
-    public function testConvertTopicsToGlobal()
+    public function testConvertTopicsToGlobal(): void
     {
         $topic1Name = 'Test Topic ' . Yii::$app->security->generateRandomString(5);
         $topic2Name = 'Test Topic ' . Yii::$app->security->generateRandomString(5);

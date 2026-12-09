@@ -6,7 +6,7 @@ use content\AcceptanceTester;
 
 class ArchivedCest
 {
-    public function testProfileArchivedContents(AcceptanceTester $I)
+    public function testProfileArchivedContents(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that profile stream page filters archived content.');
 
@@ -29,7 +29,7 @@ class ArchivedCest
         $I->seeArchivedContents($archivedContents, $notArchivedContents);
     }
 
-    public function testArchivedSpace(AcceptanceTester $I)
+    public function testArchivedSpace(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that profile stream page filters content from archived Space.');
 
@@ -61,7 +61,7 @@ class ArchivedCest
         $I->seeArchivedContents($archivedContents, $notArchivedContents);
     }
 
-    public function testSpaceArchivedContent(AcceptanceTester $I)
+    public function testSpaceArchivedContent(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that space stream page filters archived content.');
 
@@ -82,7 +82,7 @@ class ArchivedCest
         $I->seeArchivedContents($archivedContents, $notArchivedContents);
     }
 
-    public function testDashboardArchivedContent(AcceptanceTester $I)
+    public function testDashboardArchivedContent(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that dashboard stream hides archived content.');
 
@@ -119,7 +119,7 @@ class ArchivedCest
         $I->dontSeeArchivedContents($archivedContents, $notArchivedContents);
     }
 
-    public function testDashboardArchivedContentWithFilter(AcceptanceTester $I)
+    public function testDashboardArchivedContentWithFilter(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that dashboard stream displays archived content.');
 

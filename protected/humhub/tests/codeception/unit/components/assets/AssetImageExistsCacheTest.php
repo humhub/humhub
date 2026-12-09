@@ -36,7 +36,7 @@ class AssetImageExistsCacheTest extends HumHubDbTestCase
         $this->createAssetImage()->delete();
     }
 
-    public function testExistsIsCachedAcrossInstancesOnRemoteMounts()
+    public function testExistsIsCachedAcrossInstancesOnRemoteMounts(): void
     {
         $this->freshAssetManager(true);
 
@@ -54,7 +54,7 @@ class AssetImageExistsCacheTest extends HumHubDbTestCase
         $this->assertFalse($this->createAssetImage()->exists());
     }
 
-    public function testCacheMissFallsBackToLiveProbe()
+    public function testCacheMissFallsBackToLiveProbe(): void
     {
         $this->freshAssetManager(true);
 
@@ -66,7 +66,7 @@ class AssetImageExistsCacheTest extends HumHubDbTestCase
         $this->assertTrue($this->createAssetImage()->exists());
     }
 
-    public function testSetByFileAndDeleteUpdateTheCachedState()
+    public function testSetByFileAndDeleteUpdateTheCachedState(): void
     {
         $this->freshAssetManager(true);
 
@@ -82,7 +82,7 @@ class AssetImageExistsCacheTest extends HumHubDbTestCase
         $this->assertFalse($this->createAssetImage()->exists());
     }
 
-    public function testLocalMountsStayUncachedAndSelfHealing()
+    public function testLocalMountsStayUncachedAndSelfHealing(): void
     {
         $this->freshAssetManager(false);
 

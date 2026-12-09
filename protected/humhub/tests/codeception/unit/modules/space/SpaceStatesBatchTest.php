@@ -56,7 +56,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         Yii::$app->runtimeCache->flush();
     }
 
-    public function testMembershipStatesDoNotQueryPerSpace()
+    public function testMembershipStatesDoNotQueryPerSpace(): void
     {
         $this->becomeUser('User2');
         $this->warmUp();
@@ -83,7 +83,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         $this->assertGreaterThan($forMany, $perSpace);
     }
 
-    public function testMembershipStatesMatchTheSingleState()
+    public function testMembershipStatesMatchTheSingleState(): void
     {
         $this->becomeUser('User2');
         $spaces = $this->spaces([1, 3, 4]);
@@ -95,7 +95,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testCountsDoNotQueryPerSpace()
+    public function testCountsDoNotQueryPerSpace(): void
     {
         $this->becomeUser('User2');
         $this->warmUp();

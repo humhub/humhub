@@ -20,7 +20,7 @@ class UserSessionServiceTest extends HumHubDbTestCase
 
     private User $user;
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         Yii::$app->db->createCommand()->delete('user_http_session')->execute();

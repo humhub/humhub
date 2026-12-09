@@ -20,7 +20,7 @@ use yii\helpers\Url;
 
 class NewVersionAvailableNotificationTest extends HumHubDbTestCase
 {
-    public function testDispatchToTheAdministrators()
+    public function testDispatchToTheAdministrators(): void
     {
         NewVersionAvailableNotification::send(
             Group::getAdminGroup()->getUsers(),
@@ -46,7 +46,7 @@ class NewVersionAvailableNotificationTest extends HumHubDbTestCase
         $this->assertSame((int)Group::getAdminGroup()->getUsers()->count(), $count);
     }
 
-    public function testDeleteWithoutUserRemovesAllRows()
+    public function testDeleteWithoutUserRemovesAllRows(): void
     {
         NewVersionAvailableNotification::send(
             [User::findOne(['id' => 1]), User::findOne(['id' => 2])],

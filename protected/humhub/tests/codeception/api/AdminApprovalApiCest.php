@@ -32,7 +32,7 @@ class AdminApprovalApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].id');
     }
 
-    public function testListsTheRegistrationsTheViewerAdministers(ApiTester $I)
+    public function testListsTheRegistrationsTheViewerAdministers(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $I->sendGet('admin/approval');
@@ -41,7 +41,7 @@ class AdminApprovalApiCest
         Assert::assertSame(['approve', 'message', 'edit', 'decline'], $I->grabDataFromResponseByJsonPath('$.results[0].actions[*].id'));
     }
 
-    public function testAGroupManagerSeesTheRegistrationsOfTheirGroups(ApiTester $I)
+    public function testAGroupManagerSeesTheRegistrationsOfTheirGroups(ApiTester $I): void
     {
         $I->amLoggedInAs(3);
         $I->sendGet('admin/approval');
@@ -49,14 +49,14 @@ class AdminApprovalApiCest
         Assert::assertSame([6], $this->ids($I));
     }
 
-    public function testRequiresTheUserAdministration(ApiTester $I)
+    public function testRequiresTheUserAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(4);
         $I->sendGet('admin/approval');
         $I->seeResponseCodeIs(403);
     }
 
-    public function testApprovesInBulk(ApiTester $I)
+    public function testApprovesInBulk(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $rawToken = Yii::$app->security->generateRandomString();

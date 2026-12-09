@@ -36,7 +36,7 @@ class AudioTrackTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testNotApplicableWithoutFfmpeg()
+    public function testNotApplicableWithoutFfmpeg(): void
     {
         $this->getFileModule()->ffmpegPath = null;
         $file = $this->createFile('clip.mp4', 'video/mp4', 'with-audio.mp4');
@@ -47,7 +47,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has(AudioTrack::VARIANT));
     }
 
-    public function testAppliesToVideoAndAudioOnly()
+    public function testAppliesToVideoAndAudioOnly(): void
     {
         $this->getFileModule()->ffmpegPath = '/usr/bin/ffmpeg';
 
@@ -57,7 +57,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertFalse((new AudioTrack())->applyFile($this->createFile('doc.pdf', 'application/pdf', null, 'pdf')));
     }
 
-    public function testAVideoGetsItsSpeechAudioOnRequestOnly()
+    public function testAVideoGetsItsSpeechAudioOnRequestOnly(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
@@ -73,7 +73,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertStringContainsString('variant=' . AudioTrack::VARIANT, $track->getUrl());
     }
 
-    public function testAnAudioFileGetsIt()
+    public function testAnAudioFileGetsIt(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('song.mp3', 'audio/mpeg', 'cover.mp3');
@@ -85,7 +85,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertSpeechAudio($file);
     }
 
-    public function testItIsADerivedVariantInTheList()
+    public function testItIsADerivedVariantInTheList(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
@@ -97,7 +97,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertSame('audio/ogg', $variants[AudioTrack::VARIANT]['mimeType']);
     }
 
-    public function testItIsDroppedWithNewContent()
+    public function testItIsDroppedWithNewContent(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
@@ -108,7 +108,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has(AudioTrack::VARIANT));
     }
 
-    public function testAVideoWithoutAudioGetsNoneAndIsLogged()
+    public function testAVideoWithoutAudioGetsNoneAndIsLogged(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('silent.mp4', 'video/mp4', 'landscape.mp4');
@@ -120,7 +120,7 @@ class AudioTrackTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Could not create the audio track of file ' . $file->id . ': /', Logger::LEVEL_WARNING, ['file']);
     }
 
-    public function testAMissingBinaryGivesNoneAndIsLogged()
+    public function testAMissingBinaryGivesNoneAndIsLogged(): void
     {
         $this->getFileModule()->ffmpegPath = '/nonexistent/ffmpeg';
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
@@ -132,7 +132,7 @@ class AudioTrackTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Could not create the audio track of file ' . $file->id . ': /', Logger::LEVEL_WARNING, ['file']);
     }
 
-    public function testARemoteFileIsConvertedFromATemporaryCopy()
+    public function testARemoteFileIsConvertedFromATemporaryCopy(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
@@ -147,7 +147,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertFileDoesNotExist($track->paths[1]);
     }
 
-    public function testTheTemporaryFilesAreDeletedWhenItFails()
+    public function testTheTemporaryFilesAreDeletedWhenItFails(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('silent.mp4', 'video/mp4', 'landscape.mp4');
@@ -160,7 +160,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertFileDoesNotExist($track->paths[1]);
     }
 
-    public function testExportsTheAudioAsWavWithoutStoringIt()
+    public function testExportsTheAudioAsWavWithoutStoringIt(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
@@ -176,7 +176,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertNotContains(AudioTrack::VARIANT, array_column(FileSerializer::variants($file), 'name'));
     }
 
-    public function testExportsAPartAsWav()
+    public function testExportsAPartAsWav(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('song.mp3', 'audio/mpeg', 'cover.mp3');
@@ -193,7 +193,7 @@ class AudioTrackTest extends HumHubDbTestCase
         }
     }
 
-    public function testAPartAfterTheEndGivesNone()
+    public function testAPartAfterTheEndGivesNone(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
@@ -201,7 +201,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $this->assertNull((new AudioTrack(['file' => $file]))->exportWav(5));
     }
 
-    public function testAnInvalidPartIsRefused()
+    public function testAnInvalidPartIsRefused(): void
     {
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');
         $track = new AudioTrack(['file' => $file]);
@@ -210,7 +210,7 @@ class AudioTrackTest extends HumHubDbTestCase
         $track->exportWav(-1);
     }
 
-    public function testNoWavWithoutFfmpegOrAudio()
+    public function testNoWavWithoutFfmpegOrAudio(): void
     {
         $this->getFileModule()->ffmpegPath = null;
         $this->assertNull((new AudioTrack(['file' => $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4')]))->exportWav());
@@ -223,7 +223,7 @@ class AudioTrackTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Could not create the audio track of file ' . $file->id . ': /', Logger::LEVEL_WARNING, ['file']);
     }
 
-    public function testAWavOfARemoteFileIsExportedFromATemporaryCopy()
+    public function testAWavOfARemoteFileIsExportedFromATemporaryCopy(): void
     {
         $this->requireFfmpeg();
         $file = $this->createFile('talk.mp4', 'video/mp4', 'with-audio.mp4');

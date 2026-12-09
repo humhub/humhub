@@ -11,7 +11,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class UserDeleteTest extends HumHubDbTestCase
 {
-    public function testUserSoftDelete()
+    public function testUserSoftDelete(): void
     {
         $this->becomeUser('Admin');
 
@@ -47,7 +47,7 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => 4]));
     }
 
-    public function testUserDeleteWithContributions()
+    public function testUserDeleteWithContributions(): void
     {
         $this->becomeUser('Admin');
 
@@ -74,7 +74,7 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => 4]));
     }
 
-    public function testUserFullDelete()
+    public function testUserFullDelete(): void
     {
         $this->becomeUser('Admin');
 

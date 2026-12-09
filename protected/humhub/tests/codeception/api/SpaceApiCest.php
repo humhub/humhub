@@ -42,7 +42,7 @@ class SpaceApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].name');
     }
 
-    public function testListsOnlyWhatTheCallerMaySee(ApiTester $I)
+    public function testListsOnlyWhatTheCallerMaySee(ApiTester $I): void
     {
         $I->wantTo('list the spaces I may see');
         $I->amLoggedInAs(4);
@@ -66,7 +66,7 @@ class SpaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.pages');
     }
 
-    public function testCarriesTheListShape(ApiTester $I)
+    public function testCarriesTheListShape(ApiTester $I): void
     {
         $I->wantTo('read what a listed space carries');
         $I->amLoggedInAs(1);
@@ -93,7 +93,7 @@ class SpaceApiCest
         $I->dontSeeResponseJsonMatchesJsonPath('$.results[0].unreadCount');
     }
 
-    public function testScopesToTheCallersOwnSpaces(ApiTester $I)
+    public function testScopesToTheCallersOwnSpaces(ApiTester $I): void
     {
         $I->wantTo('list my own spaces');
         // User 1 is a member of 1, 3, 4 and 5. There is no follow fixture to reset, so the
@@ -118,7 +118,7 @@ class SpaceApiCest
         Assert::assertSame('Space 2', end($names));
     }
 
-    public function testScopesToMembershipsOnly(ApiTester $I)
+    public function testScopesToMembershipsOnly(ApiTester $I): void
     {
         $I->wantTo('list only the spaces I am a member of');
         $I->amLoggedInAs(4);
@@ -128,7 +128,7 @@ class SpaceApiCest
         Assert::assertSame([], $this->names($I), 'user 4 is a member of nothing');
     }
 
-    public function testLeavesArchivedSpacesOutUnlessAsked(ApiTester $I)
+    public function testLeavesArchivedSpacesOutUnlessAsked(ApiTester $I): void
     {
         $I->wantTo('not stumble over archived spaces');
         Space::updateAll(['status' => Space::STATUS_ARCHIVED], ['id' => 3]);
@@ -143,7 +143,7 @@ class SpaceApiCest
         Assert::assertContains('Space 3', $this->names($I));
     }
 
-    public function testAnswersTheCallersStateForTheNamedSpaces(ApiTester $I)
+    public function testAnswersTheCallersStateForTheNamedSpaces(ApiTester $I): void
     {
         $I->wantTo('learn what I am to the spaces I am shown');
         // There is no follow fixture, so follows another test seeded are still around - this
@@ -174,7 +174,7 @@ class SpaceApiCest
         Assert::assertSame(0, $states[2]['newItems']);
     }
 
-    public function testTellsFollowingApartFromMembership(ApiTester $I)
+    public function testTellsFollowingApartFromMembership(ApiTester $I): void
     {
         $I->wantTo('see which of my spaces I only follow');
         Follow::deleteAll(['user_id' => 1, 'object_model' => Space::class]);
@@ -191,7 +191,7 @@ class SpaceApiCest
         Assert::assertTrue($state['isFollowing'], 'but follows it');
     }
 
-    public function testAnswersAnEmptyMapWithoutIds(ApiTester $I)
+    public function testAnswersAnEmptyMapWithoutIds(ApiTester $I): void
     {
         $I->wantTo('ask for no counts at all');
         $I->amLoggedInAs(1);
@@ -201,7 +201,7 @@ class SpaceApiCest
         Assert::assertSame([], json_decode($I->grabResponse(), true)['results']);
     }
 
-    public function testRequiresAuthentication(ApiTester $I)
+    public function testRequiresAuthentication(ApiTester $I): void
     {
         $I->wantTo('be rejected without a session');
         $I->sendGet('space');
@@ -211,7 +211,7 @@ class SpaceApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testStatesAcceptCommaSeparatedIds(ApiTester $I)
+    public function testStatesAcceptCommaSeparatedIds(ApiTester $I): void
     {
         $I->wantTo('ask for space states with a comma-separated id list');
         $I->amLoggedInAs(1);
@@ -230,7 +230,7 @@ class SpaceApiCest
         return array_map('intval', $I->grabDataFromResponseByJsonPath('$.results[*].id'));
     }
 
-    public function testFiltersByScopeNone(ApiTester $I)
+    public function testFiltersByScopeNone(ApiTester $I): void
     {
         $I->wantTo('list the spaces I am neither a member nor a follower of');
         Follow::deleteAll(['user_id' => 4, 'object_model' => Space::class]);
@@ -246,7 +246,7 @@ class SpaceApiCest
         Assert::assertSame([1, 3, 4], $ids, 'the followed space 2 and the invisible space 5 are not listed');
     }
 
-    public function testSortsByTheRequestedOrder(ApiTester $I)
+    public function testSortsByTheRequestedOrder(ApiTester $I): void
     {
         $I->wantTo('sort the space list');
         foreach ([1 => ['Delta', '2020-01-03'], 2 => ['Alpha', '2020-01-01'], 3 => ['Charlie', '2020-01-04'], 4 => ['Bravo', '2020-01-02']] as $id => [$name, $createdAt]) {
@@ -265,7 +265,7 @@ class SpaceApiCest
         Assert::assertSame([2, 4, 1, 3], $this->ids($I));
     }
 
-    public function testNarrowsToIdsAndExcludes(ApiTester $I)
+    public function testNarrowsToIdsAndExcludes(ApiTester $I): void
     {
         $I->wantTo('ask for named spaces only, or leave some out');
         $I->amLoggedInAs(4);
@@ -285,7 +285,7 @@ class SpaceApiCest
         Assert::assertSame([3, 4], $ids);
     }
 
-    public function testListsOnlyArchivedSpacesWhenAsked(ApiTester $I)
+    public function testListsOnlyArchivedSpacesWhenAsked(ApiTester $I): void
     {
         $I->wantTo('list the archived spaces');
         Space::updateAll(['status' => Space::STATUS_ARCHIVED], ['id' => 3]);
@@ -299,7 +299,7 @@ class SpaceApiCest
         Assert::assertNotContains(3, $this->ids($I));
     }
 
-    public function testRejectsUnknownValues(ApiTester $I)
+    public function testRejectsUnknownValues(ApiTester $I): void
     {
         $I->wantTo('be told about a parameter value the list does not know');
         $I->amLoggedInAs(4);
@@ -318,7 +318,7 @@ class SpaceApiCest
         }
     }
 
-    public function testIgnoresTransportParameters(ApiTester $I)
+    public function testIgnoresTransportParameters(ApiTester $I): void
     {
         $I->wantTo('list spaces with the parameters of the transport, not of the list');
         $I->amLoggedInAs(4);
@@ -328,7 +328,7 @@ class SpaceApiCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testRefusesUnknownParameters(ApiTester $I)
+    public function testRefusesUnknownParameters(ApiTester $I): void
     {
         $I->wantTo('be told about a parameter the list does not know');
         $I->amLoggedInAs(4);
@@ -339,7 +339,7 @@ class SpaceApiCest
         $I->dontSeeResponseJsonMatchesJsonPath('$.errors.page');
     }
 
-    public function testListsTheArchivedStatus(ApiTester $I)
+    public function testListsTheArchivedStatus(ApiTester $I): void
     {
         $I->wantTo("list the archived spaces through the directory's status");
         Space::updateAll(['status' => Space::STATUS_ARCHIVED], ['id' => 3]);
@@ -350,7 +350,7 @@ class SpaceApiCest
         Assert::assertSame([3], $this->ids($I));
     }
 
-    public function testCombinesAScopeWithTheArchivedSpaces(ApiTester $I)
+    public function testCombinesAScopeWithTheArchivedSpaces(ApiTester $I): void
     {
         $I->wantTo('list the archived spaces of a scope, and be told about a contradiction');
         Space::updateAll(['status' => Space::STATUS_ARCHIVED], ['id' => 3]);
@@ -366,7 +366,7 @@ class SpaceApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.archived');
     }
 
-    public function testModulesAddAFilterAndRestrictByPurpose(ApiTester $I)
+    public function testModulesAddAFilterAndRestrictByPurpose(ApiTester $I): void
     {
         $I->wantTo('let a module add a filter and restrict the list by the purpose');
         $received = null;
@@ -409,7 +409,7 @@ class SpaceApiCest
         }
     }
 
-    public function testChooserPurposeKeepsItsList(ApiTester $I)
+    public function testChooserPurposeKeepsItsList(ApiTester $I): void
     {
         $I->wantTo('see the chooser request answer as before');
         Follow::deleteAll(['user_id' => 1, 'object_model' => Space::class]);
@@ -424,7 +424,7 @@ class SpaceApiCest
         Assert::assertSame([1, 3, 4, 5], $this->ids($I), 'the memberships of user 1');
     }
 
-    public function testCarriesMemberAndFollowerCounts(ApiTester $I)
+    public function testCarriesMemberAndFollowerCounts(ApiTester $I): void
     {
         $I->wantTo('see how many members and followers a listed space has');
         Follow::deleteAll(['object_model' => Space::class]);
@@ -451,7 +451,7 @@ class SpaceApiCest
         Space::findOne(['id' => 3])->settings->delete('hideFollowers');
     }
 
-    public function testCarriesTheBannerUrl(ApiTester $I)
+    public function testCarriesTheBannerUrl(ApiTester $I): void
     {
         $I->wantTo('see the banner of a listed space');
         $space = Space::findOne(['id' => 2]);
@@ -470,7 +470,7 @@ class SpaceApiCest
         }
     }
 
-    public function testCapsThePageSize(ApiTester $I)
+    public function testCapsThePageSize(ApiTester $I): void
     {
         $I->wantTo('not get more than 100 spaces per page');
         $I->amLoggedInAs(4);
@@ -482,7 +482,7 @@ class SpaceApiCest
         Assert::assertSame(25, $I->grabDataFromResponseByJsonPath('$.pageSize')[0]);
     }
 
-    public function testStatesCarryMembershipAndWhatTheCallerMayDo(ApiTester $I)
+    public function testStatesCarryMembershipAndWhatTheCallerMayDo(ApiTester $I): void
     {
         $I->wantTo('learn per space my membership, whether I may follow and what I may see');
         Follow::deleteAll(['object_model' => Space::class]);
@@ -531,7 +531,7 @@ class SpaceApiCest
         }
     }
 
-    public function testStatesTellWhenFollowingIsDisabled(ApiTester $I)
+    public function testStatesTellWhenFollowingIsDisabled(ApiTester $I): void
     {
         $I->wantTo('not be offered following while it is disabled');
         $module = Yii::$app->getModule('space');
@@ -550,7 +550,7 @@ class SpaceApiCest
         }
     }
 
-    public function testCapsTheIdLists(ApiTester $I)
+    public function testCapsTheIdLists(ApiTester $I): void
     {
         $I->wantTo('be refused naming more than 100 spaces');
         $I->amLoggedInAs(4);

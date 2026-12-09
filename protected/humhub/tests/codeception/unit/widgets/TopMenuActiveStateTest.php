@@ -22,7 +22,7 @@ use yii\web\View;
  */
 class TopMenuActiveStateTest extends HumHubDbTestCase
 {
-    public function testNamesTheEntryThatIsActive()
+    public function testNamesTheEntryThatIsActive(): void
     {
         $handler = function ($event): void {
             $event->sender->addEntry(new MenuLink([
@@ -48,7 +48,7 @@ class TopMenuActiveStateTest extends HumHubDbTestCase
         $this->assertStringContainsString('test-entry', $js);
     }
 
-    public function testClearsTheHighlightOnAPageWithoutAnActiveEntry()
+    public function testClearsTheHighlightOnAPageWithoutAnActiveEntry(): void
     {
         TopMenu::registerActiveState();
 

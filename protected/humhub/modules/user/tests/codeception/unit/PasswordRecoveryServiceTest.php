@@ -9,7 +9,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class PasswordRecoveryServiceTest extends HumHubDbTestCase
 {
-    public function testSendPasswordRecoveryEmail()
+    public function testSendPasswordRecoveryEmail(): void
     {
         $service = $this->getServiceByUserEmail('user1@example.com');
 
@@ -23,7 +23,7 @@ class PasswordRecoveryServiceTest extends HumHubDbTestCase
         $this->assertFalse($serviceUser2->isLimited());
     }
 
-    public function testResetPassword()
+    public function testResetPassword(): void
     {
         $service = $this->getServiceByUserEmail('user1@example.com');
 

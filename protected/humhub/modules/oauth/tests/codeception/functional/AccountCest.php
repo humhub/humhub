@@ -29,13 +29,13 @@ class AccountCest
     private const PASSWORD = 'user^humhub@PASS%worD!';
     private const SAFARI_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
-    public function _before(FunctionalTester $I)
+    public function _before(FunctionalTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
         $this->cleanUp();
     }
 
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         $this->cleanUp();
     }
@@ -86,7 +86,7 @@ class AccountCest
         return $client;
     }
 
-    public function testDevicesAreListedAndSignedOut(FunctionalTester $I)
+    public function testDevicesAreListedAndSignedOut(FunctionalTester $I): void
     {
         $grant = $this->usedGrant(2, Client::SYSTEM_CLIENT_ID, ['full'], ['user_agent' => self::SAFARI_IOS]);
 
@@ -106,7 +106,7 @@ class AccountCest
         Assert::assertFalse(Grant::find()->where(['id' => $grant->id])->exists());
     }
 
-    public function testConnectedAppsAreListedAndDisconnected(FunctionalTester $I)
+    public function testConnectedAppsAreListedAndDisconnected(FunctionalTester $I): void
     {
         $this->adminClient();
         $grant = $this->usedGrant(2, 'agent', ['content:read', 'unknown:scope']);
@@ -124,7 +124,7 @@ class AccountCest
         Assert::assertFalse(Grant::find()->where(['id' => $grant->id])->exists());
     }
 
-    public function testUnusedGrantsAreNotListed(FunctionalTester $I)
+    public function testUnusedGrantsAreNotListed(FunctionalTester $I): void
     {
         (new GrantService())->createOAuthGrant(User::findOne(['id' => 2]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
 
@@ -137,7 +137,7 @@ class AccountCest
         $I->dontSee('Personal access tokens');
     }
 
-    public function testExpiredTokensKeepTheTab(FunctionalTester $I)
+    public function testExpiredTokensKeepTheTab(FunctionalTester $I): void
     {
         [, $grant] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 2]), 'Old script', ['content:read'], 30);
         $grant->updateAttributes(['expires_at' => time() - 60]);
@@ -148,7 +148,7 @@ class AccountCest
         $I->see('Expired');
     }
 
-    public function testNamesAreEncoded(FunctionalTester $I)
+    public function testNamesAreEncoded(FunctionalTester $I): void
     {
         $client = $this->adminClient(['name' => '<script>alert(1)</script>']);
         $this->usedGrant(2, $client->client_id, ['content:read']);
@@ -165,7 +165,7 @@ class AccountCest
         Assert::assertSame(2, substr_count($source, '&lt;script&gt;alert(2)&lt;/script&gt;'));
     }
 
-    public function testTokenIsCreatedShownOnceAndRevoked(FunctionalTester $I)
+    public function testTokenIsCreatedShownOnceAndRevoked(FunctionalTester $I): void
     {
         $this->allowTokens($I);
 
@@ -205,7 +205,7 @@ class AccountCest
         Assert::assertFalse(Grant::find()->where(['id' => $grant->id])->exists());
     }
 
-    public function testTheTokenLimitReplacesTheCreateButtonAndRefusesPosts(FunctionalTester $I)
+    public function testTheTokenLimitReplacesTheCreateButtonAndRefusesPosts(FunctionalTester $I): void
     {
         $this->allowTokens($I);
         Module::instance()->maxPersonalAccessTokensPerUser = 2;
@@ -245,7 +245,7 @@ class AccountCest
         Assert::assertSame(3, (int)Grant::find()->where(['type' => Grant::TYPE_PAT])->count());
     }
 
-    public function testFullTokenScopeIsStoredAlone(FunctionalTester $I)
+    public function testFullTokenScopeIsStoredAlone(FunctionalTester $I): void
     {
         $this->allowTokens($I);
         Module::instance()->settings->set('patScopes', json_encode(['full', 'content:read', 'spaces:read']));
@@ -272,7 +272,7 @@ class AccountCest
         }
     }
 
-    public function testTokensCannotBeCreatedWithoutPermission(FunctionalTester $I)
+    public function testTokensCannotBeCreatedWithoutPermission(FunctionalTester $I): void
     {
         Module::instance()->settings->set('allowPersonalAccessTokens', true);
         $this->usedGrant(2, Client::SYSTEM_CLIENT_ID, ['full']);
@@ -285,7 +285,7 @@ class AccountCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testForeignGrantCannotBeRevoked(FunctionalTester $I)
+    public function testForeignGrantCannotBeRevoked(FunctionalTester $I): void
     {
         $this->usedGrant(2, Client::SYSTEM_CLIENT_ID, ['full']);
         $foreign = $this->usedGrant(3, Client::SYSTEM_CLIENT_ID, ['full']);
@@ -296,7 +296,7 @@ class AccountCest
         Assert::assertTrue(Grant::find()->where(['id' => $foreign->id])->exists());
     }
 
-    public function testTokenSectionIsHiddenWithoutTokensOrPermission(FunctionalTester $I)
+    public function testTokenSectionIsHiddenWithoutTokensOrPermission(FunctionalTester $I): void
     {
         Module::instance()->settings->set('allowPersonalAccessTokens', true);
 
@@ -307,7 +307,7 @@ class AccountCest
         $I->dontSee('Create token');
     }
 
-    public function testFormerAppsAndTokensPageIsGone(FunctionalTester $I)
+    public function testFormerAppsAndTokensPageIsGone(FunctionalTester $I): void
     {
         $this->allowTokens($I);
 
@@ -317,7 +317,7 @@ class AccountCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testNoTokensAreCreatedWhileImpersonating(FunctionalTester $I)
+    public function testNoTokensAreCreatedWhileImpersonating(FunctionalTester $I): void
     {
         $this->allowTokens($I);
 
@@ -337,7 +337,7 @@ class AccountCest
         Assert::assertFalse(Grant::find()->where(['type' => Grant::TYPE_PAT])->exists());
     }
 
-    public function testAnInteractiveLoginConfirmsUsersWithoutAPassword(FunctionalTester $I)
+    public function testAnInteractiveLoginConfirmsUsersWithoutAPassword(FunctionalTester $I): void
     {
         $this->allowTokens($I);
 

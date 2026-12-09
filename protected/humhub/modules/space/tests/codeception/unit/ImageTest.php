@@ -17,14 +17,14 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class ImageTest extends HumHubDbTestCase
 {
-    public function testInitialsAreWhiteOrBlackWhicheverIsReadable()
+    public function testInitialsAreWhiteOrBlackWhicheverIsReadable(): void
     {
         $this->assertStringContainsString('background-color: #123456; color: #FFFFFF;', $this->initials('#123456'));
         // White reaches only 4.08:1 on this teal
         $this->assertStringContainsString('background-color: #028c8e; color: #000000;', $this->initials('#028c8e'));
     }
 
-    public function testInitialsWithoutColourAreInTheTextColour()
+    public function testInitialsWithoutColourAreInTheTextColour(): void
     {
         $this->assertStringContainsString(
             'background-color: var(--hh-space-acronym-bg, var(--bs-border-color)); color: var(--bs-body-color);',

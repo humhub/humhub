@@ -29,7 +29,7 @@ use Yii;
 
 class PermissionManagerTest extends HumHubDbTestCase
 {
-    public function testUserPermission()
+    public function testUserPermission(): void
     {
         $this->becomeUser('User1');
 
@@ -58,7 +58,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testPermissionManagerFollowsTheIdentity()
+    public function testPermissionManagerFollowsTheIdentity(): void
     {
         $this->becomeUser('User1');
         $this->setUserPermission(ManageUsers::class);
@@ -76,7 +76,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         $this->assertFalse(Yii::$app->user->can(ManageUsers::class));
     }
 
-    public function testSubgroupPermissions()
+    public function testSubgroupPermissions(): void
     {
         $user = $this->becomeUser('User2');
 
@@ -99,7 +99,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testParentGroupManagerPermissions()
+    public function testParentGroupManagerPermissions(): void
     {
         $user = $this->becomeUser('User2');
 
@@ -153,7 +153,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         $this->assertEqualsCanonicalizing([$unapprovedSubGroupUser->username], $people);
     }
 
-    public function testPermissionsIgnoreNonHumHubModules()
+    public function testPermissionsIgnoreNonHumHubModules(): void
     {
         $getPermissionClasses = static fn() => array_map(
             static fn($permission) => $permission::class,

@@ -49,7 +49,7 @@ class TopicApiCest
         $this->topicIds = [];
     }
 
-    public function testAnswersTheShortShape(ApiTester $I)
+    public function testAnswersTheShortShape(ApiTester $I): void
     {
         $I->wantTo('get the topics I may see in the short shape, a global one without container');
         $I->amLoggedInAs(4);
@@ -67,7 +67,7 @@ class TopicApiCest
         Assert::assertSame(['id' => 5, 'guid' => '5396d499-20d6-4233-800b-c6c86e5fa34b', 'name' => 'Space 2'], $public['container']);
     }
 
-    public function testNamesTopicsOrTakesAContainer(ApiTester $I)
+    public function testNamesTopicsOrTakesAContainer(ApiTester $I): void
     {
         $I->wantTo('resolve topic ids and list a container\'s topics with the global ones');
         $I->amLoggedInAs(4);
@@ -85,7 +85,7 @@ class TopicApiCest
         Assert::assertSame(['containerId' => ['Container not found.']], $I->grabDataFromResponseByJsonPath('$.errors')[0]);
     }
 
-    public function testNeedsASearchIdsOrAContainer(ApiTester $I)
+    public function testNeedsASearchIdsOrAContainer(ApiTester $I): void
     {
         $I->wantTo('be told that the topic picker needs a search, ids or a container');
         $I->amLoggedInAs(4);
@@ -97,7 +97,7 @@ class TopicApiCest
         }
     }
 
-    public function testRefusesAnUnknownParameter(ApiTester $I)
+    public function testRefusesAnUnknownParameter(ApiTester $I): void
     {
         $I->wantTo('be told about a parameter the topic picker does not take');
         $I->amLoggedInAs(4);
@@ -109,7 +109,7 @@ class TopicApiCest
         }
     }
 
-    public function testAnswersAtMost20(ApiTester $I)
+    public function testAnswersAtMost20(ApiTester $I): void
     {
         $I->wantTo('get at most 20 topics per page and name at most 20');
         $I->amLoggedInAs(4);
@@ -129,7 +129,7 @@ class TopicApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.ids');
     }
 
-    public function testIsForLoggedInUsers(ApiTester $I)
+    public function testIsForLoggedInUsers(ApiTester $I): void
     {
         $I->wantTo('see the topic picker stay closed to guests, also with guest access');
         Yii::$app->getModule('user')->settings->set('auth.allowGuestAccess', 1);

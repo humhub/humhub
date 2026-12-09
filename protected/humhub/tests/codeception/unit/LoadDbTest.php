@@ -67,7 +67,7 @@ class LoadDbTest extends HumHubDbTestCase
      * @throws InjectionException
      * @throws ModuleException
      */
-    public function testLoadFixtures()
+    public function testLoadFixtures(): void
     {
         /**
          * @var Yii2 $yii2

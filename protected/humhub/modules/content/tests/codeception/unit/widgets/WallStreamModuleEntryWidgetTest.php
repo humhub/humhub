@@ -25,7 +25,7 @@ class WallStreamModuleEntryWidgetTest extends HumHubDbTestCase
         ContentContainerHelper::setCurrent(null);
     }
 
-    public function testIconLinkIsNoTabStopAndHiddenFromAssistiveTechnology()
+    public function testIconLinkIsNoTabStopAndHiddenFromAssistiveTechnology(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);

@@ -83,14 +83,14 @@ class SpaceListTest extends HumHubDbTestCase
         return array_column($definitions, null, 'key');
     }
 
-    public function testListsOnlyVisibleSpaces()
+    public function testListsOnlyVisibleSpaces(): void
     {
         $this->becomeUser('User3');
 
         $this->assertSame([1, 2, 3, 4], $this->sorted($this->ids()));
     }
 
-    public function testTheCurrentUsersContext()
+    public function testTheCurrentUsersContext(): void
     {
         $this->becomeUser('User3');
 
@@ -98,7 +98,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertNotContains(5, $ids, 'the private space stays hidden');
     }
 
-    public function testFiltersBlockedSpaces()
+    public function testFiltersBlockedSpaces(): void
     {
         $this->becomeUser('User3');
         Yii::$app->getModule('user')->settings->set('auth.blockUsers', true);
@@ -110,7 +110,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertNotContains(2, $this->ids());
     }
 
-    public function testSearchesNameDescriptionAndTags()
+    public function testSearchesNameDescriptionAndTags(): void
     {
         $this->becomeUser('User3');
 
@@ -120,7 +120,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertNotContains(1, $ids);
     }
 
-    public function testScopeMember()
+    public function testScopeMember(): void
     {
         $this->becomeUser('User2');
         $this->seedFollow(3, 2);
@@ -128,7 +128,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([1, 3, 4], $this->sorted($this->ids(['scope' => 'member'], 3)));
     }
 
-    public function testScopeFollowing()
+    public function testScopeFollowing(): void
     {
         $this->becomeUser('User2');
         $this->seedFollow(3, 2);
@@ -136,7 +136,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([2], $this->ids(['scope' => 'following'], 3));
     }
 
-    public function testScopeMine()
+    public function testScopeMine(): void
     {
         $this->becomeUser('User2');
         $this->seedFollow(3, 2);
@@ -147,7 +147,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame(2, end($ids), 'memberships come first, followed spaces after them');
     }
 
-    public function testScopeNone()
+    public function testScopeNone(): void
     {
         $this->becomeUser('User3');
         $this->seedFollow(4, 2);
@@ -158,20 +158,20 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([], $this->ids(['scope' => 'none', 'ids' => [1, 3, 4]], 3));
     }
 
-    public function testScopeAll()
+    public function testScopeAll(): void
     {
         $this->becomeUser('User3');
 
         $this->assertSame([1, 2, 3, 4], $this->sorted($this->ids(['scope' => 'all'])));
     }
 
-    public function testScopesWithoutAUserAreEmpty()
+    public function testScopesWithoutAUserAreEmpty(): void
     {
         $this->assertSame([], $this->ids(['scope' => 'member'], null));
         $this->assertNotSame([], $this->ids(['scope' => 'none'], null));
     }
 
-    public function testArchived()
+    public function testArchived(): void
     {
         $this->becomeUser('User3');
         Space::updateAll(['status' => Space::STATUS_ARCHIVED], ['id' => 3]);
@@ -183,7 +183,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([3], $this->ids(['scope' => 'archived']), "the directory's Archived status");
     }
 
-    public function testArchivedWithAnotherScope()
+    public function testArchivedWithAnotherScope(): void
     {
         $this->becomeUser('User2');
         Space::updateAll(['status' => Space::STATUS_ARCHIVED], ['id' => 3]);
@@ -193,7 +193,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([3], $this->ids(['scope' => 'archived', 'archived' => '1'], 3));
     }
 
-    public function testRefusesTheArchivedScopeWithoutArchivedSpaces()
+    public function testRefusesTheArchivedScopeWithoutArchivedSpaces(): void
     {
         try {
             $this->ids(['scope' => 'archived', 'archived' => '0']);
@@ -203,7 +203,7 @@ class SpaceListTest extends HumHubDbTestCase
         }
     }
 
-    public function testIdsAndExclude()
+    public function testIdsAndExclude(): void
     {
         $this->becomeUser('User3');
 
@@ -213,7 +213,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([1, 2, 3, 4], $this->sorted($this->ids(['ids' => []])), 'no ids, no restriction');
     }
 
-    public function testSortOrders()
+    public function testSortOrders(): void
     {
         $this->becomeUser('User3');
         foreach ([1 => ['Delta', 3, '2020-01-03'], 2 => ['Alpha', 2, '2020-01-01'], 3 => ['Charlie', 1, '2020-01-04'], 4 => ['Bravo', 2, '2020-01-02']] as $id => [$name, $sortOrder, $createdAt]) {
@@ -227,7 +227,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([2, 4, 1, 3], $this->ids(['sort' => 'oldest']));
     }
 
-    public function testAModuleSortReplacesTheOrderOfACoreKey()
+    public function testAModuleSortReplacesTheOrderOfACoreKey(): void
     {
         $this->becomeUser('User3');
         Event::on(SpaceList::class, SpaceList::EVENT_INIT, static function (ListEvent $event): void {
@@ -238,7 +238,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([1, 2, 3, 4], $this->sorted($this->ids(['sort' => 'newest'])), 'the other core sorts are untouched');
     }
 
-    public function testScopeOrderUnlessSortIsGiven()
+    public function testScopeOrderUnlessSortIsGiven(): void
     {
         $this->becomeUser('User2');
         $this->seedFollow(3, 2);
@@ -249,7 +249,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame(2, $this->ids(['scope' => 'mine', 'sort' => 'name'], 3)[0], 'an explicit sort wins');
     }
 
-    public function testRejectsUnknownValuesAndParameters()
+    public function testRejectsUnknownValuesAndParameters(): void
     {
         try {
             (new SpaceList())->build([
@@ -267,7 +267,7 @@ class SpaceListTest extends HumHubDbTestCase
         }
     }
 
-    public function testBuildAppliesTheParameters()
+    public function testBuildAppliesTheParameters(): void
     {
         $this->becomeUser('User3');
         Space::updateAll(['status' => Space::STATUS_ARCHIVED], ['id' => 3]);
@@ -276,7 +276,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame([4], $this->ids(['exclude' => [1, 2], 'sort' => null, 'purpose' => null]), 'archived space 3 is left out by default');
     }
 
-    public function testModulesAddAFilterAndRestrictTheList()
+    public function testModulesAddAFilterAndRestrictTheList(): void
     {
         $this->becomeUser('User3');
         $received = null;
@@ -306,7 +306,7 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertSame(['q', 'sort', 'category', 'scope'], array_column((new SpaceList())->definitions(new ListContext()), 'key'));
     }
 
-    public function testDirectoryDefinitions()
+    public function testDirectoryDefinitions(): void
     {
         $definitions = (new SpaceList())->definitions(new ListContext(null, SpaceList::PURPOSE_DIRECTORY));
 

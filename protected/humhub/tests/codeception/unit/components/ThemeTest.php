@@ -89,7 +89,7 @@ class ThemeTest extends Unit
 
     // -- per-file overrides ---------------------------------------------------
 
-    public function testPerFileOverrideResolvesToOverrideFile()
+    public function testPerFileOverrideResolvesToOverrideFile(): void
     {
         $source = $this->tmpDir . '/core/auth/login.php';
         $override = $this->createFile('overrides/login.php');
@@ -99,7 +99,7 @@ class ThemeTest extends Unit
         $this->assertSame($override, $theme->applyTo($source));
     }
 
-    public function testPerFileOverrideIgnoredWhenOverrideFileMissing()
+    public function testPerFileOverrideIgnoredWhenOverrideFileMissing(): void
     {
         $source = $this->tmpDir . '/core/auth/login.php';
 
@@ -109,7 +109,7 @@ class ThemeTest extends Unit
         $this->assertSame($source, $theme->applyTo($source));
     }
 
-    public function testPerFileOverrideUsesFirstExistingFallback()
+    public function testPerFileOverrideUsesFirstExistingFallback(): void
     {
         $source = $this->tmpDir . '/core/auth/login.php';
         $missing = $this->tmpDir . '/overrides/missing.php';
@@ -121,7 +121,7 @@ class ThemeTest extends Unit
         $this->assertSame($first, $theme->applyTo($source));
     }
 
-    public function testPerFileOverrideOnlyMatchesExactPath()
+    public function testPerFileOverrideOnlyMatchesExactPath(): void
     {
         $mapped = $this->tmpDir . '/core/auth/login.php';
         $requested = $this->tmpDir . '/core/auth/register.php';
@@ -135,7 +135,7 @@ class ThemeTest extends Unit
 
     // -- directory overrides --------------------------------------------------
 
-    public function testDirectoryOverrideResolvesViaPrefixSubstitution()
+    public function testDirectoryOverrideResolvesViaPrefixSubstitution(): void
     {
         $sourceDir = $this->tmpDir . '/core/space-widgets';
         $overrideDir = $this->tmpDir . '/overrides/space-widgets';
@@ -147,7 +147,7 @@ class ThemeTest extends Unit
         $this->assertSame(FileHelper::normalizePath($override), FileHelper::normalizePath($resolved));
     }
 
-    public function testDirectoryOverrideIgnoredWhenFileMissingInOverrideDir()
+    public function testDirectoryOverrideIgnoredWhenFileMissingInOverrideDir(): void
     {
         $sourceDir = $this->tmpDir . '/core/space-widgets';
         $overrideDir = $this->tmpDir . '/overrides/space-widgets';
@@ -160,7 +160,7 @@ class ThemeTest extends Unit
         $this->assertSame($requested, $theme->applyTo($requested));
     }
 
-    public function testDirectoryOverrideUsesFirstExistingFallback()
+    public function testDirectoryOverrideUsesFirstExistingFallback(): void
     {
         $sourceDir = $this->tmpDir . '/core/space-widgets';
         $missingDir = $this->tmpDir . '/overrides/dir-a';
@@ -173,7 +173,7 @@ class ThemeTest extends Unit
         $this->assertSame(FileHelper::normalizePath($override), FileHelper::normalizePath($resolved));
     }
 
-    public function testPerFileOverrideFallsBackToDirectoryOverride()
+    public function testPerFileOverrideFallsBackToDirectoryOverride(): void
     {
         $sourceDir = $this->tmpDir . '/core/space-widgets';
         $sourceFile = $sourceDir . '/list/item.php';
@@ -193,7 +193,7 @@ class ThemeTest extends Unit
 
     // -- alias handling -------------------------------------------------------
 
-    public function testAliasesAreResolvedInKeysAndValues()
+    public function testAliasesAreResolvedInKeysAndValues(): void
     {
         $relDir = basename($this->tmpDir);
         $source = $this->tmpDir . '/core/auth/login.php';
@@ -209,7 +209,7 @@ class ThemeTest extends Unit
 
     // -- initPathMap() --------------------------------------------------------
 
-    public function testInitPathMapMergesUserEntriesWithDefaultViewMapping()
+    public function testInitPathMapMergesUserEntriesWithDefaultViewMapping(): void
     {
         $source = $this->tmpDir . '/core/auth/login.php';
         $theme = $this->makeTheme([$source => $this->tmpDir . '/overrides/login.php']);
@@ -226,7 +226,7 @@ class ThemeTest extends Unit
         );
     }
 
-    public function testInitPathMapAddsDefaultMappingWhenNoUserConfig()
+    public function testInitPathMapAddsDefaultMappingWhenNoUserConfig(): void
     {
         $theme = $this->makeTheme();
 
@@ -238,7 +238,7 @@ class ThemeTest extends Unit
         );
     }
 
-    public function testInitPathMapRunsOnlyOnce()
+    public function testInitPathMapRunsOnlyOnce(): void
     {
         $theme = $this->makeTheme();
 
@@ -253,7 +253,7 @@ class ThemeTest extends Unit
         );
     }
 
-    public function testCoreViewMappingStillResolvesThemedFile()
+    public function testCoreViewMappingStillResolvesThemedFile(): void
     {
         // Regression guard: the @humhub/views mapping (formerly handled by
         // parent::applyTo()) must keep resolving core views to the theme.
@@ -275,7 +275,7 @@ class ThemeTest extends Unit
         $method->invoke(null, $configured, $active);
     }
 
-    public function testMergeConfiguredPathMapCarriesEntriesToActiveTheme()
+    public function testMergeConfiguredPathMapCarriesEntriesToActiveTheme(): void
     {
         $configured = new BaseTheme(['pathMap' => ['@humhub/x/a.php' => '/override/a.php']]);
         $active = new BaseTheme();
@@ -285,7 +285,7 @@ class ThemeTest extends Unit
         $this->assertSame(['@humhub/x/a.php' => '/override/a.php'], $active->pathMap);
     }
 
-    public function testMergeConfiguredPathMapMergesWithExistingActiveEntries()
+    public function testMergeConfiguredPathMapMergesWithExistingActiveEntries(): void
     {
         $configured = new BaseTheme(['pathMap' => ['@humhub/x/a.php' => '/override/a.php']]);
         $active = new BaseTheme(['pathMap' => ['@humhub/x/b.php' => '/override/b.php']]);
@@ -296,7 +296,7 @@ class ThemeTest extends Unit
         $this->assertSame('/override/b.php', $active->pathMap['@humhub/x/b.php']);
     }
 
-    public function testMergeConfiguredPathMapIsNoOpWithoutConfiguredTheme()
+    public function testMergeConfiguredPathMapIsNoOpWithoutConfiguredTheme(): void
     {
         $active = new BaseTheme(['pathMap' => ['@humhub/x/b.php' => '/override/b.php']]);
 
@@ -305,7 +305,7 @@ class ThemeTest extends Unit
         $this->assertSame(['@humhub/x/b.php' => '/override/b.php'], $active->pathMap);
     }
 
-    public function testMergeConfiguredPathMapIsNoOpWithEmptyConfiguredPathMap()
+    public function testMergeConfiguredPathMapIsNoOpWithEmptyConfiguredPathMap(): void
     {
         $configured = new BaseTheme();
         $active = new BaseTheme(['pathMap' => ['@humhub/x/b.php' => '/override/b.php']]);

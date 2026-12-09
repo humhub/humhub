@@ -20,7 +20,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
 {
     private const ITEMS = ['a' => 'Option A', 'b' => 'Option B'];
 
-    public function testTheLabelNamesTheCheckboxGroup()
+    public function testTheLabelNamesTheCheckboxGroup(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')->checkboxList(self::ITEMS));
 
@@ -29,7 +29,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('for="dynamicmodel-topics"', $html);
     }
 
-    public function testTheLabelNamesTheRadioGroup()
+    public function testTheLabelNamesTheRadioGroup(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')->radioList(self::ITEMS));
 
@@ -37,7 +37,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('/<label id="dynamicmodel-topics-label"[^>]*>Topics<\/label>/', $html);
     }
 
-    public function testALabelSetAfterTheListNamesTheGroup()
+    public function testALabelSetAfterTheListNamesTheGroup(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')
             ->checkboxList(self::ITEMS)->label('Your topics'));
@@ -49,7 +49,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
     /**
      * A label rendered before its list has no id, and the pills have no label
      */
-    public function testNoReferenceWithoutALabelToPointTo()
+    public function testNoReferenceWithoutALabelToPointTo(): void
     {
         $before = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')
             ->label('Your topics')->checkboxList(self::ITEMS));
@@ -61,7 +61,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('aria-labelledby', $pills);
     }
 
-    public function testTheNameGivenToTheListIsKept()
+    public function testTheNameGivenToTheListIsKept(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')
             ->checkboxList(self::ITEMS, ['aria-label' => 'Topics to follow'])->label(false));
@@ -74,7 +74,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
     /**
      * `aria-required` is not allowed on the role `group`
      */
-    public function testARequiredCheckboxGroupHasNoAriaRequired()
+    public function testARequiredCheckboxGroupHasNoAriaRequired(): void
     {
         $model = $this->model()->addRule('topics', 'required');
 

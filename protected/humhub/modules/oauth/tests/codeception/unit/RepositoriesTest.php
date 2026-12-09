@@ -59,7 +59,7 @@ class RepositoriesTest extends HumHubDbTestCase
         return $token->getIdentifier();
     }
 
-    public function testClientRepositoryValidatesPublicAndConfidentialClients()
+    public function testClientRepositoryValidatesPublicAndConfidentialClients(): void
     {
         $repository = new ClientRepository();
 
@@ -90,7 +90,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull($repository->authenticateClient(Client::SYSTEM_CLIENT_ID, 'secret'));
     }
 
-    public function testScopeRepositoryAcceptsEveryWellFormedScope()
+    public function testScopeRepositoryAcceptsEveryWellFormedScope(): void
     {
         $repository = new ScopeRepository();
 
@@ -101,7 +101,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull($repository->getScopeEntityByIdentifier(str_repeat('a', 81)));
     }
 
-    public function testAccessTokenRevocationFollowsTheGrant()
+    public function testAccessTokenRevocationFollowsTheGrant(): void
     {
         $grant = $this->systemGrant();
         $repository = new AccessTokenRepository();
@@ -119,7 +119,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull(AccessToken::findOne(['id' => $other]));
     }
 
-    public function testReusingARevokedRefreshTokenRevokesTheGrant()
+    public function testReusingARevokedRefreshTokenRevokesTheGrant(): void
     {
         $grant = $this->systemGrant();
         $jti = $this->persistAccessToken($grant);
@@ -134,7 +134,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull(Grant::findOne(['id' => $grant->id]), 'a reused refresh token revokes its grant');
     }
 
-    public function testFinalizeScopesRejectsUnusableGrants()
+    public function testFinalizeScopesRejectsUnusableGrants(): void
     {
         $grant = $this->systemGrant();
         $repository = new ScopeRepository();
@@ -147,7 +147,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $repository->finalizeScopes([new ScopeEntity('full')], 'authorization_code', $clientEntity, 'no-such-grant');
     }
 
-    public function testAccessTokenCarriesIssuerAndKeyId()
+    public function testAccessTokenCarriesIssuerAndKeyId(): void
     {
         $module = Module::instance();
         $grant = $this->systemGrant();
@@ -167,7 +167,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame($grant->guid, $payload['sub']);
     }
 
-    public function testReusingAnAuthCodeRevokesTheGrant()
+    public function testReusingAnAuthCodeRevokesTheGrant(): void
     {
         $grant = $this->systemGrant();
         (new AuthCode(['id' => 'ac-1', 'grant_id' => $grant->id, 'expires_at' => time() + 60, 'is_revoked' => 0]))->save(false);
@@ -178,7 +178,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testCodesKeepTheOpenidConnectRequestForTheIdToken()
+    public function testCodesKeepTheOpenidConnectRequestForTheIdToken(): void
     {
         $grant = $this->systemGrant();
         $repository = new AuthCodeRepository(new SignInContext('n-0S6_WzA2Mj', 1700000000));
@@ -198,7 +198,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame(1700000000, $signIn->authTime);
     }
 
-    public function testRefreshTokensCarryTheSignInOn()
+    public function testRefreshTokensCarryTheSignInOn(): void
     {
         $grant = $this->systemGrant();
         $accessToken = (new AccessTokenRepository())->getNewToken(new ClientEntity($grant->client), [new ScopeEntity('openid')], $grant->guid);
@@ -221,7 +221,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull($signIn->nonce, 'the nonce belongs to the first ID token only');
     }
 
-    public function testCodesWithoutTheOpenidScopeAreNoOpenidConnectRequest()
+    public function testCodesWithoutTheOpenidScopeAreNoOpenidConnectRequest(): void
     {
         $grant = $this->systemGrant();
         $repository = new AuthCodeRepository();
@@ -239,7 +239,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull($row->auth_time);
     }
 
-    public function testFinalizeScopesNarrowsToTheEffectiveScopes()
+    public function testFinalizeScopesNarrowsToTheEffectiveScopes(): void
     {
         $client = new Client([
             'client_id' => 'narrow-test',
@@ -267,7 +267,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame([], $repository->finalizeScopes([new ScopeEntity('content:read')], 'refresh_token', $entity, $grant->guid));
     }
 
-    public function testRefreshSurvivesADisabledScopeModule()
+    public function testRefreshSurvivesADisabledScopeModule(): void
     {
         $client = $this->adminClient(['content:read', 'gone:read']);
         $handler = static function (ScopesEvent $event): void {
@@ -291,7 +291,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame(1, (int)Grant::find()->where(['client_id' => $client->id])->count());
     }
 
-    public function testRefreshSurvivesClientScopesNarrowedToNone()
+    public function testRefreshSurvivesClientScopesNarrowedToNone(): void
     {
         $client = $this->adminClient(['content:read']);
         $tokens = OAuthTestHelper::issueTokens(1, $client->client_id, ['content:read']);
@@ -327,7 +327,7 @@ class RepositoriesTest extends HumHubDbTestCase
         return $payload['scopes'];
     }
 
-    public function testExpiredAccessTokenIsRevoked()
+    public function testExpiredAccessTokenIsRevoked(): void
     {
         $jti = $this->persistAccessToken($this->systemGrant());
         AccessToken::updateAll(['expires_at' => time() - 10], ['id' => $jti]);
@@ -335,7 +335,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertTrue((new AccessTokenRepository())->isAccessTokenRevoked($jti));
     }
 
-    public function testClientEntityRejectsUnsupportedGrantTypes()
+    public function testClientEntityRejectsUnsupportedGrantTypes(): void
     {
         $entity = new ClientEntity(Client::findByClientId(Client::SYSTEM_CLIENT_ID));
 

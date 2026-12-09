@@ -23,7 +23,7 @@ class MentionTest extends HumHubDbTestCase
     /**
      * @throws Exception
      */
-    public function testPostMention()
+    public function testPostMention(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 1]);
@@ -43,7 +43,7 @@ class MentionTest extends HumHubDbTestCase
         $this->assertSame($post->content->getUrl(), $notification->getUrl());
     }
 
-    public function testMentionAuthor()
+    public function testMentionAuthor(): void
     {
         $this->becomeUser('User2');
 
@@ -61,7 +61,7 @@ class MentionTest extends HumHubDbTestCase
         $this->assertMailSent(1);
     }
 
-    public function testMentionNonAuthor()
+    public function testMentionNonAuthor(): void
     {
         $this->becomeUser('User2');
 
@@ -79,7 +79,7 @@ class MentionTest extends HumHubDbTestCase
         $this->assertMailSent(2);
     }
 
-    public function testMentionInACommentIsAboutTheComment()
+    public function testMentionInACommentIsAboutTheComment(): void
     {
         $this->becomeUser('User2');
 

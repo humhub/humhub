@@ -32,7 +32,7 @@ class DisplayImageTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testLargeImageGetsAVariantWithinTheBounds()
+    public function testLargeImageGetsAVariantWithinTheBounds(): void
     {
         $file = $this->createImageFile($this->createImage('jpeg', 300, 150), 'image/jpeg');
 
@@ -43,7 +43,7 @@ class DisplayImageTest extends HumHubDbTestCase
         $this->assertSame(50, $image->getSize()->getHeight());
     }
 
-    public function testVariantKeepsTheFormat()
+    public function testVariantKeepsTheFormat(): void
     {
         $file = $this->createImageFile($this->createImage('png', 300, 150), 'image/png');
 
@@ -52,7 +52,7 @@ class DisplayImageTest extends HumHubDbTestCase
         $this->assertSame('image/png', getimagesizefromstring($file->store->getContent(DisplayImage::VARIANT))['mime']);
     }
 
-    public function testImageWithinTheBoundsGetsNoVariant()
+    public function testImageWithinTheBoundsGetsNoVariant(): void
     {
         $file = $this->createImageFile($this->createImage('png', 80, 40), 'image/png');
 
@@ -60,7 +60,7 @@ class DisplayImageTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has(DisplayImage::VARIANT));
     }
 
-    public function testGifIsShownAsItIs()
+    public function testGifIsShownAsItIs(): void
     {
         $file = $this->createImageFile($this->createImage('gif', 300, 150), 'image/gif');
 
@@ -69,7 +69,7 @@ class DisplayImageTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has(DisplayImage::VARIANT));
     }
 
-    public function testUrlDoesNotConvert()
+    public function testUrlDoesNotConvert(): void
     {
         $file = $this->createImageFile($this->createImage('jpeg', 300, 150), 'image/jpeg');
 
@@ -80,7 +80,7 @@ class DisplayImageTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has(DisplayImage::VARIANT));
     }
 
-    public function testOrientationIsFixed()
+    public function testOrientationIsFixed(): void
     {
         $this->getFileModule()->imageDisplayMaxWidth = 30;
         $this->getFileModule()->imageDisplayMaxHeight = 30;

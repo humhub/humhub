@@ -22,7 +22,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ActivityRenderingTest extends HumHubDbTestCase
 {
-    public function testMessageParamsAreRenderedPerOutput()
+    public function testMessageParamsAreRenderedPerOutput(): void
     {
         $this->becomeUser('User2');
         $activity = TestMessageParamsActivity::send(Space::findOne(['id' => 1]));
@@ -35,7 +35,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame('Sara Tester saw “A <b>&</b> "title"” by Admin Tester (x <…, a & b, 3)', $activity->asMailText());
     }
 
-    public function testSpaceNameIsBuiltInForEveryActivityOfASpace()
+    public function testSpaceNameIsBuiltInForEveryActivityOfASpace(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 1]);
@@ -57,7 +57,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame('Sara Tester wrote in (no space)', $activity->asMailText());
     }
 
-    public function testDeprecatedParamMethodsStillWork()
+    public function testDeprecatedParamMethodsStillWork(): void
     {
         $this->becomeUser('User2');
         $activity = TestLegacyParamsActivity::send(Space::findOne(['id' => 1]));
@@ -69,7 +69,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame('Sara Tester|text|from text', $activity->asMailText());
     }
 
-    public function testDeprecatedParamMethodsOfContentActivityStillWork()
+    public function testDeprecatedParamMethodsOfContentActivityStillWork(): void
     {
         $this->becomeUser('User2');
         $post = new Post(Space::findOne(['id' => 1]), ['message' => 'Tom & Jerry']);
@@ -83,7 +83,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame('Sara Tester Post "Tom & Jerry" [text]', $activity->asMailText());
     }
 
-    public function testPlainTextMailsDecodeTheContentInfo()
+    public function testPlainTextMailsDecodeTheContentInfo(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 1]);
@@ -102,7 +102,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertStringContainsString('Tom &lt;b&gt;&amp; &quot;Jerry&quot;&lt;/b&gt;', $like->asWeb());
     }
 
-    public function testRedactedMessageGetsNoContentParams()
+    public function testRedactedMessageGetsNoContentParams(): void
     {
         $this->becomeUser('User2');
         $activity = TestRedactedActivity::send(Space::findOne(['id' => 1]));
@@ -113,7 +113,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame(['displayName', 'displayNames', 'groupCount', 'other'], array_keys(TestRedactedActivity::$redactedParams));
     }
 
-    public function testRedactedMessageFallsBackToTheTitle()
+    public function testRedactedMessageFallsBackToTheTitle(): void
     {
         $this->becomeUser('User2');
         $activity = TestMessageParamsActivity::send(Space::findOne(['id' => 1]));
@@ -122,7 +122,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame('Sara Tester: New activity', $activity->asRedactedText());
     }
 
-    public function testRedactedMessageIsTheSentenceWhenItNamesNoContent()
+    public function testRedactedMessageIsTheSentenceWhenItNamesNoContent(): void
     {
         $this->becomeUser('User2');
         $follow = FollowActivity::send(User::findOne(['id' => 3]), User::findOne(['id' => 2]));
@@ -131,7 +131,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame('Peter Tester now follows Sara Tester.', $follow->asRedactedText());
     }
 
-    public function testLegacyParamsGetNoAutomaticRedactedMessage()
+    public function testLegacyParamsGetNoAutomaticRedactedMessage(): void
     {
         $this->becomeUser('User2');
         $activity = TestLegacyParamsActivity::send(Space::findOne(['id' => 1]));
@@ -139,7 +139,7 @@ class ActivityRenderingTest extends HumHubDbTestCase
         $this->assertSame('Sara Tester: New activity', $activity->asRedactedText());
     }
 
-    public function testRedactedMessagesOfCoreActivities()
+    public function testRedactedMessagesOfCoreActivities(): void
     {
         $this->becomeUser('User2');
         $post = new Post(Space::findOne(['id' => 1]), ['message' => 'Secret <b>plans</b>']);

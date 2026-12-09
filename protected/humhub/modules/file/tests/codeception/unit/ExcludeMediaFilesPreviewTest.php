@@ -16,14 +16,14 @@ use Yii;
 
 class ExcludeMediaFilesPreviewTest extends HumHubDbTestCase
 {
-    public function testIsOnWhenNeverSaved()
+    public function testIsOnWhenNeverSaved(): void
     {
         $this->getFileModule()->settings->delete('excludeMediaFilesPreview');
 
         $this->assertTrue($this->getFileModule()->getExcludeMediaFilesPreview());
     }
 
-    public function testFollowsTheSavedValue()
+    public function testFollowsTheSavedValue(): void
     {
         $this->getFileModule()->settings->set('excludeMediaFilesPreview', '0');
         $this->assertFalse($this->getFileModule()->getExcludeMediaFilesPreview());
@@ -32,14 +32,14 @@ class ExcludeMediaFilesPreviewTest extends HumHubDbTestCase
         $this->assertTrue($this->getFileModule()->getExcludeMediaFilesPreview());
     }
 
-    public function testSettingsFormLoadsAnUnsavedValueAsChecked()
+    public function testSettingsFormLoadsAnUnsavedValueAsChecked(): void
     {
         $this->getFileModule()->settings->delete('excludeMediaFilesPreview');
 
         $this->assertSame(1, (new FileSettingsForm())->excludeMediaFilesPreview);
     }
 
-    public function testMigrationSwitchesItOn()
+    public function testMigrationSwitchesItOn(): void
     {
         $this->getFileModule()->settings->set('excludeMediaFilesPreview', '0');
 

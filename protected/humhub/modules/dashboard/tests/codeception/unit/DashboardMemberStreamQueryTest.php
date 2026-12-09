@@ -14,47 +14,47 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
      * SPACE MEMBER TESTS
      */
 
-    public function testSpaceMemberDoesSeePublicContentOnPublicSpace()
+    public function testSpaceMemberDoesSeePublicContentOnPublicSpace(): void
     {
         $this->assertSpaceMemberDoesSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testSpaceMemberDoesSeePrivateContentOnPublicSpace()
+    public function testSpaceMemberDoesSeePrivateContentOnPublicSpace(): void
     {
         $this->assertSpaceMemberDoesSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testSpaceMemberDoesSeePublicContentOnUsersOnlySpace()
+    public function testSpaceMemberDoesSeePublicContentOnUsersOnlySpace(): void
     {
         $this->assertSpaceMemberDoesSee(Space::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testSpaceMemberDoesSeePrivateContentOnUsersOnlySpace()
+    public function testSpaceMemberDoesSeePrivateContentOnUsersOnlySpace(): void
     {
         $this->assertSpaceMemberDoesSee(Space::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testSpaceMemberDoesSeePublicContentOnPrivateSpace()
+    public function testSpaceMemberDoesSeePublicContentOnPrivateSpace(): void
     {
         $this->assertSpaceMemberDoesSee(Space::VISIBILITY_NONE, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testSpaceMemberDoesSeePrivateContentOnPrivateSpace()
+    public function testSpaceMemberDoesSeePrivateContentOnPrivateSpace(): void
     {
         $this->assertSpaceMemberDoesSee(Space::VISIBILITY_NONE, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testSpaceMemberDoesNotSeeContentOnSpaceWithoutShowAtDashboard()
+    public function testSpaceMemberDoesNotSeeContentOnSpaceWithoutShowAtDashboard(): void
     {
         $this->assertSpaceMemberDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, 0);
     }
 
-    public function testSpaceMemberDoesNotSeePublicContentOfArchivedSpace()
+    public function testSpaceMemberDoesNotSeePublicContentOfArchivedSpace(): void
     {
         $this->assertSpaceMemberDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, 1, Space::STATUS_ARCHIVED);
     }
 
-    public function testSpaceMemberDoesNotSeePublicContentOfDisabledSpace()
+    public function testSpaceMemberDoesNotSeePublicContentOfDisabledSpace(): void
     {
         $this->assertSpaceMemberDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, 1, Space::STATUS_DISABLED);
     }
@@ -96,32 +96,32 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
      * SPACE NON MEMBER TESTS
      */
 
-    public function testNonSpaceMemberDoesNotSeePublicContentOnPublicSpace()
+    public function testNonSpaceMemberDoesNotSeePublicContentOnPublicSpace(): void
     {
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testNonSpaceMemberDoesNotSeePrivateContentOnPublicSpace()
+    public function testNonSpaceMemberDoesNotSeePrivateContentOnPublicSpace(): void
     {
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testNonSpaceMemberDoesSeePublicContentOnUsersOnlySpace()
+    public function testNonSpaceMemberDoesSeePublicContentOnUsersOnlySpace(): void
     {
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testNonSpaceMemberDoesNotSeePrivateContentOnUsersOnlySpace()
+    public function testNonSpaceMemberDoesNotSeePrivateContentOnUsersOnlySpace(): void
     {
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testNonSpaceMemberDoesNotSeePublicContentOnPrivateSpace()
+    public function testNonSpaceMemberDoesNotSeePublicContentOnPrivateSpace(): void
     {
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_NONE, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testNonSpaceMemberDoesNotSeePrivateContentOnPrivateSpace()
+    public function testNonSpaceMemberDoesNotSeePrivateContentOnPrivateSpace(): void
     {
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_NONE, Content::VISIBILITY_PRIVATE);
     }
@@ -141,42 +141,42 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
      * SPACE FOLLOWER TESTS
      */
 
-    public function testSpaceFollowerDoesSeePublicContentOnPublicSpace()
+    public function testSpaceFollowerDoesSeePublicContentOnPublicSpace(): void
     {
         $this->assertSpaceFollowerDoesSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testSpaceFollowerDoesNotSeePrivateContentOnPublicSpace()
+    public function testSpaceFollowerDoesNotSeePrivateContentOnPublicSpace(): void
     {
         $this->assertSpaceFollowerDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testSpaceFollowerDoesSeePublicContentOnUsersOnlySpace()
+    public function testSpaceFollowerDoesSeePublicContentOnUsersOnlySpace(): void
     {
         $this->assertSpaceFollowerDoesSee(Space::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testSpaceFollowerDoesNotSeePrivateContentOnUsersOnlySpace()
+    public function testSpaceFollowerDoesNotSeePrivateContentOnUsersOnlySpace(): void
     {
         $this->assertSpaceFollowerDoesNotSee(Space::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testSpaceFollowerDoesNotSeePublicContentOnPrivateSpace()
+    public function testSpaceFollowerDoesNotSeePublicContentOnPrivateSpace(): void
     {
         $this->assertSpaceFollowerDoesNotSee(Space::VISIBILITY_NONE, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testSpaceFollowerDoesNotSeePrivateContentOnPrivateSpace()
+    public function testSpaceFollowerDoesNotSeePrivateContentOnPrivateSpace(): void
     {
         $this->assertSpaceFollowerDoesNotSee(Space::VISIBILITY_NONE, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testSpaceFollowerDoesNotSeePublicContentOnArchivedSpace()
+    public function testSpaceFollowerDoesNotSeePublicContentOnArchivedSpace(): void
     {
         $this->assertSpaceFollowerDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, Space::STATUS_ARCHIVED);
     }
 
-    public function testSpaceFollowerDoesNotSeePublicContentOnDisabledSpace()
+    public function testSpaceFollowerDoesNotSeePublicContentOnDisabledSpace(): void
     {
         $this->assertSpaceFollowerDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, Space::STATUS_ARCHIVED);
     }
@@ -209,22 +209,22 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * USER PROFILE TESTS -> By default user do not see other users content unless he follows him/her
      */
-    public function testUserDoesNotSeePublicContentOnPublicProfile()
+    public function testUserDoesNotSeePublicContentOnPublicProfile(): void
     {
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testUserDoesNotSeePrivateContentOnPublicProfile()
+    public function testUserDoesNotSeePrivateContentOnPublicProfile(): void
     {
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testUserDoesNotSeePublicContentOnMembersOnlyProfile()
+    public function testUserDoesNotSeePublicContentOnMembersOnlyProfile(): void
     {
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testUserDoesNotSeePrivateContentOnMembersOnlyProfile()
+    public function testUserDoesNotSeePrivateContentOnMembersOnlyProfile(): void
     {
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE);
     }
@@ -233,31 +233,31 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
      * USER PROFILE TESTS WITH INCLUDE ALL PROFILES
      */
 
-    public function testUserDoesSeePublicContentOnPublicProfileWithIncludeAll()
+    public function testUserDoesSeePublicContentOnPublicProfileWithIncludeAll(): void
     {
         $this->enableAutoIncludeProfilePostsAll();
         $this->assertUserDoesSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testUserDoesNotSeePrivateContentOnPublicProfileWithIncludeAll()
+    public function testUserDoesNotSeePrivateContentOnPublicProfileWithIncludeAll(): void
     {
         $this->enableAutoIncludeProfilePostsAll();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testUserDoesSeePublicContentOnMembersOnlyProfileWithIncludeAll()
+    public function testUserDoesSeePublicContentOnMembersOnlyProfileWithIncludeAll(): void
     {
         $this->enableAutoIncludeProfilePostsAll();
         $this->assertUserDoesSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testUserDoesNotSeePrivateContentOnMembersOnlyProfileWithIncludeAll()
+    public function testUserDoesNotSeePrivateContentOnMembersOnlyProfileWithIncludeAll(): void
     {
         $this->enableAutoIncludeProfilePostsAll();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testUserDoesNotSeeContentOfDisabledProfileWithIncludeAll()
+    public function testUserDoesNotSeeContentOfDisabledProfileWithIncludeAll(): void
     {
         $this->enableAutoIncludeProfilePostsAll();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, null, User::STATUS_DEACTIVATED);
@@ -267,55 +267,55 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * USER PROFILE TESTS WITH INCLUDE ALL PROFILES ADMIN ONLY
      */
-    public function testUserDoesNotSeePublicContentOnPublicProfileWithIncludeAllAdminOnly()
+    public function testUserDoesNotSeePublicContentOnPublicProfileWithIncludeAllAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testUserDoesNotSeePrivateContentOnPublicProfileWithIncludeAdminOnly()
+    public function testUserDoesNotSeePrivateContentOnPublicProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testUserDoesNotSeePublicContentOnMembersOnlyProfileWithIncludeAdminOnly()
+    public function testUserDoesNotSeePublicContentOnMembersOnlyProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testUserDoesNotSeePrivateContentOnMembersOnlyProfileWithIncludeAdminOnly()
+    public function testUserDoesNotSeePrivateContentOnMembersOnlyProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testAdminDoesSeePublicContentOnPublicProfileWithIncludeAdminOnly()
+    public function testAdminDoesSeePublicContentOnPublicProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, User::findOne(['id' => 1]));
     }
 
-    public function testAdminDoesNotSeePrivateContentOnPublicProfileWithIncludeAdminOnly()
+    public function testAdminDoesNotSeePrivateContentOnPublicProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE, User::findOne(['id' => 1]));
     }
 
-    public function testAdminDoesSeePublicContentOnMembersOnlyProfileWithIncludeAdminOnly()
+    public function testAdminDoesSeePublicContentOnMembersOnlyProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC, User::findOne(['id' => 1]));
     }
 
-    public function testAdminDoesNotSeePrivateContentOnMembersOnlyProfileWithIncludeAdminOnly()
+    public function testAdminDoesNotSeePrivateContentOnMembersOnlyProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE, User::findOne(['id' => 1]));
     }
 
-    public function testAdminDoesNotSeeContentOnDisabledProfileWithIncludeAdminOnly()
+    public function testAdminDoesNotSeeContentOnDisabledProfileWithIncludeAdminOnly(): void
     {
         $this->enableAutoIncludeProfilePostsAdmin();
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, User::findOne(['id' => 1]), User::STATUS_DEACTIVATED);
@@ -349,27 +349,27 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * USER PROFILE FOLLOW TESTS
      */
-    public function testFollowingUserDoesSeePublicContentOnPublicProfile()
+    public function testFollowingUserDoesSeePublicContentOnPublicProfile(): void
     {
         $this->assertFollowingUserDoesSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testFollowingUserDoesNotSeePrivateContentOnPublicProfile()
+    public function testFollowingUserDoesNotSeePrivateContentOnPublicProfile(): void
     {
         $this->assertFollowingUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testFollowingUserDoesSeePublicContentOnUsersOnlyProfile()
+    public function testFollowingUserDoesSeePublicContentOnUsersOnlyProfile(): void
     {
         $this->assertFollowingUserDoesSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PUBLIC);
     }
 
-    public function testFollowingUserDoesNotSeePrivateContentOnUsersOnlyProfile()
+    public function testFollowingUserDoesNotSeePrivateContentOnUsersOnlyProfile(): void
     {
         $this->assertFollowingUserDoesNotSeeProfileContent(User::VISIBILITY_REGISTERED_ONLY, Content::VISIBILITY_PRIVATE);
     }
 
-    public function testFollowingUserDoesNotSeeContentOfDisabledProfile()
+    public function testFollowingUserDoesNotSeeContentOfDisabledProfile(): void
     {
         $this->assertFollowingUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, User::STATUS_DEACTIVATED);
     }
@@ -410,27 +410,27 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
      * USER PROFILE FRIENDSHIP TESTS
      */
 
-    public function testFriendUserDoesSeePublicContent()
+    public function testFriendUserDoesSeePublicContent(): void
     {
         $this->assertFriendUserDoesSeeProfileContent(Content::VISIBILITY_PUBLIC);
     }
 
-    public function testFriendUserDoesSeePrivateContent()
+    public function testFriendUserDoesSeePrivateContent(): void
     {
         $this->assertFriendUserDoesSeeProfileContent(Content::VISIBILITY_PRIVATE);
     }
 
-    public function testFriendUserDoesNotSeeContentOfDisabledProfile()
+    public function testFriendUserDoesNotSeeContentOfDisabledProfile(): void
     {
         $this->assertFriendUserDoesNotSeeProfileContent(Content::VISIBILITY_PUBLIC, false, User::STATUS_DEACTIVATED);
     }
 
-    public function testFriendRequestedUserDoesSeePublicContent()
+    public function testFriendRequestedUserDoesSeePublicContent(): void
     {
         $this->assertFriendUserDoesSeeProfileContent(Content::VISIBILITY_PUBLIC, true);
     }
 
-    public function testFriendRequestedUserDoesNotSeePrivateContent()
+    public function testFriendRequestedUserDoesNotSeePrivateContent(): void
     {
         $this->assertFriendUserDoesNotSeeProfileContent(Content::VISIBILITY_PRIVATE, true);
     }

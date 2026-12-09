@@ -19,7 +19,7 @@ use yii\helpers\Url;
 
 class SubtitlesFileHandlerTest extends HumHubDbTestCase
 {
-    public function testRegisteredForMediaFilesOfAnEditor()
+    public function testRegisteredForMediaFilesOfAnEditor(): void
     {
         $this->becomeUser('Admin');
 
@@ -34,7 +34,7 @@ class SubtitlesFileHandlerTest extends HumHubDbTestCase
         }
     }
 
-    public function testNotForOtherCollectionTypes()
+    public function testNotForOtherCollectionTypes(): void
     {
         $this->becomeUser('Admin');
         $file = $this->createFile('video/mp4');
@@ -46,7 +46,7 @@ class SubtitlesFileHandlerTest extends HumHubDbTestCase
         }
     }
 
-    public function testNotForOtherFiles()
+    public function testNotForOtherFiles(): void
     {
         $this->becomeUser('Admin');
 
@@ -55,7 +55,7 @@ class SubtitlesFileHandlerTest extends HumHubDbTestCase
         $this->assertSame([], FileHandlerCollection::getByType(FileHandlerCollection::TYPE_EDIT));
     }
 
-    public function testNotForAUserWhoCannotEditTheFile()
+    public function testNotForAUserWhoCannotEditTheFile(): void
     {
         $this->becomeUser('Admin');
         $file = $this->createFile('video/mp4');
@@ -66,7 +66,7 @@ class SubtitlesFileHandlerTest extends HumHubDbTestCase
         $this->assertSame([], FileHandlerCollection::getByType(FileHandlerCollection::TYPE_EDIT, $file));
     }
 
-    public function testNotForGuests()
+    public function testNotForGuests(): void
     {
         $this->becomeUser('Admin');
         $file = $this->createFile('video/mp4');
@@ -76,7 +76,7 @@ class SubtitlesFileHandlerTest extends HumHubDbTestCase
         $this->assertSame([], FileHandlerCollection::getByType(FileHandlerCollection::TYPE_EDIT, $file));
     }
 
-    public function testMediaFileGetsAViewUrlForTheEditorOnly()
+    public function testMediaFileGetsAViewUrlForTheEditorOnly(): void
     {
         $this->becomeUser('Admin');
         $file = $this->createFile('video/mp4');
@@ -87,7 +87,7 @@ class SubtitlesFileHandlerTest extends HumHubDbTestCase
         $this->assertNull(FileHelper::getViewUrl($file));
     }
 
-    public function testLinkOpensTheSubtitlesModal()
+    public function testLinkOpensTheSubtitlesModal(): void
     {
         $this->becomeUser('Admin');
         $file = $this->createFile('video/mp4');

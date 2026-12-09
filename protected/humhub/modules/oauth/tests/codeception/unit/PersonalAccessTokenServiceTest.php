@@ -16,7 +16,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class PersonalAccessTokenServiceTest extends HumHubDbTestCase
 {
-    public function testCreateStoresOnlyTheHash()
+    public function testCreateStoresOnlyTheHash(): void
     {
         $service = new PersonalAccessTokenService();
         [$token, $grant] = $service->create(User::findOne(['id' => 2]), 'CI script', ['content:read'], 30);
@@ -30,7 +30,7 @@ class PersonalAccessTokenServiceTest extends HumHubDbTestCase
         $this->assertNull(Grant::findOne(['token_hash' => $token]));
     }
 
-    public function testChecksumDetectsTypos()
+    public function testChecksumDetectsTypos(): void
     {
         $service = new PersonalAccessTokenService();
         [$token] = $service->create(User::findOne(['id' => 2]), 'x', ['content:read'], 30);
@@ -41,7 +41,7 @@ class PersonalAccessTokenServiceTest extends HumHubDbTestCase
         $this->assertFalse(PersonalAccessTokenService::isWellFormed('hhpat_short'));
     }
 
-    public function testFindReturnsTheGrant()
+    public function testFindReturnsTheGrant(): void
     {
         Module::instance()->settings->set('patMaxLifetimeDays', 0);
         $service = new PersonalAccessTokenService();
@@ -52,7 +52,7 @@ class PersonalAccessTokenServiceTest extends HumHubDbTestCase
         $this->assertNull($service->find('hhpat_' . str_repeat('A', 38)));
     }
 
-    public function testLifetimeIsCappedByTheSetting()
+    public function testLifetimeIsCappedByTheSetting(): void
     {
         Module::instance()->settings->set('patMaxLifetimeDays', 90);
         $service = new PersonalAccessTokenService();
@@ -62,14 +62,14 @@ class PersonalAccessTokenServiceTest extends HumHubDbTestCase
         $service->create(User::findOne(['id' => 2]), 'x', ['content:read'], 365);
     }
 
-    public function testTokensAreAllowedUntilAnAdministratorSwitchesThemOff()
+    public function testTokensAreAllowedUntilAnAdministratorSwitchesThemOff(): void
     {
         Module::instance()->settings->delete('allowPersonalAccessTokens');
 
         $this->assertTrue(Module::instance()->allowsPersonalAccessTokens());
     }
 
-    public function testATokenIssuedByAModuleRemembersItAndLivesAsLongAsAllowed()
+    public function testATokenIssuedByAModuleRemembersItAndLivesAsLongAsAllowed(): void
     {
         Module::instance()->settings->set('patMaxLifetimeDays', 90);
         $service = new PersonalAccessTokenService();
@@ -88,7 +88,7 @@ class PersonalAccessTokenServiceTest extends HumHubDbTestCase
         $this->assertNull($grant->expires_at);
     }
 
-    public function testAnImportedSecretIsFoundOnlyForItsIssuer()
+    public function testAnImportedSecretIsFoundOnlyForItsIssuer(): void
     {
         $service = new PersonalAccessTokenService();
         $grant = $service->import(User::findOne(['id' => 2]), 'test-drive', 'Old password', ['content:read'], 'a-former-password-of-a-device', null);
@@ -101,7 +101,7 @@ class PersonalAccessTokenServiceTest extends HumHubDbTestCase
         $this->assertNull($service->find('a-former-password-of-a-device'));
     }
 
-    public function testNeverIsOfferedOnlyWithoutALimit()
+    public function testNeverIsOfferedOnlyWithoutALimit(): void
     {
         Module::instance()->settings->set('patMaxLifetimeDays', 0);
         $this->assertSame([7, 30, 90, 365, null], (new PersonalAccessTokenService())->getLifetimeOptions());

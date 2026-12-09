@@ -22,7 +22,7 @@ class MetadataTest extends HumHubDbTestCase
             : [];
     }
 
-    public function testInstantiationStdClass()
+    public function testInstantiationStdClass(): void
     {
         $serialized = 'O:33:"humhub\modules\file\libs\Metadata":2:{s:1:"v";i:1;s:6:"config";O:8:"stdClass":1:{s:1:"v";i:1;}}';
 

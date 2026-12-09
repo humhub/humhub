@@ -31,7 +31,7 @@ class MenuEntriesDataTest extends HumHubDbTestCase
         return $menu;
     }
 
-    public function testLinkEntriesInSortOrderWithTablerIconsAndTheirOptions()
+    public function testLinkEntriesInSortOrderWithTablerIconsAndTheirOptions(): void
     {
         $actions = array_column($this->menu([
             new MenuLink([
@@ -77,7 +77,7 @@ class MenuEntriesDataTest extends HumHubDbTestCase
         $this->assertSame(['target' => '_blank'], $actions['export']['htmlOptions']);
     }
 
-    public function testAModalActionUrlWins()
+    public function testAModalActionUrlWins(): void
     {
         $actions = array_column($this->menu([
             new MenuLink([
@@ -93,7 +93,7 @@ class MenuEntriesDataTest extends HumHubDbTestCase
         $this->assertSame('/import', $actions['import']['url']);
     }
 
-    public function testThePrimaryFlagIsPassedOnAndButtonClassesAreDropped()
+    public function testThePrimaryFlagIsPassedOnAndButtonClassesAreDropped(): void
     {
         $actions = array_column($this->menu([
             new MenuLink(['id' => 'plain', 'label' => 'Plain', 'url' => '/plain']),
@@ -111,7 +111,7 @@ class MenuEntriesDataTest extends HumHubDbTestCase
         $this->assertSame(['class' => 'my-hook'], $actions['export']['htmlOptions'], 'other classes are passed on');
     }
 
-    public function testHiddenAndNonLinkEntriesAreSkipped()
+    public function testHiddenAndNonLinkEntriesAreSkipped(): void
     {
         $actions = $this->menu([
             new MenuLink(['id' => 'hidden', 'label' => 'Hidden', 'url' => '/hidden', 'isVisible' => false]),

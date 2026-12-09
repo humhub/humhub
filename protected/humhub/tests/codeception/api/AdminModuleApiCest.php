@@ -18,7 +18,7 @@ use Yii;
  */
 class AdminModuleApiCest
 {
-    public function testListsTheInstalledModules(ApiTester $I)
+    public function testListsTheInstalledModules(ApiTester $I): void
     {
         $I->wantTo('list the installed modules');
         $I->amLoggedInAs(1);
@@ -32,7 +32,7 @@ class AdminModuleApiCest
         Assert::assertEqualsCanonicalizing(array_slice(array_keys($modules), 0, 100), $ids);
     }
 
-    public function testFiltersAndSorts(ApiTester $I)
+    public function testFiltersAndSorts(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $disabled = array_keys(array_filter(Yii::$app->moduleManager->getModules(), static fn($module): bool => !$module->getIsEnabled()));
@@ -57,7 +57,7 @@ class AdminModuleApiCest
         $I->seeResponseCodeIs(422);
     }
 
-    public function testRequiresTheModuleAdministration(ApiTester $I)
+    public function testRequiresTheModuleAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(2);
         $I->sendGet('admin/module');

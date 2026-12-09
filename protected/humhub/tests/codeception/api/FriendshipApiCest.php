@@ -76,7 +76,7 @@ class FriendshipApiCest
         );
     }
 
-    public function testReadsTheStateOfAStranger(ApiTester $I)
+    public function testReadsTheStateOfAStranger(ApiTester $I): void
     {
         $I->wantTo('read my friendship state with a user I have no relation to');
         $this->enableFriendship();
@@ -89,7 +89,7 @@ class FriendshipApiCest
         $I->seeResponseContainsJson(['state' => 'none', 'isFollowing' => false]);
     }
 
-    public function testSendsAndWithdrawsARequest(ApiTester $I)
+    public function testSendsAndWithdrawsARequest(ApiTester $I): void
     {
         $I->wantTo('send a friendship request and withdraw it again');
         $this->enableFriendship();
@@ -107,7 +107,7 @@ class FriendshipApiCest
         Assert::assertNull(Friendship::findOne(['user_id' => self::USER1, 'friend_user_id' => self::USER2]));
     }
 
-    public function testAcceptsAReceivedRequest(ApiTester $I)
+    public function testAcceptsAReceivedRequest(ApiTester $I): void
     {
         $I->wantTo('accept a friendship request with the same PUT that sends one');
         $this->enableFriendship();
@@ -127,7 +127,7 @@ class FriendshipApiCest
         $I->seeResponseContainsJson(['isFollowing' => true]);
     }
 
-    public function testDeniesAReceivedRequest(ApiTester $I)
+    public function testDeniesAReceivedRequest(ApiTester $I): void
     {
         $I->wantTo('deny a friendship request');
         $this->enableFriendship();
@@ -142,7 +142,7 @@ class FriendshipApiCest
         Assert::assertSame(Friendship::STATE_NONE, $this->state(self::USER1, self::USER2));
     }
 
-    public function testEndsAFriendship(ApiTester $I)
+    public function testEndsAFriendship(ApiTester $I): void
     {
         $I->wantTo('end an existing friendship');
         $this->enableFriendship();
@@ -160,7 +160,7 @@ class FriendshipApiCest
         Assert::assertSame(Friendship::STATE_NONE, $this->state(self::USER1, self::USER2));
     }
 
-    public function testAffirmingWhatIsAlreadyAffirmedIsASuccess(ApiTester $I)
+    public function testAffirmingWhatIsAlreadyAffirmedIsASuccess(ApiTester $I): void
     {
         $I->wantTo('see a PUT on an existing friendship answer the state instead of an error');
         $this->enableFriendship();
@@ -176,7 +176,7 @@ class FriendshipApiCest
         Assert::assertSame(Friendship::STATE_FRIENDS, $this->state(self::USER1, self::USER2));
     }
 
-    public function testRemovingNothingIsASuccess(ApiTester $I)
+    public function testRemovingNothingIsASuccess(ApiTester $I): void
     {
         $I->wantTo('see a DELETE without a relation answer the state instead of an error');
         $this->enableFriendship();
@@ -188,7 +188,7 @@ class FriendshipApiCest
         $I->seeResponseContainsJson(['state' => 'none']);
     }
 
-    public function testTheCallerHasNoFriendshipWithThemselves(ApiTester $I)
+    public function testTheCallerHasNoFriendshipWithThemselves(ApiTester $I): void
     {
         $I->wantTo('be refused on my own user');
         $this->enableFriendship();
@@ -198,7 +198,7 @@ class FriendshipApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testUnknownUser(ApiTester $I)
+    public function testUnknownUser(ApiTester $I): void
     {
         $I->wantTo('get nothing for a user that does not exist');
         $this->enableFriendship();
@@ -208,7 +208,7 @@ class FriendshipApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testTheEndpointDoesNotExistWhileFriendshipIsDisabled(ApiTester $I)
+    public function testTheEndpointDoesNotExistWhileFriendshipIsDisabled(ApiTester $I): void
     {
         $I->wantTo('get a 404 while the friendship system is switched off');
         $I->amLoggedInAs(self::USER1);
@@ -220,7 +220,7 @@ class FriendshipApiCest
         $I->seeResponseContainsJson(['status' => 404]);
     }
 
-    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I)
+    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I): void
     {
         $I->wantTo('be refused without a CSRF token');
         $this->enableFriendship();
@@ -231,7 +231,7 @@ class FriendshipApiCest
         Assert::assertSame(Friendship::STATE_NONE, $this->state(self::USER1, self::USER2));
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest');
         $this->enableFriendship();
@@ -243,7 +243,7 @@ class FriendshipApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testWrongVerbsDoNotReachTheController(ApiTester $I)
+    public function testWrongVerbsDoNotReachTheController(ApiTester $I): void
     {
         $I->wantTo('find no POST route on the friendship endpoint - it is set with PUT');
         $this->enableFriendship();
@@ -257,7 +257,7 @@ class FriendshipApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testTheStateNamesAreTheSerializerConstants(ApiTester $I)
+    public function testTheStateNamesAreTheSerializerConstants(ApiTester $I): void
     {
         $I->wantTo('pin the wire names of the states');
         Assert::assertSame('none', FriendshipSerializer::STATE_NONE);

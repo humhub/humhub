@@ -24,7 +24,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testMigratesGlobalAndUserSettings()
+    public function testMigratesGlobalAndUserSettings(): void
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         $user3 = User::findOne(['id' => 3])->contentcontainer_id;
@@ -85,7 +85,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
         $this->assertSame(0, (int)(new Query())->from('contentcontainer_setting')->where(['module_id' => 'notification'])->andWhere(['LIKE', 'name', 'notification.%', false])->count());
     }
 
-    public function testFillsInTheOldDefaults()
+    public function testFillsInTheOldDefaults(): void
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         $user3 = User::findOne(['id' => 3])->contentcontainer_id;
@@ -106,7 +106,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
         $this->assertEquals([], $this->userSettings($user3));
     }
 
-    public function testEverythingOffWithoutTheSpaceCreatedKey()
+    public function testEverythingOffWithoutTheSpaceCreatedKey(): void
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         // what the 1.19 forms stored for "everything off": every mapped category but
@@ -124,7 +124,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
         $this->assertSame('0', $this->userSettings($user2)['email.category.admin'] ?? null);
     }
 
-    public function testStoredSpaceCreatedKeyCounts()
+    public function testStoredSpaceCreatedKeyCounts(): void
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         $this->seedUser($user2, $this->allOffExceptSpaceCreated('email') + ['notification.space_created_email' => '1']);
@@ -146,7 +146,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
         return $settings;
     }
 
-    public function testKeepsANewKeyAlreadyStored()
+    public function testKeepsANewKeyAlreadyStored(): void
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         $this->seedUser($user2, [
@@ -163,7 +163,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
         ], $this->userSettings($user2));
     }
 
-    public function testNewFollowersFollowTheNewDefaultsUnlessStored()
+    public function testNewFollowersFollowTheNewDefaultsUnlessStored(): void
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         $user3 = User::findOne(['id' => 3])->contentcontainer_id;
@@ -180,7 +180,7 @@ class SettingsMigrationTest extends HumHubDbTestCase
         $this->assertEquals(['email.category.social' => '0'], $this->userSettings($user3), 'likes by e-mail were off by default');
     }
 
-    public function testMigratesModuleCategoriesUnderTheirOwnId()
+    public function testMigratesModuleCategoriesUnderTheirOwnId(): void
     {
         $user2 = User::findOne(['id' => 2])->contentcontainer_id;
         $user3 = User::findOne(['id' => 3])->contentcontainer_id;

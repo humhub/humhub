@@ -21,7 +21,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 class RichTextEmojiExtensionTest extends HumHubDbTestCase
 {
     #[DataProvider('legacyShortcodes')]
-    public function testConvertsLegacyShortcodes(string $text, string $expected)
+    public function testConvertsLegacyShortcodes(string $text, string $expected): void
     {
         $this->assertSame($expected, RichTextEmojiExtension::convertEmojiToUtf8($text));
     }
@@ -40,7 +40,7 @@ class RichTextEmojiExtensionTest extends HumHubDbTestCase
         ];
     }
 
-    public function testKeepsCode()
+    public function testKeepsCode(): void
     {
         $text = "`:smile:` and ``a :smile: ``\n\n```\n:smile:\n```\n\n~~~\n;smile;\n~~~\n\n:smile:";
 
@@ -50,19 +50,19 @@ class RichTextEmojiExtensionTest extends HumHubDbTestCase
         );
     }
 
-    public function testKeepsUnclosedCodeBlock()
+    public function testKeepsUnclosedCodeBlock(): void
     {
         $this->assertSame("😄\n```\n:smile:", RichTextEmojiExtension::convertEmojiToUtf8(":smile:\n```\n:smile:"));
     }
 
-    public function testOutput()
+    public function testOutput(): void
     {
         $this->assertStringContainsString('Hi 😄', RichText::output('Hi :smile:'));
         $this->assertSame('Hi 😄', RichText::outputMarkdown('Hi :smile:'));
         $this->assertSame('Hi 😄', RichText::convert('Hi :smile:', RichText::FORMAT_PLAINTEXT));
     }
 
-    public function testEditorStartsWithUnicode()
+    public function testEditorStartsWithUnicode(): void
     {
         $this->assertStringContainsString('Hi 😄', ProsemirrorRichTextEditor::widget([
             'name' => 'message',
@@ -70,7 +70,7 @@ class RichTextEmojiExtensionTest extends HumHubDbTestCase
         ]));
     }
 
-    public function testSaveWritesUnicode()
+    public function testSaveWritesUnicode(): void
     {
         $post = Post::findOne(['id' => 1]);
         $post->updateAttributes(['message' => 'Hi :smile: `:smile:`']);

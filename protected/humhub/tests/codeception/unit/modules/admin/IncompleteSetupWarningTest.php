@@ -36,7 +36,7 @@ class IncompleteSetupWarningTest extends Unit
         );
     }
 
-    public function testAProperlyServedDocumentRootIsNoProblem()
+    public function testAProperlyServedDocumentRootIsNoProblem(): void
     {
         $documentRoot = new DocumentRootService('/var/www/humhub');
 
@@ -46,7 +46,7 @@ class IncompleteSetupWarningTest extends Unit
         ));
     }
 
-    public function testAServedInstallationRootIsReported()
+    public function testAServedInstallationRootIsReported(): void
     {
         $documentRoot = new DocumentRootService('/var/www/humhub');
 
@@ -64,7 +64,7 @@ class IncompleteSetupWarningTest extends Unit
      * dashboard gets the one that names the actual cause - two bullets asking for the same move
      * would only be noise.
      */
-    public function testTheDeprecatedEntryScriptIsReportedOnItsOwn()
+    public function testTheDeprecatedEntryScriptIsReportedOnItsOwn(): void
     {
         $documentRoot = new DocumentRootService('/var/www/humhub', legacyEntryScriptPath: '/var/www/humhub');
 
@@ -81,7 +81,7 @@ class IncompleteSetupWarningTest extends Unit
      * An installation that cannot reach itself is a verification gap, not something to put a red
      * panel on the dashboard for. Prerequisites reports it.
      */
-    public function testAnUnverifiableDocumentRootIsNoProblem()
+    public function testAnUnverifiableDocumentRootIsNoProblem(): void
     {
         $documentRoot = new DocumentRootService('/var/www/humhub');
         $probe = new DocumentRootProbeService(

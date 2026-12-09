@@ -19,7 +19,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class PostHiddenFilesTest extends HumHubDbTestCase
 {
-    public function testEditDeletesHiddenFileRemovedFromMessage()
+    public function testEditDeletesHiddenFileRemovedFromMessage(): void
     {
         $this->becomeUser('User2');
 
@@ -32,7 +32,7 @@ class PostHiddenFilesTest extends HumHubDbTestCase
         $this->assertNull(File::findOne(['guid' => $file->guid]));
     }
 
-    public function testEditKeepsHiddenFileStillInMessage()
+    public function testEditKeepsHiddenFileStillInMessage(): void
     {
         $this->becomeUser('User2');
 
@@ -45,7 +45,7 @@ class PostHiddenFilesTest extends HumHubDbTestCase
         $this->assertTrue($this->isAttached(Post::findOne(['id' => $post->id]), $file));
     }
 
-    public function testEditDoesNotAttachHiddenFileMissingInMessage()
+    public function testEditDoesNotAttachHiddenFileMissingInMessage(): void
     {
         $this->becomeUser('User2');
 

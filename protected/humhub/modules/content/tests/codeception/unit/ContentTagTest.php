@@ -20,7 +20,7 @@ class ContentTagTest extends HumHubDbTestCase
 {
     public $space;
 
-    public function testCreation()
+    public function testCreation(): void
     {
         // Test Tag validation/constructor
         $this->assertTrue($this->createTestTag('testTag1'));
@@ -50,7 +50,7 @@ class ContentTagTest extends HumHubDbTestCase
         $this->assertFalse($tag->save());
     }
 
-    public function testFindByContainer()
+    public function testFindByContainer(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestTag('testTag1'));
@@ -85,7 +85,7 @@ class ContentTagTest extends HumHubDbTestCase
 
     }
 
-    public function testTagDeletion()
+    public function testTagDeletion(): void
     {
         $content = Content::findOne(1);
         $tag2 = new TestTagSameModule($content->getContainer(), 'test2');
@@ -99,7 +99,7 @@ class ContentTagTest extends HumHubDbTestCase
 
     }
 
-    public function testTagDeletionByModule()
+    public function testTagDeletionByModule(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestTag('testTag1'));
@@ -113,7 +113,7 @@ class ContentTagTest extends HumHubDbTestCase
         $this->assertEquals(0, TestTag::find()->count());
     }
 
-    public function testTagDeletionByModule2()
+    public function testTagDeletionByModule2(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestTag('testTag1'));
@@ -127,7 +127,7 @@ class ContentTagTest extends HumHubDbTestCase
         $this->assertEquals(2, TestTag::find()->count());
     }
 
-    public function testTagDeletionByModuleAndContainer()
+    public function testTagDeletionByModuleAndContainer(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestTag('testTag1'));
@@ -141,7 +141,7 @@ class ContentTagTest extends HumHubDbTestCase
         $this->assertEquals(2, TestTag::find()->count());
     }
 
-    public function testDeleteAll()
+    public function testDeleteAll(): void
     {
         $space2 = Space::findOne(2);
         $this->assertTrue($this->createTestTag('testTag1'));
@@ -163,7 +163,7 @@ class ContentTagTest extends HumHubDbTestCase
         $this->assertCount(0, TestTagSameModule::findAll(null));
     }
 
-    public function testContentDeletion()
+    public function testContentDeletion(): void
     {
         $content = Content::findOne(1);
         $tag2 = new TestTagSameModule($content->getContainer(), 'test2');
@@ -180,7 +180,7 @@ class ContentTagTest extends HumHubDbTestCase
 
     }
 
-    public function testTagContentRelation()
+    public function testTagContentRelation(): void
     {
         $this->space = Space::findOne(['id' => 3]);
         $tag = new TestTag($this->space, 'test');

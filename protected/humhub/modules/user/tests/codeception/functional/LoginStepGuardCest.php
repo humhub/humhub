@@ -21,7 +21,7 @@ use user\FunctionalTester;
  */
 class LoginStepGuardCest
 {
-    public function testPasswordStepRedirectsToStep1WithoutSession(FunctionalTester $I)
+    public function testPasswordStepRedirectsToStep1WithoutSession(FunctionalTester $I): void
     {
         $I->wantTo('ensure /user/auth/password bounces to Step 1 without a Step-1 session');
 
@@ -34,7 +34,7 @@ class LoginStepGuardCest
         $I->dontSeeElement('input[name="Login[password]"]');
     }
 
-    public function testPasswordStepShowsUsername(FunctionalTester $I)
+    public function testPasswordStepShowsUsername(FunctionalTester $I): void
     {
         $I->wantTo('ensure Step 2 shows the Step-1 username as a read-only field for password managers');
 

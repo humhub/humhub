@@ -17,7 +17,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class TopicSidebarTest extends HumHubDbTestCase
 {
-    public function testHiddenContentCountsButArchivedContentNot()
+    public function testHiddenContentCountsButArchivedContentNot(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);

@@ -36,7 +36,7 @@ class DataTableTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testDefinitionsHaveColumnsActionsAndFilters()
+    public function testDefinitionsHaveColumnsActionsAndFilters(): void
     {
         $this->becomeUser('Admin');
 
@@ -53,14 +53,14 @@ class DataTableTest extends HumHubDbTestCase
         $this->assertSame(['q', 'status', 'group', 'source'], array_column($definitions['filters'], 'key'));
     }
 
-    public function testTheSourceColumnIsForAdministratorsOnly()
+    public function testTheSourceColumnIsForAdministratorsOnly(): void
     {
         $this->becomeUser('User1');
 
         $this->assertNull((new UserTable())->getColumn('source'));
     }
 
-    public function testARowHasItsCellsAndTheActionsItOffers()
+    public function testARowHasItsCellsAndTheActionsItOffers(): void
     {
         $this->becomeUser('Admin');
 
@@ -75,7 +75,7 @@ class DataTableTest extends HumHubDbTestCase
         $this->assertSame(\yii\helpers\Url::to(['/admin/api/user/disable', 'id' => 3]), $row['actions'][1]['url']);
     }
 
-    public function testAModuleAddsAColumnAndAnActionAndRemovesOne()
+    public function testAModuleAddsAColumnAndAnActionAndRemovesOne(): void
     {
         $this->becomeUser('Admin');
         Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event): void {
@@ -98,7 +98,7 @@ class DataTableTest extends HumHubDbTestCase
         $this->assertNotContains('reset-twofa', array_column($table->row(User::findOne(1))['actions'], 'id'));
     }
 
-    public function testANonAdministratorIsOfferedNothingOnASystemAdministrator()
+    public function testANonAdministratorIsOfferedNothingOnASystemAdministrator(): void
     {
         $this->becomeUser('User1');
 

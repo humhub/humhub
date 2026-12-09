@@ -18,7 +18,7 @@ use Yii;
 
 class FollowTest extends HumHubDbTestCase
 {
-    public function testFollowUser()
+    public function testFollowUser(): void
     {
         $this->becomeUser('User1');
 
@@ -44,7 +44,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertEquals([NotificationBlock::button('View online', $notification->getEntryUrl())], $notification->getBlocks(new NotificationContext(MailTarget::ID)));
     }
 
-    public function testFollowOfASpaceCreatesNoNotification()
+    public function testFollowOfASpaceCreatesNoNotification(): void
     {
         $this->becomeUser('User1');
 
@@ -54,7 +54,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->where(['class' => FollowedNotification::class])->count());
     }
 
-    public function testFollowsGroup()
+    public function testFollowsGroup(): void
     {
         $admin = User::findOne(['id' => 1]);
 
@@ -74,7 +74,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertStringEndsWith('are now following you.', $web);
     }
 
-    public function testAGroupOfOneFollowerUsesTheSingularSentence()
+    public function testAGroupOfOneFollowerUsesTheSingularSentence(): void
     {
         // A group that names one person only arises when the other grouped followers are not
         // visible to the recipient; simulated here by two rows of the same originator
@@ -92,7 +92,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertSame('<strong>' . User::findOne(['id' => 2])->displayName . '</strong> is now following you.', $notification->asWeb());
     }
 
-    public function testUnfollowDeletesTheNotification()
+    public function testUnfollowDeletesTheNotification(): void
     {
         $admin = User::findOne(['id' => 1]);
 
@@ -105,7 +105,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->where(['class' => FollowedNotification::class, 'user_id' => 1])->count());
     }
 
-    public function testUnfollowUserRemovesActivity()
+    public function testUnfollowUserRemovesActivity(): void
     {
         $this->becomeUser('User1');
 
@@ -132,7 +132,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertNull(Activity::findOne(['activity.id' => $activity->id]));
     }
 
-    public function testFollowSubclassWithCustomObjectModel()
+    public function testFollowSubclassWithCustomObjectModel(): void
     {
         $this->becomeUser('User1');
 

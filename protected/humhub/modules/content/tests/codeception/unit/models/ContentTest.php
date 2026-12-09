@@ -18,7 +18,7 @@ use Yii;
 
 class ContentTest extends ContentModelTest
 {
-    public function testContentDefaults()
+    public function testContentDefaults(): void
     {
         $this->assertNotEmpty($this->testContent->id);
         $this->assertNotEmpty($this->testContent->guid);
@@ -36,7 +36,7 @@ class ContentTest extends ContentModelTest
         $this->assertEquals($this->testContent->contentcontainer_id, $this->space->contentcontainer_id);
     }
 
-    public function testInvalidPolymorphicRelation1()
+    public function testInvalidPolymorphicRelation1(): void
     {
         $testContent = new TestContent($this->space, Content::VISIBILITY_PUBLIC, [
             'message' => 'Test',
@@ -52,7 +52,7 @@ class ContentTest extends ContentModelTest
         }
     }
 
-    public function testInvalidPolymorphicRelation2()
+    public function testInvalidPolymorphicRelation2(): void
     {
         $testContent = new TestContent($this->space, Content::VISIBILITY_PUBLIC, [
             'message' => 'Test',
@@ -68,7 +68,7 @@ class ContentTest extends ContentModelTest
         }
     }
 
-    public function testContentRelation()
+    public function testContentRelation(): void
     {
         $loadedContent = Content::Get(TestContent::class, $this->testModel->id);
         $this->assertInstanceOf(Content::class, $loadedContent->content);
@@ -78,20 +78,20 @@ class ContentTest extends ContentModelTest
         $this->assertEquals($loadedContent->content->contentContainer->id, $this->space->contentcontainer_id);
     }
 
-    public function testContentGet()
+    public function testContentGet(): void
     {
         $loadedContent = Content::Get(TestContent::class, $this->testModel->id);
         $this->assertEquals($loadedContent->id, $this->testModel->id);
         $this->assertEquals($loadedContent->content->id, $this->testModel->content->id);
     }
 
-    public function testContentGetNotFound()
+    public function testContentGetNotFound(): void
     {
         $loadedContent = Content::Get(TestContent::class, 300);
         $this->assertNull($loadedContent);
     }
 
-    public function testContentGetInvalidClass()
+    public function testContentGetInvalidClass(): void
     {
         $loadedContent = Content::Get('SomeNonExistingClass', 300);
         $this->assertNull($loadedContent);

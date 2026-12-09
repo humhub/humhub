@@ -18,7 +18,7 @@ use Yii;
 
 class InviteTest extends HumHubDbTestCase
 {
-    public function testInviteAccept()
+    public function testInviteAccept(): void
     {
         $this->becomeUser('Admin');
 
@@ -65,7 +65,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertHasNotification(SpaceInviteAcceptedNotification::class, $space, 2, 1, 'Accepted Invite Notification');
     }
 
-    public function testInviteToAPrivateSpaceNotifiesTheInvitee()
+    public function testInviteToAPrivateSpaceNotifiesTheInvitee(): void
     {
         $this->becomeUser('Admin');
 
@@ -77,7 +77,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertHasNotification(SpaceInviteNotification::class, $space, Yii::$app->user->id, 3);
     }
 
-    public function testRevokingAnInviteNotifiesTheInvitee()
+    public function testRevokingAnInviteNotifiesTheInvitee(): void
     {
         $this->becomeUser('Admin');
 
@@ -93,7 +93,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertHasNoNotification(SpaceInviteDeclinedNotification::class, $space);
     }
 
-    public function testReInviteReplacesTheInviteNotification()
+    public function testReInviteReplacesTheInviteNotification(): void
     {
         $this->becomeUser('Admin');
 
@@ -104,7 +104,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertEqualsNotificationCount(1, SpaceInviteNotification::class, $space, null, 2);
     }
 
-    public function testInviteDecline()
+    public function testInviteDecline(): void
     {
         $this->becomeUser('Admin');
 

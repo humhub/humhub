@@ -38,7 +38,7 @@ class FileQuotaTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testTheHighestQuotaOfTheGroupsApplies()
+    public function testTheHighestQuotaOfTheGroupsApplies(): void
     {
         $this->setQuotas([2 => 100, 3 => 200]);
         $this->addToGroup(3, 2);
@@ -46,7 +46,7 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertSame(200 * self::MB, (new FileQuota(User::findOne(3)))->getLimit());
     }
 
-    public function testAGroupWithoutQuotaMakesTheUserUnlimited()
+    public function testAGroupWithoutQuotaMakesTheUserUnlimited(): void
     {
         $this->setQuotas([2 => 100, 3 => 0]);
         $this->addToGroup(3, 2);
@@ -54,7 +54,7 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertSame(0, (new FileQuota(User::findOne(3)))->getLimit());
     }
 
-    public function testTheParentGroupOfASubgroupCounts()
+    public function testTheParentGroupOfASubgroupCounts(): void
     {
         $this->setQuotas([3 => 50, 4 => 10]);
         $this->addToGroup(4, 4);
@@ -62,7 +62,7 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertSame(50 * self::MB, (new FileQuota(User::findOne(4)))->getLimit());
     }
 
-    public function testAUserWithoutGroupGetsTheQuotaOfTheDefaultGroup()
+    public function testAUserWithoutGroupGetsTheQuotaOfTheDefaultGroup(): void
     {
         $this->setQuotas([2 => 30]);
 
@@ -70,7 +70,7 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertSame(30 * self::MB, (new FileQuota(User::findOne(4)))->getLimit());
     }
 
-    public function testTheUsageSumsTheFilesOfTheUser()
+    public function testTheUsageSumsTheFilesOfTheUser(): void
     {
         $this->becomeUser('User1');
         $this->createStoredFile('12345');
@@ -83,7 +83,7 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertSame(7, (new FileQuota(User::findOne(3)))->getUsage());
     }
 
-    public function testTheTotalSizeFollowsTheContentAndTheVariants()
+    public function testTheTotalSizeFollowsTheContentAndTheVariants(): void
     {
         $this->becomeUser('Admin');
         $file = $this->createStoredFile('abc');
@@ -106,7 +106,7 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertSame(1, $file->delete());
     }
 
-    public function testTheValidatorRefusesAFileAboveTheQuota()
+    public function testTheValidatorRefusesAFileAboveTheQuota(): void
     {
         $this->setQuotas([2 => 1]);
         $this->becomeUser('User1');
@@ -120,7 +120,7 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertTrue((new FileValidator(['checkQuota' => false]))->validate($this->upload(self::MB / 2 + 1)));
     }
 
-    public function testTheValidatorDoesNotCheckGuestsAndUnlimitedUsers()
+    public function testTheValidatorDoesNotCheckGuestsAndUnlimitedUsers(): void
     {
         $this->setQuotas([2 => 1]);
         $this->becomeUser('User1');

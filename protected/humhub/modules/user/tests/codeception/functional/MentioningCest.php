@@ -20,7 +20,7 @@ use Yii;
  */
 class MentioningCest
 {
-    public function testUserCarriesTheLineUnderTheName(FunctionalTester $I)
+    public function testUserCarriesTheLineUnderTheName(FunctionalTester $I): void
     {
         $I->wantTo('see the line under a user\'s name as the description of the mention suggestion');
 
@@ -48,7 +48,7 @@ class MentioningCest
         Assert::assertNull($items[User::findOne(['id' => 2])->guid]['description']);
     }
 
-    public function testSpaceSaysItIsOnlyLinked(FunctionalTester $I)
+    public function testSpaceSaysItIsOnlyLinked(FunctionalTester $I): void
     {
         $I->wantTo('see that a Space mention notifies nobody, as the description of its suggestion');
 

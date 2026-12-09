@@ -24,7 +24,7 @@ class SpacesHeaderActionsTest extends HumHubDbTestCase
      */
     protected $fixtureConfig = ['default'];
 
-    public function testCreateSpaceIsAModalAction()
+    public function testCreateSpaceIsAModalAction(): void
     {
         $this->becomeUser('Admin');
 
@@ -40,7 +40,7 @@ class SpacesHeaderActionsTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('htmlOptions', $actions[0], 'the modal attributes are the `modal` flag, nothing else is left');
     }
 
-    public function testNoCreateSpaceWithoutThePermission()
+    public function testNoCreateSpaceWithoutThePermission(): void
     {
         $this->becomeUser('User3');
         $this->assertSame([], array_values(array_filter(

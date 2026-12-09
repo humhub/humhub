@@ -12,7 +12,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class UserModuleTest extends HumHubDbTestCase
 {
-    public function testModuleMethods()
+    public function testModuleMethods(): void
     {
         $module = new Module('user');
 

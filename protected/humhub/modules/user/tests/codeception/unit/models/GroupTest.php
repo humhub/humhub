@@ -19,24 +19,24 @@ use yii\helpers\Url;
 
 class GroupTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         static::assertEquals('group', Group::tableName());
     }
 
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new Group();
         static::assertIsArray($model->rules());
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new Group();
         static::assertIsArray($model->attributeLabels());
     }
 
-    public function testSaveGroup()
+    public function testSaveGroup(): void
     {
         $model = new Group();
         $model->load([
@@ -49,13 +49,13 @@ class GroupTest extends HumHubDbTestCase
         static::assertTrue($model->save());
     }
 
-    public function testNonDefaultGroup()
+    public function testNonDefaultGroup(): void
     {
         $group = Group::findOne(['id' => 1]);
         static::assertEmpty($group->getDefaultSpaces());
     }
 
-    public function testMultipleDefaultGroups()
+    public function testMultipleDefaultGroups(): void
     {
         $group = Group::findOne(['id' => 3]);
         $defaultSpaces = $group->getDefaultSpaces();
@@ -64,7 +64,7 @@ class GroupTest extends HumHubDbTestCase
         static::assertEquals(2, $defaultSpaces[1]->id);
     }
 
-    public function testSingleDefaultSpaces()
+    public function testSingleDefaultSpaces(): void
     {
         $group = Group::findOne(['id' => 2]);
         $defaultSpaces = $group->getDefaultSpaces();
@@ -72,13 +72,13 @@ class GroupTest extends HumHubDbTestCase
         static::assertEquals(1, $defaultSpaces[0]->id);
     }
 
-    public function testReturnAdminGroup()
+    public function testReturnAdminGroup(): void
     {
         $group = Group::findOne(['name' => 'Administrator']);
         static::assertEquals($group, Group::getAdminGroup());
     }
 
-    public function testReturnAdminGroupId()
+    public function testReturnAdminGroupId(): void
     {
         $group = Group::findOne(['name' => 'Administrator']);
         // check for the uncached value
@@ -87,7 +87,7 @@ class GroupTest extends HumHubDbTestCase
         static::assertSame($group->id, Group::getAdminGroupId());
     }
 
-    public function testCheckIfGroupHasManager()
+    public function testCheckIfGroupHasManager(): void
     {
         $group = Group::findOne(['name' => 'Administrator']);
         static::assertFalse($group->hasManager());
@@ -96,7 +96,7 @@ class GroupTest extends HumHubDbTestCase
         static::assertTrue($group->hasManager());
     }
 
-    public function testCheckIfUserIsGroupManager()
+    public function testCheckIfUserIsGroupManager(): void
     {
         $group = Group::findOne(['name' => 'Moderators']);
         $user = User::findOne(['username' => 'User1']);
@@ -105,13 +105,13 @@ class GroupTest extends HumHubDbTestCase
         static::assertTrue($group->isManager($user2));
     }
 
-    public function testCheckIfGroupHasUsers()
+    public function testCheckIfGroupHasUsers(): void
     {
         $group = Group::findOne(['name' => 'Moderators']);
         static::assertTrue($group->hasUsers());
     }
 
-    public function testCheckIfUserIsGroupMember()
+    public function testCheckIfUserIsGroupMember(): void
     {
         $group = Group::findOne(['name' => 'Moderators']);
         $user = User::findOne(['username' => 'Admin']);
@@ -120,7 +120,7 @@ class GroupTest extends HumHubDbTestCase
         static::assertTrue($group->isMember($user2));
     }
 
-    public function testReturnRegistrationGroups()
+    public function testReturnRegistrationGroups(): void
     {
         $groups = Group::getRegistrationGroups();
         static::assertIsArray($groups);
@@ -133,7 +133,7 @@ class GroupTest extends HumHubDbTestCase
         static::assertEquals($groups, [$groupUsers]);
     }
 
-    public function testExcludeAdminGroupFromRegistration()
+    public function testExcludeAdminGroupFromRegistration(): void
     {
         $adminGroup = Group::findOne(['is_admin_group' => 1]);
         $adminGroup->show_at_registration = 1;
@@ -150,14 +150,14 @@ class GroupTest extends HumHubDbTestCase
         static::assertEquals($groups, Group::find()->where(['is_admin_group' => 0, 'show_at_registration' => 1])->orderBy('name ASC')->all());
     }
 
-    public function testReturnDirectoryGroups()
+    public function testReturnDirectoryGroups(): void
     {
         $groups = Group::getDirectoryGroups();
         static::assertIsArray($groups);
         static::assertEquals($groups, Group::find()->orderBy(['sort_order' => SORT_ASC, 'name' => SORT_ASC])->all());
     }
 
-    public function testAddUserToGroup()
+    public function testAddUserToGroup(): void
     {
         Yii::$app->user->setIdentity(User::findOne(['username' => 'Admin']));
         $group = Group::findOne(['name' => 'Moderators']);
@@ -171,7 +171,7 @@ class GroupTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject(User::findOne(['username' => 'Admin'])->displayName . ' added you to group “Moderators”');
     }
 
-    public function testRemoveUserFromGroup()
+    public function testRemoveUserFromGroup(): void
     {
         $group = Group::findOne(['name' => 'Moderators']);
         $user = User::findOne(['username' => 'User1']);
@@ -180,7 +180,7 @@ class GroupTest extends HumHubDbTestCase
         static::assertTrue((bool)$group->removeUser($user2));
     }
 
-    public function testAddingAUserToAGroupNotifiesThem()
+    public function testAddingAUserToAGroupNotifiesThem(): void
     {
         $this->becomeUser('Admin');
         $group = $this->createNotifyingGroup('Group <b>One</b>');
@@ -205,7 +205,7 @@ class GroupTest extends HumHubDbTestCase
         $this->assertSame(Url::to(['/user/people']), $notification->getUrl());
     }
 
-    public function testRemovingAUserFromAGroupNotifiesThem()
+    public function testRemovingAUserFromAGroupNotifiesThem(): void
     {
         $this->becomeUser('Admin');
         $group = $this->createNotifyingGroup('Group One');
@@ -226,7 +226,7 @@ class GroupTest extends HumHubDbTestCase
         );
     }
 
-    public function testRemovingAUserWithoutACurrentUserSendsNothing()
+    public function testRemovingAUserWithoutACurrentUserSendsNothing(): void
     {
         $this->becomeUser('Admin');
         $group = $this->createNotifyingGroup('Group One');
@@ -239,7 +239,7 @@ class GroupTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->where(['class' => ExcludeGroupNotification::class])->count());
     }
 
-    public function testAddingAUserAgainNotifiesThemAgain()
+    public function testAddingAUserAgainNotifiesThemAgain(): void
     {
         $this->becomeUser('Admin');
         $group = $this->createNotifyingGroup('Group One');
@@ -252,7 +252,7 @@ class GroupTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Notification::find()->where(['class' => IncludeGroupNotification::class, 'user_id' => $user->id])->count());
     }
 
-    public function testDeletingTheGroupDeletesItsNotifications()
+    public function testDeletingTheGroupDeletesItsNotifications(): void
     {
         $this->becomeUser('Admin');
         $group = $this->createNotifyingGroup('Group One');
@@ -273,13 +273,13 @@ class GroupTest extends HumHubDbTestCase
         return $group;
     }
 
-    public function testReturnSpaceRelationship()
+    public function testReturnSpaceRelationship(): void
     {
         $model = new Group();
         static::assertInstanceOf(ActiveQuery::class, $model->getGroupSpaces());
     }
 
-    public function testNotifyAdminsForUserApproval()
+    public function testNotifyAdminsForUserApproval(): void
     {
         $user = User::findOne(['username' => 'UnapprovedUser']);
         $user2 = User::findOne(['username' => 'UnapprovedNoGroup']);

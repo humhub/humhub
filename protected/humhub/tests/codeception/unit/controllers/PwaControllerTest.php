@@ -29,7 +29,7 @@ class PwaControllerTest extends Unit
         parent::tearDown();
     }
 
-    public function testServiceWorkerIsServedAsRawJavaScript()
+    public function testServiceWorkerIsServedAsRawJavaScript(): void
     {
         $controller = new PwaController('pwa', Yii::$app);
 

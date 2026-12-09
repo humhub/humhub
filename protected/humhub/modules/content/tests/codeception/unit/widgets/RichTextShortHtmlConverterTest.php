@@ -20,7 +20,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class RichTextShortHtmlConverterTest extends HumHubDbTestCase
 {
-    public function testEncodesSpecialChars()
+    public function testEncodesSpecialChars(): void
     {
         $this->assertEquals(
             'test &amp; test',
@@ -28,7 +28,7 @@ class RichTextShortHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testEncodesAngleBrackets()
+    public function testEncodesAngleBrackets(): void
     {
         $this->assertEquals(
             'This is &lt;em&gt;bold text&lt;/em&gt;',
@@ -36,7 +36,7 @@ class RichTextShortHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testNl2BrOption()
+    public function testNl2BrOption(): void
     {
         $this->assertEquals(
             "Test<br>\nBreak",
@@ -47,7 +47,7 @@ class RichTextShortHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testDeprecatedFormatStillEncodes()
+    public function testDeprecatedFormatStillEncodes(): void
     {
         // FORMAT_SHORTTEXT is deprecated but must still produce encoded HTML for BC.
         $this->assertEquals(

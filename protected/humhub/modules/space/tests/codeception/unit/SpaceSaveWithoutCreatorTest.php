@@ -7,7 +7,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class SpaceSaveWithoutCreatorTest extends HumHubDbTestCase
 {
-    public function testSpaceOfADeletedCreatorCanBeSaved()
+    public function testSpaceOfADeletedCreatorCanBeSaved(): void
     {
         $space = Space::findOne(['id' => 1]);
         $space->updateAttributes(['created_by' => 999999]);
@@ -18,7 +18,7 @@ class SpaceSaveWithoutCreatorTest extends HumHubDbTestCase
         $this->assertSame('Saved after its creator was deleted', Space::findOne(['id' => 1])->description);
     }
 
-    public function testSpaceWithoutCreatorCanBeCreated()
+    public function testSpaceWithoutCreatorCanBeCreated(): void
     {
         $space = new Space([
             'name' => 'Space without creator',

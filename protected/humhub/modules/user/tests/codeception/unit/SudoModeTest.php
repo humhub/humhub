@@ -28,7 +28,7 @@ class SudoModeTest extends HumHubDbTestCase
         Yii::$app->getModule('user')->settings->delete('auth.sudoIdleMinutes');
     }
 
-    public function testStartsInactiveAndStaysActiveForTheIdleWindow()
+    public function testStartsInactiveAndStaysActiveForTheIdleWindow(): void
     {
         $sudo = new SudoMode(User::findOne(['id' => 2]));
         Yii::$app->session->open();
@@ -55,7 +55,7 @@ class SudoModeTest extends HumHubDbTestCase
         }
     }
 
-    public function testOnlyTheStateOfTheSameUserCounts()
+    public function testOnlyTheStateOfTheSameUserCounts(): void
     {
         $sudo = new SudoMode(User::findOne(['id' => 2]));
         Yii::$app->session->open();
@@ -74,12 +74,12 @@ class SudoModeTest extends HumHubDbTestCase
         }
     }
 
-    public function testIsInactiveWithoutASession()
+    public function testIsInactiveWithoutASession(): void
     {
         $this->assertFalse((new SudoMode(User::findOne(['id' => 2])))->isActive());
     }
 
-    public function testConfirmsWithTheLocalPassword()
+    public function testConfirmsWithTheLocalPassword(): void
     {
         $sudo = new SudoMode(User::findOne(['id' => 2]));
         Yii::$app->session->open();
@@ -98,7 +98,7 @@ class SudoModeTest extends HumHubDbTestCase
         }
     }
 
-    public function testTheTimeOfTheConfirmationStaysWhileTheWindowSlides()
+    public function testTheTimeOfTheConfirmationStaysWhileTheWindowSlides(): void
     {
         $sudo = new SudoMode(User::findOne(['id' => 2]));
         Yii::$app->session->open();
@@ -126,7 +126,7 @@ class SudoModeTest extends HumHubDbTestCase
         }
     }
 
-    public function testAnInteractiveLoginIsAConfirmation()
+    public function testAnInteractiveLoginIsAConfirmation(): void
     {
         $this->becomeUser('User1');
         Yii::$app->session->open();
@@ -142,7 +142,7 @@ class SudoModeTest extends HumHubDbTestCase
         }
     }
 
-    public function testRepeatedWrongPasswordsAreThrottled()
+    public function testRepeatedWrongPasswordsAreThrottled(): void
     {
         $sudo = new SudoMode(User::findOne(['id' => 2]));
 
@@ -158,7 +158,7 @@ class SudoModeTest extends HumHubDbTestCase
         $this->assertTrue($sudo->confirm(self::PASSWORD));
     }
 
-    public function testSuccessResetsTheFailureCount()
+    public function testSuccessResetsTheFailureCount(): void
     {
         $sudo = new SudoMode(User::findOne(['id' => 2]));
 
@@ -170,7 +170,7 @@ class SudoModeTest extends HumHubDbTestCase
         $this->assertFalse($sudo->isThrottled());
     }
 
-    public function testUsersWithoutAPasswordHaveNoPasswordFactor()
+    public function testUsersWithoutAPasswordHaveNoPasswordFactor(): void
     {
         $user = User::findOne(['id' => 2]);
         $user->currentPassword?->delete();
@@ -182,7 +182,7 @@ class SudoModeTest extends HumHubDbTestCase
         $this->assertSame(['/user/auth/login'], $sudo->getReloginRoute());
     }
 
-    public function testTheSettingsDriveWindowAndAdminRequirement()
+    public function testTheSettingsDriveWindowAndAdminRequirement(): void
     {
         $settings = Yii::$app->getModule('user')->settings;
         $this->assertSame(15 * 60, SudoMode::getIdleSeconds());

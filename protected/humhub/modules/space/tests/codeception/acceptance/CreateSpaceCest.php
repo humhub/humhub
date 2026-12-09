@@ -12,7 +12,7 @@ class CreateSpaceCest
      *
      * @throws Exception
      */
-    public function testCreateSpace(AcceptanceTester $I)
+    public function testCreateSpace(AcceptanceTester $I): void
     {
         $I->amAdmin();
         $I->wantToTest('the creation of a space');

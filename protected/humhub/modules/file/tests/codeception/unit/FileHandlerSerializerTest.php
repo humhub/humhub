@@ -16,7 +16,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class FileHandlerSerializerTest extends HumHubDbTestCase
 {
-    public function testAddHandlersAreTheUsersImportAndCreateHandlers()
+    public function testAddHandlersAreTheUsersImportAndCreateHandlers(): void
     {
         $this->becomeUser('User2');
 
@@ -26,7 +26,7 @@ class FileHandlerSerializerTest extends HumHubDbTestCase
         $this->assertContains('file.uploadByType', $actions);
     }
 
-    public function testUploadHandlerAsData()
+    public function testUploadHandlerAsData(): void
     {
         $data = FileHandlerSerializer::handler(new UploadImageFileHandler());
 
@@ -37,7 +37,7 @@ class FileHandlerSerializerTest extends HumHubDbTestCase
         $this->assertSame('{"type":"image/*"}', $data['attributes']['data-action-params']);
     }
 
-    public function testModuleHandlerLabelReducedToTextAndLegacyIconResolved()
+    public function testModuleHandlerLabelReducedToTextAndLegacyIconResolved(): void
     {
         $handler = new class extends BaseFileHandler {
             public string $icon = 'plus-square';
@@ -65,7 +65,7 @@ class FileHandlerSerializerTest extends HumHubDbTestCase
         ], $data['attributes']);
     }
 
-    public function testHandlerWithoutIcon()
+    public function testHandlerWithoutIcon(): void
     {
         $handler = new class extends BaseFileHandler {
             public function getLinkAttributes()

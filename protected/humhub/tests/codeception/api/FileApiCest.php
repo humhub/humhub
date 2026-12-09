@@ -88,7 +88,7 @@ class FileApiCest
         return $file->id;
     }
 
-    public function testUploadSingleFile(ApiTester $I)
+    public function testUploadSingleFile(ApiTester $I): void
     {
         $I->wantTo('upload one file and get its serialized shape back');
         $I->amLoggedInAs(1);
@@ -124,7 +124,7 @@ class FileApiCest
         Assert::assertEmpty($file->object_model);
     }
 
-    public function testUploadMultipleFiles(ApiTester $I)
+    public function testUploadMultipleFiles(ApiTester $I): void
     {
         $I->wantTo('upload several files in one request');
         $I->amLoggedInAs(1);
@@ -141,7 +141,7 @@ class FileApiCest
         Assert::assertSame([], $I->grabDataFromResponseByJsonPath('$.errors')[0]);
     }
 
-    public function testUploadReportsPerFileErrorsAndKeepsTheValidOnes(ApiTester $I)
+    public function testUploadReportsPerFileErrorsAndKeepsTheValidOnes(ApiTester $I): void
     {
         $I->wantTo('see a rejected file reported per file while the valid one is stored');
         $I->amLoggedInAs(1);
@@ -166,7 +166,7 @@ class FileApiCest
         }
     }
 
-    public function testUploadRefusesAFileAboveTheQuota(ApiTester $I)
+    public function testUploadRefusesAFileAboveTheQuota(ApiTester $I): void
     {
         $I->wantTo('see a file refused that does not fit into the file quota of my group');
         // User1, in the default group "Users"
@@ -194,7 +194,7 @@ class FileApiCest
         }
     }
 
-    public function testUploadWithoutAnyFileIsARequestError(ApiTester $I)
+    public function testUploadWithoutAnyFileIsARequestError(ApiTester $I): void
     {
         $I->wantTo('get a validation error when the request carries no file at all');
         $I->amLoggedInAs(1);
@@ -206,7 +206,7 @@ class FileApiCest
         $I->seeResponseJsonMatchesJsonPath('$.errors.files');
     }
 
-    public function testDeleteOwnFile(ApiTester $I)
+    public function testDeleteOwnFile(ApiTester $I): void
     {
         $I->wantTo('delete a file I uploaded myself');
         $I->amLoggedInAs(1);
@@ -224,7 +224,7 @@ class FileApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testCannotDeleteSomebodyElsesFile(ApiTester $I)
+    public function testCannotDeleteSomebodyElsesFile(ApiTester $I): void
     {
         $I->wantTo('be refused when deleting a file uploaded by another user');
         // The other user's file is seeded in-process rather than uploaded through a second
@@ -242,7 +242,7 @@ class FileApiCest
     /**
      * The description of an image for people who cannot see it (its alternative text), set by its author
      */
-    public function testDescribeOwnImage(ApiTester $I)
+    public function testDescribeOwnImage(ApiTester $I): void
     {
         $I->wantTo('describe an image I uploaded, and clear the description again');
         $I->amLoggedInAs(1);
@@ -267,7 +267,7 @@ class FileApiCest
     /**
      * The description is given in the form, before the comment (or post) is sent: attaching the file keeps it
      */
-    public function testADescriptionStaysWhenTheImageIsAttached(ApiTester $I)
+    public function testADescriptionStaysWhenTheImageIsAttached(ApiTester $I): void
     {
         $I->wantTo('describe an image, attach it to a comment and read the description from the comment');
         $I->amLoggedInAs(1);
@@ -290,7 +290,7 @@ class FileApiCest
         Assert::assertSame('A calm lake', $file->getAltText());
     }
 
-    public function testCannotDescribeSomebodyElsesFile(ApiTester $I)
+    public function testCannotDescribeSomebodyElsesFile(ApiTester $I): void
     {
         $I->wantTo('be refused when describing a file uploaded by another user');
         $id = $this->seedFile(2);
@@ -306,7 +306,7 @@ class FileApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testRefusesATooLongDescription(ApiTester $I)
+    public function testRefusesATooLongDescription(ApiTester $I): void
     {
         $I->wantTo('be told that a description is too long');
         $id = $this->seedFile(1);
@@ -322,7 +322,7 @@ class FileApiCest
     /**
      * The metadata column holds the description JSON encoded, a non-ASCII character takes several of its characters
      */
-    public function testKeepsANonAsciiDescriptionAndRefusesOneTheColumnCannotHold(ApiTester $I)
+    public function testKeepsANonAsciiDescriptionAndRefusesOneTheColumnCannotHold(ApiTester $I): void
     {
         $I->wantTo('describe an image in other scripts, and be told when that does not fit');
         $id = $this->seedFile(1);
@@ -346,7 +346,7 @@ class FileApiCest
         Assert::assertSame($umlauts, File::findOne(['id' => $id])->getAltText(), 'the description before stays');
     }
 
-    public function testListsTheVersionsOfAFile(ApiTester $I)
+    public function testListsTheVersionsOfAFile(ApiTester $I): void
     {
         $I->wantTo('read the versions of a file, newest first');
         $I->amLoggedInAs(1);
@@ -370,7 +370,7 @@ class FileApiCest
         $I->seeResponseJsonMatchesJsonPath('$.results[1].createdBy.displayName');
     }
 
-    public function testRefusesTheVersionsOfAFileTheCallerCannotSee(ApiTester $I)
+    public function testRefusesTheVersionsOfAFileTheCallerCannotSee(ApiTester $I): void
     {
         $I->wantTo('not read the versions of somebody else\'s unattached file');
         $id = $this->seedFile(2);
@@ -383,7 +383,7 @@ class FileApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testFindsNoVersionsOfAFileWithoutHistory(ApiTester $I)
+    public function testFindsNoVersionsOfAFileWithoutHistory(ApiTester $I): void
     {
         $I->wantTo('find no versions of a file whose record keeps no history, so they do not name its uploader');
         $I->amLoggedInAs(1);
@@ -396,7 +396,7 @@ class FileApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testGuestsCannotUploadOrDelete(ApiTester $I)
+    public function testGuestsCannotUploadOrDelete(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest');
 
@@ -410,7 +410,7 @@ class FileApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testWrongVerbsDoNotReachTheController(ApiTester $I)
+    public function testWrongVerbsDoNotReachTheController(ApiTester $I): void
     {
         $I->wantTo('find no GET route on a single file');
         $I->amLoggedInAs(1);
@@ -462,7 +462,7 @@ class FileApiCest
         return RecordMap::getId($class::findOne(['id' => $id]));
     }
 
-    public function testListsTheFilesOfARecord(ApiTester $I)
+    public function testListsTheFilesOfARecord(ApiTester $I): void
     {
         $I->wantTo('list the attached files of a comment, as its edit form does');
 
@@ -507,7 +507,7 @@ class FileApiCest
         Assert::assertSame([$postFileId], $I->grabDataFromResponseByJsonPath('$.results[*].id'));
     }
 
-    public function testRefusesTheFilesOfARecordTheCallerCannotSee(ApiTester $I)
+    public function testRefusesTheFilesOfARecordTheCallerCannotSee(ApiTester $I): void
     {
         $I->wantTo('not list the files of a record I may not see, or of a record that is no content');
 
@@ -541,7 +541,7 @@ class FileApiCest
         }
     }
 
-    public function testGuestsCannotListTheFilesOfARecord(ApiTester $I)
+    public function testGuestsCannotListTheFilesOfARecord(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest, also for a public record');
 

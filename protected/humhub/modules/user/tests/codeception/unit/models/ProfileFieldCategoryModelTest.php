@@ -7,24 +7,24 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ProfileFieldCategoryModelTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('profile_field_category', ProfileFieldCategory::tableName());
     }
 
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new ProfileFieldCategory();
         $this->assertIsArray($model->rules());
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new ProfileFieldCategory();
         $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnTranslationCategory()
+    public function testReturnTranslationCategory(): void
     {
         $model = ProfileFieldCategory::findOne(['title' => 'General']);
         $this->assertEquals('UserModule.profile', $model->getTranslationCategory());
@@ -33,7 +33,7 @@ class ProfileFieldCategoryModelTest extends HumHubDbTestCase
         $this->assertEquals('translation_category', $model->getTranslationCategory());
     }
 
-    public function testPreventToDeleteSystemFieldType()
+    public function testPreventToDeleteSystemFieldType(): void
     {
         $model = ProfileFieldCategory::findOne(['title' => 'General']);
         $this->assertFalse($model->delete());

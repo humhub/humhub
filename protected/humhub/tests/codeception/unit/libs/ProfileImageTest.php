@@ -16,14 +16,14 @@ class ProfileImageTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    public function testGetUrlForGuidConstructedInstance()
+    public function testGetUrlForGuidConstructedInstance(): void
     {
         $url = (new ProfileImage(User::findOne(['username' => 'User1'])->guid))->getUrl();
 
         $this->assertNotEmpty($url);
     }
 
-    public function testGetUrlForUnknownGuid()
+    public function testGetUrlForUnknownGuid(): void
     {
         $this->assertSame('', (new ProfileImage('00000000-0000-0000-0000-000000000000'))->getUrl());
     }

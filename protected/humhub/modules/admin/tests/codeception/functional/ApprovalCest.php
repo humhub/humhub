@@ -9,7 +9,7 @@ use yii\helpers\Url;
 
 class ApprovalCest
 {
-    public function testApproveByAdmin(FunctionalTester $I)
+    public function testApproveByAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that admins can approve users');
 
@@ -23,7 +23,7 @@ class ApprovalCest
         $this->approveUser($I);
     }
 
-    public function testApproveByGroupManager(FunctionalTester $I)
+    public function testApproveByGroupManager(FunctionalTester $I): void
     {
         $I->wantTo('ensure that group manager can approve users');
 
@@ -40,7 +40,7 @@ class ApprovalCest
         $this->approveUser($I);
     }
 
-    public function testApproveNotAllowedByOtherGroupManager(FunctionalTester $I)
+    public function testApproveNotAllowedByOtherGroupManager(FunctionalTester $I): void
     {
         $I->wantTo('ensure that group manager can not approve users of another group');
 
@@ -65,7 +65,7 @@ class ApprovalCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testApproveNotAllowedByNormalUser(FunctionalTester $I)
+    public function testApproveNotAllowedByNormalUser(FunctionalTester $I): void
     {
         $I->wantTo('ensure that normal users have no access to the approval page');
 

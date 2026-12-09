@@ -30,7 +30,7 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
     /**
      * @throws Exception
      */
-    public function testEmptyStream()
+    public function testEmptyStream(): void
     {
         $this->assertEmpty($this->createQuery()->all());
     }
@@ -39,7 +39,7 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
      * Make sure profile owner sees public content
      * @throws Exception
      */
-    public function testProfileOwnerPublicProfilePost()
+    public function testProfileOwnerPublicProfilePost(): void
     {
         $post = $this->createProfilePost(Content::VISIBILITY_PUBLIC);
         $result = $this->createQuery()->all();
@@ -52,7 +52,7 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
      * Make sure profile owner sees private content
      * @throws Exception
      */
-    public function testProfileOwnerPrivateProfilePost()
+    public function testProfileOwnerPrivateProfilePost(): void
     {
         $post = $this->createProfilePost(Content::VISIBILITY_PRIVATE);
         $result = $this->createQuery()->all();
@@ -66,7 +66,7 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
      *
      * @throws Exception
      */
-    public function testUserAccessPublicProfilePost()
+    public function testUserAccessPublicProfilePost(): void
     {
         $post = $this->createProfilePost(Content::VISIBILITY_PUBLIC);
 
@@ -83,7 +83,7 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
      * Make sure profile stream does not include private content for non friends if friendship system is deactivated
      * @throws Exception
      */
-    public function testUserAccessPrivateProfilePost()
+    public function testUserAccessPrivateProfilePost(): void
     {
         $this->createProfilePost(Content::VISIBILITY_PRIVATE);
 
@@ -96,7 +96,7 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
      * Make sure guests can see public profile posts
      * @throws Exception
      */
-    public function testGuestAccessPublicProfilePost()
+    public function testGuestAccessPublicProfilePost(): void
     {
         $post = $this->createProfilePost(Content::VISIBILITY_PUBLIC);
 
@@ -112,7 +112,7 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
      * Make sure profile stream does not include private content for non friends if friendship system is deactivated
      * @throws Exception
      */
-    public function testGuestAccessPrivateProfilePost()
+    public function testGuestAccessPrivateProfilePost(): void
     {
         $this->createProfilePost(Content::VISIBILITY_PRIVATE);
 

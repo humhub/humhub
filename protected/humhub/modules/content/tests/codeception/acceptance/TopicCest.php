@@ -17,7 +17,7 @@ class TopicCest
     /**
      * @throws Exception
      */
-    public function testDeletePost(AcceptanceTester $I)
+    public function testDeletePost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->wantToTest('the deletion of a stream entry');

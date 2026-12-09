@@ -22,12 +22,12 @@ class FileVariantsTest extends HumHubDbTestCase
 {
     private const VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:03.500\nHello\n";
 
-    public function testDefaultPersistentVariants()
+    public function testDefaultPersistentVariants(): void
     {
         $this->assertSame(['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt'], Yii::$app->getModule('file')->persistentVariants);
     }
 
-    public function testWritableNames()
+    public function testWritableNames(): void
     {
         foreach (['subtitles-de.vtt', 'captions-de.vtt', 'subtitles-pt-BR.vtt', 'captions-zh-Hant.vtt'] as $name) {
             $this->assertTrue(FileVariants::isWritable($name), $name);
@@ -40,7 +40,7 @@ class FileVariantsTest extends HumHubDbTestCase
         }
     }
 
-    public function testPutStoresTheVariant()
+    public function testPutStoresTheVariant(): void
     {
         $file = $this->prepareFile('video/mp4');
         $variants = new FileVariants($file);
@@ -52,7 +52,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertNull(File::findOne(['id' => $file->id])->getAttribute('metadata'));
     }
 
-    public function testPutConvertsSrt()
+    public function testPutConvertsSrt(): void
     {
         $file = $this->prepareFile('audio/mpeg');
 
@@ -62,7 +62,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertSame("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi\n", $file->store->getContent('subtitles-en.vtt'));
     }
 
-    public function testPutRefusesInvalidInput()
+    public function testPutRefusesInvalidInput(): void
     {
         $media = $this->prepareFile('video/mp4');
         $variants = new FileVariants($media);
@@ -85,7 +85,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertFalse($text->store->has('subtitles-de.vtt'));
     }
 
-    public function testDeleteRemovesOnlyThatVariant()
+    public function testDeleteRemovesOnlyThatVariant(): void
     {
         $file = $this->prepareFile('video/mp4');
         $variants = new FileVariants($file);
@@ -104,7 +104,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertTrue($file->store->has('preview-image'));
     }
 
-    public function testRecognizedTextOfImagesAndPdfs()
+    public function testRecognizedTextOfImagesAndPdfs(): void
     {
         $this->assertTrue(FileVariants::isWritable(FileVariants::RECOGNIZED_TEXT));
         $this->assertSame('text/plain; charset=utf-8', FileVariants::getContentType(FileVariants::RECOGNIZED_TEXT));
@@ -120,7 +120,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertArrayHasKey('name', (new FileVariants($this->prepareFile('video/mp4')))->put(FileVariants::RECOGNIZED_TEXT, 'Text'));
     }
 
-    public function testVariantsSurviveNewContent()
+    public function testVariantsSurviveNewContent(): void
     {
         $file = $this->prepareFile('video/mp4');
         $file->setStoredFileContent('V1');
@@ -134,7 +134,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has('preview-image'));
     }
 
-    public function testVariantsSurviveDeleteVariantsCommand()
+    public function testVariantsSurviveDeleteVariantsCommand(): void
     {
         $file = $this->prepareFile('video/mp4');
         $file->setStoredFileContent('V1');
@@ -153,7 +153,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has('preview-image'));
     }
 
-    public function testAModuleCanAddPersistentVariants()
+    public function testAModuleCanAddPersistentVariants(): void
     {
         $module = Yii::$app->getModule('file');
         $file = $this->prepareFile('video/mp4');
@@ -169,7 +169,7 @@ class FileVariantsTest extends HumHubDbTestCase
         }
     }
 
-    public function testPatternsMatchByPrefixOrExactName()
+    public function testPatternsMatchByPrefixOrExactName(): void
     {
         $file = $this->prepareFile('video/mp4');
         $file->setStoredFileContent('V1');
@@ -188,7 +188,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has('preview-image'));
     }
 
-    public function testFailedWriteThrows()
+    public function testFailedWriteThrows(): void
     {
         $module = Yii::$app->getModule('file');
         $class = $module->storageManagerClass;
@@ -205,7 +205,7 @@ class FileVariantsTest extends HumHubDbTestCase
         }
     }
 
-    public function testAStaleRecordKeepsWhatAnotherWriterStored()
+    public function testAStaleRecordKeepsWhatAnotherWriterStored(): void
     {
         $file = $this->prepareFile('video/mp4');
         $stale = File::findOne(['id' => $file->id]);
@@ -222,7 +222,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertSame(640, $metadata->width);
     }
 
-    public function testListsAllVariantsOfTheStorage()
+    public function testListsAllVariantsOfTheStorage(): void
     {
         $file = $this->prepareFile('video/mp4');
         $variants = new FileVariants($file);
@@ -249,7 +249,7 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertSame(array_column($list, 'name'), array_column(FileSerializer::variants($file), 'name'));
     }
 
-    public function testAModuleCanRegisterAWritableType()
+    public function testAModuleCanRegisterAWritableType(): void
     {
         $this->assertFalse(FileVariants::isWritable('notes-1.txt'));
 

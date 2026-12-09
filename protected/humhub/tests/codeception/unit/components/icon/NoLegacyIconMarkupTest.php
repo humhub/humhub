@@ -26,7 +26,7 @@ class NoLegacyIconMarkupTest extends HumHubDbTestCase
         'resources/js/humhub-bundle.js',
     ];
 
-    public function testNoFontAwesomeMarkupInCore()
+    public function testNoFontAwesomeMarkupInCore(): void
     {
         $base = Yii::getAlias('@humhub');
         $files = FileHelper::findFiles($base, [

@@ -19,7 +19,7 @@ use Yii;
 
 class PublishScheduledContentTest extends HumHubDbTestCase
 {
-    public function testPublishScheduledContent()
+    public function testPublishScheduledContent(): void
     {
         $this->becomeUser('Admin');
 

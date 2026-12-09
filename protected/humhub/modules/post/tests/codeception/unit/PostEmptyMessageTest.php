@@ -16,7 +16,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class PostEmptyMessageTest extends HumHubDbTestCase
 {
-    public function testEditFormRejectsEmptyMessageWithHiddenFileOnly()
+    public function testEditFormRejectsEmptyMessageWithHiddenFileOnly(): void
     {
         $this->becomeUser('User2');
 
@@ -32,7 +32,7 @@ class PostEmptyMessageTest extends HumHubDbTestCase
         $this->assertTrue($post->hasErrors('message'));
     }
 
-    public function testEditFormAllowsEmptyMessageWithVisibleFile()
+    public function testEditFormAllowsEmptyMessageWithVisibleFile(): void
     {
         $this->becomeUser('User2');
 

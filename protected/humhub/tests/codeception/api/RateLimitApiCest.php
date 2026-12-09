@@ -29,7 +29,7 @@ class RateLimitApiCest
 {
     private const TWO_PER_MINUTE = ['burst' => ['limit' => 2, 'span' => 60]];
 
-    public function _before(ApiTester $I)
+    public function _before(ApiTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
     }
@@ -39,7 +39,7 @@ class RateLimitApiCest
         Yii::$app->rateLimiter->policies[$name] = $windows;
     }
 
-    public function testSessionReadsAreLimited(ApiTester $I)
+    public function testSessionReadsAreLimited(ApiTester $I): void
     {
         $this->setPolicy('session.*:read', self::TWO_PER_MINUTE);
         $I->amLoggedInAs(1);
@@ -64,7 +64,7 @@ class RateLimitApiCest
         ]);
     }
 
-    public function testTokensHaveTheirOwnPolicyAndABudgetPerGrant(ApiTester $I)
+    public function testTokensHaveTheirOwnPolicyAndABudgetPerGrant(ApiTester $I): void
     {
         // `account` declares `account:read`, whatever the token holds
         $this->setPolicy('token.*:read', self::TWO_PER_MINUTE);
@@ -92,7 +92,7 @@ class RateLimitApiCest
         $I->seeHttpHeader('RateLimit-Policy', '"burst";q=600;w=60, "long";q=10000;w=3600');
     }
 
-    public function testWritesUseTheWritePolicy(ApiTester $I)
+    public function testWritesUseTheWritePolicy(ApiTester $I): void
     {
         // token writes need no CSRF token
         $this->setPolicy('token.*:write', self::TWO_PER_MINUTE);
@@ -111,7 +111,7 @@ class RateLimitApiCest
         $I->seeHttpHeader('RateLimit-Policy', '"burst";q=300;w=60, "long";q=5000;w=3600');
     }
 
-    public function testRequestsRefusedByScopeAreNotCounted(ApiTester $I)
+    public function testRequestsRefusedByScopeAreNotCounted(ApiTester $I): void
     {
         $this->setPolicy('token.*:read', self::TWO_PER_MINUTE);
 
@@ -148,7 +148,7 @@ class RateLimitApiCest
         }
     }
 
-    public function testDisabledPolicyLeavesRequestsUnlimited(ApiTester $I)
+    public function testDisabledPolicyLeavesRequestsUnlimited(ApiTester $I): void
     {
         $this->setPolicy('session.*:read', false);
         $this->setPolicy('session.full', self::TWO_PER_MINUTE);

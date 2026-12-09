@@ -8,30 +8,30 @@ use yii\db\ActiveQuery;
 
 class GroupAdminTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('group_admin', GroupAdmin::tableName());
     }
 
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new GroupAdmin();
         $this->assertIsArray($model->rules());
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new GroupAdmin();
         $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnGroupRelationship()
+    public function testReturnGroupRelationship(): void
     {
         $model = new GroupAdmin();
         $this->assertInstanceOf(ActiveQuery::class, $model->getGroup());
     }
 
-    public function testReturnUserRelationship()
+    public function testReturnUserRelationship(): void
     {
         $model = new GroupAdmin();
         $this->assertInstanceOf(ActiveQuery::class, $model->getUser());

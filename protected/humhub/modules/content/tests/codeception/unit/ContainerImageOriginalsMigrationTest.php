@@ -41,7 +41,7 @@ class ContainerImageOriginalsMigrationTest extends HumHubDbTestCase
         $this->getImage(self::BANNER)->delete();
     }
 
-    public function testOriginalBecomesSourceAndCroppedImageStaysDefaultVariant()
+    public function testOriginalBecomesSourceAndCroppedImageStaysDefaultVariant(): void
     {
         $cropped = $this->createJpeg(150, 150, '#ff0000');
         $original = $this->createJpeg(400, 600, '#0000ff');
@@ -65,7 +65,7 @@ class ContainerImageOriginalsMigrationTest extends HumHubDbTestCase
         $this->assertSame([400, 600], $this->getImageSize($this->getVariantFile($image, [])));
     }
 
-    public function testBannerOriginalBecomesSourceAndCroppedImageStaysDefaultVariant()
+    public function testBannerOriginalBecomesSourceAndCroppedImageStaysDefaultVariant(): void
     {
         $cropped = $this->createJpeg(1134, 192, '#ff0000');
         $original = $this->createJpeg(1600, 900, '#0000ff');
@@ -78,7 +78,7 @@ class ContainerImageOriginalsMigrationTest extends HumHubDbTestCase
         $this->assertFalse($this->fs->fileExists($this->getOriginalFile($image)));
     }
 
-    public function testDeletedImageIsNotRestored()
+    public function testDeletedImageIsNotRestored(): void
     {
         $image = $this->writeImage(self::PROFILE, null, $this->createJpeg(400, 600, '#0000ff'));
 
@@ -87,7 +87,7 @@ class ContainerImageOriginalsMigrationTest extends HumHubDbTestCase
         $this->assertFalse($this->fs->fileExists($image->file));
     }
 
-    public function testInterruptedRunIsCompleted()
+    public function testInterruptedRunIsCompleted(): void
     {
         $cropped = $this->createJpeg(150, 150, '#ff0000');
         $original = $this->createJpeg(400, 600, '#0000ff');
@@ -103,7 +103,7 @@ class ContainerImageOriginalsMigrationTest extends HumHubDbTestCase
         $this->assertFalse($this->fs->fileExists($this->getOriginalFile($image)));
     }
 
-    public function testOriginalOfUnknownContainerIsIgnored()
+    public function testOriginalOfUnknownContainerIsIgnored(): void
     {
         $file = '/profile_image/00000000-0000-0000-0000-000000000000_org.jpg';
         $this->fs->write($file, $this->createJpeg(400, 600, '#0000ff'));

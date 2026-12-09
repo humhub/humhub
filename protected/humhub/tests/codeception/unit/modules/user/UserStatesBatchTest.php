@@ -99,7 +99,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         Yii::$app->runtimeCache->flush();
     }
 
-    public function testCountsFollowersAndFriends()
+    public function testCountsFollowersAndFriends(): void
     {
         $this->enableFriendships();
         $follow = new Follow(['user_id' => 1, 'object_model' => User::class, 'object_id' => 2]);
@@ -118,7 +118,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertSame(['followerCount' => 0, 'friendCount' => 0], $counts[4]);
     }
 
-    public function testCountsAreNullWhileTheFeatureIsOff()
+    public function testCountsAreNullWhileTheFeatureIsOff(): void
     {
         $this->enableFriendships(false);
         $module = Yii::$app->getModule('user');
@@ -131,7 +131,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testCountsDoNotQueryPerUser()
+    public function testCountsDoNotQueryPerUser(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -143,7 +143,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         );
     }
 
-    public function testBatchDoesNotQueryPerUser()
+    public function testBatchDoesNotQueryPerUser(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -161,7 +161,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         );
     }
 
-    public function testListCarriesTheCardFields()
+    public function testListCarriesTheCardFields(): void
     {
         $this->becomeUser('User1');
         $this->titleField();
@@ -185,7 +185,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertSame(['https://example.com/<b>'], UserSerializer::list($this->users([3])[0])['details'], 'a field that is not visible is no detail');
     }
 
-    public function testCardFieldsArePlainTextOfLinkingFields()
+    public function testCardFieldsArePlainTextOfLinkingFields(): void
     {
         $this->becomeUser('User1');
         Yii::$app->db->createCommand()->insert(ProfileField::tableName(), [
@@ -208,7 +208,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertSame(['sara&co@example.com'], $sara['details']);
     }
 
-    public function testFriendshipStatesMatchTheSingleState()
+    public function testFriendshipStatesMatchTheSingleState(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -229,7 +229,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testFriendshipStatesDoNotQueryPerUser()
+    public function testFriendshipStatesDoNotQueryPerUser(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -243,7 +243,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertSame($forOne, $this->queries(fn() => FriendshipSerializer::states($many)));
     }
 
-    public function testFriendshipStatesTakeTheFollowsTheCallerLoaded()
+    public function testFriendshipStatesTakeTheFollowsTheCallerLoaded(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -258,7 +258,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertFalse($states[3]['isFollowing']);
     }
 
-    public function testOnlineStatusesMatchTheSingleStatus()
+    public function testOnlineStatusesMatchTheSingleStatus(): void
     {
         Yii::$app->getModule('user')->settings->delete('auth.hideOnlineStatus');
         $users = $this->users([1, 2, 3, 4]);

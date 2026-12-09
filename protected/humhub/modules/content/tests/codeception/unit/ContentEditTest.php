@@ -16,7 +16,7 @@ use humhub\modules\content\models\Content;
 
 class ContentEditTest extends HumHubDbTestCase
 {
-    public function testNewContentIsNotEdited()
+    public function testNewContentIsNotEdited(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);
@@ -30,7 +30,7 @@ class ContentEditTest extends HumHubDbTestCase
         $this->assertFalse($post1->content->isUpdated());
     }
 
-    public function testEditedContentIsEdited()
+    public function testEditedContentIsEdited(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);
