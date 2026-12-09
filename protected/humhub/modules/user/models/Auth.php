@@ -29,7 +29,7 @@ class Auth extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules(): array
+    public function rules()
     {
         return [
             [['user_id', 'source', 'source_id'], 'required'],
@@ -41,7 +41,7 @@ class Auth extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function attributeLabels(): array
+    public function attributeLabels()
     {
         return [
             'id' => 'ID',
