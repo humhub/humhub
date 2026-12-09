@@ -352,7 +352,7 @@ class InviteForm extends Model
      *
      * @return array the emails
      */
-    public function getEmails()
+    public function getEmails(): array
     {
         $emails = [];
         foreach (explode(',', $this->inviteEmails) as $email) {

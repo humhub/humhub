@@ -70,7 +70,7 @@ class Menu extends LeftNavigation
      *
      * Returns an array of urls with associated module labes for modules
      */
-    public static function getAvailablePages()
+    public static function getAvailablePages(): array
     {
         //Initialize the space Menu to check which active modules have an own page
         $entries = (new static())->getEntries(MenuLink::class);

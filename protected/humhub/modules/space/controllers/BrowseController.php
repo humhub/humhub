@@ -83,7 +83,7 @@ class BrowseController extends Controller
      * @param $spaces Space[] array of spaces
      * @return array
      */
-    protected function prepareResult($spaces)
+    protected function prepareResult($spaces): array
     {
         $target = Yii::$app->request->get('target');
 

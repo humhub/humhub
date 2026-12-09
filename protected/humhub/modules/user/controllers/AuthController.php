@@ -637,7 +637,7 @@ class AuthController extends Controller
      * to convert a valid sessionId
      * into a username.
      */
-    public function actionGetSessionUserJson()
+    public function actionGetSessionUserJson(): array
     {
         Yii::$app->response->format = 'json';
 

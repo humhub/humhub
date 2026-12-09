@@ -198,7 +198,7 @@ class Mentioning extends ActiveRecord
      * @throws InvalidArgumentException if an invalid $record is provided
      * @since 1.3
      */
-    public static function mention($guids, $record)
+    public static function mention($guids, $record): array
     {
         if (!($record instanceof ContentActiveRecord || $record instanceof ContentAddonActiveRecord)) {
             throw new InvalidArgumentException("Mentioning can only used in ContentActiveRecord or ContentAddonActiveRecord objects!");

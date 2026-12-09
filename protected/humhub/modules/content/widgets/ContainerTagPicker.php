@@ -66,7 +66,7 @@ class ContainerTagPicker extends BasePicker
         ]);
     }
 
-    public function loadItems($selection = null)
+    public function loadItems($selection = null): array
     {
         if (!is_array($selection)) {
             $selection = $this->model->getTags();
