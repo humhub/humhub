@@ -57,7 +57,6 @@ describe('UserCard on any page', () => {
             results: Object.fromEntries(new URL(url, 'http://x').searchParams.getAll('ids[]').map((id) => [id, userState()])),
         }));
         Object.assign(config(), {
-            icons: { plus: 'plus' },
             followEnabled: true,
             friendshipEnabled: true,
         });

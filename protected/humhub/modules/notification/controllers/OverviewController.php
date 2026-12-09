@@ -17,9 +17,9 @@ use Yii;
  * The notification overview page.
  *
  * A Vue island (`NotificationOverview`): this controller only renders its mount point and hands
- * over what the server owns — the first page of notifications, the (module-defined, localized)
- * notification categories that can be filtered by, and the icons' Tabler names. Filtering and paging
- * happen against the notification API from there
+ * over what the server owns — the first page of notifications and the (module-defined, localized)
+ * notification categories that can be filtered by. Filtering and paging happen against the
+ * notification API from there
  * ({@see \humhub\modules\notification\controllers\api\NotificationController}).
  *
  * @since 0.5

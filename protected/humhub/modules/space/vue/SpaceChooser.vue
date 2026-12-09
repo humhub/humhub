@@ -19,11 +19,7 @@
                 >
 
                 <span v-if="directoryUrl" id="space-directory-link" class="input-group-text">
-                    <a
-                        :href="directoryUrl"
-                        :title="directoryLabel"
-                        :aria-label="directoryLabel"
-                    ><i :class="'ti ti-' + directoryIcon" aria-hidden="true"></i></a>
+                    <a :href="directoryUrl" :title="directoryLabel" :aria-label="directoryLabel"><i class="ti ti-book" aria-hidden="true"></i></a>
                 </span>
 
                 <div
@@ -31,7 +27,7 @@
                     id="space-search-reset"
                     class="search-reset"
                     @click="reset"
-                ><i :class="'ti ti-' + resetIcon" aria-hidden="true"></i></div>
+                ><i class="ti ti-circle-x-filled" aria-hidden="true"></i></div>
             </div>
         </form>
 
@@ -129,9 +125,6 @@ export default {
         directoryUrl: { type: String, default: '' },
         // The name of the directory link, the directory's own title.
         directoryLabel: { type: String, default: '' },
-        // Tabler icon names, resolved by the widget (`TablerIconProvider::resolveName()`).
-        directoryIcon: { type: String, default: 'book' },
-        resetIcon: { type: String, default: 'circle-x-filled' },
     },
     data() {
         return {

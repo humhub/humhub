@@ -54,14 +54,11 @@ const spaceState = (overrides = {}) => ({
 const components = { ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCardFollowAction, SpaceCardMembershipAction };
 
 /**
- * Mounts a card whose store answers `state` (`null`: none, `undefined`: still loading);
- * `icons` goes into the `space.card` config.
+ * Mounts a card whose store answers `state` (`null`: none, `undefined`: still loading).
  */
-const mountCard = ({ state, icons = { check: 'check' }, ...props } = {}, options = {}) => mountWithState(spaceStates, SpaceCard, {
+const mountCard = ({ state, ...props } = {}, options = {}) => mountWithState(spaceStates, SpaceCard, {
     props: { space: spaceItem(), ...props },
     state,
-    config: { icons },
-    configKey: 'space.card',
     global: { components: { ...components, ...(options.components || {}) } },
     slots: options.slots,
     attachTo: document.body,
@@ -255,7 +252,7 @@ describe('SpaceCard', () => {
                 return Vue.h(SpaceCard, { space: spaceItem() });
             },
         });
-        await mountWithState(spaceStates, { render: () => null }, { state: null, config: { icons: {} }, configKey: 'space.card' });
+        await mountWithState(spaceStates, { render: () => null }, { state: null });
         const el = document.createElement('test-space-card-subtitle-host');
         document.body.appendChild(el);
         await vueModule.mountElement(el);
@@ -323,7 +320,7 @@ describe('SpaceCard', () => {
 
     describe('host actions (slot actions)', () => {
         const hostSlot = '<template #actions="{ space, state }"><button type="button" class="btn btn-light entity-card-action entity-card-action-icon host-menu">{{ space.name }} {{ state ? state.membership.state : \'none\' }}</button></template>';
-        const mountWithHost = (props = {}) => mountCard({ icons: {}, ...props }, { slots: { actions: hostSlot } });
+        const mountWithHost = (props = {}) => mountCard(props, { slots: { actions: hostSlot } });
 
         it('come after the extension slot\'s actions, with the item and the state', async () => {
             const wrapper = await mountWithHost({ state: spaceState() });

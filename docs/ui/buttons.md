@@ -119,12 +119,11 @@ of it. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
   toggle keeps its padding for the caret.
 - **Height without a label:** a `.btn` is a flex container and only as high as its content (an
   icon with `line-height: 1`, a caret or nothing), so an empty `.btn` and every `.btn-icon-only`,
-  dropdown toggles included, get the height of a labelled button as `min-height`. An icon button
-  with a smaller height of its own resets it (`min-height: 0`, the ⋮ of a sidebar card).
-- **Icons in Vue** are rendered directly as the button's child,
-  `<i :class="'ti ti-' + icon" aria-hidden="true"></i>`, with the name resolved on the server by
-  `TablerIconProvider::resolveName()` (aliases, Font Awesome names); never server-rendered markup
-  in a `<span v-html>`, which the icon-only rules do not see through.
+  dropdown toggles included, get the height of a labelled button as `min-height`:
+  `--hh-btn-height`, which is also the square's side. An icon button of another size sets that
+  variable (the ⋮ of a sidebar card).
+- **Icons in Vue** are the button's direct child, `<i class="ti ti-check" aria-hidden="true"></i>`;
+  no `<span v-html>` around the icon, which the icon-only rules do not see through.
 - **Sass variables:** `$btn-icon-size` (`$font-size-lg`, regular size only), the icon beside a
   label, and `$btn-icon-only-icon-size` (the same by default); `$btn-more-padding-y`, `-padding-x`,
   `-font-size` and `-border-radius` for Show more (Bootstrap's small button, fully rounded); the ghost

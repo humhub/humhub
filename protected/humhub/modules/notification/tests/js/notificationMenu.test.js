@@ -40,9 +40,6 @@ const menuProps = (overrides = {}) => ({
     initial: windowPayload(),
     overviewUrl: '/notification/overview',
     settingsUrl: '/notification/user',
-    bellIcon: 'bell',
-    checkIcon: 'check',
-    cogIcon: 'settings',
     ...overrides,
 });
 
@@ -262,7 +259,6 @@ const overviewProps = (overrides = {}) => ({
         { id: 'social', title: 'Reactions on my content' },
         { id: 'content', title: 'New content in my Spaces' },
     ],
-    icons: {},
     settingsUrl: '/notification/user',
     ...overrides,
 });

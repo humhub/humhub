@@ -8,7 +8,6 @@
 
 namespace humhub\modules\space\widgets;
 
-use humhub\components\icon\TablerIconProvider;
 use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\serializers\FollowSerializer;
@@ -105,7 +104,6 @@ class FollowButton extends VueWidget
             'isMember' => $this->space->isMember(),
             'followClass' => $this->followOptions['class'] ?? '',
             'followingClass' => $this->unfollowOptions['class'] ?? '',
-            'checkIcon' => TablerIconProvider::resolveName('check'),
         ];
     }
 

@@ -19,6 +19,8 @@ $btn-more-border-radius: $border-radius-pill !default;
 @if not $prev-button {
     .btn {
         --hh-btn-gap: #{$spacer * .5};
+        // The height of a labelled button of the same size: its line, padding and border
+        --hh-btn-height: calc(var(--bs-btn-font-size) * var(--bs-btn-line-height) + 2 * var(--bs-btn-padding-y) + 2 * var(--bs-btn-border-width));
         // Keyboard focus: the ring of `_base.scss`, not Bootstrap's shadow in the button's colour (`.btn-ghost` has
         // no `--bs-btn-focus-shadow-rgb` for it anyway)
         --bs-btn-focus-box-shadow: 0 0 0 0 transparent;
@@ -33,7 +35,7 @@ $btn-more-border-radius: $border-radius-pill !default;
         // button (its icon has `line-height: 1`), dropdown toggles included
         &:empty,
         &.btn-icon-only {
-            min-height: calc(var(--bs-btn-font-size) * var(--bs-btn-line-height) + 2 * var(--bs-btn-padding-y) + 2 * var(--bs-btn-border-width));
+            min-height: var(--hh-btn-height);
         }
 
         &.input {
@@ -85,8 +87,8 @@ $btn-more-border-radius: $border-radius-pill !default;
     .btn-icon-only:not(.dropdown-toggle):not(:has(> :not(i, svg, input))) {
         --bs-btn-padding-x: 0;
 
-        width: calc(var(--bs-btn-font-size) * var(--bs-btn-line-height) + 2 * var(--bs-btn-padding-y) + 2 * var(--bs-btn-border-width));
-        height: calc(var(--bs-btn-font-size) * var(--bs-btn-line-height) + 2 * var(--bs-btn-padding-y) + 2 * var(--bs-btn-border-width));
+        width: var(--hh-btn-height);
+        height: var(--hh-btn-height);
 
         > .ti {
             line-height: 1;

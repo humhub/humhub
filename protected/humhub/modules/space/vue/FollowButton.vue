@@ -13,7 +13,7 @@
         @blur="onBlur"
     >
         <span v-if="busy" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-        <i v-else-if="isFollowing" :class="'ti ti-' + checkIcon" aria-hidden="true"></i>{{ label }}
+        <i v-else-if="isFollowing" class="ti ti-check" aria-hidden="true"></i>{{ label }}
     </button>
 </template>
 
@@ -73,8 +73,6 @@ export default {
         isMember: { type: Boolean, default: false },
         followClass: { type: String, default: 'btn btn-secondary' },
         followingClass: { type: String, default: 'btn btn-secondary active' },
-        // Tabler icon name, resolved by the widget (`TablerIconProvider::resolveName()`).
-        checkIcon: { type: String, default: 'check' },
     },
     emits: ['change'],
     data() {

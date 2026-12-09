@@ -9,7 +9,7 @@ use humhub\widgets\form\ActiveForm;
  * @see \humhub\modules\installer\controllers\ConfigController::actionAdmin()
  */
 ?>
-<div id="create-admin-account-form" class="card content-card animated fadeIn">
+<div id="create-admin-account-form" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?php echo Yii::t('InstallerModule.base', '<strong>Admin</strong> Account'); ?></div>

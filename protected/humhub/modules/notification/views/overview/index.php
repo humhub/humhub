@@ -5,7 +5,6 @@
  * @license https://www.humhub.com/licences
  */
 
-use humhub\components\icon\TablerIconProvider;
 use humhub\modules\notification\assets\NotificationVueAsset;
 use humhub\widgets\VueComponent;
 use yii\helpers\Url;
@@ -25,11 +24,6 @@ use yii\helpers\Url;
             'filters' => $filters,
             'pageSize' => humhub\modules\notification\services\NotificationListService::OVERVIEW_PAGE_SIZE,
             'settingsUrl' => Url::to(['/notification/user']),
-            'icons' => [
-                'all' => TablerIconProvider::resolveName('menu-2'),
-                'unseen' => TablerIconProvider::resolveName('eye-off'),
-                'seen' => TablerIconProvider::resolveName('eye'),
-            ],
         ],
     ]) ?>
 </div>

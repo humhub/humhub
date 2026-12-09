@@ -30,8 +30,7 @@ import SpaceCardSkeleton from './SpaceCardSkeleton.vue';
  * space search, see `SpaceList`), with the page header actions (`SpacesHeaderActions` as
  * data) and the filter definitions of the `SpaceList`. Each `SpaceCard` loads the viewer's state
  * from the page's store (`components/spaceStates.js`: one `GET space/states` for the cards of a
- * loaded page), which follows the follow and membership changes; the button classes and icons
- * are the page's `space.card` config.
+ * loaded page), which follows the follow and membership changes.
  *
  * A card's tag sets the search (`setFilter('q', tag)`).
  *

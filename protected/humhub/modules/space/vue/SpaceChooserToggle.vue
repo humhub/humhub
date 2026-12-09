@@ -1,5 +1,5 @@
 <template>
-    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered image or icon, see docblock -->
+    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered image, see docblock -->
     <span v-if="imageHtml" class="current-space tt" :data-bs-title="noSpaceLabel" v-html="imageHtml"></span>
 
     <div v-else class="no-space">

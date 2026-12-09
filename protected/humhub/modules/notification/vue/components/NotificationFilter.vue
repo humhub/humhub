@@ -9,7 +9,7 @@
                 :class="option.value === seen ? 'btn-primary' : 'btn-light'"
                 :aria-pressed="option.value === seen ? 'true' : 'false'"
                 @click="selectSeen(option.value)"
-            ><i v-if="option.icon" :class="'ti ti-' + option.icon" aria-hidden="true"></i>{{ option.label }}</button>
+            ><i class="ti" :class="option.icon" aria-hidden="true"></i>{{ option.label }}</button>
         </div>
 
         <div class="ps-1" role="group" :aria-label="categoriesLabel">
@@ -67,16 +67,14 @@ export default {
         selected: { type: Array, default: () => [] },
         // '' (all), 'unseen' or 'seen'.
         seen: { type: String, default: '' },
-        // Tabler icon name per option, resolved by the server: {all, unseen, seen}.
-        icons: { type: Object, default: () => ({}) },
     },
     emits: ['change'],
     computed: {
         seenOptions() {
             return [
-                { value: '', label: i18n.t('NotificationModule.base', 'All'), icon: this.icons.all },
-                { value: 'unseen', label: i18n.t('NotificationModule.base', 'Unseen'), icon: this.icons.unseen },
-                { value: 'seen', label: i18n.t('NotificationModule.base', 'Seen'), icon: this.icons.seen },
+                { value: '', label: i18n.t('NotificationModule.base', 'All'), icon: 'ti-menu-2' },
+                { value: 'unseen', label: i18n.t('NotificationModule.base', 'Unseen'), icon: 'ti-eye-off' },
+                { value: 'seen', label: i18n.t('NotificationModule.base', 'Seen'), icon: 'ti-eye' },
             ];
         },
         seenFilterLabel() {

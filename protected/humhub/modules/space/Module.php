@@ -8,7 +8,6 @@
 
 namespace humhub\modules\space;
 
-use humhub\components\icon\TablerIconProvider;
 use humhub\modules\admin\models\forms\SpaceSettingsForm;
 use humhub\modules\user\models\User;
 use Yii;
@@ -133,24 +132,6 @@ class Module extends \humhub\components\Module
     public function getName()
     {
         return Yii::t('SpaceModule.base', 'Space');
-    }
-
-    /**
-     * The `space.card` config of a page with space cards, registered by
-     * {@see \humhub\components\VueExtensions::register()}: the icons' Tabler names.
-     *
-     * @return array{icons: array}
-     * @since 1.20
-     */
-    public function getCardConfig(): array
-    {
-        return [
-            'icons' => [
-                'check' => TablerIconProvider::resolveName('check'),
-                'clock' => TablerIconProvider::resolveName('clock'),
-                'user' => TablerIconProvider::resolveName('user'),
-            ],
-        ];
     }
 
     /**

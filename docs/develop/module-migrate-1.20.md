@@ -3,13 +3,13 @@
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
 - **An icon-only button is as high as one with a label** (see [Buttons](../ui/buttons.md)). A `.btn` is a flex
-  container since 1.19 and has no line of text, so an icon-only button the square rule skips, a dropdown toggle or one
-  with a second child (a label hidden at a breakpoint, a wrapper around the icon), was 3.5px lower. `.btn-icon-only`,
-  dropdown toggles included, now gets the height of the button's line as `min-height`, as an empty `.btn` already did.
-  A theme or module that gives an icon-only button a smaller `height` of its own resets `min-height: 0`, or sizes the
-  button through `--bs-btn-padding-y`, `--bs-btn-font-size` and `--bs-btn-line-height`; a smaller `padding` or
-  `line-height` set directly is outweighed by the `min-height`. The links in the top bar's `.notifications .btn-group`
-  (the bell, the Messenger's envelope) are `inline-flex` and square.
+  container since 1.19 and has no line of text, so a button showing only an icon was 3.5px lower than a labelled one
+  wherever the square rule does not apply: a dropdown toggle, or a button with a second child (a label hidden at a
+  breakpoint, a wrapper around the icon). `.btn-icon-only`, dropdown toggles included, now gets the height of a
+  labelled button as `min-height`, as an empty `.btn` already did: the new `--hh-btn-height` of `.btn`, which is also
+  the side of the icon-only square. A theme or module with an icon-only button of another size sets `--hh-btn-height`
+  on it instead of a `height` of its own. The links in the top bar's `.notifications .btn-group` (the bell, the
+  Messenger's envelope) are `inline-flex` and square.
 - **The browser floor is declared** ([Browser support](browser-support.md)): Chrome and Edge 111, Firefox 121, Safari
   16.4, the `browserslist` entry of the core's `package.json`. The core builds a module's Vue code for it. A module uses
   ECMAScript up to ES2023 and newer CSS only as an enhancement the page works without.
@@ -118,6 +118,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   affected.
 - **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
   are not installed, so neither bundle could be published.
+- **Removed `humhub\assets\AnimateCssAsset` and the `npm-asset/animate.css` package.** The library was loaded on every
+  page, but its version 4 only knows `animate__…` class names: the version 3 names in use (`animated fadeIn`,
+  `animated swing`, …) have had no effect since. A module or theme that needs animate.css ships it itself, with the
+  `animate__…` names.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
@@ -416,9 +420,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `vue/components/`, as their skeletons `UserCardSkeleton` and `SpaceCardSkeleton`; the actions
   `UserCardFollowAction` and the friendship module's `UserCardFriendshipAction`). A card always
   loads the viewer's state from the page's store (batched `GET /api/v2/user/states` /
-  `space/states`, on the new `createStateStore()` of `@humhub/vue`) and reads its icons and the
-  follow/friendship flags from the JS config `user.card` / `space.card`, built by
-  `user\Module::getCardConfig()` / `space\Module::getCardConfig()`. The button classes are the
+  `space/states`, on the new `createStateStore()` of `@humhub/vue`); a user card reads the
+  follow/friendship flags from the JS config `user.card`, built by
+  `user\Module::getCardConfig()`. The button classes are the
   design system's and fixed (`PeopleBrowser` and `SpacesBrowser` have no button classes and no
   card config of their own any more); a theme changes the buttons' look through the button
   variables. A card's tags are filter buttons only where the host listens to `filter-tag`;

@@ -10,11 +10,11 @@ use humhub\widgets\Icon;
                 <li>
 
                     <?php if ($check['state'] == 'OK') : ?>
-                        <?= Icon::get('circle-check')->class('check-ok animated bounceIn') ?>
+                        <?= Icon::get('circle-check')->class('check-ok') ?>
                     <?php elseif ($check['state'] == 'WARNING') : ?>
-                        <?= Icon::get('alert-triangle')->class('check-warning animated swing') ?>
+                        <?= Icon::get('alert-triangle')->class('check-warning') ?>
                     <?php else : ?>
-                        <?= Icon::get('circle-minus')->class('check-error animated wobble') ?>
+                        <?= Icon::get('circle-minus')->class('check-error') ?>
                     <?php endif; ?>
 
                     <strong><?= $check['title']; ?></strong>

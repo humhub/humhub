@@ -47,12 +47,12 @@ const components = { ExtensionSlot, FriendshipButton, UserCardFollowAction, User
 
 /**
  * Mounts a card whose store answers `state` (`null`: none, `undefined`: still loading);
- * `followEnabled`, `friendshipEnabled` and `icons` go into the `user.card` config.
+ * `followEnabled` and `friendshipEnabled` go into the `user.card` config.
  */
-const mountCard = ({ state, followEnabled = true, friendshipEnabled = true, icons = { check: 'check' }, ...props } = {}, options = {}) => mountWithState(userStates, UserCard, {
+const mountCard = ({ state, followEnabled = true, friendshipEnabled = true, ...props } = {}, options = {}) => mountWithState(userStates, UserCard, {
     props: { user: userItem(), ...props },
     state,
-    config: { followEnabled, friendshipEnabled, icons },
+    config: { followEnabled, friendshipEnabled },
     configKey: 'user.card',
     global: { components: { ...components, ...(options.components || {}) } },
     slots: options.slots,
@@ -164,7 +164,6 @@ describe('UserCard', () => {
 
     it('shows a sent request as a ghost Pending button with an hourglass', async () => {
         const wrapper = await mountCard({
-            icons: { hourglass: 'hourglass' },
             state: userState({ friendship: { state: 'requestSent', isFollowing: true } }),
         });
 
@@ -357,7 +356,7 @@ describe('UserCard', () => {
             await flushPromises();
             expect(actionTexts(wrapper)).toEqual(['Friends', 'Message 7']);
             // Unused context keys are no attributes of the action.
-            expect(wrapper.find('.test-mail').attributes('icons')).toBeUndefined();
+            expect(wrapper.find('.test-mail').attributes('state')).toBeUndefined();
 
             vueModule.registerSlotComponent('user.card-actions', 'TestMailAction', { id: 'mail', sortOrder: 50 });
             await flushPromises();
@@ -399,7 +398,7 @@ describe('UserCard', () => {
 
     describe('host actions (slot actions)', () => {
         const hostSlot = '<template #actions="{ user, state }"><button type="button" class="btn btn-light entity-card-action entity-card-action-icon host-menu">{{ user.displayName }} {{ state ? state.isSelf : \'none\' }}</button></template>';
-        const mountWithHost = (props = {}) => mountCard({ icons: {}, ...props }, { slots: { actions: hostSlot } });
+        const mountWithHost = (props = {}) => mountCard(props, { slots: { actions: hostSlot } });
 
         it('come after the extension slot\'s actions, with the item and the state', async () => {
             const wrapper = await mountWithHost({ state: userState() });

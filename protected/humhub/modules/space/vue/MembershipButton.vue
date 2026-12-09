@@ -32,7 +32,7 @@
         href="#"
         :class="[pendingClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><i :class="'ti ti-' + clockIcon" aria-hidden="true"></i>{{ pendingLabel }}</a>
+    ><i class="ti ti-clock" aria-hidden="true"></i>{{ pendingLabel }}</a>
 
     <template v-else-if="isMember && showMemberState">
         <a
@@ -40,12 +40,12 @@
             href="#"
             :class="[memberClass, { disabled: busy }]"
             @click.prevent="leave"
-        ><i :class="'ti ti-' + checkIcon" aria-hidden="true"></i>{{ memberLabel }}</a>
+        ><i class="ti ti-check" aria-hidden="true"></i>{{ memberLabel }}</a>
         <a
             v-else
             :href="spaceUrl"
             :class="memberClass"
-        ><i :class="'ti ti-' + (isOwner ? userIcon : checkIcon)" aria-hidden="true"></i>{{ isOwner ? ownerLabel : memberLabel }}</a>
+        ><i class="ti" :class="isOwner ? 'ti-user' : 'ti-check'" aria-hidden="true"></i>{{ isOwner ? ownerLabel : memberLabel }}</a>
     </template>
 
     <UiModal v-model:show="showRequest" @opened="focusMessage">
@@ -135,9 +135,6 @@
  * it). They are properties of the widget, which is where a call site or a theme
  * (`MembershipButton::EVENT_INIT`) sets them.
  *
- * Icons come as Tabler icon names (`checkIcon`, `clockIcon`, `userIcon`), resolved by the widget
- * through `TablerIconProvider::resolveName()` (aliases, Font Awesome names).
- *
  * ## `reloadOnJoin`
  *
  * Becoming a member of a space changes the whole page around this button (its menu, what the
@@ -183,10 +180,6 @@ export default {
         groupClass: { type: String, default: 'btn-group' },
         showMemberState: { type: Boolean, default: false },
         reloadOnJoin: { type: Boolean, default: false },
-        // Tabler icon names, see the docblock.
-        checkIcon: { type: String, default: 'check' },
-        clockIcon: { type: String, default: 'clock' },
-        userIcon: { type: String, default: 'user' },
     },
     data() {
         return {

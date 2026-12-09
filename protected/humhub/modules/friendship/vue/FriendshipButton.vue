@@ -4,14 +4,14 @@
         href="#"
         :class="[buttonClass, { disabled: busy }]"
         @click.prevent="request"
-    ><i :class="'ti ti-' + plusIcon" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
+    ><i class="ti ti-plus" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
 
     <div v-else-if="isRequestReceived" :class="groupClass">
         <a
             href="#"
             :class="[stateClass, { disabled: busy }]"
             @click.prevent="accept"
-        ><i :class="'ti ti-' + clockIcon" aria-hidden="true"></i><span class="text-truncate">{{ acceptLabel }}</span></a>
+        ><i class="ti ti-clock" aria-hidden="true"></i><span class="text-truncate">{{ acceptLabel }}</span></a>
         <button
             type="button"
             class="dropdown-toggle"
@@ -36,14 +36,14 @@
         href="#"
         :class="[pendingClass || stateClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><i :class="'ti ti-' + (hourglassIcon || clockIcon)" aria-hidden="true"></i><span class="text-truncate">{{ pendingLabel }}</span></a>
+    ><i class="ti ti-hourglass" aria-hidden="true"></i><span class="text-truncate">{{ pendingLabel }}</span></a>
 
     <a
         v-else-if="isFriends"
         href="#"
         :class="[stateClass, { disabled: busy }]"
         @click.prevent="end"
-    ><i :class="'ti ti-' + checkIcon" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
+    ><i class="ti ti-check" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
 </template>
 
 <script>
@@ -76,10 +76,6 @@
  * received-request state, `pendingClass` — when given — the sent request's own look). The widget's own properties feed them. Deliberately fewer knobs
  * than the option array had: it allowed a separate class per button, which no caller ever
  * used — both core call sites give the three state buttons one look.
- *
- * Icons come as Tabler icon names, resolved by the widget through
- * `TablerIconProvider::resolveName()` (aliases, Font Awesome names), and are rendered as the
- * button's direct child: a wrapper would keep the button from being as high as its line.
  *
  * ## Domain events: the follow button next door
  *
@@ -115,12 +111,6 @@ export default {
         groupClass: { type: String, default: 'btn-group' },
         // The sent request's classes; `stateClass` when empty.
         pendingClass: { type: String, default: '' },
-        // Tabler icon names, resolved by the widget (`TablerIconProvider::resolveName()`).
-        checkIcon: { type: String, default: 'check' },
-        plusIcon: { type: String, default: 'plus' },
-        clockIcon: { type: String, default: 'clock' },
-        // The sent request's icon; the clock when empty.
-        hourglassIcon: { type: String, default: '' },
     },
     emits: ['change'],
     data() {

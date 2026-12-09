@@ -9,7 +9,7 @@ use humhub\widgets\form\ActiveForm;
  */
 
 ?>
-<div id="name-form" class="card content-card animated fadeIn">
+<div id="name-form" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?= Yii::t('InstallerModule.base', 'Social Network <strong>Name</strong>'); ?></div>

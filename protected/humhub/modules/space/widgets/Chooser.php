@@ -134,8 +134,6 @@ class Chooser extends Widget
                     ? Url::to(['/space/spaces'])
                     : '',
                 'directoryLabel' => Yii::t('SpaceModule.base', 'Spaces'),
-                'directoryIcon' => TablerIconProvider::resolveName('directory'),
-                'resetIcon' => TablerIconProvider::resolveName('times-circle'),
             ],
         ]);
     }

@@ -10,9 +10,6 @@
         toggler-class="btn btn-primary"
         group-class="btn-group entity-card-action"
         show-member-state
-        :check-icon="icons.check || 'check'"
-        :clock-icon="icons.clock || 'clock'"
-        :user-icon="icons.user || 'user'"
     />
 </template>
 
@@ -39,7 +36,6 @@ export default {
     props: {
         space: { type: Object, required: true },
         state: { type: Object, required: true },
-        icons: { type: Object, default: () => ({}) },
     },
 };
 </script>

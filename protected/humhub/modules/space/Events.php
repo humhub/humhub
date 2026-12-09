@@ -152,18 +152,14 @@ class Events extends BaseObject
     }
 
     /**
-     * Space cards on the page: the space module's bundle (`SpaceCard`, its actions) and the
-     * cards' `space.card` config ({@see Module::getCardConfig()}).
+     * Space cards on the page: the space module's bundle (`SpaceCard`, its actions).
      *
      * @since 1.20
      */
     public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
     {
         if ($event->is(VueExtensions::SPACE_CARD)) {
-            /** @var Module $module */
-            $module = Yii::$app->getModule('space');
             SpaceVueAsset::register($event->view);
-            $event->view->registerJsConfig('space.card', $module->getCardConfig());
         }
     }
 }

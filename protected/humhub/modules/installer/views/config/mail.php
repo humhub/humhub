@@ -18,7 +18,7 @@ use yii\helpers\Url;
 $transportTypeIsFixed = $settings->isFixed('mailerTransportType');
 $testUrl = Url::to(['/installer/config/mail-test']);
 ?>
-<div id="mail-form" class="card content-card animated fadeIn">
+<div id="mail-form" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?= Yii::t('InstallerModule.base', 'E-Mail <strong>Delivery</strong>'); ?></div>

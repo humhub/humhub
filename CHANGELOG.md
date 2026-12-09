@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Fix #8899: Icon-only buttons and dropdown toggles are as high as a labelled button; the notification bell is square
+- Enh #8899: Removed animate.css (`AnimateCssAsset`), whose version 3 class names had no effect
 - Fix: Leaving the editor's full screen right after entering it keeps the focus on the button instead of moving it back into the editor
 - Enh #8896: The browser floor is declared once (`browserslist` of `package.json`): the Vue build's target, checked by Stylelint and ESLint
 - Fix: The Vue build compiles a module with the core's Vue compiler, not with one in the module's own `node_modules`

@@ -9,7 +9,7 @@ use humhub\widgets\form\ActiveForm;
 /* @var string $errorMessage */
 ?>
 
-<div id="database-form" class="card content-card animated fadeIn">
+<div id="database-form" class="card content-card">
     <div class="card-header">
         <div class="card-title"><?= Yii::t('InstallerModule.base', '<strong>Database</strong> Configuration'); ?></div>
     </div>
