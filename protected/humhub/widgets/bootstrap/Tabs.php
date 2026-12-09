@@ -157,11 +157,11 @@ class Tabs extends \yii\bootstrap5\Tabs
         usort($this->items, function (array $a, array $b) {
             if ($a['sortOrder'] == $b['sortOrder']) {
                 return 0;
-            } elseif ($a['sortOrder'] < $b['sortOrder']) {
-                return -1;
-            } else {
-                return 1;
             }
+            if ($a['sortOrder'] < $b['sortOrder']) {
+                return -1;
+            }
+            return 1;
         });
     }
 }

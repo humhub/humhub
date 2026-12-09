@@ -97,9 +97,8 @@ class UploadAction extends Action
             }
             $this->afterFileUpload($file);
             return array_merge(['error' => false], FileHelper::getFileInfos($file));
-        } else {
-            return $this->getErrorResponse($file);
         }
+        return $this->getErrorResponse($file);
     }
 
     protected function isHideInStreamRequest()

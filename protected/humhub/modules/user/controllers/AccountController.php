@@ -261,10 +261,9 @@ class AccountController extends BaseAccountController
 
         if (!Yii::$app->request->isAjax) {
             return $this->redirect(['/user/account/edit-modules']);
-        } else {
-            Yii::$app->response->format = 'json';
-            return ['success' => true];
         }
+        Yii::$app->response->format = 'json';
+        return ['success' => true];
     }
 
     /**

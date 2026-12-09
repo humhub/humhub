@@ -57,9 +57,8 @@ class Formatter extends \yii\i18n\Formatter
             $locale = empty($locale) ? $this->locale : $locale;
             $formatter = new IntlDateFormatter($locale, $dateType, $timeType, $this->timeZone, $this->calendar);
             return $formatter->getPattern();
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**

@@ -368,7 +368,8 @@ REGEXP;
                     null, // reference key
                     empty($refMatches[7]) ? null : $refMatches[7], // extension metadata
                 ];
-            } elseif (preg_match('/^([ \n]?\[(.*?)\])?/s', $markdown, $refMatches)) {
+            }
+            if (preg_match('/^([ \n]?\[(.*?)\])?/s', $markdown, $refMatches)) {
                 // reference style link
                 if (empty($refMatches[2])) {
                     $key = strtolower($text);

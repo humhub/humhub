@@ -259,13 +259,12 @@ class Module extends \humhub\components\Module
             $permissions = [
                 new permissions\ViewAboutPage(),
             ];
-
             if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
                 $permissions[] = new permissions\CanMention();
             }
-
             return $permissions;
-        } elseif ($contentContainer instanceof Space) {
+        }
+        if ($contentContainer instanceof Space) {
             return [];
         }
 

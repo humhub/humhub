@@ -947,7 +947,8 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         if (!$user) {
             return self::USERGROUP_GUEST;
-        } elseif ($this->is($user)) {
+        }
+        if ($this->is($user)) {
             return self::USERGROUP_SELF;
         }
 

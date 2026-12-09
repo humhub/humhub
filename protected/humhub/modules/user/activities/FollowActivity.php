@@ -40,9 +40,8 @@ final class FollowActivity extends BaseActivity implements ConfigurableActivityI
     {
         if ($this->groupCount > 1) {
             return Yii::t('ActivityModule.base', '{displayNames} now follow {followedDisplayName}.', $params);
-        } else {
-            return Yii::t('ActivityModule.base', '{displayName} now follows {followedDisplayName}.', $params);
         }
+        return Yii::t('ActivityModule.base', '{displayName} now follows {followedDisplayName}.', $params);
     }
 
     /**

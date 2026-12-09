@@ -135,9 +135,8 @@ class Modal extends \yii\bootstrap5\Modal
                 . $this->renderBodyEnd() . "\n"
                 . $this->renderFooter() . "\n"
                 . $this->renderDialogEnd();
-        } else {
-            return parent::run();
         }
+        return parent::run();
     }
 
     public static function widget($config = [])

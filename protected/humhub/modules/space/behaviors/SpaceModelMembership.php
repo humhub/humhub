@@ -177,7 +177,8 @@ class SpaceModelMembership extends Behavior
     {
         if (empty($userId) && Yii::$app->user->isGuest) {
             return false;
-        } elseif ($userId instanceof User) {
+        }
+        if ($userId instanceof User) {
             $userId = $userId->id;
         } elseif (empty($userId)) {
             $userId = Yii::$app->user->id;

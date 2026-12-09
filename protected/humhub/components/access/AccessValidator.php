@@ -188,9 +188,8 @@ abstract class AccessValidator extends BaseObject
         $firstKey = current(array_keys($rule));
         if (is_string($firstKey)) {
             return $firstKey;
-        } else {
-            return $rule[$firstKey];
         }
+        return $rule[$firstKey];
     }
 
     /**

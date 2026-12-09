@@ -115,18 +115,17 @@ class GroupController extends Controller
                     '/admin/group/manage-group-users',
                     'id' => $group->id,
                 ]);
-            } else {
-                if (!empty($group->updateSpaceMemberships)) {
-                    $job = new ReassignGroupDefaultSpaces(['groupId' => $group->id]);
-                    if (!QueueHelper::isQueued($job)) {
-                        Yii::$app->queue->push($job);
-                    }
-
-                    $this->view->info(Yii::t(
-                        'AdminModule.user',
-                        'The Space memberships of all group members will be updated. This may take up to several minutes.',
-                    ));
+            }
+            if (!empty($group->updateSpaceMemberships)) {
+                $job = new ReassignGroupDefaultSpaces(['groupId' => $group->id]);
+                if (!QueueHelper::isQueued($job)) {
+                    Yii::$app->queue->push($job);
                 }
+
+                $this->view->info(Yii::t(
+                    'AdminModule.user',
+                    'The Space memberships of all group members will be updated. This may take up to several minutes.',
+                ));
             }
         }
 

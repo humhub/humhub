@@ -45,9 +45,8 @@ class ComponentLoader implements BootstrapInterface
     {
         if (!is_null($property)) {
             return ArrayHelper::getValue($app->components, [$component, $property]);
-        } else {
-            return ArrayHelper::getValue($app->components, $component, []);
         }
+        return ArrayHelper::getValue($app->components, $component, []);
     }
 
     private function setMailerConfig($app): void

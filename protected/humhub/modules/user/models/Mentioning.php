@@ -177,7 +177,8 @@ class Mentioning extends ActiveRecord
             // added the mention), falling back to the original author when no updater is
             // recorded (e.g. content created/updated outside a user session).
             return $source->content->updatedBy ?? $source->content->createdBy;
-        } elseif ($source instanceof ContentAddonActiveRecord) {
+        }
+        if ($source instanceof ContentAddonActiveRecord) {
             /** @var ContentAddonActiveRecord $source */
             // Same reasoning as above: prefer the last editor (e.g. a moderator who edited
             // someone else's comment and added a mention) over the original author.

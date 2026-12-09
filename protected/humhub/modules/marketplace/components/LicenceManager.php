@@ -129,9 +129,9 @@ class LicenceManager extends Component
             static::getModule()->settings->set(static::SETTING_KEY_PE_LICENCED_TO, $result['licence']['licencedTo']);
             static::getModule()->settings->set(static::SETTING_KEY_PE_MAX_USERS, $result['licence']['maxUsers']);
             static::getModule()->settings->set(static::SETTING_KEY_PE_LAST_FETCH, time());
-
             return true;
-        } elseif ($result['status'] === 'not-found') {
+        }
+        if ($result['status'] === 'not-found') {
             try {
                 if (static::remove()) {
                     return true;

@@ -381,12 +381,10 @@ class HForm extends \yii\base\Component
                 }
 
                 return $field;
-            } else {
-                return "No type found for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
             }
-        } else {
-            return "No model for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
+            return "No type found for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
         }
+        return "No model for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
 
         return $output;
     }

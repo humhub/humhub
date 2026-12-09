@@ -96,7 +96,8 @@ class PreviewImage extends BaseConverter
     {
         if ($file) {
             return Html::encode($file->file_name);
-        } elseif ($this->file) {
+        }
+        if ($this->file) {
             return Html::encode($this->file->file_name);
         }
         return '';
