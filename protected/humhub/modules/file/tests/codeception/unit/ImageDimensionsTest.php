@@ -124,7 +124,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
 
         $seen = [];
-        CollectFileMetadata::collect(function (File $f) use (&$seen) {
+        CollectFileMetadata::collect(function (File $f) use (&$seen): void {
             $seen[] = $f->id;
         });
 
@@ -152,7 +152,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertTrue($file->save());
 
         $seen = [];
-        CollectFileMetadata::collect(function (File $f) use (&$seen) {
+        CollectFileMetadata::collect(function (File $f) use (&$seen): void {
             $seen[] = $f->id;
         });
 

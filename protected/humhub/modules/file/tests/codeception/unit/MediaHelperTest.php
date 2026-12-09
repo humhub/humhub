@@ -255,7 +255,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $audio->updateAttributes(['metadata' => (string)new Metadata(['origin' => 'import'])]);
 
         $seen = [];
-        CollectFileMetadata::collect(function (File $f) use (&$seen) {
+        CollectFileMetadata::collect(function (File $f) use (&$seen): void {
             $seen[] = $f->id;
         });
 

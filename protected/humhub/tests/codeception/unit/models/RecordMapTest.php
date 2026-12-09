@@ -33,7 +33,7 @@ class RecordMapTest extends HumHubDbTestCase
         $this->assertCount(4, array_unique($ids));
 
         // getId() asks no more for them
-        $this->assertSame(0, $this->queriesOf(function () use ($spaces, $user, $ids) {
+        $this->assertSame(0, $this->queriesOf(function () use ($spaces, $user, $ids): void {
             $this->assertSame($ids['second'], RecordMap::getId($spaces[1]));
             $this->assertSame($ids['user'], RecordMap::getId($user));
         }));

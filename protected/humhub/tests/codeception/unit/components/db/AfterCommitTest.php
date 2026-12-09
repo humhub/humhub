@@ -123,7 +123,7 @@ class AfterCommitTest extends HumHubDbTestCase
 
     private function record(string $name): callable
     {
-        return function () use ($name) {
+        return function () use ($name): void {
             $this->calls[] = $name;
         };
     }

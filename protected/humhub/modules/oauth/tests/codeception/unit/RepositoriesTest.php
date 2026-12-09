@@ -270,7 +270,7 @@ class RepositoriesTest extends HumHubDbTestCase
     public function testRefreshSurvivesADisabledScopeModule()
     {
         $client = $this->adminClient(['content:read', 'gone:read']);
-        $handler = static function (ScopesEvent $event) {
+        $handler = static function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('gone:read', 'Read something');
         };
         Event::on(ScopeRegistry::class, ScopeRegistry::EVENT_COLLECT_SCOPES, $handler);

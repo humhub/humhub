@@ -230,7 +230,7 @@ class SpaceListTest extends HumHubDbTestCase
     public function testAModuleSortReplacesTheOrderOfACoreKey()
     {
         $this->becomeUser('User3');
-        Event::on(SpaceList::class, SpaceList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(SpaceList::class, SpaceList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addSort('name', 'By Name', static fn(QueryListBuilder $list) => $list->query()->orderBy(['space.id' => SORT_DESC]));
         });
 
@@ -280,7 +280,7 @@ class SpaceListTest extends HumHubDbTestCase
     {
         $this->becomeUser('User3');
         $received = null;
-        Event::on(SpaceList::class, SpaceList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(SpaceList::class, SpaceList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addFilter(new EnumFilter(
                 'category',
                 values: ['two' => 'Two', 'even' => 'Even'],
@@ -288,7 +288,7 @@ class SpaceListTest extends HumHubDbTestCase
                 definition: ['label' => 'Category', 'sortOrder' => 250],
             ));
         });
-        Event::on(SpaceList::class, SpaceList::EVENT_BUILD, static function (ListEvent $event) use (&$received) {
+        Event::on(SpaceList::class, SpaceList::EVENT_BUILD, static function (ListEvent $event) use (&$received): void {
             $received = $event;
             if ($event->context->purpose === SpaceList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'space.id', 4]);

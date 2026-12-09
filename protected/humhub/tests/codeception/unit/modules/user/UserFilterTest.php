@@ -141,7 +141,7 @@ class UserFilterTest extends HumHubDbTestCase
 
     public function testFollowsTheRestrictionsModulesAddToThePicker(): void
     {
-        $this->onUserListBuild(static function (ListEvent $event) {
+        $this->onUserListBuild(static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_PICKER) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
@@ -155,7 +155,7 @@ class UserFilterTest extends HumHubDbTestCase
     {
         // What the control's suggestions saw: the picker without the host list's purpose or
         // container - a restriction of those must not refuse a user it suggested.
-        $this->onUserListBuild(static function (ListEvent $event) {
+        $this->onUserListBuild(static function (ListEvent $event): void {
             if ($event->context->container !== null || $event->context->purpose === 'tasks.board') {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
@@ -193,7 +193,7 @@ class UserFilterTest extends HumHubDbTestCase
     public function testNarrowsByItsCallback(): void
     {
         $applied = null;
-        $filter = new UserFilter('author', column: 'content.created_by', apply: static function (ListBuilder $list, int $id) use (&$applied) {
+        $filter = new UserFilter('author', column: 'content.created_by', apply: static function (ListBuilder $list, int $id) use (&$applied): void {
             $applied = $id;
         });
         $list = new QueryListBuilder(Content::find());

@@ -78,7 +78,7 @@ class DataTableTest extends HumHubDbTestCase
     public function testAModuleAddsAColumnAndAnActionAndRemovesOne()
     {
         $this->becomeUser('Admin');
-        Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event) {
+        Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event): void {
             /** @var DataTable $table */
             $table = $event->sender;
             $table->addColumn(new ColumnDefinition('language', ColumnDefinition::TYPE_TEXT, 'Language', priority: 3, sortOrder: 350,

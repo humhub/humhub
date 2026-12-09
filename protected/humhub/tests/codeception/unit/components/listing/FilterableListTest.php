@@ -85,7 +85,7 @@ class FilterableListTest extends HumHubDbTestCase
     public function testThePurposeParameterFillsTheContext(): void
     {
         $context = null;
-        Event::on(FruitList::class, FilterableList::EVENT_BUILD, static function (ListEvent $event) use (&$context) {
+        Event::on(FruitList::class, FilterableList::EVENT_BUILD, static function (ListEvent $event) use (&$context): void {
             $context = $event->context;
         });
 
@@ -116,8 +116,8 @@ class FilterableListTest extends HumHubDbTestCase
     public function testMatchesBracketKeysOfNestedParameters(): void
     {
         $age = null;
-        Event::on(FruitList::class, FilterableList::EVENT_INIT, static function (ListEvent $event) use (&$age) {
-            $event->list->addFilter(new SearchFilter('fields[age]', apply: static function (ArrayListBuilder $list, string $value) use (&$age) {
+        Event::on(FruitList::class, FilterableList::EVENT_INIT, static function (ListEvent $event) use (&$age): void {
+            $event->list->addFilter(new SearchFilter('fields[age]', apply: static function (ArrayListBuilder $list, string $value) use (&$age): void {
                 $age = $value;
             }));
         });
@@ -144,7 +144,7 @@ class FilterableListTest extends HumHubDbTestCase
     public function testModulesAddAndRemoveFiltersAndSortsOnInit(): void
     {
         $initialized = 0;
-        Event::on(FruitList::class, FilterableList::EVENT_INIT, static function (ListEvent $event) use (&$initialized) {
+        Event::on(FruitList::class, FilterableList::EVENT_INIT, static function (ListEvent $event) use (&$initialized): void {
             $initialized++;
             $event->list->removeFilter('sweet');
             $event->list->addFilter(new EnumFilter(
@@ -170,7 +170,7 @@ class FilterableListTest extends HumHubDbTestCase
     public function testBuildEventRestrictsAfterTheFilters(): void
     {
         $received = null;
-        Event::on(FruitList::class, FilterableList::EVENT_BUILD, static function (ListEvent $event) use (&$received) {
+        Event::on(FruitList::class, FilterableList::EVENT_BUILD, static function (ListEvent $event) use (&$received): void {
             $received = $event;
             $event->builder->filter(static fn(array $fruit) => $fruit['name'] !== 'Lime');
         });

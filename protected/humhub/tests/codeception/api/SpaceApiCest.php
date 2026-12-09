@@ -370,14 +370,14 @@ class SpaceApiCest
     {
         $I->wantTo('let a module add a filter and restrict the list by the purpose');
         $received = null;
-        $init = static function (ListEvent $event) {
+        $init = static function (ListEvent $event): void {
             $event->list->addFilter(new EnumFilter(
                 'category',
                 values: ['two' => 'Two'],
                 apply: static fn(QueryListBuilder $list) => $list->query()->andWhere(['space.id' => [2, 4]]),
             ));
         };
-        $build = static function (ListEvent $event) use (&$received) {
+        $build = static function (ListEvent $event) use (&$received): void {
             $received = ['purpose' => $event->context->purpose, 'category' => $event->value('category')];
             if ($event->context->purpose === SpaceList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'space.id', 4]);

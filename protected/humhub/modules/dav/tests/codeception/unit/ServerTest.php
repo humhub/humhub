@@ -322,7 +322,7 @@ class ServerTest extends HumHubDbTestCase
 
     public function testAMountOfAnInvalidOrTakenNameIsIgnored()
     {
-        $handler = static function (MountsEvent $event) {
+        $handler = static function (MountsEvent $event): void {
             $event->mounts[] = new Mount('Test Files', 'test:read', 'test:write', fn() => new Directory('/tmp'));
             $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn() => new Directory('/tmp'));
         };

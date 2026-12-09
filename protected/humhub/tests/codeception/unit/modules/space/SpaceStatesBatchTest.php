@@ -75,7 +75,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
 
         // Without the batch, every space asks for its own membership and follow.
         Yii::$app->runtimeCache->flush();
-        $perSpace = $this->queries(function () use ($many) {
+        $perSpace = $this->queries(function () use ($many): void {
             foreach ($many as $space) {
                 MembershipSerializer::state($space);
             }

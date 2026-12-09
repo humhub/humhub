@@ -122,7 +122,7 @@ class UserEditCest
     public function testThePartsAModuleRemovesAreNeitherShownNorSaved(FunctionalTester $I)
     {
         // As e.g. limited-user-admin does for a user manager without these rights
-        $handler = function (Event $event) {
+        $handler = function (Event $event): void {
             $elements = &$event->sender->definition['elements'];
             unset($elements['Profile'], $elements['Password']);
         };
@@ -154,7 +154,7 @@ class UserEditCest
     public function testAFieldAModuleMakesReadonlyIsNotSaved(FunctionalTester $I)
     {
         // The account fields are grouped only for the output, after the request was loaded
-        $handler = function (Event $event) {
+        $handler = function (Event $event): void {
             $event->sender->definition['elements']['User']['elements']['status']['readonly'] = true;
         };
         Event::on(HForm::class, HForm::EVENT_AFTER_INIT, $handler);

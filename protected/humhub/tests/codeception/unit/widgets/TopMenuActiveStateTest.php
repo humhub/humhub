@@ -24,7 +24,7 @@ class TopMenuActiveStateTest extends HumHubDbTestCase
 {
     public function testNamesTheEntryThatIsActive()
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $event->sender->addEntry(new MenuLink([
                 'id' => 'test-entry',
                 'label' => 'Test',

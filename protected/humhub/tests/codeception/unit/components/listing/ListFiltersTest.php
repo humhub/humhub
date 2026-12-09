@@ -153,10 +153,10 @@ class ListFiltersTest extends HumHubDbTestCase
         $filter = new EnumFilter(
             'scope',
             values: ['member' => 'Member', 'archived' => 'Archived'],
-            apply: static function (ArrayListBuilder $list, string $scope) use (&$applied) {
+            apply: static function (ArrayListBuilder $list, string $scope) use (&$applied): void {
                 $applied[] = 'apply:' . $scope;
             },
-            applyMap: ['archived' => static function (ArrayListBuilder $list) use (&$applied) {
+            applyMap: ['archived' => static function (ArrayListBuilder $list) use (&$applied): void {
                 $applied[] = 'archived';
             }],
         );
@@ -253,7 +253,7 @@ class ListFiltersTest extends HumHubDbTestCase
 
             $applied = null;
             $callback = new QueryListBuilder(Space::find());
-            (new DateRangeFilter('period', column: 'space.created_at', apply: static function ($list, array $range) use (&$applied) {
+            (new DateRangeFilter('period', column: 'space.created_at', apply: static function ($list, array $range) use (&$applied): void {
                 $applied = $range;
             }))->apply($callback, FilterValue::of(['from' => '2026-01-01', 'to' => null]), new ListContext());
             $this->assertSame(['from' => '2026-01-01', 'to' => null], $applied, 'the callback wins over the column');

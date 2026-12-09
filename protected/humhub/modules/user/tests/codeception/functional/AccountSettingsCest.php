@@ -65,7 +65,7 @@ class AccountSettingsCest
 
     public function testModuleTabOnTheProfilePage(FunctionalTester $I)
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $event->sender->addEntry(new MenuLink(['label' => 'My location', 'url' => ['/dashboard'], 'sortOrder' => 150]));
         };
         Event::on(AccountProfileMenu::class, AccountProfileMenu::EVENT_INIT, $handler);

@@ -417,7 +417,7 @@ class UserListTest extends HumHubDbTestCase
     public function testAModuleSortReplacesTheOrderOfACoreKey()
     {
         $this->becomeUser('User3');
-        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addSort('lastname', 'Last name', static fn(QueryListBuilder $list) => $list->query()->orderBy(['user.id' => SORT_DESC]));
         });
 
@@ -473,7 +473,7 @@ class UserListTest extends HumHubDbTestCase
     {
         $this->becomeUser('User3');
         $received = null;
-        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addFilter(new EnumFilter(
                 'interest',
                 values: ['sara' => 'Sara', 'team' => 'Team'],
@@ -481,7 +481,7 @@ class UserListTest extends HumHubDbTestCase
                 definition: ['label' => 'Interest', 'sortOrder' => 250],
             ));
         });
-        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) use (&$received) {
+        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) use (&$received): void {
             $received = $event;
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
@@ -825,7 +825,7 @@ class UserListTest extends HumHubDbTestCase
         $this->tag(2, ['PHP']);
         $this->tag(3, ['Secret']);
         // A module hides user 3 from the directory, and only from it.
-        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event) {
+        Event::on(UserList::class, UserList::EVENT_BUILD, static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 3]);
             }
