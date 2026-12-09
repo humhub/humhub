@@ -109,7 +109,7 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         $this->assertNotContains($containerContentId, $ids);
     }
 
-    private function getStreamActionIds($limit = 4, $filters = []): array
+    private function getStreamActionIds(int $limit = 4, $filters = []): array
     {
         $action = new GlobalContentStream('stream', Yii::$app->controller, [
             'limit' => $limit,

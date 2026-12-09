@@ -469,7 +469,7 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->profilePublicPost);
     }
 
-    private function assertPostCount($count): void
+    private function assertPostCount(int $count): void
     {
         $this->assertCount($count, $this->posts);
     }

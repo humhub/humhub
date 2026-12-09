@@ -132,7 +132,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->assertEquals($ids, [$w2, $w1]);
     }
 
-    private function getStreamActionIds($limit = 4): array
+    private function getStreamActionIds(int $limit = 4): array
     {
         $action = new DashboardStreamAction('stream', Yii::$app->controller, [
             'limit' => $limit,

@@ -76,7 +76,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         static::assertEquals($content->id, $stream[0]->id);
     }
 
-    private function assertSpaceMemberDoesNotSee($spaceVisibility, $contentVisibility, $show_at_dahsboard = 1, $state = Space::STATUS_ENABLED): void
+    private function assertSpaceMemberDoesNotSee($spaceVisibility, $contentVisibility, int $show_at_dahsboard = 1, $state = Space::STATUS_ENABLED): void
     {
         $user = User::findOne(['id' => 3]);
         $space = Space::findOne(['id' => 1]);

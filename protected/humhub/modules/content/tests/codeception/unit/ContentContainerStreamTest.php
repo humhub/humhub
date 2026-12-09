@@ -186,7 +186,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertNotContainsEquals($deleteId, $ids);
     }
 
-    private function getStreamActionIds($container, $limit = 4, $filters = [], $topics = []): array
+    private function getStreamActionIds($container, int $limit = 4, $filters = [], $topics = []): array
     {
         $action = new ContentContainerStream('stream', Yii::$app->controller, [
             'contentContainer' => $container,
