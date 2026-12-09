@@ -201,7 +201,7 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertTrue($profilePost->move($space2) === true);
 
         $spaceContent = Content::findOne(['id' => 3]);
-        $this->assertTrue($spaceContent->container instanceof Space);
+        $this->assertInstanceOf(Space::class, $spaceContent->container);
         $this->assertEquals($spaceContent->container->id, $space2->id);
     }
 
@@ -222,7 +222,7 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(true, $post->move($space3));
 
         $spaceContent = Content::findOne(['id' => 11]);
-        $this->assertTrue($spaceContent->container instanceof Space);
+        $this->assertInstanceOf(Space::class, $spaceContent->container);
         $this->assertEquals($spaceContent->container->id, $space3->id);
     }
 
@@ -239,7 +239,7 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(true, $post->move($space3, true));
 
         $spaceContent = Content::findOne(['id' => 11]);
-        $this->assertTrue($spaceContent->container instanceof Space);
+        $this->assertInstanceOf(Space::class, $spaceContent->container);
         $this->assertEquals($spaceContent->container->id, $space3->id);
     }
 

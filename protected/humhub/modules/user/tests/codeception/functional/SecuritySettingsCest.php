@@ -194,7 +194,7 @@ class SecuritySettingsCest
             $I->amOnRoute('/user/security/sessions');
             $source = $I->grabPageSource();
             // The browser sessions come first
-            Assert::assertNotFalse(strpos($source, 'Test export section'));
+            Assert::assertStringContainsString('Test export section', $source);
             Assert::assertLessThan(strpos($source, 'Test export section'), strpos($source, 'Browser sessions'));
         } finally {
             Event::off(SecuritySessionSections::class, SecuritySessionSections::EVENT_INIT, $handler);

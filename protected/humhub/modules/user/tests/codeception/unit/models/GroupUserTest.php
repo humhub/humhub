@@ -39,13 +39,13 @@ class GroupUserTest extends HumHubDbTestCase
     public function testReturnGroupRelationship()
     {
         $model = new GroupUser();
-        $this->assertTrue($model->getGroup() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getGroup());
     }
 
     public function testReturnUserRelationship()
     {
         $model = new GroupUser();
-        $this->assertTrue($model->getUser() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getUser());
     }
 
     public function testValidateGroupId()

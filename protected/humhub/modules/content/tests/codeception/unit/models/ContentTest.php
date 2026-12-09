@@ -71,9 +71,9 @@ class ContentTest extends ContentModelTest
     public function testContentRelation()
     {
         $loadedContent = Content::Get(TestContent::class, $this->testModel->id);
-        $this->assertTrue($loadedContent->content instanceof Content);
+        $this->assertInstanceOf(Content::class, $loadedContent->content);
         $this->assertEquals($loadedContent->content->id, $this->testModel->content->id);
-        $this->assertTrue($loadedContent->content->container instanceof Space);
+        $this->assertInstanceOf(Space::class, $loadedContent->content->container);
         $this->assertEquals($loadedContent->content->container->id, $this->space->id);
         $this->assertEquals($loadedContent->content->contentContainer->id, $this->space->contentcontainer_id);
     }

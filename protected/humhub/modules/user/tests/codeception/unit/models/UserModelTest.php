@@ -92,7 +92,7 @@ class UserModelTest extends HumHubDbTestCase
     public function testReturnPasswordRelationship()
     {
         $model = new User();
-        $this->assertTrue($model->getCurrentPassword() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getCurrentPassword());
     }
 
     public function testHasGroup()

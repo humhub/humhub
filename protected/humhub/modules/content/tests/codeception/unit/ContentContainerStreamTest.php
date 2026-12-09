@@ -35,8 +35,8 @@ class ContentContainerStreamTest extends HumHubDbTestCase
 
         $ids = $this->getStreamActionIds($this->space, 2);
 
-        $this->assertTrue(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     public function testPublicContent()
@@ -49,8 +49,8 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds($this->space, 2);
 
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     public function testManageAllContentPermission()
@@ -61,37 +61,37 @@ class ContentContainerStreamTest extends HumHubDbTestCase
 
         $this->becomeUser('User2');
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
         $this->becomeUser('AdminNotMember');
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
 
         Yii::$app->getModule('admin')->enableManageAllContentPermission = true;
 
         $this->becomeUser('User2');
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertTrue(in_array($w1, $ids)); // Manage Content permission is enabled by default for admins
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertContainsEquals($w1, $ids); // Manage Content permission is enabled by default for admins
+        $this->assertContainsEquals($w2, $ids);
         $this->becomeUser('AdminNotMember');
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertTrue(in_array($w1, $ids)); // Manage Content permission is enabled by default for admins
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertContainsEquals($w1, $ids); // Manage Content permission is enabled by default for admins
+        $this->assertContainsEquals($w2, $ids);
 
         self::setGroupPermission(3, new ManageAllContent());
         $this->becomeUser('User2');
         $ids = $this->getStreamActionIds($this->space, 2);
-        $this->assertTrue(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     public function testDraftContent()
@@ -111,7 +111,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         // Check draft is not visible for other users
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds($this->space, 5);
-        $this->assertTrue(!in_array($draft1Id, $ids));
+        $this->assertNotContainsEquals($draft1Id, $ids);
     }
 
     public function testHiddenContent()
@@ -183,7 +183,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $ids = $this->getStreamActionIds($this->space, 3);
 
         // Deleted Content should not appear in stream
-        $this->assertTrue(!in_array($deleteId, $ids));
+        $this->assertNotContainsEquals($deleteId, $ids);
     }
 
     private function getStreamActionIds($container, $limit = 4, $filters = [], $topics = []): array

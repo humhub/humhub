@@ -102,13 +102,13 @@ class InviteModelTest extends HumHubDbTestCase
     public function testReturnOriginatorRelationship()
     {
         $model = new Invite();
-        $this->assertTrue($model->getOriginator() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getOriginator());
     }
 
     public function testReturnSpaceRelationship()
     {
         $model = new Invite();
-        $this->assertTrue($model->getSpace() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getSpace());
     }
 
     public function testCheckIfSelfInviteAllowed()

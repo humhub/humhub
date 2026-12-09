@@ -41,8 +41,8 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
 
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     /**
@@ -72,8 +72,8 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
 
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     /**
@@ -103,8 +103,8 @@ class DashboardStreamActionTest extends HumHubDbTestCase
 
         $this->becomeUser('User3');
         $ids = $this->getStreamActionIds(2);
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertFalse(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertNotContainsEquals($w2, $ids);
     }
 
     /**
