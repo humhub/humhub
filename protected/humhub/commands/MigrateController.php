@@ -76,8 +76,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * Use 0/1 on the CLI — Yii2 coerces CLI values via settype(), so the string
      * "false" becomes bool true. Both --includeModuleMigrations=0 and
      * --includeModuleMigrations=false map to falsy with an int property.
-     *
-     * @var int
      */
     public int $includeModuleMigrations = 1;
 
@@ -86,23 +84,17 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * Mutually exclusive with --includeModuleMigrations=false.
      *
      * Example: yii migrate/up --moduleId=calendar
-     *
-     * @var string|null
      */
     public ?string $moduleId = null;
 
     /**
      * When includeModuleMigrations is enabled, this maps migrations to the
      * corresponding module.
-     *
-     * @var array
      */
     protected array $migrationPathMap = [];
 
     /**
      * Stores the last executed migration.
-     *
-     * @var Migration|null
      */
     private ?Migration $lastMigration = null;
 

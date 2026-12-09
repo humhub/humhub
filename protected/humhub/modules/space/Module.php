@@ -105,9 +105,6 @@ class Module extends \humhub\components\Module
      */
     public $topicSidebarSortOrder = 25;
 
-    /**
-     * @var SpaceSettingsForm|null
-     */
     private ?SpaceSettingsForm $defaultSettings = null;
 
     /**

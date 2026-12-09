@@ -82,9 +82,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         self::SERIALIZE_VALUE__DATA,
     ];
 
-    /**
-     * @var \stdClass|null
-     */
     protected static ?\stdClass $validatedObject = null;
 
     /**

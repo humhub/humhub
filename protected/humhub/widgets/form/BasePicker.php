@@ -243,7 +243,6 @@ abstract class BasePicker extends JsInputWidget
     /**
      * Shows the chosen items as rows below the field instead of chips in it.
      *
-     * @var bool
      * @since 1.20
      */
     public bool $listed = false;
@@ -252,7 +251,6 @@ abstract class BasePicker extends JsInputWidget
      * Items a named source suggests on focus, before anything is typed (0: none). Ignored
      * when $defaultResults are given.
      *
-     * @var int
      * @since 1.20
      */
     public int $suggested = 0;
@@ -260,7 +258,6 @@ abstract class BasePicker extends JsInputWidget
     /**
      * Items a search lists at most; null: 8 for a remote source, all for static options.
      *
-     * @var int|null
      * @since 1.20
      */
     public ?int $maxResults = null;

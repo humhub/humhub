@@ -33,9 +33,6 @@ class UUIDTest extends HumHubDbTestCase
      */
     private static Stringable $stringable;
 
-    /**
-     * @var object
-     */
     private static object $toString;
 
     /**

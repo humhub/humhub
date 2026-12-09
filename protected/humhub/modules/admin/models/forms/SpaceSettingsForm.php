@@ -92,9 +92,6 @@ class SpaceSettingsForm extends Model
      */
     public $allowSpaceTopics = true;
 
-    /**
-     * @var SettingsManager|null
-     */
     public ?SettingsManager $settingsManager = null;
 
     /**

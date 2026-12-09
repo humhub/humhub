@@ -91,8 +91,6 @@ class ModuleManager extends Component
 
     /**
      * Create a backup on module folder deletion
-     *
-     * @var bool
      */
     public bool $createBackup = true;
 
@@ -115,8 +113,6 @@ class ModuleManager extends Component
 
     /**
      * List of all enabled module ids
-     *
-     * @var array
      */
     protected array $enabledModules = [];
 
@@ -135,8 +131,6 @@ class ModuleManager extends Component
     /**
      * List of module paths that should be overwritten
      * Key - module id, Value - absolute path to module folder
-     *
-     * @var array
      */
     public array $overwriteModuleBasePath = [];
 
