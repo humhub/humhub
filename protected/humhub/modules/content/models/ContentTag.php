@@ -385,7 +385,7 @@ class ContentTag extends ActiveRecord
     public static function typeQuery($query)
     {
         $instance = new static();
-        if ($instance->includeTypeQuery && static::class != ContentTag::class) {
+        if ($instance->includeTypeQuery && static::class !== ContentTag::class) {
             $query->andWhere(['content_tag.type' => static::class]);
         }
 
@@ -495,7 +495,7 @@ class ContentTag extends ActiveRecord
             $query->andWhere(['IS NOT', 'content_tag.contentcontainer_id', new Expression('NULL')]);
         }
 
-        if (static::class != ContentTag::class) {
+        if (static::class !== ContentTag::class) {
             $query->andWhere(['content_tag.type' => static::class]);
         }
 

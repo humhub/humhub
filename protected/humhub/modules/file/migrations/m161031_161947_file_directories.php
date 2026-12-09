@@ -12,7 +12,7 @@ class m161031_161947_file_directories extends Migration
             foreach (scandir($uploadsDir) as $guid) {
                 $oldDir = realpath($uploadsDir . DIRECTORY_SEPARATOR . $guid);
 
-                if (is_dir($oldDir) && strlen($guid) == 36 && is_writable($oldDir)) {
+                if (is_dir($oldDir) && strlen($guid) === 36 && is_writable($oldDir)) {
                     $newDir = $uploadsDir . DIRECTORY_SEPARATOR . substr($guid, 0, 1) . DIRECTORY_SEPARATOR . substr($guid, 1, 1);
                     if (!is_dir($newDir)) {
                         yii\helpers\FileHelper::createDirectory($newDir, 0775, true);

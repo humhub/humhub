@@ -762,7 +762,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             }
 
             // Return always username as fallback
-            if ($name == '' || $name == ' ') {
+            if ($name === '' || $name === ' ') {
                 return $this->username;
             }
 
