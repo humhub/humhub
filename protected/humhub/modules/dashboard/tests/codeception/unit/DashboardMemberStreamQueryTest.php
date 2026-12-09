@@ -435,7 +435,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertFriendUserDoesNotSeeProfileContent(Content::VISIBILITY_PRIVATE, true);
     }
 
-    private function assertFriendUserDoesSeeProfileContent($contentVisibility, $requested = false, $status = User::STATUS_ENABLED): void
+    private function assertFriendUserDoesSeeProfileContent($contentVisibility, bool $requested = false, $status = User::STATUS_ENABLED): void
     {
         $this->enableFriendships();
 
@@ -459,7 +459,7 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         static::assertEquals($content->id, $stream[0]->id);
     }
 
-    private function assertFriendUserDoesNotSeeProfileContent($contentVisibility, $requested = false, $status = User::STATUS_ENABLED): void
+    private function assertFriendUserDoesNotSeeProfileContent($contentVisibility, bool $requested = false, $status = User::STATUS_ENABLED): void
     {
         $this->enableFriendships();
 
