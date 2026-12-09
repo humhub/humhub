@@ -25,7 +25,7 @@ class UserFilterTest extends HumHubDbTestCase
     {
         $users = User::find()->all();
 
-        $this->assertTrue(is_array(UserFilter::filterByPermission($users, null)));
+        $this->assertIsArray(UserFilter::filterByPermission($users, null));
         $this->assertEquals(count($users), count(UserFilter::filterByPermission($users, null)));
     }
 

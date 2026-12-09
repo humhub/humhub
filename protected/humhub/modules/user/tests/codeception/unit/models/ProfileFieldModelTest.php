@@ -33,7 +33,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
     public function testReturnArrayOfRules()
     {
         $model = new ProfileField();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
     public function testReturnCategoryRelationship()
@@ -45,13 +45,13 @@ class ProfileFieldModelTest extends HumHubDbTestCase
     public function testReturnArrayOfAttributeLabels()
     {
         $model = new ProfileField();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
     public function testReturnArrayOfFormDefinition()
     {
         $model = new ProfileField();
-        $this->assertTrue(is_array($model->getFormDefinition()));
+        $this->assertIsArray($model->getFormDefinition());
     }
 
     public function testReturnFieldType()
