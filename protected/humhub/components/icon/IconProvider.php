@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\components\icon;
 
 use humhub\widgets\Icon;
