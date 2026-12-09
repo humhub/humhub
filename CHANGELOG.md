@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8913: Tests: `declare(strict_types=1)`
 - Fix: The reset button of the space chooser's search keeps the menu open and the focus in the field; a named button of 24px
 - Fix #8910: The "Profile" entry of "My Settings" stays active on its "Tags" tab
 - Enh #8910: Radio cards (e.g. the notification profiles) blend their edge and fill in on hover and when chosen
