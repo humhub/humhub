@@ -3,6 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #8910: The "Profile" entry of "My Settings" stays active on its "Tags" tab
+- Enh #8910: Radio cards (e.g. the notification profiles) blend their edge and fill in on hover and when chosen
 - Fix #8899: Icon-only buttons and dropdown toggles are as high as a labelled button; the notification bell is square
 - Enh #8899: Removed animate.css (`AnimateCssAsset`), whose version 3 class names had no effect
 - Fix #8909: The Marketplace no longer offers "Configure" after activating a module to administrators without the Manage Settings permission

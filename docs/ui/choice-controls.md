@@ -47,6 +47,8 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
 
 - For 2–4 options that each need a short explanation. Each card shows a title and a description,
   and the chosen card is accent-edged with a light fill.
+- Hover turns the edge accent. The edge and the fill blend in, on hover and when a card is chosen,
+  at a form control's pace (150ms); with *Reduce motion* they change at once.
 - Plain radio buttons (no card) for short option labels in dense forms.
 - If there are more options, or they need no explanation, use a [select](select-pickers.md).
 
@@ -106,7 +108,8 @@ All controls are Bootstrap's **`.form-check`** family. The look is set through B
   dot of a radio and a switch that is on take the accent as text (`--hh-accent-fg`), the check (in the
   dark mode the knob too) in the surface colour: the accent as a fill is darkened for a white check
   there, which leaves it at 2.3:1 on a dark surface (WCAG 1.4.11). Radio cards use `$spacer`,
-  `--bs-border-*` and the accent; no own variables.
+  `--bs-border-*` and the accent, and one own variable: `$form-check-card-transition` (Bootstrap's
+  `$input-transition` plus the fill).
 
 ## Implementation in core
 

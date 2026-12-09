@@ -29,7 +29,8 @@ and the chosen section's page in the main pane.
 - A card with the area's title ("Administration") and one entry per **section**: Overview,
   People, Spaces, Content, Communication, Security, Appearance, Integrations, Modules, System.
 - **Sub-pages are not nested in the menu.** They are [Pill Tabs](tabs.md) in the section's
-  [Page Header](page-header.md).
+  [Page Header](page-header.md). The section's entry stays active on every one of its tabs, also
+  when a tab is an action of its own (Profile › Tags is `/user/account/edit-tags`).
 - The **active entry** is filled with the primary colour; in the dark mode, where the primary colour
   can be as dark as the card, with its readable shade (`--hh-primary-fg`) and the text in the card's
   colour (WCAG 1.4.11). Hover is a tint of it.

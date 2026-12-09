@@ -102,6 +102,7 @@ class AccountSettingsCest
         $I->amUser1();
         $I->amOnRoute('/user/account/edit-tags');
         $I->see('Tags', '.page-header .nav-pills .nav-link.active');
+        $I->seeElement('.section-menu [data-menu-id="account-settings-profile"].active[aria-current="page"]');
         $I->see('Profile Tags');
         $I->seeElement('#profile-tags-form [name="User[tagsField][]"]');
 
