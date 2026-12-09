@@ -212,7 +212,7 @@ class Profile extends ActiveRecord
     /**
      * Returns the Profile as CForm
      */
-    public function getFormDefinition(): array
+    public function getFormDefinition()
     {
         $definition = [];
         $definition['elements'] = [];
@@ -343,7 +343,7 @@ class Profile extends ActiveRecord
      *
      * @return ProfileFieldCategory[]
      */
-    public function getProfileFieldCategories(): array
+    public function getProfileFieldCategories()
     {
         $categories = [];
 

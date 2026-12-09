@@ -28,7 +28,7 @@ class BrowseController extends Controller
     /**
      * @inheritdoc
      */
-    public function behaviors(): array
+    public function behaviors()
     {
         return [
             'acl' => [
@@ -83,7 +83,7 @@ class BrowseController extends Controller
      * @param $spaces Space[] array of spaces
      * @return array
      */
-    protected function prepareResult($spaces): array
+    protected function prepareResult($spaces)
     {
         $target = Yii::$app->request->get('target');
 

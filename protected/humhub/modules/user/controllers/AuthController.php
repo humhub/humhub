@@ -145,7 +145,7 @@ class AuthController extends Controller
     /**
      * @inheritdoc
      */
-    public function actions(): array
+    public function actions()
     {
         return [
             'external' => [
@@ -637,7 +637,7 @@ class AuthController extends Controller
      * to convert a valid sessionId
      * into a username.
      */
-    public function actionGetSessionUserJson(): array
+    public function actionGetSessionUserJson()
     {
         Yii::$app->response->format = 'json';
 

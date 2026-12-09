@@ -28,7 +28,7 @@ class SearchController extends Controller
     /**
      * @inheritdoc
      */
-    public function behaviors(): array
+    public function behaviors()
     {
         return [
             'acl' => [
