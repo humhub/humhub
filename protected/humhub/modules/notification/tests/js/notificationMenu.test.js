@@ -40,9 +40,9 @@ const menuProps = (overrides = {}) => ({
     initial: windowPayload(),
     overviewUrl: '/notification/overview',
     settingsUrl: '/notification/user',
-    bellIconHtml: '<i class="ti ti-bell"></i>',
-    checkIconHtml: '<i class="ti ti-check"></i>',
-    cogIconHtml: '<i class="ti ti-settings"></i>',
+    bellIcon: 'bell',
+    checkIcon: 'check',
+    cogIcon: 'settings',
     ...overrides,
 });
 

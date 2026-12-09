@@ -41,7 +41,7 @@ describe('FriendshipButton', () => {
     });
 
     it('renders the add button from the inlined state without fetching', () => {
-        const wrapper = mountButton({ initial: state(), plusIconHtml: '<i class="ti ti-plus"></i>' });
+        const wrapper = mountButton({ initial: state(), plusIcon: 'plus' });
 
         const button = wrapper.find('a');
         expect(button.text()).toBe('Friends');
@@ -116,6 +116,19 @@ describe('FriendshipButton', () => {
         expect(wrapper.text()).toBe('Friends');
     });
 
+    it('shows the clock on a sent request when no hourglass is given', () => {
+        const wrapper = mountButton({ initial: state({ state: 'requestSent' }), hourglassIcon: '', clockIcon: 'clock' });
+
+        expect(wrapper.find('a i.ti-clock').exists()).toBe(true);
+    });
+
+    it('shows the hourglass on a sent request when one is given', () => {
+        const wrapper = mountButton({ initial: state({ state: 'requestSent' }), hourglassIcon: 'hourglass' });
+
+        expect(wrapper.find('a i.ti-hourglass').exists()).toBe(true);
+        expect(wrapper.find('a i.ti-clock').exists()).toBe(false);
+    });
+
     describe('received request', () => {
         const received = () => state({ state: 'requestReceived' });
 
@@ -156,7 +169,7 @@ describe('FriendshipButton', () => {
     it('ends a friendship after confirming', async () => {
         const wrapper = mountButton({
             initial: state({ state: 'friends', isFollowing: true }),
-            checkIconHtml: '<i class="ti ti-check"></i>',
+            checkIcon: 'check',
         });
 
         expect(wrapper.find('i.ti-check').exists()).toBe(true);

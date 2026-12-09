@@ -8,12 +8,12 @@
 
 namespace humhub\modules\user;
 
+use humhub\components\icon\TablerIconProvider;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\components\PeopleDetailsTemplate;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\permissions\CanMention;
-use humhub\widgets\Icon;
 use Yii;
 
 /**
@@ -285,7 +285,7 @@ class Module extends \humhub\components\Module
 
     /**
      * The `user.card` config of a page with user cards, registered by
-     * {@see \humhub\components\VueExtensions::register()}: the rendered icons, and which of
+     * {@see \humhub\components\VueExtensions::register()}: the icons' Tabler names, and which of
      * following and friendship the platform offers.
      *
      * @return array{icons: array, followEnabled: bool, friendshipEnabled: bool}
@@ -295,10 +295,10 @@ class Module extends \humhub\components\Module
     {
         return [
             'icons' => [
-                'check' => Icon::get('check')->asString(),
-                'plus' => Icon::get('plus')->asString(),
-                'clock' => Icon::get('clock')->asString(),
-                'hourglass' => Icon::get('hourglass')->asString(),
+                'check' => TablerIconProvider::resolveName('check'),
+                'plus' => TablerIconProvider::resolveName('plus'),
+                'clock' => TablerIconProvider::resolveName('clock'),
+                'hourglass' => TablerIconProvider::resolveName('hourglass'),
             ],
             'followEnabled' => !$this->disableFollow,
             'friendshipEnabled' => Yii::$app->getModule('friendship')->isFriendshipEnabled(),

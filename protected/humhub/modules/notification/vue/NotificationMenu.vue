@@ -6,7 +6,7 @@
         data-bs-toggle="dropdown"
         aria-expanded="false"
         @click.prevent
-    ><span :class="{ 'animated swing': animate }" v-html="bellIconHtml"></span><!--
+    ><i :class="['ti', 'ti-' + bellIcon, { 'animated swing': animate }]" aria-hidden="true"></i><!--
         The name, with the unread count the badge shows beside it
     --><span class="visually-hidden">{{ openLabel }}<template v-if="unseenCount > 0">, {{ unseenCount }} {{ unseenLabel }}</template></span></a>
 
@@ -31,13 +31,13 @@
                         :aria-label="markSeenLabel"
                         :title="markSeenLabel"
                         @click="markAsSeen"
-                    ><span v-html="checkIconHtml"></span></button>
+                    ><i :class="'ti ti-' + checkIcon" aria-hidden="true"></i></button>
                     <a
                         class="btn-light btn btn-icon-only btn-sm"
                         :href="settingsUrl"
                         :aria-label="settingsLabel"
                         :title="settingsLabel"
-                    ><span v-html="cogIconHtml"></span></a>
+                    ><i :class="'ti ti-' + cogIcon" aria-hidden="true"></i></a>
                 </div>
             </div>
         </li>
@@ -124,10 +124,10 @@ export default {
         initial: { type: Object, default: null },
         overviewUrl: { type: String, required: true },
         settingsUrl: { type: String, required: true },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        bellIconHtml: { type: String, default: '' },
-        checkIconHtml: { type: String, default: '' },
-        cogIconHtml: { type: String, default: '' },
+        // Tabler icon names, resolved by the widget (`TablerIconProvider::resolveName()`).
+        bellIcon: { type: String, default: 'bell' },
+        checkIcon: { type: String, default: 'check' },
+        cogIcon: { type: String, default: 'settings' },
         pageSize: { type: Number, default: 6 },
     },
     data() {

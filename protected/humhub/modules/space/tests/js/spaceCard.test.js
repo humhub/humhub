@@ -57,7 +57,7 @@ const components = { ExtensionSlot, UiModal, HumHubForm, TextareaField, SpaceCar
  * Mounts a card whose store answers `state` (`null`: none, `undefined`: still loading);
  * `icons` goes into the `space.card` config.
  */
-const mountCard = ({ state, icons = { check: '<i class="ti ti-check"></i>' }, ...props } = {}, options = {}) => mountWithState(spaceStates, SpaceCard, {
+const mountCard = ({ state, icons = { check: 'check' }, ...props } = {}, options = {}) => mountWithState(spaceStates, SpaceCard, {
     props: { space: spaceItem(), ...props },
     state,
     config: { icons },

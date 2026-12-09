@@ -49,7 +49,7 @@ const components = { ExtensionSlot, FriendshipButton, UserCardFollowAction, User
  * Mounts a card whose store answers `state` (`null`: none, `undefined`: still loading);
  * `followEnabled`, `friendshipEnabled` and `icons` go into the `user.card` config.
  */
-const mountCard = ({ state, followEnabled = true, friendshipEnabled = true, icons = { check: '<i class="ti ti-check"></i>' }, ...props } = {}, options = {}) => mountWithState(userStates, UserCard, {
+const mountCard = ({ state, followEnabled = true, friendshipEnabled = true, icons = { check: 'check' }, ...props } = {}, options = {}) => mountWithState(userStates, UserCard, {
     props: { user: userItem(), ...props },
     state,
     config: { followEnabled, friendshipEnabled, icons },
@@ -164,7 +164,7 @@ describe('UserCard', () => {
 
     it('shows a sent request as a ghost Pending button with an hourglass', async () => {
         const wrapper = await mountCard({
-            icons: { hourglass: '<i class="ti ti-hourglass"></i>' },
+            icons: { hourglass: 'hourglass' },
             state: userState({ friendship: { state: 'requestSent', isFollowing: true } }),
         });
 

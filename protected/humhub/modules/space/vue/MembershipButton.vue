@@ -32,7 +32,7 @@
         href="#"
         :class="[pendingClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><span v-html="clockIconHtml"></span>{{ pendingLabel }}</a>
+    ><i :class="'ti ti-' + clockIcon" aria-hidden="true"></i>{{ pendingLabel }}</a>
 
     <template v-else-if="isMember && showMemberState">
         <a
@@ -40,12 +40,12 @@
             href="#"
             :class="[memberClass, { disabled: busy }]"
             @click.prevent="leave"
-        ><span v-html="checkIconHtml"></span>{{ memberLabel }}</a>
+        ><i :class="'ti ti-' + checkIcon" aria-hidden="true"></i>{{ memberLabel }}</a>
         <a
             v-else
             :href="spaceUrl"
             :class="memberClass"
-        ><span v-html="isOwner ? userIconHtml : checkIconHtml"></span>{{ isOwner ? ownerLabel : memberLabel }}</a>
+        ><i :class="'ti ti-' + (isOwner ? userIcon : checkIcon)" aria-hidden="true"></i>{{ isOwner ? ownerLabel : memberLabel }}</a>
     </template>
 
     <UiModal v-model:show="showRequest" @opened="focusMessage">
@@ -135,8 +135,8 @@
  * it). They are properties of the widget, which is where a call site or a theme
  * (`MembershipButton::EVENT_INIT`) sets them.
  *
- * Icons come as rendered markup (`checkIconHtml`, `clockIconHtml`, `userIconHtml`) because the
- * icon provider is pluggable — a client cannot build them.
+ * Icons come as Tabler icon names (`checkIcon`, `clockIcon`, `userIcon`), resolved by the widget
+ * through `TablerIconProvider::resolveName()` (aliases, Font Awesome names).
  *
  * ## `reloadOnJoin`
  *
@@ -183,10 +183,10 @@ export default {
         groupClass: { type: String, default: 'btn-group' },
         showMemberState: { type: Boolean, default: false },
         reloadOnJoin: { type: Boolean, default: false },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        checkIconHtml: { type: String, default: '' },
-        clockIconHtml: { type: String, default: '' },
-        userIconHtml: { type: String, default: '' },
+        // Tabler icon names, see the docblock.
+        checkIcon: { type: String, default: 'check' },
+        clockIcon: { type: String, default: 'clock' },
+        userIcon: { type: String, default: 'user' },
     },
     data() {
         return {

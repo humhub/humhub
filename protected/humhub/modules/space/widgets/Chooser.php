@@ -2,6 +2,7 @@
 
 namespace humhub\modules\space\widgets;
 
+use humhub\components\icon\TablerIconProvider;
 use humhub\components\Widget;
 use humhub\helpers\Html;
 use humhub\modules\content\components\ContentContainerController;
@@ -94,7 +95,7 @@ class Chooser extends Widget
                 'name' => 'SpaceChooserToggle',
                 'props' => [
                     'initialImageHtml' => $imageHtml,
-                    'noSpaceIconHtml' => $noSpaceIconHtml,
+                    'noSpaceIcon' => TablerIconProvider::resolveName($this->icon),
                     'noSpaceLabel' => $label,
                 ],
                 'content' => $imageHtml !== ''
@@ -133,8 +134,8 @@ class Chooser extends Widget
                     ? Url::to(['/space/spaces'])
                     : '',
                 'directoryLabel' => Yii::t('SpaceModule.base', 'Spaces'),
-                'directoryIconHtml' => Icon::get('directory')->asString(),
-                'resetIconHtml' => Icon::get('times-circle')->asString(),
+                'directoryIcon' => TablerIconProvider::resolveName('directory'),
+                'resetIcon' => TablerIconProvider::resolveName('times-circle'),
             ],
         ]);
     }

@@ -19,18 +19,19 @@
                 >
 
                 <span v-if="directoryUrl" id="space-directory-link" class="input-group-text">
-                    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock -->
-                    <a :href="directoryUrl" :title="directoryLabel" :aria-label="directoryLabel" v-html="directoryIconHtml"></a>
+                    <a
+                        :href="directoryUrl"
+                        :title="directoryLabel"
+                        :aria-label="directoryLabel"
+                    ><i :class="'ti ti-' + directoryIcon" aria-hidden="true"></i></a>
                 </span>
 
-                <!-- eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock -->
                 <div
                     v-show="keyword"
                     id="space-search-reset"
                     class="search-reset"
                     @click="reset"
-                    v-html="resetIconHtml"
-                ></div>
+                ><i :class="'ti ti-' + resetIcon" aria-hidden="true"></i></div>
             </div>
         </form>
 
@@ -128,9 +129,9 @@ export default {
         directoryUrl: { type: String, default: '' },
         // The name of the directory link, the directory's own title.
         directoryLabel: { type: String, default: '' },
-        // Rendered icons - the icon provider is pluggable, so a client cannot build them.
-        directoryIconHtml: { type: String, default: '' },
-        resetIconHtml: { type: String, default: '' },
+        // Tabler icon names, resolved by the widget (`TablerIconProvider::resolveName()`).
+        directoryIcon: { type: String, default: 'book' },
+        resetIcon: { type: String, default: 'circle-x-filled' },
     },
     data() {
         return {

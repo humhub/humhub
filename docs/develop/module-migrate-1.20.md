@@ -2,6 +2,14 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **An icon-only button is as high as one with a label** (see [Buttons](../ui/buttons.md)). A `.btn` is a flex
+  container since 1.19 and has no line of text, so an icon-only button the square rule skips, a dropdown toggle or one
+  with a second child (a label hidden at a breakpoint, a wrapper around the icon), was 3.5px lower. `.btn-icon-only`,
+  dropdown toggles included, now gets the height of the button's line as `min-height`, as an empty `.btn` already did.
+  A theme or module that gives an icon-only button a smaller `height` of its own resets `min-height: 0`, or sizes the
+  button through `--bs-btn-padding-y`, `--bs-btn-font-size` and `--bs-btn-line-height`; a smaller `padding` or
+  `line-height` set directly is outweighed by the `min-height`. The links in the top bar's `.notifications .btn-group`
+  (the bell, the Messenger's envelope) are `inline-flex` and square.
 - **The browser floor is declared** ([Browser support](browser-support.md)): Chrome and Edge 111, Firefox 121, Safari
   16.4, the `browserslist` entry of the core's `package.json`. The core builds a module's Vue code for it. A module uses
   ECMAScript up to ES2023 and newer CSS only as an enhancement the page works without.

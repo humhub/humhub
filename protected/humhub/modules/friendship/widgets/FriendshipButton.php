@@ -8,9 +8,9 @@
 
 namespace humhub\modules\friendship\widgets;
 
+use humhub\components\icon\TablerIconProvider;
 use humhub\modules\friendship\assets\FriendshipVueAsset;
 use humhub\modules\friendship\serializers\FriendshipSerializer;
-use humhub\widgets\Icon;
 use humhub\modules\user\models\User;
 use humhub\widgets\VueWidget;
 use Yii;
@@ -21,7 +21,7 @@ use Yii;
  * Since 1.20 this widget renders the `FriendshipButton` Vue island (see its own docblock) and
  * hands it the current friendship state; every transition afterwards happens client side
  * against `/api/v2/user/<id>/friendship`. What the widget still owns is what only the server
- * knows: the initial state, the user, the rendered icon markup — and the presentation.
+ * knows: the initial state, the user, the icons' Tabler names — and the presentation.
  *
  * ## Presentation
  *
@@ -106,10 +106,10 @@ class FriendshipButton extends VueWidget
             'stateClass' => $this->stateClass ?? self::DEFAULT_STATE_CLASS,
             'togglerClass' => $this->togglerClass ?? self::DEFAULT_STATE_CLASS,
             'groupClass' => $this->groupClass ?? 'btn-group',
-            'checkIconHtml' => Icon::get('check')->asString(),
-            'plusIconHtml' => Icon::get('plus')->asString(),
-            'clockIconHtml' => Icon::get('clock')->asString(),
-            'hourglassIconHtml' => Icon::get('hourglass')->asString(),
+            'checkIcon' => TablerIconProvider::resolveName('check'),
+            'plusIcon' => TablerIconProvider::resolveName('plus'),
+            'clockIcon' => TablerIconProvider::resolveName('clock'),
+            'hourglassIcon' => TablerIconProvider::resolveName('hourglass'),
         ];
     }
 

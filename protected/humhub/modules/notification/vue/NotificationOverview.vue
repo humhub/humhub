@@ -88,7 +88,7 @@ export default {
         initial: { type: Object, default: null },
         // [{id, title}] of every notification category the caller can filter by (localized).
         filters: { type: Array, default: () => [] },
-        // Server-rendered icon markup of the filter: {all, unseen, seen}.
+        // Tabler icon names of the filter, resolved by the server: {all, unseen, seen}.
         icons: { type: Object, default: () => ({}) },
         settingsUrl: { type: String, required: true },
         pageSize: { type: Number, default: 20 },

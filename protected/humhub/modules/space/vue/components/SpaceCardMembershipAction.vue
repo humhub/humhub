@@ -10,9 +10,9 @@
         toggler-class="btn btn-primary"
         group-class="btn-group entity-card-action"
         show-member-state
-        :check-icon-html="icons.check || ''"
-        :clock-icon-html="icons.clock || ''"
-        :user-icon-html="icons.user || ''"
+        :check-icon="icons.check || 'check'"
+        :clock-icon="icons.clock || 'clock'"
+        :user-icon="icons.user || 'user'"
     />
 </template>
 

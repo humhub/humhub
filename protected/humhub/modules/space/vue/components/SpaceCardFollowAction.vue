@@ -7,7 +7,7 @@
         :is-member="!!state.isMember"
         follow-class="btn btn-accent"
         following-class="btn btn-light"
-        :check-icon-html="icons.check || ''"
+        :check-icon="icons.check || 'check'"
         @change="$emit('follow-change', $event)"
     />
 </template>

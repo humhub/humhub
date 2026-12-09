@@ -101,7 +101,7 @@ describe('FollowButton', () => {
         const changes = listen(FOLLOW_CHANGED);
         const wrapper = mountButton({
             initial: followState(),
-            checkIconHtml: '<i class="ti ti-check"></i>',
+            checkIcon: 'check',
         });
 
         await wrapper.find('button').trigger('click');

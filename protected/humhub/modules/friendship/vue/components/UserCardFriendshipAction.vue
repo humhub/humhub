@@ -9,10 +9,10 @@
         toggler-class="btn btn-light"
         group-class="btn-group entity-card-action"
         pending-class="btn btn-ghost entity-card-action"
-        :check-icon-html="icons.check || ''"
-        :plus-icon-html="icons.plus || ''"
-        :clock-icon-html="icons.clock || ''"
-        :hourglass-icon-html="icons.hourglass || ''"
+        :check-icon="icons.check || 'check'"
+        :plus-icon="icons.plus || 'plus'"
+        :clock-icon="icons.clock || 'clock'"
+        :hourglass-icon="icons.hourglass || ''"
         @change="$emit('friendship-change', $event)"
     />
 </template>

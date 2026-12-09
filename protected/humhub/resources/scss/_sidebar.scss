@@ -20,6 +20,8 @@
         .btn-icon-only {
             width: $preferences-toggle-size;
             height: $preferences-toggle-size;
+            // Smaller than a regular button: no minimum height of an icon-only button (`_button.scss`)
+            min-height: 0;
 
             > .ti {
                 font-size: $preferences-toggle-icon-size;

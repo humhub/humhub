@@ -91,7 +91,7 @@ class VueExtensionsTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey(SpaceVueAsset::class, $view->assetBundles);
         $config = $this->jsConfig($view)['user.card'];
         $this->assertSame(['icons', 'followEnabled', 'friendshipEnabled'], array_keys($config));
-        $this->assertStringContainsString('ti-check', $config['icons']['check']);
+        $this->assertSame('check', $config['icons']['check']);
         $this->assertSame(['check', 'plus', 'clock', 'hourglass'], array_keys($config['icons']));
         $this->assertTrue($config['followEnabled']);
         $this->assertIsBool($config['friendshipEnabled']);

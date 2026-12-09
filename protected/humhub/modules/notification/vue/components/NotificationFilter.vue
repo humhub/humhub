@@ -9,7 +9,7 @@
                 :class="option.value === seen ? 'btn-primary' : 'btn-light'"
                 :aria-pressed="option.value === seen ? 'true' : 'false'"
                 @click="selectSeen(option.value)"
-            ><span v-if="option.icon" v-html="option.icon"></span> {{ option.label }}</button>
+            ><i v-if="option.icon" :class="'ti ti-' + option.icon" aria-hidden="true"></i>{{ option.label }}</button>
         </div>
 
         <div class="ps-1" role="group" :aria-label="categoriesLabel">
@@ -67,7 +67,7 @@ export default {
         selected: { type: Array, default: () => [] },
         // '' (all), 'unseen' or 'seen'.
         seen: { type: String, default: '' },
-        // Server-rendered icon markup per option: {all, unseen, seen}.
+        // Tabler icon name per option, resolved by the server: {all, unseen, seen}.
         icons: { type: Object, default: () => ({}) },
     },
     emits: ['change'],

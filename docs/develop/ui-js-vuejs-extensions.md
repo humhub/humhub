@@ -86,7 +86,7 @@ Context:
 |---|---|
 | `user` | the list item (`GET /api/v2/user`, `UserSerializer::list()`) |
 | `state` | the viewer's `user/states` entry of the user (`isSelf` always `false` here, `isFollowing`, `canFollow`, `friendship`, `isOnline`) |
-| `icons` | rendered icon markup: `check`, `plus`, `clock`, `hourglass` |
+| `icons` | Tabler icon names, resolved on the server (`TablerIconProvider::resolveName()`): `check`, `plus`, `clock`, `hourglass` |
 | `followEnabled`, `friendshipEnabled` | whether the platform offers following and friendship |
 | `onFollowChange`, `onFriendshipChange` | the card's `follow-change`/`friendship-change` callbacks, with the `change` payload of the `UserFollowButton` (`{userId, isFollowing, followerCount, canFollow}`) and the `FriendshipButton` (`{userId, state, isFollowing}`); the page's state store merges the same changes from the `user:follow-changed` / `user:friendship-changed` events. An action declaring `emits: ['follow-change']` reaches `onFollowChange` by emitting. |
 
@@ -129,7 +129,7 @@ Context:
 |---|---|
 | `space` | the list item (`GET /api/v2/space`, `SpaceSerializer::list()`) |
 | `state` | the viewer's `space/states` entry of the space (`membership`, `isMember`, `isFollowing`, `canFollow`, `followerCount`, …) |
-| `icons` | rendered icon markup: `check`, `clock`, `user` |
+| `icons` | Tabler icon names, resolved on the server (`TablerIconProvider::resolveName()`): `check`, `clock`, `user` |
 | `followerCount` | the follower count the card shows (the state's, else the list item's; `null` where the space hides it) |
 | `onFollowChange` | the card's `follow-change` callback, with the `FollowButton`'s `change` payload (`{spaceId, isFollowing, followerCount, canFollow}`); a membership change reaches the page's state store as `space:membership-changed` instead, which loads the space's state again |
 
