@@ -37,11 +37,4 @@ use humhub\widgets\form\ActiveForm;
         // set cursor to email field
         $('#ConfigBasicForm_name').focus();
     });
-
-    // Shake panel after wrong validation
-    <?php if ($model->hasErrors()): ?>
-    $('#name-form').removeClass('fadeIn');
-    $('#name-form').addClass('shake');
-    <?php endif; ?>
-
 </script>

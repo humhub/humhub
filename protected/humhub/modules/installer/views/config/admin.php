@@ -31,13 +31,4 @@ use humhub\widgets\form\ActiveForm;
         // set cursor to email field
         $('#User_username').focus();
     })
-
-    // Shake panel after wrong validation
-    <?php foreach ($hForm->models as $model) : ?>
-    <?php if ($model->hasErrors()) : ?>
-    $('#create-admin-account-form').removeClass('fadeIn');
-    $('#create-admin-account-form').addClass('shake');
-    <?php endif; ?>
-    <?php endforeach; ?>
-
 </script>

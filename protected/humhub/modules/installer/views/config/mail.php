@@ -180,8 +180,4 @@ $testUrl = Url::to(['/installer/config/mail-test']);
             }
         }
     });
-
-    <?php if ($model->hasErrors()): ?>
-    $('#mail-form').removeClass('fadeIn').addClass('shake');
-    <?php endif; ?>
 </script>

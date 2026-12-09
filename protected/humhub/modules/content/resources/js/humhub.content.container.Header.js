@@ -47,14 +47,9 @@ humhub.module('content.container.Header', function (module, require, $) {
         this.getAcronym().addClass('d-none-space-image'); //only for spaces
 
         var $image = this.getImage();
-
-        // required for retriggering the animation
-        $image.removeClass('animated bounceIn')[0].offsetWidth;
-
         var random = Math.random();
 
         $image.attr('src', file.url + '&c=' + random)
-            .addClass('animated bounceIn')
             .removeClass('d-none-space-image img-profile-header-default');
 
         this.getEditButtons().removeClass('d-none');
@@ -79,9 +74,7 @@ humhub.module('content.container.Header', function (module, require, $) {
 
 
         if ($acronym.length) { // Space only
-            // required for retriggering the animation
-            $acronym.removeClass('animated bounceIn')[0].offsetWidth;
-            $acronym.addClass('animated bounceIn').removeClass('d-none-space-image');
+            $acronym.removeClass('d-none-space-image');
             $('div[data-contentcontainer-id="' + containerId + '"].space-acronym').removeClass('d-none-space-image');
             $('img[data-contentcontainer-id="' + containerId + '"]').attr('src', defaultUrl).addClass('d-none-space-image');
         } else {

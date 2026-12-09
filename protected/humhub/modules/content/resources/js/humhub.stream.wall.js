@@ -236,7 +236,7 @@ humhub.module('stream.wall', function (module, require, $) {
 
     WallStream.template = {
         loadSuppressedButton: '<div class="load-suppressed" role="article" tabindex="0" style="display:none;"><a href="#" data-action-click="loadSuppressed" data-entry-key="{key}" data-entry-keys="{keys}" data-action-block="manual" data-ui-loader><i class="ti ti-chevron-down"></i>&nbsp;&nbsp;{message}&nbsp;&nbsp;<span class="badge">{contentName}</span></a></div>',
-        updateBadge: '<div id="streamUpdateBadge" class="animated bounceIn"><span class="badge badge-info" style="cursor:pointer"><i class="ti ti-circle-arrow-up"></i> {text}</span></div>'
+        updateBadge: '<div id="streamUpdateBadge"><span class="badge badge-info" style="cursor:pointer"><i class="ti ti-circle-arrow-up"></i> {text}</span></div>'
     };
 
     WallStream.prototype.loadSuppressed = function (evt) {
@@ -459,7 +459,7 @@ humhub.module('stream.wall', function (module, require, $) {
     };
 
     WallStreamFilter.template = {
-        removeContentTypeLabel: '<a href="#" class="content-type-remove-label" data-action-click="removeContentTypeFilter" data-type-id="{id}"><span class="badge animated bounceIn"><i class="ti {image}"></i> {text}</span></a>'
+        removeContentTypeLabel: '<a href="#" class="content-type-remove-label" data-action-click="removeContentTypeFilter" data-type-id="{id}"><span class="badge"><i class="ti {image}"></i> {text}</span></a>'
     };
 
     module.export({

@@ -120,8 +120,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   are not installed, so neither bundle could be published.
 - **Removed `humhub\assets\AnimateCssAsset` and the `npm-asset/animate.css` package.** The library was loaded on every
   page, but its version 4 only knows `animate__…` class names: the version 3 names in use (`animated fadeIn`,
-  `animated swing`, …) have had no effect since. A module or theme that needs animate.css ships it itself, with the
-  `animate__…` names.
+  `animated swing`, …) have had no effect since. The core's views, scripts and stylesheets no longer use them, and
+  `additions.switchButtons()` has no `animation` option any more. A module or theme that needs animate.css, its
+  classes or its keyframes (`fadeIn`, `pulse`, …) ships it itself.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
