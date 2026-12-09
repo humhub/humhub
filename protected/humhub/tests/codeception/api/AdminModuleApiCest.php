@@ -9,12 +9,18 @@
 namespace humhub\tests\codeception\api;
 
 use ApiTester;
+use humhub\components\Module;
+use humhub\libs\BasePermission;
+use humhub\modules\admin\permissions\ManageModules;
+use humhub\modules\admin\permissions\ManageSettings;
+use humhub\modules\user\components\PermissionManager;
 use PHPUnit\Framework\Assert;
 use Yii;
 
 /**
  * The rows of the administration's module table (`humhub\modules\admin\controllers\api\ModuleController`,
- * `GET /api/v2/admin/module`): the installed modules, a row's id the module's id.
+ * `GET /api/v2/admin/module`): the installed modules, a row's id the module's id. And
+ * `POST /api/v2/module/<id>/enable`, which enables a module.
  */
 class AdminModuleApiCest
 {
@@ -62,5 +68,40 @@ class AdminModuleApiCest
         $I->amLoggedInAs(2);
         $I->sendGet('admin/module');
         $I->seeResponseCodeIs(403);
+    }
+
+    public function testAnswersTheConfigurationPageOnlyToThoseWhoMayManageSettings(ApiTester $I): void
+    {
+        $I->wantTo('get the configuration page of an enabled module only with Manage Settings');
+        // An enabled module with a configuration page; enabling an enabled module answers its state
+        Yii::$app->setModule('sample-configurable', new class ('sample-configurable', Yii::$app) extends Module {
+            public function getConfigUrl()
+            {
+                return '/sample-configurable/config';
+            }
+        });
+        $permissions = new PermissionManager();
+        $permissions->setGroupState(3, ManageModules::class, BasePermission::STATE_ALLOW);
+
+        try {
+            $I->amLoggedInAs(3);
+            $rawToken = Yii::$app->security->generateRandomString();
+            $I->setCookie('_csrf', $rawToken);
+            $I->haveHttpHeader('X-CSRF-Token', Yii::$app->security->maskToken($rawToken));
+
+            $I->sendPost('module/sample-configurable/enable');
+            $I->seeResponseCodeIs(200);
+            $I->seeResponseContainsJson(['id' => 'sample-configurable', 'isEnabled' => true, 'configUrl' => null]);
+
+            $permissions->setGroupState(3, ManageSettings::class, BasePermission::STATE_ALLOW);
+            Yii::$app->user->getPermissionManager()->clear();
+            $I->sendPost('module/sample-configurable/enable');
+            $I->seeResponseCodeIs(200);
+            $I->seeResponseContainsJson(['configUrl' => '/sample-configurable/config']);
+        } finally {
+            Yii::$app->setModule('sample-configurable', null);
+            $permissions->setGroupState(3, ManageModules::class, null);
+            $permissions->setGroupState(3, ManageSettings::class, null);
+        }
     }
 }
