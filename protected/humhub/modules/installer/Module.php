@@ -220,6 +220,6 @@ class Module extends \humhub\components\Module
      */
     protected function sortConfigSteps()
     {
-        usort($this->configSteps, fn($a, $b) => ($a['sort'] > $b['sort']) ? 1 : -1);
+        usort($this->configSteps, fn(array $a, array $b) => ($a['sort'] > $b['sort']) ? 1 : -1);
     }
 }

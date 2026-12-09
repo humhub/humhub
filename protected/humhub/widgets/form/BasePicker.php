@@ -399,7 +399,7 @@ abstract class BasePicker extends JsInputWidget
 
         if (!empty($data['default-results'])) {
             $config['defaultResults'] = array_values(array_map(
-                static function ($option): array {
+                static function (array $option): array {
                     // buildItemOption() keys, or the JSON shape of a legacy search answer
                     $image = $option['data-image'] ?? $option['image'] ?? null;
                     return [

@@ -136,7 +136,7 @@ class ServerTest extends HumHubDbTestCase
             Yii::setLogger($logger);
         }
 
-        $errors = array_filter($messages, static fn($message): bool => $message[1] === Logger::LEVEL_ERROR && $message[2] === 'dav');
+        $errors = array_filter($messages, static fn(array $message): bool => $message[1] === Logger::LEVEL_ERROR && $message[2] === 'dav');
         $this->assertSame([], $errors);
     }
 
