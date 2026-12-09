@@ -299,7 +299,8 @@ humhub.module('ui.additions', function (module, require, $) {
                 adapter.$spacer = adapter.$spacer || $('<div>').appendTo($modal[0] || document.body);
                 var height = distance + scroller.clientHeight - adapter.$spacer[0].getBoundingClientRect().top;
                 adapter.$spacer.height(Math.max(adapter.$spacer.height(), height));
-                scroller.scrollTop += distance;
+                // Focusing the search field can interrupt the theme's smooth page scroll.
+                scroller.scrollTo({top: scroller.scrollTop + distance, behavior: 'instant'});
             };
 
             AttachBody.prototype._attachPositioningHandler = function (decorated, container) {
