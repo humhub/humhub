@@ -13,7 +13,7 @@ class m261107_200000_theme_colours_without_default_flags extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $settings = Yii::$app->settings;
         foreach (['Primary', 'Accent', 'Secondary', 'Success', 'Danger', 'Warning', 'Info', 'Light', 'Dark', 'BodyBg', 'BodyBgDark'] as $color) {

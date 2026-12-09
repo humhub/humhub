@@ -10,7 +10,7 @@ class m231024_062218_content_was_published extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn(
             'content',
@@ -22,7 +22,7 @@ class m231024_062218_content_was_published extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn('content', 'was_published');
     }

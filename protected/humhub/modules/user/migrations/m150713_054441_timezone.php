@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m150713_054441_timezone extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('user', 'time_zone', 'VARCHAR(100) DEFAULT NULL');
     }

@@ -10,7 +10,7 @@ use humhub\components\Migration;
 
 class m140704_080659_installationid extends Migration
 {
-    public function up()
+    public function up(): void
     {
         if (!$this->isInitialInstallation()) {
             $this->insert('setting', [

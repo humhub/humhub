@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m160309_141222_longerUserName extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeAlterColumn('user', 'username', 'VARCHAR(50)');
     }

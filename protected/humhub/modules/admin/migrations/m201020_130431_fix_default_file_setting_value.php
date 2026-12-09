@@ -10,7 +10,7 @@ class m201020_130431_fix_default_file_setting_value extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->update('setting', ['name' => 'excludeMediaFilesPreview'], ['name' => 'hideImageFileInfo', 'module_id' => 'file']);
     }

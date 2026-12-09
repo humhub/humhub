@@ -11,7 +11,7 @@ class m261022_120000_oauth_initial extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('oauth_client', [
             'id' => $this->primaryKey(),
@@ -95,7 +95,7 @@ class m261022_120000_oauth_initial extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         foreach (['oauth_web_session_code', 'oauth_refresh_token', 'oauth_access_token', 'oauth_auth_code', 'oauth_grant', 'oauth_client'] as $table) {
             $this->safeDropTable($table);

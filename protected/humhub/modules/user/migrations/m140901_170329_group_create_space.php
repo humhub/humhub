@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140901_170329_group_create_space extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('group', 'can_create_public_spaces', 'INT(1) DEFAULT 1');
         $this->addColumn('group', 'can_create_private_spaces', 'INT(1) DEFAULT 1');

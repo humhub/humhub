@@ -10,7 +10,7 @@ class m220608_125539_displaysubformat extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         Yii::$app->settings->set('displayNameSubFormat', 'title');
     }

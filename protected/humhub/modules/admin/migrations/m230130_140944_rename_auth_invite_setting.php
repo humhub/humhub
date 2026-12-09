@@ -11,7 +11,7 @@ class m230130_140944_rename_auth_invite_setting extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('user');

@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m150302_114347_add_visibility extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('user', 'visibility', 'INT(1) DEFAULT 1');
     }

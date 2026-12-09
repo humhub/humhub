@@ -11,7 +11,7 @@ class m250405_072758_1_18_switch_to_humhub_theme_and_disable_themes extends Migr
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         if (!Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
             // Skip this migration on install a new instance because it needs only to update old themes

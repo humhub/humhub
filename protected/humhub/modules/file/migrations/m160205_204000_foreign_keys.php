@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m160205_204000_foreign_keys extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addForeignKey('fk_file-created_by', 'file', 'created_by', 'user', 'id', 'CASCADE', 'CASCADE');
     }

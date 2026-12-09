@@ -18,7 +18,7 @@ use yii\db\Migration;
  */
 class m260913_101500_move_dynamic_config extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         // The test suite runs against its own dynamic configuration and must not move files around.
         if (YII_ENV_TEST) {

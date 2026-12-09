@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m141019_093319_mentioning extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('user_mentioning', [
             'id' => 'pk',

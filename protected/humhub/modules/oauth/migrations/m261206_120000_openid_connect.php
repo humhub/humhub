@@ -13,7 +13,7 @@ class m261206_120000_openid_connect extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('oauth_auth_code', 'openid', $this->boolean()->notNull()->defaultValue(0)->after('grant_id'));
         $this->safeAddColumn('oauth_auth_code', 'nonce', $this->string(255)->null()->after('openid'));
@@ -30,7 +30,7 @@ class m261206_120000_openid_connect extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn('oauth_client', 'post_logout_redirect_uris');
         $this->safeDropColumn('oauth_refresh_token', 'auth_time');

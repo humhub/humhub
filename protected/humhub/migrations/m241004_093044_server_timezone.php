@@ -10,7 +10,7 @@ class m241004_093044_server_timezone extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         Yii::$app->settings->set('serverTimeZone', Yii::$app->settings->get('defaultTimeZone', 'UTC'));
     }
