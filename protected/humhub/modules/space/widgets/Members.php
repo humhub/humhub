@@ -82,7 +82,7 @@ class Members extends Widget
      *
      * @return array the user ids separated by priviledged group id.
      */
-    protected function getPrivilegedUserIds()
+    protected function getPrivilegedUserIds(): array
     {
         $privilegedMembers = [Space::USERGROUP_OWNER => [], Space::USERGROUP_ADMIN => [], Space::USERGROUP_MODERATOR => []];
 
