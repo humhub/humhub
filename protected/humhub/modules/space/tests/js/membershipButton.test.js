@@ -209,7 +209,6 @@ describe('MembershipButton', () => {
             const wrapper = mountButton({
                 initial: state({ state: 'member', canJoin: false, canLeave: false, isOwner: true }),
                 showMemberState: true,
-                userIconHtml: '<i class="ti ti-user"></i>',
             });
 
             const link = wrapper.find('a');

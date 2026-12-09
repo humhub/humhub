@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import SpaceCard from '../../vue/SpaceCard.vue';
 import ExtensionSlot from '../../../../vue/ExtensionSlot.vue';
@@ -52,8 +52,6 @@ const mountCard = (space, props = {}) => mount(SpaceCard, {
     attachTo: document.body,
 });
 
-const config = () => globalThis.humhub.config.module('space.card');
-
 describe('SpaceCard on any page', () => {
     beforeEach(() => {
         document.body.replaceChildren();
@@ -61,12 +59,6 @@ describe('SpaceCard on any page', () => {
         globalThis.humhub.modules.url.config.template = '/index.php?r=__route__';
         globalThis.humhubStubs.event._handlers.clear();
         globalThis.humhubStubs.client.get = statesAnswer(spaceState());
-        // `space\Module::getCardConfig()`
-        Object.assign(config(), { icons: {} });
-    });
-
-    afterEach(() => {
-        Object.keys(config()).forEach((key) => delete config()[key]);
     });
 
     it('loads the states of all cards of a tick in one request', async () => {
@@ -183,19 +175,6 @@ describe('SpaceCard on any page', () => {
         await flushPromises();
 
         expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
-    });
-
-    it('warns once when the page did not register its cards', async () => {
-        Object.keys(config()).forEach((key) => delete config()[key]);
-        globalThis.humhubStubs.logCalls.warn.length = 0;
-
-        const cards = [1, 2].map((id) => mountCard(spaceItem(id)));
-        await flushPromises();
-
-        const warnings = globalThis.humhubStubs.logCalls.warn.filter(([message]) => String(message).startsWith('SpaceCard:'));
-        expect(warnings).toHaveLength(1);
-        expect(warnings[0][0]).toContain("VueExtensions::register($view, 'space.card')");
-        cards.forEach((card) => card.unmount());
     });
 
     it('asks nothing and shows no footer for a guest', async () => {

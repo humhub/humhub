@@ -9,10 +9,6 @@
         toggler-class="btn btn-light"
         group-class="btn-group entity-card-action"
         pending-class="btn btn-ghost entity-card-action"
-        :check-icon-html="icons.check || ''"
-        :plus-icon-html="icons.plus || ''"
-        :clock-icon-html="icons.clock || ''"
-        :hourglass-icon-html="icons.hourglass || ''"
         @change="$emit('friendship-change', $event)"
     />
 </template>
@@ -41,7 +37,6 @@ export default {
     props: {
         user: { type: Object, required: true },
         state: { type: Object, required: true },
-        icons: { type: Object, default: () => ({}) },
         friendshipEnabled: { type: Boolean, default: false },
     },
     emits: ['friendship-change'],

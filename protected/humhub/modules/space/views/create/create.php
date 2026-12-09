@@ -11,7 +11,6 @@ use humhub\widgets\modal\ModalButton;
 /* @var $visibilityOptions array */
 /* @var $joinPolicyOptions array */
 
-$animation = $model->hasErrors() ? 'shake' : 'fadeIn';
 ?>
 
 <?php $form = Modal::beginFormDialog([

@@ -276,7 +276,6 @@ humhub.module('ui.additions', function (module, require, $) {
 
     var switchButtons = function (outButton, inButton, cfg) {
         cfg = cfg || {};
-        var animation = cfg.animation || 'bounceIn';
         var $out = (outButton instanceof $) ? outButton : $(outButton);
         var $in = (inButton instanceof $) ? inButton : $(inButton);
 
@@ -285,7 +284,7 @@ humhub.module('ui.additions', function (module, require, $) {
             $out.remove();
         }
 
-        $in.addClass('animated ' + animation).removeClass('d-none');
+        $in.removeClass('d-none');
     };
 
     var highlight = function (node) {

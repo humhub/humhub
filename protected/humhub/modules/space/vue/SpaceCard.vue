@@ -42,15 +42,12 @@
 </template>
 
 <script>
-import { getConfig, i18n, log, modal, url } from '@humhub/vue';
+import { getConfig, i18n, modal, url } from '@humhub/vue';
 import SpaceImage from './SpaceImage.vue';
 import * as spaceStates from './components/spaceStates.js';
 
 // Stands in for the tag in the default tag URL, so the URL builder encodes no `{tag}`
 const TAG_PLACEHOLDER = 'TAG_PLACEHOLDER';
-
-// A page without the `space.card` config is warned about once, not once per card
-let warnedNoConfig = false;
 
 /**
  * One space as a card, on the core `EntityCard` (`<space-card>`) — the spaces browser's card,
@@ -68,10 +65,9 @@ let warnedNoConfig = false;
  *   tick, and follows the follow and membership changes of the page. While it loads, a disabled
  *   placeholder stands in for the footer; without a state (a guest: no request) there is none.
  *   The counts of a loaded state win over the item's.
- * - The icons come from the page's `space.card` config, registered by
- *   `humhub\components\VueExtensions::register($view, 'space.card')` (`space\Module::getCardConfig()`):
- *   `icons` (`check`, `clock`, `user`). Without it (a page that did not register its cards) a
- *   warning goes to the log.
+ * - The page registers its cards with
+ *   `humhub\components\VueExtensions::register($view, 'space.card')`, which loads this bundle and
+ *   those of the modules adding to the cards.
  * - Tags: a host's `@filter-tag` (the function prop `onFilterTag`) gets the tag on a click;
  *   otherwise they link to `tagUrl` (with a `{tag}` placeholder), by default the spaces
  *   directory searching for the tag.
@@ -80,7 +76,7 @@ let warnedNoConfig = false;
  * - Extension slot `space.card-actions`: the footer's actions, the core's own included —
  *   `membership` (sortOrder 100, `SpaceCardMembershipAction`) and `follow` (200,
  *   `SpaceCardFollowAction`). Each action gets the context spread as props and renders a
- *   `.entity-card-action`, or nothing: `{space, state, icons, followerCount,
+ *   `.entity-card-action`, or nothing: `{space, state, followerCount,
  *   onFollowChange}` — `state` is always a loaded entry, `followerCount` the count the card
  *   shows, the callback the card's `follow-change`.
  * - Slot `actions` (scoped, the context above — `state` `null` where the card has none): the
@@ -113,9 +109,6 @@ export default {
         },
         loaded() {
             return this.currentState !== undefined && this.currentState !== null;
-        },
-        config() {
-            return getConfig('space.card') || {};
         },
         defaultTagUrl() {
             return url('space/spaces', { q: TAG_PLACEHOLDER }).replace(TAG_PLACEHOLDER, '{tag}');
@@ -153,7 +146,6 @@ export default {
             return {
                 space: this.space,
                 state: this.currentState,
-                icons: this.config.icons || {},
                 followerCount: this.followerCount ?? null,
                 onFollowChange: (payload) => this.$emit('follow-change', payload),
             };
@@ -173,10 +165,6 @@ export default {
         },
     },
     created() {
-        if (!warnedNoConfig && !Object.keys(this.config).length) {
-            warnedNoConfig = true;
-            log.warn("SpaceCard: the page has no `space.card` config. Register its cards with VueExtensions::register($view, 'space.card').");
-        }
         if (!this.isGuest) {
             spaceStates.load(this.space.id);
         }

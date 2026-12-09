@@ -18,8 +18,7 @@
         margin-block: ($h5-font-size * $headings-line-height - $preferences-toggle-size) * .5;
 
         .btn-icon-only {
-            width: $preferences-toggle-size;
-            height: $preferences-toggle-size;
+            --hh-btn-height: #{$preferences-toggle-size};
 
             > .ti {
                 font-size: $preferences-toggle-icon-size;

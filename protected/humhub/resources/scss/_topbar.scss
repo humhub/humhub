@@ -149,12 +149,13 @@ $topbar-brand-font-size: $font-size-base * 1.5 !default; // 21px: the network's 
                 text-align: left;
             }
 
-            // An icon as large as the top menu's, in a button with even padding
+            // An icon as large as the top menu's, in a square button with even padding: a flex box is as high as
+            // the icon, where an inline-block one would add the descent of its line
             .btn-group > a {
                 padding: $spacer * .5;
                 font-size: $font-size-lg;
                 line-height: 1;
-                display: inline-block;
+                display: inline-flex;
                 border-radius: $border-radius-sm;
                 text-decoration: none;
                 text-align: left;

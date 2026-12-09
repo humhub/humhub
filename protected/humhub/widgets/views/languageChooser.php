@@ -20,7 +20,7 @@ $wrapperId = 'language-chooser-' . substr(md5(uniqid('', true)), 0, 8);
 $wrapperClasses = $vertical ? 'd-flex justify-content-center w-100' : 'd-inline-block';
 ?>
 
-<div class="<?= $wrapperClasses ?> language-chooser animated fadeIn">
+<div class="<?= $wrapperClasses ?> language-chooser">
     <div class="dropdown" id="<?= $wrapperId ?>">
         <a href="#"
            class="language-chooser-toggle"
