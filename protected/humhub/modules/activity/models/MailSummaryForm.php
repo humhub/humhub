@@ -128,7 +128,7 @@ class MailSummaryForm extends Model
      *
      * @return array
      */
-    public function getActivitiesArray()
+    public function getActivitiesArray(): array
     {
         $contents = [];
 

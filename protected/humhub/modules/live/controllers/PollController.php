@@ -77,7 +77,7 @@ class PollController extends Controller
      *
      * @return string the json response
      */
-    public function actionIndex()
+    public function actionIndex(): array
     {
         $lastSessionTime = Yii::$app->session->get('live.poll.lastQueryTime');
         $lastQueryTime = $this->getLastQueryTime();

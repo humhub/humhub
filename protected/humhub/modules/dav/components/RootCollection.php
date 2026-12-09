@@ -42,7 +42,7 @@ class RootCollection extends Collection
     /**
      * @inheritdoc
      */
-    public function getChildren()
+    public function getChildren(): array
     {
         $children = [];
         foreach ($this->mounts as $name => $mount) {

@@ -53,7 +53,7 @@ class JsMessageExtractor extends Component
      * @param array $ignoreCategories categories to ignore
      * @return array extracted messages indexed by category
      */
-    protected function extractMessagesFromContent($content, $translator, $ignoreCategories)
+    protected function extractMessagesFromContent($content, $translator, $ignoreCategories): array
     {
         $messages = [];
         $translator = preg_quote($translator, '/');

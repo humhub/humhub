@@ -116,7 +116,7 @@ class LdapAuth extends BaseFormClient
         return true;
     }
 
-    protected function defaultNormalizeUserAttributeMap()
+    protected function defaultNormalizeUserAttributeMap(): array
     {
         $config = $this->getConfig();
         $map = [
