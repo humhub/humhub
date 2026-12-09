@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m250226_125226_rename_mailer_vars extends Migration
 {
-    private function keyMap()
+    private function keyMap(): array
     {
         return [
             'mailer.transportType' => 'mailerTransportType',

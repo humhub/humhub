@@ -131,7 +131,7 @@ class UserPicker
      * @param BasePermission|bool|null if boolean is given
      * @return array
      */
-    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null)
+    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null): array
     {
         $disabled = false;
 

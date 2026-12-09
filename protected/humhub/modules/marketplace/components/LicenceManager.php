@@ -181,7 +181,7 @@ class LicenceManager extends Component
     /**
      * @return array some basic stats
      */
-    private static function getStats()
+    private static function getStats(): array
     {
         return [
             'tua' => User::find()->andWhere(['status' => User::STATUS_ENABLED])->count(),
