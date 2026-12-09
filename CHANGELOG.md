@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8906: Code: removed null property defaults, unused imports and unused variable assigns
+- Enh #8902: Code: `void` return type on public methods of final classes
 - Enh #8903: Code: native types on closures, arrow functions and private methods
 - Enh #8901: Tests: specific PHPUnit asserts and Codeception `DataProvider` attribute
 - Enh #8900: Code: removed `@param`, `@return` and `@var` tags that repeat the native type

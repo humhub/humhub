@@ -27,7 +27,7 @@ final class Win32PropertiesPlugin extends ServerPlugin
     /**
      * @inheritdoc
      */
-    public function initialize(Server $server)
+    public function initialize(Server $server): void
     {
         $server->on('propPatch', [$this, 'propPatch']);
     }
