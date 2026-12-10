@@ -147,7 +147,7 @@ class ModuleList extends FilterableList
 
     public function getService(): MarketplaceListService
     {
-        if ($this->service === null) {
+        if (!$this->service instanceof MarketplaceListService) {
             /** @var MarketplaceModule $module */
             $module = Yii::$app->getModule('marketplace');
             $this->service = new MarketplaceListService($module->getOnlineModuleManager());

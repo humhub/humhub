@@ -121,7 +121,7 @@ class SudoMode
      */
     public function hasPasswordFactor(): bool
     {
-        return CheckPasswordValidator::hasPassword($this->user) || $this->getFormClient() !== null;
+        return CheckPasswordValidator::hasPassword($this->user) || $this->getFormClient() instanceof BaseFormClient;
     }
 
     public function isThrottled(): bool
@@ -171,7 +171,7 @@ class SudoMode
         }
 
         $client = $this->getFormClient();
-        if ($client === null) {
+        if (!$client instanceof BaseFormClient) {
             return false;
         }
 

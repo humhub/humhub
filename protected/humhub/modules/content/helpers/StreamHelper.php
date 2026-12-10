@@ -30,7 +30,8 @@ class StreamHelper
     {
         if ($container instanceof Space) {
             return $container->createUrl('/space/space/home', $options, $scheme);
-        } elseif ($container instanceof User) {
+        }
+        if ($container instanceof User) {
             return $container->createUrl('/user/profile/home', $options, $scheme);
         }
     }

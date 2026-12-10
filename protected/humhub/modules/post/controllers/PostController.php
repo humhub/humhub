@@ -107,9 +107,8 @@ class PostController extends ContentContainerController
             if ($model->save()) {
                 $post = Post::findOne(['id' => $id]);
                 return $this->renderAjaxContent(StreamEntryWidget::renderStreamEntry($post, WallStreamEntryOptions::getInstanceFromRequest()));
-            } else {
-                Yii::$app->response->statusCode = 400;
             }
+            Yii::$app->response->statusCode = 400;
         }
 
         return $this->renderAjax('edit', [

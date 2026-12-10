@@ -80,7 +80,7 @@ final class LinkRegistrationService
 
     public function getStoredToken(): ?string
     {
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             return $this->space->settings->get(self::SETTING_VAR_SPACE_TOKEN);
         }
 
@@ -98,7 +98,7 @@ final class LinkRegistrationService
     public function setNewToken(): string
     {
         $newToken = Invite::generateToken(Invite::LINK_TOKEN_LENGTH);
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             $this->space->settings->set(self::SETTING_VAR_SPACE_TOKEN, $newToken);
         } else {
             $settingName = $this->target === 'admin'
@@ -129,7 +129,7 @@ final class LinkRegistrationService
         ]);
         $invite->skipCaptchaValidation = true;
         $invite->source = Invite::SOURCE_INVITE_BY_LINK;
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             $invite->space_invite_id = $this->space->id;
         }
 
@@ -161,7 +161,7 @@ final class LinkRegistrationService
      */
     public function inviteToSpace(?User $user): bool
     {
-        if (!$this->space || !$user) {
+        if (!$this->space instanceof Space || !$user instanceof User) {
             return false;
         }
 

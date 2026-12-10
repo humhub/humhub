@@ -73,7 +73,7 @@ class Impersonation extends Component
     {
         parent::init();
 
-        if ($this->user === null) {
+        if (!$this->user instanceof \humhub\modules\user\components\User) {
             $this->user = Yii::$app->user;
         }
     }
@@ -200,7 +200,7 @@ class Impersonation extends Component
 
         Yii::$app->session->remove(self::SESSION_KEY);
 
-        if ($impersonator === null) {
+        if (!$impersonator instanceof UserModel) {
             $this->user->logout();
         } else {
             $this->user->switchIdentity($impersonator, is_array($data) ? (int)($data['duration'] ?? 0) : 0);

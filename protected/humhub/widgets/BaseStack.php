@@ -137,11 +137,11 @@ class BaseStack extends Widget
 
             if ($sortA == $sortB) {
                 return 0;
-            } elseif ($sortA < $sortB) {
-                return -1;
-            } else {
-                return 1;
             }
+            if ($sortA < $sortB) {
+                return -1;
+            }
+            return 1;
         });
 
         return $this->widgets;

@@ -337,7 +337,7 @@ class Registration extends HForm
                 }
             }
 
-            if ($authClient !== null) {
+            if ($authClient instanceof ClientInterface) {
                 (new AuthClientUserService($this->models['User']))->add($authClient);
             }
 
@@ -418,7 +418,7 @@ class Registration extends HForm
 
             // assign default value for group_id
             $registrationGroups = Group::getRegistrationGroups($this->getUser());
-            if (count($registrationGroups) == 1) {
+            if (count($registrationGroups) === 1) {
                 $this->_groupUser->group_id = $registrationGroups[0]->id;
             }
         }

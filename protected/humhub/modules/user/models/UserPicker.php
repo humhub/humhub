@@ -117,9 +117,8 @@ class UserPicker
                 }
             }
             return $result;
-        } else {
-            return self::createJSONUserInfo($users, $permission, $priority, $disabledText);
         }
+        return self::createJSONUserInfo($users, $permission, $priority, $disabledText);
     }
 
     /**

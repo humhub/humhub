@@ -37,7 +37,7 @@ final readonly class InviteRegistrationService
 
     public function isValid(): bool
     {
-        return ($this->getInvite() !== null);
+        return ($this->getInvite() instanceof Invite);
     }
 
     private function getInvite(): ?Invite
@@ -48,7 +48,7 @@ final readonly class InviteRegistrationService
     public function populateRegistration(Registration $registration): void
     {
         $invite = $this->getInvite();
-        if ($invite !== null) {
+        if ($invite instanceof Invite) {
             if (Yii::$app->request->post('ChooseLanguage') === null) {
                 Yii::$app->setLanguage($invite->language);
             }

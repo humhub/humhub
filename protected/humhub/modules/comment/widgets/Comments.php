@@ -59,7 +59,7 @@ class Comments extends VueWidget
     {
         parent::init();
 
-        if ($this->object !== null && $this->content === null) {
+        if ($this->object !== null && !$this->content instanceof Content) {
             $this->content = $this->object->content;
         }
 
@@ -174,10 +174,12 @@ class Comments extends VueWidget
         if (!$highlightedComment) {
             Yii::warning('Could not load highlight comment id: ' . $currentCommentId, 'comment');
             return null;
-        } elseif ($returnParentId && !empty($highlightedComment->parent_comment_id)) {
+        }
+        if ($returnParentId && !empty($highlightedComment->parent_comment_id)) {
             // Highlighted comment has parent, but we're in root context. So return 'parentId' as highlighted instead.
             return $highlightedComment->parent_comment_id;
-        } elseif ($highlightedComment->parent_comment_id !== null) {
+        }
+        if ($highlightedComment->parent_comment_id !== null) {
             // Skip highlight, highlighted comment doesn't belong to this level.
             return null;
         }

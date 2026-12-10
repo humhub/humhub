@@ -144,7 +144,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
                     unset($address[$email]);
                 }
             }
-            if (count($address) == 0) {
+            if (count($address) === 0) {
                 return true;
             }
             $message->setTo($address);

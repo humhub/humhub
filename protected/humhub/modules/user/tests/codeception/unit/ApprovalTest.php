@@ -87,7 +87,7 @@ class ApprovalTest extends HumHubDbTestCase
             'status' => $status,
         ]);
         $this->assertTrue($user->save());
-        if ($group !== null) {
+        if ($group instanceof Group) {
             $this->assertTrue($group->addUser($user, $isGroupManager));
         }
 

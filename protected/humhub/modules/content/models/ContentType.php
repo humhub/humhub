@@ -68,7 +68,7 @@ class ContentType extends Model
      */
     public static function getContentTypes(?ContentContainerActiveRecord $container = null)
     {
-        $containerId = ($container) ? $container->id : '';
+        $containerId = ($container) instanceof ContentContainerActiveRecord ? $container->id : '';
 
         if (isset(static::$cache[$containerId])) {
             return static::$cache[$containerId];
@@ -78,7 +78,7 @@ class ContentType extends Model
             ->from('content')->distinct()
             ->where(['stream_channel' => 'default']);
 
-        if ($container) {
+        if ($container instanceof ContentContainerActiveRecord) {
             $query->andWhere(['contentcontainer_id' => $container->contentcontainer_id]);
         }
 

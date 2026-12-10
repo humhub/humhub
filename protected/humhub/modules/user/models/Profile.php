@@ -369,7 +369,7 @@ class Profile extends ActiveRecord
                 ->andFilterWhere(['NOT IN', 'field_type_class', (array) $withoutTypes])
                 ->orderBy('sort_order');
 
-            if ($category !== null) {
+            if ($category instanceof ProfileFieldCategory) {
                 $query->andWhere(['profile_field_category_id' => $category->id]);
             }
 

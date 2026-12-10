@@ -359,7 +359,8 @@ abstract class BaseActivity extends BaseObject
                     'displayName2' => $formatter($otherUsers[0]->displayName),
                 ],
             );
-        } elseif (count($otherUsers) > 1) {
+        }
+        if (count($otherUsers) > 1) {
             return Yii::t(
                 'ActivityModule.base',
                 '{displayName1}, {displayName2} and {count} more',
@@ -386,7 +387,7 @@ abstract class BaseActivity extends BaseObject
         $params = $this->getNameParams();
 
         $space = $this->getSpace();
-        if ($space !== null) {
+        if ($space instanceof Space) {
             $params['spaceName'] = MessageParam::html(Html::strong(Html::encode($space->name)), $space->name);
         }
 
@@ -447,7 +448,7 @@ abstract class BaseActivity extends BaseObject
      */
     public function getGroupingService(): GroupingService
     {
-        if ($this->_groupingService === null) {
+        if (!$this->_groupingService instanceof GroupingService) {
             $this->_groupingService = new GroupingService($this);
         }
 

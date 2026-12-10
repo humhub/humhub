@@ -634,7 +634,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
             return Yii::t('ContentModule.base', 'This content type can\'t be moved.');
         }
 
-        if ($container && is_string($this->canMove) && is_subclass_of($this->canMove, BasePermission::class)) {
+        if ($container instanceof ContentContainerActiveRecord && is_string($this->canMove) && is_subclass_of($this->canMove, BasePermission::class)) {
             $ownerPermissions = $container->getPermissionManager($this->content->createdBy);
             if (!$ownerPermissions->can($this->canMove)) {
                 return Yii::t('ContentModule.base', 'The author of this content is not allowed to create this type of content within this Space.');

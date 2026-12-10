@@ -159,7 +159,7 @@ final class GroupingService
 
     public function getOtherGroupedUsers(?User $currentUser = null): array
     {
-        if (!$this->groupQuery) {
+        if (!$this->groupQuery instanceof ActiveQueryActivity) {
             return [];
         }
 
@@ -231,7 +231,7 @@ final class GroupingService
      */
     public function afterUpdate(): void
     {
-        if (!$this->groupQuery) {
+        if (!$this->groupQuery instanceof ActiveQueryActivity) {
             return;
         }
 
@@ -281,14 +281,14 @@ final class GroupingService
     private function needsGrouping(): bool
     {
         return (
-            $this->groupQuery
+            $this->groupQuery instanceof ActiveQueryActivity
             && $this->groupQuery->count() >= $this->threshold
         );
     }
 
     private function getSiblingActivity(): ?BaseActivity
     {
-        if (!$this->_sibling) {
+        if (!$this->_sibling instanceof BaseActivity) {
             // Returns the first next activity in the current Activity group
             $record = Activity::find()
                 ->andWhere(['grouping_key' => $this->activity->record->grouping_key])

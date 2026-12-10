@@ -144,7 +144,7 @@ class GlobalContentStreamTest extends HumHubDbTestCase
 
         $testContent = new TestContent();
         $testContent->message = $message;
-        if ($space) {
+        if ($space instanceof Space) {
             $testContent->content->setContainer($space);
         }
         $testContent->content->setAttributes($content, false);

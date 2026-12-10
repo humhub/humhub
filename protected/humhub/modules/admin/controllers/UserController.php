@@ -477,7 +477,7 @@ class UserController extends Controller
 
     public function checkUserAccess(?User $user = null)
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             throw new HttpException(404, Yii::t('AdminModule.user', 'User not found!'));
         }
 

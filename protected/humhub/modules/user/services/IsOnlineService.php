@@ -32,7 +32,7 @@ class IsOnlineService
      */
     public function updateStatus(): void
     {
-        if ($this->user && !Yii::$app->cache->exists($this->getCacheKey())) {
+        if ($this->user instanceof User && !Yii::$app->cache->exists($this->getCacheKey())) {
             Yii::$app->cache->set($this->getCacheKey(), true, 60); // Expires in 60 seconds
         }
     }
@@ -56,12 +56,12 @@ class IsOnlineService
      */
     public function isRecentlyActive(): bool
     {
-        return $this->user !== null && Yii::$app->cache->exists($this->getCacheKey());
+        return $this->user instanceof User && Yii::$app->cache->exists($this->getCacheKey());
     }
 
     public function isEnabled(): bool
     {
-        if (!$this->user) {
+        if (!$this->user instanceof User) {
             return false;
         }
 

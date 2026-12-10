@@ -59,7 +59,7 @@ class LocalUserSource extends BaseUserSource
     public function createUser(array $attributes): ?User
     {
         $registration = $this->buildRegistration($attributes);
-        if ($registration === null) {
+        if (!$registration instanceof Registration) {
             return null;
         }
 

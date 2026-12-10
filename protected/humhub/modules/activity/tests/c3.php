@@ -231,9 +231,8 @@ if (!defined('C3_CODECOVERAGE_MEDIATE_STORAGE')) {
             }
 
             return [$phpCoverage, $file];
-        } else {
-            $phpCoverage = new PHP_CodeCoverage();
         }
+        $phpCoverage = new PHP_CodeCoverage();
 
         if (isset($_SERVER['HTTP_X_CODECEPTION_CODECOVERAGE_SUITE'])) {
             $suite = $_SERVER['HTTP_X_CODECEPTION_CODECOVERAGE_SUITE'];

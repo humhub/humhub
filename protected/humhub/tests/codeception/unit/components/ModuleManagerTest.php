@@ -1254,7 +1254,7 @@ class ModuleManagerTest extends HumHubDbTestCase
 
     public function reset(): void
     {
-        if ($this->moduleManager) {
+        if ($this->moduleManager instanceof ModuleManagerMock) {
             foreach ($this->moduleManager->myEnabledModules() as $enableModule) {
                 Yii::$app->setModule($enableModule, null);
             }

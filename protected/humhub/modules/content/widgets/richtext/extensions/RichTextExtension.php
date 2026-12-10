@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\content\widgets\richtext\extensions;
 
 use humhub\modules\content\widgets\richtext\ProsemirrorRichText;

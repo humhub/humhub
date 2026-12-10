@@ -369,9 +369,8 @@ class ContentTag extends ActiveRecord
     {
         if (is_numeric($condition)) {
             return static::find()->andWhere(['id' => $condition])->one();
-        } else {
-            return static::find()->andWhere($condition)->one();
         }
+        return static::find()->andWhere($condition)->one();
     }
 
     /**
@@ -385,7 +384,7 @@ class ContentTag extends ActiveRecord
     public static function typeQuery($query)
     {
         $instance = new static();
-        if ($instance->includeTypeQuery && static::class != ContentTag::class) {
+        if ($instance->includeTypeQuery && static::class !== ContentTag::class) {
             $query->andWhere(['content_tag.type' => static::class]);
         }
 
@@ -495,7 +494,7 @@ class ContentTag extends ActiveRecord
             $query->andWhere(['IS NOT', 'content_tag.contentcontainer_id', new Expression('NULL')]);
         }
 
-        if (static::class != ContentTag::class) {
+        if (static::class !== ContentTag::class) {
             $query->andWhere(['content_tag.type' => static::class]);
         }
 
@@ -527,9 +526,8 @@ class ContentTag extends ActiveRecord
         if ($contentContainer) {
             $container_id = $contentContainer instanceof ContentContainerActiveRecord ? $contentContainer->contentcontainer_id : $contentContainer;
             return static::deleteAll(['module_id' => $instance->module_id, 'contentcontainer_id' => $container_id]);
-        } else {
-            return static::deleteAll(['module_id' => $instance->module_id]);
         }
+        return static::deleteAll(['module_id' => $instance->module_id]);
     }
 
     /**
@@ -544,9 +542,8 @@ class ContentTag extends ActiveRecord
         if ($contentContainer) {
             $container_id = $contentContainer instanceof ContentContainerActiveRecord ? $contentContainer->contentcontainer_id : $contentContainer;
             return static::deleteAll(['type' => $instance->type, 'contentcontainer_id' => $container_id]);
-        } else {
-            return static::deleteAll(['type' => $instance->type]);
         }
+        return static::deleteAll(['type' => $instance->type]);
     }
 
     /**
@@ -612,11 +609,10 @@ class ContentTag extends ActiveRecord
 
         if (!$includeGlobal) {
             return static::find()->andWhere(['content_tag.contentcontainer_id' => $container_id]);
-        } else {
-            return static::find()->andWhere(['or',
-                ['content_tag.contentcontainer_id' => $container_id],
-                'content_tag.contentcontainer_id IS NULL',
-            ]);
         }
+        return static::find()->andWhere(['or',
+            ['content_tag.contentcontainer_id' => $container_id],
+            'content_tag.contentcontainer_id IS NULL',
+        ]);
     }
 }

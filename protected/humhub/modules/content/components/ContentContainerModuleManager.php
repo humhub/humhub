@@ -290,9 +290,8 @@ class ContentContainerModuleManager extends Component
 
         if ($state === null) {
             return null;
-        } else {
-            return (int)$state;
         }
+        return (int)$state;
     }
 
     /**

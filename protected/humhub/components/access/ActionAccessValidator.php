@@ -47,7 +47,8 @@ abstract class ActionAccessValidator extends AccessValidator
             $can = $this->validate($rule);
             if ($can && !$this->strict) {
                 return true;
-            } elseif (!$can && $this->strict) {
+            }
+            if (!$can && $this->strict) {
                 return false;
             }
         }

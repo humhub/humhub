@@ -62,7 +62,7 @@ class ThemeLoader implements BootstrapInterface
      */
     private static function mergeConfiguredPathMap(?BaseTheme $configured, BaseTheme $active): void
     {
-        if ($configured === null || empty($configured->pathMap)) {
+        if (!$configured instanceof BaseTheme || empty($configured->pathMap)) {
             return;
         }
 

@@ -67,6 +67,6 @@ final class MobileTarget extends BaseTarget
      */
     public function isActive(?User $user = null): bool
     {
-        return parent::isActive($user) && $this->provider !== null && $this->provider->isActive($user);
+        return parent::isActive($user) && $this->provider instanceof MobileTargetProvider && $this->provider->isActive($user);
     }
 }

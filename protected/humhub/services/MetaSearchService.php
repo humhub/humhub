@@ -46,7 +46,7 @@ class MetaSearchService
      */
     public function search(): void
     {
-        if ($this->provider === null || $this->provider->getKeyword() === null) {
+        if (!$this->provider instanceof MetaSearchProviderInterface || $this->provider->getKeyword() === null) {
             return;
         }
 

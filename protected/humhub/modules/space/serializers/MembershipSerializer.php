@@ -118,7 +118,7 @@ class MembershipSerializer
 
     private static function resolveState(?Membership $membership): string
     {
-        if ($membership === null) {
+        if (!$membership instanceof Membership) {
             return self::STATE_NONE;
         }
 

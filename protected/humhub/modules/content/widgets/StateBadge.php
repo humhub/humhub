@@ -53,7 +53,7 @@ class StateBadge extends Widget
      */
     public function getState(): ?int
     {
-        if ($this->model === null) {
+        if (!$this->model instanceof ContentActiveRecord) {
             return null;
         }
 

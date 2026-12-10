@@ -22,7 +22,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
 
     protected function tearDown(): void
     {
-        if ($this->handler !== null) {
+        if ($this->handler instanceof \Closure) {
             Event::off(ScopeRegistry::class, ScopeRegistry::EVENT_COLLECT_SCOPES, $this->handler);
             $this->handler = null;
         }

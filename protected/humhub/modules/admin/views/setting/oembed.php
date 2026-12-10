@@ -26,7 +26,7 @@ JS, View::POS_READY);
 
 <h3 class="card-title"><?= Yii::t('AdminModule.settings', 'Enabled OEmbed providers'); ?></h3>
 
-<?php if (count($providers) != 0): ?>
+<?php if (count($providers) !== 0): ?>
     <div id="oembed-providers">
         <?php foreach ($providers as $providerName => $provider) : ?>
             <div class="oembed-provider-container col-6 col-lg-3">

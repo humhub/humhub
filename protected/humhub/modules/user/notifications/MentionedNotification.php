@@ -68,7 +68,7 @@ final class MentionedNotification extends BaseNotification
     protected function getMailSubject(array $params): string
     {
         $record = $this->getSubjectRecord();
-        if ($record === null) {
+        if (!$record instanceof ContentOwner) {
             return parent::getMailSubject($params);
         }
 

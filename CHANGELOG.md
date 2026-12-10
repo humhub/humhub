@@ -4,6 +4,9 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8913: Tests: `declare(strict_types=1)`
+- Enh #8911: Code: identical comparison where both sides have the same type, no `else` after `return`
+- Enh #8914: Code: `instanceof` instead of null checks on nullable objects
+- Enh #8912: Code: `declare(strict_types=1)` where it is safe
 - Fix: The reset button of the space chooser's search keeps the menu open and the focus in the field; a named button of 24px
 - Fix #8910: The "Profile" entry of "My Settings" stays active on its "Tags" tab
 - Enh #8910: Radio cards (e.g. the notification profiles) blend their edge and fill in on hover and when chosen

@@ -62,7 +62,7 @@ class ActiveQueryContent extends ActiveQuery
     {
         $this->user = $user ?? Yii::$app->user->getIdentity();
 
-        if ($this->user !== null) {
+        if ($this->user instanceof User) {
             $this->stateFilterCondition[] = [
                 'AND',
                 ['content.state' => Content::STATE_DRAFT],
@@ -91,7 +91,7 @@ class ActiveQueryContent extends ActiveQuery
         }
 
         $user = $this->user;
-        if ($user !== null) {
+        if ($user instanceof User) {
             $this->leftJoin('space_membership', 'contentcontainer.pk=space_membership.space_id AND contentcontainer.class=:spaceClass AND space_membership.user_id=:userId', [':userId' => $user->id, ':spaceClass' => Space::class]);
 
             if ($user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
@@ -218,7 +218,7 @@ class ActiveQueryContent extends ActiveQuery
      */
     public function userRelated($scopes = [])
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             return $this->andWhere('false');
         }
 
@@ -273,7 +273,7 @@ class ActiveQueryContent extends ActiveQuery
             $params[':userId'] = $user->id;
         }
 
-        if (count($conditions) != 0) {
+        if (count($conditions) !== 0) {
             $this->andWhere("(" . implode(') OR (', $conditions) . ")", $params);
         } else {
             // No results, when no selector given

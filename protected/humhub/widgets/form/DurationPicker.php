@@ -44,9 +44,8 @@ class DurationPicker extends JsInputWidget
 
         if ($this->model !== null) {
             return Html::activeTextInput($this->model, $this->attribute, $this->getOptions());
-        } else {
-            return Html::input($this->name, $this->value, $this->getOptions());
         }
+        return Html::input($this->name, $this->value, $this->getOptions());
     }
 
     public static function getDuration(DateTime $start, DateTime $end)
