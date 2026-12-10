@@ -110,12 +110,12 @@ class MysqlDriver extends AbstractDriver
             $query->andWhere(['<=', 'content.created_at', $request->dateTo . ' 23:59:59']);
         }
 
-        if (!empty($request->topic)) {
+        if ($request->topic !== []) {
             $query->leftJoin('content_tag_relation', 'content_tag_relation.content_id = content.id')
                 ->andWhere(['IN', 'content_tag_relation.tag_id', $request->topic]);
         }
 
-        if (!empty($request->author)) {
+        if ($request->author !== []) {
             $query->leftJoin('user', 'user.id = content.created_by')
                 ->andWhere(['IN', 'user.guid', $request->author]);
         }
@@ -124,7 +124,7 @@ class MysqlDriver extends AbstractDriver
             $query->andWhere(['contentcontainer.class' => $request->contentContainerClass]);
         }
 
-        if (!empty($request->contentContainer)) {
+        if ($request->contentContainer !== []) {
             $query->andWhere(['IN', 'contentcontainer.guid', $request->contentContainer]);
         }
 
