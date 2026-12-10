@@ -240,7 +240,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
             }
             $this->assertConversionResult(
                 addcslashes((string) $emoji, '*') . ' = :' . $emoji . ':',
-                '<p>' . str_replace('&', '&amp;', $emoji) . ' = ' . $unicode . '</p>',
+                '<p>' . str_replace('&', '&amp;', (string) $emoji) . ' = ' . $unicode . '</p>',
             );
         }
     }
