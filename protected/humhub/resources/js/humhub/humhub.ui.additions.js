@@ -209,6 +209,230 @@ humhub.module('ui.additions', function (module, require, $) {
             $match.timeago();
         });
 
+        // Select2 freezes the scrollable parents of the field while its dropdown is open, which made
+        // options below the fold unreachable. Let them scroll and move the dropdown along instead, on
+        // phones also move the field up until the dropdown fits below it.
+        // Must run before the first Select2 is initialised, which copies these prototype methods.
+        var allowScrollingWithOpenDropdown = function () {
+            var AttachBody = $.fn.select2.amd.require('select2/dropdown/attachBody');
+            var mousePressed = false;
+            var pendingUpdates = new Map();
+
+            var afterMousePress = function () {
+                mousePressed = false;
+                var updates = Array.from(pendingUpdates.values());
+                pendingUpdates.clear();
+                if (updates.length) {
+                    // Let the release finish before moving options under the pointer.
+                    setTimeout(function () {
+                        updates.forEach(function (update) {
+                            update();
+                        });
+                    }, 0);
+                }
+            };
+
+            window.addEventListener('pointerdown', function (evt) {
+                if (evt.pointerType === 'mouse' && evt.button === 0) {
+                    mousePressed = true;
+                }
+            }, true);
+            var finishMousePress = function (evt) {
+                if (evt.pointerType === 'mouse') {
+                    afterMousePress();
+                }
+            };
+            window.addEventListener('pointerup', finishMousePress, true);
+            window.addEventListener('pointercancel', finishMousePress, true);
+            window.addEventListener('blur', afterMousePress);
+
+            // Scrolling does not move a field in a fixed container, only the page behind it
+            var isInFixedContainer = function (adapter) {
+                return adapter.$container.parentsUntil(adapter.$container.closest('.modal')[0] || document.documentElement)
+                    .filter(function () {
+                        return $(this).css('position') === 'fixed';
+                    }).length > 0;
+            };
+
+            // In a modal render the dropdown inside of it, so it scrolls natively along with the field.
+            // Moving it by script on each scroll event lags behind, especially on iOS.
+            var showDropdown = AttachBody.prototype._showDropdown;
+            AttachBody.prototype._showDropdown = function () {
+                var $modalContent = this.$element.closest('.modal-content');
+                if ($modalContent.length && $modalContent.css('overflow') !== 'hidden' && !this.options.get('dropdownParent')) {
+                    this.$dropdownParent = $modalContent;
+                }
+                var $modal = this.$dropdownParent.closest('.modal');
+                this.$dropdownContainer.off('keydown.humhub-select2');
+                if ($modal.length) {
+                    // Reattaching the dropdown must not restore a previous scroll position during a tap.
+                    $modal.css('overflow-anchor', 'none');
+                    this.$dropdownContainer.on('keydown.humhub-select2', function (evt) {
+                        if (evt.key === 'Escape') {
+                            evt.stopPropagation();
+                        }
+                    });
+                }
+                showDropdown.apply(this, arguments);
+            };
+
+            var makeRoomBelow = function (adapter) {
+                var viewport = window.visualViewport; // excludes the on-screen keyboard
+                var fieldTop = adapter.$container[0].getBoundingClientRect().top;
+                var viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+                var overflow = adapter.$dropdown[0].getBoundingClientRect().bottom - viewportBottom;
+                var distance = Math.ceil(Math.min(overflow, fieldTop));
+
+                if (distance <= 0 || !adapter.$dropdown.hasClass('select2-dropdown--below')
+                    || !window.matchMedia('(max-width: 767.98px)').matches) {
+                    return;
+                }
+
+                var $modal = adapter.$container.closest('.modal');
+                if (isInFixedContainer(adapter)) {
+                    return;
+                }
+
+                var scroller = $modal[0] || document.scrollingElement;
+                // Temporary space, otherwise e.g. the last field of a form cannot be scrolled up. It has
+                // to fill the empty area below content which is shorter than the screen too.
+                adapter.$spacer = adapter.$spacer || $('<div>').appendTo($modal[0] || document.body);
+                var height = distance + scroller.clientHeight - adapter.$spacer[0].getBoundingClientRect().top;
+                adapter.$spacer.height(Math.max(adapter.$spacer.height(), height));
+                // Focusing the search field can interrupt the theme's smooth page scroll.
+                scroller.scrollTo({top: scroller.scrollTop + distance, behavior: 'instant'});
+            };
+
+            AttachBody.prototype._attachPositioningHandler = function (decorated, container) {
+                var adapter = this;
+                var namespace = '.select2.' + container.id;
+                var search = this.$search && this.$search[0];
+                var restoreSearchFocus;
+                if (mousePressed && search) {
+                    // Select2 focuses its search input when opening and again in a timeout.
+                    var focus = search.focus;
+                    search.focus = function () {
+                        focus.call(search, {preventScroll: true});
+                    };
+                    restoreSearchFocus = function () {
+                        search.focus = focus;
+                        restoreSearchFocus = null;
+                    };
+                    this.restoreSearchFocus = restoreSearchFocus;
+                }
+                var reposition = function () {
+                    adapter._positionDropdown();
+                    adapter._resizeDropdown();
+                };
+                var update = function () {
+                    if (adapter.updateDropdown !== update) {
+                        return;
+                    }
+                    if (mousePressed) {
+                        pendingUpdates.set(adapter, update);
+                        return;
+                    }
+                    makeRoomBelow(adapter);
+                    if (restoreSearchFocus) {
+                        restoreSearchFocus();
+                        adapter.restoreSearchFocus = null;
+                        if (document.activeElement === search) {
+                            search.scrollIntoView({block: 'nearest', inline: 'nearest'});
+                        }
+                    }
+                    reposition();
+                };
+                this.updateDropdown = update;
+                if (restoreSearchFocus) {
+                    pendingUpdates.set(adapter, update);
+                }
+
+                // Opening or scrolling the dropdown under a resting pointer must not highlight an option.
+                var dropdown = this.$dropdown[0];
+                var ignoreHover = function (evt) {
+                    evt.stopPropagation();
+                };
+                var allowHoverOnMouseMove = function (evt) {
+                    if (!evt.movementX && !evt.movementY) {
+                        return;
+                    }
+                    adapter.endIgnoreHover();
+
+                    // The first real movement may stay within the option already under the pointer.
+                    if (dropdown.contains(evt.target)) {
+                        $(evt.target).closest('.select2-results__option[aria-selected]').trigger('mouseenter');
+                    }
+                };
+                this.endIgnoreHover = function () {
+                    dropdown.removeEventListener('mouseover', ignoreHover, true);
+                    document.removeEventListener('mousemove', allowHoverOnMouseMove, true);
+                    adapter.endIgnoreHover = null;
+                };
+                dropdown.addEventListener('mouseover', ignoreHover, true);
+                document.addEventListener('mousemove', allowHoverOnMouseMove, true);
+
+                // Only needed if the field scrolls independently of the element containing the dropdown
+                this.$container.parentsUntil(this.$dropdownParent).on('scroll' + namespace, reposition);
+                $(window).on('resize' + namespace + ' orientationchange' + namespace, reposition);
+                if (isInFixedContainer(this)) {
+                    $(window).on('scroll' + namespace, reposition);
+                }
+                // On-screen keyboard, which opens after the search field got the focus. Smaller changes,
+                // like a reappearing address bar, must not undo the scrolling of the user.
+                var viewport = window.visualViewport;
+                if (viewport) {
+                    var viewportHeight = viewport.height;
+                    $(viewport).on('resize' + namespace, function () {
+                        var isKeyboard = viewportHeight - viewport.height > 100;
+                        if (isKeyboard || viewport.height > viewportHeight) {
+                            viewportHeight = viewport.height;
+                        }
+                        (isKeyboard ? update : reposition)();
+                    });
+                }
+                // Opening and results loaded later on
+                if (window.ResizeObserver) {
+                    this.dropdownObserver = new ResizeObserver(update);
+                    this.dropdownObserver.observe(this.$dropdown[0]);
+                } else {
+                    update();
+                }
+            };
+
+            AttachBody.prototype._detachPositioningHandler = function (decorated, container) {
+                this.$container.parents().add(window).add(window.visualViewport).off('.select2.' + container.id);
+                pendingUpdates.delete(this);
+                this.updateDropdown = null;
+                if (this.endIgnoreHover) {
+                    this.endIgnoreHover();
+                }
+                if (this.restoreSearchFocus) {
+                    this.restoreSearchFocus();
+                    this.restoreSearchFocus = null;
+                }
+                if (this.dropdownObserver) {
+                    this.dropdownObserver.disconnect();
+                    this.dropdownObserver = null;
+                }
+
+                if (this.$spacer) {
+                    // Delayed, otherwise the layout may shift under the tap which closed the dropdown
+                    setTimeout(this.$spacer.remove.bind(this.$spacer), 300);
+                    this.$spacer = null;
+                }
+            };
+
+            var destroyDropdown = AttachBody.prototype.destroy;
+            AttachBody.prototype.destroy = function () {
+                if (this.endIgnoreHover) {
+                    this.endIgnoreHover();
+                }
+                destroyDropdown.apply(this, arguments);
+            };
+        };
+
+        allowScrollingWithOpenDropdown();
+
         // Forces the Select2 dropdown to always open below the field, regardless of
         // available viewport space (Select2's default auto up/down detection is disabled).
         //
