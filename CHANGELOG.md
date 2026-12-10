@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8920: Code: bool expressions returned directly, explicit null returns, direct paths
 - Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
 - Enh #8929: Code: removed unused private properties, constants and closure uses
