@@ -22,6 +22,19 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertTrue(is_array($model->rules()));
     }
 
+    public function testValidatesWithoutCaptchaComponent()
+    {
+        Yii::$app->getModule('user')->enableRegistrationFormCaptcha = true;
+        $this->assertNotEmpty((new Invite(['scenario' => Invite::SCENARIO_INVITE]))->getActiveValidators('captcha'));
+
+        // Like the console application of a queue worker, which has no captcha component
+        Yii::$app->set('captcha', null);
+
+        $model = new Invite(['scenario' => Invite::SCENARIO_INVITE, 'email' => 'invite-without-captcha@example.com']);
+        $this->assertEmpty($model->getActiveValidators('captcha'));
+        $this->assertTrue($model->validate());
+    }
+
     public function testReturnScenarios()
     {
         $model = new Invite();
