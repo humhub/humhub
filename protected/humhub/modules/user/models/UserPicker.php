@@ -55,9 +55,7 @@ class UserPicker
         $cfg = ($cfg == null) ? $defaultCfg : array_merge($defaultCfg, $cfg);
 
         //If no initial query is given we use all users visible to the current user
-        if (!isset($cfg['query'])) {
-            $cfg['query'] = UserFilter::find()->visible();
-        }
+        $cfg['query'] ??= UserFilter::find()->visible();
 
         //Filter the initial query and disable user without the given permission
         $user = UserFilter::filter($cfg['query'], $cfg['keyword'], $cfg['maxResult'], null, $cfg['active']);

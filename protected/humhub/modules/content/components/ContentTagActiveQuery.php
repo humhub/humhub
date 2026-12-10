@@ -28,9 +28,7 @@ class ContentTagActiveQuery extends ActiveQuery
      */
     public function readable(?User $user = null): self
     {
-        if ($user === null) {
-            $user = Yii::$app->user->getIdentity();
-        }
+        $user ??= Yii::$app->user->getIdentity();
 
         $this->leftJoin('contentcontainer AS rContainer', 'rContainer.id = content_tag.contentcontainer_id')
             ->leftJoin('space AS rSpace', 'rContainer.pk = rSpace.id AND rContainer.class = :spaceClass', [':spaceClass' => Space::class])

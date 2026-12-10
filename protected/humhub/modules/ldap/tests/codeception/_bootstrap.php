@@ -20,9 +20,7 @@ if (count($env) > 0) {
     }
 }
 
-if (!isset($cfg)) {
-    $cfg = require_once(__DIR__ . '/../config/test.php');
-}
+$cfg ??= require_once(__DIR__ . '/../config/test.php');
 
 // Fall back to the standard location of humhub_root relative to this file:
 // protected/humhub/modules/ldap/tests/codeception  =>  ../../../../.. = repo root/protected

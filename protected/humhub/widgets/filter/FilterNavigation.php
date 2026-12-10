@@ -225,9 +225,7 @@ abstract class FilterNavigation extends JsWidget
             return;
         }
 
-        if (!isset($filter['class'])) {
-            $filter['class'] = CheckboxListFilterInput::class;
-        }
+        $filter['class'] ??= CheckboxListFilterInput::class;
 
         if (array_key_exists($filter['id'], $this->definition)) {
             $definition = $this->definition[$filter['id']];

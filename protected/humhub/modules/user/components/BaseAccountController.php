@@ -56,9 +56,7 @@ class BaseAccountController extends Controller
      */
     public function getUser()
     {
-        if ($this->user === null) {
-            $this->user = Yii::$app->user->getIdentity();
-        }
+        $this->user ??= Yii::$app->user->getIdentity();
 
         return $this->user;
     }

@@ -34,9 +34,7 @@ class ScheduleOptionsForm extends Model
             $this->date = $this->content->scheduled_at;
         }
 
-        if ($this->date === null) {
-            $this->date = (new DateTime('tomorrow'))->format('Y-m-d H:i:s');
-        }
+        $this->date ??= (new DateTime('tomorrow'))->format('Y-m-d H:i:s');
 
         if ($this->time === null) {
             $this->initTime();

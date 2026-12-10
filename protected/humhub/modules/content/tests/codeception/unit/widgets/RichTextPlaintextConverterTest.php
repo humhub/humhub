@@ -735,9 +735,7 @@ class RichTextPlaintextConverterTest extends HumHubDbTestCase
 
     private function assertConversionResult(string $markdown, $expected = null): void
     {
-        if ($expected === null) {
-            $expected = $markdown;
-        }
+        $expected ??= $markdown;
 
         $result = RichText::convert($markdown, RichText::FORMAT_PLAINTEXT);
         // Currently relative image

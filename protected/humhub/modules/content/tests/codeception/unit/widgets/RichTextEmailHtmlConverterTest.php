@@ -145,9 +145,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
 
     private function assertConversionResult(string $markdown, $expected = null, $options = []): void
     {
-        if ($expected === null) {
-            $expected = $markdown;
-        }
+        $expected ??= $markdown;
 
         $result = RichTextToEmailHtmlConverter::process($markdown, $options);
 
