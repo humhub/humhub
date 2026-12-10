@@ -235,7 +235,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function getAdvancedSettings(): AdvancedSettings
     {
-        if ($this->_advancedSettings === null) {
+        if (!$this->_advancedSettings instanceof AdvancedSettings) {
             $this->_advancedSettings = new AdvancedSettings(['space' => $this]);
             $this->_advancedSettings->loadBySettings();
         }

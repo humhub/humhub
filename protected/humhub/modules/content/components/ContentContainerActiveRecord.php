@@ -391,7 +391,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getModuleManager(): ?ContentContainerModuleManager
     {
-        if ($this->_moduleManager !== null) {
+        if ($this->_moduleManager instanceof ContentContainerModuleManager) {
             return $this->_moduleManager;
         }
 
