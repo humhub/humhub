@@ -8,11 +8,12 @@
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\Follow;
 use yii\test\ActiveFixture;
 
 class UserFollowFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\user\models\Follow';
+    public $modelClass = Follow::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/user_follow.php';
 
 }

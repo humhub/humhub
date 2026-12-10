@@ -8,10 +8,11 @@
 
 namespace humhub\modules\friendship\tests\codeception\fixtures;
 
+use humhub\modules\friendship\models\FriendShip;
 use yii\test\ActiveFixture;
 
 class FriendshipFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\friendship\models\FriendShip';
+    public $modelClass = FriendShip::class;
     public $dataFile = '@modules/friendship/tests/codeception/fixtures/data/friendship.php';
 }

@@ -8,15 +8,17 @@
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\Group;
+use humhub\modules\user\tests\codeception\fixtures\GroupUserFixture;
 use yii\test\ActiveFixture;
 
 class GroupFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\user\models\Group';
+    public $modelClass = Group::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/group.php';
 
     public $depends = [
-        'humhub\modules\user\tests\codeception\fixtures\GroupUserFixture',
+        GroupUserFixture::class,
     ];
 
 }

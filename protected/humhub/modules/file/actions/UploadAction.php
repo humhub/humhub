@@ -38,7 +38,7 @@ class UploadAction extends Action
     /**
      * @var string the file model (you may want to overwrite this for own validations)
      */
-    protected $fileClass = 'humhub\modules\file\models\FileUpload';
+    protected $fileClass = FileUpload::class;
 
     /**
      * @var string scenario for file upload validation

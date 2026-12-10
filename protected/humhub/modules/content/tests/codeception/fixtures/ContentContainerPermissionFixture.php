@@ -8,10 +8,11 @@
 
 namespace humhub\modules\content\tests\codeception\fixtures;
 
+use humhub\modules\content\models\ContentContainerPermission;
 use yii\test\ActiveFixture;
 
 class ContentContainerPermissionFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\content\models\ContentContainerPermission';
+    public $modelClass = ContentContainerPermission::class;
     public $dataFile = '@modules/content/tests/codeception/fixtures/data/contentcontainer_permission.php';
 }

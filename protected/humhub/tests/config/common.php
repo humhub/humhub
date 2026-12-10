@@ -30,7 +30,7 @@ return [
             ],
         ],
         'queue' => [
-            'class' => 'humhub\modules\queue\driver\Instant',
+            'class' => \humhub\modules\queue\driver\Instant::class,
         ],
         'urlManager' => [
             'class' => \humhub\components\console\UrlManager::class,

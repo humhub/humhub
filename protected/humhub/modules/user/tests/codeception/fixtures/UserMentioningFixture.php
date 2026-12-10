@@ -8,11 +8,12 @@
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\Mentioning;
 use yii\test\ActiveFixture;
 
 class UserMentioningFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\user\models\Mentioning';
+    public $modelClass = Mentioning::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/user_mentioning.php';
 
 }

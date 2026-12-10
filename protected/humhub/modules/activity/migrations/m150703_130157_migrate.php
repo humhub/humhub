@@ -3,6 +3,9 @@
 
 use humhub\components\Migration;
 use humhub\modules\activity\models\Activity;
+use humhub\modules\space\activities\MemberAddedActivity;
+use humhub\modules\space\activities\MemberRemovedActivity;
+use humhub\modules\space\activities\SpaceCreatedActivity;
 use humhub\modules\space\models\Space;
 use yii\db\Query;
 
@@ -15,7 +18,7 @@ class m150703_130157_migrate extends Migration
         // Space Created Activity - object_model/object_id (source fix)
         $activities = (new Query())->select('activity.*, content.space_id')->from('activity')
             ->leftJoin('content', 'content.object_model=:activityModel AND content.object_id=activity.id', [':activityModel' => Activity::class])
-            ->where(['class' => 'humhub\modules\space\activities\SpaceCreatedActivity', 'activity.object_model' => ''])->all();
+            ->where(['class' => SpaceCreatedActivity::class, 'activity.object_model' => ''])->all();
         foreach ($activities as $activity) {
             $this->updateSilent('activity', [
                 'object_model' => Space::class,
@@ -26,7 +29,7 @@ class m150703_130157_migrate extends Migration
         // Space Member added Activity - object_model/object_id (source fix)
         $activities = (new Query())->select('activity.*, content.space_id')->from('activity')
             ->leftJoin('content', 'content.object_model=:activityModel AND content.object_id=activity.id', [':activityModel' => Activity::class])
-            ->where(['class' => 'humhub\modules\space\activities\MemberAddedActivity', 'activity.object_model' => ''])->all();
+            ->where(['class' => MemberAddedActivity::class, 'activity.object_model' => ''])->all();
         foreach ($activities as $activity) {
             $this->updateSilent('activity', [
                 'object_model' => Space::class,
@@ -37,7 +40,7 @@ class m150703_130157_migrate extends Migration
         // Space Member removed Activity - object_model/object_id (source fix)
         $activities = (new Query())->select('activity.*, content.space_id')->from('activity')
             ->leftJoin('content', 'content.object_model=:activityModel AND content.object_id=activity.id', [':activityModel' => Activity::class])
-            ->where(['class' => 'humhub\modules\space\activities\MemberRemovedActivity', 'activity.object_model' => ''])->all();
+            ->where(['class' => MemberRemovedActivity::class, 'activity.object_model' => ''])->all();
         foreach ($activities as $activity) {
             $this->updateSilent('activity', [
                 'object_model' => Space::class,

@@ -7,6 +7,30 @@
  */
 
 use humhub\components\Migration;
+use humhub\modules\admin\notifications\NewVersionAvailableNotification;
+use humhub\modules\comment\models\Comment;
+use humhub\modules\comment\notifications\CommentDeletedNotification;
+use humhub\modules\comment\notifications\NewCommentNotification;
+use humhub\modules\content\notifications\ContentCreatedNotification;
+use humhub\modules\content\notifications\ContentDeletedNotification;
+use humhub\modules\friendship\notifications\FriendshipApprovedNotification;
+use humhub\modules\friendship\notifications\FriendshipDeclinedNotification;
+use humhub\modules\friendship\notifications\FriendshipRequestNotification;
+use humhub\modules\like\models\Like;
+use humhub\modules\like\notifications\NewLikeNotification;
+use humhub\modules\space\models\Space;
+use humhub\modules\space\notifications\SpaceApprovalAcceptedNotification;
+use humhub\modules\space\notifications\SpaceApprovalDeclinedNotification;
+use humhub\modules\space\notifications\SpaceApprovalRequestNotification;
+use humhub\modules\space\notifications\SpaceCreatedNotification;
+use humhub\modules\space\notifications\SpaceInviteAcceptedNotification;
+use humhub\modules\space\notifications\SpaceInviteDeclinedNotification;
+use humhub\modules\space\notifications\SpaceInviteNotification;
+use humhub\modules\space\notifications\SpaceInviteRevokedNotification;
+use humhub\modules\space\notifications\SpaceRolesChangedNotification;
+use humhub\modules\user\models\User;
+use humhub\modules\user\notifications\FollowedNotification;
+use humhub\modules\user\notifications\MentionedNotification;
 use yii\db\ActiveRecord;
 use yii\db\Query;
 
@@ -25,32 +49,32 @@ class m261006_100000_new_structure extends Migration
      * Core notification classes renamed in 1.20 (old => new)
      */
     public const RENAMED_CLASSES = [
-        'humhub\modules\admin\notifications\NewVersionAvailable' => 'humhub\modules\admin\notifications\NewVersionAvailableNotification',
-        'humhub\modules\comment\notifications\NewComment' => 'humhub\modules\comment\notifications\NewCommentNotification',
-        'humhub\modules\comment\notifications\CommentDeleted' => 'humhub\modules\comment\notifications\CommentDeletedNotification',
-        'humhub\modules\content\notifications\ContentCreated' => 'humhub\modules\content\notifications\ContentCreatedNotification',
-        'humhub\modules\content\notifications\ContentDeleted' => 'humhub\modules\content\notifications\ContentDeletedNotification',
-        'humhub\modules\friendship\notifications\Request' => 'humhub\modules\friendship\notifications\FriendshipRequestNotification',
-        'humhub\modules\friendship\notifications\RequestApproved' => 'humhub\modules\friendship\notifications\FriendshipApprovedNotification',
-        'humhub\modules\friendship\notifications\RequestDeclined' => 'humhub\modules\friendship\notifications\FriendshipDeclinedNotification',
-        'humhub\modules\like\notifications\NewLike' => 'humhub\modules\like\notifications\NewLikeNotification',
-        'humhub\modules\space\notifications\Invite' => 'humhub\modules\space\notifications\SpaceInviteNotification',
-        'humhub\modules\space\notifications\InviteAccepted' => 'humhub\modules\space\notifications\SpaceInviteAcceptedNotification',
-        'humhub\modules\space\notifications\InviteDeclined' => 'humhub\modules\space\notifications\SpaceInviteDeclinedNotification',
-        'humhub\modules\space\notifications\InviteRevoked' => 'humhub\modules\space\notifications\SpaceInviteRevokedNotification',
-        'humhub\modules\space\notifications\ApprovalRequest' => 'humhub\modules\space\notifications\SpaceApprovalRequestNotification',
-        'humhub\modules\space\notifications\ApprovalRequestAccepted' => 'humhub\modules\space\notifications\SpaceApprovalAcceptedNotification',
-        'humhub\modules\space\notifications\ApprovalRequestDeclined' => 'humhub\modules\space\notifications\SpaceApprovalDeclinedNotification',
-        'humhub\modules\space\notifications\ChangedRolesMembership' => 'humhub\modules\space\notifications\SpaceRolesChangedNotification',
-        'humhub\modules\space\notifications\SpaceCreated' => 'humhub\modules\space\notifications\SpaceCreatedNotification',
-        'humhub\modules\user\notifications\Followed' => 'humhub\modules\user\notifications\FollowedNotification',
-        'humhub\modules\user\notifications\Mentioned' => 'humhub\modules\user\notifications\MentionedNotification',
+        'humhub\modules\admin\notifications\NewVersionAvailable' => NewVersionAvailableNotification::class,
+        'humhub\modules\comment\notifications\NewComment' => NewCommentNotification::class,
+        'humhub\modules\comment\notifications\CommentDeleted' => CommentDeletedNotification::class,
+        'humhub\modules\content\notifications\ContentCreated' => ContentCreatedNotification::class,
+        'humhub\modules\content\notifications\ContentDeleted' => ContentDeletedNotification::class,
+        'humhub\modules\friendship\notifications\Request' => FriendshipRequestNotification::class,
+        'humhub\modules\friendship\notifications\RequestApproved' => FriendshipApprovedNotification::class,
+        'humhub\modules\friendship\notifications\RequestDeclined' => FriendshipDeclinedNotification::class,
+        'humhub\modules\like\notifications\NewLike' => NewLikeNotification::class,
+        'humhub\modules\space\notifications\Invite' => SpaceInviteNotification::class,
+        'humhub\modules\space\notifications\InviteAccepted' => SpaceInviteAcceptedNotification::class,
+        'humhub\modules\space\notifications\InviteDeclined' => SpaceInviteDeclinedNotification::class,
+        'humhub\modules\space\notifications\InviteRevoked' => SpaceInviteRevokedNotification::class,
+        'humhub\modules\space\notifications\ApprovalRequest' => SpaceApprovalRequestNotification::class,
+        'humhub\modules\space\notifications\ApprovalRequestAccepted' => SpaceApprovalAcceptedNotification::class,
+        'humhub\modules\space\notifications\ApprovalRequestDeclined' => SpaceApprovalDeclinedNotification::class,
+        'humhub\modules\space\notifications\ChangedRolesMembership' => SpaceRolesChangedNotification::class,
+        'humhub\modules\space\notifications\SpaceCreated' => SpaceCreatedNotification::class,
+        'humhub\modules\user\notifications\Followed' => FollowedNotification::class,
+        'humhub\modules\user\notifications\Mentioned' => MentionedNotification::class,
     ];
 
-    private const COMMENT_CLASS = 'humhub\modules\comment\models\Comment';
-    private const LIKE_CLASS = 'humhub\modules\like\models\Like';
-    private const SPACE_CLASS = 'humhub\modules\space\models\Space';
-    private const USER_CLASS = 'humhub\modules\user\models\User';
+    private const COMMENT_CLASS = Comment::class;
+    private const LIKE_CLASS = Like::class;
+    private const SPACE_CLASS = Space::class;
+    private const USER_CLASS = User::class;
 
     public function up(): void
     {

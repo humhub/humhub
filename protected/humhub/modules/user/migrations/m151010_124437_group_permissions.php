@@ -1,6 +1,8 @@
 <?php
 
 use humhub\components\Migration;
+use humhub\modules\space\permissions\CreatePrivateSpace;
+use humhub\modules\space\permissions\CreatePublicSpace;
 use yii\db\Query;
 use yii\db\Schema;
 
@@ -25,7 +27,7 @@ class m151010_124437_group_permissions extends Migration
                     'permission_id' => 'create_public_space',
                     'group_id' => $group['id'],
                     'module_id' => 'space',
-                    'class' => 'humhub\modules\space\permissions\CreatePublicSpace',
+                    'class' => CreatePublicSpace::class,
                     'state' => '0',
                 ]);
             }
@@ -34,7 +36,7 @@ class m151010_124437_group_permissions extends Migration
                     'permission_id' => 'create_private_space',
                     'group_id' => $group['id'],
                     'module_id' => 'space',
-                    'class' => 'humhub\modules\space\permissions\CreatePrivateSpace',
+                    'class' => CreatePrivateSpace::class,
                     'state' => '0',
                 ]);
             }

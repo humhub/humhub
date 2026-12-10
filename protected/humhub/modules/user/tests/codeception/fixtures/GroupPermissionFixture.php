@@ -8,11 +8,12 @@
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\GroupPermission;
 use yii\test\ActiveFixture;
 
 class GroupPermissionFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\user\models\GroupPermission';
+    public $modelClass = GroupPermission::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/group_permission.php';
 
 }
