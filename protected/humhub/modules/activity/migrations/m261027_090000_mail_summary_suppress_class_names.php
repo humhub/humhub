@@ -2,16 +2,7 @@
 
 use humhub\components\Migration;
 use humhub\models\Setting;
-use humhub\modules\comment\activities\NewCommentActivity;
-use humhub\modules\content\activities\ContentCreatedActivity;
 use humhub\modules\content\models\ContentContainerSetting;
-use humhub\modules\like\activities\LikeActivity;
-use humhub\modules\space\activities\MemberAddedActivity;
-use humhub\modules\space\activities\MemberRemovedActivity;
-use humhub\modules\space\activities\SpaceArchivedActivity;
-use humhub\modules\space\activities\SpaceCreatedActivity;
-use humhub\modules\space\activities\SpaceUnArchivedActivity;
-use humhub\modules\user\activities\FollowActivity;
 use yii\db\Query;
 
 /**
@@ -28,15 +19,15 @@ class m261027_090000_mail_summary_suppress_class_names extends Migration
     {
         // Fixed map (not read from other migrations), as this migration must not change when classes are renamed again
         $renameClasses = [
-            'humhub\modules\comment\activities\NewComment' => NewCommentActivity::class,
-            'humhub\modules\like\activities\Liked' => LikeActivity::class,
-            'humhub\modules\content\activities\ContentCreated' => ContentCreatedActivity::class,
-            'humhub\modules\space\activities\Created' => SpaceCreatedActivity::class,
-            'humhub\modules\space\activities\MemberAdded' => MemberAddedActivity::class,
-            'humhub\modules\space\activities\MemberRemoved' => MemberRemovedActivity::class,
-            'humhub\modules\space\activities\SpaceArchived' => SpaceArchivedActivity::class,
-            'humhub\modules\space\activities\SpaceUnArchived' => SpaceUnArchivedActivity::class,
-            'humhub\modules\user\activities\UserFollow' => FollowActivity::class,
+            'humhub\modules\comment\activities\NewComment' => 'humhub\modules\comment\activities\NewCommentActivity',
+            'humhub\modules\like\activities\Liked' => 'humhub\modules\like\activities\LikeActivity',
+            'humhub\modules\content\activities\ContentCreated' => 'humhub\modules\content\activities\ContentCreatedActivity',
+            'humhub\modules\space\activities\Created' => 'humhub\modules\space\activities\SpaceCreatedActivity',
+            'humhub\modules\space\activities\MemberAdded' => 'humhub\modules\space\activities\MemberAddedActivity',
+            'humhub\modules\space\activities\MemberRemoved' => 'humhub\modules\space\activities\MemberRemovedActivity',
+            'humhub\modules\space\activities\SpaceArchived' => 'humhub\modules\space\activities\SpaceArchivedActivity',
+            'humhub\modules\space\activities\SpaceUnArchived' => 'humhub\modules\space\activities\SpaceUnArchivedActivity',
+            'humhub\modules\user\activities\UserFollow' => 'humhub\modules\user\activities\FollowActivity',
         ];
 
         $condition = ['name' => self::SETTING_NAME, 'module_id' => self::MODULE_ID];
