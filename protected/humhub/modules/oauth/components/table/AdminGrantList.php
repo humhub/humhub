@@ -73,7 +73,7 @@ class AdminGrantList extends FilterableList
             ),
             new EnumFilter(
                 'scope',
-                values: array_map(static fn(Scope $scope) => $scope->label, ScopeRegistry::getScopes()),
+                values: array_map(static fn(Scope $scope): string => $scope->label, ScopeRegistry::getScopes()),
                 apply: static fn(QueryListBuilder $list, string $scope) => $list->query()->andWhere(self::scopeCondition($scope)),
                 definition: [
                     'label' => Yii::t('OauthModule.base', 'Scope'),

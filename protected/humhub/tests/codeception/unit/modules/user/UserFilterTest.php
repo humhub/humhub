@@ -242,7 +242,7 @@ class UserFilterTest extends HumHubDbTestCase
         $this->assertSame([], (new UserFilter(suggest: fn(): array => [5, 9999]))->suggestions($this->context()));
         $this->assertLessThanOrEqual(
             HasSuggestions::LIMIT,
-            count((new UserFilter(suggest: fn() => range(1, 20)))->suggestions($this->context())),
+            count((new UserFilter(suggest: fn(): array => range(1, 20)))->suggestions($this->context())),
             'at most LIMIT',
         );
     }

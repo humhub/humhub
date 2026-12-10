@@ -281,7 +281,7 @@ class SettingsForm extends Model
      */
     private function onlyRegistered(array $scopeIds): array
     {
-        return array_values(array_filter($scopeIds, static fn(string $id) => ScopeRegistry::has($id)));
+        return array_values(array_filter($scopeIds, static fn(string $id): bool => ScopeRegistry::has($id)));
     }
 
     /**

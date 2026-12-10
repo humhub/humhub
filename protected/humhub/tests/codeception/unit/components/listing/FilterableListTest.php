@@ -152,10 +152,10 @@ class FilterableListTest extends HumHubDbTestCase
             $event->list->addFilter(new EnumFilter(
                 'shape',
                 values: ['round' => 'Round', 'long' => 'Long'],
-                apply: static fn(ArrayListBuilder $list, string $shape) => $list->filter(static fn(array $fruit): bool => $fruit['shape'] === $shape),
+                apply: static fn(ArrayListBuilder $list, string $shape): ArrayListBuilder => $list->filter(static fn(array $fruit): bool => $fruit['shape'] === $shape),
                 definition: ['label' => 'Shape', 'sortOrder' => 150],
             ));
-            $event->list->addSort('shape', 'By shape', static fn(ArrayListBuilder $list) => $list->sort(static fn(array $a, array $b): int => $a['shape'] <=> $b['shape']));
+            $event->list->addSort('shape', 'By shape', static fn(ArrayListBuilder $list): ArrayListBuilder => $list->sort(static fn(array $a, array $b): int => $a['shape'] <=> $b['shape']));
         });
 
         $list = new FruitList();
@@ -313,20 +313,20 @@ class FruitList extends FilterableList
     protected function filters(): array
     {
         return [
-            new SearchFilter('q', apply: static fn(ArrayListBuilder $list, string $q) => $list->filter(
+            new SearchFilter('q', apply: static fn(ArrayListBuilder $list, string $q): ArrayListBuilder => $list->filter(
                 static fn(array $fruit): bool => stripos($fruit['name'], $q) !== false,
             ), definition: ['label' => 'Search', 'sortOrder' => 100]),
             new EnumFilter(
                 'colour',
                 values: ['red' => 'Red', 'yellow' => 'Yellow', 'green' => 'Green'],
-                apply: static fn(ArrayListBuilder $list, array $colours) => $list->filter(static fn(array $fruit) => in_array($fruit['colour'], $colours, true)),
+                apply: static fn(ArrayListBuilder $list, array $colours): ArrayListBuilder => $list->filter(static fn(array $fruit): bool => in_array($fruit['colour'], $colours, true)),
                 multiple: true,
                 definition: ['type' => 'tags', 'label' => 'Colour', 'multiple' => true, 'placement' => 'panel', 'sortOrder' => 300],
             ),
-            new BoolFilter('sweet', apply: static fn(ArrayListBuilder $list, bool $sweet) => $list->filter(
+            new BoolFilter('sweet', apply: static fn(ArrayListBuilder $list, bool $sweet): ArrayListBuilder => $list->filter(
                 static fn(array $fruit): bool => $fruit['sweet'] === $sweet,
             ), definition: ['label' => 'Sweet', 'sortOrder' => 400]),
-            new IdsFilter('ids', apply: static fn(ArrayListBuilder $list, array $ids) => $list->setItems(array_intersect_key($list->items(), array_flip($ids)))),
+            new IdsFilter('ids', apply: static fn(ArrayListBuilder $list, array $ids): ArrayListBuilder => $list->setItems(array_intersect_key($list->items(), array_flip($ids)))),
             new SecretFilter(),
         ];
     }

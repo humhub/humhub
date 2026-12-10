@@ -87,7 +87,7 @@ class IncompleteSetupWarningTest extends Unit
         $probe = new DocumentRootProbeService(
             documentRoot: $documentRoot,
             baseUrl: 'https://example.com/public',
-            fetch: fn(string $url) => null,
+            fetch: fn(string $url): null => null,
         );
 
         $this->assertSame([], IncompleteSetupWarning::getDocumentRootProblems($documentRoot, $probe));
