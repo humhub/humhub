@@ -37,6 +37,12 @@ return RectorConfig::configure()
         \Rector\DeadCode\Rector\Ternary\RemoveUselessTernaryRector::class,
         \Rector\DeadCode\Rector\TryCatch\RemoveDeadTryCatchRector::class,
         \humhub\libs\rector\ForceExplicitNullableParamRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector::class,
+        \Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessUnionReturnDocblockRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveMixedDocblockOverruledByNativeTypeRector::class,
     ])
     ->withConfiguredRule(
         RenameClassRector::class,

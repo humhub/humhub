@@ -440,8 +440,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Sets the UrlOembedClient responsible for fetching OEmbed results.
-     *
-     * @param null $client
      */
     public static function setClient($client = null)
     {

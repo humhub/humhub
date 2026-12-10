@@ -762,7 +762,6 @@ class Icon extends Widget implements \Stringable
     /**
      * Returns all supported icon names of a provider-
      *
-     * @param null $providerId
      * @return string[]
      * @throws InvalidConfigException
      * @see IconFactory::getNames()

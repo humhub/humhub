@@ -48,7 +48,6 @@ class StreamEntryResponse extends Model
     public $archived;
 
     /**
-     * @param null $widgetOptions
      * @return Response
      * @throws Exception
      * @throws IntegrityException
@@ -59,7 +58,6 @@ class StreamEntryResponse extends Model
     }
 
     /**
-     * @param null $widgetOptions
      * @return array
      * @throws Exception
      * @throws IntegrityException
