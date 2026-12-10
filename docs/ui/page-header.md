@@ -220,7 +220,7 @@ $page-header-box-shadow-dark: 0 0 4px 1px rgba(0, 0, 0, .48) !default;
 | Gap | Next step |
 |---|---|
 | Back arrow is always shown when a `backUrl` is set | Show it only while a surrounding [Master / Detail](master-detail.md) layout is folded, once that layout exists |
-| Tooltips are the native `title` | Switch to the shared [Tooltip](tooltip.md) |
+| Tooltips of `PageHeader.vue` and of the ⋮ button are the native `title` | Switch to the shared [Tooltip](tooltip.md) |
 
 ### Class structure
 
