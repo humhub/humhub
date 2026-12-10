@@ -23,7 +23,8 @@
                     class="btn btn-ghost btn-icon-only btn-sm toast-details-toggle"
                     :aria-expanded="detailsOpen ? 'true' : 'false'"
                     :aria-label="detailsLabel"
-                    :title="detailsLabel"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="detailsLabel"
                     @click="toggleDetails"
                 ><i class="ti" :class="detailsOpen ? 'ti-chevron-down' : 'ti-chevron-up'" aria-hidden="true"></i></button>
                 <button type="button" class="btn-close toast-close" :aria-label="closeLabel" @click="close"></button>

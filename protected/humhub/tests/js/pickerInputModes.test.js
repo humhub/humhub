@@ -46,7 +46,11 @@ describe('PickerInput — modes', () => {
         const chips = wrapper.findAll('.picker-chip');
         expect(chips.map((chip) => chip.attributes('data-value'))).toEqual(['1', '2']);
         expect(chips[0].find('.picker-chip-remove').exists()).toBe(false);
-        expect(chips[0].attributes('title')).toBe('Fixed.');
+        expect(chips[0].attributes('data-bs-toggle')).toBe('tooltip');
+        expect(chips[0].attributes('data-bs-title')).toBe('Fixed.');
+        expect(chips[0].attributes('title')).toBeUndefined();
+        expect(chips[0].find('.visually-hidden').text()).toBe('Fixed.');
+        expect(chips[1].attributes('data-bs-toggle')).toBeUndefined();
     });
 
     it('does not remove a locked item by Backspace', async () => {

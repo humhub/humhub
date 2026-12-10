@@ -5,7 +5,8 @@
             type="button"
             class="btn btn-ghost btn-icon-only path-bar-back"
             :aria-label="backLabel"
-            :title="backLabel"
+            data-bs-toggle="tooltip"
+            :data-bs-title="backLabel"
             @click="$emit('navigate', parentId)"
         ><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
 
@@ -21,7 +22,8 @@
                         :href="rootUrl"
                         class="path-bar-root"
                         :aria-label="rootLabel"
-                        :title="rootLabel"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="rootLabel"
                         :aria-current="path.length ? null : 'page'"
                         @click="follow(null, $event)"
                     ><i class="ti ti-folders" aria-hidden="true"></i></a>

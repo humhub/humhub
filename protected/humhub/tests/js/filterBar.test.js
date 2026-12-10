@@ -247,7 +247,9 @@ describe('FilterBar', () => {
         const wrapper = mountBar({ ...values(), q: 'x', status: ['a'] });
         const clear = wrapper.find('.filter-bar-clear');
         expect(clear.attributes('aria-label')).toBe('Clear all filters');
-        expect(clear.attributes('title')).toBe('Clear all filters');
+        expect(clear.attributes('data-bs-toggle')).toBe('tooltip');
+        expect(clear.attributes('data-bs-title')).toBe('Clear all filters');
+        expect(clear.attributes('title')).toBeUndefined();
         expect(clear.attributes('data-filter-bar-keep')).toBeDefined();
         await clear.trigger('click');
         await flushPromises();
@@ -335,6 +337,8 @@ describe('FilterBar', () => {
         expect(wrapper.find('form').classes()).toContain('is-open');
         expect(toggle.attributes('aria-expanded')).toBe('true');
         expect(toggle.attributes('aria-label')).toBe('Hide filters');
+        expect(toggle.attributes('data-bs-toggle')).toBe('tooltip');
+        expect(toggle.attributes('data-bs-title')).toBe('Hide filters');
         expect(toggle.classes()).toContain('is-active');
 
         await toggle.trigger('click');
@@ -492,7 +496,9 @@ describe('FilterBar', () => {
             await toggle.trigger('click');
             expect(wrapper.find('form').classes()).toContain('is-open');
             expect(toggle.attributes('aria-expanded')).toBe('true');
-            expect(toggle.attributes('title')).toBe('Hide filters');
+            // Labelled "Filters": no tooltip, which would say something else (WCAG 2.5.3)
+            expect(toggle.attributes('data-bs-title')).toBeUndefined();
+            expect(toggle.attributes('title')).toBeUndefined();
 
             await toggle.trigger('click');
             expect(wrapper.find('form').classes()).not.toContain('is-open');

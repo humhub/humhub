@@ -49,7 +49,8 @@
             :disabled="!hasSelection || disabled"
             :aria-hidden="hasSelection ? null : 'true'"
             :aria-label="clearLabel"
-            :title="clearLabel"
+            data-bs-toggle="tooltip"
+            :data-bs-title="clearLabel"
             @click.stop="clear"
         ><i class="ti ti-x" aria-hidden="true"></i></button>
         <ul
