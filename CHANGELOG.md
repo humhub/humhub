@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8918: Tests: `declare(strict_types=1)` in fixtures and data
 - Enh #8921: Code: native return types on arrow functions
 - Enh #8924: Code: removed unused private methods
 - Enh #8916: Code: `??=` instead of if-null assigns
