@@ -996,14 +996,9 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 return true;
             }
         }
-
         // Check if underlying models canEdit implementation
         // ToDo: Send deprecation waring when not implementing EditableInterface
-        if (($model instanceof EditableInterface || method_exists($model, 'canEdit')) && $model->canEdit($user)) {
-            return true;
-        }
-
-        return false;
+        return ($model instanceof EditableInterface || method_exists($model, 'canEdit')) && $model->canEdit($user);
     }
 
     /**
@@ -1089,12 +1084,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         if ($user->canManageAllContent()) {
             return true;
         }
-
-        if ($this->isPrivate() && $this->getContainer() !== null && $this->getContainer()->canAccessPrivateContent($user)) {
-            return true;
-        }
-
-        return false;
+        return $this->isPrivate() && $this->getContainer() !== null && $this->getContainer()->canAccessPrivateContent($user);
     }
 
     /**

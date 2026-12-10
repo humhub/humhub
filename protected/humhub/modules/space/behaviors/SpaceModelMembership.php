@@ -57,12 +57,7 @@ class SpaceModelMembership extends Behavior
         }
 
         $membership = $this->getMembership($userId);
-
-        if ($membership != null && $membership->status == Membership::STATUS_MEMBER) {
-            return true;
-        }
-
-        return false;
+        return $membership != null && $membership->status == Membership::STATUS_MEMBER;
     }
 
     /**

@@ -77,16 +77,9 @@ class VisibilityLink extends MenuLink
         ) {
             return false;
         }
-
         // Prevent Change to "Public" if content is global and Guest access is disabled
-        if (
-            $content->container === null
+        return !($content->container === null
             && $content->isPrivate()
-            && !AuthHelper::isGuestAccessEnabled()
-        ) {
-            return false;
-        }
-
-        return true;
+            && !AuthHelper::isGuestAccessEnabled());
     }
 }

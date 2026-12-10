@@ -130,16 +130,9 @@ class ContentVisibilitySelect extends InputWidget
                 return true;
             }
         }
-
         // Should hide on global content if Guest access is disabled
-        if (
-            $contentContainer === null
-            && !AuthHelper::isGuestAccessEnabled()
-        ) {
-            return true;
-        }
-
-        return false;
+        return $contentContainer === null
+            && !AuthHelper::isGuestAccessEnabled();
     }
 
     /**
