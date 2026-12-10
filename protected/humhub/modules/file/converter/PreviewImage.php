@@ -34,16 +34,6 @@ class PreviewImage extends BaseConverter
      */
     public const VARIANT = 'preview-image';
 
-    /**
-     * @var ImageInterface
-     */
-    private $_image;
-
-    /**
-     * @var ImageInterface
-     */
-    private $_imageFile;
-
 
     /**
      * @inheritdoc
