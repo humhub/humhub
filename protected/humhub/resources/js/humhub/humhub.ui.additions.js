@@ -347,6 +347,30 @@ humhub.module('ui.additions', function (module, require, $) {
                     pendingUpdates.set(adapter, update);
                 }
 
+                // Opening or scrolling the dropdown under a resting pointer must not highlight an option.
+                var dropdown = this.$dropdown[0];
+                var ignoreHover = function (evt) {
+                    evt.stopPropagation();
+                };
+                var allowHoverOnMouseMove = function (evt) {
+                    if (!evt.movementX && !evt.movementY) {
+                        return;
+                    }
+                    adapter.endIgnoreHover();
+
+                    // The first real movement may stay within the option already under the pointer.
+                    if (dropdown.contains(evt.target)) {
+                        $(evt.target).closest('.select2-results__option[aria-selected]').trigger('mouseenter');
+                    }
+                };
+                this.endIgnoreHover = function () {
+                    dropdown.removeEventListener('mouseover', ignoreHover, true);
+                    document.removeEventListener('mousemove', allowHoverOnMouseMove, true);
+                    adapter.endIgnoreHover = null;
+                };
+                dropdown.addEventListener('mouseover', ignoreHover, true);
+                document.addEventListener('mousemove', allowHoverOnMouseMove, true);
+
                 // Only needed if the field scrolls independently of the element containing the dropdown
                 this.$container.parentsUntil(this.$dropdownParent).on('scroll' + namespace, reposition);
                 $(window).on('resize' + namespace + ' orientationchange' + namespace, reposition);
@@ -379,6 +403,9 @@ humhub.module('ui.additions', function (module, require, $) {
                 this.$container.parents().add(window).add(window.visualViewport).off('.select2.' + container.id);
                 pendingUpdates.delete(this);
                 this.updateDropdown = null;
+                if (this.endIgnoreHover) {
+                    this.endIgnoreHover();
+                }
                 if (this.restoreSearchFocus) {
                     this.restoreSearchFocus();
                     this.restoreSearchFocus = null;
@@ -393,6 +420,14 @@ humhub.module('ui.additions', function (module, require, $) {
                     setTimeout(this.$spacer.remove.bind(this.$spacer), 300);
                     this.$spacer = null;
                 }
+            };
+
+            var destroyDropdown = AttachBody.prototype.destroy;
+            AttachBody.prototype.destroy = function () {
+                if (this.endIgnoreHover) {
+                    this.endIgnoreHover();
+                }
+                destroyDropdown.apply(this, arguments);
             };
         };
 
