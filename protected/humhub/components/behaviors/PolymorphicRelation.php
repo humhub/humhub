@@ -140,8 +140,6 @@ class PolymorphicRelation extends Behavior
 
     /**
      * Validates if given object is of an allowed type
-     *
-     * @param mixed $object
      */
     private function validateUnderlyingObjectType(?object $object): bool
     {
