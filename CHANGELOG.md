@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Chng #8930: Dev: upgraded Rector to 2.9.4 and PHPStan to 2.4.0
 - Fix: Latest activities: a sentence on one line has its time below it, as high as the picture beside it
 - Enh #8922: Code: native types on private properties, readonly final classes
 - Enh #8917: Code: `::class` instead of class name strings
