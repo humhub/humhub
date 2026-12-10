@@ -74,7 +74,7 @@ class Invite extends ActiveRecord
      */
     public function rules()
     {
-        return [
+        $rules = [
             [['user_originator_id', 'space_invite_id'], 'integer'],
             [['token'], 'unique'],
             [['firstname', 'lastname'], 'string', 'max' => 255],
@@ -84,8 +84,14 @@ class Invite extends ActiveRecord
             [['email'], 'required'],
             [['email'], 'unique', 'except' => self::SCENARIO_INVITE_BY_LINK_FORM],
             [['email'], 'email'],
-            [['captcha'], Yii::$app->captcha->getValidatorClass(), 'on' => [self::SCENARIO_INVITE, self::SCENARIO_INVITE_BY_LINK_FORM]],
         ];
+
+        // The console application (e.g. a queue worker) has no captcha component
+        if (Yii::$app->has('captcha')) {
+            $rules[] = [['captcha'], Yii::$app->captcha->getValidatorClass(), 'on' => [self::SCENARIO_INVITE, self::SCENARIO_INVITE_BY_LINK_FORM]];
+        }
+
+        return $rules;
     }
 
     /**

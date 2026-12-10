@@ -150,6 +150,32 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertTrue($publicSpace2->isMember($user->id));
     }
 
+    public function testSetUpApprovedWithoutSession()
+    {
+        // Like the console application of a queue worker, e.g. a job creating users
+        $this->logout();
+        Yii::$app->user->enableSession = false;
+        Yii::$app->set('session', null);
+
+        $email = 'approved-without-session@example.com';
+        $space = Space::findOne(['name' => 'Space 2']);
+        $invite = new Invite([
+            'email' => $email,
+            'source' => Invite::SOURCE_INVITE,
+            'user_originator_id' => User::findOne(['username' => 'Admin'])->id,
+            'space_invite_id' => $space->id,
+        ]);
+        $this->assertTrue($invite->save());
+
+        $user = new User();
+        $user->scenario = 'registration_email';
+        $user->load(['username' => 'approvedwithoutsession', 'email' => $email], '');
+        $this->assertTrue($user->save());
+
+        $this->assertTrue($space->isMember($user->id));
+        $this->assertNull(Invite::findOne(['email' => $email]));
+    }
+
     public function testIsCurrentUser()
     {
         $user = User::findOne(['username' => 'Admin']);
