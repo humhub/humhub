@@ -6,6 +6,10 @@ import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
 
+// jsdom has no layout and leaves out the geometry of a Range: no rects, as for an entry that is not shown (an entry
+// measures its sentence, see ActivityEntry.vue)
+Range.prototype.getClientRects ??= () => [];
+
 const mountOptions = (props = {}) => ({
     props: { contentId: 42, ...props },
     global: {

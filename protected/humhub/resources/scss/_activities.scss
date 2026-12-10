@@ -21,8 +21,10 @@ $content-activity-entry-padding-y: $spacer * .5 !default;
             padding: $spacer * .5 $spacer * .5 $spacer * .5 calc(#{$card-spacer-x} - 3px);
         }
 
-        // The time at the end of the sentence, not on a line of its own, which a narrow list has no room for
-        .activity-box-entry .flex-grow-1 > br {
+        // The time at the end of the sentence, not on a line of its own, which a narrow list has no room for. A
+        // sentence on one line (`is-one-line`, measured by `ActivityEntry.vue`) has the time below it, so that the row
+        // is as high as the picture beside it
+        .activity-box-entry .flex-grow-1:not(.is-one-line) > br {
             display: none;
         }
 
@@ -32,7 +34,7 @@ $content-activity-entry-padding-y: $spacer * .5 !default;
         .activity-box-entry .flex-grow-1 {
             overflow-x: clip;
 
-            > span::after {
+            &:not(.is-one-line) > span::after {
                 content: "";
                 display: inline-block;
                 width: .75em;
