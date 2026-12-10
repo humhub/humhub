@@ -47,7 +47,8 @@
                     type="button"
                     class="btn btn-primary btn-icon-only marketplace-settings-add"
                     :aria-label="labels.addLicenceKey"
-                    :title="labels.addLicenceKey"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="labels.addLicenceKey"
                     :disabled="registering || loading || licenceKey.trim() === ''"
                     @click="register"
                 ><span v-if="registering" class="spinner-border spinner-border-sm" aria-hidden="true"></span><i v-else class="ti" :class="added ? 'ti-check' : 'ti-plus'" aria-hidden="true"></i></button>
@@ -83,7 +84,8 @@
                                 target="_blank"
                                 rel="noopener"
                                 :aria-label="labels.information"
-                                :title="labels.information"
+                                data-bs-toggle="tooltip"
+                                :data-bs-title="labels.information"
                             ><i class="ti ti-info-circle" aria-hidden="true"></i></a>
                         </div>
                     </div>

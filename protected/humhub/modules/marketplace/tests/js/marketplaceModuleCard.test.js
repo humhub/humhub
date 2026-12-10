@@ -117,7 +117,7 @@ describe('ModuleCard', () => {
 
             expect(secondary(wrapper).attributes('href')).toBe('https://marketplace.humhub.com/module/calendar-x');
             expect(secondary(wrapper).attributes('aria-label')).toBe('Module information');
-            expect(secondary(wrapper).attributes('title')).toBe('Module information');
+            expect(secondary(wrapper).attributes('data-bs-title')).toBe('Module information');
             expect(secondary(wrapper).find('.ti-info-circle').exists()).toBe(true);
         });
 

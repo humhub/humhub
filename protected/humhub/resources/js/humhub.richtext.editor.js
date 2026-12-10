@@ -15632,7 +15632,14 @@
   function setTitle(dom, options, view2) {
     if (options.title !== "undefined") {
       const title = typeof options.title === "function" ? options.title(view2.state) : options.title;
-      dom.setAttribute("title", translate$1(view2, title));
+      const text2 = translate$1(view2, title);
+      if (!options.icon) {
+        dom.setAttribute("title", text2);
+      } else if (text2) {
+        dom.setAttribute("aria-label", text2);
+        dom.setAttribute("data-bs-toggle", "tooltip");
+        dom.setAttribute("data-bs-title", text2);
+      }
     }
   }
   function setAttributesFromOptions(dom, options) {
@@ -15714,7 +15721,7 @@
     }
     switchIcon(icon, title) {
       if (title) {
-        $(this.dom).attr("title", title);
+        $(this.dom).attr({ "aria-label": title, "data-bs-title": title });
       }
       $(this.dom).find("svg").replaceWith($(getIcon(icon, this.options.htmlNode)).find("svg"));
     }
@@ -15860,9 +15867,10 @@
     //   : The label to show on the drop-down control.
     //
     // **`title`**`: string`
-    //   : Sets the
+    //   : The name and core tooltip of the menu control (its `aria-label`) when it is an icon,
+    //     else its
     //     [`title`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/title)
-    //     attribute given to the menu control.
+    //     attribute.
     //
     // **`class`**`: string`
     //   : When given, adds an extra CSS class to the menu control.
@@ -16093,8 +16101,9 @@
     }
     expand(dom) {
       let menuDOM = crelt("div", { class: "dropdown-menu show", role: "menu" }, this.getContentDom());
-      if (this.trigger.getAttribute("title")) {
-        menuDOM.setAttribute("aria-label", this.trigger.getAttribute("title"));
+      const name2 = this.trigger.getAttribute("aria-label") || this.trigger.getAttribute("title");
+      if (name2) {
+        menuDOM.setAttribute("aria-label", name2);
       }
       addMenuClass(menuDOM, "dropdown-menu");
       let done = false;

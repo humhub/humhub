@@ -24,7 +24,8 @@
                     class="btn btn-ghost btn-icon-only"
                     :href="entry.downloadUrl"
                     :aria-label="downloadLabelOf(entry)"
-                    :title="downloadLabelOf(entry)"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="downloadLabelOf(entry)"
                 ><i class="ti ti-download" aria-hidden="true"></i></a>
             </li>
         </ol>

@@ -20,7 +20,9 @@ describe('ViewSwitch', () => {
         expect(labels).toHaveLength(2);
         expect(inputs[0].attributes('name')).toBe(inputs[1].attributes('name'));
         expect(labels[0].attributes('for')).toBe(inputs[0].attributes('id'));
-        expect(labels[0].attributes('title')).toBe('Tiles');
+        expect(labels[0].attributes('data-bs-toggle')).toBe('tooltip');
+        expect(labels[0].attributes('data-bs-title')).toBe('Tiles');
+        expect(labels[0].attributes('title')).toBeUndefined();
         expect(labels[0].find('.visually-hidden').text()).toBe('Tiles');
         expect(labels[1].find('.visually-hidden').text()).toBe('List');
         expect(labels[0].find('i.ti.ti-layout-grid').exists()).toBe(true);

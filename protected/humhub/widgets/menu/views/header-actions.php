@@ -31,7 +31,7 @@ $button = static function (MenuLink $entry, string $variant): string {
     $label = strip_tags((string)$entry->getLabel());
     $options['class'] = array_merge(['btn', 'btn-' . $variant, 'btn-icon-only'], $classes);
     $options['aria-label'] = $label;
-    $options['title'] = $label;
+    Html::addTooltip($options, $label);
 
     return Html::a(Icon::get($entry->getIcon()), $entry->getUrl(), $options);
 };
