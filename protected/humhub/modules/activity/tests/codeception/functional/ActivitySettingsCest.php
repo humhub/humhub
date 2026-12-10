@@ -23,6 +23,9 @@ class ActivitySettingsCest
         $I->wantTo('the activity link works');
         $I->amAdmin();
         $I->amOnRoute('/activity/admin/defaults');
+        // The list's options are HTML attributes: no option meant for its labels lands there
+        $I->seeElement('#mailsummaryform-activities');
+        $I->dontSeeElement('#mailsummaryform-activities[labeloptions]');
 
         $I->submitForm('.content-card form', [
             'MailSummaryForm[interval]' => '1',

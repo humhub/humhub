@@ -130,7 +130,8 @@ class SettingsManager extends BaseSettingsManager
 
         $value = Yii::$app->params['fixed-settings'][$this->moduleId][$name];
 
-        if (is_callable($value)) {
+        // A string is a value, even if it is also the name of a PHP function (e.g. "file" or "date")
+        if (!is_string($value) && is_callable($value)) {
             return call_user_func($value, $this);
         }
 

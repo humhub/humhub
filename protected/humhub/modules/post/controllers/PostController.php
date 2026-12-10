@@ -116,6 +116,7 @@ class PostController extends ContentContainerController
             'fileHandlers' => FileHandlerCollection::getByType([FileHandlerCollection::TYPE_IMPORT, FileHandlerCollection::TYPE_CREATE]),
             'submitUrl' => $post->content->container->createUrl('/post/post/edit', ['id' => $post->id]),
             'viewContext' => Yii::$app->request->get('viewContext'),
+            'mentioningUrl' => Form::getSpaceMentioningUrl($post->content->container),
         ]);
     }
 

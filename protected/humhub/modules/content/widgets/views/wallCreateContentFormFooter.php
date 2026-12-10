@@ -23,6 +23,7 @@ use humhub\widgets\bootstrap\Link;
 /* @var $submitButtonText string */
 /* @var $fileHandlers BaseFileHandler[] */
 /* @var $canSwitchVisibility bool */
+/* @var $isPublicByDefault bool */
 /* @var $contentContainer ContentContainerActiveRecord */
 /* @var $fileList array */
 /* @var $isModal bool */
@@ -72,7 +73,7 @@ use humhub\widgets\bootstrap\Link;
         <?= FileHandlerButtonDropdown::widget(['primaryButton' => $uploadButton, 'handlers' => $fileHandlers, 'cssButtonClass' => 'btn-light']); ?>
 
         <!-- public checkbox -->
-        <?= Html::checkbox('visibility', '', ['class' => 'contentForm_visibility contentForm d-none', 'aria-hidden' => 'true', 'aria-label' => Yii::t('ContentModule.base', 'Public')]); ?>
+        <?= Html::checkbox('visibility', $isPublicByDefault ?? false, ['class' => 'contentForm_visibility contentForm d-none', 'aria-hidden' => 'true', 'aria-label' => Yii::t('ContentModule.base', 'Public')]); ?>
 
         <!-- state data -->
         <?= Html::hiddenInput('state', Content::STATE_PUBLISHED) ?>

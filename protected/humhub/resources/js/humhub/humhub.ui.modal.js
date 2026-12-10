@@ -227,6 +227,13 @@ humhub.module('ui.modal', function (module, require, $) {
         additions.applyTo(this.getContent());
     };
 
+    // A request of a dialog failed (e.g. its URL answers 404): the error is shown and the dialog closed, also for a
+    // caller that leaves the rejection unhandled (no dialog left loading)
+    var requestFailed = function (modal, err) {
+        module.log.error(err, true);
+        modal.close();
+    };
+
     Modal.prototype.load = function (url, cfg, originalEvent) {
         var that = this;
         cfg = setDefaultRequestData(cfg);
@@ -239,7 +246,10 @@ humhub.module('ui.modal', function (module, require, $) {
                 that.setDialog(response);
                 resolve(response);
                 that.focus();
-            }).catch(reject);
+            }).catch(function (err) {
+                requestFailed(that, err);
+                reject(err);
+            });
         });
     };
 
@@ -254,7 +264,10 @@ humhub.module('ui.modal', function (module, require, $) {
             client.post(url, cfg, originalEvent).then(function (response) {
                 that.setDialog(response);
                 resolve(response);
-            }).catch(reject);
+            }).catch(function (err) {
+                requestFailed(that, err);
+                reject(err);
+            });
         });
     };
 
@@ -742,9 +755,8 @@ humhub.module('ui.modal', function (module, require, $) {
 
         var modal = (id) ? module.get(id) : module.global;
         return modal.load(evt, setDefaultRequestData(options))
-            .catch(function (err) {
-                module.log.error(err, true);
-                modal.close();
+            .catch(function () {
+                // Shown and closed by Modal.load()
             });
     };
 
@@ -768,9 +780,8 @@ humhub.module('ui.modal', function (module, require, $) {
         }
 
         var modal = (id) ? module.get(id) : module.global;
-        return modal.post(evt, setDefaultRequestData(options)).catch(function (err) {
-            module.log.error(err, true);
-            modal.close();
+        return modal.post(evt, setDefaultRequestData(options)).catch(function () {
+            // Shown and closed by Modal.post()
         });
     };
 

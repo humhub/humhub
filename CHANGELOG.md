@@ -31,7 +31,6 @@ HumHub Changelog
 - Fix #8879: Mention suggestions no longer read a user's online status before the name
 - Fix: The text of an alert or pale badge also reads on the surfaces in the dark mode and reaches 7:1 in high contrast
 - Fix: An invalid picker gets the focus of a form answered with errors: its input, not the hidden select or a chosen item's remove button
-- Fix: A private default visibility in the Space settings disables the join policy and content visibility again
 - Enh #8894: `Badge` named by meaning: `neutral()`, `success()`, `info()`, `warning()`, `danger()`; Bootstrap colours deprecated
 - Fix #8887: A form answered with validation errors puts the focus on its first invalid field, in dialogs too
 - Fix #8886: The chevron of a closed filter select points down, like the form selects
@@ -300,6 +299,16 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8883: A fixed setting whose value is the name of a PHP function (e.g. `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=file`) called that function and broke the application
+- Fix #8893: `module/list` listed the core modules as `disabled`
+- Fix #8891: Closing a dialog with a post form (e.g. a module's preview of the dashboard) asked to confirm unsaved changes when nothing was changed
+- Fix #8889: A dialog whose content fails to load (e.g. a URL answering 404) shows the error and closes instead of loading forever
+- Fix #8885: The hint of the LDAP "allowed authentication methods" was not shown, and the e-mail summary form gave its activity list a stray `labeloptions` attribute
+- Fix #8876: Editing a text that mentions a deleted user or Space no longer breaks the mention
+- Fix #8875: The post edit form suggested all users instead of the members of the Space when mentioning
+- Fix #8869: Dialogs rendered with `Modal::widget()` logged a JavaScript error (`Cannot read properties of undefined (reading 'backdrop')`)
+- Fix #8864: Admin Space settings: JavaScript error on load; a private default visibility did not lock the default join policy and content visibility
+- Fix #8874: Pressing Enter on a Space selected in the Space chooser search did not open it, and clicking the edge of a Space caused a JavaScript error
 - Fix #8871: The label of a checkbox or radio list names its group for screen readers (`role="group"`, `aria-labelledby`)
 - Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
 - Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
@@ -320,6 +329,7 @@ HumHub Changelog
 - Fix #8811: Space member and invite searches respect user visibility and "Hide Members"; Member search requires login
 - Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
 - Fix #8823: Update `symfony/http-client`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `twig/twig`, `league/flysystem` and `web-token/jwt-library` (security fixes)
+- Fix #8892: Forms can be scrolled while a select dropdown is open, and on phones the field moves up
 
 1.19.5 (November 25, 2026)
 --------------------------

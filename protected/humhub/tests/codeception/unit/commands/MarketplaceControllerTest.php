@@ -122,6 +122,24 @@ class MarketplaceControllerTest extends HumHubDbTestCase
         static::assertStringNotContainsString('Reinstalling', $controller->output);
     }
 
+    public function testListSkipsCoreModules(): void
+    {
+        $controller = $this->createController();
+        $exitCode = $controller->actionList();
+
+        static::assertSame(ExitCode::OK, $exitCode);
+        static::assertMatchesRegularExpression('/^\s+dep-parent\s+enabled\s+2\.0\.0\s+/m', $controller->output);
+        static::assertDoesNotMatchRegularExpression('/^\s+(post|user|admin|marketplace)\s+(enabled|disabled)\s/m', $controller->output);
+
+        // The counts only cover the listed modules
+        preg_match('/Installed Modules \((\d+)\)/', $controller->output, $heading);
+        preg_match('/(\d+) of (\d+) module\(s\) enabled/', $controller->output, $footer);
+        $rows = preg_match_all('/^\s+\S+\s+(enabled|disabled)\s/m', $controller->output);
+
+        static::assertSame($rows, (int) $heading[1]);
+        static::assertSame($rows, (int) $footer[2]);
+    }
+
     private function createController(): MarketplaceController
     {
         return new class ('module', Yii::$app) extends MarketplaceController {

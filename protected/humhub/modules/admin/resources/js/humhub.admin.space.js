@@ -1,20 +1,36 @@
 humhub.module('admin.space', function (module, require, $) {
-    var event = require('event');
     var modal = require('ui.modal');
     var i18n = require('i18n');
 
     module.requiredI18nCategories = ['AdminModule.space'];
 
-    var init = function () {
-        event.on('humhub:ready', function () {
-            $('#spacesettingsform-defaultvisibility').on('change', function () {
-                if (this.value === '0') {
-                    $('#spacesettingsform-defaultjoinpolicy, #spacesettingsform-defaultcontentvisibility').val('0').prop('disabled', true);
+    /**
+     * A private Space cannot be joined freely and has no public content: with the private default
+     * visibility the two dependent fields show their private value and are locked (a disabled field
+     * is not sent, the stored settings are kept). The value a field had before is kept in
+     * `data-unlocked-value` and shown again when the fields are unlocked.
+     */
+    var changeDefaultVisibility = function (event) {
+        var isPrivate = event.$trigger.val() === '0';
+
+        event.$trigger.closest('form')
+            .find('#spacesettingsform-defaultjoinpolicy, #spacesettingsform-defaultcontentvisibility')
+            .each(function () {
+                var $field = $(this);
+                var unlockedValue = $field.attr('data-unlocked-value');
+
+                if (isPrivate) {
+                    if (unlockedValue === undefined) {
+                        $field.attr('data-unlocked-value', $field.val());
+                    }
+                    $field.val('0').prop('disabled', true);
                 } else {
-                    $('#spacesettingsform-defaultjoinpolicy, #spacesettingsform-defaultcontentvisibility').val('0').prop('disabled', false);
+                    if (unlockedValue !== undefined) {
+                        $field.val(unlockedValue).removeAttr('data-unlocked-value');
+                    }
+                    $field.prop('disabled', false);
                 }
             });
-        });
     };
 
     var restrictTopicCreation = function (event) {
@@ -34,7 +50,7 @@ humhub.module('admin.space', function (module, require, $) {
     };
 
     module.export({
-        init: init,
+        changeDefaultVisibility: changeDefaultVisibility,
         restrictTopicCreation: restrictTopicCreation,
     });
 });

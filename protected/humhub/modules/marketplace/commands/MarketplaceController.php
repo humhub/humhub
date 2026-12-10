@@ -55,11 +55,16 @@ class MarketplaceController extends Controller
     /**
      * Lists all installed modules.
      *
+     * Core modules are always active and are not listed.
      * Reads metadata from module.json — no config.php is loaded.
      */
     public function actionList()
     {
-        $installed = ModuleDiscoveryService::findInstalledModules();
+        $corePath = Yii::getAlias(ModuleDiscoveryService::CORE_MODULE_PATH) . DIRECTORY_SEPARATOR;
+        $installed = array_filter(
+            ModuleDiscoveryService::findInstalledModules(),
+            static fn(array $info) => !str_starts_with($info['basePath'] . DIRECTORY_SEPARATOR, $corePath),
+        );
         $enabledIds = ModuleEnabled::getEnabledIds();
 
         $this->heading('Installed Modules (' . count($installed) . ')');

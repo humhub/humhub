@@ -15,6 +15,7 @@ use humhub\widgets\form\ActiveForm;
 /* @var $submitUrl string */
 /* @var $fileHandlers BaseFileHandler[] */
 /* @var $viewContext string */
+/* @var $mentioningUrl string|null */
 
 $titleMode = Yii::$app->getModule('post')->getTitleMode();
 ?>
@@ -36,6 +37,7 @@ $titleMode = Yii::$app->getModule('post')->getTitleMode();
             'layout' => RichTextField::LAYOUT_BLOCK,
             'contextId' => 'post',
             'focus' => true,
+            'mentioningUrl' => $mentioningUrl ?? null,
             'pluginOptions' => ['maxHeight' => '300px'],
             'placeholder' => Yii::t('PostModule.base', 'Edit your post...'),
         ])->label(false) ?>

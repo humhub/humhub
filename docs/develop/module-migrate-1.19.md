@@ -2,6 +2,13 @@
 
 Breaking changes, new APIs and deprecations of the 1.19 release cycle.
 
+- `humhub.ui.modal`: `Modal.load()` and `Modal.post()` show the error and close the modal when the request fails
+  (1.19.6, e.g. a URL answering 404), then reject as before; until now the modal kept loading unless the caller
+  handled the rejection. A module that shows the error in its own `catch()` (`module.log.error(e, true)`) drops that
+  call, or the error is shown twice ([Modals](ui-js-modals.md#loading-remote-content)).
+- Added `humhub\modules\post\widgets\Form::getSpaceMentioningUrl($container)` (1.19.6): the URL of the mention search
+  of a post form, the members of the Space when the current user may create posts in it, else `null` (the editor's
+  default search). The create and the edit form of a post use it.
 - Only one Select2 build is served now. `kartik\select2\Select2Asset` is emptied through the
   asset manager configuration and depends on `humhub\assets\Select2Asset` instead, so Krajee
   widgets (`kartik\select2\Select2` and subclasses such as `humhub\modules\ui\form\widgets\IconPicker`)

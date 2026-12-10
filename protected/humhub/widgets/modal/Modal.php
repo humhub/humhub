@@ -127,7 +127,9 @@ class Modal extends \yii\bootstrap5\Modal
     public function run(): string
     {
         if ($this->isHumHubDialog === true) {
-            $this->registerPlugin('modal');
+            // No `registerPlugin('modal')` here: only the dialog (`.modal-dialog`) is rendered, without the modal
+            // element `$this->options['id']` the Bootstrap plugin would be created for. The modal the dialog is
+            // loaded into is driven by `humhub.ui.modal`
             return $this->renderDialogBegin() . "\n"
                 . $this->renderHeader() . "\n"
                 . $this->renderBodyBegin() . "\n"

@@ -8,6 +8,7 @@
 
 namespace humhub\modules\post\widgets;
 
+use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\widgets\WallCreateContentForm;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
@@ -28,23 +29,43 @@ class Form extends WallCreateContentForm
     public $submitUrl = '/post/post/post';
 
     /**
+     * The route of the Space's mention search
+     */
+    private const SPACE_MENTIONING_ROUTE = '/user/mentioning/space';
+
+    /**
      * @var string
      */
-    public $mentioningUrl = '/user/mentioning/space';
+    public $mentioningUrl = self::SPACE_MENTIONING_ROUTE;
 
     /**
      * Get params for form rendering
      */
     public function getRenderParams(array $additionalParams = []): array
     {
-        $post = new Post($this->contentContainer);
-        $canCreatePostInSpace = ($this->contentContainer instanceof Space && $post->content->canEdit());
-
         return array_merge([
-            'post' => $post,
+            'post' => new Post($this->contentContainer),
             'wallCreateContentForm' => $this,
-            'mentioningUrl' => $canCreatePostInSpace ? Url::to([$this->mentioningUrl, 'id' => $this->contentContainer->id]) : null,
+            'mentioningUrl' => static::getSpaceMentioningUrl($this->contentContainer, $this->mentioningUrl),
         ], $additionalParams);
+    }
+
+    /**
+     * The URL of the mention search of a post form in the container: the members of the Space when the current user
+     * may create posts in it, else `null` (the editor's default search). Used by the create and the edit form.
+     *
+     * @param ContentContainerActiveRecord|null $container
+     * @param string $route the route of the Space's mention search
+     * @return string|null
+     * @since 1.19.6
+     */
+    public static function getSpaceMentioningUrl(?ContentContainerActiveRecord $container, string $route = self::SPACE_MENTIONING_ROUTE): ?string
+    {
+        if (!$container instanceof Space || !(new Post($container))->content->canEdit()) {
+            return null;
+        }
+
+        return Url::to([$route, 'id' => $container->id]);
     }
 
     /**

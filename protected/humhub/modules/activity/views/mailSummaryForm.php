@@ -21,10 +21,7 @@ use humhub\widgets\form\ActiveForm;
 <?= $form->field($model, 'interval')->dropDownList($model->getIntervals()) ?>
 <?= $form->field($model, 'limitSpacesMode')->radioList($model->getLimitSpaceModes()) ?>
 <?= $form->field($model, 'limitSpaces')->widget(SpacePickerField::class, [])->label(false) ?>
-<?= $form->field($model, 'activities')->checkboxList($model->getActivitiesArray(), [
-    'labelOptions' => [
-        'encode' => false
-    ], 'encode' => true]) ?>
+<?= $form->field($model, 'activities')->checkboxList($model->getActivitiesArray()) ?>
 
 <br>
 <?= Html::saveButton() ?>
