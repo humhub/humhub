@@ -61,7 +61,7 @@ class MentioningExtension extends RichTextLinkExtension
 
         $container = $this->findContainer($guid);
 
-        if (!$container || ($container instanceof User && !$container->isActive())) {
+        if (!$container instanceof ContentContainerActiveRecord || ($container instanceof User && !$container->isActive())) {
             $linkBlock->setResult('@' . $linkBlock->getParsedText());
             return;
         }

@@ -358,7 +358,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         $record = $this->getModel();
 
-        Yii::debug('Process new content: ' . ($record !== null ? $record::class : self::class) . ' ID: ' . $record->getPrimaryKey(), 'content');
+        Yii::debug('Process new content: ' . ($record instanceof ContentActiveRecord ? $record::class : self::class) . ' ID: ' . $record->getPrimaryKey(), 'content');
 
         foreach ($this->notifyUsersOfNewContent as $user) {
             $record->follow($user->id);
@@ -743,7 +743,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             return $canModelBeMoved;
         }
 
-        if (!$container) {
+        if (!$container instanceof ContentContainerActiveRecord) {
             return $this->checkMovePermission() ? true : Yii::t('ContentModule.base', 'You do not have the permission to move this content.');
         }
 

@@ -34,7 +34,7 @@ class CacheHelperTest extends HumHubDbTestCase
 
     protected function _after()
     {
-        if ($this->originalTheme !== null) {
+        if ($this->originalTheme instanceof Theme) {
             Yii::$app->view->theme = $this->originalTheme;
         }
 

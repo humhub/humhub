@@ -134,7 +134,7 @@ class TopicList extends FilterableList
             ['in', $column, $spaces(SpaceList::SCOPE_ARCHIVED)],
         ];
 
-        if ($user !== null) {
+        if ($user instanceof User) {
             $condition[] = [$column => $user->contentcontainer_id];
         }
 

@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8914: Code: `instanceof` instead of null checks on nullable objects
 - Enh #8912: Code: `declare(strict_types=1)` where it is safe
 - Fix: The reset button of the space chooser's search keeps the menu open and the focus in the field; a named button of 24px
 - Fix #8910: The "Profile" entry of "My Settings" stays active on its "Tags" tab

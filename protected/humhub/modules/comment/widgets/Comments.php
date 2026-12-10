@@ -59,7 +59,7 @@ class Comments extends VueWidget
     {
         parent::init();
 
-        if ($this->object !== null && $this->content === null) {
+        if ($this->object !== null && !$this->content instanceof Content) {
             $this->content = $this->object->content;
         }
 

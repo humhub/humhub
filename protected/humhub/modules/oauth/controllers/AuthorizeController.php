@@ -160,7 +160,7 @@ class AuthorizeController extends Controller
         // client, anybody could pose as it (RFC 8252, section 8.6), the user confirms every sign-in.
         $skipConsent = $client->type === Client::TYPE_ADMIN && $client->skip_consent;
         if (!in_array('consent', $this->prompts(), true)
-            && ($skipConsent || ($client->isConfidential() && $this->findCoveringGrant($authRequest) !== null))) {
+            && ($skipConsent || ($client->isConfidential() && $this->findCoveringGrant($authRequest) instanceof Grant))) {
             return $this->complete($authRequest, true, $this->nonce());
         }
 
@@ -331,7 +331,7 @@ class AuthorizeController extends Controller
             return true;
         }
 
-        return !$this->clientOf($authRequest)->isConfidential() || $this->findCoveringGrant($authRequest) === null;
+        return !$this->clientOf($authRequest)->isConfidential() || !$this->findCoveringGrant($authRequest) instanceof Grant;
     }
 
     /**

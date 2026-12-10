@@ -170,7 +170,7 @@ class ControlsController extends BaseController
     {
         $controls = $this->createControls($record, $viewContext, $suppress);
 
-        if ($controls === null || $controls->renderOptions->isControlsMenuDisabled()) {
+        if (!$controls instanceof WallEntryControls || $controls->renderOptions->isControlsMenuDisabled()) {
             return [];
         }
 

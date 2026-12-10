@@ -133,7 +133,7 @@ class Module extends \humhub\components\Module
 
     public function getDefaultSettings(): SpaceSettingsForm
     {
-        if ($this->defaultSettings === null) {
+        if (!$this->defaultSettings instanceof SpaceSettingsForm) {
             $this->defaultSettings = new SpaceSettingsForm(['settingsManager' => $this->settings]);
             $this->defaultSettings->loadBySettings();
         }

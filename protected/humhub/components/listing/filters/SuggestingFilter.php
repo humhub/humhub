@@ -39,7 +39,7 @@ trait SuggestingFilter
      */
     public function hasSuggestions(): bool
     {
-        return $this->suggest !== null;
+        return $this->suggest instanceof \Closure;
     }
 
     /**
@@ -47,7 +47,7 @@ trait SuggestingFilter
      */
     public function suggestions(ListContext $context): array
     {
-        if ($this->suggest === null) {
+        if (!$this->suggest instanceof \Closure) {
             return [];
         }
 

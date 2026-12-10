@@ -342,7 +342,7 @@ abstract class FilterableList extends Component
         }
 
         $sort = $this->sortDefinition($context);
-        if ($sort !== null) {
+        if ($sort instanceof FilterDefinition) {
             $definitions[] = $sort->withKey(self::SORT_PARAM);
         }
 

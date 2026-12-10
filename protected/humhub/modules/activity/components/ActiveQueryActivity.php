@@ -48,7 +48,7 @@ class ActiveQueryActivity extends ActiveQuery
 
     public function defaultScopes(?User $user): static
     {
-        if ($user !== null) {
+        if ($user instanceof User) {
             $this->excludeUser($user);
         }
         $this->visible();
@@ -68,7 +68,7 @@ class ActiveQueryActivity extends ActiveQuery
     public function contentContainer(ContentContainer $contentContainer, ?User $user): static
     {
         // Handle Guests
-        if ($user === null) {
+        if (!$user instanceof User) {
             $ccRecord = $contentContainer->polymorphicRelation;
             if ($ccRecord instanceof Space && $ccRecord->visibility === Space::VISIBILITY_ALL) {
                 $this->andWhere(['content.visibility' => Content::VISIBILITY_PUBLIC]);
@@ -109,7 +109,7 @@ class ActiveQueryActivity extends ActiveQuery
 
     public function subscribedContentContainers(?User $user): static
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             $spaceIdSubQuery = Space::find()->select('space.id')->where(['space.visibility' => Space::VISIBILITY_ALL])->createCommand()->getRawSql();
             $this->andWhere(['IN', 'activity.contentcontainer_id', new Expression($spaceIdSubQuery)]);
         }

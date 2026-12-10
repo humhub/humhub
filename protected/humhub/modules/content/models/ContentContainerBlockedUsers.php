@@ -50,7 +50,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
         $blockingUser = $this->getUser();
         $contentContainer = $this->getContentContainer();
 
-        if (!$blockingUser || !$contentContainer) {
+        if (!$blockingUser instanceof User || !$contentContainer instanceof ContentContainerActiveRecord) {
             $this->addError('user_id', 'User and container ids should be specified!');
         }
 
@@ -153,7 +153,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
             return;
         }
 
-        if ($blockedUser = $this->getUser()) {
+        if (($blockedUser = $this->getUser()) instanceof User) {
             Friendship::cancel($containerUser, $blockedUser);
             $containerUser->unfollow($blockedUser->id);
         }
@@ -169,7 +169,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
             return;
         }
 
-        if ($blockedUser = $this->getUser()) {
+        if (($blockedUser = $this->getUser()) instanceof User) {
             $space->removeMember($blockedUser->id);
             $space->unfollow($blockedUser->id);
         }

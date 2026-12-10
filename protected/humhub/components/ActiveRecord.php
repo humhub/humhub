@@ -241,7 +241,7 @@ class ActiveRecord extends \yii\db\ActiveRecord
      */
     private function columnValueCanBeNormalized(?ColumnSchema $column, $value): bool
     {
-        if ($column === null) {
+        if (!$column instanceof ColumnSchema) {
             return false;
         }
 
