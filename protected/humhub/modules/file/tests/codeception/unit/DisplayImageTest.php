@@ -14,6 +14,9 @@ use humhub\modules\file\converter\DisplayImage;
 use humhub\modules\file\models\File;
 use humhub\modules\file\Module;
 use humhub\modules\post\models\Post;
+use Imagick;
+use ImagickPixel;
+use Imagine\Gd\Imagine as GdImagine;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\imagine\Image;
@@ -31,6 +34,7 @@ class DisplayImageTest extends HumHubDbTestCase
     {
         $this->getFileModule()->imageDisplayMaxWidth = 2048;
         $this->getFileModule()->imageDisplayMaxHeight = 2048;
+        $this->getFileModule()->imageMaxProcessingMP = 64;
         parent::tearDown();
     }
 
@@ -96,6 +100,122 @@ class DisplayImageTest extends HumHubDbTestCase
         $this->assertSame(30, $image->getSize()->getHeight());
     }
 
+    public function testSmallTiffIsConvertedToJpeg(): void
+    {
+        $file = $this->createImageFile($this->createImagickImage('tiff', 50, 30), 'image/tiff');
+
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+
+        $size = getimagesizefromstring($file->store->getContent(DisplayImage::VARIANT));
+        $this->assertSame('image/jpeg', $size['mime']);
+        $this->assertSame([50, 30], [$size[0], $size[1]]);
+    }
+
+    public function testLargeTiffIsScaledDown(): void
+    {
+        $file = $this->createImageFile($this->createImagickImage('tiff', 300, 150), 'image/tiff');
+
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+
+        $size = getimagesizefromstring($file->store->getContent(DisplayImage::VARIANT));
+        $this->assertSame([100, 50], [$size[0], $size[1]]);
+    }
+
+    public function testTiffOrientationIsApplied(): void
+    {
+        $file = $this->createImageFile($this->createImagickImage('tiff', 40, 20, function (Imagick $imagick): void {
+            $imagick->setImageOrientation(Imagick::ORIENTATION_RIGHTTOP);
+        }), 'image/tiff');
+
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+
+        $variant = $this->readVariant($file);
+        $this->assertSame([20, 40], [$variant->getImageWidth(), $variant->getImageHeight()]);
+        $this->assertContains($variant->getImageOrientation(), [Imagick::ORIENTATION_UNDEFINED, Imagick::ORIENTATION_TOPLEFT]);
+    }
+
+    public function testMultiPageTiffShowsTheFirstPage(): void
+    {
+        $this->requireImagickFormat('TIFF');
+        $pages = new Imagick();
+        foreach (['red' => 30, 'lime' => 40, 'blue' => 50] as $color => $width) {
+            $pages->newImage($width, 20, $color);
+            $pages->setImageFormat('tiff');
+        }
+        $file = $this->createImageFile($pages->getImagesBlob(), 'image/tiff');
+
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+
+        $variant = $this->readVariant($file);
+        $this->assertSame(1, $variant->getNumberImages());
+        $this->assertSame(30, $variant->getImageWidth());
+        $this->assertColor([255, 0, 0], $variant);
+    }
+
+    public function testTransparentTiffGetsAWhiteBackground(): void
+    {
+        $file = $this->createImageFile($this->createImagickImage('tiff', 20, 20, null, 'transparent'), 'image/tiff');
+
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+
+        $this->assertColor([255, 255, 255], $this->readVariant($file));
+    }
+
+    public function testCmykTiffIsConvertedToSrgb(): void
+    {
+        $file = $this->createImageFile($this->createImagickImage('tiff', 20, 20, function (Imagick $imagick): void {
+            $imagick->transformImageColorspace(Imagick::COLORSPACE_CMYK);
+        }, 'red'), 'image/tiff');
+
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+
+        $variant = $this->readVariant($file);
+        $this->assertSame(Imagick::COLORSPACE_SRGB, $variant->getImageColorspace());
+        $this->assertColor([255, 0, 0], $variant);
+    }
+
+    public function testHeifIsConvertedUprightToJpeg(): void
+    {
+        // An AVIF image is a HEIF file. ImageMagick can't write HEIC (HEVC), but reads both with libheif, which
+        // applies the rotation and reports no orientation: the variant must not be rotated a second time
+        $this->requireImagickFormat('HEIF');
+        $file = $this->createImageFile($this->createImagickImage('avif', 40, 20, function (Imagick $imagick): void {
+            $imagick->setImageOrientation(Imagick::ORIENTATION_RIGHTTOP);
+        }), 'image/heif');
+
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+
+        $variant = $this->readVariant($file);
+        $this->assertSame('JPEG', $variant->getImageFormat());
+        $this->assertSame([20, 40], [$variant->getImageWidth(), $variant->getImageHeight()]);
+    }
+
+    public function testTiffOverTheProcessingLimitGetsNoVariant(): void
+    {
+        // 0.01 MP = 10486 pixels
+        $this->getFileModule()->imageMaxProcessingMP = 0.01;
+        $file = $this->createImageFile($this->createImagickImage('tiff', 120, 100), 'image/tiff');
+
+        $this->assertFalse((new DisplayImage(['file' => $file]))->prepare());
+        $this->assertFalse($file->store->has(DisplayImage::VARIANT));
+    }
+
+    public function testTiffGetsNoVariantWithoutImagick(): void
+    {
+        $file = $this->createImageFile($this->createImagickImage('tiff', 300, 150), 'image/tiff');
+        $imagine = Image::getImagine();
+        Image::setImagine(new GdImagine());
+
+        try {
+            $this->assertFalse((new DisplayImage())->applyFile($file));
+            $this->assertFalse((new DisplayImage(['file' => $file]))->prepare());
+        } finally {
+            Image::setImagine($imagine);
+        }
+
+        $this->assertFalse($file->store->has(DisplayImage::VARIANT));
+    }
+
     private function getFileModule(): Module
     {
         /** @var Module $module */
@@ -127,5 +247,46 @@ class DisplayImageTest extends HumHubDbTestCase
         };
 
         return ob_get_clean();
+    }
+
+    private function requireImagickFormat(string $format): void
+    {
+        if (!extension_loaded('imagick') || !in_array($format, Imagick::queryFormats(), true)) {
+            $this->markTestSkipped('ImageMagick does not support ' . $format);
+        }
+    }
+
+    private function createImagickImage(string $format, int $width, int $height, ?callable $modify = null, string $color = 'gray'): string
+    {
+        $this->requireImagickFormat(strtoupper($format));
+        $imagick = new Imagick();
+        $imagick->newImage($width, $height, new ImagickPixel($color));
+        $imagick->setImageFormat($format);
+        if ($modify !== null) {
+            $modify($imagick);
+        }
+
+        try {
+            return $imagick->getImageBlob();
+        } catch (\ImagickException $ex) {
+            $this->markTestSkipped('ImageMagick cannot write ' . $format . ': ' . $ex->getMessage());
+        }
+    }
+
+    private function readVariant(File $file): Imagick
+    {
+        $imagick = new Imagick();
+        $imagick->readImageBlob($file->store->getContent(DisplayImage::VARIANT));
+        $this->assertSame('JPEG', $imagick->getImageFormat());
+
+        return $imagick;
+    }
+
+    private function assertColor(array $rgb, Imagick $imagick): void
+    {
+        $color = $imagick->getImagePixelColor(5, 5)->getColor();
+        foreach (['r', 'g', 'b'] as $i => $channel) {
+            $this->assertEqualsWithDelta($rgb[$i], $color[$channel], 10, 'Channel ' . $channel);
+        }
     }
 }
