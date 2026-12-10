@@ -76,8 +76,9 @@ own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 **Today:** Bootstrap 5 tooltips, bound by delegation by `humhub.ui.tooltip` on `.tt` and
 `[data-bs-toggle="tooltip"]` elements, so elements added later (Vue) get one too.
-`Button::tooltip()` sets them. The core and module Vue components use it too. Badges and pills use
-the shared tooltip.
+`Button::tooltip()` sets them. The core and module Vue components use it too, and so do the icon buttons of
+the rich-text editor's toolbar (their `aria-label` is the tooltip's text); a toolbar entry with a visible
+label (Paragraph, Image) keeps its native `title`. Badges and pills use the shared tooltip.
 
 **Dropdown toggles keep the native `title`** (the ⋮ button of a header or a table row, `DropdownMenu.vue`'s
 `toggleTitle`): Bootstrap allows one component instance per element, so a tooltip on a

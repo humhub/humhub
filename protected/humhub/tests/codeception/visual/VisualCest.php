@@ -138,7 +138,7 @@ class VisualCest
         $I->waitForElementVisible('.atwho-view', 10);
         $this->screenshot($I, 'editor-mention', false);
         $I->pressKey('#contentForm_message .ProseMirror', WebDriverKeys::ESCAPE);
-        $I->click('#contentForm_message [title="Insert Emoji"]');
+        $I->click('#contentForm_message [aria-label="Insert Emoji"]');
         $I->waitForElementVisible('.humhub-emoji-picker emoji-picker', 10);
         // The picker data is loaded on the first opening
         $I->wait(2);

@@ -112,7 +112,12 @@ describe("Menu:accessibility", () => {
             return !name || name === 'undefined';
         }).map((i, el) => el.className).get();
         expect(unnamed).to.deep.equal([]);
-        expect($('.ProseMirror-menu-tableOptions').attr('title')).to.equal('Table options');
+        // An icon button is named by its core tooltip's text, with no native title
+        const $tableOptions = $('.ProseMirror-menu-tableOptions');
+        expect($tableOptions.attr('aria-label')).to.equal('Table options');
+        expect($tableOptions.attr('data-bs-toggle')).to.equal('tooltip');
+        expect($tableOptions.attr('data-bs-title')).to.equal('Table options');
+        expect($tableOptions.attr('title')).to.be.undefined;
     });
 
     it("test a toggle button says whether it is pressed", () => {
@@ -135,7 +140,7 @@ describe("Menu:accessibility", () => {
         clickMenuItem('type');
         const $menu = $('.ProseMirror-menu-dropdown-menu');
         expect($menu.attr('role')).to.equal('menu');
-        expect($menu.attr('aria-label')).to.equal($trigger.attr('title'));
+        expect($menu.attr('aria-label')).to.equal($trigger.attr('aria-label'));
         expect($menu.children().map((i, el) => el.getAttribute('role')).get()).to.satisfy((roles) => roles.every((role) => role === 'none'));
 
         const $entries = $menu.find('[role="menuitemradio"]');

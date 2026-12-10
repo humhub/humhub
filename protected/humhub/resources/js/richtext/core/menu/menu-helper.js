@@ -53,7 +53,15 @@ export function setTabindex(dom, options) {
 export function setTitle(dom, options, view) {
     if (options.title !== 'undefined') {
         const title = (typeof options.title === "function" ? options.title(view.state) : options.title);
-        dom.setAttribute("title", translate(view, title));
+        const text = translate(view, title);
+        if (!options.icon) {
+            dom.setAttribute("title", text);
+        } else if (text) {
+            // An icon button: the text is its name and its core tooltip (docs/ui/tooltip.md)
+            dom.setAttribute("aria-label", text);
+            dom.setAttribute("data-bs-toggle", "tooltip");
+            dom.setAttribute("data-bs-title", text);
+        }
     }
 }
 
