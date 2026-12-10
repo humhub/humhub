@@ -120,4 +120,14 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         $this->assertCount(0, $this->getSearchResultByKeyword('test@humhub.com')->results);
         $this->assertCount(0, $this->getSearchResultByKeyword('humhub@test.com')->results);
     }
+
+    public function testFilterTopics()
+    {
+        parent::testFilterTopics();
+
+        // Topic names are searchable as keywords, the first topic of a content as well as the following ones
+        $this->assertCount(2, $this->getSearchResultByKeyword('red')->results);
+        $this->assertCount(2, $this->getSearchResultByKeyword('green')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword('blue')->results);
+    }
 }

@@ -52,7 +52,7 @@ class MysqlDriver extends AbstractDriver
 
         $record = new ContentFulltext();
         $record->content_id = $content->id;
-        $record->contents = $content->id;
+        $record->contents = $content->id . " \n";
 
         $record->contents .= implode(
             ', ',
