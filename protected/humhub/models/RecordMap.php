@@ -213,10 +213,6 @@ class RecordMap extends ActiveRecord
     public static function hasId(ActiveRecord $record): bool
     {
         $record = static::findOne(['model' => $record::class, 'pk' => (int)$record->getPrimaryKey()]);
-        if ($record) {
-            return true;
-        }
-
-        return false;
+        return (bool) $record;
     }
 }

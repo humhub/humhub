@@ -216,12 +216,7 @@ class AuthClientService
 
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
-
         // Anonymous Registration is enabled
-        if ($module->settings->get('auth.anonymousRegistration')) {
-            return true;
-        }
-
-        return false;
+        return (bool) $module->settings->get('auth.anonymousRegistration');
     }
 }

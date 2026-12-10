@@ -360,12 +360,7 @@ class Space extends ContentContainerActiveRecord
         }
 
         $user = Yii::$app->runtimeCache->getOrSet(User::class . '#' . $userId, fn() => User::findOne($userId));
-
-        if ($this->isBlockedForUser($user)) {
-            return false;
-        }
-
-        return true;
+        return !$this->isBlockedForUser($user);
     }
 
     /**
@@ -395,12 +390,7 @@ class Space extends ContentContainerActiveRecord
         }
 
         $user = Yii::$app->runtimeCache->getOrSet(User::class . '#' . $userId, fn() => User::findOne($userId));
-
-        if ($this->isBlockedForUser($user)) {
-            return false;
-        }
-
-        return true;
+        return !$this->isBlockedForUser($user);
     }
 
     /**
