@@ -278,7 +278,7 @@ class ClientForm extends Model
 
         // The scheme is case-insensitive; the exact match at the authorization endpoint is not
         $uris = array_map(
-            static fn(string $uri) => preg_replace_callback('/^[A-Za-z][A-Za-z0-9+.-]*:/', static fn(array $m) => strtolower($m[0]), $uri),
+            static fn(string $uri) => preg_replace_callback('/^[A-Za-z][A-Za-z0-9+.-]*:/', static fn(array $m): string => strtolower($m[0]), $uri),
             $uris,
         );
 

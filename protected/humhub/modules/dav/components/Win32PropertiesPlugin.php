@@ -36,7 +36,7 @@ final class Win32PropertiesPlugin extends ServerPlugin
     {
         $names = array_filter(
             array_keys($propPatch->getMutations()),
-            static fn(string $name) => str_starts_with($name, self::NAMESPACE . 'Win32'),
+            static fn(string $name): bool => str_starts_with($name, self::NAMESPACE . 'Win32'),
         );
 
         if ($names !== []) {

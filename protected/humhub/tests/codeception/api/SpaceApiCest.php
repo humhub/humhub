@@ -32,11 +32,6 @@ use yii\base\Event;
  */
 class SpaceApiCest
 {
-    private function guid(int $id): string
-    {
-        return Space::findOne(['id' => $id])->guid;
-    }
-
     private function names(ApiTester $I): array
     {
         return $I->grabDataFromResponseByJsonPath('$.results[*].name');

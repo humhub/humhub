@@ -79,15 +79,13 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
         self::ensureHumHubDefaultFromValues($message);
 
         if ($this->signingCertificatePath !== null && $this->signingPrivateKeyPath !== null) {
-            if ($this->signer === null) {
-                $this->signer = new SMimeSigner(
-                    $this->signingCertificatePath,
-                    $this->signingPrivateKeyPath,
-                    $this->signingPrivateKeyPassphrase,
-                    $this->signingExtraCertsPath,
-                    $this->signingOptions,
-                );
-            }
+            $this->signer ??= new SMimeSigner(
+                $this->signingCertificatePath,
+                $this->signingPrivateKeyPath,
+                $this->signingPrivateKeyPassphrase,
+                $this->signingExtraCertsPath,
+                $this->signingOptions,
+            );
             $this->withSigner($this->signer);
         }
 

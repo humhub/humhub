@@ -73,9 +73,7 @@ class LdapConnectionRegistry extends Component
      */
     public function getService(string $id): LdapService
     {
-        if (!isset($this->services[$id])) {
-            $this->services[$id] = new LdapService($this->getConfig($id));
-        }
+        $this->services[$id] ??= new LdapService($this->getConfig($id));
         return $this->services[$id];
     }
 

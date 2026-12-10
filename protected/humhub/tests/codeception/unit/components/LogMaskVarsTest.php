@@ -142,7 +142,7 @@ class LogMaskVarsTest extends Unit
             $logConfig['targets'] = ['custom' => $customTarget];
         }
         $logConfig['targets'] = array_map(
-            fn(array $target) => array_merge($target, ['enabled' => false]),
+            fn(array $target): array => array_merge($target, ['enabled' => false]),
             $logConfig['targets'],
         );
 
@@ -174,6 +174,6 @@ class LogMaskVarsTest extends Unit
 
     private function getTargetContext(Target $target): string
     {
-        return (fn() => $this->getContextMessage())->call($target);
+        return (fn(): string => $this->getContextMessage())->call($target);
     }
 }

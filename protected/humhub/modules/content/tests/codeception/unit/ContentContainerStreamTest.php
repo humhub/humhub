@@ -216,12 +216,8 @@ class ContentContainerStreamTest extends HumHubDbTestCase
 
     private function createPost(string $message, array $content = [])
     {
-        if (!isset($content['visibility'])) {
-            $content['visibility'] = Content::VISIBILITY_PRIVATE;
-        }
-        if (!isset($content['state'])) {
-            $content['state'] = Content::STATE_PUBLISHED;
-        }
+        $content['visibility'] ??= Content::VISIBILITY_PRIVATE;
+        $content['state'] ??= Content::STATE_PUBLISHED;
 
         $post = new Post();
         $post->message = $message;

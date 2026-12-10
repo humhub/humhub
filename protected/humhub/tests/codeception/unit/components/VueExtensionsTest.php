@@ -71,7 +71,7 @@ class VueExtensionsTest extends HumHubDbTestCase
         VueExtensions::register($view, VueExtensions::USER_CARD);
         VueExtensions::register($view, 'lms.course');
 
-        $this->assertSame(['user.card', 'lms.course'], array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events));
+        $this->assertSame(['user.card', 'lms.course'], array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events));
         $this->assertSame($view, $this->events[0]->view);
         $this->assertTrue($this->events[1]->is('lms.course'));
         $this->assertFalse($this->events[1]->is(VueExtensions::USER_CARD));
@@ -135,7 +135,7 @@ class VueExtensionsTest extends HumHubDbTestCase
 
         $this->assertSame(
             [VueExtensions::USER_CARD, VueExtensions::SPACE_CARD],
-            array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events),
+            array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events),
         );
         $this->assertArrayHasKey('user.card', $this->jsConfig(Yii::$app->view));
     }
@@ -148,7 +148,7 @@ class VueExtensionsTest extends HumHubDbTestCase
 
         $this->assertSame(
             [VueExtensions::COMMENT],
-            array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events),
+            array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events),
         );
     }
 
@@ -159,6 +159,6 @@ class VueExtensionsTest extends HumHubDbTestCase
         // Registered while the stack is built (init), before any of its widgets renders
         new LayoutAddons();
 
-        $this->assertContains(VueExtensions::PAGE, array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events));
+        $this->assertContains(VueExtensions::PAGE, array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events));
     }
 }

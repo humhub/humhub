@@ -157,7 +157,7 @@ class PermissionManagerTest extends HumHubDbTestCase
 
     public function testPermissionsIgnoreNonHumHubModules(): void
     {
-        $getPermissionClasses = static fn() => array_map(
+        $getPermissionClasses = static fn(): array => array_map(
             static fn($permission) => $permission::class,
             (new PermissionManager())->getPermissions(),
         );
@@ -167,7 +167,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         // E.g. a configured `gii` module while the `yiisoft/yii2-gii` dev dependency is not installed
         Yii::$app->setModule('notInstalled', ['class' => 'humhub\modules\notInstalled\Module']);
         // E.g. a configured subclass of it (`humhub\modules\devtools\gii\Module`): loading the class fails with an `Error`
-        Yii::$app->setModule('notInstalledParent', static fn() => throw new Error('Class "yii\gii\Module" not found'));
+        Yii::$app->setModule('notInstalledParent', static fn(): never => throw new Error('Class "yii\gii\Module" not found'));
 
         try {
             $this->assertSame($permissionClasses, $getPermissionClasses());

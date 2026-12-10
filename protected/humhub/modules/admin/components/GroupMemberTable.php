@@ -103,7 +103,7 @@ class GroupMemberTable extends DataTable
                 icon: 'user-minus',
                 confirm: Yii::t('AdminModule.user', 'Remove this user from the group?'),
                 destructive: true,
-                visible: fn(GroupUser $groupUser) => $this->canRemove($groupUser),
+                visible: fn(GroupUser $groupUser): bool => $this->canRemove($groupUser),
                 sortOrder: 100,
                 bulkUrl: ['/admin/api/group-member/bulk-remove', 'id' => $this->group->id],
             ),

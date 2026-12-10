@@ -89,8 +89,8 @@ class AuthorizeController extends Controller
         return array_merge(parent::behaviors(), [
             'sudo' => [
                 'class' => SudoFilter::class,
-                'when' => fn() => $this->needsSudoMode(),
-                'confirmedSince' => fn() => $this->requiredConfirmation(),
+                'when' => fn(): bool => $this->needsSudoMode(),
+                'confirmedSince' => fn(): ?int => $this->requiredConfirmation(),
             ],
         ]);
     }

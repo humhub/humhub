@@ -23,9 +23,7 @@ if (count($env) > 0) {
 }
 
 // If no environment is set we have to load the default config
-if (!isset($cfg)) {
-    $cfg = require_once(__DIR__ . '/../config/test.php');
-}
+$cfg ??= require_once(__DIR__ . '/../config/test.php');
 
 // If no humhub_root is given we assume our module is in the a root to be in /protected/humhub/modules/<module>/tests/codeception directory
 $cfg['humhub_root'] ??= dirname(__DIR__) . '/../../../../..';
