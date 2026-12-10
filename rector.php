@@ -26,6 +26,11 @@ return RectorConfig::configure()
     ->withRules([
         \humhub\libs\rector\ForceExplicitNullableParamRector::class,
     ])
+    ->withRules([
+        \Rector\DeadCode\Rector\ClassConst\RemoveUnusedPrivateClassConstantRector::class,
+        \Rector\DeadCode\Rector\Closure\RemoveUnusedClosureVariableUseRector::class,
+        \Rector\DeadCode\Rector\Property\RemoveUnusedPrivatePropertyRector::class,
+    ])
     ->withConfiguredRule(
         RenameClassRector::class,
         [
