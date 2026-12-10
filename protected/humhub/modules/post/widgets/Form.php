@@ -54,9 +54,7 @@ class Form extends WallCreateContentForm
      * The URL of the mention search of a post form in the container: the members of the Space when the current user
      * may create posts in it, else `null` (the editor's default search). Used by the create and the edit form.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @param string $route the route of the Space's mention search
-     * @return string|null
      * @since 1.19.6
      */
     public static function getSpaceMentioningUrl(?ContentContainerActiveRecord $container, string $route = self::SPACE_MENTIONING_ROUTE): ?string
