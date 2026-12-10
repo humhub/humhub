@@ -492,7 +492,7 @@ class NotificationManager extends Component
             }
         }
 
-        return array_values(array_filter($this->_targets, fn(BaseTarget $target) => $target->isActive($user)));
+        return array_values(array_filter($this->_targets, fn(BaseTarget $target): bool => $target->isActive($user)));
     }
 
     /**
@@ -604,7 +604,7 @@ class NotificationManager extends Component
         }
 
         if ($user instanceof User) {
-            $categories = array_filter($categories, fn(NotificationCategory $category) => $category->isVisible($user));
+            $categories = array_filter($categories, fn(NotificationCategory $category): bool => $category->isVisible($user));
         }
 
         usort($categories, fn(NotificationCategory $a, NotificationCategory $b): int => [$a->sortOrder, $a->title] <=> [$b->sortOrder, $b->title]);

@@ -13,6 +13,7 @@ namespace humhub\tests\codeception\unit\widgets;
 use humhub\modules\content\controllers\api\ControlsController;
 use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
 use humhub\modules\content\widgets\WallEntryControlLink;
+use humhub\modules\topic\widgets\ContentTopicButton;
 use humhub\widgets\menu\DropdownDivider;
 use humhub\widgets\menu\MenuEntry;
 use humhub\widgets\menu\MenuLink;
@@ -87,7 +88,7 @@ class MenuEntryDescribeTest extends HumHubDbTestCase
     {
         $this->assertSame('delete-link', MenuEntry::describeIdFor(\humhub\modules\content\widgets\DeleteLink::class));
         $this->assertSame('content-topic-button', WidgetMenuEntry::describeIdFor(
-            'humhub\\modules\\topic\\widgets\\ContentTopicButton',
+            ContentTopicButton::class,
         ));
     }
 

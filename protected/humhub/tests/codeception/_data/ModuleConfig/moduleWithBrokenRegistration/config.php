@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -12,7 +14,7 @@
 // during a core upgrade) has its migrations skipped instead of failing the run.
 return [
     'id' => 'broken-registration',
-    'class' => 'humhub\components\Module',
+    'class' => \humhub\components\Module::class,
     'strict' => true,
     'events' => 'not-a-valid-events-configuration',
 ];

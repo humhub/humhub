@@ -116,9 +116,7 @@ class PeopleSettingsForm extends Model
             /* @var $profileFieldCategory ProfileFieldCategory */
             $profileFieldCategory = $profileField->getCategory()->one();
 
-            if (!isset($this->detailOptions[$profileFieldCategory->title])) {
-                $this->detailOptions[$profileFieldCategory->title] = [];
-            }
+            $this->detailOptions[$profileFieldCategory->title] ??= [];
 
             $this->detailOptions[$profileFieldCategory->title][$profileField->internal_name] = Yii::t('UserModule.profile', $profileField->title) . ($profileField->visible ? '' : ' (' . Yii::t('AdminModule.user', 'Not visible') . ')');
         }

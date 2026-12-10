@@ -431,9 +431,7 @@ class Theme extends BaseTheme
             $this->parents = ActiveThemeService::getParents();
         }
 
-        if ($this->parents === null) {
-            $this->parents = ThemeHelper::getThemeTree($this, false);
-        }
+        $this->parents ??= ThemeHelper::getThemeTree($this, false);
 
         return $this->parents;
     }

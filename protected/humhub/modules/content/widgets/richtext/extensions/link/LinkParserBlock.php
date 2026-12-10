@@ -224,9 +224,7 @@ class LinkParserBlock extends Model
 
     public function setStyle(array $style)
     {
-        if (!isset($this->block[static::BLOCK_KEY_STYLE])) {
-            $this->block[static::BLOCK_KEY_STYLE] = [];
-        }
+        $this->block[static::BLOCK_KEY_STYLE] ??= [];
 
         $this->block[static::BLOCK_KEY_STYLE] = array_merge($this->block[static::BLOCK_KEY_STYLE], $style);
     }

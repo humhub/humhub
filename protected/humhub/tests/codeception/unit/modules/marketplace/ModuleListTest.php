@@ -151,7 +151,7 @@ class ModuleListTest extends HumHubDbTestCase
         Event::on(ModuleList::class, ModuleList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addFilter(new BoolFilter(
                 'paid',
-                apply: static fn(ArrayListBuilder $list, bool $paid) => $list->filter(static fn(Module $module): bool => !empty($module->price_eur) === $paid),
+                apply: static fn(ArrayListBuilder $list, bool $paid): ArrayListBuilder => $list->filter(static fn(Module $module): bool => !empty($module->price_eur) === $paid),
                 definition: ['label' => 'Paid', 'sortOrder' => 600],
             ));
         });

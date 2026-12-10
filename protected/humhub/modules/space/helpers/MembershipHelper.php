@@ -30,9 +30,7 @@ class MembershipHelper
      */
     public static function getOwnSpaces(?User $user = null, bool $useCache = true)
     {
-        if ($user === null) {
-            $user = Yii::$app->user->getIdentity();
-        }
+        $user ??= Yii::$app->user->getIdentity();
 
         $spaceIds = Membership::getUserSpaceIds($user->id, $useCache);
         if (empty($spaceIds)) {

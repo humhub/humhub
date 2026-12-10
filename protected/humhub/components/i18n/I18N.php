@@ -17,6 +17,7 @@ use Yii;
 use yii\base\InvalidArgumentException;
 use humhub\models\forms\ChooseLanguage;
 use yii\i18n\I18N as BaseI18N;
+use humhub\components\i18n\ModuleMessageSource;
 
 /**
  * I18N provides features related with internationalization (I18N) and localization (L10N).
@@ -170,7 +171,7 @@ class I18N extends BaseI18N
             $moduleCategory = I18NHelper::getModuleTranslationCategory($moduleId);
             if (str_starts_with($category, $moduleCategory)) {
                 $this->translations[$moduleCategory . '*'] = [
-                    'class' => 'humhub\components\i18n\ModuleMessageSource',
+                    'class' => ModuleMessageSource::class,
                     'moduleId' => $moduleId,
                 ];
             }

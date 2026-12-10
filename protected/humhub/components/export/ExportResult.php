@@ -83,9 +83,7 @@ class ExportResult extends BaseObject
      */
     public function getResultFileName()
     {
-        if ($this->resultFileName === null) {
-            $this->resultFileName = $this->fileBaseName . '.' . $this->writerType;
-        }
+        $this->resultFileName ??= $this->fileBaseName . '.' . $this->writerType;
         return $this->resultFileName;
     }
 

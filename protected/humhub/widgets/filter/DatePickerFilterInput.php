@@ -38,9 +38,7 @@ class DatePickerFilterInput extends FilterInput
         $filter = Yii::$app->request->get($this->category);
         $this->value = $filter;
 
-        if (!isset($this->options['placeholder'])) {
-            $this->options['placeholder'] = Yii::$app->formatter->asDate(new DateTime(), Yii::$app->formatter->dateInputFormat);
-        }
+        $this->options['placeholder'] ??= Yii::$app->formatter->asDate(new DateTime(), Yii::$app->formatter->dateInputFormat);
     }
 
     /**

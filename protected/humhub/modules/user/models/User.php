@@ -731,9 +731,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $this->_allowAssignDefaultGroup = $forceResult;
         }
 
-        if ($this->_allowAssignDefaultGroup === null) {
-            $this->_allowAssignDefaultGroup = !$this->hasGroup();
-        }
+        $this->_allowAssignDefaultGroup ??= !$this->hasGroup();
 
         return $this->_allowAssignDefaultGroup;
     }

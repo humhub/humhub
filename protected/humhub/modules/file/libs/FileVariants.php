@@ -170,7 +170,7 @@ class FileVariants
             ];
         }
 
-        usort($variants, static fn(array $a, array $b) => strcmp($a['name'], $b['name']));
+        usort($variants, static fn(array $a, array $b): int => strcmp($a['name'], $b['name']));
 
         return $variants;
     }

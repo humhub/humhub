@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2015 HumHub GmbH & Co. KG
@@ -8,14 +10,16 @@
 
 namespace humhub\modules\notification\tests\codeception\fixtures;
 
+use humhub\modules\notification\models\Notification;
+use humhub\modules\user\tests\codeception\fixtures\GroupUserFixture;
 use yii\test\ActiveFixture;
 
 class NotificationFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\notification\models\Notification';
+    public $modelClass = Notification::class;
     public $dataFile = '@modules/notification/tests/codeception/fixtures/data/notification.php';
 
     public $depends = [
-        'humhub\modules\user\tests\codeception\fixtures\GroupUserFixture',
+        GroupUserFixture::class,
     ];
 }

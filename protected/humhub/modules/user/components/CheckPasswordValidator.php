@@ -31,9 +31,7 @@ class CheckPasswordValidator extends Validator
     {
         $value = $object->$attribute;
 
-        if ($this->user === null) {
-            $this->user = Yii::$app->user->getIdentity();
-        }
+        $this->user ??= Yii::$app->user->getIdentity();
 
         if ($this->user->currentPassword !== null && !$this->user->currentPassword->validatePassword($value)) {
             $object->addError($attribute, Yii::t('UserModule.auth', 'Your password is incorrect!'));
@@ -47,9 +45,7 @@ class CheckPasswordValidator extends Validator
      */
     public static function hasPassword(?ModelUser $user = null): bool
     {
-        if ($user === null) {
-            $user = Yii::$app->user->getIdentity();
-        }
+        $user ??= Yii::$app->user->getIdentity();
 
         if ($user === null) {
             return false;

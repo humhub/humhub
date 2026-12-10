@@ -188,9 +188,7 @@ class Followable extends Behavior
             $userId = Yii::$app->user->id;
         }
 
-        if (!isset($this->_followerCache[$userId])) {
-            $this->_followerCache[$userId] = $this->getFollowRecord($userId);
-        }
+        $this->_followerCache[$userId] ??= $this->getFollowRecord($userId);
 
         $record = $this->_followerCache[$userId];
 

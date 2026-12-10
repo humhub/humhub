@@ -10,6 +10,7 @@ namespace humhub\libs;
 
 use humhub\components\SettingActiveRecord;
 use humhub\exceptions\InvalidArgumentTypeException;
+use humhub\models\Setting;
 use Stringable;
 use Yii;
 use yii\base\Component;
@@ -40,7 +41,7 @@ abstract class BaseSettingsManager extends Component
     /**
      * @var string settings model class name
      */
-    public string $modelClass = 'humhub\models\Setting';
+    public string $modelClass = Setting::class;
 
     /**
      * @inheritdoc

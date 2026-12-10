@@ -55,9 +55,7 @@ class BaseImage extends Widget
     {
         parent::init();
 
-        if ($this->height === null) {
-            $this->height = $this->width;
-        }
+        $this->height ??= $this->width;
     }
 
     /**
