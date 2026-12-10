@@ -26,7 +26,6 @@ use Yii;
 class AccountCest
 {
     private const USER1_GROUP = 2;
-    private const PASSWORD = 'user^humhub@PASS%worD!';
     private const SAFARI_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
     public function _before(FunctionalTester $I): void
