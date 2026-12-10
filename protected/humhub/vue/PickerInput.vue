@@ -8,16 +8,19 @@
                     class="picker-chip"
                     :class="{ 'is-locked': item.locked }"
                     :data-value="item.id"
-                    :title="item.locked ? msg('locked') : null"
+                    :data-bs-toggle="item.locked ? 'tooltip' : null"
+                    :data-bs-title="item.locked ? msg('locked') : null"
                 >
                     <PickerImage v-if="item.image" class="picker-chip-image" :image="item.image" :size="22" />
                     <span class="picker-chip-label">{{ item.text }}</span>
+                    <span v-if="item.locked" class="visually-hidden">{{ msg('locked') }}</span>
                     <button
                         v-if="!item.locked && !isDisabled"
                         type="button"
                         class="picker-chip-remove"
                         :aria-label="msg('remove', { label: item.text })"
-                        :title="msg('remove', { label: item.text })"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="msg('remove', { label: item.text })"
                         @click.stop="remove(item.id)"
                     ><i class="ti ti-circle-x" aria-hidden="true"></i></button>
                 </span>
@@ -66,7 +69,8 @@
             type="button"
             class="select-menu-clear"
             :aria-label="msg('clear')"
-            :title="msg('clear')"
+            data-bs-toggle="tooltip"
+            :data-bs-title="msg('clear')"
             @click.stop="clear"
         ><i class="ti ti-x" aria-hidden="true"></i></button>
         <ul
@@ -110,19 +114,22 @@
                 :key="item.id"
                 class="picker-list-item"
                 :data-value="item.id"
-                :title="item.locked ? msg('locked') : null"
+                :data-bs-toggle="item.locked ? 'tooltip' : null"
+                :data-bs-title="item.locked ? msg('locked') : null"
             >
                 <PickerImage v-if="item.image" class="picker-list-item-image" :image="item.image" :size="24" />
                 <span class="picker-list-item-text">
                     <span class="picker-list-item-label">{{ item.text }}</span>
                     <span v-if="item.subText" class="picker-list-item-subtext">{{ item.subText }}</span>
+                    <span v-if="item.locked" class="visually-hidden">{{ msg('locked') }}</span>
                 </span>
                 <button
                     v-if="!item.locked && !isDisabled"
                     type="button"
                     class="picker-list-item-remove"
                     :aria-label="msg('remove', { label: item.text })"
-                    :title="msg('remove', { label: item.text })"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="msg('remove', { label: item.text })"
                     @click="remove(item.id)"
                 ><i class="ti ti-x" aria-hidden="true"></i></button>
             </li>

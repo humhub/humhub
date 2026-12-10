@@ -8,7 +8,7 @@
     >
         <template #header="{ titleId }">
             <h5 :id="titleId" class="modal-title">{{ title }}</h5>
-            <button type="button" class="btn-close" :aria-label="labels.close" :title="labels.close" :disabled="locked" @click="close"></button>
+            <button type="button" class="btn-close" :aria-label="labels.close" data-bs-toggle="tooltip" :data-bs-title="labels.close" :disabled="locked" @click="close"></button>
         </template>
 
         <div ref="root" class="install-dialog-content" :data-step="step">

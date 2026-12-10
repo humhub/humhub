@@ -57,10 +57,10 @@ class SpaceChooserItem extends Widget
     public function getBadge()
     {
         if ($this->isFollowing) {
-            return '<i class="ti ti-star-filled badge-space float-end type tt" title="' . Yii::t('SpaceModule.chooser', 'You are following this Space') . '" aria-hidden="true"></i>';
+            return '<i class="ti ti-star-filled badge-space float-end type tt" data-bs-title="' . Yii::t('SpaceModule.chooser', 'You are following this Space') . '" aria-hidden="true"></i>';
         }
         if ($this->space->isArchived()) {
-            return '<i class="ti ti-history badge-space float-end type tt" title="' . Yii::t('SpaceModule.chooser', 'This Space is archived') . '" aria-hidden="true"></i>';
+            return '<i class="ti ti-history badge-space float-end type tt" data-bs-title="' . Yii::t('SpaceModule.chooser', 'This Space is archived') . '" aria-hidden="true"></i>';
         }
     }
 

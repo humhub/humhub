@@ -44,7 +44,7 @@ class SpacesBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('</spaces-browser>', $html);
         $this->assertStringContainsString('class="page-header"', $html);
         $this->assertMatchesRegularExpression('#<h1 id="[\w-]+-title" class="page-header-title">Spaces</h1>#', $html);
-        $this->assertStringContainsString('title="Create Space"', $html, 'the page header actions stand in the placeholder already');
+        $this->assertStringContainsString('data-bs-title="Create Space"', $html, 'the page header actions stand in the placeholder already');
         $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton space-card-skeleton placeholder-glow"'));
         $this->assertStringNotContainsString('card-panel', $html);
     }
@@ -72,7 +72,7 @@ class SpacesBrowserWidgetTest extends HumHubDbTestCase
         $html = SpacesBrowser::widget();
 
         $this->assertSame([], array_column($this->props($html)['actions'], 'id'));
-        $this->assertStringNotContainsString('title="Create Space"', $html);
+        $this->assertStringNotContainsString('data-bs-title="Create Space"', $html);
         $this->assertStringNotContainsString('page-header-actions', $html);
     }
 }

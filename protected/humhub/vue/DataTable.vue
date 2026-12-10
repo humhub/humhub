@@ -6,7 +6,8 @@
                 :href="backUrl"
                 class="card-back btn btn-ghost btn-icon-only"
                 :aria-label="backLabel || texts.back"
-                :title="backLabel || texts.back"
+                data-bs-toggle="tooltip"
+                :data-bs-title="backLabel || texts.back"
             ><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
             <component :is="embedded ? 'h3' : 'h2'" v-if="title" :id="titleId" ref="title" class="card-title">{{ title }}</component>
             <HeaderActions
@@ -20,7 +21,8 @@
                     type="button"
                     class="btn btn-ghost btn-icon-only data-table-columns-toggle"
                     :aria-label="texts.columns"
-                    :title="texts.columns"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="texts.columns"
                     @click="openChooser"
                 ><i class="ti ti-layout-columns" aria-hidden="true"></i></button>
                 <template #end>

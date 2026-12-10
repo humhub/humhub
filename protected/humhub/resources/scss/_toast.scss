@@ -77,6 +77,12 @@ $toast-tones: (
         flex: 0 0 auto;
     }
 
+    // The tooltip of a toast's button, appended to the body, shows above the toast. Without a specificity of its own
+    // (`:where`), so the full-screen editor's rule (_richtext.scss) still lifts tooltips above the editor
+    body:has(:where(.toast-container .toast.show)) .tooltip {
+        z-index: $zindex-toast + 1;
+    }
+
     .toast-details {
         max-height: $toast-details-max-height;
         padding: 0 var(--bs-toast-padding-x) var(--bs-toast-padding-x);
