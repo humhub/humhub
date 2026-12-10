@@ -35,12 +35,12 @@ class ContentContainerModuleManager extends Component
     /**
      * @var array the available module ids
      */
-    private $_available;
+    private ?array $_available = null;
 
     /**
      * @var array the cached states per module
      */
-    private $_states;
+    private ?array $_states = null;
 
     /**
      * Disables a module for the content container

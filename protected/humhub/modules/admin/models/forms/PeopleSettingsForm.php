@@ -29,7 +29,7 @@ class PeopleSettingsForm extends Model
     /**
      * @var array Cached options for card details from tables of user profile and its categories
      */
-    private $detailOptions;
+    private ?array $detailOptions = null;
 
     /**
      * @inheritdoc

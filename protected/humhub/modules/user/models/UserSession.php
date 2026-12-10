@@ -15,20 +15,20 @@ use humhub\modules\user\helpers\UserAgentHelper;
  *
  * @since 1.20
  */
-final class UserSession
+final readonly class UserSession
 {
-    public readonly string $device;
-    public readonly bool $isMobile;
+    public string $device;
+    public bool $isMobile;
 
     /**
      * @param string $key hash of the session id - the session id itself never leaves the server
      */
     public function __construct(
-        public readonly string $key,
-        public readonly bool $isCurrent,
-        public readonly ?int $loggedInAt,
-        public readonly int $lastActivity,
-        public readonly ?string $userAgent,
+        public string $key,
+        public bool $isCurrent,
+        public ?int $loggedInAt,
+        public int $lastActivity,
+        public ?string $userAgent,
     ) {
         $this->device = UserAgentHelper::describe($userAgent);
         $this->isMobile = UserAgentHelper::isMobile($userAgent);

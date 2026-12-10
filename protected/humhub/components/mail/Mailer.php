@@ -64,10 +64,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
      */
     public $signingOptions = PKCS7_DETACHED;
 
-    /**
-     * @var SMimeSigner|null
-     */
-    private $signer;
+    private ?SMimeSigner $signer = null;
 
     /**
      * @inheritDoc

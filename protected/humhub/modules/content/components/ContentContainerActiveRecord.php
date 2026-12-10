@@ -86,10 +86,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     private int|string|null $_permissionManagerIdentityId = null;
 
-    /**
-     * @var ContentContainerModuleManager
-     */
-    private $_moduleManager;
+    private ?ContentContainerModuleManager $_moduleManager = null;
 
     private ?AssetImage $_image = null;
     private ?AssetImage $_bannerImage = null;

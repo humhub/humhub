@@ -13,20 +13,20 @@ namespace humhub\components\rateLimit;
  *
  * @since 1.20
  */
-final class RateLimitResult
+final readonly class RateLimitResult
 {
     /**
      * @param array<string, array{limit: int, span: int}> $windows All windows of the policy
      */
     public function __construct(
-        public readonly bool $allowed,
-        public readonly string $policy,
-        public readonly string $window = '',
-        public readonly int $limit = 0,
-        public readonly int $remaining = 0,
-        public readonly int $resetsIn = 0,
-        public readonly ?int $retryAfter = null,
-        public readonly array $windows = [],
+        public bool $allowed,
+        public string $policy,
+        public string $window = '',
+        public int $limit = 0,
+        public int $remaining = 0,
+        public int $resetsIn = 0,
+        public ?int $retryAfter = null,
+        public array $windows = [],
     ) {
     }
 

@@ -47,7 +47,7 @@ class ContentType extends Model
     /**
      * @var [] caches the result for contentContainer and global requests [$contentContainer->id|'' => ContentType[]]
      */
-    private static $cache = [];
+    private static array $cache = [];
 
     /**
      * @inheritdoc

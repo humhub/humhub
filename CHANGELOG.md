@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8922: Code: native types on private properties, readonly final classes
 - Enh #8917: Code: `::class` instead of class name strings
 - Enh #8919: Tests: `declare(strict_types=1)` in support files and configs
 - Enh #8918: Tests: `declare(strict_types=1)` in fixtures and data

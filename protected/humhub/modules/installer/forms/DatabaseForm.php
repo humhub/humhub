@@ -50,7 +50,7 @@ class DatabaseForm extends Model
      */
     public $create;
 
-    private $fixedAttributes = [];
+    private array $fixedAttributes = [];
 
     /**
      * @var array Additional db component configuration that is not represented

@@ -23,7 +23,7 @@ class DatePickerFilterInput extends FilterInput
     /**
      * @var array Options for the DatePicker widget
      */
-    private $datePickerOptions = [];
+    private array $datePickerOptions = [];
 
     /**
      * @var string data-action-click handler of the input event

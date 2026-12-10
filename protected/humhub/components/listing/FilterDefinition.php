@@ -41,7 +41,7 @@ use yii\base\InvalidConfigException;
  *
  * @since 1.20
  */
-final class FilterDefinition
+final readonly class FilterDefinition
 {
     public const PLACEMENT_PRIMARY = 'primary';
     public const PLACEMENT_PANEL = 'panel';
@@ -53,20 +53,20 @@ final class FilterDefinition
      * @throws InvalidConfigException for an empty type or an unknown placement
      */
     public function __construct(
-        public readonly string $type,
-        public readonly ?string $label = null,
-        public readonly ?string $placeholder = null,
-        public readonly ?array $options = null,
-        public readonly ?string $optionsUrl = null,
-        public readonly ?bool $multiple = null,
-        public readonly ?bool $custom = null,
-        public readonly mixed $default = null,
-        public readonly ?bool $hidden = null,
-        public readonly ?bool $wide = null,
-        public readonly string $placement = self::PLACEMENT_PRIMARY,
-        public readonly int $sortOrder = 1000,
-        public readonly ?string $key = null,
-        public readonly array $props = [],
+        public string $type,
+        public ?string $label = null,
+        public ?string $placeholder = null,
+        public ?array $options = null,
+        public ?string $optionsUrl = null,
+        public ?bool $multiple = null,
+        public ?bool $custom = null,
+        public mixed $default = null,
+        public ?bool $hidden = null,
+        public ?bool $wide = null,
+        public string $placement = self::PLACEMENT_PRIMARY,
+        public int $sortOrder = 1000,
+        public ?string $key = null,
+        public array $props = [],
     ) {
         if ($type === '') {
             throw new InvalidConfigException('A filter definition needs a type.');
