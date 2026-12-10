@@ -15,7 +15,8 @@
                     type="button"
                     class="btn btn-secondary btn-icon-only marketplace-settings"
                     :aria-label="labels.settings"
-                    :title="labels.settings"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="labels.settings"
                     @click="openSettings()"
                 ><i class="ti ti-settings" aria-hidden="true"></i></button>
                 <span class="marketplace-update-all-slot" :class="{ 'is-collapsed': !showUpdateAll }" :aria-hidden="showUpdateAll ? null : 'true'">
@@ -24,7 +25,8 @@
                         class="btn btn-icon-only marketplace-update-all"
                         :class="updatingAll ? 'btn-warning is-running' : 'btn-accent'"
                         :aria-label="updatingAll ? labels.cancelAllLabel : labels.updateAllLabel"
-                        :title="updatingAll ? labels.cancelAll : labels.updateAll"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="updatingAll ? labels.cancelAllLabel : labels.updateAllLabel"
                         :tabindex="showUpdateAll ? null : -1"
                         :disabled="updateAllDisabled"
                         @click="updatingAll ? stopUpdateAll() : startUpdateAll()"
@@ -193,9 +195,7 @@ export default {
             return {
                 title: i18n.t('MarketplaceModule.base', 'Marketplace'),
                 settings: i18n.t('MarketplaceModule.base', 'Marketplace Settings'),
-                updateAll: i18n.t('MarketplaceModule.base', 'Update All'),
                 updateAllLabel: i18n.t('MarketplaceModule.base', 'Update all modules'),
-                cancelAll: i18n.t('MarketplaceModule.base', 'Cancel All'),
                 cancelAllLabel: i18n.t('MarketplaceModule.base', 'Cancel all module updates'),
             };
         },

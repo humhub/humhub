@@ -24,7 +24,7 @@ use humhub\widgets\bootstrap\Badge;
         <?= $badge ?>
         <div data-message-count="<?= $updateCount ?>"
              class="badge badge-space messageCount float-end tt d-none"
-             title="<?= Yii::t('SpaceModule.chooser', '{n,plural,=1{# new entry} other{# new entries}} since your last visit', ['n' => $updateCount]) ?>">
+             data-bs-title="<?= Yii::t('SpaceModule.chooser', '{n,plural,=1{# new entry} other{# new entries}} since your last visit', ['n' => $updateCount]) ?>">
             <?= $updateCount ?>
         </div>
         <br>

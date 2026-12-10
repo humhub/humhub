@@ -7,7 +7,8 @@
             :class="['btn', `btn-${toolVariant}`, 'btn-icon-only']"
             :href="action.url"
             :aria-label="action.label"
-            :title="action.label"
+            data-bs-toggle="tooltip"
+            :data-bs-title="action.label"
             :data-action-id="action.id"
             @click="onAction($event, action)"
         ><i :class="['ti', `ti-${action.icon}`]" aria-hidden="true"></i></a>
@@ -18,7 +19,8 @@
             :class="['btn', 'btn-accent', 'btn-icon-only']"
             :href="groups.primary.url"
             :aria-label="groups.primary.label"
-            :title="groups.primary.label"
+            data-bs-toggle="tooltip"
+            :data-bs-title="groups.primary.label"
             :data-action-id="groups.primary.id"
             @click="onAction($event, groups.primary)"
         ><i :class="['ti', `ti-${groups.primary.icon}`]" aria-hidden="true"></i></a>

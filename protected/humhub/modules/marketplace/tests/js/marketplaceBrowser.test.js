@@ -111,14 +111,14 @@ describe('MarketplaceBrowser', () => {
 
         const settings = wrapper.find('.page-header-actions button.marketplace-settings');
         expect(settings.attributes('aria-label')).toBe('Marketplace Settings');
-        expect(settings.attributes('title')).toBe('Marketplace Settings');
+        expect(settings.attributes('data-bs-title')).toBe('Marketplace Settings');
         expect(settings.classes()).toEqual(expect.arrayContaining(['btn', 'btn-secondary', 'btn-icon-only']));
         expect(settings.find('.ti-settings').exists()).toBe(true);
         expect(wrapper.find('.page-header-actions .dropdown-menu').exists()).toBe(false);
 
         expect(updateAllSlot(wrapper).classes()).not.toContain('is-collapsed');
         expect(updateAll(wrapper).attributes('aria-label')).toBe('Update all modules');
-        expect(updateAll(wrapper).attributes('title')).toBe('Update All');
+        expect(updateAll(wrapper).attributes('data-bs-title')).toBe('Update all modules');
         expect(updateAll(wrapper).classes()).toContain('btn-accent');
     });
 
@@ -652,7 +652,7 @@ describe('MarketplaceBrowser', () => {
 
             expect(updateAll(wrapper).classes()).toEqual(expect.arrayContaining(['btn-warning', 'is-running']));
             expect(updateAll(wrapper).attributes('aria-label')).toBe('Cancel all module updates');
-            expect(updateAll(wrapper).attributes('title')).toBe('Cancel All');
+            expect(updateAll(wrapper).attributes('data-bs-title')).toBe('Cancel all module updates');
             expect(updateAll(wrapper).attributes('disabled')).toBeUndefined();
 
             await updateAll(wrapper).trigger('click');

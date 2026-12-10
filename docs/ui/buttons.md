@@ -69,7 +69,8 @@ there are no general `sm` / `lg` button sizes.
 - Icon buttons always have `aria-label`. The tooltip shows the same text on hover **and** on
   keyboard focus.
 - Toggle and choice buttons use `aria-pressed`.
-- Menu buttons (⋮) use `aria-haspopup="menu"` and `aria-expanded`.
+- Menu buttons (⋮) use `aria-haspopup="menu"` and `aria-expanded`. Their tooltip is still the native
+  `title` ([Tooltip](tooltip.md#implementation-in-core)).
 - Focus ring: visible on keyboard focus only, and never clipped (drawn inside rows that clip).
 - Text colour is computed against the fill, so custom brand colours keep their contrast.
 

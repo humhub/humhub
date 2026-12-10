@@ -6,7 +6,8 @@
                 :href="backUrl"
                 class="page-header-back btn btn-ghost btn-icon-only"
                 :aria-label="backLabel"
-                :title="backLabel"
+                data-bs-toggle="tooltip"
+                :data-bs-title="backLabel"
             ><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
             <component :is="titleTag" v-if="title" :id="titleId" class="page-header-title">{{ title }}</component>
             <HeaderActions
