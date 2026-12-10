@@ -15,7 +15,6 @@ use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\Module;
 use Imagine\Image\Format;
-use Imagine\Image\ImageInterface;
 use Yii;
 use yii\imagine\Image;
 
