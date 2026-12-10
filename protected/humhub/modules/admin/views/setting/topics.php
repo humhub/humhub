@@ -9,7 +9,6 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var View $this
  * @var Topic $addModel
  * @var bool $suggestGlobalConversion
  * @var TopicSettingsForm $topicSettings

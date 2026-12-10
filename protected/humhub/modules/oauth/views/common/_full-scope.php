@@ -10,7 +10,6 @@ use yii\helpers\Json;
  * restores their previous state. Disabled checkboxes are not submitted, the form model stores
  * `full` alone.
  *
- * @var View $this
  * @var string $listId the id of the checkbox list
  * @var array<string, string> $scopeOptions the scopes offered in the list
  */

@@ -16,7 +16,6 @@ use humhub\widgets\modal\ModalButton;
  * The dialog of a single registration of the approval table: approve, decline or send a message,
  * with the subject and text of the mail to the user.
  *
- * @var View $this
  * @var ApproveUserForm $approveFormModel
  * @var string $title
  * @var string $submit
