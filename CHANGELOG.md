@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8924: Code: removed unused private methods
 - Enh #8913: Tests: `declare(strict_types=1)`
 - Enh #8911: Code: identical comparison where both sides have the same type, no `else` after `return`
 - Enh #8914: Code: `instanceof` instead of null checks on nullable objects
