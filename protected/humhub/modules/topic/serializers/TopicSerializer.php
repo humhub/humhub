@@ -75,7 +75,7 @@ class TopicSerializer
 
         return array_map(
             // A global topic has no container (`null` is no array key).
-            static fn(Topic $topic) => self::short($topic, $topic->contentcontainer_id !== null ? ($containers[$topic->contentcontainer_id] ?? null) : null),
+            static fn(Topic $topic): array => self::short($topic, $topic->contentcontainer_id !== null ? ($containers[$topic->contentcontainer_id] ?? null) : null),
             $topics,
         );
     }

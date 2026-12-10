@@ -59,7 +59,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $content = $this->content();
 
         $first = CommentPayloadCache::window($content);
-        $queriesAfterWarmup = $this->countQueries(fn() => CommentPayloadCache::window($content));
+        $queriesAfterWarmup = $this->countQueries(fn(): array => CommentPayloadCache::window($content));
 
         $this->assertSame(json_encode($first), json_encode(CommentPayloadCache::window($content)));
         $this->assertSame(0, $queriesAfterWarmup, 'A cache hit must not query the database at all');
@@ -144,7 +144,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $comment = $this->createComment('Single');
 
         $first = CommentPayloadCache::comment($comment);
-        $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::comment($comment)));
+        $this->assertSame(0, $this->countQueries(fn(): array => CommentPayloadCache::comment($comment)));
         $this->assertSame(json_encode($first), json_encode(CommentPayloadCache::comment($comment)));
 
         $comment->message = 'Single, edited';
@@ -169,7 +169,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $otherComment = new Comment(['message' => 'Elsewhere', 'content_id' => $otherPost->content->id]);
         $this->assertTrue($otherComment->save());
 
-        $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::window($content)));
+        $this->assertSame(0, $this->countQueries(fn(): array => CommentPayloadCache::window($content)));
         $this->assertSame(json_encode($warm), json_encode(CommentPayloadCache::window($content)));
     }
 
@@ -253,7 +253,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertSame(1, $unattached->delete());
 
         $this->assertSame($token, $this->token(), 'The cached payloads of the content are still valid');
-        $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::window($content)));
+        $this->assertSame(0, $this->countQueries(fn(): array => CommentPayloadCache::window($content)));
         $this->assertSame(json_encode($warm), json_encode(CommentPayloadCache::window($content)));
     }
 
@@ -268,7 +268,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
 
         $this->assertGreaterThan(
             0,
-            $this->countQueries(fn() => CommentPayloadCache::window($content)),
+            $this->countQueries(fn(): array => CommentPayloadCache::window($content)),
             'With the cache disabled every call serializes again',
         );
     }

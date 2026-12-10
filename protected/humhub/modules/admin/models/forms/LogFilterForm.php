@@ -54,10 +54,7 @@ class LogFilterForm extends Model
      */
     public $levels;
 
-    /**
-     * @var Pagination
-     */
-    private $pagination;
+    private ?Pagination $pagination = null;
 
     /**
      * @var ActiveQuery

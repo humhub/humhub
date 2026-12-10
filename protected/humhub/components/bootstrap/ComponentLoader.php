@@ -13,7 +13,7 @@ use yii\web\Application;
 
 class ComponentLoader implements BootstrapInterface
 {
-    private static $loadedComponents = [];
+    private static array $loadedComponents = [];
 
     public function bootstrap($app)
     {

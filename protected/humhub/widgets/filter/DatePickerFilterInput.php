@@ -23,7 +23,7 @@ class DatePickerFilterInput extends FilterInput
     /**
      * @var array Options for the DatePicker widget
      */
-    private $datePickerOptions = [];
+    private array $datePickerOptions = [];
 
     /**
      * @var string data-action-click handler of the input event
@@ -38,9 +38,7 @@ class DatePickerFilterInput extends FilterInput
         $filter = Yii::$app->request->get($this->category);
         $this->value = $filter;
 
-        if (!isset($this->options['placeholder'])) {
-            $this->options['placeholder'] = Yii::$app->formatter->asDate(new DateTime(), Yii::$app->formatter->dateInputFormat);
-        }
+        $this->options['placeholder'] ??= Yii::$app->formatter->asDate(new DateTime(), Yii::$app->formatter->dateInputFormat);
     }
 
     /**

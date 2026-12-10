@@ -29,7 +29,7 @@ class PeopleSettingsForm extends Model
     /**
      * @var array Cached options for card details from tables of user profile and its categories
      */
-    private $detailOptions;
+    private ?array $detailOptions = null;
 
     /**
      * @inheritdoc
@@ -116,9 +116,7 @@ class PeopleSettingsForm extends Model
             /* @var $profileFieldCategory ProfileFieldCategory */
             $profileFieldCategory = $profileField->getCategory()->one();
 
-            if (!isset($this->detailOptions[$profileFieldCategory->title])) {
-                $this->detailOptions[$profileFieldCategory->title] = [];
-            }
+            $this->detailOptions[$profileFieldCategory->title] ??= [];
 
             $this->detailOptions[$profileFieldCategory->title][$profileField->internal_name] = Yii::t('UserModule.profile', $profileField->title) . ($profileField->visible ? '' : ' (' . Yii::t('AdminModule.user', 'Not visible') . ')');
         }

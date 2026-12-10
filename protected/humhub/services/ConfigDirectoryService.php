@@ -20,7 +20,7 @@ use Yii;
  *
  * @since 1.20
  */
-final class ConfigDirectoryService
+final readonly class ConfigDirectoryService
 {
     /**
      * Name of the configuration directory inside the installation root.
@@ -49,8 +49,8 @@ final class ConfigDirectoryService
      */
     private const CONFIG_FILES = ['common.php', 'web.php', 'console.php', self::DYNAMIC_CONFIG_FILE];
 
-    private readonly string $path;
-    private readonly string $legacyPath;
+    private string $path;
+    private string $legacyPath;
 
     /**
      * @param string $rootPath installation root

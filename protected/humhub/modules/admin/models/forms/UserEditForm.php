@@ -147,11 +147,9 @@ class UserEditForm extends User
      */
     public static function getGroupItems($groups = null)
     {
-        if ($groups === null) {
-            $groups = Yii::$app->user->isAdmin()
-                ? Group::find()->all()
-                : Group::findAll(['is_admin_group' => false]);
-        }
+        $groups ??= Yii::$app->user->isAdmin()
+            ? Group::find()->all()
+            : Group::findAll(['is_admin_group' => false]);
 
         $result = [];
         foreach ($groups as $group) {

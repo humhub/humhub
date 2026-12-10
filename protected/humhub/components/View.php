@@ -48,7 +48,7 @@ class View extends \yii\web\View
      * @var array Contains javascript configurations, which will be appended to the view.
      * @see View::endBody
      */
-    private $jsConfig = [];
+    private array $jsConfig = [];
 
     /**
      * @var array contains static core style and script assets which should be pre-loaded as `<link rel="preload">` element.
@@ -60,7 +60,7 @@ class View extends \yii\web\View
     /**
      * @var array contains already pre-loaded asset urls.
      */
-    private static $preloaded = [];
+    private static array $preloaded = [];
 
     /**
      * A viewContext is a simple string value which usually is set by a controller to define the context of a resulting view.
@@ -90,7 +90,7 @@ class View extends \yii\web\View
     private static $viewContext;
 
 
-    private $_viewMeta;
+    private ?ViewMeta $_viewMeta = null;
 
 
     /**
@@ -98,9 +98,7 @@ class View extends \yii\web\View
      */
     public function getMeta()
     {
-        if ($this->_viewMeta === null) {
-            $this->_viewMeta = new ViewMeta(['view' => $this]);
-        }
+        $this->_viewMeta ??= new ViewMeta(['view' => $this]);
 
         return $this->_viewMeta;
     }

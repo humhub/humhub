@@ -89,9 +89,7 @@ class MetaSearchService
      */
     public function getLinkTarget(?string $url = null): ?string
     {
-        if ($url === null) {
-            $url = $this->getUrl();
-        }
+        $url ??= $this->getUrl();
 
         if (!is_string($url) || Url::isRelative($url)) {
             return null;

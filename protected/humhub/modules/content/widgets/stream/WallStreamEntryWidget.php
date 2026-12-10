@@ -183,9 +183,7 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
     {
         parent::init();
 
-        if ($this->createMode === null) {
-            $this->createMode = $this->editMode;
-        }
+        $this->createMode ??= $this->editMode;
 
         if (!$this->renderOptions) {
             $this->renderOptions = (new WallStreamEntryOptions());

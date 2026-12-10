@@ -62,8 +62,8 @@ class Module extends BaseModule
      * @var array A list of module ids that cannot be installed.
      */
     public $moduleBlacklist = [];
-    private $_onlineModuleManager;
-    private $_humhubApi;
+    private ?OnlineModuleManager $_onlineModuleManager = null;
+    private ?HumHubApiClient $_humhubApi = null;
 
     /**
      * @inheritdoc
@@ -102,9 +102,7 @@ class Module extends BaseModule
      */
     public function getOnlineModuleManager()
     {
-        if ($this->_onlineModuleManager === null) {
-            $this->_onlineModuleManager = new OnlineModuleManager();
-        }
+        $this->_onlineModuleManager ??= new OnlineModuleManager();
 
         return $this->_onlineModuleManager;
     }
@@ -144,9 +142,7 @@ class Module extends BaseModule
      */
     public function getHumHubApi()
     {
-        if ($this->_humhubApi === null) {
-            $this->_humhubApi = new HumHubApiClient();
-        }
+        $this->_humhubApi ??= new HumHubApiClient();
 
         return $this->_humhubApi;
     }

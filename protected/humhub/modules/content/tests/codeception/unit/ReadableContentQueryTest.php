@@ -31,14 +31,14 @@ class ReadableContentQueryTest extends HumHubDbTestCase
      */
     private $privateSpace;
 
-    private $globalPublicPost;
-    private $globalPrivatePost;
-    private $publicSpacePublicPost;
-    private $publicSpacePrivatePost;
-    private $privateSpacePublicPost;
-    private $privateSpacePrivatePost;
-    private $profilePublicPost;
-    private $profilePrivatePost;
+    private ?Post $globalPublicPost = null;
+    private ?Post $globalPrivatePost = null;
+    private ?Post $publicSpacePublicPost = null;
+    private ?Post $publicSpacePrivatePost = null;
+    private ?Post $privateSpacePublicPost = null;
+    private ?Post $privateSpacePrivatePost = null;
+    private ?Post $profilePublicPost = null;
+    private ?Post $profilePrivatePost = null;
     private $posts = [];
 
     public function _before(): void

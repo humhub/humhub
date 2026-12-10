@@ -53,7 +53,7 @@ abstract class AbstractDriver extends Component
         // Load results from cache or Search & Cache
         $resultSet = Yii::$app->cache->getOrSet(
             $this->getSearchCacheKey($request),
-            fn() => $this->search($request),
+            fn(): ResultSet => $this->search($request),
             null,
             new TagDependency(['tags' => ContentSearchService::CACHE_TAG]),
         );

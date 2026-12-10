@@ -48,7 +48,7 @@ class PermissionGridEditor extends GridView
     /**
      * @var string used to group row headers
      */
-    private $lastModuleId = '';
+    private string $lastModuleId = '';
 
     /**
      * @inheritdoc

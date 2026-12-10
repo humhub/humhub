@@ -88,7 +88,7 @@ class AfterCommitTest extends HumHubDbTestCase
     public function testAFailingCallbackIsLoggedAndDoesNotStopTheOthers(): void
     {
         $transaction = $this->db->beginTransaction();
-        AfterCommit::run(fn() => throw new RuntimeException('boom'), $this->db);
+        AfterCommit::run(fn(): never => throw new RuntimeException('boom'), $this->db);
         AfterCommit::run($this->record('b'), $this->db);
 
         static::logInitialize();

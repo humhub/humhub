@@ -6,6 +6,10 @@ import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
 
+// jsdom has no layout and leaves out the geometry of a Range: no rects, as for an entry that is not shown (an entry
+// measures its sentence, see ActivityEntry.vue)
+Range.prototype.getClientRects ??= () => [];
+
 // `v-additions` is registered by the island runtime on the real app; here it stands in for
 // that registration, so the entries hand themselves to the legacy enhancer pipeline the same
 // way (see `commentSection.test.js` for the same stub).
@@ -92,6 +96,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     wrapper?.unmount();
     wrapper = undefined;
     delete globalThis.IntersectionObserver;
@@ -133,6 +138,30 @@ describe('ActivityBox', () => {
 
         expect(wrapper.findComponent(SpaceImage).exists()).toBe(false);
         expect(wrapper.findComponent(UserImage).exists()).toBe(true);
+    });
+
+    it('puts the time below a sentence that fits on one line', async () => {
+        // The rects of the sentence's text, the browser's layout: a short sentence on one line, a long one on two
+        // lines so close that the text of the second starts within the height of the first (a small line height)
+        vi.spyOn(Range.prototype, 'getClientRects').mockImplementation(function () {
+            return this.startContainer.textContent.includes('short')
+                ? [{ top: 0, height: 17 }, { top: 0, height: 17 }]
+                : [{ top: 0, height: 17 }, { top: 14, height: 17 }];
+        });
+        wrapper = mount(ActivityBox, {
+            ...mountOptions(),
+            props: boxProps({
+                initial: windowPayload([
+                    activity({ id: 1, key: 'k1', message: '<strong>Jane</strong> created a short post' }),
+                    activity({ id: 2, key: 'k2', message: '<strong>Jane</strong> created a long post' }),
+                ]),
+            }),
+        });
+        await flushPromises();
+
+        const texts = wrapper.findAll('.activity-box-entry .flex-grow-1');
+        expect(texts[0].classes()).toContain('is-one-line');
+        expect(texts[1].classes()).not.toContain('is-one-line');
     });
 
     it('shows the empty state without entries', () => {

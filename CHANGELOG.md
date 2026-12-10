@@ -4,6 +4,14 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8927: Icon buttons and badges show the core tooltip instead of the native title
+- Fix: Latest activities: a sentence on one line has its time below it, as high as the picture beside it
+- Enh #8922: Code: native types on private properties, readonly final classes
+- Enh #8917: Code: `::class` instead of class name strings
+- Enh #8919: Tests: `declare(strict_types=1)` in support files and configs
+- Enh #8918: Tests: `declare(strict_types=1)` in fixtures and data
+- Enh #8921: Code: native return types on arrow functions
+- Enh #8924: Code: removed unused private methods
+- Enh #8916: Code: `??=` instead of if-null assigns
 - Enh #8913: Tests: `declare(strict_types=1)`
 - Enh #8911: Code: identical comparison where both sides have the same type, no `else` after `return`
 - Enh #8914: Code: `instanceof` instead of null checks on nullable objects

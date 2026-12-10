@@ -34,7 +34,7 @@ class Followable extends Behavior
      */
     public $owner;
 
-    private $_followerCache = [];
+    private array $_followerCache = [];
 
     /**
      * Returns the `object_model` value used in `user_follow` for the owner record.
@@ -188,9 +188,7 @@ class Followable extends Behavior
             $userId = Yii::$app->user->id;
         }
 
-        if (!isset($this->_followerCache[$userId])) {
-            $this->_followerCache[$userId] = $this->getFollowRecord($userId);
-        }
+        $this->_followerCache[$userId] ??= $this->getFollowRecord($userId);
 
         $record = $this->_followerCache[$userId];
 

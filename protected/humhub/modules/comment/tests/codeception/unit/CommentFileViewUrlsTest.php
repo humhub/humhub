@@ -136,7 +136,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
         $window = CommentPayloadCache::window($this->content());
 
         $this->becomeUser(self::HANDLER_USER);
-        $queries = $this->countQueries(fn() => CommentFileViewUrls::forWindow($window));
+        $queries = $this->countQueries(fn(): array => CommentFileViewUrls::forWindow($window));
 
         $this->assertSame(1, $queries);
     }

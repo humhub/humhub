@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace post;
 
 use Codeception\Lib\Friend;

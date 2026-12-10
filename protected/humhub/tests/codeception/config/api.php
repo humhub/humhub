@@ -4,7 +4,7 @@
  * Application configuration for api tests
  */
 $testConfig = [
-    'class' => 'humhub\components\Application',
+    'class' => \humhub\components\Application::class,
     'components' => [
         'urlManager' => [
             'showScriptName' => false,

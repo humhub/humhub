@@ -69,9 +69,7 @@ class ConfigHelper implements StaticInstanceInterface
 
     public function toArray(?int $flags = null): array
     {
-        if ($flags === null) {
-            $flags = self::SET_HUMHUB | self::SET_DYNAMIC | self::SET_COMMON | self::SET_ENV;
-        }
+        $flags ??= self::SET_HUMHUB | self::SET_DYNAMIC | self::SET_COMMON | self::SET_ENV;
 
         return ArrayHelper::merge(
             ...($flags & self::SET_HUMHUB ? $this->humhub : []),

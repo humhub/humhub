@@ -87,7 +87,7 @@ class ApplicantController extends MembershipTableController
         return $this->bulkAction(
             $action,
             $this->findMemberships(...),
-            fn(Membership $membership) => $action === 'accept'
+            fn(Membership $membership): bool => $action === 'accept'
                 ? $this->accept($membership)
                 : (bool)$space->removeMember($membership->user_id),
             static fn(int $done, int $skipped) => $action === 'accept'

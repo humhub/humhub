@@ -18,9 +18,8 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
 {
     /**
      * Used to retrieve the auth clients in a static way
-     * @var string
      */
-    private static $authclientCollection = 'authClientCollection';
+    private static string $authclientCollection = 'authClientCollection';
 
     /**
      * @var int maximum number of characters for a button to be considered "short" (to display 2 buttons per row)
@@ -62,9 +61,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
      */
     public function getClients()
     {
-        if ($this->_clients === null) {
-            $this->_clients = self::filterClients($this->defaultClients());
-        }
+        $this->_clients ??= self::filterClients($this->defaultClients());
 
         return $this->_clients;
     }

@@ -27,10 +27,7 @@ use yii\validators\Validator;
  */
 class ActiveRecord extends \yii\db\ActiveRecord
 {
-    /**
-     * @var \humhub\modules\file\components\FileManager
-     */
-    private $_fileManager;
+    private ?FileManager $_fileManager = null;
 
     /**
      * @var bool enable file history for attached files
@@ -121,11 +118,9 @@ class ActiveRecord extends \yii\db\ActiveRecord
      */
     public function getFileManager()
     {
-        if ($this->_fileManager === null) {
-            $this->_fileManager = new FileManager([
-                'record' => $this,
-            ]);
-        }
+        $this->_fileManager ??= new FileManager([
+            'record' => $this,
+        ]);
 
         return $this->_fileManager;
     }

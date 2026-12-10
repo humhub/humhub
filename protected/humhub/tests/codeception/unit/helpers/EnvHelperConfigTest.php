@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace humhub\tests\codeception\unit\helpers;
 
 use humhub\helpers\EnvHelper;
+use humhub\libs\Helpers;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 
@@ -102,7 +103,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
         $config = [
             'components' => [
                 'db' => [
-                    'on afterOpen' => ['humhub\libs\Helpers', 'SqlMode'],
+                    'on afterOpen' => [Helpers::class, 'SqlMode'],
                 ],
             ],
         ];

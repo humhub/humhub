@@ -16,13 +16,9 @@ use humhub\widgets\modal\ModalButton;
 /* @var $editLabel string the name of the edit button */
 /* @var $deleteLabel string the name of the delete button */
 
-if (!isset($dropZone)) {
-    $dropZone = null;
-}
+$dropZone ??= null;
 
-if (!isset($confirmBody)) {
-    $confirmBody = null;
-}
+$confirmBody ??= null;
 
 // The names say which image the buttons act on; a view that does not pass them keeps the generic ones
 $uploadLabel ??= Yii::t('base', 'Upload');

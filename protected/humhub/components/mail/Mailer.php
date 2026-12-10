@@ -8,6 +8,7 @@
 
 namespace humhub\components\mail;
 
+use humhub\components\mail\Message;
 use humhub\interfaces\MailerInterface;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Transport;
@@ -30,7 +31,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     /**
      * @inheritdoc
      */
-    public $messageClass = 'humhub\components\mail\Message';
+    public $messageClass = Message::class;
 
     /**
      * @var array of surpressed recipient e-mail addresses
@@ -63,10 +64,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
      */
     public $signingOptions = PKCS7_DETACHED;
 
-    /**
-     * @var SMimeSigner|null
-     */
-    private $signer;
+    private ?SMimeSigner $signer = null;
 
     /**
      * @inheritDoc
@@ -78,15 +76,13 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
         self::ensureHumHubDefaultFromValues($message);
 
         if ($this->signingCertificatePath !== null && $this->signingPrivateKeyPath !== null) {
-            if ($this->signer === null) {
-                $this->signer = new SMimeSigner(
-                    $this->signingCertificatePath,
-                    $this->signingPrivateKeyPath,
-                    $this->signingPrivateKeyPassphrase,
-                    $this->signingExtraCertsPath,
-                    $this->signingOptions,
-                );
-            }
+            $this->signer ??= new SMimeSigner(
+                $this->signingCertificatePath,
+                $this->signingPrivateKeyPath,
+                $this->signingPrivateKeyPassphrase,
+                $this->signingExtraCertsPath,
+                $this->signingOptions,
+            );
             $this->withSigner($this->signer);
         }
 

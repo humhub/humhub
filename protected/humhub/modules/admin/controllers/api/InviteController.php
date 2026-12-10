@@ -87,7 +87,7 @@ class InviteController extends DataTableController
         return $this->bulkAction(
             $action,
             static fn(array $ids) => Invite::find()->where(['id' => $ids])->andWhere(Invite::filterSource()),
-            static fn(Invite $invite) => $action === 'resend' ? $invite->sendInviteMail() : (bool)$invite->delete(),
+            static fn(Invite $invite): bool => $action === 'resend' ? $invite->sendInviteMail() : (bool)$invite->delete(),
             static fn(int $done) => $action === 'resend'
                 ? Yii::t('AdminModule.user', '{count, plural, =1{1 invitation was sent again} other{# invitations were sent again}}.', ['count' => $done])
                 : Yii::t('AdminModule.user', '{count, plural, =1{1 invitation was deleted} other{# invitations were deleted}}.', ['count' => $done]),

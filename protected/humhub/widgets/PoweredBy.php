@@ -57,9 +57,7 @@ class PoweredBy extends Widget
             return 'HumHub (https://www.humhub.com)';
         }
 
-        if (!isset($this->linkOptions['target'])) {
-            $this->linkOptions['target'] = '_blank';
-        }
+        $this->linkOptions['target'] ??= '_blank';
 
         return Html::a('HumHub', 'https://www.humhub.com', $this->linkOptions);
     }

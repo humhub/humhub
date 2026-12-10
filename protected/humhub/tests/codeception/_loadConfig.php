@@ -36,9 +36,7 @@ if (count($env) > 0) {
 }
 
 // If no environment is set we have to load the default config
-if (!isset($cfg)) {
-    $cfg = require($testRoot . '/config/test.php');
-}
+$cfg ??= require($testRoot . '/config/test.php');
 
 // We prefer the system environment setting over the configuration
 if ($humhubRoot) {

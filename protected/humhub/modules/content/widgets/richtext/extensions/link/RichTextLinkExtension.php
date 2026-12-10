@@ -150,9 +150,7 @@ class RichTextLinkExtension extends RichTextContentExtension
      */
     public static function getLinkExtensionPattern($extension = '[a-zA-Z-_]+'): string
     {
-        if ($extension === null) {
-            $extension = '[a-zA-Z-_]+';
-        }
+        $extension ??= '[a-zA-Z-_]+';
 
         // [<text>](<extension>:<id> "<title>" <addition>   )
         return '/(?<!\\\\)!?\[([^\]]*)\]\((' . $extension . '):{1}([^\)\s]*)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';

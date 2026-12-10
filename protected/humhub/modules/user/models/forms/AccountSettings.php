@@ -63,8 +63,8 @@ class AccountSettings extends Model
     {
         /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
-        $usernameChanged = fn() => $this->isUsernameChanged();
-        $emailChanged = fn() => $this->isEmailChanged();
+        $usernameChanged = fn(): bool => $this->isUsernameChanged();
+        $emailChanged = fn(): bool => $this->isEmailChanged();
         $others = ['!=', 'id', $this->user?->id];
 
         return [

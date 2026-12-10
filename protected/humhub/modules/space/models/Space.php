@@ -99,10 +99,7 @@ class Space extends ContentContainerActiveRecord
      */
     public $defaultRoute = '/space/space';
 
-    /**
-     * @var AdvancedSettings|null
-     */
-    private $_advancedSettings;
+    private ?AdvancedSettings $_advancedSettings = null;
 
     /**
      * @inheritdoc

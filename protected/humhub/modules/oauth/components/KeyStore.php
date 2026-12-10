@@ -20,7 +20,7 @@ use yii\base\InvalidConfigException;
  *
  * @since 1.20
  */
-final class KeyStore
+final readonly class KeyStore
 {
     public const SETTING_PRIVATE_KEY = 'privateKey';
     public const SETTING_PUBLIC_KEY = 'publicKey';
@@ -35,7 +35,7 @@ final class KeyStore
      */
     public const KEY_ID_PREFIX = 'hh-';
 
-    public function __construct(private readonly Module $module)
+    public function __construct(private Module $module)
     {
     }
 
