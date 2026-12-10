@@ -134,7 +134,7 @@ class PreviewImage extends BaseConverter
      */
     protected function canConvert(File $file)
     {
-        return !(!str_starts_with($file->mime_type, 'image/') || !$file->store->has());
+        return str_starts_with($file->mime_type, 'image/') && $file->store->has();
     }
 
     /**

@@ -139,7 +139,7 @@ class ContentContainerModuleManager extends Component
      */
     public function canDisable($id)
     {
-        return !(!$this->isEnabled($id) || self::getDefaultState($this->contentContainer::class, $id) === ContentContainerModuleState::STATE_FORCE_ENABLED);
+        return $this->isEnabled($id) && self::getDefaultState($this->contentContainer::class, $id) !== ContentContainerModuleState::STATE_FORCE_ENABLED;
     }
 
     /**

@@ -435,7 +435,7 @@ class UserList extends FilterableList
             return array_slice($results, 0, self::MAX_FILTER_VALUES);
         }
 
-        if (!($fieldType instanceof Select || $fieldType instanceof CheckboxList)) {
+        if (!$fieldType instanceof Select && !$fieldType instanceof CheckboxList) {
             $results = [];
             foreach ($this->storedValues($name, $context, $search) as $stored) {
                 $results[] = ['id' => $stored['value'], 'name' => $stored['value'], 'count' => $stored['count']];
