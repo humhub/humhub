@@ -6,7 +6,7 @@
  * @license   https://www.humhub.com/licences
  */
 
-$config = require dirname(__DIR__) . "/module1/config.php";
+$config = require __DIR__ . "/../module1/config.php";
 $config['id'] = basename(__DIR__);
 $config['class'] = \yii\base\Module::class;
 

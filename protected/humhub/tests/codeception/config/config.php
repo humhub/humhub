@@ -65,7 +65,7 @@ $ldap = [
     ],
 ];
 
-$envCfg = dirname(__DIR__) . '/../config/env/env.php';
+$envCfg = __DIR__ . '/../../config/env/env.php';
 $env = file_exists($envCfg) ? require($envCfg) : [];
 
 return yii\helpers\ArrayHelper::merge(
@@ -74,6 +74,6 @@ return yii\helpers\ArrayHelper::merge(
     // LDAP Auth Client
     $ldap,
     // User Overwrite
-    require(dirname(__DIR__) . '/../config/common.php'),
+    require(__DIR__ . '/../../config/common.php'),
     $env,
 );
