@@ -56,7 +56,7 @@ class ActiveQueryContent extends ActiveQuery
      */
     public array $stateFilterCondition = ['OR', ['content.state' => Content::STATE_PUBLISHED]];
 
-    private ?User $user = null;
+    private ?User $user;
 
     public function __construct($modelClass, ?User $user = null, $config = [])
     {

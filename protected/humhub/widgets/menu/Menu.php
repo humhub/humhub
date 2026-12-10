@@ -292,7 +292,6 @@ abstract class Menu extends JsWidget
     }
 
     /**
-     * @param null $type
      * @param bool $filterVisible
      * @return MenuEntry|null
      */
@@ -309,7 +308,6 @@ abstract class Menu extends JsWidget
     /**
      * Checks if this menu contains multiple entries of the given $type, or at all if no $type filter is given.
      *
-     * @param null $type
      * @return bool
      */
     public function hasMultipleEntries($type = null)

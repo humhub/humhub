@@ -22,5 +22,6 @@ $label ??= Yii::t('base', 'Back');
 <?= Html::a(Icon::get('arrow-left'), $url, [
     'class' => trim(($class ?? '') . ' btn btn-ghost btn-icon-only'),
     'aria-label' => $label,
-    'title' => $label,
+    'data-bs-toggle' => 'tooltip',
+    'data-bs-title' => $label,
 ]) ?>

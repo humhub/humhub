@@ -24,7 +24,7 @@ class WallStreamModuleEntryWidgetTest extends HumHubDbTestCase
     {
         parent::setUp();
         // The current container is static and outlives a test
-        ContentContainerHelper::setCurrent(null);
+        ContentContainerHelper::setCurrent();
     }
 
     public function testIconLinkIsNoTabStopAndHiddenFromAssistiveTechnology(): void

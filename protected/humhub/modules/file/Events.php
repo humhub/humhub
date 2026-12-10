@@ -51,7 +51,7 @@ class Events extends BaseObject
         $controller->stdout("Deleting old unassigned files... ");
 
         // Delete unused files
-        $deleteTime = time() - (60 * 60 * 24 * 1); // Older than 1 day
+        $deleteTime = time() - (60 * 60 * 24); // Older than 1 day
         foreach (File::find()->andWhere(['<', 'created_at', date('Y-m-d', $deleteTime)])->andWhere('(object_model IS NULL or object_model = "")')->andWhere(['standalone' => 0])->all() as $file) {
             $file->delete();
         }

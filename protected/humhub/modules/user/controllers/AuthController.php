@@ -512,7 +512,6 @@ class AuthController extends Controller
      * @param User $user
      * @param BaseClient $authClient
      * @param array $redirectUrl
-     * @return array
      */
     private function doLogin($user, $authClient, $redirectUrl): array
     {

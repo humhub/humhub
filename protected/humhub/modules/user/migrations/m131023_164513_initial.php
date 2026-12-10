@@ -179,13 +179,6 @@ class m131023_164513_initial extends Migration
     {
         echo "m131023_164513_initial does not support migration down.\n";
         return false;
-
-        $this->dropTable('user');
-        $this->dropTable('user_content');
-        $this->dropTable('user_follow');
-        $this->dropTable('user_http_session');
-        $this->dropTable('user_invite');
-        $this->dropTable('user_module');
     }
 
     /*

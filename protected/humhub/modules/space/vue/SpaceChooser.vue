@@ -25,13 +25,14 @@
                     id="space-search-reset"
                     type="button"
                     class="search-reset"
-                    :title="resetLabel"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="resetLabel"
                     :aria-label="resetLabel"
                     @click.stop="clear"
                 ><i class="ti ti-circle-x-filled" aria-hidden="true"></i></button>
 
                 <span v-if="directoryUrl" id="space-directory-link" class="input-group-text">
-                    <a :href="directoryUrl" :title="directoryLabel" :aria-label="directoryLabel"><i class="ti ti-book" aria-hidden="true"></i></a>
+                    <a :href="directoryUrl" :aria-label="directoryLabel" data-bs-toggle="tooltip" :data-bs-title="directoryLabel"><i class="ti ti-book" aria-hidden="true"></i></a>
                 </span>
             </div>
         </form>

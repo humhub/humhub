@@ -59,7 +59,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('</people-browser>', $html);
         $this->assertStringContainsString('class="page-header"', $html);
         $this->assertMatchesRegularExpression('#<h1 id="[\w-]+-title" class="page-header-title">People</h1>#', $html);
-        $this->assertStringContainsString('title="Invite new people"', $html, 'the page header actions stand in the placeholder already');
+        $this->assertStringContainsString('data-bs-title="Invite new people"', $html, 'the page header actions stand in the placeholder already');
         $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton user-card-skeleton placeholder-glow"'));
         $this->assertStringNotContainsString('card-panel', $html);
 

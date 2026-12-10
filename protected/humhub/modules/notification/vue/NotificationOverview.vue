@@ -8,7 +8,8 @@
                     id="notification_overview_markseen"
                     class="btn btn-secondary btn-icon-only"
                     :aria-label="markSeenLabel"
-                    :title="markSeenLabel"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="markSeenLabel"
                     @click="markAsSeen"
                 ><i class="ti ti-check" aria-hidden="true"></i></button>
             </template>

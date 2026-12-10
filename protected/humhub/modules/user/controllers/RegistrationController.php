@@ -166,8 +166,6 @@ class RegistrationController extends Controller
 
     /**
      * Invitation by link
-     * @param null $token
-     * @param null $spaceId
      * @return string
      * @throws HttpException
      * @throws Throwable

@@ -306,6 +306,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   icon that is not inside a link or button. The state icons of a stream entry (`VisibilityIcon`, `UpdatedIcon`,
   `HiddenIcon`, `LockCommentsIcon`, `ArchivedIcon`, pinned) are focusable. `data-tooltip="overflow"` on an element
   that cuts its text off with an ellipsis shows the full text as tooltip while it is cut off (WCAG 1.4.12).
+- **Icon buttons and badges show the core tooltip instead of the native `title`**, in PHP
+  and Vue. Dropdown toggles (the ⋮ buttons) keep their `title` ([Tooltip](../ui/tooltip.md#implementation-in-core)).
+  A test or script that finds such a button by `[title="…"]` uses its `aria-label` (or `data-bs-title`) instead:
+  - `humhub\modules\file\widgets\UploadButton` renders its `tooltip` as `data-bs-title` and, without a visible
+    `label`, as `aria-label` too.
+  - A rich-text menu item or dropdown with an `icon` gets its `title` option as `aria-label` and core tooltip
+    (`data-bs-toggle="tooltip"`, `data-bs-title`); one with a visible label keeps the `title`.
 - **`.table-responsive` is `position: relative`**, so the visually hidden texts of its table stay inside the scrolling
   area instead of widening the page (WCAG 1.4.10). An absolutely positioned element in such a table now places itself
   against the scrolling area. The permission grid stacks the state below its permission on screens below `sm`.

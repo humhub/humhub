@@ -188,7 +188,7 @@ class UploadInput extends JsWidget
                 $result .= Html::hiddenInput($this->submitName, $file->guid);
             }
         }
-        foreach ((array)$this->fileList as $file) {
+        foreach ($this->fileList as $file) {
             $result .= Html::hiddenInput($this->submitName, $file);
         }
 
@@ -238,7 +238,7 @@ class UploadInput extends JsWidget
 
     private static function endsWith(string $needle, $haystack)
     {
-        return str_ends_with((string) $haystack, (string) $needle);
+        return str_ends_with((string) $haystack, $needle);
     }
 
     public function getAttributes()

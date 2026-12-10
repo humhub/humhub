@@ -24,9 +24,10 @@ export class Dropdown extends MenuItemGroup {
     //   : The label to show on the drop-down control.
     //
     // **`title`**`: string`
-    //   : Sets the
+    //   : The name and core tooltip of the menu control (its `aria-label`) when it is an icon,
+    //     else its
     //     [`title`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/title)
-    //     attribute given to the menu control.
+    //     attribute.
     //
     // **`class`**`: string`
     //   : When given, adds an extra CSS class to the menu control.
@@ -317,8 +318,9 @@ export class Dropdown extends MenuItemGroup {
 
         // Bootstrap's `.dropdown-menu`, shown while it exists, named like its button
         let menuDOM = crelt("div", {class: "dropdown-menu show", role: "menu"}, this.getContentDom());
-        if (this.trigger.getAttribute('title')) {
-            menuDOM.setAttribute('aria-label', this.trigger.getAttribute('title'));
+        const name = this.trigger.getAttribute('aria-label') || this.trigger.getAttribute('title');
+        if (name) {
+            menuDOM.setAttribute('aria-label', name);
         }
         addMenuClass(menuDOM, 'dropdown-menu');
 

@@ -78,7 +78,6 @@ class EntryController extends Controller
     }
 
     /**
-     * @param null $cId
      * @return string|null
      * @throws HttpException
      * @throws Throwable
