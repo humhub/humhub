@@ -42,9 +42,8 @@ class IndexController extends Controller
     {
         if (Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
             return $this->redirect(['setup/finalize']);
-        } else {
-            return $this->redirect(['setup/prerequisites']);
         }
+        return $this->redirect(['setup/prerequisites']);
     }
 
 }

@@ -306,12 +306,12 @@ abstract class BasePicker extends JsInputWidget
 
         if ($this->form != null) {
             return $this->form->field($this->model, $this->attribute)->dropDownList($selection, $options);
-        } elseif ($this->model != null) {
-            return Html::activeDropDownList($this->model, $this->attribute, $selection, $options);
-        } else {
-            $name = (!$this->name) ? 'pickerField' : $this->name;
-            return Html::dropDownList($name, $this->value, $selection, $options);
         }
+        if ($this->model != null) {
+            return Html::activeDropDownList($this->model, $this->attribute, $selection, $options);
+        }
+        $name = (!$this->name) ? 'pickerField' : $this->name;
+        return Html::dropDownList($name, $this->value, $selection, $options);
     }
 
     /**

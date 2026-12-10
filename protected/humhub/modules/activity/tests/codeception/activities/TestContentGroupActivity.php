@@ -15,9 +15,8 @@ class TestContentGroupActivity extends BaseActivity
     {
         if ($this->groupCount > 1) {
             return 'Grouped Activity (Total: 5)';
-        } else {
-            return 'Single Activity';
         }
+        return 'Single Activity';
     }
 
     public function getGroupingQuery(): ?ActiveQueryActivity

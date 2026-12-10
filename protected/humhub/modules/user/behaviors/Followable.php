@@ -105,7 +105,8 @@ class Followable extends Behavior
         // User cannot follow himself
         if ($this->owner instanceof User && $this->owner->id == $userId) {
             return false;
-        } elseif ($this->owner instanceof Space && $this->owner->isMember($userId)) {
+        }
+        if ($this->owner instanceof Space && $this->owner->isMember($userId)) {
             return false;
         }
 
@@ -196,7 +197,8 @@ class Followable extends Behavior
         if ($record) {
             if ($withNotifications && $record->send_notifications == 1) {
                 return true;
-            } elseif (!$withNotifications) {
+            }
+            if (!$withNotifications) {
                 return true;
             }
         }

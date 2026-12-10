@@ -762,7 +762,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             }
 
             // Return always username as fallback
-            if ($name == '' || $name == ' ') {
+            if ($name === '' || $name === ' ') {
                 return $this->username;
             }
 
@@ -947,7 +947,8 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         if (!$user) {
             return self::USERGROUP_GUEST;
-        } elseif ($this->is($user)) {
+        }
+        if ($this->is($user)) {
             return self::USERGROUP_SELF;
         }
 

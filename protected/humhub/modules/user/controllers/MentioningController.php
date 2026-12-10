@@ -146,9 +146,8 @@ class MentioningController extends Controller
         if ($keyword !== '') {
             if ($content->container instanceof Space && (new Post($content->container))->content->canEdit()) {
                 return $this->actionSpace($content->container->id);
-            } else {
-                return $this->actionIndex();
             }
+            return $this->actionIndex();
         }
         // Else search content followers only on initial call without provided keyword:
 

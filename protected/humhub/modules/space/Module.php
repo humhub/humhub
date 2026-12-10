@@ -115,7 +115,8 @@ class Module extends \humhub\components\Module
             return [
                 new permissions\InviteUsers(),
             ];
-        } elseif ($contentContainer instanceof User) {
+        }
+        if ($contentContainer instanceof User) {
             return [];
         }
 

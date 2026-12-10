@@ -833,7 +833,7 @@ class SelfTest
             // Checks Table Collations
             $title = $driver['title'] . ' - ' . Yii::t('AdminModule.information', 'Table collations') . ' - ' . implode(', ', $tableCollations);
 
-            if (empty($tablesWithNotRecommendedCollations) && count($tableCollations) == 1) {
+            if (empty($tablesWithNotRecommendedCollations) && count($tableCollations) === 1) {
                 $checks[] = [
                     'title' => $title,
                     'state' => 'OK',

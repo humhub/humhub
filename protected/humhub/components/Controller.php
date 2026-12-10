@@ -154,9 +154,8 @@ class Controller extends \yii\web\Controller
         $layoutFile = $this->findLayoutFile($this->getView());
         if ($layoutFile !== false) {
             return $this->getView()->renderFile($layoutFile, ['content' => Html::tag('div', $content, ['id' => 'layout-content'])], $this);
-        } else {
-            return $content;
         }
+        return $content;
     }
 
     /**

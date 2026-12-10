@@ -619,9 +619,8 @@ class Space extends ContentContainerActiveRecord
             }
 
             return $membership->group_id;
-        } else {
-            return self::USERGROUP_USER;
         }
+        return self::USERGROUP_USER;
     }
 
     /**

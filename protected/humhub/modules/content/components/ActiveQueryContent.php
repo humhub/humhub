@@ -273,7 +273,7 @@ class ActiveQueryContent extends ActiveQuery
             $params[':userId'] = $user->id;
         }
 
-        if (count($conditions) != 0) {
+        if (count($conditions) !== 0) {
             $this->andWhere("(" . implode(') OR (', $conditions) . ")", $params);
         } else {
             // No results, when no selector given

@@ -45,9 +45,8 @@ class LikeActivity extends BaseContentActivity implements ConfigurableActivityIn
     {
         if ($this->groupCount > 1) {
             return Yii::t('LikeModule.base', '{displayNames} like {content}.', $params);
-        } else {
-            return Yii::t('LikeModule.base', '{displayName} likes {content}.', $params);
         }
+        return Yii::t('LikeModule.base', '{displayName} likes {content}.', $params);
     }
 
     /**

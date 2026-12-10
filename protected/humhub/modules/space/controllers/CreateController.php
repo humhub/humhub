@@ -145,9 +145,8 @@ class CreateController extends Controller
 
         if (count($installableModules) === 0) {
             return $this->actionInvite($space);
-        } else {
-            return $this->renderAjax('modules', ['space' => $space, 'availableModules' => $installableModules]);
         }
+        return $this->renderAjax('modules', ['space' => $space, 'availableModules' => $installableModules]);
     }
 
     /**

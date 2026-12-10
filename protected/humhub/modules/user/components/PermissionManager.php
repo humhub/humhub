@@ -83,7 +83,8 @@ class PermissionManager extends Component
                 $can = $this->can($current, $params, $allowCaching);
                 if ($can && !$verifyAll) {
                     return true;
-                } elseif (!$can && $verifyAll) {
+                }
+                if (!$can && $verifyAll) {
                     return false;
                 }
             }

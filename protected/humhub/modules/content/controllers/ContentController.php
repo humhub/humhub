@@ -256,7 +256,8 @@ class ContentController extends Controller
 
         if (!$content) {
             throw new NotFoundHttpException(Yii::t('ContentModule.base', 'Invalid content id given!'));
-        } elseif (!$content->canLockComments()) {
+        }
+        if (!$content->canLockComments()) {
             throw new ForbiddenHttpException();
         }
 

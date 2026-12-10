@@ -41,14 +41,12 @@ abstract class BaseColumn extends DataColumn
             if ($attributeName === null) {
                 return $record;
             }
-
             return $record->$attributeName;
-        } elseif (is_array($record)) {
-            $attribute = $this->userAttribute ?: 'id';
-
-            return User::findOne([$attribute => ArrayHelper::getValue($record, $attribute)]);
-        } else {
-            throw new InvalidArgumentException();
         }
+        if (is_array($record)) {
+            $attribute = $this->userAttribute ?: 'id';
+            return User::findOne([$attribute => ArrayHelper::getValue($record, $attribute)]);
+        }
+        throw new InvalidArgumentException();
     }
 }

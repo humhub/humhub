@@ -197,9 +197,8 @@ class ModuleManager extends Component
 
             if (Yii::$app instanceof \yii\console\Application) {
                 throw new InvalidConfigException($errorMessage);
-            } else {
-                Yii::$app->view?->error($errorMessage);
             }
+            Yii::$app->view?->error($errorMessage);
 
             return null;
         }

@@ -247,9 +247,11 @@ class BasePermission extends BaseObject
     {
         if ($state === self::STATE_ALLOW) {
             return Yii::t('base', 'Allow');
-        } elseif ($state === self::STATE_DENY) {
+        }
+        if ($state === self::STATE_DENY) {
             return Yii::t('base', 'Deny');
-        } elseif ($state == '') {
+        }
+        if ($state == '') {
             return Yii::t('base', 'Default');
         }
 
