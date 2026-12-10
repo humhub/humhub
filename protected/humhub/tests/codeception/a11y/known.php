@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Known violations of the accessibility checks (A11yCest): reported apart from new ones, and no failure with
  * `HUMHUB_A11Y=fail`. Each entry names the axe rule, a part of the element's selector and why it is known (the
