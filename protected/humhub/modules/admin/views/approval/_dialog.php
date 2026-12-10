@@ -6,7 +6,6 @@
  * @license https://www.humhub.com/licences
  */
 
-use humhub\components\View;
 use humhub\modules\admin\models\forms\ApproveUserForm;
 use humhub\modules\content\widgets\richtext\RichTextField;
 use humhub\widgets\modal\Modal;

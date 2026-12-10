@@ -1,6 +1,5 @@
 <?php
 
-use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\oauth\components\ScopeRegistry;
 use yii\helpers\Json;

@@ -1,6 +1,5 @@
 <?php
 
-use humhub\components\View;
 use humhub\modules\topic\models\forms\TopicSettingsForm;
 use humhub\modules\topic\models\Topic;
 use humhub\modules\topic\widgets\TopicTable;
