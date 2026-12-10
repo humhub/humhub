@@ -39,10 +39,6 @@ class DownloadFileHandler extends BaseFileHandler
 
     public static function getUrl(File $file, $download = 0, $scheme = false)
     {
-        if (!$file instanceof File) {
-            return '';
-        }
-
         return $file->getUrl(['download' => $download], $scheme);
     }
 
