@@ -14,6 +14,9 @@ return RectorConfig::configure()
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector::class,
         \Rector\DeadCode\Rector\StaticCall\RemoveParentCallWithoutParentRector::class,
         \Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector::class,
+        \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class => [
+            __DIR__ . '/protected/humhub/modules/space/tests/codeception/functional/MailInviteCest.php',
+        ],
         __DIR__ . '/protected/humhub/config/*',
         __DIR__ . '/protected/humhub/messages/*',
         __DIR__ . '/protected/humhub/modules/*/messages/*',
@@ -24,6 +27,15 @@ return RectorConfig::configure()
     ->withDeadCodeLevel(0)
     ->withCodeQualityLevel(0)
     ->withRules([
+        \Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector::class,
+        \Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector::class,
+        \Rector\DeadCode\Rector\Cast\RecastingRemovalRector::class,
+        \Rector\DeadCode\Rector\If_\RemoveDeadInstanceOfRector::class,
+        \Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector::class,
+        \Rector\DeadCode\Rector\Plus\RemoveDeadZeroAndOneOperationRector::class,
+        \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class,
+        \Rector\DeadCode\Rector\Ternary\RemoveUselessTernaryRector::class,
+        \Rector\DeadCode\Rector\TryCatch\RemoveDeadTryCatchRector::class,
         \humhub\libs\rector\ForceExplicitNullableParamRector::class,
         \Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector::class,
         \Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector::class,

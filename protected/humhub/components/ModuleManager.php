@@ -209,7 +209,7 @@ class ModuleManager extends Component
         // registers their autoloading alias below), otherwise the namespace of the module class.
         $namespace = isset($config['namespace'])
             ? (string)$config['namespace']
-            : (string)substr($config['class'], 0, (int)strrpos($config['class'], '\\'));
+            : substr($config['class'], 0, (int)strrpos($config['class'], '\\'));
         $this->moduleNamespaces[trim($namespace, '\\') . '\\'] = $config['id'];
 
         if (isset($config['namespace'])) {

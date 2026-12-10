@@ -196,12 +196,10 @@ class StorageManager extends Component implements StorageManagerInterface
             throw new Exception('File GUID empty!');
         }
 
-        $path = $this->pathPrefix . DIRECTORY_SEPARATOR
+        return $this->pathPrefix . DIRECTORY_SEPARATOR
             . substr($this->file->guid, 0, 1) . DIRECTORY_SEPARATOR
             . substr($this->file->guid, 1, 1) . DIRECTORY_SEPARATOR
             . $this->file->guid;
-
-        return $path;
     }
 
 }

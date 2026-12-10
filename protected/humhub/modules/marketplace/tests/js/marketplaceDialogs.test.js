@@ -706,7 +706,7 @@ describe('SettingsDialog', () => {
             globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ results: [...purchased, meetings] }));
 
             expect(addButton().getAttribute('aria-label')).toBe('Add License Key');
-            expect(addButton().getAttribute('title')).toBe('Add License Key');
+            expect(addButton().getAttribute('data-bs-title')).toBe('Add License Key');
             expect(addButton().disabled).toBe(true);
             type(keyInput(), ' MEET-INGS ');
             await flushPromises();

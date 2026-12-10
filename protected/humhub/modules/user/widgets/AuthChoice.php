@@ -73,7 +73,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     {
         $clients = Yii::$app->get(self::$authclientCollection)->getClients();
         $filteredClients = self::filterClients($clients);
-        return (int)count($filteredClients);
+        return count($filteredClients);
     }
 
     /**

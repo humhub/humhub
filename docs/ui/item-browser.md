@@ -90,7 +90,7 @@ tiles are an own component. Class names and SCSS follow [Styling with Bootstrap 
 
 <div class="btn-group view-switch" role="group" aria-label="View">
     <input type="radio" class="btn-check" name="view-switch-1" id="view-switch-1-tiles" checked>
-    <label class="btn btn-ghost btn-icon-only" for="view-switch-1-tiles" title="Tiles">…<span class="visually-hidden">Tiles</span></label>
+    <label class="btn btn-ghost btn-icon-only" for="view-switch-1-tiles" data-bs-toggle="tooltip" data-bs-title="Tiles">…<span class="visually-hidden">Tiles</span></label>
     …
 </div>
 ```

@@ -37,7 +37,8 @@
                     :aria-expanded="open ? 'true' : 'false'"
                     :aria-controls="hasPanel ? panelId : barId"
                     :aria-label="hasPanel ? null : toggleLabel"
-                    :title="toggleLabel"
+                    :data-bs-toggle="hasPanel ? null : 'tooltip'"
+                    :data-bs-title="hasPanel ? null : toggleLabel"
                     @click="onToggle"
                 >
                     <i class="ti ti-filter" aria-hidden="true"></i>
@@ -57,7 +58,8 @@
                     data-filter-bar-keep
                     data-filter-bar-clear
                     :aria-label="resetLabel"
-                    :title="resetLabel"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="resetLabel"
                     @click="reset"
                 ><i class="ti ti-x" aria-hidden="true"></i></button>
             </Transition>

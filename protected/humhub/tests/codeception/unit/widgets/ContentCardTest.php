@@ -75,7 +75,7 @@ class ContentCardTest extends HumHubDbTestCase
     {
         $html = $this->render(['title' => 'Edit user', 'backUrl' => '/admin/user', 'backLabel' => 'Back to overview']);
 
-        $this->assertMatchesRegularExpression('#<a class="card-back btn btn-ghost btn-icon-only" href="/admin/user" title="Back to overview" aria-label="Back to overview">#', $html);
+        $this->assertMatchesRegularExpression('#<a class="card-back btn btn-ghost btn-icon-only" href="/admin/user" aria-label="Back to overview" data-bs-toggle="tooltip" data-bs-title="Back to overview">#', $html);
         $this->assertLessThan(strpos($html, 'card-title'), strpos($html, 'card-back'));
     }
 

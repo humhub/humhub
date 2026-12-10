@@ -110,7 +110,7 @@ class BaseType extends Model
      */
     public function getFieldTypes()
     {
-        $fieldTypes = array_merge([
+        return array_merge([
             Number::class => Yii::t('UserModule.profile', 'Number'),
             Text::class => Yii::t('UserModule.profile', 'Text'),
             TextArea::class => Yii::t('UserModule.profile', 'Text Area'),
@@ -129,8 +129,6 @@ class BaseType extends Model
             UserGroupMemberships::class => Yii::t('UserModule.profile', 'Group memberships'),
             Template::class => Yii::t('UserModule.profile', 'Template'),
         ], $this->fieldTypes);
-
-        return $fieldTypes;
     }
 
     /**

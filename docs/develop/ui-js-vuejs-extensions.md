@@ -101,7 +101,7 @@ registerSlotComponent('user.card-actions', 'MailCardAction', { id: 'mail', sortO
 ```vue
 <!-- MailCardAction.vue -->
 <template>
-    <button type="button" class="btn btn-light entity-card-action entity-card-action-icon" :title="label" :aria-label="label" @click="compose">
+    <button type="button" class="btn btn-light entity-card-action entity-card-action-icon" data-bs-toggle="tooltip" :data-bs-title="label" :aria-label="label" @click="compose">
         <i class="ti ti-mail" aria-hidden="true"></i>
     </button>
 </template>

@@ -65,7 +65,8 @@
                 target="_blank"
                 rel="noopener"
                 :aria-label="secondaryLink.label"
-                :title="secondaryLink.label"
+                data-bs-toggle="tooltip"
+                :data-bs-title="secondaryLink.label"
             ><i class="ti" :class="secondaryLink.icon" aria-hidden="true"></i></a>
         </template>
     </EntityCard>
