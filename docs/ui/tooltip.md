@@ -54,7 +54,8 @@ focus only, no touch) is Bootstrap's options plus a small delegated binding, not
 own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 - **Markup:** `data-bs-toggle="tooltip"` with `data-bs-title` (or `title`), as today. Icon
-  buttons get it from `Button::iconOnly()` and `IconButton.vue`. Vue binds `:data-bs-title`, never
+  buttons get it from `Button::tooltip()` (`Button::iconOnly()` and `IconButton.vue` are proposed in
+  [Buttons](buttons.md#implementation-in-core)). Vue binds `:data-bs-title`, never
   `:title`: `humhub.ui.tooltip` reads `data-bs-title` on every opening, so a text that changed (a count)
   is shown as it is now.
 - **Options:** `delay: { show: 0, hide: 150 }` today, `{ show: 500, hide: 150 }` planned (`$tooltip-delay` as a CSS variable read by the
