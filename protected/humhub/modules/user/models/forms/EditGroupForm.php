@@ -193,7 +193,7 @@ class EditGroupForm extends Group
             return true;
         }
 
-        return $space === null || $space->isAdmin();
+        return !$space instanceof Space || $space->isAdmin();
     }
 
     protected function updateTypeFields(): void

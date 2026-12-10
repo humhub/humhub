@@ -172,7 +172,7 @@ class MigrationService extends Component
     {
         $result = $this->checkMigrationBefore($action);
 
-        if ($result === null) {
+        if (!$result instanceof MigrationEvent) {
             return null;
         }
 

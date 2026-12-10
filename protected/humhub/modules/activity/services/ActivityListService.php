@@ -76,7 +76,7 @@ class ActivityListService
      */
     public function page(int $limit, ?string $cursor = null, ?ContentContainer $container = null, ?Content $content = null): array
     {
-        $query = $content === null ? self::query($container) : self::contentQuery($content);
+        $query = !$content instanceof Content ? self::query($container) : self::contentQuery($content);
 
         $groupingKey = self::decodeCursor($cursor);
         if ($groupingKey !== null) {
@@ -108,7 +108,7 @@ class ActivityListService
             ->enableGrouping()
             ->defaultScopes($user);
 
-        return $container === null
+        return !$container instanceof ContentContainer
             ? $query->subscribedContentContainers($user)
             : $query->contentContainer($container, $user);
     }

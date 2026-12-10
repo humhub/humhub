@@ -97,7 +97,7 @@ class RegistrationController extends Controller
 
             // Invite links shouldn't fall back to the local form when it's not
             // meant to be shown (see redirectToExternalAuthClient()).
-            if (($response = $this->redirectToExternalAuthClient()) !== null) {
+            if (($response = $this->redirectToExternalAuthClient()) instanceof Response) {
                 return $response;
             }
 
@@ -192,7 +192,7 @@ class RegistrationController extends Controller
         // flow instead of showing the "invite by link" landing page. The
         // space invite survives the round trip via LinkRegistrationService's
         // session state (see storeInSession() above).
-        if (($response = $this->redirectToExternalAuthClient()) !== null) {
+        if (($response = $this->redirectToExternalAuthClient()) instanceof Response) {
             return $response;
         }
 

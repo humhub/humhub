@@ -36,7 +36,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
     protected function _after()
     {
-        if ($this->originalManager !== null) {
+        if ($this->originalManager instanceof NotificationManager) {
             Yii::$app->set('notification', $this->originalManager);
             $this->originalManager = null;
         }

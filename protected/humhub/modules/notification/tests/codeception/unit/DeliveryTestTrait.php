@@ -188,7 +188,7 @@ trait DeliveryTestTrait
                 if ($this->failing) {
                     throw new RuntimeException('Push gateway down');
                 }
-                if ($this->onDeliver !== null) {
+                if ($this->onDeliver instanceof \Closure) {
                     ($this->onDeliver)($batch);
                 }
                 $this->batches[] = $batch;

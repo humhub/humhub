@@ -69,7 +69,7 @@ class RowAction
 
     public function isVisibleFor($model): bool
     {
-        return $this->visible === null || (bool)($this->visible)($model);
+        return !$this->visible instanceof \Closure || (bool)($this->visible)($model);
     }
 
     public function urlFor($model): string

@@ -139,7 +139,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     public function getImage(): AssetImage
     {
-        if ($this->_image === null) {
+        if (!$this->_image instanceof AssetImage) {
             $this->_image = $this->triggerInitImageEvent(self::EVENT_INIT_PROFILE_IMAGE, [
                 'file' => '/profile_image/' . $this->guid . '.jpg',
                 // Images uploaded before 1.19 keep their cropped version only as the variant of
@@ -162,7 +162,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     public function getBannerImage(): AssetImage
     {
-        if ($this->_bannerImage === null) {
+        if (!$this->_bannerImage instanceof AssetImage) {
             $this->_bannerImage = $this->triggerInitImageEvent(self::EVENT_INIT_BANNER_IMAGE, [
                 'file' => '/profile_image/banner/' . $this->guid . '.jpg',
                 // See the default options of getImage()
@@ -263,7 +263,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function is(?ContentContainerActiveRecord $container = null)
     {
-        if (!$container || !($container instanceof self)) {
+        if (!$container instanceof ContentContainerActiveRecord || !($container instanceof self)) {
             return false;
         }
 

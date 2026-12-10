@@ -138,7 +138,7 @@ class LogoutController extends Controller
             return null;
         }
 
-        if ($client === null || !in_array($uri, $client->getPostLogoutRedirectUris(), true)) {
+        if (!$client instanceof Client || !in_array($uri, $client->getPostLogoutRedirectUris(), true)) {
             throw new BadRequestHttpException(Yii::t('OauthModule.base', 'The address to return to after signing out is not registered for this app.'));
         }
 

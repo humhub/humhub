@@ -410,7 +410,7 @@ class User extends \yii\web\User
 
     public function getAuthClientUserService(): AuthClientUserService
     {
-        if ($this->authClientUserService === null) {
+        if (!$this->authClientUserService instanceof AuthClientUserService) {
             $this->authClientUserService = new AuthClientUserService($this->identity);
         }
 

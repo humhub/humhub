@@ -55,7 +55,7 @@ class UserSerializer
      */
     public static function short(?User $user): ?array
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             return null;
         }
 
@@ -158,7 +158,7 @@ class UserSerializer
     private static function plainValue(?ProfileField $field, User $user): string
     {
         // Nothing to render - and a linking field would render a link to the current URL.
-        if ($field === null || trim((string)$field->getUserValue($user)) === '') {
+        if (!$field instanceof ProfileField || trim((string)$field->getUserValue($user)) === '') {
             return '';
         }
 

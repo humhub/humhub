@@ -76,7 +76,7 @@ class Badge extends Widget
 
         $result = Html::tag('span', $text, $this->options);
 
-        if ($this->link) {
+        if ($this->link instanceof Button) {
             // The link wraps the rendered badge, so its label is always HTML.
             // $this->encodeLabel only applies to the label inside the badge, above.
             $result = (string) $this->link->encodeLabel(false)->setLabel($result);

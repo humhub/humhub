@@ -73,7 +73,7 @@ abstract class ConfigurableFilter extends ListFilter
      */
     protected function applyCallback(ListBuilder $list, mixed $value, ListContext $context): bool
     {
-        if ($this->apply === null) {
+        if (!$this->apply instanceof \Closure) {
             return false;
         }
 
