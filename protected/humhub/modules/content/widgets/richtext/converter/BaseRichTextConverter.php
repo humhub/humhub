@@ -219,7 +219,7 @@ abstract class BaseRichTextConverter extends GithubMarkdown
     {
         try {
             $result = null;
-            $cacheKey = $this->getOption(static::OPTION_CACHE_KEY, null);
+            $cacheKey = $this->getOption(static::OPTION_CACHE_KEY);
 
             if ($cacheKey && isset(static::$cache[$cacheKey])) {
                 $result = static::$cache[$cacheKey];

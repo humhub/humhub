@@ -34,7 +34,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
     {
         parent::setUp();
         // The current container is static and outlives a test; with it, the header line leaves out its own container
-        ContentContainerHelper::setCurrent(null);
+        ContentContainerHelper::setCurrent();
     }
 
     protected function tearDown(): void
