@@ -124,7 +124,8 @@ class ActiveForm extends \yii\bootstrap5\ActiveForm
 
         return Html::tag('span', Html::tag('span', $label, ['class' => 'visually-hidden']), [
             'class' => 'accordion-dot badge-dot badge-dot-unsaved d-none',
-            'title' => $label,
+            'data-bs-toggle' => 'tooltip',
+            'data-bs-title' => $label,
         ]);
     }
 
