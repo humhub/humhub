@@ -145,9 +145,8 @@ class ActiveQueryActivity extends ActiveQuery
     {
         /** @var Module $liveModule */
         $liveModule = Yii::$app->getModule('live');
-        $containerIds = $liveModule->getLegitimateContentContainerIds($user);
 
-        return $containerIds;
+        return $liveModule->getLegitimateContentContainerIds($user);
     }
 
     public function mailLimitContentContainer(User $user): static

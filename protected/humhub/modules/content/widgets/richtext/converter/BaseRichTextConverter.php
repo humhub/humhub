@@ -236,9 +236,7 @@ abstract class BaseRichTextConverter extends GithubMarkdown
                 }
             }
 
-            $result = $this->onAfterParse($result);
-
-            return $result;
+            return $this->onAfterParse($result);
         } catch (Throwable $t) {
             Yii::error($t);
             return '[ParserError]';

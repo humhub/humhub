@@ -253,7 +253,7 @@ class GroupController extends Controller
 
         $query = User::find()->where(['not exists', $subQuery]);
 
-        $result = UserPicker::filter([
+        return UserPicker::filter([
             'keyword' => $keyword,
             'query' => $query,
             'fillUser' => true,
@@ -263,8 +263,6 @@ class GroupController extends Controller
                 'User is already a member of this group.',
             ),
         ]);
-
-        return $result;
     }
 
     public function actionAdminUserSearch($keyword, $id)
