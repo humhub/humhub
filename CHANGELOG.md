@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8929: Code: removed unused private properties, constants and closure uses
 - Enh #8928: Code: removed dead docblock tags
 - Enh #8923: Code: removed dead code
 - Chng #8930: Dev: upgraded Rector to 2.9.4 and PHPStan to 2.4.0
