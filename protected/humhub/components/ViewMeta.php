@@ -42,16 +42,12 @@ class ViewMeta extends BaseObject
      */
     public $view;
 
-    /**
-     * @var ContentActiveRecord
-     */
-    private $content;
+    private ?ContentActiveRecord $content = null;
 
     /**
      * The type metadata to preview the content with Open Graph protocol
-     * @var string
      */
-    private $contentType;
+    private ?string $contentType = null;
 
     /**
      * The URL metadata to preview the content with Open Graph protocol
@@ -63,17 +59,14 @@ class ViewMeta extends BaseObject
      * The Preview Image Urls
      * @var string[]
      */
-    private $images = [];
+    private array $images = [];
 
     /**
      * @var string
      */
     private $title;
 
-    /**
-     * @var string
-     */
-    private $description;
+    private string $description;
 
     /**
      * Called by View to register Tags before rendering

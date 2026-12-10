@@ -34,7 +34,7 @@ class Followable extends Behavior
      */
     public $owner;
 
-    private $_followerCache = [];
+    private array $_followerCache = [];
 
     /**
      * Returns the `object_model` value used in `user_follow` for the owner record.

@@ -29,7 +29,7 @@ class StreamResponse
     /**
      * @var array resulting array
      */
-    private $result = [];
+    private array $result = [];
 
     /**
      * @var int

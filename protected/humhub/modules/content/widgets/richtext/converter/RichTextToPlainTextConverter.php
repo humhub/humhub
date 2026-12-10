@@ -29,7 +29,7 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
     /**
      * @var bool if true will skip further block parsing, this flag set if textCount reaches maxLength
      */
-    private $skipBlocks = false;
+    private bool $skipBlocks = false;
 
     /**
      * @inheritdoc

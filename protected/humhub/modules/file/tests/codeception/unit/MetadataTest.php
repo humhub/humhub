@@ -15,7 +15,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class MetadataTest extends HumHubDbTestCase
 {
-    private static $useData = false;
+    private static bool $useData = false;
 
     public function _fixtures(): array
     {

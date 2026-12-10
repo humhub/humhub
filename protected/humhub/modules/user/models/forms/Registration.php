@@ -44,20 +44,14 @@ class Registration extends HForm
      */
     public $enableUserApproval = false;
 
-    /**
-     * @var User
-     */
-    private $_user;
+    private ?User $_user = null;
 
-    /**
-     * @var Password
-     */
-    private $_password;
+    private ?Password $_password = null;
 
     /**
      * @var Group Id
      */
-    private $_groupUser;
+    private ?GroupUser $_groupUser = null;
 
     /**
      * @var Profile

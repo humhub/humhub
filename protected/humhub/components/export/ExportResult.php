@@ -43,7 +43,7 @@ class ExportResult extends BaseObject
     /**
      * @var Spreadsheet Spreadsheet instance
      */
-    private $spreadsheet;
+    private ?Spreadsheet $spreadsheet = null;
 
     /**
      * @var string temporary files directory name

@@ -27,10 +27,7 @@ class IconFactory extends Component
      */
     public const EVENT_AFTER_INIT = 'afterInit';
 
-    /**
-     * @var IconProvider
-     */
-    private static $defaultProvider;
+    private static ?IconProvider $defaultProvider = null;
 
     /**
      * @var IconProvider
@@ -40,7 +37,7 @@ class IconFactory extends Component
     /**
      * @var [] array  of IconProvider instances associated with a provider id
      */
-    private static $provider = [];
+    private static array $provider = [];
 
     /**
      * @var IconFactory singleton instance
