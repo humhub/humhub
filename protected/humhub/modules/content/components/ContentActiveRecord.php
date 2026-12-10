@@ -557,7 +557,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
 
     /**
      * Checks if the given user or the current logged in user if no user was given, is the owner of this content
-     * @param null $user
      * @return bool
      * @throws Throwable
      * @since 1.3

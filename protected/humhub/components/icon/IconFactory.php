@@ -116,7 +116,6 @@ class IconFactory extends Component
 
     /**
      *
-     * @param null $providerId
      * @return mixed
      * @see IconProvider::renderList()
      */
@@ -133,7 +132,6 @@ class IconFactory extends Component
     /**
      * Returns the supported icon names of the IconProvider
      *
-     * @param null $providerId
      * @return string[]
      * @see IconProvider::getNames()
      */

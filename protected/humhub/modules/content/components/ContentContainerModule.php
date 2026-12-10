@@ -206,7 +206,6 @@ class ContentContainerModule extends Module
     /**
      * This method is called to determine available permissions only for containers this module is enabled on.
      *
-     * @param null $contentContainer
      * @return array
      * @see ContentContainerModule::getPermissions()
      * @since 1.3.11

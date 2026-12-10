@@ -145,7 +145,6 @@ class View extends \yii\web\View
      *      ]
      * ]);
      * ```
-     * @param null $params
      */
     public function registerJsConfig($module, $params = null)
     {
