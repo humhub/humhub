@@ -25,6 +25,12 @@ return RectorConfig::configure()
     ->withCodeQualityLevel(0)
     ->withRules([
         \humhub\libs\rector\ForceExplicitNullableParamRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector::class,
+        \Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessUnionReturnDocblockRector::class,
+        \Rector\DeadCode\Rector\ClassMethod\RemoveMixedDocblockOverruledByNativeTypeRector::class,
     ])
     ->withConfiguredRule(
         RenameClassRector::class,
