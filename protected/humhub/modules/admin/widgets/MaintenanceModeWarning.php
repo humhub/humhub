@@ -25,7 +25,7 @@ class MaintenanceModeWarning extends Widget
     public function run()
     {
         if (!MaintenanceModeGate::isActive()) {
-            return;
+            return null;
         }
 
         return $this->render('maintenanceModeWarning');

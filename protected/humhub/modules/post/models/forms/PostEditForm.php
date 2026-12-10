@@ -76,6 +76,7 @@ class PostEditForm extends yii\base\Model
         }
 
         $this->post->addError('message', Yii::t('PostModule.base', 'The post must not be empty!'));
+        return null;
     }
 
     /**

@@ -36,14 +36,14 @@ class PendingApprovals extends Widget
     {
         // Only visible for admins
         if (!$this->space->isAdmin()) {
-            return;
+            return null;
         }
 
         $applicants = $this->space->getApplicants()->limit($this->maxApplicants)->all();
 
         // No applicants
         if (count($applicants) === 0) {
-            return;
+            return null;
         }
 
         return $this->render('pendingApprovals', ['applicants' => $applicants, 'space' => $this->space]);

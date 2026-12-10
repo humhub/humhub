@@ -40,21 +40,21 @@ class IncompleteSetupWarning extends Widget
     public function run()
     {
         if (!Yii::$app->user->isAdmin()) {
-            return;
+            return null;
         }
 
         /** @var Module $module */
         $module = Yii::$app->getModule('admin');
 
         if (!$module->showDashboardIncompleteSetupWarning) {
-            return;
+            return null;
         }
 
 
         $problems = $this->getProblems();
 
         if (count($problems) === 0) {
-            return;
+            return null;
         }
 
         return $this->render('incomplete-setup-warning', [

@@ -38,6 +38,7 @@ class WidgetMenuEntry extends MenuEntry
         } catch (Exception $e) {
             Yii::error($e);
         }
+        return null;
     }
 
     /**

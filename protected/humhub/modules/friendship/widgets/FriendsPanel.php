@@ -36,7 +36,7 @@ class FriendsPanel extends Widget
     public function run()
     {
         if (!Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
-            return;
+            return null;
         }
 
         $querz = Friendship::getFriendsQuery($this->user);
