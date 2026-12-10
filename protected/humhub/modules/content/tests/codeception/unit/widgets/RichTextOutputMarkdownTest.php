@@ -23,13 +23,13 @@ use Yii;
  */
 class RichTextOutputMarkdownTest extends HumHubDbTestCase
 {
-    public function testEmptyTextIsReturnedAsIs()
+    public function testEmptyTextIsReturnedAsIs(): void
     {
         $this->assertSame('', RichText::outputMarkdown(''));
         $this->assertNull(RichText::outputMarkdown(null));
     }
 
-    public function testPlainTextIsReturnedVerbatim()
+    public function testPlainTextIsReturnedVerbatim(): void
     {
         $this->assertSame('Hello world', RichText::outputMarkdown('Hello world'));
     }
@@ -40,7 +40,7 @@ class RichTextOutputMarkdownTest extends HumHubDbTestCase
      * (never `v-html`) is what makes a literal `<script>` land inert, and encoding here
      * would corrupt genuine markdown (e.g. a literal `&`/`<` a user typed).
      */
-    public function testMarkdownIsNotHtmlEncoded()
+    public function testMarkdownIsNotHtmlEncoded(): void
     {
         $this->assertSame(
             '<script>alert(1)</script> & more',
@@ -48,7 +48,7 @@ class RichTextOutputMarkdownTest extends HumHubDbTestCase
         );
     }
 
-    public function testMentioningIsResolvedExactlyLikeOutput()
+    public function testMentioningIsResolvedExactlyLikeOutput(): void
     {
         $user = User::findOne(['username' => 'User1']);
         $text = '[' . $user->displayName . '](mention:' . $user->guid . ' "' . $user->getUrl() . '")';
@@ -69,7 +69,7 @@ class RichTextOutputMarkdownTest extends HumHubDbTestCase
      * the media. The markdown therefore has to be identical for both, while output() (which
      * still ships the previews, now fetched in onAfterOutput()) legitimately differs.
      */
-    public function testOembedLinksStayInTheMarkdownForEveryReader()
+    public function testOembedLinksStayInTheMarkdownForEveryReader(): void
     {
         $url = 'https://www.youtube.com/watch?v=output-markdown-test';
         $this->assertTrue((new UrlOembed(['url' => $url, 'preview' => '<iframe class="oembed_snippet">preview</iframe>']))->save());
@@ -96,7 +96,7 @@ class RichTextOutputMarkdownTest extends HumHubDbTestCase
     /**
      * Sanity check: the record-aware entry point the serializers actually use.
      */
-    public function testAcceptsARecordConfigLikeOutputDoes()
+    public function testAcceptsARecordConfigLikeOutputDoes(): void
     {
         $post = Post::findOne(['id' => 1]);
 

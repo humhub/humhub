@@ -13,7 +13,7 @@ use Yii;
 
 class ApplicationBaseTest extends HumHubDbTestCase
 {
-    public function testIsDatabaseInstalled()
+    public function testIsDatabaseInstalled(): void
     {
         try {
             Yii::$app->db->open();

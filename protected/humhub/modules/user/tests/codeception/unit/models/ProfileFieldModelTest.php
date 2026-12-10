@@ -25,36 +25,36 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         return (new BaseType())->getFieldTypeId($class);
     }
 
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('profile_field', ProfileField::tableName());
     }
 
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new ProfileField();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
-    public function testReturnCategoryRelationship()
+    public function testReturnCategoryRelationship(): void
     {
         $model = new ProfileField();
-        $this->assertTrue($model->getCategory() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getCategory());
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new ProfileField();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnArrayOfFormDefinition()
+    public function testReturnArrayOfFormDefinition(): void
     {
         $model = new ProfileField();
-        $this->assertTrue(is_array($model->getFormDefinition()));
+        $this->assertIsArray($model->getFormDefinition());
     }
 
-    public function testReturnFieldType()
+    public function testReturnFieldType(): void
     {
         $validParams = [
             'profile_field_category_id' => 1,
@@ -74,7 +74,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals($fieldType, $model->getFieldType());
     }
 
-    public function testFormSendsTheIdOfTheFieldTypeNotItsClass()
+    public function testFormSendsTheIdOfTheFieldTypeNotItsClass(): void
     {
         $model = new ProfileField();
         $model->load(['field_type_class' => Text::class], '');
@@ -92,7 +92,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         );
     }
 
-    public function testCheckInternalNameForNewRecord()
+    public function testCheckInternalNameForNewRecord(): void
     {
         $validParams = [
             'profile_field_category_id' => 1,
@@ -117,7 +117,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertFalse($model->hasErrors());
     }
 
-    public function testCheckInternalNameForExistingRecord()
+    public function testCheckInternalNameForExistingRecord(): void
     {
         $validParams = [
             'profile_field_category_id' => 1,
@@ -140,7 +140,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertFalse($model->hasErrors());
     }
 
-    public function testCheckTypeForNewRecord()
+    public function testCheckTypeForNewRecord(): void
     {
         $validParams = [
             'profile_field_category_id' => 1,
@@ -159,7 +159,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertFalse($model->hasErrors());
     }
 
-    public function testCheckTypeForExistingRecord()
+    public function testCheckTypeForExistingRecord(): void
     {
         $validParams = [
             'profile_field_category_id' => 1,
@@ -182,14 +182,14 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertFalse($model->hasErrors());
     }
 
-    public function testReturnUserValue()
+    public function testReturnUserValue(): void
     {
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals('Admin', $model->getUserValue($user));
     }
 
-    public function testReturnTranslationCategory()
+    public function testReturnTranslationCategory(): void
     {
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
         $this->assertEquals('UserModule.profile', $model->getTranslationCategory());
@@ -198,7 +198,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals('Category', $model->getTranslationCategory());
     }
 
-    public function testPreventToDeleteSystemFieldType()
+    public function testPreventToDeleteSystemFieldType(): void
     {
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
         $this->assertFalse($model->delete());
@@ -216,7 +216,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals(1, $model->delete());
     }
 
-    public function testTemplateFieldUsesHiddenSourceFields()
+    public function testTemplateFieldUsesHiddenSourceFields(): void
     {
         $user = User::findOne(['username' => 'Admin']);
 
@@ -249,7 +249,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals('', ProfileField::findOne($field->id)->getUserValue($user));
     }
 
-    public function testTemplateFieldSandbox()
+    public function testTemplateFieldSandbox(): void
     {
         $user = User::findOne(['username' => 'Admin']);
 

@@ -387,7 +387,6 @@ class AuthController extends Controller
     /**
      * Handle successful authentication
      *
-     * @param BaseClient $authClient
      * @return Response
      * @throws Throwable
      */
@@ -446,7 +445,6 @@ class AuthController extends Controller
      * Try to register (automatic user creation or start the registration process) after successful authentication
      * without found related user account
      *
-     * @param BaseClient $authClient
      * @return Response|\yii\console\Response|\yii\web\Response
      * @throws HttpException
      * @throws Exception
@@ -516,7 +514,7 @@ class AuthController extends Controller
      * @param array $redirectUrl
      * @return array
      */
-    private function doLogin($user, $authClient, $redirectUrl)
+    private function doLogin($user, $authClient, $redirectUrl): array
     {
         $duration = 0;
 

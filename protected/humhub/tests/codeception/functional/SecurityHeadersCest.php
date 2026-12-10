@@ -21,7 +21,7 @@ use Yii;
  */
 class SecurityHeadersCest
 {
-    public function testHtmlPageCarriesThePolicy(FunctionalTester $I)
+    public function testHtmlPageCarriesThePolicy(FunctionalTester $I): void
     {
         $I->wantTo('ensure an HTML page is served with the security headers');
 
@@ -37,7 +37,7 @@ class SecurityHeadersCest
      * The nonce in the policy has to be the one the page's script tags carry, otherwise the
      * browser blocks every inline script on the page.
      */
-    public function testPolicyNonceMatchesTheRenderedScriptTags(FunctionalTester $I)
+    public function testPolicyNonceMatchesTheRenderedScriptTags(FunctionalTester $I): void
     {
         $I->wantTo('ensure the policy nonce is the one used in the markup');
 
@@ -53,7 +53,7 @@ class SecurityHeadersCest
      * Error pages used to be excluded from the policy: the headers were applied on
      * `EVENT_BEFORE_ACTION`, and the error handler clears the response before rendering.
      */
-    public function testErrorPageCarriesThePolicy(FunctionalTester $I)
+    public function testErrorPageCarriesThePolicy(FunctionalTester $I): void
     {
         $I->wantTo('ensure an error page is served with the policy as well');
 
@@ -67,7 +67,7 @@ class SecurityHeadersCest
      * A policy sent with a non-document response protects nothing; the remaining headers
      * still apply.
      */
-    public function testNonDocumentResponseHasNoPolicy(FunctionalTester $I)
+    public function testNonDocumentResponseHasNoPolicy(FunctionalTester $I): void
     {
         $I->wantTo('ensure a JSON response is served without the policy');
 
@@ -77,7 +77,7 @@ class SecurityHeadersCest
         $I->assertSame('nosniff', $I->grabHttpHeader('X-Content-Type-Options'));
     }
 
-    public function testCspReportEndpointAcknowledges(FunctionalTester $I)
+    public function testCspReportEndpointAcknowledges(FunctionalTester $I): void
     {
         $I->wantTo('ensure the violation report endpoint accepts a report');
 
@@ -87,7 +87,7 @@ class SecurityHeadersCest
         $I->seeResponseCodeIs(204);
     }
 
-    public function testCspReportEndpointAcceptsGuestsWithoutGuestAccess(FunctionalTester $I)
+    public function testCspReportEndpointAcceptsGuestsWithoutGuestAccess(FunctionalTester $I): void
     {
         $I->wantTo('ensure a guest can post a violation report while guest access is disabled');
         Yii::$app->getModule('user')->settings->set('auth.allowGuestAccess', 0);

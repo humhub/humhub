@@ -28,7 +28,7 @@ class OAuthOpenIdConnectCest
     private const SECRET = 'rp-s3cret';
     private const NONCE = 'n-0S6_WzA2Mj';
 
-    public function _before(ApiTester $I)
+    public function _before(ApiTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
     }
@@ -91,7 +91,7 @@ class OAuthOpenIdConnectCest
         return (array)JWT::decode($idToken, JWK::parseKeySet(json_decode($I->grabResponse(), true)));
     }
 
-    public function testDiscovery(ApiTester $I)
+    public function testDiscovery(ApiTester $I): void
     {
         $I->sendGet(self::BASE . '.well-known/openid-configuration');
         $I->seeResponseCodeIs(200);
@@ -110,14 +110,14 @@ class OAuthOpenIdConnectCest
         Assert::assertContains('email_verified', $I->grabDataFromResponseByJsonPath('$.claims_supported')[0]);
     }
 
-    public function testJwksPublishesTheSigningKey(ApiTester $I)
+    public function testJwksPublishesTheSigningKey(ApiTester $I): void
     {
         $I->sendGet(self::BASE . 'oauth/jwks');
         $I->seeResponseCodeIs(200);
         $I->seeResponseContainsJson(['keys' => [['kty' => 'RSA', 'alg' => 'RS256', 'use' => 'sig', 'kid' => Module::instance()->getKeyStore()->getKeyId()]]]);
     }
 
-    public function testSignInReturnsAVerifiableIdToken(ApiTester $I)
+    public function testSignInReturnsAVerifiableIdToken(ApiTester $I): void
     {
         $client = $this->relyingParty();
         try {
@@ -146,7 +146,7 @@ class OAuthOpenIdConnectCest
         }
     }
 
-    public function testOpenidAloneIdentifiesTheUser(ApiTester $I)
+    public function testOpenidAloneIdentifiesTheUser(ApiTester $I): void
     {
         $client = $this->relyingParty([]);
         try {
@@ -167,7 +167,7 @@ class OAuthOpenIdConnectCest
         }
     }
 
-    public function testNoIdTokenWithoutOpenid(ApiTester $I)
+    public function testNoIdTokenWithoutOpenid(ApiTester $I): void
     {
         $client = $this->relyingParty();
         try {
@@ -180,7 +180,7 @@ class OAuthOpenIdConnectCest
         }
     }
 
-    public function testRefreshReturnsAnIdTokenOfTheSameSignIn(ApiTester $I)
+    public function testRefreshReturnsAnIdTokenOfTheSameSignIn(ApiTester $I): void
     {
         $client = $this->relyingParty();
         try {
@@ -203,7 +203,7 @@ class OAuthOpenIdConnectCest
         }
     }
 
-    public function testRefreshAfterASignInWithoutOpenidReturnsNoIdToken(ApiTester $I)
+    public function testRefreshAfterASignInWithoutOpenidReturnsNoIdToken(ApiTester $I): void
     {
         $client = $this->relyingParty();
         try {
@@ -215,7 +215,7 @@ class OAuthOpenIdConnectCest
         }
     }
 
-    public function testIdTokenIsNoAccessToken(ApiTester $I)
+    public function testIdTokenIsNoAccessToken(ApiTester $I): void
     {
         $client = $this->relyingParty();
         try {

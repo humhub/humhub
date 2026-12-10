@@ -134,7 +134,7 @@ class File extends ActiveRecord implements ViewableInterface
      *
      * @codingStandardsIgnoreStart PSR2.Methods.MethodDeclaration.Underscore
      **/
-    private $_store = null;
+    private $_store;
     /* @codingStandardsIgnoreEnd PSR2.Methods.MethodDeclaration.Underscore */
 
     /**
@@ -336,7 +336,6 @@ class File extends ActiveRecord implements ViewableInterface
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
  *
-     * @return bool
      * @throws IntegrityException
      * @throws InvalidConfigException
      * @throws Throwable
@@ -391,7 +390,6 @@ class File extends ActiveRecord implements ViewableInterface
     /**
      * Checks if this file is attached to the given record
      *
-     * @param ActiveRecord $record
      *
      * @return bool
      */
@@ -443,9 +441,6 @@ class File extends ActiveRecord implements ViewableInterface
         }
     }
 
-    /**
-     * @return Metadata
-     */
     public function getMetadata(): Metadata
     {
         /** @var Metadata|null $metadata */
@@ -464,8 +459,6 @@ class File extends ActiveRecord implements ViewableInterface
 
     /**
      * @param string|array $metadata
-     *
-     * @return File
      */
     public function setMetadata($metadata): File
     {
@@ -496,7 +489,6 @@ class File extends ActiveRecord implements ViewableInterface
     /**
      * Returns all attached Files of the given $record.
      *
-     * @param ActiveRecord $record
      * @return File[]
      */
     public static function findByRecord(ActiveRecord $record): array
@@ -508,8 +500,6 @@ class File extends ActiveRecord implements ViewableInterface
      * Get File History by ID
      *
      * @param int $fileHistoryId
-     *
-     * @return FileHistory|null
      */
     public function getFileHistoryById($fileHistoryId): ?FileHistory
     {
@@ -637,7 +627,7 @@ class File extends ActiveRecord implements ViewableInterface
      *
      * @throws Exception|IntegrityException|InvalidConfigException
      */
-    private function beforeNewStoredFile(bool $skipHistoryEntry)
+    private function beforeNewStoredFile(bool $skipHistoryEntry): void
     {
         if ($this->isNewRecord) {
             throw new Exception('File Record must be saved before setting a new file content.');
@@ -655,7 +645,7 @@ class File extends ActiveRecord implements ViewableInterface
     /**
      * Steps that must be performed after a new file content has been set.
      */
-    private function afterNewStoredFile()
+    private function afterNewStoredFile(): void
     {
         $store = $this->getStore();
 

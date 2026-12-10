@@ -83,7 +83,7 @@ class GateManager extends Component
         $this->collect();
 
         $gates = array_values($this->gates);
-        usort($gates, fn(UserGateInterface $a, UserGateInterface $b) => $a->getSortOrder() <=> $b->getSortOrder());
+        usort($gates, fn(UserGateInterface $a, UserGateInterface $b): int => $a->getSortOrder() <=> $b->getSortOrder());
 
         return $gates;
     }
@@ -324,7 +324,7 @@ class GateManager extends Component
 
         return array_values(array_filter(
             $this->getGates(),
-            static fn(UserGateInterface $gate) => !$gate instanceof LoginVerificationGateInterface,
+            static fn(UserGateInterface $gate): bool => !$gate instanceof LoginVerificationGateInterface,
         ));
     }
 

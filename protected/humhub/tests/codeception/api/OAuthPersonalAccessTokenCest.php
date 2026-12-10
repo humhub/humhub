@@ -18,18 +18,18 @@ use humhub\modules\user\models\User;
  */
 class OAuthPersonalAccessTokenCest
 {
-    public function _before()
+    public function _before(): void
     {
         Module::instance()->settings->set('allowPersonalAccessTokens', true);
     }
 
-    public function _after()
+    public function _after(): void
     {
         Module::instance()->settings->delete('allowPersonalAccessTokens');
         Module::instance()->settings->delete('patScopes');
     }
 
-    public function testTokenReachesItsScopes(ApiTester $I)
+    public function testTokenReachesItsScopes(ApiTester $I): void
     {
         [$token, $grant] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 1]), 'x', ['content:read'], 30);
 
@@ -44,7 +44,7 @@ class OAuthPersonalAccessTokenCest
         }
     }
 
-    public function testDisabledTokensMalformedAndUnknownTokensFail(ApiTester $I)
+    public function testDisabledTokensMalformedAndUnknownTokensFail(ApiTester $I): void
     {
         [$token, $grant] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 1]), 'x', ['content:read'], 30);
 
@@ -62,7 +62,7 @@ class OAuthPersonalAccessTokenCest
         }
     }
 
-    public function testFullOnlyWhenTheAdministratorAllowsIt(ApiTester $I)
+    public function testFullOnlyWhenTheAdministratorAllowsIt(ApiTester $I): void
     {
         [$token, $grant] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 1]), 'x', ['full'], 30);
 
@@ -79,7 +79,7 @@ class OAuthPersonalAccessTokenCest
         }
     }
 
-    public function testExpiredTokensFail(ApiTester $I)
+    public function testExpiredTokensFail(ApiTester $I): void
     {
         [$token, $grant] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 1]), 'x', ['content:read'], 30);
 
@@ -93,7 +93,7 @@ class OAuthPersonalAccessTokenCest
         }
     }
 
-    public function testTokensOfDisabledUsersFail(ApiTester $I)
+    public function testTokensOfDisabledUsersFail(ApiTester $I): void
     {
         $user = User::findOne(['id' => 1]);
         [$token, $grant] = (new PersonalAccessTokenService())->create($user, 'x', ['content:read'], 30);

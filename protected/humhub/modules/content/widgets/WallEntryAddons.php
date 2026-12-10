@@ -22,7 +22,7 @@ class WallEntryAddons extends BaseStack
      *
      * @var ContentActiveRecord
      */
-    public $object = null;
+    public $object;
 
     /**
      * @var WallStreamEntryOptions

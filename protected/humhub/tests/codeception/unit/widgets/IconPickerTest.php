@@ -16,7 +16,7 @@ class IconPickerTest extends HumHubDbTestCase
         return (new ReflectionProperty(Yii::$app->view, 'jsConfig'))->getValue(Yii::$app->view);
     }
 
-    public function testRendersOnlyTheChosenIconOnTheIconSource()
+    public function testRendersOnlyTheChosenIconOnTheIconSource(): void
     {
         $html = IconPicker::widget(['name' => 'icon', 'value' => 'pencil']);
 
@@ -33,7 +33,7 @@ class IconPickerTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('select2', $html);
     }
 
-    public function testRegistersTheNamesOncePerLibrary()
+    public function testRegistersTheNamesOncePerLibrary(): void
     {
         IconPicker::widget(['name' => 'a', 'value' => 'pencil']);
         IconPicker::widget(['name' => 'b']);
@@ -41,17 +41,17 @@ class IconPickerTest extends HumHubDbTestCase
         $names = $this->jsConfig()['ui.picker']['iconNames'][TablerIconProvider::ID];
         $list = explode(',', $names);
         $this->assertContains('star-filled', $list);
-        $this->assertSame(count($list), count(array_unique($list)), 'no duplicates on a second picker');
+        $this->assertCount(count($list), array_unique($list), 'no duplicates on a second picker');
     }
 
-    public function testKeepsAnUnknownStoredValue()
+    public function testKeepsAnUnknownStoredValue(): void
     {
         $html = IconPicker::widget(['name' => 'icon', 'value' => 'no-such-icon-xyz']);
 
         $this->assertMatchesRegularExpression('/<option value="no-such-icon-xyz" selected/', $html);
     }
 
-    public function testNormalizesLegacyNames()
+    public function testNormalizesLegacyNames(): void
     {
         $html = IconPicker::widget(['name' => 'icon', 'value' => 'fa-cog']);
 

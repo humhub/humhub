@@ -229,7 +229,6 @@ class InviteForm extends Model
     /**
      * Add User to invite list
      *
-     * @param User $user
      * @return bool true if user can be added to invite list
      */
     private function addUserToInviteList(User $user): bool

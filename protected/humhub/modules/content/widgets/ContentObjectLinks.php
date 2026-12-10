@@ -35,7 +35,7 @@ class ContentObjectLinks extends BaseStack
     /**
      * @var ContentActiveRecord
      */
-    public $object = null;
+    public $object;
 
     /**
      * @inheritdoc

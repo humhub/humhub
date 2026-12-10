@@ -46,23 +46,23 @@ class WithoutModuleAutoloadTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testAnnotatedControllerSkipsTheModules()
+    public function testAnnotatedControllerSkipsTheModules(): void
     {
         $this->assertTrue($this->skipsModules('settings/list'));
         $this->assertTrue($this->skipsModules('cache/flush-all'));
     }
 
-    public function testExceptedActionLoadsTheModules()
+    public function testExceptedActionLoadsTheModules(): void
     {
         $this->assertFalse($this->skipsModules('cache/warm'));
     }
 
-    public function testRouteWithoutActionChecksTheDefaultAction()
+    public function testRouteWithoutActionChecksTheDefaultAction(): void
     {
         $this->assertTrue($this->skipsModules('cache'));
     }
 
-    public function testControllerWithoutAttributeLoadsTheModules()
+    public function testControllerWithoutAttributeLoadsTheModules(): void
     {
         $this->assertFalse($this->skipsModules('cron/run'));
     }

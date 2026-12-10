@@ -90,7 +90,7 @@ class BasePermission extends BaseObject
      * @since 1.2
      * @var \humhub\modules\content\components\ContentContainerActiveRecord
      */
-    public $contentContainer = null;
+    public $contentContainer;
 
     /**
      * @inheritdoc

@@ -45,7 +45,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      *
      * @param string $text Contains the complete message
      * @param string $show show smilies or remove it (for activities and notifications)
-     * @return string
      */
     public static function translateEmojis(string $text): string
     {
@@ -103,9 +102,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates links to either default markdown links or oembeds.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateLinks(string $text): string
     {
@@ -117,13 +113,10 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates old mentionings to new markdown based mentionings.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateMentionings(string $text): string
     {
-        return preg_replace_callback('@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@', function ($hit) {
+        return preg_replace_callback('@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@', function ($hit): string {
             if ($hit[1] == 'u') {
                 $container = User::findOne(['guid' => $hit[2]]);
                 $name = ($container) ? $container->getDisplayName() : 'unknown';

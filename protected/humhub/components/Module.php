@@ -183,7 +183,6 @@ class Module extends \yii\base\Module
     /**
      * Publishes the basePath/resourcesPath (assets) module directory if existing.
      * @param bool $all whether or not to publish sub assets within the `assets` directory
-     * @return array|null
      */
     public function publishAssets(bool $all = false): ?array
     {
@@ -222,8 +221,6 @@ class Module extends \yii\base\Module
 
     /**
      * Check this module is enabled
-     *
-     * @return bool
      */
     public function getIsEnabled(): bool
     {

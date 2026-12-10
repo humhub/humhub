@@ -12,7 +12,7 @@ use space\AcceptanceTester;
 
 class SpaceCest
 {
-    public function testHomePageUrl(AcceptanceTester $I)
+    public function testHomePageUrl(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that space home page URL alias routed as expected.');
 
@@ -29,7 +29,7 @@ class SpaceCest
         $I->seeCurrentUrlEquals('/s/space-1/home');
     }
 
-    public function testAboutPageUrl(AcceptanceTester $I)
+    public function testAboutPageUrl(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that space about page URL alias routed as expected.');
 

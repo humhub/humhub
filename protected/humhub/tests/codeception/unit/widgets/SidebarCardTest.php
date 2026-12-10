@@ -29,7 +29,7 @@ class SidebarCardTest extends HumHubDbTestCase
         return ob_get_clean();
     }
 
-    public function testRendersASectionLabelledByItsH2Title()
+    public function testRendersASectionLabelledByItsH2Title(): void
     {
         $html = $this->render(['title' => 'Members & guests', 'options' => ['id' => 'members-card']]);
 
@@ -39,14 +39,14 @@ class SidebarCardTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('#<div id="([\w-]+)" class="card-body collapse show">\s*<p class="content">Hello</p>\s*</div>#', $html);
     }
 
-    public function testATranslationWithEmphasisIsNotEncodedOnRequest()
+    public function testATranslationWithEmphasisIsNotEncodedOnRequest(): void
     {
         $html = $this->render(['title' => '<strong>Space</strong> members', 'encodeTitle' => false]);
 
         $this->assertStringContainsString('class="card-title"><strong>Space</strong> members</h2>', $html);
     }
 
-    public function testTheMenuEndsWithTheCollapseEntryForTheBody()
+    public function testTheMenuEndsWithTheCollapseEntryForTheBody(): void
     {
         $html = $this->render([
             'title' => 'Members',
@@ -66,7 +66,7 @@ class SidebarCardTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-bs-toggle="collapse"', $html);
     }
 
-    public function testACardThatCannotCollapseHasNoMenuWithoutEntries()
+    public function testACardThatCannotCollapseHasNoMenuWithoutEntries(): void
     {
         $html = $this->render(['title' => 'Warning', 'collapsible' => false]);
 
@@ -75,7 +75,7 @@ class SidebarCardTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('#<div class="card-body">\s*<p class="content">Hello</p>#', $html);
     }
 
-    public function testATitleActionIsAButtonAroundTheTitle()
+    public function testATitleActionIsAButtonAroundTheTitle(): void
     {
         $html = $this->render(['title' => 'Members', 'titleAction' => ['data-action-click' => 'ui.modal.load']]);
 

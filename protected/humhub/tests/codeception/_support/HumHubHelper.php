@@ -14,12 +14,6 @@ namespace tests\codeception\_support;
 
 use Codeception\Module;
 use humhub\components\db\AfterCommit;
-use humhub\models\UrlOembed;
-use humhub\modules\content\widgets\richtext\converter\RichTextToHtmlConverter;
-use humhub\modules\content\widgets\richtext\converter\RichTextToMarkdownConverter;
-use humhub\modules\content\widgets\richtext\converter\RichTextToPlainTextConverter;
-use humhub\modules\content\widgets\richtext\converter\RichTextToShortTextConverter;
-use yii\helpers\FileHelper;
 use yii\symfonymailer\Message;
 
 /**

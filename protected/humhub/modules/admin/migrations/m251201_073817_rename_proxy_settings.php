@@ -7,7 +7,7 @@ class m251201_073817_rename_proxy_settings extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->update('setting', ['name' => 'proxyEnabled'], ['name' => 'proxy.enabled', 'module_id' => 'base']);
         $this->update('setting', ['name' => 'proxyServer'], ['name' => 'proxy.server', 'module_id' => 'base']);

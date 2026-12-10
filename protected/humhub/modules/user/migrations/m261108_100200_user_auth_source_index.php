@@ -21,7 +21,7 @@ class m261108_100200_user_auth_source_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateIndex('idx_user_auth_source', 'user_auth', ['source', 'source_id']);
     }
@@ -29,7 +29,7 @@ class m261108_100200_user_auth_source_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropIndex('idx_user_auth_source', 'user_auth');
     }

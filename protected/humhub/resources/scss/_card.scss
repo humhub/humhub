@@ -63,12 +63,6 @@ $content-card-danger-border-width: 2px !default;
         box-shadow: var(--bs-card-box-shadow);
     }
 
-    // The sign-in and installer cards (animate.css): a short animation
-    .content-card.pulse,
-    .content-card.fadeIn {
-        animation-duration: 200ms;
-    }
-
     // In a stack with a gap (the section layouts' `.d-flex.flex-column.gap-3`) the gap separates the cards
     :where(.flex-column.gap-3, .vstack.gap-3) > .content-card:not(:last-child) {
         margin-bottom: 0;

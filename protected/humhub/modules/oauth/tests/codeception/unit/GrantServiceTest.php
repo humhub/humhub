@@ -33,7 +33,7 @@ class GrantServiceTest extends HumHubDbTestCase
         return $client;
     }
 
-    public function testSystemClientGrantIsUsableWithFullScope()
+    public function testSystemClientGrantIsUsableWithFullScope(): void
     {
         $service = new GrantService();
         $grant = $service->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
@@ -43,7 +43,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertSame(['full'], $service->getEffectiveScopes($grant));
     }
 
-    public function testAdminClientScopesAreIntersectedWithTheClientsAllowedScopes()
+    public function testAdminClientScopesAreIntersectedWithTheClientsAllowedScopes(): void
     {
         Module::instance()->settings->set('allowClients', true);
         $client = $this->createClient(Client::TYPE_ADMIN, ['content:read']);
@@ -54,7 +54,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertSame(['content:read'], $service->getEffectiveScopes($grant));
     }
 
-    public function testDisallowedClientTypesDisabledUsersAndExpiryMakeAGrantUnusable()
+    public function testDisallowedClientTypesDisabledUsersAndExpiryMakeAGrantUnusable(): void
     {
         $service = new GrantService();
         $client = $this->createClient(Client::TYPE_ADMIN, ['content:read']);
@@ -74,7 +74,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertFalse($service->isUsable(Grant::findOne(['id' => $grant->id])));
     }
 
-    public function testGrantMaxLifetimeSetsTheExpiry()
+    public function testGrantMaxLifetimeSetsTheExpiry(): void
     {
         Module::instance()->settings->set('grantMaxLifetimeDays', 30);
         $grant = (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
@@ -82,7 +82,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertEqualsWithDelta(time() + 30 * 86400, $grant->expires_at, 5);
     }
 
-    public function testRevokeDeletesTheGrant()
+    public function testRevokeDeletesTheGrant(): void
     {
         $service = new GrantService();
         $grant = $service->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
@@ -92,7 +92,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testEveryAdminClientMayUseOpenidConnect()
+    public function testEveryAdminClientMayUseOpenidConnect(): void
     {
         Module::instance()->settings->set('allowClients', true);
         $client = $this->createClient(Client::TYPE_ADMIN, ['profile']);
@@ -105,7 +105,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertSame(['full'], $service->getAllowedScopes(Client::findByClientId(Client::SYSTEM_CLIENT_ID)));
     }
 
-    public function testOpenidIsNoScopeForTokens()
+    public function testOpenidIsNoScopeForTokens(): void
     {
         Module::instance()->settings->set('patScopes', json_encode(['openid', 'content:read']));
 
@@ -120,7 +120,7 @@ class GrantServiceTest extends HumHubDbTestCase
         return $grant;
     }
 
-    public function testPersonalAccessTokenScopesAreBoundedAndNeedTheSetting()
+    public function testPersonalAccessTokenScopesAreBoundedAndNeedTheSetting(): void
     {
         Module::instance()->settings->set('patScopes', json_encode(['content:read']));
         $service = new GrantService();
@@ -134,7 +134,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertTrue($service->isUsable($grant));
     }
 
-    public function testATokenIssuedByAModuleIsNotBoundedByTheScopesForTokens()
+    public function testATokenIssuedByAModuleIsNotBoundedByTheScopesForTokens(): void
     {
         Module::instance()->settings->set('patScopes', json_encode(['content:read']));
         $grant = $this->createPatGrant(['content:read', 'content:write']);
@@ -143,7 +143,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertSame(['content:read', 'content:write'], (new GrantService())->getEffectiveScopes($grant));
     }
 
-    public function testTouchIsThrottled()
+    public function testTouchIsThrottled(): void
     {
         $service = new GrantService();
         $grant = $this->createPatGrant(['content:read']);
@@ -161,7 +161,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertEqualsWithDelta(time(), $grant->last_used_at, 5);
     }
 
-    public function testInactiveClientAndDisabledAppMakeAGrantUnusable()
+    public function testInactiveClientAndDisabledAppMakeAGrantUnusable(): void
     {
         Module::instance()->settings->set('allowClients', true);
         $service = new GrantService();
@@ -177,7 +177,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertFalse($service->isUsable($app));
     }
 
-    public function testAUserHoldsOneGrantPerAdminClient()
+    public function testAUserHoldsOneGrantPerAdminClient(): void
     {
         Module::instance()->settings->set('allowClients', true);
         $service = new GrantService();
@@ -199,7 +199,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertSame($older->id, $service->findReusableGrant($user, $client)->id, 'an expired grant is not continued');
     }
 
-    public function testTheAppGetsAGrantPerDevice()
+    public function testTheAppGetsAGrantPerDevice(): void
     {
         $service = new GrantService();
         $user = User::findOne(['id' => 1]);
@@ -209,7 +209,7 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertNull($service->findReusableGrant($user, $app));
     }
 
-    public function testAClientRestrictedToGroupsServesTheirMembersOnly()
+    public function testAClientRestrictedToGroupsServesTheirMembersOnly(): void
     {
         Module::instance()->settings->set('allowClients', true);
         $service = new GrantService();

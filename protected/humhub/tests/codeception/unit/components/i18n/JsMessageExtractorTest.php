@@ -26,7 +26,7 @@ class JsMessageExtractorTest extends HumHubDbTestCase
         $this->extractor = new JsMessageExtractor();
     }
 
-    public function testBasicExtraction()
+    public function testBasicExtraction(): void
     {
         $jsFile = Yii::getAlias('@runtime/test_extract.js');
         $content = "i18n.t('Category', 'Message');";
@@ -39,7 +39,7 @@ class JsMessageExtractorTest extends HumHubDbTestCase
         unlink($jsFile);
     }
 
-    public function testQuotesAndSpaces()
+    public function testQuotesAndSpaces(): void
     {
         $jsFile = Yii::getAlias('@runtime/test_extract_quotes.js');
         $content = "
@@ -63,7 +63,7 @@ class JsMessageExtractorTest extends HumHubDbTestCase
         unlink($jsFile);
     }
 
-    public function testMultipleTranslatorFunctions()
+    public function testMultipleTranslatorFunctions(): void
     {
         $jsFile = Yii::getAlias('@runtime/test_multiple_translators.js');
         $content = "
@@ -83,7 +83,7 @@ class JsMessageExtractorTest extends HumHubDbTestCase
         unlink($jsFile);
     }
 
-    public function testIgnoreCategories()
+    public function testIgnoreCategories(): void
     {
         $jsFile = Yii::getAlias('@runtime/test_ignore.js');
         $content = "
@@ -104,7 +104,7 @@ class JsMessageExtractorTest extends HumHubDbTestCase
         unlink($jsFile);
     }
 
-    public function testUnescapeJsString()
+    public function testUnescapeJsString(): void
     {
         $jsFile = Yii::getAlias('@runtime/test_unescape.js');
         $content = "
@@ -123,7 +123,7 @@ class JsMessageExtractorTest extends HumHubDbTestCase
         unlink($jsFile);
     }
 
-    public function testMultilineMessage()
+    public function testMultilineMessage(): void
     {
         $jsFile = Yii::getAlias('@runtime/test_multiline.js');
         $content = "

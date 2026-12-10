@@ -44,7 +44,7 @@ class MemberRoleChangeCest
         ]);
     }
 
-    public function testSpaceAdminCanAssignRegularRoles(FunctionalTester $I)
+    public function testSpaceAdminCanAssignRegularRoles(FunctionalTester $I): void
     {
         $I->wantTo('ensure a space admin can still change a member role through the dropdown');
 
@@ -55,7 +55,7 @@ class MemberRoleChangeCest
         Assert::assertSame(Space::USERGROUP_MODERATOR, $this->groupIdOf(3));
     }
 
-    public function testOwnerRoleIsNotAssignable(FunctionalTester $I)
+    public function testOwnerRoleIsNotAssignable(FunctionalTester $I): void
     {
         $I->wantTo('ensure the owner role cannot be assigned through the dropdown');
 
@@ -65,7 +65,7 @@ class MemberRoleChangeCest
         Assert::assertSame(Space::USERGROUP_ADMIN, $this->groupIdOf(self::SPACE_ADMIN_ID));
     }
 
-    public function testUnknownRoleIsNotAssignable(FunctionalTester $I)
+    public function testUnknownRoleIsNotAssignable(FunctionalTester $I): void
     {
         $I->wantTo('ensure an unknown role cannot be assigned through the dropdown');
 
@@ -75,7 +75,7 @@ class MemberRoleChangeCest
         Assert::assertSame(Space::USERGROUP_ADMIN, $this->groupIdOf(self::SPACE_ADMIN_ID));
     }
 
-    public function testMembershipCannotBeMovedToAnotherSpace(FunctionalTester $I)
+    public function testMembershipCannotBeMovedToAnotherSpace(FunctionalTester $I): void
     {
         $I->wantTo('ensure the dropdown cannot repoint a membership to another space or user');
 
@@ -92,7 +92,7 @@ class MemberRoleChangeCest
         Assert::assertSame(Space::USERGROUP_ADMIN, $this->groupIdOf(self::SPACE_ADMIN_ID));
     }
 
-    public function testOwnerMembershipCannotBeChanged(FunctionalTester $I)
+    public function testOwnerMembershipCannotBeChanged(FunctionalTester $I): void
     {
         $I->wantTo('ensure the role of the space owner cannot be changed through the dropdown');
 
@@ -103,7 +103,7 @@ class MemberRoleChangeCest
         Assert::assertSame(Space::USERGROUP_ADMIN, $this->groupIdOf(self::SPACE_OWNER_ID));
     }
 
-    public function testStoredOwnerRoleDoesNotGrantOwnerActions(FunctionalTester $I)
+    public function testStoredOwnerRoleDoesNotGrantOwnerActions(FunctionalTester $I): void
     {
         $I->wantTo('ensure an already stored owner role does not pass owner only checks');
 
@@ -121,7 +121,7 @@ class MemberRoleChangeCest
         $I->dontSeeResponseCodeIs(200);
     }
 
-    public function testStoredUnknownRoleDoesNotGrantOwnerActions(FunctionalTester $I)
+    public function testStoredUnknownRoleDoesNotGrantOwnerActions(FunctionalTester $I): void
     {
         $I->wantTo('ensure an already stored unknown role does not pass owner only checks');
 

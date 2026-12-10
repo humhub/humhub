@@ -32,13 +32,13 @@ class BaseTargetTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testMailTargetIsEnabledByDefault()
+    public function testMailTargetIsEnabledByDefault(): void
     {
         $this->assertTrue((new MailTarget())->isEnabled(TestNotification::class, $this->user()));
         $this->assertTrue((new MailTarget())->isEnabled(TestNotification::class));
     }
 
-    public function testTimingDefaults()
+    public function testTimingDefaults(): void
     {
         // mail waits a minute, also with high priority, so what is seen right away is not mailed
         $mail = new MailTarget();
@@ -54,13 +54,13 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertFalse($mobile->skipWhenOnline);
     }
 
-    public function testInactiveTargetIsDisabled()
+    public function testInactiveTargetIsDisabled(): void
     {
         $this->assertFalse((new MailTarget(['active' => false]))->isEnabled(TestNotification::class, $this->user()));
         $this->assertFalse((new MailTarget(['active' => false]))->isEnabled(TestDirectNotification::class, $this->user()));
     }
 
-    public function testMailTargetIsDisabledByCategorySwitch()
+    public function testMailTargetIsDisabledByCategorySwitch(): void
     {
         (new NotificationSettingsService($this->user()))->setCategory(new MailTarget(), NotificationCategory::social(), false);
         $this->assertFalse((new MailTarget())->isEnabled(TestNotification::class, $this->user()));
@@ -68,13 +68,13 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertTrue((new MailTarget())->isEnabled(TestNotification::class, User::findOne(['id' => 2])));
     }
 
-    public function testDirectCategoryIgnoresItsSwitch()
+    public function testDirectCategoryIgnoresItsSwitch(): void
     {
         Yii::$app->getModule('notification')->settings->user($this->user())->set('email.category.direct', 0);
         $this->assertTrue((new MailTarget())->isEnabled(TestDirectNotification::class, $this->user()));
     }
 
-    public function testWebTargetFollowsListedAndTheCategorySwitch()
+    public function testWebTargetFollowsListedAndTheCategorySwitch(): void
     {
         $this->assertTrue((new WebTarget())->isEnabled(TestNotification::class, $this->user()));
         $this->assertFalse((new WebTarget())->isEnabled(TestHighPriorityNotification::class, $this->user()));
@@ -87,7 +87,7 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertTrue((new WebTarget())->isEnabled(TestDirectNotification::class, $this->user()));
     }
 
-    public function testClassLeavesAChannelOutWithExcludedChannels()
+    public function testClassLeavesAChannelOutWithExcludedChannels(): void
     {
         // the core leaves the mail out, whatever the switch of its category says
         $this->assertFalse((new MailTarget())->delivers(TestOwnMailNotification::class, $this->user()));
@@ -101,7 +101,7 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertTrue((new MailTarget())->delivers(TestNotification::class, $this->user()));
     }
 
-    public function testAFixedChannelLeftOutIsEnabledButNotDelivered()
+    public function testAFixedChannelLeftOutIsEnabledButNotDelivered(): void
     {
         // switch-offs stored for the user and as the global default do not count for a fixed channel
         Yii::$app->getModule('notification')->settings->set('email.category.example-fixed-own-mail', 0);
@@ -117,7 +117,7 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertTrue((new WebTarget())->delivers(TestFixedOwnMailNotification::class, $this->user()));
     }
 
-    public function testWebTargetAppliesToCategoriesWithListedNotifications()
+    public function testWebTargetAppliesToCategoriesWithListedNotifications(): void
     {
         $this->assertTrue((new WebTarget())->appliesTo(NotificationCategory::social()));
         $this->assertTrue((new WebTarget())->appliesTo(NotificationCategory::followers()));
@@ -125,7 +125,7 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertTrue((new MailTarget())->appliesTo(new NotificationCategory('example-none', 'None')));
     }
 
-    public function testMobileTargetWithoutProvider()
+    public function testMobileTargetWithoutProvider(): void
     {
         $target = new MobileTarget();
         $this->assertNull($target->provider);
@@ -134,13 +134,13 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertFalse($target->isEnabled(TestDirectNotification::class, $this->user()));
     }
 
-    public function testTargetWithoutIdIsRejected()
+    public function testTargetWithoutIdIsRejected(): void
     {
         $this->expectException(InvalidConfigException::class);
         new MailTarget(['id' => '']);
     }
 
-    public function testMobileTargetForwardsToTheProvider()
+    public function testMobileTargetForwardsToTheProvider(): void
     {
         $provider = new class implements MobileTargetProvider {
             /** @var DeliveryBatch[] */
@@ -179,7 +179,7 @@ class BaseTargetTest extends HumHubDbTestCase
         }
     }
 
-    public function testConfiguredProviderIsKept()
+    public function testConfiguredProviderIsKept(): void
     {
         $provider = new class implements MobileTargetProvider {
             public function deliver(DeliveryBatch $batch): void
@@ -197,7 +197,7 @@ class BaseTargetTest extends HumHubDbTestCase
         $this->assertTrue($target->isActive());
     }
 
-    public function testThroughTheManager()
+    public function testThroughTheManager(): void
     {
         $target = Yii::$app->notification->getTarget('email');
         $this->assertInstanceOf(MailTarget::class, $target);

@@ -23,7 +23,7 @@ use yii\helpers\Json;
  */
 class DatePickerTest extends HumHubDbTestCase
 {
-    public function testAbbreviatedMonthFormatUsesIcuShortMonthNames()
+    public function testAbbreviatedMonthFormatUsesIcuShortMonthNames(): void
     {
         // en-GB medium = "d MMM y"; jQuery UI's en-GB file says "Sep", ICU/CLDR says "Sept"
         $options = $this->getDatePickerClientOptions('en-GB', 'medium');
@@ -42,7 +42,7 @@ class DatePickerTest extends HumHubDbTestCase
         $this->assertSame('2005-09-15', $model->birthday);
     }
 
-    public function testNumericMonthFormatLeavesMonthNamesUntouched()
+    public function testNumericMonthFormatLeavesMonthNamesUntouched(): void
     {
         // de short = "dd.MM.yy": the input never contains a month name, nothing to sync
         $options = $this->getDatePickerClientOptions('de', 'short');
@@ -51,7 +51,7 @@ class DatePickerTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('monthNames', $options);
     }
 
-    public function testFullMonthFormatUsesIcuLongMonthNames()
+    public function testFullMonthFormatUsesIcuLongMonthNames(): void
     {
         // de long = "d. MMMM y"
         $options = $this->getDatePickerClientOptions('de', 'long');
@@ -60,7 +60,7 @@ class DatePickerTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('monthNamesShort', $options);
     }
 
-    public function testLocalesWithoutJqueryUiTranslationGetIcuMonthNamesToo()
+    public function testLocalesWithoutJqueryUiTranslationGetIcuMonthNamesToo(): void
     {
         // uz has no jQuery UI translation (LANGUAGEMAPPING forces the en-US picker), medium = "d-MMM, y"
         $options = $this->getDatePickerClientOptions('uz', 'medium');
@@ -69,7 +69,7 @@ class DatePickerTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('monthNames', $options);
     }
 
-    public function testExplicitClientOptionsAreNotOverridden()
+    public function testExplicitClientOptionsAreNotOverridden(): void
     {
         $custom = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
         $options = $this->getDatePickerClientOptions('en-GB', 'medium', ['monthNamesShort' => $custom]);

@@ -42,14 +42,14 @@ class SelfTestLogDirectoryTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testALogDirectoryInsideTheRuntimeDirectoryIsCoveredByTheRuntimeCheck()
+    public function testALogDirectoryInsideTheRuntimeDirectoryIsCoveredByTheRuntimeCheck(): void
     {
         Yii::setAlias('@logs', '@runtime/logs');
 
         $this->assertNull($this->logDirectoryCheck());
     }
 
-    public function testARelocatedLogDirectoryIsCheckedOnItsOwn()
+    public function testARelocatedLogDirectoryIsCheckedOnItsOwn(): void
     {
         Yii::setAlias('@logs', $this->path);
 
@@ -64,7 +64,7 @@ class SelfTestLogDirectoryTest extends HumHubDbTestCase
         $this->assertSame('ERROR', $this->logDirectoryCheck()['state']);
     }
 
-    public function testAMissingRelocatedLogDirectoryNeedsAWritableParent()
+    public function testAMissingRelocatedLogDirectoryNeedsAWritableParent(): void
     {
         Yii::setAlias('@logs', $this->path . '/logs');
 

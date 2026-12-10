@@ -19,7 +19,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Password recovery');
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div id="password-recovery-form" class="card content-card mb-4 animated bounceIn">
+    <div id="password-recovery-form" class="card content-card mb-4">
         <div class="card-header">
             <h1 class="card-title"><strong><?= Yii::t('UserModule.auth', 'Password recovery') ?></strong></h1>
         </div>
@@ -62,11 +62,4 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Password recovery');
         // set cursor to email field
         $('#email_txt').focus();
     });
-
-    // Shake panel after wrong validation
-    <?php if ($model->hasErrors()) : ?>
-    $('#password-recovery-form').removeClass('bounceIn');
-    $('#password-recovery-form').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php endif; ?>
 </script>

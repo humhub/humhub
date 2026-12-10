@@ -43,7 +43,7 @@ class AdminSudoApiCest
         $I->haveHttpHeader('X-CSRF-Token', Yii::$app->security->maskToken($rawToken));
     }
 
-    public function testTheSessionWithoutTheSudoModeGetsA401WithTheConfirmUrl(ApiTester $I)
+    public function testTheSessionWithoutTheSudoModeGetsA401WithTheConfirmUrl(ApiTester $I): void
     {
         // A programmatic login is no interactive one: the sudo mode is not active
         $I->amLoggedInAs(1);
@@ -62,7 +62,7 @@ class AdminSudoApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testTheSessionInTheSudoModePasses(ApiTester $I)
+    public function testTheSessionInTheSudoModePasses(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         SudoMode::forCurrentUser()->touch();
@@ -76,7 +76,7 @@ class AdminSudoApiCest
         Assert::assertEquals(User::STATUS_DEACTIVATED, User::findOne(2)->status);
     }
 
-    public function testATokenIsNotAffected(ApiTester $I)
+    public function testATokenIsNotAffected(ApiTester $I): void
     {
         OAuthModule::instance()->getKeyStore()->generateIfMissing();
         $tokens = OAuthTestHelper::issueTokens(1);

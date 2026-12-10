@@ -300,7 +300,7 @@ class AuthorizeController extends Controller
         if ($scopeIds === []) {
             return $this->validated = $this->redirectWithError($authRequest, 'invalid_scope');
         }
-        $authRequest->setScopes(array_map(static fn(string $id) => new ScopeEntity($id), $scopeIds));
+        $authRequest->setScopes(array_map(static fn(string $id): ScopeEntity => new ScopeEntity($id), $scopeIds));
 
         return $this->validated = $authRequest;
     }
@@ -397,7 +397,7 @@ class AuthorizeController extends Controller
 
         $session = Yii::$app->session;
         $arrivals = $session->get(self::SESSION_KEY_ARRIVALS);
-        $arrivals = array_filter(is_array($arrivals) ? $arrivals : [], static fn($time) => is_int($time) && $time >= time() - $lifetime);
+        $arrivals = array_filter(is_array($arrivals) ? $arrivals : [], static fn($time): bool => is_int($time) && $time >= time() - $lifetime);
 
         $cacheKey = Yii::$app->user->isGuest ? null : 'oauth.authArrival.' . Yii::$app->user->id . '.' . $key;
         $cached = $cacheKey === null ? false : Yii::$app->cache->get($cacheKey);
@@ -477,7 +477,7 @@ class AuthorizeController extends Controller
         $uri = $this->redirectUri($authRequest);
         $query = http_build_query(array_filter(
             ['error' => $error, 'state' => $authRequest->getState()],
-            static fn($value) => $value !== null && $value !== '',
+            static fn($value): bool => $value !== null && $value !== '',
         ));
 
         return ResponseBridge::toYii(

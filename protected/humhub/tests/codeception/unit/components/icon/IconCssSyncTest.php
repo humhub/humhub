@@ -16,17 +16,17 @@ use Yii;
  */
 class IconCssSyncTest extends HumHubDbTestCase
 {
-    public function testFilledCssIsInSync()
+    public function testFilledCssIsInSync(): void
     {
         $this->assertCssFile('icon-filled.css', self::buildFilledCss());
     }
 
-    public function testLegacyCssIsInSync()
+    public function testLegacyCssIsInSync(): void
     {
         $this->assertCssFile('icon-legacy.css', self::buildLegacyCss());
     }
 
-    public function testFilledFontIsTheOneFromThePackage()
+    public function testFilledFontIsTheOneFromThePackage(): void
     {
         $this->assertEquals(
             hash_file('sha256', TablerIconProvider::getDistPath() . '/fonts/tabler-icons-filled.woff2'),

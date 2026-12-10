@@ -6,7 +6,7 @@ use yii\helpers\Json;
 
 class m141021_162639_oembed_setting extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->insert('setting', [
             'name' => 'oembedProviders',

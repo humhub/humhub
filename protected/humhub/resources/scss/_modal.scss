@@ -13,14 +13,6 @@ $modal-hh-fullscreen-header-height: $modal-header-padding-y * 2 + $headings-line
         backdrop-filter: blur(2px);
         overflow-y: visible;
 
-        //
-        // Animate.css modifications
-        // --------------------------------------------------
-        .modal-dialog.fadeIn,
-        .modal-dialog.pulse {
-            animation-duration: 200ms;
-        }
-
         .modal-top {
             z-index: 999999 !important;
         }

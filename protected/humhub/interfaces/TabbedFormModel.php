@@ -36,8 +36,6 @@ interface TabbedFormModel
      *         'fields' => ['description', 'tags'],
      *     ],
      * ]
-     *
-     * @return array
      */
     public function getTabs(): array;
 }

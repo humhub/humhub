@@ -51,18 +51,18 @@ class ExportResultTest extends Unit
     /**
      * Test new Spreadsheet
      */
-    public function testNewSpreadsheet()
+    public function testNewSpreadsheet(): void
     {
         $exportResult = $this->createExportResult();
 
         $spreadsheet = $exportResult->newSpreadsheet();
-        $this->assertTrue($spreadsheet instanceof Spreadsheet);
+        $this->assertInstanceOf(Spreadsheet::class, $spreadsheet);
     }
 
     /**
      * @depends testNewSpreadsheet
      */
-    public function testResultFileName()
+    public function testResultFileName(): void
     {
         $exportResult = $this->createExportResult([
             'fileBaseName' => 'newname',

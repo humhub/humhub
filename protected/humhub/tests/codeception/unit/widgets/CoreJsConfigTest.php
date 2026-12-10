@@ -15,7 +15,7 @@ use Yii;
 
 class CoreJsConfigTest extends HumHubDbTestCase
 {
-    public function testTheFileConfigCarriesTheSizeLimitOfUploads()
+    public function testTheFileConfigCarriesTheSizeLimitOfUploads(): void
     {
         Yii::$app->getModule('file')->settings->set('maxFileSize', 1024 * 1024);
 

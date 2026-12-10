@@ -24,18 +24,13 @@ abstract class AbstractDriver extends Component
      * // Add private content, which is in Space content containers where the user is member of
      * // Add private content, of User content containers where the user is friend or self
      * // Add all public content
-     *
-     * @param SearchRequest $request
-     * @return ResultSet
      */
     abstract public function search(SearchRequest $request): ResultSet;
 
     /**
      * Run search process and cache results
      *
-     * @param SearchRequest $request
      * @param int Number of pages that should be cached, 0 - don't cache
-     * @return ResultSet
      */
     public function searchCached(SearchRequest $request, int $cachePageNumber = 0): ResultSet
     {
@@ -76,7 +71,7 @@ abstract class AbstractDriver extends Component
 
     protected function getSearchCacheKey(SearchRequest $request): string
     {
-        $requestFilters = array_filter($request->getAttributes(), fn($value) => is_scalar($value) || is_array($value));
+        $requestFilters = array_filter($request->getAttributes(), fn($value): bool => is_scalar($value) || is_array($value));
 
         return static::class . Yii::$app->user->id . sha1(json_encode($requestFilters));
     }

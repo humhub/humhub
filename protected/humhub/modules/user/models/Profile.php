@@ -145,7 +145,7 @@ class Profile extends ActiveRecord
      *
      * Just holds message labels for the Yii Message Command
      */
-    private function translationOnly()
+    private function translationOnly(): void
     {
         Yii::t('UserModule.profile', 'First name');
         Yii::t('UserModule.profile', 'Last name');
@@ -391,7 +391,6 @@ class Profile extends ActiveRecord
      *
      * @param bool $skipVirtual if provided and true, virtual fields will be omitted
      *
-     * @return array
      * @since 1.15
      * @noinspection PhpDocMissingThrowsInspection
      */
@@ -457,11 +456,6 @@ class Profile extends ActiveRecord
 
     /**
      * Get field value for this profile
-     *
-     * @param string $field
-     * @param bool $raw
-     * @param bool $encode
-     * @return string|null
      */
     public function getFieldValue(string $field, bool $raw = false, bool $encode = true): ?string
     {

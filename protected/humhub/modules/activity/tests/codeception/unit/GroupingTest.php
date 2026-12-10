@@ -52,7 +52,7 @@ class GroupingTest extends HumHubDbTestCase
         $a2 = TestContentGroupActivity::send($post);
         $a3 = TestContentGroupActivity::send($post);
         $a4 = TestContentGroupActivity::send($post);
-        $a5 = TestContentGroupActivity::send($post);
+        TestContentGroupActivity::send($post);
 
         $a1->record->refresh();
         $this->assertEquals(
@@ -140,7 +140,7 @@ class GroupingTest extends HumHubDbTestCase
         TestActivity::send($post);
 
         $a1 = TestContentGroupActivity::send($post);
-        $a2 = TestContentGroupActivity::send($post);
+        TestContentGroupActivity::send($post);
         $a3 = TestContentGroupActivity::send($post);
 
         // Check is still ungrouped
@@ -420,7 +420,7 @@ class GroupingTest extends HumHubDbTestCase
         (new LikeService($comment2))->like();
 
         $sizes = array_map(
-            static fn(Activity $record) => (int)$record->group_count,
+            static fn(Activity $record): int => (int)$record->group_count,
             Activity::find()->enableGrouping()
                 ->andWhere(['activity.class' => LikeActivity::class, 'activity.content_id' => $post->content->id])
                 ->all(),

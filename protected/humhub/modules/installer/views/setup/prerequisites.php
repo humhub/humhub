@@ -5,7 +5,7 @@ use humhub\modules\admin\widgets\PrerequisitesList;
 use humhub\widgets\Icon;
 
 ?>
-<div class="card content-card animated fadeIn">
+<div class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?php echo Yii::t('InstallerModule.base', '<strong>System</strong> Check'); ?></div>

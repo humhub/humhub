@@ -25,7 +25,7 @@ class DeliveryServiceTest extends HumHubDbTestCase
         $this->setUpDelivery();
     }
 
-    public function testSweepRequeuesOverduePendingDeliveries()
+    public function testSweepRequeuesOverduePendingDeliveries(): void
     {
         // pending for 1800 s, its job lost
         $this->dispatchToAdmin(NotificationPriority::Low);
@@ -44,7 +44,7 @@ class DeliveryServiceTest extends HumHubDbTestCase
         $this->assertSame(NotificationDelivery::STATE_SENT, (int)$this->lastDelivery()->state);
     }
 
-    public function testSweepDeletesOldFinishedRows()
+    public function testSweepDeletesOldFinishedRows(): void
     {
         $this->dispatchToAdmin(NotificationPriority::Low);
         $notificationId = $this->lastDelivery()->notification_id;
@@ -74,7 +74,7 @@ class DeliveryServiceTest extends HumHubDbTestCase
 
         $this->assertSame(
             [[NotificationDelivery::STATE_PENDING, $old], [NotificationDelivery::STATE_SENT, $recent]],
-            array_map(fn(NotificationDelivery $d) => [(int)$d->state, $d->created_at], $this->deliveries()),
+            array_map(fn(NotificationDelivery $d): array => [(int)$d->state, $d->created_at], $this->deliveries()),
         );
     }
 }

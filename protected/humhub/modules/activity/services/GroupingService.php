@@ -259,8 +259,6 @@ final class GroupingService
     /**
      * Checks if the current activity is still in the current group.
      * Query another group member and check if we're still a sibiling.
-     *
-     * @return bool
      */
     private function checkStillInCurrentGroup(): bool
     {

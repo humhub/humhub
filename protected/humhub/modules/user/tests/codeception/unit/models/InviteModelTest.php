@@ -11,33 +11,33 @@ use yii\db\ActiveQuery;
 
 class InviteModelTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('user_invite', Invite::tableName());
     }
 
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new Invite();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
-    public function testReturnScenarios()
+    public function testReturnScenarios(): void
     {
         $model = new Invite();
         $scenarios = $model->scenarios();
-        $this->assertTrue(is_array($scenarios));
-        $this->assertTrue(array_key_exists('invite', $scenarios));
+        $this->assertIsArray($scenarios);
+        $this->assertArrayHasKey('invite', $scenarios);
         $this->assertEquals(['email'], $scenarios['invite']);
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new Invite();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testSelfInvite()
+    public function testSelfInvite(): void
     {
         $model = new Invite();
         $uniqueEmail = Yii::$app->security->generateRandomString(5) . '@email.com';
@@ -55,7 +55,7 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject(sprintf('Welcome to %s', Yii::$app->name));
     }
 
-    public function testInviteToSpace()
+    public function testInviteToSpace(): void
     {
         $model = new Invite();
         $uniqueEmail = Yii::$app->security->generateRandomString(5) . '@email.com';
@@ -77,7 +77,7 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject(sprintf("You've been invited to join %s on %s", $model->space->name, Yii::$app->name));
     }
 
-    public function testInviteOtherUser()
+    public function testInviteOtherUser(): void
     {
         $model = new Invite();
         $uniqueEmail = Yii::$app->security->generateRandomString(5) . '@email.com';
@@ -99,19 +99,19 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject(sprintf("You've been invited to join %s", Yii::$app->name));
     }
 
-    public function testReturnOriginatorRelationship()
+    public function testReturnOriginatorRelationship(): void
     {
         $model = new Invite();
-        $this->assertTrue($model->getOriginator() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getOriginator());
     }
 
-    public function testReturnSpaceRelationship()
+    public function testReturnSpaceRelationship(): void
     {
         $model = new Invite();
-        $this->assertTrue($model->getSpace() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getSpace());
     }
 
-    public function testCheckIfSelfInviteAllowed()
+    public function testCheckIfSelfInviteAllowed(): void
     {
         $model = new Invite();
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', false);

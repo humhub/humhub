@@ -11,7 +11,6 @@ namespace humhub\modules\user\widgets;
 use humhub\helpers\DeviceDetectorHelper;
 use humhub\helpers\Html;
 use humhub\modules\user\authclient\BaseFormClient;
-use humhub\modules\user\authclient\Collection;
 use Yii;
 use yii\authclient\ClientInterface;
 
@@ -122,10 +121,9 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
 
     /**
      * Filters out clients which need login form
-     * @param $clients
      * @return BaseFormClient[]
      */
-    private static function filterClients($clients)
+    private static function filterClients($clients): array
     {
         $result = [];
         foreach ($clients as $client) {
@@ -187,7 +185,6 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     protected function renderMainContent()
     {
         $clients = $this->getClients();
-        $clientCount = count($clients);
 
         $this->view->registerCssFile(Yii::$app->assetManager->getPublishedUrl('@humhub/resources') . '/resources/user/authChoice.css');
 

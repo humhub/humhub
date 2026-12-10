@@ -303,7 +303,7 @@ abstract class BaseController extends Controller
         foreach ($params as $param => $value) {
             // A bracket key (`fields[age]`) is refused under its full key, as the list does.
             $keys = is_array($value) && $value !== [] && !array_is_list($value)
-                ? array_map(static fn($key) => $param . '[' . $key . ']', array_keys($value))
+                ? array_map(static fn($key): string => $param . '[' . $key . ']', array_keys($value))
                 : [(string)$param];
             foreach ($keys as $key) {
                 if (!in_array($key, $allowed, true)) {
@@ -343,7 +343,7 @@ abstract class BaseController extends Controller
 
         return array_values(array_filter(
             array_map(static fn($item) => is_scalar($item) ? trim((string)$item) : '', $values),
-            static fn(string $item) => $item !== '',
+            static fn(string $item): bool => $item !== '',
         ));
     }
 
@@ -370,7 +370,6 @@ abstract class BaseController extends Controller
      * missing parameter.
      *
      * @param Model|array<string, string[]> $errors
-     * @return array
      */
     protected function validationErrors(Model|array $errors): array
     {

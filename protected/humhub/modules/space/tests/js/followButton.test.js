@@ -99,10 +99,7 @@ describe('FollowButton', () => {
 
     it('follows through PUT, renders the answered state and dispatches it', async () => {
         const changes = listen(FOLLOW_CHANGED);
-        const wrapper = mountButton({
-            initial: followState(),
-            checkIconHtml: '<i class="ti ti-check"></i>',
-        });
+        const wrapper = mountButton({ initial: followState() });
 
         await wrapper.find('button').trigger('click');
         await flushPromises();

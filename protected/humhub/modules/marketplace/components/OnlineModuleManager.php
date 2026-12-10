@@ -60,7 +60,7 @@ class OnlineModuleManager extends Component
      */
     public const FAILURE_CACHE_TTL = 120;
 
-    private $_modules = null;
+    private $_modules;
 
     /**
      * Installs latest compatible module version
@@ -120,7 +120,7 @@ class OnlineModuleManager extends Component
     }
 
 
-    private function removeModuleDir($path)
+    private function removeModuleDir(string $path)
     {
         if (is_dir($path)) {
             $files = new RecursiveIteratorIterator(
@@ -139,7 +139,7 @@ class OnlineModuleManager extends Component
         return (!is_dir($path));
     }
 
-    private function unzip($file, $folder)
+    private function unzip(string $file, $folder): bool
     {
         $zip = new ZipArchive();
         $res = $zip->open($file);
@@ -152,7 +152,7 @@ class OnlineModuleManager extends Component
         return true;
     }
 
-    private function checkRequirements($moduleId, $moduleZipFile)
+    private function checkRequirements($moduleId, string $moduleZipFile): void
     {
         $dependencyService = new ModuleDependencyService($this->readPackageModuleInfo($moduleId, $moduleZipFile));
         $unmetDependencies = $dependencyService->getUnmetDependencies();
@@ -239,7 +239,7 @@ class OnlineModuleManager extends Component
     }
 
 
-    private function downloadFile(string $moduleId, $fileName, $url, $sha256 = null)
+    private function downloadFile(string $moduleId, string $fileName, $url, $sha256 = null): bool
     {
         if (is_file($fileName) && !empty($sha256) && hash_file('sha256', $fileName) === $sha256) {
             // File already downloaded
@@ -270,7 +270,6 @@ class OnlineModuleManager extends Component
     /**
      * Updates a given module
      *
-     * @param $moduleId
      * @return void
      * @throws Exception
      * @throws InvalidConfigException
@@ -574,7 +573,6 @@ class OnlineModuleManager extends Component
     /**
      * Get only purchased modules
      *
-     * @param bool $cached
      * @return ModelModule[]
      */
     public function getPurchasedModules(bool $cached = true): array
@@ -608,9 +606,6 @@ class OnlineModuleManager extends Component
 
     /**
      * Get online module by ID
-     *
-     * @param string $id
-     * @return ModelModule|null
      */
     public function getModule(string $id): ?ModelModule
     {

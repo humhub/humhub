@@ -44,7 +44,6 @@
                             :filters="filters"
                             :selected="selectedCategories"
                             :seen="seen"
-                            :icons="icons"
                             @change="onFilterChange"
                         />
                     </div>
@@ -88,8 +87,6 @@ export default {
         initial: { type: Object, default: null },
         // [{id, title}] of every notification category the caller can filter by (localized).
         filters: { type: Array, default: () => [] },
-        // Server-rendered icon markup of the filter: {all, unseen, seen}.
-        icons: { type: Object, default: () => ({}) },
         settingsUrl: { type: String, required: true },
         pageSize: { type: Number, default: 20 },
     },

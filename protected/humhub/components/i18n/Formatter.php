@@ -110,7 +110,6 @@ class Formatter extends \yii\i18n\Formatter
      * Fix unicode chars
      *
      * @param string $value
-     * @return string
      */
     private function fixUnicodeChars($value): string
     {

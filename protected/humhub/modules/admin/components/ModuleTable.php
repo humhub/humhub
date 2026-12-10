@@ -54,7 +54,7 @@ class ModuleTable extends DataTable
     protected function actions(): array
     {
         $canManage = static fn() => Yii::$app->user->can(ManageModules::class);
-        $moduleUrl = static fn(string $route) => static fn(Module $module) => [$route, 'moduleId' => $module->id];
+        $moduleUrl = static fn(string $route) => static fn(Module $module): array => [$route, 'moduleId' => $module->id];
 
         return [
             new RowAction(
@@ -63,7 +63,7 @@ class ModuleTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(Module $module) => $module->getConfigUrl(),
                 icon: 'settings',
-                visible: static fn(Module $module) => $module->getIsEnabled() && $module->getConfigUrl() !== ''
+                visible: static fn(Module $module): bool => $module->getIsEnabled() && $module->getConfigUrl() !== ''
                     && Yii::$app->user->can(ManageSettings::class),
                 sortOrder: 100,
             ),
@@ -73,16 +73,16 @@ class ModuleTable extends DataTable
                 RowAction::KIND_MODAL,
                 $moduleUrl('/admin/module/set-as-default'),
                 icon: 'star',
-                visible: static fn(Module $module) => $module->getIsEnabled() && $module instanceof ContentContainerModule && $canManage(),
+                visible: static fn(Module $module): bool => $module->getIsEnabled() && $module instanceof ContentContainerModule && $canManage(),
                 sortOrder: 200,
             ),
             new RowAction(
                 'enable',
                 Yii::t('AdminModule.base', 'Enable'),
                 RowAction::KIND_REQUEST,
-                static fn(Module $module) => ['/admin/api/module/enable', 'id' => $module->id],
+                static fn(Module $module): array => ['/admin/api/module/enable', 'id' => $module->id],
                 icon: 'player-play',
-                visible: static fn(Module $module) => !$module->getIsEnabled() && $canManage(),
+                visible: static fn(Module $module): bool => !$module->getIsEnabled() && $canManage(),
                 sortOrder: 400,
             ),
             new RowAction(
@@ -92,14 +92,14 @@ class ModuleTable extends DataTable
                 $moduleUrl('/admin/module/disable'),
                 icon: 'ban',
                 confirm: Yii::t('AdminModule.modules', 'Disabling the module will permanently delete all module-related content.'),
-                visible: static fn(Module $module) => $module->getIsEnabled() && $canManage(),
+                visible: static fn(Module $module): bool => $module->getIsEnabled() && $canManage(),
                 sortOrder: 400,
             ),
             new RowAction(
                 'marketplace',
                 Yii::t('AdminModule.base', 'Show in Marketplace'),
                 RowAction::KIND_LINK,
-                static fn(Module $module) => ['/marketplace/browse', 'id' => $module->id],
+                static fn(Module $module): array => ['/marketplace/browse', 'id' => $module->id],
                 icon: 'info-circle',
                 visible: static fn(Module $module) => self::isMarketplaceModule($module),
                 sortOrder: 500,
@@ -112,7 +112,7 @@ class ModuleTable extends DataTable
                 icon: 'trash',
                 confirm: Yii::t('AdminModule.modules', 'Uninstalling the module will permanently delete all module-related content.'),
                 destructive: true,
-                visible: static fn(Module $module) => $canManage() && $module->getModuleService()->canRemove(),
+                visible: static fn(Module $module): bool => $canManage() && $module->getModuleService()->canRemove(),
                 sortOrder: 100,
             ),
         ];

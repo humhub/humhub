@@ -10,7 +10,7 @@ class m210928_162609_stream_sort_idx extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->createIndex('idx_stream_created', 'content', 'created_at', false);
         $this->createIndex('idx_stream_updated', 'content', 'stream_sort_date', false);

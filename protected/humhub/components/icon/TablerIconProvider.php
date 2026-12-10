@@ -143,7 +143,7 @@ class TablerIconProvider implements IconProvider
 
         return array_merge(
             array_keys($codepoints['outline']),
-            array_map(fn(string $name) => $name . self::FILLED_SUFFIX, array_keys($codepoints['filled'])),
+            array_map(fn(string $name): string => $name . self::FILLED_SUFFIX, array_keys($codepoints['filled'])),
         );
     }
 

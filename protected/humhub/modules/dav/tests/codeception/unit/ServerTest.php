@@ -77,8 +77,8 @@ class ServerTest extends HumHubDbTestCase
     public function collectMounts(MountsEvent $event): void
     {
         $dir = $this->dir;
-        $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn() => new Directory($dir));
-        $event->mounts[] = new Mount('other', 'other:read', 'other:write', fn() => new class extends Collection {
+        $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn(): Directory => new Directory($dir));
+        $event->mounts[] = new Mount('other', 'other:read', 'other:write', fn(): object => new class extends Collection {
             public function getName()
             {
                 return 'other';
@@ -96,7 +96,7 @@ class ServerTest extends HumHubDbTestCase
         return DavTestClient::forUser(User::findOne(['id' => 2]), $scopes);
     }
 
-    public function testTheRootListsTheMountsTheTokenMayRead()
+    public function testTheRootListsTheMountsTheTokenMayRead(): void
     {
         $response = $this->client(['test:read'])->request('PROPFIND', '', ['Depth' => '1']);
 
@@ -106,12 +106,12 @@ class ServerTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('/dav/other/', $body);
     }
 
-    public function testTheAddressOfAMountIsAbsolute()
+    public function testTheAddressOfAMountIsAbsolute(): void
     {
         $this->assertMatchesRegularExpression('#^https?://[^/]+/.*dav/files/$#', Module::instance()->getMountUrl('files'));
     }
 
-    public function testABrowserGetsAHintAtAFolder()
+    public function testABrowserGetsAHintAtAFolder(): void
     {
         $client = DavTestClient::forUser(User::findOne(['id' => 2]), ['test:read']);
 
@@ -123,7 +123,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame(200, $client->request('HEAD', '')->statusCode);
     }
 
-    public function testAMethodNoPluginKnowsIsNoServerError()
+    public function testAMethodNoPluginKnowsIsNoServerError(): void
     {
         $client = DavTestClient::forUser(User::findOne(['id' => 2]), ['full']);
         $logger = Yii::getLogger();
@@ -136,11 +136,11 @@ class ServerTest extends HumHubDbTestCase
             Yii::setLogger($logger);
         }
 
-        $errors = array_filter($messages, static fn($message) => $message[1] === Logger::LEVEL_ERROR && $message[2] === 'dav');
+        $errors = array_filter($messages, static fn(array $message): bool => $message[1] === Logger::LEVEL_ERROR && $message[2] === 'dav');
         $this->assertSame([], $errors);
     }
 
-    public function testAnAddressWithTheEntryScriptIsServedToo()
+    public function testAnAddressWithTheEntryScriptIsServedToo(): void
     {
         $script = Yii::$app->urlManager->getScriptUrl();
         $request = new Request();
@@ -152,7 +152,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame(ServerController::baseUri(), ServerController::requestBaseUri($request));
     }
 
-    public function testFullReachesEveryMount()
+    public function testFullReachesEveryMount(): void
     {
         OAuthModule::instance()->settings->set('patScopes', json_encode([ScopeRegistry::FULL]));
         $client = $this->client([ScopeRegistry::FULL]);
@@ -164,7 +164,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame(201, $client->request('PUT', 'test/new.txt', [], 'new')->statusCode);
     }
 
-    public function testAMountWithoutTheReadScopeIsForbidden()
+    public function testAMountWithoutTheReadScopeIsForbidden(): void
     {
         $response = $this->client(['test:read'])->request('GET', 'other/anything.txt');
 
@@ -172,7 +172,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertStringContainsString('other:read', DavTestClient::body($response));
     }
 
-    public function testAFileIsServedWithHeadersThatKeepABrowserFromRunningIt()
+    public function testAFileIsServedWithHeadersThatKeepABrowserFromRunningIt(): void
     {
         $response = $this->client(['test:read'])->request('GET', 'test/hello.txt');
 
@@ -182,7 +182,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame("default-src 'none'; sandbox", $response->headers->get('Content-Security-Policy'));
     }
 
-    public function testARangeIsServedFromTheStream()
+    public function testARangeIsServedFromTheStream(): void
     {
         $response = $this->client(['test:read'])->request('GET', 'test/hello.txt', ['Range' => 'bytes=7-11']);
 
@@ -191,7 +191,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame('world', DavTestClient::body($response));
     }
 
-    public function testAHeadHasNoBody()
+    public function testAHeadHasNoBody(): void
     {
         $response = $this->client(['test:read'])->request('HEAD', 'test/hello.txt');
 
@@ -201,7 +201,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame('12', $response->headers->get('Content-Length'));
     }
 
-    public function testWritingNeedsTheWriteScope()
+    public function testWritingNeedsTheWriteScope(): void
     {
         $this->assertSame(403, $this->client(['test:read'])->request('PUT', 'test/new.txt', [], 'new')->statusCode);
         $this->assertFileDoesNotExist($this->dir . '/new.txt');
@@ -210,7 +210,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame('new', file_get_contents($this->dir . '/new.txt'));
     }
 
-    public function testACopyNeedsTheWriteScopeOfItsDestination()
+    public function testACopyNeedsTheWriteScopeOfItsDestination(): void
     {
         $client = $this->client(['test:read', 'other:read']);
 
@@ -220,7 +220,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertStringContainsString('other:write', DavTestClient::body($response));
     }
 
-    public function testAMoveNeedsTheWriteScopeOfItsSource()
+    public function testAMoveNeedsTheWriteScopeOfItsSource(): void
     {
         $client = $this->client(['test:read']);
 
@@ -230,10 +230,10 @@ class ServerTest extends HumHubDbTestCase
         $this->assertFileExists($this->dir . '/hello.txt');
     }
 
-    public function testTheWin32PropertiesOfWindowsAreConfirmedNotStored()
+    public function testTheWin32PropertiesOfWindowsAreConfirmedNotStored(): void
     {
         $client = $this->client(['test:read', 'test:write']);
-        $update = static fn(string $namespace, string $props) => '<?xml version="1.0" encoding="utf-8"?>'
+        $update = static fn(string $namespace, string $props): string => '<?xml version="1.0" encoding="utf-8"?>'
             . '<D:propertyupdate xmlns:D="DAV:" xmlns:Z="' . $namespace . '"><D:set><D:prop>' . $props . '</D:prop></D:set></D:propertyupdate>';
 
         // Windows takes a refusal for a failed copy; nothing on the server reads them
@@ -250,7 +250,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertStringContainsString('<d:status>HTTP/1.1 403 Forbidden</d:status>', DavTestClient::body($response));
     }
 
-    public function testPostIsRefused()
+    public function testPostIsRefused(): void
     {
         $response = $this->client(['test:read', 'test:write'])->request('POST', 'test/', ['Content-Type' => 'application/x-www-form-urlencoded'], 'sabreAction=mkcol&name=x');
 
@@ -258,7 +258,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertDirectoryDoesNotExist($this->dir . '/x');
     }
 
-    public function testAnInternalErrorTellsNothingAboutItself()
+    public function testAnInternalErrorTellsNothingAboutItself(): void
     {
         $response = $this->client(['other:read'])->request('PROPFIND', 'other/', ['Depth' => '1']);
 
@@ -267,7 +267,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('SQLSTATE', DavTestClient::body($response));
     }
 
-    public function testTheFilesOfTheClientsStayOutOfTheMount()
+    public function testTheFilesOfTheClientsStayOutOfTheMount(): void
     {
         $client = $this->client(['test:read', 'test:write']);
 
@@ -281,7 +281,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertCount(2, glob(Module::instance()->getTempPath(2) . '/*.tempfile'));
     }
 
-    public function testALockIsKeptAndReleased()
+    public function testALockIsKeptAndReleased(): void
     {
         $client = $this->client(['test:read', 'test:write']);
         $lockBody = '<?xml version="1.0" encoding="utf-8"?><d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope>'
@@ -303,7 +303,7 @@ class ServerTest extends HumHubDbTestCase
         $this->assertSame(0, (int)(new Query())->from('dav_lock')->count());
     }
 
-    public function testTheRateLimitRefusesWithRetryAfter()
+    public function testTheRateLimitRefusesWithRetryAfter(): void
     {
         Yii::$app->set('cache', new ArrayCache());
         /** @var RateLimiter $limiter */
@@ -320,11 +320,11 @@ class ServerTest extends HumHubDbTestCase
         $this->assertGreaterThan(0, (int)$second->headers->get('Retry-After'));
     }
 
-    public function testAMountOfAnInvalidOrTakenNameIsIgnored()
+    public function testAMountOfAnInvalidOrTakenNameIsIgnored(): void
     {
-        $handler = static function (MountsEvent $event) {
-            $event->mounts[] = new Mount('Test Files', 'test:read', 'test:write', fn() => new Directory('/tmp'));
-            $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn() => new Directory('/tmp'));
+        $handler = static function (MountsEvent $event): void {
+            $event->mounts[] = new Mount('Test Files', 'test:read', 'test:write', fn(): Directory => new Directory('/tmp'));
+            $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn(): Directory => new Directory('/tmp'));
         };
         Event::on(Module::class, Module::EVENT_COLLECT_MOUNTS, $handler);
 

@@ -51,7 +51,7 @@ class GroupingTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testModifiersReturnNewInstances()
+    public function testModifiersReturnNewInstances(): void
     {
         $base = Grouping::byContent();
         $modified = $base->andSource()->unseenOnly()->withThreshold(3)->withTimeBucket(60);
@@ -70,19 +70,19 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame(['source'], $modified->andSource()->getMatched(), 'a column is matched once');
     }
 
-    public function testRejectsAThresholdBelowTwo()
+    public function testRejectsAThresholdBelowTwo(): void
     {
         $this->expectException(InvalidArgumentException::class);
         Grouping::bySource()->withThreshold(1);
     }
 
-    public function testRejectsAnEmptyTimeBucket()
+    public function testRejectsAnEmptyTimeBucket(): void
     {
         $this->expectException(InvalidArgumentException::class);
         Grouping::bySource()->withTimeBucket(0);
     }
 
-    public function testCoreGroupings()
+    public function testCoreGroupings(): void
     {
         $this->assertEquals(Grouping::byContent(), NewCommentNotification::grouping());
         $this->assertEquals(Grouping::byContent()->andSource(), NewLikeNotification::grouping());
@@ -91,7 +91,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertNull(MentionedNotification::grouping());
     }
 
-    public function testByContentRequiresAContent()
+    public function testByContentRequiresAContent(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::byContent();
 
@@ -105,7 +105,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([2, 1, 1], $this->groupSizes());
     }
 
-    public function testAndSourceMatchesNoSourceWithNoSource()
+    public function testAndSourceMatchesNoSourceWithNoSource(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::byContent()->andSource();
         $post = Post::findOne(['id' => 1]);
@@ -119,7 +119,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([2, 1], $this->groupSizes());
     }
 
-    public function testBySourceUnseenOnly()
+    public function testBySourceUnseenOnly(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::bySource()->unseenOnly();
         $sourceId = RecordMap::getId(Group::findOne(['id' => 1]));
@@ -133,7 +133,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([2, 1], $this->groupSizes());
     }
 
-    public function testThresholdAndOriginator()
+    public function testThresholdAndOriginator(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::byClass()->andOriginator()->withThreshold(3);
 
@@ -146,7 +146,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([3, 1], $this->groupSizes());
     }
 
-    public function testTimeBucket()
+    public function testTimeBucket(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::byClass()->withTimeBucket(60);
         $bucket = intdiv(strtotime($this->now), 60) * 60;
@@ -159,7 +159,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([2, 1], $this->groupSizes());
     }
 
-    public function testByContainerAndContentType()
+    public function testByContainerAndContentType(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::byContainer()->andContentType();
         $post = Post::findOne(['id' => 1]);
@@ -175,7 +175,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([2, 1], $this->groupSizes());
     }
 
-    public function testAndContainerAndContentVisibility()
+    public function testAndContainerAndContentVisibility(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::byClass()->andContainer()->andContentVisibility();
         $this->becomeUser('Admin');
@@ -197,7 +197,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([2, 1, 1], $this->groupSizes());
     }
 
-    public function testRejectsTheActivityOnlySourceParent()
+    public function testRejectsTheActivityOnlySourceParent(): void
     {
         TestConfigurableGroupingNotification::$grouping = Grouping::byContent()->andSourceParent();
 
@@ -229,7 +229,7 @@ class GroupingTest extends HumHubDbTestCase
     private function groupSizes(): array
     {
         $sizes = array_map(
-            fn(Notification $row) => (int)$row->group_count,
+            fn(Notification $row): int => (int)$row->group_count,
             Notification::find()->forUser(1)->andWhere(['notification.class' => TestConfigurableGroupingNotification::class])->grouped()->all(),
         );
         rsort($sizes);

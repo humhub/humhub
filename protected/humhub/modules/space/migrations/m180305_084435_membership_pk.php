@@ -7,7 +7,7 @@ class m180305_084435_membership_pk extends Migration
     /**
      * @inheritdoc
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         try {
             $this->dropForeignKey('fk_space_membership-space_id', 'space_membership');
@@ -42,7 +42,7 @@ class m180305_084435_membership_pk extends Migration
     /**
      * @inheritdoc
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->dropForeignKey('fk_space_membership-space_id', 'space_membership');
         $this->dropForeignKey('fk_space_membership-user_id', 'space_membership');

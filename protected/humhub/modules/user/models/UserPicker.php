@@ -90,7 +90,7 @@ class UserPicker
      * @param array $users array of user models
      * @return array user id array
      */
-    private static function getUserIdArray($users)
+    private static function getUserIdArray($users): array
     {
         $result = [];
         foreach ($users as $user) {
@@ -131,7 +131,7 @@ class UserPicker
      * @param BasePermission|bool|null if boolean is given
      * @return array
      */
-    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null)
+    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null): array
     {
         $disabled = false;
 

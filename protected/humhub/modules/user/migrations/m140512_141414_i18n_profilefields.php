@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140512_141414_i18n_profilefields extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('profile_field', 'translation_category', 'varchar(255) DEFAULT NULL');
         $this->addColumn('profile_field', 'is_system', 'int(1) DEFAULT NULL');

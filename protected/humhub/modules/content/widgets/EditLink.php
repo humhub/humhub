@@ -32,7 +32,7 @@ class EditLink extends MenuLink
     /**
      * @var ContentActiveRecord
      */
-    public $model = null;
+    public $model;
 
     /**
      * @var string edit route.

@@ -17,10 +17,9 @@ use Yii;
 class StreamCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDeletePost(AcceptanceTester $I)
+    public function testDeletePost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -47,10 +46,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testArchivePost(AcceptanceTester $I)
+    public function testArchivePost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -111,10 +109,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testPinPost(AcceptanceTester $I)
+    public function testPinPost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -152,10 +149,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testEditPost(AcceptanceTester $I)
+    public function testEditPost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -199,10 +195,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testEmptyStream(AcceptanceTester $I)
+    public function testEmptyStream(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace3();
@@ -233,10 +228,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testFilterInvolved(AcceptanceTester $I)
+    public function testFilterInvolved(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -292,10 +286,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSortStream(AcceptanceTester $I)
+    public function testSortStream(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace3();
@@ -345,10 +338,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDateFilter(AcceptanceTester $I)
+    public function testDateFilter(AcceptanceTester $I): void
     {
         $I->amAdmin();
         $I->amOnSpace1();
@@ -390,7 +382,7 @@ class StreamCest
     /**
      * @skip Skip it while Yii::$app->getModule('content')->showDeactivatedUserContent === true
      */
-    public function testDisabledUserPost(AcceptanceTester $I)
+    public function testDisabledUserPost(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that content of disabled users is not visible');
 

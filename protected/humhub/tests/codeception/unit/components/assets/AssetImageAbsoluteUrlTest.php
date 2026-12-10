@@ -28,7 +28,7 @@ class AssetImageAbsoluteUrlTest extends HumHubDbTestCase
         Yii::$app->settings->set('secret', 'asset-image-test-secret');
     }
 
-    public function testAbsoluteUrlPointsToController()
+    public function testAbsoluteUrlPointsToController(): void
     {
         $url = $this->createAssetImage()->getUrl(self::OPTIONS, true);
 
@@ -37,12 +37,12 @@ class AssetImageAbsoluteUrlTest extends HumHubDbTestCase
         $this->assertStringStartsWith('http', $url);
     }
 
-    public function testRelativeUrlPointsToPublishedAssets()
+    public function testRelativeUrlPointsToPublishedAssets(): void
     {
         $this->assertStringContainsString('/assets/', $this->createAssetImage()->getUrl(self::OPTIONS));
     }
 
-    public function testTokenResolvesImageAndOptions()
+    public function testTokenResolvesImageAndOptions(): void
     {
         [$image, $options] = AssetImage::fromToken($this->getToken($this->createAssetImage()->getUrl(self::OPTIONS, true)));
 
@@ -51,14 +51,14 @@ class AssetImageAbsoluteUrlTest extends HumHubDbTestCase
         $this->assertSame(self::OPTIONS, $options);
     }
 
-    public function testTokenIsIndependentOfInstallationPath()
+    public function testTokenIsIndependentOfInstallationPath(): void
     {
         $token = $this->getToken($this->createAssetImage()->getUrl(self::OPTIONS, true));
 
         $this->assertStringNotContainsString(Yii::getAlias('@webroot'), StringHelper::base64UrlDecode($token));
     }
 
-    public function testTamperedTokenIsRejected()
+    public function testTamperedTokenIsRejected(): void
     {
         $data = StringHelper::base64UrlDecode($this->getToken($this->createAssetImage()->getUrl(self::OPTIONS, true)));
         $tampered = str_replace('absolute-url.jpg', 'private-file.jpg', $data);
@@ -67,21 +67,21 @@ class AssetImageAbsoluteUrlTest extends HumHubDbTestCase
         $this->assertNull(AssetImage::fromToken('invalid'));
     }
 
-    public function testImageWithoutFileAndDefaultHasNoUrl()
+    public function testImageWithoutFileAndDefaultHasNoUrl(): void
     {
         $image = new AssetImage(['file' => '/tests/asset-image/missing.jpg']);
 
         $this->assertSame('', $image->getUrl(null, true));
     }
 
-    public function testTokenStoresDefaultFileRelativeToHumhubAlias()
+    public function testTokenStoresDefaultFileRelativeToHumhubAlias(): void
     {
         $data = StringHelper::base64UrlDecode($this->getToken($this->createAssetImage()->getUrl(self::OPTIONS, true)));
 
         $this->assertStringContainsString('"@humhub/resources/img/default_user.jpg"', $data);
     }
 
-    public function testTokenResolvesDefaultFileBelowSymlinkedWebroot()
+    public function testTokenResolvesDefaultFileBelowSymlinkedWebroot(): void
     {
         // In web requests `@webroot` is the script directory, which may be a symlink to the
         // installation, while default files are built from resolved paths
@@ -105,14 +105,14 @@ class AssetImageAbsoluteUrlTest extends HumHubDbTestCase
         }
     }
 
-    public function testTokenIsCompact()
+    public function testTokenIsCompact(): void
     {
         // The token is part of every image URL in an email: a raw 128-bit signature instead of a
         // 64-character hex hash keeps it short.
         $this->assertLessThan(200, strlen($this->getToken($this->createAssetImage()->getUrl(self::OPTIONS, true))));
     }
 
-    public function testCookieSignedPayloadIsRejected()
+    public function testCookieSignedPayloadIsRejected(): void
     {
         // The installation secret also validates cookies: a replayed cookie value must neither pass
         // the token validation nor break the decoding
@@ -121,7 +121,7 @@ class AssetImageAbsoluteUrlTest extends HumHubDbTestCase
         $this->assertNull(AssetImage::fromToken(StringHelper::base64UrlEncode($cookie)));
     }
 
-    public function testValidlySignedNonJsonPayloadIsRejected()
+    public function testValidlySignedNonJsonPayloadIsRejected(): void
     {
         $this->assertNull(AssetImage::fromToken($this->signToken('not json')));
         $this->assertNull(AssetImage::fromToken($this->signToken('{"file":"x"}')));

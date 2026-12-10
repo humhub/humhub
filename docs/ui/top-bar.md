@@ -42,6 +42,7 @@ the **Enterprise theme**, the navigation and the spaces move into a left [Sideba
 - **Space chooser:**
   - it loads the user's spaces on first open
   - the filter searches all visible spaces as you type, and the user's own come first
+  - its reset button clears the filter; the menu stays open, the focus in the field
   - a dot marks spaces with new content
   - it follows the [Context Menu](context-menu.md) placement rules
 - **Overflow:** the main navigation never wraps. Entries move into "More" from the end.
@@ -66,7 +67,7 @@ Drawers take the screen width minus a small margin.
 - Drawer buttons have `aria-expanded` and `aria-controls`, and the unread count in their name.
   Drawers have focus handling, and Escape closes them.
 - The space chooser and the user menu follow the [Context Menu](context-menu.md) rules. The space
-  filter is a labelled search field.
+  filter is a labelled search field; its reset is a named button of 24px, after the field in the tab order.
 
 ## Markup and styles
 

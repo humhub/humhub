@@ -33,7 +33,7 @@ class MediaHelperTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testAVideoGetsItsSizeAndDuration()
+    public function testAVideoGetsItsSizeAndDuration(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
 
@@ -44,7 +44,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame(round($info->duration, 2), $info->duration);
     }
 
-    public function testASizeFollowsTheDisplayRotation()
+    public function testASizeFollowsTheDisplayRotation(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'rotated.mp4');
 
@@ -53,7 +53,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame(64, $info->height);
     }
 
-    public function testAudioGetsOnlyADuration()
+    public function testAudioGetsOnlyADuration(): void
     {
         $file = $this->createFile('song.mp3', 'audio/mpeg', 'cover.mp3');
 
@@ -64,7 +64,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertFalse($file->getMetadata()->offsetExists('width'));
     }
 
-    public function testNewContentOfAnotherTypeDropsTheStaleValues()
+    public function testNewContentOfAnotherTypeDropsTheStaleValues(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
         $file->setMetadata(['origin' => 'import']);
@@ -86,7 +86,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertNull(File::findOne($video->id)->getAttribute('metadata'));
     }
 
-    public function testAnImageKeepsItsDimensionsAndGetsNoDuration()
+    public function testAnImageKeepsItsDimensionsAndGetsNoDuration(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', null, $this->createJpeg(200, 100));
         $file->setMetadata(['duration' => 3.5]);
@@ -100,7 +100,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertNull(MediaHelper::getDuration($file));
     }
 
-    public function testImageHelperKeepsTheSizeOfAVideo()
+    public function testImageHelperKeepsTheSizeOfAVideo(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
 
@@ -109,10 +109,10 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame([64, 36], ImageHelper::getDimensions(File::findOne($file->id)));
     }
 
-    public function testGapsOfTheModuleReaderAreFilledByGetId3()
+    public function testGapsOfTheModuleReaderAreFilledByGetId3(): void
     {
         // As ffprobe does for a file it reads a duration of only
-        $this->getFileModule()->mediaInfoReader = $this->reader(fn() => new MediaInfo(null, null, 2.0));
+        $this->getFileModule()->mediaInfoReader = $this->reader(fn(): MediaInfo => new MediaInfo(null, null, 2.0));
 
         $file = $this->createFile('clip.mp4', 'video/mp4', 'rotated.mp4');
 
@@ -122,7 +122,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame(2.0, $info->duration); // not overwritten
     }
 
-    public function testAReaderWithoutResultIsReplacedByGetId3()
+    public function testAReaderWithoutResultIsReplacedByGetId3(): void
     {
         $this->getFileModule()->mediaInfoReader = $this->reader(fn() => null);
 
@@ -131,7 +131,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertEqualsWithDelta(1.04, MediaHelper::getDuration($file), 0.1);
     }
 
-    public function testAThrowingReaderIsLoggedNotThrown()
+    public function testAThrowingReaderIsLoggedNotThrown(): void
     {
         $this->getFileModule()->mediaInfoReader = $this->reader(function () {
             throw new \RuntimeException('ffprobe crashed');
@@ -142,7 +142,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame(64, MediaHelper::getMediaInfo($file)->width); // from getID3
     }
 
-    public function testAFileThatCantBeOpenedIsLoggedNotThrown()
+    public function testAFileThatCantBeOpenedIsLoggedNotThrown(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
         $before = $file->getAttribute('metadata');
@@ -154,7 +154,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame($before, File::findOne($file->id)->getAttribute('metadata'));
     }
 
-    public function testARemoteFileIsReadInTheBackground()
+    public function testARemoteFileIsReadInTheBackground(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
         $file->updateAttributes(['metadata' => null]);
@@ -167,7 +167,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertNull(File::findOne($file->id)->getAttribute('metadata'));
     }
 
-    public function testARemoteFileDropsTheValuesOfThePreviousContentUntilTheJobRan()
+    public function testARemoteFileDropsTheValuesOfThePreviousContentUntilTheJobRan(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
         $file->setMetadata(['width' => 400, 'height' => 300, 'duration' => 5.0]);
@@ -179,20 +179,20 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertNull(MediaHelper::getMediaInfo(File::findOne($file->id)));
     }
 
-    public function testTheModuleTakesAReaderConfiguration()
+    public function testTheModuleTakesAReaderConfiguration(): void
     {
         $this->getFileModule()->mediaInfoReader = ['class' => GetId3Reader::class];
 
         $this->assertInstanceOf(GetId3Reader::class, $this->getFileModule()->getMediaInfoReader());
     }
 
-    public function testARemoteFileIsReadFromATemporaryCopy()
+    public function testARemoteFileIsReadFromATemporaryCopy(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
         $file->updateAttributes(['metadata' => null]);
 
         $paths = [];
-        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths) {
+        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths): MediaInfo {
             $paths[] = $path;
             $this->assertFileEquals($this->fixture('landscape.mp4'), $path);
 
@@ -207,7 +207,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame(64, MediaHelper::getMediaInfo(File::findOne($file->id))->width);
     }
 
-    public function testTheTemporaryCopyIsDeletedWhenReadingFails()
+    public function testTheTemporaryCopyIsDeletedWhenReadingFails(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
 
@@ -223,7 +223,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertFileDoesNotExist($paths[0]);
     }
 
-    public function testReadingTheStoredMetadata()
+    public function testReadingTheStoredMetadata(): void
     {
         $file = $this->createFile('notes.txt', 'text/plain', null, 'text');
         $this->assertNull(MediaHelper::getMediaInfo($file));
@@ -246,7 +246,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame([64, 36, 1.0], [$info->width, $info->height, $info->duration]);
     }
 
-    public function testTheJobCollectsMediaWithoutADurationAndSkipsTheOthers()
+    public function testTheJobCollectsMediaWithoutADurationAndSkipsTheOthers(): void
     {
         $video = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
         $audio = $this->createFile('song.mp3', 'audio/mpeg', 'cover.mp3');
@@ -255,7 +255,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $audio->updateAttributes(['metadata' => (string)new Metadata(['origin' => 'import'])]);
 
         $seen = [];
-        CollectFileMetadata::collect(function (File $f) use (&$seen) {
+        CollectFileMetadata::collect(function (File $f) use (&$seen): void {
             $seen[] = $f->id;
         });
 
@@ -268,7 +268,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertSame('import', $audio->getMetadata()->origin);
     }
 
-    public function testTheMediaJobCollectsAFile()
+    public function testTheMediaJobCollectsAFile(): void
     {
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
         $file->updateAttributes(['metadata' => null]);
@@ -286,7 +286,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $this->assertNull(MediaHelper::getMediaInfo(File::findOne($orphan->id)));
     }
 
-    public function testTheFileShapeCarriesTheDuration()
+    public function testTheFileShapeCarriesTheDuration(): void
     {
         $video = $this->createFile('clip.mp4', 'video/mp4', 'rotated.mp4');
         $audio = $this->createFile('song.mp3', 'audio/mpeg', 'cover.mp3');

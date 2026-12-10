@@ -9,14 +9,10 @@
 
 namespace humhub\modules\user\helpers;
 
-use humhub\modules\space\models\Space;
-use humhub\modules\user\models\forms\Registration;
-use humhub\modules\user\models\Invite;
 use humhub\modules\user\models\User;
 use humhub\modules\user\Module;
 use Yii;
 use yii\base\Exception;
-use yii\web\HttpException;
 
 /**
  * Class AuthHelper
@@ -47,8 +43,6 @@ class AuthHelper
      * Find or generates a username based on given attributes provided
      * by an AuthClient.
      *
-     * @param $attributes
-     * @return string
      * @throws Exception
      */
     public static function generateUsernameByAttributes($attributes): string

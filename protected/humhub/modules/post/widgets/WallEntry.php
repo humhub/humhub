@@ -9,7 +9,6 @@
 namespace humhub\modules\post\widgets;
 
 use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
-use humhub\modules\post\models\Post;
 use humhub\modules\post\Module;
 use Yii;
 

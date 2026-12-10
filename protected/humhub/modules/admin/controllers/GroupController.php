@@ -62,7 +62,6 @@ class GroupController extends Controller
      *
      * @param array $rule
      * @param DelegateAccessValidator $access
-     * @return bool
      */
     public function checkCanManageGroups($rule, $access): bool
     {

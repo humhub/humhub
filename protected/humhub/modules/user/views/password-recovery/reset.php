@@ -13,7 +13,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Password reset');
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div id="password-recovery-form" class="card content-card animated bounceIn">
+    <div id="password-recovery-form" class="card content-card">
         <div class="card-header">
             <h1 class="card-title"><strong><?= Yii::t('UserModule.auth', 'Change your password') ?></strong></h1>
         </div>
@@ -51,11 +51,4 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Password reset');
         // set cursor to email field
         $('#new_password').focus();
     });
-
-    // Shake panel after wrong validation
-    <?php if ($model->hasErrors()) { ?>
-    $('#password-recovery-form').removeClass('bounceIn');
-    $('#password-recovery-form').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php } ?>
 </script>

@@ -42,7 +42,7 @@ class ShowFiles extends VueWidget
     /**
      * @var ActiveRecord Object to show files from
      */
-    public $object = null;
+    public $object;
 
     /**
      * @var bool if set to false this widget won't be rendered

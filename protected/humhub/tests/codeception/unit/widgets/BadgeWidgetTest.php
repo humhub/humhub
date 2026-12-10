@@ -11,7 +11,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
     private const XSS_LABEL = '<img src=x onerror=alert(1)>';
     private const XSS_LABEL_ENCODED = '&lt;img src=x onerror=alert(1)&gt;';
 
-    public function testLabelIsEncodedByDefault()
+    public function testLabelIsEncodedByDefault(): void
     {
         $this->assertStringContainsString(
             self::XSS_LABEL_ENCODED,
@@ -22,7 +22,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
     /**
      * The link added by action() wraps the rendered badge, so it must not encode its label again.
      */
-    public function testActionKeepsTheBadgeMarkupUnescaped()
+    public function testActionKeepsTheBadgeMarkupUnescaped(): void
     {
         $result = (string)Badge::none('3')->icon('comment-o')->action('comment.toggleComment', null, '#comment_C1P');
 
@@ -35,7 +35,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
     /**
      * The badge label stays encoded even once the badge is wrapped in a link.
      */
-    public function testActionKeepsTheLabelEncoded()
+    public function testActionKeepsTheLabelEncoded(): void
     {
         $result = (string)Badge::none(self::XSS_LABEL)->action('foo');
 
@@ -43,7 +43,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
         $this->assertStringNotContainsString(self::XSS_LABEL, $result);
     }
 
-    public function testWithLinkKeepsTheBadgeMarkupUnescapedAndTheLabelEncoded()
+    public function testWithLinkKeepsTheBadgeMarkupUnescapedAndTheLabelEncoded(): void
     {
         $result = (string)Badge::none(self::XSS_LABEL)->withLink(Link::withAction(null, 'foo'));
 
@@ -55,7 +55,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
     /**
      * The label of a link given to withLink() is replaced by the rendered badge, so it never reaches the output.
      */
-    public function testWithLinkDiscardsTheLabelOfTheGivenLink()
+    public function testWithLinkDiscardsTheLabelOfTheGivenLink(): void
     {
         $result = (string)Badge::none('safe')->withLink(Link::to(self::XSS_LABEL));
 
@@ -67,7 +67,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
     /**
      * A tone is the pale `.badge-<tone>`, never Bootstrap's solid `.text-bg-<color>` (docs/ui/badges.md).
      */
-    public function testToneIsThePaleBadgeOfThatTone()
+    public function testToneIsThePaleBadgeOfThatTone(): void
     {
         foreach (['success', 'info', 'warning', 'danger'] as $tone) {
             $html = (string)Badge::instance('State', $tone);
@@ -81,7 +81,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
      * The neutral badge, the deprecated Bootstrap colours and any other colour (e.g. from a module's colour map) are the
      * plain `.badge`, without a colour of their own.
      */
-    public function testNeutralAndEveryOtherColourIsThePlainBadge()
+    public function testNeutralAndEveryOtherColourIsThePlainBadge(): void
     {
         $badges = [
             Badge::neutral('Fact'),
@@ -101,7 +101,7 @@ class BadgeWidgetTest extends HumHubDbTestCase
         }
     }
 
-    public function testLabelIsNotEncodedWhenExplicitlyDisabled()
+    public function testLabelIsNotEncodedWhenExplicitlyDisabled(): void
     {
         $badge = new Badge(['label' => '<b>markup</b>', 'encodeLabel' => false]);
 

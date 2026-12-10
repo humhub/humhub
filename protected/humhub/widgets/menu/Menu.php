@@ -42,8 +42,6 @@ abstract class Menu extends JsWidget
 
     /**
      * Add new menu entry to the navigation
-     *
-     * @param MenuEntry $entry
      */
     public function addEntry(MenuEntry $entry)
     {
@@ -174,7 +172,7 @@ abstract class Menu extends JsWidget
                 $classes = preg_split('/\s+/', trim(is_array($options['class']) ? implode(' ', $options['class']) : (string)$options['class']), -1, PREG_SPLIT_NO_EMPTY);
                 $classes = array_values(array_filter(
                     $classes,
-                    static fn(string $class) => $class !== 'btn' && !str_starts_with($class, 'btn-'),
+                    static fn(string $class): bool => $class !== 'btn' && !str_starts_with($class, 'btn-'),
                 ));
                 if ($classes === []) {
                     unset($options['class']);
@@ -263,8 +261,6 @@ abstract class Menu extends JsWidget
 
     /**
      * Sets an menu entry active and inactive all other entries
-     *
-     * @param MenuEntry $entry
      */
     public function setEntryActive(MenuEntry $entry)
     {

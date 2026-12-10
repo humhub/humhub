@@ -15,7 +15,7 @@ class StreamQueryTest extends HumHubDbTestCase
 {
     public $space;
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
 
@@ -28,9 +28,6 @@ class StreamQueryTest extends HumHubDbTestCase
     }
 
     /**
-     * @param $text
-     * @param $creation
-     * @param $update
      * @return Post
      * @throws Exception
      */
@@ -74,7 +71,7 @@ class StreamQueryTest extends HumHubDbTestCase
      * Tests Stream::SORT_CREATED_AT query order. The result should ignore the stream sort date.
      * @throws Exception
      */
-    public function testCreatedAtOrder()
+    public function testCreatedAtOrder(): void
     {
         $this->createPost('Test1', '2020-02-20 10:00:00');
         $this->createPost('Test2', '2020-02-19 10:00:00');
@@ -95,7 +92,7 @@ class StreamQueryTest extends HumHubDbTestCase
      * Tests Stream::SORT_UPDATED_AT query order. The result should respect the stream sort date.
      * @throws Exception
      */
-    public function testUpdatedAtOrder()
+    public function testUpdatedAtOrder(): void
     {
         $this->createPost('Test1', '2020-02-20 10:00:00');
         $this->createPost('Test2', '2020-02-19 10:00:00');
@@ -115,9 +112,9 @@ class StreamQueryTest extends HumHubDbTestCase
      * Tests Stream::SORT_UPDATED_AT in combination with from filter.
      * @throws Exception
      */
-    public function testFromUpdatedAt()
+    public function testFromUpdatedAt(): void
     {
-        $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
+        $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
@@ -135,9 +132,9 @@ class StreamQueryTest extends HumHubDbTestCase
      * the result.
      * @throws Exception
      */
-    public function testFromUpdatedAtWithEqualDate()
+    public function testFromUpdatedAtWithEqualDate(): void
     {
-        $p1 = $this->createPost('Test1', '2020-02-18 10:00:00');
+        $this->createPost('Test1', '2020-02-18 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-18 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
@@ -154,12 +151,12 @@ class StreamQueryTest extends HumHubDbTestCase
      * Tests Stream::SORT_CREATED_AT in combination with from filter.
      * @throws Exception
      */
-    public function testFromCreatedAt()
+    public function testFromCreatedAt(): void
     {
         $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
-        $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
+        $this->createPost('Test4', '2020-02-18 10:00:00');
 
         $result = (new StreamQuery())->from($p3->content->id)->sort(Stream::SORT_CREATED_AT)->all();
         $this->assertCount(2, $result);
@@ -172,9 +169,9 @@ class StreamQueryTest extends HumHubDbTestCase
      * Tests Stream::SORT_CREATED_AT in combination with to filter.
      * @throws Exception
      */
-    public function testToCreatedAt()
+    public function testToCreatedAt(): void
     {
-        $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
+        $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
@@ -190,12 +187,12 @@ class StreamQueryTest extends HumHubDbTestCase
      * Tests Stream::SORT_UPDATED_AT in combination with to filter.
      * @throws Exception
      */
-    public function testToUpdatedAt()
+    public function testToUpdatedAt(): void
     {
         $p1 = $this->createPost('Test1', '2020-02-20 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-19 10:00:00');
         $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
-        $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
+        $this->createPost('Test3', '2020-02-16 10:00:00');
 
         $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->to($p4->content->id)->all();
         $this->assertCount(2, $result);
@@ -209,12 +206,12 @@ class StreamQueryTest extends HumHubDbTestCase
      * This test should make sure that only content which was created after the search content is included in the result.
      * @throws Exception
      */
-    public function testToUpdatedAtWithEqualDate()
+    public function testToUpdatedAtWithEqualDate(): void
     {
         $p1 = $this->createPost('Test1', '2020-02-18 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-18 10:00:00');
-        $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
-        $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
+        $this->createPost('Test4', '2020-02-18 10:00:00');
+        $this->createPost('Test3', '2020-02-16 10:00:00');
 
         $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->to($p2->content->id)->all();
         // Result should include p3 and p4 whereas p1,p2,p4 have the same sort date but p1 was created prior to p2
@@ -226,7 +223,7 @@ class StreamQueryTest extends HumHubDbTestCase
     /**
      * Test methods to add/remove/exclude filter handlers
      */
-    public function testFilterHandlers()
+    public function testFilterHandlers(): void
     {
         $streamQuery = new StreamQuery();
         $defaultFilterHandlers = $streamQuery->filterHandlers;

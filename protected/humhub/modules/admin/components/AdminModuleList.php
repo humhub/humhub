@@ -43,7 +43,7 @@ class AdminModuleList extends FilterableList
             new SearchFilter(
                 'q',
                 apply: static fn(ArrayListBuilder $list, string $keywords) => $list->filter(
-                    static fn(Module $module) => stripos($module->getName(), $keywords) !== false
+                    static fn(Module $module): bool => stripos($module->getName(), $keywords) !== false
                         || stripos($module->getDescription(), $keywords) !== false
                         || stripos($module->id, $keywords) !== false,
                 ),
@@ -60,7 +60,7 @@ class AdminModuleList extends FilterableList
                     self::STATUS_DISABLED => Yii::t('AdminModule.modules', 'Disabled'),
                 ],
                 apply: static fn(ArrayListBuilder $list, string $status) => $list->filter(
-                    static fn(Module $module) => $module->getIsEnabled() === ($status === self::STATUS_ENABLED),
+                    static fn(Module $module): bool => $module->getIsEnabled() === ($status === self::STATUS_ENABLED),
                 ),
                 definition: [
                     'label' => Yii::t('AdminModule.modules', 'Status'),
@@ -111,7 +111,7 @@ class AdminModuleList extends FilterableList
         $compare = match ($key) {
             'name' => $name,
             'version' => static fn(Module $a, Module $b) => version_compare((string)$a->getVersion(), (string)$b->getVersion()),
-            'status' => static fn(Module $a, Module $b) => $b->getIsEnabled() <=> $a->getIsEnabled(),
+            'status' => static fn(Module $a, Module $b): int => $b->getIsEnabled() <=> $a->getIsEnabled(),
             default => null,
         };
 

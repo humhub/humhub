@@ -72,14 +72,14 @@ class WallEntryIconsTest extends HumHubDbTestCase
 
     private function addModuleIcon(int $sortOrder): void
     {
-        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) use ($sortOrder) {
+        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) use ($sortOrder): void {
             /** @var WallEntryIcons $stack */
             $stack = $event->sender;
             $stack->addWidget(WallEntryIconsTestIcon::class, ['object' => $stack->object], ['sortOrder' => $sortOrder]);
         });
     }
 
-    public function testCoreIconsRenderInTheirOrder()
+    public function testCoreIconsRenderInTheirOrder(): void
     {
         $post = $this->postWithAllIcons();
 
@@ -96,7 +96,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         );
     }
 
-    public function testCoreIconsWithoutTheirStateAreLeftOut()
+    public function testCoreIconsWithoutTheirStateAreLeftOut(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
@@ -107,7 +107,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         );
     }
 
-    public function testModuleIconSortsBetweenCoreIcons()
+    public function testModuleIconSortsBetweenCoreIcons(): void
     {
         $post = $this->postWithAllIcons();
         $this->addModuleIcon(150);
@@ -123,10 +123,10 @@ class WallEntryIconsTest extends HumHubDbTestCase
         $this->assertGreaterThan($module, $visibility);
     }
 
-    public function testModuleRemovesACoreIcon()
+    public function testModuleRemovesACoreIcon(): void
     {
         $post = $this->postWithAllIcons();
-        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) {
+        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event): void {
             $event->sender->removeWidget(HiddenIcon::class);
         });
 
@@ -136,11 +136,11 @@ class WallEntryIconsTest extends HumHubDbTestCase
         $this->assertStringContainsString(trim((string) LockCommentsIcon::getByModel($post)), $html);
     }
 
-    public function testWithoutAnyIconTheHeaderLineEndsWithoutASeparator()
+    public function testWithoutAnyIconTheHeaderLineEndsWithoutASeparator(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
-        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event) {
+        Event::on(WallEntryIcons::class, WallEntryIcons::EVENT_INIT, function ($event): void {
             $event->sender->removeWidget(VisibilityIcon::class);
         });
 
@@ -153,7 +153,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('#</time>\s*</a>\s*</div>#', $html);
     }
 
-    public function testSeparatorsOfTheHeaderLineAreHiddenFromAssistiveTechnology()
+    public function testSeparatorsOfTheHeaderLineAreHiddenFromAssistiveTechnology(): void
     {
         $this->becomeUser('Admin');
 
@@ -166,7 +166,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         $this->assertSame(substr_count($html, '&middot;'), substr_count($html, '<span aria-hidden="true">&middot;</span>'));
     }
 
-    public function testHeaderLineOfAnEntryOnAnotherUsersProfileStartsWithTheDate()
+    public function testHeaderLineOfAnEntryOnAnotherUsersProfileStartsWithTheDate(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
@@ -186,7 +186,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         $this->assertSame(1, substr_count($line, '&middot;'));
     }
 
-    public function testHeaderLineWithAuthorDateAndIconsHasTwoSeparators()
+    public function testHeaderLineWithAuthorDateAndIconsHasTwoSeparators(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
@@ -204,7 +204,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         $this->assertSame(2, substr_count($line, '&middot;'));
     }
 
-    public function testModuleIconRendersAmongTheIconsOfTheHeaderLine()
+    public function testModuleIconRendersAmongTheIconsOfTheHeaderLine(): void
     {
         $this->becomeUser('Admin');
         $post = Post::findOne(['id' => 1]);
@@ -218,7 +218,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         );
     }
 
-    public function testWithoutModuleIconsTheHeaderLineIsUnchanged()
+    public function testWithoutModuleIconsTheHeaderLineIsUnchanged(): void
     {
         $this->becomeUser('Admin');
 

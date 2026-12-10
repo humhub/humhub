@@ -17,7 +17,7 @@ use humhub\components\Migration;
  */
 class m261007_100000_delivery extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('notification_delivery', [
             'id' => $this->primaryKey(),
@@ -39,7 +39,7 @@ class m261007_100000_delivery extends Migration
         $this->safeCreateIndex('idx_notification_delivery_state_created', 'notification_delivery', ['state', 'created_at']);
     }
 
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropTable('notification_delivery');
     }

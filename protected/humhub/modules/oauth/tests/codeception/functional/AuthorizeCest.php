@@ -29,13 +29,13 @@ use yii\helpers\Url;
 
 class AuthorizeCest
 {
-    public function _before(FunctionalTester $I)
+    public function _before(FunctionalTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
         $this->cleanUp();
     }
 
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         $this->cleanUp();
     }
@@ -61,13 +61,13 @@ class AuthorizeCest
         ];
     }
 
-    public function testGuestIsSentToTheLogin(FunctionalTester $I)
+    public function testGuestIsSentToTheLogin(FunctionalTester $I): void
     {
         $I->amOnRoute('/oauth/authorize/index', $this->params());
         $I->seeInCurrentUrl(ltrim(Url::to(['/user/auth/login']), '/'));
     }
 
-    public function testAppSignInShowsTheConfirmationAndCreatesAGrant(FunctionalTester $I)
+    public function testAppSignInShowsTheConfirmationAndCreatesAGrant(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/authorize/index', $this->params());
@@ -81,7 +81,7 @@ class AuthorizeCest
         Assert::assertEquals($grants + 1, Grant::find()->where(['user_id' => 1])->count());
     }
 
-    public function testDenyCreatesNoGrant(FunctionalTester $I)
+    public function testDenyCreatesNoGrant(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/authorize/index', $this->params());
@@ -93,7 +93,7 @@ class AuthorizeCest
         Assert::assertEquals($grants, Grant::find()->count());
     }
 
-    public function testAdminClientShowsItsScopes(FunctionalTester $I)
+    public function testAdminClientShowsItsScopes(FunctionalTester $I): void
     {
         Yii::$app->getModule('oauth')->settings->set('allowClients', true);
         (new Client([
@@ -110,7 +110,7 @@ class AuthorizeCest
         $I->dontSee('Read Spaces and memberships');
     }
 
-    public function testNoAuthorizationWhileImpersonating(FunctionalTester $I)
+    public function testNoAuthorizationWhileImpersonating(FunctionalTester $I): void
     {
         $I->amAdmin();
         Yii::$app->user->getImpersonation()->start(User::findOne(['id' => 2]));
@@ -135,7 +135,7 @@ class AuthorizeCest
         return Yii::$app->response->headers->get('Location') ?? '';
     }
 
-    public function testPlainPkceIsRejected(FunctionalTester $I)
+    public function testPlainPkceIsRejected(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->stopFollowingRedirects();
@@ -145,7 +145,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('state=xyz', $this->location());
     }
 
-    public function testUnallowedScopeIsRejected(FunctionalTester $I)
+    public function testUnallowedScopeIsRejected(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -156,7 +156,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('state=xyz', $this->location());
     }
 
-    public function testUnregisteredScopesAreDropped(FunctionalTester $I)
+    public function testUnregisteredScopesAreDropped(FunctionalTester $I): void
     {
         $this->createAdminClient(['scopes' => json_encode(['content:read', 'gone:read'])]);
         $I->amAdmin();
@@ -170,7 +170,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('error=invalid_scope', $this->location());
     }
 
-    public function testAllowRedirectsWithCodeAndState(FunctionalTester $I)
+    public function testAllowRedirectsWithCodeAndState(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/authorize/index', $this->params());
@@ -181,7 +181,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('state=xyz', $this->location());
     }
 
-    public function testAdditionalAppIdSignsInAsTheApp(FunctionalTester $I)
+    public function testAdditionalAppIdSignsInAsTheApp(FunctionalTester $I): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.acme.app']));
 
@@ -201,7 +201,7 @@ class AuthorizeCest
         Assert::assertStringStartsWith(OAuthTestHelper::REDIRECT_URI . '?', $this->location());
     }
 
-    public function testUnknownAppIdIsRejected(FunctionalTester $I)
+    public function testUnknownAppIdIsRejected(FunctionalTester $I): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.acme.app']));
 
@@ -212,7 +212,7 @@ class AuthorizeCest
         Assert::assertSame('', $this->location());
     }
 
-    public function testDenyRedirectsWithAccessDenied(FunctionalTester $I)
+    public function testDenyRedirectsWithAccessDenied(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/authorize/index', $this->params());
@@ -222,7 +222,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('state=xyz', $this->location());
     }
 
-    public function testRequestIdIsSingleUse(FunctionalTester $I)
+    public function testRequestIdIsSingleUse(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/authorize/index', $this->params());
@@ -234,7 +234,7 @@ class AuthorizeCest
         $I->seeResponseCodeIs(400);
     }
 
-    public function testOnlyTheLatestPendingRequestsAreKept(FunctionalTester $I)
+    public function testOnlyTheLatestPendingRequestsAreKept(FunctionalTester $I): void
     {
         $I->amAdmin();
         $requestIds = [];
@@ -250,7 +250,7 @@ class AuthorizeCest
         $I->seeResponseCodeIsRedirection();
     }
 
-    public function testErrorsWithoutAVerifiedRedirectAreShownHere(FunctionalTester $I)
+    public function testErrorsWithoutAVerifiedRedirectAreShownHere(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->stopFollowingRedirects();
@@ -273,7 +273,7 @@ class AuthorizeCest
         Assert::assertStringNotContainsString('"error"', $I->grabPageSource(), 'a HumHub error page, not the JSON body');
     }
 
-    public function testSkipConsentRedirectsImmediately(FunctionalTester $I)
+    public function testSkipConsentRedirectsImmediately(FunctionalTester $I): void
     {
         $this->createAdminClient(['skip_consent' => 1]);
         $I->amAdmin();
@@ -284,7 +284,7 @@ class AuthorizeCest
         Assert::assertEquals(1, Grant::find()->where(['user_id' => 1])->count());
     }
 
-    public function testAuthorizingAsksForTheSudoModeFirst(FunctionalTester $I)
+    public function testAuthorizingAsksForTheSudoModeFirst(FunctionalTester $I): void
     {
         // A programmatic login is no interactive one: the sudo mode is not active
         $I->amLoggedInAs(User::findOne(['id' => 1]));
@@ -296,7 +296,7 @@ class AuthorizeCest
         $I->see('Sign in to the app on this device?');
     }
 
-    public function testSkipConsentIssuesNoCodeWithoutTheSudoMode(FunctionalTester $I)
+    public function testSkipConsentIssuesNoCodeWithoutTheSudoMode(FunctionalTester $I): void
     {
         $this->createAdminClient(['skip_consent' => 1]);
         $I->amLoggedInAs(User::findOne(['id' => 1]));
@@ -313,7 +313,7 @@ class AuthorizeCest
         return (int)Notification::find()->where(['class' => GrantCreatedNotification::class, 'user_id' => 1])->count();
     }
 
-    public function testApprovingAnAdminClientNotifiesTheUser(FunctionalTester $I)
+    public function testApprovingAnAdminClientNotifiesTheUser(FunctionalTester $I): void
     {
         Notification::deleteAll(['class' => GrantCreatedNotification::class]);
         $this->createAdminClient();
@@ -324,7 +324,7 @@ class AuthorizeCest
         Assert::assertSame(1, $this->notificationCount());
     }
 
-    public function testAppSignInAndDenyNotifyNobody(FunctionalTester $I)
+    public function testAppSignInAndDenyNotifyNobody(FunctionalTester $I): void
     {
         Notification::deleteAll(['class' => GrantCreatedNotification::class]);
         $I->amAdmin();
@@ -344,7 +344,7 @@ class AuthorizeCest
         return $this->params('agent', $scope, 'http://127.0.0.1/callback');
     }
 
-    public function testAConfidentialClientAsksForTheConsentOnce(FunctionalTester $I)
+    public function testAConfidentialClientAsksForTheConsentOnce(FunctionalTester $I): void
     {
         Notification::deleteAll(['class' => GrantCreatedNotification::class]);
         $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
@@ -363,7 +363,7 @@ class AuthorizeCest
         Assert::assertSame(1, $this->notificationCount());
     }
 
-    public function testMoreScopesAskAgainAndAreAddedToTheGrant(FunctionalTester $I)
+    public function testMoreScopesAskAgainAndAreAddedToTheGrant(FunctionalTester $I): void
     {
         $this->createAdminClient(['secret_hash' => hash('sha256', 'secret'), 'scopes' => json_encode(['content:read', 'spaces:read'])]);
         $I->amAdmin();
@@ -381,7 +381,7 @@ class AuthorizeCest
         Assert::assertEqualsCanonicalizing(['content:read', 'spaces:read'], $grants[0]->getScopeIds());
     }
 
-    public function testAPublicClientAsksEveryTimeButKeepsOneGrant(FunctionalTester $I)
+    public function testAPublicClientAsksEveryTimeButKeepsOneGrant(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -397,7 +397,7 @@ class AuthorizeCest
         Assert::assertSame(1, (int)Grant::find()->where(['user_id' => 1])->count());
     }
 
-    public function testSigningInAgainNeedsNoSudoMode(FunctionalTester $I)
+    public function testSigningInAgainNeedsNoSudoMode(FunctionalTester $I): void
     {
         $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
         $client = Client::findByClientId('agent');
@@ -415,7 +415,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('user%2Fsudo%2Fconfirm', $this->location());
     }
 
-    public function testAPublicClientAlwaysNeedsTheSudoMode(FunctionalTester $I)
+    public function testAPublicClientAlwaysNeedsTheSudoMode(FunctionalTester $I): void
     {
         // Its code needs no secret: whoever holds the session and starts the request could redeem it
         $this->createAdminClient(['skip_consent' => 1]);
@@ -428,7 +428,7 @@ class AuthorizeCest
         Assert::assertStringStartsNotWith('http://127.0.0.1/callback', $this->location());
     }
 
-    public function testAClientRestrictedToOtherGroupsIsRefused(FunctionalTester $I)
+    public function testAClientRestrictedToOtherGroupsIsRefused(FunctionalTester $I): void
     {
         $this->createAdminClient(['group_ids' => json_encode([3])]);
         $I->amLoggedInAs(User::findOne(['id' => 1]));
@@ -444,7 +444,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('user%2Fsudo%2Fconfirm', $this->location());
     }
 
-    public function testRemovedFromTheGroupsBeforeTheDecisionGetsNoGrant(FunctionalTester $I)
+    public function testRemovedFromTheGroupsBeforeTheDecisionGetsNoGrant(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -470,7 +470,7 @@ class AuthorizeCest
         Yii::$app->session->set(SudoMode::SESSION_KEY, ['userId' => 1, 'time' => time(), 'confirmedAt' => time() - $seconds]);
     }
 
-    public function testTheCodeKeepsNonceAndAuthTime(FunctionalTester $I)
+    public function testTheCodeKeepsNonceAndAuthTime(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -486,7 +486,7 @@ class AuthorizeCest
         Assert::assertEqualsWithDelta(time(), (int)$code->auth_time, 60, 'the interactive login');
     }
 
-    public function testTheIdTokenOfASignInCarriesNonceAndAuthTime(FunctionalTester $I)
+    public function testTheIdTokenOfASignInCarriesNonceAndAuthTime(FunctionalTester $I): void
     {
         $this->createAdminClient(['skip_consent' => 1]);
         $I->amAdmin();
@@ -507,7 +507,7 @@ class AuthorizeCest
         Assert::assertEqualsWithDelta(time(), $claims['auth_time'], 60, 'the interactive login');
     }
 
-    public function testATooLongNonceIsRejected(FunctionalTester $I)
+    public function testATooLongNonceIsRejected(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -516,7 +516,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('error=invalid_request', $this->location());
     }
 
-    public function testPromptNoneSendsAGuestBackWithLoginRequired(FunctionalTester $I)
+    public function testPromptNoneSendsAGuestBackWithLoginRequired(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->stopFollowingRedirects();
@@ -527,7 +527,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('state=xyz', $this->location());
     }
 
-    public function testPromptNoneNeverRedirectsToAnUnregisteredUri(FunctionalTester $I)
+    public function testPromptNoneNeverRedirectsToAnUnregisteredUri(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->stopFollowingRedirects();
@@ -535,7 +535,7 @@ class AuthorizeCest
         Assert::assertStringNotContainsString('evil.example', $this->location());
     }
 
-    public function testPromptNoneCannotBeCombined(FunctionalTester $I)
+    public function testPromptNoneCannotBeCombined(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -544,7 +544,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('error=invalid_request', $this->location());
     }
 
-    public function testPromptNoneAnswersConsentRequired(FunctionalTester $I)
+    public function testPromptNoneAnswersConsentRequired(FunctionalTester $I): void
     {
         // A public client asks for the consent every time
         $this->createAdminClient();
@@ -555,7 +555,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('error=consent_required', $this->location());
     }
 
-    public function testPromptNoneAnswersLoginRequiredInsteadOfTheSudoMode(FunctionalTester $I)
+    public function testPromptNoneAnswersLoginRequiredInsteadOfTheSudoMode(FunctionalTester $I): void
     {
         $this->createAdminClient(['skip_consent' => 1]);
         $I->amLoggedInAs(User::findOne(['id' => 1]));
@@ -566,7 +566,7 @@ class AuthorizeCest
         Assert::assertEquals(0, Grant::find()->where(['user_id' => 1])->count());
     }
 
-    public function testPromptNoneSignsInSilently(FunctionalTester $I)
+    public function testPromptNoneSignsInSilently(FunctionalTester $I): void
     {
         $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
         (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId('agent'), ['openid', 'content:read']);
@@ -578,7 +578,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('code=', $this->location());
     }
 
-    public function testPromptLoginAsksForThePasswordAgain(FunctionalTester $I)
+    public function testPromptLoginAsksForThePasswordAgain(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -594,7 +594,7 @@ class AuthorizeCest
         $I->see('Research Agent');
     }
 
-    public function testSigningInOnTheWayCountsForPromptLogin(FunctionalTester $I)
+    public function testSigningInOnTheWayCountsForPromptLogin(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amOnRoute('/oauth/authorize/index', $this->oidcParams(['prompt' => 'login']));
@@ -611,7 +611,7 @@ class AuthorizeCest
         $I->see('Research Agent');
     }
 
-    public function testSigningInAgainWithSsoCountsForPromptLogin(FunctionalTester $I)
+    public function testSigningInAgainWithSsoCountsForPromptLogin(FunctionalTester $I): void
     {
         // "Sign in again" of the sudo mode (users without a password) ends the session: the arrival outlives it
         $this->createAdminClient();
@@ -632,7 +632,7 @@ class AuthorizeCest
         $I->see('Research Agent');
     }
 
-    public function testMaxAgeAsksForThePasswordWhenTheConfirmationIsOlder(FunctionalTester $I)
+    public function testMaxAgeAsksForThePasswordWhenTheConfirmationIsOlder(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -645,7 +645,7 @@ class AuthorizeCest
         $I->seeCurrentUrlMatches('~user%2Fsudo%2Fconfirm~');
     }
 
-    public function testMaxAgeAfterALoginByCookieAsksForThePassword(FunctionalTester $I)
+    public function testMaxAgeAfterALoginByCookieAsksForThePassword(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -656,7 +656,7 @@ class AuthorizeCest
         $I->seeCurrentUrlMatches('~user%2Fsudo%2Fconfirm~');
     }
 
-    public function testPromptConsentAsksAgain(FunctionalTester $I)
+    public function testPromptConsentAsksAgain(FunctionalTester $I): void
     {
         $this->createAdminClient(['secret_hash' => hash('sha256', 'secret')]);
         (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId('agent'), ['openid', 'content:read']);
@@ -681,7 +681,7 @@ class AuthorizeCest
         (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId('agent'), ['openid', 'content:read']);
     }
 
-    public function testAHintOfAnotherUserAnswersLoginRequired(FunctionalTester $I)
+    public function testAHintOfAnotherUserAnswersLoginRequired(FunctionalTester $I): void
     {
         $this->createSilentClient();
         $I->amLoggedInAs(User::findOne(['id' => 1]));
@@ -690,7 +690,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('error=login_required', $this->location());
     }
 
-    public function testAHintOfAnotherUserIsRefusedWithoutPromptNone(FunctionalTester $I)
+    public function testAHintOfAnotherUserIsRefusedWithoutPromptNone(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -700,7 +700,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('error=login_required', $this->location());
     }
 
-    public function testAnExpiredHintOfTheUserSignsInSilently(FunctionalTester $I)
+    public function testAnExpiredHintOfTheUserSignsInSilently(FunctionalTester $I): void
     {
         $this->createSilentClient();
         $I->amLoggedInAs(User::findOne(['id' => 1]));
@@ -709,7 +709,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('code=', $this->location());
     }
 
-    public function testAHintThatDoesNotVerifyIsIgnored(FunctionalTester $I)
+    public function testAHintThatDoesNotVerifyIsIgnored(FunctionalTester $I): void
     {
         $this->createSilentClient();
         $I->amLoggedInAs(User::findOne(['id' => 1]));
@@ -723,7 +723,7 @@ class AuthorizeCest
         }
     }
 
-    public function testAPostedRequestContinuesAsGet(FunctionalTester $I)
+    public function testAPostedRequestContinuesAsGet(FunctionalTester $I): void
     {
         // OpenID Connect allows the authorization request as POST, also cross-site without a CSRF token
         $this->createAdminClient();
@@ -737,7 +737,7 @@ class AuthorizeCest
         Assert::assertSame('n-1', $query['nonce'] ?? null);
     }
 
-    public function testRequestObjectsAreNotSupported(FunctionalTester $I)
+    public function testRequestObjectsAreNotSupported(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();
@@ -751,7 +751,7 @@ class AuthorizeCest
         Assert::assertStringContainsString('error=request_uri_not_supported', $this->location());
     }
 
-    public function testAnUnregisteredRedirectUriIsExplained(FunctionalTester $I)
+    public function testAnUnregisteredRedirectUriIsExplained(FunctionalTester $I): void
     {
         $this->createAdminClient();
         $I->amAdmin();

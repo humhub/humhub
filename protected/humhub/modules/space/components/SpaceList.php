@@ -142,7 +142,7 @@ class SpaceList extends FilterableList
                     'sortOrder' => 300,
                 ],
             ),
-            new BoolFilter('archived', apply: static function (QueryListBuilder $list, bool $archived) {
+            new BoolFilter('archived', apply: static function (QueryListBuilder $list, bool $archived): void {
                 if ($archived) {
                     self::onlyArchived($list);
                 }

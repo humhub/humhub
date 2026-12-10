@@ -41,8 +41,8 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
 
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     /**
@@ -72,8 +72,8 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
 
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     /**
@@ -99,12 +99,12 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $post2->save();
         $w2 = $post2->content->id;
 
-        $this->assertEquals($this->getStreamActionIds(2), [$w2, $w1]);
+        $this->assertEquals([$w2, $w1], $this->getStreamActionIds(2));
 
         $this->becomeUser('User3');
         $ids = $this->getStreamActionIds(2);
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertFalse(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertNotContainsEquals($w2, $ids);
     }
 
     /**
@@ -132,7 +132,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->assertEquals($ids, [$w2, $w1]);
     }
 
-    private function getStreamActionIds($limit = 4)
+    private function getStreamActionIds(int $limit = 4): array
     {
         $action = new DashboardStreamAction('stream', Yii::$app->controller, [
             'limit' => $limit,

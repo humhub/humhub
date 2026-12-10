@@ -33,7 +33,7 @@ class SpaceMemberApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].id');
     }
 
-    public function testListsTheMembersByRole(ApiTester $I)
+    public function testListsTheMembersByRole(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -49,7 +49,7 @@ class SpaceMemberApiCest
         Assert::assertSame([3], $this->ids($I));
     }
 
-    public function testChangesTheRoleAndRemovesAMember(ApiTester $I)
+    public function testChangesTheRoleAndRemovesAMember(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -68,7 +68,7 @@ class SpaceMemberApiCest
         Assert::assertNull(Membership::findOne(['space_id' => 3, 'user_id' => 2]));
     }
 
-    public function testRequiresTheSpaceAdministration(ApiTester $I)
+    public function testRequiresTheSpaceAdministration(ApiTester $I): void
     {
         // A moderator
         $I->amLoggedInAs(3);
@@ -76,7 +76,7 @@ class SpaceMemberApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testIsForTheSpaceAdministrators(ApiTester $I)
+    public function testIsForTheSpaceAdministrators(ApiTester $I): void
     {
         // An administrator of space 4
         $I->amLoggedInAs(2);

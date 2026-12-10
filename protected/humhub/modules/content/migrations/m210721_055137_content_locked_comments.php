@@ -10,7 +10,7 @@ class m210721_055137_content_locked_comments extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('content', 'locked_comments', $this->boolean()->defaultValue(false)->after('archived'));
     }
@@ -18,7 +18,7 @@ class m210721_055137_content_locked_comments extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->dropColumn('content', 'locked_comments');
     }

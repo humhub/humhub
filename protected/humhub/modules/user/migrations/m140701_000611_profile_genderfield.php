@@ -6,7 +6,7 @@ use yii\db\Query;
 
 class m140701_000611_profile_genderfield extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         // Check if the installer already ran when not create new profile field

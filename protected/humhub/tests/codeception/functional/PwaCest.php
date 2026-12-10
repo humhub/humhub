@@ -20,7 +20,7 @@ use Yii;
  */
 class PwaCest
 {
-    public function testManifestIsServedToGuests(FunctionalTester $I)
+    public function testManifestIsServedToGuests(FunctionalTester $I): void
     {
         $I->wantTo('ensure the web app manifest is served to guests');
 
@@ -36,7 +36,7 @@ class PwaCest
         $I->assertSame(Yii::$app->name, $manifest['name']);
     }
 
-    public function testServiceWorkerIsServedAsJavaScript(FunctionalTester $I)
+    public function testServiceWorkerIsServedAsJavaScript(FunctionalTester $I): void
     {
         $I->wantTo('ensure the service worker is served as JavaScript');
 
@@ -49,7 +49,7 @@ class PwaCest
         $I->seeInSource("addEventListener('install'");
     }
 
-    public function testOfflinePageIsServedToGuests(FunctionalTester $I)
+    public function testOfflinePageIsServedToGuests(FunctionalTester $I): void
     {
         $I->wantTo('ensure the offline fallback page is served to guests');
 

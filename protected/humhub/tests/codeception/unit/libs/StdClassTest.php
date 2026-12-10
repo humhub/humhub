@@ -22,7 +22,7 @@ use Yii;
  */
 class StdClassTest extends Unit
 {
-    public function testInstantiationStdClass()
+    public function testInstantiationStdClass(): void
     {
         $serialized = 'O:20:"humhub\libs\StdClass":1:{s:1:"v";i:1;}';
 
@@ -75,7 +75,7 @@ class StdClassTest extends Unit
         new StdClass('O:20:"some\\dangerous\\class":1:{s:4:"data";a:1:{s:3:"foo";s:3:"bar";}}');
     }
 
-    public function testInvalidInstantiationStdClassWithTrue()
+    public function testInvalidInstantiationStdClassWithTrue(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument ...$args passed to humhub\libs\StdClass::addValues must be one of the following types: array, Traversable - bool given.');
@@ -83,7 +83,7 @@ class StdClassTest extends Unit
         new StdClass(false);
     }
 
-    public function testInvalidInstantiationStdClassWithFalse()
+    public function testInvalidInstantiationStdClassWithFalse(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument ...$args passed to humhub\libs\StdClass::addValues must be one of the following types: array, Traversable - bool given.');
@@ -91,7 +91,7 @@ class StdClassTest extends Unit
         new StdClass(false);
     }
 
-    public function testInstantiationStdClassConfigurable()
+    public function testInstantiationStdClassConfigurable(): void
     {
         $serialized = 'O:32:"humhub\libs\StdClassConfigurable":2:{s:1:"v";i:1;s:6:"config";O:8:"stdClass":1:{s:1:"v";i:1;}}';
 
@@ -165,7 +165,7 @@ class StdClassTest extends Unit
         static::assertEquals($serialized, $instance->serialize());
     }
 
-    public function testStdClassConfigurableIsFreedWhenUnset()
+    public function testStdClassConfigurableIsFreedWhenUnset(): void
     {
         $instance = new StdClassConfigurable(['foo' => 'bar']);
         $reference = WeakReference::create($instance);
@@ -180,7 +180,7 @@ class StdClassTest extends Unit
      * A deprecation while the class is declared becomes an exception under Yii's error handler in debug mode, so the
      * first use of a `StdClass` in a web request failed (e.g. reading file metadata)
      */
-    public function testDeclaringTheClassesRaisesNoDeprecation()
+    public function testDeclaringTheClassesRaisesNoDeprecation(): void
     {
         $vendor = Yii::getAlias('@humhub/../vendor');
         $code = 'require ' . var_export($vendor . '/autoload.php', true) . ';'

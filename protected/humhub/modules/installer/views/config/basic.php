@@ -9,7 +9,7 @@ use humhub\widgets\form\ActiveForm;
  */
 
 ?>
-<div id="name-form" class="card content-card animated fadeIn">
+<div id="name-form" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?= Yii::t('InstallerModule.base', 'Social Network <strong>Name</strong>'); ?></div>
@@ -37,11 +37,4 @@ use humhub\widgets\form\ActiveForm;
         // set cursor to email field
         $('#ConfigBasicForm_name').focus();
     });
-
-    // Shake panel after wrong validation
-    <?php if ($model->hasErrors()): ?>
-    $('#name-form').removeClass('fadeIn');
-    $('#name-form').addClass('shake');
-    <?php endif; ?>
-
 </script>

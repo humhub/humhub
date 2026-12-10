@@ -25,7 +25,7 @@ class EntryControllerTest extends HumHubDbTestCase
      * The followers of a user are one group, but the link of each notification of the group leads to its own
      * target: the profile of the follower, not that of the newest one.
      */
-    public function testEntryOfAnOlderMemberOfAGroupLeadsToItsOwnTarget()
+    public function testEntryOfAnOlderMemberOfAGroupLeadsToItsOwnTarget(): void
     {
         $admin = User::findOne(['id' => 1]);
 

@@ -1,10 +1,9 @@
 <template>
-    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered image or icon, see docblock -->
+    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered image, see docblock -->
     <span v-if="imageHtml" class="current-space tt" :data-bs-title="noSpaceLabel" v-html="imageHtml"></span>
 
     <div v-else class="no-space">
-        <!-- eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock -->
-        <span v-html="noSpaceIconHtml"></span>
+        <i :class="'ti ti-' + noSpaceIcon" aria-hidden="true"></i>
         <br>
         {{ noSpaceLabel }}
     </div>
@@ -43,8 +42,8 @@ export default {
     props: {
         // Rendered image of the space currently shown, empty outside a space.
         initialImageHtml: { type: String, default: '' },
-        // Rendered icon of the "My Spaces" state.
-        noSpaceIconHtml: { type: String, default: '' },
+        // Tabler icon name of the "My Spaces" state, resolved by the widget (`TablerIconProvider::resolveName()`).
+        noSpaceIcon: { type: String, default: 'circle-dot' },
         // Label of the "My Spaces" state, translated by the widget.
         noSpaceLabel: { type: String, default: '' },
     },

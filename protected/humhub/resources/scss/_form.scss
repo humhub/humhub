@@ -8,6 +8,8 @@ $form-choice-border-radius: $border-radius-sm !default;
 // The height of a checkbox or radio row, the input and its label, and of a switch's target (WCAG 2.5.8); the input
 // keeps its size
 $form-choice-target-size: 1.5rem !default;
+// A radio card's edge and fill blend in on hover and when chosen, at a form control's pace
+$form-check-card-transition: $input-transition, background-color .15s ease-in-out !default;
 
 @if not $prev-form {
     // Fix input lists (radio, checkboxes, dropdown) for Bootstrap 5
@@ -383,6 +385,7 @@ $form-choice-target-size: 1.5rem !default;
         background: var(--bs-body-bg);
         @include hh-text-style(text); // Not a label's: the card holds a title and a text
         cursor: pointer;
+        @include transition($form-check-card-transition);
 
         &:hover {
             border-color: var(--bs-accent);

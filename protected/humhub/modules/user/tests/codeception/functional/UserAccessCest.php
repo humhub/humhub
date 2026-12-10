@@ -14,7 +14,7 @@ use user\FunctionalTester;
 
 class UserAccessCest
 {
-    public function testDisabledUserAccess(FunctionalTester $I)
+    public function testDisabledUserAccess(FunctionalTester $I): void
     {
         $I->wantTo('ensure that disabled users have no access');
 
@@ -29,7 +29,7 @@ class UserAccessCest
         $I->see('Sign In');
     }
 
-    public function testNeedApprovalUserAccess(FunctionalTester $I)
+    public function testNeedApprovalUserAccess(FunctionalTester $I): void
     {
         $I->wantTo('ensure that see admin information permission works');
 

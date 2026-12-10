@@ -308,7 +308,6 @@ class UUIDValidator extends StringValidator
     /**
      * @param bool|callable|string|null $autofillWith
      *
-     * @return UUIDValidator
      * @throws InvalidConfigTypeException
      */
     public function setAutofillWith($autofillWith): UUIDValidator

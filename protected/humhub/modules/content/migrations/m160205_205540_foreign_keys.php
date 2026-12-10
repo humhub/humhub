@@ -1,11 +1,10 @@
 <?php
 
-use yii\db\Schema;
 use yii\db\Migration;
 
 class m160205_205540_foreign_keys extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addForeignKey('fk_wall_entry-wall_id', 'wall_entry', 'wall_id', 'wall', 'id', 'CASCADE', 'CASCADE');
     }

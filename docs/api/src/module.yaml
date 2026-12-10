@@ -57,7 +57,9 @@ paths:
                     description: Always `true`
                   configUrl:
                     type: [string, 'null']
-                    description: The module's configuration page, when it has one
+                    description: |
+                      The module's configuration page, when it has one and the caller
+                      may manage settings (`ManageSettings`)
               example:
                 id: calendar
                 isEnabled: true

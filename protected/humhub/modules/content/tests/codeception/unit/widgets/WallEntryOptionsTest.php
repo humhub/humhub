@@ -16,7 +16,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class WallEntryOptionsTest extends HumHubDbTestCase
 {
-    public function testConstructorWithBaseOptions()
+    public function testConstructorWithBaseOptions(): void
     {
         $streamOptions = (new StreamEntryOptions())->viewContext('test')
             ->overwriteWidgetClass(WallEntry::class);
@@ -27,7 +27,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
     }
 
 
-    public function testDisableControlsEdit()
+    public function testDisableControlsEdit(): void
     {
         $this->testDisableControlsItem(
             'Edit',
@@ -35,7 +35,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsDelete()
+    public function testDisableControlsDelete(): void
     {
         $this->testDisableControlsItem(
             'Delete',
@@ -43,7 +43,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsTopic()
+    public function testDisableControlsTopic(): void
     {
         $this->testDisableControlsItem(
             'Topics',
@@ -51,7 +51,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsPermalink()
+    public function testDisableControlsPermalink(): void
     {
         $this->testDisableControlsItem(
             'Permalink',
@@ -59,7 +59,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsSwitchVisibility()
+    public function testDisableControlsSwitchVisibility(): void
     {
         $this->testDisableControlsItem(
             Html::encode('Change to "Public"'),
@@ -67,7 +67,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsSwitchNotification()
+    public function testDisableControlsSwitchNotification(): void
     {
         $this->testDisableControlsItem(
             'Turn on notifications',
@@ -75,7 +75,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsPin()
+    public function testDisableControlsPin(): void
     {
         $this->testDisableControlsItem(
             'Pin to top',
@@ -83,7 +83,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsMove()
+    public function testDisableControlsMove(): void
     {
         $this->testDisableControlsItem(
             'Move content',
@@ -91,7 +91,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsArchive()
+    public function testDisableControlsArchive(): void
     {
         $this->testDisableControlsItem(
             'Move to archive',
@@ -99,12 +99,12 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         );
     }
 
-    public function testDisableControlsMenu()
+    public function testDisableControlsMenu(): void
     {
         $this->assertWallEntryControlsNotContains('preferences', (new WallStreamEntryOptions())->disableControlsMenu());
     }
 
-    public function testDisableAddonsMenu()
+    public function testDisableAddonsMenu(): void
     {
         $this->assertWallEntryContains('stream-entry-addons', new WallStreamEntryOptions());
         $this->assertWallEntryNotContains('stream-entry-addons', (new WallStreamEntryOptions())->disableAddons());
@@ -117,19 +117,19 @@ class WallEntryOptionsTest extends HumHubDbTestCase
      * server-side (that class now lives in `CommentSection.vue`'s own template and
      * only ever exists client-side).
      */
-    public function testDisableCommentAddonsMenu()
+    public function testDisableCommentAddonsMenu(): void
     {
         $this->assertWallEntryContains('<comment-section', new WallStreamEntryOptions());
         $this->assertWallEntryNotContains('<comment-section', (new WallStreamEntryOptions())->disableCommentAddon());
     }
 
-    public function testDisableWallEntryLinksAddonsMenu()
+    public function testDisableWallEntryLinksAddonsMenu(): void
     {
         $this->assertWallEntryContains('wall-entry-links', new WallStreamEntryOptions());
         $this->assertWallEntryNotContains('wall-entry-links', (new WallStreamEntryOptions())->disableWallEntryLinks());
     }
 
-    public function testSearchStreamDoesNotIncludePin()
+    public function testSearchStreamDoesNotIncludePin(): void
     {
         $options = (new WallStreamEntryOptions())->viewContext(WallStreamEntryOptions::VIEW_CONTEXT_SEARCH);
         $this->assertWallEntryControlsNotContains('Pin to top', $options);
@@ -142,7 +142,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertWallEntryControlsContains(Html::encode('Change to "Public"'), $options);
     }
 
-    private function testDisableControlsItem($searchStr, $renderOptions)
+    private function testDisableControlsItem($searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -163,7 +163,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         ]));
     }
 
-    public function testWallEntryIsUsingOwnOptionInstance()
+    public function testWallEntryIsUsingOwnOptionInstance(): void
     {
         $this->becomeUser('admin');
 
@@ -190,7 +190,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         static::assertEquals(StreamEntryOptions::VIEW_CONTEXT_DASHBOARD, $wallEntryB->renderOptions->getViewContext());
     }
 
-    private function assertWallEntryControlsContains($searchStr, $renderOptions)
+    private function assertWallEntryControlsContains($searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -207,7 +207,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         ]));
     }
 
-    private function assertWallEntryControlsNotContains($searchStr, $renderOptions)
+    private function assertWallEntryControlsNotContains(string $searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -224,7 +224,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         ]));
     }
 
-    private function assertWallEntryNotContains($searchStr, $renderOptions)
+    private function assertWallEntryNotContains(string $searchStr, $renderOptions): void
     {
         $this->becomeUser('admin');
 
@@ -236,7 +236,7 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertStringNotContainsString($searchStr, StreamEntryWidget::renderStreamEntry($model, $renderOptions));
     }
 
-    private function assertWallEntryContains($searchStr, $renderOptions)
+    private function assertWallEntryContains(string $searchStr, WallStreamEntryOptions $renderOptions): void
     {
         $this->becomeUser('admin');
 

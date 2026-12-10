@@ -14,11 +14,10 @@ use tour\AcceptanceTester;
 class TourCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      * @skip This test fails in travis environment, needs to be fixed!
      */
-    public function testTour(AcceptanceTester $I)
+    public function testTour(AcceptanceTester $I): void
     {
         $I->amAdmin();
         $I->amOnDashboard();

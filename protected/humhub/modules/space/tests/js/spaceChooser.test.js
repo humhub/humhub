@@ -201,6 +201,31 @@ describe('SpaceChooser', () => {
         vi.useRealTimers();
     });
 
+    it('clears the search with its reset button and keeps the menu open for the next one', async () => {
+        wrapper = mountInDropdown();
+        await openMenu();
+
+        const reset = wrapper.find('#space-search-reset');
+        expect(reset.element.tagName).toBe('BUTTON');
+        expect(reset.attributes('type')).toBe('button');
+        expect(reset.attributes('aria-label')).toBe('Clear search');
+        expect(reset.isVisible()).toBe(false);
+
+        await wrapper.find('#space-menu-search').setValue('product');
+        expect(reset.isVisible()).toBe(true);
+
+        // Bootstrap closes the menu on a click that reaches the document
+        const reachedDocument = vi.fn();
+        document.addEventListener('click', reachedDocument);
+        await reset.trigger('click');
+        document.removeEventListener('click', reachedDocument);
+
+        expect(wrapper.find('#space-menu-search').element.value).toBe('');
+        expect(reset.isVisible()).toBe(false);
+        expect(document.activeElement).toBe(wrapper.find('#space-menu-search').element);
+        expect(reachedDocument).not.toHaveBeenCalled();
+    });
+
     it('counts content arriving live in a space the caller is a member of', async () => {
         wrapper = mountInDropdown();
         await openMenu();
@@ -266,7 +291,7 @@ describe('SpaceChooserToggle', () => {
         wrapper = mount(SpaceChooserToggle, {
             props: {
                 initialImageHtml: '<img class="current-space-image" src="/s3.jpg">',
-                noSpaceIconHtml: '<i class="ti ti-circle-dot"></i>',
+                noSpaceIcon: 'circle-dot',
                 noSpaceLabel: 'My Spaces',
             },
         });
@@ -286,7 +311,7 @@ describe('SpaceChooserToggle', () => {
     // which ui.tooltip shows on hover and when the button has the keyboard focus. Not beside the visible label
     it('tells its name in a tooltip while it shows the space', async () => {
         wrapper = mount(SpaceChooserToggle, {
-            props: { initialImageHtml: '<span class="space-acronym">S3</span>', noSpaceIconHtml: '<i></i>', noSpaceLabel: 'My Spaces' },
+            props: { initialImageHtml: '<span class="space-acronym">S3</span>', noSpaceLabel: 'My Spaces' },
         });
 
         const current = wrapper.find('.current-space');
@@ -302,7 +327,7 @@ describe('SpaceChooserToggle', () => {
 
     it('shows the label set by the widget outside a space', () => {
         wrapper = mount(SpaceChooserToggle, {
-            props: { noSpaceIconHtml: '<i class="ti ti-rocket"></i>', noSpaceLabel: 'My communities' },
+            props: { noSpaceIcon: 'rocket', noSpaceLabel: 'My communities' },
         });
 
         expect(wrapper.find('.no-space .ti-rocket').exists()).toBe(true);
@@ -310,7 +335,7 @@ describe('SpaceChooserToggle', () => {
     });
 
     it('follows a pjax navigation into another space', async () => {
-        wrapper = mount(SpaceChooserToggle, { props: { noSpaceIconHtml: '<i></i>' } });
+        wrapper = mount(SpaceChooserToggle, { props: {} });
 
         expect(wrapper.find('.no-space').exists()).toBe(true);
 

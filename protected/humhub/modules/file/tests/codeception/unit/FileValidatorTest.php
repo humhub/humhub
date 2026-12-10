@@ -16,7 +16,7 @@ use yii\web\UploadedFile;
 
 class FileValidatorTest extends HumHubDbTestCase
 {
-    public function testFilenameValidation()
+    public function testFilenameValidation(): void
     {
         $this->assertTrue($this->createFile('shouldwork.jpg')->validate());
         $this->assertTrue($this->createFile('should¡work.jpg')->validate());
@@ -97,7 +97,7 @@ class FileValidatorTest extends HumHubDbTestCase
 
     }
 
-    private function createFile($name)
+    private function createFile($name): FileUpload
     {
         $file = new FileUpload();
         $file->setUploadedFile(new UploadedFile(['name' => $name]));

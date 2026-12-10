@@ -90,7 +90,7 @@ class VueRuntime
      */
     private static function getBundles(): array
     {
-        return Yii::$app->runtimeCache->getOrSet(self::class, function () {
+        return Yii::$app->runtimeCache->getOrSet(self::class, function (): array {
             $bundles = ['components' => [], 'overrides' => [], 'registrations' => [], 'modules' => []];
             $overrides = ['theme' => [], 'module' => []];
 

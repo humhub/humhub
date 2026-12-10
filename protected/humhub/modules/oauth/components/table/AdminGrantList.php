@@ -98,7 +98,7 @@ class AdminGrantList extends FilterableList
      */
     private static function scopeCondition(string $scope): array
     {
-        $has = static fn(string $id) => ['like', 'g.scopes', '"' . $id . '"'];
+        $has = static fn(string $id): array => ['like', 'g.scopes', '"' . $id . '"'];
 
         return $scope === ScopeRegistry::FULL ? $has($scope) : ['OR', $has($scope), $has(ScopeRegistry::FULL)];
     }

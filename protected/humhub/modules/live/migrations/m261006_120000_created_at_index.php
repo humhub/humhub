@@ -10,7 +10,7 @@ class m261006_120000_created_at_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateIndex('idx_created_at', 'live', 'created_at');
     }
@@ -18,7 +18,7 @@ class m261006_120000_created_at_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropIndex('idx_created_at', 'live');
     }

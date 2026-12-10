@@ -14,7 +14,7 @@ use Yii;
 
 class FormatterTest extends Unit
 {
-    public function testAsShortInteger()
+    public function testAsShortInteger(): void
     {
         $testNumbers = [
             1 => '1',
@@ -44,7 +44,7 @@ class FormatterTest extends Unit
         }
     }
 
-    public function testAsShortIntegerArabic()
+    public function testAsShortIntegerArabic(): void
     {
         // Explicitly request Arabic-Indic digits: newer ICU/CLDR versions default to Latin digits for the plain 'ar' locale
         Yii::$app->formatter->locale = 'ar-u-nu-arab';

@@ -23,7 +23,7 @@ class ContentContainerPermissionManager extends PermissionManager
     /**
      * @var ContentContainerActiveRecord
      */
-    public $contentContainer = null;
+    public $contentContainer;
 
     /**
      * @inheritdoc
@@ -92,7 +92,6 @@ class ContentContainerPermissionManager extends PermissionManager
      * Returns the group default state
      *
      * @param string $groupId
-     * @param BasePermission $permission
      * @return string|int the state
      */
     public function getSingleGroupDefaultState($groupId, BasePermission $permission)
@@ -110,7 +109,6 @@ class ContentContainerPermissionManager extends PermissionManager
      * This method returns null in case the default state for this permission or group is not stored in DB yet.
      *
      * @param int $groupId
-     * @param BasePermission $permission
      * @return int|null
      * @since 1.8
      */
@@ -130,7 +128,7 @@ class ContentContainerPermissionManager extends PermissionManager
         }
 
         // Cache default permissions per Content Container Type(Space/User):
-        $cachedDefaultPermissions = Yii::$app->cache->getOrSet('defaultPermissions:' . $this->contentContainer::class, function () use ($groupId) {
+        $cachedDefaultPermissions = Yii::$app->cache->getOrSet('defaultPermissions:' . $this->contentContainer::class, function () use ($groupId): array {
             $records = ContentContainerDefaultPermission::find()
                 ->select(['group_id', 'module_id', 'permission_id', 'state'])
                 ->where(['contentcontainer_class' => $this->contentContainer::class])

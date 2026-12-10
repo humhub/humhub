@@ -25,7 +25,7 @@ class ApiRateLimitFilterTest extends Unit
         return new RateLimiter(['policies' => $policies]);
     }
 
-    public function testExactScopeWins()
+    public function testExactScopeWins(): void
     {
         $limiter = $this->limiter([
             'token.content:write' => self::WINDOW,
@@ -36,7 +36,7 @@ class ApiRateLimitFilterTest extends Unit
         $this->assertSame('token.content:write', ApiRateLimitFilter::resolvePolicy($limiter, 'token', 'content:write'));
     }
 
-    public function testSuffixPolicy()
+    public function testSuffixPolicy(): void
     {
         $limiter = $this->limiter(['token.*:read' => self::WINDOW, 'token.full' => self::WINDOW]);
 
@@ -44,14 +44,14 @@ class ApiRateLimitFilterTest extends Unit
         $this->assertSame('token.full', ApiRateLimitFilter::resolvePolicy($limiter, 'token', 'calendar:write'));
     }
 
-    public function testSuffixIsTheTextAfterTheLastColon()
+    public function testSuffixIsTheTextAfterTheLastColon(): void
     {
         $limiter = $this->limiter(['session.*:read' => self::WINDOW]);
 
         $this->assertSame('session.*:read', ApiRateLimitFilter::resolvePolicy($limiter, 'session', 'mod:sub:read'));
     }
 
-    public function testFullFallback()
+    public function testFullFallback(): void
     {
         $limiter = $this->limiter(['session.full' => self::WINDOW, 'token.*:read' => self::WINDOW]);
 
@@ -60,7 +60,7 @@ class ApiRateLimitFilterTest extends Unit
         $this->assertNull(ApiRateLimitFilter::resolvePolicy($limiter, 'token', 'content:write'));
     }
 
-    public function testDisabledPolicyStopsTheLookup()
+    public function testDisabledPolicyStopsTheLookup(): void
     {
         $limiter = $this->limiter(['session.*:read' => false, 'session.full' => self::WINDOW]);
 
@@ -68,7 +68,7 @@ class ApiRateLimitFilterTest extends Unit
         $this->assertNull($limiter->getPolicy('session.*:read'));
     }
 
-    public function testScopeOfAnAction()
+    public function testScopeOfAnAction(): void
     {
         $scopes = ['view' => 'content:read', 'list' => ['content:read', 'space:read'], '*' => 'content:write'];
 
@@ -79,7 +79,7 @@ class ApiRateLimitFilterTest extends Unit
         $this->assertSame('full', ApiRateLimitFilter::scopeOf(['view' => []], 'view'));
     }
 
-    public function testResolveScope()
+    public function testResolveScope(): void
     {
         $scopes = ['view' => 'a:read', 'list' => ['a:read', 'b:read'], '*' => 'a:write'];
 

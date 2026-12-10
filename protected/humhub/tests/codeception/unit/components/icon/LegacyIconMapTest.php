@@ -9,7 +9,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class LegacyIconMapTest extends HumHubDbTestCase
 {
-    public function testResolvesRenamedNames()
+    public function testResolvesRenamedNames(): void
     {
         $this->assertEquals('settings', LegacyIconMap::resolve('cog'));
         $this->assertEquals('x', LegacyIconMap::resolve('times'));
@@ -18,26 +18,26 @@ class LegacyIconMapTest extends HumHubDbTestCase
         $this->assertEquals('trash', LegacyIconMap::resolve('trash-o'));
     }
 
-    public function testUnknownNameIsReturnedUnchanged()
+    public function testUnknownNameIsReturnedUnchanged(): void
     {
         $this->assertEquals('pencil', LegacyIconMap::resolve('pencil'));
         $this->assertEquals('no-such-icon', LegacyIconMap::resolve('no-such-icon'));
     }
 
-    public function testNameWithoutCounterpartIsReturnedUnchanged()
+    public function testNameWithoutCounterpartIsReturnedUnchanged(): void
     {
         $this->assertTrue(LegacyIconMap::isLegacyName('adn'));
         $this->assertEquals('adn', LegacyIconMap::resolve('adn'));
     }
 
-    public function testEveryFontAwesomeNameHasAnEntry()
+    public function testEveryFontAwesomeNameHasAnEntry(): void
     {
         foreach (Icon::$names as $name) {
             $this->assertTrue(LegacyIconMap::isLegacyName($name), "Missing legacy map entry for '$name'");
         }
     }
 
-    public function testEveryTargetExistsInThePackage()
+    public function testEveryTargetExistsInThePackage(): void
     {
         foreach (LegacyIconMap::MAP as $name => $target) {
             if ($target !== null) {

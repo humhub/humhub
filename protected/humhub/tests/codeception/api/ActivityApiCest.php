@@ -47,7 +47,7 @@ class ActivityApiCest
         return (int)$activity->record->id;
     }
 
-    public function testListsActivitiesOfSubscribedContainers(ApiTester $I)
+    public function testListsActivitiesOfSubscribedContainers(ApiTester $I): void
     {
         $I->wantTo('read the activities of the containers I subscribe to');
         $mine = $this->seedActivity(9, 3);
@@ -69,7 +69,7 @@ class ActivityApiCest
         $I->seeResponseJsonMatchesJsonPath('$.results[0].user.displayName');
     }
 
-    public function testExcludesTheCallersOwnActivities(ApiTester $I)
+    public function testExcludesTheCallersOwnActivities(ApiTester $I): void
     {
         $I->wantTo('not see my own activities');
         $own = $this->seedActivity(9, 1);
@@ -84,7 +84,7 @@ class ActivityApiCest
         Assert::assertContains($other, $ids);
     }
 
-    public function testScopesToAContainer(ApiTester $I)
+    public function testScopesToAContainer(ApiTester $I): void
     {
         $I->wantTo('read the activities of one space only');
         $inSpace1 = $this->seedActivity(9, 3);
@@ -100,7 +100,7 @@ class ActivityApiCest
         Assert::assertNotContains($onProfile, $ids, 'another container\'s activity is not in a scoped list');
     }
 
-    public function testAnswersNotFoundForAnUnknownContainer(ApiTester $I)
+    public function testAnswersNotFoundForAnUnknownContainer(ApiTester $I): void
     {
         $I->wantTo('learn that the container I asked for does not exist');
         $I->amLoggedInAs(1);
@@ -109,7 +109,7 @@ class ActivityApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testPagesWithAnOpaqueCursor(ApiTester $I)
+    public function testPagesWithAnOpaqueCursor(ApiTester $I): void
     {
         $I->wantTo('page through the activity list');
         $seeded = [
@@ -153,7 +153,7 @@ class ActivityApiCest
         );
     }
 
-    public function testIgnoresAnUnreadableCursor(ApiTester $I)
+    public function testIgnoresAnUnreadableCursor(ApiTester $I): void
     {
         $I->wantTo('receive the first page for a cursor I made up');
         $this->seedActivity(9, 3);
@@ -165,7 +165,7 @@ class ActivityApiCest
         Assert::assertNotEmpty($I->grabDataFromResponseByJsonPath('$.results[*].id'));
     }
 
-    public function testAGroupIsOneEntryAndReportsItsSize(ApiTester $I)
+    public function testAGroupIsOneEntryAndReportsItsSize(ApiTester $I): void
     {
         $I->wantTo('see a group of activities as a single entry');
         $post = Post::findOne(['id' => 9]);
@@ -188,7 +188,7 @@ class ActivityApiCest
         Assert::assertFalse(ctype_digit($key), 'the entry key is opaque, not the internal id');
     }
 
-    public function testRequiresAuthentication(ApiTester $I)
+    public function testRequiresAuthentication(ApiTester $I): void
     {
         $I->wantTo('be rejected without a session');
         $I->sendGet('activity');
@@ -196,7 +196,7 @@ class ActivityApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testScopesToAContentIncludingTheCallersOwn(ApiTester $I)
+    public function testScopesToAContentIncludingTheCallersOwn(ApiTester $I): void
     {
         $I->wantTo('read the history of one content, my own activities included');
         $own = $this->seedActivity(9, 1);
@@ -213,7 +213,7 @@ class ActivityApiCest
         Assert::assertNotContains($elsewhere, $ids, 'another content\'s activity is not in its history');
     }
 
-    public function testRefusesAContentTheCallerCannotSee(ApiTester $I)
+    public function testRefusesAContentTheCallerCannotSee(ApiTester $I): void
     {
         $I->wantTo('not read the history of a content I cannot see');
         $I->amLoggedInAs(1);

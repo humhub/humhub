@@ -79,7 +79,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * @var ContentContainerPermissionManager
      */
-    protected $permissionManager = null;
+    protected $permissionManager;
 
     /**
      * @var int|string|null the id of the identity $permissionManager was created for (null for a guest)
@@ -89,7 +89,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * @var ContentContainerModuleManager
      */
-    private $_moduleManager = null;
+    private $_moduleManager;
 
     private ?AssetImage $_image = null;
     private ?AssetImage $_bannerImage = null;
@@ -100,7 +100,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * @see ContentContainerController
      * @var string class name of additional the controller behavior
      */
-    public $controllerBehavior = null;
+    public $controllerBehavior;
 
     /**
      * @var string the default route
@@ -126,7 +126,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns the display name of content container
      *
-     * @return string
      * @since 0.11.0
      */
     abstract public function getDisplayName(): string;
@@ -134,7 +133,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns a descriptive sub title of this container used in the frontend.
      *
-     * @return mixed
      * @since 1.4
      */
     abstract public function getDisplayNameSub(): string;
@@ -248,7 +246,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     }
 
     /**
-     * @param $token
      * @return ContentContainerActiveRecord|null
      */
     public static function findByGuid($token)
@@ -261,7 +258,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * return false. Null values are accepted in order to safely enable calls as `$user->is(Yii::$app->user->getIdentity())`
      * which would otherwise fail in case of guest users.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @return bool
      * @since 1.7
      */
@@ -274,9 +270,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
         return $container->contentcontainer_id === $this->contentcontainer_id;
     }
 
-    /**
-     * @return ContentContainerSettingsManager
-     */
     abstract public function getSettings(): ContentContainerSettingsManager;
 
     /**
@@ -413,7 +406,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns user group for the given $user or current logged in user if no $user instance was provided.
      *
-     * @param User|null $user
      * @return string
      */
     public function getUserGroup(?User $user = null)
@@ -451,7 +443,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Checks the current visibility setting of this ContentContainerActiveRecord
-     * @param $visibility
      * @return bool
      */
     public function isVisibleFor($visibility)
@@ -511,9 +502,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Check if current container is blocked for the User
-     *
-     * @param User|null $user
-     * @return bool
      */
     public function isBlockedForUser(?User $user = null): bool
     {
@@ -534,8 +522,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Check the blocking users is allowed by users module
-     *
-     * @return bool
      */
     public function allowBlockUsers(): bool
     {
@@ -547,9 +533,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Block this container for the given or current User
-     *
-     * @param User|null $user
-     * @return bool
      */
     public function blockForUser(?User $user = null): bool
     {
@@ -585,9 +568,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Block the current container for the User
-     *
-     * @param User|null $user
-     * @return bool
      */
     public function unblockForUser(?User $user = null): bool
     {

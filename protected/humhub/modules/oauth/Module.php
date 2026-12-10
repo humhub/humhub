@@ -161,7 +161,7 @@ class Module extends \humhub\components\Module
         }
 
         $ids = array_map(static fn($id) => self::normalizeAppId((string)$id), $ids);
-        $ids = array_filter($ids, static fn(string $id) => $id !== self::BUILT_IN_APP_ID && self::isValidAppId($id));
+        $ids = array_filter($ids, static fn(string $id): bool => $id !== self::BUILT_IN_APP_ID && self::isValidAppId($id));
 
         return array_values(array_unique($ids));
     }

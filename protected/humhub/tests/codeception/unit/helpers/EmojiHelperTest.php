@@ -8,16 +8,15 @@
 
 namespace humhub\tests\codeception\unit\helpers;
 
+use Codeception\Attribute\DataProvider;
 use humhub\helpers\EmojiHelper;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 
 class EmojiHelperTest extends HumHubDbTestCase
 {
-    /**
-     * @dataProvider languages
-     */
-    public function testDataLocale(string $language, string $locale)
+    #[DataProvider('languages')]
+    public function testDataLocale(string $language, string $locale): void
     {
         $this->assertSame($locale, EmojiHelper::getDataLocale($language));
     }
@@ -37,7 +36,7 @@ class EmojiHelperTest extends HumHubDbTestCase
         ];
     }
 
-    public function testDataFileExistsForLocale()
+    public function testDataFileExistsForLocale(): void
     {
         $this->assertFileExists(Yii::getAlias(EmojiHelper::DATA_PATH) . '/' . EmojiHelper::getDataLocale('de') . '.json');
     }

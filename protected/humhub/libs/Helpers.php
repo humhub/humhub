@@ -23,8 +23,6 @@ class Helpers
      *
      * @param string $text - Text string you will shorten
      * @param int $length - Count of characters to show
-     *
-     * @return string
      */
     public static function truncateText($text, $length): string
     {
@@ -178,7 +176,6 @@ class Helpers
      *
      * This is mainly required for grouped notifications.
      *
-     * @param $event
      *
      * @since 1.2.1
      */

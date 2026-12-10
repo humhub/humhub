@@ -9,7 +9,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ContentHardDeleteTest extends HumHubDbTestCase
 {
-    public function testDeprecatedContentHardDeleteDeletesRecord()
+    public function testDeprecatedContentHardDeleteDeletesRecord(): void
     {
         $post = $this->createPost();
 
@@ -19,7 +19,7 @@ class ContentHardDeleteTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => $post->content->id]));
     }
 
-    public function testDeprecatedContentHardDeleteOnOrphanedContent()
+    public function testDeprecatedContentHardDeleteOnOrphanedContent(): void
     {
         $post = $this->createPost();
         $content = $post->content;

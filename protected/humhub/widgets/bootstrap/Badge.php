@@ -153,7 +153,6 @@ class Badge extends Widget
 
     /**
      * Wraps the badge in a link with a data-action-click handler.
-     * @param $handler
      * @param null $url
      * @param null $target
      * @return static

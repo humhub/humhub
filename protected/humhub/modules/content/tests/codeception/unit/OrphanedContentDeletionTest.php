@@ -14,7 +14,7 @@ use yii\base\Event;
 
 class OrphanedContentDeletionTest extends HumHubDbTestCase
 {
-    public function testPurgeDeletedContentsHandlesOrphanedContent()
+    public function testPurgeDeletedContentsHandlesOrphanedContent(): void
     {
         $content = $this->createOrphanedContent();
         $content->updateAttributes(['state' => Content::STATE_DELETED]);
@@ -24,7 +24,7 @@ class OrphanedContentDeletionTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => $content->id]));
     }
 
-    public function testUserDeleteHandlesOrphanedContent()
+    public function testUserDeleteHandlesOrphanedContent(): void
     {
         $content = $this->createOrphanedContent();
 
@@ -33,7 +33,7 @@ class OrphanedContentDeletionTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => $content->id]));
     }
 
-    public function testUserSoftDeleteHandlesOrphanedContent()
+    public function testUserSoftDeleteHandlesOrphanedContent(): void
     {
         $content = $this->createOrphanedContent(true);
 

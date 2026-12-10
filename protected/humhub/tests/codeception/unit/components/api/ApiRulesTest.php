@@ -17,7 +17,7 @@ use yii\helpers\Url;
  */
 class ApiRulesTest extends HumHubDbTestCase
 {
-    public function testRecognizesTheApiUrlSpace()
+    public function testRecognizesTheApiUrlSpace(): void
     {
         $this->assertTrue(ApiRules::isApiPath('api/v2/comment/1'));
         $this->assertTrue(ApiRules::isApiPath('api/v1/user'));
@@ -29,7 +29,7 @@ class ApiRulesTest extends HumHubDbTestCase
      * The URL an endpoint has for server-rendered markup: always the path form the URL rules
      * parse, never `index.php?r=…` - the API controllers refuse anything else.
      */
-    public function testBuildsEndpointUrlsBelowTheVersionPrefix()
+    public function testBuildsEndpointUrlsBelowTheVersionPrefix(): void
     {
         $base = rtrim(Url::base(), '/');
 

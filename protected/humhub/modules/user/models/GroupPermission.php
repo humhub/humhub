@@ -2,7 +2,6 @@
 
 namespace humhub\modules\user\models;
 
-use humhub\libs\BasePermission;
 use yii\db\ActiveRecord;
 
 /**

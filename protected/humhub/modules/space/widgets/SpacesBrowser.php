@@ -21,8 +21,7 @@ use humhub\widgets\VueWidget;
  * states load after mounting (see "Initial data: embed or load" in
  * `docs/develop/ui-js-vuejs-components.md`). Until then the placeholder shows the page header
  * and skeleton space cards. The page registers the space cards
- * ({@see VueExtensions::register()}): the cards' `space.card` config (button classes, icons)
- * and the bundles of the modules adding to them.
+ * ({@see VueExtensions::register()}): the bundles of the modules adding to them.
  *
  * @since 1.20
  */

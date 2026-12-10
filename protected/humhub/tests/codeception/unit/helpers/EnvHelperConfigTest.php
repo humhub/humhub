@@ -8,7 +8,7 @@ use Yii;
 
 class EnvHelperConfigTest extends HumHubDbTestCase
 {
-    public function testDebugIgnored()
+    public function testDebugIgnored(): void
     {
         $ENV = [
             'HUMHUB_DEBUG' => 1,
@@ -21,7 +21,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
      * Each `__` starts a new level, so a setting name must be written with single underscores to reach
      * `fixed-settings['base'][<setting>]`, which is where `SettingsManager::getFixed()` reads it.
      */
-    public function testFixedSettings()
+    public function testFixedSettings(): void
     {
         $ENV = [
             'HUMHUB_FIXED_SETTINGS__BASE__MAILER_DSN' => 'smtp://...',
@@ -48,7 +48,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
      * The mailer settings were flattened in 1.18 (`m250226_125226_rename_mailer_vars`): the nested form still
      * parses, but it produces a key nothing reads, so fixing a setting that way silently has no effect.
      */
-    public function testNestedFixedSettingsDoNotReachTheSettingName()
+    public function testNestedFixedSettingsDoNotReachTheSettingName(): void
     {
         $ENV = [
             'HUMHUB_FIXED_SETTINGS__BASE__MAILER__SYSTEM_EMAIL_ADDRESS' => 'noreply@humhub.com',
@@ -73,7 +73,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
         );
     }
 
-    public function testArrayConfig()
+    public function testArrayConfig(): void
     {
         $ENV = [
             'HUMHUB_CONFIG__PARAMS__MODULE_AUTOLOAD_PATHS' => ["/app/modules/humhub","/app/modules/humhub-contrib"],
@@ -91,7 +91,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
         $this->assertEquals($config, EnvHelper::toConfig($ENV));
     }
 
-    public function testJsonConfig()
+    public function testJsonConfig(): void
     {
         $ENV = [
             'HUMHUB_CONFIG__COMPONENTS__DB' => '{"on afterOpen":["humhub\\\libs\\\Helpers","SqlMode"]}',
@@ -108,7 +108,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
         $this->assertEquals($config, EnvHelper::toConfig($ENV));
     }
 
-    public function testBooleanConfig()
+    public function testBooleanConfig(): void
     {
         $ENV = [
             'HUMHUB_CONFIG__COMPONENTS__URL_MANAGER__SHOW_SCRIPT_NAME' => 'false',
@@ -127,7 +127,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
         $this->assertEquals($config, EnvHelper::toConfig($ENV));
     }
 
-    public function testEmptyConfig()
+    public function testEmptyConfig(): void
     {
         $ENV = [
             'HUMHUB_CONFIG__COMPONENTS__URL_MANAGER__SHOW_SCRIPT_NAME' => 'false',
@@ -145,7 +145,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
         $this->assertEquals($config, EnvHelper::toConfig($ENV));
     }
 
-    public function testWebApplicationConfig()
+    public function testWebApplicationConfig(): void
     {
         $ENV = [
             'HUMHUB_CONFIG__COMPONENTS__URL_MANAGER__SHOW_SCRIPT_NAME' => 'false',
@@ -164,7 +164,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
         $this->assertEquals($config, EnvHelper::toConfig($ENV, \humhub\components\Application::class));
     }
 
-    public function testConsoleApplicationConfig()
+    public function testConsoleApplicationConfig(): void
     {
         $ENV = [
             'HUMHUB_CONFIG__COMPONENTS__URL_MANAGER__SHOW_SCRIPT_NAME' => 'false',
@@ -188,7 +188,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
      * so a shipped alias derived from an environment one - `@logs` from `@runtime` - only follows
      * the environment when that one is already in place.
      */
-    public function testEnvAliasesAreSetBeforeTheShippedOnes()
+    public function testEnvAliasesAreSetBeforeTheShippedOnes(): void
     {
         $_ENV['HUMHUB_ALIASES__ENVHELPERTESTROOT'] = '/env/root';
 

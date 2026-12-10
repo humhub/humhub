@@ -19,7 +19,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');
 <div id="user-registration-by-link" class="container container-registration">
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br/>
-    <div id="create-account-form" class="card content-card animated bounceIn"
+    <div id="create-account-form" class="card content-card"
          data-has-auth-client="0">
         <div class="card-header">
             <h1 class="card-title"><?= Yii::t('UserModule.auth', '<strong>Account</strong> registration') ?></h1>
@@ -53,14 +53,3 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');
 
     <?= humhub\widgets\LanguageChooser::widget(['vertical' => true]); ?>
 </div>
-
-<script <?= Html::nonce() ?>>
-
-    // Shake panel after wrong validation
-    <?php if ($invite->hasErrors()) { ?>
-    $('#create-account-form').removeClass('bounceInLeft');
-    $('#create-account-form').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php } ?>
-
-</script>

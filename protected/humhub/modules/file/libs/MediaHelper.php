@@ -59,7 +59,7 @@ class MediaHelper
                 'width' => $isVideo ? $info?->width : null,
                 'height' => $isVideo ? $info?->height : null,
                 'duration' => $info?->duration !== null ? round($info->duration, 2) : null,
-            ], static fn($value) => $value !== null);
+            ], static fn($value): bool => $value !== null);
 
             self::updateMetadata($file, $set, array_diff(['width', 'height', 'duration'], array_keys($set)));
         } catch (Throwable $e) {

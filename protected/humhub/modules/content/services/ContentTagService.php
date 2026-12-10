@@ -30,7 +30,6 @@ class ContentTagService
     /**
      * Adds a new ContentTagRelation for this content and the given $tag instance.
      *
-     * @param ContentTag $tag
      * @return bool if the provided tag is part of another ContentContainer
      * @since 1.2.2
      */

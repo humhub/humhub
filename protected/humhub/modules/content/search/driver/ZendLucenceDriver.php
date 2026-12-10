@@ -327,11 +327,6 @@ class ZendLucenceDriver extends AbstractDriver
     /**
      * ZendLucene and Solr sometimes require a different format here.
      * e.g. Sol needs a "*" instead of "null" and quoted dates with time
-     *
-     * @param string $field
-     * @param string|null $value
-     * @param string $suffix
-     * @return Term|null
      */
     protected function convertRangeValue(string $field, ?string $value, string $suffix = ''): ?Term
     {
@@ -367,7 +362,7 @@ class ZendLucenceDriver extends AbstractDriver
         return $path;
     }
 
-    private function commit()
+    private function commit(): void
     {
         try {
             $this->getIndex()->commit();

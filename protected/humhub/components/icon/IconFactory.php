@@ -63,8 +63,6 @@ class IconFactory extends Component
     /**
      * Adds a provider to this factory, if `$isDefault` is set to true the current default IconProvider
      * will be overwritten.
-     *
-     * @param IconProvider $instance
      */
     public static function registerProvider(IconProvider $instance, $isDefault = false)
     {
@@ -87,7 +85,6 @@ class IconFactory extends Component
     }
 
     /**
-     * @param $icon
      * @param array $options
      * @return mixed
      * @see IconProvider::render()
@@ -122,7 +119,6 @@ class IconFactory extends Component
 
     /**
      *
-     * @param $listDefinition
      * @param null $providerId
      * @return mixed
      * @see IconProvider::renderList()

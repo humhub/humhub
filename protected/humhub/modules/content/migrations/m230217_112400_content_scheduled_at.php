@@ -11,7 +11,7 @@ class m230217_112400_content_scheduled_at extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn(Content::tableName(), 'scheduled_at', $this
             ->dateTime()
@@ -22,7 +22,7 @@ class m230217_112400_content_scheduled_at extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn(Content::tableName(), 'scheduled_at');
     }

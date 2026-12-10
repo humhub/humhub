@@ -65,7 +65,7 @@ class AdminGrantTable extends DataTable
                 'revoke',
                 Yii::t('OauthModule.base', 'Revoke'),
                 RowAction::KIND_REQUEST,
-                static fn(Grant $grant) => ['/oauth/api/admin-grant/revoke', 'id' => $grant->id],
+                static fn(Grant $grant): array => ['/oauth/api/admin-grant/revoke', 'id' => $grant->id],
                 icon: 'trash',
                 confirm: Yii::t('OauthModule.base', 'Revoke this grant?'),
                 destructive: true,
@@ -94,7 +94,7 @@ class AdminGrantTable extends DataTable
             'type' => [['text' => AdminGrantList::types()[$model->type] ?? $model->type, 'value' => $model->type]],
             'name' => ['text' => $model->client?->name ?? $model->name],
             // A scope of a disabled module is shown by its id
-            'scopes' => array_map(static fn(string $id) => ['text' => ScopeRegistry::get($id)?->label ?? $id], $model->getScopeIds()),
+            'scopes' => array_map(static fn(string $id): array => ['text' => ScopeRegistry::get($id)?->label ?? $id], $model->getScopeIds()),
             'lastUsed' => AdminClientTable::dateCell($model->last_used_at) ?? $never,
             'expires' => AdminClientTable::dateCell($model->expires_at) ?? $never,
             'createdAt' => AdminClientTable::dateCell($model->created_at),

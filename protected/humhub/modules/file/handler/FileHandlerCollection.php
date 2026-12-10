@@ -43,7 +43,7 @@ class FileHandlerCollection extends Component
     /**
      * @var File
      */
-    public $file = null;
+    public $file;
 
     /**
      * @var BaseFileHandler[]

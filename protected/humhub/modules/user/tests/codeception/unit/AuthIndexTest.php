@@ -13,7 +13,7 @@ use Yii;
  */
 class AuthIndexTest extends HumHubDbTestCase
 {
-    public function testSourceIsIndexed()
+    public function testSourceIsIndexed(): void
     {
         $columns = Yii::$app->db->createCommand(
             'SELECT COLUMN_NAME FROM information_schema.STATISTICS'

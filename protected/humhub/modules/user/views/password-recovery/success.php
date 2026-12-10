@@ -13,7 +13,7 @@ $loginRoute = MaintenanceModeGate::isActive() ? ['/user/auth/login', 'maintenanc
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div class="card content-card animated fadeIn">
+    <div class="card content-card">
         <div class="card-header">
             <h1 class="card-title"><strong><?= Yii::t('UserModule.auth', 'Password recovery') ?></strong></h1>
         </div>

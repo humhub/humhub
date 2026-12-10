@@ -352,7 +352,6 @@ class AcceptanceTester extends BaseTester
      * Selects $userName for a given userPicker. Note this implementation will
      * just take the first result found for the given username.
      *
-     * @param $selector
      * @param string $userName
      * @throws Exception
      */
@@ -370,6 +369,8 @@ class AcceptanceTester extends BaseTester
             }
         } else {
             $input = $selector . ' + .picker-host .picker-input';
+            // The picker is an island: it renders once its scripts are loaded, after the page
+            $this->waitForElementVisible($input, 10);
             $this->fillField($input, $search);
             // The answer to the text is in (no spinner), then its first item is active.
             $this->waitForElementNotVisible($selector . ' + .picker-host .select-menu-spinner', 10);
@@ -436,7 +437,7 @@ class AcceptanceTester extends BaseTester
     public function pressKeyboard(string ...$keys): void
     {
         $modifiers = [WebDriverKeys::SHIFT, WebDriverKeys::CONTROL, WebDriverKeys::ALT, WebDriverKeys::META];
-        $this->executeInSelenium(function (RemoteWebDriver $webDriver) use ($keys, $modifiers) {
+        $this->executeInSelenium(function (RemoteWebDriver $webDriver) use ($keys, $modifiers): void {
             $actions = $webDriver->action();
             $held = [];
             foreach ($keys as $key) {

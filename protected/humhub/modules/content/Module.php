@@ -45,13 +45,13 @@ class Module extends \humhub\components\Module
      * @since 1.1
      * @var string Custom e-mail subject for hourly update mails - default: Latest news
      */
-    public $emailSubjectHourlyUpdate = null;
+    public $emailSubjectHourlyUpdate;
 
     /**
      * @since 1.1
      * @var string Custom e-mail subject for daily update mails - default: Your daily summary
      */
-    public $emailSubjectDailyUpdate = null;
+    public $emailSubjectDailyUpdate;
 
     /**
      * @since 1.2
@@ -150,7 +150,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * @param ContentContainerActiveRecord $container
      * @return int
      * @since 1.6
      */

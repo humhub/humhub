@@ -106,7 +106,7 @@ class ModuleList extends FilterableList
             new EnumFilter(
                 'useCase',
                 apply: static fn(ArrayListBuilder $list, array $useCases) => $list->filter(
-                    static fn(Module $module) => array_intersect($module->getUseCaseList(), $useCases) !== [],
+                    static fn(Module $module): bool => array_intersect($module->getUseCaseList(), $useCases) !== [],
                 ),
                 multiple: true,
                 pattern: '/^[a-z0-9_-]+$/',
@@ -186,7 +186,7 @@ class ModuleList extends FilterableList
         $builder->setItems(Yii::$app->moduleManager->filterModules($builder->items(), ['keyword' => (string)$this->value($values, 'q')]));
 
         $service = $this->getService();
-        $builder->sort(static fn(Module $a, Module $b) => self::STATUS_ORDER[$service->status($a)] <=> self::STATUS_ORDER[$service->status($b)]);
+        $builder->sort(static fn(Module $a, Module $b): int => self::STATUS_ORDER[$service->status($a)] <=> self::STATUS_ORDER[$service->status($b)]);
     }
 
     /**

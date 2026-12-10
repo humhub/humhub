@@ -43,7 +43,7 @@ class RateLimiter extends Component
     /**
      * @var StorageInterface|array|null Instance or config; null selects the storage automatically
      */
-    public $storage = null;
+    public $storage;
 
     /**
      * @var string|null Separates the counters of instances sharing one store. Null or empty: the
@@ -160,7 +160,7 @@ class RateLimiter extends Component
 
         // Counted by span; stable, so windows of one span keep their order. The headers keep the configured one.
         $ordered = $windows;
-        uasort($ordered, fn($a, $b) => $a['span'] <=> $b['span']);
+        uasort($ordered, fn($a, $b): int => $a['span'] <=> $b['span']);
 
         $now = $this->now();
         $counters = [];
@@ -177,7 +177,7 @@ class RateLimiter extends Component
                 $counters["rateLimit:$prefix:$policy:$name:$subject:$start"] = ['ttl' => $span, 'limit' => $limit, 'window' => $name, 'start' => $start];
             }
 
-            $values = $storage->increment(array_map(fn($c) => ['ttl' => $c['ttl'], 'limit' => $c['limit']], $counters));
+            $values = $storage->increment(array_map(fn(array $c): array => ['ttl' => $c['ttl'], 'limit' => $c['limit']], $counters));
         } catch (\Throwable $e) {
             $this->pause($e);
             return RateLimitResult::unlimited($policy);

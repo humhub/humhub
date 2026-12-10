@@ -14,7 +14,6 @@ use humhub\modules\comment\Module as CommentModule;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\post\models\Post;
-use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Image as SpaceImage;
 use humhub\modules\user\models\Follow;
@@ -179,9 +178,6 @@ class MentioningController extends Controller
 
     /**
      * Add space results if users number is not enough
-     *
-     * @param array $results
-     * @return array
      */
     private function appendMentioningSpaceResults(string $keyword, array $results): array
     {

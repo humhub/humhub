@@ -26,9 +26,6 @@ class SettingsManagerMock extends SettingsManager
         return parent::getCacheKey();
     }
 
-    /**
-     * @return bool
-     */
     public function didAccessDB(): bool
     {
         $read = $this->usedFind;

@@ -19,7 +19,7 @@ use post\FunctionalTester;
  */
 class PostHiddenFilesCest
 {
-    public function testCreateAttachesHiddenFilesOnlyWhenReferenced(FunctionalTester $I)
+    public function testCreateAttachesHiddenFilesOnlyWhenReferenced(FunctionalTester $I): void
     {
         $I->wantTo('see that a hidden file missing in the message is not attached to the new post');
         // User1 is the admin of space 2, so he may create posts there

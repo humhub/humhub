@@ -6,7 +6,7 @@ use content\AcceptanceTester;
 
 class SearchCest
 {
-    public function testMetaSearch(AcceptanceTester $I)
+    public function testMetaSearch(AcceptanceTester $I): void
     {
         $I->amAdmin();
 
@@ -50,7 +50,7 @@ class SearchCest
         $I->waitForElementNotVisible($spaceProviderSelector);
     }
 
-    public function testContentSearch(AcceptanceTester $I)
+    public function testContentSearch(AcceptanceTester $I): void
     {
         $I->amAdmin();
 

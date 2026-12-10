@@ -86,7 +86,7 @@ final class DispatchJob extends LongRunningActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $this->notified = [];
         foreach ($this->entries as $entry) {

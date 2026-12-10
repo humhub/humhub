@@ -14,7 +14,7 @@ use yii\base\DynamicModel;
 
 class RichTextFieldTest extends HumHubDbTestCase
 {
-    public function testHiddenInputIsNamedByThePlaceholder()
+    public function testHiddenInputIsNamedByThePlaceholder(): void
     {
         $html = RichTextField::widget(['name' => 'message', 'placeholder' => 'Write a message']);
 
@@ -23,7 +23,7 @@ class RichTextFieldTest extends HumHubDbTestCase
         $this->assertDoesNotMatchRegularExpression('/<textarea[^>]* title=/', $html);
     }
 
-    public function testHiddenInputWithoutPlaceholderIsNamedByTheFieldLabel()
+    public function testHiddenInputWithoutPlaceholderIsNamedByTheFieldLabel(): void
     {
         $html = RichTextField::widget(['model' => new DynamicModel(['about' => '']), 'attribute' => 'about']);
 

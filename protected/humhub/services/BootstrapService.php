@@ -40,7 +40,7 @@ final class BootstrapService
         $this->legacyConfigPath = $legacyConfig ?: $this->legacyConfigPath;
     }
 
-    private function prepare()
+    private function prepare(): void
     {
         $debug = filter_var($_ENV['HUMHUB_DEBUG'] ?? $this->debug, FILTER_VALIDATE_BOOLEAN);
 

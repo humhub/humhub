@@ -12,7 +12,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class LiveEventUnserializeTest extends HumHubDbTestCase
 {
-    public function testValidLiveEventIsRestored()
+    public function testValidLiveEventIsRestored(): void
     {
         $event = new NewContent();
         $event->contentContainerId = 5;
@@ -27,14 +27,14 @@ class LiveEventUnserializeTest extends HumHubDbTestCase
         static::assertSame('user-guid', $restored->originator);
     }
 
-    public function testNonLiveEventClassIsRejected()
+    public function testNonLiveEventClassIsRejected(): void
     {
         // A top-level object that is not a LiveEvent subclass must never be instantiated.
         static::assertNull(LiveEvent::fromSerialized(serialize(new \stdClass())));
         static::assertNull(LiveEvent::fromSerialized(serialize(new \ArrayObject(['x' => 1]))));
     }
 
-    public function testNestedForeignObjectIsNeutralized()
+    public function testNestedForeignObjectIsNeutralized(): void
     {
         // Craft a valid top-level LiveEvent that smuggles a foreign object in one
         // of its properties — the gadget shape of an object injection payload.
@@ -51,7 +51,7 @@ class LiveEventUnserializeTest extends HumHubDbTestCase
         static::assertNotInstanceOf(\ArrayObject::class, $restored->sourceClass);
     }
 
-    public function testMalformedOrEmptyInputReturnsNull()
+    public function testMalformedOrEmptyInputReturnsNull(): void
     {
         static::assertNull(LiveEvent::fromSerialized(null));
         static::assertNull(LiveEvent::fromSerialized(''));

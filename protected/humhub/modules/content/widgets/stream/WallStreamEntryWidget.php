@@ -393,9 +393,6 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
 
     /**
      * Get Wall Entry Widget by Content
-     *
-     * @param ContentActiveRecord $content
-     * @return WallStreamEntryWidget|null
      */
     public static function getByContent(ContentActiveRecord $content): ?WallStreamEntryWidget
     {

@@ -73,7 +73,6 @@ class DateTimeHelper
     /**
      * Converts a DateInterval object into seconds
      *
-     * @param \DateInterval $interval
      * @return int the seconds
      */
     public static function convertDateIntervalToSeconds(\DateInterval $interval)

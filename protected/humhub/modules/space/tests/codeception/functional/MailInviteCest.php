@@ -16,7 +16,7 @@ use yii\mail\MessageInterface;
 
 class MailInviteCest
 {
-    public function testExternalInvite(FunctionalTester $I)
+    public function testExternalInvite(FunctionalTester $I): void
     {
         $I->wantTo('ensure that users can be invited by mail within the directory');
 

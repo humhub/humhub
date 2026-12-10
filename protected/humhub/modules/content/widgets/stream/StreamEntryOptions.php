@@ -5,7 +5,6 @@ namespace humhub\modules\content\widgets\stream;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\helpers\ContentContainerHelper;
 use humhub\modules\content\actions\Stream;
-use humhub\widgets\JsWidget;
 use Yii;
 use yii\base\Exception;
 use yii\base\Model;
@@ -51,7 +50,7 @@ class StreamEntryOptions extends Model
     /**
      * @var string used to overwrite the widget class while rendering
      */
-    public $widgetClass = null;
+    public $widgetClass;
 
     /**
      * @var bool
@@ -112,7 +111,6 @@ class StreamEntryOptions extends Model
     }
 
     /**
-     * @param $entryWidgetClass
      * @return StreamEntryOptions
      */
     public function overwriteWidgetClass($entryWidgetClass)
@@ -131,7 +129,6 @@ class StreamEntryOptions extends Model
 
     /**
      * Sets the viewMode
-     * @param $viewMode
      * @return $this
      */
     public function viewContext($viewMode)
@@ -174,7 +171,6 @@ class StreamEntryOptions extends Model
      * Checks if additional container information should be displayed in the current context. This usually should be the
      * case if the entry is rendered outside of the related container stream.
      *
-     * @param ContentActiveRecord $model
      * @return bool
      */
     public function isShowContainerInformation(ContentActiveRecord $model)
@@ -199,7 +195,6 @@ class StreamEntryOptions extends Model
     }
 
     /**
-     * @param ContentActiveRecord $model
      * @return bool whether or not this entry should be displayed as pinned in the current context
      * @throws Exception
      */

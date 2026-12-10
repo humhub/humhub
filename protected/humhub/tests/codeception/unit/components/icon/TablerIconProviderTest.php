@@ -11,25 +11,25 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class TablerIconProviderTest extends HumHubDbTestCase
 {
-    public function testTablerIsTheDefaultProvider()
+    public function testTablerIsTheDefaultProvider(): void
     {
         $this->assertInstanceOf(TablerIconProvider::class, IconFactory::getInstance()->getProvider());
         $this->assertInstanceOf(TablerIconProvider::class, IconFactory::$fallbackProvider);
     }
 
-    public function testRendersTablerMarkup()
+    public function testRendersTablerMarkup(): void
     {
-        $this->assertEquals('<i class="ti ti-pencil" aria-hidden="true"></i>', (string)Icon::get('pencil'));
+        $this->assertSame('<i class="ti ti-pencil" aria-hidden="true"></i>', (string)Icon::get('pencil'));
     }
 
-    public function testRendersOptions()
+    public function testRendersOptions(): void
     {
         $html = (string)Icon::get('pencil')->size(Icon::SIZE_LG)->fixedWith()->right()->color('danger')->class('extra');
         $this->assertStringContainsString('class="extra ti ti-pencil icon-lg icon-fw icon-pull-right"', $html);
         $this->assertStringContainsString('style="color: var(--bs-danger);"', $html);
     }
 
-    public function testRendersTooltipWithAccessibleLabel()
+    public function testRendersTooltipWithAccessibleLabel(): void
     {
         $html = (string)Icon::get('pencil')->tooltip('Edit');
         $this->assertStringContainsString('data-bs-title="Edit"', $html);
@@ -37,7 +37,7 @@ class TablerIconProviderTest extends HumHubDbTestCase
         $this->assertStringContainsString('<span class="visually-hidden">Edit</span>', $html);
     }
 
-    public function testRendersAFocusableTooltipIconNamedByItsTooltip()
+    public function testRendersAFocusableTooltipIconNamedByItsTooltip(): void
     {
         $html = (string)Icon::get('users')->tooltip('Visible to all Space members')->focusable();
 
@@ -51,7 +51,7 @@ class TablerIconProviderTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('visually-hidden', $html);
     }
 
-    public function testAnIconWithoutTooltipIsNotFocusable()
+    public function testAnIconWithoutTooltipIsNotFocusable(): void
     {
         $html = (string)Icon::get('users')->focusable();
 
@@ -59,7 +59,7 @@ class TablerIconProviderTest extends HumHubDbTestCase
         $this->assertStringContainsString('aria-hidden="true"', $html);
     }
 
-    public function testAnIconNamedByItsCallerIsNotHidden()
+    public function testAnIconNamedByItsCallerIsNotHidden(): void
     {
         $html = (string)Icon::get('caret-up-filled', ['htmlOptions' => [
             'role' => 'button',
@@ -70,7 +70,7 @@ class TablerIconProviderTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('aria-hidden', $html);
     }
 
-    public function testResolvesFontAwesomeNames()
+    public function testResolvesFontAwesomeNames(): void
     {
         $this->assertStringContainsString('ti ti-settings', (string)Icon::get('cog'));
         $this->assertStringContainsString('ti ti-settings', (string)Icon::get('fa-cog'));
@@ -83,7 +83,7 @@ class TablerIconProviderTest extends HumHubDbTestCase
      * A name both libraries know renders the Tabler icon: Tabler names are the canonical ones, and
      * the alias `delete` resolves to `trash`, which must not turn into `trash-filled`.
      */
-    public function testTablerNameWinsOverLegacyName()
+    public function testTablerNameWinsOverLegacyName(): void
     {
         $this->assertStringContainsString('ti ti-star"', (string)Icon::get('star'));
         $this->assertStringContainsString('ti ti-trash"', (string)Icon::get('trash'));
@@ -92,28 +92,28 @@ class TablerIconProviderTest extends HumHubDbTestCase
         $this->assertEquals('star-filled', LegacyIconMap::resolve('star'));
     }
 
-    public function testStripsTablerPrefix()
+    public function testStripsTablerPrefix(): void
     {
         $this->assertStringContainsString('ti ti-pencil"', (string)Icon::get('ti-pencil'));
     }
 
-    public function testAppliesAliasMap()
+    public function testAppliesAliasMap(): void
     {
         $this->assertStringContainsString('ti ti-trash"', (string)Icon::get('delete'));
         $this->assertStringContainsString('ti ti-x"', (string)Icon::get('remove'));
     }
 
-    public function testUnknownNameIsRenderedAsGiven()
+    public function testUnknownNameIsRenderedAsGiven(): void
     {
         $this->assertStringContainsString('ti ti-no-such-icon', (string)Icon::get('no-such-icon'));
     }
 
-    public function testFontAwesomeProviderStillRendersOnRequest()
+    public function testFontAwesomeProviderStillRendersOnRequest(): void
     {
         $this->assertStringContainsString('fa fa-cog', (string)Icon::get('cog', ['lib' => 'fa']));
     }
 
-    public function testNamesComeFromThePackage()
+    public function testNamesComeFromThePackage(): void
     {
         $names = Icon::getNames();
         $this->assertGreaterThan(5000, count($names));
@@ -123,7 +123,7 @@ class TablerIconProviderTest extends HumHubDbTestCase
         $this->assertFalse(TablerIconProvider::hasName('cog'));
     }
 
-    public function testButtonIconExtractsNameFromLegacyHtml()
+    public function testButtonIconExtractsNameFromLegacyHtml(): void
     {
         $this->assertStringContainsString('ti ti-map-pin', (string)Badge::none('x')->icon('<i class="fa fa-map-pin"></i>'));
         $this->assertStringContainsString('ti ti-map-pin', (string)Badge::none('x')->icon('<i class="ti ti-map-pin"></i>'));

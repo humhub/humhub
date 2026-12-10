@@ -41,20 +41,20 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
         $this->service = new NotificationSpaceService();
     }
 
-    public function testMemberWithSendNotificationsFollowsPrivateContent()
+    public function testMemberWithSendNotificationsFollowsPrivateContent(): void
     {
         $this->assertSame([2], $this->ids($this->service->getContainerFollowers(Space::findOne(['id' => 3]), false)));
         $this->assertSame([], $this->ids($this->service->getContainerFollowers(Space::findOne(['id' => 1]), false)));
     }
 
-    public function testFollowerWithSendNotificationsFollowsPublicContentOnly()
+    public function testFollowerWithSendNotificationsFollowsPublicContentOnly(): void
     {
         $space = Space::findOne(['id' => 2]);
         $this->assertContains(1, $this->ids($this->service->getContainerFollowers($space, true)));
         $this->assertNotContains(1, $this->ids($this->service->getContainerFollowers($space, false)));
     }
 
-    public function testFollowersOfContentDependOnItsVisibility()
+    public function testFollowersOfContentDependOnItsVisibility(): void
     {
         Membership::updateAll(['send_notifications' => 1], ['space_id' => 1, 'user_id' => 3]);
         Space::findOne(['id' => 1])->follow(User::findOne(['id' => 4]), true);
@@ -64,7 +64,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
         $this->assertSame([3], $this->ids($this->service->getFollowers(Post::findOne(['id' => 8])->content)));
     }
 
-    public function testUserContainerFollowers()
+    public function testUserContainerFollowers(): void
     {
         // user 1 follows user 2: the user and, for public content, their followers
         $this->assertSame([1, 2], $this->ids($this->service->getContainerFollowers(User::findOne(['id' => 2]), true)));
@@ -74,7 +74,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
     /**
      * ContentCreatedTest::testDefaultSpaceFollowPrivatePostNotification
      */
-    public function testDefaultSpaceAppliesToMembersOfPrivateContent()
+    public function testDefaultSpaceAppliesToMembersOfPrivateContent(): void
     {
         $this->service->setSpaces([self::SPACE1_GUID]);
         $this->assertSame([1, 3], $this->ids($this->service->getContainerFollowers(Space::findOne(['id' => 1]), false)));
@@ -83,7 +83,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
     /**
      * ContentCreatedTest::testExplicitlyDisableDefaultNotificationSpace
      */
-    public function testTouchedSettingsOptOutOfTheDefaultSpaceForPrivateContent()
+    public function testTouchedSettingsOptOutOfTheDefaultSpaceForPrivateContent(): void
     {
         $this->service->setSpaces([self::SPACE1_GUID]);
         $this->touch(1);
@@ -94,7 +94,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
     /**
      * ContentCreatedTest::testDefaultSpaceFollowPublicPostNotification
      */
-    public function testDefaultSpaceAppliesToAllUsersForPublicContent()
+    public function testDefaultSpaceAppliesToAllUsersForPublicContent(): void
     {
         $this->service->setSpaces([self::SPACE1_GUID]);
         $this->assertSame([1, 2, 3, 4, 8], $this->ids($this->service->getContainerFollowers(Space::findOne(['id' => 1]), true)));
@@ -103,7 +103,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
     /**
      * ContentCreatedTest::testExplicitlyDisableDefaultNotificationPublicMember, ...Public and ...Public2
      */
-    public function testTouchedSettingsOptOutOfTheDefaultSpaceForPublicContent()
+    public function testTouchedSettingsOptOutOfTheDefaultSpaceForPublicContent(): void
     {
         $this->service->setSpaces([self::SPACE1_GUID]);
 
@@ -114,7 +114,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
         $this->assertSame([3, 4, 8], $this->ids($this->service->getContainerFollowers(Space::findOne(['id' => 1]), true)));
     }
 
-    public function testGetSpacesIncludesTheDefaultSpacesUntilTouched()
+    public function testGetSpacesIncludesTheDefaultSpacesUntilTouched(): void
     {
         $user = User::findOne(['id' => 2]);
         $this->assertSame([3], $this->spaceIds($this->service->getSpaces($user)));
@@ -130,7 +130,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
         $this->assertSame([3], $this->spaceIds($this->service->getSpaces($user)));
     }
 
-    public function testSetSpacesMarksTheSettingsTouchedAndUnsetsTheOthers()
+    public function testSetSpacesMarksTheSettingsTouchedAndUnsetsTheOthers(): void
     {
         $user = User::findOne(['id' => 2]);
         $this->assertFalse(NotificationSpaceService::isTouchedSettings($user));
@@ -146,7 +146,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
         $this->assertSame([4], $this->spaceIds($this->service->getSpaces($user)));
     }
 
-    public function testSetSpaceSettingAppliesTheDefaultSpacesOnFirstTouch()
+    public function testSetSpaceSettingAppliesTheDefaultSpacesOnFirstTouch(): void
     {
         $this->service->setSpaces([self::SPACE1_GUID]);
         $user = User::findOne(['id' => 3]);
@@ -161,14 +161,14 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
         $this->assertSame([3], $this->spaceIds($this->service->getSpaces($user)));
     }
 
-    public function testResetSpaces()
+    public function testResetSpaces(): void
     {
         $this->service->resetSpaces();
         $this->assertSame([], $this->spaceIds($this->service->getSpaces(User::findOne(['id' => 2]))));
         $this->assertSame([], $this->ids($this->service->getContainerFollowers(Space::findOne(['id' => 2]), true)));
     }
 
-    public function testNonNotificationSpaces()
+    public function testNonNotificationSpaces(): void
     {
         $this->assertSame([2, 4, 5], $this->spaceIds($this->service->getNonNotificationSpaces(User::findOne(['id' => 2]))));
 
@@ -176,7 +176,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
         $this->assertNotContains(1, $this->spaceIds($this->service->getNonNotificationSpaces()));
     }
 
-    public function testDeprecatedManagerForwardsToTheService()
+    public function testDeprecatedManagerForwardsToTheService(): void
     {
         $this->service->setSpaces([self::SPACE1_GUID]);
         $space = Space::findOne(['id' => 1]);
@@ -210,7 +210,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
      */
     private function ids(?ActiveQueryUser $query): array
     {
-        $ids = array_unique(array_map(fn(User $user) => (int)$user->id, $query?->all() ?? []));
+        $ids = array_unique(array_map(fn(User $user): int => (int)$user->id, $query?->all() ?? []));
         sort($ids);
 
         return array_values($ids);
@@ -222,7 +222,7 @@ class NotificationSpaceServiceTest extends HumHubDbTestCase
      */
     private function spaceIds(array $spaces): array
     {
-        $ids = array_unique(array_map(fn(Space $space) => (int)$space->id, $spaces));
+        $ids = array_unique(array_map(fn(Space $space): int => (int)$space->id, $spaces));
         sort($ids);
 
         return array_values($ids);

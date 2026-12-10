@@ -14,7 +14,7 @@ use humhub\modules\space\models\Space;
 
 class ManageMembersCest
 {
-    public function testSpaceManageMembersAccess(FunctionalTester $I)
+    public function testSpaceManageMembersAccess(FunctionalTester $I): void
     {
         $I->assertSpaceAccessFalse(Space::USERGROUP_MEMBER, '/space/manage/member');
         $I->assertSpaceAccessFalse(Space::USERGROUP_USER, '/space/manage/member');
@@ -23,7 +23,7 @@ class ManageMembersCest
         $I->assertSpaceAccessTrue(Space::USERGROUP_OWNER, '/space/manage/member');
     }
 
-    public function testChangeOwnerAccess(FunctionalTester $I)
+    public function testChangeOwnerAccess(FunctionalTester $I): void
     {
         $I->assertSpaceAccessFalse(Space::USERGROUP_MEMBER, '/space/manage/member/change-owner');
         $I->assertSpaceAccessFalse(Space::USERGROUP_USER, '/space/manage/member/change-owner');
@@ -42,7 +42,7 @@ class ManageMembersCest
         }
     }
 
-    public function testApprovalAccess(FunctionalTester $I)
+    public function testApprovalAccess(FunctionalTester $I): void
     {
         $I->assertSpaceAccessFalse(Space::USERGROUP_MEMBER, '/space/manage/member/pending-invitations');
         $I->assertSpaceAccessFalse(Space::USERGROUP_USER, '/space/manage/member/pending-invitations');

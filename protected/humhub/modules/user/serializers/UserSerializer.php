@@ -144,7 +144,7 @@ class UserSerializer
             'title' => $title === '' ? null : $title,
             'details' => $details,
             'detailsHtml' => PeopleDetailsTemplate::isActive() ? PeopleDetailsTemplate::render($user) : null,
-            'tags' => array_values(array_filter(array_map('trim', $user->getTags()), static fn(string $tag) => $tag !== '')),
+            'tags' => array_values(array_filter(array_map('trim', $user->getTags()), static fn(string $tag): bool => $tag !== '')),
             'followerCount' => $counts['followerCount'],
             'friendCount' => $counts['friendCount'],
         ]);
@@ -195,7 +195,7 @@ class UserSerializer
     {
         $settings = new PeopleSettingsForm();
         $title = (string)Yii::$app->settings->get('displayNameSubFormat', '');
-        $names = array_values(array_filter([$settings->detail1, $settings->detail2, $settings->detail3], static fn($name) => (string)$name !== ''));
+        $names = array_values(array_filter([$settings->detail1, $settings->detail2, $settings->detail3], static fn($name): bool => (string)$name !== ''));
 
         $fields = $names === [] && $title === ''
             ? []

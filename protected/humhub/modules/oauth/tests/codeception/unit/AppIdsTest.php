@@ -30,7 +30,7 @@ class AppIdsTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testTheBuiltInAppIdIsAlwaysIncluded()
+    public function testTheBuiltInAppIdIsAlwaysIncluded(): void
     {
         $this->assertSame(['com.humhub.app'], Module::instance()->getAppIds());
 
@@ -39,7 +39,7 @@ class AppIdsTest extends HumHubDbTestCase
         $this->assertSame(['com.acme.app'], Module::instance()->getAdditionalAppIds());
     }
 
-    public function testTheConfigurationWins()
+    public function testTheConfigurationWins(): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.stored.app']));
 
@@ -56,7 +56,7 @@ class AppIdsTest extends HumHubDbTestCase
         $this->assertSame(['com.humhub.app'], Module::instance()->getAppIds());
     }
 
-    public function testTheEnvironmentVariableSetsTheProperty()
+    public function testTheEnvironmentVariableSetsTheProperty(): void
     {
         $config = EnvHelper::toConfig(['HUMHUB_CONFIG__MODULES__OAUTH__APP_IDS' => '["com.acme.app","de.example.intranet"]']);
         $this->assertSame(['com.acme.app', 'de.example.intranet'], $config['modules']['oauth']['appIds']);
@@ -65,7 +65,7 @@ class AppIdsTest extends HumHubDbTestCase
         $this->assertSame('com.acme.app', $config['modules']['oauth']['appIds']);
     }
 
-    public function testValidation()
+    public function testValidation(): void
     {
         foreach (['com.acme.app', 'de.example-corp.intranet2', 'io.a1.b'] as $valid) {
             $this->assertTrue(Module::isValidAppId($valid), $valid);
@@ -75,7 +75,7 @@ class AppIdsTest extends HumHubDbTestCase
         }
     }
 
-    public function testTheSystemClientAcceptsTheRedirectUriOfEveryAppId()
+    public function testTheSystemClientAcceptsTheRedirectUriOfEveryAppId(): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.acme.app']));
         $this->assertSame(

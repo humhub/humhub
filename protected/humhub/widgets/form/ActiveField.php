@@ -195,7 +195,7 @@ class ActiveField extends \yii\bootstrap5\ActiveField
                 $activeIcon = 'check-circle';
             }
 
-            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon) {
+            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon): string {
                 if (!$checked && empty($value) && empty($this->model->{$this->attribute})) {
                     $checked = true;
                 }
@@ -330,9 +330,6 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      * Set this active field as read only when this flag is set after the field has been already initialized.
      * Directly calling, e.g., `textInput($inputOptions)` does not merge the options into `ActiveField::$inputOptions`.
      * Since the `readonly` option is needed later for `$preventRendering`, the option is intercepted here.
-     *
-     * @param array $options
-     * @return void
      */
     private function setReadOnlyFromOptions(array $options): void
     {

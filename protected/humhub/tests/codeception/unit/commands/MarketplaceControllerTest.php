@@ -172,7 +172,7 @@ class MarketplaceControllerTest extends HumHubDbTestCase
         return [
             'version' => $version,
             'humhub' => [
-                'modules' => array_map(static fn(string $minVersion) => ['minVersion' => $minVersion], $dependencies),
+                'modules' => array_map(static fn(string $minVersion): array => ['minVersion' => $minVersion], $dependencies),
             ],
         ];
     }

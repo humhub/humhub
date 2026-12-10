@@ -161,10 +161,9 @@ follow [Styling with Bootstrap 5](bootstrap.md).
   `spaceStates.js`, on the core `createStateStore()`): each card loads the state of its item —
   one `user/states` or `space/states` request for all cards that mount together, the directories'
   pages included, kept only while a card shows it — and the store follows the follow, friendship
-  and membership changes of the page. Icons and the friendship/follow flags come from the
-  page's `user.card` / `space.card` config, built by `user\Module::getCardConfig()` /
-  `space\Module::getCardConfig()`; without it (a page that did not register its cards) a
-  warning goes to the log. The button classes are fixed, after
+  and membership changes of the page. The friendship/follow flags of a user card come from the
+  page's `user.card` config, built by `user\Module::getCardConfig()`; without it (a page that
+  did not register its cards) a warning goes to the log. The button classes are fixed, after
   [Relationship buttons](#relationship-buttons). Their tags link to the People directory (`?tag=`) or the
   spaces directory (`?q=`) unless the host listens to `filter-tag` or passes a `tagUrl`. A page adds actions of its own to its cards — a ⋮ menu to
   sort or remove them, say — with the scoped `actions` slot, after the extension slot's actions;

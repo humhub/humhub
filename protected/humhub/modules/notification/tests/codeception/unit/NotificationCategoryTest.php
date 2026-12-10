@@ -26,7 +26,7 @@ class NotificationCategoryTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testCoreCategories()
+    public function testCoreCategories(): void
     {
         $this->assertSame('direct', NotificationCategory::direct()->id);
         $this->assertFalse(NotificationCategory::direct()->switchable);
@@ -39,7 +39,7 @@ class NotificationCategoryTest extends HumHubDbTestCase
         $this->assertFalse(NotificationCategory::social()->equals(NotificationCategory::admin()));
     }
 
-    public function testFixedChannels()
+    public function testFixedChannels(): void
     {
         $category = new NotificationCategory('example-news', 'News', offByDefault: [WebTarget::ID], fixedChannels: [WebTarget::ID]);
         $this->assertTrue($category->switchable);
@@ -51,7 +51,7 @@ class NotificationCategoryTest extends HumHubDbTestCase
         $this->assertFalse(NotificationCategory::social()->isFixed(WebTarget::ID));
     }
 
-    public function testOfModuleUsesTheModuleIdAndName()
+    public function testOfModuleUsesTheModuleIdAndName(): void
     {
         // TestNotification lives in the notification module's test namespace
         $category = NotificationCategory::ofModule(TestNotification::class);
@@ -62,13 +62,13 @@ class NotificationCategoryTest extends HumHubDbTestCase
         $this->assertStringContainsString($category->title, $category->description);
     }
 
-    public function testOfModuleRejectsAClassOutsideAnyModule()
+    public function testOfModuleRejectsAClassOutsideAnyModule(): void
     {
         $this->expectException(InvalidArgumentException::class);
         NotificationCategory::ofModule(\stdClass::class);
     }
 
-    public function testAdminIsVisibleToAdministratorsOnly()
+    public function testAdminIsVisibleToAdministratorsOnly(): void
     {
         $admin = User::findOne(['username' => 'Admin']);
         $user = User::findOne(['username' => 'User2']);
@@ -77,7 +77,7 @@ class NotificationCategoryTest extends HumHubDbTestCase
         $this->assertTrue(NotificationCategory::social()->isVisible($user));
     }
 
-    public function testVisibilityFollowsThePermissions()
+    public function testVisibilityFollowsThePermissions(): void
     {
         $admin = User::findOne(['username' => 'Admin']);
         $user = User::findOne(['username' => 'User2']);
@@ -93,7 +93,7 @@ class NotificationCategoryTest extends HumHubDbTestCase
         $this->assertSame([ManageSettings::class, ManageUsers::class, ManageSpaces::class], NotificationCategory::admin()->permissions);
     }
 
-    public function testFollowersAreOffForMailAndPushByDefault()
+    public function testFollowersAreOffForMailAndPushByDefault(): void
     {
         $this->assertSame([MailTarget::ID, MobileTarget::ID], NotificationCategory::followers()->offByDefault);
         $this->assertFalse(NotificationCategory::followers()->isEnabledByDefault(MailTarget::ID));

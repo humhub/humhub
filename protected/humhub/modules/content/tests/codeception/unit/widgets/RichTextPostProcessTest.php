@@ -20,7 +20,7 @@ use Throwable;
 
 class RichTextPostProcessTest extends HumHubDbTestCase
 {
-    private function addTestOEmbedRecords()
+    private function addTestOEmbedRecords(): void
     {
         (new UrlOembed([
             'url' => 'https://www.youtube.com/watch?v=yt1',
@@ -33,7 +33,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         ]))->save();
     }
 
-    public function testProcessSingleOembed()
+    public function testProcessSingleOembed(): void
     {
         $this->addTestOEmbedRecords();
 
@@ -45,7 +45,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEquals('https://www.youtube.com/watch?v=yt1', $result['oembed'][0]);
     }
 
-    public function testProcessNoneOembed()
+    public function testProcessNoneOembed(): void
     {
         $this->addTestOEmbedRecords();
 
@@ -55,7 +55,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEmpty($result['oembed']);
     }
 
-    public function testProcessMultipleOembed()
+    public function testProcessMultipleOembed(): void
     {
         $this->addTestOEmbedRecords();
 
@@ -68,7 +68,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEquals('https://www.youtube.com/watch?v=yt2', $result['oembed'][1]);
     }
 
-    public function testProcessInvalidOembed()
+    public function testProcessInvalidOembed(): void
     {
         $post = Post::findOne(['id' => 1]);
         $text = '[https://www.nonexisting.com/](oembed:https://www.nonexisting.com/)';
@@ -76,7 +76,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEmpty($result['oembed']);
     }
 
-    public function testProcessSingleMentioning()
+    public function testProcessSingleMentioning(): void
     {
         $post = Post::findOne(['id' => 1]);
         $guid = User::findOne(['id' => 1])->guid;
@@ -88,7 +88,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertCount(1, $result['mention']);
     }
 
-    public function testProcessMultipleMentioning()
+    public function testProcessMultipleMentioning(): void
     {
         $post = Post::findOne(['id' => 1]);
         $guid = User::findOne(['id' => 1])->guid;
@@ -104,7 +104,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEquals($guid2, $result['mention'][1]->guid);
     }
 
-    public function testProcessInvalidMentioning()
+    public function testProcessInvalidMentioning(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -115,7 +115,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEmpty($result['mention']);
     }
 
-    public function testProcessSingleFile()
+    public function testProcessSingleFile(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -146,14 +146,14 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         $file->refresh();
 
         static::assertEquals($file->object_id, $post->id);
-        static::assertEquals($file->object_model, Post::class);
+        static::assertEquals(Post::class, $file->object_model);
     }
 
     /**
      * A file the text shows is taken out of the stream, so it is not listed as an attachment too
      * (the legacy editor's upload sets the flag on upload, the API upload does not).
      */
-    public function testProcessFileIsTakenOutOfTheStream()
+    public function testProcessFileIsTakenOutOfTheStream(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -183,7 +183,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertCount(1, $post->fileManager->findStreamFiles(false));
     }
 
-    public function testProcessMultipleFiles()
+    public function testProcessMultipleFiles(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -232,15 +232,15 @@ class RichTextPostProcessTest extends HumHubDbTestCase
 
 
         static::assertEquals($file->object_id, $post->id);
-        static::assertEquals($file->object_model, Post::class);
+        static::assertEquals(Post::class, $file->object_model);
 
         $file2->refresh();
 
         static::assertEquals($file2->object_id, $post->id);
-        static::assertEquals($file2->object_model, Post::class);
+        static::assertEquals(Post::class, $file2->object_model);
     }
 
-    public function testProcessInvalidFile()
+    public function testProcessInvalidFile(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -250,7 +250,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEmpty($result['file-guid']);
     }
 
-    public function testProcessDataImage()
+    public function testProcessDataImage(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -269,7 +269,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
         static::assertEquals("[{$filename}](file-guid:{$guid} \"{$filename}\")", $result['text']);
     }
 
-    public function testProcessDataImageWithSize()
+    public function testProcessDataImageWithSize(): void
     {
         $post = Post::findOne(['id' => 1]);
 

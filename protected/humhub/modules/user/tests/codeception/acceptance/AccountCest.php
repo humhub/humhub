@@ -7,7 +7,7 @@ use tests\codeception\_pages\DirectoryPage;
 
 class AccountCest
 {
-    public function testBaseAccountSettings(AcceptanceTester $I)
+    public function testBaseAccountSettings(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that the basic account settings work');
 
@@ -49,7 +49,7 @@ class AccountCest
         $I->see('Actor');
     }
 
-    public function testSaveBaseNotifications(AcceptanceTester $I)
+    public function testSaveBaseNotifications(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that the notification settings can be saved');
 

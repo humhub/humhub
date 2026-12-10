@@ -12,7 +12,6 @@ use humhub\components\InstallationState;
 use Yii;
 use humhub\components\access\ControllerAccess;
 use humhub\components\Controller;
-use humhub\modules\installer\libs\DynamicConfig;
 
 /**
  * Index Controller shows a simple welcome page.

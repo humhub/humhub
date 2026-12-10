@@ -18,7 +18,7 @@ use Yii;
 
 class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
 {
-    public function testConvertLinkToHtml()
+    public function testConvertLinkToHtml(): void
     {
         $this->assertConversionResult(
             'Test[Link](https://www.humhub.com/de)Test',
@@ -26,7 +26,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertUnknownExtensionLinkToHtml()
+    public function testConvertUnknownExtensionLinkToHtml(): void
     {
         // A link of an extension nobody handles (e.g. a disabled module) leads to the url it carries
         foreach ([RichTextToHtmlConverter::class, RichTextToEmailHtmlConverter::class] as $converter) {
@@ -39,7 +39,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         }
     }
 
-    public function testConvertLinkTitleToHtml()
+    public function testConvertLinkTitleToHtml(): void
     {
         foreach ([RichTextToHtmlConverter::class, RichTextToEmailHtmlConverter::class] as $converter) {
             static::assertStringContainsString(
@@ -49,7 +49,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         }
     }
 
-    public function testConvertLinkAsTextToHtml()
+    public function testConvertLinkAsTextToHtml(): void
     {
         $this->assertConversionResult(
             'Test[Link](https://www.humhub.com/de)Test',
@@ -60,7 +60,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertImageToHtml()
+    public function testConvertImageToHtml(): void
     {
         $admin = $this->becomeUser('Admin');
 
@@ -89,7 +89,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertImageAlt()
+    public function testConvertImageAlt(): void
     {
         $this->assertConversionResult(
             '![Image <alt> "text"](http://local/image.jpg)',
@@ -97,7 +97,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertImageDescription()
+    public function testConvertImageDescription(): void
     {
         $this->assertConversionResult(
             '![](http://local/image.jpg "Image <description> "text"")',
@@ -105,7 +105,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertImageAlignment()
+    public function testConvertImageAlignment(): void
     {
         $this->assertConversionResult(
             '![alt>](http://local/image.jpg "desc")',
@@ -123,7 +123,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertImageSize()
+    public function testConvertImageSize(): void
     {
         $this->assertConversionResult(
             '![alt](http://local/image.jpg =100x)',
@@ -141,7 +141,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    private function assertConversionResult($markdown, $expected = null, $options = [])
+    private function assertConversionResult(string $markdown, $expected = null, $options = []): void
     {
         if ($expected === null) {
             $expected = $markdown;
@@ -155,7 +155,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         static::assertEquals($expected, $result);
     }
 
-    public function testFileTokenForReceiverAccess()
+    public function testFileTokenForReceiverAccess(): void
     {
         $receiverUser = User::findOne(['id' => 1]);
         $postedFile = new File();
@@ -164,7 +164,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         // Check markdown image tag is converted to html tag with JWT token in params
         $sourceMessage = '![test.txt](file-guid:' . $postedFile->guid . ' "test.txt")';
         $convertedMessage = RichTextToEmailHtmlConverter::process($sourceMessage, ['receiver' => $receiverUser]);
-        $this->assertTrue($sourceMessage != $convertedMessage);
+        $this->assertNotEquals($convertedMessage, $sourceMessage);
 
         // Grab token from the processed email message
         $tokenIsGenerated = preg_match('/<img src=".+&amp;token=(.+?)"/i', $convertedMessage, $parsedTokenData);
@@ -180,7 +180,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         $this->assertEquals($tokenUser, $receiverUser);
     }
 
-    public function testConvertEmojiToUnicode()
+    public function testConvertEmojiToUnicode(): void
     {
         $this->assertConversionResult(
             ':grinning face: :winking face: :smiling face with tear: :shushing face: :unamused face: :face with thermometer: :cowboy hat face: :partying face: :disguised face: :smiling face with sunglasses:',
@@ -228,7 +228,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertAllEmojis()
+    public function testConvertAllEmojis(): void
     {
         $allEmojis = require Yii::getAlias('@humhub/modules/content/widgets/richtext/extensions/emoji/legacy-shortcodes.php');
         foreach ($allEmojis as $emoji => $unicode) {

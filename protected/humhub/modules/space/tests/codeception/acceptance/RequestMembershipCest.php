@@ -27,10 +27,9 @@ class RequestMembershipCest
     private const REQUEST_MODAL = '.modal.show';
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testRequestMembershipAccept(AcceptanceTester $I)
+    public function testRequestMembershipAccept(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that accepting an users space membership works.');
 
@@ -62,10 +61,9 @@ class RequestMembershipCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testRequestMembershipDecline(AcceptanceTester $I)
+    public function testRequestMembershipDecline(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that declining an users space membership works.');
 
@@ -106,10 +104,9 @@ class RequestMembershipCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testRequestMembershipRevoke(AcceptanceTester $I)
+    public function testRequestMembershipRevoke(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that revoking an users space membership works.');
 

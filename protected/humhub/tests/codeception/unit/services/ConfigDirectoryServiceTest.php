@@ -34,7 +34,7 @@ class ConfigDirectoryServiceTest extends Unit
         parent::tearDown();
     }
 
-    public function testBothDirectoriesAreDerivedFromTheInstallationRoot()
+    public function testBothDirectoriesAreDerivedFromTheInstallationRoot(): void
     {
         $service = new ConfigDirectoryService('/var/www/humhub');
 
@@ -42,14 +42,14 @@ class ConfigDirectoryServiceTest extends Unit
         $this->assertSame('/var/www/humhub/protected/config', $service->getLegacyPath());
     }
 
-    public function testTrailingSeparatorsOnTheInstallationRootAreIgnored()
+    public function testTrailingSeparatorsOnTheInstallationRootAreIgnored(): void
     {
         $service = new ConfigDirectoryService('/var/www/humhub/');
 
         $this->assertSame('/var/www/humhub/config', $service->getPath());
     }
 
-    public function testAnInstallationWithoutALegacyDirectoryHasNothingToMove()
+    public function testAnInstallationWithoutALegacyDirectoryHasNothingToMove(): void
     {
         $this->removeDirectory($this->rootPath . '/protected/config');
 
@@ -57,7 +57,7 @@ class ConfigDirectoryServiceTest extends Unit
         $this->assertFalse($this->service()->hasLegacyEntries());
     }
 
-    public function testTheFilesHumHubShippedIntoTheLegacyDirectoryAreNotReported()
+    public function testTheFilesHumHubShippedIntoTheLegacyDirectoryAreNotReported(): void
     {
         $this->writeLegacy('.gitignore', "/dynamic.php\n");
         $this->writeLegacy('README.md', "# Local Configuration\n");
@@ -71,7 +71,7 @@ class ConfigDirectoryServiceTest extends Unit
         $this->assertFalse($this->service()->hasLegacyEntries());
     }
 
-    public function testConfigurationLeftInTheLegacyDirectoryIsReported()
+    public function testConfigurationLeftInTheLegacyDirectoryIsReported(): void
     {
         $this->writeLegacy('common.php', '<?php return ["name" => "Test"];');
         $this->writeLegacy('web.php', '<?php return [];');
@@ -83,7 +83,7 @@ class ConfigDirectoryServiceTest extends Unit
         $this->assertTrue($this->service()->hasLegacyEntries());
     }
 
-    public function testTheDynamicConfigurationIsWrittenToTheNewDirectory()
+    public function testTheDynamicConfigurationIsWrittenToTheNewDirectory(): void
     {
         $this->assertSame(
             $this->rootPath . '/config/dynamic.php',
@@ -91,7 +91,7 @@ class ConfigDirectoryServiceTest extends Unit
         );
     }
 
-    public function testAnUnmovedDynamicConfigurationKeepsBeingUsedWhereItIs()
+    public function testAnUnmovedDynamicConfigurationKeepsBeingUsedWhereItIs(): void
     {
         $this->writeLegacy('dynamic.php', '<?php return ["components" => ["db" => []]];');
 
@@ -101,7 +101,7 @@ class ConfigDirectoryServiceTest extends Unit
         );
     }
 
-    public function testAConfigurationDirectoryOutsideTheInstallationRootIsUsedAsGiven()
+    public function testAConfigurationDirectoryOutsideTheInstallationRootIsUsedAsGiven(): void
     {
         $service = new ConfigDirectoryService('/var/www/humhub', '/data/config/');
 
@@ -110,12 +110,12 @@ class ConfigDirectoryServiceTest extends Unit
         $this->assertSame('/data/config/dynamic.php', $service->getDynamicConfigFile());
     }
 
-    public function testTheDynamicConfigurationParameterIsNamedThroughTheAlias()
+    public function testTheDynamicConfigurationParameterIsNamedThroughTheAlias(): void
     {
         $this->assertSame('@config/dynamic.php', $this->service()->getDynamicConfigFileReference());
     }
 
-    public function testTheDynamicConfigurationParameterNamesAnUnmovedFileAbsolutely()
+    public function testTheDynamicConfigurationParameterNamesAnUnmovedFileAbsolutely(): void
     {
         $this->writeLegacy('dynamic.php', '<?php return ["components" => ["db" => []]];');
 

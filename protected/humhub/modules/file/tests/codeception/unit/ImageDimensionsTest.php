@@ -22,14 +22,14 @@ use yii\queue\RetryableJobInterface;
 
 class ImageDimensionsTest extends HumHubDbTestCase
 {
-    public function testStoringAnImageCollectsItsDimensions()
+    public function testStoringAnImageCollectsItsDimensions(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
 
         $this->assertSame([200, 100], ImageHelper::getDimensions($file));
     }
 
-    public function testDimensionsFollowTheExifRotation()
+    public function testDimensionsFollowTheExifRotation(): void
     {
         // Stored 40×20 with EXIF orientation 6: shown (and previewed) as 20×40
         $file = $this->createFile('photo.jpg', 'image/jpeg', file_get_contents(__DIR__ . '/../_data/exif-orientation-6.jpg'));
@@ -37,21 +37,21 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertSame([20, 40], ImageHelper::getDimensions($file));
     }
 
-    public function testOtherFilesGetNoDimensions()
+    public function testOtherFilesGetNoDimensions(): void
     {
         $file = $this->createFile('notes.txt', 'text/plain', 'plain text');
 
         $this->assertNull(ImageHelper::getDimensions($file));
     }
 
-    public function testAnUnreadableImageGetsNoDimensions()
+    public function testAnUnreadableImageGetsNoDimensions(): void
     {
         $file = $this->createFile('broken.jpg', 'image/jpeg', 'not an image');
 
         $this->assertNull(ImageHelper::getDimensions($file));
     }
 
-    public function testReplacingAnImageByUnreadableContentRemovesItsDimensions()
+    public function testReplacingAnImageByUnreadableContentRemovesItsDimensions(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
 
@@ -62,7 +62,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertNull($file->getAttribute('metadata'));
     }
 
-    public function testUnparsableMetadataNeitherBreaksStoringNorReading()
+    public function testUnparsableMetadataNeitherBreaksStoringNorReading(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
         $file->updateAttributes(['metadata' => 'garbage']);
@@ -72,7 +72,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertNull(ImageHelper::getDimensions(File::findOne($file->id)));
     }
 
-    public function testAFileContentImageGetsItsDimensions()
+    public function testAFileContentImageGetsItsDimensions(): void
     {
         $file = new FileContent();
         $file->file_name = 'photo.jpg';
@@ -85,7 +85,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertNotEmpty($file->hash_sha1);
     }
 
-    public function testDownscalingUpdatesTheDimensions()
+    public function testDownscalingUpdatesTheDimensions(): void
     {
         $this->getFileModule()->imageMaxResolution = '50x50';
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
@@ -95,7 +95,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertSame([50, 25], ImageHelper::getDimensions(File::findOne($file->id)));
     }
 
-    public function testCollectingKeepsOtherMetadata()
+    public function testCollectingKeepsOtherMetadata(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
         $file->setMetadata(['origin' => 'import']);
@@ -109,7 +109,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertSame('import', $file->getMetadata()->origin);
     }
 
-    public function testTheJobCollectsTheDimensionsOfOlderImages()
+    public function testTheJobCollectsTheDimensionsOfOlderImages(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
         $file->updateAttributes(['metadata' => null]); // as uploaded before 1.20
@@ -119,19 +119,19 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertSame([200, 100], ImageHelper::getDimensions(File::findOne($file->id)));
     }
 
-    public function testTheJobSkipsImagesThatHaveTheirDimensions()
+    public function testTheJobSkipsImagesThatHaveTheirDimensions(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
 
         $seen = [];
-        CollectFileMetadata::collect(function (File $f) use (&$seen) {
+        CollectFileMetadata::collect(function (File $f) use (&$seen): void {
             $seen[] = $f->id;
         });
 
         $this->assertNotContains($file->id, $seen);
     }
 
-    public function testTheJobCollectsTheDimensionsOfImagesWithOtherMetadata()
+    public function testTheJobCollectsTheDimensionsOfImagesWithOtherMetadata(): void
     {
         $file = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
         // A value mentioning "width" must not pass for the key
@@ -144,7 +144,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertSame('import', $file->getMetadata()->origin);
     }
 
-    public function testTheJobSkipsImagesWithoutStoredContent()
+    public function testTheJobSkipsImagesWithoutStoredContent(): void
     {
         $file = new File();
         $file->file_name = 'orphan.jpg';
@@ -152,7 +152,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertTrue($file->save());
 
         $seen = [];
-        CollectFileMetadata::collect(function (File $f) use (&$seen) {
+        CollectFileMetadata::collect(function (File $f) use (&$seen): void {
             $seen[] = $f->id;
         });
 
@@ -160,7 +160,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertNull(ImageHelper::getDimensions(File::findOne($file->id)));
     }
 
-    public function testTheJobIsRetriedABoundedNumberOfTimes()
+    public function testTheJobIsRetriedABoundedNumberOfTimes(): void
     {
         $job = new CollectFileMetadata();
 
@@ -169,7 +169,7 @@ class ImageDimensionsTest extends HumHubDbTestCase
         $this->assertFalse($job->canRetry(5, null));
     }
 
-    public function testTheFileShapeCarriesTheDimensions()
+    public function testTheFileShapeCarriesTheDimensions(): void
     {
         $image = $this->createFile('photo.jpg', 'image/jpeg', $this->createJpeg(200, 100));
         $text = $this->createFile('notes.txt', 'text/plain', 'plain text');

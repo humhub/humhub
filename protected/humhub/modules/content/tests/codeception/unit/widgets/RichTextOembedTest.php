@@ -20,20 +20,20 @@ class RichTextOembedTest extends HumHubDbTestCase
      * Links
      */
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
 
     }
 
-    public function testScanSingleOembed()
+    public function testScanSingleOembed(): void
     {
         $result = OembedExtension::scanLinkExtension('[https://www.youtube.com/watch?v=yt1](oembed:https://www.youtube.com/watch?v=yt1)');
         static::assertCount(1, $result);
-        static::assertEquals($result[0]->getExtensionId(), 'https://www.youtube.com/watch?v=yt1');
+        static::assertEquals('https://www.youtube.com/watch?v=yt1', $result[0]->getExtensionId());
     }
 
-    public function testLoadOembed()
+    public function testLoadOembed(): void
     {
         static::assertTrue((new UrlOembed([
             'url' => 'https://www.youtube.com/watch?v=yt1',
@@ -48,13 +48,13 @@ class RichTextOembedTest extends HumHubDbTestCase
         $result = OembedExtension::scanLinkExtension('[https://www.youtube.com/watch?v=yt1](oembed:https://www.youtube.com/watch?v=yt1)');
         $oembed = UrlOembed::getOEmbed($result[0]->getExtensionId());
         static::assertNotNull($oembed);
-        static::assertEquals($oembed, 'yt1');
+        static::assertEquals('yt1', $oembed);
     }
 
     /**
      * @throws InvalidConfigException
      */
-    public function testParseSingleOembed()
+    public function testParseSingleOembed(): void
     {
         static::assertTrue((new UrlOembed([
             'url' => 'https://www.youtube.com/watch?v=yt1',
@@ -75,7 +75,7 @@ class RichTextOembedTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testParseMultipleOembeds()
+    public function testParseMultipleOembeds(): void
     {
         static::assertTrue((new UrlOembed([
             'url' => 'https://www.youtube.com/watch?v=yt1',
@@ -97,7 +97,7 @@ class RichTextOembedTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testParseOembedsWithMax()
+    public function testParseOembedsWithMax(): void
     {
         static::assertTrue((new UrlOembed([
             'url' => 'https://www.youtube.com/watch?v=yt1',
@@ -118,7 +118,7 @@ class RichTextOembedTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testParseOembedsWithZeroMax()
+    public function testParseOembedsWithZeroMax(): void
     {
         static::assertTrue((new UrlOembed([
             'url' => 'https://www.youtube.com/watch?v=yt1',

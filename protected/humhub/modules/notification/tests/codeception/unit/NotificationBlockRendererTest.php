@@ -23,7 +23,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testHeadingAndTextAreEncoded()
+    public function testHeadingAndTextAreEncoded(): void
     {
         $renderer = $this->renderer();
 
@@ -36,7 +36,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
         $this->assertSame("<b>Hi</b>\nthere", $this->text($renderer, $text));
     }
 
-    public function testQuoteWithAuthorIsACard()
+    public function testQuoteWithAuthorIsACard(): void
     {
         $author = User::findOne(['id' => 2]);
         $block = NotificationBlock::quote("Let <b>me</b> in!\nPlease", $author, '2026-10-10 10:00:00');
@@ -52,7 +52,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
         $this->assertSame($author->displayName . ":\n> Let <b>me</b> in!\n> Please", $this->text($renderer, $block));
     }
 
-    public function testQuoteWithoutAuthor()
+    public function testQuoteWithoutAuthor(): void
     {
         $block = NotificationBlock::quote('A <note>');
         $renderer = $this->renderer();
@@ -63,7 +63,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
         $this->assertSame('> A <note>', $this->text($renderer, $block));
     }
 
-    public function testRichTextGoesThroughTheConverters()
+    public function testRichTextGoesThroughTheConverters(): void
     {
         $block = NotificationBlock::richText("Read **this** [article](https://www.humhub.org/news)\n\n![Logo](https://www.humhub.org/logo.png)");
         $renderer = $this->renderer();
@@ -83,7 +83,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('<', $text);
     }
 
-    public function testHtmlOnlyInTheHtmlMail()
+    public function testHtmlOnlyInTheHtmlMail(): void
     {
         $block = NotificationBlock::html('<table><tr><td style="color: red">Red</td></tr></table>', 'Red as text');
         $renderer = $this->renderer();
@@ -92,7 +92,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
         $this->assertSame('Red as text', $this->text($renderer, $block));
     }
 
-    public function testContentPreview()
+    public function testContentPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
         $renderer = $this->renderer();
@@ -104,7 +104,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
         $this->assertStringContainsString(trim(strip_tags((string)$post->message)), $this->text($renderer, $block));
     }
 
-    public function testConsecutiveButtonsFormOneRow()
+    public function testConsecutiveButtonsFormOneRow(): void
     {
         $renderer = $this->renderer();
         $blocks = [
@@ -129,7 +129,7 @@ class NotificationBlockRendererTest extends HumHubDbTestCase
         ], $renderer->renderMailText($blocks));
     }
 
-    public function testEmptyTextPartsAreLeftOut()
+    public function testEmptyTextPartsAreLeftOut(): void
     {
         $this->assertSame(['x'], $this->renderer()->renderMailText([NotificationBlock::text('  '), NotificationBlock::text('x')]));
     }

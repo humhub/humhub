@@ -113,7 +113,7 @@ class TopicListTest extends HumHubDbTestCase
         $this->assertTrue($twin->save());
 
         $ids = array_map(
-            static fn(Topic $topic) => (int)$topic->id,
+            static fn(Topic $topic): int => (int)$topic->id,
             (new TopicList())->build(['q' => 'Gamma'], new ListContext(User::findOne(['id' => 4])))->query()->all(),
         );
         $this->assertSame([$this->topics['Public Gamma'], (int)$twin->id], $ids);

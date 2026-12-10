@@ -21,7 +21,7 @@ use Yii;
 
 class MoveContentTest extends HumHubDbTestCase
 {
-    public function testCanMoveOwnProfileContent()
+    public function testCanMoveOwnProfileContent(): void
     {
         $space1 = Space::findOne(1);
         $space2 = Space::findOne(2);
@@ -33,19 +33,19 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(2, $profilePost->created_by);
 
         // User is allowed to move this content
-        $this->assertTrue($profilePost->canMove() === true);
+        $this->assertTrue($profilePost->canMove());
 
         // User is allowed to move this content to space2 as space admin
-        $this->assertTrue($profilePost->canMove($space2) === true);
+        $this->assertTrue($profilePost->canMove($space2));
 
         // User is not allowed to move this content to space1
-        $this->assertTrue($profilePost->canMove($space1) !== true);
+        $this->assertNotTrue($profilePost->canMove($space1));
 
         // User is allowed to move this content to space3 as member
-        $this->assertTrue($profilePost->canMove($space3) === true);
+        $this->assertTrue($profilePost->canMove($space3));
     }
 
-    public function testCanMoveOtherProfileContentAsAdmin()
+    public function testCanMoveOtherProfileContentAsAdmin(): void
     {
         Yii::$app->getModule('admin')->enableManageAllContentPermission = true;
 
@@ -59,19 +59,19 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(2, $profilePost->created_by);
 
         // Admin is allowed to move this content
-        $this->assertTrue($profilePost->canMove() === true);
+        $this->assertTrue($profilePost->canMove());
 
         // Admin is allowed to move this content to space2 as space admin
-        $this->assertTrue($profilePost->canMove($space2) === true);
+        $this->assertTrue($profilePost->canMove($space2));
 
         // Admin is not allowed to move this content to space1 since author can't create private content
-        $this->assertTrue($profilePost->canMove($space1) !== true);
+        $this->assertNotTrue($profilePost->canMove($space1));
 
         // Admin is allowed to move this content to space3 as member
-        $this->assertTrue($profilePost->canMove($space3) === true);
+        $this->assertTrue($profilePost->canMove($space3));
     }
 
-    public function testCanMoveOtherProfileContentAsNonAdmin()
+    public function testCanMoveOtherProfileContentAsNonAdmin(): void
     {
         Yii::$app->getModule('admin')->enableManageAllContentPermission = true;
 
@@ -85,19 +85,19 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(2, $profilePost->created_by);
 
         // Admin is allowed to move this content
-        $this->assertTrue($profilePost->canMove() !== true);
+        $this->assertNotTrue($profilePost->canMove());
 
         // Admin is allowed to move this content to space2 as space admin
-        $this->assertTrue($profilePost->canMove($space2) !== true);
+        $this->assertNotTrue($profilePost->canMove($space2));
 
         // Admin is not allowed to move this content to space1 since author can't create private content
-        $this->assertTrue($profilePost->canMove($space1) !== true);
+        $this->assertNotTrue($profilePost->canMove($space1));
 
         // Admin is allowed to move this content to space3 as member
-        $this->assertTrue($profilePost->canMove($space3) !== true);
+        $this->assertNotTrue($profilePost->canMove($space3));
     }
 
-    public function testCanMoveSpaceContentAsSpaceAdmin()
+    public function testCanMoveSpaceContentAsSpaceAdmin(): void
     {
         $space1 = Space::findOne(1);
         $space2 = Space::findOne(2);
@@ -109,22 +109,22 @@ class MoveContentTest extends HumHubDbTestCase
         $post = Content::findOne(['id' => 12]);
 
         // Space Admin is allowed to move this content
-        $this->assertTrue($post->canMove() === true);
+        $this->assertTrue($post->canMove());
 
         // Can not be moved to current space
-        $this->assertTrue($post->canMove($space2) !== true);
+        $this->assertNotTrue($post->canMove($space2));
 
         // Space Admin is not allowed to move this content to space1 since User1 is not member os space1
-        $this->assertTrue($post->canMove($space1) !== true);
+        $this->assertNotTrue($post->canMove($space1));
 
         // Space Admin is not allowed to move this content to space3 since User1 is only member os space3
-        $this->assertTrue($post->canMove($space3) !== true);
+        $this->assertNotTrue($post->canMove($space3));
 
         // Space Admin is allowed to move this content to space3 since User1 admin on space4
-        $this->assertTrue($post->canMove($space4) === true);
+        $this->assertTrue($post->canMove($space4));
     }
 
-    public function testCanMoveSpacePostAsManageAllContentAllowedUser()
+    public function testCanMoveSpacePostAsManageAllContentAllowedUser(): void
     {
         Yii::$app->getModule('admin')->enableManageAllContentPermission = true;
 
@@ -140,22 +140,22 @@ class MoveContentTest extends HumHubDbTestCase
         $post = Content::findOne(['id' => 12]);
 
         // User Manager is allowed to move this content
-        $this->assertTrue($post->canMove() === true);
+        $this->assertTrue($post->canMove());
 
         // Can not be moved to current space
-        $this->assertTrue($post->canMove($space2) !== true);
+        $this->assertNotTrue($post->canMove($space2));
 
         // User Manager is not allowed to move this content to space1 since User1 is not member os space1
-        $this->assertTrue($post->canMove($space1) === true);
+        $this->assertTrue($post->canMove($space1));
 
         // User Manager is allowed to move this content to space3 since
-        $this->assertTrue($post->canMove($space3) === true);
+        $this->assertTrue($post->canMove($space3));
 
         // Space Admin is allowed to move this content to space3  Space Admin User1 admin on space4
-        $this->assertTrue($post->canMove($space4) === true);
+        $this->assertTrue($post->canMove($space4));
     }
 
-    public function testCanMoveProfileContentAsManageAllContentAllowedUser()
+    public function testCanMoveProfileContentAsManageAllContentAllowedUser(): void
     {
         Yii::$app->getModule('admin')->enableManageAllContentPermission = true;
 
@@ -172,19 +172,19 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(2, $profilePost->created_by);
 
         // User is allowed to move this content
-        $this->assertTrue($profilePost->canMove() === true);
+        $this->assertTrue($profilePost->canMove());
 
         // User is allowed to move this content to space2 as space admin
-        $this->assertTrue($profilePost->canMove($space2) === true);
+        $this->assertTrue($profilePost->canMove($space2));
 
         // User is not allowed to move this content to space1
-        $this->assertTrue($profilePost->canMove($space1) !== true);
+        $this->assertNotTrue($profilePost->canMove($space1));
 
         // User is allowed to move this content to space3 as member
-        $this->assertTrue($profilePost->canMove($space3) === true);
+        $this->assertTrue($profilePost->canMove($space3));
     }
 
-    public function testMoveProfileContent()
+    public function testMoveProfileContent(): void
     {
         Yii::$app->getModule('admin')->enableManageAllContentPermission = true;
 
@@ -198,14 +198,14 @@ class MoveContentTest extends HumHubDbTestCase
         $this->becomeUser('User2');
 
         // User2 is usermanager and has permission to move content
-        $this->assertTrue($profilePost->move($space2) === true);
+        $this->assertTrue($profilePost->move($space2));
 
         $spaceContent = Content::findOne(['id' => 3]);
-        $this->assertTrue($spaceContent->container instanceof Space);
+        $this->assertInstanceOf(Space::class, $spaceContent->container);
         $this->assertEquals($spaceContent->container->id, $space2->id);
     }
 
-    public function testMoveSpaceContent()
+    public function testMoveSpaceContent(): void
     {
         Yii::$app->getModule('admin')->enableManageAllContentPermission = true;
 
@@ -222,11 +222,11 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(true, $post->move($space3));
 
         $spaceContent = Content::findOne(['id' => 11]);
-        $this->assertTrue($spaceContent->container instanceof Space);
+        $this->assertInstanceOf(Space::class, $spaceContent->container);
         $this->assertEquals($spaceContent->container->id, $space3->id);
     }
 
-    public function testForceMoveContent()
+    public function testForceMoveContent(): void
     {
         $space3 = Space::findOne(3);
 
@@ -239,11 +239,11 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertEquals(true, $post->move($space3, true));
 
         $spaceContent = Content::findOne(['id' => 11]);
-        $this->assertTrue($spaceContent->container instanceof Space);
+        $this->assertInstanceOf(Space::class, $spaceContent->container);
         $this->assertEquals($spaceContent->container->id, $space3->id);
     }
 
-    public function testCanMovePublicContentDeny()
+    public function testCanMovePublicContentDeny(): void
     {
         $this->becomeUser('User1');
 
@@ -259,7 +259,7 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertNotTrue($post->move($space3));
     }
 
-    public function testCanMovePublicContentAllow()
+    public function testCanMovePublicContentAllow(): void
     {
         $this->becomeUser('User1');
 
@@ -275,7 +275,7 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertTrue($post->move($space3));
     }
 
-    public function testCanMoveContentPostPermissionAllow()
+    public function testCanMoveContentPostPermissionAllow(): void
     {
         $this->becomeUser('User1');
 
@@ -291,7 +291,7 @@ class MoveContentTest extends HumHubDbTestCase
         $this->assertTrue($post->move($space3));
     }
 
-    public function testCanMoveContentPostPermissionDeny()
+    public function testCanMoveContentPostPermissionDeny(): void
     {
         $this->becomeUser('User1');
 
