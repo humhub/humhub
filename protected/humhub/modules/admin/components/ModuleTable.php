@@ -101,7 +101,7 @@ class ModuleTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(Module $module): array => ['/marketplace/browse', 'id' => $module->id],
                 icon: 'info-circle',
-                visible: static fn(Module $module) => self::isMarketplaceModule($module),
+                visible: static fn(Module $module): bool => self::isMarketplaceModule($module),
                 sortOrder: 500,
             ),
             new RowAction(

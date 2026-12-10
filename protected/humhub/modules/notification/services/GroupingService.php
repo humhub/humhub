@@ -131,21 +131,19 @@ final class GroupingService
             return [];
         }
 
-        if ($this->_groupedUsers === null) {
-            $this->_groupedUsers = User::find()->visible($this->notification->recipient)
-                ->leftJoin('notification', 'user.id = notification.originator_id')
-                ->andWhere(['notification.grouping_key' => $this->notification->record->grouping_key])
-                ->andWhere(['notification.user_id' => $this->notification->recipient->id])
-                // The notification's own originator is named separately by the sentence
-                // (the `displayNames` message parameter), so they are not one of the "others".
-                ->andWhere(['!=', 'notification.originator_id', $this->notification->originator?->id ?? 0])
-                ->andWhere(['!=', 'notification.originator_id', $this->notification->recipient->id])
-                // One row per person: the sentence counts people ("and 3 more"), not notifications.
-                ->groupBy('user.id')
-                ->orderBy([new Expression('MAX(notification.id) DESC')])
-                ->limit(5)
-                ->all();
-        }
+        $this->_groupedUsers ??= User::find()->visible($this->notification->recipient)
+            ->leftJoin('notification', 'user.id = notification.originator_id')
+            ->andWhere(['notification.grouping_key' => $this->notification->record->grouping_key])
+            ->andWhere(['notification.user_id' => $this->notification->recipient->id])
+            // The notification's own originator is named separately by the sentence
+            // (the `displayNames` message parameter), so they are not one of the "others".
+            ->andWhere(['!=', 'notification.originator_id', $this->notification->originator?->id ?? 0])
+            ->andWhere(['!=', 'notification.originator_id', $this->notification->recipient->id])
+            // One row per person: the sentence counts people ("and 3 more"), not notifications.
+            ->groupBy('user.id')
+            ->orderBy([new Expression('MAX(notification.id) DESC')])
+            ->limit(5)
+            ->all();
 
         return $this->_groupedUsers;
     }

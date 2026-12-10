@@ -135,12 +135,8 @@ class GlobalContentStreamTest extends HumHubDbTestCase
 
     private function createTestContent(string $message, array $content = [], ?Space $space = null): int
     {
-        if (!isset($content['visibility'])) {
-            $content['visibility'] = Content::VISIBILITY_PRIVATE;
-        }
-        if (!isset($content['state'])) {
-            $content['state'] = Content::STATE_PUBLISHED;
-        }
+        $content['visibility'] ??= Content::VISIBILITY_PRIVATE;
+        $content['state'] ??= Content::STATE_PUBLISHED;
 
         $testContent = new TestContent();
         $testContent->message = $message;

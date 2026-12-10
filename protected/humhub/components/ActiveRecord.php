@@ -121,11 +121,9 @@ class ActiveRecord extends \yii\db\ActiveRecord
      */
     public function getFileManager()
     {
-        if ($this->_fileManager === null) {
-            $this->_fileManager = new FileManager([
-                'record' => $this,
-            ]);
-        }
+        $this->_fileManager ??= new FileManager([
+            'record' => $this,
+        ]);
 
         return $this->_fileManager;
     }

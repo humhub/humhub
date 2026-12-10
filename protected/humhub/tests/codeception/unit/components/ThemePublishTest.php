@@ -87,7 +87,7 @@ class ThemePublishTest extends HumHubDbTestCase
 
             $cssUrls = array_values(array_filter(
                 array_keys(Yii::$app->view->assetBundles),
-                fn(string $key) => str_contains($key, 'theme.css'),
+                fn(string $key): bool => str_contains($key, 'theme.css'),
             ));
 
             $this->assertCount(1, $cssUrls);

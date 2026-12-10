@@ -143,7 +143,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
 
         static::assertSame(
             RichTextLinkExtension::NON_EXTENSION_SCHEMES,
-            array_map(static fn($scheme) => trim($scheme, " '"), explode(',', $match[1])),
+            array_map(static fn($scheme): string => trim($scheme, " '"), explode(',', $match[1])),
         );
     }
 

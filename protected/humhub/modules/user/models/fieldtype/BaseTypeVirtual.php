@@ -55,7 +55,7 @@ abstract class BaseTypeVirtual extends BaseType
             . intval($raw) . '_'
             . intval($encode);
 
-        return Yii::$app->cache->getOrSet($cacheKey, fn() => $this->getVirtualUserValue($user, $raw, $encode), null, new TagDependency(['tags' => $cacheTag]));
+        return Yii::$app->cache->getOrSet($cacheKey, fn(): string => $this->getVirtualUserValue($user, $raw, $encode), null, new TagDependency(['tags' => $cacheTag]));
     }
 
     /**

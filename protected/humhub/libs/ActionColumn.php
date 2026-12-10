@@ -112,9 +112,7 @@ class ActionColumn extends Column
      */
     protected function handleUrl($url, $model)
     {
-        if (!isset($url[$this->modelIdAttribute])) {
-            $url[$this->modelIdAttribute] = $model->getAttribute($this->modelIdAttribute);
-        }
+        $url[$this->modelIdAttribute] ??= $model->getAttribute($this->modelIdAttribute);
 
         return Url::to($url);
     }

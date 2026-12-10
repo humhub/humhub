@@ -237,9 +237,7 @@ class ModuleManager extends Component
         }
 
         // Handle Submodules
-        if (!isset($config['modules'])) {
-            $config['modules'] = [];
-        }
+        $config['modules'] ??= [];
 
         if ($isCoreModule) {
             $this->coreModules[] = $config['class'];
@@ -531,9 +529,7 @@ class ModuleManager extends Component
     {
         $modules ??= $this->getModules();
 
-        if ($keyword === null) {
-            $keyword = Yii::$app->request->get('keyword', '');
-        }
+        $keyword ??= Yii::$app->request->get('keyword', '');
 
         if (!is_scalar($keyword) || $keyword === '') {
             return $modules;

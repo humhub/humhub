@@ -159,7 +159,7 @@ class CommentSerializer
         $lastId = $comments === [] ? null : $comments[array_key_last($comments)]->id;
 
         return [
-            'results' => array_map(fn(Comment $c) => static::comment($c), $comments),
+            'results' => array_map(fn(Comment $c): array => static::comment($c), $comments),
             'total' => $listService->getCount(),
             'rootTotal' => $listService->getRootCount(),
             'prevCount' => $firstId !== null
@@ -183,7 +183,7 @@ class CommentSerializer
 
         return [
             'total' => $total,
-            'items' => array_map(fn(Comment $c) => static::comment($c), $items),
+            'items' => array_map(fn(Comment $c): array => static::comment($c), $items),
             'hasMore' => $total > count($items),
         ];
     }

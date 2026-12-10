@@ -560,7 +560,7 @@ class DispatchTest extends HumHubDbTestCase
             // an unloadable class is skipped
             'humhub\\modules\\notification\\NoSuchNotification',
         ]);
-        $ids = fn(array $categories) => array_map(fn(NotificationCategory $category) => $category->id, $categories);
+        $ids = fn(array $categories): array => array_map(fn(NotificationCategory $category): string => $category->id, $categories);
 
         $this->assertSame([
             NotificationCategory::ID_DIRECT,
@@ -607,7 +607,7 @@ class DispatchTest extends HumHubDbTestCase
             NotificationCategory::ID_FOLLOWERS,
             NotificationCategory::ID_CONTENT,
             NotificationCategory::ID_ADMIN,
-        ], array_map(fn(NotificationCategory $g) => $g->id, $manager->getCategories()));
+        ], array_map(fn(NotificationCategory $g): string => $g->id, $manager->getCategories()));
     }
 
     public function testSearchEventCanAddNotificationClasses(): void
@@ -618,7 +618,7 @@ class DispatchTest extends HumHubDbTestCase
         });
 
         $this->assertSame([TestModuleCategoryNotification::class], $manager->getNotifications());
-        $this->assertContains('example-reports', array_map(fn(NotificationCategory $g) => $g->id, $manager->getCategories()));
+        $this->assertContains('example-reports', array_map(fn(NotificationCategory $g): string => $g->id, $manager->getCategories()));
     }
 
     public function testTargetsAreDedupedById(): void

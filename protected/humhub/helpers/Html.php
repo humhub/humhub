@@ -99,9 +99,7 @@ class Html extends \yii\bootstrap5\Html
             $label = Yii::t('base', 'Save');
         }
 
-        if (!isset($options['class'])) {
-            $options['class'] = 'btn btn-primary';
-        }
+        $options['class'] ??= 'btn btn-primary';
         $options['data-ui-loader'] = '';
 
         return parent::submitButton($label, $options);
@@ -137,9 +135,7 @@ class Html extends \yii\bootstrap5\Html
 
         $options['data-ui-loader'] = '';
 
-        if (!isset($options['class'])) {
-            $options['class'] = '';
-        }
+        $options['class'] ??= '';
 
         $options['class'] .= ' btn btn-light';
 

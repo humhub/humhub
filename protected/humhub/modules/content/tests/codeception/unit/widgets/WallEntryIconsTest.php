@@ -85,7 +85,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
     {
         $post = $this->postWithAllIcons();
 
-        $icons = array_map(fn($icon) => trim((string) $icon), [
+        $icons = array_map(fn($icon): string => trim((string) $icon), [
             UpdatedIcon::getByDated($post->content->updated_at),
             VisibilityIcon::getByModel($post),
             HiddenIcon::getByModel($post),
