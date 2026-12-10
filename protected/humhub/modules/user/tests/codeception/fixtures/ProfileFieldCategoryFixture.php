@@ -10,11 +10,12 @@ declare(strict_types=1);
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\ProfileFieldCategory;
 use yii\test\ActiveFixture;
 
 class ProfileFieldCategoryFixture extends ActiveFixture
 {
     public $tableName = 'profile_field_category';
-    public $modelClass = 'humhub\modules\user\models\ProfileFieldCategory';
+    public $modelClass = ProfileFieldCategory::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/profile_field_category.php';
 }

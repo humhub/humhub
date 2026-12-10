@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace humhub\assets;
 
+use humhub\assets\AppAsset;
 use yii\web\AssetBundle;
 use yii\web\View;
 
@@ -32,6 +33,6 @@ class JqueryKnobAsset extends AssetBundle
      */
     public $js = ['dist/jquery.knob.min.js'];
 
-    public $depends = ['humhub\assets\AppAsset'];
+    public $depends = [AppAsset::class];
 
 }

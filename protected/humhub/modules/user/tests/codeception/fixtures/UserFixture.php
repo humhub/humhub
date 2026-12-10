@@ -10,10 +10,11 @@ declare(strict_types=1);
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\User;
 use yii\test\ActiveFixture;
 
 class UserFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\user\models\User';
+    public $modelClass = User::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/user.php';
 }

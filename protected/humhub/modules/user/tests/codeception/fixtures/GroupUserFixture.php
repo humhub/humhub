@@ -10,11 +10,12 @@ declare(strict_types=1);
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\GroupUser;
 use yii\test\ActiveFixture;
 
 class GroupUserFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\user\models\GroupUser';
+    public $modelClass = GroupUser::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/group_user.php';
 
     public $depends = [

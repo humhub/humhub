@@ -10,10 +10,11 @@ declare(strict_types=1);
 
 namespace humhub\tests\codeception\fixtures;
 
+use humhub\models\Setting;
 use yii\test\ActiveFixture;
 
 class SettingFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\models\Setting';
+    public $modelClass = Setting::class;
 
 }

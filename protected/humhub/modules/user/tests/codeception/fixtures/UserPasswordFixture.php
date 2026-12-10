@@ -10,11 +10,12 @@ declare(strict_types=1);
 
 namespace humhub\modules\user\tests\codeception\fixtures;
 
+use humhub\modules\user\models\Password;
 use yii\test\ActiveFixture;
 
 class UserPasswordFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\user\models\Password';
+    public $modelClass = Password::class;
     public $dataFile = '@modules/user/tests/codeception/fixtures/data/user_password.php';
 
 }

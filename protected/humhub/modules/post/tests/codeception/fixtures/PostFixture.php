@@ -10,10 +10,11 @@ declare(strict_types=1);
 
 namespace humhub\modules\post\tests\codeception\fixtures;
 
+use humhub\modules\post\models\Post;
 use tests\codeception\_support\ContentActiveFixture;
 
 class PostFixture extends ContentActiveFixture
 {
-    public $modelClass = 'humhub\modules\post\models\Post';
+    public $modelClass = Post::class;
     public $dataFile = '@modules/post/tests/codeception/fixtures/data/post.php';
 }

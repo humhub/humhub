@@ -10,10 +10,11 @@ declare(strict_types=1);
 
 namespace humhub\modules\space\tests\codeception\fixtures;
 
+use humhub\modules\space\models\Membership;
 use yii\test\ActiveFixture;
 
 class SpaceMembershipFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\space\models\Membership';
+    public $modelClass = Membership::class;
 
 }

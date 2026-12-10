@@ -8,6 +8,7 @@
 
 namespace humhub\components\console;
 
+use humhub\commands\HelpController;
 use humhub\components\ApplicationTrait;
 use humhub\components\InstallationState;
 use humhub\interfaces\ApplicationInterface;
@@ -62,7 +63,7 @@ class Application extends \yii\console\Application implements ApplicationInterfa
     public function coreCommands()
     {
         return [
-            'help' => 'humhub\commands\HelpController',
+            'help' => HelpController::class,
             'cache' => 'yii\console\controllers\CacheController',
             'asset' => 'yii\console\controllers\AssetController',
             'fixture' => 'yii\console\controllers\FixtureController',

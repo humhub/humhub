@@ -8,6 +8,7 @@
 
 namespace humhub\modules\file;
 
+use humhub\modules\file\components\StorageManager;
 use humhub\modules\file\handler\UploadAudioFileHandler;
 use humhub\modules\file\handler\UploadImageFileHandler;
 use humhub\modules\file\handler\UploadVideoFileHandler;
@@ -37,7 +38,7 @@ class Module extends \humhub\components\Module
      * @see components\StorageManagerInterface
      * @var string storage manager class for files
      */
-    public $storageManagerClass = '\humhub\modules\file\components\StorageManager';
+    public $storageManagerClass = StorageManager::class;
 
     /**
      * @var array mime types to show inline instead of download

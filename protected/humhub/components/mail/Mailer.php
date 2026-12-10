@@ -8,6 +8,7 @@
 
 namespace humhub\components\mail;
 
+use humhub\components\mail\Message;
 use humhub\interfaces\MailerInterface;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Transport;
@@ -30,7 +31,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     /**
      * @inheritdoc
      */
-    public $messageClass = 'humhub\components\mail\Message';
+    public $messageClass = Message::class;
 
     /**
      * @var array of surpressed recipient e-mail addresses
