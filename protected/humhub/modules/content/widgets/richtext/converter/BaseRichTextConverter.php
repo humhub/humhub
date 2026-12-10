@@ -302,7 +302,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      *    return $text;
      * }
      * ```
-     * @return mixed|string
      */
     protected function onAfterParse($text): string
     {
