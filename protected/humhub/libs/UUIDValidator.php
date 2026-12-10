@@ -136,21 +136,15 @@ class UUIDValidator extends StringValidator
             $this->message = Yii::t('base', '{attribute} must be a string (UUID) or null; {type} given.');
         }
 
-        if ($this->messageOnBlank === null) {
-            $this->messageOnBlank = Yii::t('yii', '{attribute} cannot be blank.');
-        }
+        $this->messageOnBlank ??= Yii::t('yii', '{attribute} cannot be blank.');
 
         if ($this->messageOnForbiddenNull === null) {
             $this->messageOnBlank = Yii::t('yii', '{attribute} Null-values are not allowed.');
         }
 
-        if ($this->messageOnInvalidUUID === null) {
-            $this->messageOnInvalidUUID = Yii::t('base', '{attribute} must be an UUID or null. UUID has the format "{{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}}", where X = [a-fA-F0-9] and both curly brackets and delimiting dashes are optional.');
-        }
+        $this->messageOnInvalidUUID ??= Yii::t('base', '{attribute} must be an UUID or null. UUID has the format "{{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}}", where X = [a-fA-F0-9] and both curly brackets and delimiting dashes are optional.');
 
-        if ($this->messageOnInvalidCallbackResult === null) {
-            $this->messageOnInvalidCallbackResult = Yii::t('base', '{attribute} has been empty. The system-configured function to fill empty values has returned an invalid value. Please try again or contact your administrator.');
-        }
+        $this->messageOnInvalidCallbackResult ??= Yii::t('base', '{attribute} has been empty. The system-configured function to fill empty values has returned an invalid value. Please try again or contact your administrator.');
 
         parent::init();
     }

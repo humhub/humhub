@@ -156,9 +156,7 @@ class BaseStack extends Widget
      */
     public function addWidget($className, $params = [], $options = [])
     {
-        if (!isset($options['sortOrder'])) {
-            $options['sortOrder'] = static::DEFAULT_SORT_ORDER;
-        }
+        $options['sortOrder'] ??= static::DEFAULT_SORT_ORDER;
 
         $this->widgets[] = [
             $className,

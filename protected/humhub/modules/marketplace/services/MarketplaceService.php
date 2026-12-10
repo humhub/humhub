@@ -113,9 +113,7 @@ class MarketplaceService
     public function refreshPendingModuleUpdateCount(?int $count = null)
     {
         if (MarketplaceModule::isMarketplaceEnabled()) {
-            if ($count === null) {
-                $count = count($this->getMarketplaceModule()->onlineModuleManager->getModuleUpdates());
-            }
+            $count ??= count($this->getMarketplaceModule()->onlineModuleManager->getModuleUpdates());
 
             $this->getSettings()->set('pendingModuleUpdateCount', $count);
         }

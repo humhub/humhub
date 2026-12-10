@@ -255,9 +255,7 @@ class ContentContainerModuleManager extends Component
 
         // Get default states, when no state is stored
         foreach ($this->getAvailable() as $module) {
-            if (!isset($this->_states[$module->id])) {
-                $this->_states[$module->id] = self::getDefaultState($this->contentContainer::class, $module->id);
-            }
+            $this->_states[$module->id] ??= self::getDefaultState($this->contentContainer::class, $module->id);
         }
 
         return $this->_states;

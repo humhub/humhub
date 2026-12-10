@@ -229,9 +229,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
     public function getChildCount(): int
     {
-        if ($this->child_count === null) {
-            $this->child_count = Comment::find()->andWhere(['parent_comment_id' => $this->id])->count();
-        }
+        $this->child_count ??= Comment::find()->andWhere(['parent_comment_id' => $this->id])->count();
         return $this->child_count;
     }
 }

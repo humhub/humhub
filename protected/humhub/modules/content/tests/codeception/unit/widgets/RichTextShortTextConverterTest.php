@@ -943,9 +943,7 @@ class RichTextShortTextConverterTest extends HumHubDbTestCase
 
     private function assertConversionResult(string $markdown, $expected = null, $options = []): void
     {
-        if ($expected === null) {
-            $expected = $markdown;
-        }
+        $expected ??= $markdown;
 
         $result = RichText::convert($markdown, RichText::FORMAT_SHORTTEXT, $options);
         // Currently relative image

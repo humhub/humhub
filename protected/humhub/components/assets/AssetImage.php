@@ -106,9 +106,7 @@ class AssetImage extends Component implements \Stringable
      */
     public function getUrl(?array $options = null, bool $scheme = false): string
     {
-        if ($options === null) {
-            $options = $this->defaultOptions;
-        }
+        $options ??= $this->defaultOptions;
 
         $fileNameWithOptions = $this->getFileNameWithOptions($options);
         if ($fileNameWithOptions === '') {
@@ -350,9 +348,7 @@ class AssetImage extends Component implements \Stringable
      */
     public function exists(): bool
     {
-        if ($this->fileExists === null) {
-            $this->fileExists = $this->getCachedExists();
-        }
+        $this->fileExists ??= $this->getCachedExists();
 
         if ($this->fileExists === null) {
             $this->fileExists = $this->fs->fileExists($this->file);
