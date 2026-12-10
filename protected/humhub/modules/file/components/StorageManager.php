@@ -109,7 +109,7 @@ class StorageManager extends Component implements StorageManagerInterface
                 }
                 return !self::matchesAny($name, $except);
             })
-            ->map(fn($f) => basename($f->path()))
+            ->map(fn($f): string => basename($f->path()))
             ->toArray();
     }
 

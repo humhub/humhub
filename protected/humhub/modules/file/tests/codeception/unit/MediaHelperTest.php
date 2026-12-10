@@ -126,7 +126,7 @@ class MediaHelperTest extends HumHubDbTestCase
 
     public function testAReaderWithoutResultIsReplacedByGetId3(): void
     {
-        $this->getFileModule()->mediaInfoReader = $this->reader(fn() => null);
+        $this->getFileModule()->mediaInfoReader = $this->reader(fn(): null => null);
 
         $file = $this->createFile('song.mp3', 'audio/mpeg', 'cover.mp3');
 

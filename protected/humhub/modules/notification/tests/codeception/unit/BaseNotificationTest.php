@@ -299,7 +299,7 @@ class BaseNotificationTest extends HumHubDbTestCase
         $this->assertSame('notification', $category->id);
         $this->assertSame(NotificationPriority::Normal, TestDefaultCategoryNotification::priority());
         $this->assertContains('notification', array_map(
-            fn(NotificationCategory $category) => $category->id,
+            fn(NotificationCategory $category): string => $category->id,
             (new class (['targets' => []]) extends NotificationManager {
                 protected function findNotificationClasses(): array
                 {

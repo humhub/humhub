@@ -47,9 +47,9 @@ class RecordMapTest extends HumHubDbTestCase
         RecordMap::getIds($spaces);
         Yii::$app->runtimeCache->flush();
 
-        $one = $this->queriesOf(fn() => RecordMap::getIds(array_slice($spaces, 0, 1)));
+        $one = $this->queriesOf(fn(): array => RecordMap::getIds(array_slice($spaces, 0, 1)));
         Yii::$app->runtimeCache->flush();
-        $all = $this->queriesOf(fn() => RecordMap::getIds($spaces));
+        $all = $this->queriesOf(fn(): array => RecordMap::getIds($spaces));
 
         $this->assertSame($one, $all);
     }

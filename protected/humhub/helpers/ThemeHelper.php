@@ -263,7 +263,7 @@ class ThemeHelper
             $customVariables,
             $customMaps,
             // What the core derives, also where a theme sets it: the core makes a text colour readable all the same
-            array_keys(array_filter($coreVariables, fn($value) => static::isDerivedValue($value))),
+            array_keys(array_filter($coreVariables, fn($value): bool => static::isDerivedValue($value))),
         );
     }
 
@@ -284,7 +284,7 @@ class ThemeHelper
     protected static function resolveVariables(array $variables, array $treeThemes, string $customVariables, string $customMaps, array $derived = []): array
     {
         $names = array_unique(array_merge(
-            array_keys(array_filter($variables, fn($value) => static::isDerivedValue($value))),
+            array_keys(array_filter($variables, fn($value): bool => static::isDerivedValue($value))),
             array_values(array_intersect($derived, array_keys($variables))),
         ));
         if ($names === []) {

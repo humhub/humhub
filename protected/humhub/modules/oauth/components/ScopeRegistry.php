@@ -112,8 +112,8 @@ final class ScopeRegistry
     public static function getDefaultRestrictedScopeIds(): array
     {
         return array_values(array_filter(
-            array_map(static fn(Scope $scope) => $scope->id, self::getCoreScopes()),
-            static fn(string $id) => str_ends_with($id, ':read'),
+            array_map(static fn(Scope $scope): string => $scope->id, self::getCoreScopes()),
+            static fn(string $id): bool => str_ends_with($id, ':read'),
         ));
     }
 

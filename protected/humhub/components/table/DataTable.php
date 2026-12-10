@@ -216,8 +216,8 @@ abstract class DataTable extends Component
     public function definitions(ListContext $context): array
     {
         return [
-            'columns' => array_map(static fn(ColumnDefinition $column) => $column->toArray(), $this->getColumns()),
-            'actions' => array_map(static fn(RowAction $action) => $action->toArray(), $this->getActions()),
+            'columns' => array_map(static fn(ColumnDefinition $column): array => $column->toArray(), $this->getColumns()),
+            'actions' => array_map(static fn(RowAction $action): array => $action->toArray(), $this->getActions()),
             'filters' => $this->getList()->definitions($context),
         ];
     }
