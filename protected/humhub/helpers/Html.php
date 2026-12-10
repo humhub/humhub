@@ -117,8 +117,6 @@ class Html extends \yii\bootstrap5\Html
      */
     public static function backButton($url = '', $options = [])
     {
-        $label = '';
-
         if (!isset($options['label'])) {
             $label = Yii::t('base', 'Back');
         } else {
