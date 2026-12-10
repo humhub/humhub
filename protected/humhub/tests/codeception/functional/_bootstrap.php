@@ -13,7 +13,7 @@
  * aborts (`codecept run` runs the suites in one process).
  */
 if (Yii::$app === null) {
-    $config = require dirname(__DIR__) . '/config/functional.php';
+    $config = require __DIR__ . '/../config/functional.php';
     $applicationClass = $config['class'] ?? humhub\components\Application::class;
     unset($config['class']);
 
