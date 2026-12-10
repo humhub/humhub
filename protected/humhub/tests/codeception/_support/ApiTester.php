@@ -122,7 +122,7 @@ class ApiTester extends BaseTester
             $encodedUrlParams[] = $paramKey . '=' . urlencode((string) $paramValue);
         }
 
-        if (!empty($encodedUrlParams)) {
+        if ($encodedUrlParams !== []) {
             $url .= (!str_contains($url, '?') ? '?' : '&') . implode('&', $encodedUrlParams);
         }
 
