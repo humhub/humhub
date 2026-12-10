@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8929: Code: removed unused private properties, constants and closure uses
 - Fix: Latest activities: a sentence on one line has its time below it, as high as the picture beside it
 - Enh #8922: Code: native types on private properties, readonly final classes
 - Enh #8917: Code: `::class` instead of class name strings
