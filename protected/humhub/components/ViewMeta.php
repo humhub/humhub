@@ -66,7 +66,7 @@ class ViewMeta extends BaseObject
      */
     private $title;
 
-    private string $description;
+    private string $description = '';
 
     /**
      * Called by View to register Tags before rendering
