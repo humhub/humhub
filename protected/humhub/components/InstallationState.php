@@ -58,6 +58,7 @@ class InstallationState extends BaseObject implements StaticInstanceInterface
         } elseif (intval($this->state) !== self::STATE_INSTALLED) {
             throw new InvalidConfigException('Invalid installation state: ' . $this->state);
         }
+        return null;
     }
 
     private function setState(int $state): void

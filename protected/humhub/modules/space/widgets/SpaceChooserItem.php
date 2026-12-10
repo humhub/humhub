@@ -62,6 +62,7 @@ class SpaceChooserItem extends Widget
         if ($this->space->isArchived()) {
             return '<i class="ti ti-history badge-space float-end type tt" data-bs-title="' . Yii::t('SpaceModule.chooser', 'This Space is archived') . '" aria-hidden="true"></i>';
         }
+        return null;
     }
 
     public function getDataAttribute()
