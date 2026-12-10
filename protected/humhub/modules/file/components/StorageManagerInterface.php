@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\file\components;
 
 use humhub\modules\file\models\File;
