@@ -73,12 +73,7 @@ class ImageSquareValidator extends \yii\validators\FileValidator
         if ($width == 0 || $height == 0) {
             return false;
         }
-
-        if ($width != $height) {
-            return false;
-        }
-
-        return true;
+        return $width == $height;
 
     }
 
