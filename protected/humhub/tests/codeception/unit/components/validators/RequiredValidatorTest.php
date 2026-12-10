@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\validators;
 
 use tests\codeception\_support\HumHubDbTestCase;

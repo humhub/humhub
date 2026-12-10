@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\assets;
 
 use tests\codeception\_support\HumHubDbTestCase;

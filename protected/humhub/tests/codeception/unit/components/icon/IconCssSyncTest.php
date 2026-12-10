@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\icon;
 
 use humhub\components\icon\LegacyIconMap;

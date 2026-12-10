@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\activity\tests\codeception\unit;
 
 use Codeception\Specify;

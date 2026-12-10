@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\user\controllers\ProfileController;

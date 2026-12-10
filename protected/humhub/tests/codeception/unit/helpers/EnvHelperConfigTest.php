@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\helpers;
 
 use humhub\helpers\EnvHelper;

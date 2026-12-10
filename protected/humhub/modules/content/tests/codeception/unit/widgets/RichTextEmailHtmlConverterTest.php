@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2021 HumHub GmbH & Co. KG
@@ -238,7 +240,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
             }
             $this->assertConversionResult(
                 addcslashes((string) $emoji, '*') . ' = :' . $emoji . ':',
-                '<p>' . str_replace('&', '&amp;', $emoji) . ' = ' . $unicode . '</p>',
+                '<p>' . str_replace('&', '&amp;', (string) $emoji) . ' = ' . $unicode . '</p>',
             );
         }
     }
