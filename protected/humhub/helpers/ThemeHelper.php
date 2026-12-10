@@ -456,9 +456,7 @@ class ThemeHelper
      */
     public static function isFluid(?Theme $theme = null)
     {
-        if ($theme === null) {
-            $theme = Yii::$app->view->theme;
-        }
+        $theme ??= Yii::$app->view->theme;
 
         return $theme->variable('isFluid') == 'true';
     }

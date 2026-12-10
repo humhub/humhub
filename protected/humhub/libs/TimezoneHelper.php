@@ -60,9 +60,7 @@ class TimezoneHelper
     public static function isValid(?string $timeZone): bool
     {
         static $identifiers = null;
-        if ($identifiers === null) {
-            $identifiers = array_fill_keys(DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true);
-        }
+        $identifiers ??= array_fill_keys(DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true);
 
         return $timeZone !== null && isset($identifiers[$timeZone]);
     }

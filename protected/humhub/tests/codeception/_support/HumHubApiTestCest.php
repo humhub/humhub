@@ -44,9 +44,7 @@ class HumHubApiTestCest
 
     protected function getRecordDefinition(int $id, ?string $recordModelClass = null): array
     {
-        if ($recordModelClass === null) {
-            $recordModelClass = $this->recordModelClass;
-        }
+        $recordModelClass ??= $this->recordModelClass;
 
         $record = $recordModelClass::findOne([$recordModelClass::tableName() . '.id' => $id]);
 
@@ -66,13 +64,9 @@ class HumHubApiTestCest
 
     protected function getRecordDefinitions(array $ids, ?string $recordModelClass = null, ?array $recordDefinitionFunction = null): array
     {
-        if ($recordModelClass === null) {
-            $recordModelClass = $this->recordModelClass;
-        }
+        $recordModelClass ??= $this->recordModelClass;
 
-        if ($recordDefinitionFunction === null) {
-            $recordDefinitionFunction = $this->recordDefinitionFunction;
-        }
+        $recordDefinitionFunction ??= $this->recordDefinitionFunction;
 
         $recordsQuery = $recordModelClass::find()->where(['IN', $recordModelClass::tableName() . '.id', $ids]);
 
