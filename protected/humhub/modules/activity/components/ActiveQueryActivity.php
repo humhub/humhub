@@ -153,7 +153,7 @@ class ActiveQueryActivity extends ActiveQuery
     {
         // Handle defined content container mode
         $limitContainer = $this->getLimitContentContainers($user);
-        if (!empty($limitContainer)) {
+        if ($limitContainer !== []) {
             $mode = ($this->getLimitContentContainerMode(
                 $user,
             ) == MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
@@ -206,7 +206,7 @@ class ActiveQueryActivity extends ActiveQuery
     {
         // Handle suppressed activities
         $suppressedActivities = $this->getSuppressedActivities($user);
-        if (!empty($suppressedActivities)) {
+        if ($suppressedActivities !== []) {
             $this->andWhere(['NOT IN', 'activity.class', $suppressedActivities]);
         }
 
