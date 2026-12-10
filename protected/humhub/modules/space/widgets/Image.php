@@ -34,15 +34,11 @@ class Image extends BaseImage
      */
     public function run()
     {
-        if (!isset($this->linkOptions['href'])) {
-            $this->linkOptions['href'] = $this->space->getUrl();
-        }
+        $this->linkOptions['href'] ??= $this->space->getUrl();
 
         // The initials are decoration (hidden for screen readers), so the link is named by the space, whether it shows
         // the image or the initials
-        if (!isset($this->linkOptions['aria-label'])) {
-            $this->linkOptions['aria-label'] = $this->space->name;
-        }
+        $this->linkOptions['aria-label'] ??= $this->space->name;
 
         // The initials in white or black, whichever is readable on the space's colour (WCAG 1.4.3), as on a theme
         // colour as fill; without a colour in the text colour, on the border colour (in high contrast on a lighter fill,
@@ -55,13 +51,9 @@ class Image extends BaseImage
             $textColor = 'var(--bs-body-color)';
         }
 
-        if (!isset($this->htmlOptions['class'])) {
-            $this->htmlOptions['class'] = '';
-        }
+        $this->htmlOptions['class'] ??= '';
 
-        if (!isset($this->htmlOptions['style'])) {
-            $this->htmlOptions['style'] = '';
-        }
+        $this->htmlOptions['style'] ??= '';
 
         $acronymHtmlOptions = $this->htmlOptions;
         $imageHtmlOptions = $this->htmlOptions;

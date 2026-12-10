@@ -349,7 +349,7 @@ abstract class FilterableList extends Component
         // Stable: equal sort orders keep the order the filters were added in.
         usort($definitions, static fn(FilterDefinition $a, FilterDefinition $b): int => $a->sortOrder <=> $b->sortOrder);
 
-        return array_map(static fn(FilterDefinition $definition) => $definition->toArray(), $definitions);
+        return array_map(static fn(FilterDefinition $definition): array => $definition->toArray(), $definitions);
     }
 
     /**

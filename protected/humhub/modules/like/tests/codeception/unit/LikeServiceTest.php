@@ -102,6 +102,6 @@ class LikeServiceTest extends HumHubDbTestCase
      */
     private function likeLocks(array $locks): array
     {
-        return array_values(array_filter($locks, fn(string $lock) => str_starts_with($lock, 'like.')));
+        return array_values(array_filter($locks, fn(string $lock): bool => str_starts_with($lock, 'like.')));
     }
 }

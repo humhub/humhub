@@ -64,7 +64,7 @@ class FileHandlerSerializer
             'label' => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($label), ENT_QUOTES | ENT_HTML5))),
             'icon' => is_string($icon) && $icon !== '' ? TablerIconProvider::resolveName($icon) : null,
             'attributes' => array_map(
-                static fn($value) => is_array($value) ? json_encode($value) : (string)$value,
+                static fn($value): string|false => is_array($value) ? json_encode($value) : (string)$value,
                 $attributes,
             ),
         ];

@@ -263,7 +263,7 @@ class ThemeHelper
             $customVariables,
             $customMaps,
             // What the core derives, also where a theme sets it: the core makes a text colour readable all the same
-            array_keys(array_filter($coreVariables, fn($value) => static::isDerivedValue($value))),
+            array_keys(array_filter($coreVariables, fn($value): bool => static::isDerivedValue($value))),
         );
     }
 
@@ -284,7 +284,7 @@ class ThemeHelper
     protected static function resolveVariables(array $variables, array $treeThemes, string $customVariables, string $customMaps, array $derived = []): array
     {
         $names = array_unique(array_merge(
-            array_keys(array_filter($variables, fn($value) => static::isDerivedValue($value))),
+            array_keys(array_filter($variables, fn($value): bool => static::isDerivedValue($value))),
             array_values(array_intersect($derived, array_keys($variables))),
         ));
         if ($names === []) {
@@ -456,9 +456,7 @@ class ThemeHelper
      */
     public static function isFluid(?Theme $theme = null)
     {
-        if ($theme === null) {
-            $theme = Yii::$app->view->theme;
-        }
+        $theme ??= Yii::$app->view->theme;
 
         return $theme->variable('isFluid') == 'true';
     }
@@ -640,21 +638,6 @@ class ThemeHelper
         }
 
         return true;
-    }
-
-    /**
-     * @return string|null null if no error, otherwise a string with the error message
-     */
-    private static function getFilePermissionError(string $filePath): ?string
-    {
-        if (file_exists($filePath) && !is_writable($filePath)) {
-            return 'File ' . $filePath . ' is not writable. Check files ownership and permissions. Current: ' . substr(
-                sprintf('%o', fileperms($filePath)),
-                -4,
-            );
-        }
-
-        return null;
     }
 
     private static function logAndGetError(string $errorMsg): string

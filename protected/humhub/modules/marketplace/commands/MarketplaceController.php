@@ -63,7 +63,7 @@ class MarketplaceController extends Controller
         $corePath = Yii::getAlias(ModuleDiscoveryService::CORE_MODULE_PATH) . DIRECTORY_SEPARATOR;
         $installed = array_filter(
             ModuleDiscoveryService::findInstalledModules(),
-            static fn(array $info) => !str_starts_with($info['basePath'] . DIRECTORY_SEPARATOR, $corePath),
+            static fn(array $info): bool => !str_starts_with($info['basePath'] . DIRECTORY_SEPARATOR, $corePath),
         );
         $enabledIds = ModuleEnabled::getEnabledIds();
 

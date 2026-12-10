@@ -42,7 +42,7 @@ class AdminModuleList extends FilterableList
         return [
             new SearchFilter(
                 'q',
-                apply: static fn(ArrayListBuilder $list, string $keywords) => $list->filter(
+                apply: static fn(ArrayListBuilder $list, string $keywords): ArrayListBuilder => $list->filter(
                     static fn(Module $module): bool => stripos($module->getName(), $keywords) !== false
                         || stripos($module->getDescription(), $keywords) !== false
                         || stripos($module->id, $keywords) !== false,
@@ -59,7 +59,7 @@ class AdminModuleList extends FilterableList
                     self::STATUS_ENABLED => Yii::t('AdminModule.modules', 'Enabled'),
                     self::STATUS_DISABLED => Yii::t('AdminModule.modules', 'Disabled'),
                 ],
-                apply: static fn(ArrayListBuilder $list, string $status) => $list->filter(
+                apply: static fn(ArrayListBuilder $list, string $status): ArrayListBuilder => $list->filter(
                     static fn(Module $module): bool => $module->getIsEnabled() === ($status === self::STATUS_ENABLED),
                 ),
                 definition: [
@@ -104,7 +104,7 @@ class AdminModuleList extends FilterableList
             return;
         }
 
-        $name = static fn(Module $a, Module $b) => strnatcasecmp($a->getName(), $b->getName());
+        $name = static fn(Module $a, Module $b): int => strnatcasecmp($a->getName(), $b->getName());
         $key = ltrim((string)$sort, '-');
         $direction = str_starts_with((string)$sort, '-') ? -1 : 1;
 

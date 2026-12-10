@@ -44,9 +44,7 @@ class StorageManager extends Component implements StorageManagerInterface
 
     public function get(?string $variant = null): string
     {
-        if ($variant === null) {
-            $variant = $this->originalFileName;
-        }
+        $variant ??= $this->originalFileName;
 
         return $this->getPath() . DIRECTORY_SEPARATOR . $variant;
     }
@@ -109,7 +107,7 @@ class StorageManager extends Component implements StorageManagerInterface
                 }
                 return !self::matchesAny($name, $except);
             })
-            ->map(fn($f) => basename($f->path()))
+            ->map(fn($f): string => basename($f->path()))
             ->toArray();
     }
 

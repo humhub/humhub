@@ -519,7 +519,7 @@ abstract class BaseActivity extends BaseObject
         return [
             'displayName' => MessageParam::user($this->user),
             'displayNames' => MessageParam::html(
-                $this->formatDisplayNames(static fn($dn) => Html::strong(Html::encode($dn))),
+                $this->formatDisplayNames(static fn($dn): string => Html::strong(Html::encode($dn))),
                 $this->formatDisplayNames(static fn($dn) => $dn),
                 redactable: true,
             ),

@@ -92,18 +92,6 @@ class TopicPicker extends ContentTagPicker
     }
 
     /**
-     * Determines if the current user is allowed to add topics on this container.
-     *
-     * @return bool
-     * @since 1.6
-     * @deprecated since 1.18.2 use Topic::isAllowedToCreate() instead
-     */
-    private static function canAddTopic(?ContentContainerActiveRecord $container = null): bool
-    {
-        return Topic::isAllowedToCreate($container);
-    }
-
-    /**
      * Checks if there are topics available on this container.
      *
      * @return bool

@@ -330,9 +330,7 @@ class ScssHelper
      */
     public static function getColorContrast(?string $color, ?float $minContrast = null): ?string
     {
-        if ($minContrast === null) {
-            $minContrast = (float) Yii::$app->view->theme->variable('min-contrast-ratio', 4.5);
-        }
+        $minContrast ??= (float) Yii::$app->view->theme->variable('min-contrast-ratio', 4.5);
 
         $color = trim((string) $color);
 
@@ -382,9 +380,7 @@ class ScssHelper
      */
     public static function getRandomColor(?float $minContrast = null): string
     {
-        if ($minContrast === null) {
-            $minContrast = (float) Yii::$app->view->theme->variable('min-contrast-ratio', 4.5);
-        }
+        $minContrast ??= (float) Yii::$app->view->theme->variable('min-contrast-ratio', 4.5);
 
         $hue = random_int(0, 359);
         for ($lightness = 45; $lightness > 0; $lightness--) {

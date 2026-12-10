@@ -99,7 +99,7 @@ class MarketplaceListService
      */
     public function updateCount(): int
     {
-        return count(array_filter($this->all(), static fn(Module $module) => $module->isUpdateAvailable()));
+        return count(array_filter($this->all(), static fn(Module $module): bool => $module->isUpdateAvailable()));
     }
 
     /**

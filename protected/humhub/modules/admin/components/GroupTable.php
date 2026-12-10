@@ -60,7 +60,7 @@ class GroupTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(Group $group): array => ['/admin/group/edit', 'id' => $group->id],
                 icon: 'pencil',
-                visible: fn(Group $group) => $this->canManage($group),
+                visible: fn(Group $group): bool => $this->canManage($group),
                 sortOrder: 100,
             ),
             new RowAction(
@@ -69,7 +69,7 @@ class GroupTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(Group $group): array => ['/admin/group/manage-group-users', 'id' => $group->id],
                 icon: 'users',
-                visible: fn(Group $group) => $this->canManage($group),
+                visible: fn(Group $group): bool => $this->canManage($group),
                 sortOrder: 200,
             ),
             new RowAction(

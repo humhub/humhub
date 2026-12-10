@@ -68,9 +68,9 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         $one = $this->spaces([2]);
         $many = $this->spaces([1, 2, 3, 4]);
 
-        $forOne = $this->queries(fn() => MembershipSerializer::states($one));
+        $forOne = $this->queries(fn(): array => MembershipSerializer::states($one));
         Yii::$app->runtimeCache->flush();
-        $forMany = $this->queries(fn() => MembershipSerializer::states($many));
+        $forMany = $this->queries(fn(): array => MembershipSerializer::states($many));
 
         $this->assertGreaterThan(0, $forOne, 'the measurement sees queries');
         $this->assertSame($forOne, $forMany);
@@ -106,8 +106,8 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         $many = $this->spaces([1, 2, 3, 4]);
 
         $this->assertSame(
-            $this->queries(fn() => SpaceSerializer::counts($one)),
-            $this->queries(fn() => SpaceSerializer::counts($many)),
+            $this->queries(fn(): array => SpaceSerializer::counts($one)),
+            $this->queries(fn(): array => SpaceSerializer::counts($many)),
         );
     }
 }

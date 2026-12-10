@@ -231,9 +231,7 @@ class DownloadAction extends Action
     protected function loadVariant($variant)
     {
         // For compatibility reasons (prior 1.1) check the old 'suffix' parameter
-        if ($variant === null) {
-            $variant = Yii::$app->request->get('suffix');
-        }
+        $variant ??= Yii::$app->request->get('suffix');
 
         // Check if variant is available by file
         if (($variant !== null) && !in_array($variant, $this->file->store->getVariants(), true)) {
