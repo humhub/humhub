@@ -201,9 +201,7 @@ class PermissionManager extends Component
             return;
         }
 
-        if ($record === null) {
-            $record = $this->createPermissionRecord();
-        }
+        $record ??= $this->createPermissionRecord();
 
         $record->permission_id = $permission->getId();
         $record->module_id = $permission->getModuleId();

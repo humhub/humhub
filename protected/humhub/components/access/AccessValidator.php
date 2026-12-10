@@ -105,9 +105,7 @@ abstract class AccessValidator extends BaseObject
      */
     protected function filterRelatedRules($rules = null)
     {
-        if ($rules === null) {
-            $rules = $this->access->getRules();
-        }
+        $rules ??= $this->access->getRules();
 
         $result = [];
         foreach ($rules as $rule) {

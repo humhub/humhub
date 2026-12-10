@@ -456,9 +456,7 @@ class ThemeHelper
      */
     public static function isFluid(?Theme $theme = null)
     {
-        if ($theme === null) {
-            $theme = Yii::$app->view->theme;
-        }
+        $theme ??= Yii::$app->view->theme;
 
         return $theme->variable('isFluid') == 'true';
     }
@@ -640,21 +638,6 @@ class ThemeHelper
         }
 
         return true;
-    }
-
-    /**
-     * @return string|null null if no error, otherwise a string with the error message
-     */
-    private static function getFilePermissionError(string $filePath): ?string
-    {
-        if (file_exists($filePath) && !is_writable($filePath)) {
-            return 'File ' . $filePath . ' is not writable. Check files ownership and permissions. Current: ' . substr(
-                sprintf('%o', fileperms($filePath)),
-                -4,
-            );
-        }
-
-        return null;
     }
 
     private static function logAndGetError(string $errorMsg): string

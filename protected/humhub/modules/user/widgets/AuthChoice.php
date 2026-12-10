@@ -62,9 +62,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
      */
     public function getClients()
     {
-        if ($this->_clients === null) {
-            $this->_clients = self::filterClients($this->defaultClients());
-        }
+        $this->_clients ??= self::filterClients($this->defaultClients());
 
         return $this->_clients;
     }

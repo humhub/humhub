@@ -396,11 +396,6 @@ class LikeService
         }
     }
 
-    private function getCacheKey(): string
-    {
-        return sprintf('like.%d.%d.%d', $this->content->id, $this->contentAddon->id, $this->user->id ?? 0);
-    }
-
     private function reset(): void
     {
         $this->_count = null;

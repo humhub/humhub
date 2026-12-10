@@ -364,13 +364,11 @@ class Invite extends ActiveRecord
 
     public function getAllowedSources(): array
     {
-        if ($this->allowedSources === null) {
-            $this->allowedSources = [
-                self::SOURCE_INVITE => Yii::t('AdminModule.base', 'Invite by email'),
-                self::SOURCE_INVITE_BY_LINK => Yii::t('AdminModule.base', 'Invite by link'),
-                self::SOURCE_SELF => Yii::t('AdminModule.base', 'Sign up'),
-            ];
-        }
+        $this->allowedSources ??= [
+            self::SOURCE_INVITE => Yii::t('AdminModule.base', 'Invite by email'),
+            self::SOURCE_INVITE_BY_LINK => Yii::t('AdminModule.base', 'Invite by link'),
+            self::SOURCE_SELF => Yii::t('AdminModule.base', 'Sign up'),
+        ];
 
         return $this->allowedSources;
     }

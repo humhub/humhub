@@ -726,20 +726,6 @@ class Migration extends \yii\db\Migration
     }
 
     /**
-     * Get data from database dsn config
-     *
-     * @since 1.9.3
-     *
-     * @param string $name 'host', 'port', 'dbname'
-     */
-    private function getDsnAttribute(string $name): ?string
-    {
-        return preg_match('/' . preg_quote($name) . '=([^;]*)/', $this->db->dsn, $match)
-            ? $match[1]
-            : null;
-    }
-
-    /**
      * @param string $message Message to be logged
      * @param array $params Parameters to translate in $message
      *

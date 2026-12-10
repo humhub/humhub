@@ -53,9 +53,7 @@ class DropDownGridColumn extends DataColumn
      */
     public function init()
     {
-        if (!isset($this->ajaxOptions['type'])) {
-            $this->ajaxOptions['type'] = 'POST';
-        }
+        $this->ajaxOptions['type'] ??= 'POST';
 
         $this->ajaxOptions['data'] = new JsExpression('data');
         $this->ajaxOptions['success'] = new JsExpression('function() { humhub.modules.ui.status.success("' . Yii::t('base', 'Saved') . '"); }');

@@ -376,9 +376,7 @@ abstract class AbstractRichText extends JsWidget
     {
         $converter = static::getConverter();
 
-        if ($content === null) {
-            $content = '';
-        }
+        $content ??= '';
 
         return match ($format) {
             static::FORMAT_HTML => $converter->convertToHtml($content, $options),
