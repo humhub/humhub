@@ -128,7 +128,7 @@ class ContentContainerPermissionManager extends PermissionManager
         }
 
         // Cache default permissions per Content Container Type(Space/User):
-        $cachedDefaultPermissions = Yii::$app->cache->getOrSet('defaultPermissions:' . $this->contentContainer::class, function () use ($groupId): array {
+        $cachedDefaultPermissions = Yii::$app->cache->getOrSet('defaultPermissions:' . $this->contentContainer::class, function (): array {
             $records = ContentContainerDefaultPermission::find()
                 ->select(['group_id', 'module_id', 'permission_id', 'state'])
                 ->where(['contentcontainer_class' => $this->contentContainer::class])
