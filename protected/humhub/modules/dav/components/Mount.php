@@ -22,7 +22,7 @@ use Sabre\DAV\ICollection;
  *
  * @since 1.20
  */
-final class Mount
+final readonly class Mount
 {
     /**
      * A name is one path segment, the same for every user.
@@ -37,10 +37,10 @@ final class Mount
      * @param Closure(): ICollection $collection builds the collection; its name must be `$name`
      */
     public function __construct(
-        public readonly string $name,
-        public readonly string|array $readScope,
-        public readonly string|array $writeScope,
-        private readonly Closure $collection,
+        public string $name,
+        public string|array $readScope,
+        public string|array $writeScope,
+        private Closure $collection,
     ) {
     }
 

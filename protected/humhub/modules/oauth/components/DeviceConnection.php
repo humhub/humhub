@@ -22,7 +22,7 @@ use yii\helpers\Url;
  *
  * @since 1.20
  */
-final class DeviceConnection
+final readonly class DeviceConnection
 {
     /**
      * Lower-case letters and digits in words joined by hyphens, e.g. `cfiles-webdav`.
@@ -39,12 +39,12 @@ final class DeviceConnection
      * shown with a copy button, e.g. `['Address' => 'https://…/dav/files/', 'Username' => 'jane']`
      */
     public function __construct(
-        public readonly string $id,
-        public readonly string $title,
-        public readonly string $description,
-        public readonly string $tokenName,
-        public readonly array $scopes,
-        public readonly array $fields,
+        public string $id,
+        public string $title,
+        public string $description,
+        public string $tokenName,
+        public array $scopes,
+        public array $fields,
     ) {
     }
 
