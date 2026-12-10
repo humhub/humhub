@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\assets;
 
 use humhub\components\assets\AssetBundle;

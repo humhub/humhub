@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\comment\helpers;
 
 use humhub\modules\comment\models\Comment;
