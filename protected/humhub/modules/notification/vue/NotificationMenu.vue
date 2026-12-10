@@ -29,14 +29,16 @@
                         id="mark-seen-link"
                         class="btn-light btn btn-icon-only btn-sm"
                         :aria-label="markSeenLabel"
-                        :title="markSeenLabel"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="markSeenLabel"
                         @click="markAsSeen"
                     ><i class="ti ti-check" aria-hidden="true"></i></button>
                     <a
                         class="btn-light btn btn-icon-only btn-sm"
                         :href="settingsUrl"
                         :aria-label="settingsLabel"
-                        :title="settingsLabel"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="settingsLabel"
                     ><i class="ti ti-settings" aria-hidden="true"></i></a>
                 </div>
             </div>

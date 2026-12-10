@@ -76,8 +76,8 @@ own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 **Today:** Bootstrap 5 tooltips, bound by delegation by `humhub.ui.tooltip` on `.tt` and
 `[data-bs-toggle="tooltip"]` elements, so elements added later (Vue) get one too.
-`Button::tooltip()` sets them. The core Vue components use it too; some module Vue components still
-use the native `title` attribute instead. Badges and pills use the shared tooltip.
+`Button::tooltip()` sets them. The core and module Vue components use it too. Badges and pills use
+the shared tooltip.
 
 **Dropdown toggles keep the native `title`** (the ⋮ button of a header or a table row, `DropdownMenu.vue`'s
 `toggleTitle`): Bootstrap allows one component instance per element, so a tooltip on a
@@ -91,7 +91,7 @@ closes on a click outside. The same goes for any other element that is already a
 |---|---|
 | Initialised on `mouseover` only, so a keyboard user never sees one | `humhub.ui.tooltip`: the same delegated binding on hover and on keyboard focus, hidden on `focusout` and Escape ([Keyboard](keyboard.md#popups-and-escape)) |
 | Delay, quick follow-up, no touch | One shared tooltip, bound by delegation, that reads `data-tooltip` (or the existing Bootstrap attributes) from PHP and Vue markup alike |
-| Some module Vue components and every dropdown toggle use the native `title` | Switch the module components to the shared tooltip; for dropdown toggles, let `humhub.ui.tooltip` show a tooltip without an instance of its own on the toggle |
+| Every dropdown toggle uses the native `title` | Let `humhub.ui.tooltip` show a tooltip without an instance of its own on the toggle |
 
 ## Open questions
 
