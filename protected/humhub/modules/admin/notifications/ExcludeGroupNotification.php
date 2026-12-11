@@ -57,7 +57,7 @@ final class ExcludeGroupNotification extends BaseNotification
      */
     protected function getMessage(array $params): string
     {
-        if ($this->originator === null) {
+        if (!$this->originator instanceof \humhub\modules\user\models\User) {
             return Yii::t('AdminModule.notification', 'You were removed from the group {groupName}', $params);
         }
 
@@ -69,7 +69,7 @@ final class ExcludeGroupNotification extends BaseNotification
      */
     protected function getRedactedMessage(array $params): ?string
     {
-        if ($this->originator === null) {
+        if (!$this->originator instanceof \humhub\modules\user\models\User) {
             return Yii::t('AdminModule.notification', 'You were removed from a group.', $params);
         }
 

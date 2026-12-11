@@ -86,7 +86,7 @@ class TokenController extends Controller
         $secret = is_string($secret) ? $secret : null;
 
         $client = $clientId === '' ? null : (new ClientRepository())->authenticateClient($clientId, $secret);
-        if ($client === null) {
+        if (!$client instanceof \humhub\modules\oauth\models\Client) {
             $response->setStatusCode(401);
             if ($usesBasic) {
                 $response->getHeaders()->set('WWW-Authenticate', 'Basic realm="oauth"');
@@ -103,7 +103,7 @@ class TokenController extends Controller
         }
 
         $grant = TokenResolver::resolveGrant($token);
-        if ($grant !== null && (int)$grant->client_id === (int)$client->id) {
+        if ($grant instanceof \humhub\modules\oauth\models\Grant && (int)$grant->client_id === (int)$client->id) {
             try {
                 (new GrantService())->revoke($grant);
             } catch (Throwable $e) {

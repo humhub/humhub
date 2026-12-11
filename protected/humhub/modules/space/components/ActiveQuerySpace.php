@@ -41,7 +41,7 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
     {
         $this->trigger(self::EVENT_CHECK_VISIBILITY, new ActiveQueryEvent(['query' => $this]));
 
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof \humhub\modules\user\models\User && !Yii::$app->user->isGuest) {
             try {
                 $user = Yii::$app->user->getIdentity();
             } catch (Throwable $e) {
@@ -95,7 +95,7 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
      */
     public function filterBlockedSpaces(?User $user = null): ActiveQuerySpace
     {
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof \humhub\modules\user\models\User && !Yii::$app->user->isGuest) {
             $user = Yii::$app->user->getIdentity();
         }
 
@@ -120,7 +120,7 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
      */
     public function filterAdminOwner(?User $user = null): self
     {
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof \humhub\modules\user\models\User && !Yii::$app->user->isGuest) {
             $user = Yii::$app->user->getIdentity();
         }
 

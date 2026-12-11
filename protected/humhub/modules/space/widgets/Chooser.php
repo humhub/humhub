@@ -79,7 +79,7 @@ class Chooser extends Widget
     private function renderToggle(): string
     {
         $currentSpace = $this->getCurrentSpace();
-        $imageHtml = $currentSpace === null
+        $imageHtml = !$currentSpace instanceof \humhub\modules\space\models\Space
             ? ''
             : Image::widget([
                 'space' => $currentSpace,

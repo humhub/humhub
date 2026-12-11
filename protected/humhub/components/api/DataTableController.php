@@ -103,7 +103,7 @@ abstract class DataTableController extends BaseController
     {
         $table = $this->getTable();
         $rowAction = $table->getAction($actionId);
-        if ($rowAction === null || $rowAction->bulkUrl === null) {
+        if (!$rowAction instanceof \humhub\components\table\RowAction || $rowAction->bulkUrl === null) {
             throw new NotFoundHttpException();
         }
 

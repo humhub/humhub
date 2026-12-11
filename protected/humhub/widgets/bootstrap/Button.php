@@ -215,7 +215,7 @@ class Button extends \yii\bootstrap5\Button
             $this->options['data-action-method'] = $method;
         }
 
-        if ($this->label === null && $this->icon !== null) {
+        if ($this->label === null && $this->icon instanceof \humhub\widgets\Icon) {
             $this->cssClass('btn-icon-only');
 
             if (!isset($this->options['aria-label'])) {

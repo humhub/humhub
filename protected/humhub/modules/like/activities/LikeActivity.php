@@ -20,7 +20,7 @@ class LikeActivity extends BaseContentActivity implements ConfigurableActivityIn
     {
         parent::__construct($record, $config);
 
-        if ($this->contentAddon === null) {
+        if (!$this->contentAddon instanceof \humhub\modules\content\interfaces\ContentProvider) {
             throw new InvalidValueException('No content addon has been set.' . $this->record->id);
         }
 

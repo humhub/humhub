@@ -71,7 +71,7 @@ class Badge extends Widget
     public function run(): string
     {
         $text
-            = ($this->icon ? $this->icon . ' ' : '')
+            = ($this->icon instanceof \humhub\widgets\Icon ? $this->icon . ' ' : '')
             . ($this->encodeLabel ? Html::encode($this->label) : $this->label);
 
         $result = Html::tag('span', $text, $this->options);

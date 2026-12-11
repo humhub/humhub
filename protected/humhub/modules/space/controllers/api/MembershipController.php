@@ -101,13 +101,13 @@ class MembershipController extends BaseController
         $space = $this->findSpace((int)$id);
         $membership = $space->getMembership();
 
-        if ($membership !== null && (int)$membership->status === Membership::STATUS_INVITED) {
+        if ($membership instanceof \humhub\modules\space\models\Membership && (int)$membership->status === Membership::STATUS_INVITED) {
             $space->addMember(Yii::$app->user->id);
 
             return MembershipSerializer::state($space);
         }
 
-        if ($membership !== null) {
+        if ($membership instanceof \humhub\modules\space\models\Membership) {
             // Already a member or already applied - nothing to affirm, the state says so.
             return MembershipSerializer::state($space);
         }
@@ -144,7 +144,7 @@ class MembershipController extends BaseController
     {
         $space = $this->findSpace((int)$id);
 
-        if ($space->getMembership() === null) {
+        if (!$space->getMembership() instanceof \humhub\modules\space\models\Membership) {
             // Nothing to remove; answering the state rather than an error keeps the client's
             // view correct when it acts on a stale one.
             return MembershipSerializer::state($space);

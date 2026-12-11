@@ -25,7 +25,7 @@ final class NewCommentActivity extends BaseContentActivity implements Configurab
     {
         parent::__construct($record, $config);
 
-        if ($this->contentAddon === null) {
+        if (!$this->contentAddon instanceof \humhub\modules\content\interfaces\ContentProvider) {
             throw new InvalidValueException('No content addon has been set. Activity: ' . $record->id);
         }
 

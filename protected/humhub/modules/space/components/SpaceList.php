@@ -257,7 +257,7 @@ class SpaceList extends FilterableList
 
         $query = $list->query();
 
-        if ($context->user === null) {
+        if (!$context->user instanceof \humhub\modules\user\models\User) {
             if ($scope !== self::SCOPE_NONE) {
                 $query->andWhere('0=1');
             }
@@ -308,7 +308,7 @@ class SpaceList extends FilterableList
     private function applyOrder($query, ?string $sort, string $scope, ListContext $context): void
     {
         if ($sort === null) {
-            if (in_array($scope, [self::SCOPE_MEMBER, self::SCOPE_FOLLOWING, self::SCOPE_MINE], true) && $context->user !== null) {
+            if (in_array($scope, [self::SCOPE_MEMBER, self::SCOPE_FOLLOWING, self::SCOPE_MINE], true) && $context->user instanceof \humhub\modules\user\models\User) {
                 $this->applyScopeOrder($query);
 
                 return;

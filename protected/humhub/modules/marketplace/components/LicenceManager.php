@@ -52,7 +52,7 @@ class LicenceManager extends Component
      */
     public static function get($useCache = true)
     {
-        if (static::$_licence === null || !$useCache) {
+        if (!static::$_licence instanceof \humhub\modules\marketplace\models\Licence || !$useCache) {
             static::$_licence = static::create();
             Event::trigger(static::class, static::EVENT_GET_LICENCE);
         }

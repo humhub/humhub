@@ -293,7 +293,7 @@ Admin Tester", $form->message);
 
     private function assertSendMessage(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             $user = $this->unapprovedUser;
         }
 
@@ -304,7 +304,7 @@ Admin Tester", $form->message);
 
     private function assertDeclined(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             $user = $this->unapprovedUser;
         }
 
@@ -316,7 +316,7 @@ Admin Tester", $form->message);
 
     private function assertUnapproved(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             $user = $this->unapprovedUser;
         }
 
@@ -326,7 +326,7 @@ Admin Tester", $form->message);
 
     private function assertApproved(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             $user = $this->unapprovedUser;
         }
 

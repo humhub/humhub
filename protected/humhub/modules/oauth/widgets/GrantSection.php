@@ -46,7 +46,7 @@ abstract class GrantSection extends SecuritySection
     {
         $labels = [];
         foreach ($grant->getScopeIds() as $id) {
-            if ($scope = ScopeRegistry::get($id)) {
+            if (($scope = ScopeRegistry::get($id)) instanceof \humhub\modules\oauth\models\Scope) {
                 $labels[] = $scope->label;
             }
         }

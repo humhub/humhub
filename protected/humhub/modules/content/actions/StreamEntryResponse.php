@@ -67,7 +67,7 @@ class StreamEntryResponse extends Model
     {
         $model = $content->getModel();
 
-        if (!$model) {
+        if (!$model instanceof \humhub\modules\content\components\ContentActiveRecord) {
             throw new Exception('Could not get contents underlying object! - contentid: ' . $content->id);
         }
 

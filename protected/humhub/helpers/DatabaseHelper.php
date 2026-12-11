@@ -86,7 +86,7 @@ class DatabaseHelper
             $additionalInfo = 'N/A';
         }
 
-        while ($ex->getPrevious()) {
+        while ($ex->getPrevious() instanceof \Throwable) {
             $ex = $ex->getPrevious();
         }
 

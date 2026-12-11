@@ -87,7 +87,7 @@ class NotificationSerializer
             'count' => $notification->groupCount,
             'priority' => self::priority((int)$record->priority),
             'originator' => UserSerializer::short($notification->originator),
-            'space' => $space !== null ? SpaceSerializer::short($space) : null,
+            'space' => $space instanceof \humhub\modules\space\models\Space ? SpaceSerializer::short($space) : null,
         ];
     }
 

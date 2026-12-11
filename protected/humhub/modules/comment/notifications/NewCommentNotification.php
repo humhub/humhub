@@ -104,12 +104,12 @@ final class NewCommentNotification extends BaseNotification
         $params['space'] = $space?->displayName;
 
         if ($this->isContentAuthor()) {
-            return $space
+            return $space instanceof \humhub\modules\space\models\Space
                 ? Yii::t('CommentModule.notification', '{groupCount, plural, =1{{displayName}} other{{displayNames}}} just commented on your {content} in Space {space}', $params)
                 : Yii::t('CommentModule.notification', '{groupCount, plural, =1{{displayName}} other{{displayNames}}} just commented on your {content}', $params);
         }
 
-        return $space
+        return $space instanceof \humhub\modules\space\models\Space
             ? Yii::t('CommentModule.notification', '{groupCount, plural, =1{{displayName}} other{{displayNames}}} commented on {content} in Space {space}', $params)
             : Yii::t('CommentModule.notification', '{groupCount, plural, =1{{displayName}} other{{displayNames}}} commented on {content}', $params);
     }
@@ -119,6 +119,6 @@ final class NewCommentNotification extends BaseNotification
      */
     private function isContentAuthor(): bool
     {
-        return $this->content !== null && (int)$this->content->created_by === (int)$this->recipient->id;
+        return $this->content instanceof \humhub\modules\content\models\Content && (int)$this->content->created_by === (int)$this->recipient->id;
     }
 }

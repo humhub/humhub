@@ -74,7 +74,7 @@ class ServerController extends Controller
         $oauth->activeGrant = null;
 
         $grant = (new TokenBasicAuth())->authenticate(Yii::$app->request);
-        if ($grant === null) {
+        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
             $response->setStatusCode(401);
             $response->headers->set('WWW-Authenticate', 'Basic realm="' . str_replace(['"', '\\'], '', Yii::$app->name) . '", charset="UTF-8"');
             $response->content = '';

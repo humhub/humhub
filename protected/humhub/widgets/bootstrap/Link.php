@@ -99,7 +99,7 @@ class Link extends Button
      */
     public function run(): string
     {
-        if ($this->label === null && $this->icon !== null) {
+        if ($this->label === null && $this->icon instanceof \humhub\widgets\Icon) {
             $this->cssClass('link-icon-only');
         }
 

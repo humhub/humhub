@@ -86,7 +86,7 @@ abstract class MembershipTableController extends DataTableController
         }
 
         $action = $this->getTable()->getAction($actionId);
-        if ($action === null || !$action->isVisibleFor($membership)) {
+        if (!$action instanceof \humhub\components\table\RowAction || !$action->isVisibleFor($membership)) {
             throw new ForbiddenHttpException();
         }
 

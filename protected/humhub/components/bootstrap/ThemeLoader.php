@@ -36,7 +36,7 @@ class ThemeLoader implements BootstrapInterface
 
         $theme = ActiveThemeService::getTheme();
 
-        if ($theme !== null) {
+        if ($theme instanceof \humhub\components\Theme) {
             self::mergeConfiguredPathMap($app->view->theme, $theme);
             $app->view->theme = $theme;
             $app->mailer->view->theme = $theme;

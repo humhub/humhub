@@ -94,7 +94,7 @@ class TopicFilter extends ConfigurableFilter implements HasSuggestions
      */
     public function isAvailable(ListContext $context): bool
     {
-        return $context->user !== null;
+        return $context->user instanceof \humhub\modules\user\models\User;
     }
 
     /**
@@ -203,7 +203,7 @@ class TopicFilter extends ConfigurableFilter implements HasSuggestions
             return $this->containerId;
         }
 
-        return $context->container !== null ? (int)$context->container->contentcontainer_id : null;
+        return $context->container instanceof \humhub\modules\content\components\ContentContainerActiveRecord ? (int)$context->container->contentcontainer_id : null;
     }
 
     /**

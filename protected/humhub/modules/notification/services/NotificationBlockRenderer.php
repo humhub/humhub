@@ -163,7 +163,7 @@ final readonly class NotificationBlockRenderer
     {
         $text = $this->encodeLines($block->getText());
 
-        if ($block->getAuthor() !== null) {
+        if ($block->getAuthor() instanceof \humhub\modules\user\models\User) {
             return MailCommentEntry::widget([
                 'comment' => $text,
                 'originator' => $block->getAuthor(),
@@ -187,7 +187,7 @@ final readonly class NotificationBlockRenderer
             preg_split('/\R/', trim($block->getText())),
         );
 
-        if (($author = $block->getAuthor()) !== null) {
+        if (($author = $block->getAuthor()) instanceof \humhub\modules\user\models\User) {
             array_unshift($lines, $author->displayName . ':');
         }
 

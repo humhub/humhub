@@ -71,7 +71,7 @@ abstract class ContentAddonActiveRecord extends ActiveRecord implements
     public function canDelete($user = null): bool
     {
         $user = UserHelper::getUserByParam($user);
-        if ($user !== null && $this->created_by == $user->id) {
+        if ($user instanceof \humhub\modules\user\models\User && $this->created_by == $user->id) {
             return true;
         }
 
@@ -87,7 +87,7 @@ abstract class ContentAddonActiveRecord extends ActiveRecord implements
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             return false;
         }
 

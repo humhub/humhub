@@ -182,7 +182,7 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
         }
 
         $contentContainer = static::getContentContainerByUrl($parts[1]);
-        if (!$contentContainer) {
+        if (!$contentContainer instanceof \humhub\modules\content\components\ContentContainerActiveRecord) {
             return false;
         }
 

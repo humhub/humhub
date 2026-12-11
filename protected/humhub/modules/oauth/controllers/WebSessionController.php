@@ -39,7 +39,7 @@ class WebSessionController extends Controller
             ? $service->redeem($code, $secret)
             : null;
 
-        if ($grant === null) {
+        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
             throw new BadRequestHttpException(Yii::t('OauthModule.base', 'This sign-in link is invalid or has expired.'));
         }
 

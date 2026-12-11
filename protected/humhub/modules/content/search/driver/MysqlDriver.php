@@ -48,7 +48,7 @@ class MysqlDriver extends AbstractDriver
         $this->delete($content->id);
 
         $model = $content->getModel();
-        if ($model === null) {
+        if (!$model instanceof \humhub\modules\content\components\ContentActiveRecord) {
             // The content class no longer exists (e.g. the module was removed), nothing to index
             return;
         }

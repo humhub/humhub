@@ -417,7 +417,7 @@ class SpaceModelMembership extends Behavior
 
         $membership = $this->getMembership($userId);
 
-        if ($membership === null) {
+        if (!$membership instanceof \humhub\modules\space\models\Membership) {
             // Add Membership
             $membership = new Membership([
                 'space_id' => $this->owner->id,

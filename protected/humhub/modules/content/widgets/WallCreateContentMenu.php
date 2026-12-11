@@ -74,7 +74,7 @@ class WallCreateContentMenu extends Menu
         foreach ($this->contentContainer->moduleManager->getContentClasses() as $content) {
 
             $wallEntryWidget = WallStreamEntryWidget::getByContent($content);
-            if (!$wallEntryWidget) {
+            if (!$wallEntryWidget instanceof \humhub\modules\content\widgets\stream\WallStreamEntryWidget) {
                 continue;
             }
 
@@ -151,7 +151,7 @@ class WallCreateContentMenu extends Menu
 
         foreach ($contentContainer->moduleManager->getContentClasses() as $content) {
             $wallEntryWidget = WallStreamEntryWidget::getByContent($content);
-            if (!$wallEntryWidget) {
+            if (!$wallEntryWidget instanceof \humhub\modules\content\widgets\stream\WallStreamEntryWidget) {
                 continue;
             }
 

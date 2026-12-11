@@ -40,7 +40,7 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
     public function persistNewAuthCode(AuthCodeEntityInterface $authCodeEntity): void
     {
         $grant = Grant::findByGuid($authCodeEntity->getUserIdentifier());
-        if ($grant === null) {
+        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
             throw OAuthServerException::invalidGrant('The authorization is no longer valid.');
         }
 

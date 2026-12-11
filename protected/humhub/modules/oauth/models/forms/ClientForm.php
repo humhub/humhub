@@ -147,7 +147,7 @@ class ClientForm extends Model
 
         $options = [];
         foreach ($ids as $id) {
-            if ($scope = ScopeRegistry::get($id)) {
+            if (($scope = ScopeRegistry::get($id)) instanceof \humhub\modules\oauth\models\Scope) {
                 $options[$id] = $scope->label;
             }
         }

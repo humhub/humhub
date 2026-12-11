@@ -480,7 +480,7 @@ class MarketplaceController extends Controller
 
         $this->printInfoRow('Enabled', $isEnabled ? 'Yes' : 'No', $isEnabled ? Console::FG_GREEN : Console::FG_YELLOW);
 
-        if ($module !== null) {
+        if ($module instanceof \humhub\components\Module) {
             $this->printInfoRow('Name', $module->name);
             $this->printInfoRow('Version', $module->version);
             $this->printInfoRow('Description', $module->description);

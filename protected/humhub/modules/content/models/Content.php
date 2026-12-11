@@ -447,7 +447,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             }
 
             $followers = (new NotificationSpaceService())->getFollowers($this);
-            if ($followers !== null) {
+            if ($followers instanceof \humhub\modules\user\components\ActiveQueryUser) {
                 $set->add(ContentCreatedNotification::class, $followers);
             }
         }
@@ -667,7 +667,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             return false;
         }
 
@@ -807,7 +807,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      */
     public function checkMovePermission(?ContentContainerActiveRecord $container = null)
     {
-        if (!$container) {
+        if (!$container instanceof \humhub\modules\content\components\ContentContainerActiveRecord) {
             $container = $this->container;
         }
 
@@ -962,7 +962,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             return false;
         }
 
@@ -1015,7 +1015,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             return false;
         }
 
@@ -1056,7 +1056,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         $user = UserHelper::getUserByParam($user);
 
         // Check Guest Visibility
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             return $this->checkGuestAccess();
         }
 

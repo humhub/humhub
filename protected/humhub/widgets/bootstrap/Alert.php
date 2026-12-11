@@ -85,7 +85,7 @@ class Alert extends \yii\bootstrap5\Alert implements \Stringable
             return parent::run();
         }
 
-        if ($this->icon) {
+        if ($this->icon instanceof \humhub\widgets\Icon) {
             $this->body = $this->icon . ' ' . $this->body;
         }
 

@@ -48,7 +48,7 @@ class ScopeFilter extends ActionFilter
     public function beforeAction($action)
     {
         $grant = Module::instance()->activeGrant;
-        if ($grant === null) {
+        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
             return true;
         }
 

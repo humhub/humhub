@@ -212,13 +212,13 @@ class AuthorizeController extends Controller
 
             // The client may have been disabled or changed since the request was validated
             $client = (new ClientRepository())->findUsableClient($clientEntity->getIdentifier());
-            if ($client === null || !$service->isClientAvailableTo($client, $user)) {
+            if (!$client instanceof \humhub\modules\oauth\models\Client || !$service->isClientAvailableTo($client, $user)) {
                 return $this->redirectWithError($authRequest, 'access_denied');
             }
 
             // A user holds one grant per admin client: a later sign-in continues it, with any new scopes added
             $grant = $service->findReusableGrant($user, $client);
-            if ($grant !== null) {
+            if ($grant instanceof \humhub\modules\oauth\models\Grant) {
                 $service->addScopes($grant, $this->scopeIdsOf($authRequest));
             } else {
                 $grant = $service->createOAuthGrant($user, $client, $this->scopeIdsOf($authRequest));
@@ -423,7 +423,7 @@ class AuthorizeController extends Controller
         $service = new GrantService();
         $grant = $service->findReusableGrant(Yii::$app->user->getIdentity(), $this->clientOf($authRequest));
 
-        return $grant !== null && $service->holdsScopes($grant, $this->scopeIdsOf($authRequest)) ? $grant : null;
+        return $grant instanceof \humhub\modules\oauth\models\Grant && $service->holdsScopes($grant, $this->scopeIdsOf($authRequest)) ? $grant : null;
     }
 
     private function clientOf(AuthorizationRequestInterface $authRequest): Client

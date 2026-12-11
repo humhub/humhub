@@ -87,7 +87,7 @@ class UserController extends DataTableController
         $action = (string)$action;
         $table = $this->getTable();
         $rowAction = $table->getAction($action);
-        if ($rowAction === null || $rowAction->bulkUrl === null || !isset(self::STATUSES[$action])) {
+        if (!$rowAction instanceof \humhub\components\table\RowAction || $rowAction->bulkUrl === null || !isset(self::STATUSES[$action])) {
             throw new NotFoundHttpException();
         }
 
@@ -141,7 +141,7 @@ class UserController extends DataTableController
 
         $table = $this->getTable();
         $action = $table->getAction($actionId);
-        if ($action === null || !$action->isVisibleFor($user)) {
+        if (!$action instanceof \humhub\components\table\RowAction || !$action->isVisibleFor($user)) {
             throw new ForbiddenHttpException();
         }
 

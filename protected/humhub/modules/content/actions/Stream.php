@@ -372,7 +372,7 @@ abstract class Stream extends Action
     private function getStreamEntryResult(Content $content, ?StreamEntryOptions $options = null)
     {
         try {
-            if (!$content->getModel()) {
+            if (!$content->getModel() instanceof \humhub\modules\content\components\ContentActiveRecord) {
                 throw new Exception('Could not get contents underlying object! - contentid: ' . $content->id);
             }
 

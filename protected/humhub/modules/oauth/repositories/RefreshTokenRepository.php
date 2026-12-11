@@ -41,7 +41,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
     {
         $accessToken = $refreshTokenEntity->getAccessToken();
         $grant = Grant::findByGuid($accessToken->getUserIdentifier());
-        if ($grant === null) {
+        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
             throw OAuthServerException::invalidGrant('The authorization is no longer valid.');
         }
 

@@ -604,7 +604,7 @@ class Space extends ContentContainerActiveRecord
         /* @var  $membership  Membership */
         $membership = $this->getMembership($user);
 
-        if ($membership && $membership->isMember()) {
+        if ($membership instanceof \humhub\modules\space\models\Membership && $membership->isMember()) {
             if ($this->isSpaceOwner($user->id)) {
                 return self::USERGROUP_OWNER;
             }

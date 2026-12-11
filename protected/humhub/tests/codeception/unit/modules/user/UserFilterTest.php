@@ -158,7 +158,7 @@ class UserFilterTest extends HumHubDbTestCase
         // What the control's suggestions saw: the picker without the host list's purpose or
         // container - a restriction of those must not refuse a user it suggested.
         $this->onUserListBuild(static function (ListEvent $event): void {
-            if ($event->context->container !== null || $event->context->purpose === 'tasks.board') {
+            if ($event->context->container instanceof \humhub\modules\content\components\ContentContainerActiveRecord || $event->context->purpose === 'tasks.board') {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
         });

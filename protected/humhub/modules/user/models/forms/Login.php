@@ -116,7 +116,7 @@ class Login extends Model
             }
         }
 
-        if ($authClientDelayed) {
+        if ($authClientDelayed instanceof \humhub\modules\user\authclient\BaseFormClient) {
             UserAsset::register(Yii::$app->view);
             Yii::$app->view->registerJs(
                 'humhub.require("user.login").delayLoginAction('

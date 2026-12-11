@@ -88,7 +88,7 @@ final class ContentCreatedNotification extends BaseNotification
             'space' => $space?->displayName,
         ];
 
-        if ($space !== null) {
+        if ($space instanceof \humhub\modules\space\models\Space) {
             return $explicit
                 ? Yii::t('ContentModule.notifications', '{originator} notifies you about {contentInfo} in {space}', $params)
                 : Yii::t('ContentModule.notifications', '{originator} just wrote {contentInfo} in Space {space}', $params);

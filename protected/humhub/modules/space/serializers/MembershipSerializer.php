@@ -75,7 +75,7 @@ class MembershipSerializer
             'needsApproval' => (int)$space->join_policy === Space::JOIN_POLICY_APPLICATION,
             // Leaving covers withdrawing a request and declining an invite as well; an owner
             // can never leave their own space.
-            'canLeave' => $membership !== null && !$isOwner && $space->canLeave(),
+            'canLeave' => $membership instanceof \humhub\modules\space\models\Membership && !$isOwner && $space->canLeave(),
             'isOwner' => $isOwner,
             // Not membership state, but the state of the sibling follow button the same UI
             // shows: following is only offered to non-members, so a membership change flips it.

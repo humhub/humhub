@@ -75,7 +75,7 @@ class SettingsManager extends BaseSettingsManager
      */
     public function user(?User $user = null): ?ContentContainerSettingsManager
     {
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             $user = Yii::$app->user->getIdentity();
             if (!$user instanceof User) {
                 return null;
@@ -93,7 +93,7 @@ class SettingsManager extends BaseSettingsManager
      */
     public function space(?Space $space = null): ?ContentContainerSettingsManager
     {
-        if ($space !== null) {
+        if ($space instanceof \humhub\modules\space\models\Space) {
             return $this->contentContainer($space);
         }
 

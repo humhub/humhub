@@ -45,7 +45,7 @@ class WebSessionController extends BaseController
     public function actionCreate(): array
     {
         $grant = Module::instance()->activeGrant;
-        if ($grant === null) {
+        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
             throw new ForbiddenHttpException(Yii::t('OauthModule.base', 'Only the HumHub app can open web sessions.'));
         }
 

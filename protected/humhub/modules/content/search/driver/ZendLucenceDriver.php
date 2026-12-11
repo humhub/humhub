@@ -56,7 +56,7 @@ class ZendLucenceDriver extends AbstractDriver
     public function update(Content $content): void
     {
         $model = $content->getModel();
-        if ($model === null) {
+        if (!$model instanceof \humhub\modules\content\components\ContentActiveRecord) {
             // The content class no longer exists (e.g. the module was removed), nothing to index
             return;
         }

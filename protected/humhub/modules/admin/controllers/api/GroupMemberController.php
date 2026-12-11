@@ -134,7 +134,7 @@ class GroupMemberController extends DataTableController
         }
 
         $action = $this->getTable()->getAction($actionId);
-        if ($action === null || !$action->isVisibleFor($groupUser)) {
+        if (!$action instanceof \humhub\components\table\RowAction || !$action->isVisibleFor($groupUser)) {
             throw new ForbiddenHttpException();
         }
 

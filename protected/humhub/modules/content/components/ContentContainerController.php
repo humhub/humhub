@@ -75,16 +75,16 @@ class ContentContainerController extends Controller
 
 
         if ($this->validContentContainerClasses !== null) {
-            if ($this->contentContainer === null || !in_array($this->contentContainer::class, $this->validContentContainerClasses)) {
+            if (!$this->contentContainer instanceof \humhub\modules\content\components\ContentContainerActiveRecord || !in_array($this->contentContainer::class, $this->validContentContainerClasses)) {
                 throw new HttpException(400);
             }
         }
 
-        if ($this->contentContainer !== null && $this->contentContainer->controllerBehavior) {
+        if ($this->contentContainer instanceof \humhub\modules\content\components\ContentContainerActiveRecord && $this->contentContainer->controllerBehavior) {
             $this->attachBehavior('containerControllerBehavior', ['class' => $this->contentContainer->controllerBehavior]);
         }
 
-        if ($this->contentContainer !== null && $this->contentContainer->isBlockedForUser()) {
+        if ($this->contentContainer instanceof \humhub\modules\content\components\ContentContainerActiveRecord && $this->contentContainer->isBlockedForUser()) {
             throw new HttpException(400, 'You are blocked for this page!');
         }
     }

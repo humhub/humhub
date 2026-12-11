@@ -112,7 +112,7 @@ class ApiRateLimitFilter extends ActionFilter
     protected function resolveSubject(): array
     {
         $grant = OAuthModule::instance()->activeGrant;
-        if ($grant !== null) {
+        if ($grant instanceof \humhub\modules\oauth\models\Grant) {
             return [self::CHANNEL_TOKEN, 'token:' . $grant->id];
         }
 

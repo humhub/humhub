@@ -161,13 +161,13 @@ class MediaHelper
             $info = null;
         }
 
-        $isIncomplete = static fn(?MediaInfo $info): bool => $info === null
+        $isIncomplete = static fn(?MediaInfo $info): bool => !$info instanceof \humhub\modules\file\media\MediaInfo
             || $info->duration === null
             || ($isVideo && ($info->width === null || $info->height === null));
 
         if ($isIncomplete($info) && !$reader instanceof GetId3Reader) {
             $fallback = (new GetId3Reader())->read($path, $fileName);
-            if ($fallback !== null) {
+            if ($fallback instanceof \humhub\modules\file\media\MediaInfo) {
                 $hasSize = $info?->width !== null && $info?->height !== null;
                 $info = new MediaInfo(
                     $hasSize ? $info->width : $fallback->width,

@@ -93,7 +93,7 @@ class PersonalAccessTokenForm extends Model
     {
         $options = [];
         foreach (Module::instance()->getPatScopes() as $id) {
-            if ($scope = ScopeRegistry::get($id)) {
+            if (($scope = ScopeRegistry::get($id)) instanceof \humhub\modules\oauth\models\Scope) {
                 $options[$id] = $scope->label;
             }
         }
