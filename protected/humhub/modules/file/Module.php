@@ -154,11 +154,12 @@ class Module extends \humhub\components\Module
 
     /**
      * @var string[] Variants that go with the file, by exact name or, when the pattern ends in `*`, by
-     * prefix (`subtitles-*`; a `*` elsewhere is no wildcard): they are kept when a new content is stored and by
-     * `php yii file/delete-variants`. Modules may add patterns for their own variants.
+     * prefix (`old-*`; a `*` elsewhere is no wildcard): they are kept when a new content is stored and by
+     * `php yii file/delete-variants`. A writable type marks its own variants (`persistent`, see
+     * {@see \humhub\modules\file\libs\FileVariants::getTypes()}); this list is for the others, e.g. the versions.
      * @since 1.20
      */
-    public array $persistentVariants = ['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt'];
+    public array $persistentVariants = ['old-*'];
 
     /**
      * Whether a record's attachment list leaves out the media files its preview above shows (setting

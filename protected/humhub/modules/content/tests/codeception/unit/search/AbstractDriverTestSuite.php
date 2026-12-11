@@ -21,6 +21,7 @@ use humhub\modules\topic\models\Topic;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\Event;
 
 abstract class AbstractDriverTestSuite extends HumHubDbTestCase
 {
@@ -474,17 +475,41 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('nightingale')->results));
     }
 
-    public function testRecognizedTextOfImages()
+    public function testTextOfVariantTypesOfModules()
     {
-        $space = Space::findOne(['id' => 1]);
-        $this->becomeUser('Admin');
-        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A photo of the whiteboard']);
-        $post->save();
-        $image = $this->attachMediaFile($post, 'board.png', 'image/png');
+        $handler = static fn() => FileVariants::registerType('description', [
+            'pattern' => '/^description\.txt$/',
+            'mimeTypes' => ['image/'],
+            'maxSize' => 1000,
+            'contentType' => 'text/plain; charset=utf-8',
+            'toText' => static fn(string $content): string => strtok($content, "\n"),
+        ]);
+        Event::on(FileVariants::class, FileVariants::EVENT_REGISTER_TYPES, $handler);
+        self::resetVariantTypes();
 
-        (new FileVariants($image))->put(FileVariants::RECOGNIZED_TEXT, 'Quartalsziele Kranichprojekt');
+        try {
+            $space = Space::findOne(['id' => 1]);
+            $this->becomeUser('Admin');
+            $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A photo of the whiteboard']);
+            $post->save();
+            $image = $this->attachMediaFile($post, 'board.png', 'image/png');
 
-        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
+            (new FileVariants($image))->put('description.txt', "Quartalsziele Kranichprojekt\nAusgeblendet");
+
+            $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
+            $this->assertCount(0, $this->getSearchResultByKeyword('Ausgeblendet')->results, 'Only what toText returns');
+        } finally {
+            Event::off(FileVariants::class, FileVariants::EVENT_REGISTER_TYPES, $handler);
+            self::resetVariantTypes();
+        }
+    }
+
+    /**
+     * Forgets the writable variant types, so the next use triggers {@see FileVariants::EVENT_REGISTER_TYPES} again
+     */
+    private static function resetVariantTypes(): void
+    {
+        (new \ReflectionProperty(FileVariants::class, 'types'))->setValue(null, null);
     }
 
     private function attachMediaFile(ActiveRecord $record, string $fileName = 'talk.mp4', string $mimeType = 'video/mp4'): File

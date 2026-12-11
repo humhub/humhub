@@ -6,7 +6,6 @@ use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\file\converter\TextConverter;
 use humhub\modules\file\libs\FileVariants;
-use humhub\modules\file\libs\WebVtt;
 use humhub\modules\file\models\File;
 use humhub\modules\user\models\User;
 use Yii;
@@ -40,8 +39,7 @@ class ContentSearchService
 
     /**
      * The text of the files of the content and of its comments: what a text converter extracts (e.g. of a PDF, see
-     * {@see TextConverter}), the subtitles of video and audio files and the text recognized in images and scanned PDFs
-     * ({@see FileVariants::RECOGNIZED_TEXT})
+     * {@see TextConverter}) and the text of their variants, e.g. subtitles ({@see FileVariants::getTexts()})
      */
     public function getFileContentAsText(): string
     {
@@ -54,14 +52,7 @@ class ContentSearchService
                 $texts[] = $textConverter->getContentAsText();
             }
 
-            $subtitles = self::getSubtitlesAsText($file);
-            if ($subtitles !== '') {
-                $texts[] = $subtitles;
-            }
-
-            if ($file->store->has(FileVariants::RECOGNIZED_TEXT)) {
-                $texts[] = (string)$file->store->getContent(FileVariants::RECOGNIZED_TEXT);
-            }
+            array_push($texts, ...array_values((new FileVariants($file))->getTexts()));
 
             if ($texts !== []) {
                 $result .= $file->file_name . ': ' . implode("\n\n", $texts) . "\n\n\n\n";
@@ -86,30 +77,6 @@ class ContentSearchService
         }
 
         return $files;
-    }
-
-    /**
-     * The text of the subtitles and captions of a video or audio file, all languages
-     *
-     * @since 1.20
-     */
-    public static function getSubtitlesAsText(File $file): string
-    {
-        $mimeType = (string)$file->mime_type;
-        if (!str_starts_with($mimeType, 'video/') && !str_starts_with($mimeType, 'audio/')) {
-            return '';
-        }
-
-        $pattern = FileVariants::getTypes()['subtitles']['pattern'];
-        $texts = [];
-
-        foreach ((new FileVariants($file))->getAll() as $variant) {
-            if (preg_match($pattern, $variant['name'])) {
-                $texts[] = WebVtt::toText((string)$file->store->getContent($variant['name']));
-            }
-        }
-
-        return implode("\n\n", array_filter($texts));
     }
 
     public function getCommentsAsText(): string

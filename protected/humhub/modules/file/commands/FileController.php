@@ -9,6 +9,7 @@
 namespace humhub\modules\file\commands;
 
 use humhub\modules\file\jobs\CollectFileMetadata;
+use humhub\modules\file\libs\FileVariants;
 use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use Yii;
@@ -61,7 +62,7 @@ class FileController extends Controller
 
     /**
      * Deletes all automatically generated file variants (previews, converted versions); the persistent ones
-     * ({@see \humhub\modules\file\Module::$persistentVariants}) stay.
+     * ({@see FileVariants::isPersistent()}) stay.
      */
     public function actionDeleteVariants()
     {
@@ -70,9 +71,11 @@ class FileController extends Controller
 
         /** @var File $file */
         foreach (File::find()->each() as $file) {
-            foreach ($file->store->getVariants(Yii::$app->getModule('file')->persistentVariants) as $variant) {
-                $file->store->delete($variant);
-                $this->stdout('.');
+            foreach ($file->store->getVariants() as $variant) {
+                if (!FileVariants::isPersistent($variant)) {
+                    $file->store->delete($variant);
+                    $this->stdout('.');
+                }
             }
         }
 

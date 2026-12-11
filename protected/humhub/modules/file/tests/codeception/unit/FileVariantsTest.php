@@ -19,6 +19,7 @@ use humhub\modules\file\serializers\FileSerializer;
 use humhub\modules\post\models\Post;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\Event;
 
 class FileVariantsTest extends HumHubDbTestCase
 {
@@ -26,7 +27,15 @@ class FileVariantsTest extends HumHubDbTestCase
 
     public function testDefaultPersistentVariants(): void
     {
-        $this->assertSame(['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt'], Yii::$app->getModule('file')->persistentVariants);
+        $this->assertSame(['old-*'], Yii::$app->getModule('file')->persistentVariants);
+
+        // The subtitles are persistent through their type
+        foreach (['old-1', 'subtitles-de.vtt', 'captions-pt-BR.vtt'] as $name) {
+            $this->assertTrue(FileVariants::isPersistent($name), $name);
+        }
+        foreach (['preview-image', 'subtitles-de.srt', 'description.txt'] as $name) {
+            $this->assertFalse(FileVariants::isPersistent($name), $name);
+        }
     }
 
     public function testWritableNames(): void
@@ -104,22 +113,6 @@ class FileVariantsTest extends HumHubDbTestCase
         // Only the writable names
         $this->assertFalse($variants->delete('preview-image'));
         $this->assertTrue($file->store->has('preview-image'));
-    }
-
-    public function testRecognizedTextOfImagesAndPdfs(): void
-    {
-        $this->assertTrue(FileVariants::isWritable(FileVariants::RECOGNIZED_TEXT));
-        $this->assertSame('text/plain; charset=utf-8', FileVariants::getContentType(FileVariants::RECOGNIZED_TEXT));
-        $this->assertTrue(FileVariants::isPersistent(FileVariants::RECOGNIZED_TEXT), 'Paid for, nothing creates it again');
-
-        foreach (['image/png', 'application/pdf'] as $mimeType) {
-            $file = $this->prepareFile($mimeType);
-            $this->assertSame([], (new FileVariants($file))->put(FileVariants::RECOGNIZED_TEXT, "\r\n Protokoll\r\nZeile 2 \n"), $mimeType);
-            $this->assertSame("Protokoll\nZeile 2", $file->store->getContent(FileVariants::RECOGNIZED_TEXT));
-        }
-
-        $this->assertArrayHasKey('content', (new FileVariants($this->prepareFile('image/png')))->put(FileVariants::RECOGNIZED_TEXT, " \n "));
-        $this->assertArrayHasKey('name', (new FileVariants($this->prepareFile('video/mp4')))->put(FileVariants::RECOGNIZED_TEXT, 'Text'));
     }
 
     public function testVariantsSurviveNewContent(): void
@@ -251,20 +244,76 @@ class FileVariantsTest extends HumHubDbTestCase
         $this->assertSame(array_column($list, 'name'), array_column(FileSerializer::variants($file), 'name'));
     }
 
-    public function testAModuleCanRegisterAWritableType(): void
+    public function testAModuleRegistersItsTypesByEvent(): void
     {
-        $this->assertFalse(FileVariants::isWritable('notes-1.txt'));
+        $this->assertFalse(FileVariants::isWritable('description.txt'));
 
-        FileVariants::registerType('notes', [
-            'pattern' => '/^notes-\d\.txt$/',
-            'mimeTypes' => ['video/'],
-            'maxSize' => 100,
-            'contentType' => 'text/plain; charset=utf-8',
-        ]);
+        $calls = 0;
+        $handler = static function () use (&$calls): void {
+            $calls++;
+            FileVariants::registerType('description', [
+                'pattern' => '/^description\.txt$/',
+                'mimeTypes' => ['image/', 'application/pdf'],
+                'maxSize' => 100,
+                'contentType' => 'text/plain; charset=utf-8',
+                'persistent' => true,
+                'toText' => static fn(string $content): string => strtok($content, "\n"),
+            ]);
+            FileVariants::registerType('notes', [
+                'pattern' => '/^notes-\d\.txt$/',
+                'mimeTypes' => ['image/'],
+                'maxSize' => 100,
+                'contentType' => 'text/plain; charset=utf-8',
+            ]);
+        };
 
+        Event::on(FileVariants::class, FileVariants::EVENT_REGISTER_TYPES, $handler);
+        self::resetTypes();
+        try {
+            $this->assertTrue(FileVariants::isWritable('description.txt'));
+            $this->assertTrue(FileVariants::isWritable('subtitles-de.vtt'), 'Next to the core types');
+            $this->assertTrue(FileVariants::isPersistent('description.txt'));
+            $this->assertFalse(FileVariants::isPersistent('notes-1.txt'));
+            $this->assertSame('text/plain; charset=utf-8', FileVariants::getContentType('notes-1.txt'));
+            $this->assertSame(1, $calls, 'Registered once');
+
+            $file = $this->prepareFile('image/png');
+            $variants = new FileVariants($file);
+            $this->assertSame([], $variants->put('description.txt', "Quartalsziele\nZeile 2"));
+            $this->assertSame([], $variants->put('notes-1.txt', 'hi'));
+            $this->assertArrayHasKey('name', (new FileVariants($this->prepareFile('video/mp4')))->put('description.txt', 'Text'));
+
+            // The text of the types with `toText` only
+            $this->assertSame(['description.txt' => 'Quartalsziele'], $variants->getTexts());
+
+            $file->setStoredFileContent('V2');
+            $this->assertTrue($file->store->has('description.txt'), 'Persistent by its type');
+            $this->assertFalse($file->store->has('notes-1.txt'));
+        } finally {
+            Event::off(FileVariants::class, FileVariants::EVENT_REGISTER_TYPES, $handler);
+            self::resetTypes();
+        }
+
+        $this->assertFalse(FileVariants::isWritable('description.txt'));
+    }
+
+    public function testTextsOfSubtitles(): void
+    {
         $file = $this->prepareFile('video/mp4');
-        $this->assertSame([], (new FileVariants($file))->put('notes-1.txt', 'hi'));
-        $this->assertSame('text/plain; charset=utf-8', FileVariants::getContentType('notes-1.txt'));
+        $variants = new FileVariants($file);
+        $variants->put('subtitles-de.vtt', self::VTT);
+        $file->store->setContent('x', 'preview-image');
+
+        $this->assertSame(['subtitles-de.vtt' => 'Hello'], $variants->getTexts());
+        $this->assertSame([], (new FileVariants($this->prepareFile('application/zip')))->getTexts());
+    }
+
+    /**
+     * Forgets the writable types, so the next use triggers {@see FileVariants::EVENT_REGISTER_TYPES} again
+     */
+    private static function resetTypes(): void
+    {
+        (new \ReflectionProperty(FileVariants::class, 'types'))->setValue(null, null);
     }
 
     private function prepareFile(string $mimeType): File

@@ -126,12 +126,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
-  - A file keeps *persistent variants* next to its content: patterns in `file\Module::$persistentVariants` (default
-    `old-*` for versions, `subtitles-*`, `captions-*` and `recognized-text.txt`). New content and
-    `php yii file/delete-variants` keep them; they go with the file. A module with variants of its own that must
-    survive adds its pattern there. A pattern ending in `*` is a prefix, anything else an exact name;
-    `StorageManager::delete()` and `getVariants()` match their `$except` the same way (before, any name that contained
-    the pattern without its `*` matched).
+  - A file keeps *persistent variants* next to its content (`FileVariants::isPersistent()`): the variants of a writable
+    type marked `persistent` (the subtitles and captions) and the names in `file\Module::$persistentVariants` (default
+    `old-*` for versions). New content and `php yii file/delete-variants` keep them; they go with the file. A pattern
+    in that list ending in `*` is a prefix, anything else an exact name; `StorageManager::delete()` and `getVariants()`
+    match their `$except` the same way (before, any name that contained the pattern without its `*` matched).
   - `StorageManager::delete($variant)` deletes that variant only. It used to ignore `$variant` and delete the file's
     whole directory, also through `FileHistory::delete()` (deleting one version deleted the file's content and all its
     versions). `StorageManager::listVariants()` lists the variants with size and time.
@@ -140,13 +139,39 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     writable type (`registerType()`; core registers the WebVTT subtitles `subtitles-<language>.vtt` and
     `captions-<language>.vtt`, the kind is in the name; SRT is converted, at most 1 MB, media files only). Nothing is
     kept in `file.metadata` for them.
-  - The type `recognizedText` is the variant `recognized-text.txt` of images and PDFs: plain text that a module (e.g.
-    one with text recognition) writes with `FileVariants::put()`, at most 1 MB.
+  - A module adds a writable type of its own with `FileVariants::registerType()` in a handler of the class event
+    `FileVariants::EVENT_REGISTER_TYPES`. It is triggered once, when the types are first needed, so the type is there
+    in requests, queue jobs and console commands alike. The optional keys `persistent` (kept with the file) and
+    `toText` (its text for the search) make a module's variant behave like the subtitles. The core registers no type
+    of a module; when a module is disabled, its variants are neither persistent nor searched any more.
+
+    ```php
+    // config.php
+    ['class' => FileVariants::class, 'event' => FileVariants::EVENT_REGISTER_TYPES, 'callback' => [Events::class, 'onFileVariantsRegisterTypes']],
+
+    // Events.php
+    public static function onFileVariantsRegisterTypes(): void
+    {
+        FileVariants::registerType('notes', [
+            'pattern' => '/^notes\.txt$/',
+            'mimeTypes' => ['image/', 'application/pdf'],
+            'maxSize' => 1048576,
+            'contentType' => 'text/plain; charset=utf-8',
+            'prepare' => static fn(string $content): string => trim(WebVtt::normalize($content)),
+            'validate' => static fn(string $content): array => $content === ''
+                ? [Yii::t('ExampleModule.base', 'The text is empty.')]
+                : [],
+            'persistent' => true,
+            'toText' => static fn(string $content): string => $content,
+        ]);
+    }
+    ```
   - `FileVariants::put()` and `delete()` trigger the class event `FileVariants::EVENT_AFTER_CHANGE`
     (`file\events\FileVariantEvent` with `file` and `variant`). The content module updates the search index of the
     content the file belongs to, also through a comment.
-  - Search: the index takes the text of all subtitles and captions (`file\libs\WebVtt::toText()`, the cue text only)
-    and of `recognized-text.txt`, also of the files of comments (`ContentSearchService::getFileContentAsText()`).
+  - Search: the index takes the text of the variants whose type has `toText` (`FileVariants::getTexts()`; subtitles and
+    captions with `file\libs\WebVtt::toText()`, the cue text only), also of the files of comments
+    (`ContentSearchService::getFileContentAsText()`).
     Existing subtitles enter the index with `php yii content-search/rebuild`. The MySQL driver cuts a column longer
     than 64 KB.
   - `file\libs\FileMetadata::update()` changes `file.metadata` under a lock per file on the current database value;

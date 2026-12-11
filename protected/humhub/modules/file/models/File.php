@@ -20,6 +20,7 @@ use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\file\components\StorageManager;
 use humhub\modules\file\components\StorageManagerInterface;
 use humhub\modules\file\libs\FileMetadata;
+use humhub\modules\file\libs\FileVariants;
 use humhub\modules\file\libs\Metadata;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\helpers\AuthHelper;
@@ -639,7 +640,7 @@ class File extends ActiveRecord implements ViewableInterface
             FileHistory::createEntryForFile($this);
         }
 
-        $store->delete(null, ['file', ...Yii::$app->getModule('file')->persistentVariants]);
+        $store->delete(null, ['file', ...array_filter($store->getVariants(), FileVariants::isPersistent(...))]);
     }
 
     /**

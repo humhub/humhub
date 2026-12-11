@@ -19,12 +19,12 @@ use yii\base\Exception;
  * The variants of a file: the files stored next to its content, in its storage directory
  *
  * A variant is either *derived* (previews, the display image, conversions: made on demand from the content, dropped
- * with a new content) or *persistent* (versions, subtitles: kept until deleted, see
- * {@see \humhub\modules\file\Module::$persistentVariants}). Variants are told apart by their name only; the storage
- * is the source of truth for what exists, with its size and time.
+ * with a new content) or *persistent* (versions, subtitles: kept until deleted, see {@see self::isPersistent()}).
+ * Variants are told apart by their name only; the storage is the source of truth for what exists, with its size and
+ * time.
  *
- * Only names that match a writable type ({@see self::getTypes()}: the subtitles and captions of video and audio files,
- * the text recognized in an image or a scanned PDF) can be written and deleted through this class.
+ * Only names that match a writable type ({@see self::getTypes()}; the core's are the subtitles and captions of video
+ * and audio files) can be written and deleted through this class.
  *
  * ```php
  * $variants = new FileVariants($file);
@@ -33,8 +33,7 @@ use yii\base\Exception;
  * $variants->delete('subtitles-de.vtt');
  * ```
  *
- * A module adds a writable type with {@see self::registerType()}; it also needs its pattern in
- * `Module::$persistentVariants` to survive a new content.
+ * A module adds a writable type of its own in a handler of {@see self::EVENT_REGISTER_TYPES}.
  *
  * @since 1.20
  */
@@ -47,9 +46,10 @@ class FileVariants
     public const EVENT_AFTER_CHANGE = 'afterChange';
 
     /**
-     * The text recognized in an image or a scanned PDF (e.g. by a module with AI), for the search
+     * @event \yii\base\Event once, when the writable types are first needed: a handler adds the types of its module
+     * with {@see self::registerType()}
      */
-    public const RECOGNIZED_TEXT = 'recognized-text.txt';
+    public const EVENT_REGISTER_TYPES = 'registerTypes';
 
     /**
      * @var array[]|null the writable types by key (see {@see self::getTypes()})
@@ -69,6 +69,9 @@ class FileVariants
      * - `contentType`: the content type it is served with, inline
      * - `prepare` (optional): `fn(string $content): string`, normalizes the content (e.g. converts a format)
      * - `validate` (optional): `fn(string $content): string[]`, the errors of the prepared content
+     * - `persistent` (optional): whether its variants are kept with the file, see {@see self::isPersistent()}
+     * - `toText` (optional): `fn(string $content): string`, the plain text of a variant for the search; the search
+     *   takes the variants of the types that have it
      *
      * @return array<string, array>
      */
@@ -83,25 +86,21 @@ class FileVariants
                     'contentType' => 'text/vtt; charset=utf-8',
                     'prepare' => WebVtt::prepare(...),
                     'validate' => WebVtt::validate(...),
-                ],
-                'recognizedText' => [
-                    'pattern' => '/^recognized-text\.txt$/',
-                    'mimeTypes' => ['image/', 'application/pdf'],
-                    'maxSize' => 1048576,
-                    'contentType' => 'text/plain; charset=utf-8',
-                    'prepare' => static fn(string $content): string => trim(WebVtt::normalize($content)),
-                    'validate' => static fn(string $content): array => $content === ''
-                        ? [Yii::t('FileModule.base', 'The text is empty.')]
-                        : [],
+                    'persistent' => true,
+                    'toText' => WebVtt::toText(...),
                 ],
             ];
+
+            // The core's types are set first: a handler's registerType() builds on them
+            Event::trigger(self::class, self::EVENT_REGISTER_TYPES);
         }
 
         return self::$types;
     }
 
     /**
-     * Adds or replaces a writable type, see {@see self::getTypes()} for its definition
+     * Adds or replaces a writable type, see {@see self::getTypes()} for its definition. A module calls it in a
+     * handler of {@see self::EVENT_REGISTER_TYPES}, so the type is there in every request, job and console command.
      */
     public static function registerType(string $key, array $definition): void
     {
@@ -131,11 +130,13 @@ class FileVariants
     }
 
     /**
-     * Whether a variant is kept with the file ({@see \humhub\modules\file\Module::$persistentVariants})
+     * Whether a variant is kept with the file when it gets a new content and by `php yii file/delete-variants`: its
+     * type is `persistent`, or its name matches {@see \humhub\modules\file\Module::$persistentVariants}
      */
     public static function isPersistent(string $name): bool
     {
-        return StorageManager::matchesAny($name, Yii::$app->getModule('file')->persistentVariants);
+        return (self::findType($name)['persistent'] ?? false)
+            || StorageManager::matchesAny($name, Yii::$app->getModule('file')->persistentVariants);
     }
 
     /**
@@ -194,6 +195,36 @@ class FileVariants
     public function has(string $name): bool
     {
         return $this->file->getStore()->has($name);
+    }
+
+    /**
+     * The plain text of the variants whose type has `toText` (subtitles: the cue text), for the search; the storage
+     * is only listed when such a type fits the file
+     *
+     * @return array<string, string> by name, ordered by name, without empty texts
+     */
+    public function getTexts(): array
+    {
+        $searchable = array_filter(self::getTypes(), fn(array $type): bool => isset($type['toText']) && $this->isMediaFor($type));
+        if ($searchable === []) {
+            return [];
+        }
+
+        $names = array_map('strval', array_keys($this->file->getStore()->listVariants()));
+        sort($names);
+
+        $texts = [];
+        foreach ($names as $name) {
+            $toText = self::findType($name)['toText'] ?? null;
+            if ($toText !== null) {
+                $text = trim($toText((string)$this->file->getStore()->getContent($name)));
+                if ($text !== '') {
+                    $texts[$name] = $text;
+                }
+            }
+        }
+
+        return $texts;
     }
 
     /**

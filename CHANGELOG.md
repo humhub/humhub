@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh: Dev: modules register file variant types of their own, persistent and searchable (`FileVariants::EVENT_REGISTER_TYPES`)
 - Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
 - Enh #8929: Code: removed unused private properties, constants and closure uses
@@ -103,7 +104,7 @@ HumHub Changelog
 - Enh #8817: OAuth clients of administrators can be restricted to the members of groups
 - Enh #8815: `php yii cache/warm` publishes the assets of the core and the enabled modules and builds the theme CSS in advance, e.g. after a deployment
 - Enh #8814: Removed the unused asset bundles `Html5shivAsset` and `CaretjsAsset`
-- Enh #8806: The search finds posts and comments by the subtitles of their videos and audio files and by the recognized text of images and PDFs (`recognized-text.txt`)
+- Enh #8806: The search finds posts and comments by the subtitles of their videos and audio files
 - Enh #8805: Accessibility option "Show subtitles automatically": videos and audio files start with the subtitles of the user's language, else the first ones; off by default
 - Enh #8804: Export the audio track of a file, or a part of it, as WAV for speech-to-text servers (`AudioTrack::exportWav()`)
 - Enh #8803: Audio track of video and audio files for speech recognition (`AudioTrack` converter, ffmpeg) and the extension slot `file.subtitles` in the subtitles dialog
