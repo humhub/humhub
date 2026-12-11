@@ -27,7 +27,7 @@ class UrlOembedTest extends HumHubDbTestCase
     public function testProviderUrl(): void
     {
         $oembed = new UrlOembedMock(['url' => UrlOembedMock::TEST_VIDEO_URL_A]);
-        $this->assertEquals(UrlOembedMock::TEST_PROVIDER_URL_PREFIX . urlencode(UrlOembedMock::TEST_VIDEO_URL_A), $oembed->getProviderUrl());
+        $this->assertSame(UrlOembedMock::TEST_PROVIDER_URL_PREFIX . urlencode(UrlOembedMock::TEST_VIDEO_URL_A), $oembed->getProviderUrl());
     }
 
     public function testInvalidProviderUrl(): void

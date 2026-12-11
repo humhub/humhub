@@ -60,7 +60,7 @@ class SpaceApplicantTable extends DataTable
      */
     protected function actions(): array
     {
-        $applicant = fn(string $route) => fn(Membership $membership): array => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id];
+        $applicant = fn(string $route): \Closure => fn(Membership $membership): array => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id];
 
         return [
             new RowAction(

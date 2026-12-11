@@ -22,6 +22,7 @@ use humhub\modules\content\models\ContentContainerTagRelation;
 use humhub\modules\friendship\models\Friendship;
 use humhub\modules\user\components\listing\ProfileFieldFilter;
 use humhub\modules\user\components\listing\SpaceMembersFilter;
+use humhub\modules\user\models\fieldtype\BaseType;
 use humhub\modules\user\models\fieldtype\CheckboxList;
 use humhub\modules\user\models\fieldtype\CountrySelect;
 use humhub\modules\user\models\fieldtype\Select;
@@ -326,7 +327,7 @@ class UserList extends FilterableList
         $query->with(['profile', 'contentContainerRecord']);
         $query->available($context->user)->andWhere(self::notHidden($context->user));
 
-        if ($context->purpose === self::PURPOSE_DIRECTORY && $context->user !== null) {
+        if ($context->purpose === self::PURPOSE_DIRECTORY && $context->user instanceof User) {
             // The directory is about the others.
             $query->andWhere(['!=', 'user.id', $context->user->id]);
         }
@@ -364,7 +365,7 @@ class UserList extends FilterableList
         $module = Yii::$app->getModule('user');
         $friendship = (bool)Yii::$app->getModule('friendship')->settings->get('enable');
 
-        return array_values(array_filter(self::SCOPES, static fn(string $scope) => match ($scope) {
+        return array_values(array_filter(self::SCOPES, static fn(string $scope): bool => match ($scope) {
             self::SCOPE_FOLLOWING, self::SCOPE_FOLLOWERS => !$module->disableFollow,
             self::SCOPE_FRIENDS, self::SCOPE_PENDING_FRIENDS => $friendship,
             default => true,
@@ -388,7 +389,7 @@ class UserList extends FilterableList
 
         return array_filter($fields, static function (ProfileField $field): bool {
             $fieldType = $field->getFieldType();
-            $inputType = $fieldType ? ($fieldType->getFieldFormDefinition()[$field->internal_name]['type'] ?? null) : null;
+            $inputType = $fieldType instanceof BaseType ? ($fieldType->getFieldFormDefinition()[$field->internal_name]['type'] ?? null) : null;
 
             return in_array($inputType, self::FILTER_FIELD_INPUT_TYPES, true);
         });
@@ -597,7 +598,7 @@ class UserList extends FilterableList
 
         $query = $list->query();
 
-        if ($context->user === null) {
+        if (!$context->user instanceof User) {
             $query->andWhere('0=1');
 
             return;

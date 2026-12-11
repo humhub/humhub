@@ -258,7 +258,7 @@ class UserController extends Controller
         if ($categories !== []) {
             $definition['elements']['Profile'] = [
                 'type' => 'form',
-                'elements' => array_map(fn($category) => $category + ['collapsible' => true], $categories),
+                'elements' => array_map(fn($category): array => $category + ['collapsible' => true], $categories),
             ];
         }
 

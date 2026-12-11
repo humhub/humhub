@@ -8,6 +8,7 @@
 
 namespace humhub\modules\oauth\components;
 
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\services\GrantService;
 use Yii;
@@ -48,7 +49,7 @@ class ScopeFilter extends ActionFilter
     public function beforeAction($action)
     {
         $grant = Module::instance()->activeGrant;
-        if ($grant === null) {
+        if (!$grant instanceof Grant) {
             return true;
         }
 

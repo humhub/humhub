@@ -115,7 +115,7 @@ final class AfterCommit
      */
     private static function release(Connection $db): array
     {
-        if (self::$pending === null || !isset(self::$pending[$db])) {
+        if (!self::$pending instanceof \WeakMap || !isset(self::$pending[$db])) {
             return [];
         }
 

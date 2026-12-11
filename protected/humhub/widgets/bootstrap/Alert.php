@@ -9,6 +9,7 @@
 
 namespace humhub\widgets\bootstrap;
 
+use humhub\widgets\Icon;
 use ReflectionMethod;
 use yii\bootstrap5\Html;
 use yii\bootstrap5\Widget;
@@ -85,7 +86,7 @@ class Alert extends \yii\bootstrap5\Alert implements \Stringable
             return parent::run();
         }
 
-        if ($this->icon) {
+        if ($this->icon instanceof Icon) {
             $this->body = $this->icon . ' ' . $this->body;
         }
 

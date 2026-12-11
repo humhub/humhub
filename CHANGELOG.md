@@ -3,6 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
+- Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
 - Enh #8929: Code: removed unused private properties, constants and closure uses
 - Enh #8928: Code: removed dead docblock tags
 - Enh #8923: Code: removed dead code
@@ -309,7 +311,8 @@ HumHub Changelog
 - Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
 - Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
 - Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
-- Enh #8935: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
+- Enh #8933: Let modules prioritize role notifications when content is first published
+- Enh #8936: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
 
 1.19.6 (Unreleased)
 -------------------

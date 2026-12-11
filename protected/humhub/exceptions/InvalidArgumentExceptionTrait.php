@@ -96,7 +96,7 @@ trait InvalidArgumentExceptionTrait
 
         parent::__construct($message, $code, $previous);
 
-        if ($exception) {
+        if ($exception instanceof \Throwable) {
             /** @noinspection PhpUnhandledExceptionInspection */
             throw $exception;
         }

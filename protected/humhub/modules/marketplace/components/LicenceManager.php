@@ -27,10 +27,7 @@ use yii\base\InvalidConfigException;
  */
 class LicenceManager extends Component
 {
-    /**
-     * @var Licence
-     */
-    private static $_licence;
+    private static ?Licence $_licence = null;
 
     /**
      * @event Event an event that is triggered when the current license is requested
@@ -55,7 +52,7 @@ class LicenceManager extends Component
      */
     public static function get($useCache = true)
     {
-        if (static::$_licence === null || !$useCache) {
+        if (!static::$_licence instanceof Licence || !$useCache) {
             static::$_licence = static::create();
             Event::trigger(static::class, static::EVENT_GET_LICENCE);
         }

@@ -85,7 +85,7 @@ class CommentFileViewUrls
      */
     private static function withViewUrls(array $comment, array $files): array
     {
-        $comment['files'] = array_map(static function (array $data) use ($files) {
+        $comment['files'] = array_map(static function (array $data) use ($files): array {
             $viewUrl = isset($files[$data['id']]) ? FileHelper::getViewUrl($files[$data['id']]) : null;
 
             return $viewUrl === null ? $data : $data + ['viewUrl' => $viewUrl];

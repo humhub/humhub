@@ -150,7 +150,7 @@ class ViewMeta extends BaseObject
 
         if (empty($this->images)) {
             // Use ContentContainer Image
-            $contentContainer = ($this->content !== null) ? $this->content->content->container : null;
+            $contentContainer = ($this->content instanceof ContentActiveRecord) ? $this->content->content->container : null;
             if ($contentContainer === null && isset($this->view->context->contentContainer)) {
                 $contentContainer = $this->view->context->contentContainer;
             }

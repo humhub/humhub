@@ -54,7 +54,7 @@ class ModuleTable extends DataTable
     protected function actions(): array
     {
         $canManage = static fn() => Yii::$app->user->can(ManageModules::class);
-        $moduleUrl = static fn(string $route) => static fn(Module $module): array => [$route, 'moduleId' => $module->id];
+        $moduleUrl = static fn(string $route): \Closure => static fn(Module $module): array => [$route, 'moduleId' => $module->id];
 
         return [
             new RowAction(

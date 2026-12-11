@@ -61,7 +61,7 @@ class SpaceMemberTable extends DataTable
      */
     protected function actions(): array
     {
-        $member = fn(string $route, array $params = []) => fn(Membership $membership) => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id] + $params;
+        $member = fn(string $route, array $params = []): \Closure => fn(Membership $membership): array => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id] + $params;
 
         $actions = [
             new RowAction(

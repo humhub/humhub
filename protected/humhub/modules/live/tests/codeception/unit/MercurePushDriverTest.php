@@ -26,10 +26,10 @@ class MercurePushDriverTest extends HumHubDbTestCase
         ]));
 
         // Browser (subscribe) uses the public hub URL ...
-        static::assertEquals('https://social.example.com/.well-known/mercure', $driver->hubUrl);
+        static::assertSame('https://social.example.com/.well-known/mercure', $driver->hubUrl);
         static::assertEquals('https://social.example.com/.well-known/mercure', $driver->getJsConfig()['options']['url']);
         // ... and, with no internal URL configured, the server publishes to the same URL (legacy behaviour).
-        static::assertEquals('https://social.example.com/.well-known/mercure', $driver->internalHubUrl);
+        static::assertSame('https://social.example.com/.well-known/mercure', $driver->internalHubUrl);
     }
 
     public function testInternalHubUrlSplitsPublishFromSubscribe(): void
@@ -40,9 +40,9 @@ class MercurePushDriverTest extends HumHubDbTestCase
         ]));
 
         // Server publishes over loopback ...
-        static::assertEquals('http://localhost/.well-known/mercure', $driver->internalHubUrl);
+        static::assertSame('http://localhost/.well-known/mercure', $driver->internalHubUrl);
         // ... while the browser keeps subscribing via the public address.
-        static::assertEquals('https://social.example.com/.well-known/mercure', $driver->hubUrl);
+        static::assertSame('https://social.example.com/.well-known/mercure', $driver->hubUrl);
         static::assertEquals('https://social.example.com/.well-known/mercure', $driver->getJsConfig()['options']['url']);
     }
 

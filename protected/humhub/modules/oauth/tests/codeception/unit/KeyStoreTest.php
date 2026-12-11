@@ -36,7 +36,7 @@ class KeyStoreTest extends HumHubDbTestCase
         $keyStore->getEncryptionKey();
 
         $client = Client::findByClientId(Client::SYSTEM_CLIENT_ID);
-        $this->assertNotNull($client);
+        $this->assertInstanceOf(Client::class, $client);
         $this->assertSame(Client::TYPE_SYSTEM, $client->type);
         $this->assertFalse($client->isConfidential());
         $this->assertSame(['com.humhub.app:/oauth/callback'], $client->getRedirectUris());

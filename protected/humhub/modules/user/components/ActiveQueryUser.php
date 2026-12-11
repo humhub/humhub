@@ -67,7 +67,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
 
         $this->active();
 
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof User && !Yii::$app->user->isGuest) {
             try {
                 $user = Yii::$app->user->getIdentity();
             } catch (Throwable $e) {
@@ -205,7 +205,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
      */
     public function filterBlockedUsers(?User $user = null): ActiveQueryUser
     {
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof User && !Yii::$app->user->isGuest) {
             $user = Yii::$app->user->getIdentity();
         }
 

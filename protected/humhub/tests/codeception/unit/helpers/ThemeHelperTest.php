@@ -240,8 +240,8 @@ class ThemeHelperTest extends HumHubDbTestCase
 
         try {
             // The former default: white reaches 3.2:1
-            $this->assertEquals('#000', $successContrast('$success: #52a11c;'));
-            $this->assertEquals('#fff', $successContrast("\$success: #52a11c;\n\$min-contrast-ratio: 3;"));
+            $this->assertSame('#000', $successContrast('$success: #52a11c;'));
+            $this->assertSame('#fff', $successContrast("\$success: #52a11c;\n\$min-contrast-ratio: 3;"));
         } finally {
             Yii::$app->settings->delete('themeCustomScss');
         }

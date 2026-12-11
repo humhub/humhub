@@ -67,7 +67,7 @@ class SudoFilter extends ActionFilter
         $sudo = SudoMode::forCurrentUser();
         $requestClass = RequestClass::current();
 
-        if ($sudo === null || $requestClass === RequestClass::Api) {
+        if (!$sudo instanceof SudoMode || $requestClass === RequestClass::Api) {
             return true;
         }
 

@@ -938,7 +938,7 @@ class RichTextShortTextConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult('TestXY', 'TestXY', [RichTextToHtmlConverter::OPTION_CACHE_KEY => 'myResult']);
         $test = RichText::convert('ShouldNotBeCached', RichText::FORMAT_PLAINTEXT, [RichTextToHtmlConverter::OPTION_CACHE_KEY => 'myResult']);
-        static::assertEquals('ShouldNotBeCached', $test);
+        static::assertSame('ShouldNotBeCached', $test);
     }
 
     private function assertConversionResult(string $markdown, $expected = null, $options = []): void

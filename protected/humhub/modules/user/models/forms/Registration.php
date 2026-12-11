@@ -351,7 +351,7 @@ class Registration extends HForm
      */
     public function getUser()
     {
-        if ($this->_user === null) {
+        if (!$this->_user instanceof User) {
             $this->_user = new User();
             if ($this->enableEmailField) {
                 $this->_user->scenario = 'registration_email';
@@ -391,7 +391,7 @@ class Registration extends HForm
      */
     public function getPassword()
     {
-        if ($this->_password === null) {
+        if (!$this->_password instanceof Password) {
             $this->_password = new Password();
             $this->_password->scenario = 'registration';
         }
@@ -406,7 +406,7 @@ class Registration extends HForm
      */
     public function getGroupUser()
     {
-        if ($this->_groupUser === null) {
+        if (!$this->_groupUser instanceof GroupUser) {
             $this->_groupUser = new GroupUser();
             $this->_groupUser->scenario = GroupUser::SCENARIO_REGISTRATION;
 

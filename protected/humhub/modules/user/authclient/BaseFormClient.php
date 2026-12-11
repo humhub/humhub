@@ -34,7 +34,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
     /**
      * @var User User from submitted login form (by username, without password)
      */
-    private $loginUser;
+    private ?User $loginUser = null;
 
     /**
      * @inheritdoc
@@ -60,7 +60,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      */
     public function getUserByLogin()
     {
-        if (!$this->loginUser) {
+        if (!$this->loginUser instanceof User) {
             $this->loginUser = ($this->login instanceof Login)
                 ? $this->findUserByLogin((string) $this->login->username)
                 : null;

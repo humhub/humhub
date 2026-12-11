@@ -18,6 +18,7 @@ use humhub\components\listing\ListContext;
 use humhub\components\listing\ListEvent;
 use humhub\components\listing\ListValidationException;
 use humhub\components\listing\QueryListBuilder;
+use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\space\models\Space;
@@ -158,7 +159,7 @@ class UserFilterTest extends HumHubDbTestCase
         // What the control's suggestions saw: the picker without the host list's purpose or
         // container - a restriction of those must not refuse a user it suggested.
         $this->onUserListBuild(static function (ListEvent $event): void {
-            if ($event->context->container !== null || $event->context->purpose === 'tasks.board') {
+            if ($event->context->container instanceof ContentContainerActiveRecord || $event->context->purpose === 'tasks.board') {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
         });

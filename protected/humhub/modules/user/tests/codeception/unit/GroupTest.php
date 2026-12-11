@@ -25,7 +25,7 @@ class GroupTest extends HumHubDbTestCase
         $adminGroup->show_at_registration = 1;
         $this->assertTrue($adminGroup->save());
         // Must be ignored on save by scenario rule
-        $this->assertEquals(0, $adminGroup->show_at_registration);
+        $this->assertSame(0, $adminGroup->show_at_registration);
 
         $groups = Group::getRegistrationGroups();
         $this->assertCount(1, $groups);

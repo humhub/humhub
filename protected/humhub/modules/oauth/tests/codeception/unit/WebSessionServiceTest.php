@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace humhub\modules\oauth\tests\codeception\unit;
 
 use humhub\modules\oauth\models\Client;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\models\WebSessionCode;
 use humhub\modules\oauth\services\GrantService;
 use humhub\modules\oauth\services\WebSessionService;
@@ -34,7 +35,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNotSame($code, $secret);
         $this->assertNull(WebSessionCode::findOne(['code_hash' => $code]), 'the code itself is never stored');
         $this->assertNull(WebSessionCode::findOne(['code_hash' => hash('sha256', $code)]), 'the hash covers the secret');
-        $this->assertNotNull(WebSessionCode::findOne(['code_hash' => hash('sha256', $code . ':' . $secret)]));
+        $this->assertInstanceOf(WebSessionCode::class, WebSessionCode::findOne(['code_hash' => hash('sha256', $code . ':' . $secret)]));
         $this->assertSame($grant->id, $service->redeem($code, $secret)?->id);
         $this->assertNull($service->redeem($code, $secret), 'single use');
     }
@@ -46,7 +47,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
 
         $this->assertNull($service->redeem($code, ''));
         $this->assertNull($service->redeem($code, $code));
-        $this->assertNotNull($service->redeem($code, $secret));
+        $this->assertInstanceOf(Grant::class, $service->redeem($code, $secret));
     }
 
     public function testExpiredCodesAndUnusableGrantsAreRejected(): void

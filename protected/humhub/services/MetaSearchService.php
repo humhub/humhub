@@ -59,7 +59,7 @@ class MetaSearchService
 
         $data = Yii::$app->cache->getOrSet(
             $cacheKey,
-            fn() => $this->provider->getResults($this->pageSize),
+            fn(): array => $this->provider->getResults($this->pageSize),
             $this->cacheTimeout,
             new TagDependency(['tags' => $cacheTag]),
         );

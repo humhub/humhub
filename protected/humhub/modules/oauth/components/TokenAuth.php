@@ -49,7 +49,7 @@ class TokenAuth extends AuthMethod
         $token = $matches[1];
         if (str_starts_with($token, PersonalAccessTokenService::PREFIX)) {
             $grant = (new PersonalAccessTokenService())->find($token);
-            if ($grant === null || !(new GrantService())->isUsable($grant)) {
+            if (!$grant instanceof Grant || !(new GrantService())->isUsable($grant)) {
                 $this->fail($response);
             }
 
@@ -68,7 +68,7 @@ class TokenAuth extends AuthMethod
         }
 
         $grant = Grant::findByGuid($validated->getAttribute('oauth_user_id'));
-        if ($grant === null || $grant->user === null) {
+        if (!$grant instanceof Grant || $grant->user === null) {
             $this->fail($response);
         }
 

@@ -44,10 +44,10 @@ class CleanupTest extends HumHubDbTestCase
         Events::onCronDailyRun(new Event());
 
         $this->assertNull(AccessToken::findOne(['id' => 'expired']));
-        $this->assertNotNull(AccessToken::findOne(['id' => 'valid']));
-        $this->assertNotNull(Grant::findOne(['id' => $used->id]));
+        $this->assertInstanceOf(AccessToken::class, AccessToken::findOne(['id' => 'valid']));
+        $this->assertInstanceOf(Grant::class, Grant::findOne(['id' => $used->id]));
         $this->assertNull(Grant::findOne(['id' => $expired->id]));
         $this->assertNull(Grant::findOne(['id' => $abandoned->id]));
-        $this->assertNotNull(Grant::findOne(['id' => $fresh->id]), 'a code may still be exchanged within the hour');
+        $this->assertInstanceOf(Grant::class, Grant::findOne(['id' => $fresh->id]), 'a code may still be exchanged within the hour');
     }
 }

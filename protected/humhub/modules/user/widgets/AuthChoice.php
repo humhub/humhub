@@ -41,7 +41,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     /**
      * @var ClientInterface[] auth providers list.
      */
-    private $_clients;
+    private ?array $_clients = null;
 
     /**
      * @var string Output content from parent::init()

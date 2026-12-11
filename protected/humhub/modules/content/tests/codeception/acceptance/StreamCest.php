@@ -349,7 +349,6 @@ class StreamCest
 
         $postTitle = 'Post for test date filter';
         $today = Yii::$app->formatter->asDate(new DateTime(), 'short');
-        $yesterday = Yii::$app->formatter->asDate((new DateTime())->modify('-1 day'), 'short');
 
         $I->createPost($postTitle);
         $I->waitForText($postTitle, 10, '.s2_streamContent');

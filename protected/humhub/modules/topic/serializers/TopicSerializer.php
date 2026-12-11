@@ -37,7 +37,7 @@ class TopicSerializer
      */
     public static function short(Topic $topic, ?ContentContainerActiveRecord $container = null): array
     {
-        if ($container === null && $topic->contentcontainer_id !== null) {
+        if (!$container instanceof ContentContainerActiveRecord && $topic->contentcontainer_id !== null) {
             $container = $topic->getContainer();
         }
 
