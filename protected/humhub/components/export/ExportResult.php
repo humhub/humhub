@@ -48,7 +48,7 @@ class ExportResult extends BaseObject
     /**
      * @var string temporary files directory name
      */
-    private $tempFileName;
+    private ?string $tempFileName = null;
 
     /**
      * @var string name of the result file.

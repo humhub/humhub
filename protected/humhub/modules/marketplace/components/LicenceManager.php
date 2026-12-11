@@ -27,10 +27,7 @@ use yii\base\InvalidConfigException;
  */
 class LicenceManager extends Component
 {
-    /**
-     * @var Licence
-     */
-    private static $_licence;
+    private static ?Licence $_licence = null;
 
     /**
      * @event Event an event that is triggered when the current license is requested

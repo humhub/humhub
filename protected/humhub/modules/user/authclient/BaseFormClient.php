@@ -34,7 +34,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
     /**
      * @var User User from submitted login form (by username, without password)
      */
-    private $loginUser;
+    private ?User $loginUser = null;
 
     /**
      * @inheritdoc
