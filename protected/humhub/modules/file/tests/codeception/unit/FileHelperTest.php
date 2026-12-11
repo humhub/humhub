@@ -51,8 +51,8 @@ class FileHelperTest extends HumHubDbTestCase
 
         $file = ".htaccess";
         static::assertTrue(FileHelper::hasExtension($file));
-        static::assertEquals('htaccess', pathinfo($file, PATHINFO_EXTENSION));
-        static::assertEquals('', pathinfo($file, PATHINFO_FILENAME));
+        static::assertSame('htaccess', pathinfo($file, PATHINFO_EXTENSION));
+        static::assertSame('', pathinfo($file, PATHINFO_FILENAME));
         // possible solution
         static::assertFalse(self::hasExtension1($file));
         static::assertFalse(self::hasExtension2($file));
@@ -96,30 +96,30 @@ class FileHelperTest extends HumHubDbTestCase
     public function testGetContentDispositionHeaderValue(): void
     {
         // Plain ASCII names need no RFC 5987 variant
-        static::assertEquals(
+        static::assertSame(
             'attachment; filename="report.pdf"',
             FileHelper::getContentDispositionHeaderValue('attachment', 'report.pdf'),
         );
 
-        static::assertEquals(
+        static::assertSame(
             'inline; filename="report.pdf"',
             FileHelper::getContentDispositionHeaderValue('inline', 'report.pdf'),
         );
 
         // Non-ASCII names get a transliterated fallback plus the RFC 5987 variant
-        static::assertEquals(
+        static::assertSame(
             'attachment; filename="Ubersicht.pdf"; filename*=utf-8\'\'%C3%9Cbersicht.pdf',
             FileHelper::getContentDispositionHeaderValue('attachment', 'Übersicht.pdf'),
         );
 
         // Path separators must not leak into the fallback name
-        static::assertEquals(
+        static::assertSame(
             'attachment; filename="_etc_passwd"; filename*=utf-8\'\'etcpasswd',
             FileHelper::getContentDispositionHeaderValue('attachment', '/etc/passwd'),
         );
 
         // Quotes must be escaped, they would otherwise terminate the quoted string
-        static::assertEquals(
+        static::assertSame(
             'attachment; filename="say \"hi\".txt"; filename*=utf-8\'\'say%20%22hi%22.txt',
             FileHelper::getContentDispositionHeaderValue('attachment', 'say "hi".txt'),
         );

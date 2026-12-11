@@ -24,7 +24,7 @@ class RichTextShortPlainConverterTest extends HumHubDbTestCase
 {
     public function testKeepsAmpersand(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             'test & test',
             RichText::convert('test & test', RichText::FORMAT_SHORT_TEXT),
         );
@@ -32,7 +32,7 @@ class RichTextShortPlainConverterTest extends HumHubDbTestCase
 
     public function testKeepsAngleBrackets(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             'This is <em>bold text</em>',
             RichText::convert('This is <em>bold text</em>', RichText::FORMAT_SHORT_TEXT),
         );
@@ -40,7 +40,7 @@ class RichTextShortPlainConverterTest extends HumHubDbTestCase
 
     public function testKeepsSingleQuote(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             "test ' test",
             RichText::convert("test ' test", RichText::FORMAT_SHORT_TEXT),
         );
@@ -48,7 +48,7 @@ class RichTextShortPlainConverterTest extends HumHubDbTestCase
 
     public function testConvertsImage(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             '[Image]',
             RichText::convert('![Alt](file-guid-image.png)', RichText::FORMAT_SHORT_TEXT),
         );

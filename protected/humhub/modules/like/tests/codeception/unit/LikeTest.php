@@ -28,9 +28,9 @@ class LikeTest extends HumHubDbTestCase
 
         $likeService = new LikeService(Post::findOne(['id' => 1]));
 
-        $this->assertEquals(0, $likeService->getCount());
+        $this->assertSame(0, $likeService->getCount());
         $this->assertTrue($likeService->like());
-        $this->assertEquals(1, $likeService->getCount());
+        $this->assertSame(1, $likeService->getCount());
 
         $this->assertMailSent(1);
         $this->assertHasNotification(NewLikeNotification::class, Post::findOne(['id' => 1]), 3, 1);

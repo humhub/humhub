@@ -92,7 +92,7 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smSpace,
             "No Space Settings Manager was returned",
         );
-        $this->assertEquals($module, $smSpace->moduleId);
+        $this->assertSame($module, $smSpace->moduleId);
         $this->assertEquals($space, $smSpace->contentContainer);
     }
 
@@ -112,7 +112,7 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smUser,
             "No User Settings Manager was returned",
         );
-        $this->assertEquals($module, $smUser->moduleId);
+        $this->assertSame($module, $smUser->moduleId);
         $this->assertEquals($user, $smUser->contentContainer);
 
         $user = User::findOne(['id' => 2]);
@@ -124,7 +124,7 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smUser,
             "No User Settings Manager was returned",
         );
-        $this->assertEquals($module, $smUser->moduleId);
+        $this->assertSame($module, $smUser->moduleId);
         $this->assertEquals($user, $smUser->contentContainer);
     }
 

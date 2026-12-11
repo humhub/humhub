@@ -24,7 +24,7 @@ class RichTextShortHtmlConverterTest extends HumHubDbTestCase
 {
     public function testEncodesSpecialChars(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             'test &amp; test',
             RichText::convert('test & test', RichText::FORMAT_SHORT_HTML),
         );
@@ -32,7 +32,7 @@ class RichTextShortHtmlConverterTest extends HumHubDbTestCase
 
     public function testEncodesAngleBrackets(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             'This is &lt;em&gt;bold text&lt;/em&gt;',
             RichText::convert('This is <em>bold text</em>', RichText::FORMAT_SHORT_HTML),
         );
@@ -40,7 +40,7 @@ class RichTextShortHtmlConverterTest extends HumHubDbTestCase
 
     public function testNl2BrOption(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             "Test<br>\nBreak",
             RichText::convert("Test\\\nBreak", RichText::FORMAT_SHORT_HTML, [
                 RichTextToShortTextConverter::OPTION_PRESERVE_SPACES => true,
@@ -52,7 +52,7 @@ class RichTextShortHtmlConverterTest extends HumHubDbTestCase
     public function testDeprecatedFormatStillEncodes(): void
     {
         // FORMAT_SHORTTEXT is deprecated but must still produce encoded HTML for BC.
-        $this->assertEquals(
+        $this->assertSame(
             'test &amp; test',
             RichText::convert('test & test', RichText::FORMAT_SHORTTEXT),
         );

@@ -44,7 +44,7 @@ class ActivityTest extends HumHubDbTestCase
         $testActivity = ActivityManager::load($record);
         $this->assertNotNull($testActivity, 'Get BaseActivity from Activity Record');
 
-        $this->assertEquals(TestActivity::class, $testActivity::class);
+        $this->assertSame(TestActivity::class, $testActivity::class);
         $this->assertEquals($record->content->polymorphicRelation->id, $post->id);
         $this->assertEquals($record->contentcontainer_id, $post->content->contentcontainer_id);
     }
@@ -197,7 +197,7 @@ class ActivityTest extends HumHubDbTestCase
         $record = Activity::findOne(['class' => ContentCreatedActivity::class, 'content_id' => $post->content->id]);
         $this->assertNotNull($record, 'Activity record persisted');
 
-        $this->assertEquals(
+        $this->assertSame(
             '<strong>Sara Tester</strong> created a new <strong>Post</strong> "Hello World!".',
             ActivityManager::load($record)->asMailHtml(),
         );

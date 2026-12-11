@@ -82,7 +82,7 @@ class GateManagerTest extends HumHubDbTestCase
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
         $this->assertNotNull($gate);
-        $this->assertEquals('b', $gate->getId());
+        $this->assertSame('b', $gate->getId());
     }
 
     public function testGateDoesNotInterceptItsOwnRoute(): void
@@ -101,7 +101,7 @@ class GateManagerTest extends HumHubDbTestCase
 
         // But an unrelated route sharing the prefix as substring is not owned
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'b/checkother');
-        $this->assertEquals('b', $gate?->getId());
+        $this->assertSame('b', $gate?->getId());
     }
 
     public function testEarlierGateInterceptsLaterGatesRoute(): void
@@ -114,7 +114,7 @@ class GateManagerTest extends HumHubDbTestCase
         // The password-style gate 'a' may pull the user away from gate 'b's own page
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'b/check');
 
-        $this->assertEquals('a', $gate?->getId());
+        $this->assertSame('a', $gate?->getId());
     }
 
     public function testAllowedRoutesShieldFromLaterGates(): void
@@ -147,11 +147,11 @@ class GateManagerTest extends HumHubDbTestCase
 
         // 'b' does not apply to Ajax, so the next open gate 'c' wins
         $gate = $manager->findOpenGate(RequestClass::Ajax, 'dashboard');
-        $this->assertEquals('c', $gate?->getId());
+        $this->assertSame('c', $gate?->getId());
 
         // For full page requests 'b' wins
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
-        $this->assertEquals('b', $gate?->getId());
+        $this->assertSame('b', $gate?->getId());
     }
 
     public function testAllClosedSnapshotSkipsCacheableGates(): void
@@ -162,7 +162,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'dashboard'));
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'dashboard'));
 
-        $this->assertEquals(1, $gate->isOpenCalls, 'closed cacheable gate must be evaluated only once');
+        $this->assertSame(1, $gate->isOpenCalls, 'closed cacheable gate must be evaluated only once');
     }
 
     public function testNonCacheableGateIsAlwaysEvaluated(): void
@@ -174,8 +174,8 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $nonCacheable->isOpenCalls, 'non-cacheable gate must be evaluated on every request');
-        $this->assertEquals(1, $cacheable->isOpenCalls, 'cacheable gate must be covered by the snapshot');
+        $this->assertSame(2, $nonCacheable->isOpenCalls, 'non-cacheable gate must be evaluated on every request');
+        $this->assertSame(1, $cacheable->isOpenCalls, 'cacheable gate must be covered by the snapshot');
     }
 
     public function testOpenGatePreventsSnapshot(): void
@@ -186,7 +186,7 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $gate->isOpenCalls, 'open gate must prevent the all-closed snapshot');
+        $this->assertSame(2, $gate->isOpenCalls, 'open gate must prevent the all-closed snapshot');
     }
 
     public function testInvalidateForcesReevaluation(): void
@@ -198,7 +198,7 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->invalidate();
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $gate->isOpenCalls, 'invalidate() must discard the all-closed snapshot');
+        $this->assertSame(2, $gate->isOpenCalls, 'invalidate() must discard the all-closed snapshot');
     }
 
     public function testSnapshotIsBoundToUser(): void
@@ -210,7 +210,7 @@ class GateManagerTest extends HumHubDbTestCase
         static::becomeUser('User1');
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $gate->isOpenCalls, 'identity switch must discard the all-closed snapshot');
+        $this->assertSame(2, $gate->isOpenCalls, 'identity switch must discard the all-closed snapshot');
     }
 
     public function testHasOpenGateIgnoresRoutesAndRequestClass(): void
@@ -244,7 +244,7 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard'); // writes the snapshot
         $this->assertFalse($manager->hasOpenGate());
 
-        $this->assertEquals(1, $gate->isOpenCalls, 'closed cacheable gate must be covered by the snapshot');
+        $this->assertSame(1, $gate->isOpenCalls, 'closed cacheable gate must be covered by the snapshot');
     }
 
     public function testBaseClassDefaults(): void
@@ -302,7 +302,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'mymodule/css/index'));
         $this->assertNull($manager->findOpenGate(RequestClass::Ajax, 'i18n/translations'));
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'pwa/manifest'));
-        $this->assertEquals('a', $manager->findOpenGate(RequestClass::FullPage, 'dashboard')?->getId());
+        $this->assertSame('a', $manager->findOpenGate(RequestClass::FullPage, 'dashboard')?->getId());
     }
 
     public function testLoginVerificationGatesAreSkippedInIssuedCredentialSessions(): void

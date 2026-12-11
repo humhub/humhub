@@ -90,8 +90,8 @@ class TablerIconProviderTest extends HumHubDbTestCase
         $this->assertStringContainsString('ti ti-star"', (string)Icon::get('star'));
         $this->assertStringContainsString('ti ti-trash"', (string)Icon::get('trash'));
         $this->assertStringContainsString('ti ti-user"', (string)Icon::get('user'));
-        $this->assertEquals('star', TablerIconProvider::resolveLegacyName('star'));
-        $this->assertEquals('star-filled', LegacyIconMap::resolve('star'));
+        $this->assertSame('star', TablerIconProvider::resolveLegacyName('star'));
+        $this->assertSame('star-filled', LegacyIconMap::resolve('star'));
     }
 
     public function testStripsTablerPrefix(): void

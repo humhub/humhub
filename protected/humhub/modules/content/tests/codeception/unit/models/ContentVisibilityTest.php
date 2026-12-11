@@ -211,6 +211,6 @@ class ContentVisibilityTest extends ContentModelTest
 
         $newModel->content->visibility = Content::VISIBILITY_PUBLIC;
         $this->assertTrue($newModel->content->save());
-        $this->assertEquals(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
+        $this->assertSame(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
     }
 }
