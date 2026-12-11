@@ -611,7 +611,7 @@ class Migration extends \yii\db\Migration
      */
     protected function getReferenceCollation(): ?string
     {
-        return Yii::$app->runtimeCache->getOrSet(__METHOD__, function () {
+        return Yii::$app->runtimeCache->getOrSet(__METHOD__, function (): ?string {
             return $this->getTableCollation('user');
         });
     }

@@ -90,7 +90,7 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
             'sun' => 'sun_with_face',
         ];
 
-        return preg_replace_callback('@;(\w*?);@', function ($hit) use (&$emojis, &$emojiMapping) {
+        return preg_replace_callback('@;(\w*?);@', function ($hit) use (&$emojis, &$emojiMapping): string {
             if (array_key_exists($hit[1], $emojiMapping)) {
                 return ':' . $emojiMapping[$hit[1]] . ':';
             }
@@ -106,7 +106,7 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      */
     private static function translateLinks(string $text): string
     {
-        return preg_replace_callback('/(?<=^|\s)(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s\]\)\\"\'\<]{2,})(?=$|\s)/', function ($hit) {
+        return preg_replace_callback('/(?<=^|\s)(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s\]\)\\"\'\<]{2,})(?=$|\s)/', function ($hit): string {
             $url = $hit[0];
             return UrlOembed::getOEmbed($url) ? '[' . $url . '](oembed:' . $url . ')' : $url;
         }, $text);

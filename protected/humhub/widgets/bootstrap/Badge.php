@@ -136,7 +136,7 @@ class Badge extends Widget
 
     public static function sort(&$labels)
     {
-        usort($labels, function ($a, $b) {
+        usort($labels, function ($a, $b): int {
             if ($a->sortOrder == $b->sortOrder) {
                 return 0;
             }

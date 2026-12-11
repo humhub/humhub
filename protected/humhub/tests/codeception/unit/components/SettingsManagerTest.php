@@ -203,7 +203,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $sm = new SettingsManager(['moduleId' => $module]);
 
         // Test callable function for fixed settings
-        Yii::$app->params['fixed-settings'][$module]['test.first'] = function (SettingsManager $sm) {
+        Yii::$app->params['fixed-settings'][$module]['test.first'] = function (SettingsManager $sm): ?string {
             if ($sm->get('test.second') === 'secondValueFixed1') {
                 return 'value1FromFixedConfig';
             }
