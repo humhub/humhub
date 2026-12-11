@@ -185,7 +185,6 @@ class Follow extends ActiveRecord
     }
 
     /**
-     * @param null $withNotifications
      * @return ActiveQueryUser
      */
     public static function getFollowedUserQuery(User $user, $withNotifications = null)

@@ -50,7 +50,6 @@ class ModalButton extends Button
     }
 
     /**
-     * @param null $text
      * @return $this
      */
     public static function cancel($text = null): static

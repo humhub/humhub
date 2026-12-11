@@ -46,11 +46,6 @@ class PermissionGridEditor extends GridView
     public $groupId = "";
 
     /**
-     * @var string used to group row headers
-     */
-    private string $lastModuleId = '';
-
-    /**
      * @inheritdoc
      */
     public $options = ['class' => 'grid-view permission-grid-editor'];

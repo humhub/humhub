@@ -63,7 +63,6 @@ class DashboardStreamTest extends HumHubDbTestCase
     }
 
     /**
-     * @param null $container
      * @return Content
      * @throws Throwable
      * @throws Exception

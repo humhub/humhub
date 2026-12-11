@@ -19,7 +19,6 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
     }
 
     /**
-     * @param RichTextExtensionMatch $match
      * @return string
      */
     abstract public function initMatch(array $match): RichTextExtensionMatch;

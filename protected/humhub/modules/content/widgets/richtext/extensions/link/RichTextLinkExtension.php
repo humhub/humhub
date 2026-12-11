@@ -44,7 +44,6 @@ class RichTextLinkExtension extends RichTextContentExtension
     }
 
     /**
-     * @param RichTextExtensionMatch $match
      * @return string
      */
     public function initMatch(array $match): RichTextExtensionMatch

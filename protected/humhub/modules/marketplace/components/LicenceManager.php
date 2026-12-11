@@ -66,8 +66,6 @@ class LicenceManager extends Component
 
     /**
      * Returns the current license object
-     *
-     * @return Licence
      */
     private static function create(): Licence
     {

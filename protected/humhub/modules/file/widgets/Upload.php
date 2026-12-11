@@ -344,7 +344,6 @@ class Upload extends Widget
     /**
      * Assembles files for the preview widget.
      *
-     * @param null $showInStream
      * @return array
      */
     protected function getPreviewFiles($showInStream = null)

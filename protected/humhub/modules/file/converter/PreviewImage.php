@@ -15,7 +15,6 @@ use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\Module;
 use Imagine\Image\Format;
-use Imagine\Image\ImageInterface;
 use Yii;
 use yii\imagine\Image;
 
@@ -33,16 +32,6 @@ class PreviewImage extends BaseConverter
      * @since 1.20
      */
     public const VARIANT = 'preview-image';
-
-    /**
-     * @var ImageInterface
-     */
-    private $_image;
-
-    /**
-     * @var ImageInterface
-     */
-    private $_imageFile;
 
 
     /**

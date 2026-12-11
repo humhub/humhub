@@ -4,6 +4,8 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
+- Enh #8929: Code: removed unused private properties, constants and closure uses
+- Enh #8928: Code: removed dead docblock tags
 - Enh #8923: Code: removed dead code
 - Chng #8930: Dev: upgraded Rector to 2.9.4 and PHPStan to 2.4.0
 - Enh #8927: Icon buttons and badges show the core tooltip instead of the native title
