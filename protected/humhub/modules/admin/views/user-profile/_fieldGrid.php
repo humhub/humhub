@@ -88,7 +88,7 @@ use yii\helpers\Url;
             'contentOptions' => ['class' => 'text-center'],
             'template' => '{update}',
             'buttons' => [
-                'update' => fn($url, $category) => Button::primary()
+                'update' => fn($url, $category): \humhub\widgets\bootstrap\Button => Button::primary()
                     ->icon('edit')
                     ->link(['edit-field', 'id' => $category->id])
                     ->options(['aria-label' => Yii::t('AdminModule.user', 'Edit field')])

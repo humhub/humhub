@@ -136,7 +136,7 @@ class LdapSettings extends Model
             [['hostname', 'port', 'baseDn', 'userFilter', 'usernameAttribute', 'emailAttribute', 'idAttribute', 'username'], 'trim'],
             [['usernameAttribute', 'username', 'passwordField', 'hostname', 'port', 'baseDn', 'userFilter', 'idAttribute'], 'required'],
             ['encryption', 'in', 'range' => ['', 'ssl', 'tls']],
-            ['allowedAuthClientIds', 'filter', 'filter' => fn($v) => is_array($v) && $v !== [] ? $v : ['ldap']],
+            ['allowedAuthClientIds', 'filter', 'filter' => fn($v): array => is_array($v) && $v !== [] ? $v : ['ldap']],
             ['allowedAuthClientIds', 'each', 'rule' => ['in', 'range' => array_keys($this->getAuthClientOptions())]],
         ];
     }

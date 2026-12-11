@@ -24,7 +24,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
 
     public function testTheLabelNamesTheCheckboxGroup(): void
     {
-        $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')->checkboxList(self::ITEMS));
+        $html = $this->render(fn(ActiveForm $form): \yii\bootstrap5\ActiveField => $form->field($this->model(), 'topics')->checkboxList(self::ITEMS));
 
         $this->assertMatchesRegularExpression('/<div id="dynamicmodel-topics" role="group" aria-labelledby="dynamicmodel-topics-label">/', $html);
         $this->assertMatchesRegularExpression('/<label id="dynamicmodel-topics-label"[^>]*>Topics<\/label>/', $html);
@@ -33,7 +33,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
 
     public function testTheLabelNamesTheRadioGroup(): void
     {
-        $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')->radioList(self::ITEMS));
+        $html = $this->render(fn(ActiveForm $form): \yii\bootstrap5\ActiveField => $form->field($this->model(), 'topics')->radioList(self::ITEMS));
 
         $this->assertMatchesRegularExpression('/<div id="dynamicmodel-topics" aria-labelledby="dynamicmodel-topics-label" role="radiogroup">/', $html);
         $this->assertMatchesRegularExpression('/<label id="dynamicmodel-topics-label"[^>]*>Topics<\/label>/', $html);
@@ -41,7 +41,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
 
     public function testALabelSetAfterTheListNamesTheGroup(): void
     {
-        $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')
+        $html = $this->render(fn(ActiveForm $form): \yii\bootstrap5\ActiveField => $form->field($this->model(), 'topics')
             ->checkboxList(self::ITEMS)->label('Your topics'));
 
         $this->assertStringContainsString('aria-labelledby="dynamicmodel-topics-label"', $html);
@@ -53,9 +53,9 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
      */
     public function testNoReferenceWithoutALabelToPointTo(): void
     {
-        $before = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')
+        $before = $this->render(fn(ActiveForm $form): \yii\bootstrap5\ActiveField => $form->field($this->model(), 'topics')
             ->label('Your topics')->checkboxList(self::ITEMS));
-        $pills = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')
+        $pills = $this->render(fn(ActiveForm $form): \yii\bootstrap5\ActiveField => $form->field($this->model(), 'topics')
             ->radioList(self::ITEMS, ['template' => 'pills']));
 
         $this->assertStringContainsString('role="group"', $before);
@@ -65,7 +65,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
 
     public function testTheNameGivenToTheListIsKept(): void
     {
-        $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'topics')
+        $html = $this->render(fn(ActiveForm $form): \yii\bootstrap5\ActiveField => $form->field($this->model(), 'topics')
             ->checkboxList(self::ITEMS, ['aria-label' => 'Topics to follow'])->label(false));
 
         $this->assertMatchesRegularExpression('/<div id="dynamicmodel-topics"[^>]*aria-label="Topics to follow"/', $html);
@@ -80,7 +80,7 @@ class ActiveFieldGroupTest extends HumHubDbTestCase
     {
         $model = $this->model()->addRule('topics', 'required');
 
-        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'topics')->checkboxList(self::ITEMS));
+        $html = $this->render(fn(ActiveForm $form): \yii\bootstrap5\ActiveField => $form->field($model, 'topics')->checkboxList(self::ITEMS));
 
         $this->assertStringContainsString('role="group"', $html);
         $this->assertStringNotContainsString('aria-required', $html);

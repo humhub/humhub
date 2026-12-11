@@ -56,7 +56,7 @@ class SpaceTable extends DataTable
     protected function actions(): array
     {
         // The space's own pages, through the administration's deep link
-        $open = static fn(?string $section = null) => static fn(Space $space): array => array_filter(['/admin/space/open', 'id' => $space->id, 'section' => $section]);
+        $open = static fn(?string $section = null): \Closure => static fn(Space $space): array => array_filter(['/admin/space/open', 'id' => $space->id, 'section' => $section]);
 
         return [
             new RowAction('edit', Yii::t('base', 'Edit'), RowAction::KIND_LINK, $open('edit'), icon: 'pencil', sortOrder: 100),

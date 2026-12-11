@@ -351,7 +351,7 @@ class DeliverJobTest extends HumHubDbTestCase
     public function testMailThatIsNotSentMarksTheRowFailed(): void
     {
         static::logInitialize();
-        $cancel = static fn(MailEvent $event) => $event->isValid = false;
+        $cancel = static fn(MailEvent $event): false => $event->isValid = false;
         Yii::$app->mailer->on(BaseMailer::EVENT_BEFORE_SEND, $cancel);
         try {
             $this->dispatchToAdmin();

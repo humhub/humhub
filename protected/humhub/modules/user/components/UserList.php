@@ -364,7 +364,7 @@ class UserList extends FilterableList
         $module = Yii::$app->getModule('user');
         $friendship = (bool)Yii::$app->getModule('friendship')->settings->get('enable');
 
-        return array_values(array_filter(self::SCOPES, static fn(string $scope) => match ($scope) {
+        return array_values(array_filter(self::SCOPES, static fn(string $scope): bool => match ($scope) {
             self::SCOPE_FOLLOWING, self::SCOPE_FOLLOWERS => !$module->disableFollow,
             self::SCOPE_FRIENDS, self::SCOPE_PENDING_FRIENDS => $friendship,
             default => true,

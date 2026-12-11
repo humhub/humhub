@@ -110,17 +110,17 @@ class AdminModuleList extends FilterableList
 
         $compare = match ($key) {
             'name' => $name,
-            'version' => static fn(Module $a, Module $b) => version_compare((string)$a->getVersion(), (string)$b->getVersion()),
+            'version' => static fn(Module $a, Module $b): int => version_compare((string)$a->getVersion(), (string)$b->getVersion()),
             'status' => static fn(Module $a, Module $b): int => $b->getIsEnabled() <=> $a->getIsEnabled(),
             default => null,
         };
 
         if ($compare === null) {
             // The enabled modules, then the disabled ones
-            $builder->sort(static fn(Module $a, Module $b) => ($b->getIsEnabled() <=> $a->getIsEnabled()) ?: $name($a, $b));
+            $builder->sort(static fn(Module $a, Module $b): int => ($b->getIsEnabled() <=> $a->getIsEnabled()) ?: $name($a, $b));
             return;
         }
 
-        $builder->sort(static fn(Module $a, Module $b) => ($compare($a, $b) * $direction) ?: $name($a, $b));
+        $builder->sort(static fn(Module $a, Module $b): int => ($compare($a, $b) * $direction) ?: $name($a, $b));
     }
 }
