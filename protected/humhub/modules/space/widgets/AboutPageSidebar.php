@@ -3,7 +3,6 @@
 namespace humhub\modules\space\widgets;
 
 use humhub\modules\space\models\Space;
-use Yii;
 
 class AboutPageSidebar extends Sidebar
 {
@@ -15,8 +14,6 @@ class AboutPageSidebar extends Sidebar
     public function init()
     {
         parent::init();
-
-        Yii::$app->getModule('space');
 
         $this->widgets = [];
 
