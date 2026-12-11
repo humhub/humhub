@@ -11,13 +11,16 @@ class LiveMercureAsset extends AssetBundle
     /**
      * @inheritdoc
      */
-    public $sourcePath = '@live/resources';
+    public $sourcePath = '@live/resources/js';
+
+    // Publish separately so an upgrade cannot serve the previously published 0.x client.
+    public $publishOptions = ['only' => ['humhub.live.mercure.js']];
 
     /**
      * @inheritdoc
      */
     public $js = [
-        'js/humhub.live.mercure.js',
+        'humhub.live.mercure.js',
     ];
 
     /**

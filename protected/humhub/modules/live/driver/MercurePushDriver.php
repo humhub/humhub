@@ -8,17 +8,18 @@
 
 namespace humhub\modules\live\driver;
 
-use Firebase\JWT\JWT;
 use humhub\modules\content\models\Content;
 use humhub\modules\live\assets\LiveMercureAsset;
+use humhub\modules\live\components\LiveEvent;
 use humhub\modules\live\live\LegitimationChanged;
 use humhub\modules\live\Module;
 use humhub\modules\user\models\User;
-use humhub\modules\live\components\LiveEvent;
-use Symfony\Component\HttpClient\CurlHttpClient;
+use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mercure\Hub;
 use Symfony\Component\Mercure\Jwt\FactoryTokenProvider;
+use Symfony\Component\Mercure\Jwt\Grant;
 use Symfony\Component\Mercure\Jwt\LcobucciFactory;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 use yii\base\InvalidConfigException;
 use Yii;
@@ -50,10 +51,24 @@ class MercurePushDriver extends BaseDriver
      */
     public string $internalHubUrl = '';
 
+    /** @since 1.20 The protocol spoken by the hub, either '1.0' or '0.x'. */
+    public string $protocolVersion = '1.0';
+
+    /** @since 1.20 The trusted issuer ID, defaulting to the public hub URL's origin. */
+    public string $issuer = '';
+
+    /** @since 1.20 The token audience, defaulting to the public hub URL. */
+    public string $resourceIdentifier = '';
+
     public string $jwtKeySubscriber = '';
     public string $jwtKeyPublisher = '';
     public string $topicPrefix = '/humhub/live/';
     public bool $verifySsl = true;
+
+    /** @since 1.20 An optional CA bundle for the publisher's HTTPS connection. */
+    public ?string $caFile = null;
+
+    private ProtocolVersion $hubProtocol;
 
     protected ?Hub $hub = null;
 
@@ -76,16 +91,30 @@ class MercurePushDriver extends BaseDriver
             throw new InvalidConfigException('Mercure driver JWT keys are not specified.');
         }
 
-        Yii::$app->view->registerAssetBundle(LiveMercureAsset::class);
+        $this->hubProtocol = ProtocolVersion::tryFrom($this->protocolVersion)
+            ?? throw new InvalidConfigException('Mercure protocolVersion must be 1.0 or 0.x.');
 
-        $jwFactory = new LcobucciFactory($this->jwtKeyPublisher);
-        $provider = new FactoryTokenProvider($jwFactory, publish: ['*']);
-        $client = $this->verifySsl
-            ? null
-            : new CurlHttpClient([
-                'verify_peer' => false,
-                'verify_host' => false,
-            ]);
+        if ($this->hubProtocol === ProtocolVersion::V1) {
+            $parts = parse_url($this->hubUrl);
+            if (!isset($parts['scheme'], $parts['host']) || !in_array($parts['scheme'], ['http', 'https'], true)) {
+                throw new InvalidConfigException('Mercure hubUrl must be an absolute HTTP or HTTPS URL.');
+            }
+            $this->issuer = $this->issuer ?: $parts['scheme'] . '://' . $parts['host']
+                . (isset($parts['port']) ? ':' . $parts['port'] : '');
+            $this->resourceIdentifier = $this->resourceIdentifier ?: $this->hubUrl;
+        }
+
+        $factory = new LcobucciFactory($this->jwtKeyPublisher, jwtLifetime: 300, protocolVersion: $this->hubProtocol);
+        $provider = new FactoryTokenProvider(
+            $factory,
+            [new Grant([Grant::ACTION_PUBLISH], ['*'])],
+            $this->getAccessTokenClaims('humhub-live'),
+        );
+        $client = HttpClient::create([
+            'verify_peer' => $this->verifySsl,
+            'verify_host' => $this->verifySsl,
+            'cafile' => $this->caFile,
+        ]);
 
         $this->hub = new Hub($this->internalHubUrl, $provider, null, null, $client);
     }
@@ -108,31 +137,51 @@ class MercurePushDriver extends BaseDriver
      */
     public function getJsConfig()
     {
+        Yii::$app->view->registerAssetBundle(LiveMercureAsset::class);
+
         return [
             'type' => 'humhub.modules.live.mercure.MercureClient',
             'options' => [
                 'url' => $this->hubUrl,
-                'jwt' => $this->generateJwtAuthorizationSubscriber(),
+                'jwt' => $this->getSubscriberToken(),
+                'tokenUrl' => Url::to(['/live/mercure/token']),
+                'protocolVersion' => $this->protocolVersion,
             ],
         ];
     }
 
+    /**
+     * @since 1.20
+     */
+    public function getSubscriberToken(): string
+    {
+        return $this->generateJwtAuthorizationSubscriber();
+    }
 
     protected function generateJwtAuthorizationSubscriber()
     {
-        if (Yii::$app->user->isGuest) {
+        $user = Yii::$app->user->getIdentity();
+        if ($user === null || Yii::$app->user->mustChangePassword()) {
             return '';
         }
 
-        $token = [
-            'mercure' => [
-                'subscribe' => $this->getTopics(),
-                'publish' => [],
-            ],
-            'exp' => time() + 60 * 60 * 6,
-        ];
+        $topics = $this->getTopics();
+        if ($topics === []) {
+            return '';
+        }
 
-        return JWT::encode($token, $this->jwtKeySubscriber, 'HS256');
+        $factory = new LcobucciFactory($this->jwtKeySubscriber, jwtLifetime: 300, protocolVersion: $this->hubProtocol);
+        return $factory->create([new Grant([Grant::ACTION_SUBSCRIBE], $topics)], $this->getAccessTokenClaims($user->guid));
+    }
+
+    private function getAccessTokenClaims(string $subject): array
+    {
+        return $this->hubProtocol === ProtocolVersion::V1 ? [
+            'iss' => $this->issuer,
+            'aud' => $this->resourceIdentifier,
+            'sub' => $subject,
+            'client_id' => 'humhub-live',
+        ] : [];
     }
 
     /**

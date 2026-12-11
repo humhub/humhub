@@ -437,6 +437,35 @@ Otherwise every guest request appears to come from the proxy and all guests shar
 Details: [Apps & API access — Rate limiting](api-access.md#rate-limiting), and for developers
 [Rate limiting](../develop/concept-rate-limiting.md).
 
+## Live updates with Mercure
+
+If you use `humhub\modules\live\driver\MercurePushDriver`, HumHub 1.20 defaults to
+Mercure 1.0. Upgrade the hub and replace its legacy JWT directives with a trusted
+`issuer` block. In `config/common.php`, set these options under
+`components.live.driver`:
+
+| Option | Value |
+| --- | --- |
+| `protocolVersion` | `'1.0'` (default) or `'0.x'` for a legacy hub |
+| `issuer` | The trusted issuer ID in the hub. Defaults to the origin of `hubUrl`. |
+| `resourceIdentifier` | The hub's audience identifier. Defaults to `hubUrl`. |
+| `hubUrl` | The public endpoint used by browsers. |
+| `internalHubUrl` | The server-side endpoint if it differs from `hubUrl`. |
+| `jwtKeyPublisher`, `jwtKeySubscriber` | The signing keys for the corresponding hub roles. |
+| `caFile` | Optional CA bundle for the publisher when the hub uses a private HTTPS CA. |
+
+With a separate internal listener, configure the same resource identifier on both
+listeners or set it to the identifier expected by the publishing listener and
+configure the public listener to accept it too. Both URLs use the same token
+audience. For a hub on another origin, allow the HumHub origin and the
+`Authorization` request header in its CORS configuration. The browser sends the
+subscriber token as a Bearer header in both protocol modes.
+
+To keep an external 0.x hub during the transition, set `protocolVersion` to
+`'0.x'`. You can also use this setting with a 1.0 hub built with legacy
+compatibility and configured with `protocol_version_compatibility 8`. Switch the
+hub and HumHub to 1.0 together when ready. See the [Mercure upgrade guide](https://mercure.rocks/docs/UPGRADE).
+
 ## Notification settings
 
 The notification settings of users and your defaults are converted on update. Those of the core
