@@ -165,8 +165,38 @@ class VueRuntime
     {
         $path = Yii::getAlias($sourcePath . '/' . preg_replace('/\.js$/', '.json', $file), false);
 
+        return $path === false ? null : self::readManifestFile($path);
+    }
+
+    /**
+     * The versions of the Vue bundles in a resources directory (its `js/*.vue.json` manifests), or an empty string
+     * when it has none. The asset manager publishes the directory under a name that depends on them: the URL of a
+     * bundle carries the version of its build, so the file served there has to be that build, and never the copy of
+     * an older one that was published before an update.
+     *
+     * @since 1.20
+     */
+    public static function bundleVersions(string $directory): string
+    {
+        $directory = rtrim($directory, '/\\');
+
+        return Yii::$app->runtimeCache->getOrSet([self::class, 'versions', $directory], function () use ($directory): string {
+            $versions = [];
+            foreach (glob($directory . '/js/*.vue.json') ?: [] as $path) {
+                $manifest = self::readManifestFile($path);
+                if ($manifest !== null) {
+                    $versions[] = basename($path) . ':' . $manifest['version'];
+                }
+            }
+
+            return implode('|', $versions);
+        });
+    }
+
+    private static function readManifestFile(string $path): ?array
+    {
         return Yii::$app->runtimeCache->getOrSet([self::class, $path], function () use ($path) {
-            $manifest = ($path !== false && is_file($path)) ? Json::decode(file_get_contents($path)) : null;
+            $manifest = is_file($path) ? Json::decode(file_get_contents($path)) : null;
 
             return isset($manifest['version'], $manifest['components']) ? $manifest : null;
         });

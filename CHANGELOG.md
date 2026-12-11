@@ -312,6 +312,7 @@ HumHub Changelog
 - Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
 - Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
 - Enh #8933: Let modules prioritize role notifications when content is first published
+- Enh #nnnn: Publish a module's assets per build of its Vue bundle, so an outdated published copy is never served under the URL of a new build
 
 1.19.6 (Unreleased)
 -------------------
