@@ -364,7 +364,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getPermissionManager(?User $user = null)
     {
-        if ($user && !$user->is(Yii::$app->user->getIdentity())) {
+        if ($user instanceof User && !$user->is(Yii::$app->user->getIdentity())) {
             return new ContentContainerPermissionManager([
                 'contentContainer' => $this,
                 'subject' => $user,
@@ -391,7 +391,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getModuleManager(): ?ContentContainerModuleManager
     {
-        if ($this->_moduleManager !== null) {
+        if ($this->_moduleManager instanceof ContentContainerModuleManager) {
             return $this->_moduleManager;
         }
 
@@ -506,7 +506,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }
@@ -537,7 +537,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }
@@ -572,7 +572,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }

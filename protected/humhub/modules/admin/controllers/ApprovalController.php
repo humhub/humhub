@@ -136,7 +136,7 @@ class ApprovalController extends Controller
         $model->setSendMessageDefaults();
 
         return $this->handleApprovalForm($model, [
-            'run' => static fn() => $model->sendMessage(),
+            'run' => static fn(): bool => $model->sendMessage(),
             'title' => Html::encode(Yii::t('AdminModule.user', 'Send a message to {displayName}', ['displayName' => $model->user->displayName])),
             'submit' => Yii::t('AdminModule.user', 'Send'),
             'success' => Yii::t('AdminModule.user', 'The message has been sent by email.'),

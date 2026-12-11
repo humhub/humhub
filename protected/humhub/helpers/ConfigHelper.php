@@ -14,10 +14,10 @@ class ConfigHelper implements StaticInstanceInterface
     public const SET_COMMON  = 1 << 2; // 4
     public const SET_ENV     = 1 << 3; // 8
 
-    private $humhub = [];
-    private $dynamic = [];
-    private $common = [];
-    private $env = [];
+    private array $humhub = [];
+    private array $dynamic = [];
+    private array $common = [];
+    private array $env = [];
 
     public function setHumhub(array ...$config): static
     {

@@ -439,9 +439,9 @@ class LdapUserSource extends BaseUserSource
                 // email uniqueness" support case.
                 $user = $this->findUser($attributes);
 
-                if ($user === null) {
+                if (!$user instanceof User) {
                     $user = $this->createUser($attributes);
-                    if ($user === null) {
+                    if (!$user instanceof User) {
                         Yii::warning('Could not automatically create LDAP user - DN: ' . $dn, 'ldap');
                         continue;
                     }

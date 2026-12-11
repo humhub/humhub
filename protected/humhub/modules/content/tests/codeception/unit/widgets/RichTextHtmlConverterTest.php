@@ -933,7 +933,7 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
         $this->assertConversionResult('TestXY', '<p>TestXY</p>', [BaseRichTextConverter::OPTION_CACHE_KEY => 'myResult']);
         /** @noinspection PhpUnhandledExceptionInspection */
         $test = RichText::convert('TestXY', AbstractRichText::FORMAT_PLAINTEXT, [BaseRichTextConverter::OPTION_CACHE_KEY => 'myResult']);
-        static::assertEquals('TestXY', $test);
+        static::assertSame('TestXY', $test);
     }
 
     /*
@@ -956,7 +956,7 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
         $result = RichText::convert($markdown, RichText::FORMAT_HTML, $options);
 
         // Currently relative image
-        static::assertEquals(
+        static::assertSame(
             trim(str_replace(["\n", "\r"], '', $expected)),
             trim(str_replace(["\n", "\r"], '', $result)),
         );

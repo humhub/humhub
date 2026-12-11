@@ -168,7 +168,7 @@ class DocumentRootProbeServiceTest extends Unit
         $service = new DocumentRootProbeService(
             documentRoot: new DocumentRootService('/var/www/humhub', legacyEntryScriptPath: '/var/www/humhub'),
             baseUrl: 'https://example.com',
-            fetch: function (string $url) use (&$requested) {
+            fetch: function (string $url) use (&$requested): null {
                 $requested[] = $url;
                 return null;
             },
@@ -184,7 +184,7 @@ class DocumentRootProbeServiceTest extends Unit
         $service = new DocumentRootProbeService(
             documentRoot: new DocumentRootService('/var/www/humhub'),
             baseUrl: 'https://example.com',
-            fetch: function (string $url) use (&$requested) {
+            fetch: function (string $url) use (&$requested): null {
                 $requested[] = $url;
                 return null;
             },
@@ -238,7 +238,7 @@ class DocumentRootProbeServiceTest extends Unit
             $requested = [];
             $service = new DocumentRootProbeService(
                 documentRoot: new DocumentRootService('/var/www/humhub'),
-                fetch: function (string $url) use (&$requested) {
+                fetch: function (string $url) use (&$requested): null {
                     $requested[] = $url;
                     return null;
                 },

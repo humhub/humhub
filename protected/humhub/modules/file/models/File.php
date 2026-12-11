@@ -301,7 +301,7 @@ class File extends ActiveRecord implements ViewableInterface
         // File is not attached to any record: only viewable by its creator
         if (empty($this->object_model)) {
             $user = UserHelper::getUserByParam($user);
-            return $user !== null && $this->created_by == $user->id;
+            return $user instanceof User && $this->created_by == $user->id;
         }
 
         $object = $this->getPolymorphicRelation();
@@ -318,7 +318,7 @@ class File extends ActiveRecord implements ViewableInterface
         // Files embedded in the Space about text
         if ($object instanceof Space) {
             $user = UserHelper::getUserByParam($user);
-            if ($user === null) {
+            if (!$user instanceof User) {
                 return AuthHelper::isGuestAccessEnabled() && $object->visibility == Space::VISIBILITY_ALL;
             }
 
@@ -356,7 +356,7 @@ class File extends ActiveRecord implements ViewableInterface
         // File is not bound to an object: only its creator may delete it,
         // matching the ownership check enforced by canView()
         if ($object === null) {
-            return $user !== null && $this->created_by == $user->id;
+            return $user instanceof User && $this->created_by == $user->id;
         }
 
         if ($object instanceof ContentAddonActiveRecord) {

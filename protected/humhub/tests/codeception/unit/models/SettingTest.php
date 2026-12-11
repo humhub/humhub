@@ -18,13 +18,13 @@ class SettingTest extends SettingActiveRecordTest
     public function testGetCacheKeyFormat(): void
     {
         /** @noinspection PhpClassConstantAccessedViaChildClassInspection */
-        $this->assertEquals('settings-%s', Setting::CACHE_KEY_FORMAT, "Cache key format changed!");
+        $this->assertSame('settings-%s', Setting::CACHE_KEY_FORMAT, "Cache key format changed!");
     }
 
     public function testGetCacheKeyFields(): void
     {
         /** @noinspection PhpClassConstantAccessedViaChildClassInspection */
-        $this->assertEquals(['module_id'], Setting::CACHE_KEY_FIELDS, "Cache key format changed!");
+        $this->assertSame(['module_id'], Setting::CACHE_KEY_FIELDS, "Cache key format changed!");
     }
 
     public function testDeleteAll(): void

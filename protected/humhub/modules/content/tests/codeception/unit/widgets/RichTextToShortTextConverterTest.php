@@ -61,7 +61,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
      */
     public function testShortHtmlFormatStaysEncoded(): void
     {
-        static::assertEquals(
+        static::assertSame(
             "Test Link &amp;&lt; Link",
             RichText::convert('Test [Link &< Link](https://www.humhub.com/de)', RichText::FORMAT_SHORT_HTML),
         );

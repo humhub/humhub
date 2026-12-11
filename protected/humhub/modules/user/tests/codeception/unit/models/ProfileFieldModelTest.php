@@ -240,7 +240,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         };
 
         $field = $createTemplate('{% if firstname and lastname %}{{ firstname }} {{ lastname }}{% endif %}');
-        $this->assertEquals('Admin Tester', $field->getUserValue($user));
+        $this->assertSame('Admin Tester', $field->getUserValue($user));
 
         // Hidden source fields must still be available to the template
         ProfileField::updateAll(['visible' => 0], ['internal_name' => ['firstname', 'lastname']]);
@@ -266,7 +266,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         ], '');
         $field->field_type_config = Json::encode(['template' => '{{ range(1, 3)|join(\', \') }}{% for c in firstname|split(\'\') %}{{ c|upper }}{% endfor %}']);
         $this->assertTrue($field->save());
-        $this->assertEquals('1, 2, 3ADMIN', $field->getUserValue($user));
+        $this->assertSame('1, 2, 3ADMIN', $field->getUserValue($user));
 
         // Profile field values must stay HTML encoded
         $field->field_type_config = Json::encode(['template' => '{{ firstname|raw }}']);

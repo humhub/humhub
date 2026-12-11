@@ -26,7 +26,7 @@ abstract class BaseSpaceActivity extends BaseActivity
         parent::__construct($record, $config);
 
         $space = $this->getSpace();
-        if ($space === null) {
+        if (!$space instanceof Space) {
             throw new InvalidValueException('Space activity content container must implement space');
         }
 

@@ -26,7 +26,7 @@ class MentioningExtension extends RichTextLinkExtension
 
     public function onBeforeOutput(ProsemirrorRichText $richtext, string $output): string
     {
-        return static::replace($output, function (RichTextLinkExtensionMatch $match) use ($richtext) {
+        return static::replace($output, function (RichTextLinkExtensionMatch $match) use ($richtext): string {
             $contentContainer = ContentContainer::findOne(['guid' => $match->getExtensionId()]);
 
             if (!$contentContainer || !$contentContainer->getPolymorphicRelation()) {

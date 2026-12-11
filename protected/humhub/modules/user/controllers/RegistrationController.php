@@ -199,7 +199,7 @@ class RegistrationController extends Controller
             'scenario' => Invite::SCENARIO_INVITE_BY_LINK_FORM,
         ]);
         if ($form->load(Yii::$app->request->post()) && $form->validate()) {
-            if ($invite = $linkRegistrationService->convertToInvite($form->email)) {
+            if (($invite = $linkRegistrationService->convertToInvite($form->email)) instanceof Invite) {
                 $invite->sendInviteMail();
             } else {
                 $invite = new Invite(['email' => $form->email]);

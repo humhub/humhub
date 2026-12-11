@@ -102,13 +102,13 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     public function testNormalDebugMessage(): void
     {
         Yii::error("Foo", "error");
-        self::assertEquals("  [error] 'Foo'\n", static::getClean());
+        self::assertSame("  [error] 'Foo'\n", static::getClean());
 
         Yii::warning("Foo", "warning");
-        self::assertEquals("  [warning] 'Foo'\n", static::getClean());
+        self::assertSame("  [warning] 'Foo'\n", static::getClean());
 
         Yii::info("Foo", "info");
-        self::assertEquals("  [info] 'Foo'\n", static::getClean());
+        self::assertSame("  [info] 'Foo'\n", static::getClean());
 
         /**
          * debug messages are not prited
@@ -136,7 +136,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertLogCount(0);
 
         Yii::error("Foo", "LogAssertionsSelfTest_error");
-        self::assertEquals("  [LogAssertionsSelfTest_error] 'Foo'\n", static::getClean());
+        self::assertSame("  [LogAssertionsSelfTest_error] 'Foo'\n", static::getClean());
         static::assertLogCount(1);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
         static::assertLogCount(0, null, Logger::LEVEL_WARNING | Logger::LEVEL_INFO | Logger::LEVEL_TRACE);
@@ -157,7 +157,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertNotLog('Foo', null, null, ['LogAssertionsSelfTest_error']);
 
         Yii::warning("Foo", "LogAssertionsSelfTest_warning");
-        self::assertEquals("  [LogAssertionsSelfTest_warning] 'Foo'\n", static::getClean());
+        self::assertSame("  [LogAssertionsSelfTest_warning] 'Foo'\n", static::getClean());
         static::assertLogCount(2);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
         static::assertLogCount(1, null, Logger::LEVEL_WARNING);
@@ -169,7 +169,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertNotLog('Bar');
 
         Yii::info("Bar", "LogAssertionsSelfTest");
-        self::assertEquals("  [LogAssertionsSelfTest] 'Bar'\n", static::getClean());
+        self::assertSame("  [LogAssertionsSelfTest] 'Bar'\n", static::getClean());
         static::assertLogCount(3);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
         static::assertLogCount(1, null, Logger::LEVEL_WARNING);

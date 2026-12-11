@@ -122,8 +122,8 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
 
     public function testExtensionTargetUrl(): void
     {
-        static::assertEquals('https://example.com/a?b=c', RichTextLinkExtension::getExtensionTargetUrl('my-extension:https://example.com/a?b=c'));
-        static::assertEquals('http://example.com', RichTextLinkExtension::getExtensionTargetUrl('my-extension:http://example.com'));
+        static::assertSame('https://example.com/a?b=c', RichTextLinkExtension::getExtensionTargetUrl('my-extension:https://example.com/a?b=c'));
+        static::assertSame('http://example.com', RichTextLinkExtension::getExtensionTargetUrl('my-extension:http://example.com'));
         static::assertNull(RichTextLinkExtension::getExtensionTargetUrl('my-extension:some-id'));
         static::assertNull(RichTextLinkExtension::getExtensionTargetUrl('https://example.com'));
         static::assertNull(RichTextLinkExtension::getExtensionTargetUrl('javascript:https://example.com'));
@@ -150,19 +150,19 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
     public function testBuildSimpleLinkExtensionString(): void
     {
         $result = MentioningExtension::buildExtensionLink('Text', 'extensionId', 'title');
-        static::assertEquals('[Text](mention:extensionId "title")', $result);
+        static::assertSame('[Text](mention:extensionId "title")', $result);
     }
 
     public function testBuildSimpleLinkExtensionStringWithAddition(): void
     {
         $result = MentioningExtension::buildExtensionLink('Text', 'extensionId', 'title', '150x150');
-        static::assertEquals('[Text](mention:extensionId "title" 150x150)', $result);
+        static::assertSame('[Text](mention:extensionId "title" 150x150)', $result);
     }
 
     public function testBuildSimpleLinkExtensionStringWithoutTitleAndWithAddition(): void
     {
         $result = MentioningExtension::buildExtensionLink('Text', 'extensionId', null, '150x150');
-        static::assertEquals('[Text](mention:extensionId 150x150)', $result);
+        static::assertSame('[Text](mention:extensionId 150x150)', $result);
     }
 
 }

@@ -73,7 +73,7 @@ class LdapUserSourceTest extends HumHubDbTestCase
             'username' => 'jane',
         ]);
 
-        $this->assertNotNull($found);
+        $this->assertInstanceOf(User::class, $found);
         $this->assertSame($user->id, $found->id);
     }
 
@@ -93,7 +93,7 @@ class LdapUserSourceTest extends HumHubDbTestCase
             'email' => 'jane@example.com',
         ]);
 
-        $this->assertNotNull($found);
+        $this->assertInstanceOf(User::class, $found);
         $this->assertSame($user->id, $found->id);
         $this->assertSame('guid-NEW', $this->findAuthSourceId($user->id));
     }
@@ -108,7 +108,7 @@ class LdapUserSourceTest extends HumHubDbTestCase
             'username' => 'jane',
         ]);
 
-        $this->assertNotNull($found);
+        $this->assertInstanceOf(User::class, $found);
         $this->assertSame($user->id, $found->id);
         $this->assertSame('guid-NEW', $this->findAuthSourceId($user->id));
     }
@@ -125,7 +125,7 @@ class LdapUserSourceTest extends HumHubDbTestCase
             // intentionally no email / username — only the legacy guid path.
         ]);
 
-        $this->assertNotNull($found);
+        $this->assertInstanceOf(User::class, $found);
         $this->assertSame($user->id, $found->id);
         // user_auth row didn't exist before — should be created with the
         // new source_id.
@@ -161,7 +161,7 @@ class LdapUserSourceTest extends HumHubDbTestCase
             'email' => 'jane@example.com',
         ]);
 
-        $this->assertNotNull($found);
+        $this->assertInstanceOf(User::class, $found);
         $this->assertSame($user->id, $found->id);
         $this->assertSame('guid-NEW', $this->findAuthSourceId($user->id));
     }
@@ -196,7 +196,7 @@ class LdapUserSourceTest extends HumHubDbTestCase
             'email' => 'jane@example.com',
         ]);
 
-        $this->assertNotNull($found);
+        $this->assertInstanceOf(User::class, $found);
         $this->assertSame($user->id, $found->id);
         // No source_id available → no user_auth row should have been touched.
         $this->assertNull($this->findAuthSourceId($user->id));

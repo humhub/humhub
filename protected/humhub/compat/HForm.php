@@ -256,8 +256,6 @@ class HForm extends \yii\base\Component
             return;
         }
 
-        $output = "";
-
         // Determine Model
         $model = null;
         foreach ($forms as $formName) {

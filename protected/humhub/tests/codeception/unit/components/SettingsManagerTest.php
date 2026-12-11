@@ -92,7 +92,7 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smSpace,
             "No Space Settings Manager was returned",
         );
-        $this->assertEquals($module, $smSpace->moduleId);
+        $this->assertSame($module, $smSpace->moduleId);
         $this->assertEquals($space, $smSpace->contentContainer);
     }
 
@@ -112,7 +112,7 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smUser,
             "No User Settings Manager was returned",
         );
-        $this->assertEquals($module, $smUser->moduleId);
+        $this->assertSame($module, $smUser->moduleId);
         $this->assertEquals($user, $smUser->contentContainer);
 
         $user = User::findOne(['id' => 2]);
@@ -124,7 +124,7 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smUser,
             "No User Settings Manager was returned",
         );
-        $this->assertEquals($module, $smUser->moduleId);
+        $this->assertSame($module, $smUser->moduleId);
         $this->assertEquals($user, $smUser->contentContainer);
     }
 
@@ -203,7 +203,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $sm = new SettingsManager(['moduleId' => $module]);
 
         // Test callable function for fixed settings
-        Yii::$app->params['fixed-settings'][$module]['test.first'] = function (SettingsManager $sm) {
+        Yii::$app->params['fixed-settings'][$module]['test.first'] = function (SettingsManager $sm): ?string {
             if ($sm->get('test.second') === 'secondValueFixed1') {
                 return 'value1FromFixedConfig';
             }
@@ -232,7 +232,7 @@ class SettingsManagerTest extends HumHubDbTestCase
 
         // Test simple value which is also the name of a PHP function
         Yii::$app->params['fixed-settings'][$module]['test.first'] = 'file';
-        $this->assertEquals($sm->get('test.first'), 'file');
+        $this->assertEquals('file', $sm->get('test.first'));
 
         // Reset fixed value
         Yii::$app->params['fixed-settings'][$module]['test.first'] = null;

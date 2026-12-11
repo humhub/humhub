@@ -24,7 +24,7 @@ class ScssHelperTest extends Unit
         $file = Yii::getAlias('@humhub/resources/scss/variables.scss');
         $accent = ScssHelper::getVariable($file, 'accent');
 
-        $this->assertEquals('#1b8291', $accent);
+        $this->assertSame('#1b8291', $accent);
     }
 
     public function testSimpleVariables(): void
@@ -335,7 +335,7 @@ SCSS;
         $originalLines = count(array_filter(explode("\n", (string) $scssNormalized)));
         $reconstructedLines = count(array_filter(explode("\n", (string) $reconstructedNormalized)));
 
-        $this->assertEquals(
+        $this->assertSame(
             $originalLines,
             $reconstructedLines,
             'Reconstructed SCSS should have the same number of lines as original',

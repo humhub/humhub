@@ -63,7 +63,7 @@ class GroupMemberTable extends DataTable
      */
     protected function actions(): array
     {
-        $member = fn(string $route) => fn(GroupUser $groupUser): array => [$route, 'id' => $this->group->id, 'userId' => $groupUser->user_id];
+        $member = fn(string $route): \Closure => fn(GroupUser $groupUser): array => [$route, 'id' => $this->group->id, 'userId' => $groupUser->user_id];
 
         return [
             new RowAction(

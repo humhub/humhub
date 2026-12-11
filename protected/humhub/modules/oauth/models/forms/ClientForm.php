@@ -10,6 +10,7 @@ namespace humhub\modules\oauth\models\forms;
 
 use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\Client;
+use humhub\modules\oauth\models\Scope;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use Yii;
@@ -147,7 +148,7 @@ class ClientForm extends Model
 
         $options = [];
         foreach ($ids as $id) {
-            if ($scope = ScopeRegistry::get($id)) {
+            if (($scope = ScopeRegistry::get($id)) instanceof Scope) {
                 $options[$id] = $scope->label;
             }
         }
@@ -278,7 +279,7 @@ class ClientForm extends Model
 
         // The scheme is case-insensitive; the exact match at the authorization endpoint is not
         $uris = array_map(
-            static fn(string $uri) => preg_replace_callback('/^[A-Za-z][A-Za-z0-9+.-]*:/', static fn(array $m): string => strtolower($m[0]), $uri),
+            static fn(string $uri): ?string => preg_replace_callback('/^[A-Za-z][A-Za-z0-9+.-]*:/', static fn(array $m): string => strtolower($m[0]), $uri),
             $uris,
         );
 

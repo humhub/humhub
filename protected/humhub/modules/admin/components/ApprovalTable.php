@@ -63,7 +63,7 @@ class ApprovalTable extends DataTable
                 Yii::t($field->getTranslationCategory(), $field->title),
                 priority: 3,
                 sortOrder: $sortOrder++,
-                value: static function (User $user) use ($field) {
+                value: static function (User $user) use ($field): ?array {
                     $value = trim(strip_tags((string)$field->getUserValue($user, false, false)));
                     return $value === '' ? null : ['text' => $value, 'title' => $value];
                 },

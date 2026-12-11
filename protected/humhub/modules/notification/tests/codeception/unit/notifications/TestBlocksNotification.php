@@ -39,7 +39,7 @@ final class TestBlocksNotification extends BaseNotification
     {
         self::$contexts[] = $context;
 
-        return self::$testBlocks !== null ? (self::$testBlocks)($this, $context) : [];
+        return self::$testBlocks instanceof \Closure ? (self::$testBlocks)($this, $context) : [];
     }
 
     public static function reset(): void

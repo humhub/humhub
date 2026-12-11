@@ -39,6 +39,7 @@ use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\services\NotificationSpaceService;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\helpers\UserHelper;
@@ -447,7 +448,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             }
 
             $followers = (new NotificationSpaceService())->getFollowers($this);
-            if ($followers !== null) {
+            if ($followers instanceof ActiveQueryUser) {
                 $set->add(ContentCreatedNotification::class, $followers);
             }
         }
@@ -667,7 +668,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -807,7 +808,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      */
     public function checkMovePermission(?ContentContainerActiveRecord $container = null)
     {
-        if (!$container) {
+        if (!$container instanceof ContentContainerActiveRecord) {
             $container = $this->container;
         }
 
@@ -962,7 +963,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -1015,7 +1016,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -1056,7 +1057,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         $user = UserHelper::getUserByParam($user);
 
         // Check Guest Visibility
-        if ($user === null) {
+        if (!$user instanceof User) {
             return $this->checkGuestAccess();
         }
 

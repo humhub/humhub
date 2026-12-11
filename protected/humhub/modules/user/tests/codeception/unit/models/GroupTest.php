@@ -141,7 +141,7 @@ class GroupTest extends HumHubDbTestCase
         $adminGroup->show_at_registration = 1;
         static::assertTrue($adminGroup->save());
         // Must be ignored on save by scenario rule
-        $this->assertEquals(0, $adminGroup->show_at_registration);
+        $this->assertSame(0, $adminGroup->show_at_registration);
 
         // Force show at registration for admin group
         $adminGroup->updateAttributes(['show_at_registration' => 1]);

@@ -30,7 +30,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
+        $this->assertEquals(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
     }
 
     public function testDefaultVisibilityProtectedSpace(): void
@@ -42,7 +42,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
+        $this->assertEquals(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
     }
 
     public function testDefaultVisibilityPublicSpace(): void
@@ -54,7 +54,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
+        $this->assertEquals(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
     }
 
     public function testCreatePublicContentOnPublicSpace(): void
@@ -66,7 +66,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PUBLIC);
+        $this->assertEquals(Content::VISIBILITY_PUBLIC, $newModel->content->visibility);
     }
 
     public function testCreatePublicContentOnProtectedSpace(): void
@@ -79,7 +79,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PUBLIC);
+        $this->assertEquals(Content::VISIBILITY_PUBLIC, $newModel->content->visibility);
     }
 
     public function testCreateContentOnDefaultContentVisibilityPublic(): void
@@ -92,7 +92,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PUBLIC);
+        $this->assertEquals(Content::VISIBILITY_PUBLIC, $newModel->content->visibility);
     }
 
     public function testCreateContentOnDefaultContentVisibilityPrivate(): void
@@ -105,7 +105,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
+        $this->assertEquals(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
     }
 
     /**
@@ -154,7 +154,7 @@ class ContentVisibilityTest extends ContentModelTest
         ]);
 
         $this->assertTrue($newModel->save());
-        $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
+        $this->assertEquals(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
     }
 
     /**
@@ -211,6 +211,6 @@ class ContentVisibilityTest extends ContentModelTest
 
         $newModel->content->visibility = Content::VISIBILITY_PUBLIC;
         $this->assertTrue($newModel->content->save());
-        $this->assertEquals(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
+        $this->assertSame(Content::VISIBILITY_PRIVATE, $newModel->content->visibility);
     }
 }

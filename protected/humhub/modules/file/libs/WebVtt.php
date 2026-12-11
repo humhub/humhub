@@ -193,6 +193,6 @@ class WebVtt
     {
         $parts = array_map('floatval', explode(':', $timestamp));
 
-        return array_reduce($parts, fn(float $sum, float $part) => $sum * 60 + $part, 0.0);
+        return array_reduce($parts, fn(float $sum, float $part): float => $sum * 60 + $part, 0.0);
     }
 }

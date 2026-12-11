@@ -50,7 +50,7 @@ final class NotificationSpaceService
     public function isFollowingSpace(User $user, Space $space): bool
     {
         $membership = $space->getMembership($user);
-        if ($membership) {
+        if ($membership instanceof Membership) {
             return (bool)$membership->send_notifications;
         }
 
@@ -280,7 +280,7 @@ final class NotificationSpaceService
         }
 
         $membership = $space->getMembership($user->id);
-        if ($membership) {
+        if ($membership instanceof Membership) {
             $membership->send_notifications = $follow;
             $membership->save();
             return;
@@ -294,7 +294,7 @@ final class NotificationSpaceService
      */
     public function hasSpace(Space $space, ?User $user = null): bool
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }

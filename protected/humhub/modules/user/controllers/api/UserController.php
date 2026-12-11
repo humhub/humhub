@@ -181,7 +181,7 @@ class UserController extends BaseController
         $pagination = $this->handlePagination($users, self::PICKER_PAGE_SIZE, self::PICKER_PAGE_SIZE);
 
         return $this->returnPagination($pagination, array_map(
-            static fn(User $user) => UserSerializer::short($user) + ['displayNameSub' => $user->getDisplayNameSub() ?: null],
+            static fn(User $user): array => UserSerializer::short($user) + ['displayNameSub' => $user->getDisplayNameSub() ?: null],
             $users->all(),
         ));
     }

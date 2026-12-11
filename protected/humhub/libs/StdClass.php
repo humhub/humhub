@@ -111,14 +111,14 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         static $current;
 
         if ($current === null) {
-            if ($object) {
+            if ($object instanceof StdClass) {
                 $current = $object;
             }
 
             return false;
         }
 
-        if ($end && $object && $object === $current) {
+        if ($end && $object instanceof StdClass && $object === $current) {
             $current = null;
 
             return false;
@@ -886,7 +886,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
 
     protected static function validatedObject(): \stdClass
     {
-        if (self::$validatedObject === null) {
+        if (!self::$validatedObject instanceof \stdClass) {
             self::$validatedObject = new class extends \stdClass {
             };
         }

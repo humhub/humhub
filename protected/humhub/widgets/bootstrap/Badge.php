@@ -9,6 +9,7 @@
 namespace humhub\widgets\bootstrap;
 
 use humhub\helpers\Html;
+use humhub\widgets\Icon;
 use yii\base\InvalidConfigException;
 use yii\bootstrap5\Widget;
 
@@ -71,7 +72,7 @@ class Badge extends Widget
     public function run(): string
     {
         $text
-            = ($this->icon ? $this->icon . ' ' : '')
+            = ($this->icon instanceof Icon ? $this->icon . ' ' : '')
             . ($this->encodeLabel ? Html::encode($this->label) : $this->label);
 
         $result = Html::tag('span', $text, $this->options);
@@ -136,7 +137,7 @@ class Badge extends Widget
 
     public static function sort(&$labels)
     {
-        usort($labels, function ($a, $b) {
+        usort($labels, function ($a, $b): int {
             if ($a->sortOrder == $b->sortOrder) {
                 return 0;
             }
