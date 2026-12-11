@@ -75,8 +75,9 @@ class AssetManager extends \yii\web\AssetManager
     public function publish($path, $options = [])
     {
         $path = Yii::getAlias($path);
-        // With the builds of its Vue bundles: a publish state remembered for an older build is not the state of this one
-        $key = $path . $this->getBuildSuffix($path);
+        // With the fingerprint of its Vue bundles: a publish state remembered for an older build is not the state of
+        // this one
+        $key = $path . $this->getBundleFingerprint($path);
 
         if (empty($options['forceCopy']) && ($published = $this->getPublished($key)) !== null) {
             //Yii::debug("Cached asset '{$path}'", __METHOD__);
@@ -91,24 +92,25 @@ class AssetManager extends \yii\web\AssetManager
     /**
      * @inheritdoc
      *
-     * A directory with Vue bundles is published under a name that also depends on the versions of their builds. Yii
-     * derives the name from the path and the modification time of the directory only, which an update replacing a
-     * bundle in `js/` does not change: the copy of the old build would stay published, and be served under the URL
-     * of the new one (`?v=<version>`), where browsers and proxies keep it for as long as assets are cached.
+     * The name of a directory with Vue bundles also depends on a fingerprint of the bundles. Yii derives the name
+     * from the path and the modification time of the directory only, which an update replacing a bundle in `js/`
+     * does not change: the copy of the old build would stay published, and be served under the URL of the new one
+     * (`?v=<version>`), where browsers and proxies keep it for as long as assets are cached.
+     *
+     * Limitation: with a custom [[hashCallback]], such a directory is not published under the name the callback
+     * returns, but under a hash of that name and the fingerprint.
      */
     protected function hash($path)
     {
         $hash = parent::hash($path);
-        $suffix = $this->getBuildSuffix($path);
+        $fingerprint = $this->getBundleFingerprint($path);
 
-        return $suffix === '' ? $hash : sprintf('%x', crc32($hash . $suffix));
+        return $fingerprint === '' ? $hash : sprintf('%x', crc32($hash . '-' . $fingerprint));
     }
 
-    private function getBuildSuffix(string $path): string
+    private function getBundleFingerprint(string $path): string
     {
-        $versions = is_dir($path) ? VueRuntime::bundleVersions($path) : '';
-
-        return $versions === '' ? '' : '|' . $versions;
+        return is_dir($path) ? VueRuntime::bundleFingerprint($path) : '';
     }
 
     protected function publishFile($src)

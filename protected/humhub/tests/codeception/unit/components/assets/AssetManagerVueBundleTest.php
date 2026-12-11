@@ -75,6 +75,33 @@ class AssetManagerVueBundleTest extends HumHubDbTestCase
         $this->assertSame('second', Yii::$app->fs->getAssetsMount()->read($secondDir . '/js/humhub.example.vue.js'));
     }
 
+    /**
+     * The name follows the bundle itself: an update may have replaced it while its manifest is still the old one.
+     */
+    public function testAReplacedBundleIsPublishedAnewBeforeItsManifestFollows(): void
+    {
+        $this->writeBuild('first', 'aaaaaaaaaaaa');
+        $firstDir = $this->publish();
+
+        file_put_contents($this->source . '/js/humhub.example.vue.js', 'second');
+        touch($this->source . '/js', self::MTIME);
+        $secondDir = $this->publish();
+
+        $this->assertNotSame($firstDir, $secondDir);
+        $this->assertSame('second', Yii::$app->fs->getAssetsMount()->read($secondDir . '/js/humhub.example.vue.js'));
+    }
+
+    /**
+     * A manifest that cannot be read does not stop the directory from being published.
+     */
+    public function testABrokenManifestDoesNotBreakPublishing(): void
+    {
+        $this->writeBuild('first', 'aaaaaaaaaaaa');
+        file_put_contents($this->source . '/js/humhub.example.vue.json', '{"version":');
+
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{1,8}$/', $this->publish());
+    }
+
     public function testTheSameBuildKeepsItsDirectory(): void
     {
         $this->writeBuild('first', 'aaaaaaaaaaaa');
