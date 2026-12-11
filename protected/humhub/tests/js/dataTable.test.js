@@ -820,6 +820,25 @@ describe('DataTable', () => {
             expect(JSON.parse(cfg.data)).toEqual({ columns: ['groups', 'lastLogin', 'createdAt'] });
         });
 
+        it('shows at most the limit of the columns visible by default, so a switch turned off can be turned on again', async () => {
+            const visible = optional.map((column) => ({ ...column, visible: true }));
+            wrapper = mountTable({ columns: visible, columnsUrl: '/api/v2/account/table/users', maxColumns: 3 });
+            await flushPromises();
+            expect(headers()).toEqual(['Name', 'Groups', 'Last login', 'Registered']);
+
+            await wrapper.find('.data-table-columns-toggle').trigger('click');
+            await flushPromises();
+            expect(options().map((input) => input.checked)).toEqual([true, true, true, false]);
+            expect(document.querySelector('.data-table-columns-reset').disabled).toBe(true);
+
+            options()[0].click();
+            await flushPromises();
+            expect(options().map((input) => input.disabled)).toEqual([false, false, false, false]);
+            options()[0].click();
+            await flushPromises();
+            expect(options().map((input) => input.checked)).toEqual([true, true, true, false]);
+        });
+
         it('resets to the defaults and saves them as no choice', async () => {
             wrapper = mountTable({ columns: optional, columnsUrl: '/api/v2/account/table/users', columnChoice: ['username'] });
             await flushPromises();
