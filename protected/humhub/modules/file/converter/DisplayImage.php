@@ -51,10 +51,8 @@ class DisplayImage extends BaseConverter
 
     /**
      * The formats browsers can't show, always converted to JPEG, with their ImageMagick format
-     *
-     * @since 1.20
      */
-    public const JPEG_MIME_TYPES = [
+    public const CONVERT_TO_JPEG_MIME_TYPES = [
         'image/heic' => 'HEIC',
         'image/heif' => 'HEIF',
         'image/tiff' => 'TIFF',
@@ -124,7 +122,7 @@ class DisplayImage extends BaseConverter
         }
 
         try {
-            if (isset(self::JPEG_MIME_TYPES[$this->file->mime_type])) {
+            if (isset(self::CONVERT_TO_JPEG_MIME_TYPES[$this->file->mime_type])) {
                 $this->convertToJpeg($fileName);
                 return;
             }
@@ -162,13 +160,13 @@ class DisplayImage extends BaseConverter
 
     private static function canConvertToJpeg(?string $mimeType): bool
     {
-        if (!isset(self::JPEG_MIME_TYPES[$mimeType]) || !Image::getImagine() instanceof ImagickImagine) {
+        if (!isset(self::CONVERT_TO_JPEG_MIME_TYPES[$mimeType]) || !Image::getImagine() instanceof ImagickImagine) {
             return false;
         }
 
         self::$imagickFormats ??= Imagick::queryFormats();
 
-        return in_array(self::JPEG_MIME_TYPES[$mimeType], self::$imagickFormats, true);
+        return in_array(self::CONVERT_TO_JPEG_MIME_TYPES[$mimeType], self::$imagickFormats, true);
     }
 
     /**
@@ -186,13 +184,15 @@ class DisplayImage extends BaseConverter
             file_put_contents($tempFile, $stream);
             fclose($stream);
 
-            $imagick = new Imagick();
-            $imagick->pingImage($tempFile . '[0]');
+            // The size from the header, before the image is decoded
+            $header = new Imagick();
+            $header->pingImage($tempFile . '[0]');
             $maxMP = $this->getModule()->imageMaxProcessingMP;
-            if (!empty($maxMP) && $imagick->getImageWidth() * $imagick->getImageHeight() > $maxMP * 1024 * 1024) {
+            if (!empty($maxMP) && $header->getImageWidth() * $header->getImageHeight() > $maxMP * 1024 * 1024) {
                 throw new Exception('Image more ' . $maxMP . ' megapixels cannot be processed!');
             }
 
+            $imagick = new Imagick();
             $imagick->readImage($tempFile . '[0]');
         } finally {
             @unlink($tempFile);
