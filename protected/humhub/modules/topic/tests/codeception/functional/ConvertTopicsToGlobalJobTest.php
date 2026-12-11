@@ -89,8 +89,8 @@ class ConvertTopicsToGlobalJobTest extends Unit
         $globalTopic2Relations = ContentTagRelation::find()->select('content_id')->where(['tag_id' => $globalTopic2->id])->column();
 
         // Check if relations are created to global topics and the correct content_id are assigned
-        $this->assertEquals(1, count($globalTopic1Relations));
-        $this->assertEquals(2, count($globalTopic2Relations));
+        $this->assertCount(1, $globalTopic1Relations);
+        $this->assertCount(2, $globalTopic2Relations);
         $this->assertContains(1, $globalTopic1Relations);
         $this->assertContains(2, $globalTopic2Relations);
         $this->assertContains(3, $globalTopic2Relations);
