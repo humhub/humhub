@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace tests\codeception\unit;
 
 use Codeception\Specify;
+use humhub\modules\activity\models\Activity;
+use humhub\modules\content\activities\ContentCreatedActivity;
 use humhub\modules\content\helpers\StreamHelper;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\notifications\ContentCreatedNotification;
@@ -601,11 +603,6 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertMailSent(2);
     }
 
-    /**
-     * Creates a public post in Space 2.
-     *
-     * @param User[] $notifyUsers users picked in the content form
-     */
     public function testFirstPublicationRanksRoleBeforeMentionAndNewContent(): void
     {
         $this->becomeUser('User2');
@@ -639,6 +636,25 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertPublicationNotifications($post, [PublicationRoleNotification::class]);
     }
 
+    /**
+     * A deleted content that was never published (e.g. a draft) is published when it is restored: it is not
+     * announced, like any restored content.
+     */
+    public function testRestoredDraftIsNotAnnounced(): void
+    {
+        $this->becomeUser('User2');
+        $post = $this->createRolePost('No mention', Content::STATE_DRAFT);
+        $this->assertTrue($post->content->getStateService()->update(Content::STATE_DELETED));
+
+        $this->assertTrue($post->content->getStateService()->publish());
+
+        $this->assertPublicationNotifications($post, []);
+        $this->assertSame(0, (int)Activity::find()->where([
+            'class' => ContentCreatedActivity::class,
+            'content_id' => $post->content->id,
+        ])->count());
+    }
+
     private function createRolePost(string $message, int $state = Content::STATE_PUBLISHED, bool $silent = false): Post
     {
         $post = new PostWithPublicationRole(Space::findOne(2), Content::VISIBILITY_PUBLIC, ['message' => $message]);
@@ -657,6 +673,11 @@ class ContentCreatedTest extends HumHubDbTestCase
             ->column());
     }
 
+    /**
+     * Creates a public post in Space 2.
+     *
+     * @param User[] $notifyUsers users picked in the content form
+     */
     private function createPost(string $message, array $notifyUsers = [], ?int $state = null): Post
     {
         $post = new Post(['message' => $message]);
@@ -703,7 +724,6 @@ class ContentCreatedTest extends HumHubDbTestCase
         return $record;
     }
 }
-
 
 final class PostWithPublicationRole extends Post
 {

@@ -19,10 +19,10 @@ use humhub\modules\content\permissions\ManageContent;
 use humhub\modules\content\widgets\stream\StreamEntryWidget;
 use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
 use humhub\modules\file\models\File;
+use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\topic\models\Topic;
 use humhub\modules\topic\widgets\TopicBadge;
 use humhub\modules\user\behaviors\Followable;
-use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\user\models\Mentioning;
 use humhub\modules\user\models\User;
 use humhub\widgets\bootstrap\Badge;
@@ -412,7 +412,10 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
 
     /**
      * Adds role-specific notifications to the first-publication set, before mentions and
-     * generic new-content notifications. Also called for muted content.
+     * generic new-content notifications, see {@see Content::notifyNewContent()}.
+     *
+     * Called once, when the content is first published (not when it is restored), after the record
+     * has been saved, including what its `afterSave()` stores. Also called for muted content.
      *
      * @api
      * @since 1.20

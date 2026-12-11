@@ -361,13 +361,17 @@ $result = Mentioning::withoutNotification(fn() => RichText::postProcess($this->m
 $mentionedUsers = $result['mentioning'] ?? [];
 ```
 
-For new content, `Content::notifyNewContent()` sends one set on first publication, after the
-record and its roles have been saved. Override `ContentActiveRecord::addNewContentNotifications(NotificationSet $set)`
-to add role-specific entries, such as a task assignment. They rank before `MentionedNotification`,
-then `ContentCreatedNotification` for users picked in the form, then for followers. A user skipped
-by a higher-ranked entry can still receive a lower-ranked one. The hook runs for a published insert
-or when a draft or scheduled item is first published. It also runs with `silentContentCreation`,
-which suppresses the generic creation entries. Restoring deleted content does not call the hook.
+For new content, `Content::notifyNewContent()` sends one set at its first publication (a published
+record is inserted, or a draft or scheduled content is published), after the record has been saved,
+including what its `afterSave()` stores. The record adds its own entries first, in
+`ContentActiveRecord::addNewContentNotifications(NotificationSet $set)` (empty by default), e.g. the
+`AssignedNotification` of a task; then come the `MentionedNotification`, the
+`ContentCreatedNotification` for the users picked in the content form and the one for the followers.
+A user mentioned in a new content therefore gets the mention only, an assignee the assignment only;
+a user the record's entry skips (e.g. its category switched off) still gets the mention or the
+"created" notification. The method is also called with `silentContentCreation`, which leaves out the
+"created" entries only. A restored content is not announced at all, even one that was never
+published before (a deleted draft is published when it is restored): no set, no activity.
 
 This holds when the content type processes its rich text (`RichText::postProcess()`) in the
 `afterSave()` of its record, as the core's post does. A module should do the same: a mention created
