@@ -121,11 +121,11 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public $notifyUsersOfNewContent = [];
 
     /**
-     * @var array<int, int[]> the new contents whose {@see ContentCreatedNotification}s wait for the end of saving the
-     * record, see {@see notifyNewContent()}: content id => ids of the users picked in the content form. By id: a
-     * `refresh()` of the record loads its content anew
+     * @var array<int, int[]|null> first publications awaiting notification after the record is saved.
+     * The value is the list of users picked in the form, or null when generic content
+     * creation notifications are muted. Keyed by content id so the marker survives refresh().
      */
-    private static array $contentCreatedPending = [];
+    private static array $newContentPending = [];
 
     /**
      * @var int The private visibility mode (e.g. for space member content or user profile posts for friends)
@@ -302,8 +302,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public function afterSave($insert, $changedAttributes)
     {
         if (array_key_exists('state', $changedAttributes)) {
-            // Run process for new content(Send notifications) only after changing state
-            $this->processNewContent($insert);
+            $previousState = $changedAttributes['state'] ?? null;
+            $this->processNewContent($insert, $previousState);
 
             $model = $this->getModel();
             if (!$insert && $model instanceof ContentActiveRecord && $this->getStateService()->isPublished()) {
@@ -314,7 +314,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 $this->notifyNewContent($mentionedUserIds);
             }
 
-            $previousState = $changedAttributes['state'] ?? null;
             $this->trigger(self::EVENT_STATE_CHANGED, new ContentStateEvent([
                 'content' => $this,
                 'newState' => $this->state,
@@ -339,15 +338,15 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         parent::afterSave($insert, $changedAttributes);
     }
 
-    private function processNewContent($insert): void
+    private function processNewContent(bool $insert, int|string|null $previousState): void
     {
         if (!$this->getStateService()->isPublished()) {
             // Don't notify about not published Content
             return;
         }
 
-        if ($this->getStateService()->wasPublished()) {
-            // No need to notify twice for already published Content before
+        if ($this->getStateService()->wasPublished() || (int)$previousState === self::STATE_DELETED) {
+            // Previously published or restored content is not a first publication
             return;
         }
 
@@ -366,8 +365,13 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         // TODO: handle ContentCreated notifications and live events for global content
 
-        if (!$this->isMuted()) {
-            $this->notifyContentCreated();
+        $muted = $this->isMuted();
+        self::$newContentPending[$this->id] = $muted
+            ? null
+            : array_map(fn(User $user) => $user->id, $this->notifyUsersOfNewContent);
+
+        if (!$muted) {
+            ContentCreatedActivity::send($this->getPolymorphicRelation(), $this->createdBy);
         }
 
         if ($this->container) {
@@ -379,7 +383,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 'visibility' => $this->visibility,
                 'sourceClass' => PolymorphicRelation::getObjectModel($record),
                 'sourceId' => $record->getPrimaryKey(),
-                'silent' => $this->isMuted(),
+                'silent' => $muted,
                 'streamChannel' => $this->stream_channel,
                 'contentId' => $this->id,
                 'insert' => true,
@@ -399,22 +403,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * Creates the activity of this new content; its notifications wait until the record is saved completely,
-     * see {@see notifyNewContent()}.
-     */
-    private function notifyContentCreated(): void
-    {
-        /** @var ContentProvider $contentSource */
-        $contentSource = $this->getPolymorphicRelation();
-
-        self::$contentCreatedPending[$this->id] = array_map(fn(User $user) => $user->id, $this->notifyUsersOfNewContent);
-
-        ContentCreatedActivity::send($contentSource, $this->createdBy);
-    }
-
-    /**
      * Notifies everyone concerned by this new content once, by the best-matching notification: the
-     * mentioned users, then the users picked in the content form, then the followers.
+     * module-specific roles, then mentions, then users picked in the form, then followers.
      *
      * It is called right after the record was inserted, or when a draft or scheduled content is published: the
      * rich text is processed in the `afterSave()` of the record, so the mentioned users are known then. A mention
@@ -426,11 +416,11 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      */
     public function notifyNewContent(array $mentionedUserIds): void
     {
-        $contentCreated = array_key_exists($this->id, self::$contentCreatedPending);
-        $pickedUserIds = self::$contentCreatedPending[$this->id] ?? [];
-        unset(self::$contentCreatedPending[$this->id]);
+        $firstPublication = array_key_exists($this->id, self::$newContentPending);
+        $pickedUserIds = self::$newContentPending[$this->id] ?? null;
+        unset(self::$newContentPending[$this->id]);
 
-        if (!$contentCreated && $mentionedUserIds === []) {
+        if (!$firstPublication && $mentionedUserIds === []) {
             return;
         }
 
@@ -438,11 +428,15 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         $contentSource = $this->getPolymorphicRelation();
         $set = NotificationSet::create($contentSource, $this->createdBy);
 
+        if ($firstPublication) {
+            $this->getModel()?->addNewContentNotifications($set);
+        }
+
         if ($mentionedUserIds !== []) {
             $set->add(MentionedNotification::class, $mentionedUserIds);
         }
 
-        if ($contentCreated) {
+        if ($pickedUserIds !== null) {
             // A follower picked in the form keeps the explicit wording, the followers' entry skips them
             if ($pickedUserIds !== []) {
                 $set->add(

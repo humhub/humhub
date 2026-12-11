@@ -361,10 +361,13 @@ $result = Mentioning::withoutNotification(fn() => RichText::postProcess($this->m
 $mentionedUsers = $result['mentioning'] ?? [];
 ```
 
-A new content needs nothing of this: `Content::notifyNewContent()` sends one set right after the
-record was inserted — the `MentionedNotification`, then the `ContentCreatedNotification` for the
-users picked in the content form, then for the followers. A user mentioned in a new content
-therefore gets the mention only.
+For new content, `Content::notifyNewContent()` sends one set on first publication, after the
+record and its roles have been saved. Override `ContentActiveRecord::addNewContentNotifications(NotificationSet $set)`
+to add role-specific entries, such as a task assignment. They rank before `MentionedNotification`,
+then `ContentCreatedNotification` for users picked in the form, then for followers. A user skipped
+by a higher-ranked entry can still receive a lower-ranked one. The hook runs for a published insert
+or when a draft or scheduled item is first published. It also runs with `silentContentCreation`,
+which suppresses the generic creation entries. Restoring deleted content does not call the hook.
 
 This holds when the content type processes its rich text (`RichText::postProcess()`) in the
 `afterSave()` of its record, as the core's post does. A module should do the same: a mention created
