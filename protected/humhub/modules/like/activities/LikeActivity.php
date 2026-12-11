@@ -6,6 +6,7 @@ use humhub\modules\activity\components\BaseContentActivity;
 use humhub\modules\activity\interfaces\ConfigurableActivityInterface;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\content\components\ContentAddonActiveRecord;
+use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\like\models\Like;
 use humhub\modules\notification\components\Grouping;
 use humhub\modules\notification\components\MessageParam;
@@ -20,7 +21,7 @@ class LikeActivity extends BaseContentActivity implements ConfigurableActivityIn
     {
         parent::__construct($record, $config);
 
-        if (!$this->contentAddon instanceof \humhub\modules\content\interfaces\ContentProvider) {
+        if (!$this->contentAddon instanceof ContentProvider) {
             throw new InvalidValueException('No content addon has been set.' . $this->record->id);
         }
 

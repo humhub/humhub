@@ -151,7 +151,7 @@ final readonly class NotificationSettingsService
                     if ($category->isFixed($target->id)) {
                         $fixedChannels[] = $target->id;
                     }
-                    if ($defaults instanceof \humhub\modules\notification\services\NotificationSettingsService) {
+                    if ($defaults instanceof NotificationSettingsService) {
                         $defaultData[$category->id][$target->id] = $defaults->isCategoryEnabled($target, $category);
                     }
                 }
@@ -176,7 +176,7 @@ final readonly class NotificationSettingsService
             'scope' => !$this->user instanceof User ? 'global' : 'user',
             'channels' => array_map(fn(BaseTarget $target): array => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
             'categories' => $categoryData,
-            'defaults' => !$defaults instanceof \humhub\modules\notification\services\NotificationSettingsService ? null : (object)array_map(fn(array $switches): object => (object)$switches, $defaultData),
+            'defaults' => !$defaults instanceof NotificationSettingsService ? null : (object)array_map(fn(array $switches): object => (object)$switches, $defaultData),
             'spaces' => [
                 'selected' => array_map(SpaceSerializer::short(...), $this->getSpaces()),
                 'enabled' => array_filter($categories, fn(NotificationCategory $category): bool => $category->id === NotificationCategory::ID_CONTENT) !== [],

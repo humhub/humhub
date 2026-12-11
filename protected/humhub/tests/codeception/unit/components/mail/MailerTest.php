@@ -41,7 +41,7 @@ class MailerTest extends HumHubDbTestCase
     public function testMailIsSentThroughMicrosoftGraph(): void
     {
         $requests = [];
-        $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$requests): \Symfony\Component\HttpClient\Response\MockResponse {
+        $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$requests): MockResponse {
             $requests[] = ['method' => $method, 'url' => $url, 'options' => $options];
 
             return count($requests) === 1

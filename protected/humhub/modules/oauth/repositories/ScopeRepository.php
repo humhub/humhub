@@ -49,7 +49,7 @@ class ScopeRepository implements ScopeRepositoryInterface
         $service = new GrantService();
 
         if (
-            !$grant instanceof \humhub\modules\oauth\models\Grant
+            !$grant instanceof Grant
             || $grant->type !== Grant::TYPE_OAUTH
             || !$clientEntity instanceof ClientEntity
             || (int)$grant->client_id !== $clientEntity->recordId

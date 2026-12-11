@@ -364,7 +364,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getPermissionManager(?User $user = null)
     {
-        if ($user instanceof \humhub\modules\user\models\User && !$user->is(Yii::$app->user->getIdentity())) {
+        if ($user instanceof User && !$user->is(Yii::$app->user->getIdentity())) {
             return new ContentContainerPermissionManager([
                 'contentContainer' => $this,
                 'subject' => $user,
@@ -506,7 +506,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if (!$user instanceof \humhub\modules\user\models\User) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }
@@ -537,7 +537,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if (!$user instanceof \humhub\modules\user\models\User) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }
@@ -572,7 +572,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if (!$user instanceof \humhub\modules\user\models\User) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }

@@ -14,6 +14,7 @@ use humhub\modules\content\widgets\richtext\converter\RichTextToEmailHtmlConvert
 use humhub\modules\content\widgets\richtext\converter\RichTextToPlainTextConverter;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationBlock;
+use humhub\modules\user\models\User;
 use humhub\widgets\mails\MailButton;
 use humhub\widgets\mails\MailButtonList;
 use humhub\widgets\mails\MailCommentEntry;
@@ -163,7 +164,7 @@ final readonly class NotificationBlockRenderer
     {
         $text = $this->encodeLines($block->getText());
 
-        if ($block->getAuthor() instanceof \humhub\modules\user\models\User) {
+        if ($block->getAuthor() instanceof User) {
             return MailCommentEntry::widget([
                 'comment' => $text,
                 'originator' => $block->getAuthor(),
@@ -187,7 +188,7 @@ final readonly class NotificationBlockRenderer
             preg_split('/\R/', trim($block->getText())),
         );
 
-        if (($author = $block->getAuthor()) instanceof \humhub\modules\user\models\User) {
+        if (($author = $block->getAuthor()) instanceof User) {
             array_unshift($lines, $author->displayName . ':');
         }
 

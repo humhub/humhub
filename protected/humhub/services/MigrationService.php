@@ -305,7 +305,7 @@ class MigrationService extends Component
     {
         $result = $this->checkMigrationBefore(self::MIGRATION_UNINSTALL);
 
-        if (!$result instanceof \humhub\events\MigrationEvent) {
+        if (!$result instanceof MigrationEvent) {
             return null;
         }
 

@@ -352,7 +352,7 @@ class Membership extends ActiveRecord
         $membershipStatus = self::STATUS_MEMBER,
         $spaceStatus = Space::STATUS_ENABLED,
     ) {
-        if (!$user instanceof \humhub\modules\user\models\User) {
+        if (!$user instanceof User) {
             $user = Yii::$app->user->getIdentity();
         }
 

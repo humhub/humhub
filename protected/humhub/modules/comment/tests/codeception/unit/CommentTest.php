@@ -49,7 +49,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertNotEmpty($comment->id);
         $this->assertNotEmpty($comment->content->getPolymorphicRelation()->getFollowersWithNotificationQuery());
 
-        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, Activity::findOne(['content_addon_record_id' => RecordMap::getId($comment)]));
+        $this->assertInstanceOf(Activity::class, Activity::findOne(['content_addon_record_id' => RecordMap::getId($comment)]));
         $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
     }
 
@@ -519,7 +519,7 @@ class CommentTest extends HumHubDbTestCase
     private function load(string $class, int $userId): BaseNotification
     {
         $row = Notification::find()->andWhere(['class' => $class, 'user_id' => $userId])->orderBy(['id' => SORT_DESC])->one();
-        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, $row);
+        $this->assertInstanceOf(Notification::class, $row);
 
         return NotificationManager::load($row);
     }

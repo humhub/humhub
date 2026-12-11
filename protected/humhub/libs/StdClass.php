@@ -111,14 +111,14 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         static $current;
 
         if ($current === null) {
-            if ($object instanceof \humhub\libs\StdClass) {
+            if ($object instanceof StdClass) {
                 $current = $object;
             }
 
             return false;
         }
 
-        if ($end && $object instanceof \humhub\libs\StdClass && $object === $current) {
+        if ($end && $object instanceof StdClass && $object === $current) {
             $current = null;
 
             return false;

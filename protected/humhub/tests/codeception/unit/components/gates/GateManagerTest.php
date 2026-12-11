@@ -14,6 +14,7 @@ use humhub\components\gates\GateInitEvent;
 use humhub\components\gates\GateManager;
 use humhub\components\gates\RequestClass;
 use humhub\components\gates\UserGate;
+use humhub\components\gates\UserGateInterface;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\base\Event;
@@ -81,7 +82,7 @@ class GateManagerTest extends HumHubDbTestCase
 
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertInstanceOf(\humhub\components\gates\UserGateInterface::class, $gate);
+        $this->assertInstanceOf(UserGateInterface::class, $gate);
         $this->assertSame('b', $gate->getId());
     }
 

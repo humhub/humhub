@@ -133,7 +133,7 @@ class FileAccessTest extends HumHubDbTestCase
             }
         }]));
 
-        $this->assertInstanceOf(\humhub\modules\file\models\File::class, File::findOne(['id' => $standalone->id]));
+        $this->assertInstanceOf(File::class, File::findOne(['id' => $standalone->id]));
         $this->assertNull(File::findOne(['id' => $unassigned->id]));
     }
 

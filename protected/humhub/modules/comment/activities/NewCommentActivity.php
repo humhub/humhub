@@ -6,6 +6,7 @@ use humhub\modules\activity\components\BaseContentActivity;
 use humhub\modules\activity\interfaces\ConfigurableActivityInterface;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\comment\models\Comment;
+use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\content\widgets\richtext\converter\RichTextToPlainTextConverter;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\notification\components\MessageParam;
@@ -25,7 +26,7 @@ final class NewCommentActivity extends BaseContentActivity implements Configurab
     {
         parent::__construct($record, $config);
 
-        if (!$this->contentAddon instanceof \humhub\modules\content\interfaces\ContentProvider) {
+        if (!$this->contentAddon instanceof ContentProvider) {
             throw new InvalidValueException('No content addon has been set. Activity: ' . $record->id);
         }
 

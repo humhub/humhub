@@ -178,7 +178,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
             ->grouped()
             ->andWhere(['notification.grouping_key' => $groupingKey])
             ->one();
-        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, $row);
+        $this->assertInstanceOf(Notification::class, $row);
 
         return NotificationSerializer::notification(NotificationManager::load($row));
     }
@@ -190,7 +190,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
             ->andWhere(['notification.class' => $class])
             ->orderBy(['notification.id' => SORT_DESC])
             ->one();
-        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, $record, 'a ' . $class . ' was dispatched');
+        $this->assertInstanceOf(Notification::class, $record, 'a ' . $class . ' was dispatched');
 
         return $record;
     }

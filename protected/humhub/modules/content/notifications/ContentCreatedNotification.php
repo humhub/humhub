@@ -15,6 +15,7 @@ use humhub\modules\notification\components\NotificationContext;
 use humhub\modules\notification\components\NotificationCategory;
 use humhub\modules\user\models\User;
 use Yii;
+use humhub\modules\space\models\Space;
 
 /**
  * Notifies the followers of a container, and the users picked in the content form, about a new
@@ -88,7 +89,7 @@ final class ContentCreatedNotification extends BaseNotification
             'space' => $space?->displayName,
         ];
 
-        if ($space instanceof \humhub\modules\space\models\Space) {
+        if ($space instanceof Space) {
             return $explicit
                 ? Yii::t('ContentModule.notifications', '{originator} notifies you about {contentInfo} in {space}', $params)
                 : Yii::t('ContentModule.notifications', '{originator} just wrote {contentInfo} in Space {space}', $params);

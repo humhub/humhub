@@ -42,7 +42,7 @@ class CommentDeleteServiceTest extends HumHubDbTestCase
         $this->assertNull(Comment::findOne(['id' => $comment->id]));
 
         $notification = Notification::findOne(['class' => CommentDeletedNotification::class, 'user_id' => $authorId]);
-        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, $notification);
+        $this->assertInstanceOf(Notification::class, $notification);
         $this->assertEquals(1, $notification->listed);
         $this->assertNull($notification->content_id);
         $this->assertStringContainsString('Against the rules', (string)$notification->payload);

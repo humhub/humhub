@@ -10,6 +10,7 @@ namespace humhub\modules\oauth\models\forms;
 
 use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\Client;
+use humhub\modules\oauth\models\Scope;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use Yii;
@@ -147,7 +148,7 @@ class ClientForm extends Model
 
         $options = [];
         foreach ($ids as $id) {
-            if (($scope = ScopeRegistry::get($id)) instanceof \humhub\modules\oauth\models\Scope) {
+            if (($scope = ScopeRegistry::get($id)) instanceof Scope) {
                 $options[$id] = $scope->label;
             }
         }

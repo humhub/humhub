@@ -11,6 +11,7 @@ namespace humhub\components\api;
 use humhub\components\rateLimit\RateLimiter;
 use humhub\modules\oauth\components\ScopeFilter;
 use humhub\modules\oauth\components\ScopeRegistry;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\Module as OAuthModule;
 use Yii;
 use yii\base\ActionFilter;
@@ -112,7 +113,7 @@ class ApiRateLimitFilter extends ActionFilter
     protected function resolveSubject(): array
     {
         $grant = OAuthModule::instance()->activeGrant;
-        if ($grant instanceof \humhub\modules\oauth\models\Grant) {
+        if ($grant instanceof Grant) {
             return [self::CHANNEL_TOKEN, 'token:' . $grant->id];
         }
 

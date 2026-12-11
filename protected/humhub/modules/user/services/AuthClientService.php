@@ -112,7 +112,7 @@ class AuthClientService
             ->findUserSourceForAuthClient($this->authClient->getId(), $attributes);
 
         $user = $userSource->createUser($attributes);
-        if (!$user instanceof \humhub\modules\user\models\User) {
+        if (!$user instanceof User) {
             return null;
         }
 

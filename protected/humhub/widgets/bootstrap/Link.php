@@ -9,6 +9,7 @@
 
 namespace humhub\widgets\bootstrap;
 
+use humhub\widgets\Icon;
 use humhub\widgets\modal\ModalButton;
 
 /**
@@ -99,7 +100,7 @@ class Link extends Button
      */
     public function run(): string
     {
-        if ($this->label === null && $this->icon instanceof \humhub\widgets\Icon) {
+        if ($this->label === null && $this->icon instanceof Icon) {
             $this->cssClass('link-icon-only');
         }
 

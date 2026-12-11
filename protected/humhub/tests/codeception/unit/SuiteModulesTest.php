@@ -18,6 +18,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 use tests\codeception\_support\SuiteModules;
 use Yii;
 use yii\base\Event;
+use yii\base\Module;
 
 class SuiteModulesTest extends HumHubDbTestCase
 {
@@ -67,7 +68,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         $this->assertSame(0, $this->countHandlers(), 'handlers of the running application');
 
         // Core modules stay
-        $this->assertInstanceOf(\yii\base\Module::class, Yii::$app->getModule('comment'));
+        $this->assertInstanceOf(Module::class, Yii::$app->getModule('comment'));
     }
 
     public function testListedModuleIsEnabled(): void
@@ -77,7 +78,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         SuiteModules::enableOnly(['module1']);
 
         $this->assertRecordExists(ModuleEnabled::tableName(), ['module_id' => 'module1']);
-        $this->assertInstanceOf(\yii\base\Module::class, Yii::$app->getModule('module1'));
+        $this->assertInstanceOf(Module::class, Yii::$app->getModule('module1'));
         $this->assertSame(1, $this->countHandlers());
     }
 
@@ -90,7 +91,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         SuiteModules::enableOnly(['module1']);
 
         $this->assertRecordExists(ModuleEnabled::tableName(), ['module_id' => 'module1']);
-        $this->assertInstanceOf(\yii\base\Module::class, Yii::$app->getModule('module1'));
+        $this->assertInstanceOf(Module::class, Yii::$app->getModule('module1'));
         $this->assertSame(1, $this->countHandlers(), 'the handlers are attached once');
     }
 

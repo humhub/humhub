@@ -115,7 +115,7 @@ class ActiveThemeService
      */
     public static function getTheme(): ?Theme
     {
-        if (self::$theme instanceof \humhub\components\Theme) {
+        if (self::$theme instanceof Theme) {
             return self::$theme;
         }
 

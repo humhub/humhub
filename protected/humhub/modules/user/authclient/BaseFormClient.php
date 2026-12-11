@@ -60,7 +60,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      */
     public function getUserByLogin()
     {
-        if (!$this->loginUser instanceof \humhub\modules\user\models\User) {
+        if (!$this->loginUser instanceof User) {
             $this->loginUser = ($this->login instanceof Login)
                 ? $this->findUserByLogin((string) $this->login->username)
                 : null;

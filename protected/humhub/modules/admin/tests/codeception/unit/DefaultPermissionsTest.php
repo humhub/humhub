@@ -30,12 +30,12 @@ class DefaultPermissionsTest extends HumHubDbTestCase
             'contentContainerClass' => $space::class,
         ]);
         $defaultPermission = $defaultPermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertInstanceOf(\humhub\libs\BasePermission::class, $defaultPermission);
+        $this->assertInstanceOf(BasePermission::class, $defaultPermission);
         $defaultPermissionManager->setGroupState($testGroupId, $defaultPermission, $testState);
 
         $spacePermissionManager = $space->getPermissionManager();
         $spacePermission = $spacePermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertInstanceOf(\humhub\libs\BasePermission::class, $spacePermission);
+        $this->assertInstanceOf(BasePermission::class, $spacePermission);
 
         $this->assertEquals($spacePermissionManager->getSingleGroupDefaultState($testGroupId, $spacePermission), $testState);
     }
@@ -58,12 +58,12 @@ class DefaultPermissionsTest extends HumHubDbTestCase
             'contentContainerClass' => $user::class,
         ]);
         $defaultPermission = $defaultPermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertInstanceOf(\humhub\libs\BasePermission::class, $defaultPermission);
+        $this->assertInstanceOf(BasePermission::class, $defaultPermission);
         $defaultPermissionManager->setGroupState($testGroupId, $defaultPermission, $testState);
 
         $userPermissionManager = $user->getPermissionManager();
         $userPermission = $userPermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertInstanceOf(\humhub\libs\BasePermission::class, $userPermission);
+        $this->assertInstanceOf(BasePermission::class, $userPermission);
 
         $this->assertEquals($userPermissionManager->getSingleGroupDefaultState($testGroupId, $userPermission), $testState);
     }

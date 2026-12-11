@@ -19,7 +19,7 @@ class UserSourceServiceTest extends HumHubDbTestCase
     public function testLocalUserCanChangePassword(): void
     {
         $user = User::findOne(['email' => 'user1@example.com']);
-        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $user);
+        $this->assertInstanceOf(User::class, $user);
 
         $this->assertTrue(UserSourceService::getForUser($user)->canChangePassword());
     }
@@ -116,7 +116,7 @@ class UserSourceServiceTest extends HumHubDbTestCase
     public function testLocalUserCanDeleteAccount(): void
     {
         $user = User::findOne(['email' => 'user1@example.com']);
-        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $user);
+        $this->assertInstanceOf(User::class, $user);
 
         $this->assertTrue(UserSourceService::getForUser($user)->canDeleteAccount());
     }

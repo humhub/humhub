@@ -26,7 +26,7 @@ abstract class BaseSpaceActivity extends BaseActivity
         parent::__construct($record, $config);
 
         $space = $this->getSpace();
-        if (!$space instanceof \humhub\modules\space\models\Space) {
+        if (!$space instanceof Space) {
             throw new InvalidValueException('Space activity content container must implement space');
         }
 

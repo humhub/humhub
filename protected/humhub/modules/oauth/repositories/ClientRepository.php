@@ -53,7 +53,7 @@ class ClientRepository implements ClientRepositoryInterface
     public function findUsableClient(string $clientIdentifier): ?Client
     {
         $client = Client::findByClientId($clientIdentifier);
-        if (!$client instanceof \humhub\modules\oauth\models\Client || !$client->is_active || !(new GrantService())->isClientTypeAllowed($client)) {
+        if (!$client instanceof Client || !$client->is_active || !(new GrantService())->isClientTypeAllowed($client)) {
             return null;
         }
 

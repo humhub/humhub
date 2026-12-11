@@ -58,7 +58,7 @@ class WallCreateContentFormContainer extends Widget
         foreach ($this->contentContainer->moduleManager->getContentClasses() as $content) {
 
             $wallEntryWidget = WallStreamEntryWidget::getByContent($content);
-            if (!$wallEntryWidget instanceof \humhub\modules\content\widgets\stream\WallStreamEntryWidget) {
+            if (!$wallEntryWidget instanceof WallStreamEntryWidget) {
                 continue;
             }
 

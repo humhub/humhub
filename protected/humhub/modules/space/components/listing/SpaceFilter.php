@@ -20,6 +20,7 @@ use humhub\components\listing\QueryListBuilder;
 use humhub\modules\space\components\SpaceList;
 use humhub\modules\space\serializers\SpaceSerializer;
 use Yii;
+use humhub\modules\user\models\User;
 
 /**
  * One or several spaces (default parameter `spaceId`) — a list's "Space" filter: the value is
@@ -79,7 +80,7 @@ class SpaceFilter extends ConfigurableFilter implements HasSuggestions
      */
     public function isAvailable(ListContext $context): bool
     {
-        return $context->user instanceof \humhub\modules\user\models\User;
+        return $context->user instanceof User;
     }
 
     /**

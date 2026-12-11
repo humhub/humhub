@@ -657,7 +657,7 @@ trait HumHubHelperTrait
      */
     protected static function logInitialize()
     {
-        if (self::$logTarget instanceof \tests\codeception\_support\ArrayTarget) {
+        if (self::$logTarget instanceof ArrayTarget) {
             return;
         }
 
@@ -701,7 +701,7 @@ trait HumHubHelperTrait
      */
     protected static function logFlush()
     {
-        if (!self::$logTarget instanceof \tests\codeception\_support\ArrayTarget) {
+        if (!self::$logTarget instanceof ArrayTarget) {
             return;
         }
 
@@ -720,11 +720,11 @@ trait HumHubHelperTrait
      */
     protected static function logReset()
     {
-        if (!self::$logTarget instanceof \tests\codeception\_support\ArrayTarget) {
+        if (!self::$logTarget instanceof ArrayTarget) {
             return;
         }
 
-        if (Yii::$app->getLog()->targets[static::class] ?? !self::$logTarget instanceof \tests\codeception\_support\ArrayTarget) {
+        if (Yii::$app->getLog()->targets[static::class] ?? !self::$logTarget instanceof ArrayTarget) {
             Yii::$app->set('log', self::$logOldDispatcher);
         }
         self::$logOldDispatcher = null;
@@ -757,7 +757,7 @@ trait HumHubHelperTrait
      */
     public static function &logFilterMessages($levels = null, ?array $categories = null, ?array $exceptCategories = null): array
     {
-        if (!self::$logTarget instanceof \tests\codeception\_support\ArrayTarget) {
+        if (!self::$logTarget instanceof ArrayTarget) {
             throw new ErrorException("Log has not been initialized");
         }
 

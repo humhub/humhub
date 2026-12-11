@@ -59,7 +59,7 @@ class m260918_101500_1_20_theme_settings_to_state extends Migration
         // to the core theme - so re-point the request at the theme just migrated.
         ActiveThemeService::flush();
         $theme = ActiveThemeService::getTheme();
-        if ($theme instanceof \humhub\components\Theme) {
+        if ($theme instanceof Theme) {
             Yii::$app->view->theme = $theme;
         }
     }

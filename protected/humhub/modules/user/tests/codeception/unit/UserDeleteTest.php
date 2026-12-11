@@ -30,7 +30,7 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertCount(1, $spaces);
         $this->assertEquals(2, $spaces[0]->id);
 
-        $this->assertInstanceOf(\humhub\modules\user\models\User::class, User::findOne(['id' => 2]));
+        $this->assertInstanceOf(User::class, User::findOne(['id' => 2]));
 
         $this->assertTrue($form->performDelete());
 
@@ -39,8 +39,8 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertTrue($space->isSpaceOwner(1));
 
         // make sure the content has not been deleted
-        $this->assertInstanceOf(\humhub\modules\post\models\Post::class, Post::findOne(['id' => 10]));
-        $this->assertInstanceOf(\humhub\modules\content\models\Content::class, Content::findOne(['id' => 10]));
+        $this->assertInstanceOf(Post::class, Post::findOne(['id' => 10]));
+        $this->assertInstanceOf(Content::class, Content::findOne(['id' => 10]));
 
         // make sure profile content has been deleted
         $this->assertNull(Post::findOne(['id' => 3]));

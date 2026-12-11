@@ -10,6 +10,7 @@ namespace humhub\modules\admin\controllers\api;
 
 use humhub\components\api\DataTableController;
 use humhub\components\table\DataTable;
+use humhub\components\table\RowAction;
 use humhub\modules\admin\components\GroupMemberTable;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupUser;
@@ -134,7 +135,7 @@ class GroupMemberController extends DataTableController
         }
 
         $action = $this->getTable()->getAction($actionId);
-        if (!$action instanceof \humhub\components\table\RowAction || !$action->isVisibleFor($groupUser)) {
+        if (!$action instanceof RowAction || !$action->isVisibleFor($groupUser)) {
             throw new ForbiddenHttpException();
         }
 

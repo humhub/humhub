@@ -3,6 +3,7 @@
 namespace humhub\modules\content\search\driver;
 
 use ArrayObject;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentTag;
 use humhub\modules\content\search\ResultSet;
@@ -56,7 +57,7 @@ class ZendLucenceDriver extends AbstractDriver
     public function update(Content $content): void
     {
         $model = $content->getModel();
-        if (!$model instanceof \humhub\modules\content\components\ContentActiveRecord) {
+        if (!$model instanceof ContentActiveRecord) {
             // The content class no longer exists (e.g. the module was removed), nothing to index
             return;
         }

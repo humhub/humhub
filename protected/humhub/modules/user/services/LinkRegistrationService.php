@@ -9,6 +9,7 @@
 namespace humhub\modules\user\services;
 
 use humhub\components\SettingsManager;
+use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Invite;
 use humhub\modules\user\models\User;
@@ -167,7 +168,7 @@ final class LinkRegistrationService
 
         if ($this->space->join_policy != Space::JOIN_POLICY_APPLICATION) {
             $this->space->inviteMember($user->id, $this->space->ownerUser->id, false);
-        } elseif (!$this->space->getMembership($user->id) instanceof \humhub\modules\space\models\Membership && $this->space->canJoin($user->id)) {
+        } elseif (!$this->space->getMembership($user->id) instanceof Membership && $this->space->canJoin($user->id)) {
             $this->space->requestMembership($user->id);
         }
 

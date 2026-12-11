@@ -48,7 +48,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
         $grant = Grant::findByGuid($accessTokenEntity->getUserIdentifier());
-        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
+        if (!$grant instanceof Grant) {
             throw OAuthServerException::invalidGrant('The authorization is no longer valid.');
         }
 

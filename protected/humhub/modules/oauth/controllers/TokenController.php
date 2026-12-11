@@ -13,6 +13,8 @@ use humhub\components\psr\ResponseBridge;
 use humhub\components\psr\ServerRequestFactory;
 use humhub\modules\oauth\components\AuthorizationServerFactory;
 use humhub\modules\oauth\components\TokenResolver;
+use humhub\modules\oauth\models\Client;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\repositories\ClientRepository;
 use humhub\modules\oauth\services\GrantService;
 use League\OAuth2\Server\Exception\OAuthServerException;
@@ -86,7 +88,7 @@ class TokenController extends Controller
         $secret = is_string($secret) ? $secret : null;
 
         $client = $clientId === '' ? null : (new ClientRepository())->authenticateClient($clientId, $secret);
-        if (!$client instanceof \humhub\modules\oauth\models\Client) {
+        if (!$client instanceof Client) {
             $response->setStatusCode(401);
             if ($usesBasic) {
                 $response->getHeaders()->set('WWW-Authenticate', 'Basic realm="oauth"');
@@ -103,7 +105,7 @@ class TokenController extends Controller
         }
 
         $grant = TokenResolver::resolveGrant($token);
-        if ($grant instanceof \humhub\modules\oauth\models\Grant && (int)$grant->client_id === (int)$client->id) {
+        if ($grant instanceof Grant && (int)$grant->client_id === (int)$client->id) {
             try {
                 (new GrantService())->revoke($grant);
             } catch (Throwable $e) {

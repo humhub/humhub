@@ -156,7 +156,7 @@ class InviteForm extends Model
         if (Yii::$app->getModule('space')->membersCanAddWithoutInvite === true) {
             $membership = Membership::findMembership($this->space->id, Yii::$app->user->identity->id);
 
-            if ($membership instanceof \humhub\modules\space\models\Membership && $membership->status == Membership::STATUS_MEMBER) {
+            if ($membership instanceof Membership && $membership->status == Membership::STATUS_MEMBER) {
                 return true;
             }
         }
@@ -235,7 +235,7 @@ class InviteForm extends Model
     {
         $membership = Membership::findMembership($this->space->id, $user->id);
 
-        if ($membership instanceof \humhub\modules\space\models\Membership && (int)$membership->status === Membership::STATUS_MEMBER) {
+        if ($membership instanceof Membership && (int)$membership->status === Membership::STATUS_MEMBER) {
             return false;
         }
 

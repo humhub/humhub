@@ -30,7 +30,7 @@ class NewVersionAvailableNotificationTest extends HumHubDbTestCase
         );
 
         $record = Notification::findOne(['class' => NewVersionAvailableNotification::class, 'user_id' => 1]);
-        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, $record);
+        $this->assertInstanceOf(Notification::class, $record);
         $this->assertNull($record->originator_id);
         $this->assertNull($record->source_record_id);
         $this->assertSame(NotificationPriority::Normal->value, (int)$record->priority);

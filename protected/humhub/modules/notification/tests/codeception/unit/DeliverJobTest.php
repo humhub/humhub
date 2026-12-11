@@ -576,7 +576,7 @@ class DeliverJobTest extends HumHubDbTestCase
             Logger::LEVEL_WARNING,
             ['notification'],
         );
-        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, Notification::findOne(['id' => $this->lastDelivery()->notification_id]), 'still in the web list');
+        $this->assertInstanceOf(Notification::class, Notification::findOne(['id' => $this->lastDelivery()->notification_id]), 'still in the web list');
     }
 
     public function testRateLimitCountsWithinItsWindow(): void

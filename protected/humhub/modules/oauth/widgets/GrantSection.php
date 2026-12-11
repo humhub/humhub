@@ -10,6 +10,7 @@ namespace humhub\modules\oauth\widgets;
 
 use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\Grant;
+use humhub\modules\oauth\models\Scope;
 use humhub\modules\user\widgets\security\SecuritySection;
 use Yii;
 use yii\db\ActiveQuery;
@@ -46,7 +47,7 @@ abstract class GrantSection extends SecuritySection
     {
         $labels = [];
         foreach ($grant->getScopeIds() as $id) {
-            if (($scope = ScopeRegistry::get($id)) instanceof \humhub\modules\oauth\models\Scope) {
+            if (($scope = ScopeRegistry::get($id)) instanceof Scope) {
                 $labels[] = $scope->label;
             }
         }

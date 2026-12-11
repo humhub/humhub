@@ -20,6 +20,7 @@ use humhub\components\listing\QueryListBuilder;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Follow;
+use humhub\modules\user\models\User;
 use Yii;
 use yii\db\Expression;
 
@@ -257,7 +258,7 @@ class SpaceList extends FilterableList
 
         $query = $list->query();
 
-        if (!$context->user instanceof \humhub\modules\user\models\User) {
+        if (!$context->user instanceof User) {
             if ($scope !== self::SCOPE_NONE) {
                 $query->andWhere('0=1');
             }
@@ -308,7 +309,7 @@ class SpaceList extends FilterableList
     private function applyOrder($query, ?string $sort, string $scope, ListContext $context): void
     {
         if ($sort === null) {
-            if (in_array($scope, [self::SCOPE_MEMBER, self::SCOPE_FOLLOWING, self::SCOPE_MINE], true) && $context->user instanceof \humhub\modules\user\models\User) {
+            if (in_array($scope, [self::SCOPE_MEMBER, self::SCOPE_FOLLOWING, self::SCOPE_MINE], true) && $context->user instanceof User) {
                 $this->applyScopeOrder($query);
 
                 return;

@@ -13,6 +13,7 @@ use humhub\modules\notification\components\MessageParam;
 use humhub\modules\notification\components\NotificationCategory;
 use humhub\modules\notification\components\NotificationPriority;
 use humhub\modules\user\models\Group;
+use humhub\modules\user\models\User;
 use Yii;
 use yii\helpers\Url;
 
@@ -57,7 +58,7 @@ final class ExcludeGroupNotification extends BaseNotification
      */
     protected function getMessage(array $params): string
     {
-        if (!$this->originator instanceof \humhub\modules\user\models\User) {
+        if (!$this->originator instanceof User) {
             return Yii::t('AdminModule.notification', 'You were removed from the group {groupName}', $params);
         }
 
@@ -69,7 +70,7 @@ final class ExcludeGroupNotification extends BaseNotification
      */
     protected function getRedactedMessage(array $params): ?string
     {
-        if (!$this->originator instanceof \humhub\modules\user\models\User) {
+        if (!$this->originator instanceof User) {
             return Yii::t('AdminModule.notification', 'You were removed from a group.', $params);
         }
 

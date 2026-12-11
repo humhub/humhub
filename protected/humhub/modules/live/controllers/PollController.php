@@ -114,7 +114,7 @@ class PollController extends Controller
     {
         $liveEvent = LiveEvent::fromSerialized($serializedEvent);
 
-        if (!$liveEvent instanceof \humhub\modules\live\components\LiveEvent) {
+        if (!$liveEvent instanceof LiveEvent) {
             Yii::error('Could not unserialize live event or invalid live event class!', 'live');
         }
 

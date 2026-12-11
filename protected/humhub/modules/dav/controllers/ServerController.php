@@ -12,6 +12,7 @@ use humhub\components\gates\GateFilter;
 use humhub\modules\dav\components\HttpBridge;
 use humhub\modules\dav\components\ServerFactory;
 use humhub\modules\dav\components\TokenBasicAuth;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\Module as OAuthModule;
 use humhub\modules\oauth\services\GrantService;
 use humhub\modules\user\components\User;
@@ -74,7 +75,7 @@ class ServerController extends Controller
         $oauth->activeGrant = null;
 
         $grant = (new TokenBasicAuth())->authenticate(Yii::$app->request);
-        if (!$grant instanceof \humhub\modules\oauth\models\Grant) {
+        if (!$grant instanceof Grant) {
             $response->setStatusCode(401);
             $response->headers->set('WWW-Authenticate', 'Basic realm="' . str_replace(['"', '\\'], '', Yii::$app->name) . '", charset="UTF-8"');
             $response->content = '';

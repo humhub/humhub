@@ -20,6 +20,7 @@ use humhub\modules\content\models\stream\StreamQuery;
 use humhub\modules\content\models\stream\WallStreamQuery;
 use humhub\modules\content\models\Content;
 use yii\base\InvalidConfigException;
+use humhub\modules\content\components\ContentActiveRecord;
 
 /**
  * Stream is the basic action for content streams.
@@ -372,7 +373,7 @@ abstract class Stream extends Action
     private function getStreamEntryResult(Content $content, ?StreamEntryOptions $options = null)
     {
         try {
-            if (!$content->getModel() instanceof \humhub\modules\content\components\ContentActiveRecord) {
+            if (!$content->getModel() instanceof ContentActiveRecord) {
                 throw new Exception('Could not get contents underlying object! - contentid: ' . $content->id);
             }
 

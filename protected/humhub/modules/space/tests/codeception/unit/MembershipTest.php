@@ -62,12 +62,12 @@ class MembershipTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, Yii::$app->user->id);
-        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
+        $this->assertInstanceOf(Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => Yii::$app->user->id]);
-        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
+        $this->assertInstanceOf(Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         $this->becomeUser('Admin');
@@ -114,12 +114,12 @@ class MembershipTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, Yii::$app->user->id);
-        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
+        $this->assertInstanceOf(Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => Yii::$app->user->id]);
-        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
+        $this->assertInstanceOf(Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         $this->becomeUser('Admin');

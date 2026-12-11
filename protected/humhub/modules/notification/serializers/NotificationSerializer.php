@@ -12,6 +12,7 @@ use humhub\components\api\Format;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationPriority;
 use humhub\modules\notification\services\NotificationListService;
+use humhub\modules\space\models\Space;
 use humhub\modules\space\serializers\SpaceSerializer;
 use humhub\modules\user\serializers\UserSerializer;
 
@@ -87,7 +88,7 @@ class NotificationSerializer
             'count' => $notification->groupCount,
             'priority' => self::priority((int)$record->priority),
             'originator' => UserSerializer::short($notification->originator),
-            'space' => $space instanceof \humhub\modules\space\models\Space ? SpaceSerializer::short($space) : null,
+            'space' => $space instanceof Space ? SpaceSerializer::short($space) : null,
         ];
     }
 

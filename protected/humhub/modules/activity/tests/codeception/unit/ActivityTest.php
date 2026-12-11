@@ -39,7 +39,7 @@ class ActivityTest extends HumHubDbTestCase
         TestActivity::send($post);
 
         $record = Activity::findOne(['class' => TestActivity::class]);
-        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, $record, 'Activity record persisted');
+        $this->assertInstanceOf(Activity::class, $record, 'Activity record persisted');
 
         $testActivity = ActivityManager::load($record);
         $this->assertNotNull($testActivity, 'Get BaseActivity from Activity Record');
@@ -65,7 +65,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertTrue($comment->save());
 
         $record = Activity::findOne(['class' => NewCommentActivity::class]);
-        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, $record, 'Activity record persisted');
+        $this->assertInstanceOf(Activity::class, $record, 'Activity record persisted');
         $this->assertNull($record->contentcontainer_id);
 
         $activity = ActivityManager::load($record);
@@ -156,7 +156,7 @@ class ActivityTest extends HumHubDbTestCase
         $activity = ActivityManager::dispatch(TestActivity::class, Post::findOne(['id' => 1]));
 
         $this->assertInstanceOf(TestActivity::class, $activity);
-        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, Activity::findOne(['class' => TestActivity::class]));
+        $this->assertInstanceOf(Activity::class, Activity::findOne(['class' => TestActivity::class]));
     }
 
     public function testSendNeedsAConcreteClass()
@@ -195,7 +195,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertTrue($post->save());
 
         $record = Activity::findOne(['class' => ContentCreatedActivity::class, 'content_id' => $post->content->id]);
-        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, $record, 'Activity record persisted');
+        $this->assertInstanceOf(Activity::class, $record, 'Activity record persisted');
 
         $this->assertSame(
             '<strong>Sara Tester</strong> created a new <strong>Post</strong> "Hello World!".',
@@ -211,7 +211,7 @@ class ActivityTest extends HumHubDbTestCase
         TestActivity::send($post);
 
         // Record exists
-        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, Activity::findOne(['class' => TestActivity::class]));
+        $this->assertInstanceOf(Activity::class, Activity::findOne(['class' => TestActivity::class]));
 
         // Soft Delete
         $this->assertTrue($post->delete());
@@ -249,7 +249,7 @@ class ActivityTest extends HumHubDbTestCase
         $activityRecord = Activity::findOne(['class' => TestActivity::class]);
 
 
-        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, Activity::findOne(['activity.id' => $activityRecord->id]));
+        $this->assertInstanceOf(Activity::class, Activity::findOne(['activity.id' => $activityRecord->id]));
         Yii::$app->user->identity->softDelete();
 
         // Activity still there

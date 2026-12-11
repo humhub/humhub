@@ -75,11 +75,11 @@ class ActivityManager extends Component
             $model->content_addon_record_id = RecordMap::getId($target);
         }
 
-        if (!$user instanceof \humhub\modules\user\models\User && Yii::$app->user->isGuest) {
+        if (!$user instanceof User && Yii::$app->user->isGuest) {
             throw new InvalidArgumentException('Could not automatically determine if the user is guest.');
         }
 
-        $model->created_by = $user instanceof \humhub\modules\user\models\User ? $user->id : Yii::$app->user->identity->id;
+        $model->created_by = $user instanceof User ? $user->id : Yii::$app->user->identity->id;
         $model->save();
 
         $activity = static::load($model);
