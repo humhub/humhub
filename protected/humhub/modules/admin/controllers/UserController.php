@@ -110,6 +110,7 @@ class UserController extends Controller
         }
 
         $this->forbidden();
+        return null;
     }
 
     /**

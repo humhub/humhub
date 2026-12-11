@@ -112,7 +112,7 @@ class ContentTagPicker extends BasePicker
     protected function getItemText($item)
     {
         if (!$item instanceof ContentTag) {
-            return;
+            return null;
         }
 
         return $item->name;

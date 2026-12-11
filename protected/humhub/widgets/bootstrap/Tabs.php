@@ -104,12 +104,7 @@ class Tabs extends \yii\bootstrap5\Tabs
         if ($controllerId && !(Yii::$app->controller->id == $controllerId)) {
             return false;
         }
-
-        if ($actionId && !(Yii::$app->controller->action->id == $actionId)) {
-            return false;
-        }
-
-        return true;
+        return !($actionId && !(Yii::$app->controller->action->id == $actionId));
     }
 
     public function addItem($item)

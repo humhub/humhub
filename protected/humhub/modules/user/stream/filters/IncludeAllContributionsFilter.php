@@ -94,6 +94,7 @@ class IncludeAllContributionsFilter extends ContentContainerStreamFilter
         $queryUser && $conditionUser .= 'OR content.created_by=' . $queryUser->id;
 
         $this->query->andWhere("{$conditionSpace} OR {$conditionUser} OR content.contentcontainer_id IS NULL");
+        return null;
     }
 
     /**

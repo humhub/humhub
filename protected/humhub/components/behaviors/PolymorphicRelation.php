@@ -143,7 +143,7 @@ class PolymorphicRelation extends Behavior
      */
     private function validateUnderlyingObjectType(?object $object): bool
     {
-        if (empty($this->mustBeInstanceOf)) {
+        if ($this->mustBeInstanceOf === []) {
             return true;
         }
 

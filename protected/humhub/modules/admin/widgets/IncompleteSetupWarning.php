@@ -40,21 +40,21 @@ class IncompleteSetupWarning extends Widget
     public function run()
     {
         if (!Yii::$app->user->isAdmin()) {
-            return;
+            return null;
         }
 
         /** @var Module $module */
         $module = Yii::$app->getModule('admin');
 
         if (!$module->showDashboardIncompleteSetupWarning) {
-            return;
+            return null;
         }
 
 
         $problems = $this->getProblems();
 
         if (count($problems) === 0) {
-            return;
+            return null;
         }
 
         return $this->render('incomplete-setup-warning', [
@@ -152,11 +152,7 @@ class IncompleteSetupWarning extends Widget
     protected function checkCron()
     {
         $lastRun = (int)Yii::$app->settings->getUncached('cronLastRun');
-        if (empty($lastRun) || $lastRun < time() - 60 * 60) {
-            return false;
-        }
-
-        return true;
+        return !empty($lastRun) && !($lastRun < time() - 60 * 60);
     }
 
     public static function docBtn(string $url): string

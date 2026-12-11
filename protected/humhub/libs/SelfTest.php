@@ -833,7 +833,7 @@ class SelfTest
             // Checks Table Collations
             $title = $driver['title'] . ' - ' . Yii::t('AdminModule.information', 'Table collations') . ' - ' . implode(', ', $tableCollations);
 
-            if (empty($tablesWithNotRecommendedCollations) && count($tableCollations) === 1) {
+            if ($tablesWithNotRecommendedCollations === [] && count($tableCollations) === 1) {
                 $checks[] = [
                     'title' => $title,
                     'state' => 'OK',
@@ -847,7 +847,7 @@ class SelfTest
                     ]);
                 }
 
-                if (!empty($tablesWithNotRecommendedCollations)) {
+                if ($tablesWithNotRecommendedCollations !== []) {
                     $hint[] = Yii::t('AdminModule.information', 'Recommended collation is {collation} for the tables: {tables}', [
                         'collation' => $recommendedCollation,
                         'tables' => implode(', ', $tablesWithNotRecommendedCollations),
@@ -864,7 +864,7 @@ class SelfTest
             // Checks Table Engines
             $title = $driver['title'] . ' - ' . Yii::t('AdminModule.information', 'Table engines') . ' - ' . implode(', ', $tableEngines);
 
-            if (empty($tablesWithNotRecommendedEngines)) {
+            if ($tablesWithNotRecommendedEngines === []) {
                 $checks[] = [
                     'title' => $title,
                     'state' => 'OK',

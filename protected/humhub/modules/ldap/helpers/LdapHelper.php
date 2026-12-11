@@ -20,11 +20,7 @@ class LdapHelper
      */
     public static function isLdapAvailable()
     {
-        if (!function_exists('ldap_bind')) {
-            return false;
-        }
-
-        return true;
+        return function_exists('ldap_bind');
     }
 
     /**
@@ -63,10 +59,7 @@ class LdapHelper
 
     public static function isBinary(string $value): bool
     {
-        if (!mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")) {
-            return true;
-        }
-        return false;
+        return !mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0");
     }
 
     public static function dropMultiValues(array $attributes, array $keepMultiValueKeys = []): array

@@ -146,11 +146,6 @@ class FileValidator extends \yii\validators\FileValidator
                 return false;
             }
         }
-
-        if (!in_array($extension, $this->extensions, true)) {
-            return false;
-        }
-
-        return true;
+        return in_array($extension, $this->extensions, true);
     }
 }

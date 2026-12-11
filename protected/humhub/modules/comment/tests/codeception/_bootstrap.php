@@ -15,7 +15,7 @@ if (count($env) > 0) {
     Configuration::append(['environment' => $env]);
 
 
-    $envCfgFile = dirname(__DIR__) . '/config/env/test.' . $env[0][0] . '.php';
+    $envCfgFile = __DIR__ . '/../config/env/test.' . $env[0][0] . '.php';
 
     if (file_exists($envCfgFile)) {
         $cfg = array_merge(require_once(__DIR__ . '/../config/test.php'), require_once($envCfgFile));
@@ -26,7 +26,7 @@ if (count($env) > 0) {
 $cfg ??= require_once(__DIR__ . '/../config/test.php');
 
 // If no humhub_root is given we assume our module is in the a root to be in /protected/humhub/modules/<module>/tests/codeception directory
-$cfg['humhub_root'] ??= dirname(__DIR__) . '/../../../../..';
+$cfg['humhub_root'] ??= __DIR__ . '/../../../../../..';
 
 
 // Load default test bootstrap

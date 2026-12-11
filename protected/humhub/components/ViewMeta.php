@@ -148,7 +148,7 @@ class ViewMeta extends BaseObject
             $this->url = Yii::$app->getRequest()->getAbsoluteUrl();
         }
 
-        if (empty($this->images)) {
+        if ($this->images === []) {
             // Use ContentContainer Image
             $contentContainer = ($this->content instanceof ContentActiveRecord) ? $this->content->content->container : null;
             if ($contentContainer === null && isset($this->view->context->contentContainer)) {

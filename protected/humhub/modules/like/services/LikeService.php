@@ -194,12 +194,7 @@ class LikeService
         if (!$this->content->getStateService()->isPublished() || $this->content->isArchived()) {
             return false;
         }
-
-        if (isset($this->content->container) && !$this->content->container->can(new CanLike())) {
-            return false;
-        }
-
-        return true;
+        return !(isset($this->content->container) && !$this->content->container->can(new CanLike()));
     }
 
     public function hasLiked(): bool

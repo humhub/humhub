@@ -252,7 +252,7 @@ class AssetImage extends Component implements \Stringable
         $this->fileExists = true;
         $this->setCachedExists(true);
 
-        if (!empty($this->masterOptions)) {
+        if ($this->masterOptions !== []) {
             $this->convert($this->file, $this->masterOptions);
         }
     }

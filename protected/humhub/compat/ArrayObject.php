@@ -98,6 +98,7 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
             throw new InvalidArgumentException('$key is a protected property, use a different key');
         }
         $this->$key = $value;
+        return null;
     }
 
     /**
@@ -115,6 +116,7 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
             throw new InvalidArgumentException('$key is a protected property, use a different key');
         }
         unset($this->$key);
+        return null;
     }
 
     /**
