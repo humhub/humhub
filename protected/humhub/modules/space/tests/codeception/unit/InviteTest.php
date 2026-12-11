@@ -51,12 +51,12 @@ class InviteTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, 2);
-        $this->assertNotNull($membership);
+        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => 2]);
-        $this->assertNotNull($membership);
+        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         $this->becomeUser('User1');
@@ -119,12 +119,12 @@ class InviteTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, 2);
-        $this->assertNotNull($membership);
+        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => 2]);
-        $this->assertNotNull($membership);
+        $this->assertInstanceOf(\humhub\modules\space\models\Membership::class, $membership);
         $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         $this->becomeUser('User1');

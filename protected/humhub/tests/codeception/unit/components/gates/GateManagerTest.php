@@ -81,7 +81,7 @@ class GateManagerTest extends HumHubDbTestCase
 
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertNotNull($gate);
+        $this->assertInstanceOf(\humhub\components\gates\UserGateInterface::class, $gate);
         $this->assertSame('b', $gate->getId());
     }
 

@@ -132,7 +132,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
         $this->assertSame([$good], $this->ids($page));
         $this->assertNull(Notification::findOne(['id' => $broken]));
-        $this->assertNotNull(Notification::findOne(['id' => $good]));
+        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, Notification::findOne(['id' => $good]));
         // the page was full as asked for: a dropped entry does not end the paging
         $this->assertSame(NotificationListService::encodeCursor($good), $page['nextCursor']);
     }
@@ -149,8 +149,8 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
         $this->assertSame([], $this->ids($service->page(50)));
         $this->assertNull(Notification::findOne(['id' => $ids[2]]));
-        $this->assertNotNull(Notification::findOne(['id' => $ids[0]]));
-        $this->assertNotNull(Notification::findOne(['id' => $ids[1]]));
+        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, Notification::findOne(['id' => $ids[0]]));
+        $this->assertInstanceOf(\humhub\modules\notification\models\Notification::class, Notification::findOne(['id' => $ids[1]]));
 
         // the rest of the group renders again, represented by its new newest member
         $page = $service->page(50);

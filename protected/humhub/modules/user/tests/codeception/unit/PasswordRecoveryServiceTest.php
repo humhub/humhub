@@ -52,7 +52,7 @@ class PasswordRecoveryServiceTest extends HumHubDbTestCase
     private function getServiceByUserEmail(string $email): PasswordRecoveryService
     {
         $user = User::findOne(['email' => $email]);
-        $this->assertNotNull($user);
+        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $user);
 
         $service = $user->getPasswordRecoveryService();
         $this->assertInstanceOf(PasswordRecoveryService::class, $service);

@@ -43,7 +43,7 @@ class PostHiddenFilesTest extends HumHubDbTestCase
 
         $this->edit($post, 'Changed text ![](file-guid:' . $file->guid . ')');
 
-        $this->assertNotNull(File::findOne(['guid' => $file->guid]));
+        $this->assertInstanceOf(\humhub\modules\file\models\File::class, File::findOne(['guid' => $file->guid]));
         $this->assertTrue($this->isAttached(Post::findOne(['id' => $post->id]), $file));
     }
 

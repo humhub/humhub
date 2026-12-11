@@ -112,7 +112,7 @@ class LdapSyncTest extends HumHubDbTestCase
         $this->ldapUserSource->syncUsers();
 
         $john = User::findOne(['email' => 'john@example.org']);
-        $this->assertNotNull($john, 'john@example.org should exist in HumHub after sync.');
+        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $john, 'john@example.org should exist in HumHub after sync.');
         $this->assertSame('ldap', $john->user_source);
     }
 
@@ -122,7 +122,7 @@ class LdapSyncTest extends HumHubDbTestCase
         $this->ldapUserSource->syncUsers();
 
         $jane = User::findOne(['email' => 'jane@example.org']);
-        $this->assertNotNull($jane, 'jane@example.org should exist in HumHub after sync.');
+        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $jane, 'jane@example.org should exist in HumHub after sync.');
         $this->assertSame('jane.doe', $jane->username);
     }
 
@@ -136,10 +136,10 @@ class LdapSyncTest extends HumHubDbTestCase
         $this->ldapUserSource->syncUsers();
 
         $john = User::findOne(['email' => 'john@example.org']);
-        $this->assertNotNull($john);
+        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $john);
 
         $auth = Auth::findOne(['source' => 'ldap', 'user_id' => $john->id]);
-        $this->assertNotNull($auth, 'A user_auth entry should exist for the synced LDAP user.');
+        $this->assertInstanceOf(\humhub\modules\user\models\Auth::class, $auth, 'A user_auth entry should exist for the synced LDAP user.');
         $this->assertSame('john.doe', $auth->source_id);
     }
 
@@ -153,7 +153,7 @@ class LdapSyncTest extends HumHubDbTestCase
         $this->ldapUserSource->syncUsers();
 
         $ghostUser = User::findOne(['email' => 'john@example.org']);
-        $this->assertNotNull($ghostUser);
+        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $ghostUser);
 
         // Simulate a HumHub user whose LDAP entry was deleted: email, username
         // AND source_id all diverge from the directory so neither the user_auth
@@ -189,7 +189,7 @@ class LdapSyncTest extends HumHubDbTestCase
         $this->ldapUserSource->syncUsers();
 
         $john = User::findOne(['email' => 'john@example.org']);
-        $this->assertNotNull($john);
+        $this->assertInstanceOf(\humhub\modules\user\models\User::class, $john);
 
         $john->status = User::STATUS_DEACTIVATED;
         $john->save(false);

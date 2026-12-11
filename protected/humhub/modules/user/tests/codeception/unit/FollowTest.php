@@ -29,7 +29,7 @@ class FollowTest extends HumHubDbTestCase
 
         $follow = Follow::findOne(['object_model' => User::class, 'object_id' => 1, 'user_id' => 2]);
 
-        $this->assertNotNull($follow);
+        $this->assertInstanceOf(\humhub\modules\user\models\Follow::class, $follow);
         // new followers reach the user in the web list only, unless switched on for e-mail
         $this->assertMailSent(0);
         $this->assertHasNotification(FollowedNotification::class, $follow, Yii::$app->user->id, 1);
@@ -123,7 +123,7 @@ class FollowTest extends HumHubDbTestCase
             'activity.contentcontainer_id' => $user->contentcontainer_id,
             'activity.created_by' => Yii::$app->user->id,
         ]);
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, $activity);
 
         // Unfollowing must not raise (regression: Follow::beforeDelete used to
         // query the dropped activity.object_model/object_id columns) and must
@@ -152,7 +152,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertTrue($user->follow(2));
 
         $this->assertEquals(1, Follow::find()->where(['object_id' => 1, 'user_id' => 2])->count());
-        $this->assertNotNull(Follow::findOne(['object_model' => User::class, 'object_id' => 1, 'user_id' => 2]));
+        $this->assertInstanceOf(\humhub\modules\user\models\Follow::class, Follow::findOne(['object_model' => User::class, 'object_id' => 1, 'user_id' => 2]));
         $this->assertTrue($user->isFollowedByUser(2));
         $this->assertEquals(1, $user->getFollowersQuery()->count());
 

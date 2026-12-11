@@ -142,7 +142,7 @@ class LikeTest extends HumHubDbTestCase
         $likeService = new LikeService($post);
 
         $this->assertTrue($likeService->like());
-        $this->assertNotNull(Like::findOne(['content_id' => $post->content->id]));
+        $this->assertInstanceOf(\humhub\modules\like\models\Like::class, Like::findOne(['content_id' => $post->content->id]));
 
         $this->assertTrue($post->hardDelete());
         $this->assertNull(Like::findOne(['content_id' => $post->content->id]));

@@ -118,7 +118,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame([(int)$appGrant->id], array_map('intval', Grant::find()->select('id')->where(['user_id' => 2])->column()));
 
         $password = Password::findOne(['user_id' => 2]);
-        $this->assertNotNull($password);
+        $this->assertInstanceOf(\humhub\modules\user\models\Password::class, $password);
         $password->setPassword('Third123!');
         $password->save();
         $this->assertSame(1, (int)Grant::find()->where(['user_id' => 2])->count());

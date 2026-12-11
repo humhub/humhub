@@ -201,7 +201,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
         libxml_use_internal_errors(false);
 
         $tag = $dom->getElementsByTagName('comment-section')->item(0);
-        $this->assertNotNull($tag, 'Expected a <comment-section> island, got: ' . $html);
+        $this->assertInstanceOf(\DOMElement::class, $tag, 'Expected a <comment-section> island, got: ' . $html);
 
         $props = [];
         foreach ($tag->attributes as $attribute) {
