@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace tests\codeception\unit;
 
 use Codeception\Specify;
+use humhub\modules\activity\models\Activity;
+use humhub\modules\content\activities\ContentCreatedActivity;
 use humhub\modules\content\helpers\StreamHelper;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\notifications\ContentCreatedNotification;
 use humhub\modules\content\widgets\richtext\RichText;
+use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationBlock;
 use humhub\modules\notification\components\NotificationCategory;
 use humhub\modules\notification\components\NotificationContext;
 use humhub\modules\notification\components\NotificationManager;
+use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\services\NotificationSettingsService;
 use humhub\modules\notification\targets\MailTarget;
@@ -599,6 +603,76 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertMailSent(2);
     }
 
+    public function testFirstPublicationRanksRoleBeforeMentionAndNewContent(): void
+    {
+        $this->becomeUser('User2');
+        $recipient = User::findOne(1);
+        $mention = '[](mention:' . $recipient->guid . ')';
+        $settings = new NotificationSettingsService($recipient);
+
+        foreach (Yii::$app->notification->getTargets($recipient) as $target) {
+            $settings->setCategory($target, PublicationRoleNotification::category(), true);
+        }
+        $this->assertPublicationNotifications($this->createRolePost($mention), [PublicationRoleNotification::class]);
+
+        foreach (Yii::$app->notification->getTargets($recipient) as $target) {
+            $settings->setCategory($target, PublicationRoleNotification::category(), false);
+        }
+        $this->assertPublicationNotifications($this->createRolePost($mention), [MentionedNotification::class]);
+        $this->assertPublicationNotifications($this->createRolePost('No mention'), [ContentCreatedNotification::class]);
+    }
+
+    public function testMutedScheduledContentAddsRoleNotificationsOnlyOnFirstPublication(): void
+    {
+        $this->becomeUser('User2');
+        $post = $this->createRolePost('No mention', Content::STATE_SCHEDULED, true);
+        $this->assertPublicationNotifications($post, []);
+
+        $this->assertTrue($post->content->getStateService()->publish());
+        $this->assertPublicationNotifications($post, [PublicationRoleNotification::class]);
+
+        $this->assertTrue($post->content->getStateService()->update(Content::STATE_DELETED));
+        $this->assertTrue($post->content->getStateService()->publish());
+        $this->assertPublicationNotifications($post, [PublicationRoleNotification::class]);
+    }
+
+    /**
+     * A deleted content that was never published (e.g. a draft) is published when it is restored: it is not
+     * announced, like any restored content.
+     */
+    public function testRestoredDraftIsNotAnnounced(): void
+    {
+        $this->becomeUser('User2');
+        $post = $this->createRolePost('No mention', Content::STATE_DRAFT);
+        $this->assertTrue($post->content->getStateService()->update(Content::STATE_DELETED));
+
+        $this->assertTrue($post->content->getStateService()->publish());
+
+        $this->assertPublicationNotifications($post, []);
+        $this->assertSame(0, (int)Activity::find()->where([
+            'class' => ContentCreatedActivity::class,
+            'content_id' => $post->content->id,
+        ])->count());
+    }
+
+    private function createRolePost(string $message, int $state = Content::STATE_PUBLISHED, bool $silent = false): Post
+    {
+        $post = new PostWithPublicationRole(Space::findOne(2), Content::VISIBILITY_PUBLIC, ['message' => $message]);
+        $post->silentContentCreation = $silent;
+        $post->content->state = $state;
+        $this->assertTrue($post->save());
+
+        return $post;
+    }
+
+    private function assertPublicationNotifications(Post $post, array $classes): void
+    {
+        $this->assertSame($classes, Notification::find()
+            ->select('class')
+            ->where(['content_id' => $post->content->id, 'user_id' => 1])
+            ->column());
+    }
+
     /**
      * Creates a public post in Space 2.
      *
@@ -648,5 +722,26 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertTrue($record->save());
 
         return $record;
+    }
+}
+
+final class PostWithPublicationRole extends Post
+{
+    public function addNewContentNotifications(NotificationSet $set): void
+    {
+        $set->add(PublicationRoleNotification::class, [1], dedupe: false);
+    }
+}
+
+final class PublicationRoleNotification extends BaseNotification
+{
+    public static function category(): NotificationCategory
+    {
+        return NotificationCategory::social();
+    }
+
+    protected function getMessage(array $params): string
+    {
+        return 'Publication role';
     }
 }

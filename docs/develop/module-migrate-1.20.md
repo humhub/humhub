@@ -2785,6 +2785,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     mentioned users (`MentionedNotification`), then the author of the replied-to comment (new
     `comment\notifications\CommentReplyNotification`), then the content's followers
     (`NewCommentNotification`).
+    To prioritize module-specific notifications at first publication, override
+    `ContentActiveRecord::addNewContentNotifications(NotificationSet $set): void` and add
+    role entries in priority order. They rank before mentions and generic new-content entries.
+    Leave sending to the set so disabled channels or recipient filters can fall back to later
+    entries: on insert, store the roles in `afterSave()` without sending their notifications.
+    The hook also runs with `silentContentCreation`. Edits do not call it, and neither does a
+    restore, even of a content that was never published (a restored content is not announced).
 
   - **The old hooks and their replacements:**
 

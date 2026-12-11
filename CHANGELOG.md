@@ -310,6 +310,7 @@ HumHub Changelog
 - Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
 - Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
 - Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
+- Enh #8933: Let modules prioritize role notifications when content is first published
 
 1.19.6 (Unreleased)
 -------------------

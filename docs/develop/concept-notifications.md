@@ -361,10 +361,17 @@ $result = Mentioning::withoutNotification(fn() => RichText::postProcess($this->m
 $mentionedUsers = $result['mentioning'] ?? [];
 ```
 
-A new content needs nothing of this: `Content::notifyNewContent()` sends one set right after the
-record was inserted — the `MentionedNotification`, then the `ContentCreatedNotification` for the
-users picked in the content form, then for the followers. A user mentioned in a new content
-therefore gets the mention only.
+For new content, `Content::notifyNewContent()` sends one set at its first publication (a published
+record is inserted, or a draft or scheduled content is published), after the record has been saved,
+including what its `afterSave()` stores. The record adds its own entries first, in
+`ContentActiveRecord::addNewContentNotifications(NotificationSet $set)` (empty by default), e.g. the
+`AssignedNotification` of a task; then come the `MentionedNotification`, the
+`ContentCreatedNotification` for the users picked in the content form and the one for the followers.
+A user mentioned in a new content therefore gets the mention only, an assignee the assignment only;
+a user the record's entry skips (e.g. its category switched off) still gets the mention or the
+"created" notification. The method is also called with `silentContentCreation`, which leaves out the
+"created" entries only. A restored content is not announced at all, even one that was never
+published before (a deleted draft is published when it is restored): no set, no activity.
 
 This holds when the content type processes its rich text (`RichText::postProcess()`) in the
 `afterSave()` of its record, as the core's post does. A module should do the same: a mention created
