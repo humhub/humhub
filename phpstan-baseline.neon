@@ -9,13 +9,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property humhub\\components\\ActiveRecord\:\:\$created_at\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 3
 			path: protected/humhub/components/ActiveRecord.php
 
 		-
 			message: '#^Access to an undefined property humhub\\components\\ActiveRecord\:\:\$created_by\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: protected/humhub/components/ActiveRecord.php
 
 		-
@@ -41,12 +41,6 @@ parameters:
 			identifier: mspirkovYii2.activeRecordRelationValidation
 			count: 1
 			path: protected/humhub/components/ActiveRecord.php
-
-		-
-			message: '#^Offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\} in isset\(\) does not exist\.$#'
-			identifier: isset.offset
-			count: 1
-			path: protected/humhub/components/SettingsManager.php
 
 		-
 			message: '#^Access to an undefined property humhub\\components\\access\\PermissionAccessValidator\:\:\$action\.$#'
@@ -519,12 +513,6 @@ parameters:
 		-
 			message: '#^Cannot unset offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\}\.$#'
 			identifier: unset.offset
-			count: 1
-			path: protected/humhub/tests/codeception/unit/services/DocumentRootProbeServiceTest.php
-
-		-
-			message: '#^Offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
 			count: 1
 			path: protected/humhub/tests/codeception/unit/services/DocumentRootProbeServiceTest.php
 
