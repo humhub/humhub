@@ -52,7 +52,10 @@ class UserMenu extends PillTabs
 
         $approvalCount = UserApprovalSearch::getUserApprovalCount();
 
-        if ($approvalCount > 0 || Yii::$app->user->isGroupManager()) {
+        $showEmptyApprovalMenu = Yii::$app->user->isGroupManager()
+            && !Yii::$app->user->can([ManageUsers::class, ManageGroups::class]);
+
+        if ($approvalCount > 0 || $showEmptyApprovalMenu) {
             $this->addEntry(new MenuLink([
                 'label' => Yii::t('AdminModule.user', 'Pending approvals'),
                 'count' => $approvalCount,
