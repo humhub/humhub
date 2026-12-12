@@ -26,6 +26,7 @@ use humhub\modules\notification\tests\codeception\unit\notifications\TestBlocksN
 use humhub\modules\notification\tests\codeception\unit\notifications\TestMultilineNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestSenderNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestAttachmentNotification;
 use humhub\modules\post\models\Post;
 use humhub\modules\user\models\User;
 use RuntimeException;
@@ -49,6 +50,7 @@ class MailTargetTest extends HumHubDbTestCase
     {
         TestBlocksNotification::reset();
         TestSenderNotification::reset();
+        TestAttachmentNotification::reset();
         parent::tearDown();
     }
 
@@ -343,6 +345,100 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('Hidden block', $mails[0]->getSymfonyEmail()->getTextBody());
         $this->assertStringNotContainsString('View online', $mails[0]->getSymfonyEmail()->getHtmlBody());
         $this->assertSame([], TestBlocksNotification::$contexts);
+    }
+
+    public function testSingleMailContainsAttachment(): void
+    {
+        $this->dispatch(TestAttachmentNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+
+        $attachments = $mails[0]->getSymfonyEmail()->getAttachments();
+
+        $this->assertCount(1, $attachments);
+        $this->assertSame('event.ics', $attachments[0]->getFilename());
+        $this->assertSame('text', $attachments[0]->getMediaType());
+        $this->assertSame('calendar', $attachments[0]->getMediaSubtype());
+        $this->assertSame(TestAttachmentNotification::ICS_CONTENT, $attachments[0]->getBody());
+
+        $this->assertCount(1, TestAttachmentNotification::$contexts);
+        $this->assertSame(MailTarget::ID, TestAttachmentNotification::$contexts[0]->channel);
+        $this->assertSame(NotificationPrivacy::Full, TestAttachmentNotification::$contexts[0]->privacy);
+    }
+
+    public function testSingleMailContainsMultipleAttachments(): void
+    {
+        TestAttachmentNotification::$multiple = true;
+        $this->dispatch(TestAttachmentNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+
+        $attachments = $mails[0]->getSymfonyEmail()->getAttachments();
+        $this->assertCount(2, $attachments);
+        $this->assertSame('event.ics', $attachments[0]->getFilename());
+        $this->assertSame('details.txt', $attachments[1]->getFilename());
+        $this->assertSame('Additional information', $attachments[1]->getBody());
+    }
+
+    public function testStandaloneMailContainsAttachment(): void
+    {
+        TestAttachmentNotification::$standalone = true;
+        $this->dispatch(TestAttachmentNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+
+        $attachments = $mails[0]->getSymfonyEmail()->getAttachments();
+        $this->assertCount(1, $attachments);
+        $this->assertSame('event.ics', $attachments[0]->getFilename());
+    }
+
+    public function testGroupedMailDoesNotContainAttachments(): void
+    {
+        $this->stopMailing();
+        $this->dispatch(TestAttachmentNotification::class);
+        $this->dispatch(TestNotification::class);
+
+        $batch = new DeliveryBatch(
+            $this->recipient(),
+            [
+                $this->notification(TestAttachmentNotification::class),
+                $this->notification(TestNotification::class),
+            ],
+            MailTarget::ID,
+            NotificationPrivacy::Full,
+        );
+
+        (new MailTarget())->deliver($batch);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $this->assertSame([], $mails[0]->getSymfonyEmail()->getAttachments());
+        $this->assertSame([], TestAttachmentNotification::$contexts);
+    }
+
+    public function testRedactedMailDoesNotContainAttachments(): void
+    {
+        Yii::$app->getModule('notification')->setPrivacy(NotificationPrivacy::Redacted);
+        $this->dispatch(TestAttachmentNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $this->assertSame([], $mails[0]->getSymfonyEmail()->getAttachments());
+        $this->assertSame([], TestAttachmentNotification::$contexts);
+    }
+
+    public function testMinimalMailDoesNotContainAttachments(): void
+    {
+        Yii::$app->getModule('notification')->setPrivacy(NotificationPrivacy::Minimal);
+        $this->dispatch(TestAttachmentNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $this->assertSame([], $mails[0]->getSymfonyEmail()->getAttachments());
+        $this->assertSame([], TestAttachmentNotification::$contexts);
     }
 
     public function testStandaloneNotificationAdjustsItsOwnMail(): void

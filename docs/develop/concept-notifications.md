@@ -813,3 +813,13 @@ The 1.19 API — `SocialActivity`, the builder `instance()->from()->about()->sen
 notification class is constructed from its record, writes its sentence in `getMessage()`, is
 sent with its static `send()`, and belongs to its module's category unless `category()` names
 another one.
+
+### Notification mail attachments
+
+Override `getAttachments(NotificationContext $context)` to provide content-based mail attachments using `NotificationAttachment::content($content, $fileName, $contentType)`.
+
+The mail target calls this method only for single-notification batches with `NotificationPrivacy::Full`. Attachments are omitted from multi-notification batches and restricted privacy modes.
+
+Use `standalone()` when the notification must always be delivered separately.
+
+The existing `beforeMailSend()` hook and its privacy requirements remain unchanged.

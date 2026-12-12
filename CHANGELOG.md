@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8739: Add a notification mail attachment API with automatic privacy checks
 - Enh #8939: Dev: the docs of the file variants say what changes in 1.21
 - Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)
 - Fix #8934: Data table: more columns visible by default than the limit locked a column switched off in the columns chooser

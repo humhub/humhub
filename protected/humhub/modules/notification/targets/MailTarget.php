@@ -9,6 +9,7 @@
 namespace humhub\modules\notification\targets;
 
 use humhub\components\InstallationState;
+use humhub\modules\notification\components\NotificationPrivacy;
 use humhub\modules\user\models\User;
 use RuntimeException;
 use Yii;
@@ -87,6 +88,19 @@ final class MailTarget extends BaseTarget
             }
 
             $notification = $batch->first();
+
+            if ($batch->isSingle() && $batch->privacy === NotificationPrivacy::Full) {
+                foreach ($notification->getAttachments($batch->getContext()) as $attachment) {
+                    $mail->attachContent(
+                        $attachment->content,
+                        [
+                            'fileName' => $attachment->fileName,
+                            'contentType' => $attachment->contentType,
+                        ],
+                    );
+                }
+            }
+
             if ($notification::standalone()) {
                 $notification->beforeMailSend($mail, $batch->getContext());
             }
