@@ -40,8 +40,9 @@ class ContentSearchService
 
     /**
      * The text of the files of the content and of its comments: what a text converter extracts (e.g. of a PDF, see
-     * {@see TextConverter}), the subtitles of video and audio files and the text recognized in images and scanned PDFs
-     * ({@see FileVariants::RECOGNIZED_TEXT})
+     * {@see TextConverter}), the subtitles of video and audio files, the text recognized in images and scanned PDFs
+     * ({@see FileVariants::RECOGNIZED_TEXT}) and the transcript of video and audio files
+     * ({@see FileVariants::TRANSCRIPT})
      */
     public function getFileContentAsText(): string
     {
@@ -59,8 +60,10 @@ class ContentSearchService
                 $texts[] = $subtitles;
             }
 
-            if ($file->store->has(FileVariants::RECOGNIZED_TEXT)) {
-                $texts[] = (string)$file->store->getContent(FileVariants::RECOGNIZED_TEXT);
+            foreach ([FileVariants::RECOGNIZED_TEXT, FileVariants::TRANSCRIPT] as $variant) {
+                if ($file->store->has($variant)) {
+                    $texts[] = (string)$file->store->getContent($variant);
+                }
             }
 
             if ($texts !== []) {

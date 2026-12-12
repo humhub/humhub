@@ -127,7 +127,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
   - A file keeps *persistent variants* next to its content: patterns in `file\Module::$persistentVariants` (default
-    `old-*` for versions, `subtitles-*`, `captions-*` and `recognized-text.txt`). New content and
+    `old-*` for versions, `subtitles-*`, `captions-*`, `recognized-text.txt` and `transcript.txt`). New content and
     `php yii file/delete-variants` keep them; they go with the file. A module with variants of its own that must
     survive adds its pattern there. A pattern ending in `*` is a prefix, anything else an exact name;
     `StorageManager::delete()` and `getVariants()` match their `$except` the same way (before, any name that contained
@@ -142,11 +142,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     kept in `file.metadata` for them.
   - The type `recognizedText` is the variant `recognized-text.txt` of images and PDFs: plain text that a module (e.g.
     one with text recognition) writes with `FileVariants::put()`, at most 1 MB.
+  - The type `transcript` is the variant `transcript.txt` of video and audio files: the plain text of what is said,
+    written by a module (e.g. one that transcribes) with `FileVariants::put()`, at most 1 MB.
   - `FileVariants::put()` and `delete()` trigger the class event `FileVariants::EVENT_AFTER_CHANGE`
     (`file\events\FileVariantEvent` with `file` and `variant`). The content module updates the search index of the
     content the file belongs to, also through a comment.
   - Search: the index takes the text of all subtitles and captions (`file\libs\WebVtt::toText()`, the cue text only)
-    and of `recognized-text.txt`, also of the files of comments (`ContentSearchService::getFileContentAsText()`).
+    and of `recognized-text.txt` and `transcript.txt`, also of the files of comments (`ContentSearchService::getFileContentAsText()`).
     Existing subtitles enter the index with `php yii content-search/rebuild`. The MySQL driver cuts a column longer
     than 64 KB.
   - `file\libs\FileMetadata::update()` changes `file.metadata` under a lock per file on the current database value;

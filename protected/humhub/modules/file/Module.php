@@ -158,7 +158,7 @@ class Module extends \humhub\components\Module
      * `php yii file/delete-variants`. Modules may add patterns for their own variants.
      * @since 1.20
      */
-    public array $persistentVariants = ['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt'];
+    public array $persistentVariants = ['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt', 'transcript.txt'];
 
     /**
      * Whether a record's attachment list leaves out the media files its preview above shows (setting

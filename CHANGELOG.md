@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)
 - Fix #8934: Data table: more columns visible by default than the limit locked a column switched off in the columns chooser
 - Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
