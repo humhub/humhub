@@ -18,6 +18,8 @@ $nav-pills-secondary-hover-bg: $nav-pills-hover-bg !default;
 // centred on the label
 $nav-link-dot-size: 6px !default;
 $nav-link-dot-gap: $spacer * .5 !default;
+// The "more" menu of the tabs that don't fit (`humhub.ui.tabs`): an icon-only pill as high as the tabs, square
+$nav-pills-more-size: $nav-link-height !default;
 
 // The ⋮ of a legacy `.nav-pills.preferences` menu: 28px, the size of a small icon-only button
 $preferences-toggle-size: 1.75rem !default;
@@ -108,6 +110,33 @@ $preferences-toggle-icon-size: $font-size-lg !default;
     .nav-link > .badge-dot {
         width: $nav-link-dot-size;
         height: $nav-link-dot-size;
+    }
+
+    // The tabs that don't fit, in a menu at the end of the strip (with a mouse, see docs/ui/tabs.md)
+    .nav-pills-more {
+        margin-inline-start: auto;
+
+        > .nav-link {
+            width: $nav-pills-more-size;
+            padding-inline: 0;
+            text-align: center;
+
+            &.show {
+                background-color: var(--hh-nav-pills-hover-bg);
+            }
+        }
+
+        // The strip keeps its labels on one line, the menu wraps them (reflow on a narrow screen)
+        > .dropdown-menu {
+            white-space: normal;
+        }
+
+        .dropdown-item > .badge-dot {
+            width: $nav-link-dot-size;
+            height: $nav-link-dot-size;
+            margin-inline-start: $nav-link-dot-gap;
+            vertical-align: middle;
+        }
     }
 
     // Secondary: pills inside a card, panel or dialog, without outlines

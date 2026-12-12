@@ -46,11 +46,18 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
 
 ## Behaviour
 
-- **Never wraps.** When the pills don't fit, the strip scrolls horizontally with a hidden scrollbar.
-  A 32px fade marks each edge that has more pills behind it. The fade only appears on that edge,
-  and is recalculated on scroll and on resize.
-- **A pressed pill scrolls to the centre**, so its neighbours become visible. The scroll is smooth
-  and stops at the ends of the strip. When nothing overflows, nothing moves.
+- **Never wraps.** With a mouse or a touchpad, the pills that don't fit move into a **"more"
+  menu**: an icon-only pill (☰, "More tabs") at the right end of the strip, which opens a menu of
+  the hidden tabs in their order. The pills move from the end; the **active pill always stays in
+  the strip**, so the current page stays visible (with Directory active: Users, Invitations,
+  Approvals, Directory, ☰). The strip is laid out again when its width changes, once the web
+  fonts are loaded and when the pointer changes, also for tabs loaded later (pjax, dialogs).
+- **On a touch screen the strip scrolls** horizontally with a hidden scrollbar instead: dragging
+  it is the expected gesture there, a mouse has neither a scrollbar to see nor a sideways wheel.
+  Without JS every strip scrolls. A 32px fade marks each edge that has more pills behind it. The
+  fade only appears on that edge, and is recalculated on scroll and on resize.
+- **A pressed pill scrolls to the centre** of a scrolling strip, so its neighbours become visible.
+  The scroll is smooth and stops at the ends of the strip. When nothing overflows, nothing moves.
 - **Two kinds of tabs:**
   - **Link tabs** navigate to a URL. They are used for admin sub-pages and space/profile pages, and
     the active pill reflects the current route. In the administration the prototype swaps only the
@@ -66,8 +73,9 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
 
 ![Pill tabs on mobile](images/tabs-mobile.svg)
 
-- No breakpoint of its own: on narrow screens the strip simply scrolls, with fades and the
-  centring behaviour described above.
+- No breakpoint of its own: on a touch screen the strip simply scrolls, with fades and the
+  centring behaviour described above. A narrow window with a mouse gets the "more" menu, down
+  to 320px.
 - When the page header is part of a folded master/detail layout (admin, messages), a **back arrow**
   appears before the title. The tabs stay below it.
 - Pills never shrink to icon-only.
@@ -78,6 +86,13 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
 - **Panel tabs:** a group of buttons with `aria-pressed`. Alternatively use the WAI-ARIA tabs
   pattern (`role="tablist"`/`tab`/`tabpanel` with arrow-key navigation); see Open questions.
 - Dots carry visually hidden text such as "3 waiting" or "unsaved changes".
+- **"More" menu:** a Bootstrap dropdown. The toggle is a `<button>` named "More tabs"
+  (`aria-label`, and the native `title` of a dropdown toggle), with `aria-haspopup="menu"` and
+  `aria-expanded`. Enter, Space or ArrowDown opens it, the arrows move between the tabs, Escape
+  closes it and returns the focus to the toggle ([Keyboard](keyboard.md#popups-and-escape)). The
+  moved tabs keep their link, icon, dot and attributes; they are out of the tab order while the
+  menu is closed. The active tab never moves, so the toggle has no state of its own. A focused tab
+  that moves on a resize hands the focus to the toggle.
 - Focus ring: visible on keyboard focus and never clipped by the scroller.
 - Reduced motion: no panel fade, and the centring scroll is instant.
 
@@ -89,13 +104,21 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 ```html
 <!-- link tabs, primary -->
-<nav class="nav-scroller" aria-label="People">
+<nav class="nav-scroller" aria-label="People" data-ui-tabs>
     <ul class="nav nav-pills">
         <li class="nav-item"><a class="active nav-link" aria-current="page" href="…">Users</a></li>
         <li class="nav-item">
             <a class="nav-link" href="…">Approvals
                 <span class="badge-dot badge-dot-waiting"><span class="visually-hidden">3 waiting</span></span>
             </a>
+        </li>
+        <!-- shown by humhub.ui.tabs when the tabs don't fit; it moves them in as li > a.dropdown-item -->
+        <li class="nav-item nav-pills-more dropdown" hidden>
+            <button type="button" class="nav-link" title="More tabs" aria-label="More tabs" aria-haspopup="menu"
+                    aria-expanded="false" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>
+                <i class="ti ti-menu-2" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end"></ul>
         </li>
     </ul>
 </nav>
@@ -113,6 +136,8 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 | `.nav-pills-secondary` | Modifier: secondary look (no outlines, light hover fill) |
 | `.nav-link` | A pill; `.active` for the current one; a leading `.ti` icon is spaced by the pill |
 | `.nav-scroller` | The `<nav>`: scrolls the strip horizontally instead of wrapping; later also the edge fades (`.has-start-fade`, `.has-end-fade`) |
+| `[data-ui-tabs]` | On the `<nav>`: the strip `humhub.ui.tabs` lays out |
+| `.nav-pills-more` | The last item: the "more" menu (`hidden` until tabs move into it), pinned to the end |
 | `.badge-dot` | The dot on a pill (see [Badges & Status](badges.md)): `-waiting` red, `-unsaved` accent |
 
 - **File:** `_nav.scss` (pill variants on top of Bootstrap's nav), behind `$prev-nav`.
@@ -122,7 +147,10 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
   `$nav-pills-hover-color`, `$nav-pills-hover-bg` (`--bs-tertiary-bg`), `$nav-pills-active-color`,
   `$nav-pills-active-bg` (`--bs-secondary-bg`), `$nav-pills-border-width`,
   `$nav-pills-border-color` (`--bs-border-color`), `$nav-pills-active-border-color` (the
-  emphasis colour at 64 %), `$nav-pills-secondary-hover-bg` and `$nav-scroller-fade-width`.
+  emphasis colour at 64 %), `$nav-pills-secondary-hover-bg`, `$nav-pills-more-size` (the side of
+  the "more" toggle, Bootstrap's `$nav-link-height`) and `$nav-scroller-fade-width`.
+- **Menu placement:** the menu is placed in the viewport (Popper's `fixed` strategy, through
+  `data-bs-popper-config`), so neither the scrolling strip nor a card or dialog cuts it off.
 - **Scope:** the outline and colours apply to the pill tabs (`.nav-scroller > .nav-pills`), not
   to every `.nav-pills` (the ⋮ of a stream entry is a legacy `.nav-pills.preferences`). The
   outline is an inset shadow, since the scrolling strip cuts off anything outside the pill;
@@ -142,7 +170,7 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 |---|---|
 | `humhub\widgets\bootstrap\Tabs`, `FormTabs`, `SettingsTabs` (Bootstrap `nav-tabs`) | Panel tabs (secondary by default) on `.nav-pills` |
 | Counts as `Badge::danger()` concatenated into the label (`admin\widgets\UserMenu`, `AdminMenu`) | A dot indicator set on the menu entry. The number moves to the parent menu entry. |
-| The strip scrolls, without edge fades and centring | The `humhub.ui.tabs` JS module below |
+| The strip of a touch screen scrolls, without edge fades and centring | Fades and centring in `humhub.ui.tabs` |
 | Bootstrap's pill look (filled active pill, no outlines) | The primary variant's outlines, once the design is aligned globally (see [rule 3](bootstrap.md#3-values-come-from-sass-variables)) |
 
 ### Class structure
@@ -202,9 +230,13 @@ Tabs::widget([
 
 - **Vue:** a `PillTabs.vue` with the same markup, once a Vue page needs tabs (link tabs as data
   from `Menu::getEntriesData()`, panel tabs through slots).
-- **JS:** one small `humhub.ui.tabs` module for overflow fades, centring and panel switching,
-  bound by delegation to `[data-ui-tabs]`, so tabs loaded later via pjax or into a modal need no
-  init call.
+- **JS:** `humhub.ui.tabs` (`humhub.ui.tabs.js`, in `CoreApiAsset`) moves the tabs that don't fit
+  into the "more" menu. It finds `[data-ui-tabs]` as a UI addition, so tabs loaded later via pjax
+  or into a modal need no init call, and watches each strip's width with a `ResizeObserver`. With
+  a mouse means `(hover: hover) and (pointer: fine)`, asked again when it changes. Only an entry
+  that is a single link moves; another entry (a widget) stays in the strip. A theme's own
+  `pill-tabs.php` without the `.nav-pills-more` item keeps a scrolling strip. Later the module
+  also takes the fades, the centring and the panel switching.
 
 ### Migration
 
