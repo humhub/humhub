@@ -3,6 +3,7 @@
 use admin\FunctionalTester;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
+use PHPUnit\Framework\Assert;
 use yii\helpers\Url;
 
 class GroupManagerCest
@@ -45,6 +46,32 @@ class GroupManagerCest
         $I->dontSeeInSource('Send a message to ' . $unapprovedNoGroupUser->displayName);
         $I->seeResponseCodeIs(404);
         $I->see('User not found!');
+    }
+
+    public function testAdminGroupManagerApprovalMenuVisibility(FunctionalTester $I): void
+    {
+        $I->amAdmin();
+        $admin = Yii::$app->user->getIdentity();
+        $group = Group::findOne(['name' => 'Moderators']);
+        Assert::assertTrue($group->addUser($admin, true));
+
+        $I->amOnRoute('/admin/user');
+        $I->see('Pending approvals', '.nav-pills');
+
+        User::updateAll(['status' => User::STATUS_ENABLED], ['status' => User::STATUS_NEED_APPROVAL]);
+
+        $I->amOnRoute('/admin/user');
+        $I->dontSee('Pending approvals', '.nav-pills');
+    }
+
+    public function testGroupManagerCanAccessEmptyApprovalMenu(FunctionalTester $I): void
+    {
+        $I->amUser2();
+
+        User::updateAll(['status' => User::STATUS_ENABLED], ['status' => User::STATUS_NEED_APPROVAL]);
+
+        $I->amOnRoute('/admin/user');
+        $I->see('Pending approvals', '.nav-pills');
     }
 
     public function testCanManageGroups(FunctionalTester $I): void
