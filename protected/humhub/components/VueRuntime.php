@@ -158,6 +158,34 @@ class VueRuntime
     }
 
     /**
+     * A fingerprint of the Vue bundles in a resources directory (its `js/*.vue.js` files), or an empty string when
+     * it has none. The asset manager publishes the directory under a name that depends on it: the URL of a bundle
+     * carries the version of its build, so the file served there has to be the file of the source directory, and
+     * never the copy of an older build that was published before an update.
+     *
+     * Taken from the bytes of the bundles, not from their manifests: an update may replace the two files one after
+     * the other.
+     *
+     * @since 1.20
+     */
+    public static function bundleFingerprint(string $directory): string
+    {
+        $directory = rtrim($directory, '/\\') . '/js';
+
+        return Yii::$app->runtimeCache->getOrSet([self::class, 'fingerprint', $directory], function () use ($directory): string {
+            $hashes = [];
+            // Not glob(): the path of an installation may contain its pattern characters
+            foreach (is_dir($directory) ? scandir($directory) : [] as $file) {
+                if (str_ends_with($file, '.vue.js') && ($hash = @hash_file('xxh3', $directory . '/' . $file)) !== false) {
+                    $hashes[] = $file . ':' . $hash;
+                }
+            }
+
+            return $hashes === [] ? '' : hash('xxh32', implode('|', $hashes));
+        });
+    }
+
+    /**
      * The manifest the build wrote next to a bundle (`js/humhub.<id>.vue.json` for `js/humhub.<id>.vue.js`), or
      * `null`.
      */
