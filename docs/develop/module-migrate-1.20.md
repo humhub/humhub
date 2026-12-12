@@ -2,6 +2,26 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **Pill tabs that don't fit go into a "more" menu** (see [Pill Tabs](../ui/tabs.md)). With a mouse
+  (`(hover: hover) and (pointer: fine)`), the tabs of a `humhub\widgets\menu\PillTabs` strip that don't fit move into
+  a menu at its end; the active tab stays in the strip. On a touch screen, and without JS, the strip still scrolls
+  sideways. The `<nav class="nav-scroller">` gets `data-ui-tabs`, which the new `humhub.ui.tabs` finds as a UI
+  addition (pjax and dialog content too), and its list ends with a hidden item for the menu:
+  ```html
+  <li class="nav-item nav-pills-more dropdown" hidden>
+      <button type="button" class="nav-link" title="More tabs" aria-label="More tabs" aria-haspopup="menu"
+              aria-expanded="false" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>
+          <i class="ti ti-menu-2" aria-hidden="true"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end"></ul>
+  </li>
+  ```
+  A theme overriding `@humhub/widgets/menu/views/pill-tabs.php` adds this item to get the menu; without it the strip
+  keeps scrolling. Only an entry that is a single link moves. A moved tab is a `li > a.dropdown-item`, so styles or
+  scripts that find the tabs by `.nav-item` / `.nav-link` miss it while it is in the menu, and `.nav-pills .nav-link`
+  also matches the toggle: a test listing the tabs uses `.nav-pills a.nav-link`. New Sass variable
+  `$nav-pills-more-size` (the side of the toggle, Bootstrap's `$nav-link-height`).
+
 - **An icon-only button is as high as one with a label** (see [Buttons](../ui/buttons.md)). A `.btn` is a flex
   container since 1.19 and has no line of text, so a button showing only an icon was 3.5px lower than a labelled one
   wherever the square rule does not apply: a dropdown toggle, or a button with a second child (a label hidden at a
