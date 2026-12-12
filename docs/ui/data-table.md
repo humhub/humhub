@@ -375,8 +375,9 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 
 - **Columns chooser:** ▦ in the header opens a dialog with a switch per optional column (a
   column's `visible` is its default) and "Bulk select" (key `_select`), as a list group with the
-  switch at the end of each row; at most `maxColumns` (the others then locked), "Hidden at this
-  width" for a chosen column folded away; Reset (disabled at the defaults) and Save.
+  switch at the end of each row; at most `maxColumns` (the others then locked; defaults beyond it
+  are not shown), "Hidden at this width" for a chosen column folded away; Reset (disabled at the
+  defaults) and Save.
   The choice is saved per user (`humhub\components\table\TableSettings`, a user setting,
   `PUT /api/v2/account/table/<tableId>`) and handed back by the page as `columnChoice`. The
   administration's user table shows source, status and last login by default and offers

@@ -530,7 +530,7 @@ export default {
         },
         defaultKeys() {
             const keys = this.optionalColumns.filter((column) => column.visible !== false).map((column) => column.key);
-            return this.selectByDefault && this.hasBulk ? [SELECT_KEY, ...keys] : keys;
+            return this.withinLimit(this.selectByDefault && this.hasBulk ? [SELECT_KEY, ...keys] : keys);
         },
         // What the columns chooser offers: "Bulk select" (the checkbox column), then the optional
         // columns.
@@ -873,7 +873,12 @@ export default {
                 return this.columnChoice.filter((key) => keys.includes(key));
             }
             const defaults = this.columns.filter((column) => column.type !== 'main' && column.visible !== false).map((column) => column.key);
-            return this.selectByDefault && keys.includes(SELECT_KEY) ? [SELECT_KEY, ...defaults] : defaults;
+            return this.withinLimit(this.selectByDefault && keys.includes(SELECT_KEY) ? [SELECT_KEY, ...defaults] : defaults);
+        },
+        // The first `maxColumns` of the keys: more columns shown by default than may be chosen
+        // would lock the switches turned off.
+        withinLimit(keys) {
+            return this.maxColumns > 0 ? keys.slice(0, this.maxColumns) : keys;
         },
         openChooser() {
             this.draftKeys = [...this.chosenKeys];
