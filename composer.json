@@ -116,7 +116,7 @@
         "friendsofphp/php-cs-fixer": "^3.49",
         "mspirkov/yii2-phpstan": "^0.22.0",
         "phpcompatibility/php-compatibility": "^9.0",
-        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan": "^2.4",
         "rector/rector": "^2.1",
         "roave/security-advisories": "dev-latest",
         "symfony/browser-kit": "^6.4",
