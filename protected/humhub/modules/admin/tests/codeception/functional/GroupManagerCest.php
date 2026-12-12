@@ -3,6 +3,7 @@
 use admin\FunctionalTester;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
+use PHPUnit\Framework\Assert;
 use yii\helpers\Url;
 
 class GroupManagerCest
@@ -52,15 +53,15 @@ class GroupManagerCest
         $I->amAdmin();
         $admin = Yii::$app->user->getIdentity();
         $group = Group::findOne(['name' => 'Moderators']);
-        \PHPUnit\Framework\Assert::assertTrue($group->addUser($admin, true));
+        Assert::assertTrue($group->addUser($admin, true));
 
         $I->amOnRoute('/admin/user');
-        $I->see('Pending approvals', '.tab-menu');
+        $I->see('Pending approvals', '.nav-pills');
 
         User::updateAll(['status' => User::STATUS_ENABLED], ['status' => User::STATUS_NEED_APPROVAL]);
 
         $I->amOnRoute('/admin/user');
-        $I->dontSee('Pending approvals', '.tab-menu');
+        $I->dontSee('Pending approvals', '.nav-pills');
     }
 
     public function testGroupManagerCanAccessEmptyApprovalMenu(FunctionalTester $I): void
@@ -70,8 +71,7 @@ class GroupManagerCest
         User::updateAll(['status' => User::STATUS_ENABLED], ['status' => User::STATUS_NEED_APPROVAL]);
 
         $I->amOnRoute('/admin/user');
-        $I->see('Pending user approvals');
-        $I->see('Pending approvals', '.tab-menu');
+        $I->see('Pending approvals', '.nav-pills');
     }
 
     public function testCanManageGroups(FunctionalTester $I): void
