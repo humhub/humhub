@@ -66,14 +66,14 @@ class ClientForm extends Model
         }
     }
 
-    public function scenarios()
+    public function scenarios(): array
     {
         return [
             self::SCENARIO_ADMIN => ['name', 'description', 'redirectUris', 'postLogoutRedirectUris', 'scopes', 'confidential', 'skipConsent', 'isActive', 'restrictToGroups', 'groupIds'],
         ];
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             [['name', 'redirectUris'], 'required'],
@@ -90,7 +90,7 @@ class ClientForm extends Model
         ];
     }
 
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'name' => Yii::t('OauthModule.base', 'Name'),

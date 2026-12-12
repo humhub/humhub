@@ -61,7 +61,7 @@ class Poll extends BaseDriver
     /**
      * @inheritdoc
      */
-    public function getJsConfig()
+    public function getJsConfig(): array
     {
         return [
             'type' => 'humhub.modules.live.poll.PollClient',

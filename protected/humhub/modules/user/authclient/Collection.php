@@ -51,7 +51,7 @@ class Collection extends Component
     /**
      * @return ClientInterface[] list of auth clients.
      */
-    public function getClients($load = true)
+    public function getClients($load = true): array
     {
         $clients = [];
         foreach ($this->_clients as $id => $client) {
@@ -129,7 +129,7 @@ class Collection extends Component
      *
      * @return array the default auth clients
      */
-    protected function getDefaultClients()
+    protected function getDefaultClients(): array
     {
         $clients = [];
         $clients['local'] = ['class' => Password::class];

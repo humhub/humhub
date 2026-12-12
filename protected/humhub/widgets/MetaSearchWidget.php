@@ -53,7 +53,7 @@ class MetaSearchWidget extends JsWidget
     /**
      * @inheritdoc
      */
-    protected function getAttributes()
+    protected function getAttributes(): array
     {
         return ['class' => 'nav-item dropdown search-menu'];
     }

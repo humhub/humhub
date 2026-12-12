@@ -39,7 +39,7 @@ class FileDownload extends Button
         return ' <small>(' . Yii::$app->formatter->asShortSize($file->size, 1) . ')</small>';
     }
 
-    public static function getFileDataAttributes(File $file)
+    public static function getFileDataAttributes(File $file): array
     {
         return [
             'data-pjax-prevent' => true,

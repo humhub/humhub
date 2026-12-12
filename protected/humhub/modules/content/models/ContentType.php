@@ -94,7 +94,7 @@ class ContentType extends Model
     /**
      * @return array content type selection array in form of [contentTypeClass => contentName]
      */
-    public static function getContentTypeSelection(?ContentContainerActiveRecord $container = null)
+    public static function getContentTypeSelection(?ContentContainerActiveRecord $container = null): array
     {
         $result = [];
         foreach (static::getContentTypes($container) as $contentType) {

@@ -145,7 +145,7 @@ class UserEditForm extends User
      * @param Group[]|null $groups array of Group models
      * @return array in form of id => groupName
      */
-    public static function getGroupItems($groups = null)
+    public static function getGroupItems($groups = null): array
     {
         $groups ??= Yii::$app->user->isAdmin()
             ? Group::find()->all()

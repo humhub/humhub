@@ -51,7 +51,7 @@ class ImageController extends ContainerImageController
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['validateAccess'],

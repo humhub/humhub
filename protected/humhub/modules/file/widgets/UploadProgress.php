@@ -18,7 +18,7 @@ class UploadProgress extends JsWidget
 
     public $visible = false;
 
-    public function getAttributes()
+    public function getAttributes(): array
     {
         return [
             'style' => 'margin:10px 0px',

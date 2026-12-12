@@ -31,7 +31,7 @@ class UploadProfileImage extends Model
      *
      * @return Array Validation Rules
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['image', 'required'],
@@ -42,7 +42,7 @@ class UploadProfileImage extends Model
     /**
      * Declares attribute labels.
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'image' => Yii::t('base', 'New profile image'),

@@ -27,7 +27,7 @@ class SubtitlesFileHandler extends BaseFileHandler
     /**
      * @inheritdoc
      */
-    public function getLinkAttributes()
+    public function getLinkAttributes(): array
     {
         return [
             'label' => Icon::get($this->icon) . Yii::t('FileModule.base', 'Subtitles'),

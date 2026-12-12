@@ -36,7 +36,7 @@ class PostEditForm extends yii\base\Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['fileList'], 'safe'],

@@ -56,7 +56,7 @@ class NotificationDelivery extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['notification_id', 'user_id', 'channel', 'due_at'], 'required'],

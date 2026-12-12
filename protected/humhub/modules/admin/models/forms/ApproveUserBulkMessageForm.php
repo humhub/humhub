@@ -34,7 +34,7 @@ class ApproveUserBulkMessageForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['subject', 'message'], 'required'],
@@ -46,7 +46,7 @@ class ApproveUserBulkMessageForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'subject' => Yii::t('AdminModule.user', 'Subject'),

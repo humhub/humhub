@@ -28,7 +28,7 @@ class Module extends \humhub\components\Module
     /**
      * @inheritdoc
      */
-    public function getPermissions($contentContainer = null)
+    public function getPermissions($contentContainer = null): array
     {
         if ($contentContainer instanceof Space) {
             return [

@@ -41,7 +41,7 @@ class ContentController extends Controller
     /**
      * @inheritdoc
      */
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             'acl' => [
@@ -93,7 +93,7 @@ class ContentController extends Controller
     /**
      * Returns modal content for admin to delete content
      */
-    public function actionGetAdminDeleteModal()
+    public function actionGetAdminDeleteModal(): array
     {
         Yii::$app->response->format = 'json';
 

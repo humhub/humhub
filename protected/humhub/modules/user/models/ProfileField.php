@@ -88,7 +88,7 @@ class ProfileField extends ActiveRecord
     /**
      * @return array validation rules for model attributes.
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['profile_field_category_id', 'internal_name', 'title', 'sort_order'], 'required'],
@@ -128,7 +128,7 @@ class ProfileField extends ActiveRecord
     /**
      * @return array customized attribute labels (name=>label)
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => Yii::t('UserModule.profile', 'ID'),
@@ -210,7 +210,7 @@ class ProfileField extends ActiveRecord
      *
      * @return array CForm Definition
      */
-    public function getFormDefinition()
+    public function getFormDefinition(): array
     {
         $categories = ProfileFieldCategory::find()->orderBy('sort_order')->all();
         $profileFieldTypes = new fieldtype\BaseType();
