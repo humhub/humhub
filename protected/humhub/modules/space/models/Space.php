@@ -235,7 +235,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function getAdvancedSettings(): AdvancedSettings
     {
-        if ($this->_advancedSettings === null) {
+        if (!$this->_advancedSettings instanceof AdvancedSettings) {
             $this->_advancedSettings = new AdvancedSettings(['space' => $this]);
             $this->_advancedSettings->loadBySettings();
         }
@@ -604,7 +604,7 @@ class Space extends ContentContainerActiveRecord
         /* @var  $membership  Membership */
         $membership = $this->getMembership($user);
 
-        if ($membership && $membership->isMember()) {
+        if ($membership instanceof Membership && $membership->isMember()) {
             if ($this->isSpaceOwner($user->id)) {
                 return self::USERGROUP_OWNER;
             }

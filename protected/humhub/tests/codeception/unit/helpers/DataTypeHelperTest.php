@@ -111,8 +111,8 @@ class DataTypeHelperTest extends Unit
             }
         };
 
-        static::assertEquals('object', DataTypeHelperMock::matchTypeHelper('object', $value, 'object'));
-        static::assertEquals(
+        static::assertSame('object', DataTypeHelperMock::matchTypeHelper('object', $value, 'object'));
+        static::assertSame(
             Stringable::class,
             DataTypeHelperMock::matchTypeHelper(Stringable::class, $value, 'object'),
         );
@@ -124,37 +124,37 @@ class DataTypeHelperTest extends Unit
             }
         };
 
-        static::assertEquals(
+        static::assertSame(
             'object',
             DataTypeHelperMock::matchTypeHelper('object', $value, gettype($value)),
         );
-        static::assertEquals(
+        static::assertSame(
             Stringable::class,
             DataTypeHelperMock::matchTypeHelper(Stringable::class, $value, 'object'),
         );
 
         $value = new static();
 
-        static::assertEquals(
+        static::assertSame(
             'object',
             DataTypeHelperMock::matchTypeHelper('object', $value, gettype($value)),
         );
 
         // test class
-        static::assertEquals(
+        static::assertSame(
             static::class,
             DataTypeHelperMock::matchTypeHelper(static::class, $value, gettype($value)),
         );
 
         // test interface
-        static::assertEquals(
+        static::assertSame(
             TestInterface::class,
             DataTypeHelperMock::matchTypeHelper(TestInterface::class, $value, gettype($value)),
         );
 
         // test trait
         $traits = DataTypeHelper::classUsesTraits($value);
-        static::assertEquals(
+        static::assertSame(
             Stub::class,
             DataTypeHelperMock::matchTypeHelper(Stub::class, $value, gettype($value), $traits),
         );
@@ -242,9 +242,9 @@ class DataTypeHelperTest extends Unit
             static::assertEquals($key, DataTypeHelper::matchType($value, [$key]));
         }
 
-        static::assertEquals('string', DataTypeHelper::matchType('', [null, 'string']));
-        static::assertEquals('string', DataTypeHelper::matchType('', ['string', null]));
-        static::assertEquals('string', DataTypeHelper::matchType('', ['string', 'NULL']));
+        static::assertSame('string', DataTypeHelper::matchType('', [null, 'string']));
+        static::assertSame('string', DataTypeHelper::matchType('', ['string', null]));
+        static::assertSame('string', DataTypeHelper::matchType('', ['string', 'NULL']));
 
         $values = [
             new class implements Stringable {
@@ -262,19 +262,19 @@ class DataTypeHelperTest extends Unit
         ];
 
         foreach ($values as $value) {
-            static::assertEquals('object', DataTypeHelper::matchType($value, ['object']));
-            static::assertEquals(
+            static::assertSame('object', DataTypeHelper::matchType($value, ['object']));
+            static::assertSame(
                 Stringable::class,
                 DataTypeHelper::matchType($value, [Stringable::class]),
             );
-            static::assertEquals('is_object', DataTypeHelper::matchType($value, ['is_object']));
+            static::assertSame('is_object', DataTypeHelper::matchType($value, ['is_object']));
 
             // type order is of significance, if multiple types match
-            static::assertEquals(
+            static::assertSame(
                 'object',
                 DataTypeHelper::matchType($value, ['object', Stringable::class]),
             );
-            static::assertEquals(
+            static::assertSame(
                 Stringable::class,
                 DataTypeHelper::matchType($value, [Stringable::class, 'object']),
             );
@@ -343,13 +343,13 @@ class DataTypeHelperTest extends Unit
      */
     public function testFilterFloat(): void
     {
-        static::assertEquals(1.1, DataTypeHelper::filterFloat(1.1, true));
+        static::assertSame(1.1, DataTypeHelper::filterFloat(1.1, true));
         static::assertNull(DataTypeHelper::filterFloat('1.1', true));
 
-        static::assertEquals(1.0, DataTypeHelper::filterFloat(1));
-        static::assertEquals(1.0, DataTypeHelper::filterFloat('1'));
-        static::assertEquals(1.1, DataTypeHelper::filterFloat(1.1));
-        static::assertEquals(1.1, DataTypeHelper::filterFloat('1.1'));
+        static::assertSame(1.0, DataTypeHelper::filterFloat(1));
+        static::assertSame(1.0, DataTypeHelper::filterFloat('1'));
+        static::assertSame(1.1, DataTypeHelper::filterFloat(1.1));
+        static::assertSame(1.1, DataTypeHelper::filterFloat('1.1'));
         static::assertNull(DataTypeHelper::filterFloat('1.1.3'));
     }
 
@@ -358,11 +358,11 @@ class DataTypeHelperTest extends Unit
      */
     public function testFilterInt(): void
     {
-        static::assertEquals(1, DataTypeHelper::filterInt(1, true));
+        static::assertSame(1, DataTypeHelper::filterInt(1, true));
         static::assertNull(DataTypeHelper::filterInt('1', true));
 
-        static::assertEquals(1, DataTypeHelper::filterInt(1));
-        static::assertEquals(1, DataTypeHelper::filterInt('1'));
+        static::assertSame(1, DataTypeHelper::filterInt(1));
+        static::assertSame(1, DataTypeHelper::filterInt('1'));
         static::assertNull(DataTypeHelper::filterInt('1.1'));
     }
 
@@ -389,11 +389,11 @@ class DataTypeHelperTest extends Unit
      */
     public function testFilterString(): void
     {
-        static::assertEquals('', DataTypeHelper::filterString('', true));
+        static::assertSame('', DataTypeHelper::filterString('', true));
         static::assertEquals('1', DataTypeHelper::filterString('1', true));
         static::assertNull(DataTypeHelper::filterString(1, true));
 
-        static::assertEquals('', DataTypeHelper::filterString(''));
+        static::assertSame('', DataTypeHelper::filterString(''));
         static::assertEquals('1', DataTypeHelper::filterString('1'));
         static::assertEquals('1', DataTypeHelper::filterString(1));
         static::assertEquals('1', DataTypeHelper::filterString('1'));
@@ -406,7 +406,7 @@ class DataTypeHelperTest extends Unit
                 return 'foo';
             }
         };
-        static::assertEquals('foo', DataTypeHelper::filterString($value));
+        static::assertSame('foo', DataTypeHelper::filterString($value));
 
         $value = new class {
             public function __toString(): string
@@ -414,7 +414,7 @@ class DataTypeHelperTest extends Unit
                 return 'bar';
             }
         };
-        static::assertEquals('bar', DataTypeHelper::filterString($value));
+        static::assertSame('bar', DataTypeHelper::filterString($value));
 
         static::assertNull(DataTypeHelper::filterString([]));
         static::assertNull(DataTypeHelper::filterString((object)[]));
@@ -572,22 +572,22 @@ class DataTypeHelperTest extends Unit
 
     public function testClassTypeCheckCaseCorrectClass(): void
     {
-        static::assertEquals(
+        static::assertSame(
             Exception::class,
             DataTypeHelper::matchClassType(Exception::class, Exception::class),
         );
 
-        static::assertEquals(
+        static::assertSame(
             Exception::class,
             DataTypeHelper::matchClassType(Exception::class, [new \Exception()]),
         );
 
-        static::assertEquals(
+        static::assertSame(
             BaseObject::class,
             DataTypeHelper::matchClassType(BaseObject::class, Configurable::class),
         );
 
-        static::assertEquals(
+        static::assertSame(
             Model::class,
             DataTypeHelper::matchClassType(Model::class, ArrayableTrait::class),
         );
@@ -607,22 +607,22 @@ class DataTypeHelperTest extends Unit
 
     public function testClassTypeCheckCaseCorrectInstance(): void
     {
-        static::assertEquals(
+        static::assertSame(
             Exception::class,
             DataTypeHelper::matchClassType(new Exception('hello'), Exception::class),
         );
 
-        static::assertEquals(
+        static::assertSame(
             Exception::class,
             DataTypeHelper::matchClassType(new Exception('hello'), [new \Exception()]),
         );
 
-        static::assertEquals(
+        static::assertSame(
             BaseObject::class,
             DataTypeHelper::matchClassType(new BaseObject(), Configurable::class),
         );
 
-        static::assertEquals(
+        static::assertSame(
             Model::class,
             DataTypeHelper::matchClassType(new Model(), ArrayableTrait::class),
         );

@@ -78,7 +78,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertNull(UUID::validate(str_repeat('1', 3)));
         static::assertNull(UUID::validate(str_repeat('1', 50)));
 
-        static::assertEquals(self::UUID, UUID::validate(self::UUID, null, null, null));
+        static::assertSame(self::UUID, UUID::validate(self::UUID, null, null, null));
         $variant = str_replace('-', '', self::UUID);
         static::assertEquals($variant, UUID::validate($variant, null, null, null));
 
@@ -490,7 +490,7 @@ class UUIDTest extends HumHubDbTestCase
         $validator->setAutofillWith(true)
             ->validateAttribute($model, 'test');
         static::assertEmpty($model->getErrors());
-        static::assertEquals(strtolower(self::UUID), $model->test);
+        static::assertSame(strtolower(self::UUID), $model->test);
     }
 
     /**
@@ -503,7 +503,7 @@ class UUIDTest extends HumHubDbTestCase
         // remove curly brackets
         $expected1 = ltrim(rtrim($normalized, '}'), '{');
 
-        static::assertEquals($expected1, UUID::validate($input, null, null, false));
+        static::assertSame($expected1, UUID::validate($input, null, null, false));
         static::assertEquals(strtolower($expected1), UUID::validate($input, null, true, false));
         static::assertEquals(strtoupper($expected1), UUID::validate($input, null, false, false));
 
@@ -517,16 +517,16 @@ class UUIDTest extends HumHubDbTestCase
         // add curly brackets
         $expected1 = sprintf("{%s}", $expected1);
 
-        static::assertEquals($expected1, UUID::validate($input, null, null, true));
-        static::assertEquals(strtolower($expected1), UUID::validate($input, null, true, true));
-        static::assertEquals(strtoupper($expected1), UUID::validate($input, null, false, true));
+        static::assertSame($expected1, UUID::validate($input, null, null, true));
+        static::assertSame(strtolower($expected1), UUID::validate($input, null, true, true));
+        static::assertSame(strtoupper($expected1), UUID::validate($input, null, false, true));
 
         // add curly brackets
         $expected2 = sprintf("{%s}", $expected2);
 
-        static::assertEquals($expected2, UUID::validate($input, false, null, true));
-        static::assertEquals(strtolower($expected2), UUID::validate($input, false, true, true));
-        static::assertEquals(strtoupper($expected2), UUID::validate($input, false, false, true));
+        static::assertSame($expected2, UUID::validate($input, false, null, true));
+        static::assertSame(strtolower($expected2), UUID::validate($input, false, true, true));
+        static::assertSame(strtoupper($expected2), UUID::validate($input, false, false, true));
     }
 
     public function debugConfigCase(int $case, UUIDValidator $validator): void

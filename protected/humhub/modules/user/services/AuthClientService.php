@@ -112,7 +112,7 @@ class AuthClientService
             ->findUserSourceForAuthClient($this->authClient->getId(), $attributes);
 
         $user = $userSource->createUser($attributes);
-        if ($user === null) {
+        if (!$user instanceof User) {
             return null;
         }
 

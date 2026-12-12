@@ -76,7 +76,7 @@ class PolymorphicRelation extends Behavior
             );
         }
 
-        if ($record !== null && $this->validateUnderlyingObjectType($record)) {
+        if ($record instanceof ActiveRecordInterface && $this->validateUnderlyingObjectType($record)) {
             $this->cached = $record;
 
             return $record;

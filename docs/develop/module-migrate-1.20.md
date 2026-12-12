@@ -347,6 +347,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - New converter `humhub\modules\file\converter\DisplayImage` (variant `display-image`): a JPEG, PNG or WebP image
     larger than `imageDisplayMaxWidth` × `imageDisplayMaxHeight` (new file module options, 2048 px) is scaled down on
     the first request of the variant; otherwise the variant URL serves the original. `getUrl()` doesn't convert.
+    HEIC, HEIF and TIFF, which browsers can't show, always get a JPEG variant (Imagick driver only).
     `PreviewImage::renderGalleryLink()`, `AttachedFiles` and rich text images of uploaded files point the viewer to it.
   - The file serializer (`FileSerializer::file()`, also `/api/v2`) has the new key `displayUrl` (`null` for files the
     display version doesn't apply to), `humhub.modules.file.getFileUrl(guid, 'display')` the URL of a guid.
@@ -2784,6 +2785,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     mentioned users (`MentionedNotification`), then the author of the replied-to comment (new
     `comment\notifications\CommentReplyNotification`), then the content's followers
     (`NewCommentNotification`).
+    To prioritize module-specific notifications at first publication, override
+    `ContentActiveRecord::addNewContentNotifications(NotificationSet $set): void` and add
+    role entries in priority order. They rank before mentions and generic new-content entries.
+    Leave sending to the set so disabled channels or recipient filters can fall back to later
+    entries: on insert, store the roles in `afterSave()` without sending their notifications.
+    The hook also runs with `silentContentCreation`. Edits do not call it, and neither does a
+    restore, even of a content that was never published (a restored content is not announced).
 
   - **The old hooks and their replacements:**
 

@@ -55,7 +55,7 @@ final class GroupingService
     {
         $grouping = self::overridesGroupingQuery($activity) ? null : $activity::grouping();
 
-        if ($grouping !== null) {
+        if ($grouping instanceof Grouping) {
             $this->threshold = $grouping->getThreshold();
             $this->groupQuery = $activity->isGroupable() ? $this->buildGroupQuery($grouping) : null;
             return;

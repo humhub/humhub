@@ -9,6 +9,7 @@
 namespace humhub\modules\content\search\driver;
 
 use humhub\libs\SearchQuery;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentFulltext;
 use humhub\modules\content\models\ContentTag;
@@ -48,7 +49,7 @@ class MysqlDriver extends AbstractDriver
         $this->delete($content->id);
 
         $model = $content->getModel();
-        if ($model === null) {
+        if (!$model instanceof ContentActiveRecord) {
             // The content class no longer exists (e.g. the module was removed), nothing to index
             return;
         }

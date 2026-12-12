@@ -44,7 +44,7 @@ class I18nTest extends HumHubDbTestCase
         $this->assertEquals('UTC', Yii::$app->formatter->timeZone);
         $this->assertEquals('en-US', Yii::$app->formatter->locale);
 
-        $user = Yii::$app->user->getIdentity()->language = 'de';
+        Yii::$app->user->getIdentity()->language = 'de';
         Yii::$app->i18n->autosetLocale();
 
         $this->assertEquals('de', Yii::$app->formatter->locale);

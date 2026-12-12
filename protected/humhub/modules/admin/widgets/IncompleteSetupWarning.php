@@ -126,7 +126,6 @@ class IncompleteSetupWarning extends Widget
 
         // Only for database queue
         if (Yii::$app->queue instanceof Queue) {
-            /** @var Queue $queue */
             $queue = Yii::$app->queue;
 
             $time = time() - 60 * 20;

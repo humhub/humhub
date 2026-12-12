@@ -53,7 +53,7 @@ class Module extends \humhub\components\Module
      */
     public function showWelcomeWindow(?User $user = null): bool
     {
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof User && !Yii::$app->user->isGuest) {
             $user = Yii::$app->user->identity;
         }
 

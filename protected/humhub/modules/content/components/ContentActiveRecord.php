@@ -19,6 +19,7 @@ use humhub\modules\content\permissions\ManageContent;
 use humhub\modules\content\widgets\stream\StreamEntryWidget;
 use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
 use humhub\modules\file\models\File;
+use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\topic\models\Topic;
 use humhub\modules\topic\widgets\TopicBadge;
 use humhub\modules\user\behaviors\Followable;
@@ -410,12 +411,26 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     }
 
     /**
+     * Adds role-specific notifications to the first-publication set, before mentions and
+     * generic new-content notifications, see {@see Content::notifyNewContent()}.
+     *
+     * Called once, when the content is first published (not when it is restored), after the record
+     * has been saved, including what its `afterSave()` stores. Also called for muted content.
+     *
+     * @api
+     * @since 1.20
+     */
+    public function addNewContentNotifications(NotificationSet $set): void
+    {
+    }
+
+    /**
      * Inserts the record and notifies about the new content right after, see {@see Content::notifyNewContent()}.
      *
      * The mentions the record creates while it is inserted (in its `afterSave()`, see
      * {@see \humhub\modules\content\widgets\richtext\RichText::postProcess()}) are not notified one by
      * one: the mentioned users get the {@see \humhub\modules\user\notifications\MentionedNotification}
-     * within the one set of the new content, and no "created" notification.
+     * within the set of the new content, after any role-specific notifications.
      * A mention created after `insert()` has returned is notified on its own.
      *
      * @inheritdoc

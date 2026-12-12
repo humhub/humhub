@@ -328,7 +328,7 @@ class AuthController extends Controller
      */
     private function renderPasswordStep(?LoginPassword $login = null)
     {
-        if ($login === null) {
+        if (!$login instanceof LoginPassword) {
             $login = new LoginPassword();
             $login->username = (string)Yii::$app->session->get(self::SESSION_KEY_STEP1_USERNAME, '');
         }
@@ -410,7 +410,7 @@ class AuthController extends Controller
         // Maintenance gate — applies to all auth flows (form login, OAuth,
         // SAML, …). Non-admins are bounced before any session is created and
         // land on the maintenance view via the /user/auth/login redirect.
-        if (MaintenanceModeGate::isActive() && !($user && $user->isSystemAdmin())) {
+        if (MaintenanceModeGate::isActive() && !($user instanceof User && $user->isSystemAdmin())) {
             Yii::$app->session->setFlash(
                 'error',
                 Yii::t('UserModule.auth', 'Only administrators can sign in during maintenance mode.'),
@@ -421,7 +421,7 @@ class AuthController extends Controller
                 : $this->redirect(['/user/auth/login']);
         }
 
-        if ($user !== null) {
+        if ($user instanceof User) {
             if (!$this->isAuthClientAllowed($user, $authClient)) {
                 Yii::$app->session->setFlash('error', Yii::t('UserModule.base', 'This login method is not allowed for your account.'));
                 return $this->redirect(['/user/auth/login']);
@@ -486,7 +486,7 @@ class AuthController extends Controller
 
         // Try automatic user creation
         $user = $authClientService->createUser();
-        if ($user !== null) {
+        if ($user instanceof User) {
             // Pending approval: redirect to the registration controller's
             // dedicated pending page instead of attempting login() and
             // bouncing back to /user/auth/login with a bare flash error.
@@ -613,7 +613,7 @@ class AuthController extends Controller
         // LogoutRequest ID for InResponseTo validation) — but unauthenticate
         // the Yii user identity right now. Without a pending SLO, drop the
         // session entirely.
-        Yii::$app->user->logout($sloResponse === null);
+        Yii::$app->user->logout(!$sloResponse instanceof \yii\web\Response);
 
         // Store users language in session
         if ($language !== '') {
@@ -625,7 +625,7 @@ class AuthController extends Controller
             Yii::$app->getResponse()->getCookies()->add($cookie);
         }
 
-        if ($sloResponse !== null) {
+        if ($sloResponse instanceof \yii\web\Response) {
             return $sloResponse;
         }
 

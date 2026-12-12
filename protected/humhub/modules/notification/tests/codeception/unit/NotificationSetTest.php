@@ -177,7 +177,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $jobs = $this->capturePushedJobs(function (): void {
             NotificationSet::create()->send();
 
-            $veto = fn(BeforeDispatchEvent $event) => $event->isValid = false;
+            $veto = fn(BeforeDispatchEvent $event): false => $event->isValid = false;
             Event::on(NotificationManager::class, NotificationManager::EVENT_BEFORE_DISPATCH, $veto);
             try {
                 NotificationSet::create()->add(TestNotification::class, [1])->send();

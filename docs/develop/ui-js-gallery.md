@@ -46,7 +46,9 @@ starting in the viewer pauses every other playing `<video>` and `<audio>` of the
 The file module scales a large JPEG, PNG or WebP image down for the viewer: `humhub\modules\file\converter\DisplayImage`
 creates the variant `display-image` on its first request, fitting `imageDisplayMaxWidth` × `imageDisplayMaxHeight`
 (file module options, 2048 px each). A smaller image, and any file the converter doesn't apply to, is served as it is
-under the same URL. So link the original and point the viewer to the display version:
+under the same URL. HEIC, HEIF and TIFF images, which browsers can't show, always get a JPEG display version when
+the image driver is Imagick and ImageMagick reads the format. So link the original and point the viewer to the display
+version:
 
 ```php
 use humhub\modules\file\converter\DisplayImage;

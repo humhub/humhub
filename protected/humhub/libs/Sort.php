@@ -25,7 +25,7 @@ class Sort
      */
     public static function sort(&$arr, $field = 'sortOrder', $default = PHP_INT_MAX)
     {
-        usort($arr, function ($a, $b) use ($field, $default) {
+        usort($arr, function ($a, $b) use ($field, $default): int {
             $sortA = static::getSortValue($a, $field, $default);
             $sortB = static::getSortValue($b, $field, $default);
 

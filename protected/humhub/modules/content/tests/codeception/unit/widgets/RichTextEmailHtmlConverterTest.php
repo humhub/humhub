@@ -152,7 +152,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         $expected = trim(str_replace(["\n", "\r"], '', $expected));
         $result = trim(str_replace(["\n", "\r"], '', $result));
 
-        static::assertEquals($expected, $result);
+        static::assertSame($expected, $result);
     }
 
     public function testFileTokenForReceiverAccess(): void

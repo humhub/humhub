@@ -22,17 +22,17 @@ class ContentTest extends ContentModelTest
     {
         $this->assertNotEmpty($this->testContent->id);
         $this->assertNotEmpty($this->testContent->guid);
-        $this->assertEquals($this->testContent->object_model, TestContent::class);
+        $this->assertEquals(TestContent::class, $this->testContent->object_model);
         $this->assertEquals($this->testContent->object_id, $this->testModel->id);
-        $this->assertEquals($this->testContent->visibility, Content::VISIBILITY_PUBLIC);
-        $this->assertEquals($this->testContent->pinned, 0);
-        $this->assertEquals($this->testContent->archived, 0);
+        $this->assertEquals(Content::VISIBILITY_PUBLIC, $this->testContent->visibility);
+        $this->assertEquals(0, $this->testContent->pinned);
+        $this->assertEquals(0, $this->testContent->archived);
         $this->assertNotEmpty($this->testContent->created_at);
         $this->assertEquals($this->testContent->created_by, Yii::$app->user->id);
         $this->assertIsString($this->testContent->updated_at);
         $this->assertEquals($this->testContent->updated_by, Yii::$app->user->id);
         $this->assertEquals($this->testContent->updated_at, $this->testContent->created_at);
-        $this->assertEquals($this->testContent->stream_channel, Content::STREAM_CHANNEL_DEFAULT);
+        $this->assertEquals(Content::STREAM_CHANNEL_DEFAULT, $this->testContent->stream_channel);
         $this->assertEquals($this->testContent->contentcontainer_id, $this->space->contentcontainer_id);
     }
 

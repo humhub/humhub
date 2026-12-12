@@ -351,7 +351,7 @@ class DeliverJobTest extends HumHubDbTestCase
     public function testMailThatIsNotSentMarksTheRowFailed(): void
     {
         static::logInitialize();
-        $cancel = static fn(MailEvent $event) => $event->isValid = false;
+        $cancel = static fn(MailEvent $event): false => $event->isValid = false;
         Yii::$app->mailer->on(BaseMailer::EVENT_BEFORE_SEND, $cancel);
         try {
             $this->dispatchToAdmin();
@@ -576,7 +576,7 @@ class DeliverJobTest extends HumHubDbTestCase
             Logger::LEVEL_WARNING,
             ['notification'],
         );
-        $this->assertNotNull(Notification::findOne(['id' => $this->lastDelivery()->notification_id]), 'still in the web list');
+        $this->assertInstanceOf(Notification::class, Notification::findOne(['id' => $this->lastDelivery()->notification_id]), 'still in the web list');
     }
 
     public function testRateLimitCountsWithinItsWindow(): void

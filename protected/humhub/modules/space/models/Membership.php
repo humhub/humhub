@@ -352,7 +352,7 @@ class Membership extends ActiveRecord
         $membershipStatus = self::STATUS_MEMBER,
         $spaceStatus = Space::STATUS_ENABLED,
     ) {
-        if (!$user) {
+        if (!$user instanceof User) {
             $user = Yii::$app->user->getIdentity();
         }
 

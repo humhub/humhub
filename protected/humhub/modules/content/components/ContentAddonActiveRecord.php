@@ -9,6 +9,7 @@ use humhub\interfaces\ViewableInterface;
 use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\content\models\Content;
 use humhub\modules\user\helpers\UserHelper;
+use humhub\modules\user\models\User;
 use yii\base\InvalidCallException;
 use yii\db\ActiveQuery;
 
@@ -71,7 +72,7 @@ abstract class ContentAddonActiveRecord extends ActiveRecord implements
     public function canDelete($user = null): bool
     {
         $user = UserHelper::getUserByParam($user);
-        if ($user !== null && $this->created_by == $user->id) {
+        if ($user instanceof User && $this->created_by == $user->id) {
             return true;
         }
 
@@ -87,7 +88,7 @@ abstract class ContentAddonActiveRecord extends ActiveRecord implements
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return false;
         }
 

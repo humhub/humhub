@@ -305,7 +305,7 @@ class MigrationService extends Component
     {
         $result = $this->checkMigrationBefore(self::MIGRATION_UNINSTALL);
 
-        if ($result === null) {
+        if (!$result instanceof MigrationEvent) {
             return null;
         }
 

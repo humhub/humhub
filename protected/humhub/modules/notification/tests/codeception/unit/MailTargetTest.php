@@ -141,7 +141,7 @@ class MailTargetTest extends HumHubDbTestCase
         $batch = new DeliveryBatch($this->recipient(), [$this->notification(TestDirectNotification::class)], 'email');
 
         // e.g. a listener of the mailer cancels the mail: send() returns false
-        $cancel = static fn(MailEvent $event) => $event->isValid = false;
+        $cancel = static fn(MailEvent $event): false => $event->isValid = false;
         Yii::$app->mailer->on(BaseMailer::EVENT_BEFORE_SEND, $cancel);
         try {
             $this->expectException(RuntimeException::class);
