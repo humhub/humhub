@@ -124,6 +124,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `additions.switchButtons()` has no `animation` option any more. A module or theme that needs animate.css, its
   classes or its keyframes (`fadeIn`, `pulse`, …) ships it itself.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
+  - The file variants are redesigned in 1.21. The writable types and their registration (`FileVariants::getTypes()`,
+    `registerType()`), the names of variants that only a module writes (`FileVariants::RECOGNIZED_TEXT`,
+    `TRANSCRIPT`) and the persistent variants (`FileVariants::isPersistent()`, `file\Module::$persistentVariants`,
+    the field `persistent` of `GET /api/v2/file/{id}/variants`) change then.
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
   - A file keeps *persistent variants* next to its content: patterns in `file\Module::$persistentVariants` (default

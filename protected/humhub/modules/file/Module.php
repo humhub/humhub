@@ -155,7 +155,8 @@ class Module extends \humhub\components\Module
     /**
      * @var string[] Variants that go with the file, by exact name or, when the pattern ends in `*`, by
      * prefix (`subtitles-*`; a `*` elsewhere is no wildcard): they are kept when a new content is stored and by
-     * `php yii file/delete-variants`. Modules may add patterns for their own variants.
+     * `php yii file/delete-variants`. Modules may add patterns for their own variants. Changes in 1.21, see
+     * {@see \humhub\modules\file\libs\FileVariants}.
      * @since 1.20
      */
     public array $persistentVariants = ['old-*', 'subtitles-*', 'captions-*', 'recognized-text.txt', 'transcript.txt'];
