@@ -633,6 +633,20 @@ abstract class BaseNotification extends BaseObject
     }
 
     /**
+     * Attachments for a mail about this notification alone.
+     *
+     * Called only when the privacy mode allows full content.
+     *
+     * @return NotificationAttachment[]
+     * @api
+     * @since 1.20
+     */
+    public function getAttachments(NotificationContext $context): array
+    {
+        return [];
+    }
+
+    /**
      * @internal
      */
     final public function getGroupingService(): GroupingService
