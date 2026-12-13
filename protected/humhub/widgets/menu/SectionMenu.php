@@ -20,6 +20,11 @@ namespace humhub\widgets\menu;
 abstract class SectionMenu extends Menu
 {
     /**
+     * The core view: it shows the title as the card's heading
+     */
+    public const TEMPLATE = '@humhub/widgets/menu/views/section-menu.php';
+
+    /**
      * @var string|null the area's title: the card's heading, and the menu's name for assistive technology
      */
     public ?string $title = null;
@@ -27,7 +32,7 @@ abstract class SectionMenu extends Menu
     /**
      * @inheritdoc
      */
-    public $template = '@humhub/widgets/menu/views/section-menu.php';
+    public $template = self::TEMPLATE;
 
     /**
      * @inheritdoc
@@ -46,7 +51,12 @@ abstract class SectionMenu extends Menu
     {
         $options = parent::getOptions();
         if ($this->hasTitle()) {
-            $options['aria-labelledby'] = $this->getTitleId();
+            if ($this->template === self::TEMPLATE) {
+                $options['aria-labelledby'] = $this->getTitleId();
+            } else {
+                // A view of its own (a theme's) may not show the heading: the title names the menu itself
+                $options['aria-label'] = $this->title;
+            }
         }
 
         return $options;

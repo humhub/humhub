@@ -59,7 +59,7 @@ New classes follow Bootstrap's naming, so they read like the classes around them
 | Part | `.<component>-<part>` | `.page-header-title`, `.page-header-actions`, `.filter-bar-item` |
 | Variant or modifier | an extra class `.<component>-<variant>` | `.btn-ghost`, `.nav-pills-secondary`, `.badge-count` |
 | State | Bootstrap's state classes, otherwise `.is-<state>` | `.active`, `.show`, `.disabled`, `.is-invalid`, `.is-open`, `.is-loading` |
-| JS hook | a `data-*` attribute, never a class | `data-ui-tabs`, `data-filter-bar-keep` |
+| JS hook | a `data-*` attribute, never a class; except a component class whose behaviour is the JS, as Bootstrap's own `.dropdown-menu` | `data-filter-bar-keep`; `.nav-overflow` |
 
 - No `c-` prefix and no BEM (`__part`, `--modifier`).
 - A modifier always comes **with** its component class: `.btn.btn-ghost`, `.nav.nav-pills.nav-pills-secondary`.
@@ -239,7 +239,8 @@ The class names each component gets. Details are on the component pages.
 | [Page Header](page-header.md) | (own; laid out like `.card`) | `.page-header`, `-bar`, `-back`, `-title`, `-actions`, `-body` |
 | [Content Card](card.md) | `.card`, `.card-header`, `.card-title`, `.card-body`, `.card-footer` | `.content-card`, `.card-header-actions` |
 | [Pill Tabs](tabs.md) | `.nav.nav-pills` | `.nav-pills-secondary`, `.nav-scroller` |
-| [Master / Detail](master-detail.md) | section menu on `.nav.flex-lg-column` in a `.card` | `.section-menu`, `-title`, `.nav-section`; `.pane-split`, `-slim`, `-end`, `-side`, `-main` |
+| [Nav Overflow](nav-overflow.md) | `.nav`, its "more" menu on `.dropdown` | `.nav-overflow`, `-scroll`, `-more` |
+| [Master / Detail](master-detail.md) | section menu on `.nav.flex-lg-column` in a `.card` | `.section-menu`, `-title`, `.nav-section`, `.left-navigation`; `.pane-split`, `-slim`, `-end`, `-side`, `-main` |
 | [Top Bar](top-bar.md) | `.navbar` (`.navbar.topbar` today), `.dropdown-menu` | `.topbar-drawer` |
 | [Space & Profile Header](container-header.md) | tabs on `.nav-pills`, ⋮ on `.dropdown` | `.container-header`, `-compact`, `-cover`, `-image`, `-counters`, `-title`, `-subtitle`, `-actions`, `-nav` |
 | [Mobile Navigation](mobile-navigation.md) | sheet and drawer on `.offcanvas.offcanvas-bottom` | `.mobile-nav`, `-item`, `-sheet`; `.mobile-widgets` |

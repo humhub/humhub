@@ -2,7 +2,7 @@
 
 > Found in the design: Administration (section menu + page), Messages (conversations + thread),
 > Notifications (list + filters)
-> · Core: `admin\widgets\AdminMenu` (`LeftNavigation`); no master/detail layout yet
+> · Core: `admin\widgets\AdminMenu` (`SectionMenu`); no master/detail layout yet
 > · Technology: **Both** (proposed). It is a CSS layout with a small JS helper: PHP pages (the
 > administration) and Vue islands (messages, notifications) use the same classes.
 
@@ -97,8 +97,9 @@ The layout is its own component; the section menu is a Bootstrap **`.nav`**. Cla
 | `.is-showing-main` | While folded: the main pane is shown instead of the side pane |
 | `.card.section-menu` | The section menu: a card, padded like the page header, with the title and a vertical nav |
 | `.section-menu-title` | The area's title (`h2`), with the page header title's size and weight |
-| `.nav.flex-lg-column.nav-section` | The entries: a column next to the page, a row above it when the layout stacks |
+| `.nav.flex-lg-column.nav-section.nav-overflow` | The entries: a column next to the page, a row above it when the layout stacks, whose entries that don't fit go into its "more" menu ([Nav Overflow](nav-overflow.md)) |
 | `.nav-section .nav-link` | An entry with icon and label; `.active` filled with the primary colour, hover a tint of it. Something waiting shows the dot (`.badge-dot.badge-dot-waiting`, as on tabs) until the count badge exists |
+| `.section-menu.left-navigation` | Modifier: the space and profile menus keep their look from `lg` up: rows across the whole card, the active and the hovered one marked by a bar in the accent colour on the card's edge, the active one filled light grey. Unifying it with the section menu's look is proposed: it would remove 24 lines of CSS |
 
 - **Files:** `_section-menu.scss` (new) behind `$prev-section-menu`; `_pane-split.scss` (new)
   behind `$prev-pane-split`.
@@ -106,7 +107,9 @@ The layout is its own component; the section menu is a Bootstrap **`.nav`**. Cla
   `$nav-section-link-padding` (`$spacer * .5`), `$nav-section-link-hover-bg` (`var(--bs-primary-bg-subtle)`),
   `$nav-section-link-active-bg` (`var(--bs-primary)`), `$nav-section-link-active-color`
   (`var(--hh-primary-contrast)`), `$nav-section-link-active-bg-dark` (`var(--hh-primary-fg)`),
-  `$nav-section-link-active-color-dark` (`var(--bs-body-bg)`), `$nav-section-icon-font-size` (`$font-size-lg`);
+  `$nav-section-link-active-color-dark` (`var(--bs-body-bg)`), `$nav-section-icon-font-size` (`$font-size-lg`),
+  `$left-navigation-padding-x` (`$spacer`), `$left-navigation-bar-width` (3px), `$left-navigation-bar-color`
+  (`var(--bs-accent)`);
   `$pane-split-side-width` (400px), `$pane-split-side-width-slim` (280px),
   `$pane-split-fold-width` (816px), `$pane-split-gap`.
 - **Text:** the title is a Title, the entries are Controls ([Typography](typography.md)).
@@ -121,7 +124,8 @@ The layout is its own component; the section menu is a Bootstrap **`.nav`**. Cla
   `data-menu-id` and a module's own classes stay). The `<nav>` is labelled by its title
   (`aria-labelledby`). `admin\widgets\AdminMenu` and `user\widgets\AccountMenu` extend it, with
   the plain titles "Administration" and "My Settings". Below `lg` the title is hidden and the
-  entries are a horizontally scrolling strip, as the other left menus do today.
+  entries are a row; those that don't fit go into its "more" menu (`MoreMenu`,
+  [Nav Overflow](nav-overflow.md)).
 - **Counts:** an entry's `MenuLink::$count` shows the waiting dot with hidden "{count} waiting"
   text, as [Pill Tabs](tabs.md) do. The Modules entry uses it for pending marketplace updates, a
   stored setting the marketplace refreshes in the background, so rendering costs no request.
@@ -131,9 +135,11 @@ The layout is its own component; the section menu is a Bootstrap **`.nav`**. Cla
   and the page, as between the columns of the dashboard, a space and a profile. The page header
   and its content cards are stacked with `gap-3` (16px). No fold yet, full page loads (pjax
   optional).
-- **Other left menus:** the space and profile menus, and modules' own menus (hostinginfo), still
-  render through `humhub\widgets\menu\LeftNavigation` (`widgets/menu/views/left-navigation.php`,
-  a Bootstrap panel) until they become tabs ([Space & Profile Header](container-header.md)).
+- **Space and profile menus:** `humhub\widgets\menu\LeftNavigation` (`space\widgets\Menu`,
+  `user\widgets\ProfileMenu`, modules' own menus such as hostinginfo) extends `SectionMenu`: the
+  same view and styles, with `.left-navigation` for their own look from `lg` up. Its `panelTitle`
+  ("<strong>Space</strong> menu") is shown as text in the title, unless `title` is set. They
+  become tabs later ([Space & Profile Header](container-header.md)).
 - **Lists with details:** `NotificationOverview.vue` uses two Bootstrap panels. The messages UI is
   in the mail module, with its own columns.
 

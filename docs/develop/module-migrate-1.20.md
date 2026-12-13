@@ -2,6 +2,69 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **Horizontal menus go on one line, with a "more" menu** (see [Nav Overflow](../ui/nav-overflow.md)). The top bar's main
+  menu, `humhub\widgets\menu\PillTabs`, `SectionMenu` and `LeftNavigation` (below `lg`) never wrap and never stick out
+  of their box (`overflow-x: clip`, also before the script has run). With a mouse, the entries that don't fit move, from
+  the end, into a dropdown at the end of the row; the active entry stays. On a touch screen (`(hover: none), (pointer:
+  coarse)`) the row scrolls sideways instead, so the top bar no longer collapses into a "Menu" dropdown there; the
+  modifier `.nav-overflow-no-scroll` keeps the dropdown on a touch screen too. In the row the keyboard focus ring is
+  drawn inside the entry, and an entry's own menu (the space chooser) is `position: fixed`. The
+  contract is the class `.nav-overflow` on the `ul.nav`, which the new JS module `humhub.ui.navOverflow` finds as a UI
+  addition (pjax and dialog content too), and the new widget `humhub\widgets\menu\MoreMenu` as its last item
+  (`label`, "More" by default; `icon`, `menu-2`; `showLabel`, the label below the icon):
+  ```php
+  <ul class="nav nav-pills nav-overflow">
+      <?php foreach ($entries as $entry) : ?>
+          <li class="nav-item"><?= $entry->render(['class' => 'nav-link']) ?></li>
+      <?php endforeach; ?>
+      <?= MoreMenu::widget() ?>
+  </ul>
+  ```
+  Only a `li` whose only child is a link moves; it becomes `li > a.dropdown-item` while it is in the menu, so styles or
+  scripts that find entries by `.nav-item` / `.nav-link` miss it there, and `.nav-link` also matches the toggle (a
+  `<button>`): a test listing the entries uses `a.nav-link`. `humhub.ui.navigation.setActiveItem()` also marks an entry
+  that sits in the menu and brings it back into the row.
+  - **Top bar:** removed `humhub\assets\TopNavigationAsset`, `humhub.ui.topNavigation.js`, the items
+    `#top-menu-sub` / `#top-dropdown-menu` / `#top-menu-sub-dropdown`, the class `.top-menu-item`, the `.top-nav-ready`
+    clip of `#topbar-second` and the `<br>` between icon and label (the icon is above the label by CSS). The layout's
+    `ul#top-menu-nav` is now `class="nav nav-overflow"` and takes the room the search leaves; `#topbar-second` and
+    `#top-menu-nav` stay. A theme with its own layout adds the class to its `#top-menu-nav`; one overriding
+    `widgets/views/topNavigation.php` ends it with `MoreMenu::widget(['showLabel' => true])` and drops its own overflow
+    script.
+  - **Space and profile menus:** `humhub\widgets\menu\LeftNavigation` (and the old
+    `humhub\modules\ui\menu\widgets\LeftNavigation`) extends `SectionMenu` and renders its view; `left-navigation.php`
+    is removed. `panelTitle` stays and is shown as text in the title (`SectionMenu::$title` wins when set); the `<nav>`
+    is labelled by the title (`aria-labelledby`) instead of `aria-label`; with a view of its own (`$template` other
+    than `SectionMenu::TEMPLATE`) it keeps `aria-label`. Markup: `nav.card.content-card.left-navigation >
+    .card-header > h2.card-title` + `.list-group.list-group-horizontal.list-group-vertical-lg > a.list-group-item`
+    becomes `nav.card.section-menu.left-navigation > h2.section-menu-title` + `ul.nav.flex-lg-column.nav-section.nav-overflow
+    > li.nav-item > a.nav-link`. Selectors such as `.left-navigation .list-group-item` become
+    `.left-navigation .nav-section .nav-link`; `.left-navigation` stays as the modifier that keeps the menu's look from
+    `lg` up (rows across the card, the accent bar on its edge, the active row filled: `$left-navigation-padding-x`,
+    `$left-navigation-bar-width`, `$left-navigation-bar-color`). The ids (`#space-main-menu`) stay. A
+    `MenuLink` with a `count` above 0 now shows the waiting dot there too. A subclass declaring its own `$title` must
+    type it `?string`.
+  - **Pill tabs:** the list is `ul.nav.nav-pills.nav-overflow`; `.nav-scroller` (the `<nav>`) stays as the scope of the
+    pills' look but no longer scrolls. **Section menu:** below `lg` its row no longer scrolls.
+  - A theme overriding `pill-tabs.php`, `section-menu.php` or `topNavigation.php` adds the class and the widget; without
+    the widget the row is left alone and overflows.
+  - **Pill tabs written by hand** in a module view (`nav.nav-scroller > ul.nav.nav-pills`) keep their look, but the strip
+    no longer scrolls: the pills wrap onto a second line. To keep them on one line, add `nav-overflow` to the `ul` and
+    end it with the "more" menu ([Nav Overflow](../ui/nav-overflow.md#markup-and-styles)):
+    ```php
+    <nav class="nav-scroller" aria-label="<?= Html::encode($title) ?>">
+        <ul class="nav nav-pills nav-overflow">
+            <li class="nav-item"><a class="nav-link" href="…">…</a></li>
+            <?= humhub\widgets\menu\MoreMenu::widget() ?>
+        </ul>
+    </nav>
+    ```
+    Only an entry that is a single link moves into the menu: a strip of Bootstrap tab buttons (`data-bs-toggle="tab"`)
+    is better left without the class, so that it wraps.
+  - **A left navigation written by hand** (`.left-navigation > .list-group > .list-group-item`) loses the list group
+    look `.left-navigation` gave it: render a `LeftNavigation` or `SectionMenu` widget instead, or the section menu
+    markup above.
+
 - **An icon-only button is as high as one with a label** (see [Buttons](../ui/buttons.md)). A `.btn` is a flex
   container since 1.19 and has no line of text, so a button showing only an icon was 3.5px lower than a labelled one
   wherever the square rule does not apply: a dropdown toggle, or a button with a second child (a label hidden at a
@@ -2583,9 +2646,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   theme that styled menus through the removed selectors restyles them through the
   `$dropdown-*` variables.
 
-- **The legacy list group look applies inside `.left-navigation` and a module's `.panel` only** (the space and
-  profile menus and other menus in a panel: rows as the section menu's, the accent bar, horizontal scrolling on small
-  screens). A
+- **The legacy list group look applies inside a module's `.panel` only** (menus in a panel: rows as the section
+  menu's, the accent bar, horizontal scrolling on small screens; the space and profile menus are section menus now,
+  see the first entry). A
   `.list-group` elsewhere — in a `.card`, a dialog — is plain Bootstrap. The selectors keep their
   specificity (`:where(.panel)`), so theme overrides of `.list-group-item` still apply.
 
@@ -3418,7 +3481,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   Entries added through the menus' events need no change; something waiting behind an entry is
   the entry's `count` (shown as the dot), not badge HTML in the label. Tests, tours and themes
   that select `.left-navigation`, `.panel-heading` or `.list-group-item` on these two menus need
-  the new classes. The space and profile menus stay `LeftNavigation`s, as content cards.
+  the new classes. The space and profile menus stay `LeftNavigation`s, which now extend `SectionMenu` (first entry).
 
 - **Sudo mode** (`docs/develop/concept-sudo-mode.md`): changing the e-mail address, the username or the password,
   deleting the account and creating a personal access token ask for a recent confirmation instead of a "current

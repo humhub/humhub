@@ -24,6 +24,11 @@ $nav-section-link-active-color: var(--hh-primary-contrast) !default;
 $nav-section-link-active-bg-dark: var(--hh-primary-fg) !default;
 $nav-section-link-active-color-dark: var(--bs-body-bg) !default;
 $nav-section-icon-font-size: $font-size-lg !default;
+// The space and profile menus (`.left-navigation`): from `lg` up rows across the card, the active and the hovered one
+// with a bar on the card's edge
+$left-navigation-padding-x: $spacer !default;
+$left-navigation-bar-width: 3px !default;
+$left-navigation-bar-color: var(--bs-accent) !default;
 
 @if not $prev-section-menu {
     .section-menu {
@@ -65,6 +70,7 @@ $nav-section-icon-font-size: $font-size-lg !default;
         --bs-nav-link-padding-y: #{$nav-section-link-padding};
         --bs-nav-link-color: #{$nav-section-link-color};
         --bs-nav-link-hover-color: #{$nav-section-link-hover-color};
+        --hh-nav-section-hover-bg: #{$nav-section-link-hover-bg};
         --hh-nav-section-active-bg: #{$nav-section-link-active-bg};
         --hh-nav-section-active-color: #{$nav-section-link-active-color};
 
@@ -77,16 +83,19 @@ $nav-section-icon-font-size: $font-size-lg !default;
             gap: $nav-section-link-gap;
             border-radius: $nav-section-link-border-radius;
 
-            // The icon in a fixed box, so the labels line up
-            > .icon-before-label {
+            // The icon in a fixed box, so the labels line up; the "more" toggle's icon (a button) as large
+            > .icon-before-label,
+            &:is(button) > .ti {
                 flex: 0 0 var(--hh-nav-icon-width);
                 margin: 0;
                 font-size: $nav-section-icon-font-size;
                 text-align: center;
             }
 
-            &:hover:not(.active) {
-                background-color: $nav-section-link-hover-bg;
+            // Hovered, or the "more" toggle while its menu is open
+            &:hover:not(.active),
+            &.show {
+                background-color: var(--hh-nav-section-hover-bg);
             }
 
             &.active {
@@ -127,8 +136,8 @@ $nav-section-icon-font-size: $font-size-lg !default;
         }
     }
 
-    // Below `lg` the menu stacks above the page: no title, the entries (a row, `.flex-lg-column`) as a strip that
-    // scrolls sideways
+    // Below `lg` the menu stacks above the page: no title, the entries a row (`.flex-lg-column`) whose entries that
+    // don't fit go into its "more" menu (`.nav-overflow`, `_nav.scss`)
     @include media-breakpoint-down(lg) {
         .section-menu {
             margin-bottom: $spacer * .5;
@@ -138,19 +147,45 @@ $nav-section-icon-font-size: $font-size-lg !default;
             display: none;
         }
 
+        // A row: the icons as wide as their glyphs, their fixed box only lines labels up in the column
         .nav-section {
-            // Holds what is positioned inside, as the strip of the pill tabs does (`.nav-scroller`, `_nav.scss`)
-            position: relative;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            scrollbar-width: none;
+            --hh-nav-icon-width: auto;
+        }
+    }
 
-            &::-webkit-scrollbar {
-                display: none;
+    @include media-breakpoint-up(lg) {
+        // A column: the labels wrap, nothing overflows, so all entries stay in it
+        .nav-section {
+            white-space: normal;
+        }
+
+        // The space and profile menus (`humhub\widgets\menu\LeftNavigation`), as before 1.20: rows across the whole
+        // card, the active and the hovered one marked by a bar on the card's edge, the active one also filled
+        .left-navigation {
+            padding-inline: 0;
+
+            .section-menu-title {
+                padding-inline: $left-navigation-padding-x;
             }
 
+            .nav-section {
+                --hh-nav-section-hover-bg: transparent;
+                --hh-nav-section-active-bg: var(--bs-tertiary-bg);
+                --hh-nav-section-active-color: var(--bs-emphasis-color);
+
+                padding: var(--hh-section-menu-padding) 0 0;
+            }
+
+            // The bar takes its width from the padding: the icons in line with the title
             .nav-link {
-                white-space: nowrap;
+                padding-inline: calc(#{$left-navigation-padding-x} - #{$left-navigation-bar-width}) $left-navigation-padding-x;
+                border-inline-start: $left-navigation-bar-width solid transparent;
+                border-radius: 0;
+
+                &:hover,
+                &.active {
+                    border-inline-start-color: $left-navigation-bar-color;
+                }
             }
         }
     }

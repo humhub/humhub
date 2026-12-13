@@ -140,9 +140,9 @@ Bootstrap's **`.card`** with the modifier **`.content-card`**. Class names and S
 - **Where:** every card of core. `ContentCard` on the pages below a page header: the
   administration (Users, Spaces, Modules, Settings, Information, LDAP, Apps & API Access, E-Mail
   Summaries, Notifications), the account section, search and the licence page. The card markup
-  in views: the stream entries and the form above them, the space and profile header and menu
-  (`LeftNavigation`), the about pages, sign-in, registration and password pages, the installer,
-  error pages. Module pages such as the wiki still render panels.
+  in views: the stream entries and the form above them, the space and profile header, the about
+  pages, sign-in, registration and password pages, the installer, error pages (the space and
+  profile menus are [Section Menus](master-detail.md#section-menu)). Module pages such as the wiki still render panels.
 - **Sidebar cards** (the widgets beside the stream) are their own component with the same look:
   [Sidebar Card](sidebar-card.md) (`humhub\widgets\SidebarCard`).
 - **Vue:** `ContentCard.vue` (`<content-card>`): props `title`, `titleTag`, `description`, `actions`, `menu`;

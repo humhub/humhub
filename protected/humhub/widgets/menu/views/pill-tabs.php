@@ -10,6 +10,7 @@ use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\widgets\menu\MenuEntry;
 use humhub\widgets\menu\MenuLink;
+use humhub\widgets\menu\MoreMenu;
 use humhub\widgets\menu\PillTabs;
 
 /* @var $this View */
@@ -18,7 +19,7 @@ use humhub\widgets\menu\PillTabs;
 /* @var $options array */
 ?>
 <?= Html::beginTag('nav', $options) ?>
-    <?= Html::beginTag('ul', ['class' => ['nav', 'nav-pills', $menu->variant === PillTabs::VARIANT_SECONDARY ? 'nav-pills-secondary' : null]]) ?>
+    <?= Html::beginTag('ul', ['class' => ['nav', 'nav-pills', $menu->variant === PillTabs::VARIANT_SECONDARY ? 'nav-pills-secondary' : null, 'nav-overflow']]) ?>
         <?php foreach ($entries as $entry) : ?>
             <?php if ($entry instanceof MenuLink) : ?>
                 <?php $entry->appendWaitingDot(); // something waits behind the tab: a dot, the number for screen readers ?>
@@ -28,5 +29,6 @@ use humhub\widgets\menu\PillTabs;
                 <?= $entry->render(['class' => 'nav-link']) ?>
             </li>
         <?php endforeach; ?>
+        <?= MoreMenu::widget() ?>
     <?= Html::endTag('ul') ?>
 <?= Html::endTag('nav') ?>

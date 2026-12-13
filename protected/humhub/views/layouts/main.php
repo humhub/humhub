@@ -52,7 +52,7 @@ AppAsset::register($this);
         <!-- start: second top navigation bar -->
         <nav id="topbar-second" class="topbar fixed-top navbar" aria-label="<?= Html::encode(Yii::t('base', 'Main navigation')) ?>">
             <div class="container">
-                <ul class="nav" id="top-menu-nav">
+                <ul class="nav nav-overflow" id="top-menu-nav">
                     <!-- load space chooser widget -->
                     <?= Chooser::widget() ?>
 

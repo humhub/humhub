@@ -46,11 +46,13 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
 
 ## Behaviour
 
-- **Never wraps.** When the pills don't fit, the strip scrolls horizontally with a hidden scrollbar.
-  A 32px fade marks each edge that has more pills behind it. The fade only appears on that edge,
-  and is recalculated on scroll and on resize.
-- **A pressed pill scrolls to the centre**, so its neighbours become visible. The scroll is smooth
-  and stops at the ends of the strip. When nothing overflows, nothing moves.
+- **Never wraps.** With a mouse, the pills that don't fit move into a **"more" menu**: an
+  icon-only pill (☰, "More") at the end of the strip, which opens a menu of the hidden tabs in their
+  order. The pills move from the end; the **active pill always stays in the strip**. On a touch
+  screen the strip scrolls sideways instead, the active pill scrolled into view. This is the
+  [Nav Overflow](nav-overflow.md) every horizontal menu shares.
+- The scrolling strip has no edge fades yet; the design gives it a 32px fade on each edge with more
+  pills behind it, and a pressed pill would scroll to the centre (see Open).
 - **Two kinds of tabs:**
   - **Link tabs** navigate to a URL. They are used for admin sub-pages and space/profile pages, and
     the active pill reflects the current route. In the administration the prototype swaps only the
@@ -66,8 +68,7 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
 
 ![Pill tabs on mobile](images/tabs-mobile.svg)
 
-- No breakpoint of its own: on narrow screens the strip simply scrolls, with fades and the
-  centring behaviour described above.
+- No breakpoint of its own: on a narrow touch screen the strip scrolls sideways, down to 320px.
 - When the page header is part of a folded master/detail layout (admin, messages), a **back arrow**
   appears before the title. The tabs stay below it.
 - Pills never shrink to icon-only.
@@ -78,7 +79,10 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
 - **Panel tabs:** a group of buttons with `aria-pressed`. Alternatively use the WAI-ARIA tabs
   pattern (`role="tablist"`/`tab`/`tabpanel` with arrow-key navigation); see Open questions.
 - Dots carry visually hidden text such as "3 waiting" or "unsaved changes".
-- Focus ring: visible on keyboard focus and never clipped by the scroller.
+- **"More" menu:** see [Nav Overflow](nav-overflow.md#accessibility): a named toggle button with
+  `aria-haspopup="menu"`, arrow keys in the menu, Escape back to the toggle, `aria-current` kept on
+  a moved tab (the active one never moves).
+- Focus ring: visible on keyboard focus and never clipped.
 - Reduced motion: no panel fade, and the centring scroll is instant.
 
 ## Markup and styles
@@ -90,13 +94,15 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 ```html
 <!-- link tabs, primary -->
 <nav class="nav-scroller" aria-label="People">
-    <ul class="nav nav-pills">
+    <ul class="nav nav-pills nav-overflow">
         <li class="nav-item"><a class="active nav-link" aria-current="page" href="…">Users</a></li>
         <li class="nav-item">
             <a class="nav-link" href="…">Approvals
                 <span class="badge-dot badge-dot-waiting"><span class="visually-hidden">3 waiting</span></span>
             </a>
         </li>
+        <!-- MoreMenu::widget(), see Nav Overflow -->
+        <li class="nav-item nav-overflow-more dropdown" hidden>…</li>
     </ul>
 </nav>
 
@@ -112,9 +118,13 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 | `.nav.nav-pills` | The strip; primary look (outlined pills) |
 | `.nav-pills-secondary` | Modifier: secondary look (no outlines, light hover fill) |
 | `.nav-link` | A pill; `.active` for the current one; a leading `.ti` icon is spaced by the pill |
-| `.nav-scroller` | The `<nav>`: scrolls the strip horizontally instead of wrapping; later also the edge fades (`.has-start-fade`, `.has-end-fade`) |
+| `.nav-scroller` | The `<nav>` of link tabs: the scope of the pill tabs' look |
+| `.nav-overflow`, `.nav-overflow-more` | The strip on one line and its "more" menu ([Nav Overflow](nav-overflow.md)) |
 | `.badge-dot` | The dot on a pill (see [Badges & Status](badges.md)): `-waiting` red, `-unsaved` accent |
 
+- **Written by hand** (not with `PillTabs`): the strip needs `nav-overflow` on the `ul` and
+  `MoreMenu::widget()` as its last item, as above; without them the pills wrap. Only link entries
+  move into the "more" menu, so a strip of tab buttons (`data-bs-toggle="tab"`) is left to wrap.
 - **File:** `_nav.scss` (pill variants on top of Bootstrap's nav), behind `$prev-nav`.
 - **Sass variables:** Bootstrap's `$nav-pills-border-radius` (pill, in `variables.scss`),
   `$nav-link-padding-x/y` (height and padding stay Bootstrap's: 2.5rem); plus, in `_nav.scss`,
@@ -122,10 +132,10 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
   `$nav-pills-hover-color`, `$nav-pills-hover-bg` (`--bs-tertiary-bg`), `$nav-pills-active-color`,
   `$nav-pills-active-bg` (`--bs-secondary-bg`), `$nav-pills-border-width`,
   `$nav-pills-border-color` (`--bs-border-color`), `$nav-pills-active-border-color` (the
-  emphasis colour at 64 %), `$nav-pills-secondary-hover-bg` and `$nav-scroller-fade-width`.
+  emphasis colour at 64 %) and `$nav-pills-secondary-hover-bg`.
 - **Scope:** the outline and colours apply to the pill tabs (`.nav-scroller > .nav-pills`), not
   to every `.nav-pills` (the ⋮ of a stream entry is a legacy `.nav-pills.preferences`). The
-  outline is an inset shadow, since the scrolling strip cuts off anything outside the pill;
+  outline is an inset shadow, since a strip that scrolls cuts off anything outside the pill;
   the focus ring is added to it.
 
 ## Implementation in core
@@ -142,7 +152,7 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 |---|---|
 | `humhub\widgets\bootstrap\Tabs`, `FormTabs`, `SettingsTabs` (Bootstrap `nav-tabs`) | Panel tabs (secondary by default) on `.nav-pills` |
 | Counts as `Badge::danger()` concatenated into the label (`admin\widgets\UserMenu`, `AdminMenu`) | A dot indicator set on the menu entry. The number moves to the parent menu entry. |
-| The strip scrolls, without edge fades and centring | The `humhub.ui.tabs` JS module below |
+| The strip that scrolls on a touch screen has no edge fades and no centring | Fades and centring |
 | Bootstrap's pill look (filled active pill, no outlines) | The primary variant's outlines, once the design is aligned globally (see [rule 3](bootstrap.md#3-values-come-from-sass-variables)) |
 
 ### Class structure
@@ -155,8 +165,8 @@ one widget.
 ```
 humhub\widgets\menu\Menu
  ├─ DropdownMenu
- ├─ LeftNavigation
  ├─ SectionMenu                 ← admin\widgets\AdminMenu, user\widgets\AccountMenu
+ │   └─ LeftNavigation          ← space\widgets\Menu, user\widgets\ProfileMenu
  ├─ PillTabs                    ← variant primary | secondary
  │   └─ admin\widgets\UserMenu, SpaceMenu, InformationMenu, …
  └─ PageHeaderActions           ← see Page Header
@@ -202,9 +212,9 @@ Tabs::widget([
 
 - **Vue:** a `PillTabs.vue` with the same markup, once a Vue page needs tabs (link tabs as data
   from `Menu::getEntriesData()`, panel tabs through slots).
-- **JS:** one small `humhub.ui.tabs` module for overflow fades, centring and panel switching,
-  bound by delegation to `[data-ui-tabs]`, so tabs loaded later via pjax or into a modal need no
-  init call.
+- **JS:** the strip's "more" menu is `humhub.ui.navOverflow` ([Nav Overflow](nav-overflow.md)), so
+  tabs loaded later via pjax or into a modal need no init call. Panel switching comes with the panel
+  tabs.
 
 ### Migration
 

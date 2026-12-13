@@ -36,10 +36,19 @@ class PillTabsTest extends HumHubDbTestCase
         $html = $this->tabs(['label' => '<strong>People</strong>'])->run();
 
         $this->assertMatchesRegularExpression('#<nav id="[\w-]+" class="nav-scroller" aria-label="People"[^>]*>#', $html);
-        $this->assertStringContainsString('<ul class="nav nav-pills">', $html);
+        $this->assertStringContainsString('<ul class="nav nav-pills nav-overflow">', $html);
         $this->assertMatchesRegularExpression('#<a[^>]*class="active nav-link"[^>]*href="/users"[^>]*aria-current="page"#', $html);
         $this->assertMatchesRegularExpression('#<a[^>]*class="nav-link"[^>]*href="/groups"#', $html);
         $this->assertDoesNotMatchRegularExpression('#href="/groups"[^>]*aria-current#', $html);
+    }
+
+    public function testEndsWithAHiddenMenuForTheTabsThatDoNotFit(): void
+    {
+        $html = $this->tabs()->run();
+
+        // The last item of the list, hidden until `humhub.ui.navOverflow` moves tabs into it; only the icon shows
+        $this->assertMatchesRegularExpression('#href="/groups".*?</li>\s*<li class="nav-item nav-overflow-more dropdown" hidden><button [^>]*>.*?</button><ul class="dropdown-menu dropdown-menu-end"></ul></li>\s*</ul>#s', $html);
+        $this->assertMatchesRegularExpression('#<button [^>]*aria-label="More"[^>]*><i class="ti ti-menu-2" aria-hidden="true"></i></button>#', $html);
     }
 
     public function testShowsADotForWhatWaits(): void
@@ -57,7 +66,7 @@ class PillTabsTest extends HumHubDbTestCase
     {
         $html = $this->tabs(['variant' => PillTabs::VARIANT_SECONDARY])->run();
 
-        $this->assertStringContainsString('<ul class="nav nav-pills nav-pills-secondary">', $html);
+        $this->assertStringContainsString('<ul class="nav nav-pills nav-pills-secondary nav-overflow">', $html);
     }
 
     public function testASingleTabIsNotRenderedUnlessAsked(): void

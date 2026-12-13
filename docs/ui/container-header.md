@@ -89,7 +89,9 @@ the tabs (`.nav.nav-pills`). Class names and SCSS follow [Styling with Bootstrap
 - **Relationship buttons:** already Vue islands (`MembershipButton`, `FollowButton`,
   `FriendshipButton`, `UserFollowButton`).
 - **Navigation:** the space's pages are a **left menu** (`space\widgets\Menu` extends
-  `LeftNavigation`), and the profile has the same.
+  `LeftNavigation`, a [Section Menu](master-detail.md#section-menu)), and the profile has the
+  same: a column from `lg` up, a row above the page below it, whose entries that don't fit go
+  into its "more" menu ([Nav Overflow](nav-overflow.md)).
 
 **Changes:**
 
