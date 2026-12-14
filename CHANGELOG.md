@@ -36,6 +36,7 @@ HumHub Changelog
 - Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
 - Fix #8823: Update `symfony/http-client`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `twig/twig`, `league/flysystem` and `web-token/jwt-library` (security fixes)
 - Fix #8892: Forms can be scrolled while a select dropdown is open, and on phones the field moves up
+- Fix #8949: Editing private content now respects the private-content access setting during impersonation
 
 1.19.5 (November 25, 2026)
 --------------------------

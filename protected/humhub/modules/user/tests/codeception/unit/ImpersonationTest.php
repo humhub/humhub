@@ -238,6 +238,11 @@ class ImpersonationTest extends HumHubDbTestCase
             $ownContent->canView(),
             'Private content of the impersonated user itself is hidden as well',
         );
+        $this->assertSame(
+            $allowPrivateContentAccess,
+            $ownContent->canEdit(),
+            'Editing own private content follows the impersonation setting',
+        );
     }
 
     /**
