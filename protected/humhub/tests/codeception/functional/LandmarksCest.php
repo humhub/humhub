@@ -39,7 +39,8 @@ class LandmarksCest
         $I->amUser1();
         $I->amOnSpace1();
 
-        $I->seeElement('.layout-nav-container nav[aria-label]');
+        $I->seeElement('.layout-nav-container nav#space-main-menu[aria-labelledby="space-main-menu-title"]');
+        $I->see('Space menu', '#space-main-menu-title');
         $I->dontSeeElement('aside.layout-nav-container');
         $I->seeNumberOfElements('aside[aria-label]', 1);
     }

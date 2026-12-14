@@ -8,7 +8,7 @@ humhub.module('ui.navigation', function (module, require, $) {
 
     var initTopNav = function () {
         // Default implementation for topbar. Activate li on click.
-        $('#top-menu-nav a.nav-link:not(#space-menu):not(#top-dropdown-menu):not([data-action-click="ui.modal.load').on('click', function () {
+        $('#top-menu-nav a.nav-link:not(#space-menu):not([data-action-click="ui.modal.load').on('click', function () {
             module.setActiveItem($(this));
         });
 
@@ -46,9 +46,12 @@ humhub.module('ui.navigation', function (module, require, $) {
         module.setActiveItem($item);
     };
 
+    // An entry of the list, or one its "more" menu holds (`ui.navOverflow`)
+    var ENTRY = 'a.nav-link, .nav-overflow-more a.dropdown-item';
+
     var setActiveItem = function ($item) {
         // aria-current follows the active class (docs/ui/keyboard.md, "Landmarks and names")
-        $('#top-menu-nav a.nav-link').removeClass('active').removeAttr('aria-current');
+        $('#top-menu-nav').find(ENTRY).removeClass('active').removeAttr('aria-current');
 
         if (!$item || !$item.length) {
             return;
@@ -56,9 +59,14 @@ humhub.module('ui.navigation', function (module, require, $) {
 
         $item.each(function () {
             var $this = $(this);
-            $this.closest('ul').find('a.nav-link').removeClass('active').removeAttr('aria-current');
-            $this.closest('a.nav-link').addClass('active').attr('aria-current', 'page');
+            var $list = $this.closest('.nav-overflow');
+            ($list.length ? $list : $this.closest('ul')).find(ENTRY).removeClass('active').removeAttr('aria-current');
+            $this.closest(ENTRY).addClass('active').attr('aria-current', 'page');
             $this.trigger('blur');
+            // The active entry stays in the list: back from the menu, without a change of size
+            $list.each(function () {
+                require('ui.navOverflow').layout(this);
+            });
         });
     };
 

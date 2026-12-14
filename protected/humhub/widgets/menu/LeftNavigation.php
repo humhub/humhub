@@ -9,22 +9,29 @@
 namespace humhub\widgets\menu;
 
 /**
- * Class LeftNavigation
+ * The menu of a space or a profile next to its pages (`space\widgets\Menu`, `user\widgets\ProfileMenu`): a
+ * {@see SectionMenu} that marks the active entry with the accent bar at its start (`.left-navigation`).
  *
  * @since 1.4
- * @package humhub\widgets\menu
  */
-abstract class LeftNavigation extends Menu
+abstract class LeftNavigation extends SectionMenu
 {
     /**
-     * @var string the title of the panel
+     * @var string|null the title, which may hold markup ("<strong>Space</strong> menu"): shown as text, as
+     * {@see SectionMenu::$title}, which wins when set
      */
     public $panelTitle;
 
     /**
      * @inheritdoc
      */
-    public $template = '@humhub/widgets/menu/views/left-navigation.php';
+    protected function getViewParams()
+    {
+        // Here, after `EVENT_RUN`: a handler may still set the title
+        $this->title ??= $this->panelTitle === null ? null : trim(strip_tags($this->panelTitle));
+
+        return parent::getViewParams();
+    }
 
     /**
      * @inheritdoc
@@ -32,17 +39,7 @@ abstract class LeftNavigation extends Menu
     public function getAttributes()
     {
         return [
-            'class' => 'card content-card left-navigation',
+            'class' => 'card section-menu left-navigation',
         ];
-    }
-
-    /**
-     * @inheritdoc
-     */
-    protected function getOptions()
-    {
-        return array_merge(parent::getOptions(), [
-            'aria-label' => strip_tags($this->panelTitle),
-        ]);
     }
 }

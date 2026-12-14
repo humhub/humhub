@@ -30,7 +30,7 @@ class AccountSettingsCest
 
         $I->see('My Settings', '.section-menu .section-menu-title');
         $I->dontSeeElement('.section-menu .section-menu-title strong');
-        $labels = array_map('trim', $I->grabMultiple('.section-menu .nav-section .nav-link'));
+        $labels = array_map('trim', $I->grabMultiple('.section-menu .nav-section a.nav-link'));
         Assert::assertSame(
             ['Profile', 'Account', 'Notifications & E-Mails', 'Appearance & Accessibility', 'Security & Privacy'],
             $labels,
@@ -45,7 +45,7 @@ class AccountSettingsCest
         $I->see('Profile', '.page-header-title');
         Assert::assertSame(
             ['General', 'Communication', 'Social bookmarks', 'Tags'],
-            array_map('trim', $I->grabMultiple('.page-header .nav-pills .nav-link')),
+            array_map('trim', $I->grabMultiple('.page-header .nav-pills a.nav-link')),
         );
         $I->see('General', '.page-header .nav-pills .nav-link.active');
         $I->see('General', '.content-card .card-title');
@@ -74,7 +74,7 @@ class AccountSettingsCest
             $I->amOnRoute('/user/account/edit');
             Assert::assertSame(
                 ['General', 'My location', 'Communication', 'Social bookmarks', 'Tags'],
-                array_map('trim', $I->grabMultiple('.page-header .nav-pills .nav-link')),
+                array_map('trim', $I->grabMultiple('.page-header .nav-pills a.nav-link')),
             );
         } finally {
             Event::off(AccountProfileMenu::class, AccountProfileMenu::EVENT_INIT, $handler);

@@ -51,6 +51,7 @@ class CoreApiAsset extends AssetBundle
         'js/humhub/humhub.ui.focus.js',
         'js/humhub/humhub.ui.tooltip.js',
         'js/humhub/humhub.ui.feed.js',
+        'js/humhub/humhub.ui.navOverflow.js', // the "more" menu of a nav on one line, see docs/ui/nav-overflow.md
         'js/humhub/humhub.client.js',
         'js/humhub/humhub.ui.status.js',
         'js/humhub/humhub.ui.navigation.js', // Required here since we set the active navigation on each call

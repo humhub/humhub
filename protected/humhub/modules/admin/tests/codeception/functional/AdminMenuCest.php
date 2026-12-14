@@ -29,8 +29,10 @@ class AdminMenuCest
         $I->dontSee('Administration menu', '#admin-menu');
         $I->seeElement('#admin-menu .nav.flex-lg-column.nav-section > .nav-item > .nav-link.active[data-menu-id="user"][aria-current="page"]');
         $I->dontSeeElement('#admin-menu .list-group-item');
+        // A row below `lg`: the entries that don't fit go into its "more" menu
+        $I->seeElement('#admin-menu .nav-section.nav-overflow > .nav-overflow-more.dropdown:last-child[hidden] > button[aria-label="More"][aria-haspopup="menu"]');
 
-        $labels = array_map('trim', $I->grabMultiple('#admin-menu .nav-section .nav-link'));
+        $labels = array_map('trim', $I->grabMultiple('#admin-menu .nav-section a.nav-link'));
         Assert::assertSame('Users', $labels[0]);
         Assert::assertContains('Modules', $labels);
     }

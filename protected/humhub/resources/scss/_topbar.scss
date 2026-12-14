@@ -303,9 +303,9 @@ $topbar-brand-font-size: $font-size-base * 1.5 !default; // 21px: the network's 
         box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
         border-bottom: 1px solid var(--bs-border-color);
 
-        // Clip wrapped menu items until humhub.ui.topNavigation has moved them into the "Menu" dropdown
-        &:not(.top-nav-ready) {
-            overflow: hidden;
+        // The main menu takes the room the search leaves: what doesn't fit goes into its "more" menu (`.nav-overflow`)
+        > .container > .nav-overflow {
+            flex: 1 1 0;
         }
 
         .dropdown-menu {
@@ -383,7 +383,7 @@ $topbar-brand-font-size: $font-size-base * 1.5 !default; // 21px: the network's 
             > li.nav-item {
 
                 // The icon above the label, as high as the bar: the active underline on its edge
-                > a.nav-link {
+                > .nav-link {
                     display: block;
                     // Icon, gap and label in the middle of the bar, whatever its height
                     padding: calc((var(--hh-topbar-height) - #{$font-size-lg + $spacer * .5 + $font-size-sm}) / 2) $spacer 0;
@@ -406,9 +406,11 @@ $topbar-brand-font-size: $font-size-base * 1.5 !default; // 21px: the network's 
                         padding-inline: $spacer * .5;
                     }
 
+                    // Also the "more" toggle while its menu is open
                     &.active,
                     &:hover,
-                    &:active {
+                    &:active,
+                    &.show {
                         border-bottom: 3px solid var(--bs-accent);
                         background-color: var(--bs-tertiary-bg);
                         text-decoration: none;
@@ -470,6 +472,20 @@ $topbar-brand-font-size: $font-size-base * 1.5 !default; // 21px: the network's 
                         margin-bottom: $spacer * .5;
                         font-size: $font-size-lg;
                         vertical-align: top;
+                    }
+
+                    // An entry's own icon: on a line of its own, centred
+                    > i {
+                        display: block;
+                        margin-inline: auto;
+                    }
+
+                    // A button (the "more" toggle) would centre icon and label in its height, below the links' ones and
+                    // moving with the underline: from the top, as in a link
+                    &:is(button) {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
                     }
                 }
 

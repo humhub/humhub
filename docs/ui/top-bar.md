@@ -28,7 +28,7 @@ the **Enterprise theme**, the navigation and the spaces move into a left [Sideba
 | 3 | **User menu** | Picture and caret. It opens My profile, Settings, Administration and Marketplace (with count badges), and Log out. |
 | 4 | **Space chooser** | A dropdown with the user's spaces: filter field, space rows (image, name, dot for new content), "Create space" and "All spaces" |
 | 5 | **Main navigation** | The `TopMenu` entries (Dashboard, People, plus module entries such as Tasks, Calendar, Files). The active entry is filled dark. |
-| 6 | **More** | Entries that don't fit the width move into a "More" menu, in their order |
+| 6 | **More** | With a mouse, entries that don't fit the width move into a "More" menu, in their order (on a touch screen the row scrolls) |
 
 ## Behaviour
 
@@ -45,7 +45,12 @@ the **Enterprise theme**, the navigation and the spaces move into a left [Sideba
   - its reset button clears the filter; the menu stays open, the focus in the field
   - a dot marks spaces with new content
   - it follows the [Context Menu](context-menu.md) placement rules
-- **Overflow:** the main navigation never wraps. Entries move into "More" from the end.
+- **Overflow:** the main navigation never wraps. With a mouse, entries move into "More" from the
+  end and the active entry stays; on a touch screen the row scrolls sideways instead, the active
+  entry scrolled into view and the entries fading out at an edge with more behind it
+  ([Nav Overflow](nav-overflow.md)). In "More" an entry shows its icon
+  beside its label. The space chooser's menu is fixed below its button, so the row does not cut it
+  off.
 - **Counts on menu entries** follow [Badges & Status](badges.md): "Administration 9+" sums up what
   waits there.
 - Each drawer button keeps a link to its full page (`/notifications`, `/messages`) as a fallback.
@@ -62,7 +67,9 @@ Drawers take the screen width minus a small margin.
 ## Accessibility
 
 - The bar is a `<header>`. The navigation row is a `<nav aria-label="Main">` with
-  `aria-current="page"` on the active entry.
+  `aria-current="page"` on the active entry, also while it sits in "More" (`ui.navigation` sets it,
+  and the active entry comes back into the row). "More" is a named toggle button with
+  `aria-haspopup="menu"` ([Nav Overflow](nav-overflow.md#accessibility)).
 - Search is a `role="search"` form with a label.
 - Drawer buttons have `aria-expanded` and `aria-controls`, and the unread count in their name.
   Drawers have focus handling, and Escape closes them.
@@ -81,7 +88,7 @@ The top bar is Bootstrap's **`.navbar`** (`.navbar.topbar` today); drawers and m
 | `.btn.btn-ghost.btn-icon-only` + `.badge-dot` | Messages and notifications |
 | `.dropdown-menu.topbar-drawer` | A drawer: `.dropdown-header` with "Mark all as read", the list, a footer with "Show all" |
 | `.dropdown` > `.dropdown-menu` | User menu (rows with `.badge-count`) and space chooser |
-| `.navbar-nav` > `.nav-link` | Main navigation; `.active` filled dark; "More" is a `.dropdown` |
+| `ul.nav.nav-overflow#top-menu-nav` > `.nav-item` > `.nav-link` | Main navigation, the icon above the label (CSS); `.active`; "More" is the `.nav-overflow-more` dropdown ([Nav Overflow](nav-overflow.md)) |
 
 - **File:** `_topbar.scss`, behind `$prev-topbar`.
 - **Sass variables:** Bootstrap's `$navbar-padding-y`, `$navbar-nav-link-padding-x`,
@@ -94,7 +101,9 @@ The top bar is Bootstrap's **`.navbar`** (`.navbar.topbar` today); drawers and m
 - **First bar** (`#topbar-first`): logo, `NotificationArea` (messages, notifications) in the
   centre, `AccountTopMenu` on the right.
 - **Second bar** (`#topbar-second`): `space\widgets\Chooser` (with `SpaceChooser.vue` since
-  1.20), `TopMenu`, and on the right `TopMenuRightStack` with the search.
+  1.20), `TopMenu`, and on the right `TopMenuRightStack` with the search. The list
+  `ul#top-menu-nav.nav-overflow` takes the room the search leaves; `TopMenu`'s view ends it with
+  `MoreMenu::widget(['showLabel' => true])` ("More", ☰ above the label).
 
 `NotificationMenu.vue` already owns bell, badge and dropdown, with live updates.
 

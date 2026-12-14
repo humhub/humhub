@@ -28,8 +28,7 @@
         #layout-content {
 
             // Safari
-            .table-responsive,
-            .left-navigation .list-group {
+            .table-responsive {
                 &::-webkit-scrollbar {
                     -webkit-appearance: none;
                 }
