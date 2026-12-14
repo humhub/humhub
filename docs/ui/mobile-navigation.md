@@ -118,8 +118,9 @@ Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 
 **Today:** there is no mobile navigation of its own.
 
-- On a touch screen the row of `humhub\widgets\TopMenu` scrolls sideways; with a mouse the
-  entries that don't fit go into its "More" menu ([Nav Overflow](nav-overflow.md)).
+- On a touch screen the row of `humhub\widgets\TopMenu` scrolls sideways, fading out at an edge
+  with more behind it; with a mouse the entries that don't fit go into its "More" menu
+  ([Nav Overflow](nav-overflow.md)).
 - Spaces are reached through the space chooser.
 - Page sidebars (`BaseSidebar`) stack below the content.
 

@@ -7,7 +7,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   of their box (`overflow-x: clip`, also before the script has run). With a mouse, the entries that don't fit move, from
   the end, into a dropdown at the end of the row; the active entry stays. On a touch screen (`(hover: none), (pointer:
   coarse)`) the row scrolls sideways instead, so the top bar no longer collapses into a "Menu" dropdown there; the
-  modifier `.nav-overflow-no-scroll` keeps the dropdown on a touch screen too. In the row the keyboard focus ring is
+  modifier `.nav-overflow-no-scroll` keeps the dropdown on a touch screen too. A row that scrolls fades out at each edge
+  with entries behind it (`.has-start-fade` / `.has-end-fade`, set by the script; width `$nav-overflow-fade-width`). In the row the keyboard focus ring is
   drawn inside the entry, and an entry's own menu (the space chooser) is `position: fixed`. The
   contract is the class `.nav-overflow` on the `ul.nav`, which the new JS module `humhub.ui.navOverflow` finds as a UI
   addition (pjax and dialog content too), and the new widget `humhub\widgets\menu\MoreMenu` as its last item

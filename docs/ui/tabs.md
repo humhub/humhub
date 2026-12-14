@@ -51,8 +51,9 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
   order. The pills move from the end; the **active pill always stays in the strip**. On a touch
   screen the strip scrolls sideways instead, the active pill scrolled into view. This is the
   [Nav Overflow](nav-overflow.md) every horizontal menu shares.
-- The scrolling strip has no edge fades yet; the design gives it a 32px fade on each edge with more
-  pills behind it, and a pressed pill would scroll to the centre (see Open).
+- On a touch screen a 32px fade marks each edge of the strip that has more pills behind it; it is
+  recalculated on scroll and on resize ([Nav Overflow](nav-overflow.md)). A pressed pill does not
+  scroll to the centre yet (see Open).
 - **Two kinds of tabs:**
   - **Link tabs** navigate to a URL. They are used for admin sub-pages and space/profile pages, and
     the active pill reflects the current route. In the administration the prototype swaps only the
@@ -152,7 +153,7 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 |---|---|
 | `humhub\widgets\bootstrap\Tabs`, `FormTabs`, `SettingsTabs` (Bootstrap `nav-tabs`) | Panel tabs (secondary by default) on `.nav-pills` |
 | Counts as `Badge::danger()` concatenated into the label (`admin\widgets\UserMenu`, `AdminMenu`) | A dot indicator set on the menu entry. The number moves to the parent menu entry. |
-| The strip that scrolls on a touch screen has no edge fades and no centring | Fades and centring |
+| The strip that scrolls on a touch screen does not centre a pressed pill | Centring |
 | Bootstrap's pill look (filled active pill, no outlines) | The primary variant's outlines, once the design is aligned globally (see [rule 3](bootstrap.md#3-values-come-from-sass-variables)) |
 
 ### Class structure

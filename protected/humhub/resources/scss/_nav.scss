@@ -22,6 +22,8 @@ $nav-link-dot-gap: $spacer * .5 !default;
 // The ⋮ of a legacy `.nav-pills.preferences` menu: 28px, the size of a small icon-only button
 $preferences-toggle-size: 1.75rem !default;
 $preferences-toggle-icon-size: $font-size-lg !default;
+// A row that scrolls on a touch screen fades out over this width at each edge with entries behind it
+$nav-overflow-fade-width: $spacer * 2 !default;
 
 @if not $prev-nav {
     // Bootstrap overwrite: see the nav Sass variables in variables.scss
@@ -87,6 +89,33 @@ $preferences-toggle-icon-size: $font-size-lg !default;
 
             &::-webkit-scrollbar {
                 display: none;
+            }
+
+            // An entry scrolled into view (the active one, the focused one) stays clear of the fades
+            scroll-padding-inline: $nav-overflow-fade-width;
+
+            // The entries fade out at each edge that has more behind it (`.has-start-fade`, `.has-end-fade`, set by the
+            // script): a mask, whatever is behind the row. It also cuts off what the row's entries show outside it,
+            // so not while one of their menus is open
+            &:is(.has-start-fade, .has-end-fade):not(:has(.show)) {
+                $fade: linear-gradient(var(--hh-nav-fade-direction, to right), var(--hh-nav-fade-start, black),
+                    black $nav-overflow-fade-width, black calc(100% - #{$nav-overflow-fade-width}), var(--hh-nav-fade-end, black));
+                -webkit-mask-image: $fade;
+                mask-image: $fade;
+            }
+
+            &.has-start-fade {
+                --hh-nav-fade-start: transparent;
+            }
+
+            &.has-end-fade {
+                --hh-nav-fade-end: transparent;
+            }
+
+            // Chrome before 120 lacks :dir(): there a right-to-left row fades at the wrong edges
+            // stylelint-disable-next-line plugin/no-unsupported-browser-features
+            &:dir(rtl) {
+                --hh-nav-fade-direction: to left;
             }
         }
     }

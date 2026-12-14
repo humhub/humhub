@@ -47,7 +47,8 @@ the **Enterprise theme**, the navigation and the spaces move into a left [Sideba
   - it follows the [Context Menu](context-menu.md) placement rules
 - **Overflow:** the main navigation never wraps. With a mouse, entries move into "More" from the
   end and the active entry stays; on a touch screen the row scrolls sideways instead, the active
-  entry scrolled into view ([Nav Overflow](nav-overflow.md)). In "More" an entry shows its icon
+  entry scrolled into view and the entries fading out at an edge with more behind it
+  ([Nav Overflow](nav-overflow.md)). In "More" an entry shows its icon
   beside its label. The space chooser's menu is fixed below its button, so the row does not cut it
   off.
 - **Counts on menu entries** follow [Badges & Status](badges.md): "Administration 9+" sums up what

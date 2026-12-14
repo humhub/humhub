@@ -28,6 +28,10 @@ for every horizontal menu, at every width.
   view. When the pointer changes (a tablet's keyboard with a trackpad), the row switches. The
   modifier `.nav-overflow-no-scroll` keeps the "more" menu on a touch screen too; no core menu sets
   it.
+- **Edge fades:** a row that scrolls fades out over 2rem at each edge that has entries behind it
+  (at its start only the end edge, in the middle both, at its end only the start edge), so the
+  user sees that more follows and that the row can be swiped. The script sets them on scroll and
+  on every layout. While a menu of one of its entries is open the row does not fade.
 - **Before the script has run** the row already keeps to its box: what doesn't fit is cut off at
   its end (`overflow-x: clip`), the page never scrolls sideways. The script then only moves entries
   into the "more" menu, nothing below the row shifts.
@@ -50,6 +54,9 @@ for every horizontal menu, at every width.
   for the same reason.
 - The row cuts off what sticks out sideways, so the keyboard focus ring of an entry is drawn inside
   it. Badges and dots stay inside the entry; tooltips are placed on the page.
+- The edge fades are decorative (no ARIA). A partly faded entry is not a contrast issue: it is
+  reached in full by scrolling, and an entry scrolled into view (the active one, a focused one)
+  stops clear of the fades (`scroll-padding-inline`). In forced colours the mask still applies.
 
 ## Markup and styles
 
@@ -78,8 +85,15 @@ menu, rendered by `MoreMenu`:
 | `.nav-overflow` | On the `ul.nav`: one row that never wraps, its labels on one line; what `humhub.ui.navOverflow` lays out |
 | `.nav-overflow-no-scroll` | Modifier: the "more" menu on a touch screen too, instead of scrolling |
 | `.nav-overflow-more` | The last item: the "more" menu (`hidden` until entries move into it), pinned to the end |
+| `.has-start-fade`, `.has-end-fade` | Set by the script on a row that scrolls, while entries are hidden behind its start or end edge: that edge fades out |
 
 - **File:** `_nav.scss`, behind `$prev-nav`. The look of the toggle is the `.nav-link` of its menu.
+- **Sass variable:** `$nav-overflow-fade-width` (2rem), the width of an edge fade.
+- The fade is a `mask-image` gradient on the list (`-webkit-mask-image` too, for Chrome before
+  120), so the entries themselves become transparent over any background, light or dark. A mask
+  also cuts off what the list's entries show outside it, even `position: fixed`, so the mask is
+  dropped while an entry's menu is open (`:has(.show)`). Right to left the gradient turns
+  (`:dir(rtl)`; Chrome before 120 lacks it).
 - The list is measured against its box (its parent element), which is what the script observes.
   A list that is a flex item gets `min-width: 0`; one that has to fill a row (the top bar's) gets
   its room from its menu's styles (`flex: 1 1 0`).

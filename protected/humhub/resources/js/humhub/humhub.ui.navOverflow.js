@@ -12,6 +12,16 @@ humhub.module('ui.navOverflow', function (module, require, $) {
     // of `.nav-overflow` in `_nav.scss`)
     const touch = window.matchMedia('(hover: none), (pointer: coarse)');
 
+    // On a touch screen the list scrolls sideways instead of the "more" menu
+    const scrolls = (list) => touch.matches && !list.matches('.nav-overflow-no-scroll');
+
+    // A list that scrolls fades out at each edge with entries behind it (`scrollLeft` is negative right to left)
+    const setFades = function (list) {
+        const behind = list.scrollWidth - list.clientWidth, at = Math.abs(list.scrollLeft);
+        list.classList.toggle('has-start-fade', scrolls(list) && at > 1);
+        list.classList.toggle('has-end-fade', scrolls(list) && at < behind - 1);
+    };
+
     // An entry becomes a menu item (`.dropdown-item`, for Bootstrap's arrow keys) and back
     const setInMenu = (li, inMenu) => $(li).toggleClass('nav-item', !inMenu).children('a')
         .toggleClass('nav-link', !inMenu).toggleClass('dropdown-item', inMenu);
@@ -47,8 +57,7 @@ humhub.module('ui.navOverflow', function (module, require, $) {
         // Only a row moves entries: a list in a column (a section menu from lg up) keeps them all, even when a long
         // label is wider than a narrow column
         const column = getComputedStyle(list).flexDirection.startsWith('column');
-        const scrolls = touch.matches && !list.matches('.nav-overflow-no-scroll');
-        more.hidden = column || scrolls || !overflows();
+        more.hidden = column || scrolls(list) || !overflows();
         for (let i = entries.length - 1; i >= 0 && !more.hidden && overflows(); i--) {
             if ($(entries[i]).children().length === 1 && $(entries[i]).children('a:not(.active)').length) {
                 setInMenu(entries[i], true);
@@ -57,12 +66,14 @@ humhub.module('ui.navOverflow', function (module, require, $) {
         }
         more.hidden = !menu.children.length;
 
-        // A list that scrolls shows its active entry
-        const active = scrolls && list.querySelector(':scope > .nav-item > .active');
+        // A list that scrolls shows its active entry, clear of the fades (`scroll-padding-inline`)
+        const active = scrolls(list) && list.querySelector(':scope > .nav-item > .active');
         if (active) {
             const a = active.getBoundingClientRect(), l = list.getBoundingClientRect();
-            list.scrollLeft += Math.max(0, a.right - l.right) - Math.max(0, l.left - a.left);
+            const pad = parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
+            list.scrollLeft += Math.max(0, a.right + pad - l.right) - Math.max(0, l.left + pad - a.left);
         }
+        setFades(list);
 
         // A moved element loses the focus: back to it, or to the toggle of the closed menu it is in now
         if (focused && document.activeElement !== focused) {
@@ -84,6 +95,8 @@ humhub.module('ui.navOverflow', function (module, require, $) {
 
     const init = function () {
         touch.addEventListener('change', layoutAll);
+        // `scroll` does not bubble: caught on its way down
+        document.addEventListener('scroll', (e) => e.target.matches?.(LIST) && setFades(e.target), {capture: true, passive: true});
         // Late loaded (theme) web fonts change the widths of the entries
         document.fonts.ready.then(layoutAll);
         // Lists loaded later (pjax, dialogs) too; observing a box again changes nothing

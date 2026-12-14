@@ -189,6 +189,40 @@ describe('ui.navOverflow', () => {
         expect(scrollLeft).toBe(100);
     });
 
+    it('fades a scrolling list at each edge with entries behind it, on scroll', () => {
+        boxWidth = 300;
+        touch.matches = true;
+        document.body.innerHTML = nav(PEOPLE);
+        const list = document.getElementById('list');
+        let scrollLeft = 0;
+        Object.defineProperty(list, 'scrollLeft', { get: () => scrollLeft, set: (v) => { scrollLeft = v; } });
+        additions.applyTo(window.jQuery(document.body));
+        report();
+        const fades = () => ['has-start-fade', 'has-end-fade'].filter((c) => list.classList.contains(c));
+        expect(fades()).toEqual(['has-end-fade']);
+
+        for (const [at, expected] of [[100, ['has-start-fade', 'has-end-fade']], [200, ['has-start-fade']], [0, ['has-end-fade']]]) {
+            scrollLeft = at;
+            list.dispatchEvent(new Event('scroll'));
+            expect(fades()).toEqual(expected);
+        }
+    });
+
+    it('fades no list that fits or that uses the menu (a mouse, nav-overflow-no-scroll)', () => {
+        touch.matches = true;
+        load(nav(PEOPLE));
+        expect(document.getElementById('list').className).not.toMatch(/fade/);
+
+        boxWidth = 300;
+        load(nav(PEOPLE, 'nav-overflow-no-scroll'));
+        expect(document.getElementById('list').className).not.toMatch(/fade/);
+
+        touch.matches = false;
+        load(nav(PEOPLE));
+        expect(document.getElementById('list').className).not.toMatch(/fade/);
+
+    });
+
     it('leaves entries that are not a single link in the list', () => {
         boxWidth = 300;
         load(nav(PEOPLE.replace(entry('groups', 100),
