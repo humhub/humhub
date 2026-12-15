@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
 - Fix #8947: The notification count in the top bar was hidden behind the Messages button, and a single digit made an oval
 - Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
 - Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
