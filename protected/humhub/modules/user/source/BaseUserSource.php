@@ -176,7 +176,7 @@ abstract class BaseUserSource extends Component implements UserSourceInterface
     public function updateUser(User $user, array $attributes): bool
     {
         $managed = $this->getManagedAttributes();
-        if (empty($managed)) {
+        if ($managed === []) {
             return true;
         }
 

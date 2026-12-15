@@ -263,7 +263,7 @@ class BasePermission extends BaseObject
      */
     public function addFixedGroups($groupIds)
     {
-        if (is_array($groupIds) && !empty($groupIds)) {
+        if (is_array($groupIds) && $groupIds !== []) {
             $this->fixedGroups = array_merge($this->fixedGroups, $groupIds);
         }
     }

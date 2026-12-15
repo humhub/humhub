@@ -186,12 +186,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         if ($this->created_by === $userId || Yii::$app->user->isAdmin()) {
             return true;
         }
-
-        if ($this->content->container instanceof Space && $this->content->container->isAdmin($userId)) {
-            return true;
-        }
-
-        return false;
+        return $this->content->container instanceof Space && $this->content->container->isAdmin($userId);
     }
 
     /**

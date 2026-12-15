@@ -76,14 +76,10 @@ abstract class StreamQueryFilter extends QueryFilter
      */
     public function allowStateContent(): bool
     {
-        if ($this->streamQuery instanceof ContentContainerStreamQuery
+        // Don't display from another user
+        return !($this->streamQuery instanceof ContentContainerStreamQuery
             && $this->streamQuery->container instanceof User
             && $this->streamQuery->user instanceof User
-            && !$this->streamQuery->container->is($this->streamQuery->user)) {
-            // Don't display from another user
-            return false;
-        }
-
-        return true;
+            && !$this->streamQuery->container->is($this->streamQuery->user));
     }
 }

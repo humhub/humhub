@@ -42,6 +42,7 @@ class CaptchaController extends Controller
                 ],
             ];
         }
+        return null;
     }
 
     /**

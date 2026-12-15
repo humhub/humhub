@@ -37,7 +37,7 @@ class ProfileEditButton extends Widget
     public function run()
     {
         if (Yii::$app->user->isGuest || !$this->user->isCurrentUser()) {
-            return;
+            return null;
         }
 
         return $this->render('profileEditButton', ['user' => $this->user]);

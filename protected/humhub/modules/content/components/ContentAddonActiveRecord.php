@@ -72,11 +72,7 @@ abstract class ContentAddonActiveRecord extends ActiveRecord implements
     public function canDelete($user = null): bool
     {
         $user = UserHelper::getUserByParam($user);
-        if ($user instanceof User && $this->created_by == $user->id) {
-            return true;
-        }
-
-        return false;
+        return $user instanceof User && $this->created_by == $user->id;
     }
 
     public function canView($user = null): bool
