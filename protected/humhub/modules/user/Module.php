@@ -77,7 +77,7 @@ class Module extends \humhub\components\Module
     public $validUsernameRegexp = '/^[\p{L}\d_\-@\.]+$/iu';
 
     /**
-     * @var int maximum username length
+     * @var int maximum username length, up to 100 (the size of the `user.username` column since 1.19.6)
      * @since 1.3
      */
     public $maximumUsernameLength = 50;

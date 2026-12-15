@@ -142,7 +142,6 @@ class Registration extends HForm
         $form['elements']['username'] = [
             'type' => 'text',
             'class' => 'form-control',
-            'maxlength' => 25,
             'readonly' => in_array('username', $managed, true),
         ];
         $form['elements']['time_zone'] = [
