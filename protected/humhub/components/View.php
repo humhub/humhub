@@ -311,7 +311,7 @@ class View extends \yii\web\View
 
         $this->js[self::POS_BEGIN] = null;
 
-        return parent::renderBodyBeginHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        return parent::renderBodyBeginHtml() . ($lines === [] ? '' : implode("\n", $lines));
     }
 
     /**
@@ -353,7 +353,7 @@ class View extends \yii\web\View
             }
         }
 
-        return empty($lines) ? '' : implode("\n", $lines);
+        return $lines === [] ? '' : implode("\n", $lines);
     }
 
     /**
@@ -415,7 +415,7 @@ class View extends \yii\web\View
         // Before any module script of the page
         $importMap = Yii::$app->request->isAjax ? '' : VueRuntime::renderImportMap() . "\n" . VueRuntime::renderBrowserCheck() . "\n";
 
-        return $importMap . parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        return $importMap . parent::renderHeadHtml() . ($lines === [] ? '' : implode("\n", $lines));
     }
 
     /**
@@ -603,7 +603,7 @@ class View extends \yii\web\View
      */
     protected function flushJsConfig($key = null)
     {
-        if (!empty($this->jsConfig)) {
+        if ($this->jsConfig !== []) {
             $jsConfig = 'humhub.config.set(' . json_encode($this->jsConfig) . ')';
             if (Yii::$app->request->isAjax) {
                 // This fix is required only on AJAX request!

@@ -204,7 +204,7 @@ class ZendLucenceDriver extends AbstractDriver
             $query->addSubquery(new Range($dateFrom, $dateTo, true), true);
         }
 
-        if (!empty($request->topic)) {
+        if ($request->topic !== []) {
             $subQuery = new Boolean();
             foreach ($request->topic as $topic) {
                 $subQuery->addSubquery(new Wildcard(new Term('*-' . $topic . '-*', 'tags')));

@@ -236,7 +236,7 @@ class Password extends ActiveRecord
     {
         $userModule = Yii::$app->getModule('user');
         $additionalRules = $userModule->getPasswordStrength();
-        if (is_array($additionalRules) && !empty($additionalRules)) {
+        if (is_array($additionalRules) && $additionalRules !== []) {
             foreach ($additionalRules as $pattern => $message) {
                 $errorMessage = $userModule->isCustomPasswordStrength()
                     ? Yii::t('UserModule.custom', $message)
