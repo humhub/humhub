@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.19.6 (Unreleased)
 -------------------
-- Fix: Usernames longer than 50 characters were cut when `maximumUsernameLength` was raised; the column now holds 100 characters
+- Fix #8951: Usernames longer than 50 characters were cut when `maximumUsernameLength` was raised; the column now holds 100 characters
 - Fix #8925: Validating an invite and approving a user invited to a Space failed in queue jobs and console commands
 - Fix #8915: Search (MySQL driver) did not find content by the name of its first topic; rebuild the search index to update existing content
 - Fix #8883: A fixed setting whose value is the name of a PHP function (e.g. `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=file`) called that function and broke the application
