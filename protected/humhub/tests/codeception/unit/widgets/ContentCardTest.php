@@ -55,7 +55,7 @@ class ContentCardTest extends HumHubDbTestCase
         $html = $this->render(['title' => 'User Settings', 'description' => 'How people sign up.', 'tabs' => $tabs]);
 
         $this->assertMatchesRegularExpression('#<div class="card-heading">\s*<h2 [^>]*class="card-title">User Settings</h2>\s*<p class="card-subtitle">How people sign up.</p>#', $html);
-        $this->assertMatchesRegularExpression('#<div class="card-tabs"><nav [^>]*class="nav-scroller" aria-label="User Settings">#', $html);
+        $this->assertMatchesRegularExpression('#<div class="card-tabs"><nav [^>]*class="nav-scroller" aria-label="User Settings"[^>]*>#', $html);
         $this->assertSame(PillTabs::VARIANT_SECONDARY, $tabs->variant);
         $this->assertLessThan(strpos($html, 'card-body'), strpos($html, 'card-tabs'));
     }
