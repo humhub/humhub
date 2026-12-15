@@ -257,6 +257,7 @@ abstract class Menu extends JsWidget
                 return $entry;
             }
         }
+        return null;
     }
 
     /**

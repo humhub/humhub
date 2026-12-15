@@ -67,7 +67,7 @@ if (!class_exists(\Codeception\Codecept::class)) {
 }
 
 // phpunit codecoverage shimming
-if (!class_exists('PHP_CodeCoverage') and class_exists(\SebastianBergmann\CodeCoverage\CodeCoverage::class)) {
+if (!class_exists('PHP_CodeCoverage') && class_exists(\SebastianBergmann\CodeCoverage\CodeCoverage::class)) {
     class_alias(\SebastianBergmann\CodeCoverage\CodeCoverage::class, 'PHP_CodeCoverage');
     class_alias(\SebastianBergmann\CodeCoverage\Report\Text::class, 'PHP_CodeCoverage_Report_Text');
     class_alias(\SebastianBergmann\CodeCoverage\Report\PHP::class, 'PHP_CodeCoverage_Report_PHP');

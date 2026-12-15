@@ -178,6 +178,6 @@ class ProfileFieldFilter extends ListFilter
     {
         $fieldType = $this->field->getFieldType();
 
-        return !($fieldType instanceof Select || $fieldType instanceof CheckboxList);
+        return !$fieldType instanceof Select && !$fieldType instanceof CheckboxList;
     }
 }
