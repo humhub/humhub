@@ -1,9 +1,9 @@
 <?php
 
 return [
-    '{displayName} just mentioned you in {contentTitle} "{preview}"' => '{displayName} har lige nævnt dig i {contentTitle} "{preview}"',
-    '{displayName} mentioned you in a {contentType}.' => '',
-    '{displayName} mentioned you in {content}.' => '',
+    '{displayName} just mentioned you: {contentTitle} "{preview}"' => '{displayName} har lige nævnt dig: {contentTitle} "{preview}"',
+    '{displayName} mentioned you: {contentType}.' => '',
+    '{displayName} mentioned you: {content}.' => '',
     '{displayName} mentioned you.' => '',
     '{namedCount, plural, =2{{displayNames} are} other{{displayName} is}} now following you.' => '',
 ];
