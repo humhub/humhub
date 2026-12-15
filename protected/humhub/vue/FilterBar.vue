@@ -174,10 +174,10 @@ const keySlug = (filter) => String(filter.key).replace(/[^A-Za-z0-9_-]+/g, '-').
  * - Slot `filter-<key>` (`{ filter, value, update }`) replaces one filter's control (inside its
  *   `.filter-bar-item` cell), whatever its type; `update(value)` goes through the same apply
  *   logic.
- * - `placement: 'panel'` puts a filter into a panel below the row, behind a "Filters" toggle
- *   after the search field that shows how many panel filters are set; the panel is open from the
- *   start when one of them is set on load. Escape inside the panel closes it and returns the
- *   focus to the toggle.
+ * - `placement: 'panel'` puts a filter into a panel below the row, behind a toggle at the end of
+ *   the row ("More filters" beside filters of the row, "Filters" without) that shows how many
+ *   panel filters are set; the panel is open from the start when one of them is set on load.
+ *   Escape inside the panel closes it and returns the focus to the toggle.
  * - A ghost "clear all filters" X slides in at the end of the row while a visible filter
  *   (in the row or the panel) differs from its default, and resets every filter to its default.
  * - Narrow widths (a container query on `.filter-bar`, so it follows the space the
@@ -185,8 +185,8 @@ const keySlug = (filter) => String(filter.key).replace(/[^A-Za-z0-9_-]+/g, '-').
  *   stay; the others collapse behind the toggle (`aria-expanded`), which expands the bar with a
  *   height animation — without a panel a funnel icon, only shown then (the CSS decides when
  *   the bar collapses, and a `ResizeObserver` closes the bar again once it no longer
- *   collapses); with a panel the "Filters" toggle, which opens the panel too. Either follows
- *   the search field.
+ *   collapses); with a panel the labelled toggle, which opens the panel too. Collapsed, either
+ *   sits beside the search field (the funnel follows it, the labelled toggle ends the row).
  * - `idPrefix`: prefix of the controls' ids (`<idPrefix>-<key>`). A key may be a bracket key
  *   (`fields[city]`): it travels as is (page URL, request), while the ids and the item's
  *   `form-search-filter-<key>` class carry it as a slug (`fields-city`).
@@ -260,12 +260,15 @@ export default {
         collapsible() {
             return this.hasPanel || this.primaryFilters.length > (this.keepIndex === -1 ? 0 : 1);
         },
-        // The row: the primary filters and the toggle, which follows the kept search field (or
-        // leads the row without one).
+        // The row: the primary filters and the toggle. With a panel, the labelled toggle ends the
+        // row (collapsed, the hidden filters leave it beside the kept search field); without one,
+        // the icon toggle follows the kept search field (or leads the row without one), so it
+        // stays where it was tapped when the bar opens.
         rowEntries() {
             const entries = this.primaryFilters.map((filter, index) => ({ key: `filter-${filter.key}`, filter, keep: index === this.keepIndex }));
             if (this.collapsible) {
-                entries.splice(Math.max(this.keepIndex, 0) + 1, 0, { key: 'toggle', filter: null });
+                const at = this.hasPanel ? entries.length : Math.max(this.keepIndex, 0) + 1;
+                entries.splice(at, 0, { key: 'toggle', filter: null });
             }
             return entries;
         },
@@ -281,8 +284,9 @@ export default {
         toggleLabel() {
             return this.open ? i18n.t('base', 'Hide filters') : i18n.t('base', 'Show filters');
         },
+        // "More filters" beside filters of the row, "Filters" when the panel holds them all
         panelLabel() {
-            return i18n.t('base', 'Filters');
+            return this.primaryFilters.length ? i18n.t('base', 'More filters') : i18n.t('base', 'Filters');
         },
         activePanelCountLabel() {
             return i18n.t('base', '{count} active', { count: this.activePanelCount });
@@ -496,7 +500,7 @@ export default {
         },
         // CSS owns the breakpoint (a container query), so "does the bar collapse right now?" is
         // answered by whether it shows the funnel toggle, not by a width kept in step with the
-        // SCSS. A bar with a panel always opens and closes (the "Filters" toggle is always shown).
+        // SCSS. A bar with a panel always opens and closes (its labelled toggle is always shown).
         collapsesNow() {
             if (this.hasPanel) {
                 return true;

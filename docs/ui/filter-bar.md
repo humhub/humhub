@@ -54,7 +54,9 @@ filter type.
 - **Selects** open their option list in an overlay that is never clipped by the card. On a phone
   it opens above the on-screen keyboard.
 - **Optional filter panel** (core extension, not in the prototype): rarely used filters can sit in
-  a panel below the row. A labelled "Filters" toggle with a count of set panel filters opens it.
+  a panel below the row. A labelled toggle with a count of set panel filters opens it, last in the
+  row (after the row's filters, before Clear all): "More filters" when the row has filters of its
+  own, "Filters" when the panel holds them all. Folded, it stays beside the search field.
 
 ![Filter bar at different widths](images/filter-bar-responsive.svg)
 
@@ -72,7 +74,9 @@ the same way in a narrow content column as it does on a phone.
 - **Folded:** only the search field and the filter button (funnel) are visible. The button is
   accent-tinted while it is open or while filters are set. Clear all moves next to it.
 - **Open:** the button expands the bar in place with a height animation (about 300ms), and each
-  filter takes a full row.
+  filter takes a full row. The funnel stays beside the search field; with a panel the search
+  field takes a row of its own and the labelled toggle moves to the end of the row's filters,
+  its place in the focus order.
 
 ## Accessibility
 

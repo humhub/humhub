@@ -177,6 +177,12 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
             flex: 1 1 0;
         }
 
+        // Open with a panel, the search field takes a row of its own: the labelled toggle that
+        // follows it while folded ends the row, after the other filters
+        .filter-bar-body.has-panel:is(.is-open, .is-collapsing) > .filter-bar-item[data-filter-bar-keep] {
+            flex-basis: 100%;
+        }
+
         .filter-bar-body > :not([data-filter-bar-keep]):not([data-filter-bar-toggle]) {
             flex-basis: calc(100% - var(--hh-filter-bar-clear-reserve));
             min-width: 0;

@@ -466,24 +466,38 @@ describe('FilterBar', () => {
             attachTo: document.body,
         });
 
-        it('renders the panel filters in a closed panel behind a "Filters" toggle', () => {
+        it('renders the panel filters in a closed panel behind a "More filters" toggle that ends the row', () => {
             const wrapper = mountPanel();
             const panel = wrapper.find('.filter-bar-panel');
             const toggle = wrapper.find('.filter-bar-toggle');
 
             expect(panel.findAll('.filter-bar-item').map((item) => item.classes()).map((c) => c[1])).toEqual(['filter-bar-item-checkbox', 'filter-bar-item-tags']);
             expect(panel.attributes('role')).toBe('group');
-            expect(panel.attributes('aria-label')).toBe('Filters');
+            expect(panel.attributes('aria-label')).toBe('More filters');
             expect(wrapper.find('form').classes()).toContain('has-panel');
             expect(wrapper.find('form').classes()).not.toContain('is-open');
 
             expect(toggle.classes()).toContain('filter-bar-toggle-labeled');
-            expect(toggle.text()).toBe('Filters');
+            expect(toggle.text()).toBe('More filters');
             expect(toggle.attributes('aria-controls')).toBe(panel.attributes('id'));
             expect(toggle.attributes('aria-expanded')).toBe('false');
             expect(toggle.attributes('aria-label')).toBeUndefined();
-            // The toggle follows the search field, as without a panel.
-            expect(toggle.element.previousElementSibling.classList.contains('filter-bar-item-text')).toBe(true);
+            // The toggle ends the row, after its filters (collapsed, the hidden ones leave it beside the search field)
+            const row = [...wrapper.find('form').element.children].filter((el) => el.matches('.filter-bar-item, .filter-bar-toggle'));
+            expect(row.at(-1)).toBe(toggle.element);
+            expect(row).toHaveLength(3);
+            expect(toggle.element.previousElementSibling.classList.contains('filter-bar-item-tags')).toBe(true);
+            expect(wrapper.find('.filter-bar-item-text').attributes()).toHaveProperty('data-filter-bar-keep');
+            wrapper.unmount();
+        });
+
+        it('labels the toggle "Filters" when the panel holds all filters', () => {
+            const wrapper = mount(FilterBar, {
+                props: { filters: panelFilters.filter((filter) => filter.placement === 'panel'), modelValue: { mine: false, status: [] } },
+                attachTo: document.body,
+            });
+            expect(wrapper.find('.filter-bar-toggle').text()).toBe('Filters');
+            expect(wrapper.find('.filter-bar-panel').attributes('aria-label')).toBe('Filters');
             wrapper.unmount();
         });
 
