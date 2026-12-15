@@ -270,7 +270,7 @@ class View extends \yii\web\View
             && (in_array($name, AppAsset::STATIC_DEPENDS)
                 || in_array($name, CoreBundleAsset::STATIC_DEPENDS)
                 || in_array($name, [AppAsset::BUNDLE_NAME, CoreBundleAsset::BUNDLE_NAME]))) {
-            return;
+            return null;
         }
 
         return parent::registerAssetFiles($name);

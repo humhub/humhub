@@ -44,5 +44,6 @@ class MailContentContainerInfoBox extends \yii\base\Widget
 
             ]);
         }
+        return null;
     }
 }

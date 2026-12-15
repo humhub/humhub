@@ -20,6 +20,7 @@ class DashboardApproval extends Widget
         if ($users->search()->getCount() !== 0) {
             return $this->render('dashboardApproval', []);
         }
+        return null;
     }
 
 }

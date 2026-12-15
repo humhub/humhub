@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8943: Code: explicit null returns
 - Fix #8940: Hide empty "Pending approvals" tab for administrators who are also group managers
 - Enh #8939: Dev: the docs of the file variants say what changes in 1.21
 - Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)

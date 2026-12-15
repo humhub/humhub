@@ -556,6 +556,7 @@ class SpaceModelMembership extends Behavior
             case Membership::STATUS_APPLICANT:
                 return $this->handleCancelApplicantEvent($membership, $user);
         }
+        return null;
     }
 
     /**

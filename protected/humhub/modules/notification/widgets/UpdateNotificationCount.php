@@ -27,7 +27,7 @@ class UpdateNotificationCount extends Widget
     public function run()
     {
         if (Yii::$app->user->isGuest) {
-            return;
+            return null;
         }
 
         return $this->render('updateNotificationCount', [

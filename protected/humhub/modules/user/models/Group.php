@@ -489,7 +489,7 @@ class Group extends ActiveRecord
      * This should be done after a new user is created and approval is required.
      *
      * @param User $user
-     * @return true|void
+     * @return true|null
      * @todo Create message template, move message into translation
      */
     public static function notifyAdminsForUserApproval($user)
@@ -497,11 +497,11 @@ class Group extends ActiveRecord
         // No admin approval required
         if ($user->status != User::STATUS_NEED_APPROVAL
             || !Yii::$app->getModule('user')->settings->get('auth.needApproval', 'user')) {
-            return;
+            return null;
         }
 
         if ($user->registrationGroupId == null) {
-            return;
+            return null;
         }
 
         $group = self::findOne($user->registrationGroupId);
