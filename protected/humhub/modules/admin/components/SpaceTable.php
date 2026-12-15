@@ -134,4 +134,12 @@ class SpaceTable extends DataTable
             default => null,
         };
     }
+
+    /**
+     * @inheritdoc
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        return ['/admin/space/detail', 'id' => $model->id];
+    }
 }

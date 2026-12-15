@@ -22,6 +22,13 @@ $data-table-hover-border-color: var(--bs-accent) !default;
 $data-table-hover-transition: box-shadow .15s ease-in-out !default;
 $data-table-details-bg: var(--bs-tertiary-bg) !default;
 $data-table-detail-gap: $spacer * .75 !default; // Between the folded columns and the row's own detail
+$data-table-record-column-width: 12rem !default; // The narrowest column of a record detail's facts, and of a list
+$data-table-record-wide-list-width: 18rem !default; // A `wide` list: names with a chip (a Space's members and their role)
+$data-table-record-fact-column-width: 10rem !default; // A column of the facts beside the lists
+$data-table-record-beside-width: 56rem !default; // Below it, facts and lists share one grid instead of side by side
+$data-table-record-narrow-width: 30rem !default; // Below it, a record detail shows its facts and a link only
+// The chevron hovered or pressed: no fill (it sits on the row's own hover fill), a bevel (a light top edge, a dark bottom one)
+$data-table-details-toggle-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), inset 0 -1px 0 rgba(0, 0, 0, .16) !default;
 // A selected row (Bootstrap's `.table-active`)
 $data-table-selected-bg: rgba(var(--bs-accent-rgb), .08) !default;
 // Cells: Bootstrap's padding around each (1rem between columns), the side columns (checkbox, details,
@@ -29,7 +36,8 @@ $data-table-selected-bg: rgba(var(--bs-accent-rgb), .08) !default;
 // The widths are plain rem or px values: DataTable.vue reads them
 $data-table-cell-padding-y: $table-cell-padding-y !default;
 $data-table-cell-padding-x: $table-cell-padding-x !default;
-$data-table-side-column-width: 2rem !default; // A checkbox, or the small details button
+$data-table-side-column-width: 2rem !default; // A checkbox
+$data-table-details-column-width: 3.5rem !default; // The chevron (an icon button, as the row menu's) and the cell's padding
 $data-table-actions-column-width: 3.5rem !default; // The row menu's button and the cell's padding
 // A column of short values (`ColumnDefinition::$narrow`), e.g. a version
 $data-table-narrow-column-width: 7rem !default;
@@ -43,6 +51,31 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
 // outside (below a page header: `.page-header ~ *`) would not apply and the card would span the whole column
 data-table {
     display: block;
+}
+
+// A record detail's grid: facts and lists in one grid of columns (see below)
+@mixin data-table-record-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(#{$data-table-record-column-width}, 1fr));
+    // The facts keep their own spacing below them
+    gap: 0 ($spacer * 2);
+
+    > .data-table-record-facts,
+    > .data-table-record-lists {
+        display: contents;
+    }
+
+    .data-table-record-facts > .is-wide {
+        grid-column: 1 / -1;
+    }
+
+    .data-table-record-list {
+        width: auto;
+
+        &.is-wide {
+            grid-column-end: span 2;
+        }
+    }
 }
 
 @if not $prev-data-table {
@@ -217,13 +250,17 @@ data-table {
     // component computes), the main column twice as wide as each other one of the rest
     .data-table {
         --hh-data-table-side-column-width: #{$data-table-side-column-width};
+        --hh-data-table-details-column-width: #{$data-table-details-column-width};
         --hh-data-table-narrow-column-width: #{$data-table-narrow-column-width};
         --hh-data-table-actions-column-width: #{$data-table-actions-column-width};
     }
 
-    .data-table col.data-table-col-select,
-    .data-table col.data-table-col-details {
+    .data-table col.data-table-col-select {
         width: var(--hh-data-table-side-column-width);
+    }
+
+    .data-table col.data-table-col-details {
+        width: var(--hh-data-table-details-column-width);
     }
 
     .data-table col.data-table-col-narrow {
@@ -234,9 +271,9 @@ data-table {
         width: var(--hh-data-table-actions-column-width);
     }
 
-    // The checkbox and the chevron fill their narrow column
-    .data-table :is(td, th).data-table-col-select,
-    .data-table td.data-table-col-details {
+    // The checkbox fills its narrow column; the chevron keeps the cell's padding, so it stands off
+    // the row's edge as the row menu's ⋮ does on the other side
+    .data-table :is(td, th).data-table-col-select {
         padding-inline: 0;
         text-align: center;
     }
@@ -248,6 +285,17 @@ data-table {
     // The actions' dropdown must not be cut off by the cell
     .data-table td.data-table-col-actions {
         overflow: visible;
+    }
+
+    // The chevron: the ghost icon button without its hover fill, raised by a bevel instead
+    .data-table .btn.data-table-details-toggle {
+        --bs-btn-hover-bg: transparent;
+        --bs-btn-active-bg: transparent;
+
+        &:hover,
+        &:active {
+            box-shadow: $data-table-details-toggle-hover-shadow;
+        }
     }
 
     // The row menu's ⋮: a square ghost button (`.btn-icon-only`)
@@ -313,11 +361,18 @@ data-table {
         min-width: 0;
     }
 
+    // Cut off on their own box, so that `ui.tooltip` sees it (`data-tooltip="overflow"`)
     .data-table-main-name,
-    .data-table-main-subtitle {
+    .data-table-main-subtitle,
+    .data-table-text {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    // A text cell's text: a block, not cut off by the cell around it
+    .data-table-text {
+        display: block;
     }
 
     .data-table-main-name {
@@ -348,13 +403,6 @@ data-table {
             overflow: hidden;
             text-overflow: ellipsis;
         }
-    }
-
-    // A click on the row opens its record, or toggles its details (a row without a record, and
-    // every row of a table with row details)
-    .data-table-row-link,
-    .data-table-row-toggle {
-        cursor: pointer;
     }
 
     .data-table-row-details > td {
@@ -396,6 +444,184 @@ data-table {
 
         > .data-table-row-detail-content > :last-child {
             margin-bottom: 0;
+        }
+    }
+
+    // A record's detail (`humhub\widgets\DataTableRecordDetail`). Labels and values as the
+    // folded columns': the same size, the label strong.
+    // - Side by side (wide enough, at most `DataTableRecordDetail::MAX_LISTS_BESIDE` lists): the facts in
+    //   two columns read top to bottom (no box per section, so a short one leaves no empty
+    //   space), the lists beside them.
+    // - Grid (many lists, or below `$data-table-record-beside-width`): facts and lists share one
+    //   grid, their columns line up and fill the width; the facts read row by row, the lists
+    //   follow in the cells left after the last fact, a wide list takes two columns.
+    // - Narrow (below `$data-table-record-narrow-width`): only the facts and a link to the record.
+    .data-table-record-detail {
+        container: data-table-record / inline-size;
+    }
+
+    // In the details cell, to outrank the facts' own rule below
+    .data-table-row-details > td .data-table-record-detail-body {
+        display: flex;
+        gap: $spacer ($spacer * 2);
+
+        &.has-many-lists {
+            @include data-table-record-grid;
+        }
+    }
+
+    .data-table-row-details > td .data-table-record-facts {
+        display: block;
+        flex: 1 1 0;
+        columns: $data-table-record-fact-column-width 2;
+        min-width: 0;
+        column-gap: $spacer * 2;
+        margin: 0;
+
+        // Without lists, as many columns as fit
+        &:only-child {
+            columns: $data-table-record-column-width;
+        }
+
+        > div {
+            break-inside: avoid;
+            padding-bottom: $spacer * .5;
+
+            &.is-wide {
+                column-span: all;
+            }
+        }
+
+        dd {
+            min-width: 0;
+        }
+    }
+
+    // A value and a list item's name stay on one line, cut off with an ellipsis, the full text in
+    // the tooltip (`data-tooltip="overflow"`) and in the DOM; a wide value (a message, a
+    // description) on three lines
+    .data-table-record-value,
+    .data-table-record-item-name {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // An HTML value (a badge, a link) is not cut off
+    .data-table-record-value.is-html {
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .data-table-row-details > td .is-wide .data-table-record-value:not(.is-html) {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        white-space: normal;
+    }
+
+    .data-table-record-lists {
+        display: flex;
+        flex: 0 0 auto;
+        gap: $spacer ($spacer * 2);
+    }
+
+    // A list's title with the info icon of its `help`
+    .data-table-record-list-title {
+        display: flex;
+        align-items: center;
+        gap: $spacer * .25;
+        margin: 0 0 $spacer * .25;
+
+        h4 {
+            margin: 0;
+        }
+    }
+
+    .data-table-record-list {
+        width: $data-table-record-column-width;
+        min-width: 0;
+
+        &.is-wide {
+            width: $data-table-record-wide-list-width;
+        }
+
+        h4 {
+            @include hh-text-style(strong);
+            margin: 0 0 $spacer * .25;
+        }
+
+        ul {
+            margin: 0 0 $spacer * .5;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            // The images are rendered at the dialog's size (32px); a list shows them smaller
+            --hh-content-container-image-width: 1.5rem;
+            --hh-content-container-image-height: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: $spacer * .5;
+            padding: $spacer * .125 0;
+
+            > :not(.data-table-record-item-name) {
+                flex-shrink: 0;
+            }
+        }
+
+        // A value at the end of the line (a price): never wrapped, the name is cut first
+        .data-table-record-item-value {
+            margin-inline-start: auto;
+            white-space: nowrap;
+        }
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .data-table-record-link {
+        display: none;
+        margin: $spacer * .5 0 0;
+    }
+
+    // Too narrow for the facts' two columns beside the lists: the grid
+    @container data-table-record (max-width: #{$data-table-record-beside-width}) {
+        .data-table-row-details > td .data-table-record-detail-body {
+            @include data-table-record-grid;
+        }
+    }
+
+    @container data-table-record (max-width: #{$data-table-record-narrow-width}) {
+        // Only the facts, in their own label / value grid, as the folded columns above them:
+        // label and value on one line
+        // (also with many lists, whose grid rule is stronger)
+        .data-table-row-details > td .data-table-record-detail-body,
+        .data-table-row-details > td .data-table-record-detail-body.has-many-lists {
+            display: block;
+
+            > .data-table-record-facts {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                gap: $spacer * .25 $spacer;
+
+                > div {
+                    display: contents;
+                }
+            }
+
+            > .data-table-record-lists {
+                display: none;
+            }
+        }
+
+        .data-table-record-link {
+            display: block;
         }
     }
 

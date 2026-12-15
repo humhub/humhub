@@ -111,6 +111,14 @@ class SpaceApplicantTable extends DataTable
     /**
      * @inheritdoc
      */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        return $this->space->createUrl('/space/manage/member/applicant-detail', ['userId' => $model->user_id]);
+    }
+
+    /**
+     * @inheritdoc
+     */
     protected function rowId($model): int|string
     {
         return (int)$model->user_id;

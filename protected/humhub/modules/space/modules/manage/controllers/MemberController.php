@@ -17,6 +17,8 @@ use humhub\modules\space\notifications\SpaceRolesChangedNotification;
 use humhub\modules\user\models\User;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\modules\manage\models\ChangeOwnerForm;
+use humhub\modules\space\modules\manage\widgets\ApplicantDetail;
+use yii\web\NotFoundHttpException;
 
 /**
  * Member Controller
@@ -36,6 +38,7 @@ class MemberController extends Controller
                 'index',
                 'pending-invitations',
                 'pending-approvals',
+                'applicant-detail',
                 'reject-applicant',
                 'approve-applicant',
                 'remove',
@@ -101,6 +104,21 @@ class MemberController extends Controller
     public function actionPendingApprovals()
     {
         return $this->render('pending-approvals', ['space' => $this->getSpace()]);
+    }
+
+    /**
+     * The detail of a membership request (`manage\widgets\ApplicantDetail`)
+     *
+     * @since 1.20
+     */
+    public function actionApplicantDetail($userId)
+    {
+        $membership = Membership::findOne(['space_id' => $this->getSpace()->id, 'user_id' => (int)$userId, 'status' => Membership::STATUS_APPLICANT]);
+        if ($membership === null) {
+            throw new NotFoundHttpException();
+        }
+
+        return $this->renderAjaxContent(ApplicantDetail::widget(['membership' => $membership]));
     }
 
     /**

@@ -150,6 +150,14 @@ class ApprovalTable extends DataTable
     }
 
     /**
+     * @inheritdoc
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        return ['/admin/approval/detail', 'id' => $model->id];
+    }
+
+    /**
      * Whether the viewer may see the registrations awaiting approval: those who may manage users
      * (also group managers, for the users of their groups).
      */
@@ -160,8 +168,10 @@ class ApprovalTable extends DataTable
 
     /**
      * @return ProfileField[] the profile fields asked at the registration, but the name
+     * @internal used by `admin\widgets\ApprovalDetail`
+     * @since 1.20 public
      */
-    private static function registrationFields(): array
+    public static function registrationFields(): array
     {
         return ProfileField::find()
             ->joinWith('category')

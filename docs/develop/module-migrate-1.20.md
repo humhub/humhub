@@ -333,7 +333,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   tooltip (`tabindex="0"`, `aria-label`) instead of being hidden with a visually hidden text. Use it only for an
   icon that is not inside a link or button. The state icons of a stream entry (`VisibilityIcon`, `UpdatedIcon`,
   `HiddenIcon`, `LockCommentsIcon`, `ArchivedIcon`, pinned) are focusable. `data-tooltip="overflow"` on an element
-  that cuts its text off with an ellipsis shows the full text as tooltip while it is cut off (WCAG 1.4.12).
+  that cuts its text off with an ellipsis shows the full text as tooltip while it is cut off (WCAG 1.4.12);
+  while cut off, such a text outside a link, button or other focusable control is a tab stop (`tabindex="0"`),
+  unless it has a `tabindex` of its own or `data-tooltip-no-tab-stop` (only where the keyboard reaches the full text
+  another way, e.g. a data table row's detail) (#8858).
 - **Icon buttons and badges show the core tooltip instead of the native `title`**, in PHP
   and Vue. Dropdown toggles (the ⋮ buttons) keep their `title` ([Tooltip](../ui/tooltip.md#implementation-in-core)).
   A test or script that finds such a button by `[title="…"]` uses its `aria-label` (or `data-bs-title`) instead:
@@ -2422,8 +2425,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     URL of an HTML fragment with what the columns do not show. The row then carries `detailUrl`,
     has a chevron at every width and loads the fragment when it is first expanded (see
     `docs/ui/data-table.md`, "Row detail"); the definitions of a table overriding the method
-    carry `rowDetail: true`. In such a table a click on a row expands it instead of opening
-    the record, which opens by its name (the main cell's link). A module moving a list of cards
+    carry `rowDetail: true`. A module moving a list of cards
     to a table keeps the card's body as this fragment. Rows without it are unchanged. For every
     table, `humhub:data-table:refresh` (as `reload()`, a bulk action and a row action answering
     no row) now keeps the expanded rows open, those showing folded columns too; a filter, sort
@@ -2431,6 +2433,62 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     (`tr.is-expanded`) keeps the hover fill and outline and is one block with its details
     (square corners between them, the outline around both), which a theme styling the table's
     rows takes into account.
+  - **Changed:** a click on a row's background no longer opens the record nor toggles the row's
+    details, in every table (`DataTable.vue`'s `onRowClick()`, `rowUrl()`, `open()` and the
+    classes `.data-table-row-link`, `.data-table-row-toggle` are removed). The record opens by
+    the link in the main cell (its `url`) and the row actions; only the chevron expands a row.
+    A module table whose main cell has no `url` and relied on the row click links the record
+    from the main cell or offers a `link` row action. The chevron column moved to the first
+    column, before the checkboxes (`.data-table-col-details`): a theme or test addressing it as
+    the column before the actions adapts.
+  - **New:** `DataTable::hasRowDetail()` (protected): whether the table has the chevron column
+    for row details; by default whether its class overrides `rowDetailUrl()`. A base table
+    overriding `rowDetailUrl()` for some of its subclasses only overrides it too.
+  - **New:** `DataTable::emptyText()` (`null` by default): the text of an empty table while no
+    filter is set, instead of "No results found!" (which stays, with "Clear filters", while
+    filters are set), handed to the component as `emptyText` by `definitions()`.
+  - **Changed:** a data table (or a `FilterBar`) whose island is inside a dialog (`.modal`) no
+    longer reads its filters from the page address nor writes them to it; one inside a Vue
+    `UiModal` of an island sets `syncUrl: false`.
+  - **Changed:** a data table's main name and subtitle and its text cells show their full text in the
+    overflow tooltip while cut off (`data-tooltip="overflow"`); a cut-off subtitle or text is a tab
+    stop, except in a row with a record detail (`data-tooltip-no-tab-stop`, hover only): a table
+    with row details shows such a value in full in its detail. A text cell renders as `span.data-table-text` (a block cut off with an ellipsis); one with a
+    `title` other than its text keeps the plain `span[title]`. A theme styling the text cells adapts.
+  - **New:** `humhub\widgets\DataTableRecordDetail`, a record's detail in its expanded row (facts
+    as label / value pairs in columns, short lists with "Show all N" or "and N more", only the
+    facts and a link to the record at a narrow width; long texts cut off with the full text in
+    the tooltip), for a table's `rowDetailUrl()` action, and
+    `humhub\widgets\modal\ListModal` (docs/ui/list-modal.md), a dialog listing entries of any kind
+    in core's `.hh-list` rows, used for the "Show all" dialog (`title`: HTML, a translated
+    string whose parameters the caller encodes, e.g. `Yii::t('AdminModule.user',
+    '<strong>Groups</strong> of {name}', ['name' => Html::encode($user->displayName)])`; `entries` in the item shape of the lists (`label`, `url`, `image`, `icon`, `meta`, `badge`,
+    `value`: plain text at the end of the line, e.g. a price), at most `LIMIT` = 100, then `more` or "and N more").
+    Core subclasses: `admin\widgets\UserDetail`, `ApprovalDetail`, `SpaceDetail`, `GroupDetail`,
+    `space\modules\manage\widgets\ApplicantDetail`. Their facts and lists are keyed by name
+    (`UserDetail`: `profile.<internal name>` for the profile fields, e.g. `'profile.mobile'`, so that
+    none collides with the detail's own keys, then `'email'`, `'username'`, `'language'`,
+    `'timezone'`, `'storage'`; lists `'groups'`, `'spaces'`; see each class). A module changes
+    them on `EVENT_INIT`: append with `[]`, insert after a key with the static
+    `DataTableRecordDetail::insertAfter()`, replace or remove by key; an `html` value is not cut
+    off, keep it short (see
+    `docs/ui/data-table.md`, "A record's detail"):
+
+    ```php
+    Event::on(UserDetail::class, UserDetail::EVENT_INIT, static function ($event): void {
+        $event->sender->facts = DataTableRecordDetail::insertAfter($event->sender->facts, 'username', [
+            'twofa' => ['label' => '2FA', 'html' => Badge::success(Yii::t('TwofaModule.base', 'On'))],
+        ]);
+    });
+    ```
+
+    New endpoints: `admin/user/detail|groups|spaces`, `admin/approval/detail`,
+    `admin/space/detail|members`, `admin/group/detail|subgroups|managers|spaces`,
+    `space/manage/member/applicant-detail`.
+  - **New:** `UserSerializer::cardFacts($user, $withSubtitle = true)`, the People card's profile
+    fields of a user as facts of a record detail, keyed `profile.<internal name>`; `UserSerializer::plainValue()` is public.
+  - **Changed:** one row of a data table is expanded at a time: expanding a row collapses the
+    one that was open.
   - **Changed:** the list page no longer uses `humhub\modules\admin\models\UserSearch` (the
     export still does). A module restricting the users an administrator sees narrows
     `AdminUserList` on `FilterableList::EVENT_BUILD` instead of replacing `UserSearch`; the

@@ -183,6 +183,15 @@ class UserTable extends DataTable
     }
 
     /**
+     * @inheritdoc
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        /** @var User $model */
+        return $this->canManage($model) ? ['/admin/user/detail', 'id' => $model->id] : null;
+    }
+
+    /**
      * A user the viewer may manage — edit, enable / disable, delete: anyone, except a System
      * Administrator for a viewer who is none (the web actions answer 403 then).
      */

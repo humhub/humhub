@@ -12,9 +12,11 @@ use humhub\components\listing\FilterableList;
 use humhub\components\table\ColumnDefinition;
 use humhub\components\table\DataTable;
 use humhub\components\table\RowAction;
+use humhub\modules\admin\models\GroupSearch;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\models\Group;
+use humhub\modules\user\models\GroupUser;
 use Yii;
 use yii\helpers\Url;
 
@@ -122,6 +124,15 @@ class GroupTable extends DataTable
     }
 
     /**
+     * @inheritdoc
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        /** @var Group $model */
+        return $this->canManage($model) ? ['/admin/group/detail', 'id' => $model->id] : null;
+    }
+
+    /**
      * Whether the viewer may see the table: administrators, those who may manage groups and group
      * managers (who see their groups), as the web group administration.
      */
@@ -139,5 +150,36 @@ class GroupTable extends DataTable
     public function canManage(Group $group): bool
     {
         return $group->canManage() && (!$group->is_admin_group || Yii::$app->user->isAdmin());
+    }
+
+    /**
+     * The ids of the given groups the viewer may manage, as {@see canManage()} decides for each,
+     * with one query at most: a group manager's groups by the rule the table's list applies
+     * ({@see GroupSearch::getGroupManagerQueryCondition()}, subgroups of managed groups included).
+     *
+     * @param Group[] $groups
+     * @return int[]
+     * @since 1.20
+     */
+    public function manageableIds(array $groups): array
+    {
+        if (Yii::$app->user->isGuest) {
+            return [];
+        }
+
+        $isAdmin = Yii::$app->user->isAdmin();
+        $ids = array_map(static fn(Group $group): int => (int)$group->id, array_filter(
+            $groups,
+            static fn(Group $group): bool => $isAdmin || !$group->is_admin_group,
+        ));
+        if ($ids === [] || Yii::$app->user->can(ManageGroups::class)) {
+            return array_values($ids);
+        }
+
+        return array_map('intval', Group::find()->select(Group::tableName() . '.id')
+            ->leftJoin(GroupUser::tableName(), GroupUser::tableName() . '.group_id = ' . Group::tableName() . '.id')
+            ->where(GroupSearch::getGroupManagerQueryCondition())
+            ->andWhere([Group::tableName() . '.id' => $ids])
+            ->distinct()->column());
     }
 }

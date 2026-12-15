@@ -154,8 +154,10 @@ class UserSerializer
      * The value of a profile field as the card shows it, plain text: the rendered value (option
      * labels, formatted dates) without the markup the rendering may add (the `mailto:` link of
      * an e-mail, the link of a URL).
+     *
+     * @since 1.20 public
      */
-    private static function plainValue(?ProfileField $field, User $user): string
+    public static function plainValue(?ProfileField $field, User $user): string
     {
         // Nothing to render - and a linking field would render a link to the current URL.
         if (!$field instanceof ProfileField || trim((string)$field->getUserValue($user)) === '') {
@@ -208,6 +210,36 @@ class UserSerializer
                 $names,
             ))),
         ];
+    }
+
+    /**
+     * The profile fields of the People card's detail lines ({@see self::cardFields()}) of a user
+     * as label / value facts of a {@see \humhub\widgets\DataTableRecordDetail}, keyed
+     * `profile.<internal name>` (e.g. `'profile.mobile'`, apart from the detail's own keys such as
+     * `'language'`); the value plain text as the card shows it (empty when the user left
+     * the field empty)
+     *
+     * @param bool $withSubtitle whether the field of the line under the name stays (`false` where
+     * that line is shown already)
+     * @return array<string, array{label: string, value: string}>
+     * @since 1.20
+     */
+    public static function cardFacts(User $user, bool $withSubtitle = true): array
+    {
+        $fields = self::cardFields();
+        $subtitle = $fields['title']?->internal_name;
+
+        $facts = [];
+        foreach ($fields['details'] as $field) {
+            if ($withSubtitle || $field->internal_name !== $subtitle) {
+                $facts['profile.' . $field->internal_name] = [
+                    'label' => Yii::t($field->getTranslationCategory(), $field->title),
+                    'value' => self::plainValue($field, $user),
+                ];
+            }
+        }
+
+        return $facts;
     }
 
     /**

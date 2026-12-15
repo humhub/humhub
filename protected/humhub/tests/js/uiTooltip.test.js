@@ -60,6 +60,29 @@ PopoverStub.instances = new Map();
 
 globalThis.bootstrap = { Tooltip: TooltipStub, Popover: PopoverStub };
 
+// Stands in for ResizeObserver, which jsdom lacks: records what is observed; `resize()` calls back as a browser does
+// after a layout
+class ResizeObserverStub {
+    constructor(callback) {
+        this.callback = callback;
+        this.targets = new Set();
+        ResizeObserverStub.instance = this;
+    }
+
+    observe(el) {
+        this.targets.add(el);
+    }
+
+    unobserve(el) {
+        this.targets.delete(el);
+    }
+
+    resize(...elements) {
+        this.callback(elements.map((target) => ({ target })), this);
+    }
+}
+globalThis.ResizeObserver = ResizeObserverStub;
+
 await import('../../resources/js/humhub/humhub.ui.appearance.js');
 await import('../../resources/js/humhub/humhub.ui.tooltip.js');
 
@@ -348,6 +371,98 @@ describe('ui.tooltip', () => {
             fire(byId('name'), 'mouseover');
 
             expect(TooltipStub.getInstance(byId('dot')).shown).toBe(true);
+        });
+    });
+
+    describe('a text cut off that the keyboard cannot reach otherwise (WCAG 2.1.1)', () => {
+        const size = (el, scrollWidth, clientWidth) => {
+            Object.defineProperty(el, 'scrollWidth', { value: scrollWidth, configurable: true });
+            Object.defineProperty(el, 'clientWidth', { value: clientWidth, configurable: true });
+        };
+        // The observers call back after the DOM changed
+        const settle = () => new Promise((resolve) => setTimeout(resolve));
+        const observer = () => ResizeObserverStub.instance;
+
+        beforeEach(async () => {
+            html('<span id="value" data-tooltip="overflow">A long message</span>'
+                + '<a id="link" href="#"><span id="inLink" data-tooltip="overflow">A long name</span></a>'
+                + '<span id="own" data-tooltip="overflow" tabindex="-1">A long title</span>');
+            await settle();
+        });
+
+        it('watches the texts cut off, those added later too, and no longer those removed', async () => {
+            expect(observer().targets.has(byId('value'))).toBe(true);
+            const value = byId('value');
+
+            byId('link').insertAdjacentHTML('afterend', '<div><span id="later" data-tooltip="overflow">Later</span></div>');
+            value.remove();
+            await settle();
+
+            expect(observer().targets.has(byId('later'))).toBe(true);
+            expect(observer().targets.has(value)).toBe(false);
+        });
+
+        it('is a tab stop while it is cut off, and shows its tooltip on keyboard focus', () => {
+            size(byId('value'), 300, 200);
+            observer().resize(byId('value'));
+            expect(byId('value').getAttribute('tabindex')).toBe('0');
+
+            pressTab();
+            fire(byId('value'), 'focusin');
+            expect(TooltipStub.getInstance(byId('value')).shown).toBe(true);
+
+            size(byId('value'), 150, 200);
+            observer().resize(byId('value'));
+            expect(byId('value').hasAttribute('tabindex')).toBe(false);
+        });
+
+        it('is no tab stop when it fits', () => {
+            size(byId('value'), 150, 200);
+            observer().resize(byId('value'));
+            expect(byId('value').hasAttribute('tabindex')).toBe(false);
+        });
+
+        it('leaves a text in a link, and a tabindex of its own, alone', () => {
+            size(byId('inLink'), 300, 200);
+            size(byId('own'), 300, 200);
+            observer().resize(byId('inLink'), byId('own'));
+
+            expect(byId('inLink').hasAttribute('tabindex')).toBe(false);
+            expect(byId('own').getAttribute('tabindex')).toBe('-1');
+
+            size(byId('own'), 150, 200);
+            observer().resize(byId('own'));
+            expect(byId('own').getAttribute('tabindex')).toBe('-1');
+        });
+
+        it('gives no tab stop to a text whose full text the keyboard reaches another way (data-tooltip-no-tab-stop), the tooltip still shows on hover', () => {
+            byId('link').insertAdjacentHTML('afterend', '<span id="noStop" data-tooltip="overflow" data-tooltip-no-tab-stop>A long subject</span>');
+            const el = byId('noStop');
+            size(el, 300, 200);
+            observer().resize(el);
+
+            expect(el.hasAttribute('tabindex')).toBe(false);
+            fire(el, 'mouseover');
+            expect(TooltipStub.getInstance(el)).toBeTruthy();
+        });
+
+        it('leaves a text inside any other control the keyboard reaches alone, and keeps its own tab stop while cut off', async () => {
+            byId('link').insertAdjacentHTML('afterend', '<details><summary><span id="inSummary" data-tooltip="overflow">A</span></summary></details>'
+                + '<div role="button" tabindex="0"><span id="inRoleButton" data-tooltip="overflow">B</span></div>'
+                + '<div role="tab"><span id="inTab" data-tooltip="overflow">C</span></div>'
+                + '<div role="menuitem"><span id="inMenuItem" data-tooltip="overflow">D</span></div>'
+                + '<div tabindex="-1"><span id="inTabindex" data-tooltip="overflow">E</span></div>');
+            await settle();
+            const inside = ['inSummary', 'inRoleButton', 'inTab', 'inMenuItem', 'inTabindex'].map(byId);
+            inside.forEach((el) => size(el, 300, 200));
+            observer().resize(...inside);
+            inside.forEach((el) => expect(el.hasAttribute('tabindex'), el.id).toBe(false));
+
+            // Its own tab stop (a `tabindex` on the element itself) does not count as a control around it
+            size(byId('value'), 300, 200);
+            observer().resize(byId('value'));
+            observer().resize(byId('value'));
+            expect(byId('value').getAttribute('tabindex')).toBe('0');
         });
     });
 
