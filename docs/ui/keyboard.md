@@ -47,6 +47,8 @@ messages are announced (4.1.3).
   `<main id="main-content">` and the footer menu into a `<footer>`; the panel title is their `<h1>`.
 - An avatar next to the linked name of the same person (a stream entry, a comment) is out of the tab
   order (`tabindex="-1"`), so a person is one tab stop; it stays in the accessibility tree.
+- The icon of a module's stream entry links to the same place as the title next to it: it is out of
+  the tab order and hidden from assistive technology (`tabindex="-1"`, `aria-hidden="true"`).
 - One `<h1>` per page, rendered by the [Page Header](page-header.md). A widget's title is a
   heading below it, never an `<h1>`.
 - The current page in a navigation carries `aria-current="page"`.
@@ -64,15 +66,20 @@ the focus goes away, the component that removed it hands the focus on:
   focus inside while it is open and returns it to its trigger on close. A trigger inside a menu
   that has closed meanwhile hands over to the menu's toggle. If the trigger is gone by then (the
   row was deleted, the list was reloaded), the focus goes to the content container, the same
-  target pjax uses.
+  target pjax uses, unless the list hands the focus on itself (the [data table](data-table.md#accessibility)
+  does after its actions).
 - **A removed entry** (a deleted post, comment or row) passes the focus to the next entry, else to
   the previous one, else to the head of the list (its filter or its heading).
 - **Loaded content** ("Show more", the next page of comments) gets the focus on the first new
   entry, or on the loaded continuation link.
-- **An edited entry** keeps the focus: after saving in place, the focus is on the entry, not at
-  the top of the stream, unless the user moved on while it was saving. Cancelling the edit of a
+- **An edited entry** keeps the focus: opening the edit of a comment puts it in the editor, at the
+  end of the text, and after saving in place, the focus is on the entry, not at the top of the
+  stream, unless the user moved on while it was loading or saving. Cancelling the edit of a
   comment gives it to the comment, as its Cancel button goes with the form.
 - **A pjax swap** focuses the new content, unless the new content sets the focus itself.
+- **A form answered with errors** puts the focus on its first invalid field and scrolls it into view:
+  a page once it is loaded (also after pjax), a dialog instead of its field marked `autofocus`.
+  ([Form fields](form-fields.md#validation); `humhub.ui.focus.focusFirstError()`.)
 
 ## Feeds
 
@@ -105,7 +112,8 @@ feed, and a text field or editor keeps them.
   stops the event once it hid a tooltip, so the dialog behind it stays. What closes returns the
   focus to its trigger.
 - **Dropdowns** are Bootstrap's: Enter, Space or ArrowDown on the toggle opens, the arrow keys
-  move between the items, Escape closes and refocuses the toggle. Items are links with an `href`
+  move between the items, Escape closes and refocuses the toggle, and so does an item that acts in
+  place (no dialog, no other page; the Vue `DropdownMenu`). Items are links with an `href`
   or buttons, never a bare `<a>` or `<li>`, otherwise Tab and the arrows skip them. The toggle
   has `aria-expanded`. See [Context Menu](context-menu.md).
 - **Tooltips** appear on focus as they do on hover, but only when the focus came from the
@@ -195,7 +203,7 @@ comments of an entry as a feed inside it (the comment island); `<header>`,
 `<nav>` and `<aside>` landmarks, and `aria-current="page"` on the active menu link, kept up by
 `humhub.ui.navigation` on a pjax swap; `humhub.ui.focus`, which gives the focus back to a dialog's
 trigger (or its menu toggle, or the content) and hands it on when a stream entry is removed (the
-comment island does the same in its `focusHandOver.js`), while an edited entry keeps it; `humhub.ui.tooltip`, which shows tooltips on keyboard focus
+comment island and the data table do the same with `vue/focus/handOver.js`), while an edited entry keeps it; `humhub.ui.tooltip`, which shows tooltips on keyboard focus
 as on hover and hides them on Escape; the comment menu in the tab order, shown while its comment
 holds the focus; Enter and Space on a `data-action-click` element that is no link or button; Tab
 leaving an editor table; the focus after a pjax swap and after "Show more" in the stream; the Vue

@@ -110,7 +110,7 @@ class Appearance extends Component
     public function get(string $option, ?User $user = null): string
     {
         $user ??= $this->getCurrentUser();
-        if ($user === null) {
+        if (!$user instanceof User) {
             return $this->getDefault($option);
         }
 

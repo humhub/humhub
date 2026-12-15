@@ -17,7 +17,7 @@ use Yii;
 
 class AppearanceSettingsCest
 {
-    public function testColorModeOnlyWhenDarkModeIsAllowed(FunctionalTester $I)
+    public function testColorModeOnlyWhenDarkModeIsAllowed(FunctionalTester $I): void
     {
         $I->amUser1();
 
@@ -31,7 +31,7 @@ class AppearanceSettingsCest
         $I->see('Colour mode');
     }
 
-    public function testSaveAppearance(FunctionalTester $I)
+    public function testSaveAppearance(FunctionalTester $I): void
     {
         Yii::$app->getModule('admin')->settings->set(Appearance::SETTING_ALLOW_DARK, 1);
         $I->amUser1();
@@ -50,7 +50,7 @@ class AppearanceSettingsCest
         Assert::assertSame(Appearance::DARK, Yii::$app->appearance->get(Appearance::COLOR_MODE, $user));
     }
 
-    public function testSaveAccessibility(FunctionalTester $I)
+    public function testSaveAccessibility(FunctionalTester $I): void
     {
         $I->amUser1();
 
@@ -74,7 +74,7 @@ class AppearanceSettingsCest
         Assert::assertSame(Appearance::ON, $appearance->get(Appearance::SUBTITLES, $user));
     }
 
-    public function testSubtitlesAlwaysShownWhenTheUserChoseSo(FunctionalTester $I)
+    public function testSubtitlesAlwaysShownWhenTheUserChoseSo(FunctionalTester $I): void
     {
         $I->amUser1();
         $user = User::findOne(['username' => 'User1']);
@@ -88,7 +88,7 @@ class AppearanceSettingsCest
         $I->seeInSource('"subtitles":true');
     }
 
-    public function testMessagesStayOpenWhenTheUserChoseSo(FunctionalTester $I)
+    public function testMessagesStayOpenWhenTheUserChoseSo(FunctionalTester $I): void
     {
         $I->amUser1();
         $user = User::findOne(['username' => 'User1']);
@@ -101,7 +101,7 @@ class AppearanceSettingsCest
         $I->seeElement('#status-bar[keep-open="true"]');
     }
 
-    public function testReadableFontIsLoaded(FunctionalTester $I)
+    public function testReadableFontIsLoaded(FunctionalTester $I): void
     {
         $I->amUser1();
         $user = User::findOne(['username' => 'User1']);

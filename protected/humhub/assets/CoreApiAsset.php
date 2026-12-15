@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -49,8 +51,8 @@ class CoreApiAsset extends AssetBundle
         'js/humhub/humhub.ui.focus.js',
         'js/humhub/humhub.ui.tooltip.js',
         'js/humhub/humhub.ui.feed.js',
+        'js/humhub/humhub.ui.tabs.js', // the "more" menu of pill tabs, see docs/ui/tabs.md
         'js/humhub/humhub.client.js',
-        'js/humhub/humhub.vue.js', // Vue island registry/mounter, see docs/develop/ui-js-vuejs.md
         'js/humhub/humhub.ui.status.js',
         'js/humhub/humhub.ui.navigation.js', // Required here since we set the active navigation on each call
         'js/humhub/humhub.ui.modal.js', // Should be moved to CoreModuleScriptAssets later
@@ -60,7 +62,6 @@ class CoreApiAsset extends AssetBundle
 
     public $depends = [
         IntlMessageFormatAsset::class,
-        VueAsset::class,
     ];
 
 }

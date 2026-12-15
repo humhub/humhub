@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\file\components;
 
 use humhub\modules\file\models\File;
@@ -17,7 +19,6 @@ interface StorageManagerInterface
      * Checks if the requested file or version exists.
      *
      * @param string|null $variant optional the variant string
-     * @return bool
      */
     public function has(?string $variant = null): bool;
 
@@ -50,7 +51,6 @@ interface StorageManagerInterface
     /**
      * Adds or overwrites the file by given UploadedFile in store.
      *
-     * @param UploadedFile $file
      * @param string|null $variant the variant identifier
      * @see File::setStoredFile() Use this method to set a new file.
      */
@@ -100,8 +100,6 @@ interface StorageManagerInterface
 
     /**
      * Sets the file for this storage manager instance
-     *
-     * @param File $file
      */
     public function setFile(File $file): void;
 

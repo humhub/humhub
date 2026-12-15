@@ -97,7 +97,7 @@ class RegistrationController extends Controller
 
             // Invite links shouldn't fall back to the local form when it's not
             // meant to be shown (see redirectToExternalAuthClient()).
-            if (($response = $this->redirectToExternalAuthClient()) !== null) {
+            if (($response = $this->redirectToExternalAuthClient()) instanceof Response) {
                 return $response;
             }
 
@@ -166,8 +166,6 @@ class RegistrationController extends Controller
 
     /**
      * Invitation by link
-     * @param null $token
-     * @param null $spaceId
      * @return string
      * @throws HttpException
      * @throws Throwable
@@ -192,7 +190,7 @@ class RegistrationController extends Controller
         // flow instead of showing the "invite by link" landing page. The
         // space invite survives the round trip via LinkRegistrationService's
         // session state (see storeInSession() above).
-        if (($response = $this->redirectToExternalAuthClient()) !== null) {
+        if (($response = $this->redirectToExternalAuthClient()) instanceof Response) {
             return $response;
         }
 
@@ -201,7 +199,7 @@ class RegistrationController extends Controller
             'scenario' => Invite::SCENARIO_INVITE_BY_LINK_FORM,
         ]);
         if ($form->load(Yii::$app->request->post()) && $form->validate()) {
-            if ($invite = $linkRegistrationService->convertToInvite($form->email)) {
+            if (($invite = $linkRegistrationService->convertToInvite($form->email)) instanceof Invite) {
                 $invite->sendInviteMail();
             } else {
                 $invite = new Invite(['email' => $form->email]);
@@ -289,7 +287,7 @@ class RegistrationController extends Controller
 
         $externalClients = array_filter(
             $collection->getClients(),
-            static fn($client) => !$client instanceof BaseFormClient,
+            static fn($client): bool => !$client instanceof BaseFormClient,
         );
 
         return count($externalClients) === 1 ? reset($externalClients)->getId() : null;

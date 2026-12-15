@@ -10,7 +10,7 @@ use Some\Name\Space\mismatch\Module;
  */
 class m260101_000000_probe extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         // Class constant access forces autoloading of the module class.
         Yii::debug('Probe migration for module ' . Module::ID);

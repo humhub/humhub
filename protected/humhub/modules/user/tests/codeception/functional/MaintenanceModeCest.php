@@ -21,12 +21,12 @@ use Yii;
  */
 class MaintenanceModeCest
 {
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         Yii::$app->settings->set(MaintenanceModeGate::SETTING_MAINTENANCE_MODE, 0);
     }
 
-    public function testNonAdminIsInterceptedAndLoggedOut(FunctionalTester $I)
+    public function testNonAdminIsInterceptedAndLoggedOut(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a non-admin user is intercepted and logged out during maintenance');
 
@@ -42,7 +42,7 @@ class MaintenanceModeCest
         $I->seeElement('input[name="Login[username]"]');
     }
 
-    public function testAdminIsNotIntercepted(FunctionalTester $I)
+    public function testAdminIsNotIntercepted(FunctionalTester $I): void
     {
         $I->wantTo('ensure that admins can use the platform during maintenance');
 
@@ -54,7 +54,7 @@ class MaintenanceModeCest
         $I->see('Dashboard');
     }
 
-    public function testPasswordRecoveryIsReachableForGuests(FunctionalTester $I)
+    public function testPasswordRecoveryIsReachableForGuests(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the password recovery can be requested during maintenance');
 
@@ -73,7 +73,7 @@ class MaintenanceModeCest
         $I->seeElement('input[name="Login[username]"]');
     }
 
-    public function testPasswordRecoveryCaptchaIsNotRedirected(FunctionalTester $I)
+    public function testPasswordRecoveryCaptchaIsNotRedirected(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the captcha of the password recovery form stays reachable during maintenance');
 
@@ -86,7 +86,7 @@ class MaintenanceModeCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testPasswordResetLinkIsReachableForGuests(FunctionalTester $I)
+    public function testPasswordResetLinkIsReachableForGuests(FunctionalTester $I): void
     {
         $I->wantTo('ensure that an admin can reset the password via the email link during maintenance');
 
@@ -107,7 +107,7 @@ class MaintenanceModeCest
         $I->seeElement('input[name="Login[username]"]');
     }
 
-    public function testCustomPasswordRecoveryRouteIsAllowed(FunctionalTester $I)
+    public function testCustomPasswordRecoveryRouteIsAllowed(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a custom internal password recovery route stays reachable during maintenance');
 
@@ -119,7 +119,7 @@ class MaintenanceModeCest
         Assert::assertNotContains('https://some.external.link', (new MaintenanceModeGate())->getAllowedRoutes());
     }
 
-    public function testServiceWorkerRequestIsNotRedirected(FunctionalTester $I)
+    public function testServiceWorkerRequestIsNotRedirected(FunctionalTester $I): void
     {
         $I->wantTo('ensure that non-HTML requests are answered with 403 instead of a redirect during maintenance');
 
@@ -134,7 +134,7 @@ class MaintenanceModeCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testAjaxRequestReceivesGateResponse(FunctionalTester $I)
+    public function testAjaxRequestReceivesGateResponse(FunctionalTester $I): void
     {
         $I->wantTo('ensure that AJAX requests receive a machine-readable gate response during maintenance');
 

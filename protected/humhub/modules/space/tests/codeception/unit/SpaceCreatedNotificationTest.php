@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\modules\notification\components\NotificationManager;
@@ -11,7 +13,7 @@ use Yii;
 
 class SpaceCreatedNotificationTest extends HumHubDbTestCase
 {
-    public function testSpaceCreatedByAUserWithoutManageSpacesNotifiesTheSpaceManagers()
+    public function testSpaceCreatedByAUserWithoutManageSpacesNotifiesTheSpaceManagers(): void
     {
         $this->becomeUser('User1');
 
@@ -27,7 +29,7 @@ class SpaceCreatedNotificationTest extends HumHubDbTestCase
         $this->assertSame(Yii::$app->user->identity->displayName . ' created the new Space “New Space”', $notification->asMailSubject());
     }
 
-    public function testPrivateSpaceCreatedByAUserWithoutManageSpacesNotifiesTheSpaceManagers()
+    public function testPrivateSpaceCreatedByAUserWithoutManageSpacesNotifiesTheSpaceManagers(): void
     {
         $this->becomeUser('User1');
 
@@ -39,7 +41,7 @@ class SpaceCreatedNotificationTest extends HumHubDbTestCase
         $this->assertHasNotification(SpaceCreatedNotification::class, $space, Yii::$app->user->id, 1);
     }
 
-    public function testSpaceCreatedByASpaceManagerNotifiesNobody()
+    public function testSpaceCreatedByASpaceManagerNotifiesNobody(): void
     {
         $this->becomeUser('Admin');
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\admin\models\UserApprovalSearch;
@@ -13,7 +15,7 @@ class ApprovalTest extends HumHubDbTestCase
     /**
      * Tests user approval for 1 user without group assignment and one user with group assignment.
      */
-    public function testAdminApproval()
+    public function testAdminApproval(): void
     {
         $this->becomeUser('Admin');
 
@@ -23,7 +25,7 @@ class ApprovalTest extends HumHubDbTestCase
     /**
      * Tests user approval group manager.
      */
-    public function testManagerApproval()
+    public function testManagerApproval(): void
     {
         $this->becomeUser('User2');
 
@@ -33,14 +35,14 @@ class ApprovalTest extends HumHubDbTestCase
     /**
      * Tests user approval for non group manager.
      */
-    public function testNonManagerApproval()
+    public function testNonManagerApproval(): void
     {
         $this->becomeUser('User1');
 
         $this->assertApprovalSearch(0);
     }
 
-    public function testApprovalWithGroupManagerInheritance()
+    public function testApprovalWithGroupManagerInheritance(): void
     {
         $groupA = $this->createUserGroup('Parent Group A');
         $subGroupA1 = $this->createUserGroup('Sub Group A-1', $groupA);
@@ -85,7 +87,7 @@ class ApprovalTest extends HumHubDbTestCase
             'status' => $status,
         ]);
         $this->assertTrue($user->save());
-        if ($group !== null) {
+        if ($group instanceof Group) {
             $this->assertTrue($group->addUser($user, $isGroupManager));
         }
 

@@ -27,7 +27,7 @@ final class Win32PropertiesPlugin extends ServerPlugin
     /**
      * @inheritdoc
      */
-    public function initialize(Server $server)
+    public function initialize(Server $server): void
     {
         $server->on('propPatch', [$this, 'propPatch']);
     }
@@ -36,11 +36,11 @@ final class Win32PropertiesPlugin extends ServerPlugin
     {
         $names = array_filter(
             array_keys($propPatch->getMutations()),
-            static fn(string $name) => str_starts_with($name, self::NAMESPACE . 'Win32'),
+            static fn(string $name): bool => str_starts_with($name, self::NAMESPACE . 'Win32'),
         );
 
         if ($names !== []) {
-            $propPatch->handle(array_values($names), static fn() => true);
+            $propPatch->handle(array_values($names), static fn(): bool => true);
         }
     }
 

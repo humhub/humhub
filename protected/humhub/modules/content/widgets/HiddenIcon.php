@@ -28,7 +28,6 @@ class HiddenIcon extends Icon
     /**
      * Returns a visibility icon with tooltip for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return Icon|string
      * @throws Throwable
      */
@@ -46,6 +45,6 @@ class HiddenIcon extends Icon
      */
     public function run()
     {
-        return $this->model === null ? parent::run() : (string) static::getByModel($this->model);
+        return !$this->model instanceof ContentActiveRecord ? parent::run() : (string) static::getByModel($this->model);
     }
 }

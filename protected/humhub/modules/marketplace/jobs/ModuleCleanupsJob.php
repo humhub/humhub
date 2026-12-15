@@ -31,7 +31,7 @@ class ModuleCleanupsJob extends LongRunningActiveJob
     /**
      * Cleanup downloaded module packages
      */
-    private function cleanupModuleDownloads()
+    private function cleanupModuleDownloads(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('marketplace');
@@ -52,7 +52,7 @@ class ModuleCleanupsJob extends LongRunningActiveJob
     /**
      * Cleanup module folder backups
      */
-    private function cleanupModuleBackups()
+    private function cleanupModuleBackups(): void
     {
         $moduleBackupFolder = realpath(Yii::getAlias('@runtime/module_backups'));
 

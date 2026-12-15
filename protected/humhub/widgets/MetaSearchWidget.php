@@ -81,14 +81,14 @@ class MetaSearchWidget extends JsWidget
             }
         }
 
-        usort($providers, function (MetaSearchProviderInterface $a, MetaSearchProviderInterface $b) {
+        usort($providers, function (MetaSearchProviderInterface $a, MetaSearchProviderInterface $b): int {
             if ($a->getSortOrder() == $b->getSortOrder()) {
                 return 0;
-            } elseif ($a->getSortOrder() < $b->getSortOrder()) {
-                return -1;
-            } else {
-                return 1;
             }
+            if ($a->getSortOrder() < $b->getSortOrder()) {
+                return -1;
+            }
+            return 1;
         });
 
         return $providers;

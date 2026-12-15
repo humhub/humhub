@@ -68,8 +68,6 @@ abstract class StreamEntryWidget extends JsWidget
     /**
      * Returns the wall output widget of this content.
      *
-     * @param ContentActiveRecord $model
-     * @param StreamEntryOptions|null $renderOptions
      * @param array $widgetParams
      * @return string
      * @throws Exception
@@ -78,7 +76,7 @@ abstract class StreamEntryWidget extends JsWidget
     {
         $widgetParams['model'] = $model;
         $widgetParams['renderOptions'] = $renderOptions;
-        if ($renderOptions && is_a($renderOptions->getStreamEntryWidgetClass(), static::class, true)) {
+        if ($renderOptions instanceof StreamEntryOptions && is_a($renderOptions->getStreamEntryWidgetClass(), static::class, true)) {
             $widgetParams['class'] = $renderOptions->getStreamEntryWidgetClass();
         }
         return call_user_func($model->wallEntryClass . '::widget', $widgetParams);

@@ -51,7 +51,6 @@ class VisibilityIcon extends Icon
     /**
      * Returns an visibility icon with tooltip for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return Icon
      * @throws Throwable
      */
@@ -65,13 +64,12 @@ class VisibilityIcon extends Icon
      */
     public function run()
     {
-        return $this->model === null ? parent::run() : (string) static::getByModel($this->model);
+        return !$this->model instanceof ContentActiveRecord ? parent::run() : (string) static::getByModel($this->model);
     }
 
     /**
      * Returns the visibility icon name for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return string
      */
     private static function getVisibilityIcon(ContentActiveRecord $model)
@@ -86,7 +84,6 @@ class VisibilityIcon extends Icon
     /**
      * Determines the tooltip text for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return string
      * @throws Throwable
      */

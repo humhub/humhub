@@ -78,16 +78,12 @@ abstract class RichText extends AbstractRichText
         return call_user_func($config['class'] . '::outputMarkdown', $text, $config);
     }
 
-    /**
-     * @return string
-     */
     public static function getEditorClass(): string
     {
         return call_user_func(Yii::$app->params['richText']['class'] . '::getEditorClass');
     }
 
     /**
-     * @return string
      * @since 1.8
      */
     public static function getConverterClass(): string

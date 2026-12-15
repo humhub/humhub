@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -21,7 +23,7 @@ class AppearanceTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testBuiltInDefaults()
+    public function testBuiltInDefaults(): void
     {
         $appearance = Yii::$app->appearance;
 
@@ -33,7 +35,7 @@ class AppearanceTest extends HumHubDbTestCase
         $this->assertSame(Appearance::OFF, $appearance->getDefault(Appearance::SUBTITLES));
     }
 
-    public function testUserInheritsTheInstanceDefault()
+    public function testUserInheritsTheInstanceDefault(): void
     {
         $appearance = Yii::$app->appearance;
         $user = User::findOne(['username' => 'User1']);
@@ -51,14 +53,14 @@ class AppearanceTest extends HumHubDbTestCase
         $this->assertSame(Appearance::SYSTEM, $appearance->get(Appearance::CONTRAST, $user));
     }
 
-    public function testBuiltInDefaultIsNotStored()
+    public function testBuiltInDefaultIsNotStored(): void
     {
         Yii::$app->appearance->setDefault(Appearance::MOTION, Appearance::SYSTEM);
 
         $this->assertNull(Yii::$app->getModule('user')->settings->get(Appearance::MOTION));
     }
 
-    public function testInvalidValueFallsBackToTheBuiltInDefault()
+    public function testInvalidValueFallsBackToTheBuiltInDefault(): void
     {
         $user = User::findOne(['username' => 'User1']);
         Yii::$app->getModule('user')->settings->contentContainer($user)->set(Appearance::MOTION, 'sometimes');
@@ -66,7 +68,7 @@ class AppearanceTest extends HumHubDbTestCase
         $this->assertSame(Appearance::SYSTEM, Yii::$app->appearance->get(Appearance::MOTION, $user));
     }
 
-    public function testColorModeIsLightUnlessDarkModeIsAllowed()
+    public function testColorModeIsLightUnlessDarkModeIsAllowed(): void
     {
         $appearance = Yii::$app->appearance;
         $user = User::findOne(['username' => 'User1']);
@@ -78,7 +80,7 @@ class AppearanceTest extends HumHubDbTestCase
         $this->assertSame(Appearance::DARK, $appearance->getColorMode($user));
     }
 
-    public function testRegisterHead()
+    public function testRegisterHead(): void
     {
         $this->becomeUser('User1');
         $user = User::findOne(['username' => 'User1']);

@@ -6,7 +6,7 @@
 </template>
 
 <script>
-import { getPickerImage } from '@humhub/vue';
+import { getPickerImage } from '../runtime/registry/pickers.js';
 
 /**
  * Renders a picker image description (see docs/develop/ui-js-vuejs-picker.md, "Images"):

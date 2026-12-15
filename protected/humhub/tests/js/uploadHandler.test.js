@@ -6,9 +6,9 @@ import { uploadFile, uploadFiles } from '../../vue/upload/uploadClient.js';
 import { uploadHandlerFor } from '../../vue/upload/uploadHandlers.js';
 import UploadField from '../../vue/UploadField.vue';
 import FileRow from '../../vue/FileRow.vue';
+import { getUploadHandlers } from '../../vue/runtime/uploadHandlers.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 const { logCalls } = globalThis.humhubStubs;
@@ -57,7 +57,7 @@ describe('upload handler registry', () => {
         vueModule.registerUploadHandler('other', { accepts, upload: vi.fn() });
         const file = pdf();
 
-        expect(uploadHandlerFor(video()).upload).toBe(vueModule.getUploadHandlers()[0].upload);
+        expect(uploadHandlerFor(video()).upload).toBe(getUploadHandlers()[0].upload);
         expect(uploadHandlerFor(file).accepts).toBe(accepts);
         uploadHandlerFor(file);
         expect(accepts).toHaveBeenCalledTimes(1);
@@ -71,7 +71,7 @@ describe('upload handler registry', () => {
         vueModule.registerUploadHandler('video', videoHandler({ accepts: () => false }));
 
         expect(uploadHandlerFor(video())).toBeNull();
-        expect(vueModule.getUploadHandlers()).toHaveLength(2);
+        expect(getUploadHandlers()).toHaveLength(2);
     });
 
     it('refuses a handler without accepts() or upload() at error level', () => {
@@ -79,7 +79,7 @@ describe('upload handler registry', () => {
         vueModule.registerUploadHandler('', videoHandler());
 
         expect(logCalls.error).toHaveLength(2);
-        expect(vueModule.getUploadHandlers()).toHaveLength(2);
+        expect(getUploadHandlers()).toHaveLength(2);
     });
 
     it('skips a handler whose accepts() throws', () => {

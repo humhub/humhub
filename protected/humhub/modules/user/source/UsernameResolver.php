@@ -53,9 +53,8 @@ class UsernameResolver
     private function generateOrFail(array $attributes): ?string
     {
         $base = $this->deriveBase($attributes);
-        $candidate = $this->makeUnique($base);
         // makeUnique returns null if MAX_SUFFIX exceeded
-        return $candidate;
+        return $this->makeUnique($base);
     }
 
     private function ensureUnique(string $username, string $strategy): ?string

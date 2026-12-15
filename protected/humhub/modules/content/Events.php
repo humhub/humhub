@@ -31,8 +31,6 @@ class Events extends BaseObject
 {
     /**
      * Callback when a user is soft deleted.
-     *
-     * @param UserEvent $event
      */
     public static function onUserSoftDelete(UserEvent $event)
     {
@@ -197,7 +195,7 @@ class Events extends BaseObject
             || time() >= $lastPublishTime + self::getModule()->publishScheduledInterval * 60;
     }
 
-    private static function publishScheduledContent()
+    private static function publishScheduledContent(): void
     {
         if (Yii::$app->queue->push(new jobs\PublishScheduledContents())) {
             self::getModule()->settings->set('lastPublishScheduledTS', time());

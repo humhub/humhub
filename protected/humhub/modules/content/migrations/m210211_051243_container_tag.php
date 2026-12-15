@@ -15,7 +15,7 @@ class m210211_051243_container_tag extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('contentcontainer_tag', [
             'id' => 'pk',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\widgets;
 
 use humhub\widgets\bootstrap\Button;
@@ -16,7 +18,21 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class ButtonWidgetTest extends HumHubDbTestCase
 {
-    public function testIconBeforeALabelCarriesTheGap()
+    /**
+     * A button as a badge has the look of a badge of that colour: a tone is pale, any other colour neutral.
+     */
+    public function testAsBadgeHasTheLookOfABadge(): void
+    {
+        $html = (string)Button::asBadge('Marketing', 'success');
+        $this->assertMatchesRegularExpression('/<button [^>]*class="[^"]*\\bbadge badge-success\\b/', $html);
+        $this->assertStringNotContainsString('text-bg-', $html);
+
+        $html = (string)Button::asBadge('Marketing', 'primary');
+        $this->assertMatchesRegularExpression('/<button [^>]*class="badge"/', $html);
+        $this->assertStringNotContainsString('text-bg-', $html);
+    }
+
+    public function testIconBeforeALabelCarriesTheGap(): void
     {
         $html = (string)Button::none('Users')->icon('user');
 
@@ -24,7 +40,7 @@ class ButtonWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('</i>Users<', $html);
     }
 
-    public function testIconOnlyButtonHasNoTrailingSpace()
+    public function testIconOnlyButtonHasNoTrailingSpace(): void
     {
         $html = (string)Button::none()->icon('user');
 
@@ -33,14 +49,14 @@ class ButtonWidgetTest extends HumHubDbTestCase
         $this->assertStringEndsWith('</i></button>', $html);
     }
 
-    public function testLabelOnlyButtonIsUnaffected()
+    public function testLabelOnlyButtonIsUnaffected(): void
     {
         $html = (string)Button::none('Users');
 
         $this->assertStringContainsString('>Users<', $html);
     }
 
-    public function testLinkAlsoGetsTheGap()
+    public function testLinkAlsoGetsTheGap(): void
     {
         $html = (string)Link::to('Back')->icon('arrow-left');
 
@@ -51,7 +67,7 @@ class ButtonWidgetTest extends HumHubDbTestCase
     /**
      * MenuLink (used by the left navigation, e.g. the admin menu) renders through Button::none().
      */
-    public function testMenuLinkIconAndLabelAreSeparated()
+    public function testMenuLinkIconAndLabelAreSeparated(): void
     {
         $link = new MenuLink(['label' => 'Spaces', 'url' => '#', 'icon' => 'dot-circle-o']);
 

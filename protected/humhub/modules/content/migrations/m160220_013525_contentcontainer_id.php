@@ -12,7 +12,7 @@ use yii\db\Expression;
  */
 class m160220_013525_contentcontainer_id extends Migration
 {
-    public function up()
+    public function up(): void
     {
         // Add contentcontainer_id to content table
         $this->addColumn('content', 'contentcontainer_id', $this->integer());

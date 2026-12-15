@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2018 HumHub GmbH & Co. KG
@@ -29,7 +31,7 @@ use Yii;
 
 class PermissionManagerTest extends HumHubDbTestCase
 {
-    public function testUserPermission()
+    public function testUserPermission(): void
     {
         $this->becomeUser('User1');
 
@@ -58,7 +60,25 @@ class PermissionManagerTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testSubgroupPermissions()
+    public function testPermissionManagerFollowsTheIdentity(): void
+    {
+        $this->becomeUser('User1');
+        $this->setUserPermission(ManageUsers::class);
+        $this->assertTrue(Yii::$app->user->can(ManageUsers::class));
+        $this->assertSame('User1', Yii::$app->user->permissionManager->subject->username);
+        $this->assertSame('User1', Yii::$app->user->getAuthClientUserService()->user->username);
+
+        $this->becomeUser('User2');
+        $this->assertSame('User2', Yii::$app->user->permissionManager->subject->username);
+        $this->assertSame('User2', Yii::$app->user->getAuthClientUserService()->user->username);
+        $this->assertFalse(Yii::$app->user->can(ManageUsers::class), 'not the results of the previous identity');
+
+        Yii::$app->user->logout();
+        $this->assertNull(Yii::$app->user->permissionManager->subject);
+        $this->assertFalse(Yii::$app->user->can(ManageUsers::class));
+    }
+
+    public function testSubgroupPermissions(): void
     {
         $user = $this->becomeUser('User2');
 
@@ -81,7 +101,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testParentGroupManagerPermissions()
+    public function testParentGroupManagerPermissions(): void
     {
         $user = $this->becomeUser('User2');
 
@@ -135,9 +155,9 @@ class PermissionManagerTest extends HumHubDbTestCase
         $this->assertEqualsCanonicalizing([$unapprovedSubGroupUser->username], $people);
     }
 
-    public function testPermissionsIgnoreNonHumHubModules()
+    public function testPermissionsIgnoreNonHumHubModules(): void
     {
-        $getPermissionClasses = static fn() => array_map(
+        $getPermissionClasses = static fn(): array => array_map(
             static fn($permission) => $permission::class,
             (new PermissionManager())->getPermissions(),
         );
@@ -147,7 +167,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         // E.g. a configured `gii` module while the `yiisoft/yii2-gii` dev dependency is not installed
         Yii::$app->setModule('notInstalled', ['class' => 'humhub\modules\notInstalled\Module']);
         // E.g. a configured subclass of it (`humhub\modules\devtools\gii\Module`): loading the class fails with an `Error`
-        Yii::$app->setModule('notInstalledParent', static fn() => throw new Error('Class "yii\gii\Module" not found'));
+        Yii::$app->setModule('notInstalledParent', static fn(): never => throw new Error('Class "yii\gii\Module" not found'));
 
         try {
             $this->assertSame($permissionClasses, $getPermissionClasses());
@@ -191,7 +211,7 @@ class PermissionManagerTest extends HumHubDbTestCase
         return [$parentGroup, $subGroup];
     }
 
-    private function checkPermissions($tests): void
+    private function checkPermissions(array $tests): void
     {
         foreach ($tests as $test) {
             $this->assertEquals($test[0], Yii::$app->user->can($test[1], $test[2] ?? []));

@@ -101,14 +101,11 @@ abstract class AccessValidator extends BaseObject
     /**
      * Filters out all rules which are not related to this validator.
      *
-     * @param $rules
      * @return array
      */
     protected function filterRelatedRules($rules = null)
     {
-        if ($rules === null) {
-            $rules = $this->access->getRules();
-        }
+        $rules ??= $this->access->getRules();
 
         $result = [];
         foreach ($rules as $rule) {
@@ -159,7 +156,6 @@ abstract class AccessValidator extends BaseObject
      *
      * ['ruleName' => ['action1', 'action2']]
      *
-     * @param $rule
      * @return array
      */
     protected function extractActions($rule)
@@ -179,7 +175,6 @@ abstract class AccessValidator extends BaseObject
     /**
      * Extracts the ruleName from the given array.
      *
-     * @param $arr
      * @return mixed|null
      */
     protected function getRuleName($rule)
@@ -191,9 +186,8 @@ abstract class AccessValidator extends BaseObject
         $firstKey = current(array_keys($rule));
         if (is_string($firstKey)) {
             return $firstKey;
-        } else {
-            return $rule[$firstKey];
         }
+        return $rule[$firstKey];
     }
 
     /**

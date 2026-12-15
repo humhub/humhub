@@ -4,7 +4,6 @@ import ModuleCard from '../../vue/components/ModuleCard.vue';
 import { marketplaceModule } from './support/marketplaceFixtures.mjs';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const mountCard = (module, props = {}) => mount(ModuleCard, {
     props: { module, professionalEditionUrl: '/pe', ...props },
@@ -118,7 +117,7 @@ describe('ModuleCard', () => {
 
             expect(secondary(wrapper).attributes('href')).toBe('https://marketplace.humhub.com/module/calendar-x');
             expect(secondary(wrapper).attributes('aria-label')).toBe('Module information');
-            expect(secondary(wrapper).attributes('title')).toBe('Module information');
+            expect(secondary(wrapper).attributes('data-bs-title')).toBe('Module information');
             expect(secondary(wrapper).find('.ti-info-circle').exists()).toBe(true);
         });
 

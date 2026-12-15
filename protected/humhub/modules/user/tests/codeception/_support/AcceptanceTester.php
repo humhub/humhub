@@ -3,6 +3,7 @@
 namespace user;
 
 use Codeception\Lib\Friend;
+use humhub\modules\user\models\fieldtype\BaseType;
 use humhub\modules\user\models\User;
 
 /**
@@ -44,6 +45,9 @@ class AcceptanceTester extends \AcceptanceTester
         $this->click('Stop impersonation');
     }
 
+    /**
+     * @param string $type the class of the field type; the form's select sends its id ({@see BaseType::getFieldTypeId()})
+     */
     public function createProfileField(string $title, string $type, $options = [])
     {
         $options = array_merge([
@@ -65,7 +69,7 @@ class AcceptanceTester extends \AcceptanceTester
         $this->waitForText('Create new profile field');
         $this->fillField('#profilefield-internal_name', $options['internalName']);
         $this->fillField('#profilefield-title', $title);
-        $this->selectOption('#profilefield-fieldtypeid', $type);
+        $this->selectOption('#profilefield-fieldtypeid', ['value' => (string)(new BaseType())->getFieldTypeId($type)]);
 
         $this->scrollToBottom();
         $this->wait(1);

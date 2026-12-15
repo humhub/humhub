@@ -38,7 +38,7 @@
  * button. The props give it another card's geometry: `cover` — the covers of `EntityCard`:
  * `banner`; `plain` for an 80px image without background (the module card); `media` for a 16:9
  * picture, the whole cover a placeholder; `none` for no cover —, `subtitle`, `lines` (the last
- * one short), `showTags` (a row of three chips) and `icon`. See `UserCardSkeleton` and
+ * one short), `showTags` (a row of three badges) and `icon`. See `UserCardSkeleton` and
  * `SpaceCardSkeleton`.
  *
  * @since 1.20

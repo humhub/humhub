@@ -52,13 +52,12 @@ abstract class BasePage extends Component
     {
         if (is_string($this->route)) {
             $params[0] = $this->route;
-
             return Yii::$app->getUrlManager()->createUrl($params);
-        } elseif (is_array($this->route) && isset($this->route[0])) {
-            return Yii::$app->getUrlManager()->createUrl(array_merge($this->route, $params));
-        } else {
-            throw new InvalidConfigException('The "route" property must be set.');
         }
+        if (is_array($this->route) && isset($this->route[0])) {
+            return Yii::$app->getUrlManager()->createUrl(array_merge($this->route, $params));
+        }
+        throw new InvalidConfigException('The "route" property must be set.');
     }
 
     /**

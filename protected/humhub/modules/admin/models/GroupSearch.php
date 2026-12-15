@@ -102,7 +102,7 @@ class GroupSearch extends Group
     {
         $managerGroupQuery = GroupUser::find()
             ->select('group_id')
-            ->where(['user_id' => $user ? $user->id : Yii::$app->user->id])
+            ->where(['user_id' => $user instanceof User ? $user->id : Yii::$app->user->id])
             ->andWhere(['is_group_manager' => true]);
 
         $parentGroupCondition = [GroupUser::tableName() . '.group_id' => $managerGroupQuery];

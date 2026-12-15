@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m150322_194403_remove_type_field extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->dropColumn('wall', 'type');
     }

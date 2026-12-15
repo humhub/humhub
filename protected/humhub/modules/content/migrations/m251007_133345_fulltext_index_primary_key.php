@@ -7,7 +7,7 @@ class m251007_133345_fulltext_index_primary_key extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeDropForeignKey('fk_content_fulltext', 'content_fulltext');
         $this->safeDropIndex('fk_content_fulltext', 'content_fulltext');

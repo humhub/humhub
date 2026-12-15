@@ -18,11 +18,14 @@ use yii\helpers\Url;
 
 class ActivitySettingsCest
 {
-    public function testSimpleActivityLink(FunctionalTester $I)
+    public function testSimpleActivityLink(FunctionalTester $I): void
     {
         $I->wantTo('the activity link works');
         $I->amAdmin();
         $I->amOnRoute('/activity/admin/defaults');
+        // The list's options are HTML attributes: no option meant for its labels lands there
+        $I->seeElement('#mailsummaryform-activities');
+        $I->dontSeeElement('#mailsummaryform-activities[labeloptions]');
 
         $I->submitForm('.content-card form', [
             'MailSummaryForm[interval]' => '1',
@@ -73,7 +76,7 @@ class ActivitySettingsCest
         return '[value="' . str_replace('\\', '\\\5c ', $className) . '"]';
     }
 
-    public function testUserPageIsATabOfTheNotificationSettings(FunctionalTester $I)
+    public function testUserPageIsATabOfTheNotificationSettings(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/activity/user');

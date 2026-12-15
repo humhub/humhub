@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -13,7 +15,7 @@ use Yii;
 
 class ApplicationBaseTest extends HumHubDbTestCase
 {
-    public function testIsDatabaseInstalled()
+    public function testIsDatabaseInstalled(): void
     {
         try {
             Yii::$app->db->open();

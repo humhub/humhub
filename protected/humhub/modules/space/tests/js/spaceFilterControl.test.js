@@ -3,9 +3,9 @@ import { flushPromises, mount } from '@vue/test-utils';
 import SpaceFilterControl from '../../vue/SpaceFilterControl.vue';
 import PickerFilterControl, { SEARCH_DEBOUNCE_MS } from '../../../../vue/PickerFilterControl.vue';
 import FilterBar from '../../../../vue/FilterBar.vue';
+import { getFilterType } from '../../../../vue/runtime/registry/filterTypes.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // Registers the component and the `space` filter type, as in production.
 await import('../../vue/index.js');
 
@@ -83,7 +83,7 @@ describe('SpaceFilterControl', () => {
     });
 
     it('is registered as the `space` filter type', () => {
-        expect(vueModule.getFilterType('space')).toBe('SpaceFilterControl');
+        expect(getFilterType('space')).toBe('SpaceFilterControl');
         expect(vueModule.isRegistered('SpaceFilterControl')).toBe(true);
     });
 

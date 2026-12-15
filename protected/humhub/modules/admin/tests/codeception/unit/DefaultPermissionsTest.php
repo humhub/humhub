@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\admin;
 
 use humhub\libs\BasePermission;
@@ -11,7 +13,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class DefaultPermissionsTest extends HumHubDbTestCase
 {
-    public function testSetDefaultSpacePermission()
+    public function testSetDefaultSpacePermission(): void
     {
         $this->becomeUser('Admin');
 
@@ -28,17 +30,17 @@ class DefaultPermissionsTest extends HumHubDbTestCase
             'contentContainerClass' => $space::class,
         ]);
         $defaultPermission = $defaultPermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertNotNull($defaultPermission);
+        $this->assertInstanceOf(BasePermission::class, $defaultPermission);
         $defaultPermissionManager->setGroupState($testGroupId, $defaultPermission, $testState);
 
         $spacePermissionManager = $space->getPermissionManager();
         $spacePermission = $spacePermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertNotNull($spacePermission);
+        $this->assertInstanceOf(BasePermission::class, $spacePermission);
 
         $this->assertEquals($spacePermissionManager->getSingleGroupDefaultState($testGroupId, $spacePermission), $testState);
     }
 
-    public function testSetDefaultUserPermission()
+    public function testSetDefaultUserPermission(): void
     {
         $this->becomeUser('Admin');
 
@@ -56,12 +58,12 @@ class DefaultPermissionsTest extends HumHubDbTestCase
             'contentContainerClass' => $user::class,
         ]);
         $defaultPermission = $defaultPermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertNotNull($defaultPermission);
+        $this->assertInstanceOf(BasePermission::class, $defaultPermission);
         $defaultPermissionManager->setGroupState($testGroupId, $defaultPermission, $testState);
 
         $userPermissionManager = $user->getPermissionManager();
         $userPermission = $userPermissionManager->getById($testPermission::class, $testPermission->getModuleId());
-        $this->assertNotNull($userPermission);
+        $this->assertInstanceOf(BasePermission::class, $userPermission);
 
         $this->assertEquals($userPermissionManager->getSingleGroupDefaultState($testGroupId, $userPermission), $testState);
     }

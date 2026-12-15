@@ -3,9 +3,9 @@ import { flushPromises, mount } from '@vue/test-utils';
 import TopicFilterControl from '../../vue/TopicFilterControl.vue';
 import { SEARCH_DEBOUNCE_MS } from '../../../../vue/PickerFilterControl.vue';
 import FilterBar from '../../../../vue/FilterBar.vue';
+import { getFilterType } from '../../../../vue/runtime/registry/filterTypes.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // Registers the component and the `topic` filter type, as in production.
 await import('../../vue/index.js');
 
@@ -78,7 +78,7 @@ describe('TopicFilterControl', () => {
     });
 
     it('is registered as the `topic` filter type', () => {
-        expect(vueModule.getFilterType('topic')).toBe('TopicFilterControl');
+        expect(getFilterType('topic')).toBe('TopicFilterControl');
         expect(vueModule.isRegistered('TopicFilterControl')).toBe(true);
     });
 

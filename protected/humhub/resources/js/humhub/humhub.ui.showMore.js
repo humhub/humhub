@@ -48,7 +48,7 @@ humhub.module('ui.showMore', function (module, require, $) {
 
             // Init collapse button. Namespaced + unbound-before-bound so
             // repeat application (e.g. a Vue island's v-additions running
-            // ui.additions.applyTo() again on `updated`, see humhub.vue.js)
+            // ui.additions.applyTo() again on `updated`, see `v-additions` in protected/humhub/vue/runtime/mount.js)
             // is idempotent instead of stacking another click handler on top
             // of the still-attached previous one - the DOM insertion above
             // is already guarded by `if (!this.$collapseButton.length)`, but

@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m131213_165552_user_optimize extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $this->createIndex('unique_email', 'user', 'email', true);

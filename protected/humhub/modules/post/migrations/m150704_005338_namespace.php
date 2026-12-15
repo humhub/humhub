@@ -6,7 +6,7 @@ use humhub\modules\post\models\Post;
 
 class m150704_005338_namespace extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->renameClass('Post', Post::class);
     }

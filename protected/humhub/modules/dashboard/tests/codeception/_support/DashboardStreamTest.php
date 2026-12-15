@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace dashboard;
 
 use humhub\modules\content\models\Content;
@@ -44,7 +46,6 @@ class DashboardStreamTest extends HumHubDbTestCase
     }
 
     /**
-     * @param $visibility
      * @return Space
      */
     public function getSpaceByVisibility($visibility)
@@ -54,7 +55,6 @@ class DashboardStreamTest extends HumHubDbTestCase
 
 
     /**
-     * @param $visibility
      * @return Space
      */
     public function getUserByVisibility($visibility)
@@ -63,8 +63,6 @@ class DashboardStreamTest extends HumHubDbTestCase
     }
 
     /**
-     * @param $visibility
-     * @param null $container
      * @return Content
      * @throws Throwable
      * @throws Exception

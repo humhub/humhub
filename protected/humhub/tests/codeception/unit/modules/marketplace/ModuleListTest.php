@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -129,7 +131,7 @@ class ModuleListTest extends HumHubDbTestCase
     public function testTheModuleManagersFilterEventHasItsSay(): void
     {
         $fired = 0;
-        $handler = static function ($event) use (&$fired) {
+        $handler = static function ($event) use (&$fired): void {
             $fired++;
             unset($event->modules['calendar-x']);
         };
@@ -146,10 +148,10 @@ class ModuleListTest extends HumHubDbTestCase
 
     public function testModulesAddAFilter(): void
     {
-        Event::on(ModuleList::class, ModuleList::EVENT_INIT, static function (ListEvent $event) {
+        Event::on(ModuleList::class, ModuleList::EVENT_INIT, static function (ListEvent $event): void {
             $event->list->addFilter(new BoolFilter(
                 'paid',
-                apply: static fn(ArrayListBuilder $list, bool $paid) => $list->filter(static fn(Module $module) => !empty($module->price_eur) === $paid),
+                apply: static fn(ArrayListBuilder $list, bool $paid): ArrayListBuilder => $list->filter(static fn(Module $module): bool => !empty($module->price_eur) === $paid),
                 definition: ['label' => 'Paid', 'sortOrder' => 600],
             ));
         });

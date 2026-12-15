@@ -177,7 +177,10 @@ The header line of a wall entry ends with small status icons (`.wall-entry-icons
 | 400 | `LockCommentsIcon` | its comments are locked |
 
 A module adds a status icon of its own, between core's or after them, or removes one of core's
-(`removeWidget(HiddenIcon::class)`), without touching the entry's markup:
+(`removeWidget(HiddenIcon::class)`), without touching the entry's markup. The header line joins its parts (the
+author and the Space, the date, the icons) with a separator and leaves out a part that has nothing to show: with no
+icon left, the stack renders nothing and the line ends with the date. Remove an icon this way rather than hiding it
+with CSS, which leaves the separator before it:
 
 ```php
 // config.php

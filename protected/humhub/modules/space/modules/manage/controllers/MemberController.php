@@ -56,7 +56,7 @@ class MemberController extends Controller
         if (Yii::$app->request->post('dropDownColumnSubmit')) {
             Yii::$app->response->format = 'json';
             $membership = Membership::findMembership($space->id, Yii::$app->request->post('user_id'));
-            if ($membership === null) {
+            if (!$membership instanceof Membership) {
                 throw new HttpException(404, 'Could not find membership!');
             }
 

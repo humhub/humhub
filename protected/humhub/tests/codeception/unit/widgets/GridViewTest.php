@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\widgets;
 
 use humhub\widgets\GridView;
@@ -11,14 +13,14 @@ class GridViewTest extends HumHubDbTestCase
     /**
      * A header cell heads its column (WCAG 1.3.1)
      */
-    public function testHeaderCellsHaveColumnScope()
+    public function testHeaderCellsHaveColumnScope(): void
     {
         $html = $this->renderGrid(['id', 'name']);
 
         $this->assertSame(2, substr_count($html, '<th scope="col"'));
     }
 
-    public function testColumnKeepsItsOwnScope()
+    public function testColumnKeepsItsOwnScope(): void
     {
         $html = $this->renderGrid(['id', ['attribute' => 'name', 'headerOptions' => ['scope' => 'colgroup']]]);
 

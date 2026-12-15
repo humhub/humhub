@@ -13,6 +13,7 @@ use humhub\components\listing\ListContext;
 use humhub\components\listing\ListValidationException;
 use humhub\components\listing\QueryListBuilder;
 use humhub\components\table\DataTable;
+use humhub\components\table\RowAction;
 use Yii;
 use yii\data\Pagination;
 use yii\filters\VerbFilter;
@@ -103,7 +104,7 @@ abstract class DataTableController extends BaseController
     {
         $table = $this->getTable();
         $rowAction = $table->getAction($actionId);
-        if ($rowAction === null || $rowAction->bulkUrl === null) {
+        if (!$rowAction instanceof RowAction || $rowAction->bulkUrl === null) {
             throw new NotFoundHttpException();
         }
 
@@ -117,7 +118,7 @@ abstract class DataTableController extends BaseController
         } else {
             $ids = $request->getBodyParam('ids');
             if (!is_array($ids) || $ids === [] || count($ids) > self::MAX_BULK_IDS
-                || array_filter($ids, static fn($id) => !is_numeric($id)) !== []) {
+                || array_filter($ids, static fn($id): bool => !is_numeric($id)) !== []) {
                 return $this->validationErrors(['ids' => [Yii::t('base', 'Invalid value.')]]);
             }
             $query = $findByIds(array_map('intval', $ids));

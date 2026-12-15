@@ -25,7 +25,7 @@ class AdminGroupApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].id');
     }
 
-    public function testListsTheGroups(ApiTester $I)
+    public function testListsTheGroups(ApiTester $I): void
     {
         $I->wantTo('list the groups, the normal ones before the subgroups');
         $I->amLoggedInAs(1);
@@ -49,7 +49,7 @@ class AdminGroupApiCest
         Assert::assertSame(['edit', 'members', 'permissions', 'delete'], $I->grabDataFromResponseByJsonPath('$.results[1].actions[*].id'));
     }
 
-    public function testSearchesFiltersAndSorts(ApiTester $I)
+    public function testSearchesFiltersAndSorts(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -74,7 +74,7 @@ class AdminGroupApiCest
         $I->seeResponseCodeIs(422);
     }
 
-    public function testAGroupManagerSeesTheGroupsTheyManage(ApiTester $I)
+    public function testAGroupManagerSeesTheGroupsTheyManage(ApiTester $I): void
     {
         $I->amLoggedInAs(3);
 
@@ -87,14 +87,14 @@ class AdminGroupApiCest
         Assert::assertSame(['edit', 'members'], $I->grabDataFromResponseByJsonPath('$.results[0].actions[*].id'));
     }
 
-    public function testRequiresTheGroupAdministration(ApiTester $I)
+    public function testRequiresTheGroupAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(4);
         $I->sendGet('admin/group');
         $I->seeResponseCodeIs(403);
     }
 
-    public function testRequiresAuthentication(ApiTester $I)
+    public function testRequiresAuthentication(ApiTester $I): void
     {
         $I->sendGet('admin/group');
         $I->seeResponseCodeIs(401);

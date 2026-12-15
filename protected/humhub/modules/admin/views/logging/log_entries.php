@@ -42,7 +42,7 @@ use yii\log\Logger;
                             $levelName = Yii::t('AdminModule.information', 'Warning');
                             break;
                         case Logger::LEVEL_TRACE:
-                            $bsColor = 'light';
+                            $bsColor = 'neutral';
                             $levelName = Yii::t('AdminModule.information', 'Trace');
                             break;
                         case Logger::LEVEL_ERROR:

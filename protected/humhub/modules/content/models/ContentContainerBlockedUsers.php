@@ -50,7 +50,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
         $blockingUser = $this->getUser();
         $contentContainer = $this->getContentContainer();
 
-        if (!$blockingUser || !$contentContainer) {
+        if (!$blockingUser instanceof User || !$contentContainer instanceof ContentContainerActiveRecord) {
             $this->addError('user_id', 'User and container ids should be specified!');
         }
 
@@ -70,7 +70,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
     /**
      * Get blocked user guids of the Content Container
      *
-     * @param ContentContainerActiveRecord $contentContainer
      * @return int[]
      */
     public static function getGuidsByContainer(ContentContainerActiveRecord $contentContainer): array
@@ -85,7 +84,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
     /**
      * Update blocked users of the Content Container
      *
-     * @param ContentContainerActiveRecord $contentContainer
      * @param string[]|null $newBlockedUserGuids
      */
     public static function updateByContainer(ContentContainerActiveRecord $contentContainer, $newBlockedUserGuids = null)
@@ -118,10 +116,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
         self::refreshCachedUserIds($contentContainer, $newBlockedUserIds);
     }
 
-    /**
-     * @param ContentContainerActiveRecord $contentContainer
-     * @param array|null $newBlockedUserIds
-     */
     public static function refreshCachedUserIds(ContentContainerActiveRecord $contentContainer, ?array $newBlockedUserIds = null)
     {
         $contentContainer->settings->set(self::BLOCKED_USERS_SETTING, empty($newBlockedUserIds) ? null : implode(',', $newBlockedUserIds));
@@ -159,7 +153,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
             return;
         }
 
-        if ($blockedUser = $this->getUser()) {
+        if (($blockedUser = $this->getUser()) instanceof User) {
             Friendship::cancel($containerUser, $blockedUser);
             $containerUser->unfollow($blockedUser->id);
         }
@@ -175,7 +169,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
             return;
         }
 
-        if ($blockedUser = $this->getUser()) {
+        if (($blockedUser = $this->getUser()) instanceof User) {
             $space->removeMember($blockedUser->id);
             $space->unfollow($blockedUser->id);
         }
@@ -183,8 +177,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
 
     /**
      * Delete blocked user relations of the Content Container
-     *
-     * @param ContentContainerActiveRecord $contentContainer
      */
     public static function deleteByContainer(ContentContainerActiveRecord $contentContainer)
     {
@@ -199,8 +191,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
 
     /**
      * Get Content Container(Space/User) of this relation
-     *
-     * @return ContentContainerActiveRecord|null
      */
     public function getContentContainer(): ?ContentContainerActiveRecord
     {
@@ -215,8 +205,6 @@ class ContentContainerBlockedUsers extends ActiveRecord
 
     /**
      * Get blocked User of this relation
-     *
-     * @return User|null
      */
     public function getUser(): ?User
     {

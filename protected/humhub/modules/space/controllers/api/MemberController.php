@@ -103,8 +103,8 @@ class MemberController extends MembershipTableController
         return $this->bulkAction(
             'remove',
             $this->findMemberships(...),
-            static fn(Membership $membership) => (bool)$space->removeMember($membership->user_id),
-            static fn(int $done, int $skipped) => Yii::t('SpaceModule.manage', '{count, plural, =1{1 member was removed} other{# members were removed}}.', ['count' => $done])
+            static fn(Membership $membership): bool => (bool)$space->removeMember($membership->user_id),
+            static fn(int $done, int $skipped): string => Yii::t('SpaceModule.manage', '{count, plural, =1{1 member was removed} other{# members were removed}}.', ['count' => $done])
                 . ($skipped > 0 ? ' ' . Yii::t('SpaceModule.manage', '{count, plural, =1{1 member was left out} other{# members were left out}}.', ['count' => $skipped]) : ''),
         );
     }

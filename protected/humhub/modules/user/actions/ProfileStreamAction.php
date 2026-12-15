@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\user\actions;
 
 use humhub\modules\content\actions\ContentContainerStream;

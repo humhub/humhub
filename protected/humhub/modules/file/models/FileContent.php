@@ -20,7 +20,7 @@ class FileContent extends File
     /**
      * @var string file content
      */
-    public $newFileContent = null;
+    public $newFileContent;
 
     /**
      * @inheritdoc

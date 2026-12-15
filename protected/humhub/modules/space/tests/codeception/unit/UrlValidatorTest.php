@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -8,6 +10,7 @@
 
 namespace tests\codeception\unit\modules\space;
 
+use Codeception\Attribute\DataProvider;
 use humhub\modules\space\components\UrlValidator;
 use humhub\modules\space\models\Space;
 use tests\codeception\_support\HumHubDbTestCase;
@@ -16,9 +19,7 @@ use yii\base\DynamicModel;
 
 class UrlValidatorTest extends HumHubDbTestCase
 {
-    /**
-     * @dataProvider generatedUrlProvider
-     */
+    #[DataProvider('generatedUrlProvider')]
     public function testAutogenerateTransliteratesName(string $name, string $expectedUrl): void
     {
         Yii::$app->language = 'en-US';
@@ -39,9 +40,7 @@ class UrlValidatorTest extends HumHubDbTestCase
         ];
     }
 
-    /**
-     * @dataProvider germanUrlProvider
-     */
+    #[DataProvider('germanUrlProvider')]
     public function testAutogenerateUsesGermanRulesForGermanLanguage(string $name, string $expectedUrl): void
     {
         Yii::$app->language = 'de';
@@ -60,9 +59,7 @@ class UrlValidatorTest extends HumHubDbTestCase
         ];
     }
 
-    /**
-     * @dataProvider elisionUrlProvider
-     */
+    #[DataProvider('elisionUrlProvider')]
     public function testAutogenerateSeparatesElidedWords(string $language, string $name, string $expectedUrl): void
     {
         Yii::$app->language = $language;
@@ -95,9 +92,7 @@ class UrlValidatorTest extends HumHubDbTestCase
         $this->assertSame('team2', UrlValidator::autogenerateUniqueSpaceUrl('Team'));
     }
 
-    /**
-     * @dataProvider urlProvider
-     */
+    #[DataProvider('urlProvider')]
     public function testValidateAttribute(string $url, bool $isValid): void
     {
         $model = new DynamicModel(['url' => $url]);

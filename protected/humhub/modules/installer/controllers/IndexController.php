@@ -12,7 +12,6 @@ use humhub\components\InstallationState;
 use Yii;
 use humhub\components\access\ControllerAccess;
 use humhub\components\Controller;
-use humhub\modules\installer\libs\DynamicConfig;
 
 /**
  * Index Controller shows a simple welcome page.
@@ -43,9 +42,8 @@ class IndexController extends Controller
     {
         if (Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
             return $this->redirect(['setup/finalize']);
-        } else {
-            return $this->redirect(['setup/prerequisites']);
         }
+        return $this->redirect(['setup/prerequisites']);
     }
 
 }

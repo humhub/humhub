@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -22,9 +24,9 @@ use yii\web\View;
  */
 class TopMenuActiveStateTest extends HumHubDbTestCase
 {
-    public function testNamesTheEntryThatIsActive()
+    public function testNamesTheEntryThatIsActive(): void
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $event->sender->addEntry(new MenuLink([
                 'id' => 'test-entry',
                 'label' => 'Test',
@@ -48,7 +50,7 @@ class TopMenuActiveStateTest extends HumHubDbTestCase
         $this->assertStringContainsString('test-entry', $js);
     }
 
-    public function testClearsTheHighlightOnAPageWithoutAnActiveEntry()
+    public function testClearsTheHighlightOnAPageWithoutAnActiveEntry(): void
     {
         TopMenu::registerActiveState();
 

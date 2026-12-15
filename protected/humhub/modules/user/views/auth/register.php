@@ -22,7 +22,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Sign Up');
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div class="card content-card mb-4 animated bounceIn" id="register-form">
+    <div class="card content-card mb-4" id="register-form">
         <div class="card-header">
             <h1 class="card-title"><strong><?= Yii::t('UserModule.auth', 'Sign Up') ?></strong></h1>
         </div>
@@ -72,9 +72,4 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Sign Up');
     $(function () {
         $('#register-email').focus();
     });
-
-    <?php if ($invite->hasErrors()) { ?>
-    $('#register-form').removeClass('bounceIn').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php } ?>
 </script>

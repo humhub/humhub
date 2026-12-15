@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2024 HumHub GmbH & Co. KG
@@ -10,7 +12,6 @@ namespace humhub\modules\ldap\jobs;
 
 use humhub\modules\ldap\source\LdapUserSource;
 use humhub\modules\user\services\UserSourceService;
-use Yii;
 use yii\base\BaseObject;
 use yii\queue\JobInterface;
 

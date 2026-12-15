@@ -9,7 +9,7 @@ use humhub\widgets\form\ActiveForm;
  * @see \humhub\modules\installer\controllers\ConfigController::actionAdmin()
  */
 ?>
-<div id="create-admin-account-form" class="card content-card animated fadeIn">
+<div id="create-admin-account-form" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?php echo Yii::t('InstallerModule.base', '<strong>Admin</strong> Account'); ?></div>
@@ -31,13 +31,4 @@ use humhub\widgets\form\ActiveForm;
         // set cursor to email field
         $('#User_username').focus();
     })
-
-    // Shake panel after wrong validation
-    <?php foreach ($hForm->models as $model) : ?>
-    <?php if ($model->hasErrors()) : ?>
-    $('#create-admin-account-form').removeClass('fadeIn');
-    $('#create-admin-account-form').addClass('shake');
-    <?php endif; ?>
-    <?php endforeach; ?>
-
 </script>

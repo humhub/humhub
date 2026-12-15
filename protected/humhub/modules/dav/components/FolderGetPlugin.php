@@ -29,7 +29,7 @@ final class FolderGetPlugin extends ServerPlugin
     /**
      * @inheritdoc
      */
-    public function initialize(Server $server)
+    public function initialize(Server $server): void
     {
         $this->server = $server;
         // Before Sabre's own handler (100)

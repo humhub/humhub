@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\user\widgets\UserPickerField;
@@ -7,7 +9,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class UserPickerFieldTest extends HumHubDbTestCase
 {
-    public function testItemKey()
+    public function testItemKey(): void
     {
         $picker = new UserPickerField();
         $this->assertEquals('guid', $picker->itemKey);
@@ -16,7 +18,7 @@ class UserPickerFieldTest extends HumHubDbTestCase
         $this->assertEquals('id', $picker->itemKey);
     }
 
-    public function testDefaultRoute()
+    public function testDefaultRoute(): void
     {
         $picker = new UserPickerField();
         $this->assertEquals('/user/search/json', $picker->defaultRoute);

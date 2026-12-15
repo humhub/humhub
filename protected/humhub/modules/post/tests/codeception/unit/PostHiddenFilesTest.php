@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -19,7 +21,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class PostHiddenFilesTest extends HumHubDbTestCase
 {
-    public function testEditDeletesHiddenFileRemovedFromMessage()
+    public function testEditDeletesHiddenFileRemovedFromMessage(): void
     {
         $this->becomeUser('User2');
 
@@ -32,7 +34,7 @@ class PostHiddenFilesTest extends HumHubDbTestCase
         $this->assertNull(File::findOne(['guid' => $file->guid]));
     }
 
-    public function testEditKeepsHiddenFileStillInMessage()
+    public function testEditKeepsHiddenFileStillInMessage(): void
     {
         $this->becomeUser('User2');
 
@@ -41,11 +43,11 @@ class PostHiddenFilesTest extends HumHubDbTestCase
 
         $this->edit($post, 'Changed text ![](file-guid:' . $file->guid . ')');
 
-        $this->assertNotNull(File::findOne(['guid' => $file->guid]));
+        $this->assertInstanceOf(File::class, File::findOne(['guid' => $file->guid]));
         $this->assertTrue($this->isAttached(Post::findOne(['id' => $post->id]), $file));
     }
 
-    public function testEditDoesNotAttachHiddenFileMissingInMessage()
+    public function testEditDoesNotAttachHiddenFileMissingInMessage(): void
     {
         $this->becomeUser('User2');
 

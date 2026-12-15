@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -23,7 +25,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testSpecialCharsRemainUnencoded()
+    public function testSpecialCharsRemainUnencoded(): void
     {
         $this->assertConversionResult(
             "Test special chars like & or <test>>",
@@ -34,7 +36,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testConvertLinkWithSpecialCharRemainsUnencoded()
+    public function testConvertLinkWithSpecialCharRemainsUnencoded(): void
     {
         $this->assertConversionResult(
             'Test [Link &< Link](https://www.humhub.com/de)',
@@ -45,7 +47,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testConvertTextWithMaxLength()
+    public function testConvertTextWithMaxLength(): void
     {
         $this->assertConversionResult(
             'Test **text** truncation',
@@ -57,9 +59,9 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testShortHtmlFormatStaysEncoded()
+    public function testShortHtmlFormatStaysEncoded(): void
     {
-        static::assertEquals(
+        static::assertSame(
             "Test Link &amp;&lt; Link",
             RichText::convert('Test [Link &< Link](https://www.humhub.com/de)', RichText::FORMAT_SHORT_HTML),
         );
@@ -68,7 +70,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    private function assertConversionResult($markdown, $expected = null, $options = [])
+    private function assertConversionResult(string $markdown, $expected = null, $options = []): void
     {
         $result = RichText::convert($markdown, RichText::FORMAT_SHORT_TEXT, $options);
 

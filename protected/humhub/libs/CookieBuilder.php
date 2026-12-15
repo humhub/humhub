@@ -22,7 +22,6 @@ class CookieBuilder
     /**
      * @param $container Container
      * @param $params array
-     * @param $config
      * @return Cookie
      */
     public static function build($container, $params, $config)

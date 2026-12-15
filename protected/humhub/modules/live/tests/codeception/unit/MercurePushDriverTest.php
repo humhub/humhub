@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\live;
 
 use humhub\modules\live\driver\MercurePushDriver;
@@ -13,20 +15,20 @@ class MercurePushDriverTest extends HumHubDbTestCase
         'jwtKeySubscriber' => 'test-subscriber-key-0123456789abcdef',
     ];
 
-    public function testInternalHubUrlFallsBackToHubUrl()
+    public function testInternalHubUrlFallsBackToHubUrl(): void
     {
         $driver = new MercurePushDriver(array_merge(self::JWT_KEYS, [
             'hubUrl' => 'https://social.example.com/.well-known/mercure',
         ]));
 
         // Browser (subscribe) uses the public hub URL ...
-        static::assertEquals('https://social.example.com/.well-known/mercure', $driver->hubUrl);
+        static::assertSame('https://social.example.com/.well-known/mercure', $driver->hubUrl);
         static::assertEquals('https://social.example.com/.well-known/mercure', $driver->getJsConfig()['options']['url']);
         // ... and, with no internal URL configured, the server publishes to the same URL (legacy behaviour).
-        static::assertEquals('https://social.example.com/.well-known/mercure', $driver->internalHubUrl);
+        static::assertSame('https://social.example.com/.well-known/mercure', $driver->internalHubUrl);
     }
 
-    public function testInternalHubUrlSplitsPublishFromSubscribe()
+    public function testInternalHubUrlSplitsPublishFromSubscribe(): void
     {
         $driver = new MercurePushDriver(array_merge(self::JWT_KEYS, [
             'hubUrl' => 'https://social.example.com/.well-known/mercure',
@@ -34,13 +36,13 @@ class MercurePushDriverTest extends HumHubDbTestCase
         ]));
 
         // Server publishes over loopback ...
-        static::assertEquals('http://localhost/.well-known/mercure', $driver->internalHubUrl);
+        static::assertSame('http://localhost/.well-known/mercure', $driver->internalHubUrl);
         // ... while the browser keeps subscribing via the public address.
-        static::assertEquals('https://social.example.com/.well-known/mercure', $driver->hubUrl);
+        static::assertSame('https://social.example.com/.well-known/mercure', $driver->hubUrl);
         static::assertEquals('https://social.example.com/.well-known/mercure', $driver->getJsConfig()['options']['url']);
     }
 
-    public function testHubUrlDefaultsToPublicSiteAddress()
+    public function testHubUrlDefaultsToPublicSiteAddress(): void
     {
         $driver = new MercurePushDriver(self::JWT_KEYS);
 

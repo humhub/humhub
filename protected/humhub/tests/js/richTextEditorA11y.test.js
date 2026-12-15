@@ -33,6 +33,13 @@ describe('RichTextEditor accessibility', () => {
         editor = new RichTextEditor(container);
     });
 
+    it('focuses through the editor, with the caret at the end when asked', () => {
+        editor.editor = { focus: vi.fn() };
+        editor.focus();
+        editor.focus(true);
+        expect(editor.editor.focus.mock.calls).toEqual([[undefined], [true]]);
+    });
+
     it('is a text box named by the label of its field', () => {
         const attributes = editor.getAccessibilityAttributes();
 

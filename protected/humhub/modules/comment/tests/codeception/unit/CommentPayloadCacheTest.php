@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -47,7 +49,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         return $comment;
     }
 
-    public function testWindowIsServedFromTheCache()
+    public function testWindowIsServedFromTheCache(): void
     {
         $this->becomeUser('User2');
         $this->createComment('Cached');
@@ -57,13 +59,13 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $content = $this->content();
 
         $first = CommentPayloadCache::window($content);
-        $queriesAfterWarmup = $this->countQueries(fn() => CommentPayloadCache::window($content));
+        $queriesAfterWarmup = $this->countQueries(fn(): array => CommentPayloadCache::window($content));
 
         $this->assertSame(json_encode($first), json_encode(CommentPayloadCache::window($content)));
         $this->assertSame(0, $queriesAfterWarmup, 'A cache hit must not query the database at all');
     }
 
-    public function testDifferentWindowsAreCachedSeparately()
+    public function testDifferentWindowsAreCachedSeparately(): void
     {
         $this->becomeUser('User2');
         $first = $this->createComment('One');
@@ -81,7 +83,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         );
     }
 
-    public function testACreatedCommentInvalidatesTheContent()
+    public function testACreatedCommentInvalidatesTheContent(): void
     {
         $this->becomeUser('User2');
         $this->createComment('First');
@@ -94,7 +96,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertSame(2, $after['rootTotal'], 'A new comment must be visible immediately');
     }
 
-    public function testAnEditedCommentInvalidatesTheContent()
+    public function testAnEditedCommentInvalidatesTheContent(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('Before');
@@ -109,7 +111,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertNotContains('Before', $messages);
     }
 
-    public function testADeletedCommentInvalidatesTheContent()
+    public function testADeletedCommentInvalidatesTheContent(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('Doomed');
@@ -121,7 +123,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertSame(0, CommentPayloadCache::window($this->content())['rootTotal']);
     }
 
-    public function testAReplyInvalidatesItsRootsPreview()
+    public function testAReplyInvalidatesItsRootsPreview(): void
     {
         $this->becomeUser('User2');
         $root = $this->createComment('Root');
@@ -136,13 +138,13 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertSame(1, $after['results'][0]['replies']['total']);
     }
 
-    public function testASingleCommentIsCachedAndInvalidated()
+    public function testASingleCommentIsCachedAndInvalidated(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('Single');
 
         $first = CommentPayloadCache::comment($comment);
-        $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::comment($comment)));
+        $this->assertSame(0, $this->countQueries(fn(): array => CommentPayloadCache::comment($comment)));
         $this->assertSame(json_encode($first), json_encode(CommentPayloadCache::comment($comment)));
 
         $comment->message = 'Single, edited';
@@ -151,7 +153,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertSame('Single, edited', CommentPayloadCache::comment($comment)['message']);
     }
 
-    public function testCommentsOfAnotherContentAreUnaffected()
+    public function testCommentsOfAnotherContentAreUnaffected(): void
     {
         $this->becomeUser('User2');
         $this->createComment('On content 11');
@@ -167,7 +169,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $otherComment = new Comment(['message' => 'Elsewhere', 'content_id' => $otherPost->content->id]);
         $this->assertTrue($otherComment->save());
 
-        $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::window($content)));
+        $this->assertSame(0, $this->countQueries(fn(): array => CommentPayloadCache::window($content)));
         $this->assertSame(json_encode($warm), json_encode(CommentPayloadCache::window($content)));
     }
 
@@ -192,7 +194,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
      * The edit form deletes an attached file through the file API, without saving the comment
      * (see {@see \humhub\modules\comment\Events::onFileChanged()})
      */
-    public function testADeletedFileOfACommentInvalidatesTheContent()
+    public function testADeletedFileOfACommentInvalidatesTheContent(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('With files');
@@ -211,7 +213,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         );
     }
 
-    public function testAChangedFileOfACommentInvalidatesTheContent()
+    public function testAChangedFileOfACommentInvalidatesTheContent(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('With an image');
@@ -229,7 +231,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertSame('renamed.png', CommentPayloadCache::comment($comment)['files'][0]['fileName']);
     }
 
-    public function testAFileOfAnotherRecordDoesNotInvalidateTheContent()
+    public function testAFileOfAnotherRecordDoesNotInvalidateTheContent(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('Untouched');
@@ -251,11 +253,11 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertSame(1, $unattached->delete());
 
         $this->assertSame($token, $this->token(), 'The cached payloads of the content are still valid');
-        $this->assertSame(0, $this->countQueries(fn() => CommentPayloadCache::window($content)));
+        $this->assertSame(0, $this->countQueries(fn(): array => CommentPayloadCache::window($content)));
         $this->assertSame(json_encode($warm), json_encode(CommentPayloadCache::window($content)));
     }
 
-    public function testTtlZeroDisablesTheCache()
+    public function testTtlZeroDisablesTheCache(): void
     {
         Yii::$app->getModule('comment')->payloadCacheTtl = 0;
         $this->becomeUser('User2');
@@ -266,7 +268,7 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
 
         $this->assertGreaterThan(
             0,
-            $this->countQueries(fn() => CommentPayloadCache::window($content)),
+            $this->countQueries(fn(): array => CommentPayloadCache::window($content)),
             'With the cache disabled every call serializes again',
         );
     }

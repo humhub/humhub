@@ -55,9 +55,7 @@ class UserPicker
         $cfg = ($cfg == null) ? $defaultCfg : array_merge($defaultCfg, $cfg);
 
         //If no initial query is given we use all users visible to the current user
-        if (!isset($cfg['query'])) {
-            $cfg['query'] = UserFilter::find()->visible();
-        }
+        $cfg['query'] ??= UserFilter::find()->visible();
 
         //Filter the initial query and disable user without the given permission
         $user = UserFilter::filter($cfg['query'], $cfg['keyword'], $cfg['maxResult'], null, $cfg['active']);
@@ -90,7 +88,7 @@ class UserPicker
      * @param array $users array of user models
      * @return array user id array
      */
-    private static function getUserIdArray($users)
+    private static function getUserIdArray($users): array
     {
         $result = [];
         foreach ($users as $user) {
@@ -117,9 +115,8 @@ class UserPicker
                 }
             }
             return $result;
-        } else {
-            return self::createJSONUserInfo($users, $permission, $priority, $disabledText);
         }
+        return self::createJSONUserInfo($users, $permission, $priority, $disabledText);
     }
 
     /**
@@ -129,9 +126,8 @@ class UserPicker
      *
      * @param User $user
      * @param BasePermission|bool|null if boolean is given
-     * @return array
      */
-    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null)
+    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null): array
     {
         $disabled = false;
 

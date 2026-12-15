@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -20,7 +22,7 @@ class I18nTest extends HumHubDbTestCase
         'default',
     ];
 
-    public function testShowMeridian()
+    public function testShowMeridian(): void
     {
         $this->becomeUser('Admin');
         $this->assertEquals('UTC', Yii::$app->formatter->timeZone);
@@ -36,20 +38,20 @@ class I18nTest extends HumHubDbTestCase
         $this->assertEquals('en-US', Yii::$app->formatter->locale);
     }
 
-    public function testChangeLocale()
+    public function testChangeLocale(): void
     {
         $this->becomeUser('Admin');
         $this->assertEquals('UTC', Yii::$app->formatter->timeZone);
         $this->assertEquals('en-US', Yii::$app->formatter->locale);
 
-        $user = Yii::$app->user->getIdentity()->language = 'de';
+        Yii::$app->user->getIdentity()->language = 'de';
         Yii::$app->i18n->autosetLocale();
 
         $this->assertEquals('de', Yii::$app->formatter->locale);
         $this->assertEquals('de', Yii::$app->language);
     }
 
-    public function testUnknownUserTimeZoneIsReplacedByDefaultTimeZoneAndStored()
+    public function testUnknownUserTimeZoneIsReplacedByDefaultTimeZoneAndStored(): void
     {
         static::logInitialize();
         Yii::$app->settings->set('defaultTimeZone', 'Europe/Berlin');
@@ -64,7 +66,7 @@ class I18nTest extends HumHubDbTestCase
         $this->assertLogRegexCount(1, '/Europe\/Kiew/', Logger::LEVEL_ERROR);
     }
 
-    public function testUnknownUserAndDefaultTimeZoneFallBackToServerTimeZone()
+    public function testUnknownUserAndDefaultTimeZoneFallBackToServerTimeZone(): void
     {
         Yii::$app->settings->set('defaultTimeZone', 'Europe/Kiew');
         $user = User::findOne(['username' => 'Admin']);
@@ -76,7 +78,7 @@ class I18nTest extends HumHubDbTestCase
         $this->assertEquals(Yii::$app->timeZone, User::findOne($user->id)->getAttribute('time_zone'));
     }
 
-    public function testKnownUserTimeZoneIsKept()
+    public function testKnownUserTimeZoneIsKept(): void
     {
         static::logInitialize();
         $user = User::findOne(['username' => 'Admin']);

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\live;
 
 use humhub\modules\content\models\Content;
@@ -14,7 +16,7 @@ use Yii;
 
 class LegitimationTest extends HumHubDbTestCase
 {
-    public function _before()
+    public function _before(): void
     {
         Follow::deleteAll();
         Friendship::deleteAll();
@@ -23,7 +25,7 @@ class LegitimationTest extends HumHubDbTestCase
         parent::_before();
     }
 
-    public function testOwnProfileOwner()
+    public function testOwnProfileOwner(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('live');
@@ -36,7 +38,7 @@ class LegitimationTest extends HumHubDbTestCase
         static::assertEquals($user->contentcontainer_id, $legitimations[Content::VISIBILITY_OWNER][0]);
     }
 
-    public function testSpaceMemberCanSeePrivateContent()
+    public function testSpaceMemberCanSeePrivateContent(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('live');
@@ -55,7 +57,7 @@ class LegitimationTest extends HumHubDbTestCase
         static::assertEquals($user->contentcontainer_id, $legitimations[Content::VISIBILITY_OWNER][0]);
     }
 
-    public function testInvitedUserCannotSeePrivateContent()
+    public function testInvitedUserCannotSeePrivateContent(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('live');
@@ -75,7 +77,7 @@ class LegitimationTest extends HumHubDbTestCase
         static::assertCount(0, $legitimations[Content::VISIBILITY_PUBLIC]);
     }
 
-    public function testApplicantCannotSeePrivateContent()
+    public function testApplicantCannotSeePrivateContent(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('live');
@@ -95,7 +97,7 @@ class LegitimationTest extends HumHubDbTestCase
         static::assertCount(0, $legitimations[Content::VISIBILITY_PUBLIC]);
     }
 
-    public function testFriendUserCanSeePrivateContent()
+    public function testFriendUserCanSeePrivateContent(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('live');
@@ -114,7 +116,7 @@ class LegitimationTest extends HumHubDbTestCase
         static::assertEquals($user1->contentcontainer_id, $legitimations[Content::VISIBILITY_OWNER][0]);
     }
 
-    public function testFollowingUserCanSeePublicProfileContent()
+    public function testFollowingUserCanSeePublicProfileContent(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('live');
@@ -132,7 +134,7 @@ class LegitimationTest extends HumHubDbTestCase
         static::assertEquals($user1->contentcontainer_id, $legitimations[Content::VISIBILITY_OWNER][0]);
     }
 
-    public function testFollowingUserCanSeePublicSpaceContent()
+    public function testFollowingUserCanSeePublicSpaceContent(): void
     {
         /* @var $module Module */
         $module = Yii::$app->getModule('live');

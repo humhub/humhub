@@ -71,9 +71,8 @@ class PermaController extends Controller
         if (Yii::$app->user->isGuest) {
             if (AuthHelper::isGuestAccessEnabled()) {
                 throw new UnauthorizedHttpException(Yii::t('ContentModule.base', 'You need to login to view this content!'));
-            } else {
-                return Yii::$app->user->loginRequired();
             }
+            return Yii::$app->user->loginRequired();
         }
 
         throw new NotFoundHttpException(Yii::t('ContentModule.base', 'Could not find requested content!'));

@@ -183,3 +183,77 @@ $prev-richtext: false !default;
         width: 100% !important;
     }
 }
+
+// highlight.js: its `github.css` is light in both colour modes, and not in a layer, so it wins against `_markdown.scss`.
+// A code block takes the fill of a sunken area and the body colour, its tokens the theme colours as text, which read
+// on that fill in each mode and in high contrast. Not behind a `$prev-*`: every `pre code` is highlighted
+.hljs {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+// In rich text the `pre` has the fill
+.markdown-render pre code.hljs,
+[data-ui-markdown] pre code.hljs,
+[data-ui-richtext] pre code.hljs {
+    background: transparent;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+    color: var(--bs-body-color);
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+    color: var(--hh-secondary-fg);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+    color: var(--hh-accent-fg);
+}
+
+.hljs-string,
+.hljs-doctag {
+    color: var(--hh-danger-fg);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id,
+.hljs-type,
+.hljs-class .hljs-title {
+    color: var(--hh-primary-fg);
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-attribute,
+.hljs-built_in,
+.hljs-builtin-name {
+    color: var(--hh-info-fg);
+}
+
+.hljs-regexp,
+.hljs-link {
+    color: var(--hh-success-fg);
+}
+
+.hljs-symbol,
+.hljs-bullet {
+    color: var(--hh-warning-fg);
+}
+
+.hljs-deletion {
+    background: var(--bs-danger-bg-subtle);
+}
+
+.hljs-addition {
+    background: var(--bs-success-bg-subtle);
+}

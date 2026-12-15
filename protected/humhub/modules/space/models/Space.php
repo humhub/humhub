@@ -99,10 +99,7 @@ class Space extends ContentContainerActiveRecord
      */
     public $defaultRoute = '/space/space';
 
-    /**
-     * @var AdvancedSettings|null
-     */
-    private $_advancedSettings = null;
+    private ?AdvancedSettings $_advancedSettings = null;
 
     /**
      * @inheritdoc
@@ -235,12 +232,10 @@ class Space extends ContentContainerActiveRecord
 
     /**
      * Returns advanced space settings
-     *
-     * @return AdvancedSettings
      */
     public function getAdvancedSettings(): AdvancedSettings
     {
-        if ($this->_advancedSettings === null) {
+        if (!$this->_advancedSettings instanceof AdvancedSettings) {
             $this->_advancedSettings = new AdvancedSettings(['space' => $this]);
             $this->_advancedSettings->loadBySettings();
         }
@@ -257,9 +252,9 @@ class Space extends ContentContainerActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
-        $user = User::findOne(['id' => $this->created_by]);
+        $user = $insert ? User::findOne(['id' => $this->created_by]) : null;
 
-        if ($insert && $user) {
+        if ($user) {
             // Auto add creator as admin
             $this->addMember($user->id, 1, true, self::USERGROUP_ADMIN);
 
@@ -274,8 +269,6 @@ class Space extends ContentContainerActiveRecord
                 );
             }
         }
-
-        Yii::$app->cache->delete('userSpaces_' . $user->id);
     }
 
     /**
@@ -347,7 +340,6 @@ class Space extends ContentContainerActiveRecord
      * whether immediate membership without admin approval is allowed.
      *
      * @param int|string|null $userId User ID
-     * @return bool
      */
     public function canJoin($userId = null): bool
     {
@@ -368,12 +360,7 @@ class Space extends ContentContainerActiveRecord
         }
 
         $user = Yii::$app->runtimeCache->getOrSet(User::class . '#' . $userId, fn() => User::findOne($userId));
-
-        if ($this->isBlockedForUser($user)) {
-            return false;
-        }
-
-        return true;
+        return !$this->isBlockedForUser($user);
     }
 
     /**
@@ -383,7 +370,6 @@ class Space extends ContentContainerActiveRecord
      * as a guard directly before calling addMember().
      *
      * @param int|string|null $userId User ID
-     * @return bool
      */
     public function canJoinFree($userId = null): bool
     {
@@ -404,12 +390,7 @@ class Space extends ContentContainerActiveRecord
         }
 
         $user = Yii::$app->runtimeCache->getOrSet(User::class . '#' . $userId, fn() => User::findOne($userId));
-
-        if ($this->isBlockedForUser($user)) {
-            return false;
-        }
-
-        return true;
+        return !$this->isBlockedForUser($user);
     }
 
     /**
@@ -613,7 +594,7 @@ class Space extends ContentContainerActiveRecord
         /* @var  $membership  Membership */
         $membership = $this->getMembership($user);
 
-        if ($membership && $membership->isMember()) {
+        if ($membership instanceof Membership && $membership->isMember()) {
             if ($this->isSpaceOwner($user->id)) {
                 return self::USERGROUP_OWNER;
             }
@@ -625,9 +606,8 @@ class Space extends ContentContainerActiveRecord
             }
 
             return $membership->group_id;
-        } else {
-            return self::USERGROUP_USER;
         }
+        return self::USERGROUP_USER;
     }
 
     /**
@@ -698,7 +678,6 @@ class Space extends ContentContainerActiveRecord
     }
 
     /**
-     * @return MemberListService
      * @since 1.14
      */
     public function getMemberListService(): MemberListService

@@ -74,7 +74,7 @@ class InvitationController extends MembershipTableController
         return $this->bulkAction(
             'cancel',
             $this->findMemberships(...),
-            static fn(Membership $membership) => (bool)$space->removeMember($membership->user_id),
+            static fn(Membership $membership): bool => (bool)$space->removeMember($membership->user_id),
             static fn(int $done, int $skipped) => Yii::t('SpaceModule.manage', '{count, plural, =1{1 invitation was cancelled} other{# invitations were cancelled}}.', ['count' => $done]),
         );
     }

@@ -297,8 +297,11 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
         this.backupKey = null;
     };
 
-    RichTextEditor.prototype.focus = function () {
-        this.editor.view.focus();
+    /**
+     * @param {boolean} atEnd with the caret at the end of the text (e.g. to edit an existing one)
+     */
+    RichTextEditor.prototype.focus = function (atEnd) {
+        this.editor.focus(atEnd);
     };
 
     /**

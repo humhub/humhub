@@ -45,7 +45,6 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      *
      * @param string $text Contains the complete message
      * @param string $show show smilies or remove it (for activities and notifications)
-     * @return string
      */
     public static function translateEmojis(string $text): string
     {
@@ -91,10 +90,11 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
             'sun' => 'sun_with_face',
         ];
 
-        return preg_replace_callback('@;(\w*?);@', function ($hit) use (&$emojis, &$emojiMapping) {
+        return preg_replace_callback('@;(\w*?);@', function ($hit) use (&$emojis, &$emojiMapping): string {
             if (array_key_exists($hit[1], $emojiMapping)) {
                 return ':' . $emojiMapping[$hit[1]] . ':';
-            } elseif (in_array($hit[1], $emojis)) {
+            }
+            if (in_array($hit[1], $emojis)) {
                 return ':' . strtolower($hit[1]) . ':';
             }
             return $hit[0];
@@ -103,13 +103,10 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates links to either default markdown links or oembeds.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateLinks(string $text): string
     {
-        return preg_replace_callback('/(?<=^|\s)(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s\]\)\\"\'\<]{2,})(?=$|\s)/', function ($hit) {
+        return preg_replace_callback('/(?<=^|\s)(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s\]\)\\"\'\<]{2,})(?=$|\s)/', function ($hit): string {
             $url = $hit[0];
             return UrlOembed::getOEmbed($url) ? '[' . $url . '](oembed:' . $url . ')' : $url;
         }, $text);
@@ -117,13 +114,10 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates old mentionings to new markdown based mentionings.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateMentionings(string $text): string
     {
-        return preg_replace_callback('@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@', function ($hit) {
+        return preg_replace_callback('@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@', function ($hit): string {
             if ($hit[1] == 'u') {
                 $container = User::findOne(['guid' => $hit[2]]);
                 $name = ($container) ? $container->getDisplayName() : 'unknown';

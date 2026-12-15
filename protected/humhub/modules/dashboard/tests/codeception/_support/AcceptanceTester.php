@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace dashboard;
 
 use Codeception\Lib\Friend;

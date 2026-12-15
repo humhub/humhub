@@ -289,7 +289,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         ], static::FILTER_BLOCK_SORTING);
     }
 
-    private function initTopicFilter()
+    private function initTopicFilter(): void
     {
         if (TopicPicker::showTopicPicker(ContentContainerHelper::getCurrent())) {
             $this->addFilter([
@@ -306,7 +306,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         }
     }
 
-    private function initContentTypeFilter()
+    private function initContentTypeFilter(): void
     {
         $this->addFilter([
             'id' => static::FILTER_CONTENT_TYPE,
@@ -320,7 +320,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         ], static::FILTER_BLOCK_CONTENT_TYPE);
     }
 
-    private function initOriginatorFilter()
+    private function initOriginatorFilter(): void
     {
         $this->addFilter([
             'id' => static::FILTER_ORIGINATORS,
@@ -335,7 +335,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         ], static::FILTER_BLOCK_ORIGINATORS);
     }
 
-    private function initDateFilters()
+    private function initDateFilters(): void
     {
         $this->addFilter([
             'id' => static::FILTER_DATE_FROM,

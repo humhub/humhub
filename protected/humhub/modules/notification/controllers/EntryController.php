@@ -16,7 +16,6 @@ use yii\console\Response;
 use yii\db\IntegrityException;
 use yii\web\HttpException;
 use humhub\components\Controller;
-use humhub\components\behaviors\AccessControl;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\components\access\ControllerAccess;
@@ -79,7 +78,6 @@ class EntryController extends Controller
     }
 
     /**
-     * @param null $cId
      * @return string|null
      * @throws HttpException
      * @throws Throwable

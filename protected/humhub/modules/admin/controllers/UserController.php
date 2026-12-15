@@ -83,8 +83,6 @@ class UserController extends Controller
 
     /**
      * Get a redirect URL depending on the requested action and current user permissions
-     *
-     * @return string|null
      */
     private function getPermissionRedirectUrl(string $actionId = 'index'): ?string
     {
@@ -112,6 +110,7 @@ class UserController extends Controller
         }
 
         $this->forbidden();
+        return null;
     }
 
     /**
@@ -255,12 +254,12 @@ class UserController extends Controller
         // Add Profile Form: the categories that have fields, each a group of the accordion
         $categories = array_filter(
             $profile->getFormDefinition()['elements'],
-            fn($category) => !empty($category['elements']),
+            fn(array $category): bool => !empty($category['elements']),
         );
         if ($categories !== []) {
             $definition['elements']['Profile'] = [
                 'type' => 'form',
-                'elements' => array_map(fn($category) => $category + ['collapsible' => true], $categories),
+                'elements' => array_map(fn($category): array => $category + ['collapsible' => true], $categories),
             ];
         }
 
@@ -362,7 +361,7 @@ class UserController extends Controller
 
         $fields = $elements['User']['elements'];
         $access = array_intersect_key($fields, array_flip(['groupSelection', 'status', 'visibility']));
-        if (array_filter($access, fn($field) => $field['isVisible'] ?? true) === []) {
+        if (array_filter($access, fn(array $field) => $field['isVisible'] ?? true) === []) {
             $access = [];
         }
 
@@ -479,7 +478,7 @@ class UserController extends Controller
 
     public function checkUserAccess(?User $user = null)
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             throw new HttpException(404, Yii::t('AdminModule.user', 'User not found!'));
         }
 
@@ -582,9 +581,8 @@ class UserController extends Controller
 
     /**
      * Return array with columns for data export
-     * @return array
      */
-    private function collectExportColumns()
+    private function collectExportColumns(): array
     {
         $userColumns = [
             'id',

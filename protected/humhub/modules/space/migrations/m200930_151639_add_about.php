@@ -10,7 +10,7 @@ class m200930_151639_add_about extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('space', 'about', 'text after description');
     }

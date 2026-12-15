@@ -54,7 +54,7 @@ class SpaceSerializer
      */
     public static function short(?Space $space): ?array
     {
-        if ($space === null) {
+        if (!$space instanceof Space) {
             return null;
         }
 

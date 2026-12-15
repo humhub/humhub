@@ -48,7 +48,7 @@ class ActiveQueryActivity extends ActiveQuery
 
     public function defaultScopes(?User $user): static
     {
-        if ($user !== null) {
+        if ($user instanceof User) {
             $this->excludeUser($user);
         }
         $this->visible();
@@ -68,7 +68,7 @@ class ActiveQueryActivity extends ActiveQuery
     public function contentContainer(ContentContainer $contentContainer, ?User $user): static
     {
         // Handle Guests
-        if ($user === null) {
+        if (!$user instanceof User) {
             $ccRecord = $contentContainer->polymorphicRelation;
             if ($ccRecord instanceof Space && $ccRecord->visibility === Space::VISIBILITY_ALL) {
                 $this->andWhere(['content.visibility' => Content::VISIBILITY_PUBLIC]);
@@ -109,7 +109,7 @@ class ActiveQueryActivity extends ActiveQuery
 
     public function subscribedContentContainers(?User $user): static
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             $spaceIdSubQuery = Space::find()->select('space.id')->where(['space.visibility' => Space::VISIBILITY_ALL])->createCommand()->getRawSql();
             $this->andWhere(['IN', 'activity.contentcontainer_id', new Expression($spaceIdSubQuery)]);
         }
@@ -145,16 +145,15 @@ class ActiveQueryActivity extends ActiveQuery
     {
         /** @var Module $liveModule */
         $liveModule = Yii::$app->getModule('live');
-        $containerIds = $liveModule->getLegitimateContentContainerIds($user);
 
-        return $containerIds;
+        return $liveModule->getLegitimateContentContainerIds($user);
     }
 
     public function mailLimitContentContainer(User $user): static
     {
         // Handle defined content container mode
         $limitContainer = $this->getLimitContentContainers($user);
-        if (!empty($limitContainer)) {
+        if ($limitContainer !== []) {
             $mode = ($this->getLimitContentContainerMode(
                 $user,
             ) == MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
@@ -207,7 +206,7 @@ class ActiveQueryActivity extends ActiveQuery
     {
         // Handle suppressed activities
         $suppressedActivities = $this->getSuppressedActivities($user);
-        if (!empty($suppressedActivities)) {
+        if ($suppressedActivities !== []) {
             $this->andWhere(['NOT IN', 'activity.class', $suppressedActivities]);
         }
 

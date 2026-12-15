@@ -6,7 +6,6 @@ import HumHubForm from '../../vue/HumHubForm.vue';
 import FileRow from '../../vue/FileRow.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 // v-additions is registered per island app by the mounter, so a bare mount() of a
 // component using it needs a stand-in (same approach as coreInterop.test.js).

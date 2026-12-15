@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -17,7 +19,7 @@ use Yii;
 
 class ContentContainerAccessControllerTest extends HumHubDbTestCase
 {
-    public function testSimpleGlobalGuestAccess()
+    public function testSimpleGlobalGuestAccess(): void
     {
         $space = Space::findOne(1);
         $this->allowGuestAccess();
@@ -110,7 +112,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertFalse($accessCheck->run());
     }
 
-    public function testStrictAccess()
+    public function testStrictAccess(): void
     {
         $space = Space::findOne(1);
         // Controller global guestAccess
@@ -123,7 +125,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertFalse($accessCheck->run());
     }
 
-    public function testSpaceOnlyAccess()
+    public function testSpaceOnlyAccess(): void
     {
         $this->becomeUser('User1');
         $space = Space::findOne(1);
@@ -153,7 +155,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertFalse($accessCheck->run());
     }
 
-    public function testProfileOnlyAccess()
+    public function testProfileOnlyAccess(): void
     {
         $this->becomeUser('User1');
         $space = Space::findOne(1);
@@ -183,7 +185,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertFalse($accessCheck->run());
     }
 
-    public function testUserGroupAccess()
+    public function testUserGroupAccess(): void
     {
         $this->allowGuestAccess();
 
@@ -277,7 +279,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertTrue($accessCheck->run());
     }
 
-    public function testLoggedInOnlyAccess()
+    public function testLoggedInOnlyAccess(): void
     {
         $space = Space::findOne(1);
         $this->allowGuestAccess();
@@ -297,7 +299,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertTrue($accessCheck->run());
     }
 
-    public function testAdminOnly()
+    public function testAdminOnly(): void
     {
         // Non space member not allowed
         $space4 = Space::findOne(4);
@@ -337,7 +339,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertTrue($accessCheck->run());
 
         // System Admin allowed
-        $space2 = Space::findOne(2);
+        Space::findOne(2);
         $accessCheck = new ContentContainerControllerAccess([
             'contentContainer' => $space4,
             'rules' => [[ControllerAccess::RULE_ADMIN_ONLY]],
@@ -346,7 +348,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertTrue($accessCheck->run());
     }
 
-    public function testInactiveUser()
+    public function testInactiveUser(): void
     {
         $space = Space::findOne(1);
         $this->becomeUser('DisabledUser');
@@ -358,7 +360,7 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         $this->assertFalse($accessCheck->run());
     }
 
-    public function testPermissionRule()
+    public function testPermissionRule(): void
     {
         $space = Space::findOne(3);
         $accessCheck = new ContentContainerControllerAccess([

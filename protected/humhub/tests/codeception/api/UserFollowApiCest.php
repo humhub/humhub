@@ -62,7 +62,7 @@ class UserFollowApiCest
         Yii::$app->getModule('user')->settings->delete('auth.blockUsers');
     }
 
-    public function testReadsTheStateOfANonFollower(ApiTester $I)
+    public function testReadsTheStateOfANonFollower(ApiTester $I): void
     {
         $I->wantTo('read my follow state of a user I do not follow');
         $I->amLoggedInAs(self::USER3);
@@ -72,7 +72,7 @@ class UserFollowApiCest
         Assert::assertSame(['isFollowing' => false, 'followerCount' => 0, 'canFollow' => true], $this->state($I));
     }
 
-    public function testFollowsAndUnfollowsIdempotently(ApiTester $I)
+    public function testFollowsAndUnfollowsIdempotently(ApiTester $I): void
     {
         $I->wantTo('follow a user and stop following them again');
         $I->amLoggedInAs(self::USER3);
@@ -98,7 +98,7 @@ class UserFollowApiCest
         Assert::assertFalse($this->state($I)['isFollowing'], 'unfollowing twice is a success');
     }
 
-    public function testThereIsNoFollowOfOneself(ApiTester $I)
+    public function testThereIsNoFollowOfOneself(ApiTester $I): void
     {
         $I->wantTo('be refused following myself');
         $I->amLoggedInAs(self::USER1);
@@ -112,7 +112,7 @@ class UserFollowApiCest
         Assert::assertNull($this->follow(self::USER1));
     }
 
-    public function testDisabledFollowingRefusesFollowButLetsAFollowEnd(ApiTester $I)
+    public function testDisabledFollowingRefusesFollowButLetsAFollowEnd(ApiTester $I): void
     {
         $I->wantTo('not follow while following is disabled, but end an existing follow');
         $follow = new Follow(['user_id' => self::USER3, 'object_model' => User::class, 'object_id' => self::USER1]);
@@ -140,7 +140,7 @@ class UserFollowApiCest
         }
     }
 
-    public function testUnknownAndUnavailableUsers(ApiTester $I)
+    public function testUnknownAndUnavailableUsers(ApiTester $I): void
     {
         $I->wantTo('get nothing for a user who does not exist, is disabled or blocked me');
         Yii::$app->getModule('user')->settings->set('auth.blockUsers', true);
@@ -163,7 +163,7 @@ class UserFollowApiCest
         Assert::assertSame(0, (int)Follow::find()->where(['user_id' => self::USER3, 'object_model' => User::class])->count());
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest');
 
@@ -174,7 +174,7 @@ class UserFollowApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I)
+    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I): void
     {
         $I->wantTo('be refused without a CSRF token');
         $I->amLoggedInAs(self::USER3);
@@ -187,7 +187,7 @@ class UserFollowApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testWrongVerbsDoNotReachTheController(ApiTester $I)
+    public function testWrongVerbsDoNotReachTheController(ApiTester $I): void
     {
         $I->wantTo('find no POST route on the follow endpoint - it is set with PUT');
         $I->amLoggedInAs(self::USER3);
@@ -198,7 +198,7 @@ class UserFollowApiCest
         Assert::assertNull($this->follow(self::USER3));
     }
 
-    public function testTheWebFollowActionsAreGone(ApiTester $I)
+    public function testTheWebFollowActionsAreGone(ApiTester $I): void
     {
         $I->wantTo('find the old web follow actions removed - there is one way per transition');
         $guid = User::findOne(['id' => self::USER1])->guid;

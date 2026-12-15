@@ -38,7 +38,7 @@ class Module extends \humhub\components\Module
      * @since 1.2.4
      * @var string profile
      */
-    public $autoIncludeProfilePosts = null;
+    public $autoIncludeProfilePosts;
 
 
     /**

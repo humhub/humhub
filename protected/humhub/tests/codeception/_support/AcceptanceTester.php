@@ -324,9 +324,18 @@ class AcceptanceTester extends BaseTester
         $this->amOnPage('/u/user3/user/profile/home');
     }
 
+    /**
+     * Opens (or closes) the notification dropdown once its island has mounted.
+     */
+    public function toggleNotifications()
+    {
+        $this->waitForElementVisible('.notifications .ti-bell', 10);
+        $this->click('.notifications .ti-bell');
+    }
+
     public function seeInNotifications($text, $click = false)
     {
-        $this->click('.notifications .ti-bell');
+        $this->toggleNotifications();
         $this->waitForText('Notifications', 5, '.notifications');
         $this->waitForText($text, 5, '.notifications');
 
@@ -334,7 +343,7 @@ class AcceptanceTester extends BaseTester
             $this->click($text, '.notifications');
             $this->wait(2);
         } else {
-            $this->click('.notifications .ti-bell');
+            $this->toggleNotifications();
         }
 
     }
@@ -343,7 +352,6 @@ class AcceptanceTester extends BaseTester
      * Selects $userName for a given userPicker. Note this implementation will
      * just take the first result found for the given username.
      *
-     * @param $selector
      * @param string $userName
      * @throws Exception
      */
@@ -361,6 +369,8 @@ class AcceptanceTester extends BaseTester
             }
         } else {
             $input = $selector . ' + .picker-host .picker-input';
+            // The picker is an island: it renders once its scripts are loaded, after the page
+            $this->waitForElementVisible($input, 10);
             $this->fillField($input, $search);
             // The answer to the text is in (no spinner), then its first item is active.
             $this->waitForElementNotVisible($selector . ' + .picker-host .select-menu-spinner', 10);
@@ -376,10 +386,10 @@ class AcceptanceTester extends BaseTester
 
     public function dontSeeInNotifications($text)
     {
-        $this->click('.notifications');
+        $this->toggleNotifications();
         $this->wait(1);
         $this->dontSee($text);
-        $this->click('.notifications');
+        $this->toggleNotifications();
     }
 
     public function scrollTop()
@@ -427,7 +437,7 @@ class AcceptanceTester extends BaseTester
     public function pressKeyboard(string ...$keys): void
     {
         $modifiers = [WebDriverKeys::SHIFT, WebDriverKeys::CONTROL, WebDriverKeys::ALT, WebDriverKeys::META];
-        $this->executeInSelenium(function (RemoteWebDriver $webDriver) use ($keys, $modifiers) {
+        $this->executeInSelenium(function (RemoteWebDriver $webDriver) use ($keys, $modifiers): void {
             $actions = $webDriver->action();
             $held = [];
             foreach ($keys as $key) {

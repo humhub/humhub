@@ -283,7 +283,7 @@ once sent, `sent_at`. Its `state`:
 |---|---|
 | 0 pending | waiting for `due_at`, or for the next message to take it along |
 | 1 sent | went out; the rows of one message share `sent_at` |
-| 2 skipped | not sent: seen meanwhile, category switched off for the channel, user online (with `skipWhenOnline`), user disabled, or the notification no longer loads |
+| 2 skipped | not sent: seen meanwhile, category switched off for the channel, user online (with `skipWhenOnline`), user disabled, the notification no longer loads, or the user may no longer view its content |
 | 3 failed | the channel failed; the error is in the log, category `notification`; no retry |
 
 Pending rows overdue by more than five minutes are re-queued by the hourly cron. Finished rows

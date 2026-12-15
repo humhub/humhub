@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -34,7 +36,7 @@ class CacheHelperTest extends HumHubDbTestCase
 
     protected function _after()
     {
-        if ($this->originalTheme !== null) {
+        if ($this->originalTheme instanceof Theme) {
             Yii::$app->view->theme = $this->originalTheme;
         }
 
@@ -50,7 +52,7 @@ class CacheHelperTest extends HumHubDbTestCase
      * admin's theme with the core theme - and the same happens whenever an admin presses
      * "Flush caches" while the module providing the theme is disabled.
      */
-    public function testFlushCacheKeepsAThemeSelectionItCannotResolve()
+    public function testFlushCacheKeepsAThemeSelectionItCannotResolve(): void
     {
         // The situation ActiveThemeService::build() leaves behind for an unresolvable
         // name: the choice stays stored, the request renders with the core theme

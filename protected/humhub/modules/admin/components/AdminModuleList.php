@@ -42,8 +42,8 @@ class AdminModuleList extends FilterableList
         return [
             new SearchFilter(
                 'q',
-                apply: static fn(ArrayListBuilder $list, string $keywords) => $list->filter(
-                    static fn(Module $module) => stripos($module->getName(), $keywords) !== false
+                apply: static fn(ArrayListBuilder $list, string $keywords): ArrayListBuilder => $list->filter(
+                    static fn(Module $module): bool => stripos($module->getName(), $keywords) !== false
                         || stripos($module->getDescription(), $keywords) !== false
                         || stripos($module->id, $keywords) !== false,
                 ),
@@ -59,8 +59,8 @@ class AdminModuleList extends FilterableList
                     self::STATUS_ENABLED => Yii::t('AdminModule.modules', 'Enabled'),
                     self::STATUS_DISABLED => Yii::t('AdminModule.modules', 'Disabled'),
                 ],
-                apply: static fn(ArrayListBuilder $list, string $status) => $list->filter(
-                    static fn(Module $module) => $module->getIsEnabled() === ($status === self::STATUS_ENABLED),
+                apply: static fn(ArrayListBuilder $list, string $status): ArrayListBuilder => $list->filter(
+                    static fn(Module $module): bool => $module->getIsEnabled() === ($status === self::STATUS_ENABLED),
                 ),
                 definition: [
                     'label' => Yii::t('AdminModule.modules', 'Status'),
@@ -104,23 +104,23 @@ class AdminModuleList extends FilterableList
             return;
         }
 
-        $name = static fn(Module $a, Module $b) => strnatcasecmp($a->getName(), $b->getName());
+        $name = static fn(Module $a, Module $b): int => strnatcasecmp($a->getName(), $b->getName());
         $key = ltrim((string)$sort, '-');
         $direction = str_starts_with((string)$sort, '-') ? -1 : 1;
 
         $compare = match ($key) {
             'name' => $name,
-            'version' => static fn(Module $a, Module $b) => version_compare((string)$a->getVersion(), (string)$b->getVersion()),
-            'status' => static fn(Module $a, Module $b) => $b->getIsEnabled() <=> $a->getIsEnabled(),
+            'version' => static fn(Module $a, Module $b): int => version_compare((string)$a->getVersion(), (string)$b->getVersion()),
+            'status' => static fn(Module $a, Module $b): int => $b->getIsEnabled() <=> $a->getIsEnabled(),
             default => null,
         };
 
         if ($compare === null) {
             // The enabled modules, then the disabled ones
-            $builder->sort(static fn(Module $a, Module $b) => ($b->getIsEnabled() <=> $a->getIsEnabled()) ?: $name($a, $b));
+            $builder->sort(static fn(Module $a, Module $b): int => ($b->getIsEnabled() <=> $a->getIsEnabled()) ?: $name($a, $b));
             return;
         }
 
-        $builder->sort(static fn(Module $a, Module $b) => ($compare($a, $b) * $direction) ?: $name($a, $b));
+        $builder->sort(static fn(Module $a, Module $b): int => ($compare($a, $b) * $direction) ?: $name($a, $b));
     }
 }

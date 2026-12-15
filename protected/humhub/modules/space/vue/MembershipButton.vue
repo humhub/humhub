@@ -32,7 +32,7 @@
         href="#"
         :class="[pendingClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><span v-html="clockIconHtml"></span>{{ pendingLabel }}</a>
+    ><i class="ti ti-clock" aria-hidden="true"></i>{{ pendingLabel }}</a>
 
     <template v-else-if="isMember && showMemberState">
         <a
@@ -40,12 +40,12 @@
             href="#"
             :class="[memberClass, { disabled: busy }]"
             @click.prevent="leave"
-        ><span v-html="checkIconHtml"></span>{{ memberLabel }}</a>
+        ><i class="ti ti-check" aria-hidden="true"></i>{{ memberLabel }}</a>
         <a
             v-else
             :href="spaceUrl"
             :class="memberClass"
-        ><span v-html="isOwner ? userIconHtml : checkIconHtml"></span>{{ isOwner ? ownerLabel : memberLabel }}</a>
+        ><i class="ti" :class="isOwner ? 'ti-user' : 'ti-check'" aria-hidden="true"></i>{{ isOwner ? ownerLabel : memberLabel }}</a>
     </template>
 
     <UiModal v-model:show="showRequest" @opened="focusMessage">
@@ -135,9 +135,6 @@
  * it). They are properties of the widget, which is where a call site or a theme
  * (`MembershipButton::EVENT_INIT`) sets them.
  *
- * Icons come as rendered markup (`checkIconHtml`, `clockIconHtml`, `userIconHtml`) because the
- * icon provider is pluggable — a client cannot build them.
- *
  * ## `reloadOnJoin`
  *
  * Becoming a member of a space changes the whole page around this button (its menu, what the
@@ -166,8 +163,6 @@ const STATE_MEMBER = 'member';
 const MEMBERSHIP_CHANGED = 'space:membership-changed';
 
 export default {
-    // `base` covers the modal's own Cancel/Close labels, `SpaceModule.base` everything else.
-    i18nCategories: ['SpaceModule.base', 'base'],
     props: {
         spaceId: { type: Number, required: true },
         // Used in the confirmation dialogs ("... membership in Space <name>?"), as trusted
@@ -185,10 +180,6 @@ export default {
         groupClass: { type: String, default: 'btn-group' },
         showMemberState: { type: Boolean, default: false },
         reloadOnJoin: { type: Boolean, default: false },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        checkIconHtml: { type: String, default: '' },
-        clockIconHtml: { type: String, default: '' },
-        userIconHtml: { type: String, default: '' },
     },
     data() {
         return {

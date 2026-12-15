@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils';
 import PickerInput, { RENDER_STEP } from '../../vue/PickerInput.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const fruits = [
     { id: 'a', text: 'Apple' },

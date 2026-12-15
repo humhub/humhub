@@ -45,7 +45,7 @@ class PermissionManager extends Component
      * Cached Permission array.
      * @var array
      */
-    protected $permissions = null;
+    protected $permissions;
 
     /**
      * Permission access cache.
@@ -83,7 +83,8 @@ class PermissionManager extends Component
                 $can = $this->can($current, $params, $allowCaching);
                 if ($can && !$verifyAll) {
                     return true;
-                } elseif (!$can && $verifyAll) {
+                }
+                if (!$can && $verifyAll) {
                     return false;
                 }
             }
@@ -104,11 +105,9 @@ class PermissionManager extends Component
     /**
      * Return boolean for verifyAll
      *
-     * @param array $params
-     *
      * @return bool
      */
-    private function isVerifyAll($params = [])
+    private function isVerifyAll(array $params = [])
     {
         return $params['strict'] ?? $params['all'] ?? false;
     }
@@ -116,7 +115,6 @@ class PermissionManager extends Component
     /**
      * Verifies a single permission for a given permission subject.
      *
-     * @param BasePermission $permission
      *
      * @return bool
      */
@@ -201,9 +199,7 @@ class PermissionManager extends Component
             return;
         }
 
-        if ($record === null) {
-            $record = $this->createPermissionRecord();
-        }
+        $record ??= $this->createPermissionRecord();
 
         $record->permission_id = $permission->getId();
         $record->module_id = $permission->getModuleId();
@@ -224,7 +220,6 @@ class PermissionManager extends Component
      * is a BasePermission::STATE_ALLOW and return this state.
      *
      * @param mixed $groups either an array of groups or group ids or an single group or group id
-     * @param BasePermission $permission
      * @param int $returnDefaultState
      * @return int
      */
@@ -248,8 +243,6 @@ class PermissionManager extends Component
 
     /**
      * Prefetch permissions for groups, use getPrefetchedStateRecord to get prefetched permission
-     *
-     * @param $groups
      */
     protected function prefetchGroups($groups)
     {
@@ -275,7 +268,6 @@ class PermissionManager extends Component
      * Gets ids from groups array (or string) for query,
      * prefetched groups ignored and not wil not be included in array
      *
-     * @param $groups
      * @param array $ids
      * @return array|int
      */
@@ -301,8 +293,6 @@ class PermissionManager extends Component
     /**
      * Try to get permission from prefetched array
      *
-     * @param $groupId
-     * @param BasePermission $permission
      * @return GroupPermission|null
      */
     protected function getPrefetchedStateRecord($groupId, BasePermission $permission)
@@ -328,7 +318,6 @@ class PermissionManager extends Component
      * Returns the group state
      *
      * @param string $groupId
-     * @param BasePermission $permission
      * @param bool $returnDefaultState
      * @return string|int the state
      */
@@ -353,7 +342,6 @@ class PermissionManager extends Component
      * Returns the group default state
      *
      * @param string $groupId
-     * @param BasePermission $permission
      * @return string|int the state
      */
     protected function getSingleGroupDefaultState($groupId, BasePermission $permission)
@@ -385,8 +373,6 @@ class PermissionManager extends Component
 
     /**
      * Not used anymore, permissions are now prefetched into $_groupPermissions array
-     * @param $groupId
-     * @param BasePermission $permission
      *
      * @return array|null|ActiveRecord
      * @deprecated since 1.10
@@ -427,7 +413,6 @@ class PermissionManager extends Component
     /**
      * Returns permissions provided by a module
      *
-     * @param BaseModule $module
      * @return array of BasePermissions
      * @throws InvalidConfigException
      */
@@ -521,8 +506,6 @@ class PermissionManager extends Component
      * otherwise a delegated admin could grant themselves (or others) permissions they
      * don't have, escalating their own privileges.
      *
-     * @param BasePermission $permission
-     * @return bool
      * @since 1.18.6
      */
     public function currentUserCanGrant(BasePermission $permission): bool
@@ -533,7 +516,6 @@ class PermissionManager extends Component
     /**
      * @param int|string $groupId
      *
-     * @return array|null
      * @throws InvalidConfigException
      * @throws HttpException
      * @throws StaleObjectException

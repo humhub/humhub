@@ -28,7 +28,11 @@ use League\OAuth2\Server\ResourceServer;
  */
 final class AuthorizationServerFactory
 {
-    public static function createAuthorizationServer(): AuthorizationServer
+    /**
+     * @param SignInContext $signIn the sign-in of the request, shared by the repositories and the token response; the
+     * authorization endpoint passes what the code keeps
+     */
+    public static function createAuthorizationServer(SignInContext $signIn = new SignInContext()): AuthorizationServer
     {
         $module = Module::instance();
         $keyStore = $module->getKeyStore();
@@ -39,20 +43,21 @@ final class AuthorizationServerFactory
             new ScopeRepository(),
             new CryptKey($keyStore->getPrivateKey(), null, false),
             $keyStore->getEncryptionKey(),
+            new IdTokenResponse($signIn),
         );
 
         $accessTokenTtl = new DateInterval('PT' . $module->accessTokenLifetime . 'S');
         $refreshTokenTtl = new DateInterval('P' . $module->getRefreshTokenLifetimeDays() . 'D');
 
         $authCodeGrant = new AuthCodeGrant(
-            new AuthCodeRepository(),
-            new RefreshTokenRepository(),
+            new AuthCodeRepository($signIn),
+            new RefreshTokenRepository($signIn),
             new DateInterval('PT' . $module->authCodeLifetime . 'S'),
         );
         $authCodeGrant->setRefreshTokenTTL($refreshTokenTtl);
         $server->enableGrantType($authCodeGrant, $accessTokenTtl);
 
-        $refreshTokenGrant = new RefreshTokenGrant(new RefreshTokenRepository());
+        $refreshTokenGrant = new RefreshTokenGrant(new RefreshTokenRepository($signIn));
         $refreshTokenGrant->setRefreshTokenTTL($refreshTokenTtl);
         $server->enableGrantType($refreshTokenGrant, $accessTokenTtl);
 

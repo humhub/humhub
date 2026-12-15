@@ -8,7 +8,6 @@ import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 import PageHeader from '../../../../vue/PageHeader.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const mountOptions = () => ({ global: { components: { UserImage, SpaceImage, PageHeader } } });
 
@@ -41,9 +40,6 @@ const menuProps = (overrides = {}) => ({
     initial: windowPayload(),
     overviewUrl: '/notification/overview',
     settingsUrl: '/notification/user',
-    bellIconHtml: '<i class="ti ti-bell"></i>',
-    checkIconHtml: '<i class="ti ti-check"></i>',
-    cogIconHtml: '<i class="ti ti-settings"></i>',
     ...overrides,
 });
 
@@ -263,7 +259,6 @@ const overviewProps = (overrides = {}) => ({
         { id: 'social', title: 'Reactions on my content' },
         { id: 'content', title: 'New content in my Spaces' },
     ],
-    icons: {},
     settingsUrl: '/notification/user',
     ...overrides,
 });

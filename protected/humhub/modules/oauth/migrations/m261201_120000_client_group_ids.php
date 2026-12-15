@@ -10,7 +10,7 @@ class m261201_120000_client_group_ids extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('oauth_client', 'group_ids', $this->text()->null()->after('scopes'));
     }
@@ -18,7 +18,7 @@ class m261201_120000_client_group_ids extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn('oauth_client', 'group_ids');
     }

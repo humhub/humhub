@@ -51,7 +51,7 @@ final class TokenBasicAuth
             $grant = $importedIssuer === null ? null : $service->findImported($token, $importedIssuer);
         }
 
-        if ($grant === null || !(new GrantService())->isUsable($grant)) {
+        if (!$grant instanceof Grant || !(new GrantService())->isUsable($grant)) {
             return null;
         }
 

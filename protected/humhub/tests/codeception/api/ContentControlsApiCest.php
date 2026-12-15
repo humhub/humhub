@@ -34,7 +34,7 @@ class ContentControlsApiCest
         return (array)(json_decode($I->grabResponse(), true)['entries'] ?? []);
     }
 
-    public function testMenuOfOwnContent(ApiTester $I)
+    public function testMenuOfOwnContent(ApiTester $I): void
     {
         $I->wantTo('read the context menu of my own content');
 
@@ -71,7 +71,7 @@ class ContentControlsApiCest
         Assert::assertSame(array_unique($ids), $ids, 'entry ids are unique within one menu');
     }
 
-    public function testEntryIdsAreNamedAfterTheirWidget(ApiTester $I)
+    public function testEntryIdsAreNamedAfterTheirWidget(ApiTester $I): void
     {
         $I->wantTo('see entries carry stable, class-derived ids');
 
@@ -104,7 +104,7 @@ class ContentControlsApiCest
         Assert::assertContains('move-content-link', $ids);
     }
 
-    public function testCoreEntriesAreDescribedNotShippedAsHtml(ApiTester $I)
+    public function testCoreEntriesAreDescribedNotShippedAsHtml(ApiTester $I): void
     {
         $I->wantTo('get every core entry as a descriptor, none as raw HTML');
         $I->amLoggedInAs(1);
@@ -125,7 +125,7 @@ class ContentControlsApiCest
         Assert::assertSame('delete', $byId['delete-link']['icon']);
     }
 
-    public function testSuppressDropsCoreEntries(ApiTester $I)
+    public function testSuppressDropsCoreEntries(ApiTester $I): void
     {
         $I->wantTo('drop the core entries I render myself');
 
@@ -146,10 +146,10 @@ class ContentControlsApiCest
         // a newer core knows without breaking against an older one.
         $I->sendGet('content/1/controls?suppress=edit,delete,move,not-a-real-entry');
         $I->seeResponseCodeIs(200);
-        Assert::assertSame($suppressed, count($this->entries($I)));
+        Assert::assertCount($suppressed, $this->entries($I));
     }
 
-    public function testViewContextSelectsTheProfile(ApiTester $I)
+    public function testViewContextSelectsTheProfile(ApiTester $I): void
     {
         $I->wantTo('see the view context pick the server-side render profile');
 
@@ -168,7 +168,7 @@ class ContentControlsApiCest
         Assert::assertGreaterThan($modal, $detail, 'the modal profile offers fewer entries than the detail one');
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('see the endpoint refuse guests');
 
@@ -184,7 +184,7 @@ class ContentControlsApiCest
         }
     }
 
-    public function testContentTheCallerMayNotSee(ApiTester $I)
+    public function testContentTheCallerMayNotSee(ApiTester $I): void
     {
         $I->wantTo('be refused the menu of content I may not see');
 

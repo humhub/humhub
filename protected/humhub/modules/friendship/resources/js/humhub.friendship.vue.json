@@ -1,0 +1,7 @@
+{
+    "version": "37f056b1f9c0",
+    "components": [
+        "FriendshipButton",
+        "UserCardFriendshipAction"
+    ]
+}

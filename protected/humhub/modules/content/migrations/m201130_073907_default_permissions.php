@@ -11,7 +11,7 @@ class m201130_073907_default_permissions extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $table = 'contentcontainer_default_permission';
         $primaryKey = $table . '_pk';
@@ -45,7 +45,7 @@ class m201130_073907_default_permissions extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->dropTable('contentcontainer_default_permission');
     }

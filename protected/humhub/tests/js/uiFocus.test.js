@@ -79,6 +79,69 @@ describe('ui.focus', () => {
         });
     });
 
+    describe('focusFirstError()', () => {
+        let scrolled;
+        beforeEach(() => {
+            scrolled = [];
+            Element.prototype.scrollIntoView = function () {
+                scrolled.push(this.id);
+            };
+        });
+
+        it('focuses the first invalid field and scrolls it into view', () => {
+            html('<form id="f"><div class="mb-3"><input id="name"></div>'
+                + '<div class="mb-3"><input id="url" aria-invalid="true"></div>'
+                + '<div class="mb-3"><input id="mail" aria-invalid="true"></div></form>');
+            expect(focus.focusFirstError(byId('f'))).toBe(true);
+            expect(document.activeElement.id).toBe('url');
+            expect(scrolled).toEqual(['url']);
+        });
+
+        it('focuses the first box of an invalid checkbox list', () => {
+            html('<form id="f"><div class="mb-3"><div id="list" role="group" aria-invalid="true">'
+                + '<input type="checkbox" id="c1"><input type="checkbox" id="c2"></div></div></form>');
+            expect(focus.focusFirstError(jQuery('#f'))).toBe(true);
+            expect(document.activeElement.id).toBe('c1');
+        });
+
+        it('focuses the editor of a rich text field marked invalid, not its toolbar', () => {
+            html('<form id="f"><div class="mb-3"><div class="is-invalid"><div role="toolbar">'
+                + '<button type="button" id="type">Type</button><button type="button" tabindex="-1">B</button></div>'
+                + '<div id="editor" contenteditable="true"></div></div></div></form>');
+            expect(focus.focusFirstError(byId('f'))).toBe(true);
+            expect(document.activeElement.id).toBe('editor');
+            // Still a Tab stop of its own
+            expect(byId('editor').hasAttribute('tabindex')).toBe(false);
+        });
+
+        it('focuses the picker\'s input, not the select it hides', () => {
+            html('<form id="f"><div class="mb-3"><select id="native" class="is-invalid visually-hidden" tabindex="-1" aria-hidden="true"></select>'
+                + '<div class="picker"><input id="picker" aria-invalid="true"></div></div></form>');
+            expect(focus.focusFirstError(byId('f'))).toBe(true);
+            expect(document.activeElement.id).toBe('picker');
+        });
+
+        it('focuses the picker\'s input, not the remove button of a chosen item in front of it', () => {
+            html('<form id="f"><div class="mb-3"><div class="form-control picker-field is-invalid">'
+                + '<span class="picker-chip">Space A<button type="button" id="remove" aria-label="Remove Space A"></button></span>'
+                + '<input id="picker" aria-invalid="true"></div></div></form>');
+            expect(focus.focusFirstError(byId('f'))).toBe(true);
+            expect(document.activeElement.id).toBe('picker');
+        });
+
+        it('skips an invalid field that is not shown, and returns false without one', () => {
+            html('<form id="f"><div class="mb-3" style="display: none"><input id="a" aria-invalid="true"></div>'
+                + '<div class="mb-3"><input id="b" aria-invalid="true"></div></form>');
+            expect(focus.focusFirstError(byId('f'))).toBe(true);
+            expect(document.activeElement.id).toBe('b');
+
+            loseFocus();
+            html('<form id="f"><div class="mb-3"><input id="a"></div></form>');
+            expect(focus.focusFirstError(byId('f'))).toBe(false);
+            expect(document.activeElement).toBe(document.body);
+        });
+    });
+
     describe('restore()', () => {
         it('returns the focus to the trigger once the dialog closed', () => {
             html('<button id="open">o</button><div id="m" tabindex="-1">dialog</div>');

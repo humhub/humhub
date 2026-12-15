@@ -93,8 +93,24 @@ that shape it: `preset`, `include`, `exclude` and `pluginOptions` select and con
 client plugins (see [Plugins](#plugins-javascript)); `placeholder`, `layout` (block or inline
 menu), `focus`, `disabled`/`disabledText`, `label` and `fieldOptions` shape the field;
 `mentioningUrl` (default route `/user/mentioning`) is the search the mention autocomplete
-queries; `backupInterval` (seconds, default 3, `0` switches it off) drives the draft backup, see
+queries (a JSON list of items, see below); `backupInterval` (seconds, default 3, `0` switches it off) drives the draft backup, see
 [Draft backup](#draft-backup).
+
+The mention search answers a JSON list of items: `guid` (stored in the mention), `name` (shown and
+inserted), `image` (HTML before the name in the list, e.g. a profile picture), `link` (the URL of
+the mention) and, since 1.20, an optional `description`: a second line under the name, shown in the
+list only (as text, cut to one line, read after the name by screen readers). A user carries the
+line under the name the platform shows everywhere (`User::getDisplayNameSub()`, the profile's title
+unless configured otherwise); a Space says that it notifies nobody ("Space · no notification": unlike
+a user, a mentioned Space is only linked); an item a module adds may say e.g. the
+kind and size of a group. With a line in the list, each image stands in a box of the image size
+(`.mention-image`, 2.5rem from `--hh-content-container-image-width`/`-height`) and fills it, beside
+name and line, so the names line up whatever the image; name and line are together as high as the
+box. The core's CSS is in a cascade layer: a module's own CSS that sets a size on its image keeps
+that size inside the box, so a module image should not set one there (or set `width` and `height` to
+`100%` under `.mention-image`). A module adds its own items to the Space search through
+`MentioningController::EVENT_SPACE_MENTIONING` (`$event->parameters['results']`). An item without
+`guid` cannot be inserted: selecting it only closes the list.
 
 Server-side the editor renders the current value through `RichText::output()` with
 `edit = true` — a hidden `[data-ui-richtext]` element holding the raw markdown, so the same

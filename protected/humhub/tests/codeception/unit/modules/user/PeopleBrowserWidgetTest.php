@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -57,7 +59,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('</people-browser>', $html);
         $this->assertStringContainsString('class="page-header"', $html);
         $this->assertMatchesRegularExpression('#<h1 id="[\w-]+-title" class="page-header-title">People</h1>#', $html);
-        $this->assertStringContainsString('title="Invite new people"', $html, 'the page header actions stand in the placeholder already');
+        $this->assertStringContainsString('data-bs-title="Invite new people"', $html, 'the page header actions stand in the placeholder already');
         $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton user-card-skeleton placeholder-glow"'));
         $this->assertStringNotContainsString('card-panel', $html);
 
@@ -79,8 +81,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertTrue($props['actions'][0]['modal']);
         $this->assertTrue($props['actions'][0]['primary']);
 
-        // The cards' button classes, icons and feature switches are the page's `user.card`
-        // config (VueExtensionsTest)
+        // The cards' feature switches are the page's `user.card` config (VueExtensionsTest)
         $this->assertSame(['filters', 'actions'], array_keys($props));
     }
 
@@ -163,7 +164,7 @@ class PeopleBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('<user-follow-button', $html, 'the follow entry is the UserFollowButton island');
         $this->assertStringContainsString(' follow-class="dropdown-item"', $html);
         $this->assertStringContainsString(' following-class="dropdown-item"', $html);
-        $this->assertStringContainsString('ti-send', $html, 'the "Follow" state has an icon, as the menu entries do');
+        $this->assertStringContainsString(' follow-icon="send-filled"', $html, 'the "Follow" state has an icon, as the menu entries do');
         $this->assertStringNotContainsString('profile/follow', $html);
         $this->assertStringNotContainsString('profile/unfollow', $html);
         $this->assertFalse($this->props($html)['initial']['isFollowing']);

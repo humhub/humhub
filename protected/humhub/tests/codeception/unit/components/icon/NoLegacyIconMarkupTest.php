@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\icon;
 
 use tests\codeception\_support\HumHubDbTestCase;
@@ -26,7 +28,7 @@ class NoLegacyIconMarkupTest extends HumHubDbTestCase
         'resources/js/humhub-bundle.js',
     ];
 
-    public function testNoFontAwesomeMarkupInCore()
+    public function testNoFontAwesomeMarkupInCore(): void
     {
         $base = Yii::getAlias('@humhub');
         $files = FileHelper::findFiles($base, [

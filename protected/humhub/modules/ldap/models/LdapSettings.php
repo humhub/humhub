@@ -136,7 +136,7 @@ class LdapSettings extends Model
             [['hostname', 'port', 'baseDn', 'userFilter', 'usernameAttribute', 'emailAttribute', 'idAttribute', 'username'], 'trim'],
             [['usernameAttribute', 'username', 'passwordField', 'hostname', 'port', 'baseDn', 'userFilter', 'idAttribute'], 'required'],
             ['encryption', 'in', 'range' => ['', 'ssl', 'tls']],
-            ['allowedAuthClientIds', 'filter', 'filter' => fn($v) => is_array($v) && $v !== [] ? $v : ['ldap']],
+            ['allowedAuthClientIds', 'filter', 'filter' => fn($v): array => is_array($v) && $v !== [] ? $v : ['ldap']],
             ['allowedAuthClientIds', 'each', 'rule' => ['in', 'range' => array_keys($this->getAuthClientOptions())]],
         ];
     }
@@ -179,6 +179,7 @@ class LdapSettings extends Model
             'idAttribute' => Yii::t('LdapModule.base', 'Not changeable LDAP attribute to unambiguously identify the user in the directory. If empty the user will be determined automatically by e-mail address or username. Examples: objectguid (ActiveDirectory) or uidNumber (OpenLDAP)'),
             'userFilter' => Yii::t('LdapModule.base', 'Limit access to users meeting this criteria. Example: &quot;(objectClass=posixAccount)&quot; or &quot;(&(objectClass=person)(memberOf=CN=Workers,CN=Users,DC=myDomain,DC=com))&quot;'),
             'ignoredDNs' => Yii::t('LdapModule.base', 'One DN per line which should not be imported automatically.'),
+            'allowedAuthClientIds' => Yii::t('LdapModule.base', 'Select the authentication methods LDAP users may use. Unchecking "LDAP" disables direct LDAP password login and forces users through the other selected methods (e.g. SAML, OpenID Connect).'),
         ];
     }
 

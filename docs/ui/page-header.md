@@ -220,7 +220,7 @@ $page-header-box-shadow-dark: 0 0 4px 1px rgba(0, 0, 0, .48) !default;
 | Gap | Next step |
 |---|---|
 | Back arrow is always shown when a `backUrl` is set | Show it only while a surrounding [Master / Detail](master-detail.md) layout is folded, once that layout exists |
-| Tooltips are the native `title` | Switch to the shared [Tooltip](tooltip.md) |
+| The ⋮ button's tooltip is the native `title`, as it is a dropdown toggle (see [Tooltip](tooltip.md#implementation-in-core)) | Switch to the shared [Tooltip](tooltip.md) once it can show on a dropdown toggle |
 
 ### Class structure
 
@@ -247,6 +247,9 @@ appears. Tab menus keep their `…Menu` names (`UserMenu`, `SpaceMenu`).
 - **`PageHeader`** (widget): `title`, `actions`, `menu`, `tabs` and `backUrl`. It renders the
   card and delegates actions, ⋮ menu and tabs to their menus. Like `Button`, it has a fluent API;
   the classic `PageHeader::widget(['title' => …, 'actions' => …, 'tabs' => …])` works as well.
+  A menu is given as class or as object (`->tabs(new AccountSettingsMenu())`, when the view needs
+  it too). An object is created with `new` and rendered with `run()`, without `EVENT_CREATE`,
+  `EVENT_BEFORE_RUN` and `EVENT_AFTER_RUN`: modules change its entries on `EVENT_INIT`.
 - **No filter option in PHP:** a filter bar only makes sense when the content below reacts to it
   without a reload, which means the content is a Vue island. Such a page renders
   `PageHeader.vue` with its [Filter Bar](filter-bar.md) inside the island.

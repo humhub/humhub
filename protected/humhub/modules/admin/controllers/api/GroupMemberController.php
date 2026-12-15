@@ -10,6 +10,7 @@ namespace humhub\modules\admin\controllers\api;
 
 use humhub\components\api\DataTableController;
 use humhub\components\table\DataTable;
+use humhub\components\table\RowAction;
 use humhub\modules\admin\components\GroupMemberTable;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupUser;
@@ -100,8 +101,8 @@ class GroupMemberController extends DataTableController
         return $this->bulkAction(
             'remove',
             static fn(array $ids) => GroupUser::find()->where(['group_id' => $group->id, 'user_id' => $ids]),
-            static fn(GroupUser $groupUser) => (bool)$group->removeUser($groupUser->user_id),
-            static fn(int $done, int $skipped) => Yii::t('AdminModule.user', '{count, plural, =1{1 member was removed} other{# members were removed}}.', ['count' => $done])
+            static fn(GroupUser $groupUser): bool => (bool)$group->removeUser($groupUser->user_id),
+            static fn(int $done, int $skipped): string => Yii::t('AdminModule.user', '{count, plural, =1{1 member was removed} other{# members were removed}}.', ['count' => $done])
                 . ($skipped > 0 ? ' ' . Yii::t('AdminModule.user', '{count, plural, =1{1 member was left out} other{# members were left out}}.', ['count' => $skipped]) : ''),
         );
     }
@@ -134,7 +135,7 @@ class GroupMemberController extends DataTableController
         }
 
         $action = $this->getTable()->getAction($actionId);
-        if ($action === null || !$action->isVisibleFor($groupUser)) {
+        if (!$action instanceof RowAction || !$action->isVisibleFor($groupUser)) {
             throw new ForbiddenHttpException();
         }
 

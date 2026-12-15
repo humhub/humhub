@@ -76,7 +76,7 @@ class AdminGrantController extends DataTableController
     {
         // All grants of all users only through a filter: never by accident
         $all = in_array(Yii::$app->request->getBodyParam('all'), [true, 1, '1', 'true'], true);
-        if ($all && array_filter(array_intersect_key($this->listParams(), array_flip(['q', 'client', 'scope', 'type'])), static fn($value) => $value !== '') === []) {
+        if ($all && array_filter(array_intersect_key($this->listParams(), array_flip(['q', 'client', 'scope', 'type'])), static fn($value): bool => $value !== '') === []) {
             return $this->validationErrors(['all' => [Yii::t('OauthModule.base', 'Set a filter to revoke all matching grants.')]]);
         }
 

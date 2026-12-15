@@ -99,8 +99,9 @@ module.exports = function (grunt) {
                         return 'echo "Usage: grunt build-vue --module=<id>" && exit 1';
                     }
                     let watch = grunt.option('watch') ? ' --watch' : '';
-                    let minify = grunt.option('minify') ? ' --minify' : '';
-                    return `node vue.build.mjs --module ${moduleName}${watch}${minify}`;
+                    // Grunt reads `--no-minify` as `minify: false`
+                    let noMinify = grunt.option('minify') === false ? ' --no-minify' : '';
+                    return `node vue.build.mjs --module ${moduleName}${watch}${noMinify}`;
                 }
             },
             testJs: {
@@ -150,7 +151,7 @@ module.exports = function (grunt) {
     /**
      * Compiles a module's Vue single-file components into its committed artifact
      *
-     * > grunt build-vue --module=like [--watch] [--minify]
+     * > grunt build-vue --module=like [--watch] [--no-minify]
      * > grunt build-vue --module=all              # core + every module with Vue sources
      */
     grunt.registerTask('build-vue', ['shell:buildVue']);

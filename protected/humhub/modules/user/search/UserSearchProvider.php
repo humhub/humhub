@@ -97,7 +97,7 @@ class UserSearchProvider implements MetaSearchProviderInterface
      */
     public function getService(): MetaSearchService
     {
-        if ($this->service === null) {
+        if (!$this->service instanceof MetaSearchService) {
             $this->service = new MetaSearchService($this);
         }
 

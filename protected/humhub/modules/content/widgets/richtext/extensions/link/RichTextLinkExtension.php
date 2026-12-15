@@ -2,7 +2,6 @@
 
 namespace humhub\modules\content\widgets\richtext\extensions\link;
 
-use humhub\components\ActiveRecord;
 use humhub\modules\content\widgets\richtext\extensions\RichTextContentExtension;
 use humhub\modules\content\widgets\richtext\extensions\RichTextExtensionMatch;
 use humhub\modules\content\widgets\richtext\ProsemirrorRichText;
@@ -45,7 +44,6 @@ class RichTextLinkExtension extends RichTextContentExtension
     }
 
     /**
-     * @param RichTextExtensionMatch $match
      * @return string
      */
     public function initMatch(array $match): RichTextExtensionMatch
@@ -103,7 +101,6 @@ class RichTextLinkExtension extends RichTextContentExtension
 
     /**
      * @param array $match
-     * @return string
      */
     public function getRegex(): string
     {
@@ -152,9 +149,7 @@ class RichTextLinkExtension extends RichTextContentExtension
      */
     public static function getLinkExtensionPattern($extension = '[a-zA-Z-_]+'): string
     {
-        if ($extension === null) {
-            $extension = '[a-zA-Z-_]+';
-        }
+        $extension ??= '[a-zA-Z-_]+';
 
         // [<text>](<extension>:<id> "<title>" <addition>   )
         return '/(?<!\\\\)!?\[([^\]]*)\]\((' . $extension . '):{1}([^\)\s]*)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';

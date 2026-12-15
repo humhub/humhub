@@ -24,7 +24,8 @@
                     class="btn btn-ghost btn-icon-only"
                     :href="entry.downloadUrl"
                     :aria-label="downloadLabelOf(entry)"
-                    :title="downloadLabelOf(entry)"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="downloadLabelOf(entry)"
                 ><i class="ti ti-download" aria-hidden="true"></i></a>
             </li>
         </ol>
@@ -50,7 +51,6 @@ import { apiUrl, client, getConfig, i18n, log } from '@humhub/vue';
 const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
 
 export default {
-    i18nCategories: ['FileModule.base', 'base'],
     props: {
         /** The id of the platform file (not of the record it is attached to). */
         fileId: { type: Number, required: true },

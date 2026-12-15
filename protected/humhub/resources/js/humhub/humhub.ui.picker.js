@@ -42,7 +42,7 @@ humhub.module('ui.picker', function (module, require, $) {
         }
 
         var vue = humhub.modules.vue;
-        if (!vue || typeof vue.mountElement !== 'function') {
+        if (!vue || typeof vue.isRegistered !== 'function' || !vue.isRegistered('PickerInput')) {
             // No Vue runtime: the native select stays and works.
             return;
         }
@@ -52,16 +52,23 @@ humhub.module('ui.picker', function (module, require, $) {
         }
         select.setAttribute('data-picker-bound', '1');
 
-        var host = document.createElement('div');
+        // The island mounts once the element is in the document
+        var host = document.createElement('picker-input');
         host.className = 'picker-host';
-        host.setAttribute('data-vue-component', 'PickerInput');
-        host.setAttribute('data-props', JSON.stringify({selectId: select.id}));
+        host.setAttribute('props', JSON.stringify({selectId: select.id}));
         select.parentNode.insertBefore(host, select.nextSibling);
         if (hosts) {
             hosts.add(host);
         }
 
-        vue.mountElement(host);
+        vue.mountElement(host).then(function () {
+            // The picker hides the select: a select that has the focus (ui.focus.focusFirstError() runs
+            // on page load, before the picker is mounted) hands it to the picker's input
+            var input = host.querySelector('input');
+            if (input && document.activeElement === select) {
+                input.focus();
+            }
+        });
     };
 
     // An image description read from an option (as nativeSelect.js readOption()): a JSON

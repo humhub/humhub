@@ -191,11 +191,11 @@ class Module extends Model
     public function getUseCaseList(): array
     {
         $useCases = array_map(
-            static fn(string $useCase) => strtolower(trim($useCase)),
+            static fn(string $useCase): string => strtolower(trim($useCase)),
             explode(',', (string)$this->useCases),
         );
 
-        return array_values(array_filter($useCases, static fn(string $useCase) => $useCase !== ''));
+        return array_values(array_filter($useCases, static fn(string $useCase): bool => $useCase !== ''));
     }
 
     public function getVersion(): string

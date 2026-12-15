@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -33,7 +35,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
     private function queries(callable $call): int
     {
         // The server's own statement counter of this session - independent of logging setup.
-        $count = fn() => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
+        $count = fn(): int => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
 
         $before = $count();
         $call();
@@ -56,7 +58,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         Yii::$app->runtimeCache->flush();
     }
 
-    public function testMembershipStatesDoNotQueryPerSpace()
+    public function testMembershipStatesDoNotQueryPerSpace(): void
     {
         $this->becomeUser('User2');
         $this->warmUp();
@@ -66,16 +68,16 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         $one = $this->spaces([2]);
         $many = $this->spaces([1, 2, 3, 4]);
 
-        $forOne = $this->queries(fn() => MembershipSerializer::states($one));
+        $forOne = $this->queries(fn(): array => MembershipSerializer::states($one));
         Yii::$app->runtimeCache->flush();
-        $forMany = $this->queries(fn() => MembershipSerializer::states($many));
+        $forMany = $this->queries(fn(): array => MembershipSerializer::states($many));
 
         $this->assertGreaterThan(0, $forOne, 'the measurement sees queries');
         $this->assertSame($forOne, $forMany);
 
         // Without the batch, every space asks for its own membership and follow.
         Yii::$app->runtimeCache->flush();
-        $perSpace = $this->queries(function () use ($many) {
+        $perSpace = $this->queries(function () use ($many): void {
             foreach ($many as $space) {
                 MembershipSerializer::state($space);
             }
@@ -83,7 +85,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         $this->assertGreaterThan($forMany, $perSpace);
     }
 
-    public function testMembershipStatesMatchTheSingleState()
+    public function testMembershipStatesMatchTheSingleState(): void
     {
         $this->becomeUser('User2');
         $spaces = $this->spaces([1, 3, 4]);
@@ -95,7 +97,7 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testCountsDoNotQueryPerSpace()
+    public function testCountsDoNotQueryPerSpace(): void
     {
         $this->becomeUser('User2');
         $this->warmUp();
@@ -104,8 +106,8 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         $many = $this->spaces([1, 2, 3, 4]);
 
         $this->assertSame(
-            $this->queries(fn() => SpaceSerializer::counts($one)),
-            $this->queries(fn() => SpaceSerializer::counts($many)),
+            $this->queries(fn(): array => SpaceSerializer::counts($one)),
+            $this->queries(fn(): array => SpaceSerializer::counts($many)),
         );
     }
 }

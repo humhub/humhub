@@ -4,7 +4,7 @@ use content\AcceptanceTester;
 
 class DraftCest
 {
-    public function testCreateDraftPost(AcceptanceTester $I)
+    public function testCreateDraftPost(AcceptanceTester $I): void
     {
         $I->amSpaceAdmin(false, 3);
 

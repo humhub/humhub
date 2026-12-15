@@ -12,7 +12,7 @@ use space\AcceptanceTester;
 
 class AdvancedSettingsCest
 {
-    public function testHideMembers(AcceptanceTester $I)
+    public function testHideMembers(AcceptanceTester $I): void
     {
         $I->amSpaceAdmin(false, 2);
 
@@ -37,7 +37,7 @@ class AdvancedSettingsCest
         $I->dontSeeElement('#space-members-panel');
     }
 
-    public function testHideActivities(AcceptanceTester $I)
+    public function testHideActivities(AcceptanceTester $I): void
     {
         $I->amSpaceAdmin(false, 2);
 
@@ -54,7 +54,7 @@ class AdvancedSettingsCest
         $I->dontSeeElement('#panel-activities');
     }
 
-    public function testHideAbout(AcceptanceTester $I)
+    public function testHideAbout(AcceptanceTester $I): void
     {
         $I->amSpaceAdmin(false, 2);
 
@@ -73,7 +73,7 @@ class AdvancedSettingsCest
         $I->dontSee('About', '.dropdown-menu');
     }
 
-    public function testHideFollowers(AcceptanceTester $I)
+    public function testHideFollowers(AcceptanceTester $I): void
     {
         $I->amSpaceAdmin(false, 2);
 

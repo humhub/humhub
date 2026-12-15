@@ -74,7 +74,7 @@ class UserinfoController extends Controller
         }
 
         $scopes = (new GrantService())->getEffectiveScopes($grant);
-        if (!in_array(ScopeRegistry::FULL, $scopes, true) && array_intersect(UserinfoService::SCOPES, $scopes) === []) {
+        if (!in_array(ScopeRegistry::FULL, $scopes, true) && array_intersect([ScopeRegistry::OPENID, ...UserinfoService::SCOPES], $scopes) === []) {
             $scope = implode(' ', UserinfoService::SCOPES);
             $response->setStatusCode(403);
             $response->getHeaders()->set('WWW-Authenticate', 'Bearer error="insufficient_scope", scope="' . $scope . '"');

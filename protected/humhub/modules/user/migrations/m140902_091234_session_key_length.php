@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m140902_091234_session_key_length extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeAlterColumn('user_http_session', 'id', 'char(64) NOT NULL');
     }

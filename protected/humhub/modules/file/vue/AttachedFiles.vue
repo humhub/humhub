@@ -84,7 +84,6 @@ let uid = 0;
 
 export default {
     components: { AttachedMedia },
-    i18nCategories: ['FileModule.base'],
     props: {
         // File shapes, see the class docblock.
         files: { type: Array, required: true },

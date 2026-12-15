@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -30,7 +32,7 @@ class SettingsManagerTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    public function testCreateWithoutModuleId()
+    public function testCreateWithoutModuleId(): void
     {
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('Module id not set!');
@@ -38,7 +40,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         new SettingsManager();
     }
 
-    public function testCreateWithEmptyModuleId()
+    public function testCreateWithEmptyModuleId(): void
     {
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('Empty module id!');
@@ -46,7 +48,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->s = new SettingsManager(['moduleId' => '']);
     }
 
-    public function testCreateForBaseModule()
+    public function testCreateForBaseModule(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -54,14 +56,14 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertInstanceOf(SettingsManager::class, $sm);
     }
 
-    public function testCreateForNonExistentModule()
+    public function testCreateForNonExistentModule(): void
     {
         $sm = new SettingsManager(['moduleId' => '_']);
 
         $this->assertInstanceOf(SettingsManager::class, $sm);
     }
 
-    public function testGetValuesForBaseModule()
+    public function testGetValuesForBaseModule(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -73,7 +75,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertNull($value);
     }
 
-    public function testSpace()
+    public function testSpace(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -90,11 +92,11 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smSpace,
             "No Space Settings Manager was returned",
         );
-        $this->assertEquals($module, $smSpace->moduleId);
+        $this->assertSame($module, $smSpace->moduleId);
         $this->assertEquals($space, $smSpace->contentContainer);
     }
 
-    public function testUser()
+    public function testUser(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
@@ -110,7 +112,7 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smUser,
             "No User Settings Manager was returned",
         );
-        $this->assertEquals($module, $smUser->moduleId);
+        $this->assertSame($module, $smUser->moduleId);
         $this->assertEquals($user, $smUser->contentContainer);
 
         $user = User::findOne(['id' => 2]);
@@ -122,11 +124,11 @@ class SettingsManagerTest extends HumHubDbTestCase
             $smUser,
             "No User Settings Manager was returned",
         );
-        $this->assertEquals($module, $smUser->moduleId);
+        $this->assertSame($module, $smUser->moduleId);
         $this->assertEquals($user, $smUser->contentContainer);
     }
 
-    public function testSettingValues()
+    public function testSettingValues(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -169,7 +171,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertEquals($value, $sm->get($setting));
     }
 
-    public function testSetConcurrentInsert()
+    public function testSetConcurrentInsert(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -192,16 +194,16 @@ class SettingsManagerTest extends HumHubDbTestCase
 
         $this->assertEquals('expected value', $sm->get($setting));
         $this->assertRecordValue('expected value', 'value', $table, ['name' => $setting, 'module_id' => $module]);
-        $this->assertEquals(1, (int)Setting::find()->where(['name' => $setting, 'module_id' => $module])->count());
+        $this->assertSame(1, (int)Setting::find()->where(['name' => $setting, 'module_id' => $module])->count());
     }
 
-    public function testSettingFixedValues()
+    public function testSettingFixedValues(): void
     {
         $module = 'base';
         $sm = new SettingsManager(['moduleId' => $module]);
 
         // Test callable function for fixed settings
-        Yii::$app->params['fixed-settings'][$module]['test.first'] = function (SettingsManager $sm) {
+        Yii::$app->params['fixed-settings'][$module]['test.first'] = function (SettingsManager $sm): ?string {
             if ($sm->get('test.second') === 'secondValueFixed1') {
                 return 'value1FromFixedConfig';
             }
@@ -214,26 +216,30 @@ class SettingsManagerTest extends HumHubDbTestCase
         $sm->set('test.first', 'firstValueDB');
         $sm->set('test.second', 'secondValueDB');
 
-        $this->assertEquals($sm->get('test.first'), 'firstValueDB');
-        $this->assertEquals($sm->get('test.second'), 'secondValueDB');
+        $this->assertEquals('firstValueDB', $sm->get('test.first'));
+        $this->assertEquals('secondValueDB', $sm->get('test.second'));
 
         // Set special value for second param in order to force the first param from fixed config
         $sm->set('test.second', 'secondValueFixed1');
-        $this->assertEquals($sm->get('test.first'), 'value1FromFixedConfig');
+        $this->assertEquals('value1FromFixedConfig', $sm->get('test.first'));
 
         $sm->set('test.second', 'secondValueFixed2');
-        $this->assertEquals($sm->get('test.first'), 'value2FromFixedConfig');
+        $this->assertEquals('value2FromFixedConfig', $sm->get('test.first'));
 
         // Test simple value
         Yii::$app->params['fixed-settings'][$module]['test.first'] = 'staticValueFromFixedConfig';
-        $this->assertEquals($sm->get('test.first'), 'staticValueFromFixedConfig');
+        $this->assertEquals('staticValueFromFixedConfig', $sm->get('test.first'));
+
+        // Test simple value which is also the name of a PHP function
+        Yii::$app->params['fixed-settings'][$module]['test.first'] = 'file';
+        $this->assertEquals('file', $sm->get('test.first'));
 
         // Reset fixed value
         Yii::$app->params['fixed-settings'][$module]['test.first'] = null;
-        $this->assertEquals($sm->get('test.first'), 'firstValueDB');
+        $this->assertEquals('firstValueDB', $sm->get('test.first'));
     }
 
-    public function testSerialized()
+    public function testSerialized(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -271,7 +277,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         });
     }
 
-    public function testDelete()
+    public function testDelete(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -292,7 +298,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertNull($sm->get($setting));
     }
 
-    public function testDeleteAll()
+    public function testDeleteAll(): void
     {
         $module = 'base';
         $table = Setting::tableName();
@@ -340,7 +346,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->assertRecordNotExists($table, ['module_id' => $module]);
     }
 
-    public function testGetCached()
+    public function testGetCached(): void
     {
         $module = 'base';
         $table = Setting::tableName();

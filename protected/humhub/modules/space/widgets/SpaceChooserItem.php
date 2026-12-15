@@ -57,22 +57,25 @@ class SpaceChooserItem extends Widget
     public function getBadge()
     {
         if ($this->isFollowing) {
-            return '<i class="ti ti-star-filled badge-space float-end type tt" title="' . Yii::t('SpaceModule.chooser', 'You are following this Space') . '" aria-hidden="true"></i>';
-        } elseif ($this->space->isArchived()) {
-            return '<i class="ti ti-history badge-space float-end type tt" title="' . Yii::t('SpaceModule.chooser', 'This Space is archived') . '" aria-hidden="true"></i>';
+            return '<i class="ti ti-star-filled badge-space float-end type tt" data-bs-title="' . Yii::t('SpaceModule.chooser', 'You are following this Space') . '" aria-hidden="true"></i>';
         }
+        if ($this->space->isArchived()) {
+            return '<i class="ti ti-history badge-space float-end type tt" data-bs-title="' . Yii::t('SpaceModule.chooser', 'This Space is archived') . '" aria-hidden="true"></i>';
+        }
+        return null;
     }
 
     public function getDataAttribute()
     {
         if ($this->isMember) {
             return 'data-space-member';
-        } elseif ($this->isFollowing) {
-            return 'data-space-following';
-        } elseif ($this->space->isArchived()) {
-            return 'data-space-archived';
-        } else {
-            return 'data-space-none';
         }
+        if ($this->isFollowing) {
+            return 'data-space-following';
+        }
+        if ($this->space->isArchived()) {
+            return 'data-space-archived';
+        }
+        return 'data-space-none';
     }
 }

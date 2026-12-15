@@ -101,11 +101,7 @@ class DownloadAction extends Action
         $httpCache = new HttpCache();
         $httpCache->lastModified = (fn() => Yii::$app->formatter->asTimestamp($this->file->updated_at));
         $httpCache->etagSeed = (fn() => $this->file->store->checksum($this->variant, 'md5'));
-        if (!$httpCache->beforeAction($this)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $httpCache->beforeAction($this);
     }
 
     /**
@@ -162,7 +158,6 @@ class DownloadAction extends Action
      * Loads the file by given guid
      *
      * @param string $guid
-     * @param string|null $token
      *
      * @throws HttpException
      */
@@ -232,9 +227,7 @@ class DownloadAction extends Action
     protected function loadVariant($variant)
     {
         // For compatibility reasons (prior 1.1) check the old 'suffix' parameter
-        if ($variant === null) {
-            $variant = Yii::$app->request->get('suffix');
-        }
+        $variant ??= Yii::$app->request->get('suffix');
 
         // Check if variant is available by file
         if (($variant !== null) && !in_array($variant, $this->file->store->getVariants(), true)) {
@@ -246,8 +239,6 @@ class DownloadAction extends Action
 
     /**
      * Returns the file module
-     *
-     * @return Module
      */
     protected function getModule(): Module
     {
@@ -271,7 +262,8 @@ class DownloadAction extends Action
             $variantParts = pathinfo($this->variant);
             $orgParts = pathinfo($this->file->file_name);
             return $orgParts['filename'] . '_' . $variantParts['filename'] . '.' . $variantParts['extension'];
-        } elseif (FileHelper::hasExtension($this->file->file_name)) {
+        }
+        if (FileHelper::hasExtension($this->file->file_name)) {
             // Use extension of original file
             $parts = pathinfo($this->file->file_name);
             return $parts['filename'] . '_' . $this->variant . '.' . $parts['extension'];
@@ -285,8 +277,6 @@ class DownloadAction extends Action
      *
      * Only enabled users are returned, since the tokens do not expire.
      *
-     * @param string $token
-     * @param File $file
      * @return User|null
      */
     public static function getUserByDownloadToken(string $token, File $file)
@@ -306,8 +296,6 @@ class DownloadAction extends Action
     /**
      * Returns a token to access this file by JWT token
      *
-     * @param File $file
-     * @param User $user
      * @return string
      */
     public static function generateDownloadToken(File $file, User $user)

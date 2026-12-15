@@ -17,7 +17,7 @@ use yii\helpers\Url;
 
 class PinCest
 {
-    public function testPinLimitMessageIsPlainText(FunctionalTester $I)
+    public function testPinLimitMessageIsPlainText(FunctionalTester $I): void
     {
         $I->wantTo('ensure the pin limit message contains no markup, the toast shows it as text');
 

@@ -128,6 +128,10 @@ export function minimize(context, menuItem) {
     let $editor = context.editor.$;
 
     if ($editor.is('.fullscreen')) {
+        // Left before the delayed focus of maximize(): the focus stays where leaving put it
+        clearTimeout(context.fullScreenFocusTimer);
+        context.fullScreenFocusTimer = null;
+
         // A dialog around the editor keeps the page from scrolling
         if (!$('.modal.show').length) {
             $('body').removeClass('modal-open');
@@ -151,7 +155,8 @@ export function maximize(context, menuItem) {
     if (!$editor.is('.fullscreen')) {
         // Fixes a bug in ios safari when displaying a position:fixed element with input focus...
         document.activeElement.blur();
-        setTimeout(() => {
+        context.fullScreenFocusTimer = setTimeout(() => {
+            context.fullScreenFocusTimer = null;
             context.editor.view.focus();
         }, 200);
 

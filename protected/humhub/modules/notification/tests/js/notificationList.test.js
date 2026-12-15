@@ -6,7 +6,6 @@ import UserImage from '../../../../modules/user/vue/UserImage.vue';
 import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const mountOptions = () => ({ global: { components: { UserImage, SpaceImage } } });
 

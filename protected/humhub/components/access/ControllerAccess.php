@@ -401,7 +401,6 @@ class ControllerAccess extends BaseObject
     /**
      * Extracts the ruleName from a given rule option array.
      *
-     * @param $arr
      * @return mixed|null
      */
     protected function getName($arr)
@@ -413,9 +412,8 @@ class ControllerAccess extends BaseObject
         $firstKey = current(array_keys($arr));
         if (is_string($firstKey)) {
             return $firstKey;
-        } else {
-            return $arr[$firstKey];
         }
+        return $arr[$firstKey];
     }
 
     /**

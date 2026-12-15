@@ -166,7 +166,7 @@ from the route on its own (`yii\base\Module::createController()` turns
 
 Server-rendered markup that addresses an endpoint (a legacy `data-action-url`, see the
 "Cancel Membership" entry of `space\widgets\HeaderControlsMenu`) builds the URL with
-`ApiRules::url('space/3/membership')`, the PHP counterpart of `apiUrl()` in `humhub.vue.js` —
+`ApiRules::url('space/3/membership')`, the PHP counterpart of `apiUrl()` of `@humhub/vue` —
 never with `Url::to()` and the controller route, which a URL manager without pretty URLs
 renders as `index.php?r=…`, a form the prefix guard below refuses.
 

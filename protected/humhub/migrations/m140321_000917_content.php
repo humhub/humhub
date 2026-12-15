@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140321_000917_content extends Migration
 {
-    public function up()
+    public function up(): void
     {
         // Fix: empty user_id in content table
         $rows = (new \yii\db\Query())

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -86,7 +88,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
         return array_column($comment['files'], 'viewUrl');
     }
 
-    public function testHandlerOfOneUserShowsUpForThatUserOnlyAlthoughTheWindowIsCached()
+    public function testHandlerOfOneUserShowsUpForThatUserOnlyAlthoughTheWindowIsCached(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('With a file');
@@ -109,7 +111,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('viewUrl', $again['results'][0]['files'][0]);
     }
 
-    public function testFileOfAReplyAndASingleComment()
+    public function testFileOfAReplyAndASingleComment(): void
     {
         $this->becomeUser('User2');
         $root = $this->createComment('Root', 0);
@@ -126,7 +128,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
         $this->assertSame([$viewUrl], $this->viewUrlsOf($single));
     }
 
-    public function testFilesAreLoadedInOneQuery()
+    public function testFilesAreLoadedInOneQuery(): void
     {
         $this->becomeUser('User2');
         $this->createComment('One', 2);
@@ -134,19 +136,19 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
         $window = CommentPayloadCache::window($this->content());
 
         $this->becomeUser(self::HANDLER_USER);
-        $queries = $this->countQueries(fn() => CommentFileViewUrls::forWindow($window));
+        $queries = $this->countQueries(fn(): array => CommentFileViewUrls::forWindow($window));
 
         $this->assertSame(1, $queries);
     }
 
-    public function testWindowWithoutFilesIsLeftAlone()
+    public function testWindowWithoutFilesIsLeftAlone(): void
     {
         $this->becomeUser('User2');
         $this->createComment('No files', 0);
         $window = CommentPayloadCache::window($this->content());
 
         $result = null;
-        $queries = $this->countQueries(function () use ($window, &$result) {
+        $queries = $this->countQueries(function () use ($window, &$result): void {
             $result = CommentFileViewUrls::forWindow($window);
         });
 

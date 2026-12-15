@@ -6,7 +6,7 @@ use yii\db\Expression;
 
 class m150703_033650_namespace extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->renameClass('Notification', Notification::class);
 

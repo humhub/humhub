@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\modules\space\models\Space;
@@ -7,7 +9,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class SpaceDisplayNameTest extends HumHubDbTestCase
 {
-    public function testDisplayNameSubWithoutDescription()
+    public function testDisplayNameSubWithoutDescription(): void
     {
         $this->becomeUser('Admin');
 

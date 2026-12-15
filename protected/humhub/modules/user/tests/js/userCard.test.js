@@ -8,9 +8,9 @@ import EntityCard from '../../../../vue/EntityCard.vue';
 import UserCardFollowAction from '../../vue/components/UserCardFollowAction.vue';
 import UserCardFriendshipAction from '../../../../modules/friendship/vue/components/UserCardFriendshipAction.vue';
 import * as userStates from '../../vue/components/userStates.js';
+import { getSlotComponents, resetSlots } from '../../../../vue/runtime/registry/slots.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // The entries of the `user.card-actions` slot, registered as in production.
 await import('../../vue/index.js');
 await import('../../../../modules/friendship/vue/index.js');
@@ -47,12 +47,12 @@ const components = { ExtensionSlot, FriendshipButton, UserCardFollowAction, User
 
 /**
  * Mounts a card whose store answers `state` (`null`: none, `undefined`: still loading);
- * `followEnabled`, `friendshipEnabled` and `icons` go into the `user.card` config.
+ * `followEnabled` and `friendshipEnabled` go into the `user.card` config.
  */
-const mountCard = ({ state, followEnabled = true, friendshipEnabled = true, icons = { check: '<i class="ti ti-check"></i>' }, ...props } = {}, options = {}) => mountWithState(userStates, UserCard, {
+const mountCard = ({ state, followEnabled = true, friendshipEnabled = true, ...props } = {}, options = {}) => mountWithState(userStates, UserCard, {
     props: { user: userItem(), ...props },
     state,
-    config: { followEnabled, friendshipEnabled, icons },
+    config: { followEnabled, friendshipEnabled },
     configKey: 'user.card',
     global: { components: { ...components, ...(options.components || {}) } },
     slots: options.slots,
@@ -164,7 +164,6 @@ describe('UserCard', () => {
 
     it('shows a sent request as a ghost Pending button with an hourglass', async () => {
         const wrapper = await mountCard({
-            icons: { hourglass: '<i class="ti ti-hourglass"></i>' },
             state: userState({ friendship: { state: 'requestSent', isFollowing: true } }),
         });
 
@@ -327,7 +326,7 @@ describe('UserCard', () => {
 
         // Removals are permanent, so every test starts from the production registrations.
         const restoreRegistrations = async () => {
-            vueModule.resetSlotRegistry();
+            resetSlots();
             vi.resetModules();
             await import('../../vue/index.js');
             await import('../../../../modules/friendship/vue/index.js');
@@ -336,7 +335,7 @@ describe('UserCard', () => {
         afterEach(restoreRegistrations);
 
         it('are the core\'s own entries friendship and follow, in that order', async () => {
-            expect(vueModule.getSlotComponents('user.card-actions')).toEqual([
+            expect(getSlotComponents('user.card-actions')).toEqual([
                 { id: 'friendship', component: 'UserCardFriendshipAction', sortOrder: 100 },
                 { id: 'follow', component: 'UserCardFollowAction', sortOrder: 200 },
             ]);
@@ -357,7 +356,7 @@ describe('UserCard', () => {
             await flushPromises();
             expect(actionTexts(wrapper)).toEqual(['Friends', 'Message 7']);
             // Unused context keys are no attributes of the action.
-            expect(wrapper.find('.test-mail').attributes('icons')).toBeUndefined();
+            expect(wrapper.find('.test-mail').attributes('state')).toBeUndefined();
 
             vueModule.registerSlotComponent('user.card-actions', 'TestMailAction', { id: 'mail', sortOrder: 50 });
             await flushPromises();
@@ -399,7 +398,7 @@ describe('UserCard', () => {
 
     describe('host actions (slot actions)', () => {
         const hostSlot = '<template #actions="{ user, state }"><button type="button" class="btn btn-light entity-card-action entity-card-action-icon host-menu">{{ user.displayName }} {{ state ? state.isSelf : \'none\' }}</button></template>';
-        const mountWithHost = (props = {}) => mountCard({ icons: {}, ...props }, { slots: { actions: hostSlot } });
+        const mountWithHost = (props = {}) => mountCard(props, { slots: { actions: hostSlot } });
 
         it('come after the extension slot\'s actions, with the item and the state', async () => {
             const wrapper = await mountWithHost({ state: userState() });

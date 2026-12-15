@@ -111,6 +111,6 @@ final class MailTarget extends BaseTarget
     {
         return parent::isActive($user)
             && Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)
-            && ($user === null || !empty($user->email));
+            && (!$user instanceof User || !empty($user->email));
     }
 }

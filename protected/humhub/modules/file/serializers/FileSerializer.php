@@ -177,7 +177,7 @@ class FileSerializer
      */
     public static function variants(File $file): array
     {
-        return array_map(static fn(array $variant) => static::variant($file, $variant), (new FileVariants($file))->getAll());
+        return array_map(static fn(array $variant): array => static::variant($file, $variant), (new FileVariants($file))->getAll());
     }
 
     /**

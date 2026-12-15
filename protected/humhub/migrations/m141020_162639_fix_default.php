@@ -5,7 +5,7 @@ use humhub\components\Migration;
 
 class m141020_162639_fix_default extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $this->safeAlterColumn('setting', 'value', "varchar(255) DEFAULT NULL");

@@ -29,7 +29,7 @@ class DeleteLink extends MenuLink
     /**
      * @var ContentActiveRecord
      */
-    public $content = null;
+    public $content;
 
     /**
      * @inheritdoc

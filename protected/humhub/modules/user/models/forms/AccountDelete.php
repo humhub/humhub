@@ -11,7 +11,6 @@ namespace humhub\modules\user\models\forms;
 use Yii;
 use yii\base\Model;
 use humhub\modules\user\models\User;
-use humhub\modules\user\models\Auth;
 use humhub\modules\user\jobs\SoftDeleteUser;
 use humhub\components\db\AfterCommit;
 

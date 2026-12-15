@@ -10,6 +10,7 @@ namespace humhub\modules\oauth\controllers;
 
 use humhub\components\access\ControllerAccess;
 use humhub\components\Controller;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\services\WebSessionService;
 use Yii;
 use yii\helpers\Url;
@@ -39,7 +40,7 @@ class WebSessionController extends Controller
             ? $service->redeem($code, $secret)
             : null;
 
-        if ($grant === null) {
+        if (!$grant instanceof Grant) {
             throw new BadRequestHttpException(Yii::t('OauthModule.base', 'This sign-in link is invalid or has expired.'));
         }
 

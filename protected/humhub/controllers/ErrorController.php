@@ -29,7 +29,7 @@ class ErrorController extends Controller
     public function beforeAction($action)
     {
         $this->exception = Yii::$app->getErrorHandler()->exception;
-        if ($this->exception === null) {
+        if (!$this->exception instanceof \Throwable) {
             return false;
         }
 

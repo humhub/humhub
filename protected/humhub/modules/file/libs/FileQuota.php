@@ -60,7 +60,7 @@ class FileQuota
             $groups = $defaultGroup !== null ? [$defaultGroup] : [];
         }
 
-        $quotas = array_map(static fn(Group $group) => (int)$group->file_quota, $groups);
+        $quotas = array_map(static fn(Group $group): int => (int)$group->file_quota, $groups);
 
         return $this->limit = ($quotas === [] || in_array(0, $quotas, true)) ? 0 : max($quotas) * self::MB;
     }

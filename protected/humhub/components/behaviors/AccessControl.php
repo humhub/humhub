@@ -101,7 +101,7 @@ class AccessControl extends ActionFilter
      *
      * @var array
      */
-    public $rules = null;
+    public $rules;
 
     /**
      * Action ids which are allowed when Guest Mode is enabled
@@ -193,9 +193,7 @@ class AccessControl extends ActionFilter
      */
     protected function getControllerAccess($rules = null)
     {
-        if ($rules === null) {
-            $rules = [['strict']];
-        }
+        $rules ??= [['strict']];
 
         $instance = null;
         if (method_exists($this->owner, 'getAccess')) {

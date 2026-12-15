@@ -6,7 +6,7 @@ use humhub\components\Migration;
 
 class m160229_162959_multiusergroups extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('group_user', [
             'id' => 'pk',

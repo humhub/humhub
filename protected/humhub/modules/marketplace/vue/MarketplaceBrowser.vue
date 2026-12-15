@@ -15,7 +15,8 @@
                     type="button"
                     class="btn btn-secondary btn-icon-only marketplace-settings"
                     :aria-label="labels.settings"
-                    :title="labels.settings"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="labels.settings"
                     @click="openSettings()"
                 ><i class="ti ti-settings" aria-hidden="true"></i></button>
                 <span class="marketplace-update-all-slot" :class="{ 'is-collapsed': !showUpdateAll }" :aria-hidden="showUpdateAll ? null : 'true'">
@@ -24,7 +25,8 @@
                         class="btn btn-icon-only marketplace-update-all"
                         :class="updatingAll ? 'btn-warning is-running' : 'btn-accent'"
                         :aria-label="updatingAll ? labels.cancelAllLabel : labels.updateAllLabel"
-                        :title="updatingAll ? labels.cancelAll : labels.updateAll"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="updatingAll ? labels.cancelAllLabel : labels.updateAllLabel"
                         :tabindex="showUpdateAll ? null : -1"
                         :disabled="updateAllDisabled"
                         @click="updatingAll ? stopUpdateAll() : startUpdateAll()"
@@ -91,6 +93,7 @@ import ModuleCard from './components/ModuleCard.vue';
 import SettingsDialog from './components/SettingsDialog.vue';
 import { errorMessage, fetchCoreVersion, fetchModules, updateModule } from './components/marketplaceApi.js';
 import { createUpdateQueue } from './components/updateQueue.js';
+import { isFocusLost } from '../../../vue/focus/handOver.js';
 
 const IDLE = Object.freeze({ error: null, update: null });
 
@@ -110,8 +113,6 @@ const reducedMotion = () => {
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 
-// Focus went nowhere: on the body, or on an element that was removed.
-const focusLost = () => !document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected;
 
 const wait = (ms) => new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -135,7 +136,6 @@ const wait = (ms) => new Promise((resolve) => {
  */
 export default {
     name: 'MarketplaceBrowser',
-    i18nCategories: ['MarketplaceModule.base', 'base'],
     components: { CoreVersionInfo, InstallDialog, ModuleCard, SettingsDialog },
     props: {
         filters: { type: Array, required: true },
@@ -195,9 +195,7 @@ export default {
             return {
                 title: i18n.t('MarketplaceModule.base', 'Marketplace'),
                 settings: i18n.t('MarketplaceModule.base', 'Marketplace Settings'),
-                updateAll: i18n.t('MarketplaceModule.base', 'Update All'),
                 updateAllLabel: i18n.t('MarketplaceModule.base', 'Update all modules'),
-                cancelAll: i18n.t('MarketplaceModule.base', 'Cancel All'),
                 cancelAllLabel: i18n.t('MarketplaceModule.base', 'Cancel all module updates'),
             };
         },
@@ -304,7 +302,7 @@ export default {
             }
             if (installed) {
                 this.$nextTick(() => {
-                    if (focusLost()) {
+                    if (isFocusLost()) {
                         this.focusCard(module.id);
                     }
                 });
@@ -343,7 +341,7 @@ export default {
                 this.setState(id, { update: 'removing' });
                 await wait(REMOVE_MS);
             }
-            this.replaceModule(updated, this.hasFocusIn(id) || (hadFocus && focusLost()));
+            this.replaceModule(updated, this.hasFocusIn(id) || (hadFocus && isFocusLost()));
             this.setState(id, { update: 'done' });
         },
         async updateOne(module) {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -26,7 +28,7 @@ class PersonalAccessTokenLimitTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testPrecedence()
+    public function testPrecedence(): void
     {
         $module = Module::instance();
         $this->assertSame(10, $module->getMaxPersonalAccessTokensPerUser());
@@ -43,7 +45,7 @@ class PersonalAccessTokenLimitTest extends HumHubDbTestCase
         $this->assertSame(0, $module->getMaxPersonalAccessTokensPerUser());
     }
 
-    public function testANegativeValueIsInvalidAndUsesTheDefault()
+    public function testANegativeValueIsInvalidAndUsesTheDefault(): void
     {
         static::logInitialize();
         $module = Module::instance();
@@ -57,13 +59,13 @@ class PersonalAccessTokenLimitTest extends HumHubDbTestCase
         $this->assertSame(10, $module->getMaxPersonalAccessTokensPerUser());
     }
 
-    public function testTheEnvironmentVariableSetsTheProperty()
+    public function testTheEnvironmentVariableSetsTheProperty(): void
     {
         $config = EnvHelper::toConfig(['HUMHUB_CONFIG__MODULES__OAUTH__MAX_PERSONAL_ACCESS_TOKENS_PER_USER' => '5']);
         $this->assertEquals(5, $config['modules']['oauth']['maxPersonalAccessTokensPerUser']);
     }
 
-    public function testOnlyUnexpiredTokensCount()
+    public function testOnlyUnexpiredTokensCount(): void
     {
         $user = User::findOne(['id' => 2]);
         $service = new PersonalAccessTokenService();

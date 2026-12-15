@@ -108,14 +108,14 @@
             }
         }
 
-        // The first chip on the card's content edge, as pills in a card; with their margin 8px above and below
+        // The first pill on the card's content edge, as pills in a card; with their margin 8px above and below
         :is(.panel, .left-navigation) .list-group {
             padding: $spacer * .25 $card-spacer-x;
             gap: $spacer * .25;
             flex-direction: row;
             overflow-x: auto;
 
-            // Chips as the section menu's on a small screen, without the accent border
+            // Pills as the section menu's on a small screen, without the accent border
             .list-group-item {
                 white-space: nowrap;
                 border-left: none !important;

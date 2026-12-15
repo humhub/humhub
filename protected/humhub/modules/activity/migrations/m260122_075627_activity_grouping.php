@@ -8,7 +8,7 @@ class m260122_075627_activity_grouping extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('activity', 'grouping_key', $this->integer()->after('content_addon_record_id'));
         $this->update('activity', ['grouping_key' => new Expression('id')]);

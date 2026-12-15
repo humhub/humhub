@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -15,7 +17,7 @@ use Yii;
 
 class VueMessageExtractionTest extends HumHubDbTestCase
 {
-    public function testExtractsMessagesFromVueFiles()
+    public function testExtractsMessagesFromVueFiles(): void
     {
         $file = Yii::getAlias('@runtime') . '/VueExtractionTest.vue';
         file_put_contents($file, <<<'VUE'
@@ -47,7 +49,7 @@ VUE);
         $this->assertSame(['Hello Vue'], $messages['TestModule.base']);
     }
 
-    public function testFileDiscoveryIncludesVueFiles()
+    public function testFileDiscoveryIncludesVueFiles(): void
     {
         $config = require Yii::getAlias('@humhub/config/i18n.php');
 

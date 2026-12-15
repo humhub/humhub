@@ -61,7 +61,6 @@ class RichTextToShortTextConverter extends RichTextToPlainTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderHr($line)
@@ -94,7 +93,6 @@ class RichTextToShortTextConverter extends RichTextToPlainTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderImage($block)

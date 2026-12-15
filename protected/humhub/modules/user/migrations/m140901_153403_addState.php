@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140901_153403_addState extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('user_module', 'state', 'int(4)');
         $this->dropColumn('user_module', 'created_at');

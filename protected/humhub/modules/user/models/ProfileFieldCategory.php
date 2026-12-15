@@ -116,7 +116,7 @@ class ProfileFieldCategory extends ActiveRecord
      *
      * Just holds message labels for the Yii Message Command
      */
-    private function translationOnly()
+    private function translationOnly(): void
     {
         Yii::t('UserModule.profile', 'General');
         Yii::t('UserModule.profile', 'Communication');

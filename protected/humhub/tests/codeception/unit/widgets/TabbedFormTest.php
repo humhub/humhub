@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2021 HumHub GmbH & Co. KG
@@ -15,7 +17,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class TabbedFormTest extends HumHubDbTestCase
 {
-    public function testTabbedForm()
+    public function testTabbedForm(): void
     {
         // Create a model with not filled required fields
         $tabbedForm = new TestTabbedFormModel();

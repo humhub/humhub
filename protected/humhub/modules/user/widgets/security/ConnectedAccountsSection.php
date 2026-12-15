@@ -53,7 +53,7 @@ class ConnectedAccountsSection extends SecuritySection
     {
         return array_values(array_filter(
             Yii::$app->get('authClientCollection')->getClients(),
-            fn($client) => !$client instanceof BaseFormClient,
+            fn($client): bool => !$client instanceof BaseFormClient,
         ));
     }
 }

@@ -20,7 +20,7 @@ use PHPUnit\Framework\Assert;
  */
 class MembershipWebActionsCest
 {
-    public function testTheWebMembershipActionsAreGone(FunctionalTester $I)
+    public function testTheWebMembershipActionsAreGone(FunctionalTester $I): void
     {
         $I->wantTo('confirm the membership transitions have one way, the API');
 
@@ -29,7 +29,7 @@ class MembershipWebActionsCest
         }
     }
 
-    public function testTheHeaderMenuLeavesThroughTheApi(FunctionalTester $I)
+    public function testTheHeaderMenuLeavesThroughTheApi(FunctionalTester $I): void
     {
         $I->wantTo('see the header menu end a membership through the API endpoint');
 

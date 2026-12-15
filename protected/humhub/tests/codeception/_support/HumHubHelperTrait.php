@@ -105,7 +105,6 @@ trait HumHubHelperTrait
     }
 
     /**
-     * @return Yii2
      * @throws ModuleException
      */
     public function getYiiModule(): Yii2
@@ -257,7 +256,7 @@ trait HumHubHelperTrait
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
         if ($logMessage !== null) {
-            $messages = array_filter($messages, static fn($text) => $text === $logMessage);
+            $messages = array_filter($messages, static fn($text): bool => $text === $logMessage);
         }
 
         static::assertCount($expectedCount, $messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
@@ -321,7 +320,7 @@ trait HumHubHelperTrait
                 throw new Exception("Invalid regex given: '{$regex}'");
             }
 
-            $messages = array_filter($messages, static fn($text) => preg_match($regex, (string) $text));
+            $messages = array_filter($messages, static fn($text): int|false => preg_match($regex, (string) $text));
         }
 
         static::assertCount($expectedCount, $messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
@@ -362,7 +361,6 @@ trait HumHubHelperTrait
     }
 
     /**
-     * @param int $count
      *
      * @throws ModuleException
      * @since 1.3
@@ -468,10 +466,7 @@ trait HumHubHelperTrait
      * @param int|null $expected Number of records expected. Null for any number, but not none
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordCount(?int $expected, $tables, $condition = null, ?array $params = [], string $message = ''): void
@@ -491,10 +486,7 @@ trait HumHubHelperTrait
     /**
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordExists($tables, $condition = null, ?array $params = [], string $message = 'Record does not exist'): void
@@ -505,10 +497,7 @@ trait HumHubHelperTrait
     /**
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordNotExists($tables, $condition = null, ?array $params = [], string $message = 'Record exists'): void
@@ -519,10 +508,7 @@ trait HumHubHelperTrait
     /**
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordExistsAny($tables, $condition = null, ?array $params = [], string $message = 'Record does not exist'): void
@@ -532,13 +518,9 @@ trait HumHubHelperTrait
 
     /**
      * @param int|string|null $expected Number of records expected. Null for any number, but not none
-     * @param string $column
      * @param string|array|ExpressionInterface $tables
      * @param string|array|ExpressionInterface|null $condition
-     * @param array|null $params
-     * @param string $message
      *
-     * @return void
      * @since 1.15
      */
     public static function assertRecordValue($expected, string $column, $tables, $condition = null, ?array $params = [], string $message = ''): void
@@ -675,7 +657,7 @@ trait HumHubHelperTrait
      */
     protected static function logInitialize()
     {
-        if (self::$logTarget !== null) {
+        if (self::$logTarget instanceof ArrayTarget) {
             return;
         }
 
@@ -719,7 +701,7 @@ trait HumHubHelperTrait
      */
     protected static function logFlush()
     {
-        if (self::$logTarget === null) {
+        if (!self::$logTarget instanceof ArrayTarget) {
             return;
         }
 
@@ -738,11 +720,11 @@ trait HumHubHelperTrait
      */
     protected static function logReset()
     {
-        if (self::$logTarget === null) {
+        if (!self::$logTarget instanceof ArrayTarget) {
             return;
         }
 
-        if (Yii::$app->getLog()->targets[static::class] ?? null === self::$logTarget) {
+        if (Yii::$app->getLog()->targets[static::class] ?? !self::$logTarget instanceof ArrayTarget) {
             Yii::$app->set('log', self::$logOldDispatcher);
         }
         self::$logOldDispatcher = null;
@@ -775,7 +757,7 @@ trait HumHubHelperTrait
      */
     public static function &logFilterMessages($levels = null, ?array $categories = null, ?array $exceptCategories = null): array
     {
-        if (self::$logTarget === null) {
+        if (!self::$logTarget instanceof ArrayTarget) {
             throw new ErrorException("Log has not been initialized");
         }
 

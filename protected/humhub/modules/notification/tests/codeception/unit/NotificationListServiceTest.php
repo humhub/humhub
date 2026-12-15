@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -36,14 +38,14 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
     protected function _after()
     {
-        if ($this->originalManager !== null) {
+        if ($this->originalManager instanceof NotificationManager) {
             Yii::$app->set('notification', $this->originalManager);
             $this->originalManager = null;
         }
         parent::_after();
     }
 
-    public function testPagesWithAnOpaqueCursor()
+    public function testPagesWithAnOpaqueCursor(): void
     {
         $ids = $this->insert(array_fill(0, 5, TestNotification::class));
         $service = new NotificationListService();
@@ -64,7 +66,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
         $this->assertSame([$ids[4], $ids[3]], $this->ids($service->page(2, 'garbage')));
     }
 
-    public function testOnlyTheCallersListedNotifications()
+    public function testOnlyTheCallersListedNotifications(): void
     {
         $mine = $this->insert([TestNotification::class, TestNotification::class]);
         $foreign = $this->insert([TestNotification::class], 3);
@@ -77,7 +79,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
         $this->assertSame(1, $page['unseenCount']);
     }
 
-    public function testSeenFilter()
+    public function testSeenFilter(): void
     {
         $ids = $this->insert(array_fill(0, 4, TestNotification::class));
         Notification::updateAll(['seen_at' => date('Y-m-d H:i:s')], ['id' => [$ids[0], $ids[1]]]);
@@ -88,7 +90,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
         $this->assertSame([$ids[3], $ids[2], $ids[1], $ids[0]], $this->ids($service->page(50)));
     }
 
-    public function testCategoryFilter()
+    public function testCategoryFilter(): void
     {
         $this->setRegisteredNotifications([TestNotification::class, TestDirectNotification::class]);
         [$social, $direct] = $this->insert([TestNotification::class, TestDirectNotification::class]);
@@ -104,7 +106,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
         $this->assertSame(2, $service->page(50, null, [])['unseenCount']);
     }
 
-    public function testNotificationsAboutUnpublishedContentAreLeftOut()
+    public function testNotificationsAboutUnpublishedContentAreLeftOut(): void
     {
         // post 2: public post on the admin's profile
         $post = Post::findOne(['id' => 2]);
@@ -122,7 +124,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
         $this->assertSame(1, $page['unseenCount']);
     }
 
-    public function testUnresolvableEntryIsDeletedAndSkipped()
+    public function testUnresolvableEntryIsDeletedAndSkipped(): void
     {
         [$good, $broken] = $this->insert([TestNotification::class, 'humhub\\modules\\gone\\notifications\\GoneNotification']);
 
@@ -130,12 +132,12 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
         $this->assertSame([$good], $this->ids($page));
         $this->assertNull(Notification::findOne(['id' => $broken]));
-        $this->assertNotNull(Notification::findOne(['id' => $good]));
+        $this->assertInstanceOf(Notification::class, Notification::findOne(['id' => $good]));
         // the page was full as asked for: a dropped entry does not end the paging
         $this->assertSame(NotificationListService::encodeCursor($good), $page['nextCursor']);
     }
 
-    public function testEntryWhoseHeadsSourceIsGoneLosesOnlyTheHead()
+    public function testEntryWhoseHeadsSourceIsGoneLosesOnlyTheHead(): void
     {
         $ids = $this->insert(array_fill(0, 3, TestNotification::class));
         Notification::updateAll(['grouping_key' => $ids[2]], ['id' => $ids]);
@@ -147,8 +149,8 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
         $this->assertSame([], $this->ids($service->page(50)));
         $this->assertNull(Notification::findOne(['id' => $ids[2]]));
-        $this->assertNotNull(Notification::findOne(['id' => $ids[0]]));
-        $this->assertNotNull(Notification::findOne(['id' => $ids[1]]));
+        $this->assertInstanceOf(Notification::class, Notification::findOne(['id' => $ids[0]]));
+        $this->assertInstanceOf(Notification::class, Notification::findOne(['id' => $ids[1]]));
 
         // the rest of the group renders again, represented by its new newest member
         $page = $service->page(50);
@@ -156,7 +158,7 @@ class NotificationListServiceTest extends HumHubDbTestCase
         $this->assertSame(2, $page['results'][0]['count']);
     }
 
-    public function testUnseenCountCountsAGroupOnce()
+    public function testUnseenCountCountsAGroupOnce(): void
     {
         $ids = $this->insert(array_fill(0, 5, TestNotification::class));
         // one group of three, two single entries

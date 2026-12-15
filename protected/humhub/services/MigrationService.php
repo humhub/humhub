@@ -167,14 +167,12 @@ class MigrationService extends Component
     /**
      * @param string $action Must be MigrationService::MIGRATION_ACTION_UP to run migrations,
      * or MigrationService::MIGRATION_ACTION_NEW to check for pending migrations
-     *
-     * @return bool|null
      */
     private function migrate(string $action): ?bool
     {
         $result = $this->checkMigrationBefore($action);
 
-        if ($result === null) {
+        if (!$result instanceof MigrationEvent) {
             return null;
         }
 
@@ -256,9 +254,7 @@ class MigrationService extends Component
     }
 
     /**
-     * @param MigrationEvent $result
      *
-     * @return bool
      * @throws InvalidConfigException
      * @throws Throwable
      */
@@ -309,7 +305,7 @@ class MigrationService extends Component
     {
         $result = $this->checkMigrationBefore(self::MIGRATION_UNINSTALL);
 
-        if ($result === null) {
+        if (!$result instanceof MigrationEvent) {
             return null;
         }
 

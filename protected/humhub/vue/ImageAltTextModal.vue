@@ -60,7 +60,6 @@ import TextField from './TextField.vue';
 export default {
     name: 'ImageAltTextModal',
     components: { UiModal, HumHubForm, TextField },
-    i18nCategories: ['ContentModule.richtexteditor', 'base'],
     props: {
         src: { type: String, default: null },
         required: { type: Boolean, default: false },

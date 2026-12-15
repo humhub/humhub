@@ -86,7 +86,7 @@ final class DispatchJob extends LongRunningActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $this->notified = [];
         foreach ($this->entries as $entry) {
@@ -224,7 +224,7 @@ final class DispatchJob extends LongRunningActiveJob
                     'Notification ' . $class . ($record?->id ? ' #' . $record->id : '') . ' for user ' . $user->id . ': ' . $e,
                     'notification',
                 );
-                if ($record !== null && !$record->isNewRecord && !$accepted) {
+                if ($record instanceof Notification && !$record->isNewRecord && !$accepted) {
                     // written, but not accepted by canReceive(): the recipient must not keep it
                     try {
                         $record->delete();

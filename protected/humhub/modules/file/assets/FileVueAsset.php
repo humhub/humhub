@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -9,7 +11,6 @@
 namespace humhub\modules\file\assets;
 
 use humhub\components\assets\VueAssetBundle;
-use humhub\modules\user\assets\UserVueAsset;
 
 /**
  * Compiled Vue components of the file module (`vue/`, built via
@@ -19,11 +20,4 @@ use humhub\modules\user\assets\UserVueAsset;
  */
 class FileVueAsset extends VueAssetBundle
 {
-    /**
-     * @inheritdoc
-     */
-    public $depends = [
-        // <UserImage> — who saved a version (`FileVersions`).
-        UserVueAsset::class,
-    ];
 }

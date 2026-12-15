@@ -6,9 +6,10 @@
                 :href="backUrl"
                 class="card-back btn btn-ghost btn-icon-only"
                 :aria-label="backLabel || texts.back"
-                :title="backLabel || texts.back"
+                data-bs-toggle="tooltip"
+                :data-bs-title="backLabel || texts.back"
             ><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
-            <component :is="embedded ? 'h3' : 'h2'" v-if="title" :id="titleId" class="card-title">{{ title }}</component>
+            <component :is="embedded ? 'h3' : 'h2'" v-if="title" :id="titleId" ref="title" class="card-title">{{ title }}</component>
             <HeaderActions
                 :actions="headerActions"
                 :menu="selectedCount ? [] : headerMenu"
@@ -20,7 +21,8 @@
                     type="button"
                     class="btn btn-ghost btn-icon-only data-table-columns-toggle"
                     :aria-label="texts.columns"
-                    :title="texts.columns"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="texts.columns"
                     @click="openChooser"
                 ><i class="ti ti-layout-columns" aria-hidden="true"></i></button>
                 <template #end>
@@ -52,12 +54,14 @@
             />
             <div ref="wrap" class="data-table-wrap">
                 <table
+                    ref="table"
                     class="table table-hover"
                     :class="{ 'is-loading': loading && rows.length > 0 }"
                     :aria-label="label"
                     :aria-busy="loading ? 'true' : 'false'"
                 >
                     <colgroup>
+                        <col v-if="hasDetails" class="data-table-col-details">
                         <col v-if="showSelect" class="data-table-col-select">
                         <col
                             v-for="column in shownColumns"
@@ -65,17 +69,18 @@
                             :class="[`data-table-col-${column.type}`, { 'data-table-col-narrow': column.narrow }]"
                             :style="column.type === 'main' ? mainColumnStyle : null"
                         >
-                        <col v-if="hasDetails" class="data-table-col-details">
                         <col v-if="hasActionsColumn" class="data-table-col-actions">
                     </colgroup>
                     <thead>
                         <tr>
+                            <th v-if="hasDetails" class="data-table-col-details"><span class="visually-hidden">{{ texts.details }}</span></th>
                             <th v-if="showSelect" class="data-table-col-select">
                                 <input
                                     class="form-check-input"
                                     type="checkbox"
                                     :checked="pageSelected === 'all'"
                                     :indeterminate.prop="pageSelected === 'some'"
+                                    ref="pageCheckbox"
                                     :disabled="!rows.length"
                                     :aria-label="texts.selectPage"
                                     @change="selectPage($event.target.checked)"
@@ -98,12 +103,12 @@
                                 >{{ column.label }}<i class="ti" :class="sortIcon(column)" aria-hidden="true"></i></button>
                                 <template v-else>{{ column.label }}</template>
                             </th>
-                            <th v-if="hasDetails" class="data-table-col-details"><span class="visually-hidden">{{ texts.details }}</span></th>
                             <th v-if="hasActionsColumn" class="data-table-col-actions"><span class="visually-hidden">{{ texts.actions }}</span></th>
                         </tr>
                     </thead>
                     <tbody v-if="loading && !rows.length && !error">
                         <tr v-for="index in skeletonCount" :key="index" class="data-table-skeleton placeholder-glow" aria-hidden="true">
+                            <td v-if="hasDetails" class="data-table-col-details"></td>
                             <td v-if="showSelect" class="data-table-col-select"></td>
                             <td v-for="column in shownColumns" :key="column.key" :class="`data-table-col-${column.type}`">
                                 <div v-if="column.type === 'main'" class="data-table-main">
@@ -115,7 +120,6 @@
                                 </div>
                                 <span v-else class="placeholder col-6"></span>
                             </td>
-                            <td v-if="hasDetails" class="data-table-col-details"></td>
                             <td v-if="hasActionsColumn" class="data-table-col-actions"></td>
                         </tr>
                     </tbody>
@@ -136,11 +140,22 @@
                     <tbody v-else>
                         <template v-for="(row, index) in rows" :key="row.id">
                             <tr
-                                :class="{ 'is-expanded': isExpanded(row) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row), 'data-table-row-link': !!rowClickUrl(row), 'data-table-row-toggle': !rowClickUrl(row) && rowHasDetails(row) }"
+                                :class="{ 'is-expanded': isExpanded(row) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row) }"
                                 :data-id="row.id"
-                                @click="onRowClick(row, $event)"
                             >
-                                <td v-if="showSelect" class="data-table-col-select">
+                                <td v-if="hasDetails" class="data-table-col-details">
+                                    <button
+                                        v-if="rowHasDetails(row)"
+                                        type="button"
+                                        class="btn btn-ghost btn-icon-only data-table-details-toggle"
+                                        :aria-expanded="isExpanded(row) ? 'true' : 'false'"
+                                        :aria-controls="detailsId(row)"
+                                        :aria-label="rowLabel('Details for {name}', row)"
+                                        @click="toggleDetails(row)"
+                                        @keydown.esc="onDetailsEscape(row, $event)"
+                                    ><i class="ti" :class="isExpanded(row) ? 'ti-chevron-up' : 'ti-chevron-down'" aria-hidden="true"></i></button>
+                                </td>
+                                <td v-if="showSelect" class="data-table-col-select" @click="onSelectCellClick($event)">
                                     <input
                                         class="form-check-input"
                                         type="checkbox"
@@ -161,22 +176,11 @@
                                         v-if="row.cells[column.key] !== undefined"
                                         :column="column"
                                         :cell="row.cells[column.key]"
+                                        :row-detail="hasRowDetail(row)"
                                         @filter="setFilter"
                                     />
                                 </component>
-                                <td v-if="hasDetails" class="data-table-col-details">
-                                    <button
-                                        v-if="rowHasDetails(row)"
-                                        type="button"
-                                        class="btn btn-ghost btn-icon-only btn-sm data-table-details-toggle"
-                                        :aria-expanded="isExpanded(row) ? 'true' : 'false'"
-                                        :aria-controls="detailsId(row)"
-                                        :aria-label="rowLabel('Details for {name}', row)"
-                                        @click.stop="toggleDetails(row)"
-                                        @keydown.esc="onDetailsEscape(row, $event)"
-                                    ><i class="ti" :class="isExpanded(row) ? 'ti-chevron-up' : 'ti-chevron-down'" aria-hidden="true"></i></button>
-                                </td>
-                                <td v-if="hasActionsColumn" class="data-table-col-actions" @click.stop>
+                                <td v-if="hasActionsColumn" class="data-table-col-actions">
                                     <DropdownMenu
                                         v-if="hasRowMenu(row)"
                                         :menu-id="rowMenuId"
@@ -237,7 +241,7 @@
             <nav v-if="pages > 1" class="data-table-pager" :aria-label="texts.pages">
                 <ul class="pagination">
                     <li class="page-item" :class="{ invisible: page <= 1 }">
-                        <button type="button" class="page-link" :aria-label="texts.previous" :disabled="page <= 1" @click="goTo(page - 1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+                        <button ref="previous" type="button" class="page-link" :aria-label="texts.previous" :disabled="page <= 1" @click="goTo(page - 1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
                     </li>
                     <li v-for="(slot, index) in pagerSlots" :key="index" class="page-item" :class="{ active: slot === page, disabled: slot === null }">
                         <span v-if="slot === null" class="page-link" aria-hidden="true">…</span>
@@ -251,7 +255,7 @@
                         >{{ slot }}</button>
                     </li>
                     <li class="page-item" :class="{ invisible: page >= pages }">
-                        <button type="button" class="page-link" :aria-label="texts.next" :disabled="page >= pages" @click="goTo(page + 1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+                        <button ref="next" type="button" class="page-link" :aria-label="texts.next" :disabled="page >= pages" @click="goTo(page + 1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
                     </li>
                 </ul>
             </nav>
@@ -302,7 +306,8 @@
 </template>
 
 <script>
-import { client, events, getMenuEntries, i18n, log, modal, status } from '@humhub/vue';
+import { client, events, i18n, log, modal, status } from '@humhub/vue';
+import { getMenuEntries } from './runtime/registry/menus.js';
 import DropdownMenu from './DropdownMenu.vue';
 import FilterBar from './FilterBar.vue';
 import FilterSelect from './FilterSelect.vue';
@@ -310,12 +315,15 @@ import HeaderActions from './header/HeaderActions.vue';
 import TableCell from './table/TableCell.vue';
 import UiModal from './UiModal.vue';
 import { defaultValues, isDefault, requestParams } from './filter/filterQuery.js';
+import { focusFirst, isFocusLost } from './focus/handOver.js';
 import { resolveMenuEntries } from './menu/resolveMenuEntries.js';
 
 // The space a column needs before it folds into the row details (docs/ui/data-table.md,
 // "Mobile"), by column type; plus the details and actions columns.
-const COLUMN_WIDTHS = { main: 240, chip: 160, date: 120, number: 90, text: 150 };
+const COLUMN_WIDTHS = { main: 240, badge: 160, date: 120, number: 90, text: 150 };
 const SIDE_COLUMN_WIDTH = 48;
+// The chevron column: `$data-table-details-column-width`
+const DETAILS_COLUMN_WIDTH = 56;
 // Asks a table to load its rows again, e.g. from the dialog of a bulk action: `{tableId}`
 const REFRESH_EVENT = 'humhub:data-table:refresh';
 // Tells the page a row action changed a row, from the table's root element: `{tableId, actionId, rowId, response}`
@@ -338,12 +346,13 @@ let uid = 0;
  * and `filters` props, `row()` the rows).
  *
  * - Columns (`{key, type, label, priority, sort?, filter?}`): `main` (image, linked name,
- *   subtitle — the row header), `chip` (badges; with a `filter`, each one a button setting it),
+ *   subtitle — the row header), `badge` (badges; with a `filter`, each one a button setting it),
  *   `date`, `number`, `text`. A column with `sort` sorts by its header: ascending → descending →
  *   the list's default order (`sort=<key>` / `sort=-<key>`), back on page 1.
  * - Folding: when the table gets too narrow (its own width, not the viewport's), columns fold
  *   into the row details, the highest `priority` number first; every row then gets a chevron
- *   toggling them. The main column never folds.
+ *   toggling them. The main column never folds. The chevron column is the first one, before
+ *   the checkboxes (chevron · checkbox · main column · … · ⋮).
  * - Row detail: in a table with row details (`rowDetail`, from the definitions of a table class
  *   overriding `DataTable::rowDetailUrl()`), the chevron column is there at every width, on every
  *   page; a row with a `detailUrl` has the chevron. Expanded, it shows the folded columns (if any), then the HTML fragment the URL
@@ -354,10 +363,12 @@ let uid = 0;
  *   sort or page change collapses them; a placeholder (`aria-busy`) meanwhile, a message with "Retry" when
  *   it failed. The fragment is inserted as the server sent it and gets HumHub's behaviours
  *   (`data-action-*`, widgets, tooltips) through the UI additions; its scripts do not run. It is
- *   a group named by the row's main cell. Escape on the chevron collapses the row.
- * - Row click: opens the record (the main cell's `url`; with Ctrl / Cmd in a new tab); a row
- *   without one toggles its details. In a table with row details the click toggles the row's
- *   details instead, and the record opens by its name, the link in the main cell.
+ *   a group named by the row's main cell. Escape on the chevron collapses the row. One row is
+ *   expanded at a time: expanding a row collapses the one that was open, and the row keeps its
+ *   place on the screen.
+ * - Only the chevron expands and collapses a row. A click on the row's background does nothing
+ *   (no record opens, no details toggle): the record opens by its name, the link in the main
+ *   cell, or by the row actions. A click beside a checkbox, in its cell, still selects the row.
  * - An expanded row (`tr.is-expanded`) keeps the hover look and forms one block with its details.
  * - Row actions (`{id, label, kind, icon?, confirm?, destructive?}`, once per table; each row
  *   names those it offers): a ⋮ menu (`<tableId>.row`, also with the entries modules register
@@ -380,6 +391,8 @@ let uid = 0;
  *   35" (every row of the filters, across pages), "Clear selection". A bulk action POSTs `ids`
  *   (or `all` with the filters in the query) to its `bulkUrl` and reloads the page. A filter or
  *   sort change clears the selection.
+ * - Focus: when an action (a row's, a bulk action, a dialog reloading the table) took the element
+ *   holding the keyboard focus, `handOverFocus()` hands it on (docs/ui/data-table.md, "Accessibility").
  * - Columns chooser (▦ in the header, for tables with optional columns — all but the main one —
  *   or a bulk action): a dialog with a switch per optional column and "Bulk select" (the
  *   checkbox column, key `_select`; at most `maxColumns` of them, the others then locked; a
@@ -392,8 +405,9 @@ let uid = 0;
  * accessible name), `title` (an optional card title), `url`, `columns`, `actions`, `filters`,
  * `headerActions` / `headerMenu` (the card's header actions and ⋮ menu, see `HeaderActions`),
  * `labels` (`{one, other, range}`: the count texts with `{count}`, `{from}`, `{to}`, `{total}`),
- * `syncUrl` (the filter values in the page URL, default on), `columnChoice`, `columnsUrl`,
- * `maxColumns` (the columns chooser), `rowDetail` (the table has row details).
+ * `syncUrl` (the filter values in the page URL, default on; never in a dialog), `columnChoice`, `columnsUrl`,
+ * `maxColumns` (the columns chooser), `rowDetail` (the table has row details), `emptyText` (instead of
+ * "No results found!" while no filter is set).
  *
  * @since 1.20
  */
@@ -440,6 +454,11 @@ export default {
          * width and on every page, also for a page whose rows have none.
          */
         rowDetail: { type: Boolean, default: false },
+        /**
+         * The text shown when there are no rows and no filter is set, instead of "No results
+         * found!" (which stays, with "Clear filters", while filters are set).
+         */
+        emptyText: { type: String, default: '' },
     },
     data() {
         return {
@@ -481,7 +500,8 @@ export default {
                 details: i18n.t('base', 'Details'),
                 loading: i18n.t('base', 'Loading...'),
                 retry: i18n.t('base', 'Retry'),
-                empty: i18n.t('base', 'No results found!'),
+                // The table's own text only for the whole list: while filters are set, nothing matched them
+                empty: (!this.filtered && this.emptyText) || i18n.t('base', 'No results found!'),
                 clearFilters: i18n.t('base', 'Clear filters'),
                 rowsPerPage: i18n.t('base', 'Rows per page'),
                 back: i18n.t('base', 'Back'),
@@ -549,7 +569,16 @@ export default {
                     onClick: () => { this.allSelected = true; },
                 });
             }
-            entries.push({ id: 'bulk-clear', label: this.texts.clearSelection, sortOrder: 920, onClick: () => this.clearSelection() });
+            entries.push({
+                id: 'bulk-clear',
+                label: this.texts.clearSelection,
+                sortOrder: 920,
+                // The selection menu goes with the focus in it
+                onClick: () => {
+                    this.clearSelection();
+                    this.$nextTick(() => this.handOverFocus());
+                },
+            });
             return entries;
         },
         optionalColumns() {
@@ -557,7 +586,7 @@ export default {
         },
         defaultKeys() {
             const keys = this.optionalColumns.filter((column) => column.visible !== false).map((column) => column.key);
-            return this.selectByDefault && this.hasBulk ? [SELECT_KEY, ...keys] : keys;
+            return this.withinLimit(this.selectByDefault && this.hasBulk ? [SELECT_KEY, ...keys] : keys);
         },
         // What the columns chooser offers: "Bulk select" (the checkbox column), then the optional
         // columns.
@@ -601,7 +630,8 @@ export default {
             // Of what the fixed columns leave (their widths as `_data-table.scss` sets them), in
             // pixels: a table column ignores a `calc()` mixing percentages and lengths
             const fixed = this.shownColumns.filter((column) => column.narrow).length * this.cssWidth('--hh-data-table-narrow-column-width')
-                + ((this.showSelect ? 1 : 0) + (this.hasDetails ? 1 : 0)) * this.cssWidth('--hh-data-table-side-column-width')
+                + (this.showSelect ? this.cssWidth('--hh-data-table-side-column-width') : 0)
+                + (this.hasDetails ? this.cssWidth('--hh-data-table-details-column-width') : 0)
                 + (this.hasActionsColumn ? this.cssWidth('--hh-data-table-actions-column-width') : 0);
             if (!this.tableWidth || this.tableWidth <= fixed) {
                 return { width: `${(200 / (others + 2)).toFixed(4)}%` };
@@ -688,6 +718,8 @@ export default {
         this.focusedDetailsId = null;
         this.started = false;
         this.uid = ++uid;
+        // Where the focus goes when a dialog of this table (a row's `modal` action, a bulk dialog) reloads it (rememberDialogFocus())
+        this.dialogFocus = null;
     },
     mounted() {
         this.started = true;
@@ -698,9 +730,11 @@ export default {
         }
         this.onRefresh = (evt, data) => {
             if (!data || !data.tableId || data.tableId === this.tableId) {
-                this.clearSelection();
-                // E.g. after a dialog opened from a row detail: the expanded rows stay open
-                this.fetch(true);
+                // A reload another dialog asked for leaves that dialog's focus to it; e.g. after a
+                // dialog opened from a row detail, the expanded rows stay open
+                const target = this.dialogFocus || { ownDialog: false };
+                this.dialogFocus = null;
+                this.reloadAfterAction(target);
             }
         };
         events.on(REFRESH_EVENT, this.onRefresh);
@@ -777,7 +811,13 @@ export default {
             if (page < 1 || page > this.pages || page === this.page) {
                 return;
             }
+            // "Previous" and "Next" hide on the first and last page: the focus on one goes to the current page
+            const hiding = (page <= 1 && document.activeElement === this.$refs.previous)
+                || (page >= this.pages && document.activeElement === this.$refs.next);
             this.page = page;
+            if (hiding) {
+                this.$nextTick(() => focusFirst(this.$el.querySelector('.data-table-pager [aria-current="page"]')));
+            }
             this.fetch().then(() => this.$refs.root?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
         },
         setPageSize(size) {
@@ -838,11 +878,17 @@ export default {
                     return;
                 }
                 const rows = response.results || [];
+                const total = response.total || 0;
+                // A page past the end (its rows deleted, here or elsewhere): load the last page instead
+                if (!rows.length && total > 0 && this.page > 1) {
+                    this.page = Math.max(1, Math.min(this.page - 1, response.pages || Math.ceil(total / this.pageSize)));
+                    return this.fetch();
+                }
                 const expanded = keepExpanded ? rows.filter((row) => this.expanded[row.id]) : [];
                 // The details are rendered again: the focus inside one goes to its row's chevron
                 expanded.forEach((row) => this.handOverDetailFocus(row));
                 this.rows = rows;
-                this.total = response.total || 0;
+                this.total = total;
                 this.pages = response.pages || 0;
                 this.page = response.page || this.page;
                 this.expanded = Object.fromEntries(expanded.map((row) => [row.id, true]));
@@ -877,7 +923,8 @@ export default {
             // in a table with row details).
             const width = (columns) => columns.reduce(
                 (sum, column) => sum + (COLUMN_WIDTHS[column.type] || 150),
-                SIDE_COLUMN_WIDTH * ((this.hasActionsColumn ? 1 : 0) + (this.showSelect ? 1 : 0) + (this.rowDetail || columns.length < this.activeColumns.length ? 1 : 0)),
+                SIDE_COLUMN_WIDTH * ((this.hasActionsColumn ? 1 : 0) + (this.showSelect ? 1 : 0))
+                    + (this.rowDetail || columns.length < this.activeColumns.length ? DETAILS_COLUMN_WIDTH : 0),
             );
 
             const folded = [];
@@ -908,7 +955,12 @@ export default {
                 return this.columnChoice.filter((key) => keys.includes(key));
             }
             const defaults = this.columns.filter((column) => column.type !== 'main' && column.visible !== false).map((column) => column.key);
-            return this.selectByDefault && keys.includes(SELECT_KEY) ? [SELECT_KEY, ...defaults] : defaults;
+            return this.withinLimit(this.selectByDefault && keys.includes(SELECT_KEY) ? [SELECT_KEY, ...defaults] : defaults);
+        },
+        // The first `maxColumns` of the keys: more columns shown by default than may be chosen
+        // would lock the switches turned off.
+        withinLimit(keys) {
+            return this.maxColumns > 0 ? keys.slice(0, this.maxColumns) : keys;
         },
         openChooser() {
             this.draftKeys = [...this.chosenKeys];
@@ -997,6 +1049,7 @@ export default {
                 const params = this.allSelected
                     ? new URLSearchParams({ ...requestParams(this.shownFilters, this.values), all: 1 })
                     : new URLSearchParams(this.bulkIds(action).map((id) => ['ids[]', id]));
+                this.rememberDialogFocus({});
                 return modal.load(action.bulkUrl + (action.bulkUrl.includes('?') ? '&' : '?') + params.toString());
             }
             const body = count === null
@@ -1020,8 +1073,7 @@ export default {
                     if (response && response.message) {
                         status('success', response.message);
                     }
-                    this.clearSelection();
-                    return this.fetch(true);
+                    return this.reloadAfterAction();
                 }).catch((response) => {
                     status('error', this.errorText(response));
                     log.error(response);
@@ -1061,10 +1113,24 @@ export default {
         hasRowDetail(row) {
             return this.rowDetail && !!row.detailUrl;
         },
+        // One row expanded at a time: expanding a row collapses the one that was open. The row
+        // keeps its place on the screen when an expanded row above it closes.
         toggleDetails(row) {
-            this.expanded = { ...this.expanded, [row.id]: !this.expanded[row.id] };
-            if (this.expanded[row.id] && this.hasRowDetail(row) && !this.details[row.id]) {
+            const opening = !this.expanded[row.id];
+            const toggle = () => [...(this.$el.querySelectorAll?.('tbody tr[data-id]') || [])]
+                .find((tr) => tr.dataset.id === String(row.id))?.querySelector('.data-table-details-toggle');
+            const before = opening && Object.keys(this.expanded).length ? toggle()?.getBoundingClientRect().top : undefined;
+            this.expanded = opening ? { [row.id]: true } : {};
+            if (opening && this.hasRowDetail(row) && !this.details[row.id]) {
                 this.loadDetail(row);
+            }
+            if (before !== undefined) {
+                this.$nextTick(() => {
+                    const after = toggle()?.getBoundingClientRect().top;
+                    if (after !== undefined && after !== before) {
+                        window.scrollBy(0, after - before);
+                    }
+                });
             }
         },
         // Escape on the chevron of an expanded row collapses it (the focus stays on the chevron);
@@ -1157,44 +1223,13 @@ export default {
                 this.loadDetail(row);
             }
         },
-        // The record the row links to: its main cell's URL.
-        rowUrl(row) {
-            const main = this.columns.find((column) => column.type === 'main');
-            return (main && row.cells[main.key] && row.cells[main.key].url) || null;
-        },
-        // What a click on the row opens: its record — but nothing in a table with row details,
-        // where the click expands the row and the record opens by its name (the main cell's link).
-        rowClickUrl(row) {
-            return this.rowDetail ? null : this.rowUrl(row);
-        },
-        // A click on the row opens its record (with Ctrl / Cmd in a new tab); a row without one,
-        // and every row of a table with row details, toggles its details (folded columns, or a
-        // detail of its own) — but never a click on a link or a button inside it, nor one that
-        // ends a text selection. A click beside the checkbox, in its cell, selects the row instead.
-        onRowClick(row, event) {
-            if (event.target.closest('a, button, input, select, label')) {
+        // A click beside the checkbox, in its cell, selects the row as the checkbox would. A click
+        // elsewhere on the row does nothing: the chevron expands it, the main cell's link opens the record.
+        onSelectCellClick(event) {
+            if (event.target.closest('input')) {
                 return;
             }
-            const selectCell = event.target.closest('.data-table-col-select');
-            if (selectCell) {
-                selectCell.querySelector('input')?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: event.shiftKey }));
-                return;
-            }
-            const url = this.rowClickUrl(row);
-            if (url) {
-                this.open(url, event.ctrlKey || event.metaKey);
-                return;
-            }
-            if (this.rowHasDetails(row) && !String(window.getSelection?.() || '')) {
-                this.toggleDetails(row);
-            }
-        },
-        open(url, newTab = false) {
-            if (newTab) {
-                window.open(url, '_blank', 'noopener');
-            } else {
-                window.location.assign(url);
-            }
+            event.currentTarget.querySelector('input')?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: event.shiftKey }));
         },
         rowActions(row) {
             return (row.actions || [])
@@ -1246,6 +1281,7 @@ export default {
                 }
                 switch (action.kind) {
                     case 'modal':
+                        this.rememberDialogFocus({ rowId: row.id, index: this.rows.findIndex((candidate) => candidate.id === row.id) });
                         return modal.load(action.url);
                     case 'post':
                         return this.submitPost(action.url);
@@ -1280,10 +1316,50 @@ export default {
             document.body.appendChild(form);
             form.submit();
         },
+        // Hands the keyboard focus on once an action took the element that held it (docs/ui/keyboard.md,
+        // "Moving the focus"). After a row's action: to the ⋮ menu of the row (else its first link or
+        // button), else of the row now in its place, else of the last one. After a bulk action (no
+        // `rowId`): to the checkbox of the page. Else to the table's title or the table. Only a focus
+        // that is lost or still in the closing dialog, not one the user moved on meanwhile. Not
+        // `ownDialog`: while a dialog the table did not open is there, it gives the focus back itself.
+        handOverFocus({ rowId = null, index = 0, ownDialog = true } = {}) {
+            if (!this.$refs.table || !isFocusLost() || (!ownDialog && document.body.classList.contains('modal-open'))) {
+                return;
+            }
+            const rows = rowId === null ? [] : [...this.$refs.table.querySelectorAll('tbody > tr[data-id]')];
+            const row = rows.find((candidate) => candidate.dataset.id === String(rowId)) || rows[Math.min(index, rows.length - 1)];
+            const targets = row
+                ? [row.querySelector('.data-table-actions-toggle'), ...row.querySelectorAll('a[href], button'), row]
+                : [];
+            focusFirst(...targets, this.$refs.pageCheckbox, this.$refs.title, this.$refs.table);
+        },
+        // Where the focus goes should the form of a dialog this table opened reload it
+        // (`humhub:data-table:refresh`), forgotten once the dialog closed without.
+        rememberDialogFocus(target) {
+            this.dialogFocus = target;
+            document.getElementById('globalModal')?.addEventListener('hidden.bs.modal', () => {
+                if (this.dialogFocus === target) {
+                    this.dialogFocus = null;
+                }
+            }, { once: true });
+        },
+        // Loads the page again after an action, and clears the selection only then: the selection
+        // menu, which may hold the focus or be the trigger of the closing dialog, stays until the
+        // focus can be handed on (`target`: see handOverFocus()).
+        reloadAfterAction(target = {}) {
+            return this.fetch(true)
+                .then(() => {
+                    this.clearSelection();
+                    return this.$nextTick();
+                })
+                .then(() => this.handOverFocus(target));
+        },
         request(row, action) {
             this.busy = { ...this.busy, [row.id]: true };
 
             return client.post(action.url).then((response) => {
+                const index = this.rows.findIndex((candidate) => candidate.id === row.id);
+                let changed = Promise.resolve();
                 if (response && response.removed) {
                     this.rows = this.rows.filter((candidate) => candidate.id !== row.id);
                     this.total = Math.max(0, this.total - 1);
@@ -1291,16 +1367,22 @@ export default {
                     delete expanded[row.id];
                     this.expanded = expanded;
                     this.resetDetail(row.id);
+                    if (!this.rows.length && this.total > 0) {
+                        // The page's last row went while other pages have rows: show the page before
+                        this.page = Math.max(1, this.page - 1);
+                        changed = this.fetch();
+                    }
                 } else if (response && response.row) {
-                    const index = this.rows.findIndex((candidate) => candidate.id === row.id);
                     if (index !== -1) {
                         this.rows.splice(index, 1, response.row);
                     }
                     this.resetDetail(row.id);
                 } else {
                     // An answer without the new row (e.g. another API's own shape): reload the page
-                    this.fetch(true);
+                    changed = this.fetch(true);
                 }
+                // The row, or its menu, may have gone with the focus on it
+                changed.then(() => this.$nextTick(() => this.handOverFocus({ rowId: row.id, index })));
                 if (response && response.message) {
                     status('success', response.message);
                 }

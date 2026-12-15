@@ -14,19 +14,17 @@ $env = $GLOBALS['env'] ?? [];
 if (count($env) > 0) {
     Configuration::append(['environment' => $env]);
 
-    $envCfgFile = dirname(__DIR__) . '/config/env/test.' . $env[0][0] . '.php';
+    $envCfgFile = __DIR__ . '/../config/env/test.' . $env[0][0] . '.php';
     if (file_exists($envCfgFile)) {
         $cfg = array_merge(require_once(__DIR__ . '/../config/test.php'), require_once($envCfgFile));
     }
 }
 
-if (!isset($cfg)) {
-    $cfg = require_once(__DIR__ . '/../config/test.php');
-}
+$cfg ??= require_once(__DIR__ . '/../config/test.php');
 
 // Fall back to the standard location of humhub_root relative to this file:
 // protected/humhub/modules/ldap/tests/codeception  =>  ../../../../.. = repo root/protected
-$cfg['humhub_root'] ??= dirname(__DIR__) . '/../../../../..';
+$cfg['humhub_root'] ??= __DIR__ . '/../../../../../..';
 
 // Load the shared HumHub test bootstrap
 require_once($cfg['humhub_root'] . '/protected/humhub/tests/codeception/_bootstrap.php');

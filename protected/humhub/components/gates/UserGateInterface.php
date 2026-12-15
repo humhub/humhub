@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -35,8 +37,6 @@ interface UserGateInterface
      *
      * A gate's own route and allowed routes are automatically exempt from all gates with
      * a larger sort order, but remain interceptable by smaller ones.
-     *
-     * @return int
      */
     public function getSortOrder(): int;
 
@@ -46,8 +46,6 @@ interface UserGateInterface
      * MUST be free of side effects (no code sending, no session writes) — the manager
      * caches the result per session. The actual work of the gate belongs into the
      * controller behind [[getRoute()]].
-     *
-     * @return bool
      */
     public function isOpen(): bool;
 
@@ -70,9 +68,6 @@ interface UserGateInterface
      * Whether this gate applies to the given request class. Gates that return `false`
      * for a class never intercept such requests — e.g. most gates do not apply to
      * [[RequestClass::Api]] because they are enforced at credential issuance instead.
-     *
-     * @param RequestClass $requestClass
-     * @return bool
      */
     public function appliesTo(RequestClass $requestClass): bool;
 
@@ -81,8 +76,6 @@ interface UserGateInterface
      * all-closed snapshot in `docs/develop/user-gates.md`). Return `false` for gates
      * that must take effect instantly on already-running sessions; their [[isOpen()]]
      * is evaluated on every request and should therefore be cheap.
-     *
-     * @return bool
      */
     public function isCacheable(): bool;
 

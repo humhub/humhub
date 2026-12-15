@@ -45,7 +45,7 @@ class Column extends BaseObject
      * @var string|null specify data type
      * @see https://phpspreadsheet.readthedocs.io/en/develop/topics/accessing-cells/#excel-datatypes
      */
-    public $dataType = null;
+    public $dataType;
     /**
      * @var array containing style information
      * @see https://phpspreadsheet.readthedocs.io/en/develop/topics/recipes/#styles
@@ -85,8 +85,7 @@ class Column extends BaseObject
     {
         if ($this->content !== null) {
             return call_user_func($this->content, $model, $key, $index, $this);
-        } else {
-            return $this->grid->emptyCell;
         }
+        return $this->grid->emptyCell;
     }
 }

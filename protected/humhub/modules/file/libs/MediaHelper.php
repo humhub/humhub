@@ -59,7 +59,7 @@ class MediaHelper
                 'width' => $isVideo ? $info?->width : null,
                 'height' => $isVideo ? $info?->height : null,
                 'duration' => $info?->duration !== null ? round($info->duration, 2) : null,
-            ], static fn($value) => $value !== null);
+            ], static fn($value): bool => $value !== null);
 
             self::updateMetadata($file, $set, array_diff(['width', 'height', 'duration'], array_keys($set)));
         } catch (Throwable $e) {
@@ -161,13 +161,13 @@ class MediaHelper
             $info = null;
         }
 
-        $isIncomplete = static fn(?MediaInfo $info): bool => $info === null
+        $isIncomplete = static fn(?MediaInfo $info): bool => !$info instanceof MediaInfo
             || $info->duration === null
             || ($isVideo && ($info->width === null || $info->height === null));
 
         if ($isIncomplete($info) && !$reader instanceof GetId3Reader) {
             $fallback = (new GetId3Reader())->read($path, $fileName);
-            if ($fallback !== null) {
+            if ($fallback instanceof MediaInfo) {
                 $hasSize = $info?->width !== null && $info?->height !== null;
                 $info = new MediaInfo(
                     $hasSize ? $info->width : $fallback->width,

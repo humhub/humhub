@@ -69,7 +69,7 @@ class RowAction
 
     public function isVisibleFor($model): bool
     {
-        return $this->visible === null || (bool)($this->visible)($model);
+        return !$this->visible instanceof \Closure || (bool)($this->visible)($model);
     }
 
     public function urlFor($model): string
@@ -91,6 +91,6 @@ class RowAction
             'destructive' => $this->destructive ?: null,
             'bulkUrl' => $this->bulkUrl !== null ? Url::to($this->bulkUrl) : null,
             'bulkModal' => $this->bulkModal ?: null,
-        ], static fn($item) => $item !== null);
+        ], static fn($item): bool => $item !== null);
     }
 }

@@ -9,6 +9,7 @@
 namespace humhub\modules\content\search\driver;
 
 use humhub\libs\SearchQuery;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentFulltext;
 use humhub\modules\content\models\ContentTag;
@@ -35,8 +36,6 @@ class MysqlDriver extends AbstractDriver
      * Minimum word length for "And Terms",
      * Words with less length are handled as "Or Terms"
      * NOTE: Using of the config value mysql.ft_min_word_len doesn't work properly.
-     *
-     * @var int $minAndTermLength
      */
     public int $minAndTermLength = 3;
 
@@ -50,7 +49,7 @@ class MysqlDriver extends AbstractDriver
         $this->delete($content->id);
 
         $model = $content->getModel();
-        if ($model === null) {
+        if (!$model instanceof ContentActiveRecord) {
             // The content class no longer exists (e.g. the module was removed), nothing to index
             return;
         }
@@ -111,12 +110,12 @@ class MysqlDriver extends AbstractDriver
             $query->andWhere(['<=', 'content.created_at', $request->dateTo . ' 23:59:59']);
         }
 
-        if (!empty($request->topic)) {
+        if ($request->topic !== []) {
             $query->leftJoin('content_tag_relation', 'content_tag_relation.content_id = content.id')
                 ->andWhere(['IN', 'content_tag_relation.tag_id', $request->topic]);
         }
 
-        if (!empty($request->author)) {
+        if ($request->author !== []) {
             $query->leftJoin('user', 'user.id = content.created_by')
                 ->andWhere(['IN', 'user.guid', $request->author]);
         }
@@ -125,7 +124,7 @@ class MysqlDriver extends AbstractDriver
             $query->andWhere(['contentcontainer.class' => $request->contentContainerClass]);
         }
 
-        if (!empty($request->contentContainer)) {
+        if ($request->contentContainer !== []) {
             $query->andWhere(['IN', 'contentcontainer.guid', $request->contentContainer]);
         }
 

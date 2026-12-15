@@ -137,8 +137,6 @@ class AdminMenu extends SectionMenu
 
     /**
      * Returns whether the current user can see the admin menu.
-     *
-     * @return bool
      */
     public static function canAccess(): bool
     {

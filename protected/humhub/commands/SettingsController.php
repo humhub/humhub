@@ -79,7 +79,6 @@ class SettingsController extends Controller
      *
      * @param string $moduleId
      * @param string $name
-     * @param $value
      * @return int the exit code
      */
     public function actionSet($moduleId, $name, $value)

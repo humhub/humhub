@@ -48,13 +48,9 @@ class TimePicker extends \kartik\time\TimePicker
             }
         ');
 
-        if (!isset($this->pluginOptions['showMeridian'])) {
-            $this->pluginOptions['showMeridian'] = Yii::$app->formatter->isShowMeridiem();
-        }
+        $this->pluginOptions['showMeridian'] ??= Yii::$app->formatter->isShowMeridiem();
 
-        if (!isset($this->pluginOptions['defaultTime'])) {
-            $this->pluginOptions['defaultTime'] = ($this->pluginOptions['showMeridian']) ? '10:00 AM' : '10:00';
-        }
+        $this->pluginOptions['defaultTime'] ??= ($this->pluginOptions['showMeridian']) ? '10:00 AM' : '10:00';
     }
 
     protected function renderInput()

@@ -19,7 +19,7 @@ use Yii;
  */
 class AccountApiCest
 {
-    public function testCurrentAccount(ApiTester $I)
+    public function testCurrentAccount(ApiTester $I): void
     {
         $I->wantTo('read my own account');
         $I->amLoggedInAs(1);
@@ -35,7 +35,7 @@ class AccountApiCest
         }
     }
 
-    public function testBlockedUsers(ApiTester $I)
+    public function testBlockedUsers(ApiTester $I): void
     {
         $I->wantTo('read the ids of the users I blocked');
 
@@ -54,7 +54,7 @@ class AccountApiCest
         }
     }
 
-    public function testBlockedUsersIsEmptyWithoutBlocks(ApiTester $I)
+    public function testBlockedUsersIsEmptyWithoutBlocks(ApiTester $I): void
     {
         $I->wantTo('see an empty list when I blocked nobody');
         $I->amLoggedInAs(2);
@@ -64,7 +64,7 @@ class AccountApiCest
         $I->seeResponseEquals(json_encode(['results' => []]));
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('see own-account endpoints stay authenticated-only');
 
@@ -85,7 +85,7 @@ class AccountApiCest
         $I->haveHttpHeader('X-CSRF-Token', Yii::$app->security->maskToken($rawToken));
     }
 
-    public function testSavesTheColumnsChosenForATable(ApiTester $I)
+    public function testSavesTheColumnsChosenForATable(ApiTester $I): void
     {
         $I->wantTo('save and reset the columns a user chose for a data table');
         $I->amLoggedInAs(2);
@@ -104,7 +104,7 @@ class AccountApiCest
         $I->seeResponseEquals(json_encode(['columns' => null]));
     }
 
-    public function testRejectsAnInvalidColumnChoice(ApiTester $I)
+    public function testRejectsAnInvalidColumnChoice(ApiTester $I): void
     {
         $I->amLoggedInAs(2);
         $this->withCsrf($I);

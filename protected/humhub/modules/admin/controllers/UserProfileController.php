@@ -94,7 +94,7 @@ class UserProfileController extends Controller
             throw new HttpException(500, Yii::t('AdminModule.user', 'Could not load category.'));
         }
 
-        if (count($category->fields) != 0) {
+        if (count($category->fields) !== 0) {
             throw new HttpException(500, Yii::t('AdminModule.user', 'You can only delete empty categories!'));
         }
 

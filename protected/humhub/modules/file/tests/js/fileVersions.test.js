@@ -4,7 +4,6 @@ import FileVersions from '../../vue/FileVersions.vue';
 import UserImage from '../../../../modules/user/vue/UserImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const jane = { id: 2, guid: 'u2', displayName: 'Jane Doe', url: '/u/jane/', imageUrl: '/u/jane/image.jpg' };
 

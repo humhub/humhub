@@ -39,7 +39,7 @@ use yii\validators\EmailValidator;
  */
 class SpaceModelMembership extends Behavior
 {
-    private $_spaceOwner = null;
+    private $_spaceOwner;
 
     /**
      * Checks if given userId is Member of this Space.
@@ -57,12 +57,7 @@ class SpaceModelMembership extends Behavior
         }
 
         $membership = $this->getMembership($userId);
-
-        if ($membership != null && $membership->status == Membership::STATUS_MEMBER) {
-            return true;
-        }
-
-        return false;
+        return $membership != null && $membership->status == Membership::STATUS_MEMBER;
     }
 
     /**
@@ -114,7 +109,7 @@ class SpaceModelMembership extends Behavior
 
         $membership = $this->getMembership($userId);
 
-        return ($membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER);
+        return ($membership instanceof Membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER);
     }
 
     /**
@@ -177,7 +172,8 @@ class SpaceModelMembership extends Behavior
     {
         if (empty($userId) && Yii::$app->user->isGuest) {
             return false;
-        } elseif ($userId instanceof User) {
+        }
+        if ($userId instanceof User) {
             $userId = $userId->id;
         } elseif (empty($userId)) {
             $userId = Yii::$app->user->id;
@@ -312,7 +308,6 @@ class SpaceModelMembership extends Behavior
     /**
      * Returns user query for admins of the space
      *
-     * @return ActiveQueryUser
      * @since 1.3
      */
     public function getAdminsQuery(): ActiveQueryUser
@@ -395,13 +390,10 @@ class SpaceModelMembership extends Behavior
      * This can happens after an clicking "Request Membership" Link
      * after Approval or accepting an invite.
      *
-     * @param int $userId
      * @param int $canLeave 0: user cannot cancel membership | 1: can cancel membership | 2: depending on space flag members_can_leave
      * @param bool $silent add member without any notifications
      * @param bool $showAtDashboard add member without any notifications
-     * @param string $groupId
      * @param User|null $originator the user who approves a membership request; the current user when not given
-     * @return bool
      * @throws Throwable
      * @throws InvalidConfigException
      */
@@ -420,7 +412,7 @@ class SpaceModelMembership extends Behavior
 
         $membership = $this->getMembership($userId);
 
-        if ($membership === null) {
+        if (!$membership instanceof Membership) {
             // Add Membership
             $membership = new Membership([
                 'space_id' => $this->owner->id,
@@ -515,7 +507,7 @@ class SpaceModelMembership extends Behavior
         $user = User::findOne(['id' => $userId]);
         $membership = $this->getMembership($userId);
 
-        if (!$membership) {
+        if (!$membership instanceof Membership) {
             return true;
         }
 
@@ -539,8 +531,6 @@ class SpaceModelMembership extends Behavior
     /**
      * Responsible for event,activity and notification handling in case of a space membership removal.
      *
-     * @param Membership $membership
-     * @param User $user
      * @throws Exception
      * @throws Throwable
      * @throws InvalidConfigException
@@ -561,13 +551,13 @@ class SpaceModelMembership extends Behavior
             case Membership::STATUS_APPLICANT:
                 return $this->handleCancelApplicantEvent($membership, $user);
         }
+        return null;
     }
 
     /**
-     * @param User $user
      * @throws Exception
      */
-    private function handleCancelMemberEvent(User $user)
+    private function handleCancelMemberEvent(User $user): void
     {
         if (!$this->owner->settings->get('hideMembers')) {
             MemberRemovedActivity::send($this->owner, $user);
@@ -584,11 +574,9 @@ class SpaceModelMembership extends Behavior
      * Handles the cancellation of an invitation. An invitation can be declined by the invited user or canceled by a
      * space admin.
      *
-     * @param Membership $membership
-     * @param User $user
      * @throws InvalidConfigException
      */
-    private function handleCancelInvitationEvent(Membership $membership, User $user)
+    private function handleCancelInvitationEvent(Membership $membership, User $user): void
     {
         if ($membership->originator && $membership->isCurrentUser()) {
             SpaceInviteDeclinedNotification::send(
@@ -606,11 +594,9 @@ class SpaceModelMembership extends Behavior
      * Handles the cancellation of an space application. An application can be canceled by the applicant himself or
      * declined by an space admin.
      *
-     * @param Membership $membership
-     * @param User $user
      * @throws InvalidConfigException
      */
-    private function handleCancelApplicantEvent(Membership $membership, User $user)
+    private function handleCancelApplicantEvent(Membership $membership, User $user): void
     {
         // Only send a declined notification if the user did not cancel the request himself.
         if (Yii::$app->user->identity && !$membership->isCurrentUser()) {

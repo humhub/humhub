@@ -77,17 +77,20 @@ class SpaceController extends Controller
 
         if ($section == 'members') {
             return $this->redirect($space->createUrl('/space/manage/member'));
-        } elseif ($section == 'owner') {
-            return $this->redirect($space->createUrl('/space/manage/member/change-owner'));
-        } elseif ($section == 'edit') {
-            return $this->redirect($space->createUrl('/space/manage'));
-        } elseif ($section == 'modules') {
-            return $this->redirect($space->createUrl('/space/manage/module'));
-        } elseif ($section == 'delete') {
-            return $this->redirect($space->createUrl('/space/manage/default/delete'));
-        } else {
-            return $this->redirect($space->getUrl());
         }
+        if ($section == 'owner') {
+            return $this->redirect($space->createUrl('/space/manage/member/change-owner'));
+        }
+        if ($section == 'edit') {
+            return $this->redirect($space->createUrl('/space/manage'));
+        }
+        if ($section == 'modules') {
+            return $this->redirect($space->createUrl('/space/manage/module'));
+        }
+        if ($section == 'delete') {
+            return $this->redirect($space->createUrl('/space/manage/default/delete'));
+        }
+        return $this->redirect($space->getUrl());
     }
 
     /**

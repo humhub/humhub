@@ -6,7 +6,6 @@ import HumHubForm from '../../../../vue/HumHubForm.vue';
 import TextareaField from '../../../../vue/TextareaField.vue';
 import CheckboxField from '../../../../vue/CheckboxField.vue';
 
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // UiModal/TextareaField/CheckboxField resolve through the global Vue component
 // registry in production (CoreVueAsset) - @vue/test-utils' `global.components`

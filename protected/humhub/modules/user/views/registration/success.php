@@ -10,7 +10,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');
 <div id="user-registration-success" class="container container-registration">
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br/>
-    <div class="card content-card animated fadeIn">
+    <div class="card content-card">
         <div class="card-header">
             <h1 class="card-title"><?= Yii::t('UserModule.auth', '<strong>Your account</strong> has been successfully created!') ?></h1>
         </div>

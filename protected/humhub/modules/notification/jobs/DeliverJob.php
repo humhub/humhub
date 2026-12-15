@@ -37,7 +37,8 @@ use Yii;
  * - due rows when the target has {@see BaseTarget::$skipWhenOnline} and the recipient was active
  *   on the site within the last minute ({@see IsOnlineService::isRecentlyActive()}) - they see the
  *   web list; rows not yet due stay pending;
- * - rows whose notification no longer loads (e.g. its source is gone);
+ * - rows whose notification no longer loads (e.g. its source is gone) or whose content the
+ *   recipient can no longer view;
  * - the rows of the messages beyond the {@see BaseTarget::$rateLimit} of the channel - with a
  *   warning in the log.
  *
@@ -163,7 +164,7 @@ class DeliverJob extends ActiveJob
         $messages = [];
         $collected = ['notifications' => [], 'rows' => []];
         foreach ($this->loadGroups($user, $byGroup) as $groupingKey => $notification) {
-            if ($notification === null) {
+            if ($notification === null || !$notification->isViewableByRecipient()) {
                 array_push($skipped, ...$byGroup[$groupingKey]);
                 continue;
             }

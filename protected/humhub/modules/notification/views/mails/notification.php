@@ -87,7 +87,7 @@ $linkStyle = 'text-decoration: none; color: ' . MailStyleHelper::getLinkColor() 
                             $sections = ['' => ['space' => null, 'notifications' => []]];
                             foreach ($batch->notifications as $notification) {
                                 $space = $spaceOf($notification);
-                                $key = $space ? (string)$space->id : '';
+                                $key = $space instanceof Space ? (string)$space->id : '';
                                 $sections[$key] ??= ['space' => $space, 'notifications' => []];
                                 $sections[$key]['notifications'][] = $notification;
                             }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components;
 
 use humhub\components\Theme;
@@ -16,7 +18,7 @@ class ThemePublishTest extends HumHubDbTestCase
      */
     private const STRAY_CSS_FILE = 'resources/css/theme.css';
 
-    public function testPublishSkipsMissingThemeDirectory()
+    public function testPublishSkipsMissingThemeDirectory(): void
     {
         $theme = $this->createRemovedTheme();
 
@@ -30,7 +32,7 @@ class ThemePublishTest extends HumHubDbTestCase
      * so `register()` has to switch to the core theme - otherwise the CSS is written to
      * the root of the assets mount and registered as a URL relative to the domain root.
      */
-    public function testRegisterFallsBackToCoreThemeOnMissingThemeDirectory()
+    public function testRegisterFallsBackToCoreThemeOnMissingThemeDirectory(): void
     {
         $theme = $this->createRemovedTheme();
         $coreTheme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
@@ -72,7 +74,7 @@ class ThemePublishTest extends HumHubDbTestCase
      * modification time in the URL a changed theme never reaches a browser that has
      * already cached it.
      */
-    public function testRegisterAddsModificationTimeToThemeCssUrl()
+    public function testRegisterAddsModificationTimeToThemeCssUrl(): void
     {
         $theme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
         $this->assertTrue(ThemeHelper::buildCss($theme, false));
@@ -85,7 +87,7 @@ class ThemePublishTest extends HumHubDbTestCase
 
             $cssUrls = array_values(array_filter(
                 array_keys(Yii::$app->view->assetBundles),
-                fn(string $key) => str_contains($key, 'theme.css'),
+                fn(string $key): bool => str_contains($key, 'theme.css'),
             ));
 
             $this->assertCount(1, $cssUrls);

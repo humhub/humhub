@@ -76,7 +76,6 @@ class Mentioning extends ActiveRecord
      * the other notifications of the same event; their ids are returned in `$userIds`.
      *
      * @template T
-     * @param ContentActiveRecord|ContentAddonActiveRecord $record
      * @param callable(): T $callback
      * @param int[] $userIds the ids of the users mentioned for the record by the callback
      * @return T the result of the callback
@@ -168,7 +167,6 @@ class Mentioning extends ActiveRecord
     }
 
     /**
-     * @param $source
      * @return User|null
      */
     private function getOriginatorBySource($source)
@@ -179,7 +177,8 @@ class Mentioning extends ActiveRecord
             // added the mention), falling back to the original author when no updater is
             // recorded (e.g. content created/updated outside a user session).
             return $source->content->updatedBy ?? $source->content->createdBy;
-        } elseif ($source instanceof ContentAddonActiveRecord) {
+        }
+        if ($source instanceof ContentAddonActiveRecord) {
             /** @var ContentAddonActiveRecord $source */
             // Same reasoning as above: prefer the last editor (e.g. a moderator who edited
             // someone else's comment and added a mention) over the original author.
@@ -201,7 +200,7 @@ class Mentioning extends ActiveRecord
      */
     public static function mention($guids, $record)
     {
-        if (!($record instanceof ContentActiveRecord || $record instanceof ContentAddonActiveRecord)) {
+        if (!$record instanceof ContentActiveRecord && !$record instanceof ContentAddonActiveRecord) {
             throw new InvalidArgumentException("Mentioning can only used in ContentActiveRecord or ContentAddonActiveRecord objects!");
         }
 

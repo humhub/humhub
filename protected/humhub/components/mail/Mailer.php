@@ -8,10 +8,16 @@
 
 namespace humhub\components\mail;
 
+use humhub\components\mail\Message;
 use humhub\interfaces\MailerInterface;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Crypto\SMimeSigner;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yii;
 use yii\mail\MessageInterface;
+use yii\symfonymailer\Logger;
 
 /**
  * Mailer implements a mailer based on SymfonyMailer.
@@ -25,7 +31,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     /**
      * @inheritdoc
      */
-    public $messageClass = 'humhub\components\mail\Message';
+    public $messageClass = Message::class;
 
     /**
      * @var array of surpressed recipient e-mail addresses
@@ -36,32 +42,29 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     /**
      * @var string|null Path for the sigining certificate. If provided emails will be digitally signed before sending.
      */
-    public $signingCertificatePath = null;
+    public $signingCertificatePath;
 
     /**
      * @var string|null Path for the sigining certificate private key. If provided emails will be digitally signed before sending.
      */
-    public $signingPrivateKeyPath = null;
+    public $signingPrivateKeyPath;
 
     /**
      * @var string|null A passphrase of the private key (if any)
      */
-    public $signingPrivateKeyPassphrase = null;
+    public $signingPrivateKeyPassphrase;
 
     /**
      * @var string|null Path for extra sigining certificates (i.e. intermidiate certificates).
      */
-    public $signingExtraCertsPath = null;
+    public $signingExtraCertsPath;
 
     /**
      * @var int Bitwise operator options for openssl_pkcs7_sign()
      */
     public $signingOptions = PKCS7_DETACHED;
 
-    /**
-     * @var SMimeSigner|null
-     */
-    private $signer = null;
+    private ?SMimeSigner $signer = null;
 
     /**
      * @inheritDoc
@@ -73,26 +76,19 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
         self::ensureHumHubDefaultFromValues($message);
 
         if ($this->signingCertificatePath !== null && $this->signingPrivateKeyPath !== null) {
-            if ($this->signer === null) {
-                $this->signer = new SMimeSigner(
-                    $this->signingCertificatePath,
-                    $this->signingPrivateKeyPath,
-                    $this->signingPrivateKeyPassphrase,
-                    $this->signingExtraCertsPath,
-                    $this->signingOptions,
-                );
-            }
+            $this->signer ??= new SMimeSigner(
+                $this->signingCertificatePath,
+                $this->signingPrivateKeyPath,
+                $this->signingPrivateKeyPassphrase,
+                $this->signingExtraCertsPath,
+                $this->signingOptions,
+            );
             $this->withSigner($this->signer);
         }
 
         return $message;
     }
 
-    /**
-     * @param MessageInterface $message
-     *
-     * @return void
-     */
     public static function ensureHumHubDefaultFromValues(MessageInterface $message): MessageInterface
     {
         // Set HumHub default from values
@@ -144,7 +140,7 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
                     unset($address[$email]);
                 }
             }
-            if (count($address) == 0) {
+            if (count($address) === 0) {
                 return true;
             }
             $message->setTo($address);
@@ -174,9 +170,39 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
     public function setTransport($transport): void
     {
         try {
+            if (is_array($transport) && isset($transport['dsn'])) {
+                if (array_key_exists('enableMailerLogging', $transport)) {
+                    $this->enableMailerLogging = $transport['enableMailerLogging'];
+                }
+                $transport = $this->createDsnTransport($transport['dsn']);
+            }
             parent::setTransport($transport);
         } catch (\Exception $ex) {
             Yii::error('Could not set mailer transport: ' . $ex->getMessage(), 'base');
         }
+    }
+
+    /**
+     * Unlike the parent, hands the transport factories an HTTP client, which the
+     * Microsoft Graph transport (`microsoftgraph+api://`) requires, and passes them
+     * as an array, so `failover(…)` and `roundrobin(…)` DSNs work.
+     */
+    private function createDsnTransport(string $dsn): TransportInterface
+    {
+        $factories = Transport::getDefaultFactories(
+            null,
+            $this->createHttpClient(),
+            $this->enableMailerLogging ? new Logger() : null,
+        );
+
+        return (new Transport(iterator_to_array($factories, false)))->fromString($dsn);
+    }
+
+    /**
+     * @since 1.20
+     */
+    protected function createHttpClient(): HttpClientInterface
+    {
+        return HttpClient::create();
     }
 }

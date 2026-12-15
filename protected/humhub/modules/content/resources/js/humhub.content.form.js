@@ -274,7 +274,7 @@ humhub.module('content.form', function (module, require, $) {
         const button = $('#post_submit_button' + (this.isModal ? '_modal' : ''));
 
         if (!stateLabel.length) {
-            stateLabel = $('<span>').addClass('badge text-bg-warning badge-content-state');
+            stateLabel = $('<span>').addClass('badge badge-warning badge-content-state');
             this.$.find('.badge-container').append(stateLabel);
         }
 

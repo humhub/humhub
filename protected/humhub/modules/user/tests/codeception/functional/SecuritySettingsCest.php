@@ -22,13 +22,13 @@ use yii\db\Query;
 
 class SecuritySettingsCest
 {
-    public function _before()
+    public function _before(): void
     {
         // The session table is not part of the fixtures
         Yii::$app->db->createCommand()->delete('user_http_session', ['id' => 'other-device'])->execute();
     }
 
-    public function testIndexRedirectsToLoginTab(FunctionalTester $I)
+    public function testIndexRedirectsToLoginTab(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/security/index');
@@ -37,7 +37,7 @@ class SecuritySettingsCest
         $I->see('Security & Privacy');
     }
 
-    public function testOldRoutesRedirect(FunctionalTester $I)
+    public function testOldRoutesRedirect(FunctionalTester $I): void
     {
         $I->amUser1();
 
@@ -48,7 +48,7 @@ class SecuritySettingsCest
         $I->seeInCurrentUrl('security%2Fdelete');
     }
 
-    public function testProfilePermissionsSectionDependsOnSetting(FunctionalTester $I)
+    public function testProfilePermissionsSectionDependsOnSetting(FunctionalTester $I): void
     {
         $I->amUser1();
 
@@ -68,7 +68,7 @@ class SecuritySettingsCest
         $I->seeInCurrentUrl('security%2Fprivacy');
     }
 
-    public function testPrivacyTabHiddenWithoutSections(FunctionalTester $I)
+    public function testPrivacyTabHiddenWithoutSections(FunctionalTester $I): void
     {
         $settings = Yii::$app->getModule('user')->settings;
         $settings->set('enableProfilePermissions', 0);
@@ -86,7 +86,7 @@ class SecuritySettingsCest
         }
     }
 
-    public function testSavePrivacySettings(FunctionalTester $I)
+    public function testSavePrivacySettings(FunctionalTester $I): void
     {
         $I->amUser1();
         $user = User::findOne(['username' => 'User1']);
@@ -109,7 +109,7 @@ class SecuritySettingsCest
         Assert::assertEquals('1', $user->settings->get('hideOnlineStatus'));
     }
 
-    public function testGeneralSettingsWithoutPrivacyFields(FunctionalTester $I)
+    public function testGeneralSettingsWithoutPrivacyFields(FunctionalTester $I): void
     {
         $I->amUser1();
         Yii::$app->getModule('user')->settings->set('auth.allowGuestAccess', 1);
@@ -122,7 +122,7 @@ class SecuritySettingsCest
         $I->dontSeeElement('[name="AccountSettings[visibility]"]');
     }
 
-    public function testChangePasswordLogsOutOtherSessions(FunctionalTester $I)
+    public function testChangePasswordLogsOutOtherSessions(FunctionalTester $I): void
     {
         $I->amUser1();
         $userId = User::findOne(['username' => 'User1'])->id;
@@ -140,7 +140,7 @@ class SecuritySettingsCest
         Assert::assertFalse((new Query())->from('user_http_session')->where(['id' => 'other-device'])->exists());
     }
 
-    public function testSessionsTabListsAndTerminatesSessions(FunctionalTester $I)
+    public function testSessionsTabListsAndTerminatesSessions(FunctionalTester $I): void
     {
         $I->amUser1();
         $userId = User::findOne(['username' => 'User1'])->id;
@@ -159,12 +159,12 @@ class SecuritySettingsCest
         Assert::assertFalse((new Query())->from('user_http_session')->where(['id' => 'other-device'])->exists());
     }
 
-    public function testModuleTabAndSection(FunctionalTester $I)
+    public function testModuleTabAndSection(FunctionalTester $I): void
     {
-        $tabHandler = function ($event) {
+        $tabHandler = function ($event): void {
             $event->sender->addEntry(new MenuLink(['label' => 'Two-Factor Test', 'url' => ['/dashboard'], 'sortOrder' => 200]));
         };
-        $sectionHandler = function ($event) {
+        $sectionHandler = function ($event): void {
             $event->sender->addWidget(TestExportSection::class, [], ['sortOrder' => 100]);
         };
         Event::on(SecuritySettingsMenu::class, SecuritySettingsMenu::EVENT_INIT, $tabHandler);
@@ -182,9 +182,9 @@ class SecuritySettingsCest
         }
     }
 
-    public function testModuleSectionInDevicesAndAccessTab(FunctionalTester $I)
+    public function testModuleSectionInDevicesAndAccessTab(FunctionalTester $I): void
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $event->sender->addWidget(TestExportSection::class, [], ['sortOrder' => 200]);
         };
         Event::on(SecuritySessionSections::class, SecuritySessionSections::EVENT_INIT, $handler);
@@ -194,7 +194,7 @@ class SecuritySettingsCest
             $I->amOnRoute('/user/security/sessions');
             $source = $I->grabPageSource();
             // The browser sessions come first
-            Assert::assertNotFalse(strpos($source, 'Test export section'));
+            Assert::assertStringContainsString('Test export section', $source);
             Assert::assertLessThan(strpos($source, 'Test export section'), strpos($source, 'Browser sessions'));
         } finally {
             Event::off(SecuritySessionSections::class, SecuritySessionSections::EVENT_INIT, $handler);

@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140901_112246_addState extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('space_module', 'state', 'int(4)');
         $this->dropColumn('space_module', 'created_at');

@@ -53,7 +53,7 @@ class Button extends \yii\bootstrap5\Button
     public static function asBadge(?string $label = null, ?string $color = null): static
     {
         return self::none($label)
-            ->cssClass(['badge', 'text-bg-' . $color]);
+            ->cssClass(array_filter(['badge', Badge::toneClass($color)]));
     }
 
     public static function back($url, $label = null): static
@@ -191,8 +191,6 @@ class Button extends \yii\bootstrap5\Button
     /**
      * Sets the label to be HTML encoded.
      *
-     * @param bool $encodeLabel
-     * @return static
      * @since 1.18.1
      */
     public function encodeLabel(bool $encodeLabel): static
@@ -217,7 +215,7 @@ class Button extends \yii\bootstrap5\Button
             $this->options['data-action-method'] = $method;
         }
 
-        if ($this->label === null && $this->icon !== null) {
+        if ($this->label === null && $this->icon instanceof Icon) {
             $this->cssClass('btn-icon-only');
 
             if (!isset($this->options['aria-label'])) {

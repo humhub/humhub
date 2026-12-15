@@ -39,6 +39,7 @@ use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\services\NotificationSpaceService;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\helpers\UserHelper;
@@ -121,11 +122,11 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public $notifyUsersOfNewContent = [];
 
     /**
-     * @var array<int, int[]> the new contents whose {@see ContentCreatedNotification}s wait for the end of saving the
-     * record, see {@see notifyNewContent()}: content id => ids of the users picked in the content form. By id: a
-     * `refresh()` of the record loads its content anew
+     * @var array<int, int[]|null> first publications awaiting notification after the record is saved.
+     * The value is the list of users picked in the form, or null when generic content
+     * creation notifications are muted. Keyed by content id so the marker survives refresh().
      */
-    private static array $contentCreatedPending = [];
+    private static array $newContentPending = [];
 
     /**
      * @var int The private visibility mode (e.g. for space member content or user profile posts for friends)
@@ -153,7 +154,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * @var ContentContainerActiveRecord the Container (e.g. Space or User) where this content belongs to.
      */
-    protected $_container = null;
+    protected $_container;
 
     /**
      * @event Event is used when a Content state is changed.
@@ -302,8 +303,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public function afterSave($insert, $changedAttributes)
     {
         if (array_key_exists('state', $changedAttributes)) {
-            // Run process for new content(Send notifications) only after changing state
-            $this->processNewContent($insert);
+            $previousState = $changedAttributes['state'] ?? null;
+            $this->processNewContent($insert, $previousState);
 
             $model = $this->getModel();
             if (!$insert && $model instanceof ContentActiveRecord && $this->getStateService()->isPublished()) {
@@ -314,7 +315,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 $this->notifyNewContent($mentionedUserIds);
             }
 
-            $previousState = $changedAttributes['state'] ?? null;
             $this->trigger(self::EVENT_STATE_CHANGED, new ContentStateEvent([
                 'content' => $this,
                 'newState' => $this->state,
@@ -339,15 +339,15 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         parent::afterSave($insert, $changedAttributes);
     }
 
-    private function processNewContent($insert)
+    private function processNewContent(bool $insert, int|string|null $previousState): void
     {
         if (!$this->getStateService()->isPublished()) {
             // Don't notify about not published Content
             return;
         }
 
-        if ($this->getStateService()->wasPublished()) {
-            // No need to notify twice for already published Content before
+        if ($this->getStateService()->wasPublished() || (int)$previousState === self::STATE_DELETED) {
+            // Previously published or restored content is not a first publication
             return;
         }
 
@@ -358,7 +358,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         $record = $this->getModel();
 
-        Yii::debug('Process new content: ' . ($record !== null ? $record::class : self::class) . ' ID: ' . $record->getPrimaryKey(), 'content');
+        Yii::debug('Process new content: ' . ($record instanceof ContentActiveRecord ? $record::class : self::class) . ' ID: ' . $record->getPrimaryKey(), 'content');
 
         foreach ($this->notifyUsersOfNewContent as $user) {
             $record->follow($user->id);
@@ -366,8 +366,13 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         // TODO: handle ContentCreated notifications and live events for global content
 
-        if (!$this->isMuted()) {
-            $this->notifyContentCreated();
+        $muted = $this->isMuted();
+        self::$newContentPending[$this->id] = $muted
+            ? null
+            : array_map(fn(User $user) => $user->id, $this->notifyUsersOfNewContent);
+
+        if (!$muted) {
+            ContentCreatedActivity::send($this->getPolymorphicRelation(), $this->createdBy);
         }
 
         if ($this->container) {
@@ -379,7 +384,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 'visibility' => $this->visibility,
                 'sourceClass' => PolymorphicRelation::getObjectModel($record),
                 'sourceId' => $record->getPrimaryKey(),
-                'silent' => $this->isMuted(),
+                'silent' => $muted,
                 'streamChannel' => $this->stream_channel,
                 'contentId' => $this->id,
                 'insert' => true,
@@ -399,22 +404,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * Creates the activity of this new content; its notifications wait until the record is saved completely,
-     * see {@see notifyNewContent()}.
-     */
-    private function notifyContentCreated()
-    {
-        /** @var ContentProvider $contentSource */
-        $contentSource = $this->getPolymorphicRelation();
-
-        self::$contentCreatedPending[$this->id] = array_map(fn(User $user) => $user->id, $this->notifyUsersOfNewContent);
-
-        ContentCreatedActivity::send($contentSource, $this->createdBy);
-    }
-
-    /**
      * Notifies everyone concerned by this new content once, by the best-matching notification: the
-     * mentioned users, then the users picked in the content form, then the followers.
+     * module-specific roles, then mentions, then users picked in the form, then followers.
      *
      * It is called right after the record was inserted, or when a draft or scheduled content is published: the
      * rich text is processed in the `afterSave()` of the record, so the mentioned users are known then. A mention
@@ -426,11 +417,11 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      */
     public function notifyNewContent(array $mentionedUserIds): void
     {
-        $contentCreated = array_key_exists($this->id, self::$contentCreatedPending);
-        $pickedUserIds = self::$contentCreatedPending[$this->id] ?? [];
-        unset(self::$contentCreatedPending[$this->id]);
+        $firstPublication = array_key_exists($this->id, self::$newContentPending);
+        $pickedUserIds = self::$newContentPending[$this->id] ?? null;
+        unset(self::$newContentPending[$this->id]);
 
-        if (!$contentCreated && $mentionedUserIds === []) {
+        if (!$firstPublication && $mentionedUserIds === []) {
             return;
         }
 
@@ -438,11 +429,15 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         $contentSource = $this->getPolymorphicRelation();
         $set = NotificationSet::create($contentSource, $this->createdBy);
 
+        if ($firstPublication) {
+            $this->getModel()?->addNewContentNotifications($set);
+        }
+
         if ($mentionedUserIds !== []) {
             $set->add(MentionedNotification::class, $mentionedUserIds);
         }
 
-        if ($contentCreated) {
+        if ($pickedUserIds !== null) {
             // A follower picked in the form keeps the explicit wording, the followers' entry skips them
             if ($pickedUserIds !== []) {
                 $set->add(
@@ -453,7 +448,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             }
 
             $followers = (new NotificationSpaceService())->getFollowers($this);
-            if ($followers !== null) {
+            if ($followers instanceof ActiveQueryUser) {
                 $set->add(ContentCreatedNotification::class, $followers);
             }
         }
@@ -502,7 +497,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Marks the Content as deleted.
      * (It must be called only from ContentActiveRecord)
      *
-     * @return bool
      * @since 1.19
      */
     public function softDeleteInternal(): bool
@@ -527,7 +521,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Deletes this content immediately and permanently
      * including the underlying record and its files.
      *
-     * @return bool
      * @throws Throwable
      * @throws StaleObjectException
      * @since 1.14
@@ -544,7 +537,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Deletes this content immediately and permanently.
      * (It must be called only from ContentActiveRecord)
      *
-     * @return bool
      * @since 1.19
      */
     public function hardDeleteInternal(): bool
@@ -588,8 +580,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
     /**
      * Checks if comments are locked for the content.
-     *
-     * @return bool
      */
     public function isLockedComments(): bool
     {
@@ -598,8 +588,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
     /**
      * Checks if the content object is pinned
-     *
-     * @return bool
      */
     public function isPinned(): bool
     {
@@ -629,7 +617,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks if the user can pin this content.
      * This is only allowed for workspace owner.
      *
-     * @return bool
      * @throws Exception
      * @throws InvalidConfigException
      */
@@ -664,7 +651,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Checks if current content object is archived
      *
-     * @return bool
      * @throws Exception
      */
     public function isArchived(): bool
@@ -677,13 +663,12 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * The content owner and the workspace admin can archive contents.
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
-     * @return bool
      */
     public function canArchive($user = null): bool
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -753,7 +738,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             return $canModelBeMoved;
         }
 
-        if (!$container) {
+        if (!$container instanceof ContentContainerActiveRecord) {
             return $this->checkMovePermission() ? true : Yii::t('ContentModule.base', 'You do not have the permission to move this content.');
         }
 
@@ -816,7 +801,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * This is the case if:
      *
      * - The current user is the owner of this content
-     * @param ContentContainerActiveRecord|null $container
      * @return bool determines if the current user is generally permitted to move content on the given container (or the related container if no container was provided)
      * @throws IntegrityException
      * @throws Throwable
@@ -824,7 +808,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      */
     public function checkMovePermission(?ContentContainerActiveRecord $container = null)
     {
-        if (!$container) {
+        if (!$container instanceof ContentContainerActiveRecord) {
             $container = $this->container;
         }
 
@@ -891,7 +875,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Sets container (e.g. space or user record) for this content.
      *
-     * @param ContentContainerActiveRecord $container
      * @throws Exception
      */
     public function setContainer(ContentContainerActiveRecord $container)
@@ -980,7 +963,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -1013,28 +996,22 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 return true;
             }
         }
-
         // Check if underlying models canEdit implementation
         // ToDo: Send deprecation waring when not implementing EditableInterface
-        if (($model instanceof EditableInterface || method_exists($model, 'canEdit')) && $model->canEdit($user)) {
-            return true;
-        }
-
-        return false;
+        return ($model instanceof EditableInterface || method_exists($model, 'canEdit')) && $model->canEdit($user);
     }
 
     /**
      * Checks if the user can lock comments for this content.
      *
      * @param User|int|null $user the User (see UserHelper::getUserByParam())
-     * @return bool
      * @throws Exception
      */
     public function canLockComments($user = null): bool
     {
         $user = UserHelper::getUserByParam($user);
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -1051,7 +1028,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * Checks the given $permission of the current user in the contents content container.
      * This is short for `$this->getContainer()->getPermissionManager()->can()`.
      *
-     * @param $permission
      * @param array $params
      * @param bool $allowCaching
      * @return bool
@@ -1076,7 +1052,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         $user = UserHelper::getUserByParam($user);
 
         // Check Guest Visibility
-        if ($user === null) {
+        if (!$user instanceof User) {
             return $this->checkGuestAccess();
         }
 
@@ -1108,12 +1084,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         if ($user->canManageAllContent()) {
             return true;
         }
-
-        if ($this->isPrivate() && $this->getContainer() !== null && $this->getContainer()->canAccessPrivateContent($user)) {
-            return true;
-        }
-
-        return false;
+        return $this->isPrivate() && $this->getContainer() !== null && $this->getContainer()->canAccessPrivateContent($user);
     }
 
     /**

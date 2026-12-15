@@ -103,11 +103,7 @@ class Module extends \humhub\components\Module
      */
     public function isConfigured()
     {
-        if (Yii::$app->settings->get('secret') == '') {
-            return false;
-        }
-
-        return true;
+        return Yii::$app->settings->get('secret') != '';
     }
 
     protected function initConfigSteps()
@@ -118,7 +114,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['basic'] = [
             'sort' => 100,
             'url' => Url::to(['/installer/config/basic']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'basic',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'basic',
         ];
 
         /**
@@ -127,7 +123,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['mail'] = [
             'sort' => 120,
             'url' => Url::to(['/installer/config/mail']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'mail',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'mail',
         ];
 
         /**
@@ -136,7 +132,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['localisation'] = [
             'sort' => 130,
             'url' => Url::to(['/installer/config/localisation']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'localisation',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'localisation',
         ];
 
         /**
@@ -145,7 +141,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['usecase'] = [
             'sort' => 150,
             'url' => Url::to(['/installer/config/use-case']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'use-case',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'use-case',
         ];
 
         /**
@@ -154,7 +150,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['security'] = [
             'sort' => 200,
             'url' => Url::to(['/installer/config/security']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'security',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'security',
         ];
 
         /**
@@ -163,7 +159,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['modules'] = [
             'sort' => 300,
             'url' => Url::to(['/installer/config/modules']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'modules',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'modules',
         ];
 
         /**
@@ -172,7 +168,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['admin'] = [
             'sort' => 400,
             'url' => Url::to(['/installer/config/admin']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'admin',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'admin',
         ];
 
         /**
@@ -181,7 +177,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['sample-data'] = [
             'sort' => 450,
             'url' => Url::to(['/installer/config/sample-data']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'sample-data',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'sample-data',
         ];
 
         /**
@@ -190,7 +186,7 @@ class Module extends \humhub\components\Module
         $this->configSteps['finish'] = [
             'sort' => 1000,
             'url' => Url::to(['/installer/config/finish']),
-            'isCurrent' => fn() => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'finish',
+            'isCurrent' => fn(): bool => Yii::$app->controller->id == 'config' && Yii::$app->controller->action->id == 'finish',
         ];
 
         $this->trigger(self::EVENT_INIT_CONFIG_STEPS);
@@ -220,6 +216,6 @@ class Module extends \humhub\components\Module
      */
     protected function sortConfigSteps()
     {
-        usort($this->configSteps, fn($a, $b) => ($a['sort'] > $b['sort']) ? 1 : -1);
+        usort($this->configSteps, fn(array $a, array $b): int => ($a['sort'] > $b['sort']) ? 1 : -1);
     }
 }

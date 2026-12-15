@@ -47,7 +47,7 @@ use yii\web\View;
 
 <?php $form = ActiveForm::begin([
     'id' => 'authentication-settings-form',
-    'fieldConfig' => fn($model, $attribute) => [
+    'fieldConfig' => fn($model, $attribute): array => [
         'inputOptions' => [
             'class' => 'form-control',
             'readonly' => Yii::$app->getModule('user')->settings->isFixed('auth.ldap.' . $attribute)
@@ -77,10 +77,7 @@ use yii\web\View;
 <?= $form->field($model, 'refreshUsers')->checkbox() ?>
 
 <?php if (!empty($authClientOptions)): ?>
-<?= $form->field($model, 'allowedAuthClientIds')->checkboxList(
-    $authClientOptions,
-    ['hint' => Yii::t('LdapModule.base', 'Select the authentication methods LDAP users may use. Unchecking "LDAP" disables direct LDAP password login and forces users through the other selected methods (e.g. SAML, OpenID Connect).')]
-) ?>
+<?= $form->field($model, 'allowedAuthClientIds')->checkboxList($authClientOptions) ?>
 <?php endif; ?>
 
 <?= $form->field($model, 'ignoredDNs')->textarea(['style' => 'white-space:nowrap;']) ?>

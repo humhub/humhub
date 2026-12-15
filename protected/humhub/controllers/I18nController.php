@@ -48,7 +48,7 @@ class I18nController extends Controller
                     // Without the untranslated ones: the client shows their source message, as Yii::t() does
                     $messages[$originalCat] = array_filter(
                         $messageSource->loadMessages($cat, Yii::$app->language),
-                        static fn($message) => $message !== '' && $message !== null,
+                        static fn($message): bool => $message !== '' && $message !== null,
                     );
                 }
             } catch (\Exception) {

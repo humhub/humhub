@@ -199,9 +199,8 @@ class FilePreview extends JsWidget
 
         if ($this->showInStream === null) {
             return $this->model->fileManager->findAll();
-        } else {
-            return $this->model->fileManager->findStreamFiles($this->showInStream);
         }
+        return $this->model->fileManager->findStreamFiles($this->showInStream);
     }
 
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace modules\content\tests\codeception\_support;
 
 use humhub\modules\content\models\Content;

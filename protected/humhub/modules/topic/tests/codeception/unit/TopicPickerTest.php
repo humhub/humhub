@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
-use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\topic\models\Topic;
 use humhub\modules\topic\widgets\TopicPicker;
@@ -13,7 +14,7 @@ class TopicPickerTest extends HumHubDbTestCase
     /**
      * Make sure users with create topic permission sees topic picker
      */
-    public function testUserWithCreateTopicPermissionSeesTopicPickerWithSpaceTopics()
+    public function testUserWithCreateTopicPermissionSeesTopicPickerWithSpaceTopics(): void
     {
         // User2 is moderator in Space3
         $space = Space::findOne(3);
@@ -29,7 +30,7 @@ class TopicPickerTest extends HumHubDbTestCase
     /**
      * Make sure users with create topic permission sees topic picker even if there are no topics available
      */
-    public function testUserWithCreateTopicPermissionSeesTopicPickerWithoutSpaceTopics()
+    public function testUserWithCreateTopicPermissionSeesTopicPickerWithoutSpaceTopics(): void
     {
         // User2 is moderator in Space3
         $space = Space::findOne(3);
@@ -40,7 +41,7 @@ class TopicPickerTest extends HumHubDbTestCase
     /**
      * Make sure users without create topic permission sees topic picker if topics are available
      */
-    public function testUserWithoutCreateTopicPermissionSeesTopicPickerWithSpaceTopics()
+    public function testUserWithoutCreateTopicPermissionSeesTopicPickerWithSpaceTopics(): void
     {
         // User1 is member in Space3
         $space = Space::findOne(3);
@@ -56,7 +57,7 @@ class TopicPickerTest extends HumHubDbTestCase
     /**
      * Make sure users without create topic permission does not sees topic picker if there are no topics available
      */
-    public function testUserWithoutCreateTopicPermissionDoesNotSeesTopicPickerWithoutSpaceTopics()
+    public function testUserWithoutCreateTopicPermissionDoesNotSeesTopicPickerWithoutSpaceTopics(): void
     {
         // User1 is member in Space3
         $space = Space::findOne(3);
@@ -64,7 +65,7 @@ class TopicPickerTest extends HumHubDbTestCase
         $this->assertFalse(TopicPicker::showTopicPicker($space));
     }
 
-    public function testTopicPickerUsesTheTopicSourceWithinItsContainer()
+    public function testTopicPickerUsesTheTopicSourceWithinItsContainer(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 1]);
@@ -80,7 +81,7 @@ class TopicPickerTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-picker-new-prefix="_add:"', $html);
     }
 
-    public function testTopicPickerWithOwnUrlStaysLegacy()
+    public function testTopicPickerWithOwnUrlStaysLegacy(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 1]);
@@ -90,7 +91,7 @@ class TopicPickerTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('data-picker-source', $html);
     }
 
-    public function testTopicImageIsItsColourElseTheModuleIcon()
+    public function testTopicImageIsItsColourElseTheModuleIcon(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 1]);

@@ -13,31 +13,22 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
      */
     public $key;
 
-    /**
-     * @param string $text
-     * @param string $format
-     * @param array $options
-     * @return string
-     */
     public function onAfterConvert(string $text, string $format, array $options = []): string
     {
         return $text;
     }
 
     /**
-     * @param RichTextExtensionMatch $match
      * @return string
      */
     abstract public function initMatch(array $match): RichTextExtensionMatch;
 
     /**
      * @param array $match
-     * @return string
      */
     abstract public function getRegex(): string;
 
     /**
-     * @param $text
      * @return RichTextExtensionMatch[]
      */
     public static function scan($text)
@@ -45,17 +36,12 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
         return static::instance()->scanExtension($text);
     }
 
-    /**
-     * @param $text
-     * @return string
-     */
     public static function replace($text, callable $callback): string
     {
         return static::instance()->replaceExtension($text, $callback);
     }
 
     /**
-     * @param $text
      * @return RichTextExtensionMatch[]
      */
     protected function scanExtension($text)
@@ -71,7 +57,6 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
     }
 
     /**
-     * @param $text
      * @return string
      */
     protected function replaceExtension($text, callable $callback)

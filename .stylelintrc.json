@@ -1,6 +1,24 @@
 {
     "extends": ["stylelint-config-recommended-scss"],
+    "plugins": ["stylelint-no-unsupported-browser-features", "stylelint-plugin-use-baseline"],
     "rules": {
+        "plugin/no-unsupported-browser-features": [true, {
+            "ignorePartialSupport": true,
+            "ignore": [
+                "css-nesting", "css-when-else", "css-color-function",
+                "css3-cursors", "css-resize", "css-scrollbar", "css-selection", "css-autofill"
+            ]
+        }],
+        "plugin/use-baseline": [true, {
+            "available": 2023,
+            "ignoreAtRules": ["function"],
+            "ignoreSelectors": ["selection"],
+            "ignoreProperties": {
+                "backdrop-filter": ["/^.+$/"], "forced-color-adjust": ["/^.+$/"], "line-clamp": ["/^.+$/"],
+                "overscroll-behavior": ["/^.+$/"], "resize": ["/^.+$/"], "scrollbar-gutter": ["/^.+$/"],
+                "scrollbar-width": ["/^.+$/"], "user-select": ["/^.+$/"]
+            }
+        }],
         "scss/comment-no-empty": null,
         "scss/no-global-function-names": null,
         "scss/at-extend-no-missing-placeholder": null,

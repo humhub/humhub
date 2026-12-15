@@ -18,7 +18,7 @@ class m260915_101543_user_follow_unique_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // Remove duplicate follow records, keeping the oldest (lowest id) per
         // (object_model, object_id, user_id) combination.

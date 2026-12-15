@@ -60,12 +60,10 @@ class AppAsset extends AssetBundle
         BluebirdAsset::class,
         TablerIconsAsset::class, // listed before IconAsset: the production build only bundles direct dependencies
         IconAsset::class,
-        AnimateCssAsset::class, // preload
         OpenSansAsset::class,
         PjaxAsset::class,
         JqueryTimeAgoAsset::class,
         IntlMessageFormatAsset::class,
-        VueAsset::class,
 
         /**
          * Style only assets

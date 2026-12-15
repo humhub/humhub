@@ -90,6 +90,7 @@ return [
     'Sign up now' => '',
     'Sort' => '',
     'Sort order' => '',
+    'Space · no notification' => '',
     'Tags' => '',
     'The Group Manager can approve pending registrations of this group.' => '',
     'The secure link has been copied in your clipboard!' => '',

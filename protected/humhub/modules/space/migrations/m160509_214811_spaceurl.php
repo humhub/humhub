@@ -6,7 +6,7 @@ use humhub\components\Migration;
 
 class m160509_214811_spaceurl extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('space', 'url', $this->string(45));
         $this->createIndex('url-unique', 'space', 'url', true);

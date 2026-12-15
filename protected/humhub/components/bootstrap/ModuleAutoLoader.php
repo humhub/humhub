@@ -75,7 +75,7 @@ class ModuleAutoLoader implements BootstrapInterface
         // Normal console command: also load third-party modules
         $thirdPartyPaths = array_values(array_filter(
             Yii::$app->params['moduleAutoloadPaths'] ?? [],
-            fn($path) => $path !== ModuleDiscoveryService::CORE_MODULE_PATH,
+            fn($path): bool => $path !== ModuleDiscoveryService::CORE_MODULE_PATH,
         ));
 
         if (!empty($thirdPartyPaths)) {

@@ -23,7 +23,6 @@ use Yii;
 class ModalButton extends Button
 {
     /**
-     * @param $url
      * @return $this
      */
     public function load($url): static
@@ -51,7 +50,6 @@ class ModalButton extends Button
     }
 
     /**
-     * @param null $text
      * @return $this
      */
     public static function cancel($text = null): static

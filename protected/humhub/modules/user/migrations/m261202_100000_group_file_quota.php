@@ -16,7 +16,7 @@ class m261202_100000_group_file_quota extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('group', 'file_quota', $this->integer()->unsigned()->notNull()->defaultValue(0));
     }
@@ -24,7 +24,7 @@ class m261202_100000_group_file_quota extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn('group', 'file_quota');
     }

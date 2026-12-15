@@ -44,9 +44,7 @@ class StorageManager extends Component implements StorageManagerInterface
 
     public function get(?string $variant = null): string
     {
-        if ($variant === null) {
-            $variant = $this->originalFileName;
-        }
+        $variant ??= $this->originalFileName;
 
         return $this->getPath() . DIRECTORY_SEPARATOR . $variant;
     }
@@ -102,14 +100,14 @@ class StorageManager extends Component implements StorageManagerInterface
     {
         return $this->fs->listContents($this->getPath())
             ->filter(fn($f) => $f->isFile())
-            ->filter(function ($f) use ($except) {
+            ->filter(function ($f) use ($except): bool {
                 $name = basename($f->path());
                 if ($name === $this->originalFileName) {
                     return false;
                 }
                 return !self::matchesAny($name, $except);
             })
-            ->map(fn($f) => basename($f->path()))
+            ->map(fn($f): string => basename($f->path()))
             ->toArray();
     }
 
@@ -170,9 +168,9 @@ class StorageManager extends Component implements StorageManagerInterface
         }
 
         $files = $this->fs->listContents($this->getPath(), false)
-            ->filter(fn(StorageAttributes $attributes) => $attributes->isFile())
-            ->filter(fn(StorageAttributes $attribute) => !self::matchesAny(basename($attribute->path()), $except))
-            ->map(fn(StorageAttributes $attributes) => $attributes->path())
+            ->filter(fn(StorageAttributes $attributes): bool => $attributes->isFile())
+            ->filter(fn(StorageAttributes $attribute): bool => !self::matchesAny(basename($attribute->path()), $except))
+            ->map(fn(StorageAttributes $attributes): string => $attributes->path())
             ->toArray();
 
         foreach ($files as $file) {
@@ -198,12 +196,10 @@ class StorageManager extends Component implements StorageManagerInterface
             throw new Exception('File GUID empty!');
         }
 
-        $path = $this->pathPrefix . DIRECTORY_SEPARATOR
+        return $this->pathPrefix . DIRECTORY_SEPARATOR
             . substr($this->file->guid, 0, 1) . DIRECTORY_SEPARATOR
             . substr($this->file->guid, 1, 1) . DIRECTORY_SEPARATOR
             . $this->file->guid;
-
-        return $path;
     }
 
 }

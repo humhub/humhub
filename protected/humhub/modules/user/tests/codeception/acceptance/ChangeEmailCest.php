@@ -6,7 +6,7 @@ use user\AcceptanceTester;
 
 class ChangeEmailCest
 {
-    public function testChangeEmail(AcceptanceTester $I)
+    public function testChangeEmail(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that changing email works');
 

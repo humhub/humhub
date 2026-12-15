@@ -46,7 +46,7 @@ abstract class HeaderActions extends Menu
                 continue;
             }
 
-            if ($entry->getIsPrimary() && $primary === null) {
+            if ($entry->getIsPrimary() && !$primary instanceof MenuLink) {
                 $primary = $entry;
             } else {
                 $tools[] = $entry;

@@ -348,9 +348,8 @@ class ConfigController extends Controller
 
         if (Yii::$app->settings->get("useCase") == self::USECASE_OTHER) {
             return $this->redirect(Yii::$app->getModule('installer')->getNextConfigStepUrl());
-        } else {
-            return $this->render('security', ['model' => $form]);
         }
+        return $this->render('security', ['model' => $form]);
     }
 
     /**
@@ -396,9 +395,8 @@ class ConfigController extends Controller
          */
         if (Yii::$app->settings->get("useCase") == self::USECASE_OTHER) {
             return $this->redirect(Yii::$app->getModule('installer')->getNextConfigStepUrl());
-        } else {
-            return $this->render('modules', ['modules' => $modules]);
         }
+        return $this->render('modules', ['modules' => $modules]);
     }
 
 

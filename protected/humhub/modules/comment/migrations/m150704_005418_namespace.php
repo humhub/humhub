@@ -6,7 +6,7 @@ use humhub\modules\comment\models\Comment;
 
 class m150704_005418_namespace extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->renameClass('Comment', Comment::class);
     }

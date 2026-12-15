@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import UserFollowButton from '../../vue/UserFollowButton.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // Its init() subscribes to `user:follow-changed` (the harness calls it at registration).
 await import('../../resources/js/humhub.user.js');
 

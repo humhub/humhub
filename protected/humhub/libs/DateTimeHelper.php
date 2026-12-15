@@ -26,9 +26,7 @@ class DateTimeHelper
      */
     public static function roundToNextFullHour(?DateTime $dateTime = null)
     {
-        if ($dateTime === null) {
-            $dateTime = new DateTime();
-        }
+        $dateTime ??= new DateTime();
 
         $minutes = $dateTime->format('i');
 
@@ -55,9 +53,7 @@ class DateTimeHelper
      */
     public static function getDateInterval($endDateTime, $startDateTime = null)
     {
-        if ($startDateTime === null) {
-            $startDateTime = new DateTime();
-        }
+        $startDateTime ??= new DateTime();
 
         if (is_string($startDateTime)) {
             $startDateTime = new DateTime($startDateTime);
@@ -73,7 +69,6 @@ class DateTimeHelper
     /**
      * Converts a DateInterval object into seconds
      *
-     * @param \DateInterval $interval
      * @return int the seconds
      */
     public static function convertDateIntervalToSeconds(\DateInterval $interval)

@@ -46,7 +46,7 @@ class UserListBox extends Widget
     /**
      * @var int displayed users per page
      */
-    public $pageSize = null;
+    public $pageSize;
 
     public bool $hideOnlineStatus = false;
 
@@ -55,9 +55,7 @@ class UserListBox extends Widget
      */
     public function init()
     {
-        if ($this->pageSize === null) {
-            $this->pageSize = Yii::$app->getModule('user')->userListPaginationSize;
-        }
+        $this->pageSize ??= Yii::$app->getModule('user')->userListPaginationSize;
 
         parent::init();
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\comment\components;
 
 use DOMDocument;
@@ -19,7 +21,7 @@ use Yii;
  */
 class CommentsWidgetTest extends HumHubDbTestCase
 {
-    public function testIslandMountPointHasLegacyIdFormat()
+    public function testIslandMountPointHasLegacyIdFormat(): void
     {
         $this->becomeUser('User2');
 
@@ -29,7 +31,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
         $this->assertSame('11', $props['content-id']);
     }
 
-    public function testShowNextPaginationOnSubCommentPermalink()
+    public function testShowNextPaginationOnSubCommentPermalink(): void
     {
         $this->becomeUser('User2');
 
@@ -64,7 +66,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('anchor-comment-id', $props);
     }
 
-    public function testAnchoredListIsFocusedAroundPermalinkedComment()
+    public function testAnchoredListIsFocusedAroundPermalinkedComment(): void
     {
         $this->becomeUser('User2');
 
@@ -101,7 +103,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
         $this->assertGreaterThan(0, $props['initial']['nextCount']);
     }
 
-    public function testShowMoreCountsAllRemainingComments()
+    public function testShowMoreCountsAllRemainingComments(): void
     {
         $this->becomeUser('User2');
 
@@ -120,7 +122,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
         $this->assertSame(7, $props['initial']['prevCount']);
     }
 
-    public function testCollapsedWhenNoCommentIsPreloaded()
+    public function testCollapsedWhenNoCommentIsPreloaded(): void
     {
         $this->becomeUser('User2');
 
@@ -140,7 +142,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
         }
     }
 
-    public function testNotCollapsedWhenACommentIsPreloaded()
+    public function testNotCollapsedWhenACommentIsPreloaded(): void
     {
         $this->becomeUser('User2');
         (new Comment(['message' => 'Root comment 1', 'content_id' => 11]))->save();
@@ -156,7 +158,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
      * (the file handlers, the attachment limit, the media setting) is the page's, see
      * `widgets\CoreJsConfig`.
      */
-    public function testCanCommentIsTheOnlyFormProp()
+    public function testCanCommentIsTheOnlyFormProp(): void
     {
         $this->becomeUser('User2');
 
@@ -179,7 +181,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
     private function plainMessages(array $window): array
     {
         return array_map(
-            fn(array $comment) => (string)$comment['message'],
+            fn(array $comment): string => (string)$comment['message'],
             $window['results'],
         );
     }
@@ -199,7 +201,7 @@ class CommentsWidgetTest extends HumHubDbTestCase
         libxml_use_internal_errors(false);
 
         $tag = $dom->getElementsByTagName('comment-section')->item(0);
-        $this->assertNotNull($tag, 'Expected a <comment-section> island, got: ' . $html);
+        $this->assertInstanceOf(\DOMElement::class, $tag, 'Expected a <comment-section> island, got: ' . $html);
 
         $props = [];
         foreach ($tag->attributes as $attribute) {

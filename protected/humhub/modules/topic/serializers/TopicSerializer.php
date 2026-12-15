@@ -37,7 +37,7 @@ class TopicSerializer
      */
     public static function short(Topic $topic, ?ContentContainerActiveRecord $container = null): array
     {
-        if ($container === null && $topic->contentcontainer_id !== null) {
+        if (!$container instanceof ContentContainerActiveRecord && $topic->contentcontainer_id !== null) {
             $container = $topic->getContainer();
         }
 
@@ -63,7 +63,7 @@ class TopicSerializer
     public static function batch(array $topics): array
     {
         $ids = array_values(array_unique(array_filter(array_map(
-            static fn(Topic $topic) => $topic->contentcontainer_id !== null ? (int)$topic->contentcontainer_id : null,
+            static fn(Topic $topic): ?int => $topic->contentcontainer_id !== null ? (int)$topic->contentcontainer_id : null,
             $topics,
         ))));
 
@@ -75,7 +75,7 @@ class TopicSerializer
 
         return array_map(
             // A global topic has no container (`null` is no array key).
-            static fn(Topic $topic) => self::short($topic, $topic->contentcontainer_id !== null ? ($containers[$topic->contentcontainer_id] ?? null) : null),
+            static fn(Topic $topic): array => self::short($topic, $topic->contentcontainer_id !== null ? ($containers[$topic->contentcontainer_id] ?? null) : null),
             $topics,
         );
     }

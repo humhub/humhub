@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\modules\notification\components\NotificationContext;
@@ -19,7 +21,7 @@ use Yii;
 
 class MembershipTest extends HumHubDbTestCase
 {
-    public function testJoinPolicityApprovalApprove()
+    public function testJoinPolicityApprovalApprove(): void
     {
         $this->becomeUser('User1');
 
@@ -60,13 +62,13 @@ class MembershipTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, Yii::$app->user->id);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => Yii::$app->user->id]);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         $this->becomeUser('Admin');
 
@@ -94,7 +96,7 @@ class MembershipTest extends HumHubDbTestCase
         $this->assertNotNull($match);
     }
 
-    public function testJoinPolicityApprovalDecline()
+    public function testJoinPolicityApprovalDecline(): void
     {
         $this->becomeUser('User1');
 
@@ -112,13 +114,13 @@ class MembershipTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, Yii::$app->user->id);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => Yii::$app->user->id]);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_APPLICANT);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_APPLICANT, $membership->status);
 
         $this->becomeUser('Admin');
 
@@ -134,7 +136,7 @@ class MembershipTest extends HumHubDbTestCase
         );
     }
 
-    public function testChangeRoleMembership()
+    public function testChangeRoleMembership(): void
     {
         $membership = Membership::findMembership(3, 2);
         $membership->group_id = Space::USERGROUP_MODERATOR;
@@ -165,7 +167,7 @@ class MembershipTest extends HumHubDbTestCase
         );
     }
 
-    public function testInvitingAnApplicantWithoutACurrentUserNamesTheInviterAsApprover()
+    public function testInvitingAnApplicantWithoutACurrentUserNamesTheInviterAsApprover(): void
     {
         $this->becomeUser('User1');
         $space = Space::findOne(['id' => 1]);
@@ -179,7 +181,7 @@ class MembershipTest extends HumHubDbTestCase
         $this->assertHasNotification(SpaceApprovalAcceptedNotification::class, $space, 1, 2);
     }
 
-    public function testAnEmptyRequestMessageHasNoMailBody()
+    public function testAnEmptyRequestMessageHasNoMailBody(): void
     {
         $this->becomeUser('User1');
 
@@ -192,7 +194,7 @@ class MembershipTest extends HumHubDbTestCase
         $this->assertSame([], $notification->getBlocks(new NotificationContext(MailTarget::ID)));
     }
 
-    public function testTheRoleOfThePayloadWinsOverTheCurrentMembershipRole()
+    public function testTheRoleOfThePayloadWinsOverTheCurrentMembershipRole(): void
     {
         $membership = Membership::findMembership(3, 2);
         $membership->group_id = Space::USERGROUP_MODERATOR;
@@ -211,7 +213,7 @@ class MembershipTest extends HumHubDbTestCase
         $this->assertStringContainsString('changed your role to “Administrators” in', $notification->asMailSubject());
     }
 
-    public function testAnUnknownRoleRendersItsId()
+    public function testAnUnknownRoleRendersItsId(): void
     {
         $membership = Membership::findMembership(3, 2);
 
@@ -227,7 +229,7 @@ class MembershipTest extends HumHubDbTestCase
         $this->assertStringContainsString('<strong>gone-role</strong>', $notification->asWeb());
     }
 
-    public function testRemovingTheMemberRemovesTheRolesChangedNotification()
+    public function testRemovingTheMemberRemovesTheRolesChangedNotification(): void
     {
         $this->becomeUser('Admin');
 
@@ -243,7 +245,7 @@ class MembershipTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->where(['class' => SpaceRolesChangedNotification::class, 'user_id' => 2])->count());
     }
 
-    public function testASecondRoleChangeNotifiesAgain()
+    public function testASecondRoleChangeNotifiesAgain(): void
     {
         $membership = Membership::findMembership(3, 2);
         $admin = User::findOne(['id' => 1]);

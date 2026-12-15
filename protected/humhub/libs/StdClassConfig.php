@@ -73,7 +73,6 @@ class StdClassConfig extends StdClass
     private readonly WeakReference $__StdClassConfig_parent;
 
     /**
-     * @param StdClassConfigurable $parent
      * @param mixed ...$initialValues
      *
      * @noinspection MagicMethodsValidityInspection
@@ -230,7 +229,6 @@ class StdClassConfig extends StdClass
     }
 
     /**
-     * @return bool
      * @noinspection PhpUnused
      */
     public function isConfigFixed(): bool
@@ -309,9 +307,6 @@ class StdClassConfig extends StdClass
         static::getConfig();
     }
 
-    /**
-     * @return mixed
-     */
     public function getParent(): ?StdClassConfigurable
     {
         return $this->__StdClassConfig_parent->get();

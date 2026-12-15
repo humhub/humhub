@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -124,7 +126,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         parent::setUp();
     }
 
-    public function testBasics()
+    public function testBasics(): void
     {
         static::assertEquals(
             [],
@@ -147,7 +149,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testGetModule()
+    public function testGetModule(): void
     {
         $this->moduleId = 'non-existing-module';
 
@@ -161,7 +163,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleManager->getModule($this->moduleId);
     }
 
-    public function testGetModuleIdByClass()
+    public function testGetModuleIdByClass(): void
     {
         $this->moduleManager->register(static::$testModuleRoot . '/module1');
         $this->moduleManager->register(static::$testModuleRoot . '/module2');
@@ -183,7 +185,32 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->assertSame('space', Yii::$app->moduleManager->getModuleIdByClass(\humhub\modules\space\modules\manage\Module::class));
     }
 
-    public function testRegisterNonExistingModulePath()
+    /**
+     * A module entry of the configuration file has no class until the module is registered,
+     * e.g. in console commands that don't load third-party modules.
+     *
+     * @throws Exception
+     * @throws InvalidConfigException
+     */
+    public function testGetModuleWithOnlyConfigFileEntry(): void
+    {
+        [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/module1');
+
+        // Marked as enabled first, so that reset() also removes the entry from the application
+        $this->moduleManager->myEnabledModules()[] = $this->moduleId;
+        Yii::$app->setModule($this->moduleId, ['defaultRoute' => 'custom']);
+
+        static::assertNull($this->moduleManager->getModule($this->moduleId, false));
+
+        // The configuration file entry still applies once the module is registered
+        $this->moduleManager->register($basePath, $config);
+
+        $module = $this->moduleManager->getModule($this->moduleId);
+        static::assertInstanceOf(Module1::class, $module);
+        static::assertEquals('custom', $module->defaultRoute);
+    }
+
+    public function testRegisterNonExistingModulePath(): void
     {
         $basePath = static::$testModuleRoot . '/nonExistingModule';
 
@@ -195,7 +222,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleManager->register($basePath);
     }
 
-    public function testRegisterInvalidModuleConfig()
+    public function testRegisterInvalidModuleConfig(): void
     {
         $basePath = static::$testModuleRoot . '/nonExistingModule';
 
@@ -207,7 +234,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleManager->register($basePath, ['foo' => 'bar']);
     }
 
-    public function testRegisterInvalidModuleConfigFromPath()
+    public function testRegisterInvalidModuleConfigFromPath(): void
     {
         $basePath = static::$testModuleRoot . '/invalidModule1';
 
@@ -219,7 +246,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleManager->register($basePath);
     }
 
-    public function testRegisterInvalidModuleConfigFromPathWithProvidedInvalidConfig()
+    public function testRegisterInvalidModuleConfigFromPathWithProvidedInvalidConfig(): void
     {
         $basePath = static::$testModuleRoot . '/invalidModule1';
 
@@ -235,7 +262,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testRegisterValidModuleConfig()
+    public function testRegisterValidModuleConfig(): void
     {
         [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/module1');
 
@@ -256,7 +283,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testRegisterValidModuleConfigFromPath()
+    public function testRegisterValidModuleConfigFromPath(): void
     {
         [$basePath] = $this->getModuleConfig(static::$testModuleRoot . '/module1');
 
@@ -267,7 +294,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testRegisterEnabledModuleConfig()
+    public function testRegisterEnabledModuleConfig(): void
     {
         [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/module1');
 
@@ -280,7 +307,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testRegisterIncompatibleEnabledModuleConfig()
+    public function testRegisterIncompatibleEnabledModuleConfig(): void
     {
         [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/invalidModule2');
 
@@ -293,7 +320,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testRegisterInstallerModuleWhenInstalled()
+    public function testRegisterInstallerModuleWhenInstalled(): void
     {
         [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/installerModule');
 
@@ -308,7 +335,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testRegisterInstallerModuleWhenNotInstalled()
+    public function testRegisterInstallerModuleWhenNotInstalled(): void
     {
         [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/installerModule');
 
@@ -324,7 +351,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testRegisterCoreModule()
+    public function testRegisterCoreModule(): void
     {
         [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/coreModule');
 
@@ -333,26 +360,26 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->assertModuleActive();
     }
 
-    public function testInvalidEventConfigEmpty()
+    public function testInvalidEventConfigEmpty(): void
     {
         $this->runEventExceptionTest(null, null);
         $this->runEventExceptionTest('', null);
         $this->runEventExceptionTest([], null);
     }
 
-    public function testInvalidEventConfigAsString()
+    public function testInvalidEventConfigAsString(): void
     {
         $this->runEventExceptionTest('wrong', 'events must be traversable');
     }
 
-    public function testInvalidEventConfigNotArrayAccess()
+    public function testInvalidEventConfigNotArrayAccess(): void
     {
         $this->runEventExceptionTest([
             'invalid1',
         ], "event configuration must be an array or implement \\ArrayAccess");
     }
 
-    public function testInvalidEventConfigMissingClass()
+    public function testInvalidEventConfigMissingClass(): void
     {
         $this->runEventExceptionTest([
             [
@@ -361,7 +388,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         ], "required property 'class' missing!");
     }
 
-    public function testInvalidEventConfigMissingEvent()
+    public function testInvalidEventConfigMissingEvent(): void
     {
         $this->runEventExceptionTest([
             [
@@ -370,7 +397,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         ], "required property 'event' missing!");
     }
 
-    public function testInvalidEventConfigMissingCallback()
+    public function testInvalidEventConfigMissingCallback(): void
     {
         $this->runEventExceptionTest([
             [
@@ -380,7 +407,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         ], "required property 'callback' missing!");
     }
 
-    public function testInvalidEventConfigInvalidCallbackAsClosure()
+    public function testInvalidEventConfigInvalidCallbackAsClosure(): void
     {
         $this->runEventExceptionTest([
             [
@@ -392,7 +419,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         ], "property 'callback' must be a callable defined in the array-notation denoting a method of a class");
     }
 
-    public function testInvalidEventConfigInvalidCallbackWithEmptyClass()
+    public function testInvalidEventConfigInvalidCallbackWithEmptyClass(): void
     {
         $this->runEventExceptionTest([
             [
@@ -403,7 +430,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         ], "class '' does not exist.");
     }
 
-    public function testInvalidEventConfigInvalidCallbackWithNonExistingClass()
+    public function testInvalidEventConfigInvalidCallbackWithNonExistingClass(): void
     {
         $this->runEventExceptionTest([
             [
@@ -414,7 +441,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         ], "class 'someClass' does not exist.");
     }
 
-    public function testInvalidEventConfigInvalidCallbackWithNonExistingMethod()
+    public function testInvalidEventConfigInvalidCallbackWithNonExistingMethod(): void
     {
         $this->runEventExceptionTest(
             [
@@ -435,7 +462,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      *
      * @since 1.20
      */
-    public function testEventOnDeprecatedShimClassIsRegisteredOnItsReplacement()
+    public function testEventOnDeprecatedShimClassIsRegisteredOnItsReplacement(): void
     {
         self::$deprecatedEventHandlerCalls = 0;
 
@@ -475,7 +502,7 @@ class ModuleManagerTest extends HumHubDbTestCase
     /**
      * @throws Exception
      */
-    public function testGetEnabledModules()
+    public function testGetEnabledModules(): void
     {
         [$basePath, $config] = $this->getModuleConfig(static::$testModuleRoot . '/module1');
 
@@ -528,7 +555,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws InvalidConfigException
      * @throws Exception
      */
-    public function testCanRemoveModule()
+    public function testCanRemoveModule(): void
     {
         $this->skipIfMarketplaceNotEnabled();
 
@@ -559,7 +586,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws ErrorException
      * @throws InvalidConfigException
      */
-    public function testRemoveModuleOutsideMarketplaceDirectory()
+    public function testRemoveModuleOutsideMarketplaceDirectory(): void
     {
         $this->skipIfMarketplaceNotEnabled();
 
@@ -586,7 +613,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws ErrorException
      * @throws InvalidConfigException
      */
-    public function testRemoveModule()
+    public function testRemoveModule(): void
     {
         $this->skipIfMarketplaceNotEnabled();
 
@@ -635,7 +662,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws StaleObjectException
      * @throws Exception
      */
-    public function testEnableAndDisableModules()
+    public function testEnableAndDisableModules(): void
     {
         $oldMM = Yii::$app->moduleManager;
         Yii::$app->set('moduleManager', $this->moduleManager);
@@ -709,7 +736,7 @@ class ModuleManagerTest extends HumHubDbTestCase
     /**
      * @throws Exception
      */
-    public function testGetModules()
+    public function testGetModules(): void
     {
         $moduleManager = Yii::$app->moduleManager;
 
@@ -723,7 +750,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testEnableModules()
+    public function testEnableModules(): void
     {
         $this->moduleManager->on(ModuleManager::EVENT_AFTER_MODULE_ENABLE, $this->handleEvent(...));
 
@@ -796,7 +823,7 @@ class ModuleManagerTest extends HumHubDbTestCase
     /**
      * @noinspection MissedFieldInspection
      */
-    public function testEnableModulesWithMigration()
+    public function testEnableModulesWithMigration(): void
     {
         Yii::$app->set('moduleManager', $this->moduleManager);
         $this->moduleManager->on(ModuleManager::EVENT_AFTER_MODULE_ENABLE, $this->handleEvent(...));
@@ -853,7 +880,7 @@ class ModuleManagerTest extends HumHubDbTestCase
     /**
      * @noinspection MissedFieldInspection
      */
-    public function testEnableModulesWithRequirements()
+    public function testEnableModulesWithRequirements(): void
     {
         Yii::$app->set('moduleManager', $this->moduleManager);
 
@@ -871,7 +898,7 @@ class ModuleManagerTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testFilterModules()
+    public function testFilterModules(): void
     {
         Yii::$app->set('moduleManager', $this->moduleManager);
 
@@ -998,7 +1025,7 @@ class ModuleManagerTest extends HumHubDbTestCase
     /**
      * @throws InvalidConfigException
      */
-    public function testFlushCache()
+    public function testFlushCache(): void
     {
         $oldCache = Yii::$app->cache;
 
@@ -1016,11 +1043,6 @@ class ModuleManagerTest extends HumHubDbTestCase
         Yii::$app->set('cache', $oldCache);
     }
 
-    /**
-     * @param string $basePath
-     *
-     * @return array
-     */
     public function getModuleConfig(string $basePath): array
     {
         $this->config = require "$basePath/config.php";
@@ -1028,7 +1050,10 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleNS = str_replace('\\', '/', $this->config['namespace'] ?? '');
         $this->moduleClass = $this->config['class'];
 
-        return [$basePath, $this->config];
+        return [
+            $basePath,
+            $this->config,
+        ];
     }
 
     /**
@@ -1166,7 +1191,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         return $module;
     }
 
-    public function handleEvent(Event $event, array $eventData = [])
+    public function handleEvent(Event $event, array $eventData = []): void
     {
         $e = [];
 
@@ -1216,7 +1241,6 @@ class ModuleManagerTest extends HumHubDbTestCase
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function assertModuleNotActive(): void
@@ -1228,12 +1252,9 @@ class ModuleManagerTest extends HumHubDbTestCase
         ]));
     }
 
-    /**
-     * @return void
-     */
     public function reset(): void
     {
-        if ($this->moduleManager) {
+        if ($this->moduleManager instanceof ModuleManagerMock) {
             foreach ($this->moduleManager->myEnabledModules() as $enableModule) {
                 Yii::$app->setModule($enableModule, null);
             }

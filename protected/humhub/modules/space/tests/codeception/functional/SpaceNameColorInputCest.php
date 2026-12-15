@@ -16,7 +16,7 @@ use FunctionalTester;
  */
 class SpaceNameColorInputCest
 {
-    public function testEachFieldHasOneLabel(FunctionalTester $I)
+    public function testEachFieldHasOneLabel(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnSpace(1, '/space/manage/default/index');

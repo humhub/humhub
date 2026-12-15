@@ -16,7 +16,7 @@ $languages = $model->getLanguages();
 <?php if (Yii::$app->appearance->isDarkModeAllowed()) : ?>
     <?= $form->field($model, 'colorMode')
         ->dropDownList($model->getColorModes())
-        ->label($model->getAttributeLabel('colorMode') . ' ' . Badge::light(Yii::t('UserModule.account', 'Experimental'))) ?>
+        ->label($model->getAttributeLabel('colorMode') . ' ' . Badge::neutral(Yii::t('UserModule.account', 'Experimental'))) ?>
 <?php endif; ?>
 
 <?php if (count($languages) > 1) : ?>

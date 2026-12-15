@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -12,6 +14,7 @@ use humhub\widgets\form\ActiveForm;
 use tests\codeception\_support\HumHubDbTestCase;
 use yii\base\DynamicModel;
 use yii\base\Model;
+use yii\bootstrap5\ActiveField;
 
 /**
  * An input is described by its hint and its error message (WCAG 1.3.1, 3.3.1), so a screen reader reads them with the
@@ -19,7 +22,7 @@ use yii\base\Model;
  */
 class ActiveFieldTest extends HumHubDbTestCase
 {
-    public function testTheErrorMessageDescribesTheInput()
+    public function testTheErrorMessageDescribesTheInput(): void
     {
         $model = $this->model();
         $model->addError('email', 'The address is not valid.');
@@ -34,7 +37,7 @@ class ActiveFieldTest extends HumHubDbTestCase
     /**
      * The message the client validation adds later is read too
      */
-    public function testAnInputWithoutAnErrorIsDescribedByTheEmptyMessage()
+    public function testAnInputWithoutAnErrorIsDescribedByTheEmptyMessage(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'email')->textInput());
 
@@ -42,7 +45,7 @@ class ActiveFieldTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('/<div[^>]*id="dynamicmodel-email-error"[^>]*><\/div>/', $html);
     }
 
-    public function testAnInputOfItsOwnIdKeepsItsDescription()
+    public function testAnInputOfItsOwnIdKeepsItsDescription(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'email')
             ->textInput(['id' => 'login_email', 'aria-describedby' => 'login_email-note']));
@@ -51,7 +54,7 @@ class ActiveFieldTest extends HumHubDbTestCase
         $this->assertStringContainsString('id="login_email-error"', $html);
     }
 
-    public function testAFieldWithoutAnErrorMessageIsNotDescribedByOne()
+    public function testAFieldWithoutAnErrorMessageIsNotDescribedByOne(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'email', ['enableError' => false])->textInput());
 
@@ -61,7 +64,7 @@ class ActiveFieldTest extends HumHubDbTestCase
     /**
      * The hint describes the input too, before the error message, as in the Vue form fields
      */
-    public function testTheHintOfTheModelDescribesTheInput()
+    public function testTheHintOfTheModelDescribesTheInput(): void
     {
         $model = new class extends Model {
             public $email = '';
@@ -83,7 +86,7 @@ class ActiveFieldTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('/<div[^>]*id="test-email-hint"[^>]*>We never share it.<\/div>/', $html);
     }
 
-    public function testAHintSetAfterTheInputDescribesIt()
+    public function testAHintSetAfterTheInputDescribesIt(): void
     {
         $html = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'email')
             ->textInput(['id' => 'login_email'])
@@ -93,7 +96,7 @@ class ActiveFieldTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('/<div[^>]*id="login_email-hint"[^>]*>We never share it.<\/div>/', $html);
     }
 
-    public function testAFieldWithoutAHintIsNotDescribedByOne()
+    public function testAFieldWithoutAHintIsNotDescribedByOne(): void
     {
         $withoutHint = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'email')->textInput());
         $hintTurnedOff = $this->render(fn(ActiveForm $form) => $form->field($this->model(), 'email')
@@ -107,7 +110,7 @@ class ActiveFieldTest extends HumHubDbTestCase
         }
     }
 
-    public function testTheHintOfACheckboxDescribesIt()
+    public function testTheHintOfACheckboxDescribesIt(): void
     {
         $model = (new DynamicModel(['accept' => false]))->addRule('accept', 'boolean');
 
@@ -120,29 +123,29 @@ class ActiveFieldTest extends HumHubDbTestCase
     /**
      * Yii puts a `label` option as plain text next to the box; it has to be a label of the box (WCAG 1.3.1, 4.1.2)
      */
-    public function testTheLabelOptionOfACheckboxLabelsIt()
+    public function testTheLabelOptionOfACheckboxLabelsIt(): void
     {
         $model = (new DynamicModel(['accept' => false]))->addRule('accept', 'boolean');
 
-        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'accept')->checkbox(['label' => 'Force a new password']));
+        $html = $this->render(fn(ActiveForm $form): ActiveField => $form->field($model, 'accept')->checkbox(['label' => 'Force a new password']));
 
         $this->assertMatchesRegularExpression('/<label class="form-check-label" for="dynamicmodel-accept">Force a new password<\/label>/', $html);
     }
 
-    public function testTheLabelOptionOfARadioLabelsIt()
+    public function testTheLabelOptionOfARadioLabelsIt(): void
     {
         $model = (new DynamicModel(['accept' => false]))->addRule('accept', 'boolean');
 
-        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'accept')->radio(['label' => 'Yes, please']));
+        $html = $this->render(fn(ActiveForm $form): ActiveField => $form->field($model, 'accept')->radio(['label' => 'Yes, please']));
 
         $this->assertMatchesRegularExpression('/<label class="form-check-label" for="dynamicmodel-accept">Yes, please<\/label>/', $html);
     }
 
-    public function testACheckboxWithoutALabelOptionKeepsTheLabelOfTheAttribute()
+    public function testACheckboxWithoutALabelOptionKeepsTheLabelOfTheAttribute(): void
     {
         $model = (new DynamicModel(['accept' => false]))->addRule('accept', 'boolean');
 
-        $html = $this->render(fn(ActiveForm $form) => $form->field($model, 'accept')->checkbox());
+        $html = $this->render(fn(ActiveForm $form): ActiveField => $form->field($model, 'accept')->checkbox());
 
         $this->assertMatchesRegularExpression('/<label class="form-check-label" for="dynamicmodel-accept">Accept<\/label>/', $html);
     }

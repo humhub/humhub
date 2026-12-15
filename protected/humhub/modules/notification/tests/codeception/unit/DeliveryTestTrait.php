@@ -159,7 +159,7 @@ trait DeliveryTestTrait
      */
     protected function deliverJobPushes(): array
     {
-        return array_values(array_filter($this->pushes, fn(PushEvent $event) => $event->job instanceof DeliverJob));
+        return array_values(array_filter($this->pushes, fn(PushEvent $event): bool => $event->job instanceof DeliverJob));
     }
 
     /**
@@ -188,7 +188,7 @@ trait DeliveryTestTrait
                 if ($this->failing) {
                     throw new RuntimeException('Push gateway down');
                 }
-                if ($this->onDeliver !== null) {
+                if ($this->onDeliver instanceof \Closure) {
                     ($this->onDeliver)($batch);
                 }
                 $this->batches[] = $batch;

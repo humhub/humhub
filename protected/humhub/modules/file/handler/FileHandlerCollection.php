@@ -43,7 +43,7 @@ class FileHandlerCollection extends Component
     /**
      * @var File
      */
-    public $file = null;
+    public $file;
 
     /**
      * @var BaseFileHandler[]
@@ -119,7 +119,7 @@ class FileHandlerCollection extends Component
      */
     protected function sortHandler()
     {
-        usort($this->handlers, fn(BaseFileHandler $a, BaseFileHandler $b) => strcmp($a->position, $b->position));
+        usort($this->handlers, fn(BaseFileHandler $a, BaseFileHandler $b): int => strcmp($a->position, $b->position));
     }
 
 }

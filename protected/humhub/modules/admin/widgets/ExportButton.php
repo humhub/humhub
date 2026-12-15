@@ -18,7 +18,7 @@ use yii\helpers\Url;
 class ExportButton extends Widget
 {
     /** @var string|null */
-    public $filter = null;
+    public $filter;
 
     /**
      * This method is invoked right before the widget is executed.
@@ -49,12 +49,7 @@ class ExportButton extends Widget
         if (!parent::beforeRun()) {
             return false;
         }
-
-        if ($this->filter === null) {
-            return false;
-        }
-
-        return true;
+        return $this->filter !== null;
     }
 
 

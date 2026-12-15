@@ -15,7 +15,7 @@ use user\FunctionalTester;
  */
 class ProfileAutocompleteCest
 {
-    public function testTheOwnProfileNamesThePurposeOfItsFields(FunctionalTester $I)
+    public function testTheOwnProfileNamesThePurposeOfItsFields(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit');
@@ -28,7 +28,7 @@ class ProfileAutocompleteCest
         $I->dontSeeElement('#profile-birthday_hide_year[autocomplete]');
     }
 
-    public function testAnAdminEditingSomeoneElseGetsNoAutofill(FunctionalTester $I)
+    public function testAnAdminEditingSomeoneElseGetsNoAutofill(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user/edit', ['id' => 2, 'tab' => 'profile']);

@@ -45,17 +45,17 @@ class SpaceSettingsForm extends Model
     /**
      * @var string|null
      */
-    public $defaultIndexRoute = null;
+    public $defaultIndexRoute;
 
     /**
      * @var string|null
      */
-    public $defaultIndexGuestRoute = null;
+    public $defaultIndexGuestRoute;
 
     /**
      * @var string|null
      */
-    public $defaultStreamSort = null;
+    public $defaultStreamSort;
 
     /**
      * @var bool
@@ -92,9 +92,6 @@ class SpaceSettingsForm extends Model
      */
     public $allowSpaceTopics = true;
 
-    /**
-     * @var SettingsManager|null
-     */
     public ?SettingsManager $settingsManager = null;
 
     /**
@@ -136,8 +133,6 @@ class SpaceSettingsForm extends Model
 
     /**
      * This validator function checks the defaultSpaceGuid.
-     * @param $attribute
-     * @param $params
      */
     public function checkSpaceGuid($attribute, $params)
     {
@@ -153,9 +148,6 @@ class SpaceSettingsForm extends Model
         }
     }
 
-    /**
-     * @return void
-     */
     public function loadBySettings(): void
     {
         /** @var Module $module */
@@ -178,8 +170,16 @@ class SpaceSettingsForm extends Model
     }
 
     /**
-     * @return bool
+     * A private Space is joined by invite only and has private content only (see Space::beforeSave()),
+     * so the form locks the default join policy and the default content visibility with it.
+     *
+     * @since 1.19.6
      */
+    public function isPrivateDefaultVisibility(): bool
+    {
+        return (int)$this->defaultVisibility === Space::VISIBILITY_NONE;
+    }
+
     public function save(): bool
     {
         if (!$this->validate()) {

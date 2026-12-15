@@ -3,11 +3,12 @@
 use admin\FunctionalTester;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
+use PHPUnit\Framework\Assert;
 use yii\helpers\Url;
 
 class GroupManagerCest
 {
-    public function testCanApproveUsersOnlyFromManagerGroup(FunctionalTester $I)
+    public function testCanApproveUsersOnlyFromManagerGroup(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the group manager can approve users only from the manager group');
 
@@ -47,7 +48,33 @@ class GroupManagerCest
         $I->see('User not found!');
     }
 
-    public function testCanManageGroups(FunctionalTester $I)
+    public function testAdminGroupManagerApprovalMenuVisibility(FunctionalTester $I): void
+    {
+        $I->amAdmin();
+        $admin = Yii::$app->user->getIdentity();
+        $group = Group::findOne(['name' => 'Moderators']);
+        Assert::assertTrue($group->addUser($admin, true));
+
+        $I->amOnRoute('/admin/user');
+        $I->see('Pending approvals', '.nav-pills');
+
+        User::updateAll(['status' => User::STATUS_ENABLED], ['status' => User::STATUS_NEED_APPROVAL]);
+
+        $I->amOnRoute('/admin/user');
+        $I->dontSee('Pending approvals', '.nav-pills');
+    }
+
+    public function testGroupManagerCanAccessEmptyApprovalMenu(FunctionalTester $I): void
+    {
+        $I->amUser2();
+
+        User::updateAll(['status' => User::STATUS_ENABLED], ['status' => User::STATUS_NEED_APPROVAL]);
+
+        $I->amOnRoute('/admin/user');
+        $I->see('Pending approvals', '.nav-pills');
+    }
+
+    public function testCanManageGroups(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the group manager can manage only groups(and subgroups) where he is a manager');
 
@@ -87,7 +114,7 @@ class GroupManagerCest
         $I->seeElement('.data-table');
     }
 
-    public function testMemberSearchIsRestrictedToManagedGroups(FunctionalTester $I)
+    public function testMemberSearchIsRestrictedToManagedGroups(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the group manager can search members only in groups he manages');
 

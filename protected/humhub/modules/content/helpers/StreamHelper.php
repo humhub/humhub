@@ -22,7 +22,6 @@ class StreamHelper
     }
 
     /**
-     * @param ContentContainerActiveRecord $container
      * @param array $options
      * @param bool|string $scheme absolute URL (`true`, or the scheme) instead of a relative one, since 1.20
      * @since 1.3
@@ -31,8 +30,10 @@ class StreamHelper
     {
         if ($container instanceof Space) {
             return $container->createUrl('/space/space/home', $options, $scheme);
-        } elseif ($container instanceof User) {
+        }
+        if ($container instanceof User) {
             return $container->createUrl('/user/profile/home', $options, $scheme);
         }
+        return null;
     }
 }

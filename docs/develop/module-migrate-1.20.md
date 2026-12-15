@@ -2,6 +2,116 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- **Pill tabs that don't fit go into a "more" menu** (see [Pill Tabs](../ui/tabs.md)). With a mouse
+  (`(hover: hover) and (pointer: fine)`), the tabs of a `humhub\widgets\menu\PillTabs` strip that don't fit move into
+  a menu at its end; the active tab stays in the strip. On a touch screen, and without JS, the strip still scrolls
+  sideways. The `<nav class="nav-scroller">` gets `data-ui-tabs`, which the new `humhub.ui.tabs` finds as a UI
+  addition (pjax and dialog content too), and its list ends with a hidden item for the menu:
+  ```html
+  <li class="nav-item nav-pills-more dropdown" hidden>
+      <button type="button" class="nav-link" title="More tabs" aria-label="More tabs" aria-haspopup="menu"
+              aria-expanded="false" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>
+          <i class="ti ti-menu-2" aria-hidden="true"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end"></ul>
+  </li>
+  ```
+  A theme overriding `@humhub/widgets/menu/views/pill-tabs.php` adds this item to get the menu; without it the strip
+  keeps scrolling. Only an entry that is a single link moves. A moved tab is a `li > a.dropdown-item`, so styles or
+  scripts that find the tabs by `.nav-item` / `.nav-link` miss it while it is in the menu, and `.nav-pills .nav-link`
+  also matches the toggle: a test listing the tabs uses `.nav-pills a.nav-link`. New Sass variable
+  `$nav-pills-more-size` (the side of the toggle, Bootstrap's `$nav-link-height`). On a touch screen the strip fades
+  out at each edge with tabs behind it (`.has-start-fade` / `.has-end-fade` on the `<nav>`, set by the script; width
+  `$nav-overflow-fade-width`).
+
+- **An icon-only button is as high as one with a label** (see [Buttons](../ui/buttons.md)). A `.btn` is a flex
+  container since 1.19 and has no line of text, so a button showing only an icon was 3.5px lower than a labelled one
+  wherever the square rule does not apply: a dropdown toggle, or a button with a second child (a label hidden at a
+  breakpoint, a wrapper around the icon). `.btn-icon-only`, dropdown toggles included, now gets the height of a
+  labelled button as `min-height`, as an empty `.btn` already did: the new `--hh-btn-height` of `.btn`, which is also
+  the side of the icon-only square. A theme or module with an icon-only button of another size sets `--hh-btn-height`
+  on it instead of a `height` of its own. The links in the top bar's `.notifications .btn-group` (the bell, the
+  Messenger's envelope) are `inline-flex` and square.
+- **The browser floor is declared** ([Browser support](browser-support.md)): Chrome and Edge 111, Firefox 121, Safari
+  16.4, the `browserslist` entry of the core's `package.json`. The core builds a module's Vue code for it. A module uses
+  ECMAScript up to ES2023 and newer CSS only as an enhancement the page works without.
+- **The Vue islands run on native ES modules** ([Vue.js Integration](ui-js-vuejs.md)). A module with Vue sources
+  rebuilds its bundle (`grunt build-vue --module=<path>`) and commits it with its new manifest:
+  - The build writes one ES module per module, `resources/js/humhub.<id>.vue.js` as before, with its sourcemap
+    and the manifest `humhub.<id>.vue.json` (the components, the overrides and the version of the build). `vue` and
+    `@humhub/vue` are resolved by the import map of the page; a host serving the assets from another origin has to
+    send CORS headers. The Vue files are no part of the compressed bundles (`humhub-app.js`, `humhub-bundle.js`).
+    Import maps need Safari/iOS 16.4, Chrome 89 and Firefox 108.
+  - The runtime loads the bundle of a module when one of its components is used first, on the page or by name in
+    a template, and when a page names a filter type, picker source or picker image it registers: a `*VueAsset` no
+    longer has to list the bundles of the components it nests or of the filter types and pickers its page uses. It is
+    registered where the module's slot and menu entries are needed (`VueExtensions`). It is published from the
+    module's `resources/`: another `sourcePath` is an error.
+  - Islands mount on their custom element (`<like-button>`) once it is in the document, and unmount once it left it.
+    `data-vue-component`/`data-props` is gone: create the element (`document.createElement('like-button')`, JSON props
+    in `props`).
+  - The build records the translation categories a component uses (`i18n.t()` in it, its files and the components it
+    uses): drop `i18nCategories`, except for categories of legacy code the component calls. Menu entries keep theirs.
+    `i18n.t()` takes the category as a string literal; a category in a variable fails the build.
+  - `register()` keeps the first component of a name; another one for the name is an error. A module or theme
+    replaces a component with `override(name, component, {theme})` or a file in `vue/overrides/`. Of two modules
+    providing the same name, the one whose id sorts first provides it; of several overrides, a theme's applies, then
+    the one of the module whose id sorts first. Both are warned about in the browser console.
+  - Removed from `@humhub/vue`: `getSlotComponents()`, `getMenuEntries()`, `getFilterType()`, `getPickerSource()`,
+    `getPickerImage()`, `getUploadHandlers()`, `setStatusHandler()`, `getApp()`, `unmountElement()`,
+    `resetSlotRegistry()`, `resetMenuRegistry()`. A module registers; the core components render the registrations.
+  - `humhub.modules.vue` (`require('vue')`) is there once the page is parsed: legacy code calls it from `init()` on,
+    not when its script runs.
+  - Tests: the core's `setup.mjs` loads the runtime, `humhub.vue.js` is no longer imported. Status messages are read
+    with `humhub.require('ui.status').setHandler()`.
+- **New: a second line in the mention suggestions** ([Rich Text](concept-richtext.md)). An item of the mention search
+  may carry a `description`, shown as text under its name in the list only. Users carry their
+  `User::getDisplayNameSub()`, Spaces "Space · no notification"; an item a module adds on
+  `MentioningController::EVENT_SPACE_MENTIONING` may set its own. In a list with second lines, each image stands in a
+  box of the image size (`.mention-image`, 2.5rem) and fills it; a module image that sets its own size in the module's
+  CSS keeps it (the core's CSS is in a cascade layer): let it fill the box (`width`/`height: 100%` under
+  `.mention-image`):
+
+  ```php
+  $event->parameters['results'][] = [
+      'guid' => 'example-group-12', 'name' => 'Garden team', 'image' => $iconHtml, 'link' => $url,
+      'description' => Yii::t('ExampleModule.base', 'Group · {count} members', ['count' => 8]),
+  ];
+  ```
+
+- **A form answered with validation errors focuses its first invalid field** ([Keyboard](../ui/keyboard.md#moving-the-focus)):
+  once a page is loaded (also after pjax) and in a dialog (before its `autofocus` field), the first control of a field
+  with `aria-invalid="true"` (set by `ActiveField`) or `.is-invalid` (also input widgets) gets the focus and is
+  scrolled into view. A module that moved the focus to an invalid field of such a page or dialog itself can drop that
+  code. A module that replaces a form in place calls `humhub.ui.focus.focusFirstError(element)` (returns whether the
+  focus moved):
+
+  ```js
+  require('ui.focus').focusFirstError($form);
+  ```
+  - `humhub.ui.focus.focus()` no longer gives a `[contenteditable="true"]` element `tabindex="-1"`: a focused editor
+    stays a Tab stop.
+
+- **New: `humhub\helpers\ThemeHelper::flushThemes()`** drops the list of themes `getThemes()` keeps for the
+  process. `ModuleManager::flushCache()` calls it, so the themes of a module appear when it is enabled and disappear
+  when it is disabled in the same process (also for a test suite's `humhub_modules`). A test that reset
+  `ThemeHelper::$_themes` by reflection calls it instead.
+
+- **One badge, pale tones, named by meaning** (see [Badges & Status](../ui/badges.md)). `humhub\widgets\bootstrap\Badge`
+  has `neutral()`, `success()`, `info()`, `warning()` and `danger()`: a tone renders the pale `.badge-<tone>` instead
+  of Bootstrap's solid `.text-bg-<color>`, `neutral()` the plain `.badge`. `none()` stays, a badge whose look the
+  caller sets. Bootstrap's colours are deprecated for badges and render like `neutral()`: `primary()`, `secondary()`,
+  `accent()`, `light()` and `dark()` (`DeprecatedBadgeColorsTrait`); use `neutral()` or the tone the badge means.
+  `Badge::instance($label, $color)` and `Button::asBadge()` take the tone as a string, `neutral` and any other colour
+  give the plain `.badge`. In a data table, a cell's `tone` is `success`, `info`, `warning`, `danger` or `neutral`.
+  Core's own badges built in JavaScript follow (stream, post form, topics), only the
+  unread counts in the top bar stay solid (`.notifications .btn-group > .badge`, `_topbar.scss`; a theme that replaces
+  the top bar styles with `$prev-topbar` gives its counts that fill and text itself). A test, a tour or a
+  style that finds a badge by `.text-bg-*` uses `.badge` or the tone instead. A module that writes badge markup itself
+  uses `.badge` and `.badge-<tone>`, not `.text-bg-*` or `bg-*`. The Draft badge of a content (`StateBadge`) is
+  `warning`, was `danger`.
+  - The data table's column type `chip` is called `badge`: `ColumnDefinition::TYPE_BADGE` (was `TYPE_CHIP`, new in
+    1.20), the classes `.data-table-col-badge` and `.data-table-badges`.
 - **New: the extension slot `comment.addons`** ([Extending Vue.js Islands](ui-js-vuejs-extensions.md#extension-slots))
   below a comment's text and attached files, context `{ comment }`, the counterpart of a wall entry's `WallEntryAddons`.
   A module that appended its own output to the server-rendered comment (e.g. after `ShowFiles`) renders it there from
@@ -18,13 +128,32 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   published, e.g. because its `sourcePath` is missing, is reported and fails the command.
   - `#[WithoutModuleAutoload]` takes the actions that load the modules nevertheless:
     `#[WithoutModuleAutoload(except: ['warm'])]`.
+- **Removed `humhub.modules.space.guid()`** (`require('space').guid()`). It read a variable that nothing assigned, so
+  it returned `null` on every page since 1.2. The guid of the current Space is `content.container.guid()` on a page
+  where `space.isSpacePage()` is true (on a profile the content container is the user); after a pjax navigation
+  `require('space').options.guid` holds it as well, and `humhub:space:changed` announces a change of Space.
+- **Removed the styles of `.form-group-search` and `.form-control.form-search`**, the magnifier in front of a field
+  and the room for it; core no longer renders them. A search field with a magnifier is the core's `.search-field`
+  ([Filter Bar](../ui/filter-bar.md#markup-and-styles)): `<div class="search-field">` with
+  `<i class="ti ti-search search-field-icon" aria-hidden="true"></i>` and
+  `<input class="form-control search-field-input">`. The filters of the directories (`form.form-search`) are not
+  affected.
 - **Removed the unused `humhub\assets\Html5shivAsset` and `humhub\assets\CaretjsAsset`.** Their `@bower` packages
   are not installed, so neither bundle could be published.
+- **Removed `humhub\assets\AnimateCssAsset` and the `npm-asset/animate.css` package.** The library was loaded on every
+  page, but its version 4 only knows `animate__…` class names: the version 3 names in use (`animated fadeIn`,
+  `animated swing`, …) have had no effect since. The core's views, scripts and stylesheets no longer use them, and
+  `additions.switchButtons()` has no `animation` option any more. A module or theme that needs animate.css, its
+  classes or its keyframes (`fadeIn`, `pulse`, …) ships it itself.
 - **File variants and subtitles** (see [File Upload](../ui/file-upload.md)):
+  - The file variants are redesigned in 1.21. The writable types and their registration (`FileVariants::getTypes()`,
+    `registerType()`), the names of variants that only a module writes (`FileVariants::RECOGNIZED_TEXT`,
+    `TRANSCRIPT`) and the persistent variants (`FileVariants::isPersistent()`, `file\Module::$persistentVariants`,
+    the field `persistent` of `GET /api/v2/file/{id}/variants`) change then.
   - `StorageManagerInterface` gets `listVariants()` (name => size and time of the last change, one storage listing). A
     storage manager of your own implements it.
   - A file keeps *persistent variants* next to its content: patterns in `file\Module::$persistentVariants` (default
-    `old-*` for versions, `subtitles-*`, `captions-*` and `recognized-text.txt`). New content and
+    `old-*` for versions, `subtitles-*`, `captions-*`, `recognized-text.txt` and `transcript.txt`). New content and
     `php yii file/delete-variants` keep them; they go with the file. A module with variants of its own that must
     survive adds its pattern there. A pattern ending in `*` is a prefix, anything else an exact name;
     `StorageManager::delete()` and `getVariants()` match their `$except` the same way (before, any name that contained
@@ -39,11 +168,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     kept in `file.metadata` for them.
   - The type `recognizedText` is the variant `recognized-text.txt` of images and PDFs: plain text that a module (e.g.
     one with text recognition) writes with `FileVariants::put()`, at most 1 MB.
+  - The type `transcript` is the variant `transcript.txt` of video and audio files: the plain text of what is said,
+    written by a module (e.g. one that transcribes) with `FileVariants::put()`, at most 1 MB.
   - `FileVariants::put()` and `delete()` trigger the class event `FileVariants::EVENT_AFTER_CHANGE`
     (`file\events\FileVariantEvent` with `file` and `variant`). The content module updates the search index of the
     content the file belongs to, also through a comment.
   - Search: the index takes the text of all subtitles and captions (`file\libs\WebVtt::toText()`, the cue text only)
-    and of `recognized-text.txt`, also of the files of comments (`ContentSearchService::getFileContentAsText()`).
+    and of `recognized-text.txt` and `transcript.txt`, also of the files of comments (`ContentSearchService::getFileContentAsText()`).
     Existing subtitles enter the index with `php yii content-search/rebuild`. The MySQL driver cuts a column longer
     than 64 KB.
   - `file\libs\FileMetadata::update()` changes `file.metadata` under a lock per file on the current database value;
@@ -203,6 +334,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   icon that is not inside a link or button. The state icons of a stream entry (`VisibilityIcon`, `UpdatedIcon`,
   `HiddenIcon`, `LockCommentsIcon`, `ArchivedIcon`, pinned) are focusable. `data-tooltip="overflow"` on an element
   that cuts its text off with an ellipsis shows the full text as tooltip while it is cut off (WCAG 1.4.12).
+- **Icon buttons and badges show the core tooltip instead of the native `title`**, in PHP
+  and Vue. Dropdown toggles (the ⋮ buttons) keep their `title` ([Tooltip](../ui/tooltip.md#implementation-in-core)).
+  A test or script that finds such a button by `[title="…"]` uses its `aria-label` (or `data-bs-title`) instead:
+  - `humhub\modules\file\widgets\UploadButton` renders its `tooltip` as `data-bs-title` and, without a visible
+    `label`, as `aria-label` too.
+  - A rich-text menu item or dropdown with an `icon` gets its `title` option as `aria-label` and core tooltip
+    (`data-bs-toggle="tooltip"`, `data-bs-title`); one with a visible label keeps the `title`.
 - **`.table-responsive` is `position: relative`**, so the visually hidden texts of its table stay inside the scrolling
   area instead of widening the page (WCAG 1.4.10). An absolutely positioned element in such a table now places itself
   against the scrolling area. The permission grid stacks the state below its permission on screens below `sm`.
@@ -237,6 +375,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - New converter `humhub\modules\file\converter\DisplayImage` (variant `display-image`): a JPEG, PNG or WebP image
     larger than `imageDisplayMaxWidth` × `imageDisplayMaxHeight` (new file module options, 2048 px) is scaled down on
     the first request of the variant; otherwise the variant URL serves the original. `getUrl()` doesn't convert.
+    HEIC, HEIF and TIFF, which browsers can't show, always get a JPEG variant (Imagick driver only).
     `PreviewImage::renderGalleryLink()`, `AttachedFiles` and rich text images of uploaded files point the viewer to it.
   - The file serializer (`FileSerializer::file()`, also `/api/v2`) has the new key `displayUrl` (`null` for files the
     display version doesn't apply to), `humhub.modules.file.getFileUrl(guid, 'display')` the URL of a guid.
@@ -250,7 +389,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   that uploads hidden files to render them itself and relied on `fileList` to attach them to a post has to
   reference the file in the message or attach it itself (`$post->fileManager->attach()`), otherwise the daily
   cron deletes it. `WallCreateContentForm::create()` has a new optional `$fileList` argument for this,
-  `FileExtension::getFileGuids()` returns the files a message references.
+  `FileExtension::getFileGuids()` returns the files a message references. A comment deletes a hidden file
+  removed from its message on edit as well.
 
 - **`UserSourceInterface::isAttributeSyncAllowed(ClientInterface $authClient): bool` is new.**
   It decides whether an auth client allowed to log in may also write the managed attributes of
@@ -318,9 +458,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `vue/components/`, as their skeletons `UserCardSkeleton` and `SpaceCardSkeleton`; the actions
   `UserCardFollowAction` and the friendship module's `UserCardFriendshipAction`). A card always
   loads the viewer's state from the page's store (batched `GET /api/v2/user/states` /
-  `space/states`, on the new `createStateStore()` of `@humhub/vue`) and reads its icons and the
-  follow/friendship flags from the JS config `user.card` / `space.card`, built by
-  `user\Module::getCardConfig()` / `space\Module::getCardConfig()`. The button classes are the
+  `space/states`, on the new `createStateStore()` of `@humhub/vue`); a user card reads the
+  follow/friendship flags from the JS config `user.card`, built by
+  `user\Module::getCardConfig()`. The button classes are the
   design system's and fixed (`PeopleBrowser` and `SpacesBrowser` have no button classes and no
   card config of their own any more); a theme changes the buttons' look through the button
   variables. A card's tags are filter buttons only where the host listens to `filter-tag`;
@@ -1442,9 +1582,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     of `yii\helpers\Url::to()` for default-routed endpoints, usable from any `humhub.module()` via
     `require('url').to(route, params)`. Purely additive; `@humhub/vue`'s `url()` now delegates to it.
   - Added `humhub\components\assets\VueAssetBundle`, the base class of a module's `*VueAsset`
-    bundle: it derives source path and artifact from the module the class belongs to and always
-    depends on `humhub\assets\CoreVueAsset`, so a module lists only the `*VueAsset` bundles of
-    the modules whose components it nests. The module is found through the new
+    bundle: it derives source path and artifact from the module the class belongs to. The module is found through the new
     `ModuleManager::getModuleIdByClass()`, which answers the id of the registered module whose
     namespace a class lives in — usable wherever a class has to be attributed to its module. Added `humhub\widgets\VueWidget`, the base class of a PHP widget
     rendering an island (`getProps()`/`getOptions()`/`getPlaceholder()` over `VueComponent`).
@@ -1504,8 +1642,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     itself is unaffected and still used directly by several external modules, e.g.
     `humhub/mail`, `humhub/polls`, for their own unrelated user lists). `LikeButton.vue`'s
     like-count link now opens a `<UiModal>` containing `<UserList>` instead of delegating to
-    `#globalModal`; `LikeVueAsset` gained `CoreVueAsset`/`UserVueAsset` dependencies for
-    `<UiModal>`/`<UserList>`. Guest access is unchanged (`user-list` was never in
+    `#globalModal`. Guest access is unchanged (`user-list` was never in
     `guestAllowedActions`, only `info` was). `LikeService::getUserQuery()`'s ordering gained a
     `like.id DESC` tiebreaker after `like.created_at DESC` — the datetime column's
     one-second resolution otherwise made offset/limit pagination over ties non-deterministic
@@ -1536,9 +1673,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `humhub:comment:countChanged` listener keeps the wall entry's "Comment (n)" badge
     (rendered by `CommentLink`, unchanged) in sync with the island. Every other export
     (`Comment`, `Form`, `showMore`) and their prototypes are gone. `CommentAsset` (the bridge)
-    stays part of `CoreBundleAsset`; the new `CommentVueAsset` (depends on `LikeVueAsset` +
-    `CoreApiAsset` - `LikeVueAsset` must register first so `<LikeButton>` resolves inside
-    `CommentEntry.vue`) is registered on demand by the widget. `CommentLink` is
+    stays part of `CoreBundleAsset`; the new `CommentVueAsset` is registered on demand by the widget. `CommentLink` is
     unchanged/kept (`CommentEntryLinks` and `AdminDeleteModal` are removed later in this
     same cycle, see the REST-convergence entry below) -
     islandizing `CommentLink` itself is a documented follow-up, not part of this change.
@@ -1722,9 +1857,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - **The status bar is a Vue island** (`StatusBar`, `protected/humhub/vue/StatusBar.vue`),
     mounted by `humhub\widgets\StatusBar` as `<status-bar id="status-bar">`. The `ui.status`
     JS module keeps its **public API unchanged** — `success`/`info`/`warn`/`error` with the
-    same signatures, plus the `humhub:modules:log:setStatus` listener — and forwards to the
-    island through the bridge (`humhub.vue.js`'s `status()`/`setStatusHandler()`, which
-    queues messages triggered before the island mounts). None of the 18 modules calling
+    same signatures, plus the `humhub:modules:log:setStatus` listener — and keeps the
+    messages triggered before the island mounts until it takes them (`show()`/`setHandler()`). None of the 18 modules calling
     `require('ui.status')` needs a change. Details:
     - **Removed** from `humhub.ui.status.js`: the `StatusBar` class (and its `module.statusBar`
       instance), `module.template` and `module.initState` — all internals of the jQuery
@@ -2347,7 +2481,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     space; `POST /api/v2/admin/group/<id>/member/<userId>/manager|member|remove`,
     `POST /api/v2/space/<id>/member/<userId>/role/<role>|remove` and both `…/member/bulk/remove`.
     A module adds row actions on the tables' `EVENT_INIT`.
-  - **Changed:** the role is no longer a select in the row but a chip, changed through the row's
+  - **Changed:** the role is no longer a select in the row but a badge, changed through the row's
     actions; the group manager select likewise. `admin/group/add-members` answers a `GET` with
     the "Add members" dialog and an AJAX `POST` with an HTML redirect to the member page (a
     plain `POST` still redirects). The views `@admin/views/group/members.php` and
@@ -2415,6 +2549,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     and `@user/views/security/_layout.php` render the page header (title = the account menu
     entry, the section's tabs in its body) and a content card around `$content`.
     Module views rendered into them need no change.
+  - A tab or ⋮ menu handed to `PageHeader` or `ContentCard` as an object (`->tabs(new AccountSettingsMenu())`: the
+    account, security, appearance, notification, friendship, Administration › Information, user edit
+    (`/admin/user/edit`), group and space-settings layouts) is created with `new` and rendered with `run()`, as is
+    every menu of a `SidebarCard`: it triggers `EVENT_INIT`, but not `Widget::EVENT_CREATE`, `EVENT_BEFORE_RUN` or
+    `EVENT_AFTER_RUN`. A module adds, changes or removes the entries of such a menu on `EVENT_INIT`; replacing its
+    class on `EVENT_CREATE` (`$event->config['class']`) no longer has an effect. For a `SidebarCard` given entries,
+    `EVENT_INIT` fires before they are added, so there it can only add entries.
   - A module page rendered directly into the account layout (`@user/views/account/_layout.php`)
     still works with its own `.panel-heading`. To match core, it renders `PageHeader::title(…)`
     and a `ContentCard` itself; the layout then drops its panel.
@@ -2686,6 +2827,13 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     mentioned users (`MentionedNotification`), then the author of the replied-to comment (new
     `comment\notifications\CommentReplyNotification`), then the content's followers
     (`NewCommentNotification`).
+    To prioritize module-specific notifications at first publication, override
+    `ContentActiveRecord::addNewContentNotifications(NotificationSet $set): void` and add
+    role entries in priority order. They rank before mentions and generic new-content entries.
+    Leave sending to the set so disabled channels or recipient filters can fall back to later
+    entries: on insert, store the roles in `afterSave()` without sending their notifications.
+    The hook also runs with `silentContentCreation`. Edits do not call it, and neither does a
+    restore, even of a content that was never published (a restored content is not announced).
 
   - **The old hooks and their replacements:**
 
@@ -3114,7 +3262,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
   | Removed | Replacement |
   |---|---|
-  | `.label`, `.label-{default,info,success,warning,danger}` | `Badge` widget / `.badge .text-bg-{light,accent,success,warning,danger}` |
+  | `.label`, `.label-{default,info,success,warning,danger}` | `Badge` widget / `.badge` (neutral), `.badge-{accent,info,success,warning,danger}` |
   | `.panel-info`, `.panel-primary`, `.panel-warning` | `.panel` (or `ContentCard`), a border utility if needed |
   | `.panel.profile .controls` | - |
   | `.media-list`, `.media-left`, `.media-body`, `.media > .pull-left`, `.activities li.activity-entry` | `.d-flex` / `.flex-grow-1`, `.hh-list` |
@@ -3433,3 +3581,7 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   enabled by another suite, or by an earlier run on the same database, lists it now, the module under test included
   (e.g. a theme module whose `modules` is empty or missing). Removed: the step `HumHubHelper::initModules()`
   (`$I->initModules()`); the suite's `modules` list replaces it.
+  - A listed module that is enabled already is not enabled again before each test. Its `enable()` no longer runs after
+    the fixtures have loaded, so data it installs there (e.g. default records the fixtures delete) is set up by the
+    test after `parent::setUp()`. The event handlers of its `config.php` are attached once instead of twice: a test that
+    passed only because a handler ran twice fails now.

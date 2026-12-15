@@ -23,7 +23,8 @@
                     class="btn btn-ghost btn-icon-only btn-sm toast-details-toggle"
                     :aria-expanded="detailsOpen ? 'true' : 'false'"
                     :aria-label="detailsLabel"
-                    :title="detailsLabel"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="detailsLabel"
                     @click="toggleDetails"
                 ><i class="ti" :class="detailsOpen ? 'ti-chevron-down' : 'ti-chevron-up'" aria-hidden="true"></i></button>
                 <button type="button" class="btn-close toast-close" :aria-label="closeLabel" @click="close"></button>
@@ -42,10 +43,9 @@
  *
  * It is an infrastructure island: it gets nothing but its button labels as
  * props, and no caller ever imports it. It is mounted once per page by `humhub\widgets\StatusBar`
- * (a `LayoutAddons` widget, so it exists on every full page) and driven purely
- * through the bridge — `humhub.vue.js`'s `status()`/`setStatusHandler()` pair,
- * see their docblock there for why messages need a queue in front of this
- * component.
+ * (a `LayoutAddons` widget, so it exists on every full page) and takes the messages from
+ * `humhub.ui.status`, which keeps them until the bar is there (a flash message is sent while the page is
+ * parsed, before the Vue runtime runs).
  *
  * ## Who sends messages
  *
@@ -180,7 +180,7 @@ const normalizeDetails = (details) => {
     }
 };
 
-import { setStatusHandler } from '@humhub/vue';
+import { setStatusHandler } from './runtime/status.js';
 
 export default {
     props: {
@@ -258,7 +258,7 @@ export default {
             }
             document.documentElement.style.removeProperty(CLEARANCE_PROPERTY);
         },
-        /** Bridge handler - see humhub.vue.js `status()`. */
+        /** The handler of `humhub.ui.status` (`setHandler()`). */
         handle(message) {
             const entry = {
                 level: AUTOCLOSE[message.level] !== undefined ? message.level : 'info',

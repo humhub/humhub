@@ -15,7 +15,7 @@ class m261027_090000_mail_summary_suppress_class_names extends Migration
     private const SETTING_NAME = 'mailSummaryActivitySuppress';
     private const MODULE_ID = 'activity';
 
-    public function up()
+    public function up(): void
     {
         // Fixed map (not read from other migrations), as this migration must not change when classes are renamed again
         $renameClasses = [

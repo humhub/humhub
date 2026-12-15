@@ -22,7 +22,7 @@ use Yii;
  */
 class StdClassTest extends Unit
 {
-    public function testInstantiationStdClass()
+    public function testInstantiationStdClass(): void
     {
         $serialized = 'O:20:"humhub\libs\StdClass":1:{s:1:"v";i:1;}';
 
@@ -31,14 +31,14 @@ class StdClassTest extends Unit
         static::assertInstanceOf(StdClass::class, $instance);
         static::assertCount(0, $instance);
         static::assertEquals([], $instance->fields());
-        static::assertEquals($serialized, $instance->serialize());
-        static::assertEquals($serialized, serialize($instance));
+        static::assertSame($serialized, $instance->serialize());
+        static::assertSame($serialized, serialize($instance));
 
         $instance = new StdClass([]);
         static::assertInstanceOf(StdClass::class, $instance);
         static::assertCount(0, $instance);
         static::assertEquals([], $instance->fields());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $instance = new StdClass(null);
         static::assertInstanceOf(StdClass::class, $instance);
@@ -47,12 +47,12 @@ class StdClassTest extends Unit
         $instance = new StdClass($serialized);
         static::assertCount(0, $instance);
         static::assertEquals([], $instance->fields());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $instance = new StdClass('O:20:"humhub\libs\StdClass":2:{s:1:"v";i:1;i:0;a:0:{}}');
         static::assertCount(0, $instance);
         static::assertEquals([], $instance->fields());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $serialized = 'O:20:"humhub\libs\StdClass":2:{s:1:"v";i:1;s:2:"_0";a:1:{s:3:"foo";s:3:"bar";}}';
 
@@ -61,13 +61,13 @@ class StdClassTest extends Unit
         static::assertCount(1, $instance);
         static::assertEquals(['foo' => 'foo'], $instance->fields());
         static::assertEquals(['foo' => 'bar'], $instance->toArray());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $instance = new StdClass($serialized);
         static::assertCount(1, $instance);
         static::assertEquals(['foo' => 'foo'], $instance->fields());
         static::assertEquals(['foo' => 'bar'], $instance->toArray());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $this->expectException(InvalidArgumentValueException::class);
         $this->expectExceptionMessage('Argument $serialized passed to humhub\libs\StdClass::unserialize must be string starting with \'O:20:"humhub\libs\StdClass"\' - O:20:"some\dangerous\class":1:{s:4:"data";a:1:{s:3:"foo";s:3:"bar";}} given.');
@@ -75,7 +75,7 @@ class StdClassTest extends Unit
         new StdClass('O:20:"some\\dangerous\\class":1:{s:4:"data";a:1:{s:3:"foo";s:3:"bar";}}');
     }
 
-    public function testInvalidInstantiationStdClassWithTrue()
+    public function testInvalidInstantiationStdClassWithTrue(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument ...$args passed to humhub\libs\StdClass::addValues must be one of the following types: array, Traversable - bool given.');
@@ -83,7 +83,7 @@ class StdClassTest extends Unit
         new StdClass(false);
     }
 
-    public function testInvalidInstantiationStdClassWithFalse()
+    public function testInvalidInstantiationStdClassWithFalse(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument ...$args passed to humhub\libs\StdClass::addValues must be one of the following types: array, Traversable - bool given.');
@@ -91,7 +91,7 @@ class StdClassTest extends Unit
         new StdClass(false);
     }
 
-    public function testInstantiationStdClassConfigurable()
+    public function testInstantiationStdClassConfigurable(): void
     {
         $serialized = 'O:32:"humhub\libs\StdClassConfigurable":2:{s:1:"v";i:1;s:6:"config";O:8:"stdClass":1:{s:1:"v";i:1;}}';
 
@@ -99,7 +99,7 @@ class StdClassTest extends Unit
         static::assertInstanceOf(StdClassConfigurable::class, $instance);
         static::assertCount(0, $instance);
         static::assertEquals([], $instance->fields());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         // try again with the now initialized config storage
         $instance = new StdClassConfigurable();
@@ -122,13 +122,13 @@ class StdClassTest extends Unit
         static::assertInstanceOf(StdClassConfigurable::class, $instance);
         static::assertCount(0, $instance);
         static::assertEquals([], $instance->fields());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $instance = new StdClassConfigurable('O:32:"humhub\libs\StdClassConfigurable":3:{s:1:"v";i:1;i:0;a:0:{}s:6:"config";O:8:"stdClass":5:{s:1:"v";i:1;s:2:"_0";a:1:{s:7:"default";N;}s:2:"_1";b:0;s:2:"_2";b:0;s:2:"_3";b:0;}}');
         static::assertInstanceOf(StdClassConfigurable::class, $instance);
         static::assertCount(0, $instance);
         static::assertEquals([], $instance->fields());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $serialized = 'O:32:"humhub\libs\StdClassConfigurable":3:{s:1:"v";i:1;s:2:"_0";a:1:{s:3:"foo";s:3:"bar";}s:6:"config";O:8:"stdClass":1:{s:1:"v";i:1;}}';
 
@@ -137,7 +137,7 @@ class StdClassTest extends Unit
         static::assertCount(1, $instance);
         static::assertEquals(['foo' => 'foo'], $instance->fields());
         static::assertEquals(['foo' => 'bar'], $instance->toArray());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $instance = new StdClassConfigurable($serialized);
         static::assertInstanceOf(StdClassConfigurable::class, $instance);
@@ -145,7 +145,7 @@ class StdClassTest extends Unit
         static::assertEquals(['foo' => 'foo'], $instance->fields());
         static::assertEquals(['foo' => 'bar'], $instance->toArray());
         static::assertFalse($instance->isFixed());
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $serialized = 'O:32:"humhub\libs\StdClassConfigurable":3:{s:1:"v";i:1;s:2:"_0";a:1:{s:3:"foo";s:3:"bar";}s:6:"config";O:8:"stdClass":2:{s:1:"v";i:1;s:2:"_1";b:1;}}';
 
@@ -155,17 +155,17 @@ class StdClassTest extends Unit
         static::assertEquals(['foo' => 'foo'], $instance->fields());
         static::assertEquals(['foo' => 'bar'], $instance->toArray());
         static::assertTrue($instance->isFixed(), 'StdClassConfigurable object is not fixated!');
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
 
         $instance = new StdClassConfigurable($serialized);
         static::assertInstanceOf(StdClassConfigurable::class, $instance);
         static::assertCount(1, $instance);
         static::assertEquals(['foo' => 'foo'], $instance->fields());
         static::assertTrue($instance->isFixed(), 'StdClassConfigurable object is not fixated!');
-        static::assertEquals($serialized, $instance->serialize());
+        static::assertSame($serialized, $instance->serialize());
     }
 
-    public function testStdClassConfigurableIsFreedWhenUnset()
+    public function testStdClassConfigurableIsFreedWhenUnset(): void
     {
         $instance = new StdClassConfigurable(['foo' => 'bar']);
         $reference = WeakReference::create($instance);
@@ -180,7 +180,7 @@ class StdClassTest extends Unit
      * A deprecation while the class is declared becomes an exception under Yii's error handler in debug mode, so the
      * first use of a `StdClass` in a web request failed (e.g. reading file metadata)
      */
-    public function testDeclaringTheClassesRaisesNoDeprecation()
+    public function testDeclaringTheClassesRaisesNoDeprecation(): void
     {
         $vendor = Yii::getAlias('@humhub/../vendor');
         $code = 'require ' . var_export($vendor . '/autoload.php', true) . ';'

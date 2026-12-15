@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -69,7 +71,7 @@ class VueExtensionsTest extends HumHubDbTestCase
         VueExtensions::register($view, VueExtensions::USER_CARD);
         VueExtensions::register($view, 'lms.course');
 
-        $this->assertSame(['user.card', 'lms.course'], array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events));
+        $this->assertSame(['user.card', 'lms.course'], array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events));
         $this->assertSame($view, $this->events[0]->view);
         $this->assertTrue($this->events[1]->is('lms.course'));
         $this->assertFalse($this->events[1]->is(VueExtensions::USER_CARD));
@@ -90,9 +92,7 @@ class VueExtensionsTest extends HumHubDbTestCase
         $this->assertArrayHasKey(FriendshipVueAsset::class, $view->assetBundles);
         $this->assertArrayNotHasKey(SpaceVueAsset::class, $view->assetBundles);
         $config = $this->jsConfig($view)['user.card'];
-        $this->assertSame(['icons', 'followEnabled', 'friendshipEnabled'], array_keys($config));
-        $this->assertStringContainsString('ti-check', $config['icons']['check']);
-        $this->assertSame(['check', 'plus', 'clock', 'hourglass', 'times'], array_keys($config['icons']));
+        $this->assertSame(['followEnabled', 'friendshipEnabled'], array_keys($config));
         $this->assertTrue($config['followEnabled']);
         $this->assertIsBool($config['friendshipEnabled']);
     }
@@ -115,7 +115,7 @@ class VueExtensionsTest extends HumHubDbTestCase
         $this->assertFalse($config['friendshipEnabled']);
     }
 
-    public function testSpaceCardsLoadTheSpaceBundleAndTheirConfig(): void
+    public function testSpaceCardsLoadTheSpaceBundle(): void
     {
         $this->becomeUser('User2');
         $view = new View();
@@ -124,9 +124,6 @@ class VueExtensionsTest extends HumHubDbTestCase
 
         $this->assertArrayHasKey(SpaceVueAsset::class, $view->assetBundles);
         $this->assertArrayNotHasKey(UserVueAsset::class, $view->assetBundles);
-        $config = $this->jsConfig($view)['space.card'];
-        $this->assertSame(['icons'], array_keys($config));
-        $this->assertSame(['check', 'clock', 'user'], array_keys($config['icons']));
     }
 
     public function testTheDirectoriesRegisterTheirCards(): void
@@ -138,10 +135,9 @@ class VueExtensionsTest extends HumHubDbTestCase
 
         $this->assertSame(
             [VueExtensions::USER_CARD, VueExtensions::SPACE_CARD],
-            array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events),
+            array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events),
         );
         $this->assertArrayHasKey('user.card', $this->jsConfig(Yii::$app->view));
-        $this->assertArrayHasKey('space.card', $this->jsConfig(Yii::$app->view));
     }
 
     public function testCommentsRegisterTheirArea(): void
@@ -152,7 +148,7 @@ class VueExtensionsTest extends HumHubDbTestCase
 
         $this->assertSame(
             [VueExtensions::COMMENT],
-            array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events),
+            array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events),
         );
     }
 
@@ -163,6 +159,6 @@ class VueExtensionsTest extends HumHubDbTestCase
         // Registered while the stack is built (init), before any of its widgets renders
         new LayoutAddons();
 
-        $this->assertContains(VueExtensions::PAGE, array_map(static fn(VueExtensionsEvent $event) => $event->area, $this->events));
+        $this->assertContains(VueExtensions::PAGE, array_map(static fn(VueExtensionsEvent $event): string => $event->area, $this->events));
     }
 }

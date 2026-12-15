@@ -23,7 +23,7 @@ class AdminSpaceApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].id');
     }
 
-    public function testListsEverySpace(ApiTester $I)
+    public function testListsEverySpace(ApiTester $I): void
     {
         $I->wantTo('list every space, also the private ones');
         $I->amLoggedInAs(1);
@@ -43,7 +43,7 @@ class AdminSpaceApiCest
         );
     }
 
-    public function testFiltersAndSorts(ApiTester $I)
+    public function testFiltersAndSorts(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -66,7 +66,7 @@ class AdminSpaceApiCest
         $I->seeResponseCodeIs(422);
     }
 
-    public function testRequiresTheSpaceAdministration(ApiTester $I)
+    public function testRequiresTheSpaceAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(2);
         $I->sendGet('admin/space');

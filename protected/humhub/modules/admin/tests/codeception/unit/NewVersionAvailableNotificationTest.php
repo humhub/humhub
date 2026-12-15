@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,7 +22,7 @@ use yii\helpers\Url;
 
 class NewVersionAvailableNotificationTest extends HumHubDbTestCase
 {
-    public function testDispatchToTheAdministrators()
+    public function testDispatchToTheAdministrators(): void
     {
         NewVersionAvailableNotification::send(
             Group::getAdminGroup()->getUsers(),
@@ -28,7 +30,7 @@ class NewVersionAvailableNotificationTest extends HumHubDbTestCase
         );
 
         $record = Notification::findOne(['class' => NewVersionAvailableNotification::class, 'user_id' => 1]);
-        $this->assertNotNull($record);
+        $this->assertInstanceOf(Notification::class, $record);
         $this->assertNull($record->originator_id);
         $this->assertNull($record->source_record_id);
         $this->assertSame(NotificationPriority::Normal->value, (int)$record->priority);
@@ -46,7 +48,7 @@ class NewVersionAvailableNotificationTest extends HumHubDbTestCase
         $this->assertSame((int)Group::getAdminGroup()->getUsers()->count(), $count);
     }
 
-    public function testDeleteWithoutUserRemovesAllRows()
+    public function testDeleteWithoutUserRemovesAllRows(): void
     {
         NewVersionAvailableNotification::send(
             [User::findOne(['id' => 1]), User::findOne(['id' => 2])],

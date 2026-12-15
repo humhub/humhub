@@ -27,6 +27,8 @@ OAuth 2.0 as profiled by RFC 9700 (security BCP) and RFC 8252 (native apps), imp
   (league's default) and accepted from confidential ones.
 - **Refresh token grant** with rotation: every refresh issues a new refresh token and revokes
   the old one.
+- **OpenID Connect Core 1.0** on top of the code grant: ID token, discovery, JWKS
+  ([OpenID Connect](#openid-connect)).
 - No implicit grant and no password grant.
 
 Client types:
@@ -51,11 +53,15 @@ Plain `http://` URIs to other hosts are rejected.
 | Endpoint | Purpose |
 |---|---|
 | `GET /oauth/authorize` | authorization request; login, gates, consent |
-| `POST /oauth/authorize` | consent decision (CSRF-protected form post) |
+| `POST /oauth/authorize` | consent decision (CSRF-protected form post); an authorization request posted by a client (with `client_id`, OpenID Connect Core 1.0, section 3.1.2.1) continues as GET (`303` with the same parameters), as it may come cross-site without CSRF token and session cookie |
 | `POST /oauth/token` | code exchange and refresh (league) |
 | `POST /oauth/revoke` | token revocation (RFC 7009) |
 | `GET`/`POST /oauth/userinfo` | the claims of the token's user for SSO clients ([Userinfo](#userinfo)) |
 | `GET /.well-known/oauth-authorization-server` | authorization server metadata (RFC 8414) |
+| `GET /.well-known/openid-configuration` | the same metadata as OpenID Connect discovery |
+| `GET /oauth/jwks` | the public signing keys (RFC 7517) |
+| `GET`/`POST /oauth/logout` | RP-initiated logout ([Logout](#logout)) |
+| `POST /oauth/logout/confirm` | the user's answer to the sign-out question (CSRF-protected form post) |
 | `POST /api/v2/oauth/web-session` | app only: one-time code for a WebView session |
 | `GET /oauth/web-session` | app only: redeems that code and starts the web session |
 
@@ -65,13 +71,16 @@ metadata below its base path (`/humhub/.well-known/oauth-authorization-server`).
 **Metadata** (`issuer` = base URL; every endpoint URL uses the same scheme and host):
 
 - the endpoint URLs (`authorization_endpoint`, `token_endpoint`, `revocation_endpoint`,
-  `userinfo_endpoint`);
-- `response_types_supported: ["code"]`;
+  `userinfo_endpoint`, `jwks_uri`, `end_session_endpoint`);
+- `response_types_supported: ["code"]`, `response_modes_supported: ["query"]`;
 - `grant_types_supported: ["authorization_code", "refresh_token"]`;
 - `code_challenge_methods_supported: ["S256"]`;
 - `token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "client_secret_post"]`;
 - `revocation_endpoint_auth_methods_supported`: the same three methods;
-- `scopes_supported`: every registered scope.
+- `scopes_supported`: every registered scope;
+- `subject_types_supported: ["public"]`, `id_token_signing_alg_values_supported: ["RS256"]`,
+  `claims_supported` (the claims of the ID token and the userinfo endpoint);
+- `request_uri_parameter_supported: false` (it defaults to true when omitted).
 
 **`/oauth/token` and `/oauth/revoke`:**
 
@@ -87,16 +96,15 @@ or already revoked token answers `200`, as RFC 7009 requires.
 
 `GET /oauth/userinfo` (or `POST`) returns the claims of the token's user, so that an SSO client
 ("Login with HumHub") identifies the user after the code exchange. The claims are named as in
-OpenID Connect (Core 1.0, section 5.1); OpenID Connect itself (`id_token`, discovery, JWKS) is
-not implemented.
+OpenID Connect (Core 1.0, section 5.1); the [ID token](#openid-connect) carries the same claims.
 
 - Authenticated by a bearer token only (`TokenAuth`: an access token or a PAT); a session or
   cookie the request carries is ignored. Reachable for guests even when guest access is
   disabled; `POST` is not CSRF-checked.
 - No token → `401` with `WWW-Authenticate: Bearer`; an invalid, expired or revoked token, or a
   user who is not enabled → `401` with `WWW-Authenticate: Bearer error="invalid_token"`.
-- A grant whose [effective scopes](#effective-scopes) hold neither `profile`, `email` nor
-  `full` → `403` `{"error": "insufficient_scope", "scope": "profile email"}`.
+- A grant whose [effective scopes](#effective-scopes) hold neither `openid`, `profile`, `email`
+  nor `full` → `403` `{"error": "insufficient_scope", "scope": "profile email"}`.
 - `Cache-Control: no-store`.
 
 | Claim | Value | Scope |
@@ -110,6 +118,7 @@ not implemented.
 | `locale` | the user's language | `profile` |
 | `zoneinfo` | the user's time zone, else the default time zone | `profile` |
 | `email` | e-mail address | `email` |
+| `email_verified` | `true`: every address counts as verified, relying parties link accounts by a verified one only | `email` |
 
 A grant with `full` gets every claim. A claim without a value is omitted.
 `humhub\modules\oauth\services\UserinfoService` builds the claims.
@@ -135,7 +144,17 @@ A grant with `full` gets every claim. A claim without a value is omitted.
      (see *Groups* in [Administration](#administration-apps--api-access)); otherwise `403`
      with an error page here, not a redirect to the client;
    - the requested scopes, reduced to what the client may get ([Scopes](#scopes)), are not empty;
-     otherwise `invalid_scope`. The system client gets `full` without a `scope` parameter.
+     otherwise `invalid_scope`. The system client gets `full` without a `scope` parameter;
+   - the OpenID Connect parameters are well-formed: `nonce` at most 255 characters, `max_age`
+     a number of seconds, `prompt=none` alone; otherwise `invalid_request`. Their effect is
+     described in [OpenID Connect](#openid-connect);
+   - no request object: `request` answers `request_not_supported`, `request_uri`
+     `request_uri_not_supported` (Core 1.0, section 3.1.2.6).
+
+   An error without a verified redirect URI is shown on an error page. For an unknown client or
+   an unregistered redirect URI, which league answers as `invalid_client` ("Client
+   authentication failed"), the page says "The app is unknown, or the address it wants to return
+   to is not registered for it.".
 3. **Consent.** The validated `AuthorizationRequest` is stored in the session under a random
    id. The consent page posts that id back, and the id is single-use. The page shows:
    - the client name;
@@ -164,7 +183,8 @@ A grant with `full` gets every claim. A claim without a value is omitted.
 The league user identifier is the grant's `guid`, not the user id. It travels through the
 authorization code, the refresh token and the access token (`sub`), so every token resolves
 to its grant without further bookkeeping. Clients must not read `sub`; they get the user from
-`GET /api/v2/account`.
+`GET /api/v2/account`, or from the ID token or the userinfo endpoint, whose `sub` is the user's
+`guid`.
 
 A grant whose code is never exchanged has `last_used_at = NULL`. It is not listed and is
 deleted by the daily cleanup after one hour.
@@ -174,6 +194,91 @@ client through `/oauth/revoke`, by [reuse detection](#lifetimes) — ends every 
 client for the user, and the next sign-in asks for the consent again. The scopes of the grant
 apply to every token issued under it ([Effective scopes](#effective-scopes)), also to one of a
 sign-in that requested fewer.
+
+### OpenID Connect
+
+OpenID Connect Core 1.0 for SSO clients ("Login with HumHub"). Every admin client is an
+OpenID Connect client; the relying party is configured with the discovery URL
+`<base URL>/.well-known/openid-configuration`, the client id and, for a confidential client,
+the secret.
+
+**ID token.** The response of a code exchange carries `id_token` when the authorization request
+had the scope `openid`. That is recorded with the code (`oauth_auth_code.openid`), not taken from
+the grant: a grant collects the scopes of every sign-in. Every refresh of such a sign-in returns
+one as well (Core 1.0, section 12.2): the same `iss`, `sub` and `aud`, a new `iat` and `exp`, the
+original `auth_time` and no `nonce`; the refresh tokens carry the sign-in on
+(`oauth_refresh_token.openid`, `auth_time`). `services/IdTokenService` builds it: a JWT signed
+with the key pair of [Keys](#keys) (RS256, header `kid`).
+
+| Claim | Value |
+|---|---|
+| `iss` | the issuer of the metadata |
+| `sub` | the user's `guid`, the same as at the userinfo endpoint |
+| `aud` | the client id |
+| `iat`, `exp` | the time of issue; the expiry of the access token issued with it |
+| `auth_time` | the confirmation time of the [sudo mode](concept-sudo-mode.md) (`SudoMode::getConfirmedAt()`: the last interactive login or password confirmation); omitted when unknown, after a login by cookie |
+| `nonce` | the `nonce` of the authorization request, if it had one |
+| the userinfo claims | as the effective scopes of the grant allow ([Userinfo](#userinfo)) |
+
+`components/SignInContext` carries the sign-in through one request. The authorization endpoint
+fills it with `nonce` and `auth_time`, and the `AuthCodeRepository` stores them with the code.
+At the token endpoint the repository of the redeemed code or refresh token fills it, the new
+refresh token keeps it, and `components/IdTokenResponse` reads it.
+
+An ID token is no access token: it has no `jti`, `TokenAuth` and the userinfo endpoint answer
+`401`.
+
+**Parameters of the authorization request:**
+
+| Parameter | Effect |
+|---|---|
+| `nonce` | kept with the code and repeated in the ID token |
+| `prompt=none` | no page: a guest, a missing sudo mode or a due re-authentication answer `login_required`, a consent to ask answers `consent_required`, by redirect with `state`. Checked before the access control, so a guest is not sent to the login; league validates client and redirect URI first, an unverified redirect URI shows the error here. An open gate (2FA, legal …) still shows its page, and a client the user may not use answers `403` here, as without `prompt` |
+| `prompt=login` | the user confirms again in the sudo mode, also while it is active (`SudoFilter::$confirmedSince`): a confirmation counts from the moment the user first reached this request. That moment is kept by request (the hash of its query string) in the session, at most 5, and for a signed-in user also in the cache, since *Sign in again* of the sudo mode (users without a password) ends the session; it is forgotten after the authorization code lifetime. So the login or the confirmation on the way here counts and the return to the same URL does not ask again |
+| `max_age` | the same when the last confirmation is more than `max_age` seconds older than that moment; without a recorded confirmation (login by cookie) always |
+| `id_token_hint` | an ID token of this server for the client (signature by `kid` with the current or the previous key, issuer, the client as audience; expired ones count). When it names another user than the signed-in one, the request answers `login_required`, with or without `prompt=none`, for a guest after the login. A hint that does not verify is ignored |
+| `prompt=consent` | the consent page is shown, also when a grant holds the scopes or the client skips the consent |
+| `prompt=select_account` | ignored: a user has one account |
+
+**Discovery and keys.** `/.well-known/openid-configuration` serves the [metadata](#endpoints).
+`GET /oauth/jwks` returns the public keys as JSON Web Keys with their `kid`: the current one,
+the next one and, after a rotation, the previous one while tokens signed with it can still be
+valid ([Keys](#keys)).
+
+Not supported: implicit and hybrid flow, request objects (answered as described in
+[Authorization flow](#authorization-flow)), the `claims` parameter, `acr` values, access tokens
+in the body of a userinfo request, `response_mode=form_post`, pairwise subjects, session
+management, front- and back-channel logout, dynamic client registration.
+
+### Logout
+
+RP-initiated logout (OpenID Connect RP-Initiated Logout 1.0) at `/oauth/logout`
+(`controllers/LogoutController`), reachable for guests even when guest access is disabled.
+
+| Parameter | |
+|---|---|
+| `id_token_hint` | read as at the [authorization endpoint](#openid-connect); one that does not verify is ignored |
+| `client_id` | the client; with a verified hint it must be its audience, otherwise `400` |
+| `post_logout_redirect_uri` | one of the client's *post-logout redirect URIs* (exact match), the client from `client_id` or the hint's audience; otherwise `400` and no redirect |
+| `state` | appended to the post-logout redirect URI |
+
+- A guest goes straight to the post-logout redirect URI, without one to the start page.
+- A verified hint naming the signed-in user signs out at once (section 2 allows it).
+- Otherwise the user is asked: the page "Sign out of {name}?", with "{app} asks to sign you
+  out." when the client is known, and the buttons *Sign out* and *Stay signed in*. The answer
+  posts to `/oauth/logout/confirm` with the CSRF token; the validated request waits in the
+  session. *Stay signed in* returns to the start page.
+- `/oauth/logout` takes a POST without a CSRF token, as relying parties may post the request
+  across sites. The session cookie is `SameSite=Lax` and does not come with it, so the POST
+  continues as GET (`303` with the same parameters), which carries it.
+- Signing out ends the HumHub session (`yii\web\User::logout()`). Unlike the logout action of
+  the user module there is no Single Logout redirect to an identity provider HumHub signs in
+  with (SAML, an OIDC auth client): that redirect would not come back to the post-logout
+  redirect URI. Core leaves the provider's session alone; a module listening to
+  `yii\web\User::EVENT_AFTER_LOGOUT` may still end it without a redirect, e.g. through the
+  provider's API.
+- The relying party's grant stays; the sign-out ends the session at HumHub, not the client's
+  tokens.
 
 ### Lifetimes
 
@@ -280,9 +385,10 @@ Three secrets, stored in the module settings:
 | `publicKey` | the matching public key, PEM |
 | `encryptionKey` | `Defuse\Crypto\Key::createNewRandomKey()->saveToAsciiSafeString()`; league encrypts authorization codes and refresh tokens with it |
 
-**Generation.** The module's initial migration generates all three. The installer runs the
-migrations, so new installations and updates share one code path. Every node of a cluster
-reads the same keys from the database.
+**Generation.** The module's initial migration generates all three, and the next key pair
+(`nextPrivateKey`, `nextPublicKey`; for existing installations the migration of OpenID
+Connect). The installer runs the migrations, so new installations and updates share one code
+path. Every node of a cluster reads the same keys from the database.
 
 **Override.** Module properties `$privateKey`, `$publicKey` and `$encryptionKey`. When set,
 they take precedence over the settings. Each accepts the value itself or a `file://` path, for
@@ -299,14 +405,23 @@ deployments that manage secrets outside the database:
 ],
 ```
 
-**Rotation.** `php yii oauth/rotate-key` generates a new key pair and keeps the encryption
-key.
+**Rotation.** `php yii oauth/rotate-key` signs with the next key pair from then on and generates
+a new next one; it keeps the encryption key. The JWKS published the next key ahead, so relying
+parties that cache it know the new key before the first token is signed with it.
 
 - Access tokens signed with the old key fail validation (`kid` with prefix `hh-`, signature
   mismatch → `401`). Clients refresh.
 - Refresh tokens keep working: they are encrypted with the encryption key, not signed with the
   key pair.
 - PATs are not affected.
+- The JWKS keeps the previous public key for the access token lifetime (settings
+  `previousPublicKey`, `keyRotatedAt`), so ID tokens issued before the rotation can still be
+  verified; an `id_token_hint` signed with it verifies as long as it is stored.
+- After a compromise, `php yii oauth/rotate-key --compromised` replaces the current and the
+  next key pair at once (both are stored side by side) and drops the previous key.
+- With the key pair configured as module properties, the JWKS holds that key and, when set,
+  the module property `$nextPublicKey` (value or `file://` path), so a rotation done outside
+  can be published ahead as well.
 
 ## Authentication on API requests
 
@@ -386,8 +501,12 @@ Rules for scope ids:
 
 - A module scope id starts with the module id and a colon (`calendar:read`).
 - `full` is reserved.
-- `profile` and `email` deviate from the `<area>:<access>` form of the other core scopes:
-  they are the OpenID Connect names SSO clients request.
+- `openid`, `profile` and `email` deviate from the `<area>:<access>` form of the other core
+  scopes: they are the OpenID Connect names SSO clients request.
+- `openid` asks for the ID token ([OpenID Connect](#openid-connect)). Every admin client may
+  request it without having it in its scopes, so the client form does not offer it. It is no
+  scope of personal access tokens or device connections: the token settings do not offer it,
+  and `GrantService::getEffectiveScopes()` drops it from their grants.
 - A grant may contain an id that is not registered (e.g. its module was disabled); it is
   ignored.
 
@@ -396,6 +515,7 @@ Rules for scope ids:
 | Scope | Label | Endpoints |
 |---|---|---|
 | `full` | Full access to your account | everything the web interface can do (`allowFull`) |
+| `openid` | Sign you in with your account | the ID token; `/oauth/userinfo` with `sub` only |
 | `profile` | Read your name, username and profile picture | `/oauth/userinfo` ([Userinfo](#userinfo)) |
 | `email` | Read your e-mail address | `/oauth/userinfo` ([Userinfo](#userinfo)) |
 | `account:read` | Read your account and settings | `GET account`, `GET account/blocked-users`, `GET notification/settings` |
@@ -540,6 +660,7 @@ All timestamps are Unix integers.
 | `description` | text null | |
 | `secret_hash` | char(64) null | SHA-256 hex; null = public client |
 | `redirect_uris` | text | JSON list |
+| `post_logout_redirect_uris` | text null | JSON list, for [Logout](#logout) |
 | `scopes` | text | JSON list of allowed scopes |
 | `group_ids` | text null | JSON list of the ids of the groups whose members may use the client; null = every user; admin clients only |
 | `skip_consent` | tinyint(1) | admin clients only |
@@ -570,6 +691,9 @@ All timestamps are Unix integers.
 | `id` | varchar(80) PK | league identifier (`jti` for access tokens) |
 | `grant_id` | int, FK `oauth_grant` cascade | |
 | `access_token_id` | varchar(80) | `oauth_refresh_token` only |
+| `openid` | tinyint(1) | not `oauth_access_token`: the sign-in had the scope `openid` |
+| `nonce` | varchar(255) null | `oauth_auth_code` only |
+| `auth_time` | int null | not `oauth_access_token`: when the user authenticated for the sign-in |
 | `expires_at` | int | |
 | `is_revoked` | tinyint(1) | |
 
@@ -735,9 +859,14 @@ save.
 - name, description;
 - public or confidential;
 - redirect URIs;
+- post-logout redirect URIs (optional, the rules of redirect URIs; [Logout](#logout));
 - allowed scopes;
 - groups (see *Groups* in [Administration](#administration-apps--api-access));
 - skip consent (admin clients only).
+
+The edit page shows the client ID and the OpenID Connect discovery URL
+(`Module::getDiscoveryUrl()`), each in a read-only field with a copy button ("Copy Client ID",
+"Copy Discovery URL"); the page with a new secret shows the discovery URL as well.
 
 `full` and *skip consent* can only be set by system administrators
 (`User::isSystemAdmin()`). Other holders of `ManageSettings` neither see nor may submit them;
@@ -818,7 +947,9 @@ protected/humhub/modules/oauth/
 │   ├── CredentialActions.php             # impersonation guard for credential actions
 │   ├── DeviceConnection.php              # what a module offers for a device
 │   ├── DeviceConnectionRegistry.php      # collects them per user
-│   ├── KeyStore.php                      # read, generate, rotate keys
+│   ├── IdTokenResponse.php               # token response with the ID token
+│   ├── SignInContext.php                 # the sign-in of a request (nonce, auth_time, openid)
+│   ├── KeyStore.php                      # read, generate, rotate keys; JWKS
 │   ├── TokenAuth.php
 │   ├── TokenResolver.php                 # own JWT detection, token → grant for revocation
 │   ├── ScopeFilter.php
@@ -827,7 +958,8 @@ protected/humhub/modules/oauth/
 │   ├── AuthorizeController.php
 │   ├── TokenController.php               # token, revoke
 │   ├── UserinfoController.php
-│   ├── MetadataController.php
+│   ├── MetadataController.php            # metadata (also OpenID Connect discovery), JWKS
+│   ├── LogoutController.php              # RP-initiated logout
 │   ├── WebSessionController.php
 │   ├── AccountController.php
 │   ├── ConnectController.php             # the dialog of a device connection
@@ -837,8 +969,9 @@ protected/humhub/modules/oauth/
 ├── repositories/               # league repository implementations
 ├── services/
 │   ├── GrantService.php                  # create, usability, effective scopes, revoke
+│   ├── IdTokenService.php                # create ID tokens, read id_token_hint
 │   ├── PersonalAccessTokenService.php    # create, issue, import, find, lifetimes
-│   ├── UserinfoService.php               # the claims of the userinfo endpoint
+│   ├── UserinfoService.php               # the claims of the userinfo endpoint and the ID token
 │   └── WebSessionService.php             # web session codes, session binding
 ├── events/                     # ScopesEvent, DeviceConnectionsEvent
 ├── models/                     # Client, Grant, GrantSearch (admin filter), AccessToken,
@@ -867,6 +1000,9 @@ protected/humhub/modules/oauth/
 - user module: the "Sessions" tab of the security settings became "Devices & Access", a section
   stack (`SecuritySessionSections`) with the browser sessions first, which other modules
   extend on `EVENT_INIT`.
+- user module: the sudo mode keeps the time of the confirmation (`SudoMode::getConfirmedAt()`,
+  `recordConfirmation()`, `isActive($confirmedSince)`), `SudoFilter::$confirmedSince`; see
+  `docs/develop/concept-sudo-mode.md`.
 - `composer.json`: `league/oauth2-server` ^9.4, `guzzlehttp/psr7` ^2.13.
 - Docs:
   - `docs/develop/concept-api.md` "Authentication model": core now ships `TokenAuth`, it runs

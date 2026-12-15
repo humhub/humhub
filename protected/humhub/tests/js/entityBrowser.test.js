@@ -4,7 +4,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import EntityBrowser from '../../vue/EntityBrowser.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const filters = [
     { key: 'q', type: 'text', label: 'Search' },

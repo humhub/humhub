@@ -12,7 +12,7 @@ class m220121_193617_oembed_setting_update extends Migration
     /**
      * {@inheritdoc}
      */
-    public function up()
+    public function up(): void
     {
         $oembedProviders = [
             'Facebook Video' => [
@@ -82,7 +82,7 @@ class m220121_193617_oembed_setting_update extends Migration
     /**
      * {@inheritdoc}
      */
-    public function down()
+    public function down(): void
     {
         $oembedProvidersJson = Json::encode([
             'twitter.com'    => 'https://publish.twitter.com/oembed?url=%url%&maxwidth=450',

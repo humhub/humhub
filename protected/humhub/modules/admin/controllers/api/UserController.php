@@ -12,6 +12,7 @@ use humhub\components\api\DataTableController;
 use humhub\components\listing\ListContext;
 use humhub\components\listing\ListValidationException;
 use humhub\components\table\DataTable;
+use humhub\components\table\RowAction;
 use humhub\modules\admin\components\UserTable;
 use humhub\modules\user\models\User;
 use Yii;
@@ -87,7 +88,7 @@ class UserController extends DataTableController
         $action = (string)$action;
         $table = $this->getTable();
         $rowAction = $table->getAction($action);
-        if ($rowAction === null || $rowAction->bulkUrl === null || !isset(self::STATUSES[$action])) {
+        if (!$rowAction instanceof RowAction || $rowAction->bulkUrl === null || !isset(self::STATUSES[$action])) {
             throw new NotFoundHttpException();
         }
 
@@ -103,7 +104,7 @@ class UserController extends DataTableController
         } else {
             $ids = $request->getBodyParam('ids');
             if (!is_array($ids) || $ids === [] || count($ids) > self::MAX_BULK_IDS
-                || array_filter($ids, static fn($id) => !is_numeric($id)) !== []) {
+                || array_filter($ids, static fn($id): bool => !is_numeric($id)) !== []) {
                 return $this->validationErrors(['ids' => [Yii::t('base', 'Invalid value.')]]);
             }
             $users = User::find()->where(['user.id' => array_map('intval', $ids)]);
@@ -141,7 +142,7 @@ class UserController extends DataTableController
 
         $table = $this->getTable();
         $action = $table->getAction($actionId);
-        if ($action === null || !$action->isVisibleFor($user)) {
+        if (!$action instanceof RowAction || !$action->isVisibleFor($user)) {
             throw new ForbiddenHttpException();
         }
 

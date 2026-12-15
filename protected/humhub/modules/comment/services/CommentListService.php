@@ -35,7 +35,7 @@ class CommentListService
     {
         $query = Comment::find()->andWhere(['content_id' => $this->content->id]);
 
-        if ($this->parentComment) {
+        if ($this->parentComment instanceof Comment) {
             $query->andWhere(['parent_comment_id' => $this->parentComment->id]);
         }
 
@@ -73,7 +73,7 @@ class CommentListService
 
         // Force a specific comment in the results
         $showComment = $this->getComment($highlightCommentId);
-        if ($showComment === null) {
+        if (!$showComment instanceof Comment) {
             Yii::error("Show comment with id $highlightCommentId not found", 'comment');
             return [];
         }
@@ -111,7 +111,7 @@ class CommentListService
 
         $query->andWhere(['content_id' => $this->content->id]);
 
-        if ($this->parentComment) {
+        if ($this->parentComment instanceof Comment) {
             $query->andWhere(['parent_comment_id' => $this->parentComment->id]);
         } else {
             $query->andWhere('parent_comment_id is null');

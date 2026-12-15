@@ -19,7 +19,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');
 <div id="user-registration" class="container container-registration">
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br/>
-    <div id="create-account-form" class="card content-card animated bounceIn"
+    <div id="create-account-form" class="card content-card"
          data-has-auth-client="<?= $hasAuthClient ? '1' : '0' ?>">
         <div class="card-header">
             <h1 class="card-title"><?= Yii::t('UserModule.auth', '<strong>Account</strong> registration') ?></h1>
@@ -49,14 +49,4 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');
         // set user time zone val
         $('#user-time_zone').val(Intl.DateTimeFormat().resolvedOptions().timeZone);
     })
-
-    // Shake panel after wrong validation
-    <?php foreach ($hForm->models as $model) : ?>
-    <?php if ($model->hasErrors()) : ?>
-    $('#create-account-form').removeClass('bounceIn');
-    $('#create-account-form').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php endif; ?>
-    <?php endforeach; ?>
-
 </script>

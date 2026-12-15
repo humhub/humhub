@@ -10,7 +10,7 @@ class m211124_180441_admin_group_label extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         Yii::t('AdminModule.base', 'Administrators');
         Yii::t('AdminModule.base', 'Default group for administrators of this HumHub Installation');

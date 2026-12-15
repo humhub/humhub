@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -36,7 +38,7 @@ class NotificationSetTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testEachRecipientIsNotifiedByTheFirstMatchingEntry()
+    public function testEachRecipientIsNotifiedByTheFirstMatchingEntry(): void
     {
         NotificationSet::create(originator: User::findOne(['id' => 2]))
             ->add(TestDirectNotification::class, [1, 3])
@@ -47,7 +49,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([4], $this->recipientIds(TestNotification::class));
     }
 
-    public function testTheOrderOfTheEntriesIsTheRank()
+    public function testTheOrderOfTheEntriesIsTheRank(): void
     {
         NotificationSet::create()
             ->add(TestNotification::class, [1, 3, 4])
@@ -58,7 +60,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([], $this->recipientIds(TestDirectNotification::class));
     }
 
-    public function testARecipientRejectedByCanReceiveFallsThroughToALaterEntry()
+    public function testARecipientRejectedByCanReceiveFallsThroughToALaterEntry(): void
     {
         // TestRejectingNotification rejects user 3
         NotificationSet::create()
@@ -70,7 +72,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([3], $this->recipientIds(TestNotification::class));
     }
 
-    public function testARecipientWhoAlreadyHasTheNotificationCountsAsNotified()
+    public function testARecipientWhoAlreadyHasTheNotificationCountsAsNotified(): void
     {
         $post = Post::findOne(['id' => 2]);
         TestContentNotification::send([1], $post);
@@ -84,7 +86,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([4], $this->recipientIds(TestNotification::class));
     }
 
-    public function testTheOriginatorIsSkippedInEveryEntry()
+    public function testTheOriginatorIsSkippedInEveryEntry(): void
     {
         NotificationSet::create(originator: User::findOne(['id' => 2]))
             ->add(TestDirectNotification::class, [2])
@@ -95,7 +97,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([1], $this->recipientIds(TestNotification::class));
     }
 
-    public function testEntryOptionsAndSource()
+    public function testEntryOptionsAndSource(): void
     {
         $post = Post::findOne(['id' => 2]);
         $other = Post::findOne(['id' => 7]);
@@ -115,7 +117,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame($post->content->id, (int)$content[0]->content_id);
     }
 
-    public function testBeforeDispatchVetoDropsThatEntryOnly()
+    public function testBeforeDispatchVetoDropsThatEntryOnly(): void
     {
         $classes = [];
         $handler = function (BeforeDispatchEvent $event) use (&$classes): void {
@@ -139,7 +141,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([1, 3], $this->recipientIds(TestNotification::class));
     }
 
-    public function testOneJobIsQueuedAfterTheCommitAndQueriesAreResolvedInTheJob()
+    public function testOneJobIsQueuedAfterTheCommitAndQueriesAreResolvedInTheJob(): void
     {
         $jobs = $this->capturePushedJobs(function (): void {
             $transaction = Yii::$app->db->beginTransaction();
@@ -159,7 +161,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertInstanceOf(ActiveQueryUser::class, $jobs[0]->entries[1]['recipients']);
     }
 
-    public function testARolledBackSetIsDropped()
+    public function testARolledBackSetIsDropped(): void
     {
         $jobs = $this->capturePushedJobs(function (): void {
             $transaction = Yii::$app->db->beginTransaction();
@@ -170,12 +172,12 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([], $jobs);
     }
 
-    public function testNothingIsQueuedWithoutEntries()
+    public function testNothingIsQueuedWithoutEntries(): void
     {
         $jobs = $this->capturePushedJobs(function (): void {
             NotificationSet::create()->send();
 
-            $veto = fn(BeforeDispatchEvent $event) => $event->isValid = false;
+            $veto = fn(BeforeDispatchEvent $event): false => $event->isValid = false;
             Event::on(NotificationManager::class, NotificationManager::EVENT_BEFORE_DISPATCH, $veto);
             try {
                 NotificationSet::create()->add(TestNotification::class, [1])->send();
@@ -187,7 +189,7 @@ class NotificationSetTest extends HumHubDbTestCase
         $this->assertSame([], $jobs);
     }
 
-    public function testRejectsAClassThatIsNoNotification()
+    public function testRejectsAClassThatIsNoNotification(): void
     {
         $this->expectException(InvalidArgumentException::class);
         NotificationSet::create()->add(Post::class, [1]);
@@ -206,7 +208,7 @@ class NotificationSetTest extends HumHubDbTestCase
      */
     private function recipientIds(string $class): array
     {
-        $ids = array_map(fn(Notification $n) => (int)$n->user_id, $this->rows($class));
+        $ids = array_map(fn(Notification $n): int => (int)$n->user_id, $this->rows($class));
         sort($ids);
 
         return $ids;

@@ -33,9 +33,7 @@ class ImageSquareValidator extends \yii\validators\FileValidator
     public function init()
     {
         parent::init();
-        if ($this->noSquaredImage === null) {
-            $this->noSquaredImage = Yii::t('FileModule.base', 'The uploaded image is not a squared.');
-        }
+        $this->noSquaredImage ??= Yii::t('FileModule.base', 'The uploaded image is not a squared.');
 
     }
 
@@ -65,7 +63,7 @@ class ImageSquareValidator extends \yii\validators\FileValidator
     }
 
 
-    private function isSquared($image)
+    private function isSquared($image): bool
     {
         if (false === ($imageInfo = getimagesize($image->tempName))) {
             return false;
@@ -75,12 +73,7 @@ class ImageSquareValidator extends \yii\validators\FileValidator
         if ($width == 0 || $height == 0) {
             return false;
         }
-
-        if ($width != $height) {
-            return false;
-        }
-
-        return true;
+        return $width == $height;
 
     }
 

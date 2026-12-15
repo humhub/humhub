@@ -6,14 +6,14 @@
         data-bs-toggle="dropdown"
         aria-expanded="false"
         @click.prevent
-    ><span :class="{ 'animated swing': animate }" v-html="bellIconHtml"></span><!--
+    ><i class="ti ti-bell" aria-hidden="true"></i><!--
         The name, with the unread count the badge shows beside it
     --><span class="visually-hidden">{{ openLabel }}<template v-if="unseenCount > 0">, {{ unseenCount }} {{ unseenLabel }}</template></span></a>
 
     <span
         v-if="unseenCount > 0"
         id="badge-notifications"
-        class="text-bg-danger badge badge-notifications"
+        class="badge badge-danger badge-notifications"
         aria-hidden="true"
     >{{ unseenCount }}</span>
 
@@ -29,15 +29,17 @@
                         id="mark-seen-link"
                         class="btn-light btn btn-icon-only btn-sm"
                         :aria-label="markSeenLabel"
-                        :title="markSeenLabel"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="markSeenLabel"
                         @click="markAsSeen"
-                    ><span v-html="checkIconHtml"></span></button>
+                    ><i class="ti ti-check" aria-hidden="true"></i></button>
                     <a
                         class="btn-light btn btn-icon-only btn-sm"
                         :href="settingsUrl"
                         :aria-label="settingsLabel"
-                        :title="settingsLabel"
-                    ><span v-html="cogIconHtml"></span></a>
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="settingsLabel"
+                    ><i class="ti ti-settings" aria-hidden="true"></i></a>
                 </div>
             </div>
         </li>
@@ -119,26 +121,17 @@ const LIVE_RELOAD_DELAY = 500;
 
 export default {
     components: { NotificationList },
-    // Preloaded for this island AND for the shared components it nests (UserImage's own alt
-    // phrase from `base`, `UserModule.base`), since the mounter only preloads the categories of
-    // the top-level island component.
-    i18nCategories: ['NotificationModule.base', 'UserModule.base', 'base'],
     props: {
         // First page, inlined by the widget: {results, unseenCount, nextCursor}.
         initial: { type: Object, default: null },
         overviewUrl: { type: String, required: true },
         settingsUrl: { type: String, required: true },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        bellIconHtml: { type: String, default: '' },
-        checkIconHtml: { type: String, default: '' },
-        cogIconHtml: { type: String, default: '' },
         pageSize: { type: Number, default: 6 },
     },
     data() {
         return {
             unseenCount: this.initial ? Number(this.initial.unseenCount || 0) : 0,
             open: false,
-            animate: false,
             liveReloadTimer: null,
         };
     },
@@ -242,14 +235,6 @@ export default {
 
             if (next === this.unseenCount) {
                 return;
-            }
-
-            // Retrigger the bell animation only when something arrived.
-            if (next > this.unseenCount) {
-                this.animate = false;
-                this.$nextTick(() => {
-                    this.animate = true;
-                });
             }
 
             this.unseenCount = next;

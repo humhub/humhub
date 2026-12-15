@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -98,7 +100,7 @@ class PasswordLoginUserSourceTest extends HumHubDbTestCase
     public function testUserOfSourceWithoutPasswordLoginIsRejected(): void
     {
         $this->registerSource('sso', ['oauth']);
-        $user = $this->moveToSource('User1', 'sso');
+        $this->moveToSource('User1', 'sso');
 
         $this->assertNull($this->logIn('User1'));
         $this->assertNull($this->createPasswordClient('User1')->getUserByLogin());
@@ -138,7 +140,7 @@ class PasswordLoginUserSourceTest extends HumHubDbTestCase
 
         $user = $this->logIn('DisabledUser');
 
-        $this->assertNotNull($user);
+        $this->assertInstanceOf(User::class, $user);
         $this->assertSame(User::STATUS_DEACTIVATED, (int) $user->status);
     }
 
@@ -176,7 +178,7 @@ class PasswordLoginUserSourceTest extends HumHubDbTestCase
         $this->registerSource('hr', ['local']);
         $this->registerSource('sso', ['oauth']);
 
-        $clientIds = static fn(User $user) => array_map(
+        $clientIds = static fn(User $user): array => array_map(
             static fn($client) => $client->getId(),
             (new AuthClientUserService($user))->getClients(),
         );

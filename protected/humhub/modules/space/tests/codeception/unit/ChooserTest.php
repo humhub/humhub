@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\modules\space\widgets\Chooser;
@@ -7,7 +9,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ChooserTest extends HumHubDbTestCase
 {
-    public function testDefaultLabelAndIcon()
+    public function testDefaultLabelAndIcon(): void
     {
         $this->becomeUser('User1');
 
@@ -17,7 +19,7 @@ class ChooserTest extends HumHubDbTestCase
         $this->assertStringContainsString('ti-circle-dot', $html);
     }
 
-    public function testLabelAndIconSetByAModule()
+    public function testLabelAndIconSetByAModule(): void
     {
         $this->becomeUser('User1');
 

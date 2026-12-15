@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -35,7 +37,7 @@ class GateReturnUrlTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testGateUrlIsNotStoredAsReturnUrl()
+    public function testGateUrlIsNotStoredAsReturnUrl(): void
     {
         Yii::$app->user->setReturnUrl(Url::to(['/mygate/check']));
 
@@ -43,7 +45,7 @@ class GateReturnUrlTest extends HumHubDbTestCase
         $this->assertEquals(Yii::$app->getHomeUrl(), Yii::$app->user->getReturnUrl());
     }
 
-    public function testGateUrlDropsPreviouslyStoredReturnUrl()
+    public function testGateUrlDropsPreviouslyStoredReturnUrl(): void
     {
         Yii::$app->user->setReturnUrl(Url::to(['/dashboard/dashboard']));
         Yii::$app->user->setReturnUrl(Url::to(['/mygate/check']));
@@ -51,7 +53,7 @@ class GateReturnUrlTest extends HumHubDbTestCase
         $this->assertEquals(Yii::$app->getHomeUrl(), Yii::$app->user->getReturnUrl());
     }
 
-    public function testRegularUrlIsStillStoredAsReturnUrl()
+    public function testRegularUrlIsStillStoredAsReturnUrl(): void
     {
         $url = Url::to(['/dashboard/dashboard']);
         Yii::$app->user->setReturnUrl($url);
@@ -59,7 +61,7 @@ class GateReturnUrlTest extends HumHubDbTestCase
         $this->assertEquals($url, Yii::$app->user->getReturnUrl());
     }
 
-    public function testStoredGateUrlFallsBackToHomeUrl()
+    public function testStoredGateUrlFallsBackToHomeUrl(): void
     {
         // e.g. stored by a session that predates the filter in setReturnUrl()
         Yii::$app->session->set(Yii::$app->user->returnUrlParam, Url::to(['/mygate/check']));
@@ -67,7 +69,7 @@ class GateReturnUrlTest extends HumHubDbTestCase
         $this->assertEquals(Yii::$app->getHomeUrl(), Yii::$app->user->getReturnUrl());
     }
 
-    public function testStoredGateUrlFallsBackToDefaultUrl()
+    public function testStoredGateUrlFallsBackToDefaultUrl(): void
     {
         Yii::$app->session->set(Yii::$app->user->returnUrlParam, Url::to(['/mygate/check']));
 
@@ -82,7 +84,7 @@ class GateReturnUrlTest extends HumHubDbTestCase
      * `Yii::$app->user` in that state (`MustChangePasswordGate::getRoute()` does), otherwise PHP
      * answers the re-entrant `__get()` with "Undefined property: Application::$user".
      */
-    public function testReturnUrlConfiguredOnUserComponentDoesNotRecurse()
+    public function testReturnUrlConfiguredOnUserComponentDoesNotRecurse(): void
     {
         $user = Yii::$app->user;
         $url = Url::to(['/dashboard/dashboard']);

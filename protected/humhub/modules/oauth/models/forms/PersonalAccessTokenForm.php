@@ -9,6 +9,7 @@
 namespace humhub\modules\oauth\models\forms;
 
 use humhub\modules\oauth\components\ScopeRegistry;
+use humhub\modules\oauth\models\Scope;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\services\PersonalAccessTokenService;
 use humhub\modules\user\models\User;
@@ -93,7 +94,7 @@ class PersonalAccessTokenForm extends Model
     {
         $options = [];
         foreach (Module::instance()->getPatScopes() as $id) {
-            if ($scope = ScopeRegistry::get($id)) {
+            if (($scope = ScopeRegistry::get($id)) instanceof Scope) {
                 $options[$id] = $scope->label;
             }
         }

@@ -8,6 +8,7 @@
 
 namespace humhub\widgets;
 
+use humhub\components\VueRuntime;
 use humhub\helpers\Html;
 use yii\base\InvalidConfigException;
 use yii\base\Widget;
@@ -73,6 +74,9 @@ class VueComponent extends Widget
             ($this->assetBundle)::register($this->view);
         }
 
+        // Mounts without waiting for its files
+        VueRuntime::preload($this->view, $this->name);
+
         $options = $this->options;
         $complexProps = [];
 
@@ -105,7 +109,7 @@ class VueComponent extends Widget
 
     /**
      * Converts a PascalCase/camelCase name to its kebab-case tag/attribute form.
-     * Mirrors the tag derivation of the client-side registry (humhub.vue.js toTagName()).
+     * Mirrors the tag derivation of the client-side registry (`toTagName()` in protected/humhub/vue/runtime/components.js).
      */
     public static function toAttributeName(string $name): string
     {

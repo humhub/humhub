@@ -9,6 +9,7 @@
 namespace humhub\modules\user\services;
 
 use humhub\components\SettingsManager;
+use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Invite;
 use humhub\modules\user\models\User;
@@ -80,7 +81,7 @@ final class LinkRegistrationService
 
     public function getStoredToken(): ?string
     {
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             return $this->space->settings->get(self::SETTING_VAR_SPACE_TOKEN);
         }
 
@@ -98,7 +99,7 @@ final class LinkRegistrationService
     public function setNewToken(): string
     {
         $newToken = Invite::generateToken(Invite::LINK_TOKEN_LENGTH);
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             $this->space->settings->set(self::SETTING_VAR_SPACE_TOKEN, $newToken);
         } else {
             $settingName = $this->target === 'admin'
@@ -129,7 +130,7 @@ final class LinkRegistrationService
         ]);
         $invite->skipCaptchaValidation = true;
         $invite->source = Invite::SOURCE_INVITE_BY_LINK;
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             $invite->space_invite_id = $this->space->id;
         }
 
@@ -145,7 +146,7 @@ final class LinkRegistrationService
         return $invite;
     }
 
-    public function storeInSession()
+    public function storeInSession(): void
     {
         Yii::$app->session->set(self::class . '::token', $this->token);
         Yii::$app->session->set(self::class . '::spaceId', $this->space->id ?? null);
@@ -161,13 +162,13 @@ final class LinkRegistrationService
      */
     public function inviteToSpace(?User $user): bool
     {
-        if (!$this->space || !$user) {
+        if (!$this->space instanceof Space || !$user instanceof User) {
             return false;
         }
 
         if ($this->space->join_policy != Space::JOIN_POLICY_APPLICATION) {
             $this->space->inviteMember($user->id, $this->space->ownerUser->id, false);
-        } elseif ($this->space->getMembership($user->id) === null && $this->space->canJoin($user->id)) {
+        } elseif (!$this->space->getMembership($user->id) instanceof Membership && $this->space->canJoin($user->id)) {
             $this->space->requestMembership($user->id);
         }
 

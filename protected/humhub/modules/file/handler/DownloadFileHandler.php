@@ -11,7 +11,6 @@ namespace humhub\modules\file\handler;
 use humhub\modules\file\models\File;
 use humhub\modules\file\widgets\FileDownload;
 use Yii;
-use yii\helpers\Url;
 
 /**
  * DownloadFileHandler provides the download link for a file
@@ -40,10 +39,6 @@ class DownloadFileHandler extends BaseFileHandler
 
     public static function getUrl(File $file, $download = 0, $scheme = false)
     {
-        if ($file === null) {
-            return '';
-        }
-
         return $file->getUrl(['download' => $download], $scheme);
     }
 

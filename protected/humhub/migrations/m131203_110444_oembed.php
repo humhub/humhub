@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m131203_110444_oembed extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeCreateTable('url_oembed', [
             'url' => 'varchar(180) NOT NULL',

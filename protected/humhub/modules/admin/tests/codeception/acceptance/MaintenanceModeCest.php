@@ -8,12 +8,12 @@ use Yii;
 
 class MaintenanceModeCest
 {
-    public function _after(AcceptanceTester $I)
+    public function _after(AcceptanceTester $I): void
     {
         Yii::$app->settings->set('maintenanceMode', 0);
     }
 
-    public function testAdminLoginWithMO(AcceptanceTester $I)
+    public function testAdminLoginWithMO(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that login works for admin during maintenance');
 
@@ -27,7 +27,7 @@ class MaintenanceModeCest
         $I->waitForText('DASHBOARD');
     }
 
-    public function testMaintenancePageShownToGuest(AcceptanceTester $I)
+    public function testMaintenancePageShownToGuest(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that the maintenance view is shown when accessing /user/auth/login');
 
@@ -41,7 +41,7 @@ class MaintenanceModeCest
         $I->seeLink('Admin login');
     }
 
-    public function testUserLoginWithMO(AcceptanceTester $I)
+    public function testUserLoginWithMO(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that regular user login is rejected during maintenance');
 

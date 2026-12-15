@@ -11,7 +11,6 @@ namespace humhub\modules\user\widgets;
 use humhub\helpers\DeviceDetectorHelper;
 use humhub\helpers\Html;
 use humhub\modules\user\authclient\BaseFormClient;
-use humhub\modules\user\authclient\Collection;
 use Yii;
 use yii\authclient\ClientInterface;
 
@@ -19,9 +18,8 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
 {
     /**
      * Used to retrieve the auth clients in a static way
-     * @var string
      */
-    private static $authclientCollection = 'authClientCollection';
+    private static string $authclientCollection = 'authClientCollection';
 
     /**
      * @var int maximum number of characters for a button to be considered "short" (to display 2 buttons per row)
@@ -43,7 +41,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     /**
      * @var ClientInterface[] auth providers list.
      */
-    private $_clients;
+    private ?array $_clients = null;
 
     /**
      * @var string Output content from parent::init()
@@ -63,9 +61,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
      */
     public function getClients()
     {
-        if ($this->_clients === null) {
-            $this->_clients = self::filterClients($this->defaultClients());
-        }
+        $this->_clients ??= self::filterClients($this->defaultClients());
 
         return $this->_clients;
     }
@@ -77,7 +73,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     {
         $clients = Yii::$app->get(self::$authclientCollection)->getClients();
         $filteredClients = self::filterClients($clients);
-        return (int)count($filteredClients);
+        return count($filteredClients);
     }
 
     /**
@@ -122,10 +118,9 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
 
     /**
      * Filters out clients which need login form
-     * @param $clients
      * @return BaseFormClient[]
      */
-    private static function filterClients($clients)
+    private static function filterClients($clients): array
     {
         $result = [];
         foreach ($clients as $client) {
@@ -187,7 +182,6 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     protected function renderMainContent()
     {
         $clients = $this->getClients();
-        $clientCount = count($clients);
 
         $this->view->registerCssFile(Yii::$app->assetManager->getPublishedUrl('@humhub/resources') . '/resources/user/authChoice.css');
 

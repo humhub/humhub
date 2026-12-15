@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -20,33 +22,33 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class RichTextShortPlainConverterTest extends HumHubDbTestCase
 {
-    public function testKeepsAmpersand()
+    public function testKeepsAmpersand(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             'test & test',
             RichText::convert('test & test', RichText::FORMAT_SHORT_TEXT),
         );
     }
 
-    public function testKeepsAngleBrackets()
+    public function testKeepsAngleBrackets(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             'This is <em>bold text</em>',
             RichText::convert('This is <em>bold text</em>', RichText::FORMAT_SHORT_TEXT),
         );
     }
 
-    public function testKeepsSingleQuote()
+    public function testKeepsSingleQuote(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             "test ' test",
             RichText::convert("test ' test", RichText::FORMAT_SHORT_TEXT),
         );
     }
 
-    public function testConvertsImage()
+    public function testConvertsImage(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             '[Image]',
             RichText::convert('![Alt](file-guid-image.png)', RichText::FORMAT_SHORT_TEXT),
         );

@@ -183,9 +183,7 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
     {
         parent::init();
 
-        if ($this->createMode === null) {
-            $this->createMode = $this->editMode;
-        }
+        $this->createMode ??= $this->editMode;
 
         if (!$this->renderOptions) {
             $this->renderOptions = (new WallStreamEntryOptions());
@@ -393,9 +391,6 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
 
     /**
      * Get Wall Entry Widget by Content
-     *
-     * @param ContentActiveRecord $content
-     * @return WallStreamEntryWidget|null
      */
     public static function getByContent(ContentActiveRecord $content): ?WallStreamEntryWidget
     {

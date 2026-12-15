@@ -138,7 +138,7 @@ final readonly class NotificationSettingsService
     {
         $categories = $this->getCategories();
         $targets = $this->getTargets();
-        $defaults = $this->user === null ? null : new self();
+        $defaults = !$this->user instanceof User ? null : new self();
 
         $categoryData = [];
         $defaultData = [];
@@ -151,7 +151,7 @@ final readonly class NotificationSettingsService
                     if ($category->isFixed($target->id)) {
                         $fixedChannels[] = $target->id;
                     }
-                    if ($defaults !== null) {
+                    if ($defaults instanceof NotificationSettingsService) {
                         $defaultData[$category->id][$target->id] = $defaults->isCategoryEnabled($target, $category);
                     }
                 }
@@ -173,15 +173,15 @@ final readonly class NotificationSettingsService
         }
 
         return [
-            'scope' => $this->user === null ? 'global' : 'user',
-            'channels' => array_map(fn(BaseTarget $target) => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
+            'scope' => !$this->user instanceof User ? 'global' : 'user',
+            'channels' => array_map(fn(BaseTarget $target): array => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
             'categories' => $categoryData,
-            'defaults' => $defaults === null ? null : (object)array_map(fn(array $switches) => (object)$switches, $defaultData),
+            'defaults' => !$defaults instanceof NotificationSettingsService ? null : (object)array_map(fn(array $switches): object => (object)$switches, $defaultData),
             'spaces' => [
                 'selected' => array_map(SpaceSerializer::short(...), $this->getSpaces()),
-                'enabled' => array_filter($categories, fn(NotificationCategory $category) => $category->id === NotificationCategory::ID_CONTENT) !== [],
+                'enabled' => array_filter($categories, fn(NotificationCategory $category): bool => $category->id === NotificationCategory::ID_CONTENT) !== [],
             ],
-            'privacy' => $this->user === null ? [
+            'privacy' => !$this->user instanceof User ? [
                 'mode' => self::module()->getPrivacy()->value,
                 'fixed' => self::module()->isPrivacyFixed(),
             ] : null,
@@ -266,11 +266,11 @@ final readonly class NotificationSettingsService
         $spaceGuids = null;
         if (array_key_exists('spaces', $data)) {
             $ids = is_array($data['spaces']) ? $data['spaces'] : null;
-            if ($ids === null || array_filter($ids, fn($id) => !is_int($id) && !(is_string($id) && ctype_digit($id))) !== []) {
+            if ($ids === null || array_filter($ids, fn($id): bool => !is_int($id) && !(is_string($id) && ctype_digit($id))) !== []) {
                 $errors['spaces'][] = Yii::t('NotificationModule.base', 'Invalid Spaces.');
             } else {
                 $query = Space::find()->andWhere(['space.id' => array_map('intval', $ids)]);
-                if ($this->user !== null) {
+                if ($this->user instanceof User) {
                     $query->visible($this->user);
                 }
                 $spaceGuids = $ids === [] ? [] : $query->select('space.guid')->column();
@@ -280,7 +280,7 @@ final readonly class NotificationSettingsService
         $privacy = null;
         if (array_key_exists('privacy', $data)) {
             $privacy = is_string($data['privacy']) ? NotificationPrivacy::tryFrom($data['privacy']) : null;
-            if ($this->user !== null) {
+            if ($this->user instanceof User) {
                 $errors['privacy'][] = Yii::t('NotificationModule.base', 'The privacy mode is set for the whole network.');
             } elseif ($privacy === null) {
                 $errors['privacy'][] = Yii::t('NotificationModule.base', 'Invalid value.');
@@ -300,7 +300,7 @@ final readonly class NotificationSettingsService
                 }
 
                 if ($spaceGuids !== null) {
-                    if ($this->user !== null) {
+                    if ($this->user instanceof User) {
                         // The selection is stored: from now on only it counts, the default notification
                         // spaces no longer apply implicitly. Set before the spaces, so they are not added.
                         self::moduleSettings()->user($this->user)->set(NotificationSpaceService::IS_TOUCHED_SETTINGS, true);
@@ -314,7 +314,7 @@ final readonly class NotificationSettingsService
             });
         } catch (\Throwable $e) {
             // The settings managers cached what was rolled back.
-            if ($this->user === null) {
+            if (!$this->user instanceof User) {
                 self::moduleSettings()->reload();
             } else {
                 self::moduleSettings()->user($this->user)->reload();
@@ -333,7 +333,7 @@ final readonly class NotificationSettingsService
     private function getCategories(): array
     {
         $categories = Yii::$app->notification->getCategories($this->user);
-        usort($categories, fn(NotificationCategory $a, NotificationCategory $b) => $b->isCore() <=> $a->isCore());
+        usort($categories, fn(NotificationCategory $a, NotificationCategory $b): int => $b->isCore() <=> $a->isCore());
 
         return $categories;
     }
@@ -346,7 +346,7 @@ final readonly class NotificationSettingsService
     private function getTargets(): array
     {
         $targets = Yii::$app->notification->getTargets($this->user);
-        usort($targets, fn(BaseTarget $a, BaseTarget $b) => ($b instanceof WebTarget) <=> ($a instanceof WebTarget));
+        usort($targets, fn(BaseTarget $a, BaseTarget $b): int => ($b instanceof WebTarget) <=> ($a instanceof WebTarget));
 
         return $targets;
     }
@@ -356,7 +356,7 @@ final readonly class NotificationSettingsService
      */
     private function getSpaces(): array
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             $guids = self::moduleSettings()->getSerialized('sendNotificationSpaces');
 
             return empty($guids) ? [] : Space::find()->where(['guid' => $guids])->orderBy('name')->all();
@@ -372,7 +372,7 @@ final readonly class NotificationSettingsService
 
     private function get(string $key): mixed
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             return self::moduleSettings()->get($key);
         }
 
@@ -381,7 +381,7 @@ final readonly class NotificationSettingsService
 
     private function settings(): SettingsManager|ContentContainerSettingsManager
     {
-        return $this->user === null ? self::moduleSettings() : self::moduleSettings()->user($this->user);
+        return !$this->user instanceof User ? self::moduleSettings() : self::moduleSettings()->user($this->user);
     }
 
     private static function moduleSettings(): SettingsManager

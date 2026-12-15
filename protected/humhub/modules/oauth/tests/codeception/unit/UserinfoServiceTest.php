@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -17,7 +19,7 @@ class UserinfoServiceTest extends HumHubDbTestCase
 {
     private const PROFILE_CLAIMS = ['sub', 'name', 'preferred_username', 'given_name', 'family_name', 'picture', 'profile', 'locale', 'zoneinfo'];
 
-    public function testProfileScopeReturnsTheProfileClaims()
+    public function testProfileScopeReturnsTheProfileClaims(): void
     {
         $user = User::findOne(['id' => 2]);
 
@@ -34,27 +36,27 @@ class UserinfoServiceTest extends HumHubDbTestCase
         $this->assertSame($user->getUrl(true), $claims['profile']);
     }
 
-    public function testEmailScopeReturnsTheEmailOnly()
+    public function testEmailScopeReturnsTheEmailOnly(): void
     {
         $user = User::findOne(['id' => 2]);
 
         $claims = (new UserinfoService())->getClaims($user, ['email']);
 
-        $this->assertSame(['sub' => $user->guid, 'email' => 'user1@example.com'], $claims);
+        $this->assertSame(['sub' => $user->guid, 'email' => 'user1@example.com', 'email_verified' => true], $claims);
     }
 
-    public function testFullReturnsEveryClaim()
+    public function testFullReturnsEveryClaim(): void
     {
         $user = User::findOne(['id' => 2]);
         $user->updateAttributes(['time_zone' => 'Europe/Berlin']);
 
         $claims = (new UserinfoService())->getClaims($user, ['full']);
 
-        $this->assertSame([...self::PROFILE_CLAIMS, 'email'], array_keys($claims));
+        $this->assertSame([...self::PROFILE_CLAIMS, 'email', 'email_verified'], array_keys($claims));
         $this->assertSame('Europe/Berlin', $claims['zoneinfo']);
     }
 
-    public function testEmptyValuesAreOmitted()
+    public function testEmptyValuesAreOmitted(): void
     {
         $user = User::findOne(['id' => 2]);
         $user->updateAttributes(['language' => '', 'time_zone' => null]);
@@ -69,7 +71,14 @@ class UserinfoServiceTest extends HumHubDbTestCase
         $this->assertSame('Peter', $claims['given_name']);
     }
 
-    public function testOtherScopesReturnTheSubjectOnly()
+    public function testOpenidScopeReturnsTheSubjectOnly(): void
+    {
+        $user = User::findOne(['id' => 2]);
+
+        $this->assertSame(['sub' => $user->guid], (new UserinfoService())->getClaims($user, ['openid']));
+    }
+
+    public function testOtherScopesReturnTheSubjectOnly(): void
     {
         $user = User::findOne(['id' => 2]);
 

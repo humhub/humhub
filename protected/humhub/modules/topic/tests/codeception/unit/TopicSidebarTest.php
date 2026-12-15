@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -17,7 +19,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class TopicSidebarTest extends HumHubDbTestCase
 {
-    public function testHiddenContentCountsButArchivedContentNot()
+    public function testHiddenContentCountsButArchivedContentNot(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);

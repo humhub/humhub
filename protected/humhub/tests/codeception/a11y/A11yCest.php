@@ -108,7 +108,7 @@ class A11yCest
 
     public function checkPages(AcceptanceTester $I): void
     {
-        $I->executeInSelenium(function (RemoteWebDriver $webDriver) {
+        $I->executeInSelenium(function (RemoteWebDriver $webDriver): void {
             $webDriver->manage()->timeouts()->setScriptTimeout(120);
         });
         $this->setViewport($I, self::DESKTOP);

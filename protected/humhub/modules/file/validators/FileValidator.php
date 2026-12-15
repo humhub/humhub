@@ -59,9 +59,7 @@ class FileValidator extends \yii\validators\FileValidator
             $this->maxSize = $module->settings->get('maxFileSize');
         }
 
-        if ($this->denyDoubleFileExtensions === null) {
-            $this->denyDoubleFileExtensions = $module->denyDoubleFileExtensions;
-        }
+        $this->denyDoubleFileExtensions ??= $module->denyDoubleFileExtensions;
 
         parent::init();
     }
@@ -148,11 +146,6 @@ class FileValidator extends \yii\validators\FileValidator
                 return false;
             }
         }
-
-        if (!in_array($extension, $this->extensions, true)) {
-            return false;
-        }
-
-        return true;
+        return in_array($extension, $this->extensions, true);
     }
 }

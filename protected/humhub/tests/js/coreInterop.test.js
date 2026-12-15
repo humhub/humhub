@@ -3,16 +3,15 @@ import { flushPromises, mount } from '@vue/test-utils';
 import RichTextOutput from '../../vue/RichTextOutput.vue';
 
 // RichTextOutput reaches the platform (its oembed loader) through `@humhub/vue` - needs the
-// real humhub.vue.js module registered so the shim (support/humhubVueShim.mjs) has something
+// runtime registered (support/setup.mjs) so the shim (support/humhubVueShim.mjs) has something
 // to delegate to, mirroring humhubForm.test.js's own setup for the same reason.
-await import('../../resources/js/humhub/humhub.vue.js');
 
-// v-additions is registered per Vue *app* by humhub.vue.js's island mounter
+// v-additions is registered per Vue *app* by the runtime's island mounter (runtime/mount.js)
 // (`app.directive('additions', { mounted, updated })`), not globally on the
 // Vue runtime — a bare @vue/test-utils mount() of an internal component
 // (never itself an island root) needs its own stand-in. This mirrors that
 // registration verbatim: both hooks call `additions.applyTo($(el))` via the
-// same `ui.additions` module humhub.vue.js requires, which
+// same `ui.additions` module the runtime requires, which
 // protected/humhub/tests/js/support/setup.mjs resolves to the spyable
 // `humhubStubs.additions` stub — so spying on it here observes exactly what
 // production wiring would call.
@@ -32,7 +31,7 @@ const mountWithAdditions = (component, props) => mount(component, {
 
 describe('RichTextOutput', () => {
     // Every mount goes through the platform's oembed loader (the `oembed` bridge in
-    // humhub.vue.js -> `humhubStubs.oembed.load`); a spy per test observes which urls a message
+    // the runtime -> `humhubStubs.oembed.load`); a spy per test observes which urls a message
     // requests and, via mockImplementation, controls when the previews arrive.
     let load;
 

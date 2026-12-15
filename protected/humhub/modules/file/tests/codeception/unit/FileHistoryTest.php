@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2021 HumHub GmbH & Co. KG
@@ -15,7 +17,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class FileHistoryTest extends HumHubDbTestCase
 {
-    public function testRecordWithEnabledHistory()
+    public function testRecordWithEnabledHistory(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -25,11 +27,11 @@ class FileHistoryTest extends HumHubDbTestCase
         $file->setStoredFileContent('V3');
 
         // Test History creation
-        $this->assertEquals(2, count($file->historyFiles));
+        $this->assertCount(2, $file->historyFiles);
         $this->assertSame('V3', $file->store->getContent());
     }
 
-    public function testRollback()
+    public function testRollback(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -47,7 +49,7 @@ class FileHistoryTest extends HumHubDbTestCase
     }
 
 
-    public function testANewVersionFromAPathOnDiskIsAVersionLikeAnyOther()
+    public function testANewVersionFromAPathOnDiskIsAVersionLikeAnyOther(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -61,10 +63,10 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('Version 2', $file->store->getContent());
         $this->assertSame(9, (int)$file->size);
         $this->assertSame(sha1('Version 2'), $file->hash_sha1);
-        $this->assertEquals(1, count($file->historyFiles));
+        $this->assertCount(1, $file->historyFiles);
     }
 
-    public function testDeletingAVersionKeepsTheFileAndTheOtherVersions()
+    public function testDeletingAVersionKeepsTheFileAndTheOtherVersions(): void
     {
         $file = $this->prepareFile();
         $file->getPolymorphicRelation()->fileManagerEnableHistory = true;
@@ -81,7 +83,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('V3', $file->store->getContent());
     }
 
-    public function testRecordWithDisabledHistory()
+    public function testRecordWithDisabledHistory(): void
     {
         $file = $this->prepareFile();
 
@@ -89,15 +91,12 @@ class FileHistoryTest extends HumHubDbTestCase
         $file->setStoredFileContent('V2');
         $file->setStoredFileContent('V3');
 
-        $this->assertEquals(0, count($file->historyFiles));
+        $this->assertCount(0, $file->historyFiles);
         $this->assertSame('V3', $file->store->getContent());
     }
 
 
-    /**
-     * @return File
-     */
-    private function prepareFile()
+    private function prepareFile(): File
     {
         // A file can only be attached by its own creator, so we need an authenticated
         // user in context for both creating and attaching the file (see FileManager::attach()).

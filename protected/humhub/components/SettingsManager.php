@@ -32,9 +32,6 @@ class SettingsManager extends BaseSettingsManager
 
     /**
      * Returns content container
-     *
-     * @param ContentContainerActiveRecord $container
-     * @return ContentContainerSettingsManager
      */
     public function contentContainer(ContentContainerActiveRecord $container): ContentContainerSettingsManager
     {
@@ -58,7 +55,7 @@ class SettingsManager extends BaseSettingsManager
      */
     public function flushContentContainer(?ContentContainerActiveRecord $container = null)
     {
-        if ($container === null) {
+        if (!$container instanceof ContentContainerActiveRecord) {
             $containers = $this->contentContainers;
             $this->contentContainers = [];
         } else {
@@ -73,14 +70,12 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Returns ContentContainerSettingsManager for the given $user or current logged-in user
      *
-     * @param User|null $user
      *
-     * @return ContentContainerSettingsManager|null
      * @throws Throwable
      */
     public function user(?User $user = null): ?ContentContainerSettingsManager
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             $user = Yii::$app->user->getIdentity();
             if (!$user instanceof User) {
                 return null;
@@ -93,13 +88,12 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Returns ContentContainerSettingsManager for the given $space or current controller space
      *
-     * @param Space|null $space
      *
      * @return ContentContainerSettingsManager
      */
     public function space(?Space $space = null): ?ContentContainerSettingsManager
     {
-        if ($space !== null) {
+        if ($space instanceof Space) {
             return $this->contentContainer($space);
         }
 
@@ -117,9 +111,6 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Indicates this setting is fixed in configuration file and cannot be
      * changed at runtime.
-     *
-     * @param string $name
-     * @return bool
      */
     public function isFixed(string $name): bool
     {
@@ -129,7 +120,6 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Get the fixed setting value from configuration file.
      *
-     * @param string $name
      * @return mixed
      */
     public function getFixed(string $name)
@@ -140,7 +130,8 @@ class SettingsManager extends BaseSettingsManager
 
         $value = Yii::$app->params['fixed-settings'][$this->moduleId][$name];
 
-        if (is_callable($value)) {
+        // A string is a value, even if it is also the name of a PHP function (e.g. "file" or "date")
+        if (!is_string($value) && is_callable($value)) {
             return call_user_func($value, $this);
         }
 

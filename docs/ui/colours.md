@@ -26,9 +26,10 @@ placeholder and a disabled item are lighter.
 | A field's placeholder: lighter than a value, 4.5:1 on the field | `--hh-input-placeholder-color` | | `#757575` | `#898989` |
 | A disabled item's text and icon; never text that has to be read | `--bs-tertiary-color` | `.text-body-tertiary` | `#aaa` | `#808080` |
 | Inline code | `--bs-code-color` | | `#197a88` | `#499ba7` |
+| Highlighted code in a code block: the theme colours as text, on the block's fill (`--bs-tertiary-bg`, in a comment `--bs-secondary-bg`) | `--hh-{color}-fg` | | | |
 | Text on a background in a theme colour: a primary button, an accent badge, the topbar | `--hh-{color}-contrast` | `.text-bg-{color}` | `$color-contrast-light` (white) where it reaches `$min-contrast-ratio` (4.5:1) on the colour, otherwise `$color-contrast-dark` (black) | same |
 | A theme colour as text on a surface: a link, an icon, a label, a status message | `--hh-{color}-fg` | `.text-{color}`, `.link-{color}` | the colour, darker where it is below 4.5:1 on `--bs-secondary-bg` or on its own subtle background | the colour, lighter where it is below 4.5:1 on `--bs-secondary-bg` or on its own subtle background |
-| Status text on its subtle background (an alert) | `--bs-{color}-text-emphasis` | `.text-{color}-emphasis` | Bootstrap's, darker where it is below 4.5:1 on the background | Bootstrap's, lighter where needed |
+| Status text on its subtle background (an alert, a pale badge) | `--bs-{color}-text-emphasis` | `.text-{color}-emphasis` | Bootstrap's, darker where it is below 4.5:1 on the background or the darkest surface | Bootstrap's, lighter where needed |
 
 `{color}` is one of the theme colours: `primary`, `accent`, `secondary`, `info`, `success`,
 `warning`, `danger`, `light`, `dark`.
@@ -36,7 +37,7 @@ placeholder and a disabled item are lighter.
 A link is black next to the grey body text, below 3:1. In running text it is underlined, so its
 colour is not the only thing that sets it apart (WCAG 1.4.1): in rendered rich text, a paragraph,
 the hint of a field and an alert (`_link.scss`). Links that are controls (a button, a menu item, a
-tab, a chip: `$hh-link-underline-exclude`) stay without the line; high contrast underlines every
+tab, a badge: `$hh-link-underline-exclude`) stay without the line; high contrast underlines every
 other link too.
 
 Bootstrap's `light` theme colour, the neutral button (`Button::light()`), is a step of the surface
@@ -80,7 +81,8 @@ overridden in `_link.scss`. `fg` (foreground) is the name Bootstrap 6 gives this
 moves to it.
 
 In high contrast (the user's *Accessibility* option or `prefers-contrast: more`) the body text and
-`--hh-{color}-fg` reach `$hh-high-contrast-ratio` (7:1, WCAG AAA) on the surfaces, and
+`--hh-{color}-fg` reach `$hh-high-contrast-ratio` (7:1, WCAG AAA) on the surfaces, `--bs-{color}-text-emphasis` also on
+its subtle fill (an alert, a pale badge), and
 `--bs-{color}` as a fill is darkened (or lightened) until its `--hh-{color}-contrast` text reaches
 it too; the buttons follow. Panels, cards and the page header get the same 1px edge in
 `--bs-border-color` (`$hh-surface-box-shadow-contrast`) instead of their soft shadow.

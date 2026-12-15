@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m170118_162332_streamchannel extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('content', 'stream_channel', $this->char(15)->null());
         $this->update('content', ['stream_channel' => 'activity', 'show_in_stream' => 0], ['object_model' => Activity::class, 'show_in_stream' => 1]);

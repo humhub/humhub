@@ -58,7 +58,7 @@ is visible, and everything else is in the menu.
 - Menu: `role="menu"` with `menuitem` rows.
   - Arrow keys move between rows and Home/End jump.
   - Typing a letter jumps to the next row starting with it (proposal; Bootstrap doesn't do this).
-  - Escape closes the menu and returns focus to the trigger.
+  - Escape closes the menu and returns focus to the trigger, as does choosing a row that acts in place.
 - Destructive rows say so in text ("Delete"). Colour is not the only signal.
 - A count on a row is part of its accessible name ("Approvals, 3 waiting").
 - A trigger that is hidden until its item is hovered is visible while the focus is inside the

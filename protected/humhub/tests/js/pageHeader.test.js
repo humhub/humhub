@@ -4,7 +4,6 @@ import { mount } from '@vue/test-utils';
 import PageHeader from '../../vue/PageHeader.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const actions = [
     { id: 'create', icon: 'plus', label: 'Create Space', url: '/space/create', modal: true, primary: true },
@@ -88,7 +87,9 @@ describe('PageHeader', () => {
         expect(create.classes()).toEqual(expect.arrayContaining(['btn', 'btn-accent', 'btn-icon-only']));
         expect(create.attributes('href')).toBe('/space/create');
         expect(create.attributes('aria-label')).toBe('Create Space');
-        expect(create.attributes('title')).toBe('Create Space');
+        expect(create.attributes('data-bs-toggle')).toBe('tooltip');
+        expect(create.attributes('data-bs-title')).toBe('Create Space');
+        expect(create.attributes('title')).toBeUndefined();
         expect(create.find('i.ti.ti-plus').attributes('aria-hidden')).toBe('true');
 
         const browse = wrapper.find('[data-action-id="browse"]');

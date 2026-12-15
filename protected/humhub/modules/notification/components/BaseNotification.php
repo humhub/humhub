@@ -499,7 +499,7 @@ abstract class BaseNotification extends BaseObject
     public function getBlocks(NotificationContext $context): array
     {
         $record = $this->getSubjectRecord();
-        $blocks = $record !== null ? [NotificationBlock::contentPreview($record)] : [];
+        $blocks = $record instanceof ContentOwner ? [NotificationBlock::contentPreview($record)] : [];
         if ($this->getUrl() !== null) {
             $blocks[] = $this->getViewOnlineButton();
         }
@@ -583,7 +583,7 @@ abstract class BaseNotification extends BaseObject
      */
     final public function isViewableByRecipient(): bool
     {
-        return $this->content === null || self::isContentViewableBy($this->content, $this->recipient);
+        return !$this->content instanceof Content || self::isContentViewableBy($this->content, $this->recipient);
     }
 
     /**
@@ -698,7 +698,7 @@ abstract class BaseNotification extends BaseObject
         $params = $this->getNameParams();
 
         $record = $this->getSubjectRecord();
-        if ($record !== null) {
+        if ($record instanceof ContentOwner) {
             $params['contentType'] = MessageParam::text((string)$record->getContentName());
         } elseif ($this->record->content_id !== null) {
             // the content's record is gone
@@ -729,7 +729,7 @@ abstract class BaseNotification extends BaseObject
         );
 
         return [
-            'displayName' => $this->originator !== null ? MessageParam::user($this->originator) : '',
+            'displayName' => $this->originator instanceof User ? MessageParam::user($this->originator) : '',
             'displayNames' => MessageParam::html($namesHtml, $namesText, redactable: true),
             'namedCount' => $namedCount,
             'groupCount' => $this->groupCount,
@@ -745,7 +745,7 @@ abstract class BaseNotification extends BaseObject
     private function getContentParams(): array
     {
         $owner = $this->getSubjectRecord();
-        if ($owner === null) {
+        if (!$owner instanceof ContentOwner) {
             if ($this->record->content_id === null) {
                 return [];
             }
@@ -772,7 +772,7 @@ abstract class BaseNotification extends BaseObject
     {
         $space = $this->getSpace();
 
-        return $space !== null ? ['spaceName' => MessageParam::emphasis($space->displayName)] : [];
+        return $space instanceof Space ? ['spaceName' => MessageParam::emphasis($space->displayName)] : [];
     }
 
     /**
@@ -791,7 +791,7 @@ abstract class BaseNotification extends BaseObject
         $grouping = $this->getGroupingService();
         $names = [];
         $total = $grouping->countOtherGroupedUsers();
-        if ($this->originator !== null) {
+        if ($this->originator instanceof User) {
             $names[] = $formatter($this->originator);
             $total++;
         }

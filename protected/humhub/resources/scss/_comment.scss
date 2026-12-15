@@ -83,8 +83,9 @@
                     }
                 }
 
-                [data-ui-richtext] pre, [data-ui-richtext] pre code.hljs {
-                    background-color: color-mix(in srgb, var(--bs-emphasis-color) 5%, var(--bs-tertiary-bg));
+                // Darker than the comment's own fill; the highlighted code in it has none (_vendor.scss) and reads on it
+                [data-ui-richtext] pre {
+                    background-color: var(--bs-secondary-bg);
                 }
 
                 .nested-comments-root {

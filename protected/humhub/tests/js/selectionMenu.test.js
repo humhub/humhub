@@ -3,10 +3,9 @@ import { config, mount } from '@vue/test-utils';
 import SelectionMenu from '../../vue/SelectionMenu.vue';
 
 // SelectionMenu reads `i18n` from `@humhub/vue` for the toggle's accessible name - needs the
-// real humhub.vue.js module registered so the @humhub/vue shim (see
+// runtime registered (support/setup.mjs) so the @humhub/vue shim (see
 // support/humhubVueShim.mjs) has something to delegate to, mirroring userImage.test.js's own
 // setup for the same reason.
-await import('../../resources/js/humhub/humhub.vue.js');
 
 // `v-additions` is registered by the island runtime on the real app; SelectionMenu always
 // renders a DropdownMenu (once selected), whose compiled render function resolves the

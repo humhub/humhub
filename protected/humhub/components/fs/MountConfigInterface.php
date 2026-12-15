@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\components\fs;
 
 use League\Flysystem\Filesystem;

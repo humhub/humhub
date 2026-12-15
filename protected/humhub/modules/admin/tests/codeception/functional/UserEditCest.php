@@ -20,7 +20,7 @@ use yii\base\Event;
  */
 class UserEditCest
 {
-    public function testTheAccountPill(FunctionalTester $I)
+    public function testTheAccountPill(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user/edit', ['id' => 2]);
@@ -57,7 +57,7 @@ class UserEditCest
         Assert::assertNotSame('Ignored', $user->profile->firstname);
     }
 
-    public function testTheProfilePill(FunctionalTester $I)
+    public function testTheProfilePill(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user/edit', ['id' => 2, 'tab' => 'profile']);
@@ -81,7 +81,7 @@ class UserEditCest
         Assert::assertNotSame('Ignored', $user->username);
     }
 
-    public function testAddingAUserIsOneForm(FunctionalTester $I)
+    public function testAddingAUserIsOneForm(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user/add');
@@ -112,17 +112,17 @@ class UserEditCest
         $I->see('Edit user: Added User');
     }
 
-    public function testAnUnknownPill(FunctionalTester $I)
+    public function testAnUnknownPill(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/user/edit', ['id' => 2, 'tab' => 'unknown']);
         $I->seeResponseCodeIs(404);
     }
 
-    public function testThePartsAModuleRemovesAreNeitherShownNorSaved(FunctionalTester $I)
+    public function testThePartsAModuleRemovesAreNeitherShownNorSaved(FunctionalTester $I): void
     {
         // As e.g. limited-user-admin does for a user manager without these rights
-        $handler = function (Event $event) {
+        $handler = function (Event $event): void {
             $elements = &$event->sender->definition['elements'];
             unset($elements['Profile'], $elements['Password']);
         };
@@ -151,10 +151,10 @@ class UserEditCest
         }
     }
 
-    public function testAFieldAModuleMakesReadonlyIsNotSaved(FunctionalTester $I)
+    public function testAFieldAModuleMakesReadonlyIsNotSaved(FunctionalTester $I): void
     {
         // The account fields are grouped only for the output, after the request was loaded
-        $handler = function (Event $event) {
+        $handler = function (Event $event): void {
             $event->sender->definition['elements']['User']['elements']['status']['readonly'] = true;
         };
         Event::on(HForm::class, HForm::EVENT_AFTER_INIT, $handler);

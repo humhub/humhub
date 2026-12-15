@@ -48,14 +48,6 @@
 import { announce, apiUrl, client, getConfig, i18n, log } from '@humhub/vue';
 
 export default {
-    // `UserModule.base` and `base` are needed here, not just `LikeModule.base`, because the
-    // mounter (humhub.vue.js's mountElement()) only preloads `i18nCategories` off the
-    // TOP-LEVEL island component - this one. `UserList` (nested inside the modal below, see
-    // its own `i18nCategories`) and `UiModal`'s implicit reliance on `closeLabel` never get a
-    // preload of their own; declaring both categories here is what keeps their strings out of
-    // the English fallback on a cold cache. See CommentSection.vue's own `i18nCategories` for
-    // the same pattern (a top-level island preloading categories its nested children need).
-    i18nCategories: ['LikeModule.base', 'UserModule.base', 'base'],
     props: {
         recordId: { type: Number, required: true },
         likeCount: { type: Number, default: null },
@@ -107,9 +99,7 @@ export default {
         userListLinkLabel() {
             return this.userListTitle.replace(/<[^>]*>/g, '') + ' (' + this.count + ')';
         },
-        // Used for both the header close button's aria-label and the footer Close
-        // button's visible label below - 'base' is preloaded via `i18nCategories`
-        // above precisely so this reads translated on a cold cache too.
+        // The header close button's aria-label and the footer Close button's label
         closeLabel() {
             return i18n.t('base', 'Close');
         },

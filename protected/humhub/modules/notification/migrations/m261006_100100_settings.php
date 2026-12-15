@@ -92,7 +92,7 @@ class m261006_100100_settings extends Migration
     /**
      * @inheritdoc
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $global = (new Query())
             ->select(['value', 'name'])
@@ -297,6 +297,6 @@ class m261006_100100_settings extends Migration
      */
     private static function diff(array $result, array $reference): array
     {
-        return array_filter($result, fn($value, $name) => ($reference[$name] ?? null) !== $value, ARRAY_FILTER_USE_BOTH);
+        return array_filter($result, fn($value, $name): bool => ($reference[$name] ?? null) !== $value, ARRAY_FILTER_USE_BOTH);
     }
 }

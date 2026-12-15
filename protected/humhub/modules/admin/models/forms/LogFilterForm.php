@@ -54,10 +54,7 @@ class LogFilterForm extends Model
      */
     public $levels;
 
-    /**
-     * @var Pagination
-     */
-    private $pagination;
+    private ?Pagination $pagination = null;
 
     /**
      * @var ActiveQuery
@@ -104,7 +101,7 @@ class LogFilterForm extends Model
 
         $countQuery = clone $this->query;
 
-        $test = $this->getUrlParams();
+        $this->getUrlParams();
 
         $this->pagination = new Pagination([
             'totalCount' => $countQuery->count(),
@@ -143,7 +140,7 @@ class LogFilterForm extends Model
     /**
      * Filter function for terms filter. This filter will search for the term within message and category field.
      */
-    private function filterTerm()
+    private function filterTerm(): void
     {
         if (empty($this->term)) {
             return;
@@ -161,7 +158,7 @@ class LogFilterForm extends Model
      * Log level filter function. This filter will filter out all log entries with a log level not included in $levels
      * in case $level array is not null.
      */
-    private function filterLevels()
+    private function filterLevels(): void
     {
         if (empty($this->levels)) {
             return;
@@ -176,7 +173,7 @@ class LogFilterForm extends Model
      *  - FILTER_CATEGORY_NONE: Will include all categories
      *  - FILTER_CATEGORY_OTHER: Will include yii/* categories
      */
-    private function filterCategory()
+    private function filterCategory(): void
     {
         if (empty($this->category) || $this->category === static::FILTER_CATEGORY_NONE) {
             return;
@@ -193,7 +190,7 @@ class LogFilterForm extends Model
     /**
      * Log time filter. This filter only includes log entries with a log_time within the given day.
      */
-    private function filterDay()
+    private function filterDay(): void
     {
         try {
             if (empty($this->day)) {

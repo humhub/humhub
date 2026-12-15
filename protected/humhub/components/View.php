@@ -48,7 +48,7 @@ class View extends \yii\web\View
      * @var array Contains javascript configurations, which will be appended to the view.
      * @see View::endBody
      */
-    private $jsConfig = [];
+    private array $jsConfig = [];
 
     /**
      * @var array contains static core style and script assets which should be pre-loaded as `<link rel="preload">` element.
@@ -60,7 +60,7 @@ class View extends \yii\web\View
     /**
      * @var array contains already pre-loaded asset urls.
      */
-    private static $preloaded = [];
+    private static array $preloaded = [];
 
     /**
      * A viewContext is a simple string value which usually is set by a controller to define the context of a resulting view.
@@ -90,7 +90,7 @@ class View extends \yii\web\View
     private static $viewContext;
 
 
-    private $_viewMeta;
+    private ?ViewMeta $_viewMeta = null;
 
 
     /**
@@ -98,9 +98,7 @@ class View extends \yii\web\View
      */
     public function getMeta()
     {
-        if ($this->_viewMeta === null) {
-            $this->_viewMeta = new ViewMeta(['view' => $this]);
-        }
+        $this->_viewMeta ??= new ViewMeta(['view' => $this]);
 
         return $this->_viewMeta;
     }
@@ -147,8 +145,6 @@ class View extends \yii\web\View
      *      ]
      * ]);
      * ```
-     * @param $module
-     * @param null $params
      */
     public function registerJsConfig($module, $params = null)
     {
@@ -190,7 +186,6 @@ class View extends \yii\web\View
     /**
      * Renders a string as Ajax including assets without end page so it can be called several times.
      *
-     * @param string $content
      * @return string Rendered content
      */
     public function renderAjaxPartial(string $content): string
@@ -212,7 +207,7 @@ class View extends \yii\web\View
      * Render of ending page with all attached assets.
      * This method doesn't mark a page is ended in order to allow to call it several times.
      */
-    private function renderEndPage()
+    private function renderEndPage(): void
     {
         $this->trigger(self::EVENT_END_PAGE);
 
@@ -275,7 +270,7 @@ class View extends \yii\web\View
             && (in_array($name, AppAsset::STATIC_DEPENDS)
                 || in_array($name, CoreBundleAsset::STATIC_DEPENDS)
                 || in_array($name, [AppAsset::BUNDLE_NAME, CoreBundleAsset::BUNDLE_NAME]))) {
-            return;
+            return null;
         }
 
         return parent::registerAssetFiles($name);
@@ -316,7 +311,7 @@ class View extends \yii\web\View
 
         $this->js[self::POS_BEGIN] = null;
 
-        return parent::renderBodyBeginHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        return parent::renderBodyBeginHtml() . ($lines === [] ? '' : implode("\n", $lines));
     }
 
     /**
@@ -358,7 +353,7 @@ class View extends \yii\web\View
             }
         }
 
-        return empty($lines) ? '' : implode("\n", $lines);
+        return $lines === [] ? '' : implode("\n", $lines);
     }
 
     /**
@@ -417,7 +412,10 @@ class View extends \yii\web\View
 
         $this->js[self::POS_HEAD] = null;
 
-        return parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        // Before any module script of the page
+        $importMap = Yii::$app->request->isAjax ? '' : VueRuntime::renderImportMap() . "\n" . VueRuntime::renderBrowserCheck() . "\n";
+
+        return $importMap . parent::renderHeadHtml() . ($lines === [] ? '' : implode("\n", $lines));
     }
 
     /**
@@ -425,7 +423,8 @@ class View extends \yii\web\View
      */
     public function registerJsFile($url, $options = [], $key = null)
     {
-        $cacheBustedUrl = $this->addCacheBustQuery($url);
+        // An ES module is one module per URL: the modules importing it name it without a query
+        $cacheBustedUrl = ($options['type'] ?? null) === 'module' ? $url : $this->addCacheBustQuery($url);
         foreach (static::$preload as $fileName) {
             if (strpos($url, (string)$fileName)) {
                 $this->registerPreload($cacheBustedUrl, 'script');
@@ -433,7 +432,7 @@ class View extends \yii\web\View
         }
 
         Html::setNonce($options);
-        parent::registerJsFile($this->addCacheBustQuery($url), $options, $key);
+        parent::registerJsFile($cacheBustedUrl, $options, $key);
     }
 
     /**
@@ -585,7 +584,7 @@ class View extends \yii\web\View
     /**
      * Registers the client viewContext.
      */
-    private function registerViewContext()
+    private function registerViewContext(): void
     {
         if (!empty(static::$viewContext)) {
             $this->registerJs(
@@ -604,7 +603,7 @@ class View extends \yii\web\View
      */
     protected function flushJsConfig($key = null)
     {
-        if (!empty($this->jsConfig)) {
+        if ($this->jsConfig !== []) {
             $jsConfig = 'humhub.config.set(' . json_encode($this->jsConfig) . ')';
             if (Yii::$app->request->isAjax) {
                 // This fix is required only on AJAX request!
@@ -643,7 +642,6 @@ class View extends \yii\web\View
 
     /**
      * Sets the currently active viewContext.
-     * @param $vctx
      * @since 1.7
      */
     public function setViewContext($vctx)

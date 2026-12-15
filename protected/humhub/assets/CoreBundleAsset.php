@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\assets;
 
 use humhub\components\assets\AssetBundle;
@@ -11,7 +13,6 @@ use humhub\modules\post\assets\PostAsset;
 use humhub\modules\space\assets\SpaceAsset;
 use humhub\modules\content\assets\StreamAsset;
 use humhub\modules\topic\assets\TopicAsset;
-use humhub\assets\FilterAsset;
 use humhub\modules\user\assets\UserAsset;
 
 /**
@@ -33,7 +34,6 @@ class CoreBundleAsset extends AssetBundle
 
     public const STATIC_DEPENDS = [
         AppAsset::class,
-        CoreVueAsset::class,
         JqueryHighlightAsset::class,
         JqueryAutosizeAsset::class,
         JqueryWidgetAsset::class,
@@ -58,5 +58,9 @@ class CoreBundleAsset extends AssetBundle
         StreamAsset::class,
     ];
 
-    public $depends = self::STATIC_DEPENDS;
+    /**
+     * @inheritdoc
+     * The Vue runtime and the core components are ES modules: no part of the compressed bundle.
+     */
+    public $depends = [...self::STATIC_DEPENDS, CoreVueAsset::class];
 }

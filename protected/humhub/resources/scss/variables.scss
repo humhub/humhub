@@ -247,7 +247,7 @@ $container-max-widths: (
 
 // As secondary text (12.25px beside 14px text); Bootstrap's .75em is 10.5px, below the smallest text
 $badge-font-size: .875em !default;
-// A chip is semibold and fully rounded (docs/ui/badges.md): Bootstrap's $font-weight-semibold and $border-radius-pill
+// A badge is semibold and fully rounded (docs/ui/badges.md): Bootstrap's $font-weight-semibold and $border-radius-pill
 // (neither defined yet here)
 $badge-font-weight: 600 !default;
 $badge-border-radius: 50rem !default;
@@ -469,7 +469,7 @@ $hh-border-color-contrast-dark: hh-readable($border-color-dark, $body-bg-dark, 4
 $hh-high-contrast-ratio: 7 !default;
 // The edge of a surface (a panel, a card, the page header) instead of its soft shadow
 $hh-surface-box-shadow-contrast: 0 0 0 1px var(--bs-border-color) !default;
-// Links that are controls (a button, a menu item, a tab, a chip) and stay without an underline, in running text and
+// Links that are controls (a button, a menu item, a tab, a badge) and stay without an underline, in running text and
 // in high contrast
 $hh-link-underline-exclude: ".btn, .dropdown-item, .dropdown-toggle, .nav-link, .navbar-brand, .list-group-item, .page-link, .badge, .link-topic, [role=tab], [role=button], [role=menuitem]" !default;
 

@@ -14,7 +14,7 @@ class PinnedContentStreamTest extends ProfileStreamTest
      * Make sure profile owner sees public space contributions
      * @throws Exception
      */
-    public function testPinnedProfilePostIsFirst()
+    public function testPinnedProfilePostIsFirst(): void
     {
         $post1 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'First');
         $post2 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Second');
@@ -34,7 +34,7 @@ class PinnedContentStreamTest extends ProfileStreamTest
      * Make sure profile owner sees public space contributions
      * @throws Exception
      */
-    public function testMultiplePinnedProfilePostsAreFirst()
+    public function testMultiplePinnedProfilePostsAreFirst(): void
     {
         $post1 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'First');
         $post2 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Second');
@@ -55,7 +55,7 @@ class PinnedContentStreamTest extends ProfileStreamTest
      * Make sure contributed posts are not actually pinned to the profile stream, but visible
      * @throws Exception
      */
-    public function testPinnedSpacePostIsNotPinnedToProfileStream()
+    public function testPinnedSpacePostIsNotPinnedToProfileStream(): void
     {
         $post1 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'First');
         $post2 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Second');
@@ -78,12 +78,12 @@ class PinnedContentStreamTest extends ProfileStreamTest
     /**
      * Make sure non initial queries contain pinned contribution posts
      */
-    public function testPinnedContributionPostIsLoadedInNonInitialQuery()
+    public function testPinnedContributionPostIsLoadedInNonInitialQuery(): void
     {
         $spacePost = $this->createPost(Space::findOne(2), Content::VISIBILITY_PUBLIC, 'Space');
         $post1 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'First');
         $post2 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Second');
-        $post3 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Third');
+        $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Third');
 
         $this->pinPost($spacePost);
 
@@ -97,7 +97,7 @@ class PinnedContentStreamTest extends ProfileStreamTest
      * Make sure when loading a stream with content, the last entry in the result is not a pinned content in case there are
      * unpinned entries available
      */
-    public function testLastStreamEntryOfInitialRequestNotPinned()
+    public function testLastStreamEntryOfInitialRequestNotPinned(): void
     {
         $post1 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'First');
         $post2 = $this->createProfilePost(Content::VISIBILITY_PUBLIC, 'Second');

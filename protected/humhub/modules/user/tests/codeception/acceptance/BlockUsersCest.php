@@ -6,7 +6,7 @@ use user\AcceptanceTester;
 
 class BlockUsersCest
 {
-    public function testBlockUsers(AcceptanceTester $I)
+    public function testBlockUsers(AcceptanceTester $I): void
     {
         $I->wantTo('test users blocking');
 
@@ -40,7 +40,7 @@ class BlockUsersCest
         $I->see('Sara Tester');
     }
 
-    private function disableUsersBlocking(AcceptanceTester $I)
+    private function disableUsersBlocking(AcceptanceTester $I): void
     {
         $I->amOnPage('/admin/authentication');
         $I->click('[for="authenticationsettingsform-blockusers"]');
@@ -49,13 +49,13 @@ class BlockUsersCest
         $I->click('Save');
     }
 
-    private function isUsersBlockingDisabled(AcceptanceTester $I)
+    private function isUsersBlockingDisabled(AcceptanceTester $I): void
     {
         $I->amOnPage('/user/security/privacy');
         $I->dontSee('Blocked users');
     }
 
-    private function isUsersBlockingEnabled(AcceptanceTester $I)
+    private function isUsersBlockingEnabled(AcceptanceTester $I): void
     {
         $I->amOnPage('/user/security/privacy');
         $I->see('Blocked users');

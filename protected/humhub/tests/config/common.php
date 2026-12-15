@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'components' => [
         'db' => [
@@ -30,7 +32,7 @@ return [
             ],
         ],
         'queue' => [
-            'class' => 'humhub\modules\queue\driver\Instant',
+            'class' => \humhub\modules\queue\driver\Instant::class,
         ],
         'urlManager' => [
             'class' => \humhub\components\console\UrlManager::class,

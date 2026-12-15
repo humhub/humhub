@@ -75,6 +75,7 @@ class Group extends ActiveRecord
             [['sort_order', 'notify_users', 'is_default_group', 'is_protected'], 'integer'],
             [['description'], 'string'],
             [['name'], 'string', 'max' => 120],
+            [['file_quota'], 'default', 'value' => 0],
             [['file_quota'], 'integer', 'min' => 0],
             ['show_at_registration', 'validateShowAtRegistration'],
             ['is_default_group', 'validateIsDefaultGroup'],
@@ -280,7 +281,6 @@ class Group extends ActiveRecord
 
     /**
      * Returns all user which are defined as manager in this group as ActiveQuery.
-     * @return ActiveQuery
      */
     public function getManager(): ActiveQuery
     {
@@ -292,7 +292,6 @@ class Group extends ActiveRecord
 
     /**
      * Get query of all active managers of this group and parent group(if it is allowed by the module setting $groupManagerInheritance)
-     * @return ActiveQuery
      * @since 1.18
      */
     public function getAllManagers(): ActiveQuery
@@ -312,7 +311,6 @@ class Group extends ActiveRecord
 
     /**
      * Checks if this group has at least one Manager(even from parent group) assigned.
-     * @return bool
      */
     public function hasManager(): bool
     {
@@ -342,7 +340,6 @@ class Group extends ActiveRecord
 
     /**
      * Get Active Query of all GroupUser relations of this group including its subgroups
-     * @return ActiveQuery
      * @since 1.18.3
      */
     public function getAllGroupUsers(): ActiveQuery
@@ -403,10 +400,6 @@ class Group extends ActiveRecord
         return $this->getUsers()->count() > 0;
     }
 
-    /**
-     * @param $user
-     * @return bool
-     */
     public function isManager($user): bool
     {
         $userId = ($user instanceof User) ? $user->id : $user;
@@ -414,7 +407,6 @@ class Group extends ActiveRecord
     }
 
     /**
-     * @param $user
      * @return bool
      */
     public function isMember($user)
@@ -497,7 +489,7 @@ class Group extends ActiveRecord
      * This should be done after a new user is created and approval is required.
      *
      * @param User $user
-     * @return true|void
+     * @return true|null
      * @todo Create message template, move message into translation
      */
     public static function notifyAdminsForUserApproval($user)
@@ -505,11 +497,11 @@ class Group extends ActiveRecord
         // No admin approval required
         if ($user->status != User::STATUS_NEED_APPROVAL
             || !Yii::$app->getModule('user')->settings->get('auth.needApproval', 'user')) {
-            return;
+            return null;
         }
 
         if ($user->registrationGroupId == null) {
-            return;
+            return null;
         }
 
         $group = self::findOne($user->registrationGroupId);
@@ -549,7 +541,6 @@ class Group extends ActiveRecord
     /**
      * Returns groups which are available in user registration
      *
-     * @param User|null $user
      * @return Group[] the groups which can be selected in registration
      */
     public static function getRegistrationGroups(?User $user = null)
@@ -590,7 +581,6 @@ class Group extends ActiveRecord
 
     /**
      * Returns all GroupSpace relations for this group as ActiveQuery.
-     * @return ActiveQuery
      * @since 1.8
      */
     public function getGroupSpaces(): ActiveQuery
@@ -600,7 +590,6 @@ class Group extends ActiveRecord
 
     /**
      * Get query of all GroupSpace relations of this group and parent group
-     * @return ActiveQuery
      * @since 1.18
      */
     public function getAllGroupSpaces(): ActiveQuery
@@ -632,7 +621,6 @@ class Group extends ActiveRecord
     /**
      * Check if this Group can be managed by current User
      *
-     * @return bool
      * @since 1.18
      */
     public function canManage(): bool

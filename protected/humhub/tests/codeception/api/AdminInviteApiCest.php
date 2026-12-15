@@ -49,7 +49,7 @@ class AdminInviteApiCest
         $I->haveHttpHeader('X-CSRF-Token', Yii::$app->security->maskToken($rawToken));
     }
 
-    public function testListsAndFiltersTheInvitations(ApiTester $I)
+    public function testListsAndFiltersTheInvitations(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -61,7 +61,7 @@ class AdminInviteApiCest
         Assert::assertSame(['b@invite.test'], $I->grabDataFromResponseByJsonPath('$.results[*].cells.email.text'));
     }
 
-    public function testResendsAndDeletes(ApiTester $I)
+    public function testResendsAndDeletes(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -75,7 +75,7 @@ class AdminInviteApiCest
         Assert::assertSame(0, (int)Invite::find()->where(['id' => array_values($this->ids)])->count());
     }
 
-    public function testRequiresTheUserAdministration(ApiTester $I)
+    public function testRequiresTheUserAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(4);
         $I->sendGet('admin/invite');

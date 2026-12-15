@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\content\tests\codeception\unit\search;
 
 use humhub\components\ActiveRecord;
@@ -7,7 +9,6 @@ use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\Module;
 use humhub\modules\content\search\driver\AbstractDriver;
-use humhub\modules\content\search\driver\ZendLucenceDriver;
 use humhub\modules\content\search\ResultSet;
 use humhub\modules\content\search\SearchRequest;
 use humhub\modules\content\services\ContentSearchService;
@@ -270,7 +271,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(4, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space2->guid, $space3->guid];
-        $result = $this->searchDriver->search($request);
+        $this->searchDriver->search($request);
         $this->assertCount(5, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space1->guid, $space2->guid, $space3->guid];
@@ -482,6 +483,19 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $image = $this->attachMediaFile($post, 'board.png', 'image/png');
 
         (new FileVariants($image))->put(FileVariants::RECOGNIZED_TEXT, 'Quartalsziele Kranichprojekt');
+
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
+    }
+
+    public function testTranscriptOfRecordings()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'The recording of the meeting']);
+        $post->save();
+        $audio = $this->attachMediaFile($post, 'meeting.mp3', 'audio/mpeg');
+
+        (new FileVariants($audio))->put(FileVariants::TRANSCRIPT, 'Wir besprechen das Kranichprojekt');
 
         $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
     }

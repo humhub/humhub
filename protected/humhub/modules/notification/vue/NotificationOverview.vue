@@ -8,7 +8,8 @@
                     id="notification_overview_markseen"
                     class="btn btn-secondary btn-icon-only"
                     :aria-label="markSeenLabel"
-                    :title="markSeenLabel"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="markSeenLabel"
                     @click="markAsSeen"
                 ><i class="ti ti-check" aria-hidden="true"></i></button>
             </template>
@@ -44,7 +45,6 @@
                             :filters="filters"
                             :selected="selectedCategories"
                             :seen="seen"
-                            :icons="icons"
                             @change="onFilterChange"
                         />
                     </div>
@@ -83,14 +83,11 @@ const SET_COUNT_EVENT = 'humhub:notification:setCount';
 
 export default {
     components: { NotificationFilter, NotificationList },
-    i18nCategories: ['NotificationModule.base', 'UserModule.base', 'base'],
     props: {
         // First page, inlined by the controller: {results, unseenCount, nextCursor}.
         initial: { type: Object, default: null },
         // [{id, title}] of every notification category the caller can filter by (localized).
         filters: { type: Array, default: () => [] },
-        // Server-rendered icon markup of the filter: {all, unseen, seen}.
-        icons: { type: Object, default: () => ({}) },
         settingsUrl: { type: String, required: true },
         pageSize: { type: Number, default: 20 },
     },

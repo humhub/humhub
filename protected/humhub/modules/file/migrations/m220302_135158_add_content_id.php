@@ -11,7 +11,7 @@ class m220302_135158_add_content_id extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('file', 'content_id', $this->integer()->unsigned()->after('object_id'));
 
@@ -52,7 +52,7 @@ class m220302_135158_add_content_id extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn('file', 'content_id');
     }

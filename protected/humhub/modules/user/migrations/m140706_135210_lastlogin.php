@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140706_135210_lastlogin extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('user', 'last_login', 'DATETIME DEFAULT NULL');
     }

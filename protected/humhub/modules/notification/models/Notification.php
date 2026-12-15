@@ -151,7 +151,6 @@ class Notification extends ActiveRecord
 
     /**
      * @inheritdoc
-     * @return ActiveQueryNotification
      */
     public static function find(): ActiveQueryNotification
     {

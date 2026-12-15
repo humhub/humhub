@@ -92,7 +92,7 @@ use humhub\helpers\MailStyleHelper;
                                                                             <span
                                                                                 style="text-decoration: none; color: <?= MailStyleHelper::getLinkColor() ?>"> - <a
                                                                                     href="<?= $url ?>"
-                                                                                    style="text-decoration: none; color: <?= MailStyleHelper::getLinkColor() ?>; font-weight: bold"><?= Yii::t('ActivityModule.base', 'see online') ?></a></span>
+                                                                                    style="text-decoration: none; color: <?= MailStyleHelper::getLinkColor() ?>; font-weight: bold"><?= Yii::t('ActivityModule.base', 'View online') ?></a></span>
                                                                             <!-- END: CONTENT LINK -->
                                                                         <?php endif ?>
                                                                     </div>

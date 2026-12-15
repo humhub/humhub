@@ -101,11 +101,6 @@ TODO: Remove this file when Bootstrap 3 is no longer supported
         }
     }
 
-    .panel.pulse,
-    .panel.fadeIn {
-        animation-duration: 200ms;
-    }
-
     // Over the body's padding, to its edges; the first tab in line with the content (a module's legacy tabs, also in a
     // card)
     :is(.panel-body, .card-body) > .tab-menu {

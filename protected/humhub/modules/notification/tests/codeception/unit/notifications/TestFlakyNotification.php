@@ -33,7 +33,7 @@ final class TestFlakyNotification extends BaseNotification
         return NotificationCategory::content();
     }
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\admin\models\forms\ApproveUserForm;
@@ -16,13 +18,13 @@ class ApproveUserFormTest extends HumHubDbTestCase
      */
     public $unapprovedUser;
 
-    public function _before()
+    public function _before(): void
     {
         Yii::$app->getModule('user')->settings->set('auth.needApproval', 1);
         $this->unapprovedUser = User::findOne(['id' => 6]);
     }
 
-    public function testDefaultSendMessage()
+    public function testDefaultSendMessage(): void
     {
         $this->becomeUser('Admin');
         $form = new ApproveUserForm($this->unapprovedUser->id);
@@ -34,7 +36,7 @@ class ApproveUserFormTest extends HumHubDbTestCase
         $this->assertEquals(ApproveUserForm::getDefaultSendMessageMailContent(), $settings->registrationSendMessageMailContent);
     }
 
-    public function testSendMessageIsSentInUserLanguage()
+    public function testSendMessageIsSentInUserLanguage(): void
     {
         $testLanguage = 'de';
         $currentLanguage = Yii::$app->language;
@@ -53,7 +55,7 @@ class ApproveUserFormTest extends HumHubDbTestCase
         $this->assertEquals($emailMessage, $form->message);
     }
 
-    public function testOverwrittenSendMessage()
+    public function testOverwrittenSendMessage(): void
     {
         $this->becomeUser('Admin');
 
@@ -64,7 +66,7 @@ class ApproveUserFormTest extends HumHubDbTestCase
         $this->assertEquals("Hey UnApproved User, Admin Tester has a question about your account creation.", $form->message);
     }
 
-    public function testDefaultApproveMessage()
+    public function testDefaultApproveMessage(): void
     {
         $this->becomeUser('Admin');
         $form = new ApproveUserForm($this->unapprovedUser->id);
@@ -77,7 +79,7 @@ class ApproveUserFormTest extends HumHubDbTestCase
         $this->assertEquals(ApproveUserForm::getDefaultApprovalMessage(), $settings->registrationApprovalMailContent);
     }
 
-    public function testSaveDefaultInUserLanguageDoesNotOverwrite()
+    public function testSaveDefaultInUserLanguageDoesNotOverwrite(): void
     {
         $this->becomeUser('Admin');
         Yii::$app->user->getIdentity()->setAttribute('language', 'de');
@@ -104,7 +106,7 @@ Mit freundlichen Grüßen
         $this->testDefaultApproveMessage();
     }
 
-    public function testOverwrittenApproveMessage()
+    public function testOverwrittenApproveMessage(): void
     {
         $this->becomeUser('Admin');
 
@@ -115,7 +117,7 @@ Mit freundlichen Grüßen
         $this->assertEquals("Hey UnApproved User your account was approved by Admin Tester, please click <a href=\"http://localhost/index-test.php?r=user%2Fauth%2Flogin\">http://localhost/index-test.php?r=user/auth/login</a>", $form->message);
     }
 
-    public function testApprovedMessageIsSentInUserLanguage()
+    public function testApprovedMessageIsSentInUserLanguage(): void
     {
         $this->becomeUser('Admin');
 
@@ -135,7 +137,7 @@ Mit freundlichen Grüßen
 Admin Tester", $form->message);
     }
 
-    public function testDeclineMessageIsSentInUserLanguage()
+    public function testDeclineMessageIsSentInUserLanguage(): void
     {
         $this->becomeUser('Admin');
 
@@ -152,7 +154,7 @@ Mit freundlichen Grüßen
 Admin Tester", $form->message);
     }
 
-    public function testDefaultDeclineMessage()
+    public function testDefaultDeclineMessage(): void
     {
         $this->becomeUser('Admin');
         $form = new ApproveUserForm($this->unapprovedUser->id);
@@ -166,7 +168,7 @@ Admin Tester", $form->message);
         $this->assertEquals(ApproveUserForm::getDefaultDeclineMessage(), $settings->registrationDenialMailContent);
     }
 
-    public function testOverwrittenDeclineMessage()
+    public function testOverwrittenDeclineMessage(): void
     {
         $this->becomeUser('Admin');
 
@@ -177,7 +179,7 @@ Admin Tester", $form->message);
         $this->assertEquals("Hey UnApproved User your account was declined by Admin Tester.", $form->message);
     }
 
-    public function testAdminCanSendMessageToUnapprovedUser()
+    public function testAdminCanSendMessageToUnapprovedUser(): void
     {
         $this->becomeUser('Admin');
         $form = new ApproveUserForm($this->unapprovedUser->id);
@@ -185,7 +187,7 @@ Admin Tester", $form->message);
         $this->assertSendMessage();
     }
 
-    public function testAdminCanApproveUnapprovedUser()
+    public function testAdminCanApproveUnapprovedUser(): void
     {
         $this->becomeUser('Admin');
         $form = new ApproveUserForm($this->unapprovedUser->id);
@@ -193,7 +195,7 @@ Admin Tester", $form->message);
         $this->assertApproved();
     }
 
-    public function testAdminCanDeclineUnapprovedUser()
+    public function testAdminCanDeclineUnapprovedUser(): void
     {
         $this->becomeUser('Admin');
         $form = new ApproveUserForm($this->unapprovedUser->id);
@@ -201,7 +203,7 @@ Admin Tester", $form->message);
         $this->assertDeclined();
     }
 
-    public function testApprovedUserCanNotBeApproved()
+    public function testApprovedUserCanNotBeApproved(): void
     {
         $this->becomeUser('Admin');
         try {
@@ -213,7 +215,7 @@ Admin Tester", $form->message);
         }
     }
 
-    public function testApprovedUserCanNotBeDeclined()
+    public function testApprovedUserCanNotBeDeclined(): void
     {
         $this->becomeUser('Admin');
         try {
@@ -225,7 +227,7 @@ Admin Tester", $form->message);
         }
     }
 
-    public function testGroupManagerCanSendMessageUnapprovedUser()
+    public function testGroupManagerCanSendMessageUnapprovedUser(): void
     {
         // User2 is group_manager of group 3, UnApproved User is member of group 3
         $this->becomeUser('User2');
@@ -234,7 +236,7 @@ Admin Tester", $form->message);
         $this->assertSendMessage();
     }
 
-    public function testGroupManagerCanApproveUnapprovedUser()
+    public function testGroupManagerCanApproveUnapprovedUser(): void
     {
         // User2 is group_manager of group 3, UnApproved User is member of group 3
         $this->becomeUser('User2');
@@ -243,7 +245,7 @@ Admin Tester", $form->message);
         $this->assertApproved();
     }
 
-    public function testNonGroupManagerCannotApproveUnapprovedUser()
+    public function testNonGroupManagerCannotApproveUnapprovedUser(): void
     {
         // User2 is group_manager of group 3, UnApproved User is member of group 3
         $this->becomeUser('User1');
@@ -259,7 +261,7 @@ Admin Tester", $form->message);
         $this->assertUnapproved();
     }
 
-    public function testNonGroupManagerCannotSendMessageUnapprovedUser()
+    public function testNonGroupManagerCannotSendMessageUnapprovedUser(): void
     {
         // User2 is group_manager of group 3, UnApproved User is member of group 3
         $this->becomeUser('User1');
@@ -273,7 +275,7 @@ Admin Tester", $form->message);
         }
     }
 
-    public function testNonGroupManagerCannotDeclineUnapprovedUser()
+    public function testNonGroupManagerCannotDeclineUnapprovedUser(): void
     {
         // User2 is group_manager of group 3, UnApproved User is member of group 3
         $this->becomeUser('User1');
@@ -289,9 +291,9 @@ Admin Tester", $form->message);
         $this->assertUnapproved();
     }
 
-    private function assertSendMessage(?User $user = null)
+    private function assertSendMessage(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             $user = $this->unapprovedUser;
         }
 
@@ -300,9 +302,9 @@ Admin Tester", $form->message);
         $this->assertEqualsLastEmailTo($user->email);
     }
 
-    private function assertDeclined(?User $user = null)
+    private function assertDeclined(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             $user = $this->unapprovedUser;
         }
 
@@ -312,9 +314,9 @@ Admin Tester", $form->message);
         $this->assertNull(User::findOne(['id' => $this->unapprovedUser->id]));
     }
 
-    private function assertUnapproved(?User $user = null)
+    private function assertUnapproved(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             $user = $this->unapprovedUser;
         }
 
@@ -322,9 +324,9 @@ Admin Tester", $form->message);
         $this->assertEquals(User::STATUS_NEED_APPROVAL, $user->status);
     }
 
-    private function assertApproved(?User $user = null)
+    private function assertApproved(?User $user = null): void
     {
-        if (!$user) {
+        if (!$user instanceof User) {
             $user = $this->unapprovedUser;
         }
 
@@ -335,21 +337,21 @@ Admin Tester", $form->message);
         $this->assertEquals(User::STATUS_ENABLED, $user->status);
     }
 
-    private function setSendMessage($message)
+    private function setSendMessage(string $message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationSendMessageMailContent = $message;
         $this->assertTrue($authSettings->save());
     }
 
-    private function setApprovalMessage($message)
+    private function setApprovalMessage($message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationApprovalMailContent = $message;
         $this->assertTrue($authSettings->save());
     }
 
-    private function setDenialMessage($message)
+    private function setDenialMessage(string $message): void
     {
         $authSettings = new AuthenticationSettingsForm();
         $authSettings->registrationDenialMailContent = $message;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -9,7 +11,6 @@
 namespace humhub\modules\like\assets;
 
 use humhub\components\assets\VueAssetBundle;
-use humhub\modules\user\assets\UserVueAsset;
 
 /**
  * Compiled Vue components of the like module (`vue/`, built via
@@ -19,12 +20,4 @@ use humhub\modules\user\assets\UserVueAsset;
  */
 class LikeVueAsset extends VueAssetBundle
 {
-    /**
-     * @inheritdoc
-     *
-     * The user-list modal of `LikeButton.vue` nests `<UserList>` by tag.
-     */
-    public $depends = [
-        UserVueAsset::class,
-    ];
 }

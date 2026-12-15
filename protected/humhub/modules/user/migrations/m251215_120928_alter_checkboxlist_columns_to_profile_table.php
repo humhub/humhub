@@ -10,7 +10,7 @@ class m251215_120928_alter_checkboxlist_columns_to_profile_table extends Migrati
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         foreach (ProfileField::findAll(['field_type_class' => CheckboxList::class]) as $profileField) {
             $this->safeAlterColumn('profile', $profileField->internal_name, $this->text());

@@ -222,6 +222,7 @@ return [
     'The start date must not be after the end date.' => '',
     'The video cannot be played in this browser.' => '',
     'To' => '',
+    'Your browser is outdated, so parts of this site do not work. Please update it or use another browser.' => '',
     'Zoom' => '',
     '{attribute} must be a period of two dates, "YYYY-MM-DD..YYYY-MM-DD".' => '',
     '{index} of {count}' => '',

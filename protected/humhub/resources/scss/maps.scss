@@ -38,16 +38,18 @@ $theme-colors-border-subtle: map-merge($theme-colors-border-subtle, (
     ));
 }
 
-// The text of a theme color on its subtle fill (an alert) reads there, also a theme's own (see "Inks" in variables.scss)
+// The text of a theme color on its subtle fill (an alert, a pale badge) reads there and on the darkest (in the dark mode
+// the lightest) surface it is drawn on as text (`.text-{color}-emphasis`), also a theme's own (see "Inks" in
+// variables.scss)
 @each $color, $value in $theme-colors-text {
     $theme-colors-text: map-merge($theme-colors-text, (
-        $color: hh-readable($value, map-get($theme-colors-bg-subtle, $color), $hh-fg-contrast-ratio),
+        $color: hh-readable($value, (map-get($theme-colors-bg-subtle, $color), $body-secondary-bg), $hh-fg-contrast-ratio),
     ));
 }
 @if $enable-dark-mode {
     @each $color, $value in $theme-colors-text-dark {
         $theme-colors-text-dark: map-merge($theme-colors-text-dark, (
-            $color: hh-readable($value, map-get($theme-colors-bg-subtle-dark, $color), $hh-fg-contrast-ratio),
+            $color: hh-readable($value, (map-get($theme-colors-bg-subtle-dark, $color), $body-secondary-bg-dark), $hh-fg-contrast-ratio),
         ));
     }
 }

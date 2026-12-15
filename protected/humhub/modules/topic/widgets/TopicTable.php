@@ -41,7 +41,7 @@ class TopicTable extends DataTableWidget
     public function init()
     {
         parent::init();
-        $this->tableId = $this->container === null ? 'admin-topics' : 'container-topics';
+        $this->tableId = !$this->container instanceof ContentContainerActiveRecord ? 'admin-topics' : 'container-topics';
     }
 
     /**
@@ -57,7 +57,7 @@ class TopicTable extends DataTableWidget
      */
     protected function getUrl(): string|array
     {
-        if ($this->container === null) {
+        if (!$this->container instanceof ContentContainerActiveRecord) {
             return ['/topic/api/topic-table/index'];
         }
 

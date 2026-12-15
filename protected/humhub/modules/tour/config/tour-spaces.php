@@ -41,13 +41,11 @@ if ($user !== null) {
     $tourSpace = $tourSpaceQuery->limit(1)->one();
 }
 
-if ($tourSpace === null) {
-    // If user doesn't manage any space, try to find a visible space to run Tour in
-    $tourSpace = Space::find()
-        ->where(['!=', 'visibility', Space::VISIBILITY_NONE])
-        ->andWhere(['status' => Space::STATUS_ENABLED])
-        ->one();
-}
+// If user doesn't manage any space, try to find a visible space to run Tour in
+$tourSpace ??= Space::find()
+    ->where(['!=', 'visibility', Space::VISIBILITY_NONE])
+    ->andWhere(['status' => Space::STATUS_ENABLED])
+    ->one();
 
 return [
     TourConfig::KEY_TOUR_ID => TourConfig::TOUR_ID_SPACES,

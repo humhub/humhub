@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -22,7 +24,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class FilterBlockTest extends HumHubDbTestCase
 {
-    public function testFieldsAreNamedByTheBlockTitle()
+    public function testFieldsAreNamedByTheBlockTitle(): void
     {
         $this->assertMatchesRegularExpression('/<input[^>]* aria-label="Date from"/', $this->block('Date from', [
             'class' => DatePickerFilterInput::class,
@@ -38,7 +40,7 @@ class FilterBlockTest extends HumHubDbTestCase
         ]));
     }
 
-    public function testFieldsKeepTheirOwnTitle()
+    public function testFieldsKeepTheirOwnTitle(): void
     {
         $this->assertMatchesRegularExpression('/<input[^>]* aria-label="Title"/', $this->block('Search', [
             'class' => TextFilterInput::class,
@@ -47,7 +49,7 @@ class FilterBlockTest extends HumHubDbTestCase
         ]));
     }
 
-    public function testCheckboxesAreNamedByTheirText()
+    public function testCheckboxesAreNamedByTheirText(): void
     {
         $html = $this->block('Content', [
             'class' => CheckboxFilterInput::class,

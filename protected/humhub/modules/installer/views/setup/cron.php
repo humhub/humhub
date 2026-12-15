@@ -5,7 +5,7 @@ use humhub\helpers\Html;
 /** @var string $systemUser */
 
 ?>
-<div id="cron" class="card content-card animated fadeIn">
+<div id="cron" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?= Yii::t('InstallerModule.base', '<strong>Scheduled jobs</strong>') ?></div>

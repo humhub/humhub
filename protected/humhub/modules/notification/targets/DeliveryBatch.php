@@ -233,8 +233,6 @@ final readonly class DeliveryBatch
 
     /**
      * The first notification of the batch - the only one of a single batch.
-     *
-     * @return BaseNotification
      */
     public function first(): BaseNotification
     {

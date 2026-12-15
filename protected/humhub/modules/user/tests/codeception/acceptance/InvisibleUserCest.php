@@ -7,7 +7,7 @@ use user\AcceptanceTester;
 
 class InvisibleUserCest
 {
-    public function testUserInvisible(AcceptanceTester $I)
+    public function testUserInvisible(AcceptanceTester $I): void
     {
         $userName = 'Sara Tester';
         $I->wantTo('ensure that user invisibility works');
@@ -61,7 +61,7 @@ class InvisibleUserCest
         $I->dontSee($userName, '#globalModal');
     }
 
-    public function testUserVisibilityOnGuestMode(AcceptanceTester $I)
+    public function testUserVisibilityOnGuestMode(AcceptanceTester $I): void
     {
         $I->wantTo('test profile visibilities on guest mode');
         $I->amOnUser1Profile();

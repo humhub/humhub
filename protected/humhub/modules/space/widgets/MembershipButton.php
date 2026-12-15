@@ -11,7 +11,6 @@ namespace humhub\modules\space\widgets;
 use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\serializers\MembershipSerializer;
-use humhub\widgets\Icon;
 use humhub\widgets\VueWidget;
 use Yii;
 
@@ -21,7 +20,7 @@ use Yii;
  * Since 1.20 this widget renders the `MembershipButton` Vue island (see its own docblock) and
  * hands it the current membership state; every transition afterwards happens client side
  * against `/api/v2/space/<id>/membership`. What the widget still owns is what only the server
- * knows: the initial state, the space, the rendered icon markup — and the presentation.
+ * knows: the initial state, the space — and the presentation.
  *
  * ## Presentation
  *
@@ -140,9 +139,6 @@ class MembershipButton extends VueWidget
             'groupClass' => $this->groupClass ?? 'btn-group',
             'showMemberState' => (bool)$this->showMemberState,
             'reloadOnJoin' => (bool)$this->reloadOnJoin,
-            'checkIconHtml' => Icon::get('check')->asString(),
-            'clockIconHtml' => Icon::get('clock')->asString(),
-            'userIconHtml' => Icon::get('user')->asString(),
         ];
     }
 }

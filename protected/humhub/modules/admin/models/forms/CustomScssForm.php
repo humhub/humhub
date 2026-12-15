@@ -45,7 +45,7 @@ class CustomScssForm extends Model
             [
                 'themeCustomScss',
                 'filter',
-                'filter' => fn($value) => preg_replace(['/<style>/', '/<style type="text\/css">/', '/<\/style>/'], '', (string) $value),
+                'filter' => fn($value): ?string => preg_replace(['/<style>/', '/<style type="text\/css">/', '/<\/style>/'], '', (string) $value),
             ],
             ['themeCustomScss', 'validateThemeCustomScss'],
         ];

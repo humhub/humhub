@@ -44,25 +44,19 @@ class Registration extends HForm
      */
     public $enableUserApproval = false;
 
-    /**
-     * @var User
-     */
-    private $_user = null;
+    private ?User $_user = null;
 
-    /**
-     * @var Password
-     */
-    private $_password = null;
+    private ?Password $_password = null;
 
     /**
      * @var Group Id
      */
-    private $_groupUser = null;
+    private ?GroupUser $_groupUser = null;
 
     /**
      * @var Profile
      */
-    private $_profile = null;
+    private $_profile;
 
     public function __construct(
         $definition = [],
@@ -337,7 +331,7 @@ class Registration extends HForm
                 }
             }
 
-            if ($authClient !== null) {
+            if ($authClient instanceof ClientInterface) {
                 (new AuthClientUserService($this->models['User']))->add($authClient);
             }
 
@@ -357,7 +351,7 @@ class Registration extends HForm
      */
     public function getUser()
     {
-        if ($this->_user === null) {
+        if (!$this->_user instanceof User) {
             $this->_user = new User();
             if ($this->enableEmailField) {
                 $this->_user->scenario = 'registration_email';
@@ -397,7 +391,7 @@ class Registration extends HForm
      */
     public function getPassword()
     {
-        if ($this->_password === null) {
+        if (!$this->_password instanceof Password) {
             $this->_password = new Password();
             $this->_password->scenario = 'registration';
         }
@@ -412,13 +406,13 @@ class Registration extends HForm
      */
     public function getGroupUser()
     {
-        if ($this->_groupUser === null) {
+        if (!$this->_groupUser instanceof GroupUser) {
             $this->_groupUser = new GroupUser();
             $this->_groupUser->scenario = GroupUser::SCENARIO_REGISTRATION;
 
             // assign default value for group_id
             $registrationGroups = Group::getRegistrationGroups($this->getUser());
-            if (count($registrationGroups) == 1) {
+            if (count($registrationGroups) === 1) {
                 $this->_groupUser->group_id = $registrationGroups[0]->id;
             }
         }

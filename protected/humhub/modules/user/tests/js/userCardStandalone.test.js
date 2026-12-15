@@ -8,7 +8,6 @@ import UserCardFriendshipAction from '../../../../modules/friendship/vue/compone
 import * as userStates from '../../vue/components/userStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 await import('../../vue/index.js');
 await import('../../../../modules/friendship/vue/index.js');
 
@@ -58,7 +57,6 @@ describe('UserCard on any page', () => {
             results: Object.fromEntries(new URL(url, 'http://x').searchParams.getAll('ids[]').map((id) => [id, userState()])),
         }));
         Object.assign(config(), {
-            icons: { plus: '<i class="ti ti-plus"></i>' },
             followEnabled: true,
             friendshipEnabled: true,
         });

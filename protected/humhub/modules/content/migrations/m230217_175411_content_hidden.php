@@ -10,7 +10,7 @@ class m230217_175411_content_hidden extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAlterColumn('content', 'contentcontainer_id', $this->integer()->after('object_id'));
 

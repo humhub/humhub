@@ -60,7 +60,7 @@ abstract class ShareIntendController extends Controller
     {
         $shareTargetGuid = Yii::$app->session->get(self::SESSION_KEY_TARGET_GUID);
         $this->shareTarget = ContentContainer::findRecord($shareTargetGuid);
-        if ($this->shareTarget === null) {
+        if (!$this->shareTarget instanceof ContentContainerActiveRecord) {
             throw new HttpException('500', 'No target to share found!');
         }
     }

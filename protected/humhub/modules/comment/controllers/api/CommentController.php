@@ -313,7 +313,7 @@ class CommentController extends BaseController
      */
     protected function assertViewable(?Content $content): Content
     {
-        if ($content === null) {
+        if (!$content instanceof Content) {
             throw new NotFoundHttpException();
         }
 

@@ -20,12 +20,12 @@ use Yii;
  */
 class NonceCest
 {
-    public function _after(AcceptanceTester $I)
+    public function _after(AcceptanceTester $I): void
     {
         Yii::$app->settings->set('trackingHtmlCode', null);
     }
 
-    public function testNoNonceScript(AcceptanceTester $I)
+    public function testNoNonceScript(AcceptanceTester $I): void
     {
         $I->amUser();
         $script = "$('body').html('Got ya!')";
@@ -34,7 +34,7 @@ class NonceCest
         $I->dontSee("Got ya!");
     }
 
-    public function testStatistic(AcceptanceTester $I)
+    public function testStatistic(AcceptanceTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute(['/admin/setting/statistic']);
@@ -45,7 +45,7 @@ class NonceCest
         $I->see("Tracking Script", '#test_tracking_script');
     }
 
-    public function testInvalidStatistic(AcceptanceTester $I)
+    public function testInvalidStatistic(AcceptanceTester $I): void
     {
         Yii::$app->settings->set('trackingHtmlCode', '<script>alert("Tracking Script")</script>');
         $I->amAdmin();

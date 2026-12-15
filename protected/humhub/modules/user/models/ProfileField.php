@@ -74,10 +74,8 @@ class ProfileField extends ActiveRecord
 
     /**
      * Field Type Instance
-     *
-     * @var BaseType
      */
-    private $_fieldType = null;
+    private ?BaseType $_fieldType = null;
 
     /**
      * @inheritdoc
@@ -366,10 +364,6 @@ class ProfileField extends ActiveRecord
 
     /**
      * Returns the users value for this profile field.
-     *
-     * @param User $user
-     * @param bool $raw
-     * @return string|null
      */
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
     {

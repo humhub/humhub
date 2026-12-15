@@ -48,7 +48,7 @@ class ApprovalTable extends DataTable
     {
         $columns = [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('UserModule.base', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('groups', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Groups'), priority: 2, sortOrder: 200),
+            new ColumnDefinition('groups', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Groups'), priority: 2, sortOrder: 200),
             new ColumnDefinition('invitedBy', ColumnDefinition::TYPE_TEXT, Yii::t('AdminModule.user', 'Invited by'), priority: 3, sortOrder: 300, visible: false),
             new ColumnDefinition('messages', ColumnDefinition::TYPE_NUMBER, Yii::t('AdminModule.user', 'Messages sent'), priority: 3, sortOrder: 350, visible: false, narrow: true),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Registered'), priority: 1, sort: 'createdAt', sortOrder: 400),
@@ -63,7 +63,7 @@ class ApprovalTable extends DataTable
                 Yii::t($field->getTranslationCategory(), $field->title),
                 priority: 3,
                 sortOrder: $sortOrder++,
-                value: static function (User $user) use ($field) {
+                value: static function (User $user) use ($field): ?array {
                     $value = trim(strip_tags((string)$field->getUserValue($user, false, false)));
                     return $value === '' ? null : ['text' => $value, 'title' => $value];
                 },
@@ -79,14 +79,14 @@ class ApprovalTable extends DataTable
      */
     protected function actions(): array
     {
-        $bulkUrl = static fn(string $action) => ['/admin/api/approval/bulk', 'action' => $action];
+        $bulkUrl = static fn(string $action): array => ['/admin/api/approval/bulk', 'action' => $action];
 
         return [
             new RowAction(
                 'approve',
                 Yii::t('AdminModule.user', 'Approve'),
                 RowAction::KIND_MODAL,
-                static fn(User $user) => ['/admin/approval/approve', 'id' => $user->id],
+                static fn(User $user): array => ['/admin/approval/approve', 'id' => $user->id],
                 icon: 'check',
                 sortOrder: 100,
                 bulkUrl: $bulkUrl('approve'),
@@ -95,7 +95,7 @@ class ApprovalTable extends DataTable
                 'message',
                 Yii::t('AdminModule.user', 'Send a message'),
                 RowAction::KIND_MODAL,
-                static fn(User $user) => ['/admin/approval/send-message', 'id' => $user->id],
+                static fn(User $user): array => ['/admin/approval/send-message', 'id' => $user->id],
                 icon: 'send',
                 sortOrder: 200,
                 // The message to write first
@@ -106,7 +106,7 @@ class ApprovalTable extends DataTable
                 'edit',
                 Yii::t('AdminModule.user', 'Edit'),
                 RowAction::KIND_LINK,
-                static fn(User $user) => ['/admin/user/edit', 'id' => $user->id],
+                static fn(User $user): array => ['/admin/user/edit', 'id' => $user->id],
                 icon: 'pencil',
                 visible: static fn() => Yii::$app->user->can(ManageUsers::class),
                 sortOrder: 300,
@@ -115,7 +115,7 @@ class ApprovalTable extends DataTable
                 'decline',
                 Yii::t('AdminModule.user', 'Decline'),
                 RowAction::KIND_MODAL,
-                static fn(User $user) => ['/admin/approval/decline', 'id' => $user->id],
+                static fn(User $user): array => ['/admin/approval/decline', 'id' => $user->id],
                 icon: 'x',
                 destructive: true,
                 sortOrder: 100,
@@ -138,7 +138,7 @@ class ApprovalTable extends DataTable
                 'subtitle' => $model->email,
                 'image' => $model->getProfileImage()->getUrl(),
             ],
-            'groups' => array_map(static fn($group) => ['text' => $group->name], $model->groups),
+            'groups' => array_map(static fn($group): array => ['text' => $group->name], $model->groups),
             'invitedBy' => $model->originator !== null ? ['text' => $model->originator->displayName] : null,
             'messages' => ['text' => (string)$messages],
             'createdAt' => $model->created_at ? [

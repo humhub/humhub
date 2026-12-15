@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m151010_175000_default_visibility extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('space', 'default_content_visibility', Schema::TYPE_BOOLEAN);
     }

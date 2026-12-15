@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * HumHub
  * Copyright © 2014 The HumHub Project

@@ -149,7 +149,16 @@ $hh-body-color-high-contrast-dark: hh-readable($body-color-dark, $hh-text-surfac
 $hh-fg-high-contrast: ();
 $hh-fg-high-contrast-dark: ();
 $hh-fill-high-contrast: ();
+// The text of a theme color on its subtle fill (an alert, a pale badge), as the color as text
+$hh-text-emphasis-high-contrast: ();
+$hh-text-emphasis-high-contrast-dark: ();
 @each $color in $hh-fg-colors {
+    $hh-text-emphasis-high-contrast: map-merge($hh-text-emphasis-high-contrast, (
+        $color: hh-readable(map-get($theme-colors-text, $color), ($body-secondary-bg, map-get($theme-colors-bg-subtle, $color)), $hh-high-contrast-ratio),
+    ));
+    $hh-text-emphasis-high-contrast-dark: map-merge($hh-text-emphasis-high-contrast-dark, (
+        $color: hh-readable(map-get($theme-colors-text-dark, $color), ($body-secondary-bg-dark, map-get($theme-colors-bg-subtle-dark, $color)), $hh-high-contrast-ratio),
+    ));
     $hh-fg-high-contrast: map-merge($hh-fg-high-contrast, (
         $color: hh-readable(map-get($hh-fg, $color), ($body-secondary-bg, map-get($theme-colors-bg-subtle, $color)), $hh-high-contrast-ratio),
     ));
@@ -161,7 +170,7 @@ $hh-fill-high-contrast: ();
     ));
 }
 
-@mixin hh-high-contrast-tokens($border-color, $body-color, $fg) {
+@mixin hh-high-contrast-tokens($border-color, $body-color, $fg, $text-emphasis) {
     --bs-body-color: #{$body-color};
     --bs-body-color-rgb: #{to-rgb($body-color)};
     --bs-secondary-color: var(--bs-body-color);
@@ -173,11 +182,15 @@ $hh-fill-high-contrast: ();
     @each $color, $value in $fg {
         --hh-#{$color}-fg: #{$value};
     }
+
+    @each $color, $value in $text-emphasis {
+        --bs-#{$color}-text-emphasis: #{$value};
+    }
 }
 
 :root {
     @include hh-high-contrast {
-        @include hh-high-contrast-tokens($hh-border-color-contrast, $hh-body-color-high-contrast, $hh-fg-high-contrast);
+        @include hh-high-contrast-tokens($hh-border-color-contrast, $hh-body-color-high-contrast, $hh-fg-high-contrast, $hh-text-emphasis-high-contrast);
 
         // The fills, the same in both colour modes
         @each $color, $fill in $hh-fill-high-contrast {
@@ -186,7 +199,7 @@ $hh-fill-high-contrast: ();
         }
 
         &[data-bs-theme="dark"] {
-            @include hh-high-contrast-tokens($hh-border-color-contrast-dark, $hh-body-color-high-contrast-dark, $hh-fg-high-contrast-dark);
+            @include hh-high-contrast-tokens($hh-border-color-contrast-dark, $hh-body-color-high-contrast-dark, $hh-fg-high-contrast-dark, $hh-text-emphasis-high-contrast-dark);
         }
     }
 }

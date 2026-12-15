@@ -99,9 +99,7 @@ class Html extends \yii\bootstrap5\Html
             $label = Yii::t('base', 'Save');
         }
 
-        if (!isset($options['class'])) {
-            $options['class'] = 'btn btn-primary';
-        }
+        $options['class'] ??= 'btn btn-primary';
         $options['data-ui-loader'] = '';
 
         return parent::submitButton($label, $options);
@@ -119,8 +117,6 @@ class Html extends \yii\bootstrap5\Html
      */
     public static function backButton($url = '', $options = [])
     {
-        $label = '';
-
         if (!isset($options['label'])) {
             $label = Yii::t('base', 'Back');
         } else {
@@ -137,9 +133,7 @@ class Html extends \yii\bootstrap5\Html
 
         $options['data-ui-loader'] = '';
 
-        if (!isset($options['class'])) {
-            $options['class'] = '';
-        }
+        $options['class'] ??= '';
 
         $options['class'] .= ' btn btn-light';
 
@@ -162,18 +156,17 @@ class Html extends \yii\bootstrap5\Html
 
         if ($container instanceof Space) {
             return static::a(static::encode($container->name), $container->getUrl(), $options);
-        } elseif ($container instanceof User) {
+        }
+        if ($container instanceof User) {
             if ($container->status == User::STATUS_SOFT_DELETED) {
                 return static::beginTag('strike') . static::encode($container->displayName) . static::endTag('strike');
             }
             return static::a(static::encode($container->displayName), $container->getUrl(), $options);
-        } else {
-            throw new InvalidArgumentException('Content container type not supported!');
         }
+        throw new InvalidArgumentException('Content container type not supported!');
     }
 
     /**
-     * @param $options
      * @return bool
      * @since 1.3
      */
@@ -183,7 +176,6 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @param $options
      * @return bool
      * @since 1.4
      */
@@ -203,9 +195,6 @@ class Html extends \yii\bootstrap5\Html
     /**
      * Adds a tooltip to the given options array.
      * Note, this will overwrite the title attribute.
-     *
-     * @param $options
-     * @param $tooltip
      */
     public static function addTooltip(&$options, $tooltip)
     {
@@ -217,7 +206,6 @@ class Html extends \yii\bootstrap5\Html
      * Starts a Bootstrap container tag.
      *
      * @param $fluid null|boolean if null fluid will be used if supported by active theme
-     * @param $options
      *
      * @return string
      */

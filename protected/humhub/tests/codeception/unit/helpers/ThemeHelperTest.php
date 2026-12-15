@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\helpers;
 
 use humhub\components\Theme;
@@ -13,7 +15,7 @@ use yii\caching\ArrayCache;
 
 class ThemeHelperTest extends HumHubDbTestCase
 {
-    public function testBuildCssForDefaultTheme()
+    public function testBuildCssForDefaultTheme(): void
     {
         $theme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
         $this->testTheme($theme);
@@ -26,12 +28,12 @@ class ThemeHelperTest extends HumHubDbTestCase
         $this->assertTrue(Yii::$app->assetManager->fileExists($this->getThemeCssPath($theme)));
     }
 
-    public function testBuildCssForChildTheme()
+    public function testBuildCssForChildTheme(): void
     {
         $this->testTheme($this->createTheme('Test'));
     }
 
-    public function testBuildCssPutsCoreAndThemeIntoCascadeLayers()
+    public function testBuildCssPutsCoreAndThemeIntoCascadeLayers(): void
     {
         $theme = $this->createTheme('Layers');
         file_put_contents($theme->getBasePath() . '/scss/build.scss', '.layers-test-theme { color: red; }');
@@ -46,7 +48,7 @@ class ThemeHelperTest extends HumHubDbTestCase
         $this->assertGreaterThan(strpos($css, '.layers-test-theme'), strpos($css, '.d-none{'));
     }
 
-    public function testThemeSettingAFormerColorVariableSetsTheNewOne()
+    public function testThemeSettingAFormerColorVariableSetsTheNewOne(): void
     {
         $theme = $this->createTheme('FormerVariables');
         file_put_contents($theme->getBasePath() . '/scss/variables.scss', '$text-color-secondary: #4b4b4b;', FILE_APPEND);
@@ -63,7 +65,7 @@ class ThemeHelperTest extends HumHubDbTestCase
      * The core variables as colours, derived ones (`$hh-page-bg: mix(black, $body-bg, 7%)`) resolved, as the mail
      * layouts read them (`MailStyleHelper`)
      */
-    public function testCoreVariablesResolveToColors()
+    public function testCoreVariablesResolveToColors(): void
     {
         $variables = ThemeHelper::getAllVariables(ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME), false);
 
@@ -79,7 +81,7 @@ class ThemeHelperTest extends HumHubDbTestCase
     /**
      * The compiled variables are kept for the process, but not past a change of the variables file of the theme
      */
-    public function testGetAllVariablesFollowsAChangedVariablesFile()
+    public function testGetAllVariablesFollowsAChangedVariablesFile(): void
     {
         $theme = $this->createTheme('ChangedVariables');
         $this->assertEquals('#ededed', ThemeHelper::getAllVariables($theme, false)['hh-page-bg']);
@@ -91,7 +93,7 @@ class ThemeHelperTest extends HumHubDbTestCase
     /**
      * The compiled variables are kept for the process, but not past a change of the Custom SCSS
      */
-    public function testGetAllVariablesFollowsAChangedCustomScss()
+    public function testGetAllVariablesFollowsAChangedCustomScss(): void
     {
         $theme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
 
@@ -110,7 +112,7 @@ class ThemeHelperTest extends HumHubDbTestCase
      * The compiled variables outlive the process in the cache, but not a change of a file the SCSS imported, even
      * one the theme's variables file imports
      */
-    public function testGetAllVariablesKeepsTheCompiledVariablesInTheCache()
+    public function testGetAllVariablesKeepsTheCompiledVariablesInTheCache(): void
     {
         $theme = $this->createTheme('CachedVariables');
         file_put_contents($theme->getBasePath() . '/scss/_imported.scss', '$body-bg: #fff;');
@@ -152,7 +154,7 @@ class ThemeHelperTest extends HumHubDbTestCase
     /**
      * A theme colour as text is its `--hh-{color}-fg`, in the utilities, the components and the high contrast tokens
      */
-    public function testBuildCssWiresTheThemeColorsAsText()
+    public function testBuildCssWiresTheThemeColorsAsText(): void
     {
         $theme = $this->createTheme('ColorsAsText');
         $this->assertTrue(ThemeHelper::buildCss($theme, false));
@@ -173,7 +175,7 @@ class ThemeHelperTest extends HumHubDbTestCase
      * The text on a theme colour as a fill (a button, a badge, the top bar) reaches 4.5:1: white where it does, black
      * otherwise, the fill stays as chosen. The muted text reaches 4.5:1 on a surface
      */
-    public function testBuildCssKeepsTheTextOnAFillReadable()
+    public function testBuildCssKeepsTheTextOnAFillReadable(): void
     {
         $theme = $this->createTheme('ReadableFills');
         $this->assertTrue(ThemeHelper::buildCss($theme, false));
@@ -197,9 +199,34 @@ class ThemeHelperTest extends HumHubDbTestCase
     }
 
     /**
+     * A code block (highlight.js) follows the colour mode: its fill and text are tokens, its highlighted parts the
+     * theme colours as text (`--hh-{color}-fg`, readable on the fills: see the tests above)
+     */
+    public function testBuildCssColorsHighlightedCodeByTokens(): void
+    {
+        $theme = $this->createTheme('HighlightedCode');
+        $this->assertTrue(ThemeHelper::buildCss($theme, false));
+
+        $css = Yii::$app->fs->getAssetsMount()->read(Yii::$app->assetManager->normalizePath($this->getThemeCssPath($theme)));
+        $this->assertMatchesRegularExpression('/\}\.hljs\{background: ?var\(--bs-tertiary-bg\);color: ?var\(--bs-body-color\)/', $css);
+        $this->assertMatchesRegularExpression('/\[data-ui-richtext\] pre code\.hljs\{background: ?(transparent|rgba\(0, ?0, ?0, ?0\))/', $css);
+        $this->assertMatchesRegularExpression('/\[data-ui-richtext\] pre\{background-color: ?var\(--bs-secondary-bg\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-keyword,[^{]*\{color: ?var\(--bs-body-color\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-comment,[^{]*\{color: ?var\(--hh-secondary-fg\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-string,[^{]*\{color: ?var\(--hh-danger-fg\)/', $css);
+        $this->assertMatchesRegularExpression('/\}\.hljs-deletion\{background: ?var\(--bs-danger-bg-subtle\)/', $css);
+        // Outside of the layers, as the CSS of highlight.js: after the utilities
+        $utilities = strpos($css, '.d-none{');
+        $code = strpos($css, '}.hljs{');
+        $this->assertNotFalse($utilities);
+        $this->assertNotFalse($code);
+        $this->assertGreaterThan($utilities, $code);
+    }
+
+    /**
      * The Custom SCSS brings back white text from 3:1 on (docs/admin/upgrade-v1.20.md)
      */
-    public function testCustomScssLowersTheContrastRatioOfTheTextOnAFill()
+    public function testCustomScssLowersTheContrastRatioOfTheTextOnAFill(): void
     {
         $theme = $this->createTheme('LowerContrastRatio');
         $successContrast = function (string $customScss) use ($theme): string {
@@ -213,14 +240,29 @@ class ThemeHelperTest extends HumHubDbTestCase
 
         try {
             // The former default: white reaches 3.2:1
-            $this->assertEquals('#000', $successContrast('$success: #52a11c;'));
-            $this->assertEquals('#fff', $successContrast("\$success: #52a11c;\n\$min-contrast-ratio: 3;"));
+            $this->assertSame('#000', $successContrast('$success: #52a11c;'));
+            $this->assertSame('#fff', $successContrast("\$success: #52a11c;\n\$min-contrast-ratio: 3;"));
         } finally {
             Yii::$app->settings->delete('themeCustomScss');
         }
     }
 
-    public function testGetThemeByPathIgnoresThemeWithoutVariablesFile()
+    /**
+     * The visually hidden text of a dot is `position: absolute`: without a positioned box around it, it sticks out of
+     * a menu that scrolls sideways and widens the page on a narrow screen (WCAG 1.4.10)
+     */
+    public function testBuildCssKeepsTheHiddenTextOfADotInsideAScrollingMenu(): void
+    {
+        $theme = ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME);
+        $this->assertTrue(ThemeHelper::buildCss($theme, false));
+
+        $css = Yii::$app->fs->getAssetsMount()->read(Yii::$app->assetManager->normalizePath($this->getThemeCssPath($theme)));
+        $this->assertMatchesRegularExpression('/\.badge-dot ?\{[^}]*position: ?relative/', $css);
+        $this->assertMatchesRegularExpression('/\.nav-section ?\{[^}]*position: ?relative[^}]*overflow-x: ?auto/', $css);
+        $this->assertMatchesRegularExpression('/\.nav-scroller ?\{[^}]*position: ?relative[^}]*overflow-x: ?auto/', $css);
+    }
+
+    public function testGetThemeByPathIgnoresThemeWithoutVariablesFile(): void
     {
         // An empty/incomplete theme directory (e.g. a `themes/HumHub` skeleton left
         // behind by an update) must not be loaded as a theme.
@@ -233,7 +275,7 @@ class ThemeHelperTest extends HumHubDbTestCase
         FileHelper::removeDirectory($incompleteThemeDir);
     }
 
-    public function testGetThemesByPathSkipsIncompleteTheme()
+    public function testGetThemesByPathSkipsIncompleteTheme(): void
     {
         // A leftover `HumHub` skeleton (no scss/variables.scss) in the themes directory
         // must not be listed as a theme - otherwise it would shadow the real core theme.
@@ -246,7 +288,24 @@ class ThemeHelperTest extends HumHubDbTestCase
         FileHelper::removeDirectory($themesDir);
     }
 
-    private function testTheme(?Theme $theme)
+    public function testModuleCacheFlushListsTheThemesAgain(): void
+    {
+        // A list from before a theme module was enabled, as in a test suite that enables its modules
+        $themes = new ReflectionProperty(ThemeHelper::class, '_themes');
+        $themes->setValue(null, []);
+        try {
+            $this->assertNull(ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME));
+
+            Yii::$app->moduleManager->flushCache();
+
+            $this->assertInstanceOf(Theme::class, ThemeHelper::getThemeByName(Theme::CORE_THEME_NAME));
+        } finally {
+            // Never leave the empty list to the next tests
+            ThemeHelper::flushThemes();
+        }
+    }
+
+    private function testTheme(?Theme $theme): void
     {
         $this->assertInstanceOf(Theme::class, $theme);
         $this->assertTrue(ThemeHelper::buildCss($theme));

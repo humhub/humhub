@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -16,7 +18,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class PostEmptyMessageTest extends HumHubDbTestCase
 {
-    public function testEditFormRejectsEmptyMessageWithHiddenFileOnly()
+    public function testEditFormRejectsEmptyMessageWithHiddenFileOnly(): void
     {
         $this->becomeUser('User2');
 
@@ -32,7 +34,7 @@ class PostEmptyMessageTest extends HumHubDbTestCase
         $this->assertTrue($post->hasErrors('message'));
     }
 
-    public function testEditFormAllowsEmptyMessageWithVisibleFile()
+    public function testEditFormAllowsEmptyMessageWithVisibleFile(): void
     {
         $this->becomeUser('User2');
 

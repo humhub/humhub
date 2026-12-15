@@ -58,7 +58,7 @@ class NotificationSettingsApiCest
             ->isCategoryEnabled(Yii::$app->notification->getTarget('email'), NotificationCategory::social());
     }
 
-    public function testReadsTheCallersSettings(ApiTester $I)
+    public function testReadsTheCallersSettings(ApiTester $I): void
     {
         $I->wantTo('read my notification settings');
         $I->amLoggedInAs(2);
@@ -85,7 +85,7 @@ class NotificationSettingsApiCest
         Assert::assertSame(['selected', 'enabled'], array_keys($I->grabDataFromResponseByJsonPath('$.spaces')[0]));
     }
 
-    public function testUpdatesTheCallersSettings(ApiTester $I)
+    public function testUpdatesTheCallersSettings(ApiTester $I): void
     {
         $I->wantTo('change my notification settings');
         $space = Space::findOne(['id' => 3]);
@@ -114,7 +114,7 @@ class NotificationSettingsApiCest
         Assert::assertTrue(NotificationSpaceService::isTouchedSettings(User::findOne(['id' => 2])));
     }
 
-    public function testRejectsInvalidValues(ApiTester $I)
+    public function testRejectsInvalidValues(ApiTester $I): void
     {
         $I->wantTo('be refused switching off the direct category, an unknown category and a channel the category has not');
         $I->amLoggedInAs(2);
@@ -146,7 +146,7 @@ class NotificationSettingsApiCest
         Assert::assertTrue($this->socialByMail(2), 'nothing is written');
     }
 
-    public function testGlobalScopeNeedsManageSettings(ApiTester $I)
+    public function testGlobalScopeNeedsManageSettings(ApiTester $I): void
     {
         $I->wantTo('be refused the global defaults as a normal user');
         $I->amLoggedInAs(2);
@@ -160,7 +160,7 @@ class NotificationSettingsApiCest
         Assert::assertNull(Yii::$app->getModule('notification')->settings->get('email.category.social'));
     }
 
-    public function testReadsAndUpdatesTheGlobalDefaultsAsAdmin(ApiTester $I)
+    public function testReadsAndUpdatesTheGlobalDefaultsAsAdmin(ApiTester $I): void
     {
         $I->wantTo('change the global defaults as an administrator');
         $space = Space::findOne(['id' => 2]);
@@ -191,7 +191,7 @@ class NotificationSettingsApiCest
         Assert::assertNull(Yii::$app->getModule('notification')->settings->user(User::findOne(['id' => 1]))->get('email.category.admin'));
     }
 
-    public function testResetsTheCallersSettings(ApiTester $I)
+    public function testResetsTheCallersSettings(ApiTester $I): void
     {
         $I->wantTo('reset my notification settings');
         $user = User::findOne(['id' => 2]);
@@ -209,7 +209,7 @@ class NotificationSettingsApiCest
         Assert::assertFalse(NotificationSpaceService::isTouchedSettings($user));
     }
 
-    public function testResetAllNeedsManageUsers(ApiTester $I)
+    public function testResetAllNeedsManageUsers(ApiTester $I): void
     {
         $I->wantTo('be refused resetting every user as a normal user');
         Assert::assertSame([], (new NotificationSettingsService(User::findOne(['id' => 3])))->fromArray(['categories' => ['social' => ['email' => false]]]));
@@ -222,7 +222,7 @@ class NotificationSettingsApiCest
         Assert::assertFalse($this->socialByMail(3));
     }
 
-    public function testResetAllNeedsManageSettingsToo(ApiTester $I)
+    public function testResetAllNeedsManageSettingsToo(ApiTester $I): void
     {
         $I->wantTo('be refused resetting every user with ManageUsers alone');
         Assert::assertSame([], (new NotificationSettingsService(User::findOne(['id' => 3])))->fromArray(['categories' => ['social' => ['email' => false]]]));
@@ -248,7 +248,7 @@ class NotificationSettingsApiCest
         }
     }
 
-    public function testResetsEveryUserAsAdmin(ApiTester $I)
+    public function testResetsEveryUserAsAdmin(ApiTester $I): void
     {
         $I->wantTo('reset every user\'s notification settings as an administrator');
         Assert::assertSame([], (new NotificationSettingsService(User::findOne(['id' => 3])))->fromArray(['categories' => ['social' => ['email' => false]]]));
@@ -264,7 +264,7 @@ class NotificationSettingsApiCest
         Assert::assertFalse(NotificationSpaceService::isTouchedSettings($user));
     }
 
-    public function testWritesNeedACsrfToken(ApiTester $I)
+    public function testWritesNeedACsrfToken(ApiTester $I): void
     {
         $I->wantTo('be refused a write without a CSRF token');
         $I->amLoggedInAs(2);
@@ -278,7 +278,7 @@ class NotificationSettingsApiCest
         Assert::assertNull(Yii::$app->getModule('notification')->settings->user(User::findOne(['id' => 2]))->get('email.category.social'));
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest');
 

@@ -19,7 +19,7 @@ use user\FunctionalTester;
  */
 class PeopleBrowserPageCest
 {
-    public function testRendersTheIsland(FunctionalTester $I)
+    public function testRendersTheIsland(FunctionalTester $I): void
     {
         $I->wantTo('see the People browser island with its placeholder');
         $I->amUser1();
@@ -34,7 +34,7 @@ class PeopleBrowserPageCest
         $I->dontSeeElement('.cards-end');
     }
 
-    public function testTheServerRenderedCardsAreGone(FunctionalTester $I)
+    public function testTheServerRenderedCardsAreGone(FunctionalTester $I): void
     {
         $I->wantTo('see that the cards are no longer rendered by the server');
         $I->amUser1();
@@ -43,7 +43,7 @@ class PeopleBrowserPageCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testTheFilterSuggestionsRouteIsGone(FunctionalTester $I)
+    public function testTheFilterSuggestionsRouteIsGone(FunctionalTester $I): void
     {
         $I->wantTo('see that the profile field suggestions of the old filter pickers are gone');
         $I->amUser1();
@@ -52,7 +52,7 @@ class PeopleBrowserPageCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testTagLinksUseTheSearchParameter(FunctionalTester $I)
+    public function testTagLinksUseTheSearchParameter(FunctionalTester $I): void
     {
         $I->wantTo('see the tags of a user link the directory search by its current parameter');
         $I->amUser1();

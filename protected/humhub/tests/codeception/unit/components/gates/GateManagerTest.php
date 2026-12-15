@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -12,6 +14,7 @@ use humhub\components\gates\GateInitEvent;
 use humhub\components\gates\GateManager;
 use humhub\components\gates\RequestClass;
 use humhub\components\gates\UserGate;
+use humhub\components\gates\UserGateInterface;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\base\Event;
@@ -38,7 +41,7 @@ class GateManagerTest extends HumHubDbTestCase
         return $manager;
     }
 
-    public function testGatesAreCollectedViaInitEventAndSorted()
+    public function testGatesAreCollectedViaInitEventAndSorted(): void
     {
         Event::on(GateManager::class, GateManager::EVENT_INIT_GATES, function (GateInitEvent $event): void {
             $event->manager->register(new FakeGate(['id' => 'late', 'sortOrder' => 300]));
@@ -55,7 +58,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertLessThan(array_search('late', $ids), array_search('early', $ids));
     }
 
-    public function testDeregisterRemovesGate()
+    public function testDeregisterRemovesGate(): void
     {
         $manager = $this->createManager(
             new FakeGate(['id' => 'a', 'sortOrder' => 100]),
@@ -69,7 +72,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertNotContains('a', $ids);
     }
 
-    public function testFindOpenGateReturnsFirstOpenApplicableGate()
+    public function testFindOpenGateReturnsFirstOpenApplicableGate(): void
     {
         $manager = $this->createManager(
             new FakeGate(['id' => 'a', 'sortOrder' => 100, 'open' => false]),
@@ -79,11 +82,11 @@ class GateManagerTest extends HumHubDbTestCase
 
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertNotNull($gate);
-        $this->assertEquals('b', $gate->getId());
+        $this->assertInstanceOf(UserGateInterface::class, $gate);
+        $this->assertSame('b', $gate->getId());
     }
 
-    public function testGateDoesNotInterceptItsOwnRoute()
+    public function testGateDoesNotInterceptItsOwnRoute(): void
     {
         $manager = $this->createManager(
             new FakeGate(['id' => 'b', 'sortOrder' => 200, 'open' => true, 'route' => ['/b/check']]),
@@ -99,10 +102,10 @@ class GateManagerTest extends HumHubDbTestCase
 
         // But an unrelated route sharing the prefix as substring is not owned
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'b/checkother');
-        $this->assertEquals('b', $gate?->getId());
+        $this->assertSame('b', $gate?->getId());
     }
 
-    public function testEarlierGateInterceptsLaterGatesRoute()
+    public function testEarlierGateInterceptsLaterGatesRoute(): void
     {
         $manager = $this->createManager(
             new FakeGate(['id' => 'a', 'sortOrder' => 100, 'open' => true, 'route' => ['/a/flow']]),
@@ -112,10 +115,10 @@ class GateManagerTest extends HumHubDbTestCase
         // The password-style gate 'a' may pull the user away from gate 'b's own page
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'b/check');
 
-        $this->assertEquals('a', $gate?->getId());
+        $this->assertSame('a', $gate?->getId());
     }
 
-    public function testAllowedRoutesShieldFromLaterGates()
+    public function testAllowedRoutesShieldFromLaterGates(): void
     {
         $manager = $this->createManager(
             new FakeGate([
@@ -131,7 +134,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'user/auth/logout'));
     }
 
-    public function testAppliesToFiltersRequestClass()
+    public function testAppliesToFiltersRequestClass(): void
     {
         $manager = $this->createManager(
             new FakeGate([
@@ -145,14 +148,14 @@ class GateManagerTest extends HumHubDbTestCase
 
         // 'b' does not apply to Ajax, so the next open gate 'c' wins
         $gate = $manager->findOpenGate(RequestClass::Ajax, 'dashboard');
-        $this->assertEquals('c', $gate?->getId());
+        $this->assertSame('c', $gate?->getId());
 
         // For full page requests 'b' wins
         $gate = $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
-        $this->assertEquals('b', $gate?->getId());
+        $this->assertSame('b', $gate?->getId());
     }
 
-    public function testAllClosedSnapshotSkipsCacheableGates()
+    public function testAllClosedSnapshotSkipsCacheableGates(): void
     {
         $gate = new FakeGate(['id' => 'b', 'open' => false, 'cacheable' => true]);
         $manager = $this->createManager($gate);
@@ -160,10 +163,10 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'dashboard'));
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'dashboard'));
 
-        $this->assertEquals(1, $gate->isOpenCalls, 'closed cacheable gate must be evaluated only once');
+        $this->assertSame(1, $gate->isOpenCalls, 'closed cacheable gate must be evaluated only once');
     }
 
-    public function testNonCacheableGateIsAlwaysEvaluated()
+    public function testNonCacheableGateIsAlwaysEvaluated(): void
     {
         $nonCacheable = new FakeGate(['id' => 'b', 'sortOrder' => 100, 'open' => false, 'cacheable' => false]);
         $cacheable = new FakeGate(['id' => 'c', 'sortOrder' => 200, 'open' => false, 'cacheable' => true]);
@@ -172,11 +175,11 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $nonCacheable->isOpenCalls, 'non-cacheable gate must be evaluated on every request');
-        $this->assertEquals(1, $cacheable->isOpenCalls, 'cacheable gate must be covered by the snapshot');
+        $this->assertSame(2, $nonCacheable->isOpenCalls, 'non-cacheable gate must be evaluated on every request');
+        $this->assertSame(1, $cacheable->isOpenCalls, 'cacheable gate must be covered by the snapshot');
     }
 
-    public function testOpenGatePreventsSnapshot()
+    public function testOpenGatePreventsSnapshot(): void
     {
         $gate = new FakeGate(['id' => 'b', 'open' => true, 'cacheable' => true]);
         $manager = $this->createManager($gate);
@@ -184,10 +187,10 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $gate->isOpenCalls, 'open gate must prevent the all-closed snapshot');
+        $this->assertSame(2, $gate->isOpenCalls, 'open gate must prevent the all-closed snapshot');
     }
 
-    public function testInvalidateForcesReevaluation()
+    public function testInvalidateForcesReevaluation(): void
     {
         $gate = new FakeGate(['id' => 'b', 'open' => false, 'cacheable' => true]);
         $manager = $this->createManager($gate);
@@ -196,10 +199,10 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->invalidate();
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $gate->isOpenCalls, 'invalidate() must discard the all-closed snapshot');
+        $this->assertSame(2, $gate->isOpenCalls, 'invalidate() must discard the all-closed snapshot');
     }
 
-    public function testSnapshotIsBoundToUser()
+    public function testSnapshotIsBoundToUser(): void
     {
         $gate = new FakeGate(['id' => 'b', 'open' => false, 'cacheable' => true]);
         $manager = $this->createManager($gate);
@@ -208,10 +211,10 @@ class GateManagerTest extends HumHubDbTestCase
         static::becomeUser('User1');
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard');
 
-        $this->assertEquals(2, $gate->isOpenCalls, 'identity switch must discard the all-closed snapshot');
+        $this->assertSame(2, $gate->isOpenCalls, 'identity switch must discard the all-closed snapshot');
     }
 
-    public function testHasOpenGateIgnoresRoutesAndRequestClass()
+    public function testHasOpenGateIgnoresRoutesAndRequestClass(): void
     {
         $manager = $this->createManager(
             new FakeGate(['id' => 'a', 'sortOrder' => 100, 'open' => false]),
@@ -234,7 +237,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertFalse($manager->hasOpenGate());
     }
 
-    public function testHasOpenGateUsesAllClosedSnapshot()
+    public function testHasOpenGateUsesAllClosedSnapshot(): void
     {
         $gate = new FakeGate(['id' => 'b', 'open' => false, 'cacheable' => true]);
         $manager = $this->createManager($gate);
@@ -242,10 +245,10 @@ class GateManagerTest extends HumHubDbTestCase
         $manager->findOpenGate(RequestClass::FullPage, 'dashboard'); // writes the snapshot
         $this->assertFalse($manager->hasOpenGate());
 
-        $this->assertEquals(1, $gate->isOpenCalls, 'closed cacheable gate must be covered by the snapshot');
+        $this->assertSame(1, $gate->isOpenCalls, 'closed cacheable gate must be covered by the snapshot');
     }
 
-    public function testBaseClassDefaults()
+    public function testBaseClassDefaults(): void
     {
         $gate = new class extends UserGate {
             public function getId(): string
@@ -276,7 +279,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertTrue($gate->isCacheable());
     }
 
-    public function testInfrastructureRoutesAreNeverIntercepted()
+    public function testInfrastructureRoutesAreNeverIntercepted(): void
     {
         Event::on(GateManager::class, GateManager::EVENT_INIT_GATES, function (GateInitEvent $event): void {
             $event->manager->registerInfrastructureRoute('mymodule/css');
@@ -300,10 +303,10 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'mymodule/css/index'));
         $this->assertNull($manager->findOpenGate(RequestClass::Ajax, 'i18n/translations'));
         $this->assertNull($manager->findOpenGate(RequestClass::FullPage, 'pwa/manifest'));
-        $this->assertEquals('a', $manager->findOpenGate(RequestClass::FullPage, 'dashboard')?->getId());
+        $this->assertSame('a', $manager->findOpenGate(RequestClass::FullPage, 'dashboard')?->getId());
     }
 
-    public function testLoginVerificationGatesAreSkippedInIssuedCredentialSessions()
+    public function testLoginVerificationGatesAreSkippedInIssuedCredentialSessions(): void
     {
         $manager = $this->createManager(
             new FakeLoginVerificationGate(['id' => 'twofa', 'sortOrder' => 100, 'open' => true]),
@@ -318,7 +321,7 @@ class GateManagerTest extends HumHubDbTestCase
         }
     }
 
-    public function testLoginVerificationGatesApplyInRegularSessions()
+    public function testLoginVerificationGatesApplyInRegularSessions(): void
     {
         $manager = $this->createManager(
             new FakeLoginVerificationGate(['id' => 'twofa', 'sortOrder' => 100, 'open' => true]),
@@ -327,7 +330,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertSame('twofa', $manager->findOpenGate(RequestClass::FullPage, 'dashboard')?->getId());
     }
 
-    public function testHasOpenGateIgnoresSkippedGates()
+    public function testHasOpenGateIgnoresSkippedGates(): void
     {
         $twofa = new FakeLoginVerificationGate(['id' => 'twofa', 'open' => true, 'cacheable' => false]);
         $manager = $this->createManager($twofa);
@@ -341,7 +344,7 @@ class GateManagerTest extends HumHubDbTestCase
         }
     }
 
-    public function testIssuedCredentialSnapshotIsNotValidForRegularSession()
+    public function testIssuedCredentialSnapshotIsNotValidForRegularSession(): void
     {
         $manager = $this->createManager(
             new FakeLoginVerificationGate(['id' => 'twofa', 'sortOrder' => 100, 'open' => true]),
@@ -358,7 +361,7 @@ class GateManagerTest extends HumHubDbTestCase
         }
     }
 
-    public function testIsGateRouteMatchesOnlyOwnFlowRoutes()
+    public function testIsGateRouteMatchesOnlyOwnFlowRoutes(): void
     {
         $manager = $this->createManager(
             new FakeGate(['id' => 'a', 'route' => ['/mygate/check'], 'allowedRoutes' => ['user/auth']]),
@@ -373,7 +376,7 @@ class GateManagerTest extends HumHubDbTestCase
         $this->assertFalse($manager->isGateRoute('user/auth/logout'));
     }
 
-    public function testIsGateUrlResolvesUrlsToRoutes()
+    public function testIsGateUrlResolvesUrlsToRoutes(): void
     {
         $manager = $this->createManager(
             new FakeGate(['id' => 'a', 'route' => ['/mygate/check']]),

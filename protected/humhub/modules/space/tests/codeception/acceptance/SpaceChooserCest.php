@@ -17,7 +17,7 @@ use Yii;
 
 class SpaceChooserCest
 {
-    public function testChooserTranslations(AcceptanceTester $I)
+    public function testChooserTranslations(AcceptanceTester $I): void
     {
         $this->ensureUserWithoutSpaces('User3');
         $I->wantTo('ensure space chooser js messages match Yii::t translations for language EN.');
@@ -65,11 +65,14 @@ class SpaceChooserCest
         $I->logout();
     }
 
-    public function testSearchReset(AcceptanceTester $I)
+    public function testSearchReset(AcceptanceTester $I): void
     {
-        $I->wantTo('ensure the reset button of the space search shows with a keyword and clears it');
+        $I->wantTo('ensure the reset button of the space search shows with a keyword and clears it, the menu stays open');
         $I->amAdmin();
         $I->amOnDashboard();
+        // The page is in before the click into the menu: its scripts, and the stream entries below the menu
+        $I->waitForJS('return !!(window.humhub && humhub.initialized);', 10);
+        $I->waitForElementVisible('[data-stream-entry]', 10);
 
         $I->waitForElementVisible('#space-menu');
         $I->click('#space-menu');
@@ -78,10 +81,15 @@ class SpaceChooserCest
 
         $I->fillField('#space-menu-search', 'Space');
         $I->waitForElementVisible('#space-search-reset');
+        // The results of the keyword are in
+        $I->waitForJS('return performance.getEntriesByType("resource").some((entry) => entry.name.includes("q=Space"));', 10);
 
         $I->click('#space-search-reset');
         $I->waitForElementNotVisible('#space-search-reset');
+        // Still in the open menu, ready for the next search
+        $I->seeElement('#space-menu-search');
         $I->seeInField('#space-menu-search', '');
+        $I->waitForJS('return document.activeElement && document.activeElement.id === "space-menu-search";', 5);
     }
 
     private function ensureUserWithoutSpaces(string $username): void

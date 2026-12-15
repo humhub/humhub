@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\live;
 
 use humhub\modules\live\driver\Poll;
@@ -10,7 +12,7 @@ use Yii;
 
 class DatabaseCleanupTest extends HumHubDbTestCase
 {
-    public function testRemovesOnlyExpiredEvents()
+    public function testRemovesOnlyExpiredEvents(): void
     {
         $driver = new Poll(['maxLiveEventAge' => 600]);
         Yii::$app->live->driver = $driver;

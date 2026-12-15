@@ -5,7 +5,6 @@ import AttachedFiles from '../../vue/AttachedFiles.vue';
 import FileRow from '../../../../vue/FileRow.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // v-additions is registered per Vue *app* by the island mounter, not globally —
 // see the note in coreInterop.test.js. Here the component only needs it to resolve.

@@ -7,7 +7,7 @@ class m260105_094333_like_contentid extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn('like', 'content_id', $this->integer()->after('id'));
         $this->alterColumn('like', 'object_model', $this->string(100)->null());

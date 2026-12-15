@@ -738,7 +738,6 @@ class Icon extends Widget implements \Stringable
      * // Will create an instance from the given options array
      * Icon::get(['name' => 'tasks', color => 'success']);
      * ```
-     * @param $icon
      * @param array $options
      * @return Icon|null|object
      */
@@ -763,7 +762,6 @@ class Icon extends Widget implements \Stringable
     /**
      * Returns all supported icon names of a provider-
      *
-     * @param null $providerId
      * @return string[]
      * @throws InvalidConfigException
      * @see IconFactory::getNames()
@@ -783,7 +781,6 @@ class Icon extends Widget implements \Stringable
      * ])
      * ```
      *
-     * @param $listDefinition
      * @return mixed
      * @throws InvalidConfigException
      * @deprecated since 1.20, not supported by the Tabler provider. Will be removed in 1.21.
@@ -985,7 +982,6 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param string $class
      * @return $this
      * @since 1.16
      */
@@ -1006,7 +1002,6 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $lib
      * @return $this
      */
     public function lib($lib)
@@ -1052,9 +1047,6 @@ class Icon extends Widget implements \Stringable
         return '';
     }
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
         try {

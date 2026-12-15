@@ -31,7 +31,6 @@ use humhub\modules\topic\models\Topic;
 use humhub\modules\user\models\User;
 use humhub\widgets\modal\ModalClose;
 use Yii;
-use yii\data\ActiveDataProvider;
 use yii\db\Expression;
 use yii\web\NotFoundHttpException;
 

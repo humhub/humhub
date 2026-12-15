@@ -49,8 +49,10 @@ the space's or profile's pages are [Pill Tabs](tabs.md).
 ## Accessibility
 
 - The name is the page's `h1`, in both large and compact form.
-- Cover and picture are decorative, unless they are editable. Edit controls are labelled ("Change
-  cover image").
+- Cover and picture are decorative, unless they are editable. Edit controls are labelled ("Upload
+  cover image", "Edit profile image", "Delete Space image") and in the Tab order: hidden by their
+  opacity until the image is hovered or holds the focus, always shown on a touch screen
+  ([File Upload](file-upload.md#accessibility)).
 - Counters that open a list are buttons with the full sentence ("35 members").
 - Relationship buttons follow [Entity Card](entity-card.md#relationship-buttons).
 

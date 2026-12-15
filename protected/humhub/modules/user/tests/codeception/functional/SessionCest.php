@@ -19,7 +19,7 @@ class SessionCest
 {
     private const PASSWORD = 'user^humhub@PASS%worD!';
 
-    public function testThePageTellsTheTimeLimitOfTheSession(FunctionalTester $I)
+    public function testThePageTellsTheTimeLimitOfTheSession(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/dashboard/dashboard');
@@ -32,7 +32,7 @@ class SessionCest
         Assert::assertStringContainsString('{time}', $config['text']['warning']);
     }
 
-    public function testARememberedLoginHasNoTimeLimit(FunctionalTester $I)
+    public function testARememberedLoginHasNoTimeLimit(FunctionalTester $I): void
     {
         $I->amOnRoute('/user/auth/login');
         $I->fillField('Login[username]', 'User1');
@@ -46,14 +46,14 @@ class SessionCest
         Assert::assertSame(['timeout' => 0], $this->grabConfig($I, 'user.session'));
     }
 
-    public function testAGuestHasNoTimeLimit(FunctionalTester $I)
+    public function testAGuestHasNoTimeLimit(FunctionalTester $I): void
     {
         $I->amOnRoute('/user/auth/login');
 
         Assert::assertSame(['timeout' => 0], $this->grabConfig($I, 'user.session'));
     }
 
-    public function testKeepAliveExtendsTheSession(FunctionalTester $I)
+    public function testKeepAliveExtendsTheSession(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->sendAjaxPostRequest('/index-test.php?r=user%2Fsession%2Fkeep-alive');
@@ -62,7 +62,7 @@ class SessionCest
         Assert::assertSame(['success' => true], json_decode($I->grabPageSource(), true));
     }
 
-    public function testKeepAliveNeedsASession(FunctionalTester $I)
+    public function testKeepAliveNeedsASession(FunctionalTester $I): void
     {
         // As the module asks: JSON, else a guest is sent to the sign in
         $I->haveHttpHeader('Accept', 'application/json');
@@ -71,7 +71,7 @@ class SessionCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testKeepAliveIsAPost(FunctionalTester $I)
+    public function testKeepAliveIsAPost(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->sendAjaxGetRequest('/index-test.php?r=user%2Fsession%2Fkeep-alive');

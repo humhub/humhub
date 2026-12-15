@@ -156,11 +156,10 @@ class StreamViewer extends JsWidget
     {
         if ($this->contentContainer) {
             return $this->contentContainer->createUrl($this->streamAction, $this->streamActionParams);
-        } else {
-            $params = $this->streamActionParams;
-            array_unshift($params, $this->streamAction);
-            return Url::to($params);
         }
+        $params = $this->streamActionParams;
+        array_unshift($params, $this->streamAction);
+        return Url::to($params);
     }
 
     /**

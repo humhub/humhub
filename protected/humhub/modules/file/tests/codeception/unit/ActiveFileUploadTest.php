@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -17,7 +19,7 @@ use yii\helpers\Json;
 
 class ActiveFileUploadTest extends HumHubDbTestCase
 {
-    public function testThePreviewStartsWithTheImageOfTheField()
+    public function testThePreviewStartsWithTheImageOfTheField(): void
     {
         $file = $this->createFile('cover.jpg');
 
@@ -34,7 +36,7 @@ class ActiveFileUploadTest extends HumHubDbTestCase
         $this->assertArrayHasKey('thumbnailUrl', $files[0]);
     }
 
-    public function testThePreviewHasNoFileRows()
+    public function testThePreviewHasNoFileRows(): void
     {
         $html = $this->renderField($this->createFile('cover.jpg')->guid);
 
@@ -42,7 +44,7 @@ class ActiveFileUploadTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('post-file-list', $html);
     }
 
-    public function testThePreviewIsHiddenWithoutAFile()
+    public function testThePreviewIsHiddenWithoutAFile(): void
     {
         $preview = $this->grabPreview($this->renderField(null));
 

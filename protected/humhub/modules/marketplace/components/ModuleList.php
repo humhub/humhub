@@ -82,8 +82,8 @@ class ModuleList extends FilterableList
                     MarketplaceListService::STATUS_NOT_INSTALLED => Yii::t('MarketplaceModule.base', 'Not Installed'),
                     MarketplaceListService::STATUS_UPDATE => Yii::t('MarketplaceModule.base', 'Update Available'),
                 ],
-                apply: fn(ArrayListBuilder $list, array $statuses) => $list->filter(
-                    fn(Module $module) => in_array($this->getService()->status($module), $statuses, true),
+                apply: fn(ArrayListBuilder $list, array $statuses): ArrayListBuilder => $list->filter(
+                    fn(Module $module): bool => in_array($this->getService()->status($module), $statuses, true),
                 ),
                 multiple: true,
                 definition: ['label' => Yii::t('MarketplaceModule.base', 'Status'), 'sortOrder' => 200],
@@ -97,16 +97,16 @@ class ModuleList extends FilterableList
                     'featured' => Yii::t('MarketplaceModule.base', 'Featured'),
                     'purchased' => Yii::t('MarketplaceModule.base', 'Purchased'),
                 ],
-                apply: static fn(ArrayListBuilder $list, array $tags) => $list->filter(
-                    static fn(Module $module) => self::hasAnyTag($module, $tags),
+                apply: static fn(ArrayListBuilder $list, array $tags): ArrayListBuilder => $list->filter(
+                    static fn(Module $module): bool => self::hasAnyTag($module, $tags),
                 ),
                 multiple: true,
                 definition: ['label' => Yii::t('MarketplaceModule.base', 'Type'), 'sortOrder' => 300],
             ),
             new EnumFilter(
                 'useCase',
-                apply: static fn(ArrayListBuilder $list, array $useCases) => $list->filter(
-                    static fn(Module $module) => array_intersect($module->getUseCaseList(), $useCases) !== [],
+                apply: static fn(ArrayListBuilder $list, array $useCases): ArrayListBuilder => $list->filter(
+                    static fn(Module $module): bool => array_intersect($module->getUseCaseList(), $useCases) !== [],
                 ),
                 multiple: true,
                 pattern: '/^[a-z0-9_-]+$/',
@@ -118,8 +118,8 @@ class ModuleList extends FilterableList
             ),
             new EnumFilter(
                 'categoryId',
-                apply: static fn(ArrayListBuilder $list, string $categoryId) => $list->filter(
-                    static fn(Module $module) => self::inCategory($module, (int)$categoryId),
+                apply: static fn(ArrayListBuilder $list, string $categoryId): ArrayListBuilder => $list->filter(
+                    static fn(Module $module): bool => self::inCategory($module, (int)$categoryId),
                 ),
                 pattern: '/^-?[0-9]+$/',
                 definition: [
@@ -147,7 +147,7 @@ class ModuleList extends FilterableList
 
     public function getService(): MarketplaceListService
     {
-        if ($this->service === null) {
+        if (!$this->service instanceof MarketplaceListService) {
             /** @var MarketplaceModule $module */
             $module = Yii::$app->getModule('marketplace');
             $this->service = new MarketplaceListService($module->getOnlineModuleManager());
@@ -186,7 +186,7 @@ class ModuleList extends FilterableList
         $builder->setItems(Yii::$app->moduleManager->filterModules($builder->items(), ['keyword' => (string)$this->value($values, 'q')]));
 
         $service = $this->getService();
-        $builder->sort(static fn(Module $a, Module $b) => self::STATUS_ORDER[$service->status($a)] <=> self::STATUS_ORDER[$service->status($b)]);
+        $builder->sort(static fn(Module $a, Module $b): int => self::STATUS_ORDER[$service->status($a)] <=> self::STATUS_ORDER[$service->status($b)]);
     }
 
     /**

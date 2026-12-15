@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\friendship;
 
 use humhub\modules\notification\components\NotificationBlock;
@@ -31,20 +33,20 @@ class FriendshipTest extends HumHubDbTestCase
         $this->becomeUser('User2');
         $friendUser = User::findOne(['id' => 2]);
 
-        $this->assertEquals(Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), Friendship::STATE_NONE, 'Check Status before sent');
+        $this->assertEquals(Friendship::STATE_NONE, Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), 'Check Status before sent');
 
         // Request Friendship
         $this->assertTrue(Friendship::add(Yii::$app->user->getIdentity(), $friendUser));
         $this->assertMailSent(1);
 
         $fiendship = Friendship::findOne(['user_id' => Yii::$app->user->id, 'friend_user_id' => 2]);
-        $this->assertNotNull($fiendship, 'Friendship model persisted.');
-        $this->assertEquals(Friendship::getStateForUser(Yii::$app->user->getIdentity(), $friendUser), Friendship::STATE_REQUEST_SENT, 'Check Sent Status');
-        $this->assertEquals(Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), Friendship::STATE_REQUEST_RECEIVED, 'Check Received Status');
+        $this->assertInstanceOf(Friendship::class, $fiendship, 'Friendship model persisted.');
+        $this->assertEquals(Friendship::STATE_REQUEST_SENT, Friendship::getStateForUser(Yii::$app->user->getIdentity(), $friendUser), 'Check Sent Status');
+        $this->assertEquals(Friendship::STATE_REQUEST_RECEIVED, Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), 'Check Received Status');
 
         // Accept friendship
         $this->assertTrue(Friendship::add($friendUser, Yii::$app->user->getIdentity()));
-        $this->assertEquals(Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), Friendship::STATE_FRIENDS, 'Check Friend Status');
+        $this->assertEquals(Friendship::STATE_FRIENDS, Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), 'Check Friend Status');
         $this->assertMailSent(2);
     }
 
@@ -55,20 +57,20 @@ class FriendshipTest extends HumHubDbTestCase
         $this->becomeUser('User2');
         $friendUser = User::findOne(['id' => 2]);
 
-        $this->assertEquals(Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), Friendship::STATE_NONE, 'Check Status before sent');
+        $this->assertEquals(Friendship::STATE_NONE, Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), 'Check Status before sent');
 
         // Request Friendship
         $this->assertTrue(Friendship::add(Yii::$app->user->getIdentity(), $friendUser));
         $this->assertMailSent(1);
 
         $fiendship = Friendship::findOne(['user_id' => Yii::$app->user->id, 'friend_user_id' => 2]);
-        $this->assertNotNull($fiendship, 'Friendship model persisted.');
-        $this->assertEquals(Friendship::getStateForUser(Yii::$app->user->getIdentity(), $friendUser), Friendship::STATE_REQUEST_SENT, 'Check Sent Status');
-        $this->assertEquals(Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), Friendship::STATE_REQUEST_RECEIVED, 'Check Received Status');
+        $this->assertInstanceOf(Friendship::class, $fiendship, 'Friendship model persisted.');
+        $this->assertEquals(Friendship::STATE_REQUEST_SENT, Friendship::getStateForUser(Yii::$app->user->getIdentity(), $friendUser), 'Check Sent Status');
+        $this->assertEquals(Friendship::STATE_REQUEST_RECEIVED, Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), 'Check Received Status');
 
         // Cancel request
         Friendship::cancel($friendUser, Yii::$app->user->getIdentity());
-        $this->assertEquals(Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), Friendship::STATE_NONE, 'Check Friend Status');
+        $this->assertEquals(Friendship::STATE_NONE, Friendship::getStateForUser($friendUser, Yii::$app->user->getIdentity()), 'Check Friend Status');
         $this->assertMailSent(2);
     }
 
@@ -116,7 +118,7 @@ class FriendshipTest extends HumHubDbTestCase
         Friendship::cancel($friend, $requester);
 
         $declined = Notification::findOne(['class' => FriendshipDeclinedNotification::class, 'user_id' => 3, 'originator_id' => 2]);
-        $this->assertNotNull($declined);
+        $this->assertInstanceOf(Notification::class, $declined);
         $this->assertNull($declined->source_record_id);
         $declinedNotification = NotificationManager::load($declined);
         $this->assertStringEndsWith('declined your friend request.', $declinedNotification->asWeb());

@@ -79,12 +79,14 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * @var ContentContainerPermissionManager
      */
-    protected $permissionManager = null;
+    protected $permissionManager;
 
     /**
-     * @var ContentContainerModuleManager
+     * @var int|string|null the id of the identity $permissionManager was created for (null for a guest)
      */
-    private $_moduleManager = null;
+    private int|string|null $_permissionManagerIdentityId = null;
+
+    private ?ContentContainerModuleManager $_moduleManager = null;
 
     private ?AssetImage $_image = null;
     private ?AssetImage $_bannerImage = null;
@@ -95,7 +97,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * @see ContentContainerController
      * @var string class name of additional the controller behavior
      */
-    public $controllerBehavior = null;
+    public $controllerBehavior;
 
     /**
      * @var string the default route
@@ -121,7 +123,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns the display name of content container
      *
-     * @return string
      * @since 0.11.0
      */
     abstract public function getDisplayName(): string;
@@ -129,14 +130,13 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns a descriptive sub title of this container used in the frontend.
      *
-     * @return mixed
      * @since 1.4
      */
     abstract public function getDisplayNameSub(): string;
 
     public function getImage(): AssetImage
     {
-        if ($this->_image === null) {
+        if (!$this->_image instanceof AssetImage) {
             $this->_image = $this->triggerInitImageEvent(self::EVENT_INIT_PROFILE_IMAGE, [
                 'file' => '/profile_image/' . $this->guid . '.jpg',
                 // Images uploaded before 1.19 keep their cropped version only as the variant of
@@ -159,7 +159,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     public function getBannerImage(): AssetImage
     {
-        if ($this->_bannerImage === null) {
+        if (!$this->_bannerImage instanceof AssetImage) {
             $this->_bannerImage = $this->triggerInitImageEvent(self::EVENT_INIT_BANNER_IMAGE, [
                 'file' => '/profile_image/banner/' . $this->guid . '.jpg',
                 // See the default options of getImage()
@@ -243,7 +243,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     }
 
     /**
-     * @param $token
      * @return ContentContainerActiveRecord|null
      */
     public static function findByGuid($token)
@@ -256,22 +255,18 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * return false. Null values are accepted in order to safely enable calls as `$user->is(Yii::$app->user->getIdentity())`
      * which would otherwise fail in case of guest users.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @return bool
      * @since 1.7
      */
     public function is(?ContentContainerActiveRecord $container = null)
     {
-        if (!$container || !($container instanceof self)) {
+        if (!$container instanceof ContentContainerActiveRecord || !($container instanceof self)) {
             return false;
         }
 
         return $container->contentcontainer_id === $this->contentcontainer_id;
     }
 
-    /**
-     * @return ContentContainerSettingsManager
-     */
     abstract public function getSettings(): ContentContainerSettingsManager;
 
     /**
@@ -361,21 +356,27 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * Returns a ContentContainerPermissionManager instance for this ContentContainerActiveRecord as permission object
      * and the given user (or current user if not given) as permission subject.
      *
+     * The manager of the current user (and its cached results) belongs to the identity it was created for:
+     * after a login, a logout or a switch of the identity a new one is created.
+     *
      * @param User|IdentityInterface $user
      * @return ContentContainerPermissionManager
      */
     public function getPermissionManager(?User $user = null)
     {
-        if ($user && !$user->is(Yii::$app->user->getIdentity())) {
+        if ($user instanceof User && !$user->is(Yii::$app->user->getIdentity())) {
             return new ContentContainerPermissionManager([
                 'contentContainer' => $this,
                 'subject' => $user,
             ]);
         }
 
-        if ($this->permissionManager !== null) {
+        $identityId = Yii::$app->user->getId();
+        if ($this->permissionManager !== null && $this->_permissionManagerIdentityId === $identityId) {
             return $this->permissionManager;
         }
+
+        $this->_permissionManagerIdentityId = $identityId;
 
         return $this->permissionManager = new ContentContainerPermissionManager([
             'contentContainer' => $this,
@@ -390,7 +391,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getModuleManager(): ?ContentContainerModuleManager
     {
-        if ($this->_moduleManager !== null) {
+        if ($this->_moduleManager instanceof ContentContainerModuleManager) {
             return $this->_moduleManager;
         }
 
@@ -402,7 +403,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     /**
      * Returns user group for the given $user or current logged in user if no $user instance was provided.
      *
-     * @param User|null $user
      * @return string
      */
     public function getUserGroup(?User $user = null)
@@ -440,7 +440,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Checks the current visibility setting of this ContentContainerActiveRecord
-     * @param $visibility
      * @return bool
      */
     public function isVisibleFor($visibility)
@@ -500,9 +499,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Check if current container is blocked for the User
-     *
-     * @param User|null $user
-     * @return bool
      */
     public function isBlockedForUser(?User $user = null): bool
     {
@@ -510,7 +506,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }
@@ -523,8 +519,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Check the blocking users is allowed by users module
-     *
-     * @return bool
      */
     public function allowBlockUsers(): bool
     {
@@ -536,9 +530,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Block this container for the given or current User
-     *
-     * @param User|null $user
-     * @return bool
      */
     public function blockForUser(?User $user = null): bool
     {
@@ -546,7 +537,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }
@@ -574,9 +565,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
 
     /**
      * Block the current container for the User
-     *
-     * @param User|null $user
-     * @return bool
      */
     public function unblockForUser(?User $user = null): bool
     {
@@ -584,7 +572,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }

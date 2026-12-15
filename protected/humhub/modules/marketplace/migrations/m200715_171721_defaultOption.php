@@ -11,7 +11,7 @@ class m200715_171721_defaultOption extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('marketplace');

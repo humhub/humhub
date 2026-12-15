@@ -75,6 +75,8 @@ The design uses an **explicit Save**. Core's new notification settings (`Notific
   effect for the current user (personal notification settings). Its saves are confirmed in the
   status bar, as an explicit save is.
 - A page never mixes the two.
+- An autosave page has no header actions: its "Changes are saved right away." line and Reset sit
+  in the `.card-footer` of its last card, never on the page's background.
 
 ## Mobile
 

@@ -39,9 +39,7 @@ class FileController extends Controller
 
             $fileSize += $file->store->fileSize();
             foreach ($file->store->getVariants() as $variant) {
-                if (!isset($fileSizes[$variant])) {
-                    $fileSizes[$variant] = 0;
-                }
+                $fileSizes[$variant] ??= 0;
                 $fileSizes[$variant] += $file->store->fileSize($variant);
             }
         }

@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils';
 import PickerImage from '../../vue/picker/PickerImage.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 

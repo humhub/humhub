@@ -17,7 +17,7 @@ class m240807_230603_add_permissions_to_existing_user_groups extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
             foreach ((new Query())->from(Group::tableName())->batch() as $groups) {

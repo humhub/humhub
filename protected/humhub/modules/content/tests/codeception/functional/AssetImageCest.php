@@ -21,12 +21,12 @@ use yii\helpers\Url;
  */
 class AssetImageCest
 {
-    public function _before()
+    public function _before(): void
     {
         Yii::$app->settings->set('secret', 'asset-image-test-secret');
     }
 
-    public function testAbsoluteUrlRedirectsToPublishedImage(FunctionalTester $I)
+    public function testAbsoluteUrlRedirectsToPublishedImage(FunctionalTester $I): void
     {
         $I->wantTo('ensure an absolute image URL redirects to the published image after the assets were removed');
         $I->stopFollowingRedirects();
@@ -44,7 +44,7 @@ class AssetImageCest
         Assert::assertSame(Url::to($user->image->getUrl(), true), $location);
     }
 
-    public function testAbsoluteUrlResolvesInMaintenanceMode(FunctionalTester $I)
+    public function testAbsoluteUrlResolvesInMaintenanceMode(FunctionalTester $I): void
     {
         $I->wantTo('ensure an absolute image URL still resolves while maintenance mode is active');
         $I->stopFollowingRedirects();
@@ -61,7 +61,7 @@ class AssetImageCest
         }
     }
 
-    public function testAbsoluteUrlRedirectsAjaxRequests(FunctionalTester $I)
+    public function testAbsoluteUrlRedirectsAjaxRequests(FunctionalTester $I): void
     {
         $I->wantTo('ensure an absolute image URL redirects a script fetching it via XHR as well');
         $I->stopFollowingRedirects();
@@ -72,7 +72,7 @@ class AssetImageCest
         Assert::assertStringContainsString('/assets/', (string) Yii::$app->response->headers->get('location'));
     }
 
-    public function testInvalidTokenIsRejected(FunctionalTester $I)
+    public function testInvalidTokenIsRejected(FunctionalTester $I): void
     {
         $I->wantTo('ensure an invalid image token is rejected');
         $I->stopFollowingRedirects();

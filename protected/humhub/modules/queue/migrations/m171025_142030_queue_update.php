@@ -12,7 +12,7 @@ class m171025_142030_queue_update extends Migration
 {
     public $tableName = '{{%queue}}';
 
-    public function safeUp()
+    public function safeUp(): void
     {
         $tableSchema = Yii::$app->db->schema->getTableSchema($this->tableName);
 

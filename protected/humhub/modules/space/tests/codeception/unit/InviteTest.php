@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\modules\notification\components\NotificationBlock;
@@ -18,7 +20,7 @@ use Yii;
 
 class InviteTest extends HumHubDbTestCase
 {
-    public function testInviteAccept()
+    public function testInviteAccept(): void
     {
         $this->becomeUser('Admin');
 
@@ -49,13 +51,13 @@ class InviteTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, 2);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_INVITED);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => 2]);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_INVITED);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         $this->becomeUser('User1');
 
@@ -65,7 +67,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertHasNotification(SpaceInviteAcceptedNotification::class, $space, 2, 1, 'Accepted Invite Notification');
     }
 
-    public function testInviteToAPrivateSpaceNotifiesTheInvitee()
+    public function testInviteToAPrivateSpaceNotifiesTheInvitee(): void
     {
         $this->becomeUser('Admin');
 
@@ -77,7 +79,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertHasNotification(SpaceInviteNotification::class, $space, Yii::$app->user->id, 3);
     }
 
-    public function testRevokingAnInviteNotifiesTheInvitee()
+    public function testRevokingAnInviteNotifiesTheInvitee(): void
     {
         $this->becomeUser('Admin');
 
@@ -93,7 +95,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertHasNoNotification(SpaceInviteDeclinedNotification::class, $space);
     }
 
-    public function testReInviteReplacesTheInviteNotification()
+    public function testReInviteReplacesTheInviteNotification(): void
     {
         $this->becomeUser('Admin');
 
@@ -104,7 +106,7 @@ class InviteTest extends HumHubDbTestCase
         $this->assertEqualsNotificationCount(1, SpaceInviteNotification::class, $space, null, 2);
     }
 
-    public function testInviteDecline()
+    public function testInviteDecline(): void
     {
         $this->becomeUser('Admin');
 
@@ -117,13 +119,13 @@ class InviteTest extends HumHubDbTestCase
 
         // check cached version
         $membership = Membership::findMembership(1, 2);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_INVITED);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         // check uncached version
         $membership = Membership::findOne(['space_id' => 1, 'user_id' => 2]);
-        $this->assertNotNull($membership);
-        $this->assertEquals($membership->status, Membership::STATUS_INVITED);
+        $this->assertInstanceOf(Membership::class, $membership);
+        $this->assertEquals(Membership::STATUS_INVITED, $membership->status);
 
         $this->becomeUser('User1');
 

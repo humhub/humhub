@@ -10,6 +10,7 @@ namespace humhub\libs;
 
 use humhub\components\SettingActiveRecord;
 use humhub\exceptions\InvalidArgumentTypeException;
+use humhub\models\Setting;
 use Stringable;
 use Yii;
 use yii\base\Component;
@@ -40,7 +41,7 @@ abstract class BaseSettingsManager extends Component
     /**
      * @var string settings model class name
      */
-    public string $modelClass = 'humhub\models\Setting';
+    public string $modelClass = Setting::class;
 
     /**
      * @inheritdoc
@@ -68,9 +69,7 @@ abstract class BaseSettingsManager extends Component
     /**
      * Sets a settings value
      *
-     * @param string $name
      * @param string|int|bool $value
-     *
      * @return void
      */
     public function set(string $name, $value)
@@ -126,7 +125,6 @@ abstract class BaseSettingsManager extends Component
     /**
      * Can be used to set object/arrays as a serialized values.
      *
-     * @param string $name
      * @param mixed $value array or object
      */
     public function setSerialized(string $name, $value)
@@ -137,11 +135,9 @@ abstract class BaseSettingsManager extends Component
     /**
      * Receives a value which was saved as serialized value.
      *
-     * @param string $name
      * @param mixed $default the setting value or null when not exists
      * @param bool $asArray whether to return objects in terms of associative arrays.
      * @param bool $throwException if true then throw an exception upon error, rather than returning the serialized string
-     *
      * @return mixed|string|null
      */
     public function getSerialized(string $name, $default = null, bool $asArray = true, bool $throwException = false)
@@ -191,8 +187,6 @@ abstract class BaseSettingsManager extends Component
 
     /**
      * Deletes setting
-     *
-     * @param string $name
      */
     public function delete(string $name)
     {

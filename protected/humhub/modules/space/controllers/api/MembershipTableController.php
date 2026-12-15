@@ -10,6 +10,7 @@ namespace humhub\modules\space\controllers\api;
 
 use humhub\components\api\DataTableController;
 use humhub\components\table\DataTable;
+use humhub\components\table\RowAction;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use Yii;
@@ -86,7 +87,7 @@ abstract class MembershipTableController extends DataTableController
         }
 
         $action = $this->getTable()->getAction($actionId);
-        if ($action === null || !$action->isVisibleFor($membership)) {
+        if (!$action instanceof RowAction || !$action->isVisibleFor($membership)) {
             throw new ForbiddenHttpException();
         }
 

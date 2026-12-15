@@ -18,8 +18,6 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\modal\Modal;
 
-$modalAnimationClass = ($model->hasErrors()) ? 'shake' : 'fadeIn';
-
 if ($canInviteByEmail && $model->hasErrors('inviteEmails')) {
     $isInviteByEmailTabActiveClass = ' active';
     $isInviteTabActiveClass = '';

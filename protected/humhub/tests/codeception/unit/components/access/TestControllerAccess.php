@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -8,12 +10,9 @@
 
 namespace humhub\tests\codeception\unit\components\access;
 
-use humhub\commands\TestController;
-use humhub\components\access\AccessValidator;
 use humhub\components\access\ControllerAccess;
 use humhub\components\access\StrictAccess;
 use tests\codeception\_support\HumHubDbTestCase;
-use Yii;
 
 class TestControllerAccess extends HumHubDbTestCase
 {

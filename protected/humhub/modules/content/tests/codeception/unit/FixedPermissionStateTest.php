@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -42,7 +44,7 @@ class FixedPermissionStateTest extends HumHubDbTestCase
         $this->assertTrue($this->post->save());
     }
 
-    public function testFixedPairCannotBeChangedByRequest()
+    public function testFixedPairCannotBeChangedByRequest(): void
     {
         foreach ([Space::USERGROUP_USER, Space::USERGROUP_MEMBER, Space::USERGROUP_GUEST] as $groupId) {
             try {
@@ -57,7 +59,7 @@ class FixedPermissionStateTest extends HumHubDbTestCase
         $this->assertFalse($this->post->content->canArchive($this->outsider));
     }
 
-    public function testChangeablePairCanStillBeChangedByRequest()
+    public function testChangeablePairCanStillBeChangedByRequest(): void
     {
         $this->assertSame([], $this->postPermissionState(Space::USERGROUP_MODERATOR, ManageContent::class, 'content', 0));
         $this->assertTrue($this->hasStoredState(Space::USERGROUP_MODERATOR));

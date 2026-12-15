@@ -125,7 +125,7 @@ class DeliveryScheduler
      */
     public static function now(): int
     {
-        return self::$clock !== null ? (int)(self::$clock)() : time();
+        return self::$clock instanceof \Closure ? (int)(self::$clock)() : time();
     }
 
     /**

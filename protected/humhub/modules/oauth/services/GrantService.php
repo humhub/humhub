@@ -176,7 +176,7 @@ class GrantService
 
         return match ($client->type) {
             Client::TYPE_SYSTEM => [ScopeRegistry::FULL],
-            Client::TYPE_ADMIN => $scopes,
+            Client::TYPE_ADMIN => array_values(array_unique([...$scopes, ScopeRegistry::OPENID])),
             default => [],
         };
     }
@@ -192,7 +192,8 @@ class GrantService
 
         if ($grant->type === Grant::TYPE_PAT) {
             // A device connection of a module decides itself what its tokens do.
-            return $grant->issuer !== null ? $scopes : array_values(array_intersect($scopes, $this->module->getPatScopes()));
+            $scopes = array_diff($scopes, [ScopeRegistry::OPENID]);
+            return array_values($grant->issuer !== null ? $scopes : array_intersect($scopes, $this->module->getPatScopes()));
         }
 
         if ($grant->type !== Grant::TYPE_OAUTH) {

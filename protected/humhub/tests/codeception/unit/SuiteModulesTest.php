@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -16,6 +18,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 use tests\codeception\_support\SuiteModules;
 use Yii;
 use yii\base\Event;
+use yii\base\Module;
 
 class SuiteModulesTest extends HumHubDbTestCase
 {
@@ -51,7 +54,7 @@ class SuiteModulesTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testModulesNotListedAreDisabled()
+    public function testModulesNotListedAreDisabled(): void
     {
         $this->enableTestModule('module1');
         (new ModuleEnabled(['module_id' => 'module-not-installed']))->save();
@@ -65,21 +68,21 @@ class SuiteModulesTest extends HumHubDbTestCase
         $this->assertSame(0, $this->countHandlers(), 'handlers of the running application');
 
         // Core modules stay
-        $this->assertNotNull(Yii::$app->getModule('comment'));
+        $this->assertInstanceOf(Module::class, Yii::$app->getModule('comment'));
     }
 
-    public function testListedModuleIsEnabled()
+    public function testListedModuleIsEnabled(): void
     {
         Yii::$app->moduleManager->register(self::MODULE_ROOT . '/module1');
 
         SuiteModules::enableOnly(['module1']);
 
         $this->assertRecordExists(ModuleEnabled::tableName(), ['module_id' => 'module1']);
-        $this->assertNotNull(Yii::$app->getModule('module1'));
+        $this->assertInstanceOf(Module::class, Yii::$app->getModule('module1'));
         $this->assertSame(1, $this->countHandlers());
     }
 
-    public function testListedModulesStayEnabledOnce()
+    public function testListedModulesStayEnabledOnce(): void
     {
         // As in a functional suite: the module is enabled when the application of the test boots.
         $this->enableTestModule('module1');
@@ -88,11 +91,11 @@ class SuiteModulesTest extends HumHubDbTestCase
         SuiteModules::enableOnly(['module1']);
 
         $this->assertRecordExists(ModuleEnabled::tableName(), ['module_id' => 'module1']);
-        $this->assertNotNull(Yii::$app->getModule('module1'));
+        $this->assertInstanceOf(Module::class, Yii::$app->getModule('module1'));
         $this->assertSame(1, $this->countHandlers(), 'the handlers are attached once');
     }
 
-    public function testListedModuleWithoutRecordGetsItBack()
+    public function testListedModuleWithoutRecordGetsItBack(): void
     {
         // Registered in the running application, but its record is gone
         // (e.g. a fixture emptied `module_enabled` after the boot).
@@ -121,7 +124,7 @@ class SuiteModulesTest extends HumHubDbTestCase
 
         return count(array_filter(
             $events['valid'][ModuleManagerTest::class] ?? [],
-            static fn(array $handler) => $handler[0] === self::HANDLER,
+            static fn(array $handler): bool => $handler[0] === self::HANDLER,
         ));
     }
 }

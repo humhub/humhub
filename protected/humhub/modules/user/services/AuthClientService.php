@@ -76,9 +76,9 @@ class AuthClientService
      */
     public function updateUser(?User $user = null): bool
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             $user = $this->getUser();
-            if ($user === null) {
+            if (!$user instanceof User) {
                 return false;
             }
         }
@@ -112,7 +112,7 @@ class AuthClientService
             ->findUserSourceForAuthClient($this->authClient->getId(), $attributes);
 
         $user = $userSource->createUser($attributes);
-        if ($user === null) {
+        if (!$user instanceof User) {
             return null;
         }
 
@@ -125,8 +125,6 @@ class AuthClientService
 
     /**
      * Returns all users which are using an given authclient
-     *
-     * @return ActiveQueryUser
      */
     public function getUsersQuery(): ActiveQueryUser
     {
@@ -162,7 +160,7 @@ class AuthClientService
      */
     public function autoMapToExistingUser(): AutoMapResult
     {
-        if ($this->getUser() !== null) {
+        if ($this->getUser() instanceof User) {
             return AutoMapResult::Mapped;
         }
 
@@ -205,7 +203,6 @@ class AuthClientService
     }
 
     /**
-     * @return bool
      * @since 1.15
      */
     public function allowSelfRegistration(): bool
@@ -219,12 +216,7 @@ class AuthClientService
 
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
-
         // Anonymous Registration is enabled
-        if ($module->settings->get('auth.anonymousRegistration')) {
-            return true;
-        }
-
-        return false;
+        return (bool) $module->settings->get('auth.anonymousRegistration');
     }
 }

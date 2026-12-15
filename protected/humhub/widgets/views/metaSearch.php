@@ -40,7 +40,8 @@ SearchAsset::register($this);
             <?= Html::button(Icon::get('close'), [
                 'id' => 'dropdown-search-close',
                 'aria-label' => Yii::t('base', 'Close'),
-                'title' => Yii::t('base', 'Close'),
+                'data-bs-toggle' => 'tooltip',
+                'data-bs-title' => Yii::t('base', 'Close'),
             ]) ?>
         </div>
     </div>

@@ -18,14 +18,14 @@ use Yii;
  */
 class SudoAdminCest
 {
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         $settings = Yii::$app->getModule('user')->settings;
         $settings->delete('auth.sudoAdmin');
         $settings->delete('auth.sudoIdleMinutes');
     }
 
-    public function testTheAdministrationAsksForTheConfirmationOnlyWhenEnabled(FunctionalTester $I)
+    public function testTheAdministrationAsksForTheConfirmationOnlyWhenEnabled(FunctionalTester $I): void
     {
         $settings = Yii::$app->getModule('user')->settings;
 
@@ -49,7 +49,7 @@ class SudoAdminCest
         $I->see('Spaces', '.page-header-title');
     }
 
-    public function testTheSettingsFormSavesTheSudoOptions(FunctionalTester $I)
+    public function testTheSettingsFormSavesTheSudoOptions(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/authentication');

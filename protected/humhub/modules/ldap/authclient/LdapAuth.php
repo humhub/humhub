@@ -36,7 +36,7 @@ class LdapAuth extends BaseFormClient
     /**
      * @var string|null AuthClient ID — defaults to {@see $connectionId}.
      */
-    public $clientId = null;
+    public $clientId;
 
     public function init()
     {

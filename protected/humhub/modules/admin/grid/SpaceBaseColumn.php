@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -25,12 +27,11 @@ abstract class SpaceBaseColumn extends DataColumn
     /**
      * @var string|null name of space model attribute
      */
-    public $spaceAttribute = null;
+    public $spaceAttribute;
 
     /**
      * Returns the space record
      *
-     * @param ActiveRecord $record
      * @return Space the space model
      */
     public function getSpace(ActiveRecord $record)

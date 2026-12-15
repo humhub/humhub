@@ -23,7 +23,7 @@
         </button>
         <span v-if="nameIds" :id="nameId" hidden>{{ accessibleName }}</span>
         <span v-if="loading" class="spinner-border spinner-border-sm select-menu-spinner" role="status" :aria-label="loadingLabel"></span>
-        <i v-else class="ti ti-chevron-up select-menu-chevron" aria-hidden="true"></i>
+        <i v-else class="ti ti-chevron-down select-menu-chevron" aria-hidden="true"></i>
         <button
             v-if="clearable"
             type="button"
@@ -31,7 +31,8 @@
             :disabled="!hasSelection || isDisabled"
             :aria-hidden="hasSelection ? null : 'true'"
             :aria-label="clearLabel"
-            :title="clearLabel"
+            data-bs-toggle="tooltip"
+            :data-bs-title="clearLabel"
             @click="clear"
         ><i class="ti ti-x" aria-hidden="true"></i></button>
         <ul

@@ -4,9 +4,10 @@ import { h } from 'vue';
 import SubtitleManager from '../../vue/SubtitleManager.vue';
 import PickerInput from '../../../../vue/PickerInput.vue';
 import ExtensionSlot from '../../../../vue/ExtensionSlot.vue';
+import { resetSlots } from '../../../../vue/runtime/registry/slots.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-const vueModule = await import('../../../../resources/js/humhub/humhub.vue.js');
+const vueModule = globalThis.humhub.modules.vue;
 
 // A subtitle track is a variant by its name: `<kind>-<language>.vtt`
 const variant = (language, kind = 'subtitles') => ({
@@ -79,7 +80,7 @@ describe('SubtitleManager', () => {
         document.body.innerHTML = '';
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
-        humhubVue().resetSlotRegistry();
+        resetSlots();
     });
 
     it('lists the languages with kind', async () => {

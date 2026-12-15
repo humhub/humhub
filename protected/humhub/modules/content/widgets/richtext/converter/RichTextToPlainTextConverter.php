@@ -24,12 +24,12 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
     /**
      * @var int inline text counter used to skip block parsing if maxLength is reached
      */
-    private $textCount = 0;
+    private int $textCount = 0;
 
     /**
      * @var bool if true will skip further block parsing, this flag set if textCount reaches maxLength
      */
-    private $skipBlocks = false;
+    private bool $skipBlocks = false;
 
     /**
      * @inheritdoc
@@ -142,7 +142,6 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
 
     /**
      * Returns a plain text representation of an email
-     * @param $block
      * @return string
      */
     protected function renderEmail($block)

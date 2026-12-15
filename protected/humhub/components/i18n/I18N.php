@@ -17,6 +17,7 @@ use Yii;
 use yii\base\InvalidArgumentException;
 use humhub\models\forms\ChooseLanguage;
 use yii\i18n\I18N as BaseI18N;
+use humhub\components\i18n\ModuleMessageSource;
 
 /**
  * I18N provides features related with internationalization (I18N) and localization (L10N).
@@ -129,8 +130,6 @@ class I18N extends BaseI18N
 
     /**
      * Sets the language locale of `Yii::$app->language` and `Yii::$app->formatter`.
-     *
-     * @param $locale
      */
     protected function setLocale($locale)
     {
@@ -172,7 +171,7 @@ class I18N extends BaseI18N
             $moduleCategory = I18NHelper::getModuleTranslationCategory($moduleId);
             if (str_starts_with($category, $moduleCategory)) {
                 $this->translations[$moduleCategory . '*'] = [
-                    'class' => 'humhub\components\i18n\ModuleMessageSource',
+                    'class' => ModuleMessageSource::class,
                     'moduleId' => $moduleId,
                 ];
             }
@@ -206,7 +205,6 @@ class I18N extends BaseI18N
      *
      * @since 1.12.2
      * @param string|null $language NULL - to get a language from browser
-     * @return string|null
      */
     public function getAllowedLanguage(?string $language = null): ?string
     {

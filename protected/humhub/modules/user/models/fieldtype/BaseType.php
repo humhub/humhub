@@ -67,7 +67,7 @@ class BaseType extends Model
      *
      * @var ProfileField
      */
-    public $profileField = null;
+    public $profileField;
 
     /**
      * @var bool is a virtual field (readonly)
@@ -110,7 +110,7 @@ class BaseType extends Model
      */
     public function getFieldTypes()
     {
-        $fieldTypes = array_merge([
+        return array_merge([
             Number::class => Yii::t('UserModule.profile', 'Number'),
             Text::class => Yii::t('UserModule.profile', 'Text'),
             TextArea::class => Yii::t('UserModule.profile', 'Text Area'),
@@ -129,8 +129,6 @@ class BaseType extends Model
             UserGroupMemberships::class => Yii::t('UserModule.profile', 'Group memberships'),
             Template::class => Yii::t('UserModule.profile', 'Template'),
         ], $this->fieldTypes);
-
-        return $fieldTypes;
     }
 
     /**
@@ -229,7 +227,6 @@ class BaseType extends Model
      *
      * @param User|null $user If a context exists, the user is passed through here. May be null e.g. when filtering multiple users.
      * @param array $options Additional options
-     * @return array
      */
     public function getFieldFormDefinition(?User $user = null, array $options = []): array
     {
@@ -382,11 +379,6 @@ class BaseType extends Model
 
     /**
      * Returns the value of a given user of this field
-     *
-     * @param User $user
-     * @param bool $raw
-     * @param bool $encode
-     * @return string|null
      */
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
     {
@@ -436,8 +428,6 @@ class BaseType extends Model
 
     /**
      * Load field type default settings to the profile
-     *
-     * @param Profile $profile
      */
     public function loadDefaults(Profile $profile)
     {
@@ -445,9 +435,6 @@ class BaseType extends Model
 
     /**
      * Validate options which must be as associative array with format Key=>Value
-     *
-     * @param string $attribute
-     * @return void
      */
     public function validateListOptions(string $attribute): void
     {
@@ -465,8 +452,6 @@ class BaseType extends Model
 
     /**
      * Returns a list of possible options
-     *
-     * @return array
      */
     public function getSelectItems(): array
     {

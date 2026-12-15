@@ -61,7 +61,6 @@ class SpaceController extends Behavior
     }
 
     /**
-     * @param $action
      * @throws HttpException
      */
     public function beforeAction($action)

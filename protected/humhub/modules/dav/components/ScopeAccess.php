@@ -15,12 +15,12 @@ use humhub\modules\oauth\components\ScopeRegistry;
  *
  * @since 1.20
  */
-final class ScopeAccess
+final readonly class ScopeAccess
 {
     /**
      * @param string[] $scopes the effective scopes of the grant
      */
-    public function __construct(public readonly array $scopes)
+    public function __construct(public array $scopes)
     {
     }
 

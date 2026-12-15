@@ -132,15 +132,14 @@ class MessageController extends \yii\console\controllers\MessageController
             if (str_contains($result[1], '-') || str_contains($result[1], '_')) {
                 // module id already in correct format (-,_)
                 return Yii::$app->moduleManager->getModule($result[1], true);
-            } else {
-                $moduleId = strtolower((string) preg_replace("/([A-Z])/", '_\1', lcfirst($result[1])));
-                try {
-                    return Yii::$app->moduleManager->getModule($moduleId, true);
-                } catch (Exception) {
-                    // Module not found, try again with dash syntax
-                    $moduleId = strtolower((string) preg_replace("/([A-Z])/", '-\1', lcfirst($result[1])));
-                    return Yii::$app->moduleManager->getModule($moduleId, true);
-                }
+            }
+            $moduleId = strtolower((string) preg_replace("/([A-Z])/", '_\1', lcfirst($result[1])));
+            try {
+                return Yii::$app->moduleManager->getModule($moduleId, true);
+            } catch (Exception) {
+                // Module not found, try again with dash syntax
+                $moduleId = strtolower((string) preg_replace("/([A-Z])/", '-\1', lcfirst($result[1])));
+                return Yii::$app->moduleManager->getModule($moduleId, true);
             }
         }
 

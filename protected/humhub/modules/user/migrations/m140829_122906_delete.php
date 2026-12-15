@@ -5,7 +5,7 @@ use humhub\components\Migration;
 
 class m140829_122906_delete extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->delete('user', ['status' => 3]);
 

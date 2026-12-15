@@ -23,7 +23,7 @@ class KeyboardCest
     private const POST = '.wall_humhubmodulespostmodelsPost_13';
     private const POST_MENU_TOGGLE = self::POST . ' .preferences .dropdown-toggle';
 
-    public function testSkipLinkIsTheFirstStop(AcceptanceTester $I)
+    public function testSkipLinkIsTheFirstStop(AcceptanceTester $I): void
     {
         $I->wantToTest('that Tab reaches the skip link first and Enter lands in the content column, after the space menu');
         $this->openSpaceStream($I);
@@ -39,7 +39,7 @@ class KeyboardCest
             'the stop after the skip link is inside the content column, was: ' . $I->grabActiveElement());
     }
 
-    public function testSkipLinksReachTheNavigationAndTheSidebar(AcceptanceTester $I)
+    public function testSkipLinksReachTheNavigationAndTheSidebar(AcceptanceTester $I): void
     {
         $I->wantToTest('that the skip links follow each other and Enter on "Skip to sidebar" lands in the sidebar');
         $this->openSpaceStream($I);
@@ -59,7 +59,7 @@ class KeyboardCest
             'the stop after the skip link is inside the sidebar, was: ' . $I->grabActiveElement());
     }
 
-    public function testHiddenSkipLinksHaveNoHref(AcceptanceTester $I)
+    public function testHiddenSkipLinksHaveNoHref(AcceptanceTester $I): void
     {
         $I->wantToTest('that a skip link hidden for lack of its target has no href, which checkers would report as broken');
         $this->openSpaceStream($I);
@@ -71,7 +71,7 @@ class KeyboardCest
             . '.getAttribute("href") === "#layout-content-column";'), 'the shown skip link to the content column keeps its href');
     }
 
-    public function testFeedKeysMoveBetweenStreamEntriesAndLeaveTheStream(AcceptanceTester $I)
+    public function testFeedKeysMoveBetweenStreamEntriesAndLeaveTheStream(AcceptanceTester $I): void
     {
         $I->wantToTest('that PageDown moves to the next stream entry, PageUp back, and Ctrl+End leaves the stream');
         $this->openSpaceStream($I);
@@ -97,7 +97,7 @@ class KeyboardCest
             'Ctrl+End leaves the stream, was: ' . $I->grabActiveElement());
     }
 
-    public function testFeedKeysMoveBetweenCommentsAndLeaveThemIntoThePost(AcceptanceTester $I)
+    public function testFeedKeysMoveBetweenCommentsAndLeaveThemIntoThePost(AcceptanceTester $I): void
     {
         $I->wantToTest('that PageDown moves between the comments of a post, stays at the last one, and Ctrl+End leaves the comments into the post');
         $this->openSpaceStream($I);
@@ -130,7 +130,7 @@ class KeyboardCest
             'Ctrl+End leaves the comments but stays in the post, was: ' . $I->grabActiveElement());
     }
 
-    public function testDialogReturnsTheFocusToItsTrigger(AcceptanceTester $I)
+    public function testDialogReturnsTheFocusToItsTrigger(AcceptanceTester $I): void
     {
         $I->wantToTest('that a dialog closed with Escape puts the focus back on its trigger');
         $this->openSpaceStream($I);
@@ -152,7 +152,7 @@ class KeyboardCest
             'the focus is back on the menu toggle, was: ' . $I->grabActiveElement());
     }
 
-    public function testDialogKeepsTabInsideAndConfirmFocusesCancel(AcceptanceTester $I)
+    public function testDialogKeepsTabInsideAndConfirmFocusesCancel(AcceptanceTester $I): void
     {
         $I->wantToTest('that Tab goes round the controls of an open dialog and a confirmation focuses "Cancel"');
         $this->openSpaceStream($I);
@@ -181,7 +181,7 @@ class KeyboardCest
         $I->waitForElementNotVisible('#globalModalConfirm', 5);
     }
 
-    public function testTooltipShowsOnKeyboardFocusAndHidesOnEscape(AcceptanceTester $I)
+    public function testTooltipShowsOnKeyboardFocusAndHidesOnEscape(AcceptanceTester $I): void
     {
         $I->wantToTest('that a tooltip appears on keyboard focus and Escape hides it');
         $this->openSpaceStream($I);
@@ -214,7 +214,7 @@ class KeyboardCest
         Assert::assertStringContainsString('button#kb-tooltip', $I->grabActiveElement());
     }
 
-    public function testCommentMenuIsReachableByKeyboard(AcceptanceTester $I)
+    public function testCommentMenuIsReachableByKeyboard(AcceptanceTester $I): void
     {
         $I->wantToTest('that the comment menu toggle shows while the focus is in the comment and is reached by Shift+Tab');
         $this->openSpaceStream($I);
@@ -247,7 +247,7 @@ class KeyboardCest
         Assert::assertSame('1', $I->executeJS($opacity), 'shown while it holds the focus');
     }
 
-    public function testEnterTriggersAnActionOnANonNativeElement(AcceptanceTester $I)
+    public function testEnterTriggersAnActionOnANonNativeElement(AcceptanceTester $I): void
     {
         $I->wantToTest('that Enter triggers data-action-click on an element that is no link or button');
         $this->openSpaceStream($I);
@@ -278,7 +278,7 @@ class KeyboardCest
         $I->waitForJS('return !document.body.classList.contains("modal-open");', 5);
     }
 
-    public function testEnterOnAChildOfAnActionElementDoesNotFireIt(AcceptanceTester $I)
+    public function testEnterOnAChildOfAnActionElementDoesNotFireIt(AcceptanceTester $I): void
     {
         $I->wantToTest('that Enter on a focusable child of a data-action-click element does not fire the action of the parent');
         $this->openSpaceStream($I);
@@ -294,7 +294,7 @@ class KeyboardCest
         $I->dontSeeElement('.modal.show#globalModal');
     }
 
-    public function testDeletedPostHandsTheFocusToTheNextEntry(AcceptanceTester $I)
+    public function testDeletedPostHandsTheFocusToTheNextEntry(AcceptanceTester $I): void
     {
         $I->wantToTest('that deleting a stream entry moves the focus into the next entry');
         $this->openSpaceStream($I);
@@ -322,7 +322,7 @@ class KeyboardCest
             'the focus is inside another stream entry, was: ' . $I->grabActiveElement());
     }
 
-    public function testTheCreateFormExpandsOnKeyboardFocus(AcceptanceTester $I)
+    public function testTheCreateFormExpandsOnKeyboardFocus(AcceptanceTester $I): void
     {
         $I->wantToTest('that the create-content form expands when the keyboard focus enters it, and the focus stays in the editor');
         $this->openSpaceStream($I);

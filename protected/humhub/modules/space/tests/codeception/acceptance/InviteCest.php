@@ -14,10 +14,9 @@ use space\AcceptanceTester;
 class InviteCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSpaceUserInviteAccept(AcceptanceTester $I)
+    public function testSpaceUserInviteAccept(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that accepting an users invitation to a space works.');
 
@@ -46,10 +45,9 @@ class InviteCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSpaceUserInviteDecline(AcceptanceTester $I)
+    public function testSpaceUserInviteDecline(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that declining an user invitation to a space works.');
 
@@ -74,10 +72,9 @@ class InviteCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSpaceUserInviteRevoke(AcceptanceTester $I)
+    public function testSpaceUserInviteRevoke(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that revoking an user invitation to a space works.');
 

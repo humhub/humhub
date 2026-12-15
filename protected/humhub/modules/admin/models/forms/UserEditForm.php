@@ -128,7 +128,7 @@ class UserEditForm extends User
      * @param int $groupId $groupId groupId or Group model object
      * @return bool true if user is member else false
      */
-    private function isCurrentlyMemberOf($groupId)
+    private function isCurrentlyMemberOf($groupId): bool
     {
         $groupId = ($groupId instanceof Group) ? $groupId->id : $groupId;
         foreach ($this->currentGroups as $userGroup) {
@@ -147,11 +147,9 @@ class UserEditForm extends User
      */
     public static function getGroupItems($groups = null)
     {
-        if ($groups === null) {
-            $groups = Yii::$app->user->isAdmin()
-                ? Group::find()->all()
-                : Group::findAll(['is_admin_group' => false]);
-        }
+        $groups ??= Yii::$app->user->isAdmin()
+            ? Group::find()->all()
+            : Group::findAll(['is_admin_group' => false]);
 
         $result = [];
         foreach ($groups as $group) {

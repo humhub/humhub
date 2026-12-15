@@ -35,7 +35,7 @@ class User extends \yii\web\User
     /**
      * @var PermissionManager
      */
-    protected $permissionManager = null;
+    protected $permissionManager;
 
     /**
      * @var string Route to force user to change password
@@ -147,6 +147,20 @@ class User extends \yii\web\User
         $this->permissionManager = new PermissionManager(['subject' => $this->getIdentity()]);
 
         return $this->permissionManager;
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The permission manager (its subject and its cached results) and the auth client service belong to
+     * the identity they were created for: a login, a logout or a switch of the identity drops them.
+     */
+    public function setIdentity($identity)
+    {
+        $this->permissionManager = null;
+        $this->authClientUserService = null;
+
+        parent::setIdentity($identity);
     }
 
     public function setCurrentAuthClient(ClientInterface $authClient)
@@ -396,7 +410,7 @@ class User extends \yii\web\User
 
     public function getAuthClientUserService(): AuthClientUserService
     {
-        if ($this->authClientUserService === null) {
+        if (!$this->authClientUserService instanceof AuthClientUserService) {
             $this->authClientUserService = new AuthClientUserService($this->identity);
         }
 

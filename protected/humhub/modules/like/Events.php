@@ -2,7 +2,6 @@
 
 namespace humhub\modules\like;
 
-use humhub\components\ActiveRecord;
 use humhub\components\Event;
 use humhub\models\RecordMap;
 use humhub\modules\content\events\ContentEvent;

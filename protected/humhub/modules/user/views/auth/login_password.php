@@ -22,7 +22,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div class="card content-card mb-4 animated bounceIn" id="login-form">
+    <div class="card content-card mb-4" id="login-form">
         <div class="card-header">
             <h1 class="card-title"><strong><?= Yii::t('UserModule.auth', 'Sign In') ?></strong></h1>
         </div>
@@ -99,9 +99,4 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
     $(function () {
         $('#login_password').focus();
     });
-
-    <?php if ($model->hasErrors()) { ?>
-    $('#login-form').removeClass('bounceIn').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php } ?>
 </script>

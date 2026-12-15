@@ -13,7 +13,6 @@ use humhub\modules\space\models\Space;
 use humhub\modules\user\components\PeopleDetailsTemplate;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\permissions\CanMention;
-use humhub\widgets\Icon;
 use Yii;
 
 /**
@@ -44,7 +43,7 @@ class Module extends \humhub\components\Module
     /**
      * @var string redirect url after logout (if not set, home url will be used)
      */
-    public $logoutUrl = null;
+    public $logoutUrl;
 
     /**
      * @since 1.14
@@ -55,7 +54,7 @@ class Module extends \humhub\components\Module
     /**
      * @var string the default route for user profiles
      */
-    public $profileDefaultRoute = null;
+    public $profileDefaultRoute;
 
     /**
      * @var int the default pagination size of the user list lightbox
@@ -93,12 +92,12 @@ class Module extends \humhub\components\Module
      * @var callable a callback that returns the user displayName
      * @since 1.2
      */
-    public $displayNameCallback = null;
+    public $displayNameCallback;
 
     /**
      * @var callable a callback that returns the user displayName sub text
      */
-    public $displayNameSubCallback = null;
+    public $displayNameSubCallback;
 
     /**
      * @var bool defines if the user following is disabled or not.
@@ -137,7 +136,7 @@ class Module extends \humhub\components\Module
      * @var null|string
      * @since 1.17
      */
-    public $passwordHint = null;
+    public $passwordHint;
 
     /**
      * @var bool disable profile stream
@@ -260,13 +259,12 @@ class Module extends \humhub\components\Module
             $permissions = [
                 new permissions\ViewAboutPage(),
             ];
-
             if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
                 $permissions[] = new permissions\CanMention();
             }
-
             return $permissions;
-        } elseif ($contentContainer instanceof Space) {
+        }
+        if ($contentContainer instanceof Space) {
             return [];
         }
 
@@ -285,22 +283,15 @@ class Module extends \humhub\components\Module
 
     /**
      * The `user.card` config of a page with user cards, registered by
-     * {@see \humhub\components\VueExtensions::register()}: the rendered icons, and which of
-     * following and friendship the platform offers.
+     * {@see \humhub\components\VueExtensions::register()}: which of following and friendship the
+     * platform offers.
      *
-     * @return array{icons: array, followEnabled: bool, friendshipEnabled: bool}
+     * @return array{followEnabled: bool, friendshipEnabled: bool}
      * @since 1.20
      */
     public function getCardConfig(): array
     {
         return [
-            'icons' => [
-                'check' => Icon::get('check')->asString(),
-                'plus' => Icon::get('plus')->asString(),
-                'clock' => Icon::get('clock')->asString(),
-                'hourglass' => Icon::get('hourglass')->asString(),
-                'times' => Icon::get('x')->asString(),
-            ],
             'followEnabled' => !$this->disableFollow,
             'friendshipEnabled' => Yii::$app->getModule('friendship')->isFriendshipEnabled(),
         ];
@@ -321,7 +312,7 @@ class Module extends \humhub\components\Module
      * @return array the default rules for password validation
      * @since 1.6.5
      */
-    private function getDefaultPasswordStrength()
+    private function getDefaultPasswordStrength(): array
     {
         return [
             '/^.{5,255}$/' => Yii::t('UserModule.base', 'Password needs to be at least {chars} characters long.', ['chars' => 5]),
@@ -384,8 +375,6 @@ class Module extends \humhub\components\Module
 
     /**
      * Check the blocking users is allowed
-     *
-     * @return bool
      */
     public function allowBlockUsers(): bool
     {
@@ -401,15 +390,9 @@ class Module extends \humhub\components\Module
     public function canMention($object)
     {
         //        $content = $object->content;
-
         //        if(!isset($content->container)) {
         //            return false;
         //        }
-
-        if ($object->permissionManager->can(CanMention::class)) {
-            return true;
-        }
-
-        return false;
+        return (bool) $object->permissionManager->can(CanMention::class);
     }
 }

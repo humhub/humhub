@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m150714_093525_activity extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->dropColumn('activity', 'created_by');
         $this->dropColumn('activity', 'created_at');

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -38,20 +40,20 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
             $coreTheme->activate();
             Yii::$app->view->theme = $coreTheme;
             FileHelper::removeDirectory($this->otherThemePath);
-            (new ReflectionProperty(ThemeHelper::class, '_themes'))->setValue(null, null);
+            ThemeHelper::flushThemes();
         }
         ActiveThemeService::flush();
 
         parent::_after();
     }
 
-    public function testSettingNameOfAHyphenatedColor()
+    public function testSettingNameOfAHyphenatedColor(): void
     {
         $this->assertSame('themePrimaryColor', ThemeSettingsForm::colorAttribute('primary'));
         $this->assertSame('themeBodyBgDarkColor', ThemeSettingsForm::colorAttribute('body-bg-dark'));
     }
 
-    public function testShowsTheThemesColorsAndTheStoredDeviations()
+    public function testShowsTheThemesColorsAndTheStoredDeviations(): void
     {
         Yii::$app->settings->set('themeAccentColor', '#1700c7');
 
@@ -64,7 +66,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
     /**
      * "Reset colors" is shown while a colour of the form differs from the theme's own
      */
-    public function testHasCustomColors()
+    public function testHasCustomColors(): void
     {
         $model = new ThemeSettingsForm();
         $this->assertFalse($model->hasCustomColors());
@@ -79,7 +81,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
         $this->assertTrue((new ThemeSettingsForm())->hasCustomColors());
     }
 
-    public function testSurfaceColorKeepsTheTextReadable()
+    public function testSurfaceColorKeepsTheTextReadable(): void
     {
         $model = new ThemeSettingsForm();
 
@@ -99,7 +101,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
      * A colour equal to the theme's own is not stored, so it keeps following the theme; a deviation is stored as
      * lowercase `#rrggbb`
      */
-    public function testStoresTheDeviationsFromTheThemeOnly()
+    public function testStoresTheDeviationsFromTheThemeOnly(): void
     {
         $model = new ThemeSettingsForm();
         $model->themePrimaryColor = '#435F6F'; // The core theme's primary, written differently
@@ -116,7 +118,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
      * The colours of the form are those of the active theme. On a switch to another theme, the ones left as they were
      * take the new theme's own: a theme with the colours of the core theme switched to Enterprise looks like Enterprise
      */
-    public function testUntouchedColorsFollowTheThemeSwitchedTo()
+    public function testUntouchedColorsFollowTheThemeSwitchedTo(): void
     {
         $this->addOtherTheme();
 
@@ -137,7 +139,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
     /**
      * The theme's own colour as the colour picker writes it (`#ffffff` for the core theme's `#fff`) is untouched too
      */
-    public function testAnUntouchedColorInAnotherNotationFollowsTheThemeSwitchedTo()
+    public function testAnUntouchedColorInAnotherNotationFollowsTheThemeSwitchedTo(): void
     {
         $this->addOtherTheme();
 
@@ -146,7 +148,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
         $this->assertNoColorStored();
     }
 
-    public function testAChangedColorStaysOnTheThemeSwitchedTo()
+    public function testAChangedColorStaysOnTheThemeSwitchedTo(): void
     {
         $this->addOtherTheme();
         Yii::$app->settings->set('themeAccentColor', '#1700c7');

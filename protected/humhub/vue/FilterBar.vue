@@ -37,13 +37,14 @@
                     :aria-expanded="open ? 'true' : 'false'"
                     :aria-controls="hasPanel ? panelId : barId"
                     :aria-label="hasPanel ? null : toggleLabel"
-                    :title="toggleLabel"
+                    :data-bs-toggle="hasPanel ? null : 'tooltip'"
+                    :data-bs-title="hasPanel ? null : toggleLabel"
                     @click="onToggle"
                 >
                     <i class="ti ti-filter" aria-hidden="true"></i>
                     <template v-if="hasPanel">
                         <span class="filter-bar-toggle-label">{{ panelLabel }}</span>
-                        <span v-if="activePanelCount" class="badge rounded-pill filter-bar-count" aria-hidden="true">{{ activePanelCount }}</span>
+                        <span v-if="activePanelCount" class="badge badge-accent filter-bar-count" aria-hidden="true">{{ activePanelCount }}</span>
                         <span v-if="activePanelCount" class="visually-hidden">{{ activePanelCountLabel }}</span>
                     </template>
                 </button>
@@ -57,7 +58,8 @@
                     data-filter-bar-keep
                     data-filter-bar-clear
                     :aria-label="resetLabel"
-                    :title="resetLabel"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="resetLabel"
                     @click="reset"
                 ><i class="ti ti-x" aria-hidden="true"></i></button>
             </Transition>
@@ -93,7 +95,8 @@
 
 <script>
 
-import { client, getFilterType, i18n, isRegistered, log } from '@humhub/vue';
+import { client, i18n, isRegistered, log } from '@humhub/vue';
+import { getFilterType } from './runtime/registry/filterTypes.js';
 import FilterControl from './filter/FilterControl.vue';
 import {
     defaultValue, defaultValues, fixedSignature, isDefault, readValues, sanitizeValue, sanitizeValues, writeQuery,

@@ -19,7 +19,7 @@ class SudoCest
 {
     private const PASSWORD = 'user^humhub@PASS%worD!';
 
-    public function testAnInteractiveLoginStartsTheSudoMode(FunctionalTester $I)
+    public function testAnInteractiveLoginStartsTheSudoMode(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/user/account/edit-settings');
@@ -29,7 +29,7 @@ class SudoCest
         $I->seeInSource('Your username has been successfully changed');
     }
 
-    public function testWithoutTheSudoModeTheConfirmationComesFirst(FunctionalTester $I)
+    public function testWithoutTheSudoModeTheConfirmationComesFirst(FunctionalTester $I): void
     {
         // A programmatic login is no interactive one: the sudo mode is not active
         $I->amLoggedInAs(User::findOne(['id' => 2]));
@@ -56,7 +56,7 @@ class SudoCest
         $I->seeInSource('Your username has been successfully changed');
     }
 
-    public function testOtherSettingsAreSavedWithoutTheSudoMode(FunctionalTester $I)
+    public function testOtherSettingsAreSavedWithoutTheSudoMode(FunctionalTester $I): void
     {
         $I->amLoggedInAs(User::findOne(['id' => 2]));
         $I->amOnRoute('/user/account/edit-settings');
@@ -65,7 +65,7 @@ class SudoCest
         $I->dontSee('Confirm your password');
     }
 
-    public function testAnAjaxRequestWithoutTheSudoModeGetsA401WithTheConfirmUrl(FunctionalTester $I)
+    public function testAnAjaxRequestWithoutTheSudoModeGetsA401WithTheConfirmUrl(FunctionalTester $I): void
     {
         $I->amLoggedInAs(User::findOne(['id' => 2]));
         $I->sendAjaxPostRequest('/index-test.php?r=user%2Faccount%2Fedit-settings', ['AccountSettings[email]' => 'user1-new@example.com']);
@@ -75,7 +75,7 @@ class SudoCest
         $I->dontSeeEmailIsSent();
     }
 
-    public function testTheConfirmationDialogIsLoadedByAjax(FunctionalTester $I)
+    public function testTheConfirmationDialogIsLoadedByAjax(FunctionalTester $I): void
     {
         $I->amLoggedInAs(User::findOne(['id' => 2]));
         $I->sendAjaxGetRequest('/index-test.php?r=user%2Fsudo%2Fconfirm&returnUrl=%2Findex-test.php%3Fr%3Ddashboard');
@@ -87,7 +87,7 @@ class SudoCest
         Assert::assertStringNotContainsString('<html', $source);
     }
 
-    public function testRepeatedWrongPasswordsAreThrottled(FunctionalTester $I)
+    public function testRepeatedWrongPasswordsAreThrottled(FunctionalTester $I): void
     {
         $I->amLoggedInAs(User::findOne(['id' => 2]));
         $I->amOnRoute('/user/sudo/confirm');
@@ -98,7 +98,7 @@ class SudoCest
         \Yii::$app->cache->delete('user.sudo.failures.2');
     }
 
-    public function testTheReturnUrlStaysOnThisSite(FunctionalTester $I)
+    public function testTheReturnUrlStaysOnThisSite(FunctionalTester $I): void
     {
         $I->amLoggedInAs(User::findOne(['id' => 2]));
         $I->amOnRoute('/user/sudo/confirm', ['returnUrl' => 'https://evil.example.com/']);

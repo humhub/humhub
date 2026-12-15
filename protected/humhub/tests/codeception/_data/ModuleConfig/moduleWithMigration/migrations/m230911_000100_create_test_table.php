@@ -16,7 +16,7 @@ class m230911_000100_create_test_table extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable($this->table, [
             'id'         => $this->primaryKey(),

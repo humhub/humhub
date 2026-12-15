@@ -1,6 +1,6 @@
 # Vue.js Legacy Interop
 
-> Part of the [Vue.js integration](ui-js-vuejs.md) documentation. This chapter covers the patterns islands use to bridge into pre-existing jQuery widgets and legacy enhancers, rather than rewriting them in Vue: the `v-additions` directive, `RichTextOutput`, the rich text editor in a form, `timeago`/`[data-ui-addition]`, delegated legacy actions, and known caveats of the approach. For motivation, goals, constraints and the overall architecture, see the [overview](ui-js-vuejs.md).
+> Part of the [Vue.js integration](ui-js-vuejs.md) documentation. This chapter covers the patterns islands use to bridge into pre-existing jQuery widgets and legacy enhancers, rather than rewriting them in Vue: the `v-additions` directive, `RichTextOutput`, reaching Vue from legacy code, the rich text editor in a form, `timeago`/`[data-ui-addition]`, delegated legacy actions, and known caveats of the approach. For motivation, goals, constraints and the overall architecture, see the [overview](ui-js-vuejs.md).
 
 ## The `v-additions` directive
 
@@ -82,6 +82,12 @@ Some entry points are simplest left as plain legacy actions rather than new Vue-
 
 This works with zero extra wiring because `humhub.action.js` binds the `[data-action-click]` delegate on `document` itself, so it already fires for anchors injected anywhere in the DOM — Vue-rendered islands included — as long as the module owning the action (`content`/`ui.content` here) is already loaded page-wide wherever the island can appear, which it is for every page comments can render on. Reach for this pattern instead of a new Vue `@click` handler whenever an existing, page-wide-delegated legacy action already does exactly what's needed.
 
+## Reaching Vue from legacy code
+
+The runtime is also the legacy module `humhub.modules.vue` (`require('vue')`), with the functions of `@humhub/vue`. It is an ES module, run once the page is parsed: legacy code calls it from `init()` on, never while its own script is evaluated (a classic script may run before it).
+
+An island is mounted from legacy code by putting its element into the document — it mounts by itself. `ui.picker` inserts `<picker-input class="picker-host" props='{"selectId": "…"}'>` after a native `<select>`; the rich text editor appends `<image-alt-text-modal props='{…}'>` to the page for an image's alt text. `mountElement(element)` returns the promise of that mount, for code that needs the app or must know whether it failed (`null`).
+
 ## Status messages
 
 The user-feedback bar is a Vue island (`StatusBar`, see [Components: core component set](ui-js-vuejs-components.md#core-component-set)), but every one of its callers is legacy and stays that way:
@@ -89,26 +95,19 @@ The user-feedback bar is a Vue island (`StatusBar`, see [Components: core compon
 - `humhub.ui.status`'s exported `success`/`info`/`warn`/`error` (18 external modules call them), plus its `humhub:modules:log:setStatus` listener, which is how `humhub.log.*(msg, details, true)` surfaces.
 - the inline `humhub.modules.ui.status.<type>(…)` snippet `humhub\components\View::endBody()` registers at `POS_END` for a session flash message (`$this->view->success(…)`).
 
-`humhub.ui.status` is therefore a façade: it flattens the `details` argument (the shapes only legacy code can recognise — a `client.Response`, a jQuery-style `{error: Error}` envelope) into a plain string and forwards everything to the bridge:
+`humhub.ui.status` is therefore the façade and keeps the messages: it flattens the `details` argument (the shapes only legacy code can recognise — a `client.Response`, a jQuery-style `{error: Error}` envelope) into a plain string, and hands each message to the handler the island registers, or **queues** it until there is one:
 
 ```js
-require('vue').status(level, message, details, closeAfter);
+humhub.modules.ui.status.show(level, message, details, closeAfter)   // a message as it is: status() of @humhub/vue
+humhub.modules.ui.status.setHandler(fn | null)                       // StatusBar.vue, on mount / unmount
+humhub.modules.ui.status.announce(message)                           // screen readers only, no toast
 ```
 
-The bridge (`humhub.vue.js`) **queues** messages until an island registers itself as the handler:
+`status()` and `announce()` of `@humhub/vue` go through it. `announce()` is no message of the bar: it writes into a live region of its own (`#status-announcer`) for a change the page already shows away from the focus.
 
-```js
-status(level, message, details, closeAfter)   // callers
-setStatusHandler(fn | null)                   // StatusBar.vue, on mount / unmount
-announce(message)                             // screen readers only, no toast
-```
+The queue lives in the legacy module because the flash-message path needs it: the inline snippet runs at `POS_END`, while the page is parsed — before the Vue runtime, an ES module, has run at all. A page without the island (the installer layout renders no `LayoutAddons`) simply accumulates messages nobody shows — the same net effect the legacy module had without its markup present.
 
-`announce()` is no message of the bar: it forwards to `humhub.ui.status.announce()`, which writes into a
-live region of its own (`#status-announcer`) for a change the page already shows away from the focus.
-
-That queue is what makes the flash-message path work at all: the inline snippet runs at `POS_END`, long before `ui.additions` sweeps the document and mounts the island. It replaces the `module.initState` hand-off the legacy module did internally. A page without the island (the installer layout renders no `LayoutAddons`) simply accumulates messages nobody shows — the same net effect the legacy module had without its markup present.
-
-Reach for this pattern — a bridge-level queue plus a handler an island registers — whenever an island has to receive imperative calls from legacy code that may run before it exists. Note the two conventions it follows: the legacy module keeps its public API (no caller changes), and the island's own contract stays declarative (no globals, no DOM lookups).
+Reach for this pattern — a queue in the legacy module plus a handler an island registers — whenever an island has to receive imperative calls from legacy code that may run before it exists. The legacy module keeps its public API (no caller changes), and the island's own contract stays declarative (no globals, no DOM lookups).
 
 Two deliberate consequences for callers:
 

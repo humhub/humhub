@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m150924_154635_user_invite_add_first_lastname extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('user_invite', 'firstname', 'varchar(255)');
         $this->addColumn('user_invite', 'lastname', 'varchar(255)');

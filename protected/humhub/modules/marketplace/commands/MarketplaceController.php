@@ -55,11 +55,16 @@ class MarketplaceController extends Controller
     /**
      * Lists all installed modules.
      *
+     * Core modules are always active and are not listed.
      * Reads metadata from module.json — no config.php is loaded.
      */
     public function actionList()
     {
-        $installed = ModuleDiscoveryService::findInstalledModules();
+        $corePath = Yii::getAlias(ModuleDiscoveryService::CORE_MODULE_PATH) . DIRECTORY_SEPARATOR;
+        $installed = array_filter(
+            ModuleDiscoveryService::findInstalledModules(),
+            static fn(array $info): bool => !str_starts_with($info['basePath'] . DIRECTORY_SEPARATOR, $corePath),
+        );
         $enabledIds = ModuleEnabled::getEnabledIds();
 
         $this->heading('Installed Modules (' . count($installed) . ')');
@@ -95,7 +100,7 @@ class MarketplaceController extends Controller
     {
         $this->stdout(PHP_EOL . 'Fetching online module list...' . PHP_EOL);
 
-        $modules = $this->getMarketplaceModule()->onlineModuleManager->getModules();
+        $modules = $this->getMarketplaceModule()->onlineModuleManager->getModules(false);
         $installed = ModuleDiscoveryService::findInstalledModules();
 
         $this->heading('Online Modules (' . count($modules) . ')');
@@ -165,7 +170,7 @@ class MarketplaceController extends Controller
     {
         $module = $this->loadModule($moduleId);
 
-        if ($module === null) {
+        if (!$module instanceof Module) {
             // Module files are missing, but the module may still be marked as enabled
             // (e.g. it can't be reinstalled because no compatible version exists anymore).
             $moduleEnabled = ModuleEnabled::findOne(['module_id' => $moduleId]);
@@ -254,7 +259,8 @@ class MarketplaceController extends Controller
 
         // An empty module list means the marketplace API is disabled or could not be reached,
         // e.g. due to network issues. Reporting the modules as up to date would hide that.
-        if (empty($onlineModuleManager->getModules())) {
+        // The cached list may predate new module releases, so fetch a fresh one.
+        if (empty($onlineModuleManager->getModules(false))) {
             if (empty(Yii::$app->params['humhub']['apiEnabled'])) {
                 $this->error('Could not check for module updates, the HumHub API is disabled.');
             } else {
@@ -278,6 +284,7 @@ class MarketplaceController extends Controller
                     $this->actionUpdate($moduleId);
                     $succeeded++;
                 } catch (\Throwable $e) {
+                    Yii::error($e);
                     $this->error('Update of ' . $moduleId . ' failed: ' . $e->getMessage());
                 }
             }
@@ -368,7 +375,7 @@ class MarketplaceController extends Controller
         $this->stdout(PHP_EOL . 'Enabling ' . $moduleId . '...' . PHP_EOL);
 
         $module = $this->loadModule($moduleId);
-        if ($module === null) {
+        if (!$module instanceof Module) {
             $this->error('Module ' . $moduleId . ' is not installed.');
             return 1;
         }
@@ -393,7 +400,7 @@ class MarketplaceController extends Controller
     public function actionDisable(string $moduleId)
     {
         $module = $this->loadModule($moduleId);
-        if ($module === null) {
+        if (!$module instanceof Module) {
             $this->error('Module ' . $moduleId . ' is not installed.');
             return 1;
         }
@@ -421,7 +428,6 @@ class MarketplaceController extends Controller
     /**
      * Registers a license key for a paid module.
      *
-     * @param string $licenceKey
      * @throws ErrorException
      * @throws Exception
      * @throws InvalidConfigException
@@ -474,7 +480,7 @@ class MarketplaceController extends Controller
 
         $this->printInfoRow('Enabled', $isEnabled ? 'Yes' : 'No', $isEnabled ? Console::FG_GREEN : Console::FG_YELLOW);
 
-        if ($module !== null) {
+        if ($module instanceof Module) {
             $this->printInfoRow('Name', $module->name);
             $this->printInfoRow('Version', $module->version);
             $this->printInfoRow('Description', $module->description);

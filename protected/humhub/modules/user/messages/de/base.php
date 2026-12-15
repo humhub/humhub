@@ -31,6 +31,7 @@ return [
     'Empty password cannot be saved!' => 'Ein leeres Passwortfeld kann nicht gespeichert werden!',
     'Enable Notifications' => 'Benachrichtigungen aktivieren',
     'Enter a search, or name users or a Space.' => 'Gib einen Suchbegriff ein oder nenne Benutzer oder einen Space.',
+    'File storage quota (MB)' => 'Dateispeicher-Kontingent (MB)',
     'Filter by module' => 'Nach Modul filtern',
     'Follow' => 'Folgen',
     'Followers' => 'Follower',
@@ -126,5 +127,5 @@ return [
     'or' => 'oder',
     '{count} Followers' => '{count} Follower',
     '{count} Friends' => '{count} Freunde',
-    'File storage quota (MB)' => '',
+    'Space · no notification' => '',
 ];

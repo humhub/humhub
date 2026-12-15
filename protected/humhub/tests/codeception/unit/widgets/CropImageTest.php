@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,7 +22,7 @@ use yii\web\JsExpression;
  */
 class CropImageTest extends HumHubDbTestCase
 {
-    public function testStartsTheCropAreaOnTheImage()
+    public function testStartsTheCropAreaOnTheImage(): void
     {
         $view = new View();
 
@@ -42,7 +44,7 @@ class CropImageTest extends HumHubDbTestCase
         $this->assertStringContainsString('boxHeight', $js);
     }
 
-    public function testHasNoHintWithoutKeyboardControl()
+    public function testHasNoHintWithoutKeyboardControl(): void
     {
         $html = CropImage::widget([
             'view' => new View(),
@@ -53,7 +55,7 @@ class CropImageTest extends HumHubDbTestCase
         $this->assertSame('', $html);
     }
 
-    public function testRequiresASelector()
+    public function testRequiresASelector(): void
     {
         $this->expectException(InvalidConfigException::class);
 

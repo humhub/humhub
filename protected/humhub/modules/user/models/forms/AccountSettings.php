@@ -49,7 +49,7 @@ class AccountSettings extends Model
     {
         parent::init();
 
-        if ($this->user !== null) {
+        if ($this->user instanceof User) {
             $this->username = $this->user->username;
             $this->email = $this->user->email;
             $this->show_introduction_tour = $this->getSettings()->get('hideTourPanel');
@@ -63,8 +63,8 @@ class AccountSettings extends Model
     {
         /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
-        $usernameChanged = fn() => $this->isUsernameChanged();
-        $emailChanged = fn() => $this->isEmailChanged();
+        $usernameChanged = fn(): bool => $this->isUsernameChanged();
+        $emailChanged = fn(): bool => $this->isEmailChanged();
         $others = ['!=', 'id', $this->user?->id];
 
         return [
@@ -101,7 +101,7 @@ class AccountSettings extends Model
      */
     public function safeAttributes()
     {
-        return array_values(array_filter(parent::safeAttributes(), fn($attribute) => match ($attribute) {
+        return array_values(array_filter(parent::safeAttributes(), fn($attribute): bool => match ($attribute) {
             'username' => $this->canChangeUsername(),
             'email' => $this->canChangeEmail(),
             default => true,
@@ -123,7 +123,7 @@ class AccountSettings extends Model
      */
     public function canChangeUsername(): bool
     {
-        return $this->user !== null && UserSourceService::getForUser($this->user)->canChangeUsername();
+        return $this->user instanceof User && UserSourceService::getForUser($this->user)->canChangeUsername();
     }
 
     /**
@@ -131,7 +131,7 @@ class AccountSettings extends Model
      */
     public function canChangeEmail(): bool
     {
-        return $this->user !== null && UserSourceService::getForUser($this->user)->canChangeEmail();
+        return $this->user instanceof User && UserSourceService::getForUser($this->user)->canChangeEmail();
     }
 
     /**
@@ -148,7 +148,7 @@ class AccountSettings extends Model
      */
     public function isUsernameChanged(): bool
     {
-        return $this->user !== null && trim((string)$this->username) !== $this->user->username;
+        return $this->user instanceof User && trim((string)$this->username) !== $this->user->username;
     }
 
     /**
@@ -156,7 +156,7 @@ class AccountSettings extends Model
      */
     public function isEmailChanged(): bool
     {
-        return $this->user !== null && trim((string)$this->email) !== $this->user->email;
+        return $this->user instanceof User && trim((string)$this->email) !== $this->user->email;
     }
 
     /**

@@ -195,7 +195,7 @@ class ActiveField extends \yii\bootstrap5\ActiveField
                 $activeIcon = 'check-circle';
             }
 
-            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon) {
+            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon): string {
                 if (!$checked && empty($value) && empty($this->model->{$this->attribute})) {
                     $checked = true;
                 }
@@ -219,7 +219,33 @@ class ActiveField extends \yii\bootstrap5\ActiveField
             };
         }
 
-        return parent::radioList($items, $options);
+        return parent::radioList($items, $this->labelGroup($options));
+    }
+
+    /**
+     * The container is a `role="group"` named by the label of the field, without `aria-required`
+     * @inheritdoc
+     */
+    public function checkboxList($items, $options = []): self
+    {
+        $options['role'] ??= 'group';
+        $options['aria-required'] ??= false; // not allowed on role="group"
+
+        return parent::checkboxList($items, $this->labelGroup($options));
+    }
+
+    /**
+     * A `<label>` cannot point to the container of a list, so the container points to the label (WCAG 1.3.1, ARIA17)
+     */
+    private function labelGroup(array $options): array
+    {
+        // A label disabled or rendered before the list has no id to point to
+        if (!isset($options['aria-label']) && $this->enableLabel && !isset($this->parts['{label}'])) {
+            $this->labelOptions['id'] ??= ($options['id'] ?? $this->getInputId()) . '-label';
+            $options['aria-labelledby'] ??= $this->labelOptions['id'];
+        }
+
+        return $options;
     }
 
     /**
@@ -304,9 +330,6 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      * Set this active field as read only when this flag is set after the field has been already initialized.
      * Directly calling, e.g., `textInput($inputOptions)` does not merge the options into `ActiveField::$inputOptions`.
      * Since the `readonly` option is needed later for `$preventRendering`, the option is intercepted here.
-     *
-     * @param array $options
-     * @return void
      */
     private function setReadOnlyFromOptions(array $options): void
     {

@@ -196,7 +196,7 @@ class FileController extends BaseController
         }
 
         return [
-            'results' => array_map(static function (File $file) {
+            'results' => array_map(static function (File $file): array {
                 $data = FileSerializer::file($file);
                 $viewUrl = FileHelper::getViewUrl($file);
 

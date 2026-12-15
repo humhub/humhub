@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\post\models\Post;
@@ -14,7 +16,7 @@ class TopicTest extends HumHubDbTestCase
      * Make sure space admin is allowed to create content by default
      * @throws Exception
      */
-    public function testSpaceAdminCanCreateTopic()
+    public function testSpaceAdminCanCreateTopic(): void
     {
         // User2 is moderator in Space3
         $space = Space::findOne(3);
@@ -34,7 +36,7 @@ class TopicTest extends HumHubDbTestCase
      * Make sure moderator is allowed to create content by default
      * @throws Exception
      */
-    public function testSpaceModeratorCanCreateTopic()
+    public function testSpaceModeratorCanCreateTopic(): void
     {
         // User2 is moderator in Space3
         $space = Space::findOne(3);
@@ -54,7 +56,7 @@ class TopicTest extends HumHubDbTestCase
      * Make sure user is not allowed to create content by default
      * @throws Exception
      */
-    public function testSpaceMemberCanNotCreateTopic()
+    public function testSpaceMemberCanNotCreateTopic(): void
     {
         // User1 is member in Space3
         $space = Space::findOne(3);
@@ -73,7 +75,7 @@ class TopicTest extends HumHubDbTestCase
      * Make sure user is not allowed to create content by default
      * @throws Exception
      */
-    public function testAttachTopicByInstance()
+    public function testAttachTopicByInstance(): void
     {
         // User2 is moderator in Space3
         $space = Space::findOne(3);
@@ -97,7 +99,7 @@ class TopicTest extends HumHubDbTestCase
      * Make sure user is not allowed to create content by default
      * @throws Exception
      */
-    public function testAttachTopicById()
+    public function testAttachTopicById(): void
     {
         // User2 is moderator in Space3
         $space = Space::findOne(3);

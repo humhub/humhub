@@ -2,8 +2,6 @@
 
 namespace humhub\libs;
 
-use humhub\components\Module;
-
 /**
  * Class I18NHelper
  *

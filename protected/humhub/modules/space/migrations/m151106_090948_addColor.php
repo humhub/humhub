@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m151106_090948_addColor extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('space', 'color', 'varchar(7)');
     }

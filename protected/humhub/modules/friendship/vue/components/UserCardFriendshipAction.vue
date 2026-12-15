@@ -9,11 +9,6 @@
         toggler-class="btn btn-light"
         group-class="btn-group entity-card-action"
         pending-class="btn btn-ghost entity-card-action"
-        :check-icon-html="icons.check || ''"
-        :plus-icon-html="icons.plus || ''"
-        :clock-icon-html="icons.clock || ''"
-        :hourglass-icon-html="icons.hourglass || ''"
-        :times-icon-html="icons.times || ''"
         @change="$emit('friendship-change', $event)"
     />
 </template>
@@ -35,8 +30,6 @@ import FriendshipButton from '../FriendshipButton.vue';
  */
 export default {
     name: 'UserCardFriendshipAction',
-    // Loaded by the slot before the action shows (the card's island only preloads its own)
-    i18nCategories: ['FriendshipModule.base'],
     components: { FriendshipButton },
     // The whole context is spread onto the component; what it does not use must not become
     // attributes of the button.
@@ -44,7 +37,6 @@ export default {
     props: {
         user: { type: Object, required: true },
         state: { type: Object, required: true },
-        icons: { type: Object, default: () => ({}) },
         friendshipEnabled: { type: Boolean, default: false },
     },
     emits: ['friendship-change'],

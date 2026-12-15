@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,7 +22,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
 
     protected function tearDown(): void
     {
-        if ($this->handler !== null) {
+        if ($this->handler instanceof \Closure) {
             Event::off(ScopeRegistry::class, ScopeRegistry::EVENT_COLLECT_SCOPES, $this->handler);
             $this->handler = null;
         }
@@ -28,7 +30,7 @@ class ScopeRegistryTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testCoreScopes()
+    public function testCoreScopes(): void
     {
         $ids = array_keys(ScopeRegistry::getScopes());
 
@@ -38,15 +40,16 @@ class ScopeRegistryTest extends HumHubDbTestCase
         // the OpenID Connect names of the userinfo scopes, as SSO clients send them
         $this->assertContains('profile', $ids);
         $this->assertContains('email', $ids);
+        $this->assertContains('openid', $ids);
         $this->assertSame(
             ['account:read', 'notifications:read', 'users:read', 'spaces:read', 'content:read'],
             ScopeRegistry::getDefaultRestrictedScopeIds(),
         );
     }
 
-    public function testModulesAppendScopes()
+    public function testModulesAppendScopes(): void
     {
-        $this->handler = function (ScopesEvent $event) {
+        $this->handler = function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('calendar:read', 'Read calendars');
             // reserved and duplicate ids are ignored
             $event->scopes[] = new Scope('full', 'Hijack');
@@ -61,9 +64,9 @@ class ScopeRegistryTest extends HumHubDbTestCase
         $this->assertNotSame('Duplicate', ScopeRegistry::get('content:read')->label);
     }
 
-    public function testModuleScopesNeedAModulePrefix()
+    public function testModuleScopesNeedAModulePrefix(): void
     {
-        $this->handler = function (ScopesEvent $event) {
+        $this->handler = function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('calendar:entries:read', 'Read entries');
             $event->scopes[] = new Scope('calendar', 'No prefix');
             $event->scopes[] = new Scope('Calendar:read', 'Upper case');

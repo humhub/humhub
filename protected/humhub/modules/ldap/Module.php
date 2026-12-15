@@ -10,7 +10,6 @@ namespace humhub\modules\ldap;
 
 use humhub\modules\ldap\connection\LdapConnectionRegistry;
 use humhub\modules\ldap\models\LdapSettings;
-use Yii;
 
 class Module extends \humhub\components\Module
 {
@@ -51,7 +50,7 @@ class Module extends \humhub\components\Module
      */
     public function getConnectionRegistry(): LdapConnectionRegistry
     {
-        if ($this->_registry === null) {
+        if (!$this->_registry instanceof LdapConnectionRegistry) {
             $configs = $this->connections;
 
             if (LdapSettings::isEnabled()) {

@@ -42,7 +42,14 @@ class SudoFilter extends ActionFilter
      * username but not one that only changes other settings; it gets the action
      * @since 1.20
      */
-    public $when = null;
+    public $when;
+
+    /**
+     * @var callable|null returns a time the last confirmation must not be older than, or null; an older one asks
+     * again even while the sudo mode is active. It gets the action.
+     * @since 1.20
+     */
+    public $confirmedSince;
 
     /**
      * @inheritdoc
@@ -60,11 +67,11 @@ class SudoFilter extends ActionFilter
         $sudo = SudoMode::forCurrentUser();
         $requestClass = RequestClass::current();
 
-        if ($sudo === null || $requestClass === RequestClass::Api) {
+        if (!$sudo instanceof SudoMode || $requestClass === RequestClass::Api) {
             return true;
         }
 
-        if ($sudo->isActive()) {
+        if ($sudo->isActive($this->confirmedSince === null ? null : call_user_func($this->confirmedSince, $action))) {
             $sudo->touch();
             return true;
         }

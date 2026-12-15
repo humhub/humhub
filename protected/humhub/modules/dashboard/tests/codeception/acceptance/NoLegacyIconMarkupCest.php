@@ -10,7 +10,7 @@ use dashboard\AcceptanceTester;
  */
 class NoLegacyIconMarkupCest
 {
-    public function testCorePagesRenderNoFontAwesomeMarkup(AcceptanceTester $I)
+    public function testCorePagesRenderNoFontAwesomeMarkup(AcceptanceTester $I): void
     {
         $I->wantTo('ensure the core pages render icons with Tabler only');
         $I->amAdmin();

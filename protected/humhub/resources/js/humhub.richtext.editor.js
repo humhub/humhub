@@ -15632,7 +15632,14 @@
   function setTitle(dom, options, view2) {
     if (options.title !== "undefined") {
       const title = typeof options.title === "function" ? options.title(view2.state) : options.title;
-      dom.setAttribute("title", translate$1(view2, title));
+      const text2 = translate$1(view2, title);
+      if (!options.icon) {
+        dom.setAttribute("title", text2);
+      } else if (text2) {
+        dom.setAttribute("aria-label", text2);
+        dom.setAttribute("data-bs-toggle", "tooltip");
+        dom.setAttribute("data-bs-title", text2);
+      }
     }
   }
   function setAttributesFromOptions(dom, options) {
@@ -15714,7 +15721,7 @@
     }
     switchIcon(icon, title) {
       if (title) {
-        $(this.dom).attr("title", title);
+        $(this.dom).attr({ "aria-label": title, "data-bs-title": title });
       }
       $(this.dom).find("svg").replaceWith($(getIcon(icon, this.options.htmlNode)).find("svg"));
     }
@@ -15860,9 +15867,10 @@
     //   : The label to show on the drop-down control.
     //
     // **`title`**`: string`
-    //   : Sets the
+    //   : The name and core tooltip of the menu control (its `aria-label`) when it is an icon,
+    //     else its
     //     [`title`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/title)
-    //     attribute given to the menu control.
+    //     attribute.
     //
     // **`class`**`: string`
     //   : When given, adds an extra CSS class to the menu control.
@@ -16093,8 +16101,9 @@
     }
     expand(dom) {
       let menuDOM = crelt("div", { class: "dropdown-menu show", role: "menu" }, this.getContentDom());
-      if (this.trigger.getAttribute("title")) {
-        menuDOM.setAttribute("aria-label", this.trigger.getAttribute("title"));
+      const name2 = this.trigger.getAttribute("aria-label") || this.trigger.getAttribute("title");
+      if (name2) {
+        menuDOM.setAttribute("aria-label", name2);
       }
       addMenuClass(menuDOM, "dropdown-menu");
       let done = false;
@@ -17243,9 +17252,9 @@
     if (!vue || typeof vue.isRegistered !== "function" || !vue.isRegistered(name2)) {
       return null;
     }
-    const host = document.createElement("div");
-    host.setAttribute("data-vue-component", name2);
-    host.setAttribute("data-props", JSON.stringify(props || {}));
+    const tag = name2.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").toLowerCase();
+    const host = document.createElement(tag);
+    host.setAttribute("props", JSON.stringify(props || {}));
     document.body.appendChild(host);
     Promise.resolve(vue.mountElement(host)).then((app) => {
       if (!app) {
@@ -48516,13 +48525,13 @@
       this.provider.reset();
     }
     addMention(item) {
+      const { mention: mention2 } = this.state.schema.nodes;
+      const { mentionQuery } = this.state.schema.marks;
       if (!item || !item.name || !item.guid) {
         this.view.dispatch(this.state.tr.removeMark(0, this.state.doc.nodeSize - 2, mentionQuery));
         this.reset();
         return;
       }
-      const { mention: mention2 } = this.state.schema.nodes;
-      const { mentionQuery } = this.state.schema.marks;
       const nodes2 = [mention2.create({
         name: item.name,
         guid: item.guid,
@@ -50161,6 +50170,8 @@
   function minimize(context, menuItem) {
     let $editor = context.editor.$;
     if ($editor.is(".fullscreen")) {
+      clearTimeout(context.fullScreenFocusTimer);
+      context.fullScreenFocusTimer = null;
       if (!$(".modal.show").length) {
         $("body").removeClass("modal-open");
       }
@@ -50179,7 +50190,8 @@
     let $editor = context.editor.$;
     if (!$editor.is(".fullscreen")) {
       document.activeElement.blur();
-      setTimeout(() => {
+      context.fullScreenFocusTimer = setTimeout(() => {
+        context.fullScreenFocusTimer = null;
         context.editor.view.focus();
       }, 200);
       $("body").addClass("modal-open");
@@ -51943,15 +51955,20 @@
     });
     const that = this;
     if (this.result && this.result.length) {
+      const twoLines = this.result.some((item) => item.description);
       let $list = $('<ul role="listbox" style="list-style-type: none;padding:0px;margin:0px;">').attr({
         id: this.listId,
         "aria-label": this.getView() ? translate$1(this.getView(), "Suggestions") : "Suggestions"
-      });
+      }).toggleClass("mention-two-lines", twoLines);
       this.result.forEach(function(item, index) {
-        const name2 = encode$2(item.name);
-        const $li = item.image ? $("<li>" + item.image + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
+        const name2 = twoLines ? '<span class="mention-text">' + encode$2(item.name) + "</span>" : encode$2(item.name);
+        const image2 = item.image && twoLines ? '<span class="mention-image">' + item.image + "</span>" : item.image;
+        const $li = image2 ? $("<li>" + image2 + " " + name2 + "</li>") : $("<li>" + name2 + "</li>");
         $li.find("a").contents().unwrap();
         $li.find("img").attr("alt", "");
+        if (item.description) {
+          $li.children(".mention-text").append($('<small class="mention-description">').text(item.description));
+        }
         $li.attr({ role: "option", id: that.listId + "-" + index, "aria-selected": "false" });
         $li.data("item", item).on("click", () => {
           that.setCurrent($li);

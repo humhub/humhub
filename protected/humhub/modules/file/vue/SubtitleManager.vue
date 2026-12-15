@@ -202,7 +202,6 @@ import { languageLabel, subtitleTracks } from '../../../vue/audio/subtitleVarian
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export default {
-    i18nCategories: ['FileModule.base', 'base'],
     // `PickerInput` and `ExtensionSlot` are core components, resolved through the global registry
     props: {
         /** The id of the platform file. */

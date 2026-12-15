@@ -33,7 +33,8 @@ class CaptchaController extends Controller
                     'class' => AltchaCaptchaAction::class,
                 ],
             ];
-        } elseif (Yii::$app->captcha instanceof YiiCaptcha) {
+        }
+        if (Yii::$app->captcha instanceof YiiCaptcha) {
             return [
                 'yii' => [
                     'class' => CaptchaAction::class,
@@ -41,6 +42,7 @@ class CaptchaController extends Controller
                 ],
             ];
         }
+        return null;
     }
 
     /**

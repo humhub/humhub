@@ -13,7 +13,7 @@
         @blur="onBlur"
     >
         <span v-if="busy" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-        <span v-else-if="isFollowing" v-html="checkIconHtml"></span>{{ label }}
+        <i v-else-if="isFollowing" class="ti ti-check" aria-hidden="true"></i>{{ label }}
     </button>
 </template>
 
@@ -63,7 +63,6 @@ const MEMBERSHIP_CHANGED = 'space:membership-changed';
 const STATE_MEMBER = 'member';
 
 export default {
-    i18nCategories: ['SpaceModule.base'],
     props: {
         spaceId: { type: Number, required: true },
         // Used in the unfollow confirmation, as escaped markup (see `spaceNameHtml`).
@@ -74,8 +73,6 @@ export default {
         isMember: { type: Boolean, default: false },
         followClass: { type: String, default: 'btn btn-secondary' },
         followingClass: { type: String, default: 'btn btn-secondary active' },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        checkIconHtml: { type: String, default: '' },
     },
     emits: ['change'],
     data() {

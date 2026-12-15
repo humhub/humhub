@@ -5,7 +5,6 @@ namespace humhub\modules\content\widgets\stream;
 use Exception;
 use humhub\helpers\Html;
 use humhub\widgets\Icon;
-use Yii;
 
 /**
  * Class WallStreamModuleEntryWidget
@@ -41,9 +40,10 @@ abstract class WallStreamModuleEntryWidget extends WallStreamEntryWidget
      */
     protected function renderHeadImage()
     {
-        // An icon-only link needs a name (docs/ui/keyboard.md, "Landmarks and names")
+        // The title next to it is the same link: one tab stop per entry, nothing to read twice
         return Html::a($this->renderIconImage(), $this->getPermaLink(), [
-            'aria-label' => Yii::t('ContentModule.base', 'Permalink'),
+            'aria-hidden' => 'true',
+            'tabindex' => '-1',
         ]);
     }
 

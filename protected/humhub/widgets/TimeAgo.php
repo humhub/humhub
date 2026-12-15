@@ -57,17 +57,11 @@ class TimeAgo extends Widget
     {
         parent::init();
 
-        if ($this->hideTimeAfter === null) {
-            $this->hideTimeAfter = Yii::$app->params['formatter']['timeAgoHideTimeAfter'];
-        }
+        $this->hideTimeAfter ??= Yii::$app->params['formatter']['timeAgoHideTimeAfter'];
 
-        if ($this->timeAgoBefore === null) {
-            $this->timeAgoBefore = Yii::$app->params['formatter']['timeAgoBefore'];
-        }
+        $this->timeAgoBefore ??= Yii::$app->params['formatter']['timeAgoBefore'];
 
-        if ($this->staticTimeAgo === null) {
-            $this->staticTimeAgo = Yii::$app->params['formatter']['timeAgoStatic'];
-        }
+        $this->staticTimeAgo ??= Yii::$app->params['formatter']['timeAgoStatic'];
 
         // Make sure we get a timestamp in server tz
         if (is_numeric($this->timestamp)) {
@@ -112,7 +106,6 @@ class TimeAgo extends Widget
     }
 
     /**
-     * @param $elapsed
      * @return bool
      */
     private function isTimeAgoElapsed($elapsed)
@@ -123,7 +116,6 @@ class TimeAgo extends Widget
     /**
      * Show full date
      *
-     * @param $elapsed
      * @return string output of full date and time
      * @throws InvalidConfigException
      */
@@ -141,7 +133,6 @@ class TimeAgo extends Widget
     }
 
     /**
-     * @param $elapsed
      * @return bool
      */
     private function isHideTimeAfter($elapsed)

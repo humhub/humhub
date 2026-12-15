@@ -40,7 +40,7 @@ class AccountMenu extends SectionMenu
             'icon' => 'user',
             'url' => ['/user/account/edit'],
             'sortOrder' => 100,
-            'isActive' => ControllerHelper::isActivePath('user', 'account', 'edit'),
+            'isActive' => ControllerHelper::isActivePath('user', 'account', ['edit', 'edit-tags']),
         ]));
 
         $settingsTabs = new AccountSettingsMenu();

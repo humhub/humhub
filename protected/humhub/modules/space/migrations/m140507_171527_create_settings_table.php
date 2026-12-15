@@ -5,7 +5,7 @@ use yii\db\Migration;
 
 class m140507_171527_create_settings_table extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         // Create New User Settings Table

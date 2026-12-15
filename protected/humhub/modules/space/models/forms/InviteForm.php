@@ -142,7 +142,7 @@ class InviteForm extends Model
     public function isQueuedJob()
     {
         // Pre-check if adding without invite / adding all members was requested
-        if (!($this->withoutInvite || $this->allRegisteredUsers)) {
+        if (!$this->withoutInvite && !$this->allRegisteredUsers) {
             return false;
         }
 
@@ -156,7 +156,7 @@ class InviteForm extends Model
         if (Yii::$app->getModule('space')->membersCanAddWithoutInvite === true) {
             $membership = Membership::findMembership($this->space->id, Yii::$app->user->identity->id);
 
-            if ($membership && $membership->status == Membership::STATUS_MEMBER) {
+            if ($membership instanceof Membership && $membership->status == Membership::STATUS_MEMBER) {
                 return true;
             }
         }
@@ -229,14 +229,13 @@ class InviteForm extends Model
     /**
      * Add User to invite list
      *
-     * @param User $user
      * @return bool true if user can be added to invite list
      */
     private function addUserToInviteList(User $user): bool
     {
         $membership = Membership::findMembership($this->space->id, $user->id);
 
-        if ($membership && (int)$membership->status === Membership::STATUS_MEMBER) {
+        if ($membership instanceof Membership && (int)$membership->status === Membership::STATUS_MEMBER) {
             return false;
         }
 

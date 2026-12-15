@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -73,7 +75,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testReadsTheActiveThemeFromTheState()
+    public function testReadsTheActiveThemeFromTheState(): void
     {
         // A value that cannot come from the SCSS files, so reading it proves the state
         // is the source rather than a live read that happens to agree
@@ -91,7 +93,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
         $this->assertSame('#feedee', $variables->get('primary'));
     }
 
-    public function testReadsANonActiveThemeLiveWithoutPersistingIt()
+    public function testReadsANonActiveThemeLiveWithoutPersistingIt(): void
     {
         // Materialize the state of the active theme first, so the comparison below sees
         // the read of the non-active theme and not the one row the service legitimately
@@ -108,7 +110,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
         );
     }
 
-    public function testReturnsTheDefaultForAnUnknownVariable()
+    public function testReturnsTheDefaultForAnUnknownVariable(): void
     {
         $variables = $this->makeNonActiveThemeVariables();
 
@@ -119,7 +121,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
      * The nine `theme<Color>Color` settings are their own rows and keep overriding the
      * variables of the active theme at read time.
      */
-    public function testCustomColorSettingOverridesTheThemeVariable()
+    public function testCustomColorSettingOverridesTheThemeVariable(): void
     {
         Yii::$app->settings->set('themePrimaryColor', '#abcdef');
 
@@ -131,7 +133,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * A variable derived from another one comes as the colour it compiles to, not as its SCSS expression
      */
-    public function testDerivedVariablesAreResolved()
+    public function testDerivedVariablesAreResolved(): void
     {
         $variables = new ThemeVariables(['theme' => ActiveThemeService::getTheme()]);
 
@@ -146,7 +148,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * The page and the other surfaces are steps from the surface colour of Administration → Appearance → Theme
      */
-    public function testSurfaceColorSettingDerivesThePage()
+    public function testSurfaceColorSettingDerivesThePage(): void
     {
         Yii::$app->settings->set('themeBodyBgColor', '#fdf8ec');
         Yii::$app->settings->set('useDefaultThemeBodyBgColor', false);
@@ -166,7 +168,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
      * A theme colour as text comes as the shade that reads on the surfaces and on its own subtle fill, e.g. for the
      * links of a mail
      */
-    public function testThemeColorsAsTextAreResolved()
+    public function testThemeColorsAsTextAreResolved(): void
     {
         $variables = new ThemeVariables(['theme' => ActiveThemeService::getTheme()]);
 
@@ -179,7 +181,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
      * Muted text is the body text, the placeholder and the disabled colour are greys between the body text and the
      * surface, and the code reads on its fill (docs/develop/concept-design-tokens.md, "Text")
      */
-    public function testTextColorsAreDerived()
+    public function testTextColorsAreDerived(): void
     {
         $variables = new ThemeVariables(['theme' => ActiveThemeService::getTheme()]);
 
@@ -194,7 +196,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * A text colour a theme sets is made readable all the same
      */
-    public function testInkOfTheCustomScssIsMadeReadable()
+    public function testInkOfTheCustomScssIsMadeReadable(): void
     {
         Yii::$app->settings->set('themeCustomScss', '$body-secondary-color: #aaa; $hh-accent-fg: #8fd0da;');
         ActiveThemeService::flush();
@@ -208,7 +210,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * A lighter body colour a theme sets reads on every surface text is drawn on, the tinted ones included
      */
-    public function testBodyColorOfTheCustomScssReadsOnTheTints()
+    public function testBodyColorOfTheCustomScssReadsOnTheTints(): void
     {
         Yii::$app->settings->set('themeCustomScss', '$body-color: #777;');
         ActiveThemeService::flush();
@@ -225,7 +227,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * A tinted surface is its colour mixed into the surface, in the dark mode as in the light one
      */
-    public function testTintedSurfacesFollowTheSurface()
+    public function testTintedSurfacesFollowTheSurface(): void
     {
         $variables = new ThemeVariables(['theme' => ActiveThemeService::getTheme()]);
 
@@ -238,7 +240,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * The border of an input is the line, darkened (lightened) to 3:1 on the surface (WCAG 1.4.11)
      */
-    public function testInputBorderReachesThreeToOne()
+    public function testInputBorderReachesThreeToOne(): void
     {
         $variables = new ThemeVariables(['theme' => ActiveThemeService::getTheme()]);
 
@@ -249,7 +251,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * A derived value is resolved whether it refers to a variable or not
      */
-    public function testDerivedValueWithoutAVariableIsResolved()
+    public function testDerivedValueWithoutAVariableIsResolved(): void
     {
         Yii::$app->settings->set('themeCustomScss', '$hh-page-bg: mix(black, #fff, 7%);');
         ActiveThemeService::flush();
@@ -262,7 +264,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
     /**
      * The "Default" of the theme settings is the theme's own value, whatever colour the admin chose
      */
-    public function testThemeDefaultIgnoresTheCustomColorSetting()
+    public function testThemeDefaultIgnoresTheCustomColorSetting(): void
     {
         Yii::$app->settings->set('themePrimaryColor', '#abcdef');
 
@@ -272,7 +274,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
         $this->assertSame('#435f6f', $variables->getThemeDefault('primary'));
     }
 
-    public function testFlushCacheDropsTheState()
+    public function testFlushCacheDropsTheState(): void
     {
         $variables = new ThemeVariables(['theme' => Yii::$app->view->theme]);
         ActiveThemeService::getState();

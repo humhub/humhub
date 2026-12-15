@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2019 HumHub GmbH & Co. KG
@@ -13,7 +15,7 @@ use humhub\modules\user\models\User;
 
 class UsernameTest extends HumHubDbTestCase
 {
-    public function testUserNameValidation()
+    public function testUserNameValidation(): void
     {
         $user = User::findOne(['id' => 1]);
         $user->username = 'valid';

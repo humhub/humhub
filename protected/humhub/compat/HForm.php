@@ -253,10 +253,8 @@ class HForm extends \yii\base\Component
     public function renderField($name, $definition, $forms)
     {
         if (isset($definition['isVisible']) && !$definition['isVisible']) {
-            return;
+            return null;
         }
-
-        $output = "";
 
         // Determine Model
         $model = null;
@@ -381,14 +379,10 @@ class HForm extends \yii\base\Component
                 }
 
                 return $field;
-            } else {
-                return "No type found for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
             }
-        } else {
-            return "No model for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
+            return "No type found for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
         }
-
-        return $output;
+        return "No model for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
     }
 
     /**
@@ -398,7 +392,7 @@ class HForm extends \yii\base\Component
      *
      * @return array The associated array of options.
      */
-    private function getOptionsFromDefinition($definition)
+    private function getOptionsFromDefinition(array $definition)
     {
         $options = [];
 

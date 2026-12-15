@@ -15,7 +15,6 @@ use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\Module;
 use Imagine\Image\Format;
-use Imagine\Image\ImageInterface;
 use Yii;
 use yii\imagine\Image;
 
@@ -33,16 +32,6 @@ class PreviewImage extends BaseConverter
      * @since 1.20
      */
     public const VARIANT = 'preview-image';
-
-    /**
-     * @var ImageInterface
-     */
-    private $_image;
-
-    /**
-     * @var ImageInterface
-     */
-    private $_imageFile;
 
 
     /**
@@ -89,14 +78,15 @@ class PreviewImage extends BaseConverter
             $this->applyFile($file);
         }
 
-        return Html::img($this->getUrl(), ['class' => 'animated fadeIn', 'alt' => $this->getAltText()]);
+        return Html::img($this->getUrl(), ['alt' => $this->getAltText()]);
     }
 
     protected function getAltText($file = null)
     {
         if ($file) {
             return Html::encode($file->file_name);
-        } elseif ($this->file) {
+        }
+        if ($this->file) {
             return Html::encode($this->file->file_name);
         }
         return '';
@@ -144,11 +134,7 @@ class PreviewImage extends BaseConverter
      */
     protected function canConvert(File $file)
     {
-        if (!str_starts_with($file->mime_type, 'image/') || !$file->store->has()) {
-            return false;
-        }
-
-        return true;
+        return str_starts_with($file->mime_type, 'image/') && $file->store->has();
     }
 
     /**

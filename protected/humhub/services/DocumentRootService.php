@@ -21,7 +21,7 @@ use Yii;
  *
  * @since 1.20
  */
-final class DocumentRootService
+final readonly class DocumentRootService
 {
     /**
      * Name of the document root directory inside the installation root.
@@ -43,10 +43,10 @@ final class DocumentRootService
      */
     public const ENV_PUBLIC_URL = 'HUMHUB_PUBLIC_URL';
 
-    private readonly string $rootPath;
-    private readonly string $publicPath;
-    private readonly ?string $legacyEntryScriptPath;
-    private readonly ?string $publicUrlOverride;
+    private string $rootPath;
+    private string $publicPath;
+    private ?string $legacyEntryScriptPath;
+    private ?string $publicUrlOverride;
 
     /**
      * @param string $rootPath installation root

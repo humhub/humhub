@@ -112,9 +112,6 @@ class ContainerTagPicker extends BasePicker
     /**
      * Search tags data from Space/User containers for JSON response
      *
-     * @param ContentContainerActiveRecord $contentContainer
-     * @param string|null $keyword
-     * @return array
      * @since 1.18.3
      */
     public static function searchTagsByContainer(ContentContainerActiveRecord $contentContainer, ?string $keyword): array

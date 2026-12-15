@@ -25,7 +25,7 @@ class CommentLink extends Widget
      * given here stands for its content: replies are linked by the comment island itself.
      * @var ContentActiveRecord|CommentModel|null
      */
-    public $object = null;
+    public $object;
 
     /**
      * Mode

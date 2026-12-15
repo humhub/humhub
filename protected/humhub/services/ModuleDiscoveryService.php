@@ -10,7 +10,6 @@ namespace humhub\services;
 
 use Yii;
 use yii\base\InvalidArgumentException;
-use yii\helpers\ArrayHelper;
 use yii\helpers\FileHelper;
 use yii\helpers\Json;
 
@@ -205,7 +204,7 @@ class ModuleDiscoveryService
         foreach ($paths as $path) {
             $dirs = array_filter(
                 self::scanPath($path),
-                static fn(string $dir) => is_file($dir . DIRECTORY_SEPARATOR . self::CONFIGURATION_FILE),
+                static fn(string $dir): bool => is_file($dir . DIRECTORY_SEPARATOR . self::CONFIGURATION_FILE),
             );
             $folders = array_merge($folders, $dirs);
         }

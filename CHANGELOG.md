@@ -3,11 +3,89 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #8858: Data table: a row can be expanded to a detail loaded from the server (`DataTable::rowDetailUrl()`)
+- Enh #8858: Data table: expandable rows with a record detail (`DataTable::rowDetailUrl()`, `DataTableRecordDetail`, "Show all" in a `ListModal`); only the chevron expands a row
+- Fix #8952: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
+- Fix #8953: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
+- Enh #8941: Pill tabs that don't fit move into a "more" menu; edge fades on touch screens
+- Fix #8947: The notification count in the top bar was hidden behind the Messages button, and a single digit made an oval
+- Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
+- Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
+- Enh #8944: Code: bool expressions returned directly
+- Enh #8943: Code: explicit null returns
+- Fix #8940: Hide empty "Pending approvals" tab for administrators who are also group managers
+- Enh #8939: Dev: the docs of the file variants say what changes in 1.21
+- Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)
+- Fix #8934: Data table: more columns visible by default than the limit locked a column switched off in the columns chooser
+- Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
+- Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
+- Enh #8929: Code: removed unused private properties, constants and closure uses
+- Enh #8928: Code: removed dead docblock tags
+- Enh #8923: Code: removed dead code
+- Chng #8930: Dev: upgraded Rector to 2.9.4 and PHPStan to 2.4.0
+- Enh #8927: Icon buttons and badges show the core tooltip instead of the native title
+- Fix: Latest activities: a sentence on one line has its time below it, as high as the picture beside it
+- Enh #8922: Code: native types on private properties, readonly final classes
+- Enh #8917: Code: `::class` instead of class name strings
+- Enh #8919: Tests: `declare(strict_types=1)` in support files and configs
+- Enh #8918: Tests: `declare(strict_types=1)` in fixtures and data
+- Enh #8921: Code: native return types on arrow functions
+- Enh #8924: Code: removed unused private methods
+- Enh #8916: Code: `??=` instead of if-null assigns
+- Enh #8913: Tests: `declare(strict_types=1)`
+- Enh #8911: Code: identical comparison where both sides have the same type, no `else` after `return`
+- Enh #8914: Code: `instanceof` instead of null checks on nullable objects
+- Enh #8912: Code: `declare(strict_types=1)` where it is safe
+- Fix: The reset button of the space chooser's search keeps the menu open and the focus in the field; a named button of 24px
+- Fix #8910: The "Profile" entry of "My Settings" stays active on its "Tags" tab
+- Enh #8910: Radio cards (e.g. the notification profiles) blend their edge and fill in on hover and when chosen
+- Fix #8899: Icon-only buttons and dropdown toggles are as high as a labelled button; the notification bell is square
+- Enh #8899: Removed animate.css (`AnimateCssAsset`), whose version 3 class names had no effect
+- Fix #8909: The Marketplace no longer offers "Configure" after activating a module to administrators without the Manage Settings permission
+- Enh #8905: Tests: `void` return type on public methods of tests
+- Enh #8906: Code: removed null property defaults, unused imports and unused variable assigns
+- Enh #8902: Code: `void` return type on public methods of final classes
+- Enh #8903: Code: native types on closures, arrow functions and private methods
+- Enh #8901: Tests: specific PHPUnit asserts and Codeception `DataProvider` attribute
+- Enh #8900: Code: removed `@param`, `@return` and `@var` tags that repeat the native type
+- Enh #8904: Code: `void` return type on public methods of migrations
+- Enh #8897: Tests: specific PHPUnit asserts instead of `assertTrue()` on an expression
+- Fix: Leaving the editor's full screen right after entering it keeps the focus on the button instead of moving it back into the editor
+- Enh #8896: The browser floor is declared once (`browserslist` of `package.json`): the Vue build's target, checked by Stylelint and ESLint
+- Fix: The Vue build compiles a module with the core's Vue compiler, not with one in the module's own `node_modules`
+- Chg #8878: Vue islands on native ES modules: import map, one bundle per module loaded on first use, custom elements, `override()`
+- Fix #8878: `humhub.i18n.preload()` no longer resolves before the categories asked for while a batch loads
+- Enh #8879: Mention suggestions show a second line under the name: a user's subtitle, "no notification" for a Space, or a module's `description`
+- Fix #8879: Selecting a mention suggestion without guid threw a JavaScript error instead of closing the list
+- Fix #8879: Mention suggestions no longer read a user's online status before the name
+- Fix: The text of an alert or pale badge also reads on the surfaces in the dark mode and reaches 7:1 in high contrast
+- Fix: An invalid picker gets the focus of a form answered with errors: its input, not the hidden select or a chosen item's remove button
+- Enh #8894: `Badge` named by meaning: `neutral()`, `success()`, `info()`, `warning()`, `danger()`; Bootstrap colours deprecated
+- Fix #8887: A form answered with validation errors puts the focus on its first invalid field, in dialogs too
+- Fix #8886: The chevron of a closed filter select points down, like the form selects
+- Fix #8890: The themes of a module enabled in a running process (e.g. by a test suite) are listed
+- Fix #8884: The data table shows the page before instead of "No results" when the last row of a page goes
+- Enh #8881: Send e-mail through Microsoft 365 with the Graph API (`microsoftgraph+api://` DSN)
+- Fix: The icon of a module's stream entry is no extra tab stop and no "Permalink" link beside the title
+- Enh #8877: OpenID Connect provider: ID token, discovery, JWKS and RP-initiated logout
+- Enh #8880: Badges: one pale look in PHP and Vue; data table column type `chip` renamed to `badge`
+- Fix: Editing a comment puts the keyboard focus into the editor, at the end of the text
+- Fix #8870: The data table and the Vue menus no longer lose the keyboard focus after an action (row, bulk, dialog, paging to the end)
+- Fix: Activity mails link with "View online" like the notification mails
+- Fix #8862: Profile header menu: the "Follow" entry lines up with the other entries
+- Fix #8857: Highlighted code blocks follow the dark mode and high contrast; their colours reach 4.5:1
+- Chg: Removed the styles of `.form-group-search` and `.form-control.form-search`; use `.search-field`
+- Fix #8873: Creating a group with an empty file storage quota no longer fails; an empty quota is saved as 0 (unlimited)
+- Fix #8867: Image upload buttons (appearance settings, profile and Space header) reachable by keyboard and named
+- Chg #8866: Removed `humhub.modules.space.guid()`, which always returned `null`; use `content.container.guid()` with `space.isSpacePage()`
+- Enh #8861: Docs: a menu handed to `PageHeader`, `ContentCard` or `SidebarCard` as an object fires `EVENT_INIT` only
+- Fix #8868: No orphan separator in the header line of a stream entry
+- Fix #8860: Tests: the acceptance helper `createProfileField()` selects the field type by its id (the `ProfileCest` failure since #8854)
+- Fix #8865: Administration and My Settings no longer scroll sideways on a narrow screen when a menu entry shows the waiting dot
 - Fix #8855: Message extraction no longer stops at an `i18n.t()` example in a JS comment; the stray `Category` message files are removed
 - Fix #8836: Chips and pills (data table, Marketplace, Space and people cards, pickers) show the HumHub tooltip instead of the browser's `title`
 - Enh #8854: Requests address records by `recordId` and profile field types by id instead of class names
 - Fix #8847: The edit form of a comment lists its attached files again and removes them
+- Fix #8859: Data table: the table below a page header is as wide as the header on a wide screen (`<data-table>` is a block)
 - Fix: The Attach button of the editor is pressed like the other buttons; in the comments it keeps its edge
 - Fix #8852: Comment: "Cancel Edit" is a button, the focus stays on the comment
 - Enh #8850: Tests: a suite runs with exactly the modules it lists
@@ -245,9 +323,26 @@ HumHub Changelog
 - Fix #8816: Notification lists no longer show content previews and Space badges for content the user can no longer view
 - Fix #8821: Non-members of an invisible Space no longer receive notifications about its public content or their own content there
 - Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
+- Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
+- Enh #8933: Let modules prioritize role notifications when content is first published
 
 1.19.6 (Unreleased)
 -------------------
+- Fix #8883: A fixed setting whose value is the name of a PHP function (e.g. `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=file`) called that function and broke the application
+- Fix #8893: `module/list` listed the core modules as `disabled`
+- Fix #8891: Closing a dialog with a post form (e.g. a module's preview of the dashboard) asked to confirm unsaved changes when nothing was changed
+- Fix #8889: A dialog whose content fails to load (e.g. a URL answering 404) shows the error and closes instead of loading forever
+- Fix #8885: The hint of the LDAP "allowed authentication methods" was not shown, and the e-mail summary form gave its activity list a stray `labeloptions` attribute
+- Fix #8876: Editing a text that mentions a deleted user or Space no longer breaks the mention
+- Fix #8875: The post edit form suggested all users instead of the members of the Space when mentioning
+- Fix #8869: Dialogs rendered with `Modal::widget()` logged a JavaScript error (`Cannot read properties of undefined (reading 'backdrop')`)
+- Fix #8864: Admin Space settings: JavaScript error on load; a private default visibility did not lock the default join policy and content visibility
+- Fix #8874: Pressing Enter on a Space selected in the Space chooser search did not open it, and clicking the edge of a Space caused a JavaScript error
+- Fix #8871: The label of a checkbox or radio list names its group for screen readers (`role="group"`, `aria-labelledby`)
+- Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
+- Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
+- Fix #8835: `Yii::$app->user->can()` answered for the previous user after a login, logout or switch of the identity in the same request
+- Fix #8828: Updating a module on the command line (`module/update`, `module/update-all`) failed if the module has settings in the configuration file
 - Fix #8794: Files in a Space's about text were accessible to users who cannot view the Space
 - Fix #8813: Closing a guide on its last step (close button, Escape key or a click outside the guide window) started the next guide or opened the dashboard instead of just ending it
 - Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
@@ -258,9 +353,12 @@ HumHub Changelog
 - Fix #8818: Pages of a Space without a description (e.g. created by a console command) failed with HTTP 500
 - Fix #8820: The per-container name and description of a module (`getContentContainerName()`, `getContentContainerDescription()`) were not HTML-encoded in the module lists of Spaces and profiles, and the module name was not encoded in the tooltip of disabled picker entries (e.g. the target Space picker when moving content)
 - Fix #8810: The user picker search now applies the same visibility rules as the mention search
+- Fix #8827: `module/update-all` and `module/list-online` used a cached module list and missed recently released module updates
 - Fix #8819: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
 - Fix #8811: Space member and invite searches respect user visibility and "Hide Members"; Member search requires login
 - Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
+- Fix #8823: Update `symfony/http-client`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `twig/twig`, `league/flysystem` and `web-token/jwt-library` (security fixes)
+- Fix #8892: Forms can be scrolled while a select dropdown is open, and on phones the field moves up
 
 1.19.5 (November 25, 2026)
 --------------------------

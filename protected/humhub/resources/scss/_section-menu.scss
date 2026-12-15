@@ -139,6 +139,8 @@ $nav-section-icon-font-size: $font-size-lg !default;
         }
 
         .nav-section {
+            // Holds what is positioned inside, as the strip of the pill tabs does (`.nav-scroller`, `_nav.scss`)
+            position: relative;
             flex-wrap: nowrap;
             overflow-x: auto;
             scrollbar-width: none;

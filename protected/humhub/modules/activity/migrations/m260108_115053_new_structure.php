@@ -8,7 +8,7 @@ use yii\db\Query;
 
 class m260108_115053_new_structure extends Migration
 {
-    public function up()
+    public function up(): void
     {
         // ---------------------------------------------------------------
         // Phase 1 — idempotent schema additions and class-name renames.

@@ -11,6 +11,7 @@ use yii\web\Response;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\widgets\stream\StreamEntryOptions;
 use humhub\modules\content\widgets\stream\StreamEntryWidget;
+use humhub\modules\content\components\ContentActiveRecord;
 
 /**
  * This class is used to build the stream entry array or json response used in stream actions.
@@ -48,9 +49,6 @@ class StreamEntryResponse extends Model
     public $archived;
 
     /**
-     * @param Content $content
-     * @param StreamEntryOptions|null $renderOptions
-     * @param null $widgetOptions
      * @return Response
      * @throws Exception
      * @throws IntegrityException
@@ -61,9 +59,6 @@ class StreamEntryResponse extends Model
     }
 
     /**
-     * @param Content $content
-     * @param StreamEntryOptions|null $renderOptions
-     * @param null $widgetOptions
      * @return array
      * @throws Exception
      * @throws IntegrityException
@@ -73,7 +68,7 @@ class StreamEntryResponse extends Model
     {
         $model = $content->getModel();
 
-        if (!$model) {
+        if (!$model instanceof ContentActiveRecord) {
             throw new Exception('Could not get contents underlying object! - contentid: ' . $content->id);
         }
 

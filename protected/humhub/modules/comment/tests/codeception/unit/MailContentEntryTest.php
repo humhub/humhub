@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\comment;
 
 use humhub\modules\comment\models\Comment;
@@ -11,7 +13,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class MailContentEntryTest extends HumHubDbTestCase
 {
-    public function testOriginatorOfContentIsContentCreator()
+    public function testOriginatorOfContentIsContentCreator(): void
     {
         $post = $this->createPost('User2');
 
@@ -20,7 +22,7 @@ class MailContentEntryTest extends HumHubDbTestCase
         $this->assertStringContainsString('Sara Tester', $html);
     }
 
-    public function testOriginatorOfCommentIsCommentAuthor()
+    public function testOriginatorOfCommentIsCommentAuthor(): void
     {
         $post = $this->createPost('User2');
 
@@ -34,7 +36,7 @@ class MailContentEntryTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('Sara Tester', $html);
     }
 
-    public function testExplicitOriginatorIsKept()
+    public function testExplicitOriginatorIsKept(): void
     {
         $post = $this->createPost('User2');
 

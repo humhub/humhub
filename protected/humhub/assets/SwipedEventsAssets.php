@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -11,7 +13,7 @@ namespace humhub\assets;
 use humhub\components\assets\AssetBundle;
 
 /**
- * animate.css
+ * swiped-events: swipe events on touch devices
  *
  * @author buddha
  */

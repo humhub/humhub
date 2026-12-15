@@ -331,6 +331,7 @@ $picker-list-item-bg: var(--bs-tertiary-bg) !default;
 
     // PickerInput: the island ui.picker mounts right after a native <select>
     .picker-host {
+        display: block;
         width: 100%;
     }
 

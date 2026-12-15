@@ -20,7 +20,6 @@ import TextareaField from '../../../../vue/TextareaField.vue';
 import CheckboxField from '../../../../vue/CheckboxField.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 
@@ -29,7 +28,7 @@ const LIVE_NEW_COMMENT = 'humhub:modules:comment:live:NewComment';
 const findCancelEdit = (wrapper) => wrapper.findAll('#comment_editarea_1 button').find((button) => button.text() === 'Cancel Edit');
 const RICHTEXT_SELECTOR = '[data-ui-widget="ui.richtext.prosemirror.RichTextEditor"]';
 
-// v-additions is registered per Vue *app* by humhub.vue.js's island mounter,
+// v-additions is registered per Vue *app* by the runtime's island mounter (runtime/mount.js),
 // not globally on the Vue runtime - mirrors commentSection.test.js's stand-in
 // verbatim so spying on it observes exactly what production wiring calls.
 const additionsDirective = {
@@ -1007,6 +1006,54 @@ describe('Comment mutations + live updates', () => {
 
                 await vi.waitFor(() => expect(wrapper.text()).toContain('after'));
                 await wrapper.vm.$nextTick();
+                expect(document.activeElement).toBe(elsewhere);
+            } finally {
+                wrapper.unmount();
+                elsewhere.remove();
+            }
+        });
+
+        it('puts the focus into the editor, unless the user moved on while it was loading', async () => {
+            const comment = makeComment({ id: 1, message: 'before' });
+            // The comment and its files load together
+            const pending = [];
+            globalThis.humhubStubs.client.get = vi.fn(() => new Promise((resolve) => {
+                pending.push(() => resolve(makeComment({ id: 1, message: 'raw' })));
+            }));
+            const answer = () => pending.splice(0).forEach((resolve) => resolve());
+            const elsewhere = document.createElement('input');
+            document.body.appendChild(elsewhere);
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+            const editor = () => jQuery(wrapper.find('#comment_editarea_1 ' + RICHTEXT_SELECTOR).element).data('humhub-ui-richtexteditor');
+            const edit = async () => {
+                await openCommentMenu(wrapper);
+                const item = wrapper.findAll('.dropdown-item').find((candidate) => candidate.text() === 'Edit');
+                item.element.focus();
+                await item.trigger('click');
+            };
+
+            try {
+                await edit();
+                answer();
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+                // At the end of the text
+                await vi.waitFor(() => expect(editor().focus).toHaveBeenCalledWith(true));
+
+                await findCancelEdit(wrapper).trigger('click');
+                await edit();
+                // The user moves on before the comment is loaded
+                elsewhere.focus();
+                answer();
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+                await wrapper.vm.$nextTick();
+                expect(editor().focus).not.toHaveBeenCalled();
                 expect(document.activeElement).toBe(elsewhere);
             } finally {
                 wrapper.unmount();

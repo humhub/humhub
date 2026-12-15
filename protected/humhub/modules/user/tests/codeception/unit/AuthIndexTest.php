@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\user\tests\codeception\unit;
 
 use tests\codeception\_support\HumHubDbTestCase;
@@ -13,7 +15,7 @@ use Yii;
  */
 class AuthIndexTest extends HumHubDbTestCase
 {
-    public function testSourceIsIndexed()
+    public function testSourceIsIndexed(): void
     {
         $columns = Yii::$app->db->createCommand(
             'SELECT COLUMN_NAME FROM information_schema.STATISTICS'

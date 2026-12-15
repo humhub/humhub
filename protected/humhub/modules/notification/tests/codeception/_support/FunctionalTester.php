@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace notification;
 
 use Codeception\Lib\Friend;

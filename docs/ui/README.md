@@ -89,7 +89,7 @@ Small building blocks used everywhere.
 | Component | What it is | Status | Technology |
 |---|---|---|---|
 | [Buttons](buttons.md) | Variants, icon buttons, full width, choice rows, header actions | in progress | Both |
-| [Badges & Status](badges.md) | Chips, priority, tags, count badges, dots | in progress | Both |
+| [Badges & Status](badges.md) | Status badges, priority, tags, count badges, dots | in progress | Both |
 | [Accordion](accordion.md) | Groups that open in place, with unsaved-changes tracking | in progress | Both (proposed) |
 | [Dialog](dialog.md) | Confirm, form, tabbed and multi-step dialogs | in review | Both |
 | [Context Menu](context-menu.md) | The ⋮ menu for one item or area | in progress | Both |
@@ -160,14 +160,14 @@ How components combine into a whole page.
 | …report the result of an action | [Toast](toast.md) |
 | …explain an icon button | [Tooltip](tooltip.md) |
 | …show that there is nothing (yet) | Empty state ([Loading, Empty & Error](loading-empty-error.md)) |
-| …mark a state or a fact | Chip ([Badges & Status](badges.md)) |
+| …mark a state or a fact | Badge ([Badges & Status](badges.md)) |
 | …show that something waits | Count badge on the menu entry, dot on the page ([Badges & Status](badges.md)) |
 
 ## Not documented yet
 
 These appear in the design but have no page yet. They follow when their implementation starts:
 
-- **Stream:** wall entry, composer, comments, topic chips, embedded media (attached files use the file row of
+- **Stream:** wall entry, composer, comments, topic badges, embedded media (attached files use the file row of
   [File Upload](file-upload.md))
 - **Module views:** tasks board, calendar, messages, notifications, marketplace dialogs
 

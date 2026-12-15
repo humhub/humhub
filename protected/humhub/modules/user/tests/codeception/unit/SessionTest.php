@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -19,7 +21,7 @@ class SessionTest extends HumHubDbTestCase
 
     private const UA = 'Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0';
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         Yii::$app->db->createCommand()->delete('user_http_session')->execute();

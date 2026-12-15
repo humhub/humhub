@@ -37,6 +37,11 @@ $richtext-frame-inner-border-radius: subtract($input-border-radius, $input-borde
         }
     }
 
+    // The tooltips of its toolbar's icon buttons, appended to the body, show above the editor in full screen
+    body:has(.ProsemirrorEditor.fullscreen) .tooltip {
+        z-index: 9999;
+    }
+
     .login-container, .modal-dialog {
         .ProsemirrorEditor.fullscreen {
             width: 100%;

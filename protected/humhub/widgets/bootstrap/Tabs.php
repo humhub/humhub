@@ -84,19 +84,15 @@ class Tabs extends \yii\bootstrap5\Tabs
      * Returns the params for the given $item, if the $item does not provide own parameter settigns we use the global
      * params or an empty array if no params are provided at all.
      *
-     * @param $item
      * @return array
      */
-    private function getParams($item)
+    private function getParams(array $item)
     {
         return $item['params'] ?? ($this->params ?: []);
     }
 
     /**
      * Checks if the current route contains the given route parts $modelId, $controllerId, §actionId
-     * @param null $moduleId
-     * @param null $controllerId
-     * @param null $actionId
      * @return bool
      */
     public function isCurrentRoute($moduleId = null, $controllerId = null, $actionId = null)
@@ -108,12 +104,7 @@ class Tabs extends \yii\bootstrap5\Tabs
         if ($controllerId && !(Yii::$app->controller->id == $controllerId)) {
             return false;
         }
-
-        if ($actionId && !(Yii::$app->controller->action->id == $actionId)) {
-            return false;
-        }
-
-        return true;
+        return !($actionId && !(Yii::$app->controller->action->id == $actionId));
     }
 
     public function addItem($item)
@@ -151,18 +142,18 @@ class Tabs extends \yii\bootstrap5\Tabs
     /**
      * Sorts the item attribute by sortOrder
      */
-    private function sortItems()
+    private function sortItems(): void
     {
         $this->beforeSortItems();
 
-        usort($this->items, function ($a, $b) {
+        usort($this->items, function (array $a, array $b): int {
             if ($a['sortOrder'] == $b['sortOrder']) {
                 return 0;
-            } elseif ($a['sortOrder'] < $b['sortOrder']) {
-                return -1;
-            } else {
-                return 1;
             }
+            if ($a['sortOrder'] < $b['sortOrder']) {
+                return -1;
+            }
+            return 1;
         });
     }
 }

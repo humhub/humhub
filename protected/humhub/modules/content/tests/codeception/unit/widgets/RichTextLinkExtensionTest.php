@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -22,7 +24,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
 
     // TODO: test RichTextLinKExtensionMatch with addition (e.g. image size)
 
-    public function testParseSimpleLinkExtension()
+    public function testParseSimpleLinkExtension(): void
     {
         $text = '[Text](my-extension:extensionId "title")';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -34,7 +36,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEmpty($matches[0]->getAddition());
     }
 
-    public function testParseLinkExtensionWithEmptyText()
+    public function testParseLinkExtensionWithEmptyText(): void
     {
         $text = '[](my-extension:extensionId "title")';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -46,7 +48,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEmpty($matches[0]->getAddition());
     }
 
-    public function testParseLinkExtensionWithEmptyExtensionId()
+    public function testParseLinkExtensionWithEmptyExtensionId(): void
     {
         $text = '[Text](my-extension: "title")';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -58,7 +60,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEmpty($matches[0]->getAddition());
     }
 
-    public function testParseLinkExtensionWithEmptyTitle()
+    public function testParseLinkExtensionWithEmptyTitle(): void
     {
         $text = '[Text](my-extension:extensionId "")';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -70,7 +72,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEmpty($matches[0]->getAddition());
     }
 
-    public function testParseLinkExtensionWithoutTitle()
+    public function testParseLinkExtensionWithoutTitle(): void
     {
         $text = '[Text](my-extension:extensionId)';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -82,7 +84,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEmpty($matches[0]->getAddition());
     }
 
-    public function testParseLinkExtensionWithtAddition()
+    public function testParseLinkExtensionWithtAddition(): void
     {
         $text = '[Text](my-extension:extensionId "title" 150x150)';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -94,7 +96,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEquals('150x150', $matches[0]->getAddition());
     }
 
-    public function testParseLinkExtensionWithoutTitleAndWithAddition()
+    public function testParseLinkExtensionWithoutTitleAndWithAddition(): void
     {
         $text = '[Text](my-extension:extensionId 150x150)';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -106,7 +108,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEquals('150x150', $matches[0]->getAddition());
     }
 
-    public function testParseLinkExtensionWithoutTitleAndExtensionIdAndWithAddition()
+    public function testParseLinkExtensionWithoutTitleAndExtensionIdAndWithAddition(): void
     {
         $text = '[Text](my-extension: 150x150)';
         $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
@@ -118,10 +120,10 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEquals('150x150', $matches[0]->getAddition());
     }
 
-    public function testExtensionTargetUrl()
+    public function testExtensionTargetUrl(): void
     {
-        static::assertEquals('https://example.com/a?b=c', RichTextLinkExtension::getExtensionTargetUrl('my-extension:https://example.com/a?b=c'));
-        static::assertEquals('http://example.com', RichTextLinkExtension::getExtensionTargetUrl('my-extension:http://example.com'));
+        static::assertSame('https://example.com/a?b=c', RichTextLinkExtension::getExtensionTargetUrl('my-extension:https://example.com/a?b=c'));
+        static::assertSame('http://example.com', RichTextLinkExtension::getExtensionTargetUrl('my-extension:http://example.com'));
         static::assertNull(RichTextLinkExtension::getExtensionTargetUrl('my-extension:some-id'));
         static::assertNull(RichTextLinkExtension::getExtensionTargetUrl('https://example.com'));
         static::assertNull(RichTextLinkExtension::getExtensionTargetUrl('javascript:https://example.com'));
@@ -134,33 +136,33 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         }
     }
 
-    public function testNonExtensionSchemesMatchTheEditor()
+    public function testNonExtensionSchemesMatchTheEditor(): void
     {
         $source = file_get_contents(Yii::getAlias('@humhub/resources/js/richtext/core/util/linkUtil.js'));
         static::assertSame(1, preg_match('/NON_EXTENSION_SCHEMES = \[([^\]]+)\]/', $source, $match));
 
         static::assertSame(
             RichTextLinkExtension::NON_EXTENSION_SCHEMES,
-            array_map(static fn($scheme) => trim($scheme, " '"), explode(',', $match[1])),
+            array_map(static fn($scheme): string => trim($scheme, " '"), explode(',', $match[1])),
         );
     }
 
-    public function testBuildSimpleLinkExtensionString()
+    public function testBuildSimpleLinkExtensionString(): void
     {
         $result = MentioningExtension::buildExtensionLink('Text', 'extensionId', 'title');
-        static::assertEquals('[Text](mention:extensionId "title")', $result);
+        static::assertSame('[Text](mention:extensionId "title")', $result);
     }
 
-    public function testBuildSimpleLinkExtensionStringWithAddition()
+    public function testBuildSimpleLinkExtensionStringWithAddition(): void
     {
         $result = MentioningExtension::buildExtensionLink('Text', 'extensionId', 'title', '150x150');
-        static::assertEquals('[Text](mention:extensionId "title" 150x150)', $result);
+        static::assertSame('[Text](mention:extensionId "title" 150x150)', $result);
     }
 
-    public function testBuildSimpleLinkExtensionStringWithoutTitleAndWithAddition()
+    public function testBuildSimpleLinkExtensionStringWithoutTitleAndWithAddition(): void
     {
         $result = MentioningExtension::buildExtensionLink('Text', 'extensionId', null, '150x150');
-        static::assertEquals('[Text](mention:extensionId 150x150)', $result);
+        static::assertSame('[Text](mention:extensionId 150x150)', $result);
     }
 
 }

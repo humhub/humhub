@@ -87,6 +87,8 @@ abstract class PillTabs extends Menu
         return array_filter([
             'class' => 'nav-scroller',
             'aria-label' => $this->label === null ? null : strip_tags($this->label),
+            // `humhub.ui.tabs`: moves the tabs that don't fit into the "more" menu
+            'data-ui-tabs' => true,
         ]);
     }
 }

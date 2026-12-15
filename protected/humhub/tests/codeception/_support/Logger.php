@@ -22,7 +22,7 @@ class Logger extends \Codeception\Lib\Connector\Yii2\Logger
     {
         YiiLogger::log($message, $level, $category);
 
-        if ($this->proxy) {
+        if ($this->proxy instanceof YiiLogger) {
             $this->proxy->log($message, $level, $category);
         }
     }

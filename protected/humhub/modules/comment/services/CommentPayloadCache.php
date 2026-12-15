@@ -88,7 +88,7 @@ class CommentPayloadCache
         return static::remember(
             $content->id,
             ['window', $parentComment?->id, $commentId, $direction, $pageSize, $limit],
-            fn() => CommentSerializer::window($content, $parentComment, $commentId, $direction, $pageSize, $limit),
+            fn(): array => CommentSerializer::window($content, $parentComment, $commentId, $direction, $pageSize, $limit),
         );
     }
 
@@ -102,7 +102,7 @@ class CommentPayloadCache
         return static::remember(
             $comment->content_id,
             ['comment', $comment->id],
-            fn() => CommentSerializer::comment($comment),
+            fn(): array => CommentSerializer::comment($comment),
         );
     }
 

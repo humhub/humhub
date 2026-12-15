@@ -14,7 +14,8 @@
             <label
                 class="btn btn-ghost btn-icon-only"
                 :for="`${uid}-${option.value}`"
-                :title="option.label"
+                data-bs-toggle="tooltip"
+                :data-bs-title="option.label"
             ><i :class="'ti ti-' + option.icon" aria-hidden="true"></i><span class="visually-hidden">{{ option.label }}</span></label>
         </template>
     </div>

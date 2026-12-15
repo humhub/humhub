@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -15,7 +17,7 @@ use Yii;
 
 class CoreJsConfigTest extends HumHubDbTestCase
 {
-    public function testTheFileConfigCarriesTheSizeLimitOfUploads()
+    public function testTheFileConfigCarriesTheSizeLimitOfUploads(): void
     {
         Yii::$app->getModule('file')->settings->set('maxFileSize', 1024 * 1024);
 

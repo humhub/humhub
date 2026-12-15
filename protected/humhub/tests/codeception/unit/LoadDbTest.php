@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -67,7 +69,7 @@ class LoadDbTest extends HumHubDbTestCase
      * @throws InjectionException
      * @throws ModuleException
      */
-    public function testLoadFixtures()
+    public function testLoadFixtures(): void
     {
         /**
          * @var Yii2 $yii2

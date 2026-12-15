@@ -4,10 +4,9 @@ import { mount } from '@vue/test-utils';
 import DropZone from '../../vue/DropZone.vue';
 
 // DropZone reads `i18n` from `@humhub/vue` for its default overlay labels - needs the real
-// humhub.vue.js module registered so the @humhub/vue shim (see support/humhubVueShim.mjs) has
+// runtime registered (support/setup.mjs) so the @humhub/vue shim (see support/humhubVueShim.mjs) has
 // something to delegate to, mirroring userImage.test.js's / selectionMenu.test.js's own setup
 // for the same reason.
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const files = [new File(['x'], 'a.txt')];
 const fileDrag = { dataTransfer: { types: ['Files'], files, dropEffect: 'none' } };

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -16,7 +18,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class UploadInputTest extends HumHubDbTestCase
 {
-    public function testHiddenInputIsNamedByAriaLabel()
+    public function testHiddenInputIsNamedByAriaLabel(): void
     {
         $html = UploadInput::widget(['name' => 'files[]', 'url' => '/upload']);
 
@@ -25,7 +27,7 @@ class UploadInputTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('title=', $html);
     }
 
-    public function testContentIsAddressedByItsRecordId()
+    public function testContentIsAddressedByItsRecordId(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -35,7 +37,7 @@ class UploadInputTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('data-upload-model', $html);
     }
 
-    public function testNoRecordIdForAnUnsavedContentOrARecordThatIsNoContent()
+    public function testNoRecordIdForAnUnsavedContentOrARecordThatIsNoContent(): void
     {
         $this->assertStringNotContainsString(
             'data-upload-record-id',

@@ -17,7 +17,7 @@ $customInfo = trim((string)Yii::$app->settings->get('maintenanceModeInfo', ''));
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div class="card content-card animated bounceIn">
+    <div class="card content-card">
         <div class="card-header">
             <h1 class="card-title"><?= Yii::t('UserModule.auth', 'Maintenance mode is active.') ?></h1>
         </div>

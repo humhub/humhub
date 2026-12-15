@@ -67,7 +67,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
 
         $this->active();
 
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof User && !Yii::$app->user->isGuest) {
             try {
                 $user = Yii::$app->user->getIdentity();
             } catch (Throwable $e) {
@@ -164,8 +164,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
     /**
      * Limits the query to a specified user group
      *
-     * @param Group $group
-     * @param bool $includeSubGroups
      * @return ActiveQueryUser the query
      */
     public function isGroupMember(Group $group, bool $includeSubGroups = false): self
@@ -184,7 +182,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
     /**
      * Returns only users which are administrable by the given user.
      *
-     * @param User $user
      * @return ActiveQueryUser the query
      * @throws Throwable
      * @throws InvalidConfigException
@@ -208,7 +205,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
      */
     public function filterBlockedUsers(?User $user = null): ActiveQueryUser
     {
-        if ($user === null && !Yii::$app->user->isGuest) {
+        if (!$user instanceof User && !Yii::$app->user->isGuest) {
             $user = Yii::$app->user->getIdentity();
         }
 
@@ -231,8 +228,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
     /**
      * Filter users which are available for the given $user or for the current User
      *
-     * @param User|null $user
-     * @return ActiveQueryUser
      * @since 1.13
      */
     public function available(?User $user = null): ActiveQueryUser

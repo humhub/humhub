@@ -161,7 +161,7 @@ class LikeController extends BaseController
 
         return $this->returnPagination(
             $pagination,
-            array_map(fn(User $user) => UserSerializer::short($user), $query->all()),
+            array_map(fn(User $user): ?array => UserSerializer::short($user), $query->all()),
         );
     }
 

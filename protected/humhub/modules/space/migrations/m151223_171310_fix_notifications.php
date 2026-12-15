@@ -9,7 +9,7 @@ use yii\db\Query;
  */
 class m151223_171310_fix_notifications extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $query = new Query();
         $query->select('notification.id')->from('notification');

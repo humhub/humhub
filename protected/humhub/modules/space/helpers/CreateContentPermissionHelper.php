@@ -14,11 +14,6 @@ final class CreateContentPermissionHelper
 {
     /**
      * Returns a list of Spaces where the user has a special permission (e.g. CreatePost).
-     *
-     * @param string $permissionClass
-     * @param string|null $keyword
-     * @param IdentityInterface|null $user
-     * @return array
      */
     public static function findSpaces(
         string $permissionClass,

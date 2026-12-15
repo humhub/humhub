@@ -3,7 +3,6 @@ import * as player from '../../vue/audio/audioPlayer.js';
 import { formatDuration } from '../../vue/audio/formatDuration.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 const track = (guid) => ({ guid, url: `/file/download?guid=${guid}`, fileName: `${guid}.mp3`, duration: 100 });

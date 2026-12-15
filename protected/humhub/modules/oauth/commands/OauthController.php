@@ -20,8 +20,21 @@ use yii\console\ExitCode;
 class OauthController extends Controller
 {
     /**
-     * Generates a new signing key pair. Access tokens signed with the old key become invalid;
-     * clients refresh them.
+     * @var bool replace the current and the next key pair at once, after a compromise
+     */
+    public $compromised = false;
+
+    /**
+     * @inheritdoc
+     */
+    public function options($actionID)
+    {
+        return array_merge(parent::options($actionID), $actionID === 'rotate-key' ? ['compromised'] : []);
+    }
+
+    /**
+     * Signs with the next key pair, which the JWKS published ahead, and creates a new next one. Access tokens signed
+     * with the old key become invalid; clients refresh them. `--compromised` replaces both key pairs at once.
      */
     public function actionRotateKey(): int
     {
@@ -32,7 +45,7 @@ class OauthController extends Controller
             return ExitCode::CONFIG;
         }
 
-        $keyStore->rotateKeyPair();
+        $keyStore->rotateKeyPair((bool)$this->compromised);
         $this->stdout('New key id: ' . $keyStore->getKeyId() . "\n");
 
         return ExitCode::OK;

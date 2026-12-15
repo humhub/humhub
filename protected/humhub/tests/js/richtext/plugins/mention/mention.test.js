@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { schema } from 'prosemirror-schema-basic';
 import { DOMParser } from 'prosemirror-model';
 import {initEditor, type, toHtml, serialize, pressKeyEnter} from '../../testEditor.js';
+import {MentionState} from '../../../../../resources/js/richtext/core/plugins/mention/state';
 
 describe("Plugin:mention", () => {
     const selectAllText = (editor) => {
@@ -38,6 +39,19 @@ describe("Plugin:mention", () => {
 
         view.dispatch(tr);
     }
+
+    it("drops the query without error when the selected item has no guid", () => {
+        const editor = initEditor();
+        type('Hello');
+        let reset = 0;
+        const mentionState = new MentionState(editor.view.state, {provider: {reset: () => reset++}});
+        mentionState.view = editor.view;
+        mentionState.state = editor.view.state;
+
+        expect(() => mentionState.addMention({name: 'A hint without guid'})).not.toThrow();
+        expect(reset).toBeGreaterThan(0);
+        expect(serialize()).to.equal('Hello');
+    });
 
     it("test copy/paste text with mention", () => {
         const editor = initEditor();

@@ -74,7 +74,7 @@ class AdminOauthApiCest
         return $I->grabDataFromResponseByJsonPath('$.results[*].cells.name.text');
     }
 
-    public function testListsTheClientsTheAppFirst(ApiTester $I)
+    public function testListsTheClientsTheAppFirst(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $I->sendGet('admin/oauth-client');
@@ -86,7 +86,7 @@ class AdminOauthApiCest
         $I->seeResponseContainsJson(['results' => [['id' => $system->id, 'actions' => []]]]);
     }
 
-    public function testFiltersTheGrants(ApiTester $I)
+    public function testFiltersTheGrants(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -122,7 +122,7 @@ class AdminOauthApiCest
         Assert::assertSame(['Read content, comments and likes'], $I->grabDataFromResponseByJsonPath('$.results[0].cells.scopes[*].text'));
     }
 
-    public function testRevokesAGrantAndAllOfAFilter(ApiTester $I)
+    public function testRevokesAGrantAndAllOfAFilter(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -144,7 +144,7 @@ class AdminOauthApiCest
         Assert::assertSame([Grant::TYPE_PAT], Grant::find()->select('type')->column());
     }
 
-    public function testRequiresTheSettings(ApiTester $I)
+    public function testRequiresTheSettings(ApiTester $I): void
     {
         $I->amLoggedInAs(2);
         $I->sendGet('admin/oauth-grant');

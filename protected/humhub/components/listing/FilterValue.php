@@ -15,15 +15,15 @@ namespace humhub\components\listing;
  *
  * @since 1.20
  */
-final class FilterValue
+final readonly class FilterValue
 {
     /**
      * @param array<string, string[]> $errors
      */
     private function __construct(
-        public readonly bool $present,
-        public readonly mixed $value = null,
-        public readonly array $errors = [],
+        public bool $present,
+        public mixed $value = null,
+        public array $errors = [],
     ) {
     }
 

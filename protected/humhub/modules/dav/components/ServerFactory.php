@@ -50,7 +50,7 @@ final class ServerFactory
 
         // Sabre answers every exception itself; one that is not a DAV status is an error. A
         // method or report no plugin implements is the client's choice, not a fault.
-        $server->on('exception', static function (Throwable $e) {
+        $server->on('exception', static function (Throwable $e): void {
             if (!$e instanceof DavException || ($e->getHTTPCode() >= 500 && !$e instanceof NotImplemented)) {
                 Yii::error($e, 'dav');
             }

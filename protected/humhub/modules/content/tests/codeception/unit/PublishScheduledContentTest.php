@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -19,7 +21,7 @@ use Yii;
 
 class PublishScheduledContentTest extends HumHubDbTestCase
 {
-    public function testPublishScheduledContent()
+    public function testPublishScheduledContent(): void
     {
         $this->becomeUser('Admin');
 
@@ -43,7 +45,7 @@ class PublishScheduledContentTest extends HumHubDbTestCase
         $this->assertEquals(Content::STATE_SCHEDULED, $postD->content->state);
     }
 
-    private function createScheduledPost($date): Post
+    private function createScheduledPost(string $date): Post
     {
         $datetime = (new DateTime($date))->format('Y-m-d H:i:s');
 

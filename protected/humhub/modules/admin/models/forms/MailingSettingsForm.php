@@ -68,8 +68,8 @@ class MailingSettingsForm extends Model
             [['allowSelfSignedCerts', 'useSmtps', 'showNameInsteadOfLogo'], 'boolean'],
             ['systemEmailAddress', 'email'],
             ['port', 'integer', 'min' => 1, 'max' => 65535],
-            [['hostname', 'port'], 'required', 'when' => fn($model) => $model->transportType === self::TRANSPORT_SMTP],
-            ['dsn', 'required', 'when' => fn($model) => $model->transportType === self::TRANSPORT_DSN],
+            [['hostname', 'port'], 'required', 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_SMTP],
+            ['dsn', 'required', 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_DSN],
             [['transportType', 'hostname', 'username', 'password', 'systemEmailAddress', 'systemEmailName', 'systemEmailReplyTo'], 'string', 'max' => 255],
         ];
     }

@@ -8,7 +8,7 @@ use user\AcceptanceTester;
 
 class LoginCest
 {
-    public function testUserLogin(AcceptanceTester $I)
+    public function testUserLogin(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that login works');
 
@@ -41,7 +41,7 @@ class LoginCest
         $I->dontSee('Administration');
     }
 
-    public function testLoginByEMail(AcceptanceTester $I)
+    public function testLoginByEMail(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that login with email works');
         $loginPage = LoginPage::openBy($I);
@@ -51,7 +51,7 @@ class LoginCest
         $I->waitForText('User 2 Space 2 Post Public');
     }
 
-    public function testDisabledUser(AcceptanceTester $I)
+    public function testDisabledUser(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that disabled user cannot login');
         $loginPage = LoginPage::openBy($I);
@@ -60,7 +60,7 @@ class LoginCest
         $I->waitForText('Your account is disabled!');
     }
 
-    public function testDisabledUserProfilePage(AcceptanceTester $I)
+    public function testDisabledUserProfilePage(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that disabled user profile page is not viewable');
         $I->amAdmin();
@@ -68,7 +68,7 @@ class LoginCest
         $I->waitForText('This profile is disabled!');
     }
 
-    public function testUnApprovedUser(AcceptanceTester $I)
+    public function testUnApprovedUser(AcceptanceTester $I): void
     {
         $user = User::findOne(['id' => 4]);
         $user->status = User::STATUS_NEED_APPROVAL;
@@ -82,7 +82,7 @@ class LoginCest
     }
 
 
-    public function testChangePassword(AcceptanceTester $I)
+    public function testChangePassword(AcceptanceTester $I): void
     {
         $user = User::findOne(['id' => 4]);
         $user->setMustChangePassword(true);

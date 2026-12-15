@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Created by PhpStorm.
  * User: kingb
@@ -14,7 +16,7 @@ use humhub\modules\space\models\Space;
 
 class ManageAccessCest
 {
-    public function testSpaceAccessManage(FunctionalTester $I)
+    public function testSpaceAccessManage(FunctionalTester $I): void
     {
         $I->assertSpaceAccessFalse(Space::USERGROUP_MEMBER, '/space/manage');
         $I->assertSpaceAccessFalse(Space::USERGROUP_USER, '/space/manage');

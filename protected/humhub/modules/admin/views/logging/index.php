@@ -1,7 +1,6 @@
 <?php
 
 use humhub\components\View;
-use humhub\helpers\Html;
 use humhub\libs\DateHelper;
 use humhub\modules\admin\assets\LogAsset;
 use humhub\modules\admin\models\forms\LogFilterForm;

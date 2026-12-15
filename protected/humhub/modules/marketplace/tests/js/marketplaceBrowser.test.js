@@ -7,7 +7,6 @@ import UiModal from '../../../../vue/UiModal.vue';
 import { marketplaceModule } from './support/marketplaceFixtures.mjs';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // `v-additions` is registered by the island runtime on the real app; DropdownMenu's `html`
 // entry branch carries it (see dropdownMenu.test.js for the same stub).
@@ -112,14 +111,14 @@ describe('MarketplaceBrowser', () => {
 
         const settings = wrapper.find('.page-header-actions button.marketplace-settings');
         expect(settings.attributes('aria-label')).toBe('Marketplace Settings');
-        expect(settings.attributes('title')).toBe('Marketplace Settings');
+        expect(settings.attributes('data-bs-title')).toBe('Marketplace Settings');
         expect(settings.classes()).toEqual(expect.arrayContaining(['btn', 'btn-secondary', 'btn-icon-only']));
         expect(settings.find('.ti-settings').exists()).toBe(true);
         expect(wrapper.find('.page-header-actions .dropdown-menu').exists()).toBe(false);
 
         expect(updateAllSlot(wrapper).classes()).not.toContain('is-collapsed');
         expect(updateAll(wrapper).attributes('aria-label')).toBe('Update all modules');
-        expect(updateAll(wrapper).attributes('title')).toBe('Update All');
+        expect(updateAll(wrapper).attributes('data-bs-title')).toBe('Update all modules');
         expect(updateAll(wrapper).classes()).toContain('btn-accent');
     });
 
@@ -397,11 +396,11 @@ describe('MarketplaceBrowser', () => {
 
         beforeEach(() => {
             statuses = [];
-            globalThis.humhub.modules.vue.setStatusHandler((entry) => statuses.push(entry));
+            globalThis.humhub.require('ui.status').setHandler((entry) => statuses.push(entry));
         });
 
         afterEach(() => {
-            globalThis.humhub.modules.vue.setStatusHandler(null);
+            globalThis.humhub.require('ui.status').setHandler(null);
         });
 
         it('counts an open install dialog as busy for every other install and update', async () => {
@@ -653,7 +652,7 @@ describe('MarketplaceBrowser', () => {
 
             expect(updateAll(wrapper).classes()).toEqual(expect.arrayContaining(['btn-warning', 'is-running']));
             expect(updateAll(wrapper).attributes('aria-label')).toBe('Cancel all module updates');
-            expect(updateAll(wrapper).attributes('title')).toBe('Cancel All');
+            expect(updateAll(wrapper).attributes('data-bs-title')).toBe('Cancel all module updates');
             expect(updateAll(wrapper).attributes('disabled')).toBeUndefined();
 
             await updateAll(wrapper).trigger('click');

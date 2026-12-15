@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\interfaces;
 
 use humhub\modules\user\models\User;
@@ -14,7 +16,6 @@ interface DeletableInterface
      * Checks if given item can be deleted.
      *
      * @param User|int|string|null $user user instance or user id
-     * @return bool
      */
     public function canDelete($user = null): bool;
 

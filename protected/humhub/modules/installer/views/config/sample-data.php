@@ -6,7 +6,7 @@ use humhub\widgets\form\ActiveForm;
 
 /* @var SampleDataForm $model */
 ?>
-<div id="name-form" class="card content-card animated fadeIn">
+<div id="name-form" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><?php echo Yii::t('InstallerModule.base', '<strong>Example</strong> contents'); ?></div>

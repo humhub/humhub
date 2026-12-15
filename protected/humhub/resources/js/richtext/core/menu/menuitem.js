@@ -51,7 +51,7 @@ import {
 //   should have a `label` property providing the text to display.
 //
 //   title:: ?union<string, (EditorState) → string>
-//   Defines DOM title (mouseover) text for the item.
+//   Defines the name and core tooltip of an icon item, the DOM title (mouseover) text of a labelled one.
 //
 //   class:: string
 //   Optionally adds a CSS class to the item's DOM representation.
@@ -133,7 +133,7 @@ export class MenuItem {
 
     switchIcon(icon, title) {
         if (title) {
-            $(this.dom).attr('title', title);
+            $(this.dom).attr({'aria-label': title, 'data-bs-title': title});
         }
         $(this.dom).find('svg').replaceWith($(getIcon(icon, this.options.htmlNode)).find('svg'));
     }

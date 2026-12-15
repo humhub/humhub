@@ -91,7 +91,7 @@ class AccountController extends BaseController
             return $this->validationErrors(['id' => [Yii::t('base', 'Invalid value.')]]);
         }
         if ($columns !== null && (!is_array($columns) || count($columns) > TableSettings::MAX_COLUMNS
-            || array_filter($columns, static fn($column) => !is_string($column) || !preg_match(TableSettings::COLUMN_PATTERN, $column)) !== [])) {
+            || array_filter($columns, static fn($column): bool => !is_string($column) || !preg_match(TableSettings::COLUMN_PATTERN, $column)) !== [])) {
             return $this->validationErrors(['columns' => [Yii::t('base', 'Invalid value.')]]);
         }
 

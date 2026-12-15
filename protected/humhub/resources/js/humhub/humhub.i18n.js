@@ -179,21 +179,21 @@ humhub.module('i18n', function(module, require, $) {
 
             setTimeout(function() {
                 var queued = Array.from(batchCategories);
+                var resolvers = batchResolvers;
                 batchCategories.clear();
+                batchResolvers = [];
+                // A call while this batch loads starts the next one, rather than waiting for categories it did not ask for
+                batchPromise = null;
 
                 module.log.debug('i18n preload batch', {categories: queued});
                 loadTranslations(queued).then(function() {
-                    batchResolvers.forEach(function(handler) {
+                    resolvers.forEach(function(handler) {
                         handler.resolve();
                     });
-                    batchResolvers = [];
-                    batchPromise = null;
                 }).catch(function(error) {
-                    batchResolvers.forEach(function(handler) {
+                    resolvers.forEach(function(handler) {
                         handler.reject(error);
                     });
-                    batchResolvers = [];
-                    batchPromise = null;
                 });
             }, 0);
         }

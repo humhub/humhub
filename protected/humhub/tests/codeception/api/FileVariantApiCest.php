@@ -46,7 +46,7 @@ class FileVariantApiCest
         return $file->id;
     }
 
-    public function testListsAllVariantsByName(ApiTester $I)
+    public function testListsAllVariantsByName(ApiTester $I): void
     {
         $I->wantTo('list all variants of my video, with their kind of storage only');
         $id = $this->seedFile(1);
@@ -71,7 +71,7 @@ class FileVariantApiCest
     /**
      * A file in the rich text is known by its guid only (`file-guid:`)
      */
-    public function testListsTheVariantsByTheGuidToo(ApiTester $I)
+    public function testListsTheVariantsByTheGuidToo(ApiTester $I): void
     {
         $id = $this->seedFile(1);
         $file = File::findOne(['id' => $id]);
@@ -91,7 +91,7 @@ class FileVariantApiCest
      * The edit handlers of a file (as in its "Open file" dialog), for the editor of a rich text: for a video the
      * subtitles, to its author only
      */
-    public function testListsTheEditHandlersOfAFileToWhoMayEditIt(ApiTester $I)
+    public function testListsTheEditHandlersOfAFileToWhoMayEditIt(ApiTester $I): void
     {
         $video = File::findOne(['id' => $this->seedFile(1)]);
         $text = File::findOne(['id' => $this->seedFile(1, 'text/plain')]);
@@ -108,7 +108,7 @@ class FileVariantApiCest
         Assert::assertSame([], $I->grabDataFromResponseByJsonPath('$.results[*]'));
     }
 
-    public function testListsNoEditHandlersOfAFileTheCallerCannotSee(ApiTester $I)
+    public function testListsNoEditHandlersOfAFileTheCallerCannotSee(ApiTester $I): void
     {
         $other = File::findOne(['id' => $this->seedFile(2)]);
         $I->amLoggedInAs(1);
@@ -117,7 +117,7 @@ class FileVariantApiCest
         $I->seeResponseCodeIs(403);
     }
 
-    public function testNeedsTheRightToSeeTheFile(ApiTester $I)
+    public function testNeedsTheRightToSeeTheFile(ApiTester $I): void
     {
         // Somebody else's unattached file: not viewable
         $id = $this->seedFile(2);
@@ -130,7 +130,7 @@ class FileVariantApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testViewersMayRead(ApiTester $I)
+    public function testViewersMayRead(ApiTester $I): void
     {
         $I->wantTo('read the variants of a post\'s file');
         $file = new File();
@@ -152,7 +152,7 @@ class FileVariantApiCest
         Assert::assertSame(['subtitles-de.vtt'], $I->grabDataFromResponseByJsonPath('$.results[*].name'));
     }
 
-    public function testVariantsCannotBeWrittenThroughTheApi(ApiTester $I)
+    public function testVariantsCannotBeWrittenThroughTheApi(ApiTester $I): void
     {
         $id = $this->seedFile(1);
         $I->amLoggedInAs(1);

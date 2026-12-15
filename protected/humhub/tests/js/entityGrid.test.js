@@ -4,7 +4,6 @@ import { mount } from '@vue/test-utils';
 import EntityGrid from '../../vue/EntityGrid.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const mountGrid = (props = {}, slots = {}) => mount(EntityGrid, {
     props: { items: [], ...props },

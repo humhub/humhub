@@ -94,7 +94,6 @@ class FunctionalTester extends BaseTester
      * This utility function finds a space membership relation of the given $userGroup and logs in the user and
      * also access the space and returns the related space model.
      *
-     * @param $userGroup
      * @return Space|null
      */
     public function loginBySpaceUserGroup($userGroup, $path = null, $params = [], $post = false)

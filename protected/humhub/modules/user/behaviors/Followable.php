@@ -34,15 +34,13 @@ class Followable extends Behavior
      */
     public $owner;
 
-    private $_followerCache = [];
+    private array $_followerCache = [];
 
     /**
      * Returns the `object_model` value used in `user_follow` for the owner record.
      *
      * Must match what {@see PolymorphicRelation} stores on insert, i.e. `ActiveRecord::getObjectModel()`,
      * which subclasses may override (e.g. a form model extending a content record).
-     *
-     * @return string
      */
     private function getOwnerObjectModel(): string
     {
@@ -70,7 +68,6 @@ class Followable extends Behavior
      * Builds the runtime cache key used by {@see getFollowRecord()}.
      *
      * @param int $userId
-     * @return string
      */
     private function getFollowRecordCacheKey($userId): string
     {
@@ -108,7 +105,8 @@ class Followable extends Behavior
         // User cannot follow himself
         if ($this->owner instanceof User && $this->owner->id == $userId) {
             return false;
-        } elseif ($this->owner instanceof Space && $this->owner->isMember($userId)) {
+        }
+        if ($this->owner instanceof Space && $this->owner->isMember($userId)) {
             return false;
         }
 
@@ -190,16 +188,15 @@ class Followable extends Behavior
             $userId = Yii::$app->user->id;
         }
 
-        if (!isset($this->_followerCache[$userId])) {
-            $this->_followerCache[$userId] = $this->getFollowRecord($userId);
-        }
+        $this->_followerCache[$userId] ??= $this->getFollowRecord($userId);
 
         $record = $this->_followerCache[$userId];
 
         if ($record) {
             if ($withNotifications && $record->send_notifications == 1) {
                 return true;
-            } elseif (!$withNotifications) {
+            }
+            if (!$withNotifications) {
                 return true;
             }
         }

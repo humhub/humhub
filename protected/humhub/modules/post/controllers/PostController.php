@@ -33,7 +33,6 @@ use yii\web\NotFoundHttpException;
 class PostController extends ContentContainerController
 {
     /**
-     * @param $id
      * @return string
      * @throws HttpException
      * @throws Throwable
@@ -108,9 +107,8 @@ class PostController extends ContentContainerController
             if ($model->save()) {
                 $post = Post::findOne(['id' => $id]);
                 return $this->renderAjaxContent(StreamEntryWidget::renderStreamEntry($post, WallStreamEntryOptions::getInstanceFromRequest()));
-            } else {
-                Yii::$app->response->statusCode = 400;
             }
+            Yii::$app->response->statusCode = 400;
         }
 
         return $this->renderAjax('edit', [
@@ -118,6 +116,7 @@ class PostController extends ContentContainerController
             'fileHandlers' => FileHandlerCollection::getByType([FileHandlerCollection::TYPE_IMPORT, FileHandlerCollection::TYPE_CREATE]),
             'submitUrl' => $post->content->container->createUrl('/post/post/edit', ['id' => $post->id]),
             'viewContext' => Yii::$app->request->get('viewContext'),
+            'mentioningUrl' => Form::getSpaceMentioningUrl($post->content->container),
         ]);
     }
 

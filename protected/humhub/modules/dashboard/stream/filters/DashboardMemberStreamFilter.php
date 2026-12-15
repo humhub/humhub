@@ -47,7 +47,7 @@ class DashboardMemberStreamFilter extends StreamQueryFilter
     /**
      * Adds joins for container subscription checks
      */
-    private function joinWithSubscribedContainers()
+    private function joinWithSubscribedContainers(): void
     {
         // Join with enabled space containers
         $this->query->leftJoin(
@@ -84,7 +84,7 @@ class DashboardMemberStreamFilter extends StreamQueryFilter
     /**
      * Filters out containers we are not subscribed to.
      */
-    private function filterSubscribedContainer()
+    private function filterSubscribedContainer(): void
     {
         // Only include global content or content from enabled space and user container
         $this->query->andWhere('content.contentcontainer_id IS NULL OR userContainer.id IS NOT NULL OR spaceContainer.id IS NOT NULL');
@@ -111,7 +111,7 @@ class DashboardMemberStreamFilter extends StreamQueryFilter
     /**
      * Filters content by visibility
      */
-    private function filterContentVisibility()
+    private function filterContentVisibility(): void
     {
         $visibilityOrCondition = ['OR'];
 

@@ -71,7 +71,7 @@ class UserFilter extends ConfigurableFilter implements HasSuggestions
      */
     public function isAvailable(ListContext $context): bool
     {
-        return $context->user !== null;
+        return $context->user instanceof User;
     }
 
     /**

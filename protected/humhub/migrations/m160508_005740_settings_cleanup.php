@@ -5,7 +5,7 @@ use yii\db\Expression;
 
 class m160508_005740_settings_cleanup extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeDropColumn('setting', 'created_at');
         $this->safeDropColumn('setting', 'created_by');

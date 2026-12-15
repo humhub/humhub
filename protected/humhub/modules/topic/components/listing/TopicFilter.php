@@ -22,6 +22,8 @@ use humhub\modules\content\models\ContentTagRelation;
 use humhub\modules\topic\components\TopicList;
 use humhub\modules\topic\serializers\TopicSerializer;
 use Yii;
+use humhub\modules\user\models\User;
+use humhub\modules\content\components\ContentContainerActiveRecord;
 
 /**
  * One or several topics (default parameter `topicId`) — a content list's "Topic" filter: the
@@ -94,7 +96,7 @@ class TopicFilter extends ConfigurableFilter implements HasSuggestions
      */
     public function isAvailable(ListContext $context): bool
     {
-        return $context->user !== null;
+        return $context->user instanceof User;
     }
 
     /**
@@ -203,7 +205,7 @@ class TopicFilter extends ConfigurableFilter implements HasSuggestions
             return $this->containerId;
         }
 
-        return $context->container !== null ? (int)$context->container->contentcontainer_id : null;
+        return $context->container instanceof ContentContainerActiveRecord ? (int)$context->container->contentcontainer_id : null;
     }
 
     /**

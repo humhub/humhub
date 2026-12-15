@@ -61,6 +61,11 @@ abstract class DataTable extends Component
     private ?FilterableList $list = null;
 
     /**
+     * Whether the rows have a detail ({@see self::hasRowDetail()}), asked once per table
+     */
+    private ?bool $rowDetail = null;
+
+    /**
      * @inheritdoc
      */
     public function init()
@@ -134,6 +139,20 @@ abstract class DataTable extends Component
         return null;
     }
 
+    /**
+     * Whether the table's rows have a detail ({@see self::rowDetailUrl()}), so that the table has
+     * the chevron column at every width. By default, whether the table's class overrides
+     * `rowDetailUrl()`; a base table overriding it for some of its subclasses only overrides this
+     * too. When it is `false`, {@see row()} does not ask `rowDetailUrl()`: the rows have no
+     * `detailUrl` (it is asked once per table).
+     *
+     * @since 1.20
+     */
+    protected function hasRowDetail(): bool
+    {
+        return (new \ReflectionMethod($this, 'rowDetailUrl'))->getDeclaringClass()->getName() !== self::class;
+    }
+
     public function getList(): FilterableList
     {
         return $this->list ??= $this->createList();
@@ -163,7 +182,7 @@ abstract class DataTable extends Component
     public function getColumns(): array
     {
         $columns = array_values($this->columns);
-        usort($columns, static fn(ColumnDefinition $a, ColumnDefinition $b) => $a->sortOrder <=> $b->sortOrder);
+        usort($columns, static fn(ColumnDefinition $a, ColumnDefinition $b): int => $a->sortOrder <=> $b->sortOrder);
 
         return $columns;
     }
@@ -192,7 +211,7 @@ abstract class DataTable extends Component
     public function getActions(): array
     {
         $actions = array_values($this->actions);
-        usort($actions, static fn(RowAction $a, RowAction $b) => [$a->destructive, $a->sortOrder] <=> [$b->destructive, $b->sortOrder]);
+        usort($actions, static fn(RowAction $a, RowAction $b): int => [$a->destructive, $a->sortOrder] <=> [$b->destructive, $b->sortOrder]);
 
         return $actions;
     }
@@ -226,31 +245,50 @@ abstract class DataTable extends Component
             'actions' => $actions,
         ];
 
-        $detailUrl = $this->rowDetailUrl($model);
-        if ($detailUrl !== null && $detailUrl !== '' && $detailUrl !== []) {
-            $result['detailUrl'] = Url::to($detailUrl);
+        // A table without row details is not asked for one per row
+        if ($this->rowDetail ??= $this->hasRowDetail()) {
+            $detailUrl = $this->rowDetailUrl($model);
+            if ($detailUrl !== null && $detailUrl !== '' && $detailUrl !== []) {
+                $result['detailUrl'] = Url::to($detailUrl);
+            }
         }
 
         return $result;
     }
 
     /**
+     * The text shown when the table has no rows and no filter is set, instead of the default
+     * "No results found!" (e.g. "So far, no one has answered"); `null` for the default. While
+     * filters are set, an empty table says "No results found!" with "Clear filters".
+     *
+     * @since 1.20
+     */
+    public function emptyText(): ?string
+    {
+        return null;
+    }
+
+    /**
      * The definitions the `DataTable` component takes: `columns`, `actions` and the list's
-     * `filters` (see {@see FilterableList::definitions()}) — and `rowDetail` for a table whose
-     * class gives its rows a detail ({@see self::rowDetailUrl()}): the chevron column is then
-     * part of the table, whatever the rows of a page.
+     * `filters` (see {@see FilterableList::definitions()}) — `rowDetail` for a table with
+     * row details ({@see self::hasRowDetail()}): the chevron column is then part of the table,
+     * whatever the rows of a page — and `emptyText` for a table with its own ({@see self::emptyText()}).
      */
     public function definitions(ListContext $context): array
     {
         $definitions = [
-            'columns' => array_map(static fn(ColumnDefinition $column) => $column->toArray(), $this->getColumns()),
-            'actions' => array_map(static fn(RowAction $action) => $action->toArray(), $this->getActions()),
+            'columns' => array_map(static fn(ColumnDefinition $column): array => $column->toArray(), $this->getColumns()),
+            'actions' => array_map(static fn(RowAction $action): array => $action->toArray(), $this->getActions()),
             'filters' => $this->getList()->definitions($context),
         ];
 
-        // A table overriding `rowDetailUrl()` has row details
-        if ((new \ReflectionMethod($this, 'rowDetailUrl'))->getDeclaringClass()->getName() !== self::class) {
+        if ($this->rowDetail ??= $this->hasRowDetail()) {
             $definitions['rowDetail'] = true;
+        }
+
+        $emptyText = $this->emptyText();
+        if ($emptyText !== null && $emptyText !== '') {
+            $definitions['emptyText'] = $emptyText;
         }
 
         return $definitions;

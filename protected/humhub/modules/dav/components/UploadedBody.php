@@ -30,9 +30,9 @@ use yii\web\UploadedFile;
  *
  * @since 1.20
  */
-final class UploadedBody
+final readonly class UploadedBody
 {
-    private function __construct(public readonly string $path, public readonly string $name)
+    private function __construct(public string $path, public string $name)
     {
     }
 

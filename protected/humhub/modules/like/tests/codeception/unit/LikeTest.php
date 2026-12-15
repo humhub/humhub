@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\like;
 
 use humhub\modules\comment\models\Comment;
@@ -26,9 +28,9 @@ class LikeTest extends HumHubDbTestCase
 
         $likeService = new LikeService(Post::findOne(['id' => 1]));
 
-        $this->assertEquals($likeService->getCount(), 0);
+        $this->assertSame(0, $likeService->getCount());
         $this->assertTrue($likeService->like());
-        $this->assertEquals($likeService->getCount(), 1);
+        $this->assertSame(1, $likeService->getCount());
 
         $this->assertMailSent(1);
         $this->assertHasNotification(NewLikeNotification::class, Post::findOne(['id' => 1]), 3, 1);
@@ -140,7 +142,7 @@ class LikeTest extends HumHubDbTestCase
         $likeService = new LikeService($post);
 
         $this->assertTrue($likeService->like());
-        $this->assertNotNull(Like::findOne(['content_id' => $post->content->id]));
+        $this->assertInstanceOf(Like::class, Like::findOne(['content_id' => $post->content->id]));
 
         $this->assertTrue($post->hardDelete());
         $this->assertNull(Like::findOne(['content_id' => $post->content->id]));

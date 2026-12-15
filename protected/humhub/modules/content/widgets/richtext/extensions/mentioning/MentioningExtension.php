@@ -26,13 +26,13 @@ class MentioningExtension extends RichTextLinkExtension
 
     public function onBeforeOutput(ProsemirrorRichText $richtext, string $output): string
     {
-        return static::replace($output, function (RichTextLinkExtensionMatch $match) use ($richtext) {
+        return static::replace($output, function (RichTextLinkExtensionMatch $match) use ($richtext): string {
             $contentContainer = ContentContainer::findOne(['guid' => $match->getExtensionId()]);
 
             if (!$contentContainer || !$contentContainer->getPolymorphicRelation()) {
                 // If no user or space was found we leave out the url in the non edit mode.
                 return $richtext->edit
-                    ? static::buildExtensionLink($match->getText(), $match->getText(), $match->getTitle())
+                    ? static::buildExtensionLink($match->getText(), $match->getExtensionId(), $match->getTitle())
                     : static::buildMentioningNotFound($match->getText(), $match->getExtensionId());
             }
 
@@ -61,7 +61,7 @@ class MentioningExtension extends RichTextLinkExtension
 
         $container = $this->findContainer($guid);
 
-        if (!$container || ($container instanceof User && !$container->isActive())) {
+        if (!$container instanceof ContentContainerActiveRecord || ($container instanceof User && !$container->isActive())) {
             $linkBlock->setResult('@' . $linkBlock->getParsedText());
             return;
         }

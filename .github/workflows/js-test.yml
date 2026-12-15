@@ -60,6 +60,10 @@ jobs:
             - name: Run vitest
               run: npm run test:js
 
+            # ES2024 and later are above the browser floor (eslint.config.mjs, docs/develop/browser-support.md)
+            - name: Lint the JavaScript against the browser floor
+              run: npm run lint:js
+
             - name: Rebuild every Vue artifact
               run: node vue.build.mjs --module all
 
@@ -71,10 +75,10 @@ jobs:
             # which a diff against the index would not report at all.
             - name: Verify the committed artifacts are up to date
               run: |
-                  CHANGED=$(git status --porcelain -- '**/humhub.*.vue.js' '**/humhub.*.vue.js.map' 'protected/humhub/resources/js/humhub.richtext.editor.js')
+                  CHANGED=$(git status --porcelain -- '**/humhub.*.vue.js' '**/humhub.*.vue.js.map' '**/humhub.*.vue.json' 'protected/humhub/resources/js/humhub.richtext.editor.js')
                   if [ -n "$CHANGED" ]; then
                       echo "$CHANGED"
-                      git diff -- '**/humhub.*.vue.js'
+                      git diff -- '**/humhub.*.vue.js' '**/humhub.*.vue.json'
                       echo "::error::Committed artifacts are out of date. Run 'grunt build-vue --module=all' and 'npm run build:richtext' and commit the result."
                       exit 1
                   fi

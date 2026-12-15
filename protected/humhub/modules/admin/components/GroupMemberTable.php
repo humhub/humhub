@@ -53,7 +53,7 @@ class GroupMemberTable extends DataTable
     {
         return [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('UserModule.base', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('role', ColumnDefinition::TYPE_CHIP, Yii::t('AdminModule.user', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200, narrow: true),
+            new ColumnDefinition('role', ColumnDefinition::TYPE_BADGE, Yii::t('AdminModule.user', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200, narrow: true),
             new ColumnDefinition('memberSince', ColumnDefinition::TYPE_DATE, Yii::t('AdminModule.user', 'Member since'), priority: 2, sort: 'memberSince', sortOrder: 300),
         ];
     }
@@ -63,7 +63,7 @@ class GroupMemberTable extends DataTable
      */
     protected function actions(): array
     {
-        $member = fn(string $route) => fn(GroupUser $groupUser) => [$route, 'id' => $this->group->id, 'userId' => $groupUser->user_id];
+        $member = fn(string $route): \Closure => fn(GroupUser $groupUser): array => [$route, 'id' => $this->group->id, 'userId' => $groupUser->user_id];
 
         return [
             new RowAction(
@@ -72,7 +72,7 @@ class GroupMemberTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(GroupUser $groupUser) => $groupUser->user->getUrl(),
                 icon: 'eye',
-                visible: static fn(GroupUser $groupUser) => (int)$groupUser->user->status === User::STATUS_ENABLED,
+                visible: static fn(GroupUser $groupUser): bool => (int)$groupUser->user->status === User::STATUS_ENABLED,
                 sortOrder: 100,
             ),
             new RowAction(
@@ -82,7 +82,7 @@ class GroupMemberTable extends DataTable
                 $member('/admin/api/group-member/manager'),
                 icon: 'shield',
                 confirm: Yii::t('AdminModule.user', 'Make this user a manager of the group?'),
-                visible: fn(GroupUser $groupUser) => !$groupUser->is_group_manager && $this->canChangeManagers(),
+                visible: fn(GroupUser $groupUser): bool => !$groupUser->is_group_manager && $this->canChangeManagers(),
                 sortOrder: 200,
             ),
             new RowAction(
@@ -92,7 +92,7 @@ class GroupMemberTable extends DataTable
                 $member('/admin/api/group-member/member'),
                 icon: 'shield-off',
                 confirm: Yii::t('AdminModule.user', 'Take the group manager role from this user?'),
-                visible: fn(GroupUser $groupUser) => $groupUser->is_group_manager && $this->canChangeManagers(),
+                visible: fn(GroupUser $groupUser): bool => $groupUser->is_group_manager && $this->canChangeManagers(),
                 sortOrder: 200,
             ),
             new RowAction(
@@ -103,7 +103,7 @@ class GroupMemberTable extends DataTable
                 icon: 'user-minus',
                 confirm: Yii::t('AdminModule.user', 'Remove this user from the group?'),
                 destructive: true,
-                visible: fn(GroupUser $groupUser) => $this->canRemove($groupUser),
+                visible: fn(GroupUser $groupUser): bool => $this->canRemove($groupUser),
                 sortOrder: 100,
                 bulkUrl: ['/admin/api/group-member/bulk-remove', 'id' => $this->group->id],
             ),

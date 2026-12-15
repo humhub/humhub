@@ -42,7 +42,7 @@ class SpaceMembershipRequestApiCest
         $I->haveHttpHeader('X-CSRF-Token', Yii::$app->security->maskToken($rawToken));
     }
 
-    public function testListsTheInvitationsAndRequests(ApiTester $I)
+    public function testListsTheInvitationsAndRequests(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
 
@@ -59,7 +59,7 @@ class SpaceMembershipRequestApiCest
         $I->seeResponseCodeIs(422);
     }
 
-    public function testCancelsAnInvitationAndAcceptsARequest(ApiTester $I)
+    public function testCancelsAnInvitationAndAcceptsARequest(ApiTester $I): void
     {
         $I->amLoggedInAs(1);
         $this->withCsrf($I);
@@ -73,7 +73,7 @@ class SpaceMembershipRequestApiCest
         Assert::assertSame(Membership::STATUS_MEMBER, (int)Membership::findOne(['space_id' => 3, 'user_id' => 8])->status);
     }
 
-    public function testRequiresTheSpaceAdministration(ApiTester $I)
+    public function testRequiresTheSpaceAdministration(ApiTester $I): void
     {
         $I->amLoggedInAs(3);
         $I->sendGet('space/3/invitation');

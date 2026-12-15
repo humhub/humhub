@@ -27,10 +27,7 @@ use yii\base\InvalidConfigException;
  */
 class LicenceManager extends Component
 {
-    /**
-     * @var Licence
-     */
-    private static $_licence = null;
+    private static ?Licence $_licence = null;
 
     /**
      * @event Event an event that is triggered when the current license is requested
@@ -55,7 +52,7 @@ class LicenceManager extends Component
      */
     public static function get($useCache = true)
     {
-        if (static::$_licence === null || !$useCache) {
+        if (!static::$_licence instanceof Licence || !$useCache) {
             static::$_licence = static::create();
             Event::trigger(static::class, static::EVENT_GET_LICENCE);
         }
@@ -66,10 +63,8 @@ class LicenceManager extends Component
 
     /**
      * Returns the current license object
-     *
-     * @return Licence
      */
-    private static function create()
+    private static function create(): Licence
     {
         $settings = static::getModule()->settings;
 
@@ -129,9 +124,9 @@ class LicenceManager extends Component
             static::getModule()->settings->set(static::SETTING_KEY_PE_LICENCED_TO, $result['licence']['licencedTo']);
             static::getModule()->settings->set(static::SETTING_KEY_PE_MAX_USERS, $result['licence']['maxUsers']);
             static::getModule()->settings->set(static::SETTING_KEY_PE_LAST_FETCH, time());
-
             return true;
-        } elseif ($result['status'] === 'not-found') {
+        }
+        if ($result['status'] === 'not-found') {
             try {
                 if (static::remove()) {
                     return true;
@@ -168,7 +163,6 @@ class LicenceManager extends Component
     /**
      * Request HumHub API backend
      *
-     * @param $url
      * @param array $params
      * @return array
      */
@@ -181,7 +175,7 @@ class LicenceManager extends Component
     /**
      * @return array some basic stats
      */
-    private static function getStats()
+    private static function getStats(): array
     {
         return [
             'tua' => User::find()->andWhere(['status' => User::STATUS_ENABLED])->count(),

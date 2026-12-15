@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -19,7 +21,7 @@ class RecordMapTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    public function testManyRecordsGetTheirIdsInOneGo()
+    public function testManyRecordsGetTheirIdsInOneGo(): void
     {
         $spaces = Space::find()->orderBy('id')->limit(3)->all();
         $user = User::findOne(['id' => 1]);
@@ -33,21 +35,21 @@ class RecordMapTest extends HumHubDbTestCase
         $this->assertCount(4, array_unique($ids));
 
         // getId() asks no more for them
-        $this->assertSame(0, $this->queriesOf(function () use ($spaces, $user, $ids) {
+        $this->assertSame(0, $this->queriesOf(function () use ($spaces, $user, $ids): void {
             $this->assertSame($ids['second'], RecordMap::getId($spaces[1]));
             $this->assertSame($ids['user'], RecordMap::getId($user));
         }));
     }
 
-    public function testTheQueriesDoNotGrowWithTheRecords()
+    public function testTheQueriesDoNotGrowWithTheRecords(): void
     {
         $spaces = Space::find()->orderBy('id')->all();
         RecordMap::getIds($spaces);
         Yii::$app->runtimeCache->flush();
 
-        $one = $this->queriesOf(fn() => RecordMap::getIds(array_slice($spaces, 0, 1)));
+        $one = $this->queriesOf(fn(): array => RecordMap::getIds(array_slice($spaces, 0, 1)));
         Yii::$app->runtimeCache->flush();
-        $all = $this->queriesOf(fn() => RecordMap::getIds($spaces));
+        $all = $this->queriesOf(fn(): array => RecordMap::getIds($spaces));
 
         $this->assertSame($one, $all);
     }

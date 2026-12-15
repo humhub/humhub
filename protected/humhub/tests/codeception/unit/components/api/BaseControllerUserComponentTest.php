@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -22,7 +24,7 @@ use yii\base\InlineAction;
  */
 class BaseControllerUserComponentTest extends HumHubDbTestCase
 {
-    public function testUserComponentKeepsTheImpersonationConfig()
+    public function testUserComponentKeepsTheImpersonationConfig(): void
     {
         Yii::$app->user->setImpersonation(['allowPrivateContentAccess' => false, 'log' => false]);
 
@@ -33,7 +35,7 @@ class BaseControllerUserComponentTest extends HumHubDbTestCase
         $this->assertFalse(Yii::$app->user->getImpersonation()->log);
     }
 
-    public function testUserComponentKeepsTheDefaultImpersonationConfig()
+    public function testUserComponentKeepsTheDefaultImpersonationConfig(): void
     {
         $this->runBeforeAction();
 

@@ -7,7 +7,6 @@
         :initial="initial"
         follow-class="btn btn-accent"
         following-class="btn btn-light"
-        :check-icon-html="icons.check || ''"
         @change="$emit('follow-change', $event)"
     />
 </template>
@@ -37,7 +36,6 @@ export default {
     props: {
         user: { type: Object, required: true },
         state: { type: Object, required: true },
-        icons: { type: Object, default: () => ({}) },
         followEnabled: { type: Boolean, default: false },
         friendshipEnabled: { type: Boolean, default: false },
     },

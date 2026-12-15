@@ -15,10 +15,9 @@ use user\AcceptanceTester;
 class InviteCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDashboardInviteByMail(AcceptanceTester $I)
+    public function testDashboardInviteByMail(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that inviting external users by mail form works.');
 

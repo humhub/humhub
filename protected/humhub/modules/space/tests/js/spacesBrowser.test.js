@@ -11,7 +11,6 @@ import UiModal from '../../../../vue/UiModal.vue';
 import * as spaceStates from '../../vue/components/spaceStates.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // The entries of the `space.card-actions` slot, registered as in production.
 await import('../../vue/index.js');
 
@@ -57,7 +56,6 @@ const spaceState = (overrides = {}) => ({
 
 const envelope = (results) => ({ results, total: results.length, page: 1, pageSize: 24, pages: 1 });
 const params = (url) => new URL(url, 'http://localhost').searchParams;
-const cardConfig = () => globalThis.humhub.config.module('space.card');
 const listCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => url.startsWith('/api/v2/space?'));
 const stateCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => url.startsWith('/api/v2/space/states'));
 
@@ -78,8 +76,6 @@ describe('SpacesBrowser', () => {
         globalThis.humhub.modules.url.config.template = '/index.php?r=__route__';
         globalThis.humhubStubs.event._handlers.clear();
         spaceStates.reset();
-        // `space\Module::getCardConfig()`
-        Object.assign(cardConfig(), { icons: {} });
         globalThis.humhubStubs.modal.global.load = vi.fn(() => Promise.resolve());
         spaces = [spaceItem(1), spaceItem(2)];
         states = { 1: spaceState(), 2: spaceState({ isMember: true, canFollow: false, membership: { state: 'member', canLeave: true } }) };
@@ -93,7 +89,6 @@ describe('SpacesBrowser', () => {
         vi.useRealTimers();
         wrapper?.unmount();
         wrapper = null;
-        Object.keys(cardConfig()).forEach((key) => delete cardConfig()[key]);
     });
 
     const mountIt = async () => {

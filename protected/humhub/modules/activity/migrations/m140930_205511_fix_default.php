@@ -5,7 +5,7 @@ use humhub\components\Migration;
 
 class m140930_205511_fix_default extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeAlterColumn('activity', 'module', "varchar(100) DEFAULT ''");
         $this->safeAlterColumn('activity', 'object_model', "varchar(100) DEFAULT ''");

@@ -50,7 +50,7 @@ final class NotificationSpaceService
     public function isFollowingSpace(User $user, Space $space): bool
     {
         $membership = $space->getMembership($user);
-        if ($membership) {
+        if ($membership instanceof Membership) {
             return (bool)$membership->send_notifications;
         }
 
@@ -143,7 +143,7 @@ final class NotificationSpaceService
         $spaces = Space::find()
             ->where(['guid' => Yii::$app->getModule('notification')->settings->getSerialized('sendNotificationSpaces')]);
 
-        if ($user) {
+        if ($user instanceof User) {
             $spaces->visible($user)
                 ->filterBlockedSpaces($user);
         }
@@ -189,7 +189,7 @@ final class NotificationSpaceService
      */
     public function getNonNotificationSpaces(?User $user = null, int $limit = 25): array
     {
-        if ($user) {
+        if ($user instanceof User) {
             $memberSpaces = Membership::getUserSpaceQuery($user, true, false)->limit($limit)->all();
             $limit -= count($memberSpaces);
             $followSpaces = Follow::getFollowedSpacesQuery($user, false)->limit($limit)->all();
@@ -210,7 +210,7 @@ final class NotificationSpaceService
      */
     public function setSpaces(array $spaceGuids, ?User $user = null)
     {
-        if (!$user) { // Note: global notification space settings are currently not active!
+        if (!$user instanceof User) { // Note: global notification space settings are currently not active!
             return Yii::$app->getModule('notification')->settings->setSerialized('sendNotificationSpaces', $spaceGuids);
         }
 
@@ -280,7 +280,7 @@ final class NotificationSpaceService
         }
 
         $membership = $space->getMembership($user->id);
-        if ($membership) {
+        if ($membership instanceof Membership) {
             $membership->send_notifications = $follow;
             $membership->save();
             return;
@@ -294,7 +294,7 @@ final class NotificationSpaceService
      */
     public function hasSpace(Space $space, ?User $user = null): bool
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }

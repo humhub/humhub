@@ -16,7 +16,7 @@ class m190309_201944_rename_settings extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
 
         $renameSettings = [

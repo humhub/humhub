@@ -44,8 +44,8 @@ class AdminClientTable extends DataTable
     {
         return [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('OauthModule.base', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('type', ColumnDefinition::TYPE_CHIP, Yii::t('OauthModule.base', 'Type'), priority: 2, sort: 'type', sortOrder: 200),
-            new ColumnDefinition('status', ColumnDefinition::TYPE_CHIP, Yii::t('OauthModule.base', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 300, narrow: true),
+            new ColumnDefinition('type', ColumnDefinition::TYPE_BADGE, Yii::t('OauthModule.base', 'Type'), priority: 2, sort: 'type', sortOrder: 200),
+            new ColumnDefinition('status', ColumnDefinition::TYPE_BADGE, Yii::t('OauthModule.base', 'Status'), priority: 1, sort: 'status', filter: 'status', sortOrder: 300, narrow: true),
             new ColumnDefinition('createdAt', ColumnDefinition::TYPE_DATE, Yii::t('OauthModule.base', 'Created'), priority: 3, sort: 'createdAt', sortOrder: 400),
         ];
     }
@@ -55,14 +55,14 @@ class AdminClientTable extends DataTable
      */
     protected function actions(): array
     {
-        $editable = static fn(Client $client) => $client->type !== Client::TYPE_SYSTEM;
+        $editable = static fn(Client $client): bool => $client->type !== Client::TYPE_SYSTEM;
 
         return [
             new RowAction(
                 'edit',
                 Yii::t('OauthModule.base', 'Edit'),
                 RowAction::KIND_LINK,
-                static fn(Client $client) => ['/oauth/admin/client', 'id' => $client->id],
+                static fn(Client $client): array => ['/oauth/admin/client', 'id' => $client->id],
                 icon: 'pencil',
                 visible: $editable,
                 sortOrder: 100,
@@ -71,7 +71,7 @@ class AdminClientTable extends DataTable
                 'delete',
                 Yii::t('OauthModule.base', 'Delete'),
                 RowAction::KIND_POST,
-                static fn(Client $client) => ['/oauth/admin/delete-client', 'id' => $client->id],
+                static fn(Client $client): array => ['/oauth/admin/delete-client', 'id' => $client->id],
                 icon: 'trash',
                 confirm: Yii::t('OauthModule.base', 'Delete this client? All its grants are revoked.'),
                 destructive: true,

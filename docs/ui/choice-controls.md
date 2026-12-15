@@ -47,6 +47,8 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
 
 - For 2–4 options that each need a short explanation. Each card shows a title and a description,
   and the chosen card is accent-edged with a light fill.
+- Hover turns the edge accent. The edge and the fill blend in, on hover and when a card is chosen,
+  at a form control's pace (150ms); with *Reduce motion* they change at once.
 - Plain radio buttons (no card) for short option labels in dense forms.
 - If there are more options, or they need no explanation, use a [select](select-pickers.md).
 
@@ -54,7 +56,7 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
 
 - Rows are items (notification kinds), columns are targets (Web, E-mail, Mobile), and each cell
   holds a switch.
-- Column headers stay readable. A row's name may carry a source chip ("CORE", "CALENDAR"), see
+- Column headers stay readable. A row's name may carry a source badge ("CORE", "CALENDAR"), see
   [Badges & Status](badges.md).
 - On narrow screens the matrix scrolls sideways **inside its own box**, never the page.
 
@@ -69,6 +71,11 @@ Controls for on/off and one-of-few choices. Each control has a clear job:
   description linked via `aria-describedby`.
 - **Checkbox and radio:** native inputs, so keyboard, forms and screen readers work without
   extra code. Radio cards are a `radiogroup` with arrow-key navigation.
+- **A list of checkboxes or radios is a named group:** `ActiveField::checkboxList()` renders its container as
+  `role="group"`, `radioList()` as `role="radiogroup"`, and both point to the label of the field with
+  `aria-labelledby` (WCAG 1.3.1, technique ARIA17), so a screen reader reads the question with the first option
+  ("Activities, grouping, Contents …, checkbox"). Set the label after the list (`->checkboxList()->label('…')`); a
+  list without a visible label (`->label(false)`) gets an `aria-label` option instead.
 - **Disabled:** `aria-disabled`, not `disabled` (the Vue `CheckboxField`), so the control stays in the Tab order
   and its hint, the reason, readable; a press does not change it ([Form fields](form-fields.md#accessibility)).
 - **Matrix:** each switch is labelled with row and column ("Comments, E-mail").
@@ -101,7 +108,8 @@ All controls are Bootstrap's **`.form-check`** family. The look is set through B
   dot of a radio and a switch that is on take the accent as text (`--hh-accent-fg`), the check (in the
   dark mode the knob too) in the surface colour: the accent as a fill is darkened for a white check
   there, which leaves it at 2.3:1 on a dark surface (WCAG 1.4.11). Radio cards use `$spacer`,
-  `--bs-border-*` and the accent; no own variables.
+  `--bs-border-*` and the accent, and one own variable: `$form-check-card-transition` (Bootstrap's
+  `$input-transition` plus the fill).
 
 ## Implementation in core
 

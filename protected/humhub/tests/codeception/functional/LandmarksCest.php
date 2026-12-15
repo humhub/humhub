@@ -19,7 +19,7 @@ use PHPUnit\Framework\Assert;
  */
 class LandmarksCest
 {
-    public function testPageFrameLandmarks(FunctionalTester $I)
+    public function testPageFrameLandmarks(FunctionalTester $I): void
     {
         $I->wantTo('ensure the page frame exposes its landmarks');
 
@@ -32,7 +32,7 @@ class LandmarksCest
         $I->seeElement('aside.layout-sidebar-container[aria-label]');
     }
 
-    public function testSpacePageNamesEachLandmarkOnce(FunctionalTester $I)
+    public function testSpacePageNamesEachLandmarkOnce(FunctionalTester $I): void
     {
         $I->wantTo('ensure the menu column of a space is its named nav, and the sidebar the only aside');
 
@@ -44,7 +44,7 @@ class LandmarksCest
         $I->seeNumberOfElements('aside[aria-label]', 1);
     }
 
-    public function testDashboardHasOneHeading(FunctionalTester $I)
+    public function testDashboardHasOneHeading(FunctionalTester $I): void
     {
         $I->wantTo('ensure the dashboard has one level-one heading, which it does not show');
 
@@ -54,7 +54,7 @@ class LandmarksCest
         $I->see('Dashboard', 'h1.visually-hidden');
     }
 
-    public function testSpaceHomeHasTheSpaceNameAsHeading(FunctionalTester $I)
+    public function testSpaceHomeHasTheSpaceNameAsHeading(FunctionalTester $I): void
     {
         $I->wantTo('ensure the name in the space header is the h1 of the space home, the entries are h2');
 
@@ -64,7 +64,7 @@ class LandmarksCest
         $I->seeElement('.img-profile-data h1');
     }
 
-    public function testStreamEntryIsAHeadingBelowThePageHeading(FunctionalTester $I)
+    public function testStreamEntryIsAHeadingBelowThePageHeading(FunctionalTester $I): void
     {
         $I->wantTo('ensure a stream entry is named by an h2, its meta line is no heading');
 
@@ -82,7 +82,7 @@ class LandmarksCest
         Assert::assertStringNotContainsString('<h5>', $html);
     }
 
-    public function testSpaceSettingsPageHasOneHeading(FunctionalTester $I)
+    public function testSpaceSettingsPageHasOneHeading(FunctionalTester $I): void
     {
         $I->wantTo('ensure a space settings page has its own title as the one h1, the space name is context');
 
@@ -93,7 +93,7 @@ class LandmarksCest
         $I->seeElement('.img-profile-data div.h1');
     }
 
-    public function testSignInPageLandmarksAndHeading(FunctionalTester $I)
+    public function testSignInPageLandmarksAndHeading(FunctionalTester $I): void
     {
         $I->wantTo('ensure the sign-in page has a main landmark, one heading and a labelled field');
 
@@ -106,7 +106,7 @@ class LandmarksCest
         $I->seeElement('label[for="login_username"]');
     }
 
-    public function testActiveMenuLinkIsTheCurrentPage(FunctionalTester $I)
+    public function testActiveMenuLinkIsTheCurrentPage(FunctionalTester $I): void
     {
         $I->wantTo('ensure the active navigation link carries aria-current');
 
@@ -117,7 +117,7 @@ class LandmarksCest
         $I->dontSeeElement('#topbar-second a.nav-link[aria-current]:not(.active)');
     }
 
-    public function testHeaderSearchControlsAreNamedButtons(FunctionalTester $I)
+    public function testHeaderSearchControlsAreNamedButtons(FunctionalTester $I): void
     {
         $I->wantTo('ensure the header search can be closed with a named button');
 

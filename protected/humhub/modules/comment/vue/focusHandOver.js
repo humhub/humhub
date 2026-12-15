@@ -1,15 +1,4 @@
-/**
- * Whether the keyboard focus is lost (on <body> or on a removed element) or inside the given element,
- * so a component may move it without pulling it away from where the user went meanwhile.
- *
- * @param {Element|null} within the element that is leaving, grabbed before its removal
- * @returns {boolean}
- */
-export function isFocusLost(within = null) {
-    const active = document.activeElement;
-    return !active || active === document.body || !active.isConnected
-        || Boolean(within && within.contains(active));
-}
+import { focusFirst, isFocusLost } from '../../../vue/focus/handOver.js';
 
 /**
  * Moves the keyboard focus out of a comment that is being removed, to a neighbouring comment or a
@@ -26,13 +15,5 @@ export function handOverFocus(removed, neighbourId, fallback) {
     }
 
     const neighbour = neighbourId === null ? null : document.getElementById('comment_' + neighbourId);
-    const target = (neighbour && (neighbour.querySelector('.comment-heading a') || neighbour)) || fallback;
-    if (!target || !target.isConnected) {
-        return;
-    }
-
-    if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) {
-        target.setAttribute('tabindex', '-1');
-    }
-    target.focus({ preventScroll: true });
+    focusFirst(neighbour?.querySelector('.comment-heading a'), neighbour, fallback);
 }

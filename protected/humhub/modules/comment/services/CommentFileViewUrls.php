@@ -64,7 +64,7 @@ class CommentFileViewUrls
 
         $files = File::find()->where(['id' => array_unique($ids)])->indexBy('id')->all();
 
-        return array_map(static fn(array $comment) => static::withViewUrls($comment, $files), $comments);
+        return array_map(static fn(array $comment): array => static::withViewUrls($comment, $files), $comments);
     }
 
     /**
@@ -85,7 +85,7 @@ class CommentFileViewUrls
      */
     private static function withViewUrls(array $comment, array $files): array
     {
-        $comment['files'] = array_map(static function (array $data) use ($files) {
+        $comment['files'] = array_map(static function (array $data) use ($files): array {
             $viewUrl = isset($files[$data['id']]) ? FileHelper::getViewUrl($files[$data['id']]) : null;
 
             return $viewUrl === null ? $data : $data + ['viewUrl' => $viewUrl];
@@ -93,7 +93,7 @@ class CommentFileViewUrls
 
         if (isset($comment['replies']['items'])) {
             $comment['replies']['items'] = array_map(
-                static fn(array $reply) => static::withViewUrls($reply, $files),
+                static fn(array $reply): array => static::withViewUrls($reply, $files),
                 $comment['replies']['items'],
             );
         }

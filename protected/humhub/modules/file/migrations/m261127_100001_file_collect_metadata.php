@@ -17,7 +17,7 @@ class m261127_100001_file_collect_metadata extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         try {
             Yii::$app->queue->push(new CollectFileMetadata());

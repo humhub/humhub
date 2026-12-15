@@ -9,7 +9,7 @@ class m260106_175102_like_record_map extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // record_map may have been created with a different collation than `like` (e.g. the database default)
         $this->safeConvertTableCollation('record_map', 'like');

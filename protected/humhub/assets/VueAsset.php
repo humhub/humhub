@@ -9,27 +9,17 @@
 namespace humhub\assets;
 
 use humhub\components\assets\AssetBundle;
-use yii\web\View;
+use Yii;
 
 /**
- * Vue 3 runtime (runtime-only build). The template compiler is deliberately not
- * shipped — it requires runtime code generation, which the CSP forbids. Templates
- * are precompiled at build time, see docs/develop/ui-js-vuejs.md.
+ * Vue 3, the runtime-only ES module build: the CSP forbids the template compiler (see docs/develop/ui-js-vuejs.md).
+ *
+ * Registers no script: the import map of the page points `vue` to it (see [[\humhub\components\VueRuntime]]).
  *
  * @since 1.20
  */
 class VueAsset extends AssetBundle
 {
-    /**
-     * @inheritdoc
-     */
-    public $defer = false;
-
-    /**
-     * @inheritdoc
-     */
-    public $jsPosition = View::POS_HEAD;
-
     /**
      * @inheritdoc
      */
@@ -40,22 +30,26 @@ class VueAsset extends AssetBundle
      */
     public $publishOptions = [
         'only' => [
-            'vue.runtime.global.js',
-            'vue.runtime.global.prod.js',
+            'vue.runtime.esm-browser.js',
+            'vue.runtime.esm-browser.prod.js',
         ],
     ];
 
     /**
-     * @inheritdoc
+     * The file `vue` points to: the debug build (warnings, Vue Devtools) in debug mode
      */
-    public $js = [
-        'vue.runtime.global.js',
-    ];
+    public static function moduleFile(): string
+    {
+        return static::useProductionAssets() ? 'vue.runtime.esm-browser.prod.js' : 'vue.runtime.esm-browser.js';
+    }
 
     /**
-     * @inheritdoc
+     * The version of Vue, the `?v=` of its URL
      */
-    public $jsProd = [
-        'vue.runtime.global.prod.js',
-    ];
+    public static function version(): string
+    {
+        $package = Yii::getAlias('@npm/vue/package.json');
+
+        return is_file($package) ? (string)(json_decode(file_get_contents($package), true)['version'] ?? '') : '';
+    }
 }

@@ -13,7 +13,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      * Make sure profile owner sees public space contributions
      * @throws Exception
      */
-    public function testProfileOwnerSeesPublicSpacePost()
+    public function testProfileOwnerSeesPublicSpacePost(): void
     {
         $post = $this->createPost(Space::findOne(2), Content::VISIBILITY_PUBLIC);
         $result = $this->createQuery(true)->all();
@@ -26,7 +26,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      * Make sure profile owner does not see public space contributions if contribution filter not active
      * @throws Exception
      */
-    public function testProfileOwnerDoesNotSeePublicSpacePostWithoutContributionsFilter()
+    public function testProfileOwnerDoesNotSeePublicSpacePostWithoutContributionsFilter(): void
     {
         $this->createPost(Space::findOne(2), Content::VISIBILITY_PUBLIC);
         $this->assertEmpty($this->createQuery(false)->all());
@@ -36,7 +36,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      * Make sure profile owner sees private space contributions
      * @throws Exception
      */
-    public function testProfileOwnerSeesPrivateSpacePost()
+    public function testProfileOwnerSeesPrivateSpacePost(): void
     {
         $post = $this->createPost(Space::findOne(2), Content::VISIBILITY_PRIVATE);
         $result = $this->createQuery(true)->all();
@@ -49,7 +49,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      * Make sure profile owner does not see private space contributions if contribution filter not active
      * @throws Exception
      */
-    public function testProfileOwnerDoesNotSeePrivateSpacePostWithoutContributionsFilter()
+    public function testProfileOwnerDoesNotSeePrivateSpacePostWithoutContributionsFilter(): void
     {
         $this->createPost(Space::findOne(2), Content::VISIBILITY_PRIVATE);
         $this->assertEmpty($this->createQuery(false)->all());
@@ -60,7 +60,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      *
      * @throws Exception
      */
-    public function testUserDoesNotSeePrivateSpacePostAsNonMember()
+    public function testUserDoesNotSeePrivateSpacePostAsNonMember(): void
     {
         $this->createPost(Space::findOne(2), Content::VISIBILITY_PRIVATE);
 
@@ -75,7 +75,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      *
      * @throws Exception
      */
-    public function testUserSeesPrivateSpacePostAsMember()
+    public function testUserSeesPrivateSpacePostAsMember(): void
     {
         $post = $this->createPost(Space::findOne(3), Content::VISIBILITY_PRIVATE);
 
@@ -92,7 +92,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      *
      * @throws Exception
      */
-    public function testUserSeesPublicSpacePostAsNonMember()
+    public function testUserSeesPublicSpacePostAsNonMember(): void
     {
         $post = $this->createPost(Space::findOne(2), Content::VISIBILITY_PUBLIC);
 
@@ -109,7 +109,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      *
      * @throws Exception
      */
-    public function testUserSeesPublicSpacePostAsMember()
+    public function testUserSeesPublicSpacePostAsMember(): void
     {
         $post = $this->createPost(Space::findOne(3), Content::VISIBILITY_PUBLIC);
 

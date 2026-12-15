@@ -16,6 +16,22 @@ vendor/bin/php-cs-fixer fix
 
 CI runs the same fixer in `--dry-run` mode and rejects PRs that diverge from the ruleset.
 
+## Strict types
+
+New PHP files, tests included, start with `declare(strict_types=1);` right after the opening tag:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace humhub\modules\example\services;
+```
+
+Scalar arguments, return values and typed properties are then no longer converted: request
+parameters and settings stay strings, and a numeric array key such as `'100'` is an int. Cast
+such values where they are passed on, e.g. `(int)Yii::$app->request->get('id')`.
+
 ## API surface
 
 Classes and methods are `final` wherever possible. What modules are meant to use or extend is

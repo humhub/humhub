@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -29,7 +31,7 @@ class PillTabsTest extends HumHubDbTestCase
         return $tabs;
     }
 
-    public function testRendersANavOfPills()
+    public function testRendersANavOfPills(): void
     {
         $html = $this->tabs(['label' => '<strong>People</strong>'])->run();
 
@@ -40,7 +42,17 @@ class PillTabsTest extends HumHubDbTestCase
         $this->assertDoesNotMatchRegularExpression('#href="/groups"[^>]*aria-current#', $html);
     }
 
-    public function testShowsADotForWhatWaits()
+    public function testEndsWithAHiddenMenuForTheTabsThatDoNotFit(): void
+    {
+        $html = $this->tabs()->run();
+
+        $this->assertMatchesRegularExpression('#<nav [^>]*class="nav-scroller"[^>]* data-ui-tabs[ >]#', $html);
+        // The last item of the strip, hidden until `humhub.ui.tabs` moves tabs into it
+        $this->assertMatchesRegularExpression('#href="/groups".*?</li>\s*<li class="nav-item nav-pills-more dropdown" hidden>\s*<button [^>]*>.*?</button>\s*<ul class="dropdown-menu dropdown-menu-end"></ul>\s*</li>\s*</ul>#s', $html);
+        $this->assertMatchesRegularExpression('#<button type="button" class="nav-link" title="More tabs" aria-label="More tabs" aria-haspopup="menu" aria-expanded="false" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\'><i class="ti ti-menu-2" aria-hidden="true"></i></button>#', $html);
+    }
+
+    public function testShowsADotForWhatWaits(): void
     {
         $tabs = $this->tabs();
         $tabs->addEntry(new MenuLink(['id' => 'approvals', 'label' => 'Approvals & co', 'url' => '/approvals', 'count' => 3, 'sortOrder' => 30]));
@@ -51,14 +63,14 @@ class PillTabsTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('#href="/none"[^>]*>None</a>#', $html);
     }
 
-    public function testTheSecondaryVariant()
+    public function testTheSecondaryVariant(): void
     {
         $html = $this->tabs(['variant' => PillTabs::VARIANT_SECONDARY])->run();
 
         $this->assertStringContainsString('<ul class="nav nav-pills nav-pills-secondary">', $html);
     }
 
-    public function testASingleTabIsNotRenderedUnlessAsked()
+    public function testASingleTabIsNotRenderedUnlessAsked(): void
     {
         $tabs = new PillTabsTestTabs();
         $tabs->addEntry(new MenuLink(['id' => 'users', 'label' => 'Users', 'url' => '/users']));
@@ -69,7 +81,7 @@ class PillTabsTest extends HumHubDbTestCase
         $this->assertStringContainsString('nav-pills', $tabs->run());
     }
 
-    public function testThePageHeaderPutsTheTabsIntoItsBodyLabelledByTheTitle()
+    public function testThePageHeaderPutsTheTabsIntoItsBodyLabelledByTheTitle(): void
     {
         $html = (string)PageHeader::title('People')->tabs($this->tabs());
 

@@ -3,7 +3,6 @@ import { createUploadQueue } from '../../vue/upload/uploadQueue.js';
 import { uploadFile } from '../../vue/upload/uploadClient.js';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const apiFile = (id = 1) => ({ id, guid: `guid-${id}`, fileName: `f${id}.pdf`, size: 10 });
 const browserFile = (name) => new File(['x'], name);

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -42,7 +44,7 @@ class SpacesBrowserWidgetTest extends HumHubDbTestCase
         $this->assertStringContainsString('</spaces-browser>', $html);
         $this->assertStringContainsString('class="page-header"', $html);
         $this->assertMatchesRegularExpression('#<h1 id="[\w-]+-title" class="page-header-title">Spaces</h1>#', $html);
-        $this->assertStringContainsString('title="Create Space"', $html, 'the page header actions stand in the placeholder already');
+        $this->assertStringContainsString('data-bs-title="Create Space"', $html, 'the page header actions stand in the placeholder already');
         $this->assertSame(12, substr_count($html, 'class="card entity-card entity-card-skeleton space-card-skeleton placeholder-glow"'));
         $this->assertStringNotContainsString('card-panel', $html);
     }
@@ -59,7 +61,7 @@ class SpacesBrowserWidgetTest extends HumHubDbTestCase
         $this->assertTrue($props['actions'][0]['modal']);
         $this->assertTrue($props['actions'][0]['primary']);
 
-        // The cards' button classes and icons are the page's `space.card` config (VueExtensionsTest)
+        // The cards need no props of the island
         $this->assertSame(['filters', 'actions'], array_keys($props));
     }
 
@@ -70,7 +72,7 @@ class SpacesBrowserWidgetTest extends HumHubDbTestCase
         $html = SpacesBrowser::widget();
 
         $this->assertSame([], array_column($this->props($html)['actions'], 'id'));
-        $this->assertStringNotContainsString('title="Create Space"', $html);
+        $this->assertStringNotContainsString('data-bs-title="Create Space"', $html);
         $this->assertStringNotContainsString('page-header-actions', $html);
     }
 }

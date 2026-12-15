@@ -36,7 +36,7 @@ class PeopleBrowserRedirectCest
         return $params;
     }
 
-    public function testRedirectsLegacyParameters(FunctionalTester $I)
+    public function testRedirectsLegacyParameters(FunctionalTester $I): void
     {
         $I->wantTo('follow an old directory link to the same selection');
         Yii::$app->getModule('friendship')->settings->set('enable', 1);
@@ -59,7 +59,7 @@ class PeopleBrowserRedirectCest
         Assert::assertSame([], $this->landedOn($I), 'empty legacy values are dropped');
     }
 
-    public function testDropsTheConnectionOfAFeatureThatIsOff(FunctionalTester $I)
+    public function testDropsTheConnectionOfAFeatureThatIsOff(FunctionalTester $I): void
     {
         $I->wantTo('follow an old link to a connection whose feature is off to the whole directory');
         Yii::$app->getModule('friendship')->settings->set('enable', 0);
@@ -73,7 +73,7 @@ class PeopleBrowserRedirectCest
         Assert::assertSame(['scope' => 'following'], $this->landedOn($I), 'following is on');
     }
 
-    public function testLeavesCurrentParametersAlone(FunctionalTester $I)
+    public function testLeavesCurrentParametersAlone(FunctionalTester $I): void
     {
         $I->wantTo('open the directory with current parameters without a redirect');
         $I->amUser1();

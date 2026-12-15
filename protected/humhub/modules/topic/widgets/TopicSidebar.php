@@ -46,7 +46,7 @@ class TopicSidebar extends Widget
 
     protected function isGlobal(): bool
     {
-        return $this->contentContainer === null;
+        return !$this->contentContainer instanceof ContentContainerActiveRecord;
     }
 
     public function isVisible(): bool

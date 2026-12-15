@@ -11,7 +11,7 @@ use yii\db\Migration;
 
 class m170723_133337_content_tag extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->createTable('content_tag', [
             'id' => 'pk',

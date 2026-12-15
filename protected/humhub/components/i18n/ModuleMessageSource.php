@@ -79,8 +79,6 @@ class ModuleMessageSource extends PhpMessageSource
     /**
      * Returns the message file for messages overrides via configuration
      *
-     * @param $category
-     * @param $language
      * @return string
      */
     private function getConfigMessageFilePath($category, $language)

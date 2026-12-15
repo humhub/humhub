@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m170211_105743_show_in_stream extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addColumn('file', 'show_in_stream', $this->boolean()->defaultValue(true));
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\like;
 
 use humhub\modules\like\models\Like;
@@ -12,7 +14,7 @@ use Yii;
 
 class LikeServiceTest extends HumHubDbTestCase
 {
-    public function testConstructWithExplicitUser()
+    public function testConstructWithExplicitUser(): void
     {
         $this->becomeUser('User1');
         $post = Post::findOne(['id' => 1]);
@@ -27,7 +29,7 @@ class LikeServiceTest extends HumHubDbTestCase
         $this->assertTrue($serviceForLiker->hasLiked());
     }
 
-    public function testLikeRunsUnderMutex()
+    public function testLikeRunsUnderMutex(): void
     {
         $mutex = new MutexMock();
         Yii::$app->set('mutex', $mutex);
@@ -52,7 +54,7 @@ class LikeServiceTest extends HumHubDbTestCase
      * index on `like` cannot catch a concurrent duplicate here. The lock and the
      * re-check inside it have to.
      */
-    public function testSkipsLikeWhenConcurrentlyCreated()
+    public function testSkipsLikeWhenConcurrentlyCreated(): void
     {
         $this->becomeUser('User1');
         $post = Post::findOne(['id' => 1]);
@@ -61,7 +63,7 @@ class LikeServiceTest extends HumHubDbTestCase
         // Simulate a concurrent request that created the like while this one
         // was still waiting for the lock
         $mutex = new MutexMock();
-        $mutex->onAcquire = function () use ($post, $userId) {
+        $mutex->onAcquire = function () use ($post, $userId): void {
             Yii::$app->db->createCommand()->insert(Like::tableName(), [
                 'content_id' => $post->content->id,
                 'content_addon_record_id' => null,
@@ -79,7 +81,7 @@ class LikeServiceTest extends HumHubDbTestCase
             ->count());
     }
 
-    public function testLikesWhenMutexUnavailable()
+    public function testLikesWhenMutexUnavailable(): void
     {
         $mutex = new MutexMock(['available' => false]);
         Yii::$app->set('mutex', $mutex);
@@ -100,6 +102,6 @@ class LikeServiceTest extends HumHubDbTestCase
      */
     private function likeLocks(array $locks): array
     {
-        return array_values(array_filter($locks, fn(string $lock) => str_starts_with($lock, 'like.')));
+        return array_values(array_filter($locks, fn(string $lock): bool => str_starts_with($lock, 'like.')));
     }
 }

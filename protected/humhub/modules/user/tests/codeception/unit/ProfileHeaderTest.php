@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\user\controllers\ProfileController;
@@ -19,7 +21,7 @@ class ProfileHeaderTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testUserIsDetectedFromProfileController()
+    public function testUserIsDetectedFromProfileController(): void
     {
         $user = User::findOne(['id' => 2]);
 
@@ -31,7 +33,7 @@ class ProfileHeaderTest extends HumHubDbTestCase
         $this->assertEquals($user->id, $widget->user->id);
     }
 
-    public function testMissingUserThrowsException()
+    public function testMissingUserThrowsException(): void
     {
         $this->expectException(InvalidConfigException::class);
 

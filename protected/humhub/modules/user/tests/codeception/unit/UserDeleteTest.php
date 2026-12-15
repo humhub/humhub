@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\admin\models\forms\UserDeleteForm;
@@ -11,7 +13,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class UserDeleteTest extends HumHubDbTestCase
 {
-    public function testUserSoftDelete()
+    public function testUserSoftDelete(): void
     {
         $this->becomeUser('Admin');
 
@@ -25,10 +27,10 @@ class UserDeleteTest extends HumHubDbTestCase
 
         $form = new UserDeleteForm(['user' => $user, 'deleteContributions' => false, 'deleteSpaces' => false]);
         $spaces = $form->getOwningSpaces();
-        $this->assertEquals(1, count($spaces));
+        $this->assertCount(1, $spaces);
         $this->assertEquals(2, $spaces[0]->id);
 
-        $this->assertNotNull(User::findOne(['id' => 2]));
+        $this->assertInstanceOf(User::class, User::findOne(['id' => 2]));
 
         $this->assertTrue($form->performDelete());
 
@@ -37,8 +39,8 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertTrue($space->isSpaceOwner(1));
 
         // make sure the content has not been deleted
-        $this->assertNotNull(Post::findOne(['id' => 10]));
-        $this->assertNotNull(Content::findOne(['id' => 10]));
+        $this->assertInstanceOf(Post::class, Post::findOne(['id' => 10]));
+        $this->assertInstanceOf(Content::class, Content::findOne(['id' => 10]));
 
         // make sure profile content has been deleted
         $this->assertNull(Post::findOne(['id' => 3]));
@@ -47,7 +49,7 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => 4]));
     }
 
-    public function testUserDeleteWithContributions()
+    public function testUserDeleteWithContributions(): void
     {
         $this->becomeUser('Admin');
 
@@ -74,7 +76,7 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => 4]));
     }
 
-    public function testUserFullDelete()
+    public function testUserFullDelete(): void
     {
         $this->becomeUser('Admin');
 

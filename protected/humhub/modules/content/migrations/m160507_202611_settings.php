@@ -6,7 +6,7 @@ use yii\db\Query;
 
 class m160507_202611_settings extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('contentcontainer_setting', [
             'id' => Schema::TYPE_PK,

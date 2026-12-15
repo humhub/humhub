@@ -10,7 +10,7 @@ class m211022_152413_file_history extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->createTable(
             'file_history',

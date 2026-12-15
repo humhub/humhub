@@ -30,7 +30,7 @@ class SpacesBrowserRedirectCest
         return $params;
     }
 
-    public function testRedirectsLegacyParameters(FunctionalTester $I)
+    public function testRedirectsLegacyParameters(FunctionalTester $I): void
     {
         $I->wantTo('follow an old directory link to the same selection');
         $I->amUser1();
@@ -52,7 +52,7 @@ class SpacesBrowserRedirectCest
         Assert::assertSame([], $this->landedOn($I), 'empty legacy values are dropped');
     }
 
-    public function testLeavesCurrentParametersAlone(FunctionalTester $I)
+    public function testLeavesCurrentParametersAlone(FunctionalTester $I): void
     {
         $I->wantTo('open the directory with current parameters without a redirect');
         $I->amUser1();

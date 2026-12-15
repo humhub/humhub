@@ -84,24 +84,11 @@ class TopicPicker extends ContentTagPicker
      * Determines if a topicpicker should be rendered for the current user. This is only the case if there are topics
      * available for the given container or the user is allowed to create topics.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @return bool
      */
     public static function showTopicPicker(?ContentContainerActiveRecord $container = null)
     {
         return Topic::isAllowedToCreate($container) || static::hasTopics($container);
-    }
-
-    /**
-     * Determines if the current user is allowed to add topics on this container.
-     *
-     * @return bool
-     * @since 1.6
-     * @deprecated since 1.18.2 use Topic::isAllowedToCreate() instead
-     */
-    private static function canAddTopic(?ContentContainerActiveRecord $container = null)
-    {
-        return Topic::isAllowedToCreate($container);
     }
 
     /**
@@ -111,12 +98,11 @@ class TopicPicker extends ContentTagPicker
      */
     private static function hasTopics(?ContentContainerActiveRecord $container = null)
     {
-        return (($container ? Topic::findByContainer($container)->count() : 0) + Topic::find()->count()) > 0;
+        return (($container instanceof ContentContainerActiveRecord ? Topic::findByContainer($container)->count() : 0) + Topic::find()->count()) > 0;
     }
 
     /**
      * @inheritdoc
-     * @param $tags
      * @return array
      */
     public static function jsonResult($tags)

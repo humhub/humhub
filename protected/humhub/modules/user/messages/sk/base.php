@@ -118,6 +118,7 @@ return [
     'Provider' => '',
     'Search people...' => '',
     'Sort' => '',
+    'Space · no notification' => '',
     'This login method is not allowed for your account.' => '',
     'Unfollow' => '',
     'Unknown value "{value}".' => '',

@@ -23,8 +23,8 @@ use humhub\widgets\VueWidget;
  * and skeleton user cards.
  *
  * The page registers the user cards ({@see VueExtensions::register()}): the cards' `user.card`
- * config (button classes, icons) and the bundles of the modules adding to them — the friendship
- * module's card action among them.
+ * config (the follow and friendship switches) and the bundles of the modules adding to them —
+ * the friendship module's card action among them.
  *
  * @since 1.20
  */

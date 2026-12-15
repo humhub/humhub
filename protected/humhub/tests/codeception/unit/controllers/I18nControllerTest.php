@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -8,6 +10,7 @@
 
 namespace humhub\tests\codeception\unit\controllers;
 
+use Codeception\Attribute\DataProvider;
 use humhub\components\i18n\PhpMessageSource;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -34,10 +37,8 @@ class I18nControllerTest extends HumHubDbTestCase
         ];
     }
 
-    /**
-     * @dataProvider invalidCategoryProvider
-     */
-    public function testRejectsCategoryThatIsNotAPlainName(string $category)
+    #[DataProvider('invalidCategoryProvider')]
+    public function testRejectsCategoryThatIsNotAPlainName(string $category): void
     {
         $this->becomeUser('User1');
 
@@ -45,7 +46,7 @@ class I18nControllerTest extends HumHubDbTestCase
         $this->requestTranslations($category);
     }
 
-    public function testDeliversTranslationsOfValidCategories()
+    public function testDeliversTranslationsOfValidCategories(): void
     {
         $this->becomeUser('User1');
         Yii::$app->language = 'de';
@@ -57,7 +58,7 @@ class I18nControllerTest extends HumHubDbTestCase
         $this->assertNotEmpty($data['messages']['UserModule.base']);
     }
 
-    public function testIsReachableWithoutLogin()
+    public function testIsReachableWithoutLogin(): void
     {
         // The login page loads its JavaScript translations through this endpoint
         $data = $this->requestTranslations('base')->data;
@@ -65,7 +66,7 @@ class I18nControllerTest extends HumHubDbTestCase
         $this->assertArrayHasKey('base', $data['messages']);
     }
 
-    public function testOmitsUntranslatedMessages()
+    public function testOmitsUntranslatedMessages(): void
     {
         $this->becomeUser('User1');
         Yii::$app->language = 'de';

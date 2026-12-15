@@ -17,13 +17,11 @@ abstract class RichTextExtensionMatch extends Model
 
     /**
      * Returns the full match string
-     * @return string
      */
     abstract public function getFull(): string;
 
     /**
      * Returns the extension key
-     * @return string
      */
     abstract public function getExtensionKey(): string;
 
@@ -35,8 +33,6 @@ abstract class RichTextExtensionMatch extends Model
 
     /**
      * Returns the value of a given match index or null
-     * @param $index
-     * @return string|null
      */
     public function getByIndex(int $index): ?string
     {

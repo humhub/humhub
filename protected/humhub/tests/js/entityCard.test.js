@@ -4,7 +4,6 @@ import { mount } from '@vue/test-utils';
 import EntityCard from '../../vue/EntityCard.vue';
 import EntityCardSkeleton from '../../vue/EntityCardSkeleton.vue';
 
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const mountCard = (props = {}, slots = {}) => mount(EntityCard, { props: { title: 'Intro to Vue', ...props }, slots });
 
@@ -144,7 +143,7 @@ describe('EntityCard', () => {
             expect(link.attributes('data-bs-title')).toBe('Filter by R&D');
         });
 
-        it('are plain chips without either, and respect maxTags', () => {
+        it('are plain badges without either, and respect maxTags', () => {
             const wrapper = mountCard({ tags, maxTags: 2 });
             expect(wrapper.findAll('span.entity-card-tag').map((tag) => tag.text())).toEqual(['Design', 'Ops']);
         });

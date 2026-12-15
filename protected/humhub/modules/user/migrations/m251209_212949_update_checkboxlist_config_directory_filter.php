@@ -10,7 +10,7 @@ class m251209_212949_update_checkboxlist_config_directory_filter extends Migrati
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // Update Checkbox List field Type config to allow being used in Directory Filters
         $fields = ProfileField::find()

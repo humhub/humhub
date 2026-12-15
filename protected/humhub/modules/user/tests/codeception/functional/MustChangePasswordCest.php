@@ -16,7 +16,7 @@ use user\FunctionalTester;
  */
 class MustChangePasswordCest
 {
-    public function testFullPageRequestIsRedirectedToPasswordChange(FunctionalTester $I)
+    public function testFullPageRequestIsRedirectedToPasswordChange(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a user who must change the password is redirected to the change form');
 
@@ -28,7 +28,7 @@ class MustChangePasswordCest
         $I->see('Due to security reasons you are required to change your password');
     }
 
-    public function testAjaxRequestIsAnsweredWithGateResponse(FunctionalTester $I)
+    public function testAjaxRequestIsAnsweredWithGateResponse(FunctionalTester $I): void
     {
         $I->wantTo('ensure that AJAX requests receive a machine-readable gate response instead of a 302');
 
@@ -41,7 +41,7 @@ class MustChangePasswordCest
         $I->see('must-change-password');
     }
 
-    public function testTranslationsStayReachable(FunctionalTester $I)
+    public function testTranslationsStayReachable(FunctionalTester $I): void
     {
         $I->wantTo('ensure the translations endpoint stays reachable while the password gate is open');
 
@@ -56,7 +56,7 @@ class MustChangePasswordCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testLogoutStaysReachable(FunctionalTester $I)
+    public function testLogoutStaysReachable(FunctionalTester $I): void
     {
         $I->wantTo('ensure that logout stays reachable while the password gate is open');
 

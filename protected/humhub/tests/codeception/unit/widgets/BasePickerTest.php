@@ -28,7 +28,7 @@ class BasePickerTestPicker extends BasePicker
 
 class BasePickerTestNamedPicker extends BasePickerTestPicker
 {
-    public $url = null;
+    public $url;
 
     public $defaultRoute = '/test/search';
 

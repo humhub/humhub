@@ -27,6 +27,7 @@ Don't use it for:
 | 2 | **Filter bar** | The core [Filter Bar](filter-bar.md), with search first. |
 | 3 | **Column header** | Sticky. Sortable columns show ⇕, and the sorted column shows ↑ or ↓ in black. |
 | 4 | **Select-all checkbox** | Only for tables with bulk actions. Covers the current page and has three states: none, some, all. |
+| – | **Chevron** | The first column, before the checkboxes: chevron · checkbox · main column · … · ⋮. In a table with [row details](#row-detail) always there; in the others once a column has folded ([Mobile](#mobile)). It is the only control that expands a row. |
 | 5 | **Main column** | Image (or, without one, the initials on the record's colour), name (link to the record) and a subtitle (e-mail, job title, description). Always visible. |
 | 6–7 | **Typed columns** | See [Column types](#column-types). |
 | 8 | **Row actions** | ⋮ when a row has an action (a single one too), nothing when it has none. |
@@ -36,6 +37,15 @@ Don't use it for:
 Rows have no dividers. A row is set apart by its hover fill, and selected rows get a light
 accent fill. Nothing ever scrolls sideways (see [Mobile](#mobile)).
 
+**A click on a row's background does nothing**, in every table: it neither opens the record nor
+expands the row. The record opens by its name (the link in the main cell) and by the row
+actions (⋮); only the chevron expands and collapses a row. A click on a link, a button or a
+field inside the row works as usual, and a click beside a checkbox, in its cell, selects the
+row. The hover fill stays as a reading aid, without a pointer cursor.
+
+The chevron column comes first, before the checkboxes. The header's "select all" checkbox sits
+in the checkbox column too, so it stays above the rows' checkboxes.
+
 ## Column types
 
 ![Column types](images/data-table-columns.svg)
@@ -43,14 +53,22 @@ accent fill. Nothing ever scrolls sideways (see [Mobile](#mobile)).
 | Type | Shows | Sortable | Filter | Typical mobile priority |
 |---|---|---|---|---|
 | **Main** | Image (avatar, space image), icon (e.g. an app's, on its colour) or initials, linked name, subtitle | yes | search | always visible |
-| **Chip · status** | Uppercase chip whose tone comes with the value: success (Enabled), warning (Pending), danger (Blocked), info (Update available), neutral (Disabled) | yes | select | 1 |
-| **Chip · category** | Neutral chip (group, source, type). When its column has a select filter, the chip is a button that sets that filter, and pressing it again clears it. | yes | select | 2–3 |
+| **Badge · status** | Uppercase badge whose tone comes with the value: success (Enabled), warning (Pending), danger (Blocked), info (Update available), neutral (Disabled) | yes | select | 1 |
+| **Badge · category** | Neutral badge (group, source, type). When its column has a select filter, the badge is a button that sets that filter, and pressing it again clears it. | yes | select | 2–3 |
 | **Number** | Tabular figures. A number may open a dialog, e.g. a space's member count opens the member list. | yes | — | 1–3 |
 | **Date** | Date in the user's locale and format setting, with the full date and time on hover | yes | date | 3 |
 | **Text** | One line with ellipsis (version, publisher, branch) | yes | text | 3 |
 | **Person / Space** | Linked name with hover card, no image (owner, inviter, space) | yes | picker | 2–3 |
 | **Selection** | Checkbox. Only present when the table has bulk actions, and always first. | — | — | always |
 | **Actions** | One icon button or ⋮ | — | — | always |
+
+The main column's name and subtitle and a text cell are cut off on one line with an ellipsis; while
+cut off, their full text shows in the [tooltip](tooltip.md) on hover and keyboard focus
+(`data-tooltip="overflow"`), and a cut-off subtitle or text (no link) is a tab stop, so only the
+cut-off ones add stops. In a row with a record detail they are no tab stop (hover only,
+`data-tooltip-no-tab-stop`): the detail is the keyboard's way to the full text, so it shows in
+full every value of such a cell that can be cut off. A text cell with a `title` other than its
+text (e.g. a username) shows that title instead.
 
 Each column declares a **priority** (1 = most important), which is used when space runs out. It
 also declares whether it is **visible by default** or only on request via the columns chooser.
@@ -71,7 +89,7 @@ inline editing. See Open questions.
 
 - Search and filters come from the [Filter Bar](filter-bar.md) and apply immediately. Any change
   returns to page 1, and the state is reflected in the URL.
-- **Chips as filters:** a category chip whose column has a select filter sets that filter when
+- **Badges as filters:** a category badge whose column has a select filter sets that filter when
   pressed. The tooltip reads "Filter by Marketing".
 - **Filters follow the columns:** a filter that belongs to a column (the column's `filter`) is
   shown only while its column is chosen; filters of no column (the search) always. A hidden
@@ -165,12 +183,17 @@ opening the record.
   no longer in the list closes. This holds for the folded columns of every table too.
 - While it loads, the row shows placeholder lines; when it failed, a message with "Retry".
 - With folded columns, their label / value pairs come first, the detail below.
-- Several rows can be open at once.
-- **A click on a row expands it** (and collapses it again) in a table with row details. The
-  record opens by its name, the link in the main cell. A click on a link, a button, a field,
-  the ⋮ menu, beside the checkbox (which selects) or inside the detail does not toggle, nor
-  does a click that ends a text selection. The chevron stays the keyboard control: the row
-  itself is no control.
+- **One row is open at a time:** expanding a row collapses the one that was open. The row the
+  user expands keeps its place on the screen when the open row above it closes, so its chevron
+  stays under the pointer.
+- **Only the chevron expands a row** (and collapses it again), for the pointer and the
+  keyboard. A click on the row's background does nothing; the record opens by its name, the
+  link in the main cell. The row itself is no control.
+- The chevron is an icon button as large as the row menu's ⋮ (`btn btn-ghost btn-icon-only`),
+  and stands off the row's edge by the cell's padding (its column: `$data-table-details-column-width`). At rest it
+  is the icon alone; hovered or pressed, no fill (the row's own hover fill shows through) but a bevel,
+  `$data-table-details-toggle-hover-shadow`: a light top edge and a dark bottom one. The
+  keyboard focus shows the focus ring.
 - **An expanded row and its details are one block:** the row keeps the look of a hovered row
   (the light accent fill and the accent outline), its bottom corners and the details' top
   corners are square, and the outline goes on around the details, with nothing between them.
@@ -186,11 +209,85 @@ opening the record.
 - Use it for what reads as part of the record. A form, or content needing the page's width,
   belongs on the record's page or in a dialog.
 
+#### A record's detail: `DataTableRecordDetail`
+
+For the tables of records (users, Spaces, registrations…) core renders the detail with
+`humhub\widgets\DataTableRecordDetail`: a quick preview of what an administrator needs most of
+the time, not a detail page. A subclass per table fills it (core: `admin\widgets\UserDetail`,
+`ApprovalDetail`, `SpaceDetail`, `GroupDetail`, `space\modules\manage\widgets\ApplicantDetail`)
+in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and the table's
+`rowDetailUrl()` points to an action rendering it.
+
+- **Read-only.** Actions stay in the ⋮ menu. The only links: to the record, to the items of a
+  list, and "Show all N".
+- **Nothing repeats a column** shown by default (dates, status, source…): the folded columns
+  already show what folded away. Except a value that can be cut off (a subtitle such as an
+  e-mail subject, a long text cell): the detail shows it in full, as the keyboard has no tooltip
+  for it in a row with a detail.
+- **Facts** (`$facts`, keyed by name, e.g. `'username'`): label / value pairs, in order —
+  `label`, and `value` (plain text) or `html` (encoded HTML, e.g. a badge); `url` makes the value
+  a link (a route or a URL you built, never user input); `wide` gives it the whole width (a
+  message, a description). A fact without a value is left out. A pair is never split.
+- **Lists** (`$lists`, keyed by name, e.g. `'groups'`): beside the facts, side by side, each a
+  `<section>` with an `<h4>` title — `title`, `help` (optional: what the list means, in the
+  tooltip of an info icon after the title, a tab stop of its own named by that text), `items`
+  (each `label`, `url`, `image` as HTML, `badge`: a chip such as "Manager", `value`: plain text at
+  the end of the line such as "2 × 19.00 €", never wrapped, the name is cut first; the item shape
+  of the dialog, whose `meta` and `icon` the list ignores), `total` (by default the number of `items`),
+  `showAllUrl`, `empty` (the text of an empty list), `wide` (a column of
+  `$data-table-record-wide-list-width`, 18rem, for names followed by a chip, e.g. a Space's
+  members and their role; set `wide` for a list with values too). The widget shows at most
+  `LIST_LIMIT` (5) items: a subclass passes
+  all items, or the first ones and their `total` when it limits a query. With more,
+  "Show all N" (a small light button) opens `showAllUrl` in a dialog; a list without
+  `showAllUrl` says how many more there are ("and 3 more").
+- **Images** are rendered at the dialog's size (32px, e.g. `Image::widget(['width' => 32])`), so
+  one item serves list and dialog; the list shows them at 1.5rem through
+  `--hh-content-container-image-width` / `-height`.
+- **Layout:**
+  - *Side by side* (at most `MAX_LISTS_BESIDE`, 2, lists, and the detail at least
+    `$data-table-record-beside-width`, 56rem, wide): the facts in two columns of at least
+    `$data-table-record-fact-column-width` (10rem), read top to bottom, the lists beside them.
+    Without lists, the facts take as many columns of `$data-table-record-column-width` (12rem)
+    as fit.
+  - *Grid* (more lists, `.has-many-lists`, or a narrower detail): facts and lists share one
+    grid of columns of at least `$data-table-record-column-width`, which line up and fill the
+    width; the facts read row by row, the lists follow in the cells left after the last fact,
+    a `wide` list takes two columns.
+
+  A subclass may change `LIST_LIMIT` and `MAX_LISTS_BESIDE`.
+- **One text size** (14px), labels and list titles strong. **Long texts are cut off, not
+  wrapped:** a value and a list item's name stay on one line with an ellipsis, a `wide` value
+  on three lines; the full text stays in the DOM and shows in the
+  [tooltip](tooltip.md) while it is cut off (`data-tooltip="overflow"`). An `html` value is not
+  cut off; keep it short (a badge, a link).
+- **Narrow** (the detail below `$data-table-record-narrow-width`, 30rem): only the facts, label
+  and value on one line like the folded columns, then the link to the record (`$recordUrl`,
+  `$recordLabel`, e.g. "Open account"). No lists.
+- **"Show all" dialog:** the action of a list's `showAllUrl` renders a
+  [List Modal](list-modal.md) (`humhub\widgets\modal\ListModal`) with `renderAjaxContent()`,
+  its `entries` in the item shape of the lists.
+- **Modules change facts or lists on `EVENT_INIT`**, never a box of their own: append with
+  `[]`, insert after a key with `DataTableRecordDetail::insertAfter()` (at the end when the key
+  is missing; a key that exists already keeps its entry), replace or remove by key (each detail's class names its keys). A fact after the
+  username:
+
+  ```php
+  Event::on(UserDetail::class, UserDetail::EVENT_INIT, static function ($event): void {
+      $event->sender->facts = DataTableRecordDetail::insertAfter($event->sender->facts, 'username', [
+          'twofa' => ['label' => '2FA', 'html' => Badge::success(Yii::t('TwofaModule.base', 'On'))],
+      ]);
+  });
+  ```
+
 ### Empty, loading and error states
 
 - **Loading:** skeleton rows (image square and text lines with a shimmer) are rendered on the
   server as the island's placeholder, so the page doesn't jump when the table mounts.
 - **Empty:** one line: "No results found." When filters are set, it adds a "Clear filters" link.
+  A table can say what an empty list means instead (`DataTable::emptyText()`, e.g. "So far, no
+  one has answered"): only while no filter is set; with filters, nothing matched them, and it is
+  "No results found." with "Clear filters".
 - **Error:** a failed page load replaces the rows with a message and "Retry". A failed row action
   shows a toast and leaves the row unchanged.
 
@@ -212,11 +309,11 @@ Reduced motion turns all of this into instant changes.
   columns no longer fit, the column with the lowest priority (highest number) leaves first. The
   main column, the checkbox and the actions never leave. A column comes back only when there is
   clearly enough room, so columns don't flicker at the threshold.
-- **Expandable rows.** As soon as a column has folded away, every row gets a chevron that
-  toggles its details (a row that opens no record toggles them with a click anywhere). An expanded row shows the hidden columns as **label / value
-  pairs**, rendered the same way as in the table (chips stay chips, links stay links). A
-  [row detail](#row-detail) follows them: a block over the whole row whose text wraps, so it
-  reflows at 320px like the rest.
+- **Expandable rows.** As soon as a column has folded away, every row gets a chevron (the
+  first column, before the checkbox) that toggles its details. An expanded row shows the hidden columns as **label /
+  value pairs**, rendered the same way as in the table (badges stay badges, links stay links). A
+  [row detail](#row-detail) follows them, over the whole row, so it reflows at 320px like the
+  rest; a record's detail then shows only its facts and the link to the record.
 - **Nothing scrolls sideways.**
 - **Filter bar:** folds behind the filter button ([Filter Bar](filter-bar.md)).
 - **Footer:** count and rows per page share the first line, and the pager moves to its own line
@@ -233,11 +330,15 @@ Reduced motion turns all of this into instant changes.
   actions ("Actions") columns.
 - Chevron: `aria-expanded` and `aria-controls`, labelled "Details for Emma Williams". Collapsed
   details are removed from the tab order. It is the accessible cue of the expanded state, and
-  the control for the keyboard: the look of an expanded row (fill, outline, the chevron
-  pointing up) only repeats it, and the click on the row is a shortcut for the pointer (no
-  `tabindex`, no role on the `<tr>`).
-- In a table with row details the record is opened by its name: a link in the main cell, in
-  the Tab order before the chevron.
+  the only control, for the pointer and the keyboard alike: the look of an expanded row (fill,
+  outline, the chevron pointing up) only repeats it (no `tabindex`, no role, no click on the
+  `<tr>`).
+- The record is opened by its name: a link in the main cell, in the Tab order after the
+  chevron.
+- A record's detail (`DataTableRecordDetail`): facts in a `<dl>`, each list a `<section
+  aria-labelledby>` with an `<h4>`, chips as text. A text cut off keeps its full text in the DOM
+  for assistive technology; its tooltip opens on hover and on keyboard focus: a value that is no
+  link is a tab stop while it is cut off (`ui.tooltip`, [Tooltip](tooltip.md)). "Show all N" is named "Show all N: Groups"; its dialog gives the focus back to it.
 - Row detail: a `group` named by the row's main cell (`aria-labelledby`; in a table without a
   main column by `aria-label`, "Details for …"), right after its row
   in the reading and Tab order. Not a `region`: several open rows would fill the page's
@@ -254,8 +355,14 @@ Reduced motion turns all of this into instant changes.
 - Row controls include the record's name: "Select Emma Williams", "More actions for Emma
   Williams", "Disable Emma Williams".
 - Pager: `<nav aria-label="Users pages">`, "Previous page", "Next page", "Page 2" with
-  `aria-current="page"`.
+  `aria-current="page"`. "Previous page" and "Next page" hide on the first and last page; the
+  focus on one goes to the current page.
 - Live region for "2 selected" and for result counts after filtering.
+- After an action the focus never falls to `<body>` ([Moving the focus](keyboard.md#moving-the-focus)),
+  also when a dialog reloads the table. A row's action: the row's ⋮ menu (its first link or button
+  without one), else the ⋮ of the row in its place or of the last row. A bulk action or "Clear
+  selection": the checkbox of the page. Else the table's title, or the table. A focus the user
+  moved on meanwhile stays. The footer's live region reads the new count.
 - Focus rings are drawn inside the row so they are never clipped.
 
 ## Markup and styles
@@ -275,7 +382,7 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
                 <tbody>
                     <tr data-id="7">
                         <th scope="row" class="data-table-col-main"><div class="data-table-main">…</div></th>
-                        <td class="data-table-col-chip"><button class="badge">Users</button></td>
+                        <td class="data-table-col-badge"><button class="badge">Users</button></td>
                         <td class="data-table-col-date"><time datetime="…" title="…">Oct 25, 2026</time></td>
                         <td class="data-table-col-actions">…</td>
                     </tr>
@@ -295,14 +402,14 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 |---|---|
 | `.card.content-card.data-table`, `.card-header`, `.card-header-actions`, `.card-body`, `.card-footer` | The [Content Card](card.md) |
 | `.table.table-hover` | The table; rows without dividers, a hover fill |
-| `.data-table-col-<type>` | A column's cells (`main`, `chip`, `date`, `number`, `text`, `details`, `actions`); all but the main column as narrow as their content |
-| `.data-table-main`, `-main-image`, `-main-icon`, `-main-initials`, `-main-text`, `-main-name`, `-main-subtitle` | The main cell (the row's header, `th scope="row"`); without an image, an icon (a Tabler name, e.g. an app's) or the initials |
+| `.data-table-col-<type>` | A column's cells (`main`, `badge`, `date`, `number`, `text`, `details`, `actions`); all but the main column as narrow as their content |
+| `.data-table-main`, `-main-image`, `-main-icon`, `-main-initials`, `-main-text`, `-main-name`, `-main-subtitle` (both `data-tooltip="overflow"`), `.data-table-text` (a text cell's text, cut off, `data-tooltip="overflow"`) | The main cell and a text cell (the row's header, `th scope="row"`); without an image, an icon (a Tabler name, e.g. an app's) or the initials |
 | `.data-table-sort` (`.active`) | A sortable column's header button; `aria-sort` on the `<th>` |
-| `.data-table-chips` | The badges of a chip cell (a plain `.badge`, a tone as `.badge-<tone>`); with a column filter each is a `<button>` |
-| `.data-table-row-link`, `.data-table-row-toggle` | A row opening its record on click; a row toggling its details on click (a row without a record with folded columns; every row with details in a table with row details) |
+| `.data-table-badges` | The badges of a badge cell (a plain `.badge`, a tone as `.badge-<tone>`); with a column filter each is a `<button>` |
 | `tr.is-expanded` | An expanded row: the hover look, one block with its `.data-table-row-details` |
 | `.data-table-details-toggle`, `.data-table-row-details` | With folded columns or a row detail: the chevron and the details row (a `<dl>` of the folded columns) |
 | `.data-table-row-detail`, `-row-detail-loading`, `-row-detail-error`, `-row-detail-content` | A row's own detail in the details row (`role="group"`): its placeholder, its error with "Retry", the server's HTML |
+| `.data-table-record-detail`, `-record-detail-body` (`.has-many-lists`: facts and lists share one grid), `-record-facts` (`.is-wide`), `-record-value` (`.is-html`: an `html` value, not cut off), `-record-lists`, `-record-list` (`.is-wide`), `-record-list-title`, `-record-item-name`, `-record-item-value`, `-record-list-more`, `-record-link` | A record's detail (`DataTableRecordDetail`): its facts (`<dl>`), a value cut off, the lists side by side (they go below the facts together), a list (`<section>`), an item's name and value, "and 3 more", the link to the record at the narrow width |
 | `.data-table-skeleton`, `.data-table-message`, `.data-table-error` | Skeleton rows (`.placeholder-glow`), the empty or error row, a failed later page (`.alert`) |
 | `.data-table-footer`, `-count`, `-page-size`, `-pager` | The footer; the pager is Bootstrap's `.pagination` |
 | `tr.is-busy` | A row whose action is running |
@@ -311,7 +418,7 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 
 - **File:** `_data-table.scss`, behind `$prev-data-table`.
 - **Sass variables:** `$data-table-gap`, `$data-table-main-image-size`, `$data-table-main-initials-bg|color|font-size`, `$data-table-main-icon-bg|color|font-size`,
-  `$data-table-hover-bg`, `$data-table-details-bg`, `$data-table-detail-gap`; the column headers are every table's (Meta's size at 600, [Typography](typography.md#special-cases-of-components)); the rest is Bootstrap's `.table`,
+  `$data-table-hover-bg`, `$data-table-details-bg`, `$data-table-detail-gap`, `$data-table-record-column-width`, `$data-table-record-fact-column-width`, `$data-table-record-wide-list-width`, `$data-table-record-beside-width`, `$data-table-record-narrow-width`, `$data-table-details-toggle-hover-shadow`; the column headers are every table's (Meta's size at 600, [Typography](typography.md#special-cases-of-components)); the rest is Bootstrap's `.table`,
   `.pagination` and `.form-select`.
 
 ## Implementation in core
@@ -321,7 +428,11 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 - **Vue:** `DataTable` (`protected/humhub/vue/DataTable.vue`, cells in the internal
   `vue/table/TableCell.vue`). Props: `tableId`, `label`, `title`, `url`, `columns`, `actions`,
   `filters`, `headerActions`, `headerMenu`, `labels` (`{one, other, range}` count texts),
-  `syncUrl`, and for the columns chooser `columnChoice`, `columnsUrl`, `maxColumns`. It reuses `FilterBar`, `HeaderActions` and `DropdownMenu` (the row menu's
+  `syncUrl` (never in a dialog: an island inside a `.modal` neither reads its filters from the
+  page address nor writes them to it; a table inside a Vue `UiModal` of an island, which is
+  teleported to the `<body>`, sets `syncUrl: false`), `rowDetail` (the table has row details:
+  the chevron column at every width), `emptyText` (from `DataTable::emptyText()`, shown while no filter is set), and for the columns
+  chooser `columnChoice`, `columnsUrl`, `maxColumns`. It reuses `FilterBar`, `HeaderActions` and `DropdownMenu` (the row menu's
   `menuId` is `<tableId>.row`, so modules can also register entries client-side).
 - **Client-side row entries:** a module registers an entry for a table's row menu with
   `registerMenuEntry('<tableId>.row', {id, label, icon, sortOrder, condition, onClick})`;
@@ -338,7 +449,9 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
   `columns`, `actions` and `filters`. Modules change columns and actions on `EVENT_INIT`.
 - **Row detail:** a table overrides `rowDetailUrl($model)` (a route or a local URL, `null` for a
   row without a detail). Its `definitions()` then carry `rowDetail: true` (the component's
-  `rowDetail` prop: the chevron column belongs to the table, whatever the rows of a page), each
+  `rowDetail` prop: the chevron column belongs to the table, whatever the rows of a page; decided
+  by `hasRowDetail()`, by default whether the class overrides `rowDetailUrl()`, so a base table
+  overriding it for some of its subclasses only overrides `hasRowDetail()` too), each
   such row carries `detailUrl`, and the component loads it when the row is first expanded:
 
   ```php
@@ -375,7 +488,8 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 - **Row action kinds:** `link` (opens the URL), `modal` (the global modal), `post` (a form POST
   to a web route, e.g. one answering with a redirect), `request` (an API call answering the new
   `row`, or `removed: true`; with neither — e.g. an action of another endpoint — the table
-  reloads its page). `confirm` asks first.
+  reloads its page). `confirm` asks first. When the last row of a page goes, or a reload finds
+  the page empty while other pages have rows, the table shows the page before.
 - **After a row action:** once a `request` action succeeded, the table's root element
   dispatches the bubbling DOM event `humhub:data-table:row-action` with
   `detail: {tableId, actionId, rowId, response}` (`response`: the endpoint's answer). A page
@@ -403,15 +517,15 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
   descending `sort=-<key>`.
 - **First consumer:** Administration › Users — `admin\widgets\UserTable` (the island and its
   skeleton placeholder, card title "Overview"), `admin\components\UserTable` (columns: name,
-  source for administrators, status — a chip in the status's tone —, last login, and on request
-  username, groups, registered; source and status sort and their chips set their filter; the
+  source for administrators, status — a badge in the status's tone —, last login, and on request
+  username, groups, registered; source and status sort and their badges set their filter; the
   status filter is optional — without it the enabled and deactivated accounts, the deleted ones
   only on request;
   actions with icons: edit, enable / disable, impersonate, view profile, delete), `admin\components\AdminUserList` and `GET /api/v2/admin/user`,
   `POST /api/v2/admin/user/<id>/enable|disable`.
 - **Further consumers:** Administration › Groups (`admin\components\GroupTable`,
   `AdminGroupList`, `GET /api/v2/admin/group`: name with description, members, managers, type
-  chips with Default / Protected; a group manager sees the groups they manage), Spaces
+  badges with Default / Protected; a group manager sees the groups they manage), Spaces
   (`SpaceTable`, `AdminSpaceList`, `GET /api/v2/admin/space`: name, members, visibility, status,
   and on request owner and created; modules add columns and filters on `EVENT_INIT`, e.g. the
   Enterprise Theme's category) and Modules (`ModuleTable`, `AdminModuleList` over the installed
@@ -466,8 +580,9 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 
 - **Columns chooser:** ▦ in the header opens a dialog with a switch per optional column (a
   column's `visible` is its default) and "Bulk select" (key `_select`), as a list group with the
-  switch at the end of each row; at most `maxColumns` (the others then locked), "Hidden at this
-  width" for a chosen column folded away; Reset (disabled at the defaults) and Save.
+  switch at the end of each row; at most `maxColumns` (the others then locked; defaults beyond it
+  are not shown), "Hidden at this width" for a chosen column folded away; Reset (disabled at the
+  defaults) and Save.
   The choice is saved per user (`humhub\components\table\TableSettings`, a user setting,
   `PUT /api/v2/account/table/<tableId>`) and handed back by the page as `columnChoice`. The
   administration's user table shows source, status and last login by default and offers
@@ -496,15 +611,19 @@ pagers.
   the outline joins Bootstrap's inset cell fill). The pager is Bootstrap's `.pagination` as square ghost buttons (`--bs-pagination-*`,
   `$data-table-pager-size`, `$data-table-pager-gap`), the current page filled; ‹ / › are hidden
   (`.invisible`, keeping their place) on the first / last page.
+- **Island element:** `<data-table>` is a block (`display: block`, not behind `$prev-data-table`;
+  a custom element is inline by default), so it takes a width given from outside: below a
+  [page header](page-header.md) the table's card is as wide as the header, also where the
+  container is no flex column.
 - **Layout:** `table-layout: fixed` with a `<colgroup>`: checkbox and details 2rem, actions
   3.5rem, a narrow column (`ColumnDefinition::$narrow`, short values like a version)
   `$data-table-narrow-column-width` (7rem); of what these fixed columns leave, the main column
   gets twice as much as each other column (computed in pixels from the measured table and the
   `--hh-data-table-*-column-width` variables, as a table column ignores a `calc()` with
   percentages; with only narrow columns, the main column takes the rest); cells have `.5rem`
-  padding (1rem between columns, none beside the checkbox and the chevron), cut long text with
+  padding (1rem between columns, none beside the checkbox), cut long text with
   "…", and a hovered or selected row has rounded ends. The main column's name is a link only as
-  wide as its text, coloured when the pointer is on it. Variables: `$data-table-cell-padding-x/y`, `$data-table-side-column-width`,
+  wide as its text, coloured when the pointer is on it. Variables: `$data-table-cell-padding-x/y`, `$data-table-side-column-width`, `$data-table-details-column-width`,
   `$data-table-actions-column-width`, `$data-table-row-border-radius`.
 - **Switches:** Bootstrap's `.form-switch` (restored in `_form.scss` over HumHub's checkbox look,
   on in the accent colour) — for every switch, not only the chooser's.
@@ -523,11 +642,13 @@ migrated.
 - **Number alignment:** every column, numbers included, is aligned to the start.
 - **Density:** no compact density, one row height.
 - **Export:** over all records for now (not the table's filters or chosen columns).
-- **Row click:** a click anywhere on a row opens the record (its main cell's link, e.g. the
-  profile; with Ctrl / Cmd in a new tab). A row without one toggles its details (folded
-  columns); the chevron always does. **In a table with row details** the click expands the
-  row instead and the record opens by its name: there the detail is what the user came for,
-  and a row that sometimes opens a page and sometimes expands would be a guess.
+- **Row click (1.20, #8858):** a click on a row's background does nothing, in every table. The
+  record opens by its name and the row actions; only the chevron, the first column, expands a
+  row. Consistent, predictable behaviour across all tables, whether a row
+  holds other interactive elements or not: a row that sometimes opens a page and sometimes
+  expands would be a guess.
+- **Record detail:** facts flowing in columns and short lists, no box per section (boxes of
+  equal height leave empty space); long texts cut off with the full text in the tooltip.
 - **Expanded look:** the hover look, kept — no new colour — with the outline around row and
   details as one block; the details stay on their neutral background.
 - **Row detail:** HTML rendered by the server, not typed cells: what a record has beyond its
@@ -536,7 +657,8 @@ migrated.
   demand so the list's request stays as small as before. Whether the table has the chevron
   column is the table's own property (its class overrides `rowDetailUrl()`), not that of the
   rows on the page, so the layout and the folding are the same on every page. Core reads the
-  override itself (reflection): one method to override, no second switch to keep in sync.
+  override itself (reflection, the default of `hasRowDetail()`): one method to override, no
+  second switch to keep in sync.
 - **Expanded rows:** the same list loaded again (refresh, `reload()`, after a bulk or row
   action) keeps them open; another list (filter, sort, page, page size) collapses them.
 

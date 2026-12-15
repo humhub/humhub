@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\notification\components\NotificationBlock;
@@ -18,7 +20,7 @@ use Yii;
 
 class FollowTest extends HumHubDbTestCase
 {
-    public function testFollowUser()
+    public function testFollowUser(): void
     {
         $this->becomeUser('User1');
 
@@ -27,7 +29,7 @@ class FollowTest extends HumHubDbTestCase
 
         $follow = Follow::findOne(['object_model' => User::class, 'object_id' => 1, 'user_id' => 2]);
 
-        $this->assertNotNull($follow);
+        $this->assertInstanceOf(Follow::class, $follow);
         // new followers reach the user in the web list only, unless switched on for e-mail
         $this->assertMailSent(0);
         $this->assertHasNotification(FollowedNotification::class, $follow, Yii::$app->user->id, 1);
@@ -44,7 +46,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertEquals([NotificationBlock::button('View online', $notification->getEntryUrl())], $notification->getBlocks(new NotificationContext(MailTarget::ID)));
     }
 
-    public function testFollowOfASpaceCreatesNoNotification()
+    public function testFollowOfASpaceCreatesNoNotification(): void
     {
         $this->becomeUser('User1');
 
@@ -54,7 +56,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->where(['class' => FollowedNotification::class])->count());
     }
 
-    public function testFollowsGroup()
+    public function testFollowsGroup(): void
     {
         $admin = User::findOne(['id' => 1]);
 
@@ -74,7 +76,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertStringEndsWith('are now following you.', $web);
     }
 
-    public function testAGroupOfOneFollowerUsesTheSingularSentence()
+    public function testAGroupOfOneFollowerUsesTheSingularSentence(): void
     {
         // A group that names one person only arises when the other grouped followers are not
         // visible to the recipient; simulated here by two rows of the same originator
@@ -92,7 +94,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertSame('<strong>' . User::findOne(['id' => 2])->displayName . '</strong> is now following you.', $notification->asWeb());
     }
 
-    public function testUnfollowDeletesTheNotification()
+    public function testUnfollowDeletesTheNotification(): void
     {
         $admin = User::findOne(['id' => 1]);
 
@@ -105,7 +107,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->where(['class' => FollowedNotification::class, 'user_id' => 1])->count());
     }
 
-    public function testUnfollowUserRemovesActivity()
+    public function testUnfollowUserRemovesActivity(): void
     {
         $this->becomeUser('User1');
 
@@ -121,7 +123,7 @@ class FollowTest extends HumHubDbTestCase
             'activity.contentcontainer_id' => $user->contentcontainer_id,
             'activity.created_by' => Yii::$app->user->id,
         ]);
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(Activity::class, $activity);
 
         // Unfollowing must not raise (regression: Follow::beforeDelete used to
         // query the dropped activity.object_model/object_id columns) and must
@@ -132,7 +134,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertNull(Activity::findOne(['activity.id' => $activity->id]));
     }
 
-    public function testFollowSubclassWithCustomObjectModel()
+    public function testFollowSubclassWithCustomObjectModel(): void
     {
         $this->becomeUser('User1');
 
@@ -150,7 +152,7 @@ class FollowTest extends HumHubDbTestCase
         $this->assertTrue($user->follow(2));
 
         $this->assertEquals(1, Follow::find()->where(['object_id' => 1, 'user_id' => 2])->count());
-        $this->assertNotNull(Follow::findOne(['object_model' => User::class, 'object_id' => 1, 'user_id' => 2]));
+        $this->assertInstanceOf(Follow::class, Follow::findOne(['object_model' => User::class, 'object_id' => 1, 'user_id' => 2]));
         $this->assertTrue($user->isFollowedByUser(2));
         $this->assertEquals(1, $user->getFollowersQuery()->count());
 

@@ -73,7 +73,7 @@ class AdminGrantList extends FilterableList
             ),
             new EnumFilter(
                 'scope',
-                values: array_map(static fn(Scope $scope) => $scope->label, ScopeRegistry::getScopes()),
+                values: array_map(static fn(Scope $scope): string => $scope->label, ScopeRegistry::getScopes()),
                 apply: static fn(QueryListBuilder $list, string $scope) => $list->query()->andWhere(self::scopeCondition($scope)),
                 definition: [
                     'label' => Yii::t('OauthModule.base', 'Scope'),
@@ -98,7 +98,7 @@ class AdminGrantList extends FilterableList
      */
     private static function scopeCondition(string $scope): array
     {
-        $has = static fn(string $id) => ['like', 'g.scopes', '"' . $id . '"'];
+        $has = static fn(string $id): array => ['like', 'g.scopes', '"' . $id . '"'];
 
         return $scope === ScopeRegistry::FULL ? $has($scope) : ['OR', $has($scope), $has(ScopeRegistry::FULL)];
     }

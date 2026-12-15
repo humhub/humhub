@@ -9,12 +9,12 @@
 namespace humhub\widgets;
 
 use humhub\components\api\ApiRules;
+use humhub\components\VueRuntime;
 use humhub\helpers\EmojiHelper;
 use humhub\modules\admin\libs\CacheHelper;
 use humhub\modules\file\converter\DisplayImage;
 use humhub\modules\file\serializers\FileHandlerSerializer;
 use humhub\modules\file\validators\FileValidator;
-use humhub\widgets\Icon;
 use humhub\modules\user\models\User;
 use humhub\modules\user\models\UserPicker;
 use Yii;
@@ -60,9 +60,8 @@ class CoreJsConfig extends Widget
                 ],
                 'client' => [
                     'baseUrl' => Yii::$app->settings->get('baseUrl'),
-                    // Base of the HTTP API the Vue islands consume (see humhub.vue.js's
-                    // apiUrl() and docs/develop/concept-api.md). Relative to the host the page
-                    // is served from, not the configured base URL: a request to another host is
+                    // Base of the HTTP API the Vue islands consume (see `apiUrl()` of `@humhub/vue` and
+                    // docs/develop/concept-api.md). Relative to the host the page is served from, not the configured base URL: a request to another host is
                     // cross-origin, which the Content Security Policy (`default-src 'self'`)
                     // blocks - and the two differ whenever the site is reached under a second
                     // name, an IP, or through a proxy. @since 1.20
@@ -70,6 +69,8 @@ class CoreJsConfig extends Widget
                     'reloadableScripts' => CacheHelper::getReloadableScriptUrls(),
                     'syncScriptOrigins' => $this->getAssetOrigins(),
                 ],
+                // Where the Vue bundles of the modules are, see VueRuntime
+                'vue' => VueRuntime::getJsConfig(),
                 'core' => [
                     'debug' => YII_DEBUG,
                     'systemRevision' => Yii::$app->systemRevision->getPublicSignature(),

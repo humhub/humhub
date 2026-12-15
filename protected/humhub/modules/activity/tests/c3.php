@@ -69,7 +69,7 @@ if (!class_exists(\Codeception\Codecept::class)) {
 }
 
 // phpunit codecoverage shimming
-if (!class_exists('PHP_CodeCoverage') and class_exists(\SebastianBergmann\CodeCoverage\CodeCoverage::class)) {
+if (!class_exists('PHP_CodeCoverage') && class_exists(\SebastianBergmann\CodeCoverage\CodeCoverage::class)) {
     class_alias(\SebastianBergmann\CodeCoverage\CodeCoverage::class, 'PHP_CodeCoverage');
     class_alias(\SebastianBergmann\CodeCoverage\Report\Text::class, 'PHP_CodeCoverage_Report_Text');
     class_alias(\SebastianBergmann\CodeCoverage\Report\PHP::class, 'PHP_CodeCoverage_Report_PHP');
@@ -212,7 +212,6 @@ if (!defined('C3_CODECOVERAGE_MEDIATE_STORAGE')) {
     }
 
     /**
-     * @param $filename
      * @param bool $lock Lock the file for writing?
      * @return [null|PHP_CodeCoverage|\SebastianBergmann\CodeCoverage\CodeCoverage, resource]
      */
@@ -232,9 +231,8 @@ if (!defined('C3_CODECOVERAGE_MEDIATE_STORAGE')) {
             }
 
             return [$phpCoverage, $file];
-        } else {
-            $phpCoverage = new PHP_CodeCoverage();
         }
+        $phpCoverage = new PHP_CodeCoverage();
 
         if (isset($_SERVER['HTTP_X_CODECEPTION_CODECOVERAGE_SUITE'])) {
             $suite = $_SERVER['HTTP_X_CODECEPTION_CODECOVERAGE_SUITE'];

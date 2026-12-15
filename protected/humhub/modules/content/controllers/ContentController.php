@@ -244,7 +244,6 @@ class ContentController extends Controller
      *
      * @param int $id Content id
      * @param bool $lockComments True to lock comments, False to unlock
-     * @return Response
      * @throws Exception
      * @throws InvalidConfigException
      * @throws Throwable
@@ -257,7 +256,8 @@ class ContentController extends Controller
 
         if (!$content) {
             throw new NotFoundHttpException(Yii::t('ContentModule.base', 'Invalid content id given!'));
-        } elseif (!$content->canLockComments()) {
+        }
+        if (!$content->canLockComments()) {
             throw new ForbiddenHttpException();
         }
 
@@ -390,7 +390,7 @@ class ContentController extends Controller
 
         $content = Content::findOne(['id' => Yii::$app->request->get('id', '')]);
         if ($content !== null && $content->canView()) {
-            $switch = (Yii::$app->request->get('switch', true) == 1) ? true : false;
+            $switch = (Yii::$app->request->get('switch', true) == 1);
             $obj = $content->getPolymorphicRelation();
             $obj->follow(Yii::$app->user->id, $switch);
             $json['success'] = true;

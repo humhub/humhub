@@ -41,8 +41,6 @@ class ActiveQueryNotificationDelivery extends ActiveQuery
 
     /**
      * Rows due at the given time or earlier.
-     *
-     * @param int $timestamp
      */
     public function dueBy(int $timestamp): static
     {

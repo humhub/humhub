@@ -10,6 +10,7 @@ namespace humhub\modules\oauth\tests\codeception\_support;
 
 use humhub\components\psr\HttpFactory;
 use humhub\modules\oauth\components\AuthorizationServerFactory;
+use humhub\modules\oauth\components\SignInContext;
 use humhub\modules\oauth\entities\UserEntity;
 use humhub\modules\oauth\models\Client;
 use humhub\modules\oauth\Module;
@@ -30,18 +31,23 @@ class OAuthTestHelper
     }
 
     /**
+     * @param string|null $verifier the PKCE code verifier, null for a request without PKCE (confidential clients)
+     * @param string|null $nonce the OpenID Connect nonce of the request
+     * @param int|null $authTime when the user last authenticated
      * @return string the authorization code
      */
     public static function issueAuthorizationCode(
         int $userId,
-        string $verifier,
+        ?string $verifier,
         string $clientId = Client::SYSTEM_CLIENT_ID,
         string $redirectUri = self::REDIRECT_URI,
         array $scopes = ['full'],
+        ?string $nonce = null,
+        ?int $authTime = null,
     ): string {
         Module::instance()->getKeyStore()->generateIfMissing();
 
-        $server = AuthorizationServerFactory::createAuthorizationServer();
+        $server = AuthorizationServerFactory::createAuthorizationServer(new SignInContext($nonce, $authTime));
         $request = HttpFactory::instance()->createServerRequest('GET', 'http://localhost/oauth/authorize')
             ->withQueryParams([
                 'response_type' => 'code',
@@ -49,9 +55,10 @@ class OAuthTestHelper
                 'redirect_uri' => $redirectUri,
                 'state' => 'test-state',
                 'scope' => implode(' ', $scopes),
+            ] + ($verifier === null ? [] : [
                 'code_challenge' => self::challenge($verifier),
                 'code_challenge_method' => 'S256',
-            ]);
+            ]));
 
         $authRequest = $server->validateAuthorizationRequest($request);
         $grant = (new GrantService())->createOAuthGrant(User::findOne(['id' => $userId]), Client::findByClientId($clientId), $scopes);

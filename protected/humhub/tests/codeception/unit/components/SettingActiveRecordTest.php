@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -17,21 +19,21 @@ class SettingActiveRecordTest extends HumHubDbTestCase
 {
     public function testGetCacheKeyFormat()
     {
-        $this->assertEquals('settings-%s', SettingActiveRecord::CACHE_KEY_FORMAT, "Cache key format changed!");
+        $this->assertSame('settings-%s', SettingActiveRecord::CACHE_KEY_FORMAT, "Cache key format changed!");
     }
 
     public function testGetCacheKeyFields()
     {
-        $this->assertEquals(['module_id'], SettingActiveRecord::CACHE_KEY_FIELDS, "Cache key format changed!");
+        $this->assertSame(['module_id'], SettingActiveRecord::CACHE_KEY_FIELDS, "Cache key format changed!");
     }
 
     public function testGetCacheKey()
     {
         $cacheKey = Setting::getCacheKey('test');
-        $this->assertEquals('settings-test', $cacheKey, "Cache key malformed!");
+        $this->assertSame('settings-test', $cacheKey, "Cache key malformed!");
 
         $cacheKey = Setting::getCacheKey('test', 'more');
-        $this->assertEquals('settings-test', $cacheKey, "Cache key malformed!");
+        $this->assertSame('settings-test', $cacheKey, "Cache key malformed!");
     }
 
     public function testDeleteAll()

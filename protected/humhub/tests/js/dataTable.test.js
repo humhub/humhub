@@ -3,7 +3,6 @@ import { config, flushPromises, mount } from '@vue/test-utils';
 import DataTable from '../../vue/DataTable.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 // `v-additions` is registered by the island runtime on the real app (see dropdownMenu.test.js);
 // as there, an update with a value applies the additions again only when the value changed.
@@ -23,7 +22,7 @@ config.global.directives = {
 
 const columns = [
     { key: 'name', type: 'main', label: 'Name', priority: 1, sort: 'name' },
-    { key: 'groups', type: 'chip', label: 'Groups', priority: 2, filter: 'group' },
+    { key: 'groups', type: 'badge', label: 'Groups', priority: 2, filter: 'group' },
     { key: 'lastLogin', type: 'date', label: 'Last login', priority: 1, sort: 'lastLogin' },
     { key: 'createdAt', type: 'date', label: 'Registered', priority: 3 },
 ];
@@ -175,7 +174,20 @@ describe('DataTable', () => {
         expect(wrapper.findAll('th')[1].attributes('aria-sort')).toBeUndefined();
     });
 
-    it('sets the column filter when a chip is pressed', async () => {
+    it('renders a tone as the pale badge of that tone, and neutral as the plain badge', async () => {
+        const groups = [{ text: 'Active', tone: 'success' }, { text: 'Disabled', tone: 'neutral' }, { text: 'Sales' }];
+        globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([row(1, 'Emma', {
+            cells: { ...row(1, 'Emma').cells, groups },
+        })])));
+        wrapper = mountTable({ columns: columns.map((column) => (column.key === 'groups' ? { ...column, filter: undefined } : column)) });
+        await flushPromises();
+
+        const badges = wrapper.findAll('tr[data-id="1"] .data-table-badges .badge');
+        expect(badges.map((badge) => badge.text())).toEqual(['Active', 'Disabled', 'Sales']);
+        expect(badges.map((badge) => badge.classes())).toEqual([['badge', 'badge-success'], ['badge'], ['badge']]);
+    });
+
+    it('sets the column filter when a badge is pressed', async () => {
         wrapper = mountTable();
         await flushPromises();
 
@@ -309,6 +321,38 @@ describe('DataTable', () => {
         expect(slots()).toEqual(['1', '…', '10', '11', '12']);
     });
 
+    it('moves the focus from "Next" or "Previous" to the current page when it hides at the end', async () => {
+        globalThis.humhubStubs.client.get = vi.fn((url) => {
+            const page = Number(params(url).get('page'));
+            return Promise.resolve(envelope([row(page, `User ${page}`)], { total: 50, page, pages: 2 }));
+        });
+        wrapper = mountTable();
+        await flushPromises();
+        const current = () => wrapper.find('.pagination [aria-current="page"]').element;
+
+        const next = wrapper.findAll('.pagination button').at(-1);
+        next.element.focus();
+        await next.trigger('click');
+        await flushPromises();
+        expect(wrapper.findAll('.pagination .page-item').at(-1).classes()).toContain('invisible');
+        expect(current().textContent).toBe('2');
+        expect(document.activeElement).toBe(current());
+
+        const previous = wrapper.findAll('.pagination button').at(0);
+        previous.element.focus();
+        await previous.trigger('click');
+        await flushPromises();
+        expect(document.activeElement).toBe(current());
+        expect(current().textContent).toBe('1');
+
+        // A page button keeps it
+        const second = wrapper.findAll('.pagination button').find((button) => button.text() === '2');
+        second.element.focus();
+        await second.trigger('click');
+        await flushPromises();
+        expect(document.activeElement).toBe(second.element);
+    });
+
     it('hides the rows per page while all rows fit on the smallest page', async () => {
         wrapper = mountTable();
         await flushPromises();
@@ -411,6 +455,51 @@ describe('DataTable', () => {
         expect(wrapper.find('.data-table-count').text()).toBe('1 user');
     });
 
+    describe('a page left without rows', () => {
+        // 26 users, 25 per page: page 2 holds only Mia, until she is deleted
+        let total;
+        const firstPage = Array.from({ length: 25 }, (unused, i) => row(i + 1, `User ${i + 1}`));
+        const answer = (url) => {
+            const page = Number(params(url).get('page'));
+            const pages = Math.ceil(total / 25);
+            const results = page === 1 ? firstPage.slice(0, total) : (total > 25 ? [row(26, 'Mia')] : []);
+            return Promise.resolve(envelope(results, { total, page, pages }));
+        };
+        const openSecondPage = async () => {
+            total = 26;
+            globalThis.humhubStubs.client.get = vi.fn(answer);
+            wrapper = mountTable();
+            await flushPromises();
+            await wrapper.findAll('.pagination button').at(-1).trigger('click');
+            await flushPromises();
+            expect(wrapper.find('tr[data-id="26"]').exists()).toBe(true);
+            total = 25;
+        };
+
+        it('shows the page before after its last row was removed', async () => {
+            await openSecondPage();
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ removed: true }));
+            await wrapper.findAll('tr[data-id="26"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+
+            expect(lastRequest().get('page')).toBe('1');
+            expect(wrapper.findAll('tbody tr[data-id]')).toHaveLength(25);
+            expect(wrapper.find('.data-table-message').exists()).toBe(false);
+            expect(wrapper.find('.data-table-count').text()).toBe('25 users');
+        });
+
+        it('loads the last page when a reload finds the page empty', async () => {
+            await openSecondPage();
+            // E.g. after a bulk action, or the row deleted by someone else
+            await wrapper.vm.fetch();
+            await flushPromises();
+
+            expect(globalThis.humhubStubs.client.get.mock.calls.map(([url]) => params(url).get('page'))).toEqual(['1', '2', '2', '1']);
+            expect(wrapper.findAll('tbody tr[data-id]')).toHaveLength(25);
+            expect(wrapper.find('.data-table-message').exists()).toBe(false);
+        });
+    });
+
     it('tells the page after a request action changed a row, not after a failed or cancelled one', async () => {
         const answer = { removed: true, message: 'Deleted' };
         globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve(answer));
@@ -442,6 +531,182 @@ describe('DataTable', () => {
         document.body.removeEventListener('humhub:data-table:row-action', listener);
     });
 
+    describe('the focus after a row action', () => {
+        const removeRow = async (id) => {
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ removed: true }));
+            // As after the confirmation closed: the focus is back on the row's menu
+            wrapper.find(`tr[data-id="${id}"] .data-table-actions-toggle`).element.focus();
+            await wrapper.findAll(`tr[data-id="${id}"] .dropdown-item`)[1].trigger('click');
+            await flushPromises();
+        };
+        const mountRows = async (rows, props = {}) => {
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope(rows)));
+            wrapper = mountTable(props);
+            await flushPromises();
+        };
+        const toggle = (id) => wrapper.find(`tr[data-id="${id}"] .data-table-actions-toggle`).element;
+        const blur = () => document.activeElement.blur();
+
+        afterEach(() => {
+            document.querySelectorAll('.modal').forEach((dialog) => dialog.remove());
+            document.body.classList.remove('modal-open');
+            delete globalThis.humhub.modules.ui;
+        });
+
+        it('goes to the menu of the row that took the removed row\'s place', async () => {
+            await mountRows([row(1, 'Emma'), row(2, 'Noah'), row(3, 'Mia')]);
+            await removeRow(2);
+
+            expect(wrapper.find('tr[data-id="2"]').exists()).toBe(false);
+            expect(document.activeElement).toBe(toggle(3));
+        });
+
+        it('goes to the previous row after the last one, to its link when it has no menu', async () => {
+            await mountRows([row(1, 'Emma'), row(2, 'Noah'), row(3, 'Mia')]);
+            await removeRow(3);
+            expect(document.activeElement).toBe(toggle(2));
+
+            wrapper.unmount();
+            await mountRows([row(1, 'Emma', { actions: [] }), row(2, 'Noah')]);
+            await removeRow(2);
+            expect(document.activeElement).toBe(wrapper.find('tr[data-id="1"] .data-table-main-name').element);
+        });
+
+        it('goes to the title after the only row, without a title to the table', async () => {
+            await mountRows([row(1, 'Emma')], { title: 'Overview' });
+            await removeRow(1);
+            expect(wrapper.find('.data-table-message').exists()).toBe(true);
+            expect(document.activeElement).toBe(wrapper.find('.card-title').element);
+            expect(document.activeElement.getAttribute('tabindex')).toBe('-1');
+
+            wrapper.unmount();
+            await mountRows([row(1, 'Emma')]);
+            await removeRow(1);
+            expect(document.activeElement).toBe(wrapper.find('table').element);
+        });
+
+        it('takes the focus from the closing confirmation, but not from where the user went', async () => {
+            await mountRows([row(1, 'Emma'), row(2, 'Noah'), row(3, 'Mia')]);
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ removed: true }));
+            // Bootstrap has removed `.show`: the dialog is closing, the focus still on its button
+            document.body.insertAdjacentHTML('beforeend', '<div class="modal"><button type="button">Confirm</button></div>');
+            document.querySelector('.modal button').focus();
+            await wrapper.findAll('tr[data-id="1"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+            expect(document.activeElement).toBe(toggle(2));
+
+            const search = wrapper.find('.filter-bar input').element;
+            search.focus();
+            await wrapper.findAll('tr[data-id="2"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+            expect(wrapper.find('tr[data-id="2"]').exists()).toBe(false);
+            expect(document.activeElement).toBe(search);
+        });
+
+        it('follows a row that left with a reload, and finds a row that moved by its id', async () => {
+            await mountRows([row(1, 'Emma'), row(2, 'Noah'), row(3, 'Mia')]);
+            // An answer without `row` or `removed` reloads the page
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({}));
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([row(1, 'Emma'), row(3, 'Mia')])));
+            toggle(2).focus();
+            await wrapper.findAll('tr[data-id="2"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+            expect(document.activeElement).toBe(toggle(3));
+
+            // The reload sorts the row elsewhere: its old place is another row's
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([row(3, 'Mia'), row(4, 'Liam'), row(1, 'Emma')])));
+            blur();
+            await wrapper.findAll('tr[data-id="1"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+            expect(document.activeElement).toBe(toggle(1));
+        });
+
+        it('gives the focus back to a row that stays: to its menu, to its link when the menu is gone', async () => {
+            await mountRows([row(1, 'Emma'), row(2, 'Noah')]);
+            // The menu closed with the focus in it
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ row: row(1, 'Emma (disabled)') }));
+            blur();
+            await wrapper.findAll('tr[data-id="1"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+            expect(document.activeElement).toBe(toggle(1));
+
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ row: row(1, 'Emma (disabled)', { actions: [] }) }));
+            await wrapper.findAll('tr[data-id="1"] .dropdown-item')[1].trigger('click');
+            await flushPromises();
+            expect(wrapper.find('tr[data-id="1"] .data-table-actions-toggle').exists()).toBe(false);
+            expect(document.activeElement).toBe(wrapper.find('tr[data-id="1"] .data-table-main-name').element);
+        });
+
+        it('focuses through ui.focus, which refuses a hidden or disabled element', async () => {
+            const focus = vi.fn((element) => {
+                if (element.classList.contains('data-table-actions-toggle')) {
+                    return false;
+                }
+                element.focus();
+                return true;
+            });
+            globalThis.humhub.modules.ui = { focus: { focus } };
+            await mountRows([row(1, 'Emma'), row(2, 'Noah')]);
+            await removeRow(1);
+            expect(focus).toHaveBeenCalledTimes(2);
+            expect(document.activeElement).toBe(wrapper.find('tr[data-id="2"] .data-table-main-name').element);
+        });
+
+        it('follows the row whose dialog reloads the table', async () => {
+            const approvable = (id, name) => row(id, name, { actions: [{ id: 'approve', url: `/approve?id=${id}` }] });
+            await mountRows([approvable(1, 'Emma'), approvable(2, 'Noah'), approvable(3, 'Mia')], {
+                actions: [{ id: 'approve', label: 'Approve', kind: 'modal' }],
+            });
+            await wrapper.find('tr[data-id="2"] .dropdown-item').trigger('click');
+            await flushPromises();
+
+            // As ModalClose does once the form is saved: the dialog closes, the table loads again
+            document.body.classList.add('modal-open');
+            document.body.insertAdjacentHTML('beforeend', '<div class="modal"><button type="button">Save</button></div>');
+            document.querySelector('.modal button').focus();
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([approvable(1, 'Emma'), approvable(3, 'Mia')])));
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(toggle(3));
+        });
+
+        it('leaves the focus to a dialog the table did not open while it is there', async () => {
+            await mountRows([row(1, 'Emma'), row(2, 'Noah')], { title: 'Overview' });
+            // E.g. a dialog of the page header, saved (ModalClose): its content is swapped, the focus
+            // on <body>; closing, it gives the focus back to its own trigger
+            document.body.classList.add('modal-open');
+            blur();
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(document.body);
+
+            // Without a dialog, a lost focus is handed on
+            document.body.classList.remove('modal-open');
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(wrapper.find('.card-title').element);
+        });
+
+        it('forgets the row of a dialog that closed without reloading the table', async () => {
+            const approvable = (id, name) => row(id, name, { actions: [{ id: 'approve', url: `/approve?id=${id}` }] });
+            await mountRows([approvable(1, 'Emma'), approvable(2, 'Noah')], {
+                actions: [{ id: 'approve', label: 'Approve', kind: 'modal' }],
+            });
+            document.body.insertAdjacentHTML('beforeend', '<div id="globalModal" class="modal"></div>');
+            await wrapper.find('tr[data-id="2"] .dropdown-item').trigger('click');
+            await flushPromises();
+            // Cancelled
+            document.getElementById('globalModal').dispatchEvent(new Event('hidden.bs.modal'));
+
+            // Another dialog reloads the table
+            document.body.classList.add('modal-open');
+            blur();
+            globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+            await flushPromises();
+            expect(document.activeElement).toBe(document.body);
+        });
+    });
+
     it('submits a post action as a form with the CSRF token', async () => {
         document.head.insertAdjacentHTML('beforeend', '<meta name="csrf-param" content="_csrf"><meta name="csrf-token" content="t0k3n">');
         const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => {});
@@ -464,7 +729,7 @@ describe('DataTable', () => {
         await flushPromises();
         const wrap = wrapper.find('.data-table-wrap').element;
 
-        // main 240 + chip 160 + 2 dates 240 + actions 48: 688 do not fit into 520.
+        // main 240 + badge 160 + 2 dates 240 + actions 48: 688 do not fit into 520.
         Object.defineProperty(wrap, 'clientWidth', { configurable: true, value: 520 });
         wrapper.vm.fold();
         await wrapper.vm.$nextTick();
@@ -523,7 +788,7 @@ describe('DataTable', () => {
     describe('the columns chooser', () => {
         const optional = [
             { key: 'name', type: 'main', label: 'Name' },
-            { key: 'groups', type: 'chip', label: 'Groups', priority: 2 },
+            { key: 'groups', type: 'badge', label: 'Groups', priority: 2 },
             { key: 'lastLogin', type: 'date', label: 'Last login', priority: 1 },
             { key: 'createdAt', type: 'date', label: 'Registered', priority: 3, visible: false },
             { key: 'username', type: 'text', label: 'Username', priority: 3, visible: false },
@@ -569,6 +834,25 @@ describe('DataTable', () => {
             expect(url).toBe('/api/v2/account/table/users');
             expect(cfg.method).toBe('PUT');
             expect(JSON.parse(cfg.data)).toEqual({ columns: ['groups', 'lastLogin', 'createdAt'] });
+        });
+
+        it('shows at most the limit of the columns visible by default, so a switch turned off can be turned on again', async () => {
+            const visible = optional.map((column) => ({ ...column, visible: true }));
+            wrapper = mountTable({ columns: visible, columnsUrl: '/api/v2/account/table/users', maxColumns: 3 });
+            await flushPromises();
+            expect(headers()).toEqual(['Name', 'Groups', 'Last login', 'Registered']);
+
+            await wrapper.find('.data-table-columns-toggle').trigger('click');
+            await flushPromises();
+            expect(options().map((input) => input.checked)).toEqual([true, true, true, false]);
+            expect(document.querySelector('.data-table-columns-reset').disabled).toBe(true);
+
+            options()[0].click();
+            await flushPromises();
+            expect(options().map((input) => input.disabled)).toEqual([false, false, false, false]);
+            options()[0].click();
+            await flushPromises();
+            expect(options().map((input) => input.checked)).toEqual([true, true, true, false]);
         });
 
         it('resets to the defaults and saves them as no choice', async () => {
@@ -743,6 +1027,66 @@ describe('DataTable', () => {
             await wrapper.find('.data-table-sort').trigger('click');
             await flushPromises();
             expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+        });
+
+        describe('the focus', () => {
+            const selectPage = () => wrapper.find('thead .data-table-col-select input').element;
+            const bulkItem = (label) => wrapper.findAll('.data-table-bulk .dropdown-item').find((item) => item.text() === label);
+            const selectWithFocusOnMenu = async (actionsProp = bulkActions) => {
+                wrapper = mountTable({ actions: actionsProp, columnChoice: withSelect });
+                await flushPromises();
+                await checkbox(1).trigger('click');
+                await checkbox(2).trigger('click');
+                wrapper.find('.data-table-bulk-toggle').element.focus();
+            };
+
+            afterEach(() => {
+                document.querySelectorAll('.modal').forEach((dialog) => dialog.remove());
+            });
+
+            it('goes to the checkbox of the page after a bulk action, the selection menu kept until the reload', async () => {
+                await selectWithFocusOnMenu();
+                let answer;
+                globalThis.humhubStubs.client.get = vi.fn(() => new Promise((resolve) => { answer = resolve; }));
+                await bulkItem('Disable (2)').trigger('click');
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk-toggle').element).toBe(document.activeElement);
+
+                answer(envelope([offering(3, 'Mia', ['enable'])]));
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+                expect(document.activeElement).toBe(selectPage());
+            });
+
+            it('goes to the table after a bulk action that left no row', async () => {
+                await selectWithFocusOnMenu();
+                globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([])));
+                await bulkItem('Disable (2)').trigger('click');
+                await flushPromises();
+                expect(document.activeElement).toBe(wrapper.find('table').element);
+            });
+
+            it('goes to the checkbox of the page once a bulk dialog reloaded the table', async () => {
+                globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([offering(1, 'Emma', ['message']), offering(2, 'Noah', ['message'])])));
+                await selectWithFocusOnMenu([{ id: 'message', label: 'Message', kind: 'modal', bulkUrl: '/bulk/message', bulkModal: true }]);
+                await bulkItem('Message (2)').trigger('click');
+                await flushPromises();
+
+                document.body.insertAdjacentHTML('beforeend', '<div class="modal"><button type="button">Send</button></div>');
+                document.querySelector('.modal button').focus();
+                globalThis.humhubStubs.event.trigger('humhub:data-table:refresh', { tableId: 'users' });
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+                expect(document.activeElement).toBe(selectPage());
+            });
+
+            it('goes to the checkbox of the page when "Clear selection" closes the selection menu', async () => {
+                await selectWithFocusOnMenu();
+                await bulkItem('Clear selection').trigger('click');
+                await flushPromises();
+                expect(wrapper.find('.data-table-bulk').exists()).toBe(false);
+                expect(document.activeElement).toBe(selectPage());
+            });
         });
     });
 

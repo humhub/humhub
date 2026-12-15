@@ -65,8 +65,6 @@ class AccountRecoverPassword extends Model
 
     /**
      * Sends this user a new password by E-Mail
-     *
-     * @return bool
      */
     public function recover(): bool
     {

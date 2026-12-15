@@ -50,7 +50,7 @@ class SpaceMemberTable extends DataTable
     {
         return [
             new ColumnDefinition('name', ColumnDefinition::TYPE_MAIN, Yii::t('SpaceModule.manage', 'Name'), sort: 'name', sortOrder: 100),
-            new ColumnDefinition('role', ColumnDefinition::TYPE_CHIP, Yii::t('SpaceModule.manage', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200),
+            new ColumnDefinition('role', ColumnDefinition::TYPE_BADGE, Yii::t('SpaceModule.manage', 'Role'), priority: 1, sort: 'role', filter: 'role', sortOrder: 200),
             new ColumnDefinition('memberSince', ColumnDefinition::TYPE_DATE, Yii::t('SpaceModule.manage', 'Member since'), priority: 2, sort: 'memberSince', sortOrder: 300),
             new ColumnDefinition('lastVisit', ColumnDefinition::TYPE_DATE, Yii::t('SpaceModule.manage', 'Last visit'), priority: 3, sort: 'lastVisit', sortOrder: 400),
         ];
@@ -61,7 +61,7 @@ class SpaceMemberTable extends DataTable
      */
     protected function actions(): array
     {
-        $member = fn(string $route, array $params = []) => fn(Membership $membership) => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id] + $params;
+        $member = fn(string $route, array $params = []): \Closure => fn(Membership $membership): array => [$route, 'id' => $this->space->id, 'userId' => $membership->user_id] + $params;
 
         $actions = [
             new RowAction(
@@ -70,7 +70,7 @@ class SpaceMemberTable extends DataTable
                 RowAction::KIND_LINK,
                 static fn(Membership $membership) => $membership->user->getUrl(),
                 icon: 'eye',
-                visible: static fn(Membership $membership) => (int)$membership->user->status === User::STATUS_ENABLED,
+                visible: static fn(Membership $membership): bool => (int)$membership->user->status === User::STATUS_ENABLED,
                 sortOrder: 100,
             ),
         ];
@@ -89,7 +89,7 @@ class SpaceMemberTable extends DataTable
                 RowAction::KIND_REQUEST,
                 $member('/space/api/member/role', ['role' => $role]),
                 icon: $icon,
-                visible: fn(Membership $membership) => $membership->group_id !== $role && !$this->isOwner($membership),
+                visible: fn(Membership $membership): bool => $membership->group_id !== $role && !$this->isOwner($membership),
                 sortOrder: $sortOrder++,
             );
         }
@@ -102,7 +102,7 @@ class SpaceMemberTable extends DataTable
             icon: 'user-minus',
             confirm: Yii::t('SpaceModule.manage', 'Are you sure you want to remove this member.'),
             destructive: true,
-            visible: fn(Membership $membership) => !$this->isOwner($membership),
+            visible: fn(Membership $membership): bool => !$this->isOwner($membership),
             sortOrder: 100,
             bulkUrl: ['/space/api/member/bulk-remove', 'id' => $this->space->id],
         );
@@ -148,7 +148,7 @@ class SpaceMemberTable extends DataTable
     }
 
     /**
-     * The member's role as a chip setting the `role` filter; the owner's without, as no filter
+     * The member's role as a badge setting the `role` filter; the owner's without, as no filter
      * value names it.
      */
     private function roleCell(Membership $membership): array

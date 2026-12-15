@@ -12,7 +12,7 @@ use humhub\widgets\form\ActiveForm;
 
 /* @var LocalisationForm $model */
 ?>
-<div id="localisation" class="card content-card animated fadeIn">
+<div id="localisation" class="card content-card">
 
     <div class="card-header">
         <div class="card-title"><strong><?= Yii::t('InstallerModule.base', 'Localisation') ?></strong></div>

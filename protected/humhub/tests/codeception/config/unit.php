@@ -4,7 +4,7 @@
  * Application configuration for unit tests
  */
 $testConfig = [
-    'class' => 'humhub\components\Application',
+    'class' => \humhub\components\Application::class,
     'timeZone' => 'UTC',
     'components' => [
         'session' => [
@@ -29,7 +29,7 @@ $testConfig = [
     ],
 ];
 
-defined('YII_APP_BASE_PATH') or define('YII_APP_BASE_PATH', dirname(__DIR__, 4));
+defined('YII_APP_BASE_PATH') || define('YII_APP_BASE_PATH', dirname(__DIR__, 4));
 return yii\helpers\ArrayHelper::merge(
     // Common Config
     require(YII_APP_BASE_PATH . '/humhub/config/common.php'),

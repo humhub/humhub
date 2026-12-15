@@ -33,17 +33,17 @@ class UploadAction extends Action
      *
      * @var \humhub\components\ActiveRecord the records
      */
-    public $record = null;
+    public $record;
 
     /**
      * @var string the file model (you may want to overwrite this for own validations)
      */
-    protected $fileClass = 'humhub\modules\file\models\FileUpload';
+    protected $fileClass = FileUpload::class;
 
     /**
      * @var string scenario for file upload validation
      */
-    protected $scenario = null;
+    protected $scenario;
 
     /**
      * @var string
@@ -97,9 +97,8 @@ class UploadAction extends Action
             }
             $this->afterFileUpload($file);
             return array_merge(['error' => false], FileHelper::getFileInfos($file));
-        } else {
-            return $this->getErrorResponse($file);
         }
+        return $this->getErrorResponse($file);
     }
 
     protected function isHideInStreamRequest()
@@ -111,7 +110,6 @@ class UploadAction extends Action
     /**
      * Is called after a file has been successfully uploaded and saved.
      *
-     * @param File $file
      * @since 1.7
      */
     protected function afterFileUpload(File $file)
@@ -144,7 +142,6 @@ class UploadAction extends Action
     /**
      * Returns the error response for a file upload as array
      *
-     * @param File $file
      * @return array the upload error information
      */
     protected function getErrorResponse(File $file)

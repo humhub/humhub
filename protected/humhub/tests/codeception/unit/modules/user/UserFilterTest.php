@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -16,6 +18,7 @@ use humhub\components\listing\ListContext;
 use humhub\components\listing\ListEvent;
 use humhub\components\listing\ListValidationException;
 use humhub\components\listing\QueryListBuilder;
+use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\space\models\Space;
@@ -44,7 +47,7 @@ class UserFilterTest extends HumHubDbTestCase
     /**
      * @var callable|null the {@see UserList::EVENT_BUILD} handler a test registered
      */
-    private $buildHandler = null;
+    private $buildHandler;
 
     protected function setUp(): void
     {
@@ -141,7 +144,7 @@ class UserFilterTest extends HumHubDbTestCase
 
     public function testFollowsTheRestrictionsModulesAddToThePicker(): void
     {
-        $this->onUserListBuild(static function (ListEvent $event) {
+        $this->onUserListBuild(static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_PICKER) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
@@ -155,8 +158,8 @@ class UserFilterTest extends HumHubDbTestCase
     {
         // What the control's suggestions saw: the picker without the host list's purpose or
         // container - a restriction of those must not refuse a user it suggested.
-        $this->onUserListBuild(static function (ListEvent $event) {
-            if ($event->context->container !== null || $event->context->purpose === 'tasks.board') {
+        $this->onUserListBuild(static function (ListEvent $event): void {
+            if ($event->context->container instanceof ContentContainerActiveRecord || $event->context->purpose === 'tasks.board') {
                 $event->builder->query()->andWhere(['!=', 'user.id', 2]);
             }
         });
@@ -193,7 +196,7 @@ class UserFilterTest extends HumHubDbTestCase
     public function testNarrowsByItsCallback(): void
     {
         $applied = null;
-        $filter = new UserFilter('author', column: 'content.created_by', apply: static function (ListBuilder $list, int $id) use (&$applied) {
+        $filter = new UserFilter('author', column: 'content.created_by', apply: static function (ListBuilder $list, int $id) use (&$applied): void {
             $applied = $id;
         });
         $list = new QueryListBuilder(Content::find());
@@ -218,7 +221,7 @@ class UserFilterTest extends HumHubDbTestCase
 
     public function testSuggestsTheUsersItsCallbackNamesThatTheCallerMaySee(): void
     {
-        $filter = new UserFilter(definition: [], suggest: function (ListContext $context, int $limit) use (&$args) {
+        $filter = new UserFilter(definition: [], suggest: function (ListContext $context, int $limit) use (&$args): array {
             $args = [$context->user->id, $limit];
 
             return [3, 5, 2, 9999, 3, '1'];
@@ -237,10 +240,10 @@ class UserFilterTest extends HumHubDbTestCase
     {
         $this->assertFalse((new UserFilter())->hasSuggestions());
         $this->assertSame([], (new UserFilter())->suggestions($this->context()));
-        $this->assertSame([], (new UserFilter(suggest: fn() => [5, 9999]))->suggestions($this->context()));
+        $this->assertSame([], (new UserFilter(suggest: fn(): array => [5, 9999]))->suggestions($this->context()));
         $this->assertLessThanOrEqual(
             HasSuggestions::LIMIT,
-            count((new UserFilter(suggest: fn() => range(1, 20)))->suggestions($this->context())),
+            count((new UserFilter(suggest: fn(): array => range(1, 20)))->suggestions($this->context())),
             'at most LIMIT',
         );
     }
@@ -311,7 +314,7 @@ class UserFilterTestSuggestingList extends UserFilterTestList
     {
         return [
             new UserFilter('authorId', column: 'content.created_by', definition: ['label' => 'Author', 'sortOrder' => 100]),
-            new UserFilter(definition: ['sortOrder' => 200], suggest: fn() => [3, 2]),
+            new UserFilter(definition: ['sortOrder' => 200], suggest: fn(): array => [3, 2]),
         ];
     }
 

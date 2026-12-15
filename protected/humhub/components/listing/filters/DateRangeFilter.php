@@ -124,7 +124,7 @@ class DateRangeFilter extends ConfigurableFilter
     {
         $userTimeZone = new DateTimeZone($context->user?->time_zone ?: Yii::$app->timeZone);
         $systemTimeZone = DateHelper::getSystemTimeZone();
-        $toSystem = static fn(DateTimeImmutable $midnight) => $midnight->setTimezone($systemTimeZone)->format('Y-m-d H:i:s');
+        $toSystem = static fn(DateTimeImmutable $midnight): string => $midnight->setTimezone($systemTimeZone)->format('Y-m-d H:i:s');
         $from = $range['from'] ?? null;
         $to = $range['to'] ?? null;
 

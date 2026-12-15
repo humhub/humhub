@@ -120,7 +120,7 @@ class PwaService
 
     private static function registerServiceWorker(View $view): void
     {
-        $version = Yii::$app->cache->getOrSet(self::CACHE_KEY_VERSION, fn() => time());
+        $version = Yii::$app->cache->getOrSet(self::CACHE_KEY_VERSION, fn(): int => time());
         $serviceWorkerUrl = Url::to([static::ROUTE_SERVICE_WORKER, 'v' => $version]);
         $rootPath = Yii::getAlias('@web') . '/';
 

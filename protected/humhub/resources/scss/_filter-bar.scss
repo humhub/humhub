@@ -95,9 +95,6 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
 
     .filter-bar-count {
         --bs-badge-font-size: #{$font-size-sm};
-
-        background: var(--bs-accent);
-        color: var(--hh-accent-contrast);
     }
 
     // The panel: a full row of its own below the row's filters, shown while the bar is open
