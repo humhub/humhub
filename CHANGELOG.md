@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh: Filter bar: the panel toggle ends the row and reads "More filters" when the row has filters
+- Enh #8954: Filter bar: the panel toggle ends the row and reads "More filters" when the row has filters
 - Fix #8952: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
 - Fix #8953: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
 - Enh #8941: Pill tabs that don't fit move into a "more" menu; edge fades on touch screens
