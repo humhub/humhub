@@ -11,6 +11,7 @@ use humhub\modules\comment\services\CommentPayloadCache;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\interfaces\ContentOwner;
 use humhub\modules\content\services\ContentSearchService;
+use humhub\modules\content\widgets\richtext\extensions\file\FileExtension;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\space\models\Space;
@@ -125,6 +126,10 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         } else {
             // a mention added by an edit is notified as such
             RichText::postProcess($this->message, $this, 'message');
+
+            if (array_key_exists('message', $changedAttributes)) {
+                $this->deleteRemovedFiles($changedAttributes['message']);
+            }
         }
 
         $this->updateContentSearch();
@@ -132,6 +137,22 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         $this->fileManager->attach($this->fileList);
 
         parent::afterSave($insert, $changedAttributes);
+    }
+
+    /**
+     * Deletes the files hidden in the stream (uploaded by the rich text editor) which an edit removed from the
+     * message, they are not shown anywhere anymore.
+     */
+    private function deleteRemovedFiles(?string $oldMessage): void
+    {
+        $removedGuids = array_diff(FileExtension::getFileGuids($oldMessage), FileExtension::getFileGuids($this->message));
+        if ($removedGuids === []) {
+            return;
+        }
+
+        foreach ($this->fileManager->find()->andWhere(['guid' => $removedGuids, 'show_in_stream' => 0])->all() as $file) {
+            $file->delete();
+        }
     }
 
     /**

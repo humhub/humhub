@@ -389,7 +389,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   that uploads hidden files to render them itself and relied on `fileList` to attach them to a post has to
   reference the file in the message or attach it itself (`$post->fileManager->attach()`), otherwise the daily
   cron deletes it. `WallCreateContentForm::create()` has a new optional `$fileList` argument for this,
-  `FileExtension::getFileGuids()` returns the files a message references.
+  `FileExtension::getFileGuids()` returns the files a message references. A comment deletes a hidden file
+  removed from its message on edit as well.
 
 - **`UserSourceInterface::isAttributeSyncAllowed(ClientInterface $authClient): bool` is new.**
   It decides whether an auth client allowed to log in may also write the managed attributes of
