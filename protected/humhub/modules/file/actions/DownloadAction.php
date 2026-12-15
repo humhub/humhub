@@ -101,11 +101,7 @@ class DownloadAction extends Action
         $httpCache = new HttpCache();
         $httpCache->lastModified = (fn() => Yii::$app->formatter->asTimestamp($this->file->updated_at));
         $httpCache->etagSeed = (fn() => $this->file->store->checksum($this->variant, 'md5'));
-        if (!$httpCache->beforeAction($this)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $httpCache->beforeAction($this);
     }
 
     /**

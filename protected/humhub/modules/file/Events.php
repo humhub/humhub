@@ -131,7 +131,7 @@ class Events extends BaseObject
         if ($collection->type !== FileHandlerCollection::TYPE_EDIT
             || !$file instanceof File
             || Yii::$app->user->isGuest
-            || !(str_starts_with((string)$file->mime_type, 'video/') || str_starts_with((string)$file->mime_type, 'audio/'))
+            || !str_starts_with((string)$file->mime_type, 'video/') && !str_starts_with((string)$file->mime_type, 'audio/')
             || !$file->canDelete()) {
             return;
         }

@@ -34,5 +34,6 @@ class StreamHelper
         if ($container instanceof User) {
             return $container->createUrl('/user/profile/home', $options, $scheme);
         }
+        return null;
     }
 }

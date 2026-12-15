@@ -197,7 +197,7 @@ class LoginIdentity extends Model
      */
     private function hasUsableFormAuth(User $user, array $allowedIds): bool
     {
-        if (!empty($allowedIds)) {
+        if ($allowedIds !== []) {
             $collection = Yii::$app->authClientCollection;
             foreach ($allowedIds as $clientId) {
                 if ($collection->hasClient($clientId)

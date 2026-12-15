@@ -27,7 +27,7 @@ $testConfig = [
 
 ];
 
-defined('YII_APP_BASE_PATH') or define('YII_APP_BASE_PATH', dirname(__DIR__, 4));
+defined('YII_APP_BASE_PATH') || define('YII_APP_BASE_PATH', dirname(__DIR__, 4));
 
 return yii\helpers\ArrayHelper::merge(
     // Common Config
