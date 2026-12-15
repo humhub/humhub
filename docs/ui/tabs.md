@@ -54,8 +54,10 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
   fonts are loaded and when the pointer changes, also for tabs loaded later (pjax, dialogs).
 - **On a touch screen the strip scrolls** horizontally with a hidden scrollbar instead: dragging
   it is the expected gesture there, a mouse has neither a scrollbar to see nor a sideways wheel.
-  Without JS every strip scrolls. A 32px fade marks each edge that has more pills behind it. The
-  fade only appears on that edge, and is recalculated on scroll and on resize.
+  Without JS every strip scrolls. On a touch screen a 32px fade marks each edge that has more
+  pills behind it (at the start only the end edge, in the middle both, at the end only the start
+  edge), so the user sees that more follows and that the strip can be swiped. It is recalculated
+  on scroll and on every layout.
 - **A pressed pill scrolls to the centre** of a scrolling strip, so its neighbours become visible.
   The scroll is smooth and stops at the ends of the strip. When nothing overflows, nothing moves.
 - **Two kinds of tabs:**
@@ -94,6 +96,9 @@ The two dot colours always mean the same thing: **red = waiting/unread, accent =
   menu is closed. The active tab never moves, so the toggle has no state of its own. A focused tab
   that moves on a resize hands the focus to the toggle.
 - Focus ring: visible on keyboard focus and never clipped by the scroller.
+- The edge fades are decorative (no ARIA). A partly faded pill is not a contrast issue: it is
+  reached in full by scrolling, and a pill the focus scrolls into view stops clear of the fades
+  (`scroll-padding-inline`). In forced colours the mask still applies.
 - Reduced motion: no panel fade, and the centring scroll is instant.
 
 ## Markup and styles
@@ -135,7 +140,8 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 | `.nav.nav-pills` | The strip; primary look (outlined pills) |
 | `.nav-pills-secondary` | Modifier: secondary look (no outlines, light hover fill) |
 | `.nav-link` | A pill; `.active` for the current one; a leading `.ti` icon is spaced by the pill |
-| `.nav-scroller` | The `<nav>`: scrolls the strip horizontally instead of wrapping; later also the edge fades (`.has-start-fade`, `.has-end-fade`) |
+| `.nav-scroller` | The `<nav>`: scrolls the strip horizontally instead of wrapping |
+| `.has-start-fade`, `.has-end-fade` | On the `<nav>`, set by `humhub.ui.tabs` on a touch screen while pills are hidden behind its start or end edge: that edge fades out |
 | `[data-ui-tabs]` | On the `<nav>`: the strip `humhub.ui.tabs` lays out |
 | `.nav-pills-more` | The last item: the "more" menu (`hidden` until tabs move into it), pinned to the end |
 | `.badge-dot` | The dot on a pill (see [Badges & Status](badges.md)): `-waiting` red, `-unsaved` accent |
@@ -148,7 +154,13 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
   `$nav-pills-active-bg` (`--bs-secondary-bg`), `$nav-pills-border-width`,
   `$nav-pills-border-color` (`--bs-border-color`), `$nav-pills-active-border-color` (the
   emphasis colour at 64 %), `$nav-pills-secondary-hover-bg`, `$nav-pills-more-size` (the side of
-  the "more" toggle, Bootstrap's `$nav-link-height`) and `$nav-scroller-fade-width`.
+  the "more" toggle, Bootstrap's `$nav-link-height`) and `$nav-overflow-fade-width` (2rem, the
+  width of an edge fade).
+- **Edge fades:** a `mask-image` gradient on the strip (`-webkit-mask-image` too, for Chrome before
+  120), so the pills themselves become transparent over any background, light or dark. A mask also
+  cuts off what the strip's entries show outside it, even `position: fixed`, so it is dropped while
+  a menu inside the strip is open (`:has(.show)`). Right to left the gradient turns (`:dir(rtl)`;
+  Chrome before 120 lacks it).
 - **Menu placement:** the menu is placed in the viewport (Popper's `fixed` strategy, through
   `data-bs-popper-config`), so neither the scrolling strip nor a card or dialog cuts it off.
 - **Scope:** the outline and colours apply to the pill tabs (`.nav-scroller > .nav-pills`), not
@@ -170,7 +182,7 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 |---|---|
 | `humhub\widgets\bootstrap\Tabs`, `FormTabs`, `SettingsTabs` (Bootstrap `nav-tabs`) | Panel tabs (secondary by default) on `.nav-pills` |
 | Counts as `Badge::danger()` concatenated into the label (`admin\widgets\UserMenu`, `AdminMenu`) | A dot indicator set on the menu entry. The number moves to the parent menu entry. |
-| The strip of a touch screen scrolls, without edge fades and centring | Fades and centring in `humhub.ui.tabs` |
+| The strip of a touch screen scrolls, without centring | Centring in `humhub.ui.tabs` |
 | Bootstrap's pill look (filled active pill, no outlines) | The primary variant's outlines, once the design is aligned globally (see [rule 3](bootstrap.md#3-values-come-from-sass-variables)) |
 
 ### Class structure
@@ -235,8 +247,9 @@ Tabs::widget([
   or into a modal need no init call, and watches each strip's width with a `ResizeObserver`. With
   a mouse means `(hover: hover) and (pointer: fine)`, asked again when it changes. Only an entry
   that is a single link moves; another entry (a widget) stays in the strip. A theme's own
-  `pill-tabs.php` without the `.nav-pills-more` item keeps a scrolling strip. Later the module
-  also takes the fades, the centring and the panel switching.
+  `pill-tabs.php` without the `.nav-pills-more` item keeps a scrolling strip. On a touch
+  screen it sets the edge fades, on every layout and from one `scroll` listener. Later the module
+  also takes the centring and the panel switching.
 
 ### Migration
 

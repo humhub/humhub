@@ -149,6 +149,36 @@ describe('ui.tabs', () => {
         expect(inMenu()).toHaveLength(3);
     });
 
+    it('fades a strip that scrolls on a touch screen at each edge with tabs behind it, on scroll', () => {
+        stripWidth = 300;
+        mouse.matches = false;
+        document.body.innerHTML = strip(PEOPLE);
+        const el = document.getElementById('strip');
+        let scrollLeft = 0;
+        Object.defineProperty(el, 'scrollLeft', { get: () => scrollLeft, set: (v) => { scrollLeft = v; } });
+        additions.applyTo(window.jQuery(document.body));
+        report();
+        const fades = () => ['has-start-fade', 'has-end-fade'].filter((c) => el.classList.contains(c));
+        expect(fades()).toEqual(['has-end-fade']);
+
+        for (const [at, expected] of [[100, ['has-start-fade', 'has-end-fade']], [200, ['has-start-fade']], [0, ['has-end-fade']]]) {
+            scrollLeft = at;
+            el.dispatchEvent(new Event('scroll'));
+            expect(fades()).toEqual(expected);
+        }
+    });
+
+    it('fades no strip that fits, nor one with a mouse', () => {
+        mouse.matches = false;
+        load(strip(PEOPLE));
+        expect(document.getElementById('strip').className).not.toMatch(/fade/);
+
+        stripWidth = 300;
+        setMouse(true);
+        expect(inMenu()).toHaveLength(3);
+        expect(document.getElementById('strip').className).not.toMatch(/fade/);
+    });
+
     it('leaves entries that are not a single link in the strip', () => {
         stripWidth = 300;
         load(strip(PEOPLE.replace(tab('groups', 100),

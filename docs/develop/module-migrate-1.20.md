@@ -20,7 +20,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   keeps scrolling. Only an entry that is a single link moves. A moved tab is a `li > a.dropdown-item`, so styles or
   scripts that find the tabs by `.nav-item` / `.nav-link` miss it while it is in the menu, and `.nav-pills .nav-link`
   also matches the toggle: a test listing the tabs uses `.nav-pills a.nav-link`. New Sass variable
-  `$nav-pills-more-size` (the side of the toggle, Bootstrap's `$nav-link-height`).
+  `$nav-pills-more-size` (the side of the toggle, Bootstrap's `$nav-link-height`). On a touch screen the strip fades
+  out at each edge with tabs behind it (`.has-start-fade` / `.has-end-fade` on the `<nav>`, set by the script; width
+  `$nav-overflow-fade-width`).
 
 - **An icon-only button is as high as one with a label** (see [Buttons](../ui/buttons.md)). A `.btn` is a flex
   container since 1.19 and has no line of text, so a button showing only an icon was 3.5px lower than a labelled one
