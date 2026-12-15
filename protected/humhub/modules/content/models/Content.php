@@ -932,6 +932,10 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             return false;
         }
 
+        if (!$this->isNewRecord && !$this->isPublic() && $user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
+            return false;
+        }
+
         // Owner can edit his content
         if ($this->created_by === $user->id) {
             return true;
