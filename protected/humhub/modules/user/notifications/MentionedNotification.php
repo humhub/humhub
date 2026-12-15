@@ -49,7 +49,7 @@ final class MentionedNotification extends BaseNotification
      */
     protected function getMessage(array $params): string
     {
-        return Yii::t('UserModule.notification', '{displayName} mentioned you in {content}.', $params);
+        return Yii::t('UserModule.notification', '{displayName} mentioned you: {content}.', $params);
     }
 
     /**
@@ -58,7 +58,7 @@ final class MentionedNotification extends BaseNotification
     protected function getRedactedMessage(array $params): ?string
     {
         return isset($params['contentType'])
-            ? Yii::t('UserModule.notification', '{displayName} mentioned you in a {contentType}.', $params)
+            ? Yii::t('UserModule.notification', '{displayName} mentioned you: {contentType}.', $params)
             : Yii::t('UserModule.notification', '{displayName} mentioned you.', $params);
     }
 
@@ -72,7 +72,7 @@ final class MentionedNotification extends BaseNotification
             return parent::getMailSubject($params);
         }
 
-        return Yii::t('UserModule.notification', '{displayName} just mentioned you in {contentTitle} "{preview}"', [
+        return Yii::t('UserModule.notification', '{displayName} just mentioned you: {contentTitle} "{preview}"', [
             'displayName' => $params['displayName'],
             'contentTitle' => $record->getContentName(),
             'preview' => $params['contentTitle'],
