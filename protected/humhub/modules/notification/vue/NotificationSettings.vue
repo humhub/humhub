@@ -111,6 +111,16 @@
                     </div>
                 </div>
             </template>
+            <div v-if="showProfiles" class="card-footer notification-settings-footer">
+                <span class="notification-settings-autosave">{{ labels.autosave }}</span>
+                <button
+                    v-if="resetUrl"
+                    type="button"
+                    class="btn btn-light notification-settings-reset"
+                    :disabled="resetting"
+                    @click="reset"
+                >{{ labels.reset }}</button>
+            </div>
         </section>
 
         <section v-if="privacy" class="notification-settings-privacy">
@@ -146,15 +156,8 @@
             </div>
         </section>
 
-        <div class="notification-settings-footer">
+        <div v-if="!showProfiles" class="notification-settings-footer">
             <span class="notification-settings-autosave">{{ labels.autosave }}</span>
-            <button
-                v-if="scope === 'user' && resetUrl"
-                type="button"
-                class="btn btn-light notification-settings-reset"
-                :disabled="resetting"
-                @click="reset"
-            >{{ labels.reset }}</button>
             <button
                 v-if="scope === 'global' && resetAllUrl"
                 type="button"
@@ -226,6 +229,8 @@ let radioUid = 0;
  *   request puts the switches it carried back to the last saved state; a `422` lands on the
  *   fields (or the form's error summary), any other failure in the status bar. Once nothing
  *   waits to be sent any more, the status bar says *Saved*, as after any other save.
+ * - The autosave line and *Reset to defaults* are the categories card's footer (user scope);
+ *   the autosave line and *Reset all users* end the page (global scope, inside the page's card).
  * - A reset is confirmed, posts and replaces the state with the answer.
  *
  * @since 1.20

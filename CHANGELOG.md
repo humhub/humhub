@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #PR: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
 - Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
 - Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
 - Enh #8944: Code: bool expressions returned directly
