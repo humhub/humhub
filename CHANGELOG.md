@@ -3,12 +3,13 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
+- Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
+- Enh #8944: Code: bool expressions returned directly
 - Enh #8943: Code: explicit null returns
 - Fix #8940: Hide empty "Pending approvals" tab for administrators who are also group managers
 - Enh #8939: Dev: the docs of the file variants say what changes in 1.21
-- Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
 - Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)
-- Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
 - Fix #8934: Data table: more columns visible by default than the limit locked a column switched off in the columns chooser
 - Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy

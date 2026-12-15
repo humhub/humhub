@@ -84,12 +84,7 @@ abstract class MenuEntry extends BaseObject
         if (is_callable($this->isActive)) {
             call_user_func($this->isActive);
         }
-
-        if ($this->isActive) {
-            return true;
-        }
-
-        return false;
+        return (bool) $this->isActive;
     }
 
     /**
