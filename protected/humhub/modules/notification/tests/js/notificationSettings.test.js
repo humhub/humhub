@@ -398,6 +398,8 @@ describe('NotificationSettings', () => {
         };
         wrapper = mount(NotificationSettings, { ...mountOptions(), props: props() });
 
+        // Part of the categories card, not on the page's background
+        expect(wrapper.find('.notification-settings-categories.card > .card-footer .notification-settings-reset').exists()).toBe(true);
         await wrapper.find('.notification-settings-reset').trigger('click');
         await flushPromises();
 

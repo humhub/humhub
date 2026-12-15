@@ -15,12 +15,6 @@ $notification-settings-gap: $spacer !default;
         gap: $notification-settings-gap;
     }
 
-    // The account page ends with the island: like the cards above, it keeps its distance to the
-    // footer
-    .notification-settings-user {
-        margin-bottom: $content-card-margin-bottom;
-    }
-
     .notification-settings-head {
         display: flex;
         flex-wrap: wrap;
@@ -105,6 +99,8 @@ $notification-settings-gap: $spacer !default;
         @include hh-text-style(meta);
     }
 
+    // The autosave line and the reset: the categories card's `.card-footer` (user scope), the end of
+    // the page's card (global scope)
     .notification-settings-footer {
         display: flex;
         flex-wrap: wrap;
