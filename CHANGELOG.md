@@ -3,7 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #8941: Pill tabs that don't fit move into a "more" menu at the end of the strip (with a mouse); on a touch screen the strip fades out at an edge with more tabs behind it
+- Enh #8941: Pill tabs that don't fit move into a "more" menu; edge fades on touch screens
+- Fix #8947: The notification count in the top bar was hidden behind the Messages button, and a single digit made an oval
 - Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
 - Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
 - Enh #8944: Code: bool expressions returned directly
