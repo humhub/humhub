@@ -932,7 +932,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             return false;
         }
 
-        if (!$this->isPublic() && $user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
+        if (!$this->isNewRecord && !$this->isPublic() && $user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
             return false;
         }
 
