@@ -109,7 +109,11 @@ class UserTable extends DataTable
                 RowAction::KIND_POST,
                 static fn(User $user): array => ['/admin/user/impersonate', 'id' => $user->id],
                 icon: 'spy',
-                confirm: Yii::t('AdminModule.user', 'Are you really sure that you want to impersonate this user?'),
+                // Without the hint, a hidden private Space looks like a membership the user does not have
+                confirm: Yii::t('AdminModule.user', 'Are you really sure that you want to impersonate this user?')
+                    . (Yii::$app->user->impersonation->allowPrivateContentAccess
+                        ? ''
+                        : ' ' . Yii::t('AdminModule.user', 'Private Spaces and private content are hidden while you impersonate this user.')),
                 visible: static fn(User $user): bool => $user->status == User::STATUS_ENABLED
                     && Yii::$app->user->impersonation->canStart($user),
                 sortOrder: 300,
