@@ -462,9 +462,11 @@ audience. For a hub on another origin, allow the HumHub origin and the
 subscriber token as a Bearer header in both protocol modes.
 
 To keep an external 0.x hub during the transition, set `protocolVersion` to
-`'0.x'`. You can also use this setting with a 1.0 hub built with legacy
-compatibility and configured with `protocol_version_compatibility 8`. Switch the
-hub and HumHub to 1.0 together when ready. See the [Mercure upgrade guide](https://mercure.rocks/docs/UPGRADE).
+`'0.x'`. This setting is also required for a 1.0 hub running with
+`protocol_version_compatibility 8` and configured with the legacy
+`publisher_jwt` and `subscriber_jwt` directives. That configuration rejects 1.0
+tokens for both publishing and subscribing. Switch the hub and HumHub to 1.0
+together when ready. See the [Mercure upgrade guide](https://mercure.rocks/docs/UPGRADE).
 
 ## Notification settings
 

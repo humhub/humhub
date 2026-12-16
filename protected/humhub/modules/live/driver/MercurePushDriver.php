@@ -91,6 +91,11 @@ class MercurePushDriver extends BaseDriver
             throw new InvalidConfigException('Mercure driver JWT keys are not specified.');
         }
 
+        // A numeric environment value is decoded as 1.0 and coerced to the string '1'.
+        if ($this->protocolVersion === '1') {
+            $this->protocolVersion = ProtocolVersion::V1->value;
+        }
+
         $this->hubProtocol = ProtocolVersion::tryFrom($this->protocolVersion)
             ?? throw new InvalidConfigException('Mercure protocolVersion must be 1.0 or 0.x.');
 

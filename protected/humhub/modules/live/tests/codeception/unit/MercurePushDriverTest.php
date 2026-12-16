@@ -99,6 +99,16 @@ class MercurePushDriverTest extends HumHubDbTestCase
         static::assertSame('*', $publisher->authorization_details[0]->topics[0]->match);
     }
 
+    public function testNumericProtocolVersionFromEnvironmentIsNormalized(): void
+    {
+        $driver = new MercurePushDriver(array_merge(self::JWT_KEYS, [
+            'hubUrl' => 'https://social.example.com/.well-known/mercure',
+            'protocolVersion' => json_decode('1.0', true, 512, JSON_THROW_ON_ERROR),
+        ]));
+
+        static::assertSame('1.0', $driver->getJsConfig()['options']['protocolVersion']);
+    }
+
     public function testLegacyHubStillReceivesLegacyPublisherClaim(): void
     {
         $driver = new class (array_merge(self::JWT_KEYS, [

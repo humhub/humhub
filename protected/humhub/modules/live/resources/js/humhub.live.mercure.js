@@ -45,8 +45,13 @@ humhub.module('live.mercure', function (module, require) {
                     throw new Error('Mercure subscription failed with HTTP ' + response.status);
                 }
 
-                this.retryDelay = initialRetryDelay;
-                retryNow = await this.readEvents(response.body.getReader());
+                const openedAt = performance.now();
+                const permissionsChanged = await this.readEvents(response.body.getReader());
+                // Reopen an established stream immediately. Back off when a hub repeatedly closes on connect.
+                retryNow = permissionsChanged || performance.now() - openedAt >= initialRetryDelay;
+                if (retryNow) {
+                    this.retryDelay = initialRetryDelay;
+                }
             } catch (error) {
                 module.log.warn('Mercure subscription interrupted', error);
             }
