@@ -252,10 +252,8 @@ class Registration extends HForm
         $this->models['GroupUser'] = $this->getGroupUser();
         if ($this->enablePasswordForm) {
             $this->models['Password'] = $this->getPassword();
-            if (!isset($this->models['Password']->mustChangePassword)) {
-                // Enable the checkbox by default on new user form:
-                $this->models['Password']->mustChangePassword = true;
-            }
+            // Enable the checkbox by default on new user form:
+            $this->models['Password']->mustChangePassword ??= true;
         }
     }
 
