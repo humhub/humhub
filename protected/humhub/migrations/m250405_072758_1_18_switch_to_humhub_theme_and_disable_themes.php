@@ -55,7 +55,7 @@ class m250405_072758_1_18_switch_to_humhub_theme_and_disable_themes extends Migr
         $settingsManager->set('themePrimaryColor', $currentPrimary);
         $settingsManager->set(
             'useDefaultThemePrimaryColor',
-            ($currentPrimary && strcasecmp((string) $currentPrimary, $primaryDefault) == 0) ? 1 : 0,
+            ($currentPrimary && strcasecmp((string) $currentPrimary, $primaryDefault) === 0) ? 1 : 0,
         );
 
         // Note: pre-1.19 themes had no dedicated "accent" color, so we compare against
@@ -64,35 +64,35 @@ class m250405_072758_1_18_switch_to_humhub_theme_and_disable_themes extends Migr
         $settingsManager->set('themeAccentColor', $currentInfo);
         $settingsManager->set(
             'useDefaultThemeAccentColor',
-            ($currentInfo && strcasecmp((string) $currentInfo, $infoDefault) == 0) ? 1 : 0,
+            ($currentInfo && strcasecmp((string) $currentInfo, $infoDefault) === 0) ? 1 : 0,
         );
 
         $currentSuccess = $themeVariables->get('success');
         $settingsManager->set('themeSuccessColor', $currentSuccess);
         $settingsManager->set(
             'useDefaultThemeSuccessColor',
-            ($currentSuccess && strcasecmp((string) $currentSuccess, '#52a11c') == 0) ? 1 : 0,
+            ($currentSuccess && strcasecmp((string) $currentSuccess, '#52a11c') === 0) ? 1 : 0,
         );
 
         $currentDanger = $themeVariables->get('danger');
         $settingsManager->set('themeDangerColor', $currentDanger);
         $settingsManager->set(
             'useDefaultThemeDangerColor',
-            ($currentDanger && strcasecmp((string) $currentDanger, '#FC4A64') == 0) ? 1 : 0,
+            ($currentDanger && strcasecmp((string) $currentDanger, '#FC4A64') === 0) ? 1 : 0,
         );
 
         $currentWarning = $themeVariables->get('warning');
         $settingsManager->set('themeWarningColor', $currentWarning);
         $settingsManager->set(
             'useDefaultThemeWarningColor',
-            ($currentWarning && strcasecmp((string) $currentWarning, '#FFC107') == 0) ? 1 : 0,
+            ($currentWarning && strcasecmp((string) $currentWarning, '#FFC107') === 0) ? 1 : 0,
         );
 
         $currentLight = $themeVariables->get('default');
         $settingsManager->set('themeLightColor', $currentLight);
         $settingsManager->set(
             'useDefaultThemeLightColor',
-            ($currentLight && strcasecmp((string) $currentLight, '#e7e7e7') == 0) ? 1 : 0,
+            ($currentLight && strcasecmp((string) $currentLight, '#e7e7e7') === 0) ? 1 : 0,
         );
 
         $hhTheme = ThemeHelper::getThemeByName($themeAfterMigration);
