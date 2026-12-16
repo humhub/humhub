@@ -30,6 +30,7 @@ HumHub Changelog
 - Enh #8918: Tests: `declare(strict_types=1)` in fixtures and data
 - Enh #8921: Code: native return types on arrow functions
 - Enh #8924: Code: removed unused private methods
+- Enh #8967: Code: `===` over `==` where both sides have the same type
 - Enh #8916: Code: `??=` instead of if-null assigns
 - Enh #8913: Tests: `declare(strict_types=1)`
 - Enh #8911: Code: identical comparison where both sides have the same type, no `else` after `return`
