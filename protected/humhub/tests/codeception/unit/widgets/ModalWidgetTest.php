@@ -19,7 +19,7 @@ use yii\web\View;
  */
 class ModalWidgetTest extends HumHubDbTestCase
 {
-    public function testDialogDoesNotRegisterTheBootstrapPlugin()
+    public function testDialogDoesNotRegisterTheBootstrapPlugin(): void
     {
         $view = new View();
 

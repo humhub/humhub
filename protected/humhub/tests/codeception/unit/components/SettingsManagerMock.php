@@ -33,7 +33,7 @@ class SettingsManagerMock extends SettingsManager
         return $read;
     }
 
-    public function invalidateCache()
+    public function invalidateCache(): void
     {
         parent::invalidateCache();
     }

@@ -112,7 +112,7 @@ class ContentVisibilityTest extends ContentModelTest
      * The post form's visibility checkbox is rendered as content.form's setDefaultVisibility() sets it, so the
      * "Unsaved changes" check of a form loaded into a dialog does not see a change on close
      */
-    public function testPostFormRendersTheDefaultVisibility()
+    public function testPostFormRendersTheDefaultVisibility(): void
     {
         // The Space admin may create public content
         $this->becomeUser('User1');
