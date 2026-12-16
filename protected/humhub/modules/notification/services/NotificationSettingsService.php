@@ -138,7 +138,7 @@ final readonly class NotificationSettingsService
     {
         $categories = $this->getCategories();
         $targets = $this->getTargets();
-        $defaults = !$this->user instanceof User ? null : new self();
+        $defaults = $this->user instanceof User ? new self() : null;
 
         $categoryData = [];
         $defaultData = [];
@@ -173,18 +173,18 @@ final readonly class NotificationSettingsService
         }
 
         return [
-            'scope' => !$this->user instanceof User ? 'global' : 'user',
+            'scope' => $this->user instanceof User ? 'user' : 'global',
             'channels' => array_map(fn(BaseTarget $target): array => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
             'categories' => $categoryData,
-            'defaults' => !$defaults instanceof NotificationSettingsService ? null : (object)array_map(fn(array $switches): object => (object)$switches, $defaultData),
+            'defaults' => $defaults instanceof NotificationSettingsService ? (object)array_map(fn(array $switches): object => (object)$switches, $defaultData) : null,
             'spaces' => [
                 'selected' => array_map(SpaceSerializer::short(...), $this->getSpaces()),
                 'enabled' => array_filter($categories, fn(NotificationCategory $category): bool => $category->id === NotificationCategory::ID_CONTENT) !== [],
             ],
-            'privacy' => !$this->user instanceof User ? [
+            'privacy' => $this->user instanceof User ? null : [
                 'mode' => self::module()->getPrivacy()->value,
                 'fixed' => self::module()->isPrivacyFixed(),
-            ] : null,
+            ],
         ];
     }
 
@@ -381,7 +381,7 @@ final readonly class NotificationSettingsService
 
     private function settings(): SettingsManager|ContentContainerSettingsManager
     {
-        return !$this->user instanceof User ? self::moduleSettings() : self::moduleSettings()->user($this->user);
+        return $this->user instanceof User ? self::moduleSettings()->user($this->user) : self::moduleSettings();
     }
 
     private static function moduleSettings(): SettingsManager
