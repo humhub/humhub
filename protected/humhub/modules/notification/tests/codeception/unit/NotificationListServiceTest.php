@@ -29,14 +29,14 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
     private ?NotificationManager $originalManager = null;
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         // id 2
         self::becomeUser('User1');
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         if ($this->originalManager instanceof NotificationManager) {
             Yii::$app->set('notification', $this->originalManager);

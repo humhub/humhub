@@ -123,7 +123,7 @@ class PinnedContentStreamTest extends ProfileStreamTest
 
     }
 
-    protected function pinPost(Post $post)
+    protected function pinPost(Post $post): void
     {
         $this->assertEquals(1, $post->content->updateAttributes(['pinned' => 1]));
     }

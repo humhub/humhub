@@ -30,7 +30,7 @@ class ActiveQueryNotificationTest extends HumHubDbTestCase
      * The rows are inserted here rather than by a fixture: Codeception loads the fixtures once
      * per suite run, so a fixture of this class would leak into every later test class.
      */
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

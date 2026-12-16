@@ -110,7 +110,7 @@ class FileValidatorTest extends HumHubDbTestCase
      * @param string $sourceFileName
      * @param string $expectedFileName
      */
-    protected function assertValidatedFileName($sourceFileName, $expectedFileName)
+    protected function assertValidatedFileName($sourceFileName, $expectedFileName): void
     {
         $file = $this->createFile($sourceFileName);
         $file->validate();
