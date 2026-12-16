@@ -18,6 +18,7 @@ HumHub Changelog
 - Fix #8934: Data table: more columns visible by default than the limit locked a column switched off in the columns chooser
 - Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
+- Enh #8963: Code: `bool` return type on `down()` of migrations
 - Enh #8929: Code: removed unused private properties, constants and closure uses
 - Enh #8928: Code: removed dead docblock tags
 - Enh #8923: Code: removed dead code
