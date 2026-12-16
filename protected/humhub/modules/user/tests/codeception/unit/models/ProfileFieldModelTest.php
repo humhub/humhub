@@ -2,6 +2,7 @@
 
 namespace tests\codeception\unit\models;
 
+use humhub\modules\user\models\fieldtype\CheckboxList;
 use humhub\modules\user\models\fieldtype\Number;
 use humhub\modules\user\models\fieldtype\Template;
 use humhub\modules\user\models\fieldtype\Text;
@@ -159,6 +160,49 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals('Admin', $model->getUserValue($user));
+    }
+
+    public function testCheckboxListUserValueOfSubmittedValues()
+    {
+        $field = new ProfileField();
+        $field->load([
+            'profile_field_category_id' => 1,
+            'field_type_class' => CheckboxList::class,
+            'internal_name' => 'checkbox_list_test',
+            'title' => 'Checkbox list test',
+            'sort_order' => 900,
+            'visible' => 1,
+        ], '');
+        $field->field_type_config = Json::encode(['options' => "a=>Option A\nb=>Option B\nc=>Option C"]);
+        $this->assertTrue($field->save());
+        // Adds the column to the profile table
+        $this->assertTrue($field->fieldType->save());
+
+        try {
+            $user = User::findOne(['username' => 'Admin']);
+            $field = ProfileField::findOne($field->id);
+
+            // Stored value
+            $user->profile->checkbox_list_test = "a\nc";
+            $this->assertEquals("a\nc", $field->getUserValue($user));
+            $this->assertEquals('Option A, Option C', $field->getUserValue($user, false));
+
+            // Value after the profile form was rendered (HForm) or submitted, before the profile is saved
+            $user->profile->checkbox_list_test = ['a', 'c'];
+            $this->assertEquals("a\nc", $field->getUserValue($user));
+            $this->assertEquals("a\nc", $field->getUserValue($user, true, false));
+            $this->assertEquals('Option A, Option C', $field->getUserValue($user, false));
+
+            // Empty stored value after the form was rendered, and nothing ticked
+            $user->profile->checkbox_list_test = [''];
+            $this->assertSame('', $field->getUserValue($user));
+            $user->profile->checkbox_list_test = [];
+            $this->assertSame('', $field->getUserValue($user));
+        } finally {
+            // Drops the column again: schema changes are not rolled back with the test's transaction
+            $field->delete();
+            Yii::$app->db->getSchema()->refresh();
+        }
     }
 
     public function testReturnTranslationCategory()
