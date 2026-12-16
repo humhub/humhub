@@ -56,7 +56,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
             && !Yii::$app->user->isGuest
             && Yii::$app->user->identity->username === self::HANDLER_USER) {
             $collection->register(new class extends BaseFileHandler {
-                public function getLinkAttributes()
+                public function getLinkAttributes(): array
                 {
                     return ['label' => 'Test'];
                 }

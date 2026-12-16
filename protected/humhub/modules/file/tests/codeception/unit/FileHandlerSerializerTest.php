@@ -44,7 +44,7 @@ class FileHandlerSerializerTest extends HumHubDbTestCase
         $handler = new class extends BaseFileHandler {
             public string $icon = 'plus-square';
 
-            public function getLinkAttributes()
+            public function getLinkAttributes(): array
             {
                 return [
                     'label' => Icon::get($this->icon) . 'Create file <small>(Text, Log, XML)</small>',
@@ -70,7 +70,7 @@ class FileHandlerSerializerTest extends HumHubDbTestCase
     public function testHandlerWithoutIcon(): void
     {
         $handler = new class extends BaseFileHandler {
-            public function getLinkAttributes()
+            public function getLinkAttributes(): array
             {
                 return ['label' => 'Link from Documenta', 'data-action-click' => 'ui.modal.load'];
             }
