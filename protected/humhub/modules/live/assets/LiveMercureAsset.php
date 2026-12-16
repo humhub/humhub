@@ -11,13 +11,16 @@ class LiveMercureAsset extends AssetBundle
     /**
      * @inheritdoc
      */
-    public $sourcePath = '@live/resources';
+    public $sourcePath = '@live/resources/js';
+
+    // A Git update without an asset cache flush can still serve the 0.x client. Give Mercure 1.0 a separate asset URL.
+    public $publishOptions = ['only' => ['humhub.live.mercure.js']];
 
     /**
      * @inheritdoc
      */
     public $js = [
-        'js/humhub.live.mercure.js',
+        'humhub.live.mercure.js',
     ];
 
     /**
