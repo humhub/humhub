@@ -12,6 +12,7 @@ HumHub Changelog
 - Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
 - Enh #8944: Code: bool expressions returned directly
 - Enh #8943: Code: explicit null returns
+- Enh #8961: Tests: `void` return type on protected methods of tests and migrations
 - Fix #8940: Hide empty "Pending approvals" tab for administrators who are also group managers
 - Enh #8939: Dev: the docs of the file variants say what changes in 1.21
 - Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)
