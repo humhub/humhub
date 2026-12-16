@@ -26,13 +26,9 @@ class DisplayNameColumn extends BaseColumn
     {
         parent::init();
 
-        if ($this->attribute === null) {
-            $this->attribute = 'profile.lastname';
-        }
+        $this->attribute ??= 'profile.lastname';
 
-        if ($this->label === null) {
-            $this->label = Yii::t('UserModule.base', 'Name');
-        }
+        $this->label ??= Yii::t('UserModule.base', 'Name');
     }
 
     /**

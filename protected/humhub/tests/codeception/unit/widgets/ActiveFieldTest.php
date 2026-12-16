@@ -74,7 +74,7 @@ class ActiveFieldTest extends HumHubDbTestCase
                 return 'Test';
             }
 
-            public function attributeHints()
+            public function attributeHints(): array
             {
                 return ['email' => 'We never share it.'];
             }

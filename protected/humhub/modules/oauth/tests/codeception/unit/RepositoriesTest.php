@@ -38,7 +38,7 @@ use yii\base\Event;
 
 class RepositoriesTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

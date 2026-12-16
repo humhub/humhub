@@ -57,9 +57,7 @@ class Follow extends ActiveRecord
     public function init()
     {
         // Set send_notifications to 0 by default
-        if ($this->send_notifications === null) {
-            $this->send_notifications = 0;
-        }
+        $this->send_notifications ??= 0;
     }
 
     /**

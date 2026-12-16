@@ -37,7 +37,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
      */
     private string $themeBase;
 
-    protected function _before()
+    protected function _before(): void
     {
         $this->themeBase = Yii::getAlias('@runtime') . '/theme-variables-test-' . uniqid();
         FileHelper::createDirectory($this->themeBase . '/scss');
@@ -49,7 +49,7 @@ class ThemeVariablesTest extends HumHubDbTestCase
         ActiveThemeService::flush();
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         if (isset($this->themeBase) && is_dir($this->themeBase)) {
             FileHelper::removeDirectory($this->themeBase);

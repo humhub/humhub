@@ -20,7 +20,7 @@ use yii\log\Logger;
 
 class PersonalAccessTokenLimitTest extends HumHubDbTestCase
 {
-    protected function _after()
+    protected function _after(): void
     {
         Module::instance()->maxPersonalAccessTokensPerUser = null;
         Module::instance()->settings->delete('maxPersonalAccessTokensPerUser');

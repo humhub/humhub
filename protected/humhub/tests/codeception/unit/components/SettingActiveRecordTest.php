@@ -17,17 +17,17 @@ use yii\base\InvalidCallException;
 
 class SettingActiveRecordTest extends HumHubDbTestCase
 {
-    public function testGetCacheKeyFormat()
+    public function testGetCacheKeyFormat(): void
     {
         $this->assertSame('settings-%s', SettingActiveRecord::CACHE_KEY_FORMAT, "Cache key format changed!");
     }
 
-    public function testGetCacheKeyFields()
+    public function testGetCacheKeyFields(): void
     {
         $this->assertSame(['module_id'], SettingActiveRecord::CACHE_KEY_FIELDS, "Cache key format changed!");
     }
 
-    public function testGetCacheKey()
+    public function testGetCacheKey(): void
     {
         $cacheKey = Setting::getCacheKey('test');
         $this->assertSame('settings-test', $cacheKey, "Cache key malformed!");
@@ -36,7 +36,7 @@ class SettingActiveRecordTest extends HumHubDbTestCase
         $this->assertSame('settings-test', $cacheKey, "Cache key malformed!");
     }
 
-    public function testDeleteAll()
+    public function testDeleteAll(): void
     {
         $this->expectException(InvalidCallException::class);
         $this->expectExceptionMessageRegExp(sprintf('@%s@', str_replace('\\', '\\\\', SettingActiveRecord::class)));

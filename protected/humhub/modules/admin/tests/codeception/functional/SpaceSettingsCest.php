@@ -10,7 +10,7 @@ use Yii;
 
 class SpaceSettingsCest
 {
-    public function testPrivateDefaultVisibilityLocksTheDependentDefaults(FunctionalTester $I)
+    public function testPrivateDefaultVisibilityLocksTheDependentDefaults(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the private default visibility locks the default join policy and content visibility');
 

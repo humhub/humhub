@@ -15,7 +15,7 @@ class m141020_162639_fix_default extends Migration
         $this->safeAlterColumn('setting', 'updated_at', "datetime DEFAULT NULL");
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m141020_162639_fix_default does not support migration down.\n";
         return false;

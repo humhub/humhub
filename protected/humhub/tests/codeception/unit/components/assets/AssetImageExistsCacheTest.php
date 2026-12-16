@@ -29,7 +29,7 @@ class AssetImageExistsCacheTest extends HumHubDbTestCase
 {
     private const FILE = '/tests/asset-image/exists-test-image.jpg';
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

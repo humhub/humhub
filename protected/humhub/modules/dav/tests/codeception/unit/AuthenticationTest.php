@@ -30,7 +30,7 @@ class AuthenticationTest extends HumHubDbTestCase
     private string $token;
     private Grant $grant;
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 
@@ -38,7 +38,7 @@ class AuthenticationTest extends HumHubDbTestCase
         [$this->token, $this->grant] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 2]), 'Laptop', ['content:read'], 30);
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         unset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']);
         OAuthModule::instance()->activeGrant = null;

@@ -63,7 +63,7 @@ class m261027_090000_mail_summary_suppress_class_names extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m261027_090000_mail_summary_suppress_class_names cannot be reverted.\n";
 

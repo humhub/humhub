@@ -60,7 +60,7 @@ class m210211_051243_container_tag extends Migration
      *
      * @param string $contentContainerClass
      */
-    protected function moveContainerTags($contentContainerClass)
+    protected function moveContainerTags($contentContainerClass): void
     {
         $tags = [];
 

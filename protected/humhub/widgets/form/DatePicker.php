@@ -43,9 +43,7 @@ class DatePicker extends BaseDatePicker
      */
     public function init()
     {
-        if ($this->dateFormat === null) {
-            $this->dateFormat = Yii::$app->formatter->dateInputFormat;
-        }
+        $this->dateFormat ??= Yii::$app->formatter->dateInputFormat;
 
         Html::addCssClass($this->options, 'form-control');
 

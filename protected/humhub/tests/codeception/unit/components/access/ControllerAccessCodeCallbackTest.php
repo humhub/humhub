@@ -50,7 +50,7 @@ class LegacyCodeCallbackValidator extends AccessValidator
      */
     public $codeCallback = 'someEnforcementMethod';
 
-    public function run()
+    public function run(): bool
     {
         return false;
     }

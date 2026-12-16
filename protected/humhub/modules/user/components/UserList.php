@@ -313,7 +313,7 @@ class UserList extends FilterableList
     {
         $notHidden = ['!=', 'user.visibility', User::VISIBILITY_HIDDEN];
 
-        return !$user instanceof User ? $notHidden : ['OR', $notHidden, ['user.id' => $user->id]];
+        return $user instanceof User ? ['OR', $notHidden, ['user.id' => $user->id]] : $notHidden;
     }
 
     /**

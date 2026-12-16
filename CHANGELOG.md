@@ -6,27 +6,35 @@ HumHub Changelog
 - Enh #8955: The confirmation before impersonating a user says that private Spaces and private content are hidden, when `allowPrivateContentAccess` is disabled
 - Fix #8952: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
 - Fix #8953: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
+- Enh #8959: Code: `void` return type on remaining public methods of tests, migrations and final classes
 - Enh #8941: Pill tabs that don't fit move into a "more" menu; edge fades on touch screens
 - Fix #8947: The notification count in the top bar was hidden behind the Messages button, and a single digit made an oval
 - Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
+- Enh #8960: Code: `array` return type on methods of tests and final classes
 - Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
 - Enh #8944: Code: bool expressions returned directly
 - Enh #8943: Code: explicit null returns
+- Enh #8961: Tests: `void` return type on protected methods of tests and migrations
 - Fix #8940: Hide empty "Pending approvals" tab for administrators who are also group managers
 - Enh #8939: Dev: the docs of the file variants say what changes in 1.21
 - Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)
+- Enh #8962: Code: `bool` return type on migration and test helper methods that return a bool expression
 - Fix #8934: Data table: more columns visible by default than the limit locked a column switched off in the columns chooser
 - Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
+- Enh #8963: Code: `bool` return type on `down()` of migrations
 - Enh #8929: Code: removed unused private properties, constants and closure uses
 - Enh #8928: Code: removed dead docblock tags
 - Enh #8923: Code: removed dead code
+- Enh #8964: Tests: `string` return type on test helper methods
 - Chng #8930: Dev: upgraded Rector to 2.9.4 and PHPStan to 2.4.0
 - Enh #8927: Icon buttons and badges show the core tooltip instead of the native title
 - Fix: Latest activities: a sentence on one line has its time below it, as high as the picture beside it
+- Enh #8965: Code: positive `instanceof` in ternaries over negated ones
 - Enh #8922: Code: native types on private properties, readonly final classes
 - Enh #8917: Code: `::class` instead of class name strings
 - Enh #8919: Tests: `declare(strict_types=1)` in support files and configs
+- Enh #8966: Code: `??=` over the remaining if-null assigns
 - Enh #8918: Tests: `declare(strict_types=1)` in fixtures and data
 - Enh #8921: Code: native return types on arrow functions
 - Enh #8924: Code: removed unused private methods

@@ -30,7 +30,7 @@ class ExportResultTest extends Unit
     /**
      * @Override
      */
-    protected function _after()
+    protected function _after(): void
     {
         if (is_writable(self::TEST_FILE)) {
             unlink(self::TEST_FILE);

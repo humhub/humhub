@@ -25,7 +25,7 @@ use Yii;
  */
 class CommentPayloadCacheTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Yii::$app->cache->flush();

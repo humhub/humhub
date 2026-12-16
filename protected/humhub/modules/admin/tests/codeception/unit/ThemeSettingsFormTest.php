@@ -29,7 +29,7 @@ class ThemeSettingsFormTest extends HumHubDbTestCase
 
     private ?string $otherThemePath = null;
 
-    protected function _after()
+    protected function _after(): void
     {
         foreach (ThemeSettingsForm::COLORS as $color) {
             Yii::$app->settings->delete(ThemeSettingsForm::colorAttribute($color));
