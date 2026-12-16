@@ -38,7 +38,7 @@ final class ShareIntendController extends Controller
 {
     public $shareTargets = [];
 
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             'acl' => [

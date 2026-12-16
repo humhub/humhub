@@ -106,7 +106,7 @@ class MarketplaceControllerTest extends HumHubDbTestCase
     public function testUpdateAllFailsWithoutModuleList(): void
     {
         $onlineModuleManager = new class extends OnlineModuleManager {
-            public function getModules(bool $cached = true)
+            public function getModules(bool $cached = true): array
             {
                 return [];
             }

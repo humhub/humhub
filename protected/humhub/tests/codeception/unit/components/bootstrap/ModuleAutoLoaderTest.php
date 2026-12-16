@@ -79,7 +79,7 @@ class ModuleAutoLoaderTest extends Unit
      * Return test cases for module loading by path
      * @return array
      */
-    public function dataModuleLoadingByPath()
+    public function dataModuleLoadingByPath(): array
     {
         return [
             ['@humhub/modules', count(self::EXPECTED_CORE_MODULES)],

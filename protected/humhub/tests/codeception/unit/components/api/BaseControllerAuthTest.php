@@ -71,7 +71,7 @@ class BaseControllerAuthTest extends HumHubDbTestCase
                 parent::__construct($id, $module, $config);
             }
 
-            public function actionIndex()
+            public function actionIndex(): array
             {
                 return [];
             }
