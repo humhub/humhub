@@ -26,6 +26,7 @@ HumHub Changelog
 - Enh #8929: Code: removed unused private properties, constants and closure uses
 - Enh #8928: Code: removed dead docblock tags
 - Enh #8923: Code: removed dead code
+- Enh #8964: Tests: `string` return type on test helper methods
 - Chng #8930: Dev: upgraded Rector to 2.9.4 and PHPStan to 2.4.0
 - Enh #8927: Icon buttons and badges show the core tooltip instead of the native title
 - Fix: Latest activities: a sentence on one line has its time below it, as high as the picture beside it
