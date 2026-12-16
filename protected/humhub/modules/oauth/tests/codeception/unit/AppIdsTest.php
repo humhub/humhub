@@ -19,13 +19,13 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class AppIdsTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Module::instance()->getKeyStore()->generateIfMissing();
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Module::instance()->appIds = null;
         Module::instance()->settings->delete('appIds');

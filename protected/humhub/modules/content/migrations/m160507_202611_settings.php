@@ -54,7 +54,7 @@ class m160507_202611_settings extends Migration
         $this->dropTable('space_setting');
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m160507_202611_settings cannot be reverted.\n";
 

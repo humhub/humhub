@@ -47,13 +47,13 @@ class BaseControllerUserComponentTest extends HumHubDbTestCase
     private function runBeforeAction(): void
     {
         $controller = new class ('test', Yii::$app) extends BaseController {
-            public function behaviors()
+            public function behaviors(): array
             {
                 // The authentication is not part of this test
                 return [];
             }
 
-            public function actionIndex()
+            public function actionIndex(): array
             {
                 return [];
             }

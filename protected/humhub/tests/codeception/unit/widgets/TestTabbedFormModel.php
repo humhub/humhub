@@ -48,7 +48,7 @@ class TestTabbedFormModel extends Model implements TabbedFormModel
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'firstname' => 'First name',
@@ -63,7 +63,7 @@ class TestTabbedFormModel extends Model implements TabbedFormModel
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['firstname', 'lastname', 'email'], 'string'],

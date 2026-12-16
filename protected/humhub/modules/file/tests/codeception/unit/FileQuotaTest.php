@@ -33,7 +33,7 @@ class FileQuotaTest extends HumHubDbTestCase
 
     private array $tempFiles = [];
 
-    protected function _after()
+    protected function _after(): void
     {
         array_map('unlink', array_filter($this->tempFiles, 'is_file'));
 

@@ -15,7 +15,7 @@ class TestContent extends Post
 {
     protected $managePermission = ManageContent::class;
 
-    public function setManagePermission($managePermission = [])
+    public function setManagePermission($managePermission = []): void
     {
         $this->managePermission = $managePermission;
     }

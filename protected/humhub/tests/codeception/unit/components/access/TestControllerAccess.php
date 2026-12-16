@@ -18,7 +18,7 @@ class TestControllerAccess extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testLoggedInOnlyValidator()
+    public function testLoggedInOnlyValidator(): void
     {
         // Guest not allowed for global loggedInOnly rule
         $controllerAccess = new ControllerAccess(['action' => 'testAction', 'rules' => [
@@ -53,7 +53,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertTrue($controllerAccess->run());
     }
 
-    public function testAdminOnlyValidator()
+    public function testAdminOnlyValidator(): void
     {
         // Guest
         $controllerAccess = new ControllerAccess(['action' => 'testAction', 'rules' => [
@@ -83,7 +83,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertTrue($controllerAccess->run());
     }
 
-    public function testStrictModeValidator()
+    public function testStrictModeValidator(): void
     {
         // Guest not allowed for global strict rule
         $this->allowGuestAccess(false);
@@ -115,7 +115,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertTrue($controllerAccess->run());
     }
 
-    public function testInactiveUserValidator()
+    public function testInactiveUserValidator(): void
     {
         // Guests should not be affected
         $controllerAccess = new ControllerAccess(['action' => 'testAction', 'rules' => [
@@ -160,7 +160,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertEquals('Your user account has not been approved yet, please try again later or contact a network administrator.', $controllerAccess->reason);
     }
 
-    public function testGuestUserValidator()
+    public function testGuestUserValidator(): void
     {
         $this->allowGuestAccess();
 
@@ -203,7 +203,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertTrue($controllerAccess->run());
     }
 
-    public function testPermissionRuleValidator()
+    public function testPermissionRuleValidator(): void
     {
         // Guest has no permission
         $accessCheck = new ControllerAccess([
@@ -269,7 +269,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertFalse($accessCheck->run());
     }
 
-    public function testGuestRunValidation()
+    public function testGuestRunValidation(): void
     {
         $this->allowGuestAccess();
 
@@ -344,7 +344,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertFalse($accessCheck->run());
     }
 
-    public function testFixedRuleValidation()
+    public function testFixedRuleValidation(): void
     {
         // DsiabledUser and Unapproved are fixed rules and should always be validated
         $this->becomeUser('DisabledUser');
@@ -365,7 +365,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertEquals('Your user account has not been approved yet, please try again later or contact a network administrator.', $controllerAccess->reason);
     }
 
-    public function testStrictAccess()
+    public function testStrictAccess(): void
     {
         // Guest not allowed for global strict rule
         $this->allowGuestAccess(false);
@@ -391,7 +391,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertTrue($controllerAccess->run());
     }
 
-    public function testCustomOwnerRule()
+    public function testCustomOwnerRule(): void
     {
         $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $this, 'rules' => [
             ['validateTestRule', 'return' => false],
@@ -422,7 +422,7 @@ class TestControllerAccess extends HumHubDbTestCase
         return true;
     }
 
-    public function testCustomClassRule()
+    public function testCustomClassRule(): void
     {
         $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $this, 'rules' => [
             [TestActionValidator::class, 'return' => false],

@@ -24,7 +24,7 @@ use yii\jui\JuiAsset;
  */
 class CacheWarmupServiceTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

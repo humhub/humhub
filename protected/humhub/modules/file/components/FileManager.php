@@ -53,7 +53,7 @@ class FileManager extends Component
         }
 
         foreach ($files as $file) {
-            if (is_string($file) && $file != '') {
+            if (is_string($file) && $file !== '') {
                 $file = File::findOne(['guid' => $file]);
             }
 

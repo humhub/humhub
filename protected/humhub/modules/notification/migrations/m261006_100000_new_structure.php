@@ -253,7 +253,7 @@ class m261006_100000_new_structure extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m261006_100000_new_structure cannot be reverted.\n";
 

@@ -24,7 +24,7 @@ class ClientRepository implements ClientRepositoryInterface
     public function getClientEntity(string $clientIdentifier): ?ClientEntityInterface
     {
         $client = $this->findUsableClient($clientIdentifier);
-        return !$client instanceof Client ? null : new ClientEntity($client);
+        return $client instanceof Client ? new ClientEntity($client) : null;
     }
 
     public function validateClient(string $clientIdentifier, ?string $clientSecret, ?string $grantType): bool

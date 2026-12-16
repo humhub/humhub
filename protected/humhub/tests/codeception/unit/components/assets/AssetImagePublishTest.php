@@ -33,7 +33,7 @@ class AssetImagePublishTest extends HumHubDbTestCase
     private const FILE = '/tests/asset-image/test-image.jpg';
     private const OPTIONS = ['width' => 40, 'height' => 40];
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

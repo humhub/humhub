@@ -46,7 +46,7 @@ class AuthClientServiceTest extends HumHubDbTestCase
     private function getUser(string $externalId): ?User
     {
         $client = new class extends BaseClient {
-            protected function initUserAttributes()
+            protected function initUserAttributes(): array
             {
                 return [];
             }

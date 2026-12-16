@@ -15,7 +15,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class PostMentioningUrlTest extends HumHubDbTestCase
 {
-    public function testSpaceMemberWhoMayPostGetsTheMembersSearchOfTheSpace()
+    public function testSpaceMemberWhoMayPostGetsTheMembersSearchOfTheSpace(): void
     {
         $this->becomeUser('User2');
 
@@ -26,14 +26,14 @@ class PostMentioningUrlTest extends HumHubDbTestCase
         $this->assertStringContainsString('id=1', $url);
     }
 
-    public function testCustomRouteIsKept()
+    public function testCustomRouteIsKept(): void
     {
         $this->becomeUser('User2');
 
         $this->assertStringContainsString('custom%2Fsearch', Form::getSpaceMentioningUrl(Space::findOne(['id' => 1]), '/custom/search'));
     }
 
-    public function testNonMemberGetsTheDefaultSearch()
+    public function testNonMemberGetsTheDefaultSearch(): void
     {
         // User3 is not a member of Space 3
         $this->becomeUser('User3');
@@ -41,7 +41,7 @@ class PostMentioningUrlTest extends HumHubDbTestCase
         $this->assertNull(Form::getSpaceMentioningUrl(Space::findOne(['id' => 3])));
     }
 
-    public function testProfileGetsTheDefaultSearch()
+    public function testProfileGetsTheDefaultSearch(): void
     {
         $this->becomeUser('User2');
 

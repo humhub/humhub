@@ -40,14 +40,14 @@ class ThemeTest extends Unit
      */
     private string $themeBase;
 
-    protected function _before()
+    protected function _before(): void
     {
         $this->tmpDir = Yii::getAlias('@runtime') . '/theme-path-map-test-' . uniqid();
         $this->themeBase = $this->tmpDir . '/theme';
         FileHelper::createDirectory($this->themeBase);
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         if (isset($this->tmpDir) && is_dir($this->tmpDir)) {
             FileHelper::removeDirectory($this->tmpDir);
