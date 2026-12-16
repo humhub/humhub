@@ -334,8 +334,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   icon that is not inside a link or button. The state icons of a stream entry (`VisibilityIcon`, `UpdatedIcon`,
   `HiddenIcon`, `LockCommentsIcon`, `ArchivedIcon`, pinned) are focusable. `data-tooltip="overflow"` on an element
   that cuts its text off with an ellipsis shows the full text as tooltip while it is cut off (WCAG 1.4.12); such a
-  text that the keyboard reaches no other way is a tab stop while cut off, `data-tooltip-no-tab-stop` opts out
-  where a detail shows it in full ([Tooltip](../ui/tooltip.md)).
+  text that the keyboard reaches no other way is a tab stop while cut off, `data-tooltip-no-tab-stop` (on it or a
+  container) opts out where a detail shows it in full ([Tooltip](../ui/tooltip.md)).
 - **Icon buttons and badges show the core tooltip instead of the native `title`**, in PHP
   and Vue. Dropdown toggles (the ⋮ buttons) keep their `title` ([Tooltip](../ui/tooltip.md#implementation-in-core)).
   A test or script that finds such a button by `[title="…"]` uses its `aria-label` (or `data-bs-title`) instead:

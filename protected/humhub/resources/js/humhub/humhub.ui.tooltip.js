@@ -1,11 +1,11 @@
 /**
  * Bootstrap tooltips on `.tt` and `[data-bs-toggle="tooltip"]`, bound by delegation so elements
  * added later get one too. A text cut off with an ellipsis (`data-tooltip="overflow"`) shows its full
- * text as tooltip, only while it is cut off (WCAG 1.4.12); while cut off, such a text that is no link or button,
- * not in one and without one inside is a tab stop (`tabindex="0"`), so the keyboard reaches its tooltip too (WCAG 2.1.1). A tooltip shows on hover, and on focus when the focus moves by keyboard
- * (`ui.appearance.keyboardModality()`), not after a click; a link or button shows the tooltip of the
- * one trigger inside it (the date in a permalink). One shows at a time. It stays while the pointer is on it, and hides
- * when the focus leaves and on Escape, which then closes nothing else (WCAG 1.4.13,
+ * text as tooltip, only while it is cut off (WCAG 1.4.12); while cut off, it is a tab stop (`tabindex="0"`)
+ * unless the keyboard reaches it already (WCAG 2.1.1, docs/ui/tooltip.md). A tooltip shows on hover, and on
+ * focus when the focus moves by keyboard (`ui.appearance.keyboardModality()`), not after a click; a control
+ * shows the tooltip of the one trigger inside it (the date in a permalink). One shows at a time. It stays while the
+ * pointer is on it, and hides when the focus leaves and on Escape, which then closes nothing else (WCAG 1.4.13,
  * docs/ui/keyboard.md, docs/ui/tooltip.md). Scrolling closes it, except the tooltip of the keyboard focus.
  * A trigger's own `aria-describedby` (the error of a field) stays next to its tooltip's. A popover shown on hover (the
  * image preview of a file row) stays while the pointer is on it and hides on Escape as well.
@@ -35,12 +35,12 @@ humhub.module('ui.tooltip', function (module, require, $) {
     };
 
     /**
-     * The trigger a focused element shows: itself or its ancestor, or inside a link or button the text cut off
+     * The trigger a focused element shows: itself or its ancestor, or inside a control the text cut off
      * in it, else its one trigger
      */
     var focusTarget = function (node) {
         var el = target(node);
-        if (el || !node || typeof node.matches !== 'function' || !node.matches('a[href], button')) {
+        if (el || !node || typeof node.matches !== 'function' || !node.matches(STOP)) {
             return el;
         }
 
@@ -87,49 +87,71 @@ humhub.module('ui.tooltip', function (module, require, $) {
 
     // Marks the tab stop given to a text cut off, so that one of its own stays
     var TAB_STOP = 'data-tooltip-tab-stop';
-    // What the keyboard reaches already: a text cut off inside it gets no tab stop of its own
-    var CONTROL = 'a[href], button, input, select, textarea, label, summary, [role=button], [role=menuitem], [role=tab]';
-    var REACHABLE = CONTROL + ', [tabindex]';
-    // Inside a text cut off, what the keyboard stops on: its tooltip shows on that focus (a link in a box)
-    var FOCUSABLE = CONTROL + ', [tabindex]:not([tabindex^="-"])';
+    var NO_TAB_STOP = 'data-tooltip-no-tab-stop';
+    // What the keyboard stops on: a tab stop, or an item of a widget reached by the arrow keys
+    var STOP = ['a[href]', 'button', 'input:not([type=hidden])', 'select', 'textarea', 'summary', 'audio[controls]',
+        'video[controls]', '[contenteditable]:not([contenteditable=false])', '[tabindex]']
+        .map(function (control) {
+            return control + ':not(:disabled):not([tabindex^="-"])';
+        })
+        .concat('[role=button]', '[role=link]', '[role=menuitem]', '[role=option]', '[role=tab]')
+        .join(', ');
 
     /**
-     * A text cut off that the keyboard cannot reach otherwise is a tab stop, only while it is cut off
+     * Whether a text cut off needs a tab stop: `null` for one with a `tabindex` of its own, left alone
      */
-    var updateTabStop = function (el) {
-        var own = el.hasAttribute('tabindex') && !el.hasAttribute(TAB_STOP);
-        if (own) {
+    var needsTabStop = function (el) {
+        var ours = el.hasAttribute(TAB_STOP);
+        if (el.hasAttribute('tabindex') && !ours) {
+            return null;
+        }
+        // In or around something the keyboard stops on, its focus shows the tooltip
+        var reachable = el.closest('[' + NO_TAB_STOP + ']')
+            || (!ours && el.matches(STOP))
+            || (el.parentElement && el.parentElement.closest(STOP))
+            || el.querySelector(STOP);
+        return !reachable && isCutOff(el);
+    };
+
+    var setTabStop = function (el, on) {
+        if (on === null || on === el.hasAttribute(TAB_STOP)) {
             return;
         }
-        // The element's own `tabindex` is the one handled above (or ours): only its ancestors count with theirs.
-        // `data-tooltip-no-tab-stop`: the full text is reachable by keyboard another way
-        var reachable = el.hasAttribute('data-tooltip-no-tab-stop')
-            || el.matches(CONTROL) || (el.parentElement && el.parentElement.closest(REACHABLE))
-            || el.querySelector(FOCUSABLE);
-        if (reachable || !isCutOff(el)) {
-            if (el.hasAttribute(TAB_STOP)) {
-                el.removeAttribute('tabindex');
-                el.removeAttribute(TAB_STOP);
+        if (on) {
+            el.setAttribute('tabindex', '0');
+            el.setAttribute(TAB_STOP, '');
+            return;
+        }
+        if (document.activeElement === el) {
+            var tooltip = get(el);
+            if (tooltip) {
+                tooltip.hide();
             }
-            return;
         }
-        el.setAttribute('tabindex', '0');
-        el.setAttribute(TAB_STOP, '');
+        el.removeAttribute('tabindex');
+        el.removeAttribute(TAB_STOP);
+    };
+
+    // All read first, then all written, so the layout is computed once
+    var updateTabStops = function (elements) {
+        var needs = elements.map(needsTabStop);
+        elements.forEach(function (el, i) {
+            setTabStop(el, needs[i]);
+        });
     };
 
     /**
-     * Watches the size of the texts cut off, those added later too: a change of size may cut one off or show it whole.
-     * Only the size is tracked: a text changed in place at the same size (an element a component reuses) keeps its
-     * state until its next resize; core replaces such texts as a whole (a row detail).
+     * Watches the texts cut off, those added later too: a change of their size or of their content may cut one
+     * off or show it whole
      */
     var watchCutOff = function () {
         if (typeof ResizeObserver === 'undefined' || typeof MutationObserver === 'undefined') {
             return;
         }
         var resizes = new ResizeObserver(function (entries) {
-            entries.forEach(function (entry) {
-                updateTabStop(entry.target);
-            });
+            updateTabStops(entries.map(function (entry) {
+                return entry.target;
+            }));
         });
         var each = function (node, callback) {
             if (node.nodeType !== Node.ELEMENT_NODE) {
@@ -149,6 +171,10 @@ humhub.module('ui.tooltip', function (module, require, $) {
 
         each(document.body, observe);
         new MutationObserver(function (mutations) {
+            var changed = new Set();
+            var add = function (el) {
+                changed.add(el);
+            };
             mutations.forEach(function (mutation) {
                 mutation.removedNodes.forEach(function (node) {
                     each(node, unobserve);
@@ -156,8 +182,29 @@ humhub.module('ui.tooltip', function (module, require, $) {
                 mutation.addedNodes.forEach(function (node) {
                     each(node, observe);
                 });
+                var node = mutation.target.nodeType === Node.ELEMENT_NODE
+                    ? mutation.target
+                    : mutation.target.parentElement;
+                if (!node) {
+                    return;
+                }
+                if (mutation.type === 'attributes') {
+                    each(node, observe);
+                    each(node, add);
+                } else if (node.closest(OVERFLOW)) {
+                    // Its text or content changed in place
+                    changed.add(node.closest(OVERFLOW));
+                }
             });
-        }).observe(document.body, {childList: true, subtree: true});
+            updateTabStops(Array.from(changed).filter(function (el) {
+                return el.isConnected && el.matches(OVERFLOW);
+            }));
+        }).observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributeFilter: ['data-tooltip', NO_TAB_STOP],
+        });
     };
 
     /**

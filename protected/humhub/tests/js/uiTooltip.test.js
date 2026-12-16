@@ -416,55 +416,54 @@ describe('ui.tooltip', () => {
             expect(byId('value').hasAttribute('tabindex')).toBe(false);
         });
 
-        it('is no tab stop when it fits', () => {
-            size(byId('value'), 150, 200);
-            observer().resize(byId('value'));
-            expect(byId('value').hasAttribute('tabindex')).toBe(false);
-        });
-
         it('leaves a text in a link, and a tabindex of its own, alone', () => {
-            size(byId('inLink'), 300, 200);
-            size(byId('own'), 300, 200);
-            observer().resize(byId('inLink'), byId('own'));
+            byId('link').insertAdjacentHTML('afterend', '<span id="ownStop" data-tooltip="overflow" tabindex="0">A long title</span>');
+            const own = ['inLink', 'own', 'ownStop'].map(byId);
+            own.forEach((el) => size(el, 300, 200));
+            observer().resize(...own);
 
             expect(byId('inLink').hasAttribute('tabindex')).toBe(false);
             expect(byId('own').getAttribute('tabindex')).toBe('-1');
 
-            size(byId('own'), 150, 200);
-            observer().resize(byId('own'));
+            own.forEach((el) => size(el, 150, 200));
+            observer().resize(...own);
             expect(byId('own').getAttribute('tabindex')).toBe('-1');
+            expect(byId('ownStop').getAttribute('tabindex')).toBe('0');
         });
 
         it('leaves a box around a link alone: the link is the tab stop (the network name in the top bar)', async () => {
             byId('link').insertAdjacentHTML('afterend', '<div id="brand" data-tooltip="overflow"><a href="#">A long network name</a></div>'
-                + '<div id="withSkip" data-tooltip="overflow"><span tabindex="-1">A long name</span></div>');
+                + '<div id="skipped" data-tooltip="overflow"><span tabindex="-1">A</span><a href="#" tabindex="-1">B</a>'
+                + '<button disabled>C</button><input type="hidden" name="d"><label>E</label></div>');
             await settle();
             size(byId('brand'), 300, 200);
-            size(byId('withSkip'), 300, 200);
-            observer().resize(byId('brand'), byId('withSkip'));
+            size(byId('skipped'), 300, 200);
+            observer().resize(byId('brand'), byId('skipped'));
 
             expect(byId('brand').hasAttribute('tabindex')).toBe(false);
-            // A `tabindex="-1"` inside is no tab stop: the box still needs its own
-            expect(byId('withSkip').getAttribute('tabindex')).toBe('0');
+            // Nothing inside is a tab stop: the box needs its own
+            expect(byId('skipped').getAttribute('tabindex')).toBe('0');
         });
 
-        it('gives no tab stop to a text whose full text the keyboard reaches another way (data-tooltip-no-tab-stop), the tooltip still shows on hover', () => {
-            byId('link').insertAdjacentHTML('afterend', '<span id="noStop" data-tooltip="overflow" data-tooltip-no-tab-stop>A long subject</span>');
-            const el = byId('noStop');
-            size(el, 300, 200);
-            observer().resize(el);
+        it('gives no tab stop where the keyboard reaches the full text another way (data-tooltip-no-tab-stop), on the text or around it', async () => {
+            byId('link').insertAdjacentHTML('afterend', '<span id="noStop" data-tooltip="overflow" data-tooltip-no-tab-stop>A long subject</span>'
+                + '<table data-tooltip-no-tab-stop><tr><td><span id="inTable" data-tooltip="overflow">A long text</span></td></tr></table>');
+            await settle();
+            const elements = ['noStop', 'inTable'].map(byId);
+            elements.forEach((el) => size(el, 300, 200));
+            observer().resize(...elements);
 
-            expect(el.hasAttribute('tabindex')).toBe(false);
-            fire(el, 'mouseover');
-            expect(TooltipStub.getInstance(el)).toBeTruthy();
+            elements.forEach((el) => expect(el.hasAttribute('tabindex'), el.id).toBe(false));
+            fire(byId('noStop'), 'mouseover');
+            expect(TooltipStub.getInstance(byId('noStop')).shown).toBe(true);
         });
 
         it('leaves a text inside any other control the keyboard reaches alone, and keeps its own tab stop while cut off', async () => {
             byId('link').insertAdjacentHTML('afterend', '<details><summary><span id="inSummary" data-tooltip="overflow">A</span></summary></details>'
                 + '<div role="button" tabindex="0"><span id="inRoleButton" data-tooltip="overflow">B</span></div>'
-                + '<div role="tab"><span id="inTab" data-tooltip="overflow">C</span></div>'
+                + '<div role="tab" tabindex="-1"><span id="inTab" data-tooltip="overflow">C</span></div>'
                 + '<div role="menuitem"><span id="inMenuItem" data-tooltip="overflow">D</span></div>'
-                + '<div tabindex="-1"><span id="inTabindex" data-tooltip="overflow">E</span></div>');
+                + '<div tabindex="0"><span id="inTabindex" data-tooltip="overflow">E</span></div>');
             await settle();
             const inside = ['inSummary', 'inRoleButton', 'inTab', 'inMenuItem', 'inTabindex'].map(byId);
             inside.forEach((el) => size(el, 300, 200));
@@ -476,6 +475,71 @@ describe('ui.tooltip', () => {
             observer().resize(byId('value'));
             observer().resize(byId('value'));
             expect(byId('value').getAttribute('tabindex')).toBe('0');
+        });
+
+        it('is a tab stop inside a container focused by script (tabindex="-1": the content after pjax, a dialog)', async () => {
+            byId('link').insertAdjacentHTML('afterend', '<div class="layout-content-container" tabindex="-1"><span id="inContent" data-tooltip="overflow">A</span></div>'
+                + '<label><span id="inLabel" data-tooltip="overflow">B</span></label>');
+            await settle();
+            const elements = ['inContent', 'inLabel'].map(byId);
+            elements.forEach((el) => size(el, 300, 200));
+            observer().resize(...elements);
+
+            elements.forEach((el) => expect(el.getAttribute('tabindex'), el.id).toBe('0'));
+        });
+
+        it('shows the tooltip of a text cut off inside a control the keyboard focuses (a summary, a tab)', async () => {
+            byId('link').insertAdjacentHTML('afterend', '<details><summary id="summary"><span id="inSummary" data-tooltip="overflow">A</span></summary></details>'
+                + '<div id="tab" role="tab" tabindex="0"><span id="inTab" data-tooltip="overflow">B</span></div>');
+            await settle();
+            ['inSummary', 'inTab'].forEach((id) => size(byId(id), 300, 200));
+
+            pressTab();
+            fire(byId('summary'), 'focusin');
+            expect(TooltipStub.getInstance(byId('inSummary')).shown).toBe(true);
+            fire(byId('tab'), 'focusin');
+            expect(TooltipStub.getInstance(byId('inTab')).shown).toBe(true);
+        });
+
+        it('follows a text changed in place, and the attributes set later', async () => {
+            const value = byId('value');
+            size(value, 300, 200);
+            value.textContent = 'A longer message';
+            await settle();
+            expect(value.getAttribute('tabindex')).toBe('0');
+
+            size(value, 150, 200);
+            value.firstChild.data = 'Short';
+            await settle();
+            expect(value.hasAttribute('tabindex')).toBe(false);
+
+            const later = document.createElement('span');
+            later.textContent = 'A long name';
+            document.body.appendChild(later);
+            await settle();
+            size(later, 300, 200);
+            later.setAttribute('data-tooltip', 'overflow');
+            await settle();
+            expect(later.getAttribute('tabindex')).toBe('0');
+            document.body.setAttribute('data-tooltip-no-tab-stop', '');
+            await settle();
+            document.body.removeAttribute('data-tooltip-no-tab-stop');
+            expect(later.hasAttribute('tabindex')).toBe(false);
+        });
+
+        it('hides the tooltip of a focused text that is no longer cut off', () => {
+            const value = byId('value');
+            size(value, 300, 200);
+            observer().resize(value);
+            pressTab();
+            value.focus();
+            fire(value, 'focusin');
+            expect(TooltipStub.getInstance(value).shown).toBe(true);
+
+            size(value, 150, 200);
+            observer().resize(value);
+            expect(value.hasAttribute('tabindex')).toBe(false);
+            expect(TooltipStub.getInstance(value).shown).toBe(false);
         });
     });
 
