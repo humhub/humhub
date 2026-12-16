@@ -15,7 +15,7 @@ class m140829_122906_delete extends Migration
         $this->safeAlterColumn('user', 'status', 'tinyint(4)');
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m140829_122906_delete does not support migration down.\n";
         return false;
