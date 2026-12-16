@@ -314,9 +314,7 @@ class Theme extends BaseTheme
         }
         $this->pathMapInitialized = true;
 
-        if ($this->pathMap === null) {
-            $this->pathMap = [];
-        }
+        $this->pathMap ??= [];
 
         $defaultViewPaths = [$this->getBasePath() . '/views'];
         foreach ($this->getParents() as $theme) {
