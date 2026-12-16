@@ -156,7 +156,7 @@ class ActiveQueryActivity extends ActiveQuery
         if ($limitContainer !== []) {
             $mode = ($this->getLimitContentContainerMode(
                 $user,
-            ) == MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
+            ) === MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
             $this->andWhere([$mode, 'activity.contentcontainer_id', $limitContainer]);
         }
 
