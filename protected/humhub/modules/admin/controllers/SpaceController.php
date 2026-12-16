@@ -8,14 +8,17 @@
 
 namespace humhub\modules\admin\controllers;
 
+use humhub\helpers\Html;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\admin\permissions\ManageSpaces;
+use humhub\modules\admin\widgets\SpaceDetail;
 use humhub\modules\content\components\ContentContainerDefaultPermissionManager;
 use humhub\modules\content\models\Content;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\Module;
 use humhub\modules\user\helpers\AuthHelper;
+use humhub\widgets\modal\ListModal;
 use Yii;
 use yii\web\HttpException;
 
@@ -62,6 +65,54 @@ class SpaceController extends Controller
         }
 
         return $this->render('index');
+    }
+
+    /**
+     * The detail of a Space in the Space table (`admin\widgets\SpaceDetail`)
+     *
+     * @since 1.20
+     */
+    public function actionDetail($id)
+    {
+        return $this->renderAjaxContent(SpaceDetail::widget(['space' => $this->findManagedSpace($id)]));
+    }
+
+    /**
+     * The dialog of a Space's members, from the detail's "Show all": the first
+     * {@see ListModal::LIMIT}, then a link to the Space's member administration
+     *
+     * @since 1.20
+     */
+    public function actionMembers($id)
+    {
+        $space = $this->findManagedSpace($id);
+        $total = (int)SpaceDetail::memberQuery($space)->count();
+
+        return $this->renderAjaxContent(ListModal::widget([
+            'title' => Yii::t('AdminModule.space', '<strong>Members</strong> of {name}', ['name' => Html::encode($space->name)]),
+            'entries' => array_map(
+                static fn(array $member): array => SpaceDetail::memberItem($member) + ['meta' => $member['user']->displayNameSub],
+                SpaceDetail::members($space, ListModal::LIMIT),
+            ),
+            'total' => $total,
+            'more' => [
+                'label' => Yii::t('AdminModule.space', 'All {count} members in the Space', ['count' => $total]),
+                'url' => $space->createUrl('/space/manage/member'),
+            ],
+        ]));
+    }
+
+    private function findManagedSpace($id): Space
+    {
+        if (!Yii::$app->user->can(new ManageSpaces())) {
+            $this->forbidden();
+        }
+        $space = Space::findOne(['id' => $id]);
+        if ($space === null) {
+            throw new HttpException(404);
+        }
+
+        return $space;
     }
 
     /**

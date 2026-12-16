@@ -8,18 +8,24 @@
 
 namespace humhub\modules\admin\controllers;
 
+use humhub\helpers\Html;
 use humhub\components\access\ControllerAccess;
 use humhub\components\access\DelegateAccessValidator;
 use humhub\modules\admin\components\Controller;
+use humhub\modules\admin\components\GroupTable;
 use humhub\modules\admin\jobs\ReassignGroupDefaultSpaces;
 use humhub\modules\admin\models\forms\AddGroupMemberForm;
 use humhub\modules\admin\permissions\ManageGroups;
+use humhub\modules\admin\widgets\GroupDetail;
+use humhub\modules\admin\widgets\UserDetail;
 use humhub\modules\queue\helpers\QueueHelper;
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use humhub\modules\user\models\UserPicker;
+use humhub\widgets\modal\ListModal;
 use Yii;
 use yii\db\Query;
 use yii\web\ForbiddenHttpException;
@@ -90,6 +96,95 @@ class GroupController extends Controller
     public function actionIndex()
     {
         return $this->render('index');
+    }
+
+    /**
+     * The detail of a group in the group table (`admin\widgets\GroupDetail`)
+     *
+     * @since 1.20
+     */
+    public function actionDetail($id)
+    {
+        return $this->renderAjaxContent(GroupDetail::widget(['group' => $this->findManageableGroup($id)]));
+    }
+
+    /**
+     * The dialog of all subgroups of a group, from the detail's "Show all"
+     *
+     * @since 1.20
+     */
+    public function actionSubgroups($id)
+    {
+        $group = $this->findManageableGroup($id);
+        $query = GroupDetail::subgroupQuery($group);
+        $subgroups = (clone $query)->limit(ListModal::LIMIT)->all();
+        $memberCounts = GroupUser::find()->select(['count' => 'COUNT(*)', 'group_id'])
+            ->where(['group_id' => array_map(static fn(Group $subgroup): int => $subgroup->id, $subgroups)])
+            ->groupBy('group_id')->indexBy('group_id')->column();
+        $manageable = (new GroupTable())->manageableIds($subgroups);
+
+        return $this->renderAjaxContent(ListModal::widget([
+            'title' => Yii::t('AdminModule.user', '<strong>Subgroups</strong> of {name}', ['name' => Html::encode(Yii::t('AdminModule.base', $group->name))]),
+            'entries' => array_map(static fn(Group $subgroup): array => GroupDetail::subgroupItem($subgroup, $manageable) + [
+                'meta' => Yii::t('AdminModule.user', '{count, plural, =1{1 member} other{# members}}', ['count' => (int)($memberCounts[$subgroup->id] ?? 0)]),
+            ], $subgroups),
+            'total' => (int)$query->count(),
+        ]));
+    }
+
+    /**
+     * The dialog of all managers of a group, from the detail's "Show all"
+     *
+     * @since 1.20
+     */
+    public function actionManagers($id)
+    {
+        $group = $this->findManageableGroup($id);
+        $query = GroupDetail::managerQuery($group);
+
+        return $this->renderAjaxContent(ListModal::widget([
+            'title' => Yii::t('AdminModule.user', '<strong>Group managers</strong> of {name}', ['name' => Html::encode(Yii::t('AdminModule.base', $group->name))]),
+            'entries' => array_map(
+                static fn(User $user): array => GroupDetail::userItem($user) + ['meta' => $user->displayNameSub],
+                (clone $query)->limit(ListModal::LIMIT)->all(),
+            ),
+            'total' => (int)$query->count(),
+        ]));
+    }
+
+    /**
+     * The dialog of all default Spaces of a group the viewer may see, from the detail's "Show all"
+     *
+     * @since 1.20
+     */
+    public function actionSpaces($id)
+    {
+        $group = $this->findManageableGroup($id);
+        $query = GroupDetail::defaultSpaceQuery($group);
+
+        return $this->renderAjaxContent(ListModal::widget([
+            'title' => Yii::t('AdminModule.user', '<strong>Default Spaces</strong> of {name}', ['name' => Html::encode(Yii::t('AdminModule.base', $group->name))]),
+            'entries' => array_map(
+                static fn(Space $space): array => UserDetail::spaceItem($space) + ['meta' => (string)$space->description],
+                (clone $query)->limit(ListModal::LIMIT)->all(),
+            ),
+            'total' => (int)$query->count(),
+        ]));
+    }
+
+    /**
+     * A group the current user may manage, as the group table allows (the administrators' group
+     * only for System Administrators)
+     */
+    private function findManageableGroup($id): Group
+    {
+        $group = Group::findOne(['id' => $id]);
+        $this->checkGroupAccess($group);
+        if (!(new GroupTable())->canManage($group)) {
+            throw new HttpException(403);
+        }
+
+        return $group;
     }
 
     /**

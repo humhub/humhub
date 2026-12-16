@@ -104,4 +104,67 @@
             }
         }
     }
+
+    // A dialog listing entries (`humhub\widgets\modal\ListModal`, docs/ui/list-modal.md): the
+    // `.hh-list` rows, each a picture or an icon, the name and a sub line, a chip and a value
+    .list-modal {
+        > ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+
+            // A row without a link: the row of `.hh-list`, without its hover
+            > li > div {
+                padding: $spacer * .5;
+                border-bottom: 1px solid var(--bs-secondary-bg);
+                border-left: 3px solid var(--bs-body-bg);
+            }
+        }
+
+        .list-modal-entry {
+            display: flex;
+            align-items: center;
+            gap: $spacer * .75;
+            text-decoration: none;
+        }
+
+        .list-modal-image {
+            display: inline-flex;
+            flex-shrink: 0;
+        }
+
+        .list-modal-icon {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: var(--bs-border-radius);
+            background: var(--bs-secondary-bg);
+            color: var(--bs-secondary-color);
+        }
+
+        .list-modal-text {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .list-modal-name {
+            @include hh-text-style(strong);
+            color: var(--bs-emphasis-color);
+        }
+
+        .list-modal-sub {
+            @include hh-text-style(meta);
+        }
+
+        .list-modal-value {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+    }
 }

@@ -8,6 +8,7 @@
 
 namespace humhub\modules\admin\controllers;
 
+use humhub\helpers\Html;
 use humhub\compat\HForm;
 use humhub\components\access\ControllerAccess;
 use humhub\components\export\ArrayColumn;
@@ -22,6 +23,12 @@ use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\admin\widgets\UserEditMenu;
+use humhub\modules\admin\widgets\UserDetail;
+use humhub\modules\admin\components\UserTable;
+use humhub\modules\space\models\Membership;
+use humhub\modules\space\models\Space;
+use humhub\modules\user\models\GroupUser;
+use humhub\widgets\modal\ListModal;
 use humhub\modules\user\models\forms\Invite as InviteForm;
 use humhub\modules\user\models\forms\Registration;
 use humhub\modules\user\models\Invite;
@@ -485,6 +492,76 @@ class UserController extends Controller
         if ($user->isSystemAdmin() && !Yii::$app->user->isAdmin()) {
             throw new HttpException(403);
         }
+    }
+
+    /**
+     * The detail of a user in the user table (`admin\widgets\UserDetail`)
+     *
+     * @since 1.20
+     */
+    public function actionDetail($id)
+    {
+        return $this->renderAjaxContent(UserDetail::widget(['user' => $this->findManageableUser($id)]));
+    }
+
+    /**
+     * The dialog of all groups of a user, from the detail's "Show all"
+     *
+     * @since 1.20
+     */
+    public function actionGroups($id)
+    {
+        $user = $this->findManageableUser($id);
+        $memberships = UserDetail::groupMemberships($user);
+        $shown = array_slice($memberships, 0, ListModal::LIMIT);
+        $memberCounts = GroupUser::find()->select(['count' => 'COUNT(*)', 'group_id'])
+            ->where(['group_id' => array_map(static fn(GroupUser $membership): int => $membership->group_id, $shown)])
+            ->groupBy('group_id')->indexBy('group_id')->column();
+        $canManageGroups = Yii::$app->user->can(ManageGroups::class);
+
+        return $this->renderAjaxContent(ListModal::widget([
+            'title' => Yii::t('AdminModule.user', '<strong>Groups</strong> of {name}', ['name' => Html::encode($user->displayName)]),
+            'entries' => array_map(static fn(GroupUser $membership): array => UserDetail::groupItem($membership, $canManageGroups) + [
+                'meta' => Yii::t('AdminModule.user', '{count, plural, =1{1 member} other{# members}}', ['count' => (int)($memberCounts[$membership->group_id] ?? 0)]),
+            ], $shown),
+            'total' => count($memberships),
+        ]));
+    }
+
+    /**
+     * The dialog of all Spaces of a user the viewer may see, from the detail's "Show all"
+     *
+     * @since 1.20
+     */
+    public function actionSpaces($id)
+    {
+        $user = $this->findManageableUser($id);
+        $query = UserDetail::spaceQuery($user);
+        $spaces = (clone $query)->limit(ListModal::LIMIT)->all();
+        $memberCounts = Membership::find()->select(['count' => 'COUNT(*)', 'space_id'])
+            ->where(['space_id' => array_map(static fn(Space $space): int => $space->id, $spaces), 'status' => Membership::STATUS_MEMBER])
+            ->groupBy('space_id')->indexBy('space_id')->column();
+
+        return $this->renderAjaxContent(ListModal::widget([
+            'title' => Yii::t('AdminModule.user', '<strong>Spaces</strong> of {name}', ['name' => Html::encode($user->displayName)]),
+            'entries' => array_map(static fn(Space $space): array => UserDetail::spaceItem($space) + [
+                'meta' => Yii::t('AdminModule.user', '{count, plural, =1{1 member} other{# members}}', ['count' => (int)($memberCounts[$space->id] ?? 0)]),
+            ], $spaces),
+            'total' => (int)$query->count(),
+        ]));
+    }
+
+    private function findManageableUser($id): User
+    {
+        $user = User::findOne(['id' => $id]);
+        if ($user === null) {
+            throw new NotFoundHttpException(Yii::t('AdminModule.user', 'User not found!'));
+        }
+        if (!(new UserTable())->canManage($user)) {
+            $this->forbidden();
+        }
+
+        return $user;
     }
 
     /**

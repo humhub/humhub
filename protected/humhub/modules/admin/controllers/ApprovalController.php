@@ -16,10 +16,12 @@ use humhub\modules\admin\components\ApprovalTable;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\models\forms\ApproveUserBulkMessageForm;
 use humhub\modules\admin\models\forms\ApproveUserForm;
+use humhub\modules\admin\widgets\ApprovalDetail;
 use humhub\modules\admin\widgets\ApprovalTable as ApprovalTableWidget;
 use humhub\modules\user\models\User;
 use humhub\widgets\modal\ModalClose;
 use Yii;
+use yii\web\NotFoundHttpException;
 
 /**
  * ApprovalController handles new user approvals
@@ -75,6 +77,21 @@ class ApprovalController extends Controller
     public function actionIndex()
     {
         return $this->render('index');
+    }
+
+    /**
+     * The detail of a registration in the approval table (`admin\widgets\ApprovalDetail`)
+     *
+     * @since 1.20
+     */
+    public function actionDetail($id)
+    {
+        $user = (new ApproveUserForm($id))->user;
+        if (!$user instanceof User) {
+            throw new NotFoundHttpException(Yii::t('AdminModule.user', 'User not found!'));
+        }
+
+        return $this->renderAjaxContent(ApprovalDetail::widget(['user' => $user]));
     }
 
     /**
