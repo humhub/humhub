@@ -39,7 +39,14 @@ describe('MercureClient', () => {
         expect(client.lastEventId).toBe('event-1');
     });
 
-    it.each([[4000, []], [0, [1000]]])('reconnects after an EOF following %i ms', async (elapsed, expectedDelays) => {
+    it.each([
+        [30000, 'EOF', 8000, [], 1000],
+        [4000, 'EOF', 8000, [8000], 16000],
+        [0, 'EOF', 1000, [1000], 2000],
+        [30000, 'network error', 30000, [1000], 2000],
+        [4000, 'network error', 8000, [8000], 16000],
+        [0, 'permissions changed', 8000, [], 1000],
+    ])('reconnects after %i ms with %s and a prior delay of %i ms', async (elapsed, outcome, priorDelay, expectedDelays, nextDelay) => {
         const fetch = vi.fn().mockResolvedValue({
             ok: true,
             headers: new Headers({'Content-Type': 'text/event-stream'}),
@@ -54,12 +61,15 @@ describe('MercureClient', () => {
         client.url = new URL('https://example.test/.well-known/mercure?match=*');
         client.options = {protocolVersion: '1.0'};
         client.lastEventId = 'event-1';
-        client.retryDelay = 1000;
-        client.readEvents = vi.fn().mockResolvedValue(false);
+        client.retryDelay = priorDelay;
+        client.readEvents = outcome === 'network error'
+            ? vi.fn().mockRejectedValue(new Error('Stream interrupted'))
+            : vi.fn().mockResolvedValue(outcome === 'permissions changed');
         client.refreshToken = vi.fn().mockResolvedValue(null);
         await client.connect('initial');
         expect(client.refreshToken).toHaveBeenCalledTimes(1);
         expect(fetch.mock.calls[0][0].searchParams.get('last_event_id')).toBe('event-1');
         expect(delays).toEqual(expectedDelays);
+        expect(client.retryDelay).toBe(nextDelay);
     });
 });

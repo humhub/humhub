@@ -2,6 +2,7 @@ humhub.module('live.mercure', function (module, require) {
     const event = require('event');
     const legitimationChanged = 'humhub:modules:live:live:LegitimationChanged';
     const initialRetryDelay = 1000;
+    const establishedStreamDuration = 30000;
 
     const MercureClient = function (options) {
         if (!options?.url || !options?.tokenUrl) {
@@ -23,7 +24,9 @@ humhub.module('live.mercure', function (module, require) {
 
     MercureClient.prototype.connect = async function (jwt) {
         while (true) {
-            let retryNow = false;
+            let openedAt = null;
+            let endedNormally = false;
+            let permissionsChanged = false;
             try {
                 jwt ??= await this.refreshToken();
                 if (!jwt) {
@@ -45,20 +48,21 @@ humhub.module('live.mercure', function (module, require) {
                     throw new Error('Mercure subscription failed with HTTP ' + response.status);
                 }
 
-                const openedAt = performance.now();
-                const permissionsChanged = await this.readEvents(response.body.getReader());
-                // Reopen an established stream immediately. Back off when a hub repeatedly closes on connect.
-                retryNow = permissionsChanged || performance.now() - openedAt >= initialRetryDelay;
-                if (retryNow) {
-                    this.retryDelay = initialRetryDelay;
-                }
+                openedAt = performance.now();
+                permissionsChanged = await this.readEvents(response.body.getReader());
+                endedNormally = true;
             } catch (error) {
                 module.log.warn('Mercure subscription interrupted', error);
             }
 
+            const established = openedAt !== null && performance.now() - openedAt >= establishedStreamDuration;
+            if (established || permissionsChanged) {
+                this.retryDelay = initialRetryDelay;
+            }
+
             // Refresh grants on every reconnection, including after a change in permissions.
             jwt = null;
-            if (!retryNow) {
+            if (!permissionsChanged && !(established && endedNormally)) {
                 await new Promise(resolve => setTimeout(resolve, this.retryDelay));
                 this.retryDelay = Math.min(this.retryDelay * 2, 30000);
             }
@@ -66,10 +70,11 @@ humhub.module('live.mercure', function (module, require) {
     };
 
     MercureClient.prototype.refreshToken = async function () {
+        // Request a JSON gate response without triggering the AJAX redirect flow.
         const response = await fetch(this.options.tokenUrl, {
             cache: 'no-store',
             redirect: 'manual',
-            headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+            headers: {Accept: 'application/json'},
         });
         if (response.type === 'opaqueredirect' || [401, 403, 404].includes(response.status)) {
             return null;

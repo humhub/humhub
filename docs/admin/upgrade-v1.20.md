@@ -460,6 +460,11 @@ configure the public listener to accept it too. Both URLs use the same token
 audience. For a hub on another origin, allow the HumHub origin and the
 `Authorization` request header in its CORS configuration. The browser sends the
 subscriber token as a Bearer header in both protocol modes.
+Configure reverse proxies in front of the hub to accept large `Authorization`
+headers, since the subscriber token grows with the number of subscribed topics.
+The relevant settings are
+[`large_client_header_buffers` in nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html#large_client_header_buffers)
+and [`LimitRequestFieldSize` in Apache](https://httpd.apache.org/docs/2.4/mod/core.html#limitrequestfieldsize).
 
 To keep an external 0.x hub during the transition, set `protocolVersion` to
 `'0.x'`. This setting is also required for a 1.0 hub running with
