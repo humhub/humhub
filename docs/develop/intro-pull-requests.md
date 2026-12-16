@@ -24,8 +24,8 @@ Most modules have a single `master` (or `main`) branch. If a `develop` branch ex
 Add a line to the changelog of the version under development:
 
 ```
-Enh #999: short description (Your Name)
-Fix #999: short description (Your Name)
+- Enh #999: short description
+- Fix #999: short description
 ```
 
 `#999` is the GitHub issue number; if there is no issue, use the PR number.
@@ -52,5 +52,5 @@ To have your contribution accepted you must accept the HumHub CLA, signed once v
 
 ## Documentation
 
-- **Core changes** that affect modules go into the migration guide of the release line the pull request targets — [`module-migrate-1.20.md`](module-migrate-1.20.md) for `next`, [`module-migrate-1.19.md`](module-migrate-1.19.md) for `develop`. [`module-migrate.md`](module-migrate.md) only links these files.
+- **Core changes** that affect modules go into the migration guide of the release line the pull request targets — [`module-migrate-1.20.md`](module-migrate-1.20.md) for `develop`, [`module-migrate-1.19.md`](module-migrate-1.19.md) for `master`. [`module-migrate.md`](module-migrate.md) only links these files.
 - **Module features** should be reflected in the module's `README.md` and `docs/`.

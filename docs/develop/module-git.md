@@ -19,7 +19,7 @@ Modules follow [semantic versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`),
 | New feature, bump of `humhub.minVersion`         | MINOR or MAJOR |
 | Breaking change to the module's public API       | MAJOR        |
 
-The `version` in `module.json` is *only* bumped when a release is actually cut — unreleased work lives under the `(Unreleased)` section of `docs/CHANGELOG.md` with the same version still set.
+The `version` in `module.json` always equals the topmost version in `docs/CHANGELOG.md`: opening a new `(Unreleased)` section sets both, more entries under an open section change neither, and the release only fills in the date.
 
 ## Raising the required HumHub core version
 
