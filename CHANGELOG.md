@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8957: Docs: correct the module version rule and the release lines of the branches
 - Enh #8967: Code: `===` over `==` where both sides have the same type
 - Enh #8966: Code: `??=` over the remaining if-null assigns
 - Enh #8965: Code: positive `instanceof` in ternaries over negated ones
