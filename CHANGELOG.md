@@ -18,6 +18,7 @@ HumHub Changelog
 - Fix #8940: Hide empty "Pending approvals" tab for administrators who are also group managers
 - Enh #8939: Dev: the docs of the file variants say what changes in 1.21
 - Enh #8935: The search finds posts and comments by the transcript of their video and audio files (`transcript.txt`)
+- Enh #8962: Code: `bool` return type on migration and test helper methods that return a bool expression
 - Fix #8934: Data table: more columns visible by default than the limit locked a column switched off in the columns chooser
 - Enh #8932: Dev: registered Rector rules applied in recent pull-requests in `rector.php`
 - Enh #8931: Media viewer shows HEIC, HEIF and TIFF images as a JPEG copy
