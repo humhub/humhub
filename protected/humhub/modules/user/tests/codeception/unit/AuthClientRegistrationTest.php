@@ -45,7 +45,7 @@ class AuthClientRegistrationTest extends HumHubDbTestCase
     private function authenticate(): string
     {
         $client = new class extends BaseClient {
-            protected function initUserAttributes()
+            protected function initUserAttributes(): array
             {
                 return [];
             }

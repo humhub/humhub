@@ -22,7 +22,7 @@ use yii\base\Event;
 
 class ContentContainerImageEventTest extends HumHubDbTestCase
 {
-    protected function _after()
+    protected function _after(): void
     {
         Event::off(Space::class, ContentContainerActiveRecord::EVENT_INIT_PROFILE_IMAGE);
         Event::off(Space::class, ContentContainerActiveRecord::EVENT_INIT_BANNER_IMAGE);

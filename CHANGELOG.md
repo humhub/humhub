@@ -4,6 +4,15 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8957: Docs: correct the module version rule and the release lines of the branches
+- Enh #8967: Code: `===` over `==` where both sides have the same type
+- Enh #8966: Code: `??=` over the remaining if-null assigns
+- Enh #8965: Code: positive `instanceof` in ternaries over negated ones
+- Enh #8964: Tests: `string` return type on test helper methods
+- Enh #8963: Code: `bool` return type on `down()` of migrations
+- Enh #8962: Code: `bool` return type on migration and test helper methods that return a bool expression
+- Enh #8961: Tests: `void` return type on protected methods of tests and migrations
+- Enh #8960: Code: `array` return type on methods of tests and final classes
+- Enh #8959: Code: `void` return type on remaining public methods of tests, migrations and final classes
 - Enh #8955: The confirmation before impersonating a user says that private Spaces and private content are hidden, when `allowPrivateContentAccess` is disabled
 - Fix #8952: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
 - Fix #8953: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
@@ -326,6 +335,7 @@ HumHub Changelog
 - Fix #8825: A grouped "new entries" notification leads to the stream of the container, not to its default page
 - Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
 - Enh #8933: Let modules prioritize role notifications when content is first published
+- Enh #8936: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
 
 1.19.6 (Unreleased)
 -------------------

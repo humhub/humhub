@@ -48,7 +48,7 @@ class UUIDTest extends HumHubDbTestCase
         static::$toString = new class {
             public string $uuid = '';
 
-            public function __toString()
+            public function __toString(): string
             {
                 return $this->uuid;
             }

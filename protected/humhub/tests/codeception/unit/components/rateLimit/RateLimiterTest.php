@@ -29,14 +29,14 @@ class RateLimiterTest extends Unit
 {
     private $cacheBackup;
 
-    protected function _before()
+    protected function _before(): void
     {
         // A pause after a storage failure is kept in the cache; never in the shared one
         $this->cacheBackup = Yii::$app->cache;
         Yii::$app->set('cache', new ArrayCache());
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Yii::$app->set('cache', $this->cacheBackup);
         Yii::$app->clear('redis');

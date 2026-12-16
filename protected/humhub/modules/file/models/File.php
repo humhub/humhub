@@ -256,7 +256,7 @@ class File extends ActiveRecord implements ViewableInterface
         if (is_string($params)) {
             $suffix = $params;
             $params = [];
-            if ($suffix != '') {
+            if ($suffix !== '') {
                 $params['variant'] = $suffix;
             }
         }

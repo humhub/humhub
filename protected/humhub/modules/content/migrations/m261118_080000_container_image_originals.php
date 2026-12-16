@@ -98,7 +98,7 @@ class m261118_080000_container_image_originals extends Migration
     /**
      * {@inheritdoc}
      */
-    public function down()
+    public function down(): bool
     {
         echo "m261118_080000_container_image_originals cannot be reverted.\n";
 

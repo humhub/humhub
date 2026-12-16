@@ -29,7 +29,7 @@ class StringHelper extends \yii\helpers\StringHelper
     {
         $hex_guid = bin2hex($object_guid);
 
-        if ($hex_guid == '') {
+        if ($hex_guid === '') {
             return '';
         }
 

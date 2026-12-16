@@ -14,7 +14,7 @@ use yii\helpers\Url;
 
 class PostEditFormCest
 {
-    public function testEditFormSearchesTheMembersOfTheSpace(FunctionalTester $I)
+    public function testEditFormSearchesTheMembersOfTheSpace(FunctionalTester $I): void
     {
         $I->wantTo('see that the post edit form suggests the members of the Space, as the create form does');
         $I->amUser2();

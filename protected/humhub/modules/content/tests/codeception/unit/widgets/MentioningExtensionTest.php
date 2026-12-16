@@ -17,7 +17,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
 {
     private const UNKNOWN_MENTION = '[Deleted User](mention:a0b1c2d3-0000-4000-8000-000000000000 "https://example.com/u/deleted")';
 
-    public function testEditModeKeepsTheGuidOfAnUnknownMention()
+    public function testEditModeKeepsTheGuidOfAnUnknownMention(): void
     {
         // The editor must get the mention back as it is stored, so that saving the text does not break it
         $this->assertSame(
@@ -26,7 +26,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         );
     }
 
-    public function testViewModeShowsAnUnknownMentionAsNotFound()
+    public function testViewModeShowsAnUnknownMentionAsNotFound(): void
     {
         $this->assertSame(
             'Hello [Deleted User](mention:a0b1c2d3-0000-4000-8000-000000000000)',
@@ -34,7 +34,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         );
     }
 
-    public function testEditModeUpdatesTheMentionOfAnExistingUser()
+    public function testEditModeUpdatesTheMentionOfAnExistingUser(): void
     {
         $user = User::findOne(['username' => 'User2']);
 
@@ -44,7 +44,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         );
     }
 
-    public function testEditModeKeepsTheGuidOfADeactivatedUser()
+    public function testEditModeKeepsTheGuidOfADeactivatedUser(): void
     {
         $user = User::findOne(['username' => 'User2']);
         $user->updateAttributes(['status' => User::STATUS_DEACTIVATED]);

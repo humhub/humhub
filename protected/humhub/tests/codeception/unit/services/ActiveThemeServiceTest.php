@@ -30,7 +30,7 @@ class ActiveThemeServiceTest extends HumHubDbTestCase
 {
     protected $fixtureConfig = ['default'];
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

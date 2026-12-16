@@ -26,7 +26,7 @@ class GateManagerTest extends HumHubDbTestCase
         'default',
     ];
 
-    protected function _after()
+    protected function _after(): void
     {
         Event::off(GateManager::class, GateManager::EVENT_INIT_GATES);
         parent::_after();

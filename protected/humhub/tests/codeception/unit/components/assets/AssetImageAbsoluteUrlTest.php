@@ -24,7 +24,7 @@ class AssetImageAbsoluteUrlTest extends HumHubDbTestCase
 {
     private const OPTIONS = ['width' => 40, 'height' => 40];
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Yii::$app->settings->set('secret', 'asset-image-test-secret');

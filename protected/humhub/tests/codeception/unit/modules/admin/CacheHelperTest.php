@@ -27,14 +27,14 @@ class CacheHelperTest extends HumHubDbTestCase
 
     private ?Theme $originalTheme = null;
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 
         $this->originalTheme = Yii::$app->view->theme;
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         if ($this->originalTheme instanceof Theme) {
             Yii::$app->view->theme = $this->originalTheme;

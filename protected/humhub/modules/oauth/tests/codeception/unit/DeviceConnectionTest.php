@@ -27,14 +27,14 @@ class DeviceConnectionTest extends HumHubDbTestCase
     /** @var DeviceConnection[] */
     private array $offered = [];
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Module::instance()->settings->set('allowPersonalAccessTokens', true);
         Event::on(DeviceConnectionRegistry::class, DeviceConnectionRegistry::EVENT_COLLECT_CONNECTIONS, [$this, 'collect']);
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Event::off(DeviceConnectionRegistry::class, DeviceConnectionRegistry::EVENT_COLLECT_CONNECTIONS, [$this, 'collect']);
         parent::_after();

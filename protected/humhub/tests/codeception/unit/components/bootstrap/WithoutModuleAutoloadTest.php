@@ -28,7 +28,7 @@ class WithoutModuleAutoloadTest extends HumHubDbTestCase
 
     private array $controllerMap = [];
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 
@@ -40,7 +40,7 @@ class WithoutModuleAutoloadTest extends HumHubDbTestCase
         Yii::$app->controllerMap['cron'] = CronController::class;
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         $_SERVER['argv'] = $this->argv;
         Yii::$app->controllerMap = $this->controllerMap;

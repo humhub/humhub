@@ -20,7 +20,7 @@ class m150704_005504_namespace extends Migration
         $this->renameClass('UserFollow', User::class);
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m150704_005504_namespace cannot be reverted.\n";
 
