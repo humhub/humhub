@@ -31,7 +31,7 @@ Note the required core version in `docs/CHANGELOG.md` under the upcoming version
 
 ## Marketplace release
 
-1. (If `develop` exists) merge `develop` into `master`.
+1. Release from the branch whose `docs/CHANGELOG.md` has the topmost `(Unreleased)` section — usually `master`, sometimes `develop`. No merge between the branches is needed.
 2. Replace `(Unreleased)` in `docs/CHANGELOG.md` with today's date — match the format used by the previous entry.
 3. Verify `version` in `module.json` matches the topmost CHANGELOG entry.
 4. Commit `Release <version>` and push.
