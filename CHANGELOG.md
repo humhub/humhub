@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8957: Docs: correct the module version rule and the release lines of the branches
 - Enh #8955: The confirmation before impersonating a user says that private Spaces and private content are hidden, when `allowPrivateContentAccess` is disabled
 - Fix #8952: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
 - Fix #8953: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
