@@ -39,6 +39,7 @@ HumHub Changelog
 - Fix #8892: Forms can be scrolled while a select dropdown is open, and on phones the field moves up
 - Fix #8949: Editing private content now respects the private-content access setting during impersonation
 - Fix #8958: Show an error if a username change fails to save and send the confirmation email only after saving
+- Fix #8968: The mobile share dialog only offers Spaces where the user is an active member with permission to post
 
 1.19.5 (November 25, 2026)
 --------------------------
