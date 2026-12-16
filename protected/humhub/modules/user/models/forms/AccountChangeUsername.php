@@ -68,13 +68,23 @@ class AccountChangeUsername extends Model
     }
 
     /**
-     * Sends Change Username E-Mail
+     * Saves the new username and sends a confirmation email.
+     * @return bool whether the username was saved
      */
     public function sendChangeUsername()
     {
         $user = Yii::$app->user->getIdentity();
+        $previousUsername = $user->username;
         $user->username = $this->newUsername;
-        $user->save();
+        if (!$user->save()) {
+            $user->username = $previousUsername;
+            $errors = $user->getErrors('username') ?: [
+                Yii::t('base', 'An unexpected error occurred. If this keeps happening, please contact a site administrator.'),
+            ];
+            $this->addErrors(['newUsername' => $errors]);
+
+            return false;
+        }
 
         $mail = Yii::$app->mailer->compose([
             'html' => '@humhub/modules/user/views/mails/ChangeUsername',
