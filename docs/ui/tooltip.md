@@ -67,7 +67,13 @@ own. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 - **Truncated text:** `data-tooltip="overflow"` on the element that cuts its text off with an ellipsis
   shows the full text as tooltip, only while it is cut off; a focused link or button around it shows
   it too (the name in the top bar's account menu, the site name, the space description in its
-  header). Text that has room wraps instead (the name in the profile header).
+  header). Such a text in no link, button or other control the keyboard reaches (`summary`, an element with
+  `[tabindex]`, `role="button"`, `"menuitem"` or `"tab"`), with none inside (the link in the top
+  bar's network name) and without a `tabindex` of its own is a tab stop (`tabindex="0"`) while it
+  is cut off, so the keyboard reaches its tooltip too (WCAG 2.1.1). `data-tooltip-no-tab-stop`
+  opts out of that tab stop (hover only), **only when the keyboard reaches the full text another
+  way** (e.g. a detail that shows it in full). Text that has room wraps instead (the name in the
+  profile header).
 - **File:** `_tooltip.scss`, behind `$prev-tooltip`.
 - **Sass variables:** Bootstrap's `$tooltip-font-size` (already set), `$tooltip-max-width`,
   `$tooltip-bg`, `$tooltip-color`, `$tooltip-padding-x/y`, `$tooltip-border-radius`,
