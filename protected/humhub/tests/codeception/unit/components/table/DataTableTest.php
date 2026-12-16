@@ -17,6 +17,7 @@ use humhub\components\table\RowAction;
 use humhub\modules\admin\components\UserTable;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 use yii\base\Event;
 
 /**
@@ -107,5 +108,30 @@ class DataTableTest extends HumHubDbTestCase
         $row = (new UserTable())->row(User::findOne(1));
 
         $this->assertSame(['profile'], array_column($row['actions'], 'id'));
+    }
+
+    public function testTheImpersonateConfirmationSaysWhenPrivateContentIsHidden(): void
+    {
+        $this->becomeUser('Admin');
+        $hint = 'Private Spaces and private content are hidden while you impersonate this user.';
+        $impersonation = Yii::$app->user->impersonation;
+        $allowPrivateContentAccess = $impersonation->allowPrivateContentAccess;
+
+        try {
+            $impersonation->allowPrivateContentAccess = true;
+            $this->assertSame('Are you really sure that you want to impersonate this user?', $this->impersonateConfirm());
+
+            $impersonation->allowPrivateContentAccess = false;
+            $this->assertSame('Are you really sure that you want to impersonate this user? ' . $hint, $this->impersonateConfirm());
+        } finally {
+            $impersonation->allowPrivateContentAccess = $allowPrivateContentAccess;
+        }
+    }
+
+    private function impersonateConfirm(): string
+    {
+        $actions = (new UserTable())->definitions(ListContext::forCurrentUser())['actions'];
+
+        return array_column($actions, 'confirm', 'id')['impersonate'];
     }
 }
