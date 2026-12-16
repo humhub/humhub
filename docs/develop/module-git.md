@@ -19,7 +19,7 @@ Modules follow [semantic versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`),
 | New feature, bump of `humhub.minVersion`         | MINOR or MAJOR |
 | Breaking change to the module's public API       | MAJOR        |
 
-The `version` in `module.json` is *only* bumped when a release is actually cut — unreleased work lives under the `(Unreleased)` section of `docs/CHANGELOG.md` with the same version still set.
+The `version` in `module.json` always equals the topmost version in `docs/CHANGELOG.md`: opening a new `(Unreleased)` section sets both, more entries under an open section change neither, and the release only fills in the date.
 
 ## Raising the required HumHub core version
 
@@ -31,7 +31,7 @@ Note the required core version in `docs/CHANGELOG.md` under the upcoming version
 
 ## Marketplace release
 
-1. (If `develop` exists) merge `develop` into `master`.
+1. Release from the branch whose `docs/CHANGELOG.md` has the topmost `(Unreleased)` section — usually `master`, sometimes `develop`. No merge between the branches is needed.
 2. Replace `(Unreleased)` in `docs/CHANGELOG.md` with today's date — match the format used by the previous entry.
 3. Verify `version` in `module.json` matches the topmost CHANGELOG entry.
 4. Commit `Release <version>` and push.

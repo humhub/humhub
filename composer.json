@@ -74,7 +74,7 @@
         "symfony/mailer": "^7.0",
         "symfony/mailgun-mailer": "^7.0",
         "symfony/mailjet-mailer": "^7.0",
-        "symfony/mercure": "^0.6.5",
+        "symfony/mercure": "^0.8",
         "symfony/microsoft-graph-mailer": "^7.4",
         "symfony/postmark-mailer": "^7.0",
         "symfony/process": "^7.0",
