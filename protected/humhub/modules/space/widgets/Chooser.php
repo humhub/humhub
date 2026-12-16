@@ -79,13 +79,13 @@ class Chooser extends Widget
     private function renderToggle(): string
     {
         $currentSpace = $this->getCurrentSpace();
-        $imageHtml = !$currentSpace instanceof Space
-            ? ''
-            : Image::widget([
+        $imageHtml = $currentSpace instanceof Space
+            ? Image::widget([
                 'space' => $currentSpace,
                 'width' => 40,
                 'htmlOptions' => ['class' => 'current-space-image'],
-            ]);
+            ])
+            : '';
 
         $noSpaceIconHtml = Icon::get($this->icon)->asString();
         $label = $this->label ?? Yii::t('SpaceModule.chooser', 'My Spaces');

@@ -67,9 +67,9 @@ class TopicTable extends DataTable
     protected function actions(): array
     {
         $container = $this->container;
-        $route = static fn(string $global, string $own): \Closure => static fn(Topic $topic) => !$container instanceof ContentContainerActiveRecord
-            ? [$global, 'id' => $topic->id]
-            : $container->createUrl($own, ['id' => $topic->id]);
+        $route = static fn(string $global, string $own): \Closure => static fn(Topic $topic) => $container instanceof ContentContainerActiveRecord
+            ? $container->createUrl($own, ['id' => $topic->id])
+            : [$global, 'id' => $topic->id];
 
         return [
             new RowAction(

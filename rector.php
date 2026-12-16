@@ -29,6 +29,7 @@ return RectorConfig::configure()
     ->withRules([
         \Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector::class,
         \Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector::class,
+        \Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector::class,
         \Rector\DeadCode\Rector\Cast\RecastingRemovalRector::class,
         \Rector\DeadCode\Rector\If_\RemoveDeadInstanceOfRector::class,
         \Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector::class,
