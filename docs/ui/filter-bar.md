@@ -55,8 +55,9 @@ filter type.
   it opens above the on-screen keyboard.
 - **Optional filter panel** (core extension, not in the prototype): rarely used filters can sit in
   a panel below the row. A labelled toggle with a count of set panel filters opens it, last in the
-  row (after the row's filters, before Clear all): "More filters" when the row has filters of its
-  own, "Filters" when the panel holds them all. Folded, it stays beside the search field.
+  row (after the row's filters, before Clear all): "More filters" when the row has filters besides
+  the search field, "Filters" when it has none or only the search field. Folded, it is hidden
+  with the row filters behind the filter button (see Mobile).
 
 ![Filter bar at different widths](images/filter-bar-responsive.svg)
 
@@ -71,12 +72,14 @@ the same way in a narrow content column as it does on a phone.
 | 571–1000px | 2 | no |
 | ≤ 570px | 1 | yes: search + filter button |
 
-- **Folded:** only the search field and the filter button (funnel) are visible. The button is
-  accent-tinted while it is open or while filters are set. Clear all moves next to it.
+- **Folded:** only the search field and the filter button (funnel, "Show filters" / "Hide
+  filters" as its name and tooltip) are visible, in a bar with a panel too, where the funnel
+  shows the count of set panel filters. The button is accent-tinted while the bar is open. Clear
+  all moves next to it.
 - **Open:** the button expands the bar in place with a height animation (about 300ms), and each
-  filter takes a full row. The funnel stays beside the search field; with a panel the search
-  field takes a row of its own and the labelled toggle moves to the end of the row's filters,
-  its place in the focus order.
+  filter takes a full row. The funnel stays beside the search field. With a panel, the labelled
+  "More filters" toggle follows the row filters and opens the panel on its own; closing the bar
+  closes the panel too. A panel filter set on load opens both.
 
 ## Accessibility
 

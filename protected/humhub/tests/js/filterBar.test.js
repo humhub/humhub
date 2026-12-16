@@ -469,57 +469,80 @@ describe('FilterBar', () => {
         it('renders the panel filters in a closed panel behind a "More filters" toggle that ends the row', () => {
             const wrapper = mountPanel();
             const panel = wrapper.find('.filter-bar-panel');
-            const toggle = wrapper.find('.filter-bar-toggle');
+            const toggle = wrapper.find('.filter-bar-toggle-labeled');
 
             expect(panel.findAll('.filter-bar-item').map((item) => item.classes()).map((c) => c[1])).toEqual(['filter-bar-item-checkbox', 'filter-bar-item-tags']);
             expect(panel.attributes('role')).toBe('group');
             expect(panel.attributes('aria-label')).toBe('More filters');
             expect(wrapper.find('form').classes()).toContain('has-panel');
-            expect(wrapper.find('form').classes()).not.toContain('is-open');
+            expect(wrapper.find('form').classes()).not.toContain('is-panel-open');
 
-            expect(toggle.classes()).toContain('filter-bar-toggle-labeled');
+            // One name, the visible label, and no tooltip, which would say something else (WCAG 2.5.3)
             expect(toggle.text()).toBe('More filters');
             expect(toggle.attributes('aria-controls')).toBe(panel.attributes('id'));
             expect(toggle.attributes('aria-expanded')).toBe('false');
             expect(toggle.attributes('aria-label')).toBeUndefined();
-            // The toggle ends the row, after its filters (collapsed, the hidden ones leave it beside the search field)
-            const row = [...wrapper.find('form').element.children].filter((el) => el.matches('.filter-bar-item, .filter-bar-toggle'));
-            expect(row.at(-1)).toBe(toggle.element);
-            expect(row).toHaveLength(3);
-            expect(toggle.element.previousElementSibling.classList.contains('filter-bar-item-tags')).toBe(true);
-            expect(wrapper.find('.filter-bar-item-text').attributes()).toHaveProperty('data-filter-bar-keep');
+            expect(toggle.attributes('data-bs-toggle')).toBeUndefined();
+            expect(toggle.attributes()).not.toHaveProperty('data-filter-bar-toggle');
+            // The panel toggle ends the row, the funnel follows the kept search field as without a panel
+            const row = [...wrapper.find('form').element.children].filter((el) => el.matches('.filter-bar-item, .btn'));
+            expect(row.map((el) => (el.matches('.filter-bar-item-text') ? 'search' : el.matches('.filter-bar-toggle') ? 'funnel' : el.matches('.filter-bar-toggle-labeled') ? 'panel' : 'filter')))
+                .toEqual(['search', 'funnel', 'filter', 'panel']);
+            const funnel = wrapper.find('.filter-bar-toggle');
+            expect(funnel.attributes('aria-controls')).toBe(wrapper.find('form').attributes('id'));
+            expect(funnel.attributes('aria-label')).toBe('Show filters');
             wrapper.unmount();
         });
 
-        it('labels the toggle "Filters" when the panel holds all filters', () => {
-            const wrapper = mount(FilterBar, {
-                props: { filters: panelFilters.filter((filter) => filter.placement === 'panel'), modelValue: { mine: false, status: [] } },
-                attachTo: document.body,
-            });
-            expect(wrapper.find('.filter-bar-toggle').text()).toBe('Filters');
-            expect(wrapper.find('.filter-bar-panel').attributes('aria-label')).toBe('Filters');
-            wrapper.unmount();
+        it('labels the toggle "More filters" only beside other filters than the search field', () => {
+            const label = (keys) => {
+                const filters = panelFilters.filter((filter) => keys.includes(filter.key) || filter.placement === 'panel');
+                const wrapper = mount(FilterBar, { props: { filters, modelValue: panelValues() }, attachTo: document.body });
+                const labels = [wrapper.find('.filter-bar-toggle-labeled').text(), wrapper.find('.filter-bar-panel').attributes('aria-label')];
+                wrapper.unmount();
+                return labels;
+            };
+            expect(label(['q', 'sort'])).toEqual(['More filters', 'More filters']);
+            expect(label(['q'])).toEqual(['Filters', 'Filters']);
+            expect(label([])).toEqual(['Filters', 'Filters']);
         });
 
-        it('opens and closes the panel with the toggle, whatever the width', async () => {
+        it('opens and closes the panel with its toggle, apart from the folded bar', async () => {
             const wrapper = mountPanel();
-            const toggle = wrapper.find('.filter-bar-toggle');
-            // No funnel breakpoint involved: the toggle is always usable with a panel.
-            toggle.element.style.display = 'none';
+            const toggle = wrapper.find('.filter-bar-toggle-labeled');
 
             await toggle.trigger('click');
-            expect(wrapper.find('form').classes()).toContain('is-open');
-            expect(toggle.attributes('aria-expanded')).toBe('true');
-            // Labelled "Filters": no tooltip, which would say something else (WCAG 2.5.3)
-            expect(toggle.attributes('data-bs-title')).toBeUndefined();
-            expect(toggle.attributes('title')).toBeUndefined();
-
-            await toggle.trigger('click');
+            expect(wrapper.find('form').classes()).toContain('is-panel-open');
             expect(wrapper.find('form').classes()).not.toContain('is-open');
+            expect(toggle.attributes('aria-expanded')).toBe('true');
+            expect(toggle.classes()).toContain('is-active');
+
+            await toggle.trigger('click');
+            expect(wrapper.find('form').classes()).not.toContain('is-panel-open');
             wrapper.unmount();
         });
 
-        it('counts the set panel filters on the toggle', async () => {
+        it('opens the folded bar with the funnel, without the panel; closing the bar closes the panel too', async () => {
+            const wrapper = mountPanel();
+            const funnel = wrapper.find('.filter-bar-toggle');
+
+            await funnel.trigger('click');
+            expect(wrapper.find('form').classes()).toContain('is-open');
+            expect(wrapper.find('form').classes()).not.toContain('is-panel-open');
+            expect(funnel.attributes('aria-label')).toBe('Hide filters');
+
+            await wrapper.find('.filter-bar-toggle-labeled').trigger('click');
+            const checkbox = wrapper.find('.filter-bar-panel input[type="checkbox"]');
+            checkbox.element.focus();
+
+            await funnel.trigger('click');
+            expect(wrapper.find('form').classes()).not.toContain('is-open');
+            expect(wrapper.find('form').classes()).not.toContain('is-panel-open');
+            expect(document.activeElement).toBe(funnel.element);
+            wrapper.unmount();
+        });
+
+        it('counts the set panel filters on the panel toggle, and on the funnel while folded', async () => {
             const wrapper = mountPanel();
             expect(wrapper.find('.filter-bar-count').exists()).toBe(false);
 
@@ -528,20 +551,31 @@ describe('FilterBar', () => {
             // A row filter does not count.
             await wrapper.find('.search-field input').setValue('x');
 
-            expect(wrapper.find('.filter-bar-count').text()).toBe('2');
-            expect(wrapper.find('.filter-bar-toggle .visually-hidden').text()).toBe('2 active');
+            const toggle = wrapper.find('.filter-bar-toggle-labeled');
+            expect(toggle.find('.filter-bar-count').text()).toBe('2');
+            expect(toggle.find('.visually-hidden').text()).toBe('2 active');
+
+            // Folded: the funnel's badge, its one name with the count
+            const funnel = wrapper.find('.filter-bar-toggle');
+            expect(funnel.find('.filter-bar-count').text()).toBe('2');
+            expect(funnel.attributes('aria-label')).toBe('Show filters, 2 active');
+            expect(funnel.attributes('data-bs-title')).toBe('Show filters');
+            // Open, the panel toggle shows it
+            await funnel.trigger('click');
+            expect(funnel.find('.filter-bar-count').exists()).toBe(false);
+            expect(funnel.attributes('aria-label')).toBe('Hide filters');
             wrapper.unmount();
         });
 
         it('opens on load when a panel filter is set, but not for a set row filter', () => {
             window.history.replaceState(null, '', '/directory?mine=1');
             const fromUrl = mountPanel();
-            expect(fromUrl.find('form').classes()).toContain('is-open');
+            expect(fromUrl.find('form').classes()).toEqual(expect.arrayContaining(['is-open', 'is-panel-open']));
             fromUrl.unmount();
 
             window.history.replaceState(null, '', '/directory');
-            expect(mountPanel({ ...panelValues(), status: ['a'] }).find('form').classes()).toContain('is-open');
-            expect(mountPanel({ ...panelValues(), q: 'x', sort: 'new' }).find('form').classes()).not.toContain('is-open');
+            expect(mountPanel({ ...panelValues(), status: ['a'] }).find('form').classes()).toContain('is-panel-open');
+            expect(mountPanel({ ...panelValues(), q: 'x', sort: 'new' }).find('form').classes()).not.toContain('is-panel-open');
         });
 
         it('clears the row and the panel filters with the clear X', async () => {
@@ -555,15 +589,16 @@ describe('FilterBar', () => {
             wrapper.unmount();
         });
 
-        it('closes on Escape inside the panel and returns the focus to the toggle', async () => {
+        it('closes the panel on Escape inside it and returns the focus to its toggle, the bar stays open', async () => {
             const wrapper = mountPanel({ ...panelValues(), mine: true });
             const checkbox = wrapper.find('.filter-bar-panel input[type="checkbox"]');
             checkbox.element.focus();
 
             await checkbox.trigger('keydown', { key: 'Escape' });
 
-            expect(wrapper.find('form').classes()).not.toContain('is-open');
-            expect(document.activeElement).toBe(wrapper.find('.filter-bar-toggle').element);
+            expect(wrapper.find('form').classes()).not.toContain('is-panel-open');
+            expect(wrapper.find('form').classes()).toContain('is-open');
+            expect(document.activeElement).toBe(wrapper.find('.filter-bar-toggle-labeled').element);
             wrapper.unmount();
         });
 
