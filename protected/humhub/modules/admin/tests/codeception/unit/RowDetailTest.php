@@ -279,21 +279,6 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertGreaterThanOrEqual(6, substr_count($html, $encoded));
     }
 
-    public function testListButtonOpensItsDialogBelowTheItems(): void
-    {
-        $button = ['label' => 'Manage <groups>', 'url' => '/manage-groups', 'icon' => 'pencil'];
-
-        $html = DataTableRecordDetail::widget(['lists' => [['title' => 'Groups', 'items' => [['label' => 'Sample Group']], 'button' => $button]]]);
-        $this->assertMatchesRegularExpression('#</ul>\s*<div class="data-table-record-list-buttons">\s*<button[^>]*data-action-click="ui\.modal\.load" data-action-click-url="/manage-groups"[^>]*><i class="[^"]*ti-pencil"[^>]*></i>\s*Manage &lt;groups&gt;</button>#', $html);
-
-        // An empty list keeps it: the first item is added there
-        $html = DataTableRecordDetail::widget(['lists' => [['title' => 'Groups', 'items' => [], 'empty' => 'No group', 'button' => $button]]]);
-        $this->assertMatchesRegularExpression('#<p>No group</p>\s*<div class="data-table-record-list-buttons">#', $html);
-
-        $html = DataTableRecordDetail::widget(['lists' => [['title' => 'Groups', 'items' => [['label' => 'Sample Group']]]]]);
-        $this->assertStringNotContainsString('data-table-record-list-buttons', $html);
-    }
-
     public function testListWithoutDialogSaysHowManyMore(): void
     {
         $items = array_map(static fn(int $i): array => ['label' => 'Sample Group ' . $i], range(1, 8));

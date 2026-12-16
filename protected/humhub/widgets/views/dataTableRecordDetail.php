@@ -83,23 +83,12 @@ use humhub\widgets\modal\ModalButton;
                             <?php if ($list['moreCount'] > 0) : ?>
                                 <p class="data-table-record-list-more"><?= Html::encode(Yii::t('base', 'and {count} more', ['count' => $list['moreCount']])) ?></p>
                             <?php endif; ?>
-                        <?php endif; ?>
-                        <?php $showAll = $list['showAll'] && !empty($list['items']); ?>
-                        <?php if ($showAll || !empty($list['button'])) : ?>
-                            <div class="data-table-record-list-buttons">
-                                <?php if ($showAll) : ?>
-                                    <?= ModalButton::light(Yii::t('base', 'Show all {count}', ['count' => $list['total']]))
-                                    ->sm()
-                                    ->load($list['showAllUrl'])
-                                    ->options(['aria-label' => Yii::t('base', 'Show all {count}: {title}', ['count' => $list['total'], 'title' => $list['title']])]) ?>
-                                <?php endif; ?>
-                                <?php if (!empty($list['button'])) : ?>
-                                    <?= ModalButton::light($list['button']['label'])
-                                    ->icon($list['button']['icon'] ?? null)
-                                    ->sm()
-                                    ->load($list['button']['url']) ?>
-                                <?php endif; ?>
-                            </div>
+                            <?php if ($list['showAll']) : ?>
+                                <?= ModalButton::light(Yii::t('base', 'Show all {count}', ['count' => $list['total']]))
+                                ->sm()
+                                ->load($list['showAllUrl'])
+                                ->options(['aria-label' => Yii::t('base', 'Show all {count}: {title}', ['count' => $list['total'], 'title' => $list['title']])]) ?>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </section>
                 <?php endforeach; ?>

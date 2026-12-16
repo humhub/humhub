@@ -55,8 +55,7 @@ class DataTableRecordDetail extends Widget
      * the line, e.g. "2 × 19.00 €", never wrapped, the name is cut first; `meta` and `icon`, used
      * by the dialog, are ignored: the item shape of {@see \humhub\widgets\modal\ListModal::$entries}),
      * `total` (all items, by default the count of `items`), `showAllUrl` (the "Show all" dialog, a {@see \humhub\widgets\modal\ListModal};
-     * without it, "and N more" below the items), `button` (a small light button below the list opening
-     * `url` in a dialog: `label`, `url`, `icon`, e.g. "Manage transactions"), `empty` (the text of an empty list), `wide` (a
+     * without it, "and N more" below the items), `empty` (the text of an empty list), `wide` (a
      * wider column, for names followed by a chip or a value).
      */
     public array $lists = [];

@@ -586,17 +586,6 @@ data-table {
         }
     }
 
-    // "Show all N" and a list's `button`, below its items
-    .data-table-record-list-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: $spacer * .5;
-
-        p + & {
-            margin-top: $spacer * .5;
-        }
-    }
-
     .data-table-record-link {
         display: none;
         margin: $spacer * .5 0 0;

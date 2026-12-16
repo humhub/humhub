@@ -215,8 +215,7 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
 `rowDetailUrl()` points to an action rendering it.
 
 - **Read-only.** Actions stay in the ⋮ menu. The only links: to the record, to the items of a
-  list, "Show all N" and a list's `button`, which opens the dialog managing the list's records
-  (e.g. "Manage transactions").
+  list, and "Show all N".
 - **Nothing repeats a column** shown by default (dates, status, source…): the folded columns
   already show what folded away. Except a value that can be cut off (a subtitle such as an
   e-mail subject, a long text cell): the detail shows it in full.
@@ -230,8 +229,7 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
   (each `label`, `url`, `image` as HTML, `badge`: a chip such as "Manager", `value`: plain text at
   the end of the line such as "2 × 19.00 €", never wrapped, the name is cut first; the item shape
   of the dialog, whose `meta` and `icon` the list ignores), `total` (by default the number of `items`),
-  `showAllUrl`, `button` (`label`, `url`, `icon`: a small light button below the list, after
-  "Show all N", opening `url` in a dialog), `empty` (the text of an empty list), `wide` (a column of
+  `showAllUrl`, `empty` (the text of an empty list), `wide` (a column of
   `$data-table-record-wide-list-width`, 18rem, for names followed by a chip, e.g. a Space's
   members and their role; set `wide` for a list with values too). The widget shows at most
   `LIST_LIMIT` (5) items: a subclass passes
