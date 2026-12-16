@@ -137,6 +137,7 @@ return [
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More tabs' => '',
     'Next page' => '',
     'No' => '',
     'No icon provider registered for provider id {id}' => '',

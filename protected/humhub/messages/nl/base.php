@@ -192,6 +192,7 @@ return [
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More tabs' => '',
     'Next page' => '',
     'Page {page}' => '',
     'Please enter at least {n} characters.' => '',
