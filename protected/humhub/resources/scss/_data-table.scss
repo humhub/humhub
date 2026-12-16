@@ -282,8 +282,9 @@ data-table {
         margin: 0;
     }
 
-    // The actions' dropdown must not be cut off by the cell
-    .data-table td.data-table-col-actions {
+    // The actions' dropdown must not be cut off by the cell, nor a theme's wider icon button (the chevron, the ⋮):
+    // clipped, the cell's ellipsis showed a dot beside it
+    .data-table :is(td.data-table-col-actions, td.data-table-col-details) {
         overflow: visible;
     }
 
