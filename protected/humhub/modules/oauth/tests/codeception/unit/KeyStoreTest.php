@@ -18,7 +18,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class KeyStoreTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

@@ -42,7 +42,7 @@ class ServerTest extends HumHubDbTestCase
 {
     private string $dir;
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 
@@ -56,7 +56,7 @@ class ServerTest extends HumHubDbTestCase
         ScopeRegistry::reset();
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Event::off(ScopeRegistry::class, ScopeRegistry::EVENT_COLLECT_SCOPES, [$this, 'collectScopes']);
         Event::off(Module::class, Module::EVENT_COLLECT_MOUNTS, [$this, 'collectMounts']);

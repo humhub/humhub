@@ -13,13 +13,13 @@ use Yii;
 
 class PeopleDetailsTemplateTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Yii::$app->runtimeCache->flush();
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Yii::$app->getModule('user')->peopleCardDetailsTemplate = null;
         Yii::$app->settings->delete('people.detail1');

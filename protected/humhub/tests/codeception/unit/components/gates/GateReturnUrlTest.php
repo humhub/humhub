@@ -24,13 +24,13 @@ class GateReturnUrlTest extends HumHubDbTestCase
         'default',
     ];
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Yii::$app->gateManager->register(new FakeGate(['id' => 'return-url-test', 'route' => ['/mygate/check']]));
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Yii::$app->gateManager->deregister('return-url-test');
         Yii::$app->session->remove(Yii::$app->user->returnUrlParam);

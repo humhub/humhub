@@ -20,7 +20,7 @@ use yii\helpers\FileHelper;
 
 class CleanupTest extends HumHubDbTestCase
 {
-    protected function _after()
+    protected function _after(): void
     {
         Module::instance()->tempPath = '@runtime/dav';
         parent::_after();
