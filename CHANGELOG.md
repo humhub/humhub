@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh: Overflow tooltips: a cut-off text gets a tab stop so the keyboard reaches its tooltip
+- Enh #8956: Overflow tooltips: a cut-off text gets a tab stop so the keyboard reaches its tooltip
 - Enh #8955: The confirmation before impersonating a user says that private Spaces and private content are hidden, when `allowPrivateContentAccess` is disabled
 - Fix #8952: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
 - Fix #8953: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
