@@ -156,7 +156,7 @@ class UndescribableTestEntry extends MenuEntry
 
 class PreventedTestControlLink extends WallEntryControlLink
 {
-    public function preventRender()
+    public function preventRender(): bool
     {
         return true;
     }
