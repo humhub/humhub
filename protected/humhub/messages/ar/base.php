@@ -168,6 +168,7 @@ return [
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More tabs' => '',
     'Next page' => '',
     'No options' => '',
     'Page {page}' => '',

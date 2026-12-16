@@ -60,7 +60,7 @@ class ApplicantDetail extends DataTableRecordDetail
 
     /**
      * The table's subtitle (the field under the name, else the e-mail address, `SpaceMemberTable::nameCell()`), which
-     * may be cut off there: the keyboard reads it in full here
+     * may be cut off there: in full here
      */
     private function subtitleFact(User $user): array
     {

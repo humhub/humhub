@@ -65,7 +65,7 @@ class UserDetail extends DataTableRecordDetail
         $usage = Yii::$app->formatter->asShortSize($quota->getUsage(), 1);
 
         return [
-            // The table's subtitle, which may be cut off there: the keyboard reads it in full here
+            // The table's subtitle, cut off there when long: in full here
             'email' => ['label' => $this->user->getAttributeLabel('email'), 'value' => (string)$this->user->email],
             'username' => ['label' => Yii::t('AdminModule.user', 'Username'), 'value' => $this->user->username],
             'language' => ['label' => Yii::t('AdminModule.user', 'Language'), 'value' => $languages[$this->user->language] ?? $this->user->language],

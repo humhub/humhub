@@ -3,7 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Enh #8858: Data table: expandable rows with a record detail (`DataTable::rowDetailUrl()`, `DataTableRecordDetail`, "Show all" in a `ListModal`); only the chevron expands a row
+- Enh #8858: Data table: rows expand to a record detail (`DataTable::rowDetailUrl()`)
+- Enh #8955: The confirmation before impersonating a user says that private Spaces and private content are hidden, when `allowPrivateContentAccess` is disabled
 - Fix #8952: Notification settings: "Reset to defaults" and the autosave line are part of the categories card, not on the page's background
 - Fix #8953: A file the rich text editor uploaded is deleted when an edit removes it from a comment, as for posts
 - Enh #8941: Pill tabs that don't fit move into a "more" menu; edge fades on touch screens

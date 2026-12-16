@@ -33,7 +33,7 @@ class ApprovalDetail extends DataTableRecordDetail
      */
     public function init()
     {
-        // The table's subtitle, which may be cut off there: the keyboard reads it in full here
+        // The table's subtitle, cut off there when long: in full here
         $this->facts = ['email' => ['label' => $this->user->getAttributeLabel('email'), 'value' => (string)$this->user->email]];
         foreach (ApprovalTable::registrationFields() as $field) {
             $this->facts['profile.' . $field->internal_name] = [

@@ -145,6 +145,7 @@ return [
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More tabs' => '',
     'My Profile' => '',
     'Next page' => '',
     'No icon provider registered for provider id {id}' => '',

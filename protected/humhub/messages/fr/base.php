@@ -217,6 +217,7 @@ return [
     'Image section' => '',
     'Last page' => '',
     'Media viewer' => '',
+    'More tabs' => '',
     'Previous' => '',
     'The image cannot be loaded.' => '',
     'The start date must not be after the end date.' => '',

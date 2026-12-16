@@ -63,12 +63,8 @@ in the checkbox column too, so it stays above the rows' checkboxes.
 | **Actions** | One icon button or ⋮ | — | — | always |
 
 The main column's name and subtitle and a text cell are cut off on one line with an ellipsis; while
-cut off, their full text shows in the [tooltip](tooltip.md) on hover and keyboard focus
-(`data-tooltip="overflow"`), and a cut-off subtitle or text (no link) is a tab stop, so only the
-cut-off ones add stops. In a row with a record detail they are no tab stop (hover only,
-`data-tooltip-no-tab-stop`): the detail is the keyboard's way to the full text, so it shows in
-full every value of such a cell that can be cut off. A text cell with a `title` other than its
-text (e.g. a username) shows that title instead.
+cut off, their full text shows in the [tooltip](tooltip.md) (`data-tooltip="overflow"`). A text
+cell with a `title` other than its text (e.g. a username) shows that title instead.
 
 Each column declares a **priority** (1 = most important), which is used when space runs out. It
 also declares whether it is **visible by default** or only on request via the columns chooser.
@@ -222,8 +218,7 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
   list, and "Show all N".
 - **Nothing repeats a column** shown by default (dates, status, source…): the folded columns
   already show what folded away. Except a value that can be cut off (a subtitle such as an
-  e-mail subject, a long text cell): the detail shows it in full, as the keyboard has no tooltip
-  for it in a row with a detail.
+  e-mail subject, a long text cell): the detail shows it in full.
 - **Facts** (`$facts`, keyed by name, e.g. `'username'`): label / value pairs, in order —
   `label`, and `value` (plain text) or `html` (encoded HTML, e.g. a badge); `url` makes the value
   a link (a route or a URL you built, never user input); `wide` gives it the whole width (a
@@ -337,8 +332,7 @@ Reduced motion turns all of this into instant changes.
   chevron.
 - A record's detail (`DataTableRecordDetail`): facts in a `<dl>`, each list a `<section
   aria-labelledby>` with an `<h4>`, chips as text. A text cut off keeps its full text in the DOM
-  for assistive technology; its tooltip opens on hover and on keyboard focus: a value that is no
-  link is a tab stop while it is cut off (`ui.tooltip`, [Tooltip](tooltip.md)). "Show all N" is named "Show all N: Groups"; its dialog gives the focus back to it.
+  for assistive technology, and shows in its [tooltip](tooltip.md) on hover. "Show all N" is named "Show all N: Groups"; its dialog gives the focus back to it.
 - Row detail: a `group` named by the row's main cell (`aria-labelledby`; in a table without a
   main column by `aria-label`, "Details for …"), right after its row
   in the reading and Tab order. Not a `region`: several open rows would fill the page's

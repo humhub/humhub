@@ -135,6 +135,7 @@ return [
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More tabs' => '',
     'My Profile' => '',
     'Next page' => '',
     'No' => '',

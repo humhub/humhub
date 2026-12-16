@@ -94,6 +94,7 @@ return [
     'Menu' => '',
     'Module is not enabled on this content container!' => '',
     'More actions' => '',
+    'More tabs' => '',
     'My Profile' => '',
     'New profile image' => '',
     'Next' => '',

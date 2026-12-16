@@ -134,28 +134,6 @@ describe('DataTable', () => {
         expect(user.attributes('data-tooltip')).toBeUndefined();
     });
 
-    it('gives a cut-off subtitle or text no tab stop in a row with a detail, the detail shows it to the keyboard', async () => {
-        const textColumns = [...columns, { key: 'city', type: 'text', label: 'City', priority: 1 }];
-        const withCity = (id, name, extra = {}) => {
-            const r = row(id, name, extra);
-            r.cells.city = { text: 'Llanfairpwllgwyngyll' };
-            return r;
-        };
-        globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([withCity(1, 'Emma', { detailUrl: '/detail/1' }), withCity(2, 'Noah')])));
-        wrapper = mountTable({ columns: textColumns, rowDetail: true });
-        await flushPromises();
-
-        const withDetail = wrapper.find('tr[data-id="1"]');
-        expect(withDetail.find('.data-table-main-subtitle').attributes()).toHaveProperty('data-tooltip-no-tab-stop');
-        expect(withDetail.find('.data-table-text').attributes()).toHaveProperty('data-tooltip-no-tab-stop');
-        // The name is a link: no tab stop of its own anyway
-        expect(withDetail.find('.data-table-main-name').attributes()).not.toHaveProperty('data-tooltip-no-tab-stop');
-
-        const withoutDetail = wrapper.find('tr[data-id="2"]');
-        expect(withoutDetail.find('.data-table-main-subtitle').attributes()).not.toHaveProperty('data-tooltip-no-tab-stop');
-        expect(withoutDetail.find('.data-table-text').attributes()).not.toHaveProperty('data-tooltip-no-tab-stop');
-    });
-
     it('shows an icon on the record\'s colour, or the initials, where the main cell has no image', async () => {
         const withName = (id, name) => {
             const r = row(id, 'x');

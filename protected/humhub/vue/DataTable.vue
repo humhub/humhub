@@ -176,7 +176,6 @@
                                         v-if="row.cells[column.key] !== undefined"
                                         :column="column"
                                         :cell="row.cells[column.key]"
-                                        :row-detail="hasRowDetail(row)"
                                         @filter="setFilter"
                                     />
                                 </component>
@@ -1109,7 +1108,6 @@ export default {
         rowHasDetails(row) {
             return this.foldedKeys.length > 0 || this.hasRowDetail(row);
         },
-        // A detail of its own, in a table with row details
         hasRowDetail(row) {
             return this.rowDetail && !!row.detailUrl;
         },
