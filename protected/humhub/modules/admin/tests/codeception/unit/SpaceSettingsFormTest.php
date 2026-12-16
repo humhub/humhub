@@ -21,7 +21,7 @@ class SpaceSettingsFormTest extends HumHubDbTestCase
         return $form;
     }
 
-    public function testPrivateDefaultVisibilityKeepsTheStoredDependentDefaults()
+    public function testPrivateDefaultVisibilityKeepsTheStoredDependentDefaults(): void
     {
         $form = $this->createForm();
         $form->defaultVisibility = Space::VISIBILITY_REGISTERED_ONLY;
@@ -43,7 +43,7 @@ class SpaceSettingsFormTest extends HumHubDbTestCase
         $this->assertSame(Content::VISIBILITY_PUBLIC, $form->defaultContentVisibility);
     }
 
-    public function testPublicDefaultVisibilityKeepsTheChosenDefaults()
+    public function testPublicDefaultVisibilityKeepsTheChosenDefaults(): void
     {
         $form = $this->createForm();
         $this->assertTrue($form->load(['SpaceSettingsForm' => [
