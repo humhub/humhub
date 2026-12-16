@@ -9,6 +9,7 @@ HumHub Changelog
 - Enh #8941: Pill tabs that don't fit move into a "more" menu; edge fades on touch screens
 - Fix #8947: The notification count in the top bar was hidden behind the Messages button, and a single digit made an oval
 - Enh #8946: Code: `[] ===` over `empty()` on arrays, simplified negated conditions, `&&` and `||` over `and` and `or`
+- Enh #8960: Code: `array` return type on methods of tests and final classes
 - Enh #8945: Code: direct paths over `dirname(__DIR__)` concat
 - Enh #8944: Code: bool expressions returned directly
 - Enh #8943: Code: explicit null returns
