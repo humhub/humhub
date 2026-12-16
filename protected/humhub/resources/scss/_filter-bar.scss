@@ -66,7 +66,11 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
 
     .filter-bar-toggle {
         display: none;
+    }
 
+    // The funnel while the bar is open, the panel toggle while the panel is
+    .filter-bar-toggle,
+    .filter-bar-toggle-labeled {
         &.is-active {
             --bs-btn-color: var(--hh-accent-fg);
             --bs-btn-bg: var(--bs-accent-bg-subtle);
@@ -75,7 +79,8 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
         }
     }
 
-    // With a panel: a labelled "Filters" toggle, shown at every width
+    // With a panel: a labelled "More filters" / "Filters" toggle ending the row (folded, behind
+    // the funnel with the other filters)
     .filter-bar-body.has-panel {
         @include transition(max-height .3s ease);
 
@@ -126,7 +131,7 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
         }
     }
 
-    .filter-bar-body.is-open > .filter-bar-panel,
+    .filter-bar-body.is-panel-open > .filter-bar-panel,
     .filter-bar-body.is-collapsing > .filter-bar-panel {
         display: flex;
     }
@@ -180,6 +185,11 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
         .filter-bar-body > :not([data-filter-bar-keep]):not([data-filter-bar-toggle]) {
             flex-basis: calc(100% - var(--hh-filter-bar-clear-reserve));
             min-width: 0;
+        }
+
+        // The panel toggle below the row filters, as wide as its label
+        .filter-bar-body.has-panel > .filter-bar-toggle-labeled {
+            flex-basis: auto;
         }
 
         .filter-bar-body > .filter-bar-panel {

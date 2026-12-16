@@ -25,7 +25,8 @@ use yii\base\InvalidConfigException;
  *   only one of the suggestions — for a filter the server matches by a part of the text
  * - `hidden`: URL-synced and sent, never rendered — context a link carries in (the
  *   marketplace's `id`), dropped as soon as a visible filter changes
- * - `placement`: `primary` (the filter row, the default) or `panel` (behind "Show filters")
+ * - `placement`: `primary` (the filter row, the default) or `panel` (in a panel below the row, behind its labelled
+ *   toggle, "More filters" or "Filters")
  * - `sortOrder`: the position among the list's definitions, not part of {@see self::toArray()}
  * - `props`: settings specific to a registered filter type's own control, meaningless to the
  *   core types — the space filter's `{scope: 'member'}`, say, read by its control as
