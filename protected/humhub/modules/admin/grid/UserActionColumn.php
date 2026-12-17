@@ -48,7 +48,6 @@ class UserActionColumn extends ActionColumn
                 }
             }
 
-
             if ($model->status == User::STATUS_ENABLED) {
                 $actions[] = '---';
                 if (Yii::$app->user->impersonation->canStart($model)) {

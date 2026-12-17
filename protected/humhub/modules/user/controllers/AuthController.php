@@ -440,7 +440,6 @@ class AuthController extends Controller
         return $this->register($authClient);
     }
 
-
     /**
      * Try to register (automatic user creation or start the registration process) after successful authentication
      * without found related user account

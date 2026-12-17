@@ -45,7 +45,7 @@ require_once __DIR__ . '/bootstrap/ModuleAutoLoaderTest.php';
 
 /**
  * @since 1.15
- **/
+ */
 class ModuleManagerTest extends HumHubDbTestCase
 {
     private static int $moduleDirCount;
@@ -62,8 +62,6 @@ class ModuleManagerTest extends HumHubDbTestCase
     private static array $aliases;
     private static int $deprecatedEventHandlerCalls = 0;
     private static ModuleManager $originalModuleManager;
-
-
 
     public static function setUpBeforeClass(): void
     {
@@ -1186,7 +1184,6 @@ class ModuleManagerTest extends HumHubDbTestCase
         );
 
         static::assertTrue($this->moduleManager->hasModule($this->moduleId));
-
 
         if ($isEnabled) {
             // check module on app

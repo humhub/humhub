@@ -193,7 +193,6 @@ class ActiveQueryContent extends ActiveQuery
         return $this;
     }
 
-
     /**
      * Adds an additional WHERE condition to the existing one.
      *

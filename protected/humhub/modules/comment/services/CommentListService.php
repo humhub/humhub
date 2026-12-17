@@ -14,7 +14,6 @@ class CommentListService
     public const LIST_DIR_PREV = 'previous';
     public const LIST_DIR_NEXT = 'next';
 
-
     public function __construct(private readonly Content $content, private readonly ?Comment $parentComment)
     {
     }

@@ -97,7 +97,6 @@ class FileSettingsForm extends Model
         ];
     }
 
-
     /**
      * Saves the form
      */

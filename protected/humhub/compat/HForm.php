@@ -41,7 +41,6 @@ class HForm extends \yii\base\Component
 
     public $showErrorSummary;
 
-
     /**
      * @var ActiveForm
      */

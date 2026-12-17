@@ -33,7 +33,6 @@ class ContentContainerTest extends ContentModelTest
         $contentContainer = new ContentContainer(['guid' => UUID::v4()]);
         $contentContainer->setPolymorphicRelation($user);
 
-
         $this->assertFalse($contentContainer->save());
         $this->assertNotEmpty($contentContainer->getErrors('pk'));
     }

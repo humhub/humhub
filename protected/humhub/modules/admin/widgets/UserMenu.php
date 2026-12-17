@@ -92,7 +92,6 @@ class UserMenu extends PillTabs
             'isVisible' => Yii::$app->user->can(ManageSettings::class),
         ]));
 
-
         parent::init();
     }
 

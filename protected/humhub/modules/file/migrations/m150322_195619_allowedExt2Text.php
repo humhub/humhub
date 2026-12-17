@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m150322_195619_allowedExt2Text extends Migration

@@ -89,9 +89,7 @@ class View extends \yii\web\View
      */
     private static $viewContext;
 
-
     private ?ViewMeta $_viewMeta = null;
-
 
     /**
      * @return ViewMeta
@@ -102,7 +100,6 @@ class View extends \yii\web\View
 
         return $this->_viewMeta;
     }
-
 
     /**
      * Sets current page title
@@ -124,7 +121,6 @@ class View extends \yii\web\View
     {
         return ($this->_pageTitle ? $this->_pageTitle . ' - ' : '') . Yii::$app->name;
     }
-
 
     /**
      * Registers the javascript module configuration for one or multiple modules.
@@ -624,7 +620,6 @@ class View extends \yii\web\View
     {
         return (isset($this->blocks[static::BLOCK_SIDEBAR]) && !ctype_space($this->blocks[static::BLOCK_SIDEBAR]));
     }
-
 
     /**
      * Returns the sidebar which is stored in the block called 'sidebar'

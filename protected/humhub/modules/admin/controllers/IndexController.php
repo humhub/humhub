@@ -25,7 +25,6 @@ class IndexController extends Controller
      */
     public $adminOnly = false;
 
-
     /**
      * List all available user groups
      */

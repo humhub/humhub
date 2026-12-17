@@ -449,7 +449,6 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         );
     }
 
-
     /*
      * oembed extension
      */
@@ -610,7 +609,6 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         );
     }
 
-
     /*
      * encoding
      */
@@ -714,7 +712,6 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
             "Test\\\nBreak",
         );
     }
-
 
     public function testHtmlBreak(): void
     {

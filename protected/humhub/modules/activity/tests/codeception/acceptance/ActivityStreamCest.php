@@ -30,13 +30,11 @@ class ActivityStreamCest
 
         $I->waitForText('Activity test post!', 10, '.wall-entry');
 
-
         $I->wantToTest('that i don\'t see my own activity in the activity stream');
 
         $I->amOnSpace2();
 
         $I->waitForText('There are no activities yet.', 10, '.panel-activities');
-
 
         $I->wantToTest('that another user see my activity in the activity stream');
         $I->amUser2(true);

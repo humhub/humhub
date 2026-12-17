@@ -28,7 +28,6 @@ class Image extends BaseImage
      */
     public $acronymCount = 2;
 
-
     /**
      * @inheritdoc
      */

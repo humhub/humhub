@@ -30,7 +30,6 @@ class LikeService
     private ?int $_count = null;
     private ?bool $_hasLiked = null;
 
-
     public function __construct(ContentProvider $object, ?User $user = null)
     {
         $this->content = $object->content;

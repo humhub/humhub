@@ -140,7 +140,6 @@ class TimeAgo extends Widget
         return $this->hideTimeAfter !== false && $elapsed >= $this->hideTimeAfter;
     }
 
-
     /**
      * Render TimeAgo Javascript
      *
@@ -153,7 +152,6 @@ class TimeAgo extends Widget
         $date = date('c', $this->timestamp);
         return '<time class="tt time timeago" data-ui-addition="timeago" datetime="' . $date . '" title="' . $this->titlePrefixInfo . $this->getFullDateTime() . '">' . $this->getFullDateTime() . '</time>';
     }
-
 
     /**
      * Returns full date as text

@@ -72,7 +72,7 @@ class Menu extends LeftNavigation
      */
     public static function getAvailablePages()
     {
-        //Initialize the space Menu to check which active modules have an own page
+        // Initialize the space Menu to check which active modules have an own page
         $entries = (new static())->getEntries(MenuLink::class);
         $result = [];
         foreach ($entries as $entry) {

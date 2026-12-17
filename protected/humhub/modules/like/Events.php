@@ -129,7 +129,6 @@ class Events extends BaseObject
         $event->sender->addWidget(widgets\LikeLink::class, ['object' => $event->sender->object], ['sortOrder' => 20]);
     }
 
-
     /**
      * @return Module the like module
      */

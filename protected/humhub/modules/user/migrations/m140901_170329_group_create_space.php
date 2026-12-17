@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m140901_170329_group_create_space extends Migration

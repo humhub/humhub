@@ -148,7 +148,6 @@ abstract class ContainerImageController extends ContentContainerController
         $result['defaultUrl'] = $image->getUrl();
         $result['space_id'] = $this->contentContainer->id; // deprecated since 1.4 only used in legacy profile image logic
 
-
         return $this->asJson($result);
     }
 

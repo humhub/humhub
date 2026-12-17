@@ -150,7 +150,6 @@ class Controller extends \yii\web\Controller
             return $this->renderAjaxContent($content);
         }
 
-
         $layoutFile = $this->findLayoutFile($this->getView());
         if ($layoutFile !== false) {
             return $this->getView()->renderFile($layoutFile, ['content' => Html::tag('div', $content, ['id' => 'layout-content'])], $this);

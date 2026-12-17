@@ -33,7 +33,6 @@ class PreviewImage extends BaseConverter
      */
     public const VARIANT = 'preview-image';
 
-
     /**
      * @inheritdoc
      */
@@ -47,7 +46,6 @@ class PreviewImage extends BaseConverter
 
         parent::init();
     }
-
 
     /**
      * @inheritdoc
@@ -119,7 +117,6 @@ class PreviewImage extends BaseConverter
                 if (!($image instanceof \Imagine\Gd\Image) && count($image->layers()) > 1) {
                     $options = ['format' => 'gif', 'animated' => true];
                 }
-
 
                 $this->file->store->setContent($image->get(Format::ID_PNG, $options), $fileName);
             }

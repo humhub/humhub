@@ -106,7 +106,6 @@ class GlobalContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->publicTestContent->content->canEdit($user3));
         $this->assertFalse($this->privateTestContent->content->canEdit($user3));
 
-
         // Test again with logged-in user
 
         // Test with guest access enabled

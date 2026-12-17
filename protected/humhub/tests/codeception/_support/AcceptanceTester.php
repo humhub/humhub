@@ -292,7 +292,6 @@ class AcceptanceTester extends BaseTester
         $this->amOnSpace($guid);
     }
 
-
     public function clickAccountDropDown()
     {
         $this->jsClick('#account-dropdown-link');

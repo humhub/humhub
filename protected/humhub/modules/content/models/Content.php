@@ -393,7 +393,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         }
     }
 
-
     /**
      * @return bool checks if the given content allows content creation notifications and activities
      * @throws IntegrityException
@@ -600,7 +599,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public function pin()
     {
         $this->pinned = 1;
-        //This prevents the call of beforeSave, and the setting of update_at
+        // This prevents the call of beforeSave, and the setting of update_at
         $this->updateAttributes(['pinned']);
     }
 

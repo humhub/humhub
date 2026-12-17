@@ -1,6 +1,5 @@
 <?php
 
-
 use humhub\components\Migration;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\space\models\Space;

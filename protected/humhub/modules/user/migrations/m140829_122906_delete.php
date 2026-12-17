@@ -1,6 +1,5 @@
 <?php
 
-
 use humhub\components\Migration;
 
 class m140829_122906_delete extends Migration

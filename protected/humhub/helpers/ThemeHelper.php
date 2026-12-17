@@ -173,7 +173,6 @@ class ThemeHelper
         return $themes;
     }
 
-
     /**
      * Return a Theme instance by given path
      *
@@ -206,7 +205,6 @@ class ThemeHelper
         return $theme;
     }
 
-
     /**
      * Returns a Theme by given name
      *
@@ -223,7 +221,6 @@ class ThemeHelper
 
         return null;
     }
-
 
     /**
      * @param bool $includeCustomScss whether the variables of the Custom SCSS overwrite the ones of the theme files
@@ -399,7 +396,6 @@ class ThemeHelper
         return $variables;
     }
 
-
     /**
      * Returns an array of all used themes
      *
@@ -448,7 +444,6 @@ class ThemeHelper
 
         return null;
     }
-
 
     /**
      * @return bool

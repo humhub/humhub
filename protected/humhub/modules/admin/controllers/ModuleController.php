@@ -116,7 +116,6 @@ class ModuleController extends Controller
         return $this->redirectToModules();
     }
 
-
     /**
      * Flushes the assets for a given module
      */

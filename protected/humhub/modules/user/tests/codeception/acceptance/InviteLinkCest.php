@@ -29,7 +29,6 @@ class InviteLinkCest
         $I->wait(1);
         $I->click('Save');
 
-
         // See Invite On People Page
         $I->amUser2(true);
         $I->amOnPage('/people');
@@ -46,7 +45,6 @@ class InviteLinkCest
         $I->amOnUrl($link);
         $I->waitForText('registration');
 
-
         // See Invite on Space Page
         // Dont See on Spaces
         $I->amUser1();
@@ -54,7 +52,6 @@ class InviteLinkCest
         $I->click('Invite');
         $I->waitForText('Invite by link');
     }
-
 
     /**
      * @throws Exception
@@ -71,7 +68,6 @@ class InviteLinkCest
         $I->scrollToBottom();
         $I->wait(1);
         $I->click('Save');
-
 
         $I->amUser2(true);
         $I->amOnPage('/people');

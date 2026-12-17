@@ -207,7 +207,6 @@ class InitialData
             $field->fieldType->save();
         }
 
-
         $field = new ProfileField();
         $field->internal_name = 'state';
         $field->title = 'State';
@@ -239,10 +238,9 @@ class InitialData
         $field->field_type_class = TextArea::class;
         $field->is_system = 1;
         if ($field->save()) {
-            #$field->fieldType->maxLength = 100;
+            # $field->fieldType->maxLength = 100;
             $field->fieldType->save();
         }
-
 
         $field = new ProfileField();
         $field->internal_name = 'phone_private';

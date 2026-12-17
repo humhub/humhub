@@ -83,7 +83,6 @@ class StreamQueryTest extends HumHubDbTestCase
         $this->createPost('Test3', '2020-02-16 10:00:00');
         $this->createPost('Test4', '2020-02-18 10:00:00');
 
-
         $result = (new StreamQuery())->sort(Stream::SORT_CREATED_AT)->all();
         $this->assertCount(4, $result);
 

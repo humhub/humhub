@@ -48,7 +48,6 @@ class MailInviteCest
         /* @var $messages MessageInterface[] */
         $messages = $I->grabSentEmails();
 
-
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {
             $I->see('a@test.de not in mails');
         }

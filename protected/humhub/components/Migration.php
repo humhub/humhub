@@ -404,7 +404,7 @@ class Migration extends \yii\db\Migration
      * @see static::$table
      * @since 1.15
      * @noinspection PhpMissingReturnTypeInspection
-     **/
+     */
     public function safeAddForeignKeyToUserTable(string $sourceField)
     {
         // add foreign key for table `user`
@@ -449,7 +449,6 @@ class Migration extends \yii\db\Migration
         return $this->safeAddForeignKeyToUserTable('created_by');
     }
 
-
     /**
      * Returns the field configuration for a FK field
      *
@@ -478,7 +477,6 @@ class Migration extends \yii\db\Migration
                 ->append('DEFAULT CURRENT_TIMESTAMP')
             : $this->timestamp($precision);
     }
-
 
     /**
      * Renames a class
@@ -524,7 +522,7 @@ class Migration extends \yii\db\Migration
         $this->updateSilent('user_mentioning', ['object_model' => $newClass], ['object_model' => $oldClass]);
         $this->updateSilent('user_follow', ['object_model' => $newClass], ['object_model' => $oldClass]);
 
-        //$this->updateSilent('wall', ['object_model' => $newClass], ['object_model' => $oldClass]);
+        // $this->updateSilent('wall', ['object_model' => $newClass], ['object_model' => $oldClass]);
 
         if ($this->db->getTableSchema('like')->getColumn('object_model') !== null) {
             /**
@@ -769,7 +767,6 @@ class Migration extends \yii\db\Migration
     {
         Yii::debug($this->logTranslation($message, $params), self::LOG_CATEGORY);
     }
-
 
     /**
      * Translate log messages

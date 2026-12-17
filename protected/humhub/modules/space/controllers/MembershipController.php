@@ -124,7 +124,6 @@ class MembershipController extends ContentContainerController
         ]));
     }
 
-
     /**
      * Invite New Members to this workspace
      */
@@ -151,7 +150,6 @@ class MembershipController extends ContentContainerController
             'space' => $model->space,
         ]);
     }
-
 
     /**
      * @return string

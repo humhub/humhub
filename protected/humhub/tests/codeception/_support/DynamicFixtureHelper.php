@@ -49,7 +49,7 @@ class DynamicFixtureHelper extends Module
     public function _beforeSuite($settings = [])
     {
 
-        //Prevents [ReflectionException] Class db does not exist for included module tests
+        // Prevents [ReflectionException] Class db does not exist for included module tests
         include __DIR__ . '/../functional/_bootstrap.php';
 
         if (!$this->beforeTest) {
@@ -88,7 +88,7 @@ class DynamicFixtureHelper extends Module
     public function _after(TestInterface $test)
     {
         if ($this->beforeTest) {
-            //$this->unloadFixtures();
+            // $this->unloadFixtures();
         }
     }
 

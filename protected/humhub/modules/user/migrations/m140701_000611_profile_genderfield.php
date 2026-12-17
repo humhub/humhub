@@ -1,6 +1,5 @@
 <?php
 
-
 use humhub\components\Migration;
 use yii\db\Query;
 

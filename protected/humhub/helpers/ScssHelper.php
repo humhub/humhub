@@ -28,7 +28,6 @@ class ScssHelper
         return $theme->getBasePath() . '/scss/variables.scss';
     }
 
-
     /**
      * Returns all SCSS variables of a given file
      * @param bool $removeFlag Removes !default, !global, !optional and !important
@@ -290,7 +289,6 @@ class ScssHelper
         return $variables[$variableName] ?? null;
     }
 
-
     /**
      * Update values of SCSS variables if they use value from another SCSS variables, for example:
      * @firstColor: #fff;
@@ -319,7 +317,6 @@ class ScssHelper
 
         return $variables;
     }
-
 
     /**
      * Returns black or white text color based on color contrast.

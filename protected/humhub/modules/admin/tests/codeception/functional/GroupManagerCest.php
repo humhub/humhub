@@ -49,7 +49,6 @@ class GroupManagerCest
         $I->seeResponseCodeIs(403);
         $I->see('You are not permitted to access this section.');
 
-
         $I->sendAjaxGetRequest(Url::to(['/admin/approval/send-message', 'id' => $unapprovedNoGroupUser->id]));
         $I->dontSeeInSource('Send a message to ' . $unapprovedNoGroupUser->displayName);
         $I->seeResponseCodeIs(404);

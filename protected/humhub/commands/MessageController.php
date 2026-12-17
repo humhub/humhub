@@ -69,7 +69,6 @@ class MessageController extends \yii\console\controllers\MessageController
             $this->saveMessagesToPHP($messages, $dir, $config['overwrite'], $config['removeUnused'], $config['sort'], false);
         }
 
-
     }
 
     /**

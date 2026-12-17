@@ -232,7 +232,6 @@ class RichTextPostProcessTest extends HumHubDbTestCase
 
         $file->refresh();
 
-
         static::assertEquals($file->object_id, $post->id);
         static::assertEquals(Post::class, $file->object_model);
 

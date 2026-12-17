@@ -42,7 +42,6 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
 
     public static ?string $data = null;
 
-
     public static function setUpBeforeClass(...$args): void
     {
         self::$output = new class ($config = ['interactive' => false, 'colors' => false]) extends Output {
@@ -239,7 +238,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
             unset($message[3]);
 
             // traces
-            //unset($message[4]);
+            // unset($message[4]);
 
             // memory usage
             unset($message[5]);

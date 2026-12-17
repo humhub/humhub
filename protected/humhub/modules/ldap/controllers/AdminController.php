@@ -40,7 +40,6 @@ class AdminController extends Controller
         parent::init();
     }
 
-
     /**
      * Configure Ldap authentication
      *

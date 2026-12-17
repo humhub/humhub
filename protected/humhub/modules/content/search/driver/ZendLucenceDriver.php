@@ -147,7 +147,6 @@ class ZendLucenceDriver extends AbstractDriver
             $resultSet->pagination->pageSize,
         );
 
-
         foreach ($hits as $hit) {
             try {
                 $contentId = $hit->getDocument()->getField('content_id')->getUtf8Value();
@@ -337,7 +336,6 @@ class ZendLucenceDriver extends AbstractDriver
     {
         return empty($value) ? null : new Term($value . $suffix, $field);
     }
-
 
     private function getIndex(): Index
     {

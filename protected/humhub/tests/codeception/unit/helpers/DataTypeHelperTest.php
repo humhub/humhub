@@ -464,7 +464,6 @@ class DataTypeHelperTest extends Unit
         DataTypeHelper::matchClassType(null, '0');
     }
 
-
     public function testClassTypeCheckCase6(): void
     {
         $message = 'Argument $allowedTypes[0] passed to humhub\helpers\DataTypeHelper::parseTypes must be a valid class/interface/trait name or an object instance - humhub\tests\codeception\unit\helpers\NonExistingClassName given.';

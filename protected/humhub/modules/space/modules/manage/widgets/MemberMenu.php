@@ -69,7 +69,6 @@ class MemberMenu extends PillTabs
             ]));
         }
 
-
         parent::init();
     }
 

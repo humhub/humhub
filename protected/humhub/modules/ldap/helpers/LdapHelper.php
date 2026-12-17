@@ -79,7 +79,6 @@ class LdapHelper
         return $normalized;
     }
 
-
     /**
      * Sanitizes a raw LDAP result array by removing numerical indices and 'count' keys, and unwrapping
      * single-value arrays.
@@ -125,6 +124,5 @@ class LdapHelper
 
         return $cleanAttributes;
     }
-
 
 }

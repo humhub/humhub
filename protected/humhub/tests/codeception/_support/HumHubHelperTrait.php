@@ -580,7 +580,6 @@ trait HumHubHelperTrait
         );
     }
 
-
     /**
      * EVENTS HELPERS
      * ==============

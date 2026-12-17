@@ -17,7 +17,6 @@ class m150927_190830_create_contentcontainer extends Migration
             'wall_id' => Schema::TYPE_INTEGER,
         ], '');
 
-
         # 1.3 - prepare utf8_mb4 support
         $this->safeAlterColumn('contentcontainer', 'guid', 'char(36) NOT NULL');
         $this->safeAlterColumn('contentcontainer', 'class', 'char(60) NOT NULL');

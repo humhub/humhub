@@ -52,7 +52,6 @@ class ActiveFileUpload extends InputWidget
     public array $previewOptions = [];
     public array $progressOptions = [];
 
-
     public function init(): void
     {
         parent::init();

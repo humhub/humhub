@@ -212,7 +212,6 @@ class LdapSettings extends Model
         ];
     }
 
-
     /**
      * Loads the saved settings
      *
@@ -257,7 +256,6 @@ class LdapSettings extends Model
         $this->allowedAuthClientIds = $decoded !== [] ? $decoded : ['ldap'];
     }
 
-
     /**
      * Saves the form
      *
@@ -290,7 +288,6 @@ class LdapSettings extends Model
 
         return true;
     }
-
 
     /**
      * Returns an LdapConnectionConfig populated from the saved settings.

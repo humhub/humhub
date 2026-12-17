@@ -275,7 +275,6 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         $this->assertInPosts($this->privateSpacePrivatePost);
     }
 
-
     public function tesPrivateSpaceContentAsNonMember(): void
     {
         $this->becomeUser('User3');
@@ -284,7 +283,6 @@ class ReadableContentQueryTest extends HumHubDbTestCase
 
         $this->assertPostCount(0);
     }
-
 
     public function testPrivateSpaceContentAsGuest(): void
     {
@@ -436,7 +434,6 @@ class ReadableContentQueryTest extends HumHubDbTestCase
         // Tests if the query includes posts a user created, but is not member of the related space anymore
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
         $this->becomeUser('User2');
-
 
         // This could be an old post, and the user was removed from the space
         $privateSpacePost = new Post();

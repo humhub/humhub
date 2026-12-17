@@ -41,7 +41,6 @@ class DataTypeHelper
     public const FLOAT = 'float';
     public const NULL = 'NULL';
 
-
     /**
      * @param mixed $value Variable to be checked.
      * @param string|string[]|object[] $allowedTypes Allowed types.

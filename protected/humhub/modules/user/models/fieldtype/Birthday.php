@@ -239,7 +239,7 @@ class Birthday extends BaseType
      */
     public function loadDefaults(Profile $profile)
     {
-        //you may configure the default for hideAge as administrator. currently the global default is 0.
+        // you may configure the default for hideAge as administrator. currently the global default is 0.
         $internalNameHideAge = $this->profileField->internal_name . '_hide_year';
         $profile->$internalNameHideAge ??= $this->defaultHideAge;
     }

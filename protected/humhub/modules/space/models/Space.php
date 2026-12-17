@@ -333,7 +333,6 @@ class Space extends ContentContainerActiveRecord
         return new ActiveQuerySpace(static::class);
     }
 
-
     /**
      * Indicates whether this user is allowed to start joining this Space —
      * either instantly or by submitting a membership application, depending
@@ -500,7 +499,6 @@ class Space extends ContentContainerActiveRecord
 
         return ($this->isMember($user));
     }
-
 
     /**
      * Returns all Membership relations with status = STATUS_MEMBER.

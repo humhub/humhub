@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m141022_094635_addDefaults extends Migration

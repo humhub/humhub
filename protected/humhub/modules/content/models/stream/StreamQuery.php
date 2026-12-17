@@ -193,7 +193,7 @@ class StreamQuery extends Model
         $instance = new static();
 
         if (!is_int($includes)) {
-            //Allow single type
+            // Allow single type
             if (!is_array($includes)) {
                 $includes = [$includes];
             }
@@ -285,7 +285,6 @@ class StreamQuery extends Model
         $this->_query->andWhere(['content.stream_channel' => $channel]);
         return $this;
     }
-
 
     /**
      * Builder function used to set the $includes array in order to only include specific content types.

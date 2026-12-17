@@ -113,7 +113,6 @@ class UploadAction extends Action
         return (Yii::$app->request->post('hideInStream') == 1) || (Yii::$app->request->get('hideInStream') == 1);
     }
 
-
     /**
      * Is called after a file has been successfully uploaded and saved.
      *
