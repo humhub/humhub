@@ -503,7 +503,7 @@ class Module extends \yii\base\Module
 
     public function getOnlineModule(): ?OnlineModelModule
     {
-        /* @var \humhub\modules\marketplace\Module $marketplaceModule */
+        /** @var \humhub\modules\marketplace\Module $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         if (!$marketplaceModule->enabled) {

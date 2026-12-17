@@ -76,7 +76,7 @@ class ContentContainerTagRelation extends ActiveRecord
             ->all();
 
         $existingTagsArray = [];
-        /* @var $existingTag ContentContainerTag */
+        /** @var $existingTag ContentContainerTag */
         foreach ($existingTags as $existingTag) {
             $existingTagsArray[$existingTag->name] = $existingTag->id;
         }

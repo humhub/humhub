@@ -46,7 +46,7 @@ class MustChangePasswordController extends Controller
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $model->setPassword($model->newPassword);
             if ($model->save()) {
-                /* @var User $user */
+                /** @var User $user */
                 if ($user = Yii::$app->user->getIdentity()) {
                     $user->setMustChangePassword(false);
                 }

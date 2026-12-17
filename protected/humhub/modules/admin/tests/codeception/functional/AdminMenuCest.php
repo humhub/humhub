@@ -37,7 +37,7 @@ class AdminMenuCest
 
     public function testPendingModuleUpdatesShowTheWaitingDot(FunctionalTester $I): void
     {
-        /* @var MarketplaceModule $marketplace */
+        /** @var MarketplaceModule $marketplace */
         $marketplace = Yii::$app->getModule('marketplace');
         $marketplace->settings->set('pendingModuleUpdateCount', 3);
 

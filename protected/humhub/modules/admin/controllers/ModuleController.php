@@ -143,7 +143,7 @@ class ModuleController extends Controller
 
         $moduleId = Yii::$app->request->get('moduleId');
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->moduleManager->getModule($moduleId, false);
 
         if ($module !== null && $module->getModuleService()->canRemove()) {

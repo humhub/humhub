@@ -331,7 +331,7 @@ class ApproveUserForm extends Model
             ->andWhere(['OR', ['public' => 0], ['standalone' => 0]]);
 
         foreach ($files->all() as $file) {
-            /* @var File $file */
+            /** @var File $file */
             $file->updateAttributes(['public' => 1, 'standalone' => 1]);
         }
     }

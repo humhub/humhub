@@ -89,7 +89,7 @@ class Events extends BaseObject
 
         $integrityController->showTestHeadline('Content Objects (' . Content::find()->count() . ' entries)');
         foreach (Content::find()->each() as $content) {
-            /* @var Content $content */
+            /** @var Content $content */
             if (
                 !$content->getCreatedBy()->exists()
                 && $integrityController->showFix('Deleting content id ' . $content->id . ' of type ' . $content->object_model . ' without valid user!')
@@ -129,7 +129,7 @@ class Events extends BaseObject
      */
     public static function onContentAfterDelete($event)
     {
-        /* @var Content $content */
+        /** @var Content $content */
         $content = $event->sender;
 
         (new ContentSearchService($content))->delete();
@@ -137,7 +137,7 @@ class Events extends BaseObject
 
     public static function onFileAfterNewStoredFile($event)
     {
-        /* @var File $file */
+        /** @var File $file */
         $file = $event->sender;
 
         self::updateSearchOfFile($file);
@@ -180,7 +180,7 @@ class Events extends BaseObject
     public static function onCronBeforeAction($event): void
     {
         if (self::canPublishScheduledContent()) {
-            /* @var CronController $controller */
+            /** @var CronController $controller */
             $controller = $event->sender;
             $controller->stdout('Publish scheduled content... ');
             self::publishScheduledContent();

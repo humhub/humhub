@@ -85,7 +85,7 @@ class UploadAction extends Action
      */
     protected function handleFileUpload(UploadedFile $uploadedFile, $hideInStream = false)
     {
-        /* @var $file FileUpload */
+        /** @var $file FileUpload */
         $file = Yii::createObject($this->fileClass);
 
         if ($this->scenario !== null) {

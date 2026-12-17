@@ -33,7 +33,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
     {
         $this->searchDriver = $this->createDriver();
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
         $module->set('search', ['class' => $this->searchDriver::class]);
 

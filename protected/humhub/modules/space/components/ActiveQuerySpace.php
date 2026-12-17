@@ -104,7 +104,7 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
             return $this;
         }
 
-        /* @var Module $userModule */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
         if (!$userModule->allowBlockUsers()) {
             return $this;

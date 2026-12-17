@@ -68,7 +68,7 @@ class SearchController extends Controller
      */
     public function actionFind($keyword)
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
 
         $options = new SearchRequest([

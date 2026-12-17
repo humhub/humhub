@@ -45,7 +45,7 @@ class MailInviteCest
 
         $I->seeEmailIsSent(2);
 
-        /* @var $messages MessageInterface[] */
+        /** @var $messages MessageInterface[] */
         $messages = $I->grabSentEmails();
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {

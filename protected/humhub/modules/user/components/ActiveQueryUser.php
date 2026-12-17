@@ -149,7 +149,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
             ->andWhere(['IN', 'field_type_class', [CountrySelect::class, Select::class]]);
 
         foreach ($profileFields->all() as $profileField) {
-            /* @var ProfileField $profileField */
+            /** @var ProfileField $profileField */
             $fieldType = $profileField->getFieldType();
             if ($fieldType instanceof Select) {
                 $fields['profile.' . $profileField->internal_name] = $fieldType->getSelectItems();
@@ -218,7 +218,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
             return $this;
         }
 
-        /* @var Module $userModule */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
         if (!$userModule->allowBlockUsers()) {
             return $this;

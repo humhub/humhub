@@ -46,7 +46,7 @@ class AuthenticationSettingsForm extends Model
     {
         parent::init();
 
-        /* @var $module Module */
+        /** @var $module Module */
         $module = Yii::$app->getModule('user');
         $settingsManager = $module->settings;
 
@@ -126,7 +126,7 @@ class AuthenticationSettingsForm extends Model
      */
     public function save()
     {
-        /* @var $module Module */
+        /** @var $module Module */
         $module = Yii::$app->getModule('user');
         $settingsManager = $module->settings;
 

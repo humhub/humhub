@@ -51,7 +51,7 @@ class ContentTagPicker extends BasePicker
 
     protected function findDefaults()
     {
-        /* @var ContentTagActiveQuery $query */
+        /** @var ContentTagActiveQuery $query */
         $query = call_user_func([$this->itemClass, 'findByContainer'], $this->contentContainer, true);
         $query->readable()->limit($this->limit);
 
@@ -65,7 +65,7 @@ class ContentTagPicker extends BasePicker
     {
         $instance = new static();
 
-        /* @var ContentTagActiveQuery $query */
+        /** @var ContentTagActiveQuery $query */
         $query = call_user_func([$instance->itemClass, 'find']);
         if (!empty($term)) {
             $query->andWhere(['like', 'content_tag.name', $term]);
@@ -79,7 +79,7 @@ class ContentTagPicker extends BasePicker
     {
         $instance = new static();
 
-        /* @var ContentTagActiveQuery $query */
+        /** @var ContentTagActiveQuery $query */
         $query = call_user_func([$instance->itemClass, 'findByContainer'], $contentContainer, $includeGlobal);
         if (!empty($term)) {
             $query->andWhere(['like', 'content_tag.name', $term]);

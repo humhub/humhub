@@ -993,7 +993,7 @@ class SelfTest
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
 
             // Check installed modules by marketplace
-            /* @var \humhub\components\Module[] $modules */
+            /** @var \humhub\components\Module[] $modules */
             $modules = Yii::$app->moduleManager->getModules();
             $deprecatedModules = [];
             $customModules = [];
@@ -1082,7 +1082,7 @@ class SelfTest
 
     public static function isPushModuleAvailable(): bool
     {
-        /* @var \humhub\modules\fcmPush\Module|null $pushModule */
+        /** @var \humhub\modules\fcmPush\Module|null $pushModule */
         $pushModule = Yii::$app->getModule('fcm-push');
         return
             $pushModule instanceof \humhub\modules\fcmPush\Module

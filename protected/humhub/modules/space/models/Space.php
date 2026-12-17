@@ -592,7 +592,7 @@ class Space extends ContentContainerActiveRecord
             return self::USERGROUP_GUEST;
         }
 
-        /* @var  $membership  Membership */
+        /** @var  $membership  Membership */
         $membership = $this->getMembership($user);
 
         if ($membership instanceof Membership && $membership->isMember()) {
@@ -636,7 +636,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function getSettings(): ContentContainerSettingsManager
     {
-        /* @var $module Module */
+        /** @var $module Module */
         $module = Yii::$app->getModule('space');
         return $module->settings->contentContainer($this);
     }

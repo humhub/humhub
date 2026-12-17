@@ -87,7 +87,7 @@ class StreamSuppressQuery extends StreamQuery
      */
     protected function isSuppressionActive()
     {
-        /* @var $contentModule Module */
+        /** @var $contentModule Module */
         $contentModule = Yii::$app->getModule('content');
 
         return !($this->preventSuppression || $this->limit <= $contentModule->streamSuppressLimit || $this->isSingleContentQuery());
@@ -196,7 +196,7 @@ class StreamSuppressQuery extends StreamQuery
             return false;
         }
 
-        /* @var $contentModule Module */
+        /** @var $contentModule Module */
         $contentModule = Yii::$app->getModule('content');
 
         // Check if content type is suppressable
@@ -244,7 +244,7 @@ class StreamSuppressQuery extends StreamQuery
 
         $results = [];
         foreach ($this->suppressions as $parentContentId => $infos) {
-            /* @var $contentInstance ContentActiveRecord */
+            /** @var $contentInstance ContentActiveRecord */
             $contentInstance = $infos['parentContent']->getPolymorphicRelation();
             if ($contentInstance === null) {
                 Yii::error('Could not load content instance with id: ' . $parentContentId, 'stream');

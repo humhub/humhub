@@ -53,7 +53,7 @@ class Events extends BaseObject
             return;
         }
 
-        /* @var AccountTopMenu $menu */
+        /** @var AccountTopMenu $menu */
         $menu = $event->sender;
 
         $updatesCount = (new MarketplaceService())->getPendingModuleUpdateCount();
@@ -76,7 +76,7 @@ class Events extends BaseObject
             return;
         }
 
-        /* @var MetaSearchWidget $widget */
+        /** @var MetaSearchWidget $widget */
         $widget = $event->sender;
 
         $widget->addProvider(MarketplaceSearchProvider::class);

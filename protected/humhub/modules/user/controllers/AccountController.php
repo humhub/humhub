@@ -213,7 +213,7 @@ class AccountController extends BaseAccountController
      */
     public function actionEditModules()
     {
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
         return $this->render('editModules', [

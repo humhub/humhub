@@ -85,7 +85,7 @@ class Events extends BaseObject
      */
     public static function onBeforeActiveRecordDelete($event)
     {
-        /* @var ActiveRecord $record */
+        /** @var ActiveRecord $record */
         $record = $event->sender;
         $pk = $record->getPrimaryKey();
 

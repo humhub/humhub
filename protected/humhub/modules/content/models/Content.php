@@ -749,7 +749,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         // Check if the related module is installed on the target space
         if (!$container->moduleManager->isEnabled($model->getModuleId())) {
-            /* @var $module Module */
+            /** @var $module Module */
             $module = Yii::$app->getModule($model->getModuleId());
             $moduleName = ($module instanceof ContentContainerModule) ? $module->getContentContainerName($container) : $module->getName();
             return Yii::t('ContentModule.base', 'The module {moduleName} is not enabled on the selected target Space.', ['moduleName' => $moduleName]);

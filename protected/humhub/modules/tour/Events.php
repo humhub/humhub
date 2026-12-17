@@ -28,7 +28,7 @@ class Events
         }
 
         if (DashboardWidget::isVisible()) {
-            /* @var Sidebar $sidebar */
+            /** @var Sidebar $sidebar */
             $sidebar = $event->sender;
             $sidebar->addWidget(DashboardWidget::class, [], ['sortOrder' => 100]);
         }

@@ -39,7 +39,7 @@ class Events extends BaseObject
      */
     public static function onQueueError(ExecEvent $event)
     {
-        /* @var $exception Exception */
+        /** @var $exception Exception */
         $exception = $event->error;
         Yii::error(
             'Could not execute queued job! Message: ' . $exception->getMessage(

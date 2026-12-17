@@ -53,7 +53,7 @@ class Widget extends \yii\base\Widget
         ob_start();
         ob_implicit_flush(false);
         try {
-            /* @var $widget Widget */
+            /** @var $widget Widget */
             $widget = Yii::createObject($config);
             $out = '';
             if ($widget->beforeRun()) {

@@ -94,7 +94,7 @@ class DashboardMemberStreamFilterLegitimation extends StreamQueryFilter
      */
     private function isFollowAllProfilesActive()
     {
-        /* @var $dashboardModule Module */
+        /** @var $dashboardModule Module */
         $dashboardModule = Yii::$app->getModule('dashboard');
         return $dashboardModule->autoIncludeProfilePosts === Module::STREAM_AUTO_INCLUDE_PROFILE_POSTS_ALWAYS
             || ($dashboardModule->autoIncludeProfilePosts === Module::STREAM_AUTO_INCLUDE_PROFILE_POSTS_ADMIN_ONLY && $this->user->isSystemAdmin());

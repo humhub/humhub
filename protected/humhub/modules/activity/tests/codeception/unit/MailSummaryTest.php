@@ -52,10 +52,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Latest news', $mail->getSubject());
@@ -78,10 +78,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your daily summary', $mail->getSubject());
@@ -133,10 +133,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your weekly summary', $mail->getSubject());
@@ -159,10 +159,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your monthly summary', $mail->getSubject());
@@ -224,10 +224,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your daily summary', $mail->getSubject());
@@ -271,10 +271,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your daily summary', $mail->getSubject());
@@ -583,7 +583,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = (string) $mail->getSymfonyEmail()->getTextBody();
@@ -602,7 +602,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $overviewUrl = Url::to(['/notification/overview'], true);
         foreach ([$mail->getSymfonyEmail()->getHtmlBody(), $mail->getSymfonyEmail()->getTextBody()] as $body) {
@@ -670,7 +670,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = (string)$mail->getSymfonyEmail()->getTextBody();
@@ -694,7 +694,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var $mail Message */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = (string)$mail->getSymfonyEmail()->getTextBody();

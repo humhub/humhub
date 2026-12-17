@@ -91,7 +91,7 @@ class Module extends BaseModule
 
     public static function isMarketplaceEnabled(): bool
     {
-        /* @var Module $marketplaceModule */
+        /** @var Module $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         return $marketplaceModule && $marketplaceModule->enabled;

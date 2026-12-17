@@ -30,7 +30,7 @@ class HumHubApiTestCest
 
         Yii::$app->moduleManager->getModule('rest')->enable();
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->moduleManager->getModule('rest');
         $module->settings->set('enabledForAllUsers', true);
         $module->settings->set('enableBasicAuth', true);

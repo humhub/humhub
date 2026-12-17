@@ -69,7 +69,7 @@ class TourConfig
      */
     public static function get(): array
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('tour');
 
         $tourConfigs = [];

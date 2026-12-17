@@ -159,7 +159,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
             return;
         }
 
-        /* @var $module Module */
+        /** @var $module Module */
         $module = Yii::$app->getModule('user');
 
         $delaySeconds = 0;

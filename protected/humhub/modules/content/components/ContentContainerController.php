@@ -154,7 +154,7 @@ class ContentContainerController extends Controller
             return null;
         }
 
-        /* @var Space|User $contentContainerClass */
+        /** @var Space|User $contentContainerClass */
         $contentContainerClass = $contentContainer->class;
 
         return $contentContainerClass::find()->where(['guid' => $guid])->one();

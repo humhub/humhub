@@ -176,7 +176,7 @@ class Password extends ActiveRecord
      */
     public function attributeHints()
     {
-        /* @var $module Module */
+        /** @var $module Module */
         $module = Yii::$app->getModule('user');
         $passwordHint = $module->getPasswordHint();
 

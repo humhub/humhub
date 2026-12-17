@@ -32,7 +32,7 @@ class IndexController extends Controller
     {
         $adminMenu = new AdminMenu();
 
-        /* @var $firstVisible MenuLink */
+        /** @var $firstVisible MenuLink */
         $firstVisible = $adminMenu->getFirstEntry(MenuLink::class, true);
 
         if (!$firstVisible) {

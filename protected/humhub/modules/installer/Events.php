@@ -18,7 +18,7 @@ class Events extends BaseObject
 {
     public static function onConnectionAfterOpen($event)
     {
-        /* @var $connection Connection */
+        /** @var $connection Connection */
         $connection = $event->sender;
 
         if (in_array($connection->getDriverName(), ['mysql', 'mysqli'], true)) {

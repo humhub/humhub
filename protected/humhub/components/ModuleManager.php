@@ -536,7 +536,7 @@ class ModuleManager extends Component
         }
 
         foreach ($modules as $id => $module) {
-            /* @var Module $module */
+            /** @var Module $module */
             $searchFields = [$id];
             if ($searchField = $module->getName()) {
                 $searchFields[] = $searchField;
