@@ -172,7 +172,12 @@ class Topic extends ContentTag
         }
 
         if ($contentContainer instanceof User) {
-            return Yii::$app->getModule('user')->settings->get('auth.allowUserTopics', true);
+            // Topics of a profile can be created only by its owner, as in ManageController
+            $user = Yii::$app->user->getIdentity();
+
+            return Yii::$app->getModule('user')->settings->get('auth.allowUserTopics', true)
+                && $user !== null
+                && ($contentContainer->is($user) || $user->canManageAllContent());
         }
 
         // Global Topics can be created only in Administration

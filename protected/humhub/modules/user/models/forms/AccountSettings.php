@@ -8,13 +8,14 @@
 
 namespace humhub\modules\user\models\forms;
 
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\content\components\ContentContainerSettingsManager;
+use humhub\modules\user\components\ReservedUsernameValidator;
 use humhub\modules\user\models\User;
 use humhub\modules\user\Module;
 use humhub\modules\user\services\UserSourceService;
 use Yii;
 use yii\base\Model;
-use yii\helpers\Url;
 
 /**
  * Form model of the "General" tab of the account settings: username, e-mail address and introduction tour
@@ -72,6 +73,7 @@ class AccountSettings extends Model
             ['username', 'required', 'when' => $usernameChanged],
             ['username', 'string', 'min' => $userModule->minimumUsernameLength, 'max' => $userModule->maximumUsernameLength, 'when' => $usernameChanged],
             ['username', 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => $usernameChanged],
+            ['username', ReservedUsernameValidator::class, 'when' => $usernameChanged],
             ['username', 'unique', 'targetClass' => User::class, 'filter' => $others, 'message' => '{attribute} "{value}" is already in use!', 'when' => $usernameChanged],
             ['username', 'validateForbiddenUsername', 'when' => $usernameChanged],
             ['email', 'required', 'when' => $emailChanged],
@@ -200,7 +202,7 @@ class AccountSettings extends Model
         ], [
             'user' => $this->user,
             'newEmail' => $this->email,
-            'approveUrl' => Url::to(['/user/account/change-email-validate', 'email' => $this->email, 'token' => $token], true),
+            'approveUrl' => SafeBaseUrl::to(['/user/account/change-email-validate', 'email' => $this->email, 'token' => $token], true),
         ]);
         $mail->setTo($this->email);
         $mail->setSubject(Yii::t('UserModule.account', 'E-Mail change'));

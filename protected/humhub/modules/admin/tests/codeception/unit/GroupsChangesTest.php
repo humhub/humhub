@@ -206,4 +206,34 @@ class GroupsChangesTest extends HumHubDbTestCase
             ->column();
         $this->assertEquals([$ownSpace->id], array_map('intval', $addedSpaceIds));
     }
+
+    public function testManageGroupsCanOnlyAddDefaultSpacesHeAdministers(): void
+    {
+        // User1 holds Manage Groups (but not Manage Spaces) and is admin of Space 2 only
+        Yii::$app->user->permissionManager->setGroupState(2, ManageGroups::class, BasePermission::STATE_ALLOW);
+        $this->becomeUser('User1');
+
+        $foreignSpace = Space::findOne(['id' => 1]);
+        $ownSpace = Space::findOne(['id' => 2]);
+
+        $group = new EditGroupForm([
+            'name' => 'DefaultSpaceGroup',
+            'defaultSpaceGuid' => [$foreignSpace->guid, $ownSpace->guid],
+        ]);
+        $this->assertTrue($group->save());
+
+        $addedSpaceIds = GroupSpace::find()
+            ->select('space_id')
+            ->where(['group_id' => $group->id])
+            ->column();
+        $this->assertEquals([$ownSpace->id], array_map('intval', $addedSpaceIds));
+
+        // A system administrator may add any space
+        $this->becomeUser('Admin');
+        $group = EditGroupForm::findOne(['id' => $group->id]);
+        $group->defaultSpaceGuid = [$foreignSpace->guid, $ownSpace->guid];
+        $this->assertTrue($group->save());
+
+        $this->assertEquals(2, GroupSpace::find()->where(['group_id' => $group->id])->count());
+    }
 }

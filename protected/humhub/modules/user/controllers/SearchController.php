@@ -9,13 +9,12 @@
 namespace humhub\modules\user\controllers;
 
 use Exception;
-use humhub\components\behaviors\AccessControl;
+use humhub\components\Controller;
 use humhub\modules\user\models\User;
 use humhub\modules\user\models\UserPicker;
 use humhub\modules\user\permissions\CanMention;
 use humhub\modules\user\widgets\Image;
 use Yii;
-use yii\web\Controller;
 
 /**
  * Search Controller provides action for searching users.
@@ -25,18 +24,6 @@ use yii\web\Controller;
  */
 class SearchController extends Controller
 {
-    /**
-     * @inheritdoc
-     */
-    public function behaviors()
-    {
-        return [
-            'acl' => [
-                'class' => AccessControl::class,
-            ],
-        ];
-    }
-
     /**
      * JSON Search for Users
      *

@@ -49,4 +49,17 @@ class SpaceFollowTest extends HumHubDbTestCase
         }
     }
 
+    public function testFollowedSpacesAreOnlyVisibleSpaces(): void
+    {
+        // User2 is no member of Space 2 (visible for all) and the private Space 5
+        $user = $this->becomeUser('User2');
+        foreach ([2, 5] as $spaceId) {
+            $follow = new Follow(['object_model' => Space::class, 'object_id' => $spaceId, 'user_id' => $user->id]);
+            $this->assertTrue($follow->save());
+        }
+
+        $spaceIds = Follow::getFollowedSpacesQuery($user)->select('space.id')->column();
+        $this->assertEquals([2], array_map('intval', $spaceIds));
+    }
+
 }

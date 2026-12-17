@@ -50,6 +50,7 @@ class ActiveQueryActivity extends ActiveQuery
     {
         if ($user instanceof User) {
             $this->excludeUser($user);
+            $this->excludeBlockedUsers($user);
         }
         $this->visible();
         $this->orderBy(['activity.grouping_key' => SORT_DESC]);
@@ -61,6 +62,21 @@ class ActiveQueryActivity extends ActiveQuery
     {
         // Exclude Own Activites
         $this->andWhere(['!=', 'activity.created_by', $user->id]);
+
+        return $this;
+    }
+
+    /**
+     * Excludes the activities of the users blocked by the given user
+     *
+     * @since 1.20
+     */
+    public function excludeBlockedUsers(User $user): static
+    {
+        $blockedUserIds = $user->getBlockedUserIds();
+        if (!empty($blockedUserIds)) {
+            $this->andWhere(['NOT IN', 'activity.created_by', $blockedUserIds]);
+        }
 
         return $this;
     }

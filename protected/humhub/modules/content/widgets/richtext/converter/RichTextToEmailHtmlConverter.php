@@ -107,7 +107,7 @@ class RichTextToEmailHtmlConverter extends RichTextToHtmlConverter
      */
     protected function renderAutoUrl($block)
     {
-        return Html::a($block[1], $block[1], ['target' => '_blank']);
+        return Html::a(Html::encode($block[1]), $block[1], ['target' => '_blank']);
     }
 
     /**

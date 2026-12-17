@@ -250,6 +250,8 @@ class Followable extends Behavior
     /**
      * Get a query of objects which the owner object follows
      *
+     * Only the users visible to the current user are returned.
+     *
      * @param $query ActiveQuery e.g. `$user->getFollowingQuery(Content::find())`
      * @return ActiveQuery
      * @since 1.10
@@ -263,6 +265,7 @@ class Followable extends Behavior
                 ['object_model' => $this->getOwnerObjectModel()],
             )
             ->andWhere(['user_follow.user_id' => $this->owner->id])
-            ->active();
+            ->active()
+            ->visible();
     }
 }

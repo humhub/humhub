@@ -66,7 +66,8 @@ class UserPicker
 
             //Filter out users by means of the fillQuery or default the fillQuery
             $fillQuery = $cfg['fillQuery'] ?? UserFilter::find()->visible();
-            UserFilter::addKeywordFilter($fillQuery, $cfg['keyword']);
+            // Also a supplied fill query gets the active filter of the initial query
+            UserFilter::addQueryFilter($fillQuery, $cfg['keyword'], null, $cfg['active']);
             $fillQuery->andFilterWhere(['not in', 'user.id', self::getUserIdArray($user)]);
             $fillUser = $fillQuery->all();
 

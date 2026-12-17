@@ -22,4 +22,9 @@ class TestMailer extends \Codeception\Lib\Connector\Yii2\TestMailer implements M
 
         return Mailer::ensureHumHubDefaultFromValues($message);
     }
+
+    public function render($view, $params = [], $layout = false)
+    {
+        return Mailer::runWithBaseUrl(fn() => parent::render($view, $params, $layout));
+    }
 }

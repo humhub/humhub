@@ -28,6 +28,7 @@ use humhub\modules\user\behaviors\Followable;
 use humhub\modules\user\behaviors\ProfileController;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\components\PermissionManager;
+use humhub\modules\user\components\ReservedUsernameValidator;
 use humhub\modules\user\events\UserEvent;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\fieldtype\BaseTypeVirtual;
@@ -127,6 +128,13 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     public const EVENT_BEFORE_SOFT_DELETE = 'beforeSoftDelete';
 
     /**
+     * Start of the username of a soft deleted user (`deleted-<id>`, {@see softDelete()}), which a new or changed
+     * username must not have ({@see ReservedUsernameValidator})
+     * @since 1.20
+     */
+    public const DELETED_USERNAME_PREFIX = 'deleted-';
+
+    /**
      * A initial group for the user assigned while registration.
      * @var string|int
      */
@@ -174,13 +182,17 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         /* @var $userModule Module */
         $userModule = Yii::$app->getModule('user');
 
+        $changed = fn($model, $attribute): bool => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute);
+
         $rules = [
             [['username', 'email'], 'trim'],
             [['username'], 'required'],
             [['username'], 'unique'],
             [['username'], 'string', 'max' => $userModule->maximumUsernameLength, 'min' => $userModule->minimumUsernameLength],
             // Client validation is disable due to invalid client pattern validation
-            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => fn($model, $attribute): bool => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute)],
+            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => $changed],
+            // A user who already has such a name (e.g. a deleted one) keeps it
+            [['username'], ReservedUsernameValidator::class, 'when' => $changed],
             [['created_by', 'updated_by'], 'integer'],
             [['status'], 'in', 'range' => array_keys(self::getStatusOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],
             [['visibility'], 'in', 'range' => array_keys(self::getVisibilityOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],

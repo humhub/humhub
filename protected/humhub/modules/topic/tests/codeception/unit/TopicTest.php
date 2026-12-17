@@ -7,6 +7,7 @@ namespace tests\codeception\unit;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\topic\models\Topic;
+use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use yii\base\Exception;
 
@@ -69,6 +70,44 @@ class TopicTest extends HumHubDbTestCase
 
         $topics = Topic::findByContent($post->content)->all();
         $this->assertEmpty($topics);
+    }
+
+    /**
+     * Make sure the profile owner is allowed to create topics on the own profile
+     * @throws Exception
+     */
+    public function testProfileOwnerCanCreateTopic(): void
+    {
+        $profile = User::findOne(['username' => 'User1']);
+        $this->becomeUser('User1');
+        $this->assertTrue(Topic::isAllowedToCreate($profile));
+
+        $post = new Post($profile, ['message' => 'Test Post']);
+        $this->assertTrue($post->save());
+
+        Topic::attach($post->content, ['_add:NewTopic']);
+
+        $topics = Topic::findByContent($post->content)->all();
+        $this->assertCount(1, $topics);
+        $this->assertEquals('NewTopic', $topics[0]->name);
+    }
+
+    /**
+     * Make sure other users are not allowed to create topics on a profile, e.g. friends posting on it
+     * @throws Exception
+     */
+    public function testOtherUserCanNotCreateTopicOnProfile(): void
+    {
+        $profile = User::findOne(['username' => 'User1']);
+        $this->becomeUser('User2');
+        $this->assertFalse(Topic::isAllowedToCreate($profile));
+
+        $post = new Post($profile, ['message' => 'Test Post']);
+        $this->assertTrue($post->save());
+
+        Topic::attach($post->content, ['_add:NewTopic']);
+
+        $this->assertEmpty(Topic::findByContent($post->content)->all());
     }
 
     /**

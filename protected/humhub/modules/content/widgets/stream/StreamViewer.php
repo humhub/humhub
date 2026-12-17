@@ -137,7 +137,7 @@ class StreamViewer extends JsWidget
         }
 
         $topicId = (int)Yii::$app->request->getQueryParam('topicId');
-        if ($topicId > 0 && $topic = Topic::findOne($topicId)) {
+        if ($topicId > 0 && $topic = Topic::find()->andWhere(['content_tag.id' => $topicId])->readable()->one()) {
             $result['stream-topic'] = ['id' => $topic->id, 'name' => $topic->name];
         }
 

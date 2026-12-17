@@ -71,6 +71,7 @@ class MailingSettingsForm extends Model
             [['hostname', 'port'], 'required', 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_SMTP],
             ['dsn', 'required', 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_DSN],
             [['transportType', 'hostname', 'username', 'password', 'systemEmailAddress', 'systemEmailName', 'systemEmailReplyTo'], 'string', 'max' => 255],
+            ['password', 'validateStoredPassword', 'skipOnEmpty' => false, 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_SMTP],
         ];
     }
 
@@ -106,6 +107,33 @@ class MailingSettingsForm extends Model
             'hostname' => Yii::t('AdminModule.settings', 'e.g. localhost'),
             'showNameInsteadOfLogo' => Yii::t('AdminModule.settings', 'A dedicated image can be uploaded in the Appearance admin page.'),
         ];
+    }
+
+    /**
+     * The stored password, which is kept when the placeholder is submitted or when it is fixed in the
+     * configuration file, must only be sent to the server it was saved for.
+     *
+     * @param string $attribute
+     */
+    public function validateStoredPassword($attribute)
+    {
+        $settingsManager = Yii::$app->settings;
+
+        $isFixed = $settingsManager->isFixed('mailerPassword');
+        if ((string)$settingsManager->get('mailerPassword') === '' || (!$isFixed && $this->$attribute !== '---invisible---')) {
+            return;
+        }
+
+        if (
+            (string)$this->hostname !== (string)$settingsManager->get('mailerHostname')
+            || (int)$this->port !== (int)$settingsManager->get('mailerPort')
+            || (bool)$this->useSmtps !== (bool)$settingsManager->get('mailerUseSmtps')
+            || (bool)$this->allowSelfSignedCerts !== (bool)$settingsManager->get('mailerAllowSelfSignedCerts')
+        ) {
+            $this->addError($attribute, $isFixed
+                ? Yii::t('AdminModule.settings', 'The password is set in the configuration file and cannot be used with another server or encryption.')
+                : Yii::t('AdminModule.settings', 'Please enter the password again to use it with another server or encryption.'));
+        }
     }
 
     /**

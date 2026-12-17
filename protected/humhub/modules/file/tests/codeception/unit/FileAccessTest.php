@@ -10,14 +10,17 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\file;
 
+use humhub\libs\BasePermission;
 use humhub\modules\content\models\Content;
 use humhub\modules\file\actions\DownloadAction;
+use humhub\modules\file\components\FileManager;
 use humhub\modules\file\Events;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
+use humhub\modules\user\permissions\ViewAboutPage;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\base\Event;
@@ -219,6 +222,88 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertTrue($file->isAssignedTo($space));
 
         return $file;
+    }
+
+    public function testProfileFileIsOnlyViewableWithTheAboutPage(): void
+    {
+        $owner = User::findOne(2);
+        $file = $this->createProfileFile($owner);
+
+        // Without friendships the About page is open to all users
+        $this->assertTrue($this->canView($file, 2));
+        $this->assertTrue($this->canView($file, 3));
+        $this->assertFalse($this->canView($file));
+
+        // With friendships only to friends
+        self::enableFriendships();
+        $this->assertTrue($this->canView($file, 2));
+        $this->assertFalse($this->canView($file, 3));
+        // ... and to user managers, who edit the profile in the administration
+        $this->assertTrue($this->canView($file, 1));
+
+        self::enableFriendships(false);
+        $owner->getPermissionManager()->setGroupState(User::USERGROUP_USER, ViewAboutPage::class, BasePermission::STATE_DENY);
+        $this->assertFalse($this->canView($file, 3));
+        $this->assertTrue($this->canView($file, 1));
+    }
+
+    public function testProfileFileFollowsGuestAccessOfTheAboutPage(): void
+    {
+        $owner = User::findOne(2);
+        $owner->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
+        $file = $this->createProfileFile($owner);
+
+        self::allowGuestAccess();
+        // Guests are not allowed on the About page by default
+        $this->assertFalse($this->canView($file));
+
+        $owner->getPermissionManager()->setGroupState(User::USERGROUP_GUEST, ViewAboutPage::class, BasePermission::STATE_ALLOW);
+        $this->assertTrue($this->canView($file));
+
+        $owner->updateAttributes(['visibility' => User::VISIBILITY_REGISTERED_ONLY]);
+        $this->assertFalse($this->canView($file));
+
+        $owner->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
+        self::allowGuestAccess(false);
+        $this->assertFalse($this->canView($file));
+    }
+
+    public function testProfileFileIsNotViewableWhenBlockedOrTheAccountIsInactive(): void
+    {
+        $owner = User::findOne(2);
+        $file = $this->createProfileFile($owner);
+
+        // User1 blocks User2
+        $this->assertTrue(User::findOne(3)->blockForUser($owner));
+        $this->assertFalse($this->canView($file, 3));
+        $this->assertTrue($this->canView($file, 4));
+
+        foreach ([User::STATUS_DEACTIVATED, User::STATUS_NEED_APPROVAL, User::STATUS_SOFT_DELETED] as $status) {
+            $owner->updateAttributes(['status' => $status]);
+            $this->assertFalse($this->canView($file, 4));
+            $this->assertTrue($this->canView($file, 1));
+        }
+    }
+
+    /**
+     * A file uploaded into a Markdown field of the profile, see HForm::save()
+     */
+    private function createProfileFile(User $owner): File
+    {
+        $file = $this->createFile(['created_by' => $owner->id]);
+        (new FileManager(['record' => $owner->profile]))->attach($file, true);
+        $file->refresh();
+        $this->assertTrue($file->isAssignedTo($owner->profile));
+
+        return $file;
+    }
+
+    /**
+     * Checks the access with freshly loaded records, as in a new request
+     */
+    private function canView(File $file, ?int $userId = null): bool
+    {
+        return File::findOne(['id' => $file->id])->canView($userId === null ? null : User::findOne($userId));
     }
 
     public function testDownloadTokenOnlyResolvesEnabledUsers(): void

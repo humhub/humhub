@@ -6,6 +6,8 @@ namespace humhub\tests\codeception\unit\models;
 
 use humhub\models\UrlOembed;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
+use yii\web\View;
 
 class UrlOembedTest extends HumHubDbTestCase
 {
@@ -139,6 +141,30 @@ class UrlOembedTest extends HumHubDbTestCase
     private function getOembedRecordCount()
     {
         return UrlOembedMock::find()->count();
+    }
+
+    public function testScriptAttributesOfPreviewAreKeptApart(): void
+    {
+        $url = UrlOembedMock::TEST_VIDEO_URL_A;
+        $record = new UrlOembed(['url' => $url]);
+        $record->preview = '<div>Preview</div><script src="https://www.test.de/embed.js?a=1&amp;b=2" async'
+            . ' data-title="x&quot; onload=&quot;alert(1)" onerror="alert(2)">init();</script>';
+        $this->assertTrue($record->save());
+        UrlOembedMock::flush();
+
+        Yii::$app->view->js = [];
+        $result = UrlOembedMock::getOEmbed($url, true);
+        $this->assertStringNotContainsString('<script', $result);
+
+        $js = implode("\n", Yii::$app->view->js[View::POS_READY] ?? []);
+        $this->assertSame(1, preg_match('/const attrs = (\{.*?\});/', $js, $matches), $js);
+        $attrs = json_decode($matches[1], true);
+
+        $this->assertSame('https://www.test.de/embed.js?a=1&b=2', $attrs['src']);
+        $this->assertSame('', $attrs['async']);
+        $this->assertSame('x" onload="alert(1)', $attrs['data-title']);
+        $this->assertArrayNotHasKey('onload', $attrs);
+        $this->assertArrayNotHasKey('onerror', $attrs);
     }
 
     public function testRestrictAllowedDomains(): void

@@ -177,8 +177,9 @@ class EditGroupForm extends Group
 
     /**
      * Checks whether the current user may add or remove the given space as a default space of
-     * this group. Users with the global ManageGroups permission may manage any space, group
-     * managers (SCENARIO_MANAGER) only those they administer or own themselves.
+     * this group. A default space makes every group member a member of the space, so group
+     * managers and users with the ManageGroups permission alike may manage only spaces they
+     * administer or own themselves, or all with the ManageSpaces permission (see Space::isAdmin()).
      *
      * A space that no longer exists is treated as manageable so leftover group_space rows can
      * still be cleaned up rather than becoming undeletable through the UI.
@@ -189,10 +190,6 @@ class EditGroupForm extends Group
      */
     public function canManageDefaultSpace(?Space $space): bool
     {
-        if ($this->getScenario() !== self::SCENARIO_MANAGER) {
-            return true;
-        }
-
         return !$space instanceof Space || $space->isAdmin();
     }
 

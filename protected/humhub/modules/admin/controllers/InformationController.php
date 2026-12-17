@@ -118,6 +118,10 @@ class InformationController extends Controller
 
     public function actionDatabase(int $migrate = MigrationService::DB_ACTION_CHECK)
     {
+        if ($migrate === MigrationService::DB_ACTION_RUN) {
+            $this->forcePostRequest();
+        }
+
         $migrationService = MigrationService::create();
 
         $migrate = $migrationService->runAction($migrate);

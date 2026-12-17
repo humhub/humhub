@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\content;
 
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
+use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\content\actions\Stream;
@@ -220,6 +222,68 @@ class StreamQueryTest extends HumHubDbTestCase
         $this->assertCount(1, $result);
 
         $this->assertEquals($p1->message, $result[0]->getModel()->message);
+    }
+
+    /**
+     * Tests from/to with an anchor content the user is not allowed to view: the result is empty as for an unknown
+     * content id, otherwise the result would reveal the sort dates of hidden content.
+     * @throws Exception
+     */
+    public function testFromToWithHiddenAnchor(): void
+    {
+        $this->createPost('Test1', '2020-02-20 10:00:00');
+        $p2 = $this->createPost('Test2', '2020-02-18 10:00:00');
+
+        // Private Space 5, User3 is not a member
+        $hidden = new Post(Space::findOne(['id' => 5]), Content::VISIBILITY_PRIVATE, ['message' => 'Hidden']);
+        $this->assertTrue($hidden->save());
+        $hidden->content->updateAttributes(['stream_sort_date' => '2020-02-19 10:00:00']);
+
+        $this->becomeUser('User3');
+        $this->assertFalse($hidden->content->canView());
+
+        foreach ([Stream::SORT_UPDATED_AT, Stream::SORT_CREATED_AT] as $sort) {
+            foreach ([$hidden->content->id, 999999] as $anchor) {
+                $this->assertCount(0, (new StreamQuery())->sort($sort)->from($anchor)->all());
+                $this->assertCount(0, (new StreamQuery())->sort($sort)->to($anchor)->all());
+            }
+        }
+
+        // A visible anchor still works
+        $this->becomeUser('Admin');
+        $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->from($hidden->content->id)->all();
+        $this->assertCount(1, $result);
+        $this->assertEquals($p2->message, $result[0]->getModel()->message);
+    }
+
+    /**
+     * Tests DefaultStreamFilter::FILTER_FILES: only content with own attached files is included.
+     * @throws Exception
+     */
+    public function testFilterFiles(): void
+    {
+        $this->createPost('Test1');
+        $p2 = $this->createPost('Test2');
+        $p3 = $this->createPost('Test3');
+
+        $p2->fileManager->attach($this->createFile());
+
+        // A file attached to a comment does not count
+        $comment = new Comment(['message' => 'Comment', 'content_id' => $p3->content->id]);
+        $this->assertTrue($comment->save());
+        $comment->fileManager->attach($this->createFile());
+
+        $result = (new StreamQuery())->filters([DefaultStreamFilter::FILTER_FILES])->all();
+        $this->assertCount(1, $result);
+        $this->assertEquals($p2->content->id, $result[0]->id);
+    }
+
+    private function createFile(): File
+    {
+        $file = new File(['file_name' => 'test.txt']);
+        $this->assertTrue($file->save());
+
+        return $file;
     }
 
     /**

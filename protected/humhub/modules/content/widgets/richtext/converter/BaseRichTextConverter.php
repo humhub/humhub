@@ -449,15 +449,34 @@ REGEXP;
             $text = empty($block['text']) ? $block['url'] : $block['text'];
             $linkBlock = $block;
             $linkBlock[0] = 'link';
-            $linkBlock['text'] = [['text', $text]];
+            $linkBlock['text'] = [['text', $this->renderImageText((string) $text)]];
             return $this->renderPlainLink(new LinkParserBlock(['block' => $linkBlock]));
         }
 
-        return $this->renderLinkOrImage(new LinkParserBlock([
+        $linkBlock = new LinkParserBlock([
             'block' => $block,
             'isImage' => true,
-            'parsedText' => is_string($block['text']) ? $block['text'] : $this->renderAbsy($block['text']),
-        ]));
+        ]);
+
+        // Set after init(), which removes an alignment mark from the text
+        $text = $linkBlock->getText();
+        $linkBlock->setParsedText(is_string($text) ? $this->renderImageText($text) : $this->renderAbsy($text));
+
+        return $this->renderLinkOrImage($linkBlock);
+    }
+
+    /**
+     * Renders the text of an image for the output format, e.g. when it is printed instead of the image.
+     *
+     * The text of an image is not parsed, so it is not encoded by the parser like the text of a link.
+     *
+     * @param string $text the text of the image
+     * @return string
+     * @since 1.20
+     */
+    protected function renderImageText(string $text): string
+    {
+        return $text;
     }
 
     protected function renderLinkExtension(RichTextLinkExtension $ext, LinkParserBlock $linkBlock): string

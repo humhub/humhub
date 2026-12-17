@@ -122,6 +122,22 @@ class AudioTrackTest extends HumHubDbTestCase
         static::assertLogRegexCount(1, '/^Could not create the audio track of file ' . $file->id . ': /', Logger::LEVEL_WARNING, ['file']);
     }
 
+    public function testAFailedConversionIsAttemptedOncePerStoredContent(): void
+    {
+        $this->requireFfmpeg();
+        $file = $this->createFile('silent.mp4', 'video/mp4', 'landscape.mp4');
+
+        static::logInitialize();
+        $this->assertFalse((new AudioTrack(['file' => $file]))->prepare());
+        // ffmpeg is not run again on the next request
+        $this->assertFalse((new AudioTrack(['file' => $file]))->prepare());
+        static::assertLogRegexCount(1, '/^Could not create the audio track of file ' . $file->id . ': /', Logger::LEVEL_WARNING, ['file']);
+
+        // A new content is converted
+        $file->setStoredFileContent(file_get_contents($this->fixture('with-audio.mp4')));
+        $this->assertTrue((new AudioTrack(['file' => $file]))->prepare());
+    }
+
     public function testAMissingBinaryGivesNoneAndIsLogged(): void
     {
         $this->getFileModule()->ffmpegPath = '/nonexistent/ffmpeg';

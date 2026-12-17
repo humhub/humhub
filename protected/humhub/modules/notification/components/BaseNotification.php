@@ -624,6 +624,8 @@ abstract class BaseNotification extends BaseObject
      *
      * Headers may always be set; the content (subject, body, attachments) only when
      * `$context->privacy` is {@see NotificationPrivacy::Full}, as the other privacy modes hide it.
+     * Absolute URLs built here start with the Base URL, as in the mail views
+     * ({@see \humhub\components\mail\Mailer::runWithBaseUrl()}).
      *
      * @api
      * @since 1.20

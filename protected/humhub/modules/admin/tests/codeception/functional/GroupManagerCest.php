@@ -1,7 +1,10 @@
 <?php
 
 use admin\FunctionalTester;
+use humhub\modules\space\models\Membership;
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Group;
+use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
 use yii\helpers\Url;
@@ -112,6 +115,34 @@ class GroupManagerCest
         $I->amOnRoute('/admin/group/manage-group-users', ['id' => $group->id]);
         $I->see('Manage group: ' . $group->name);
         $I->seeElement('.data-table');
+    }
+
+    public function testUpdateSpaceMembershipsOnlyOfAdministeredDefaultSpaces(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure that the group manager updates the memberships only of default spaces he administers');
+
+        // Default spaces of "Moderators" are Space 1 and Space 2, User2 becomes admin of Space 2 only
+        $group = Group::findOne(['name' => 'Moderators']);
+        $foreignSpace = Space::findOne(['id' => 1]);
+        $ownSpace = Space::findOne(['id' => 2]);
+        $ownSpace->addMember(User::findOne(['username' => 'User2'])->id, 1, true, Space::USERGROUP_ADMIN);
+
+        // A group member who is not (or no longer) a member of the default spaces
+        $member = User::findOne(['username' => 'User3']);
+        Yii::$app->db->createCommand()->insert(GroupUser::tableName(), [
+            'group_id' => $group->id,
+            'user_id' => $member->id,
+        ])->execute();
+
+        $I->amUser2();
+        $I->sendAjaxPostRequest(Url::toRoute(['/admin/group/edit', 'id' => $group->id]), [
+            'EditGroupForm' => [
+                'defaultSpaceGuid' => [$foreignSpace->guid, $ownSpace->guid],
+                'updateSpaceMemberships' => 1,
+            ],
+        ]);
+        $I->seeRecord(Membership::class, ['space_id' => $ownSpace->id, 'user_id' => $member->id]);
+        $I->dontSeeRecord(Membership::class, ['space_id' => $foreignSpace->id, 'user_id' => $member->id]);
     }
 
     public function testMemberSearchIsRestrictedToManagedGroups(FunctionalTester $I): void

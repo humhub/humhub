@@ -23,6 +23,15 @@ namespace humhub\libs;
 class SearchQuery
 {
     /**
+     * Maximum number of different terms (required and excluded together) which are used from a
+     * search query, all further terms are ignored, because each term is a separate lookup in the
+     * search index
+     *
+     * @since 1.20
+     */
+    public const MAX_TERMS = 10;
+
+    /**
      * All terms which are required, without operator or with AND or + operator
      *
      * This is DEFAULT term (for all keyword without operator)
@@ -63,6 +72,10 @@ class SearchQuery
     public function __construct(string $query)
     {
         foreach ($this->parseQuery($query) as $term) {
+            if (count($this->terms) + count($this->notTerms) >= static::MAX_TERMS) {
+                break;
+            }
+
             if ($this->isNotTerm($term)) {
                 $this->addNotTerm($term);
             } else {
@@ -87,7 +100,7 @@ class SearchQuery
     {
         $term = preg_replace('/^(-*|NOT )/', '', $term);
 
-        if ($term = $this->prepareTerm($term)) {
+        if (($term = $this->prepareTerm($term)) && !in_array($term, $this->notTerms, true)) {
             $this->notTerms[] = $term;
         }
     }
@@ -96,7 +109,7 @@ class SearchQuery
     {
         $term = ltrim($term, '+');
 
-        if ($term = $this->prepareTerm($term)) {
+        if (($term = $this->prepareTerm($term)) && !in_array($term, $this->terms, true)) {
             $this->terms[] = $term;
         }
     }

@@ -15,6 +15,7 @@ use humhub\modules\user\models\ProfileField;
 use humhub\modules\user\models\User;
 use Yii;
 use yii\base\Exception;
+use yii\base\InvalidArgumentException;
 use yii\base\Model;
 use yii\helpers\Json;
 
@@ -45,6 +46,11 @@ class BaseType extends Model
      * @since 1.12
      */
     public const EVENT_INIT = "fieldTypesInit";
+
+    /**
+     * Maximum length in bytes of the JSON encoded settings, the size of the TEXT column "field_type_config"
+     */
+    private const MAX_FIELD_CONFIG_LENGTH = 65535;
 
     /**
      * @var string
@@ -272,7 +278,7 @@ class BaseType extends Model
         if ($this->profileField != null) {
             // Current Profile Field matches the selected profile field
             if ($this->profileField->field_type_class == static::class) {
-                return parent::validate($attributes, $clearErrors);
+                return parent::validate($attributes, $clearErrors) && $this->validateFieldConfigLength();
             }
         }
 
@@ -291,6 +297,41 @@ class BaseType extends Model
     public function save()
     {
 
+        $this->profileField->field_type_config = Json::encode($this->getFieldConfig());
+
+        if (!$this->profileField->save()) {
+            throw new Exception('Could not save profile field!');
+        }
+        // Clear Database Schema
+        Yii::$app->getDb()->getSchema()->refreshTableSchema(Profile::tableName());
+
+        return true;
+    }
+
+    /**
+     * Validates that the settings fit into the attribute "field_type_config" of the profile field,
+     * the database would truncate a longer value, which could not be loaded anymore.
+     */
+    private function validateFieldConfigLength(): bool
+    {
+        $config = $this->getFieldConfig();
+        if (strlen(Json::encode($config)) <= self::MAX_FIELD_CONFIG_LENGTH) {
+            return true;
+        }
+
+        // Show the error at the longest setting
+        $lengths = array_map(fn($value) => strlen(Json::encode($value)), $config);
+        arsort($lengths);
+        $this->addError(array_key_first($lengths), Yii::t('UserModule.profile', 'The field type settings are too long!'));
+
+        return false;
+    }
+
+    /**
+     * Returns the settings which are saved in the attribute "field_type_config" of the profile field
+     */
+    private function getFieldConfig(): array
+    {
         $data = [];
 
         foreach ($this->attributes as $attributeName => $value) {
@@ -301,15 +342,8 @@ class BaseType extends Model
 
             $data[$attributeName] = $this->$attributeName;
         }
-        $this->profileField->field_type_config = Json::encode($data);
 
-        if (!$this->profileField->save()) {
-            throw new Exception('Could not save profile field!');
-        }
-        // Clear Database Schema
-        Yii::$app->getDb()->getSchema()->refreshTableSchema(Profile::tableName());
-
-        return true;
+        return $data;
     }
 
     /**
@@ -323,7 +357,14 @@ class BaseType extends Model
             return;
         }
 
-        $config = Json::decode($this->profileField->field_type_config);
+        try {
+            $config = Json::decode($this->profileField->field_type_config);
+        } catch (InvalidArgumentException $e) {
+            // Keep the default settings, so the profile field can still be used, saved again or deleted
+            Yii::error('Could not load the settings of the profile field "' . $this->profileField->internal_name . '": ' . $e->getMessage(), 'user');
+            return;
+        }
+
         if (is_array($config)) {
             foreach ($config as $key => $value) {
                 if (property_exists($this, $key)) {

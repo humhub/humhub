@@ -10,6 +10,7 @@ use humhub\helpers\Html;
 use humhub\modules\activity\components\MailSummary;
 use humhub\modules\activity\components\MailSummaryProcessor;
 use humhub\modules\activity\jobs\SendMailSummary;
+use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\models\MailSummaryForm;
 use humhub\modules\activity\services\ActivityManager;
 use humhub\modules\comment\activities\NewCommentActivity;
@@ -277,6 +278,32 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEmpty($form->limitSpaces);
     }
 
+    public function testSaveValidatesInput()
+    {
+        $user2 = User::findOne(['id' => 3]);
+        $settings = Yii::$app->getModule('activity')->settings->user($user2);
+        $interval = $settings->get('mailSummaryInterval');
+
+        $form = new MailSummaryForm(['user' => $user2]);
+        $form->loadCurrent();
+        $this->assertTrue($form->load(['MailSummaryForm' => [
+            'interval' => "1\0" . str_repeat('x', 16),
+            'activities' => [ContentCreatedActivity::class],
+        ]]));
+        $this->assertFalse($form->save());
+        $this->assertTrue($form->hasErrors('interval'));
+        $this->assertSame($interval, $settings->get('mailSummaryInterval'));
+
+        $form = new MailSummaryForm(['user' => $user2]);
+        $form->loadCurrent();
+        $this->assertTrue($form->load(['MailSummaryForm' => [
+            'interval' => (string) MailSummary::INTERVAL_WEEKLY,
+            'activities' => [ContentCreatedActivity::class, NewCommentActivity::class],
+        ]]));
+        $this->assertTrue($form->save());
+        $this->assertEquals(MailSummary::INTERVAL_WEEKLY, $settings->get('mailSummaryInterval'));
+    }
+
 
     public function testSummarySpaceExcludeFilter(): void
     {
@@ -527,6 +554,33 @@ class MailSummaryTest extends HumHubDbTestCase
         MailSummaryProcessor::process(MailSummary::INTERVAL_DAILY);
 
         $this->assertMailSent(0);
+    }
+
+    public function testSummaryLinksToTheBaseUrl(): void
+    {
+        $user = $this->userWithSummaryActivity();
+        $this->notify($user, ['originator_id' => 3]);
+        // a request to another host the installation answers to
+        Yii::$app->urlManager->setHostInfo('http://other-host.example');
+
+        $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
+
+        /* @var $mail Message */
+        $mail = $this->getModule('Yii2')->grabLastSentEmail();
+        $html = $mail->getSymfonyEmail()->getHtmlBody();
+        $text = (string) $mail->getSymfonyEmail()->getTextBody();
+        $this->assertStringNotContainsString('other-host.example', $html);
+        $this->assertStringNotContainsString('other-host.example', $text);
+        $this->assertSame('http://other-host.example', Yii::$app->urlManager->getHostInfo());
+
+        // the links of a summary sent by the cron: the Base URL "http://localhost" of the test configuration
+        Yii::$app->urlManager->setHostInfo('http://localhost');
+        $activity = Activity::find()->orderBy(['id' => SORT_DESC])->one();
+        $activityUrl = ActivityManager::load($activity)->getUrl(true);
+        $this->assertStringContainsString('href="' . $activityUrl . '"', $html);
+        $this->assertStringContainsString(Html::encode(Url::to(['/notification/overview'], true)), $html);
+        $this->assertStringContainsString(Html::encode(Url::to(['/activity/user'], true)), $html);
+        $this->assertStringContainsString('Unsubscribe: ' . Url::to(['/activity/user'], true), $text);
     }
 
     public function testSendRestoresTheViewParams(): void

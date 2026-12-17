@@ -101,6 +101,27 @@ class AddGroupMemberTest extends HumHubDbTestCase
     }
 
     /**
+     * Only enabled users can be added, so a group manager cannot pull a pending
+     * registration into his group to approve or decline it there.
+     */
+    public function testOnlyEnabledUsersCanBeAdded(): void
+    {
+        $ownGroup = $this->createGroupManagedByUser2();
+        $usernames = ['User3', 'UnapprovedNoGroup', 'DisabledUser'];
+
+        $this->becomeUser('User2');
+
+        $form = new AddGroupMemberForm([
+            'groupId' => $ownGroup->id,
+            'userGuids' => User::find()->select('guid')->where(['username' => $usernames])->column(),
+        ]);
+
+        $this->assertTrue($form->validate());
+        $this->assertTrue($form->save());
+        $this->assertEquals(['User3'], $ownGroup->getUsers()->select('username')->andWhere(['username' => $usernames])->column());
+    }
+
+    /**
      * An administrator is still able to add members to any group.
      */
     public function testAdminCanAddMembersToAnyGroup(): void

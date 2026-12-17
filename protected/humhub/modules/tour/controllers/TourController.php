@@ -50,6 +50,8 @@ class TourController extends Controller
 
     public function actionHidePanel()
     {
+        $this->forcePostRequest();
+
         // set tour status to seen for current user
         Yii::$app->getModule('tour')->settings->user()->set('hideTourPanel', true);
     }

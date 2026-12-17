@@ -170,8 +170,7 @@ class UrlOembed extends ActiveRecord
                     // Fix to run the appended scripts after ajax/pjax loading
                     $result = preg_replace_callback('/<script\b([^>]*)>(.*?)<\/script>/is', function ($matches) {
                         $placeholderId = 'oembed_script_' . uniqid();
-                        // Add nonce for script
-                        $attrs = json_encode(html_entity_decode(trim($matches[1] . ' ' . Html::nonce()), ENT_QUOTES));
+                        $attrs = json_encode(self::parseScriptAttributes($matches[1]));
                         $content = json_encode(trim($matches[2]));
 
                         Yii::$app->view->registerJs(<<<JS
@@ -181,10 +180,9 @@ class UrlOembed extends ActiveRecord
                                     return;
                                 }
                                 const script = document.createElement('script');
-                                var attrs = {$attrs}.match(/([\w-]+)(?:="([^"]*)")?/g) || [];
-                                attrs.forEach(function(attr) {
-                                    const parts = attr.split('=');
-                                    script.setAttribute(parts[0], parts[1] ? parts[1].replace(/^"|"$/g, '') : '');
+                                const attrs = {$attrs};
+                                Object.keys(attrs).forEach(function(name) {
+                                    script.setAttribute(name, attrs[name]);
                                 });
                                 script.text = {$content};
                                 placeholder.replaceWith(script);
@@ -234,6 +232,38 @@ class UrlOembed extends ActiveRecord
                 Yii::warning($re);
             }
         }, $text);
+    }
+
+    /**
+     * Parses the attributes of a script tag of a preview. Each value is decoded on its own, so an encoded quote stays
+     * part of its value. Event handlers are left out, and the nonce of the current request is added.
+     *
+     * @param string $attributes the attributes part of a script tag
+     * @return array the attribute values by name
+     */
+    private static function parseScriptAttributes(string $attributes): array
+    {
+        $result = [];
+        preg_match_all(
+            '/([^\s"\'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+)))?/',
+            $attributes,
+            $matches,
+            PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL,
+        );
+        foreach ($matches as $match) {
+            $name = strtolower($match[1]);
+            if (str_starts_with($name, 'on') || $name === 'nonce') {
+                continue;
+            }
+            $result[$name] = html_entity_decode($match[2] ?? $match[3] ?? $match[4] ?? '', ENT_QUOTES | ENT_HTML5);
+        }
+
+        $nonce = Html::getNonce();
+        if ($nonce) {
+            $result['nonce'] = $nonce;
+        }
+
+        return $result;
     }
 
     /**

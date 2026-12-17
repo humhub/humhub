@@ -158,7 +158,7 @@ class Follow extends ActiveRecord
     }
 
     /**
-     * Returns all followed spaces of the given user as ActiveQuery.
+     * Returns all followed spaces of the given user as ActiveQuery, only spaces which are visible for the user.
      * If $withNotifications is set only follower with the given send_notifications setting are returned.
      *
      * @param bool|null $withNotifications by notification setting (default is null without notification handling)
@@ -179,6 +179,7 @@ class Follow extends ActiveRecord
 
         return Space::find()
             ->where(['exists', $subQuery])
+            ->visible($user)
             ->defaultOrderBy();
     }
 

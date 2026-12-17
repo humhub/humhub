@@ -194,6 +194,13 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
                 ->andWhere(GroupSearch::getGroupManagerQueryCondition($user));
         }
 
+        if (!$user->isSystemAdmin()) {
+            // Only system administrators may administrate system administrators, as in admin UserController::checkUserAccess()
+            $this->andWhere(['NOT IN', User::tableName() . '.id', GroupUser::find()
+                ->select('user_id')
+                ->where(['group_id' => Group::getAdminGroupId()])]);
+        }
+
         return $this;
     }
 

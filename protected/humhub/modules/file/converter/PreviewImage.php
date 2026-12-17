@@ -100,7 +100,11 @@ class PreviewImage extends BaseConverter
         try {
             if (!$this->file->store->has($fileName)) {
 
-                $image = Image::getImagine()->load($this->file->store->getContent());
+                $content = $this->file->store->getContent();
+                ImageHelper::checkMaxDimensionsOfContent($content);
+                $image = Image::getImagine()->load($content);
+                // Not kept in memory while the image is processed
+                unset($content);
                 ImageHelper::fixJpegOrientation($image, $this->file);
 
                 if ($image->getSize()->getHeight() > $this->options['height']) {

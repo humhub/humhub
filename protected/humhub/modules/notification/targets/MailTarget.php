@@ -9,10 +9,11 @@
 namespace humhub\modules\notification\targets;
 
 use humhub\components\InstallationState;
+use humhub\components\mail\Mailer;
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\user\models\User;
 use RuntimeException;
 use Yii;
-use yii\helpers\Url;
 
 /**
  * Sends notifications by e-mail: one mail per {@see DeliveryBatch}, rendered by
@@ -70,7 +71,7 @@ final class MailTarget extends BaseTarget
         Yii::$app->i18n->setUserLocale($user);
         try {
             Yii::$app->view->params['showUnsubscribe'] = true;
-            Yii::$app->view->params['unsubscribeUrl'] = Url::to(['/notification/user'], true);
+            Yii::$app->view->params['unsubscribeUrl'] = SafeBaseUrl::to(['/notification/user'], true);
 
             $mail = Yii::$app->mailer->compose(
                 [
@@ -88,7 +89,7 @@ final class MailTarget extends BaseTarget
 
             $notification = $batch->first();
             if ($notification::standalone()) {
-                $notification->beforeMailSend($mail, $batch->getContext());
+                Mailer::runWithBaseUrl(fn() => $notification->beforeMailSend($mail, $batch->getContext()));
             }
 
             if (!$mail->send()) {

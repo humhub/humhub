@@ -191,9 +191,20 @@ class LikeService
             return false;
         }
 
+        // A like itself cannot be liked
+        if ($this->contentAddon instanceof Like) {
+            return false;
+        }
+
         if (!$this->content->getStateService()->isPublished() || $this->content->isArchived()) {
             return false;
         }
+
+        // Users on the block list of the Space or Profile may not like its content
+        if (isset($this->content->container) && $this->content->container->isBlockedForUser($this->user)) {
+            return false;
+        }
+
         return !(isset($this->content->container) && !$this->content->container->can(new CanLike()));
     }
 
@@ -216,7 +227,7 @@ class LikeService
 
     public function like(): bool
     {
-        if (!$this->user instanceof User) {
+        if (!$this->user instanceof User || $this->contentAddon instanceof Like) {
             return false;
         }
 

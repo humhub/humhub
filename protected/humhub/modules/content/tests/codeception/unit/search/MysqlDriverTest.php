@@ -124,6 +124,37 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         $this->assertCount(0, $this->getSearchResultByKeyword('humhub@test.com')->results);
     }
 
+    /**
+     * Each term is one word or phrase of the MATCH-AGAINST expression: a quote or a `*` inside a term must not
+     * start further (wildcard) operators
+     */
+    public function testTermIsOneOperator(): void
+    {
+        $driver = new class extends MysqlDriver {
+            public function prepareTermForTest(string $term): string
+            {
+                return $this->prepareTerm($term);
+            }
+        };
+
+        $this->assertSame('Apple*', $driver->prepareTermForTest('Apple*'));
+        $this->assertSame('"Apple pie"', $driver->prepareTermForTest('Apple pie'));
+        // A quote inside a term doesn't close the quotes around it
+        $this->assertSame('"x a*a* y*"', $driver->prepareTermForTest('x"a*a*"y*'));
+        // `*` inside a term
+        $this->assertSame('"a*a*a*"', $driver->prepareTermForTest('a*a*a*'));
+        // No valid UTF-8
+        $this->assertSame("\"\xFFa*a*\"", $driver->prepareTermForTest("\xFFa*a*"));
+
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        (new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'Apple Banana']))->save();
+
+        $this->assertCount(1, $this->getSearchResultByKeyword('Apple"Banana')->results);
+        $this->assertCount(0, $this->getSearchResultByKeyword('Banana"Appl*"Banana')->results);
+        $this->assertCount(0, $this->getSearchResultByKeyword('Appl*Banan*Appl*')->results);
+    }
+
     public function testALongTextIsCutToTheColumn(): void
     {
         $space = Space::findOne(['id' => 1]);

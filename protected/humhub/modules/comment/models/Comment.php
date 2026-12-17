@@ -15,6 +15,7 @@ use humhub\modules\content\widgets\richtext\extensions\file\FileExtension;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\helpers\UserHelper;
 use humhub\modules\user\models\Mentioning;
 use humhub\modules\user\models\User;
 use humhub\modules\user\notifications\MentionedNotification;
@@ -196,6 +197,18 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
     public function getContentDescription()
     {
         return $this->message;
+    }
+
+    public function canEdit($user = null): bool
+    {
+        if (!parent::canEdit($user)) {
+            return false;
+        }
+
+        // Users on the block list of the Space or Profile may not edit their comments on its content
+        $container = $this->content->container;
+
+        return !$container || !$container->isBlockedForUser(UserHelper::getUserByParam($user));
     }
 
     public function canDelete($userId = ''): bool

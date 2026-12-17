@@ -214,7 +214,12 @@ final class NotificationSpaceService
             return Yii::$app->getModule('notification')->settings->setSerialized('sendNotificationSpaces', $spaceGuids);
         }
 
-        $spaces = Space::findAll(['guid' => $spaceGuids]);
+        // Only spaces the user can see and is not blocked from, the selected spaces get followed below
+        $spaces = Space::find()
+            ->visible($user)
+            ->filterBlockedSpaces($user)
+            ->andWhere(['space.guid' => $spaceGuids])
+            ->all();
 
         // Save actual selection.
         foreach ($spaces as $space) {

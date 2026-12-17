@@ -19,6 +19,8 @@ use humhub\modules\post\models\Post;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Throwable;
+use Yii;
+use yii\caching\DummyCache;
 
 class RichTextMarkdownConverterTest extends HumHubDbTestCase
 {
@@ -283,6 +285,60 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
             'Test file [Test File](file-guid:doesNotExist)',
             "Test file Test File",
         );
+    }
+
+    public function testFileLinksOfATextAreLookedUpTogether(): void
+    {
+        $guid = UUID::v4();
+        $file = new File([
+            'guid' => $guid,
+            'object_model' => Post::class,
+            'object_id' => 1,
+            'file_name' => 'text.txt',
+            'hash_sha1' => 'xxx',
+            'title' => 'Test File',
+            'mime_type' => 'text/plain',
+            'size' => 302176,
+        ]);
+
+        try {
+            $file->save();
+        } catch (Throwable) {
+            // Need to catch since hash saving will fail
+        }
+
+        $text = function (int $count) use ($guid): string {
+            $text = '';
+            for ($i = 0; $i < $count; $i++) {
+                $text .= '[a](file-guid:0) [b](file-guid:' . UUID::v4() . ') [c](file-guid:' . $guid . ') ';
+            }
+
+            return $text;
+        };
+
+        $runtimeCache = Yii::$app->runtimeCache;
+
+        try {
+            // Also without a runtime cache, as in console requests (queue jobs)
+            foreach ([$runtimeCache, new DummyCache()] as $cache) {
+                Yii::$app->set('runtimeCache', $cache);
+                RichText::convert($text(1), RichText::FORMAT_MARKDOWN);
+
+                $cache->flush();
+                $queriesOfOne = $this->countQueries(fn() => RichText::convert($text(1), RichText::FORMAT_MARKDOWN));
+
+                $cache->flush();
+                $queriesOfMany = $this->countQueries(function () use ($text, $file): void {
+                    $result = RichText::convert($text(50), RichText::FORMAT_MARKDOWN);
+                    static::assertSame(50, substr_count($result, '[c](' . $file->getUrl(null, true) . ')'));
+                });
+
+                static::assertGreaterThan(0, $queriesOfOne, $cache::class);
+                static::assertSame($queriesOfOne, $queriesOfMany, $cache::class);
+            }
+        } finally {
+            Yii::$app->set('runtimeCache', $runtimeCache);
+        }
     }
 
     public function testImageFile(): void
@@ -706,6 +762,17 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
             "---",
             "----------------------------------------",
         );
+    }
+
+    private function countQueries(callable $callback): int
+    {
+        $queries = fn(): int => (int) Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
+
+        $before = $queries();
+        $callback();
+
+        // Without the query of the counter itself
+        return $queries() - $before - 1;
     }
 
     private function assertConversionResult(string $markdown, $expected = null): void

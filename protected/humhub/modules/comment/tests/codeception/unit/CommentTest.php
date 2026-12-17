@@ -9,8 +9,10 @@ use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\notification\components\NotificationBlock;
 use humhub\models\RecordMap;
 use humhub\modules\activity\models\Activity;
+use humhub\modules\comment\Module;
 use humhub\modules\comment\notifications\CommentReplyNotification;
 use humhub\modules\comment\notifications\NewCommentNotification;
+use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationCategory;
 use humhub\modules\comment\services\CommentListService;
@@ -23,6 +25,7 @@ use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\space\models\Space;
+use Yii;
 
 class CommentTest extends HumHubDbTestCase
 {
@@ -71,6 +74,35 @@ class CommentTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
         $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
+    }
+
+    public function testBlockedUserCannotCommentOrEditComment()
+    {
+        /** @var Module $module */
+        $module = Yii::$app->getModule('comment');
+        $user1 = User::findOne(['username' => 'User1']);
+
+        // Public posts in Space 1, where User1 is not a member, and on the profile of User2
+        foreach ([Post::findOne(['id' => 7]), Post::findOne(['id' => 6])] as $post) {
+            $this->becomeUser('User1');
+            $this->assertTrue($module->canComment($post->content));
+            $comment = new Comment(['message' => 'Comment before block', 'content_id' => $post->content->id]);
+            $this->assertTrue($comment->save());
+            $this->assertTrue($comment->canEdit());
+
+            $this->becomeUser('Admin');
+            ContentContainerBlockedUsers::updateByContainer($post->content->container, [$user1->guid]);
+
+            $this->becomeUser('User1');
+            $this->assertFalse($module->canComment($post->content));
+            $this->assertFalse($comment->canEdit());
+            $this->assertFalse($comment->canEdit($user1));
+            $this->assertTrue($comment->canDelete());
+
+            // Other users are not affected
+            $this->becomeUser('User3');
+            $this->assertTrue($module->canComment($post->content));
+        }
     }
 
     public function testDeleteUser()

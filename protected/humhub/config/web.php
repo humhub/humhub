@@ -66,6 +66,13 @@ $config = [
                 'X-Frame-Options' => 'sameorigin',
                 'Content-Security-Policy' => "default-src *; connect-src  *; font-src 'self' data: https://* http://* *; frame-src https://* http://* *; img-src https://* http://* * data:; object-src 'self'; script-src {{ nonce }} 'self' https://* http://* * 'unsafe-inline' 'report-sample'; style-src * https://* http://* * 'unsafe-inline'; block-all-mixed-content;",
             ],
+            'formatters' => [
+                \yii\web\Response::FORMAT_JSON => [
+                    'class' => \yii\web\JsonResponseFormatter::class,
+                    // `<` and `>` of user input must not form tags where json is treated as html
+                    'encodeOptions' => JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG,
+                ],
+            ],
         ],
         'captcha' => [
             'class' => \humhub\components\captcha\AltchaCaptcha::class,

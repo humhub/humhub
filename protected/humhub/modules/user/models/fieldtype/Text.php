@@ -221,7 +221,19 @@ class Text extends BaseType
         $valueFormatted = $encode ? Html::encode($value) : $value;
 
         if (!$raw && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
-            $url = ($this->validator === self::VALIDATOR_EMAIL) ? 'mailto:' . $value : $value;
+            // The scheme of the link never comes from the value, unless it is http(s)
+            $linkPrefix = trim((string) $this->linkPrefix);
+            if ($this->validator === self::VALIDATOR_EMAIL) {
+                $url = 'mailto:' . $value;
+            } elseif (preg_match('#^https?://#i', (string) $value)) {
+                // e.g. saved by the URL validator, with the Link Prefix already prepended (see getFieldRules())
+                $url = $value;
+            } elseif ($linkPrefix !== '') {
+                $url = str_starts_with((string) $value, $linkPrefix) ? $value : $linkPrefix . $value;
+            } else {
+                return $valueFormatted;
+            }
+
             return Html::a($valueFormatted, $url);
         }
 

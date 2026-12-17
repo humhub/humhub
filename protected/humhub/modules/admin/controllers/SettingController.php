@@ -106,6 +106,8 @@ class SettingController extends Controller
      */
     public function actionClearCache()
     {
+        $this->forcePostRequest();
+
         CacheHelper::flushCache();
         $this->view->success(Yii::t('AdminModule.settings', 'Caches flushed successfully'));
 
@@ -145,7 +147,9 @@ class SettingController extends Controller
     {
         $form = new MailingSettingsForm();
         if ($form->load(Yii::$app->request->post()) && $form->validate() && $form->save()) {
-            return $this->redirect(['/admin/setting/mailing-server-test']);
+            // The mailer is configured from the saved settings on the next request. 307 makes the browser
+            // repeat this POST request (with its CSRF token) there, the test e-mail is only sent on POST.
+            return $this->redirect(['/admin/setting/mailing-server-test'], 307);
         }
 
         return $this->render('mailing_server', [
@@ -189,6 +193,8 @@ class SettingController extends Controller
 
     public function actionMailingServerTest()
     {
+        $this->forcePostRequest();
+
         /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 

@@ -160,4 +160,35 @@ class FollowTest extends HumHubDbTestCase
         $this->assertFalse($user->isFollowedByUser(2));
         $this->assertNull(Follow::findOne(['object_model' => User::class, 'object_id' => 1, 'user_id' => 2]));
     }
+
+    public function testFollowingQueryOnlyReturnsVisibleUsers(): void
+    {
+        // Admin follows User1 (fixture)
+        $admin = User::findOne(['id' => 1]);
+        $user1 = User::findOne(['id' => 2]);
+
+        $user1->updateAttributes(['visibility' => User::VISIBILITY_HIDDEN]);
+
+        $this->becomeUser('User2');
+        $this->assertFalse($this->isInFollowingList($admin, $user1), 'An invisible user is not listed to other users.');
+
+        $this->becomeUser('Admin');
+        $this->assertTrue($this->isInFollowingList($admin, $user1), 'An invisible user is listed to user managers.');
+
+        $user1->updateAttributes(['visibility' => User::VISIBILITY_REGISTERED_ONLY]);
+
+        $this->becomeUser('User2');
+        $this->assertTrue($this->isInFollowingList($admin, $user1));
+
+        $this->logout();
+        $this->assertFalse($this->isInFollowingList($admin, $user1), 'A user visible to registered users only is not listed to guests.');
+
+        $user1->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
+        $this->assertTrue($this->isInFollowingList($admin, $user1));
+    }
+
+    private function isInFollowingList(User $user, User $followedUser): bool
+    {
+        return $user->getFollowingQuery(User::find())->andWhere(['user.id' => $followedUser->id])->exists();
+    }
 }

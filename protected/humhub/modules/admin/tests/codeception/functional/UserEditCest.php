@@ -112,6 +112,29 @@ class UserEditCest
         $I->see('Edit user: Added User');
     }
 
+    public function testAReservedUsernameIsRefused(FunctionalTester $I): void
+    {
+        $I->amAdmin();
+        $I->amOnRoute('/admin/user/edit', ['id' => 2]);
+        $I->submitForm('.content-card form', ['UserEditForm[username]' => 'Deleted-2'], 'save');
+
+        $I->see('Usernames starting with "deleted-" are reserved.', '.field-usereditform-username');
+        Assert::assertSame('User1', User::findOne(['id' => 2])->username);
+
+        $I->amOnRoute('/admin/user/add');
+        $I->submitForm('.content-card form', [
+            'User[username]' => 'deleted-99',
+            'User[email]' => 'reserved@example.com',
+            'Password[newPassword]' => 'SecretPW123!',
+            'Password[newPasswordConfirm]' => 'SecretPW123!',
+            'Profile[firstname]' => 'Reserved',
+            'Profile[lastname]' => 'User',
+        ], 'save');
+
+        $I->see('Usernames starting with "deleted-" are reserved.', '.field-user-username');
+        Assert::assertNull(User::findOne(['email' => 'reserved@example.com']));
+    }
+
     public function testAnUnknownPill(FunctionalTester $I): void
     {
         $I->amAdmin();

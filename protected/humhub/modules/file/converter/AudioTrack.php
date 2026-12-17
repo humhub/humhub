@@ -24,7 +24,7 @@ use Yii;
  * Needs ffmpeg with libopus (`file` module's `ffmpegPath`). A derived variant: it is created on request only
  * ([[prepare()]], [[getFilename()]], [[getUrl()]]), never on upload, and dropped with a new content. A long file takes
  * its time (at most [[TIMEOUT]]), so a queue job should ask for it, not a web request. A file without an audio stream
- * gets none, as does a failed conversion (logged).
+ * gets none, as does a failed conversion (logged); neither is attempted again until a new content is stored.
  *
  * For a speech-to-text server that takes WAV only (e.g. Ollama, which returns times for WAV only), [[exportWav()]]
  * writes the audio, or a part of it, as WAV into a temporary file instead (not stored, about 115 MB per hour).
@@ -75,7 +75,9 @@ class AudioTrack extends BaseConverter
             return false;
         }
 
-        $this->convert(self::VARIANT);
+        // Converted once per stored content (see BaseConverter::getFilename()): ffmpeg is not run again for a file it
+        // failed on
+        $this->getFilename();
 
         return $this->file->store->has(self::VARIANT);
     }

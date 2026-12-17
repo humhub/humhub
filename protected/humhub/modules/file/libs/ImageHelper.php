@@ -150,7 +150,11 @@ class ImageHelper
         }
 
         try {
-            $image = Image::getImagine()->load($file->store->getContent());
+            $content = $file->store->getContent();
+            static::checkMaxDimensionsOfContent($content);
+            $image = Image::getImagine()->load($content);
+            // Not kept in memory while the image is processed
+            unset($content);
         } catch (\Exception $ex) {
             Yii::error('Could not open image ' . $file->store->get() . '. Error: ' . $ex->getMessage(), 'file');
             return;
@@ -193,20 +197,44 @@ class ImageHelper
      */
     public static function checkMaxDimensions(string $filePath): bool
     {
+        if (!empty($filePath) && is_file($filePath)) {
+            self::checkMaxMegapixels(@getimagesize($filePath));
+        }
+
+        return true;
+    }
+
+    /**
+     * Checks the dimensions of an image against [[Module::$imageMaxProcessingMP]] before it is decoded: they are
+     * read from its header. Like [[checkMaxDimensions()]], an image whose dimensions can't be read passes.
+     *
+     * @param string $content the content of the image file
+     * @return bool
+     * @throws Exception if the image has more megapixels than allowed
+     * @since 1.20
+     */
+    public static function checkMaxDimensionsOfContent(string $content): bool
+    {
+        self::checkMaxMegapixels(@getimagesizefromstring($content));
+
+        return true;
+    }
+
+    /**
+     * @param array|false $imageSize the result of `getimagesize()`
+     * @throws Exception
+     */
+    private static function checkMaxMegapixels(array|false $imageSize): void
+    {
         /* @var $module Module */
         $module = Yii::$app->getModule('file');
 
         // Don't allow to process an image more X megapixels
         if (!empty($module->imageMaxProcessingMP)
-            && !empty($filePath)
-            && is_file($filePath)
-            && ($imageSize = @getimagesize($filePath))
             && isset($imageSize[0], $imageSize[1])
             && $imageSize[0] * $imageSize[1] > $module->imageMaxProcessingMP * 1024 * 1024) {
             throw new Exception('Image more ' . $module->imageMaxProcessingMP . ' megapixels cannot be processed!');
         }
-
-        return true;
     }
 
     /**

@@ -458,7 +458,8 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
      * @returns {string}
      */
     const buildMentioning = function ($containerLink) {
-        const username = $containerLink.text();
+        // Same as MentioningExtension::toMentioningLabel(): the name must not end the label early or keep it open
+        const username = $containerLink.text().replace(/[\[\]\\`<>|]/g, '').replace(/[\r\n]+/g, ' ');
         const guid = $containerLink.data('guid');
         const url = $containerLink.attr('href');
         return '[' + username + '](mention:' + guid + ' "' + url + '")';

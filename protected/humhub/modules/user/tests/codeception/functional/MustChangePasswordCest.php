@@ -41,6 +41,33 @@ class MustChangePasswordCest
         $I->see('must-change-password');
     }
 
+    public function testUserSearchIsAnsweredWithGateResponse(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure that the user search is held by the password gate');
+
+        $I->amUser1();
+
+        $I->sendAjaxGetRequest('/index-test.php?r=user%2Fsearch%2Fjson&keyword=Sara');
+        $I->seeResponseCodeIs(200);
+        $I->see(User::findOne(3)->guid);
+
+        $I->sendAjaxGetRequest('/index-test.php?r=user%2Fsearch%2Fmentioning&keyword=Sara');
+        $I->seeResponseCodeIs(200);
+        $I->see(User::findOne(3)->guid);
+
+        User::findOne(2)->setMustChangePassword(true);
+
+        $I->sendAjaxGetRequest('/index-test.php?r=user%2Fsearch%2Fjson&keyword=Sara');
+        $I->seeResponseCodeIs(401);
+        $I->see('must-change-password');
+        $I->dontSee(User::findOne(3)->guid);
+
+        $I->sendAjaxGetRequest('/index-test.php?r=user%2Fsearch%2Fmentioning&keyword=Sara');
+        $I->seeResponseCodeIs(401);
+        $I->see('must-change-password');
+        $I->dontSee(User::findOne(3)->guid);
+    }
+
     public function testTranslationsStayReachable(FunctionalTester $I): void
     {
         $I->wantTo('ensure the translations endpoint stays reachable while the password gate is open');

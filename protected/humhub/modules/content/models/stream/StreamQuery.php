@@ -540,6 +540,13 @@ class StreamQuery extends Model
             return;
         }
 
+        // The result depends on the sort date of the from/to content, so it must be visible for the user.
+        // Otherwise the result is empty, as for an unknown content id.
+        $anchorContentId = $this->from ?: $this->to;
+        if ($anchorContentId && !Content::findOne(['id' => $anchorContentId])?->canView($this->user)) {
+            $this->_query->andWhere('1=0');
+        }
+
         /**
          * Setup Sorting
          */

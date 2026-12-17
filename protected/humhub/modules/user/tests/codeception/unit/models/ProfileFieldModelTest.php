@@ -286,4 +286,66 @@ class ProfileFieldModelTest extends HumHubDbTestCase
             $module->profileFieldTemplateAllowedFilters = $allowedFilters;
         }
     }
+
+    public function testFieldTypeSettingsMustFitIntoTheConfigColumn(): void
+    {
+        /* @var Text $fieldType */
+        $fieldType = ProfileField::findOne(['internal_name' => 'firstname'])->getFieldType();
+        $fieldType->regexpErrorMessage = 'Letters only';
+        $this->assertTrue($fieldType->validate());
+
+        // The TEXT column holds 65535 bytes, the database would truncate a longer value
+        $fieldType->regexpErrorMessage = str_repeat('a', 65535);
+        $this->assertFalse($fieldType->validate());
+        $this->assertTrue($fieldType->hasErrors('regexpErrorMessage'));
+
+        $fieldType->regexpErrorMessage = str_repeat('ä', 40000);
+        $this->assertFalse($fieldType->validate());
+        $this->assertTrue($fieldType->hasErrors('regexpErrorMessage'));
+    }
+
+    public function testFieldWithInvalidConfigIsLoadedWithDefaults(): void
+    {
+        $field = ProfileField::findOne(['internal_name' => 'firstname']);
+        // e.g. truncated by the database
+        $field->updateAttributes(['field_type_config' => '{"minLength":null,"maxLength":20,"regexpErrorMessage":"aaa']);
+
+        /* @var Text $fieldType */
+        $fieldType = ProfileField::findOne($field->id)->getFieldType();
+        $this->assertInstanceOf(Text::class, $fieldType);
+        $this->assertEquals(255, $fieldType->maxLength);
+
+        // e.g. the profile form and the About page
+        $user = User::findOne(['username' => 'Admin']);
+        $this->assertNotEmpty($user->profile->getFormDefinition()['elements']);
+        $this->assertEquals('Admin', ProfileField::findOne($field->id)->getUserValue($user));
+    }
+
+    public function testTextFieldLink(): void
+    {
+        $user = User::findOne(['username' => 'Admin']);
+        $link = function (array $config, string $value) use ($user): string {
+            $field = ProfileField::findOne(['internal_name' => 'url']);
+            $field->field_type_config = Json::encode($config);
+            $user->profile->url = $value;
+            return $field->getUserValue($user, false);
+        };
+
+        // Without the URL validator, the Link Prefix is part of the link, not of the value
+        $tel = ['validator' => '', 'linkPrefix' => 'tel:'];
+        $this->assertEquals('<a href="tel:+49301234">+49301234</a>', $link($tel, '+49301234'));
+        $this->assertEquals('<a href="tel:+49301234">tel:+49301234</a>', $link($tel, 'tel:+49301234'));
+        $this->assertEquals('<a href="tel:javascript:alert(1)">javascript:alert(1)</a>', $link($tel, 'javascript:alert(1)'));
+
+        // The URL validator saves the value with the Link Prefix, an http(s) URL is never prefixed again
+        $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => 'https://'];
+        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertEquals('<a href="http://www.humhub.org">http://www.humhub.org</a>', $link($url, 'http://www.humhub.org'));
+
+        // A value that was not validated, e.g. saved before the validator was set, is only linked as http(s) URL
+        $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => ''];
+        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertEquals('javascript:alert(1)', $link($url, 'javascript:alert(1)'));
+        $this->assertEquals(' javascript:alert(1)', $link(['validator' => '', 'linkPrefix' => ' '], ' javascript:alert(1)'));
+    }
 }

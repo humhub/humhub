@@ -66,7 +66,8 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
                 ],
             ]);
         } else {
-            $this->andWhere(['!=', 'space.visibility', Space::VISIBILITY_NONE]);
+            // Guests can view only spaces which are visible for all
+            $this->andWhere(['space.visibility' => Space::VISIBILITY_ALL]);
         }
 
         return $this;

@@ -72,7 +72,8 @@ class Group extends ActiveRecord
     public function rules()
     {
         return [
-            [['sort_order', 'notify_users', 'is_default_group', 'is_protected'], 'integer'],
+            // is_protected is set by code only (e.g. by modules), never from a request
+            [['sort_order', 'notify_users', 'is_default_group', '!is_protected'], 'integer'],
             [['description'], 'string'],
             [['name'], 'string', 'max' => 120],
             [['file_quota'], 'default', 'value' => 0],

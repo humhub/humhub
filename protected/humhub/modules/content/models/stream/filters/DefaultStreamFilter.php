@@ -104,10 +104,13 @@ class DefaultStreamFilter extends StreamQueryFilter
 
     protected function filterFile()
     {
+        // `file.object_id` is a string, `content.object_id` an integer. Compared as numbers, the file index can't be
+        // used for `object_id` and each content row would scan all files of its model. CONCAT() makes it a string
+        // comparison in the collation of the file column (CAST() may fail with a mix of collations).
         $fileSelector = (new Query())
             ->select(["id"])
             ->from('file')
-            ->where('file.object_model=content.object_model AND file.object_id=content.object_id')
+            ->where('file.object_model=content.object_model AND file.object_id=CONCAT(content.object_id)')
             ->limit(1);
 
         $fileSelectorSql = Yii::$app->db->getQueryBuilder()->build($fileSelector)[0];

@@ -23,6 +23,7 @@ use humhub\modules\stream\models\StreamQuery as DeprecatedStreamQuery;
 use humhub\services\ModuleDiscoveryService;
 use humhub\services\ModuleService;
 use humhub\tests\codeception\unit\ModuleAutoLoaderTest;
+use PharData;
 use Some\Name\Space\module1\Module as Module1;
 use Some\Name\Space\module2\Module as Module2;
 use Some\Name\Space\moduleWithMigration\Module as ModuleWithMigration;
@@ -183,6 +184,81 @@ class ModuleManagerTest extends HumHubDbTestCase
         // Core modules declare no namespace; theirs is implied by the module class
         $this->assertSame('space', Yii::$app->moduleManager->getModuleIdByClass(\humhub\modules\space\assets\SpaceVueAsset::class));
         $this->assertSame('space', Yii::$app->moduleManager->getModuleIdByClass(\humhub\modules\space\modules\manage\Module::class));
+    }
+
+    /**
+     * The id may come from a request (e.g. `moduleId`), so it is never used as a path to load a module from.
+     *
+     * @throws Exception
+     * @throws InvalidConfigException
+     */
+    public function testGetModuleDoesNotLoadModuleFromPath()
+    {
+        $basePath = static::$testModuleRoot . '/module1';
+        static::assertFileExists($basePath . '/config.php');
+
+        static::assertNull($this->moduleManager->getModule($basePath, false));
+        static::assertEquals([], $this->moduleManager->myModules());
+        static::assertFalse(Yii::getAlias('@module1', false));
+
+        // A module in a directory is loaded by registering it
+        static::assertInstanceOf(
+            Module1::class,
+            $this->moduleManager->getModule($this->moduleManager->register($basePath)),
+        );
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Could not find/load requested module: invalid module id');
+
+        $this->moduleManager->getModule($basePath);
+    }
+
+    /**
+     * Only letters, digits, `_` and `-` form a module id; anything else is no module, also before any lookup.
+     *
+     * @throws Exception
+     * @throws InvalidConfigException
+     */
+    public function testGetModuleRefusesInvalidIds()
+    {
+        foreach (["module1\n", 'module.1', '../module1', 'module 1', 'phar:', ''] as $id) {
+            static::assertNull($this->moduleManager->getModule($id, false), var_export($id, true));
+        }
+    }
+
+    /**
+     * A path into an archive (`phar://`) must not include the `config.php` found there.
+     *
+     * @throws Exception
+     * @throws InvalidConfigException
+     */
+    public function testGetModuleDoesNotIncludeConfigFromPharPath()
+    {
+        if (!class_exists(PharData::class)) {
+            static::markTestSkipped('The phar extension is not available.');
+        }
+
+        $archive = Yii::getAlias('@runtime/' . uniqid('module-manager-test-') . '.tar');
+        (new PharData($archive))->addFromString(
+            'module/config.php',
+            '<?php $GLOBALS["moduleManagerTestPharConfigIncluded"] = true; '
+            . 'return ["id" => "pharModule", "class" => ' . var_export(Module1::class, true) . '];',
+        );
+        $id = 'phar://' . $archive . '/module';
+        unset($GLOBALS['moduleManagerTestPharConfigIncluded']);
+
+        try {
+            static::assertFileExists($id . '/config.php');
+
+            $module = $this->moduleManager->getModule($id, false);
+
+            static::assertArrayNotHasKey('moduleManagerTestPharConfigIncluded', $GLOBALS);
+            static::assertNull($module);
+            static::assertEquals([], $this->moduleManager->myModules());
+        } finally {
+            unset($GLOBALS['moduleManagerTestPharConfigIncluded']);
+            FileHelper::unlink($archive);
+        }
     }
 
     /**
@@ -764,7 +840,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         static::logInitialize();
 
         $module->enable();
-        $this->moduleManager->getModule(static::$testModuleRoot . '/module2')->enable();
+        $this->moduleManager->getModule($this->moduleManager->register(static::$testModuleRoot . '/module2'))->enable();
 
         Yii::$app->set('moduleManager', $oldMM);
 
@@ -813,9 +889,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         ]);
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage(
-            'Could not find/load requested module: ' . static::$testModuleRoot . '/non-existing-module',
-        );
+        $this->expectExceptionMessage('Could not find/load requested module: invalid module id');
 
         $this->moduleManager->getModule(static::$testModuleRoot . '/non-existing-module');
     }
@@ -829,7 +903,7 @@ class ModuleManagerTest extends HumHubDbTestCase
         $this->moduleManager->on(ModuleManager::EVENT_AFTER_MODULE_ENABLE, $this->handleEvent(...));
 
         /** @var ModuleWithMigration $module */
-        $module = $this->moduleManager->getModule(static::$testModuleRoot . '/moduleWithMigration');
+        $module = $this->moduleManager->getModule($this->moduleManager->register(static::$testModuleRoot . '/moduleWithMigration'));
 
         static::logInitialize();
 
@@ -884,8 +958,8 @@ class ModuleManagerTest extends HumHubDbTestCase
     {
         Yii::$app->set('moduleManager', $this->moduleManager);
 
-        $moduleWithRequirements = $this->moduleManager->getModule(static::$testModuleRoot . '/moduleWithRequirements');
-        $module1 = $this->moduleManager->getModule(static::$testModuleRoot . '/module1');
+        $moduleWithRequirements = $this->moduleManager->getModule($this->moduleManager->register(static::$testModuleRoot . '/moduleWithRequirements'));
+        $module1 = $this->moduleManager->getModule($this->moduleManager->register(static::$testModuleRoot . '/module1'));
 
         $this->expectException(ServerErrorHttpException::class);
         $this->expectExceptionMessage('This module cannot work without enabled module "module1"');
@@ -902,8 +976,8 @@ class ModuleManagerTest extends HumHubDbTestCase
     {
         Yii::$app->set('moduleManager', $this->moduleManager);
 
-        $this->moduleManager->getModule(static::$testModuleRoot . '/module1')->enable();
-        $this->moduleManager->getModule(static::$testModuleRoot . '/module2')->enable();
+        $this->moduleManager->getModule($this->moduleManager->register(static::$testModuleRoot . '/module1'))->enable();
+        $this->moduleManager->getModule($this->moduleManager->register(static::$testModuleRoot . '/module2'))->enable();
 
         static::assertEquals(
             ['module1' => Module1::class, 'module2' => Module2::class],

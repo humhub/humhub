@@ -937,6 +937,104 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
     }
 
     /*
+     * HTML in the richtext is encoded on every path
+     */
+
+    public function testImageTextPrintedAsTextIsEncoded(): void
+    {
+        $this->assertConversionResult(
+            'Test ![<b>Alt</b> Text] ![<b>Alt</b> Text]() ![<b>Alt</b> Text>]',
+            '<p>Test &lt;b&gt;Alt&lt;/b&gt; Text &lt;b&gt;Alt&lt;/b&gt; Text &lt;b&gt;Alt&lt;/b&gt; Text</p>',
+        );
+
+        $this->assertConversionResult(
+            'Test ![<b>Alt</b> Text><](file-guid:doesNotExist) ![<b>Alt</b> Text](mention:doesNotExist)',
+            '<p>Test &lt;b&gt;Alt&lt;/b&gt; Text @&lt;b&gt;Alt&lt;/b&gt; Text</p>',
+        );
+
+        $this->assertConversionResult(
+            'Test ![<b>Alt</b> Text](https://www.humhub.com/static/img/logo.png)',
+            '<p>Test <a href="https://www.humhub.com/static/img/logo.png" target="_blank" rel="nofollow noreferrer noopener">&lt;b&gt;Alt&lt;/b&gt; Text</a></p>',
+            [BaseRichTextConverter::OPTION_IMAGE_AS_LINK => true],
+        );
+
+        $this->assertConversionResult(
+            'Test ![<b>Alt</b> Text](https://www.humhub.com/static/img/logo.png)',
+            '<p>Test &lt;b&gt;Alt&lt;/b&gt; Text</p>',
+            [BaseRichTextConverter::OPTION_IMAGE_AS_LINK => true, BaseRichTextConverter::OPTION_LINK_AS_TEXT => true],
+        );
+    }
+
+    public function testImageTextOfFileIsEncodedOnce(): void
+    {
+        $file = new File(['file_name' => 'text.jpg', 'mime_type' => 'image/jpeg']);
+        $this->assertTrue($file->save());
+
+        $this->assertConversionResult(
+            'Test ![Alt & <b>Text</b>>](file-guid:' . $file->guid . ')',
+            '<p>Test <img class="float-end" src="http://localhost/index-test.php?r=file%2Ffile%2Fdownload&amp;guid=' . $file->guid . '&amp;hash_sha1=" alt="Alt &amp; &lt;b&gt;Text&lt;/b&gt;"></p>',
+        );
+    }
+
+    public function testEscapedHtmlIsEncoded(): void
+    {
+        $this->assertConversionResult(
+            'Test \<b\>x\</b\> \*y\*',
+            '<p>Test &lt;b&gt;x&lt;/b&gt; *y*</p>',
+        );
+    }
+
+    public function testHtmlBeyondNestingLimitIsEncoded(): void
+    {
+        $result = RichText::convert(str_repeat('> ', 40) . '<b>x</b> **<em>y</em>**', RichText::FORMAT_HTML);
+
+        $this->assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $result);
+        $this->assertStringNotContainsString('<b>', $result);
+        $this->assertStringNotContainsString('<em>', $result);
+    }
+
+    public function testUrlIsEncoded(): void
+    {
+        $this->assertConversionResult(
+            'Test <http://x/<b>x</b>> http://x/(<b>y</b>)',
+            '<p>Test http://x/&lt;bx&lt;/b&gt;&gt; http://x/(&lt;b&gt;y&lt;/b&gt;)</p>',
+        );
+    }
+
+    public function testCodeBlockLanguageIsEncoded(): void
+    {
+        $this->assertConversionResult(
+            "```x\"><b>y</b>\ncode\n```",
+            "<pre><code class=\"language-x&quot;&gt;&lt;b&gt;y&lt;/b&gt;\">code" . PHP_EOL . "</code></pre>",
+        );
+    }
+
+    public function testEmailIsEncoded(): void
+    {
+        $this->assertConversionResult(
+            'Test <x"title=\'@a.bc>',
+            '<p>Test <a href="mailto:x">x"title=\'@a.bc</a></p>',
+        );
+    }
+
+    public function testMentionedDisplayNameIsEncoded(): void
+    {
+        $user = User::findOne(['id' => 1]);
+        $user->profile->updateAttributes(['firstname' => '<a', 'lastname' => 'href=//evil.example>Log in</a>']);
+        $user = User::findOne(['id' => 1]);
+
+        $this->assertConversionResult(
+            'Test mention ' . MentioningExtension::buildMentioning($user),
+            '<p>Test mention <a href="http://localhost/index-test.php?r=user%2Fprofile&amp;cguid=01e50e0d-82cd-41fc-8b0c-552392f5839c" target="_blank" rel="nofollow noreferrer noopener">@&lt;a href=//evil.example&gt;Log in&lt;/a&gt;</a></p>',
+        );
+
+        $this->assertEquals(
+            'Test mention @<a href=//evil.example>Log in</a>(' . $user->createUrl(null, [], true) . ')',
+            RichText::convert('Test mention ' . MentioningExtension::buildMentioning($user), RichText::FORMAT_PLAINTEXT),
+        );
+    }
+
+    /*
      * HR
      */
 

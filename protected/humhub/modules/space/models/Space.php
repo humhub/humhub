@@ -25,6 +25,7 @@ use humhub\modules\space\permissions\CreatePrivateSpace;
 use humhub\modules\space\permissions\CreatePublicSpace;
 use humhub\modules\space\services\MemberListService;
 use humhub\modules\user\behaviors\Followable;
+use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\Follow;
@@ -643,21 +644,27 @@ class Space extends ContentContainerActiveRecord
     /**
      * Returns space privileged groups and their members` User model in array
      *
+     * Only the users visible to the current user are returned.
+     *
      * @return array
      * @since 1.7
      */
     public function getPrivilegedGroupUsers()
     {
-        $owner = $this->getOwnerUser()->one();
-        $groups[self::USERGROUP_OWNER][] = $owner;
+        $groups = [];
+
+        $owner = $this->getOwnerUser()->visible()->one();
+        if ($owner !== null) {
+            $groups[self::USERGROUP_OWNER][] = $owner;
+        }
 
         $query = Membership::find()
-            ->joinWith('user')
+            ->joinWith(['user' => fn(ActiveQueryUser $query) => $query->visible()])
             ->with('user.profile')
             ->andWhere(['IN', 'group_id', [self::USERGROUP_ADMIN, self::USERGROUP_MODERATOR]])
             ->andWhere(['space_id' => $this->id])
-            ->andWhere(['!=', 'user_id', $owner->id])
-            ->andWhere(['user.status' => User::STATUS_ENABLED]);
+            ->andWhere(['space_membership.status' => Membership::STATUS_MEMBER])
+            ->andFilterWhere(['!=', 'user_id', $this->created_by]);
 
         foreach ($query->all() as $membership) {
             $groups[$membership->group_id][] = $membership->user;
