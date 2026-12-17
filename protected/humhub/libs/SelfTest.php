@@ -479,7 +479,7 @@ class SelfTest
             if ($cronPhpVersion = ArrayHelper::getValue($cronPhpInfo, 'version')) {
                 $title = Yii::t('AdminModule.information', 'Settings') . ' - ' . Yii::t('AdminModule.information', 'Web Application and Cron uses the same PHP version');
 
-                if ($cronPhpVersion == phpversion()) {
+                if ($cronPhpVersion == PHP_VERSION) {
                     $checks[] = [
                         'title' => $title,
                         'state' => 'OK',
@@ -488,7 +488,7 @@ class SelfTest
                     $checks[] = [
                         'title' => $title,
                         'state' => 'WARNING',
-                        'hint' => Yii::t('AdminModule.information', 'Web Application PHP version: `{webPhpVersion}`, Cron PHP Version: `{cronPhpVersion}`', ['webPhpVersion' => phpversion(), 'cronPhpVersion' => $cronPhpVersion]),
+                        'hint' => Yii::t('AdminModule.information', 'Web Application PHP version: `{webPhpVersion}`, Cron PHP Version: `{cronPhpVersion}`', ['webPhpVersion' => PHP_VERSION, 'cronPhpVersion' => $cronPhpVersion]),
                     ];
                 }
             }
