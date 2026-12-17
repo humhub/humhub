@@ -4,7 +4,7 @@ HumHub Changelog
 1.19.7 (Unreleased)
 -------------------
 
-- Fix: Module image missing in the modules overview if an asset bundle of the module published its resources with an `only` filter first
+- Fix #8980: Module image missing in the modules overview if an asset bundle of the module published its resources with an `only` filter first
 
 1.19.6 (December 17, 2026)
 --------------------------
