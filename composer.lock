@@ -8635,16 +8635,16 @@
         },
         {
             "name": "symfony/amazon-mailer",
-            "version": "v7.4.6",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/amazon-mailer.git",
-                "reference": "6fedfa970a1b5b2c93fd32c598df7db7d03070b4"
+                "reference": "d72681ec86f0b626ed1647eaabac410bfa4a78e2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/amazon-mailer/zipball/6fedfa970a1b5b2c93fd32c598df7db7d03070b4",
-                "reference": "6fedfa970a1b5b2c93fd32c598df7db7d03070b4",
+                "url": "https://api.github.com/repos/symfony/amazon-mailer/zipball/d72681ec86f0b626ed1647eaabac410bfa4a78e2",
+                "reference": "d72681ec86f0b626ed1647eaabac410bfa4a78e2",
                 "shasum": ""
             },
             "require": {
@@ -8681,7 +8681,7 @@
             "description": "Symfony Amazon Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/amazon-mailer/tree/v7.4.6"
+                "source": "https://github.com/symfony/amazon-mailer/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -8701,7 +8701,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-02-11T15:05:50+00:00"
+            "time": "2026-12-08T17:54:48+00:00",
+            "published-time": "2026-12-10T12:10:06+00:00"
         },
         {
             "name": "symfony/clock",
@@ -9090,16 +9091,16 @@
         },
         {
             "name": "symfony/google-mailer",
-            "version": "v7.4.0",
+            "version": "v7.4.25",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/google-mailer.git",
-                "reference": "04d7bea733de68d37eba28ac05130c49dd8754f8"
+                "reference": "57391a83b60fad414a04940c91866d6f3f6e4c3f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/google-mailer/zipball/04d7bea733de68d37eba28ac05130c49dd8754f8",
-                "reference": "04d7bea733de68d37eba28ac05130c49dd8754f8",
+                "url": "https://api.github.com/repos/symfony/google-mailer/zipball/57391a83b60fad414a04940c91866d6f3f6e4c3f",
+                "reference": "57391a83b60fad414a04940c91866d6f3f6e4c3f",
                 "shasum": ""
             },
             "require": {
@@ -9135,7 +9136,7 @@
             "description": "Symfony Google Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/google-mailer/tree/v7.4.0"
+                "source": "https://github.com/symfony/google-mailer/tree/v7.4.25"
             },
             "funding": [
                 {
@@ -9155,7 +9156,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-07-31T09:31:17+00:00"
+            "time": "2026-06-05T06:22:21+00:00",
+            "published-time": "2026-11-27T14:42:37+00:00"
         },
         {
             "name": "symfony/http-client",
@@ -9429,22 +9431,22 @@
         },
         {
             "name": "symfony/mail-pace-mailer",
-            "version": "v7.4.0",
+            "version": "v7.4.25",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mail-pace-mailer.git",
-                "reference": "f37364729794808f644ec03fc84335dce9fd3573"
+                "reference": "fc8192a0e2d4b18ff220a6c706863f0a21aef824"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mail-pace-mailer/zipball/f37364729794808f644ec03fc84335dce9fd3573",
-                "reference": "f37364729794808f644ec03fc84335dce9fd3573",
+                "url": "https://api.github.com/repos/symfony/mail-pace-mailer/zipball/fc8192a0e2d4b18ff220a6c706863f0a21aef824",
+                "reference": "fc8192a0e2d4b18ff220a6c706863f0a21aef824",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
                 "psr/event-dispatcher": "^1",
-                "symfony/mailer": "^7.2|^8.0"
+                "symfony/mailer": "^7.3|^8.0"
             },
             "require-dev": {
                 "symfony/http-client": "^6.4|^7.0|^8.0"
@@ -9479,7 +9481,7 @@
             "description": "Symfony MailPace Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/mail-pace-mailer/tree/v7.4.0"
+                "source": "https://github.com/symfony/mail-pace-mailer/tree/v7.4.25"
             },
             "funding": [
                 {
@@ -9499,25 +9501,26 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-08-04T07:05:15+00:00"
+            "time": "2026-11-27T13:35:23+00:00",
+            "published-time": "2026-11-27T14:43:03+00:00"
         },
         {
             "name": "symfony/mailchimp-mailer",
-            "version": "v7.4.14",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mailchimp-mailer.git",
-                "reference": "6599dff0d0746c7006aa28046c19da3cd271b36b"
+                "reference": "eb2181f036c7c8d12af11576069562a55b399a9a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mailchimp-mailer/zipball/6599dff0d0746c7006aa28046c19da3cd271b36b",
-                "reference": "6599dff0d0746c7006aa28046c19da3cd271b36b",
+                "url": "https://api.github.com/repos/symfony/mailchimp-mailer/zipball/eb2181f036c7c8d12af11576069562a55b399a9a",
+                "reference": "eb2181f036c7c8d12af11576069562a55b399a9a",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/mailer": "^7.2|^8.0"
+                "symfony/mailer": "^7.3|^8.0"
             },
             "conflict": {
                 "symfony/mime": "<6.2",
@@ -9553,7 +9556,7 @@
             "description": "Symfony Mailchimp Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/mailchimp-mailer/tree/v7.4.14"
+                "source": "https://github.com/symfony/mailchimp-mailer/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -9573,7 +9576,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-09T12:08:36+00:00"
+            "time": "2026-12-08T17:54:48+00:00",
+            "published-time": "2026-12-10T12:09:08+00:00"
         },
         {
             "name": "symfony/mailer",
@@ -9663,21 +9667,21 @@
         },
         {
             "name": "symfony/mailgun-mailer",
-            "version": "v7.4.14",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mailgun-mailer.git",
-                "reference": "361c9b3dcf7bdfbcbc5b3d7837f837d9ffd96679"
+                "reference": "4a93eb16891ccc84e16885c927a65636633474fc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mailgun-mailer/zipball/361c9b3dcf7bdfbcbc5b3d7837f837d9ffd96679",
-                "reference": "361c9b3dcf7bdfbcbc5b3d7837f837d9ffd96679",
+                "url": "https://api.github.com/repos/symfony/mailgun-mailer/zipball/4a93eb16891ccc84e16885c927a65636633474fc",
+                "reference": "4a93eb16891ccc84e16885c927a65636633474fc",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/mailer": "^7.2|^8.0"
+                "symfony/mailer": "^7.3|^8.0"
             },
             "conflict": {
                 "symfony/http-foundation": "<6.4"
@@ -9712,7 +9716,7 @@
             "description": "Symfony Mailgun Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/mailgun-mailer/tree/v7.4.14"
+                "source": "https://github.com/symfony/mailgun-mailer/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -9732,20 +9736,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-08T20:24:16+00:00"
+            "time": "2026-12-05T15:13:25+00:00",
+            "published-time": "2026-12-10T12:09:22+00:00"
         },
         {
             "name": "symfony/mailjet-mailer",
-            "version": "v7.4.12",
+            "version": "v7.4.24",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mailjet-mailer.git",
-                "reference": "47148ce3c7999aa0f690680de12fdff3297eefdb"
+                "reference": "4497c64ce177d7496912961e8fbfab7d654fd810"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mailjet-mailer/zipball/47148ce3c7999aa0f690680de12fdff3297eefdb",
-                "reference": "47148ce3c7999aa0f690680de12fdff3297eefdb",
+                "url": "https://api.github.com/repos/symfony/mailjet-mailer/zipball/4497c64ce177d7496912961e8fbfab7d654fd810",
+                "reference": "4497c64ce177d7496912961e8fbfab7d654fd810",
                 "shasum": ""
             },
             "require": {
@@ -9785,7 +9790,7 @@
             "description": "Symfony Mailjet Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/mailjet-mailer/tree/v7.4.12"
+                "source": "https://github.com/symfony/mailjet-mailer/tree/v7.4.24"
             },
             "funding": [
                 {
@@ -9805,7 +9810,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-20T07:20:23+00:00"
+            "time": "2026-11-10T08:15:43+00:00",
+            "published-time": "2026-11-25T09:25:10+00:00"
         },
         {
             "name": "symfony/mercure",
@@ -9896,16 +9902,16 @@
         },
         {
             "name": "symfony/microsoft-graph-mailer",
-            "version": "v7.4.21",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/microsoft-graph-mailer.git",
-                "reference": "cb0658106e70807be91813a563f50f508f6306af"
+                "reference": "bc065c59dae81127973e7f114f111e1349577e96"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/microsoft-graph-mailer/zipball/cb0658106e70807be91813a563f50f508f6306af",
-                "reference": "cb0658106e70807be91813a563f50f508f6306af",
+                "url": "https://api.github.com/repos/symfony/microsoft-graph-mailer/zipball/bc065c59dae81127973e7f114f111e1349577e96",
+                "reference": "bc065c59dae81127973e7f114f111e1349577e96",
                 "shasum": ""
             },
             "require": {
@@ -9948,7 +9954,7 @@
             "description": "Symfony Microsoft Graph Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/microsoft-graph-mailer/tree/v7.4.21"
+                "source": "https://github.com/symfony/microsoft-graph-mailer/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -9968,8 +9974,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-01T23:08:41+00:00",
-            "published-time": "2026-10-14T06:45:21+00:00"
+            "time": "2026-12-02T06:43:45+00:00",
+            "published-time": "2026-12-16T08:29:46+00:00"
         },
         {
             "name": "symfony/mime",
@@ -10893,22 +10899,22 @@
         },
         {
             "name": "symfony/postmark-mailer",
-            "version": "v7.4.13",
+            "version": "v7.4.24",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/postmark-mailer.git",
-                "reference": "ffda8a32cfbef6cd33ed544e811eb992d6f62347"
+                "reference": "f5d3a95f062bcdb9941a4a56df705bef479a1246"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/postmark-mailer/zipball/ffda8a32cfbef6cd33ed544e811eb992d6f62347",
-                "reference": "ffda8a32cfbef6cd33ed544e811eb992d6f62347",
+                "url": "https://api.github.com/repos/symfony/postmark-mailer/zipball/f5d3a95f062bcdb9941a4a56df705bef479a1246",
+                "reference": "f5d3a95f062bcdb9941a4a56df705bef479a1246",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
                 "psr/event-dispatcher": "^1",
-                "symfony/mailer": "^7.2|^8.0"
+                "symfony/mailer": "^7.3|^8.0"
             },
             "conflict": {
                 "symfony/http-foundation": "<6.4"
@@ -10943,7 +10949,7 @@
             "description": "Symfony Postmark Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/postmark-mailer/tree/v7.4.13"
+                "source": "https://github.com/symfony/postmark-mailer/tree/v7.4.24"
             },
             "funding": [
                 {
@@ -10963,20 +10969,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-23T16:05:06+00:00"
+            "time": "2026-11-10T08:15:43+00:00",
+            "published-time": "2026-11-25T09:25:49+00:00"
         },
         {
             "name": "symfony/process",
-            "version": "v7.4.24",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/process.git",
-                "reference": "e88ac51768062ad548bf2f900c52231e7e83e475"
+                "reference": "78d3d82468c38702c3ab14afdb5429cf24a5f7c4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/process/zipball/e88ac51768062ad548bf2f900c52231e7e83e475",
-                "reference": "e88ac51768062ad548bf2f900c52231e7e83e475",
+                "url": "https://api.github.com/repos/symfony/process/zipball/78d3d82468c38702c3ab14afdb5429cf24a5f7c4",
+                "reference": "78d3d82468c38702c3ab14afdb5429cf24a5f7c4",
                 "shasum": ""
             },
             "require": {
@@ -11008,7 +11015,7 @@
             "description": "Executes commands in sub-processes",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/process/tree/v7.4.24"
+                "source": "https://github.com/symfony/process/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -11028,21 +11035,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T08:23:51+00:00",
-            "published-time": "2026-11-25T09:25:48+00:00"
+            "time": "2026-12-15T16:27:27+00:00",
+            "published-time": "2026-12-16T08:29:38+00:00"
         },
         {
             "name": "symfony/sendgrid-mailer",
-            "version": "v7.4.0",
+            "version": "v7.4.19",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/sendgrid-mailer.git",
-                "reference": "48e81fdbeb443a8094b7d5322d4c1a2023c40a57"
+                "reference": "6563573abd9d0316cb49f8e28e2eec7df062977c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/sendgrid-mailer/zipball/48e81fdbeb443a8094b7d5322d4c1a2023c40a57",
-                "reference": "48e81fdbeb443a8094b7d5322d4c1a2023c40a57",
+                "url": "https://api.github.com/repos/symfony/sendgrid-mailer/zipball/6563573abd9d0316cb49f8e28e2eec7df062977c",
+                "reference": "6563573abd9d0316cb49f8e28e2eec7df062977c",
                 "shasum": ""
             },
             "require": {
@@ -11084,7 +11091,7 @@
             "description": "Symfony Sendgrid Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/sendgrid-mailer/tree/v7.4.0"
+                "source": "https://github.com/symfony/sendgrid-mailer/tree/v7.4.19"
             },
             "funding": [
                 {
@@ -11104,7 +11111,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-09-16T14:23:56+00:00"
+            "time": "2026-08-31T17:13:32+00:00",
+            "published-time": "2026-09-15T07:11:50+00:00"
         },
         {
             "name": "symfony/sendinblue-mailer",
@@ -11178,7 +11186,8 @@
                 }
             ],
             "abandoned": "symfony/brevo-mailer",
-            "time": "2026-02-25T20:15:00+00:00"
+            "time": "2026-02-25T20:15:00+00:00",
+            "published-time": "2026-02-26T08:28:21+00:00"
         },
         {
             "name": "symfony/service-contracts",
