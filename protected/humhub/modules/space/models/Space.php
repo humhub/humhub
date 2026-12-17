@@ -497,7 +497,7 @@ class Space extends ContentContainerActiveRecord
             return true;
         }
 
-        return ($this->isMember($user));
+        return $this->isMember($user);
     }
 
     /**

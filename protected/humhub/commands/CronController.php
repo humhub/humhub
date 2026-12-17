@@ -41,7 +41,7 @@ class CronController extends Controller
     public function beforeAction($action)
     {
         Yii::$app->cache->set(SelfTest::PHP_INFO_CACHE_KEY, [
-            'version' => phpversion(),
+            'version' => PHP_VERSION,
             'user' => get_current_user(),
         ]);
 

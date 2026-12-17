@@ -608,7 +608,7 @@ class ModuleManager extends Component
             return false;
         }
 
-        return (in_array($this->getModule($id)::class, $this->coreModules));
+        return in_array($this->getModule($id)::class, $this->coreModules);
     }
 
     /**

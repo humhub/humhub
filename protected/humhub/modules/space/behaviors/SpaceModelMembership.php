@@ -109,7 +109,7 @@ class SpaceModelMembership extends Behavior
 
         $membership = $this->getMembership($userId);
 
-        return ($membership instanceof Membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER);
+        return $membership instanceof Membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER;
     }
 
     /**

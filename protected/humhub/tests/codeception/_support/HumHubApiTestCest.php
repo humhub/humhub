@@ -48,7 +48,7 @@ class HumHubApiTestCest
 
         $record = $recordModelClass::findOne([$recordModelClass::tableName() . '.id' => $id]);
 
-        return ($record ? static::normalizeDefinition(call_user_func($this->recordDefinitionFunction, $record)) : []);
+        return $record ? static::normalizeDefinition(call_user_func($this->recordDefinitionFunction, $record)) : [];
     }
 
     /**

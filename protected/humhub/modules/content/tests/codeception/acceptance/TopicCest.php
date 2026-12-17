@@ -9,7 +9,6 @@
 namespace content\acceptance;
 
 use Exception;
-use humhub\modules\content\models\Content;
 use content\AcceptanceTester;
 
 class TopicCest

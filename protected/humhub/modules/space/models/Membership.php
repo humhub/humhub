@@ -163,12 +163,12 @@ class Membership extends ActiveRecord
      */
     public function isPrivileged(): bool
     {
-        return ($this->isMember()
+        return $this->isMember()
             && in_array($this->group_id, [
                 Space::USERGROUP_OWNER,
                 Space::USERGROUP_ADMIN,
                 Space::USERGROUP_MODERATOR,
-            ]));
+            ]);
     }
 
     public function getUser()

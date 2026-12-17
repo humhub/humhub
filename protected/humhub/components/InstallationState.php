@@ -48,7 +48,7 @@ class InstallationState extends BaseObject implements StaticInstanceInterface
 
         $this->state = Yii::$app->settings->get(self::class);
 
-        if (is_null($this->state)) {
+        if ($this->state === null) {
             $this->state = self::STATE_DATABASE_CONFIGURED;
 
             if ($this->isDatabaseInstalled()) {

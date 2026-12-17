@@ -188,7 +188,7 @@ abstract class MenuEntry extends BaseObject
      */
     public function isVisibilitySet()
     {
-        return ($this->isVisible !== null);
+        return $this->isVisible !== null;
     }
 
     /**

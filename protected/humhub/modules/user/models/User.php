@@ -843,7 +843,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         // Friend
         if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
-            return (Friendship::getStateForUser($this, $user) == Friendship::STATE_FRIENDS);
+            return Friendship::getStateForUser($this, $user) == Friendship::STATE_FRIENDS;
         }
 
         return false;

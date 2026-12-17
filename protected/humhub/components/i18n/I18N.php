@@ -17,7 +17,6 @@ use Yii;
 use yii\base\InvalidArgumentException;
 use humhub\models\forms\ChooseLanguage;
 use yii\i18n\I18N as BaseI18N;
-use humhub\components\i18n\ModuleMessageSource;
 
 /**
  * I18N provides features related with internationalization (I18N) and localization (L10N).
