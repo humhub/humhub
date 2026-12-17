@@ -249,7 +249,7 @@ class LogFilterForm extends Model
     }
 
     /**
-     * @param String translated label for a given log level
+     * @param string translated label for a given log level
      * @return string|null
      */
     public static function getLevelLabel($level)

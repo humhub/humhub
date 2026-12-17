@@ -9,7 +9,6 @@
 namespace humhub\components\mail;
 
 use humhub\components\InstallationState;
-use humhub\components\mail\Message;
 use humhub\interfaces\MailerInterface;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Transport;

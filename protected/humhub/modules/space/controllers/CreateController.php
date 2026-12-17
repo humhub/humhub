@@ -121,7 +121,7 @@ class CreateController extends Controller
      */
     protected function createSpaceModel()
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('space');
 
         $model = new Space();

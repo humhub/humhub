@@ -32,7 +32,7 @@ class MailInviteCest
         $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'a@test.de,b@test.de']);
         $I->seeEmailIsSent(2);
 
-        /* @var $messages MessageInterface[] */
+        /** @var MessageInterface[] $messages */
         $messages = $I->grabSentEmails();
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {
@@ -72,7 +72,7 @@ class MailInviteCest
         $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'a@test.de,b@test.de']);
         $I->seeEmailIsSent(2);
 
-        /* @var $messages MessageInterface[] */
+        /** @var MessageInterface[] $messages */
         $messages = $I->grabSentEmails();
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {

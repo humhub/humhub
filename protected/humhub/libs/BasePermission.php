@@ -224,7 +224,7 @@ class BasePermission extends BaseObject
      */
     public function canChangeState($groupId)
     {
-        return (!in_array($groupId, $this->fixedGroups));
+        return !in_array($groupId, $this->fixedGroups);
     }
 
     /**
@@ -234,7 +234,7 @@ class BasePermission extends BaseObject
      */
     public function hasId($id)
     {
-        return ($this->getId() == $id);
+        return $this->getId() == $id;
     }
 
     /**

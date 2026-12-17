@@ -32,7 +32,7 @@ class ContentContainerModule extends Module
         // disable in content containers
         $contentContainerQuery = ContentContainerModuleManager::getContentContainerQueryByModule($this->id);
         foreach ($contentContainerQuery->all() as $contentContainer) {
-            /* @var $contentContainer ContentContainer */
+            /** @var ContentContainer $contentContainer */
             $this->disableContentContainer($contentContainer->getPolymorphicRelation());
         }
 

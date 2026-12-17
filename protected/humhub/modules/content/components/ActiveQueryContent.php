@@ -164,8 +164,8 @@ class ActiveQueryContent extends ActiveQuery
     /**
      * Returns only content which has one or all of given ContentTags
      *
-     * @param $contentTags ContentTag[]|ContentTag
-     * @param $mode string
+     * @param ContentTag[]|ContentTag $contentTags
+     * @param string $mode
      * @return ActiveQueryContent
      */
     public function contentTag($contentTags, $mode = 'AND')

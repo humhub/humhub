@@ -72,7 +72,7 @@ class ContentSearchProvider implements MetaSearchProviderInterface
      */
     public function getResults(int $maxResults): array
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
 
         $resultSet = $module->getSearchDriver()->search(new SearchRequest([

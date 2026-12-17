@@ -31,7 +31,7 @@ abstract class ActionAccessValidator extends AccessValidator
      *
      * This function will return true, if there is no action related rule for this validator.
      *
-     * @param $rule array
+     * @param array $rule
      * @param $access ControllerAccess
      * @return bool
      */

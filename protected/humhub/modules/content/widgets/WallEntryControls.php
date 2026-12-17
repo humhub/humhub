@@ -198,7 +198,7 @@ class WallEntryControls extends Menu
      */
     public function isAssoc($arr)
     {
-        if ([] === $arr) {
+        if ($arr === []) {
             return false;
         }
         return array_keys($arr) !== range(0, count($arr) - 1);

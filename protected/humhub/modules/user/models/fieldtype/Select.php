@@ -32,7 +32,7 @@ class Select extends BaseType
      * One entry per line.
      * key=>value format
      *
-     * @var String
+     * @var string
      */
     public $options;
 

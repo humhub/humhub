@@ -222,7 +222,7 @@ abstract class AbstractRichText extends JsWidget
      * Used for the post-processing of the rich text, normally called within [[ContentActiveRecord::afterSave()]]
      * of the related [[ContentActiveRecord]].
      *
-     * @param $text string RichText content
+     * @param string $text RichText content
      * @param ActiveRecord $record
      * @return array
      * @throws InvalidConfigException
@@ -310,7 +310,7 @@ abstract class AbstractRichText extends JsWidget
      *
      * This acts as convenience method for [[widget()]].
      *
-     * @param $text string rich text content to be rendered
+     * @param string $text rich text content to be rendered
      * @param array $config rich text widget options
      * @return string render result
      * @throws Exception
@@ -326,7 +326,7 @@ abstract class AbstractRichText extends JsWidget
      * it in - what an API payload ships so a client can render the text itself (see
      * `docs/develop/ui-js-vuejs-interop.md`, "RichTextOutput").
      *
-     * @param $text string rich text content
+     * @param string $text rich text content
      * @param array $config rich text widget options
      * @return string|null
      * @throws Exception
@@ -393,8 +393,8 @@ abstract class AbstractRichText extends JsWidget
      *
      * This acts as convenience method for [[widget()]].
      *
-     * @param $text string rich text content to be rendered
-     * @param $maxLength int max length of the preview
+     * @param string $text rich text content to be rendered
+     * @param int $maxLength max length of the preview
      * @param array $config rich text widget options
      * @return string render result
      * @throws Exception

@@ -427,7 +427,7 @@ class File extends ActiveRecord implements ViewableInterface
      */
     public function isAssigned()
     {
-        return (!empty($this->object_model));
+        return !empty($this->object_model);
     }
 
     /**

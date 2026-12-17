@@ -91,7 +91,7 @@ final class MailSummaryProcessor
             return false;
         }
 
-        /* @var $activityModule Module */
+        /** @var Module $activityModule */
         $activityModule = Yii::$app->getModule('activity');
         $defaultInterval = (int)$activityModule->settings->get('mailSummaryInterval', MailSummary::INTERVAL_DAILY);
         $wantedInterval = (int)$activityModule->settings->user($user)->get('mailSummaryInterval', $defaultInterval);

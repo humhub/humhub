@@ -535,7 +535,7 @@ class UrlOembed extends ActiveRecord
             return [];
         }
 
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
         $allowedUrls = $user->settings->get('allowedOembedUrls');
@@ -559,7 +559,7 @@ class UrlOembed extends ActiveRecord
         $allowedUrls = self::getAllowedDomains();
         $allowedUrls[] = $domain;
 
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
         $user->settings->set('allowedOembedUrls', implode(',', $allowedUrls));
 
@@ -582,7 +582,7 @@ class UrlOembed extends ActiveRecord
         // only removed. New domains are allowed only via the oEmbed confirmation (see saveAllowedDomain()).
         $allowedUrls = array_values(array_intersect(self::getAllowedDomains(), $domains));
 
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
         if ($allowedUrls === []) {
             $user->settings->delete('allowedOembedUrls');

@@ -8,7 +8,6 @@
  *
  * @author tiger
  */
-
 $_SERVER['HTTP_X_CODECEPTION_CODECOVERAGE_DEBUG'] = 1;
 
 if (isset($_COOKIE['CODECEPTION_CODECOVERAGE'])) {

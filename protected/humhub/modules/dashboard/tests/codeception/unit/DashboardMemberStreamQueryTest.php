@@ -13,7 +13,6 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * SPACE MEMBER TESTS
      */
-
     public function testSpaceMemberDoesSeePublicContentOnPublicSpace(): void
     {
         $this->assertSpaceMemberDoesSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
@@ -95,7 +94,6 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * SPACE NON MEMBER TESTS
      */
-
     public function testNonSpaceMemberDoesNotSeePublicContentOnPublicSpace(): void
     {
         $this->assertNonSpaceMemberDoesNotSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
@@ -140,7 +138,6 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * SPACE FOLLOWER TESTS
      */
-
     public function testSpaceFollowerDoesSeePublicContentOnPublicSpace(): void
     {
         $this->assertSpaceFollowerDoesSee(Space::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC);
@@ -232,7 +229,6 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * USER PROFILE TESTS WITH INCLUDE ALL PROFILES
      */
-
     public function testUserDoesSeePublicContentOnPublicProfileWithIncludeAll(): void
     {
         $this->enableAutoIncludeProfilePostsAll();
@@ -407,7 +403,6 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
     /**
      * USER PROFILE FRIENDSHIP TESTS
      */
-
     public function testFriendUserDoesSeePublicContent(): void
     {
         $this->assertFriendUserDoesSeeProfileContent(Content::VISIBILITY_PUBLIC);

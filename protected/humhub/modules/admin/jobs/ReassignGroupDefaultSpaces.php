@@ -48,7 +48,7 @@ class ReassignGroupDefaultSpaces extends ActiveJob implements ExclusiveJobInterf
         }
 
         foreach ($group->getAllGroupUsers()->each() as $groupUser) {
-            /* @var GroupUser $groupUser */
+            /** @var GroupUser $groupUser */
             foreach ($groupSpaces as $groupSpace) {
                 $groupSpace->space->addMember($groupUser->user_id);
             }

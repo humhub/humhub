@@ -711,7 +711,7 @@ class Migration extends \yii\db\Migration
     {
         return Yii::$app->runtimeCache->getOrSet(__METHOD__, function (): bool {
             Yii::$app->settings->reload();
-            return (!Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED));
+            return !Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED);
         });
     }
 

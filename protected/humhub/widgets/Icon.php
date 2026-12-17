@@ -861,7 +861,7 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $size string
+     * @param string $size
      * @return $this
      */
     public function size($size)
@@ -871,7 +871,7 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $size string
+     * @param string $size
      * @return $this
      * @since 1.7
      */

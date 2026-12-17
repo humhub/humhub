@@ -112,7 +112,7 @@ final class BootstrapService
         try {
             (new \humhub\components\Application($this->getConfig('web')))->run();
         } catch (Throwable $e) {
-            if (null === DatabaseHelper::handleConnectionErrors($e)) {
+            if (DatabaseHelper::handleConnectionErrors($e) === null) {
                 throw $e;
             }
         }
@@ -130,7 +130,7 @@ final class BootstrapService
             $exitCode = (new \humhub\components\console\Application($this->getConfig('console')))->run();
             exit($exitCode);
         } catch (\Throwable $e) {
-            if (null === DatabaseHelper::handleConnectionErrors($e)) {
+            if (DatabaseHelper::handleConnectionErrors($e) === null) {
                 throw $e;
             }
         }

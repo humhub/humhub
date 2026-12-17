@@ -65,7 +65,7 @@ final class CreateContentPermissionHelper
     {
         $defaultAllowedGroups = (new $permissionClass())->defaultAllowedGroups;
 
-        /* @var ContentContainerDefaultPermission[] $defaultPermissions */
+        /** @var ContentContainerDefaultPermission[] $defaultPermissions */
         $defaultPermissions = ContentContainerDefaultPermission::find()
             ->where(['contentcontainer_class' => Space::class])
             ->andWhere(['permission_id' => $permissionClass])

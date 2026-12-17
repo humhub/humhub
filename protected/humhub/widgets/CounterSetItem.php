@@ -45,7 +45,7 @@ class CounterSetItem extends BaseObject
      */
     public function hasLink()
     {
-        return (!empty($this->url));
+        return !empty($this->url);
     }
 
     /**

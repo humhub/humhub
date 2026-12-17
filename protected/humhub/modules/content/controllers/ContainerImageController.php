@@ -66,7 +66,7 @@ abstract class ContainerImageController extends ContentContainerController
     }
 
     /**
-     * @param $uploadName string
+     * @param string $uploadName
      * @param string $type
      * @return Response
      */
