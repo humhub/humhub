@@ -50,16 +50,16 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
     public static function translateEmojis(string $text): string
     {
         $emojis = [
-            "Relaxed", "Yum", "Relieved", "Hearteyes", "Cool", "Smirk",
-            "KissingClosedEyes", "StuckOutTongue", "StuckOutTongueWinkingEye", "StuckOutTongueClosedEyes", "Disappointed", "Frown",
-            "ColdSweat", "TiredFace", "Grin", "Sob", "Gasp", "Gasp2",
-            "Laughing", "Joy", "Sweet", "Satisfied", "Innocent", "Wink",
-            "Ambivalent", "Expressionless", "Sad", "Slant", "Worried", "Kissing",
-            "KissingHeart", "Angry", "Naughty", "Furious", "Cry", "OpenMouth",
-            "Fearful", "Confused", "Weary", "Scream", "Astonished", "Flushed",
-            "Sleeping", "NoMouth", "Mask", "Worried", "Smile", "Muscle",
-            "Facepunch", "ThumbsUp", "ThumbsDown", "Beers", "Cocktail", "Burger",
-            "PoultryLeg", "Party", "Cake", "Sun", "Fire", "Heart",
+            'Relaxed', 'Yum', 'Relieved', 'Hearteyes', 'Cool', 'Smirk',
+            'KissingClosedEyes', 'StuckOutTongue', 'StuckOutTongueWinkingEye', 'StuckOutTongueClosedEyes', 'Disappointed', 'Frown',
+            'ColdSweat', 'TiredFace', 'Grin', 'Sob', 'Gasp', 'Gasp2',
+            'Laughing', 'Joy', 'Sweet', 'Satisfied', 'Innocent', 'Wink',
+            'Ambivalent', 'Expressionless', 'Sad', 'Slant', 'Worried', 'Kissing',
+            'KissingHeart', 'Angry', 'Naughty', 'Furious', 'Cry', 'OpenMouth',
+            'Fearful', 'Confused', 'Weary', 'Scream', 'Astonished', 'Flushed',
+            'Sleeping', 'NoMouth', 'Mask', 'Worried', 'Smile', 'Muscle',
+            'Facepunch', 'ThumbsUp', 'ThumbsDown', 'Beers', 'Cocktail', 'Burger',
+            'PoultryLeg', 'Party', 'Cake', 'Sun', 'Fire', 'Heart',
         ];
 
         $emojiMapping = [

@@ -45,7 +45,7 @@ class ModuleMessageSource extends PhpMessageSource
         }
 
         if ($this->module === null) {
-            throw new InvalidConfigException("Module cannot be null!");
+            throw new InvalidConfigException('Module cannot be null!');
         }
 
         $this->basePath = $this->module->getBasePath() . '/messages';

@@ -389,10 +389,10 @@ class ProfileField extends ActiveRecord
     public function getTranslationCategory()
     {
 
-        if ($this->translation_category != "") {
+        if ($this->translation_category != '') {
             return $this->translation_category;
         }
 
-        return "UserModule.profile";
+        return 'UserModule.profile';
     }
 }

@@ -42,7 +42,7 @@ class OembedFetchEvent extends Event
     {
         foreach ($this->providers as $provider) {
             if (preg_match($provider['pattern'], (string) $this->url)) {
-                return str_replace("%url%", urlencode((string) $this->url), $provider['endpoint']);
+                return str_replace('%url%', urlencode((string) $this->url), $provider['endpoint']);
             }
         }
         return '';

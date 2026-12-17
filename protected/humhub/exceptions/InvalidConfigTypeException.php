@@ -41,7 +41,7 @@ class InvalidConfigTypeException extends InvalidConfigException
     public function getName(): string
     {
         if (method_exists(parent::class, 'getName')) {
-            return parent::getName() . " Type";
+            return parent::getName() . ' Type';
         }
 
         return 'Invalid Type';

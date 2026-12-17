@@ -450,7 +450,7 @@ class ModuleManagerTest extends HumHubDbTestCase
     {
         $this->runEventExceptionTest([
             'invalid1',
-        ], "event configuration must be an array or implement \\ArrayAccess");
+        ], 'event configuration must be an array or implement \\ArrayAccess');
     }
 
     public function testInvalidEventConfigMissingClass(): void
@@ -642,7 +642,7 @@ class ModuleManagerTest extends HumHubDbTestCase
 
         static::assertTrue($module->getModuleService()->canRemove());
 
-        $module->setBasePath(static::$coreModuleRoot . "/admin");
+        $module->setBasePath(static::$coreModuleRoot . '/admin');
 
         // cannot be removed, since it does not exist within the marketplace dir
         static::assertFalse($module->getModuleService()->canRemove());
@@ -1374,7 +1374,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      */
     public function createTempDir()
     {
-        $tmp = tempnam(sys_get_temp_dir(), "humhub_" . time() . "_");
+        $tmp = tempnam(sys_get_temp_dir(), 'humhub_' . time() . '_');
         unlink($tmp);
         FileHelper::createDirectory($tmp);
 

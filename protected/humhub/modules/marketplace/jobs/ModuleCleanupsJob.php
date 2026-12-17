@@ -67,7 +67,7 @@ class ModuleCleanupsJob extends LongRunningActiveJob
                     try {
                         FileHelper::removeDirectory($moduleBackupFolder . DIRECTORY_SEPARATOR . $backup);
                     } catch (ErrorException) {
-                        Yii::error("Could not delete outdated backup: " . $moduleBackupFolder, 'marketplace');
+                        Yii::error('Could not delete outdated backup: ' . $moduleBackupFolder, 'marketplace');
                     }
                 }
             }

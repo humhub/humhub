@@ -208,7 +208,7 @@ class UUIDValidator extends StringValidator
                             is_callable($callable, true, $callable);
 
                             Yii::warning(sprintf(
-                                "The callback function (%s) used to auto-fill an empty %s value returned an invalid result (%s).",
+                                'The callback function (%s) used to auto-fill an empty %s value returned an invalid result (%s).',
                                 $callable,
                                 $attribute,
                                 StringHelper::toString($value, $type) ?? $type,

@@ -100,8 +100,8 @@ class ConfigController extends Controller
      */
     public function actionIndex()
     {
-        if (Yii::$app->settings->get('name') == "") {
-            Yii::$app->settings->set('name', "HumHub");
+        if (Yii::$app->settings->get('name') == '') {
+            Yii::$app->settings->set('name', 'HumHub');
         }
 
         InitialData::bootstrap();
@@ -288,7 +288,7 @@ class ConfigController extends Controller
     {
         $form = new SecurityForm();
 
-        if (Yii::$app->settings->get("useCase") == self::USECASE_SOCIAL_INTRANET) {
+        if (Yii::$app->settings->get('useCase') == self::USECASE_SOCIAL_INTRANET) {
             $form->allowGuestAccess = false;
             $form->internalRequireApprovalAfterRegistration = false;
             $form->internalAllowAnonymousRegistration = false;
@@ -297,7 +297,7 @@ class ConfigController extends Controller
             $form->enableFriendshipModule = false;
         }
 
-        if (Yii::$app->settings->get("useCase") == self::USECASE_EDUCATION) {
+        if (Yii::$app->settings->get('useCase') == self::USECASE_EDUCATION) {
             $form->allowGuestAccess = false;
             $form->internalRequireApprovalAfterRegistration = true;
             $form->internalAllowAnonymousRegistration = true;
@@ -306,7 +306,7 @@ class ConfigController extends Controller
             $form->enableFriendshipModule = false;
         }
 
-        if (Yii::$app->settings->get("useCase") == self::USECASE_CLUB) {
+        if (Yii::$app->settings->get('useCase') == self::USECASE_CLUB) {
             $form->allowGuestAccess = false;
             $form->internalRequireApprovalAfterRegistration = false;
             $form->internalAllowAnonymousRegistration = false;
@@ -315,7 +315,7 @@ class ConfigController extends Controller
             $form->enableFriendshipModule = true;
         }
 
-        if (Yii::$app->settings->get("useCase") == self::USECASE_COMMUNITY) {
+        if (Yii::$app->settings->get('useCase') == self::USECASE_COMMUNITY) {
             $form->allowGuestAccess = true;
             $form->internalRequireApprovalAfterRegistration = false;
             $form->internalAllowAnonymousRegistration = true;
@@ -346,7 +346,7 @@ class ConfigController extends Controller
             return $this->redirect(Yii::$app->getModule('installer')->getNextConfigStepUrl());
         }
 
-        if (Yii::$app->settings->get("useCase") == self::USECASE_OTHER) {
+        if (Yii::$app->settings->get('useCase') == self::USECASE_OTHER) {
             return $this->redirect(Yii::$app->getModule('installer')->getNextConfigStepUrl());
         }
         return $this->render('security', ['model' => $form]);
@@ -393,7 +393,7 @@ class ConfigController extends Controller
           return $this->redirect(Yii::$app->getModule('installer')->getNextConfigStepUrl());
           }
          */
-        if (Yii::$app->settings->get("useCase") == self::USECASE_OTHER) {
+        if (Yii::$app->settings->get('useCase') == self::USECASE_OTHER) {
             return $this->redirect(Yii::$app->getModule('installer')->getNextConfigStepUrl());
         }
         return $this->render('modules', ['modules' => $modules]);
@@ -419,7 +419,7 @@ class ConfigController extends Controller
                 // Add sample image to admin
                 /** @var User $admin */
                 $admin = Group::getAdminGroup()->getUsers()->one();
-                $admin->image->setByFile(Yii::getAlias("@humhub/resources/resources/installer/user_male_1.jpg"));
+                $admin->image->setByFile(Yii::getAlias('@humhub/resources/resources/installer/user_male_1.jpg'));
 
                 $usersGroup = Group::findOne(['name' => 'Users']);
 
@@ -430,22 +430,22 @@ class ConfigController extends Controller
                 $profileModel->scenario = 'registration';
 
                 $userModel->status = User::STATUS_ENABLED;
-                $userModel->username = "david1986";
-                $userModel->email = "david.roberts@example.com";
+                $userModel->username = 'david1986';
+                $userModel->email = 'david.roberts@example.com';
                 $userModel->language = '';
                 $userModel->tagsField = ['Microsoft Office', 'Marketing', 'SEM', 'Digital Native'];
                 $userModel->save();
 
-                $userModel->image->setByFile(Yii::getAlias("@humhub/resources/resources/installer/user_male_2.jpg"));
+                $userModel->image->setByFile(Yii::getAlias('@humhub/resources/resources/installer/user_male_2.jpg'));
 
                 $profileModel->user_id = $userModel->id;
-                $profileModel->firstname = "David";
-                $profileModel->lastname = "Roberts";
-                $profileModel->title = "Late riser";
-                $profileModel->street = "2443 Queens Lane";
-                $profileModel->zip = "24574";
-                $profileModel->city = "Allwood";
-                $profileModel->country = "Virginia";
+                $profileModel->firstname = 'David';
+                $profileModel->lastname = 'Roberts';
+                $profileModel->title = 'Late riser';
+                $profileModel->street = '2443 Queens Lane';
+                $profileModel->zip = '24574';
+                $profileModel->city = 'Allwood';
+                $profileModel->country = 'Virginia';
                 $profileModel->save();
 
                 if ($usersGroup !== null) {
@@ -459,22 +459,22 @@ class ConfigController extends Controller
                 $profileModel2->scenario = 'registration';
 
                 $userModel2->status = User::STATUS_ENABLED;
-                $userModel2->username = "sara1989";
-                $userModel2->email = "sara.schuster@example.com";
+                $userModel2->username = 'sara1989';
+                $userModel2->email = 'sara.schuster@example.com';
                 $userModel2->language = '';
                 $userModel2->tagsField = ['Yoga', 'Travel', 'English', 'German', 'French'];
                 $userModel2->save();
 
-                $userModel2->image->setByFile(Yii::getAlias("@humhub/resources/resources/installer/user_female_1.jpg"));
+                $userModel2->image->setByFile(Yii::getAlias('@humhub/resources/resources/installer/user_female_1.jpg'));
 
                 $profileModel2->user_id = $userModel2->id;
-                $profileModel2->firstname = "Sara";
-                $profileModel2->lastname = "Schuster";
-                $profileModel2->title = "Do-gooder";
-                $profileModel2->street = "Schmarjestrasse 51";
-                $profileModel2->zip = "17095";
-                $profileModel2->city = "Friedland";
-                $profileModel2->country = "Niedersachsen";
+                $profileModel2->firstname = 'Sara';
+                $profileModel2->lastname = 'Schuster';
+                $profileModel2->title = 'Do-gooder';
+                $profileModel2->street = 'Schmarjestrasse 51';
+                $profileModel2->zip = '17095';
+                $profileModel2->city = 'Friedland';
+                $profileModel2->country = 'Niedersachsen';
                 $profileModel2->save();
 
                 if ($usersGroup !== null) {
@@ -497,7 +497,7 @@ class ConfigController extends Controller
                 // Create a sample post
                 $post = new Post();
                 $post->message = Yii::t(
-                    "InstallerModule.base",
+                    'InstallerModule.base',
                     "We're looking for great slogans of famous brands. Maybe you can come up with some samples?",
                 );
                 $post->content->container = $space;
@@ -508,7 +508,7 @@ class ConfigController extends Controller
                 Yii::$app->user->switchIdentity($userModel);
 
                 $comment = new Comment();
-                $comment->message = Yii::t("InstallerModule.base", "Nike – Just buy it. :wink:");
+                $comment->message = Yii::t('InstallerModule.base', 'Nike – Just buy it. :wink:');
                 $comment->content_id = $post->content->id;
                 $comment->save();
 
@@ -517,8 +517,8 @@ class ConfigController extends Controller
 
                 $comment2 = new Comment();
                 $comment2->message = Yii::t(
-                    "InstallerModule.base",
-                    "Calvin Klein – Between love and madness lies obsession.",
+                    'InstallerModule.base',
+                    'Calvin Klein – Between love and madness lies obsession.',
                 );
                 $comment2->content_id = $post->content->id;
                 $comment2->save();
@@ -617,7 +617,7 @@ class ConfigController extends Controller
             $form->models['User']->save();
 
             $form->models['Profile']->user_id = $form->models['User']->id;
-            $form->models['Profile']->title = "System Administration";
+            $form->models['Profile']->title = 'System Administration';
             $form->models['Profile']->save();
 
             // Save User Password
@@ -646,8 +646,8 @@ class ConfigController extends Controller
 
             // Create Welcome Space
             $space = new Space();
-            $space->name = Yii::t("InstallerModule.base", "Welcome Space");
-            $space->description = Yii::t("InstallerModule.base", "Your first sample Space to discover the platform.");
+            $space->name = Yii::t('InstallerModule.base', 'Welcome Space');
+            $space->description = Yii::t('InstallerModule.base', 'Your first sample Space to discover the platform.');
             $space->join_policy = Space::JOIN_POLICY_FREE;
             $space->visibility = Space::VISIBILITY_ALL;
             $space->created_by = $adminUser->id;
@@ -663,7 +663,7 @@ class ConfigController extends Controller
 
             // Add Some Post to the Space
             $post = new Post();
-            $post->message = Yii::t("InstallerModule.base", "Yay! I've just installed HumHub :sunglasses:");
+            $post->message = Yii::t('InstallerModule.base', "Yay! I've just installed HumHub :sunglasses:");
             $post->content->container = $space;
             $post->content->visibility = Content::VISIBILITY_PUBLIC;
             $post->save();

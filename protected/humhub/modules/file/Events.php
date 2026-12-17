@@ -48,7 +48,7 @@ class Events extends BaseObject
     {
 
         $controller = $event->sender;
-        $controller->stdout("Deleting old unassigned files... ");
+        $controller->stdout('Deleting old unassigned files... ');
 
         // Delete unused files
         $deleteTime = time() - (60 * 60 * 24); // Older than 1 day
@@ -67,11 +67,11 @@ class Events extends BaseObject
     public static function onIntegrityCheck($event)
     {
         $integrityController = $event->sender;
-        $integrityController->showTestHeadline("File Module (" . File::find()->count() . " entries)");
+        $integrityController->showTestHeadline('File Module (' . File::find()->count() . ' entries)');
 
         foreach (File::find()->each() as $file) {
-            if ($file->object_model != "" && $file->object_id != "" && $file->getPolymorphicRelation() === null) {
-                if ($integrityController->showFix("Deleting file id " . $file->id . " without existing target!")) {
+            if ($file->object_model != '' && $file->object_id != '' && $file->getPolymorphicRelation() === null) {
+                if ($integrityController->showFix('Deleting file id ' . $file->id . ' without existing target!')) {
                     $file->delete();
                 }
             }

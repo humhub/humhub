@@ -9,7 +9,7 @@ class m140705_065525_emailing_settings extends Migration
     {
 
         $rows = (new Query())
-            ->select("*")
+            ->select('*')
             ->from('user')
             ->all();
         foreach ($rows as $row) {

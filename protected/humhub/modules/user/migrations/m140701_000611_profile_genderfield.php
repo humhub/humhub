@@ -13,13 +13,13 @@ class m140701_000611_profile_genderfield extends Migration
         if (!$this->isInitialInstallation()) {
 
             $row = (new Query())
-                ->select("*")
+                ->select('*')
                 ->from('profile_field_category')
                 ->where(['title' => 'General'])
                 ->one();
 
             $categoryId = $row['id'];
-            if ($categoryId == "") {
+            if ($categoryId == '') {
                 throw new yii\base\Exception("Could not find 'General' profile field category!");
             }
 

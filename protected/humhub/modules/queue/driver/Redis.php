@@ -24,7 +24,7 @@ class Redis extends Queue implements QueueInfoInterface
      */
     public function getWaitingJobCount()
     {
-        return (int)$this->redis->llen($this->channel . ".waiting");
+        return (int)$this->redis->llen($this->channel . '.waiting');
     }
 
     /**
@@ -32,7 +32,7 @@ class Redis extends Queue implements QueueInfoInterface
      */
     public function getDelayedJobCount()
     {
-        return (int)$this->redis->zcount($this->channel . ".delayed", '-inf', '+inf');
+        return (int)$this->redis->zcount($this->channel . '.delayed', '-inf', '+inf');
     }
 
     /**
@@ -40,7 +40,7 @@ class Redis extends Queue implements QueueInfoInterface
      */
     public function getReservedJobCount()
     {
-        return (int)$this->redis->zcount($this->channel . ".reserved", '-inf', '+inf');
+        return (int)$this->redis->zcount($this->channel . '.reserved', '-inf', '+inf');
     }
 
     /**
@@ -48,7 +48,7 @@ class Redis extends Queue implements QueueInfoInterface
      */
     public function getDoneJobCount()
     {
-        $total = $this->redis->get($this->channel . ".message_id");
+        $total = $this->redis->get($this->channel . '.message_id');
         return $total - $this->getWaitingJobCount() - $this->getDelayedJobCount() - $this->getReservedJobCount();
     }
 }

@@ -122,7 +122,7 @@ abstract class AbstractRichText extends JsWidget
     /**
      * @var string text to display
      */
-    public $text = "";
+    public $text = '';
 
     /**
      * @var bool

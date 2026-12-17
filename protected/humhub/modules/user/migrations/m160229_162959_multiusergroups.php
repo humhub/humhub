@@ -52,7 +52,7 @@ class m160229_162959_multiusergroups extends Migration
 
         // Load current super_admin user
         $rows = (new Query())
-            ->select("id")
+            ->select('id')
             ->from('user')
             ->where(['super_admin' => '1'])
             ->all();

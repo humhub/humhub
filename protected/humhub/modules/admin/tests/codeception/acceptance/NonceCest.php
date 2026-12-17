@@ -31,7 +31,7 @@ class NonceCest
         $script = "$('body').html('Got ya!')";
         $I->executeJS("$('body').append(\"<script>$script</script>\")");
         $I->wait(1);
-        $I->dontSee("Got ya!");
+        $I->dontSee('Got ya!');
     }
 
     public function testStatistic(AcceptanceTester $I): void
@@ -42,7 +42,7 @@ class NonceCest
         $I->executeJS('_editor = document.querySelectorAll("div.CodeMirror")[0].CodeMirror; _editor.setValue("<script nonce=\"{{ nonce }}\">$(\".field-statisticsettingsform-trackinghtmlcode\").after(\'<div id=\"test_tracking_script\">Tracking Script</div>\')</script>");');
         $I->jsClick('button[type=submit]');
         $I->wait(2);
-        $I->see("Tracking Script", '#test_tracking_script');
+        $I->see('Tracking Script', '#test_tracking_script');
     }
 
     public function testInvalidStatistic(AcceptanceTester $I): void
@@ -55,6 +55,6 @@ class NonceCest
         $I->jsClick('button[type=submit]');
         $I->wait(2);
         $I->amOnDashboard();
-        $I->dontSee("Tracking Script");
+        $I->dontSee('Tracking Script');
     }
 }

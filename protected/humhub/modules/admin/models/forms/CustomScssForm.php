@@ -72,7 +72,7 @@ class CustomScssForm extends Model
 
             // Block any @import or @use on direct files
             $compiler->addImportPath(function (): void {
-                throw new RuntimeException("Import blocked: only external URLs are allowed");
+                throw new RuntimeException('Import blocked: only external URLs are allowed');
             });
 
             $compiler->compileString($scssSource)->getCss();

@@ -40,7 +40,7 @@ class LayoutAddons extends BaseStack
                 $this->addWidget(TrackingWidget::class);
             }
 
-            $this->addWidget(LoaderWidget::class, ['show' => false, 'id' => "humhub-ui-loader-default"]);
+            $this->addWidget(LoaderWidget::class, ['show' => false, 'id' => 'humhub-ui-loader-default']);
             $this->addWidget(StatusBar::class);
             if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)
                 && Yii::$app->params['enablePjax']) {

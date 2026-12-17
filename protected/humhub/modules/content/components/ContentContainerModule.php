@@ -118,7 +118,7 @@ class ContentContainerModule extends Module
      */
     public function getContentContainerConfigUrl(ContentContainerActiveRecord $container)
     {
-        return "";
+        return '';
     }
 
     /**

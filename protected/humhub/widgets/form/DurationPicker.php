@@ -38,7 +38,7 @@ class DurationPicker extends JsInputWidget
         ];
 
         JqueryTimeEntryAsset::register($view);
-        $view->registerJs("$('#{$id}').timeEntry(" . Json::htmlEncode($options) . ");");
+        $view->registerJs("$('#{$id}').timeEntry(" . Json::htmlEncode($options) . ');');
 
         Html::addCssClass($this->options, 'form-control');
 

@@ -65,7 +65,7 @@ class RichTextToShortTextConverter extends RichTextToPlainTextConverter
      */
     protected function renderHr($line)
     {
-        return "";
+        return '';
     }
 
     /**

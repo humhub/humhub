@@ -21,7 +21,7 @@ class IntegrityController extends Controller
     /**
      * @event Event an event that is triggered when the integritychecker is started.
      */
-    public const EVENT_ON_RUN = "run";
+    public const EVENT_ON_RUN = 'run';
 
     /**
      * @inheritdoc
@@ -49,7 +49,7 @@ class IntegrityController extends Controller
      */
     public function showTestHeadline($headline)
     {
-        $this->stdout("Validating: ", Console::FG_GREEN);
+        $this->stdout('Validating: ', Console::FG_GREEN);
         $this->stdout($headline . "\n", Console::FG_GREY);
     }
 

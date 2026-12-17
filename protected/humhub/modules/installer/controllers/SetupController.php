@@ -65,7 +65,7 @@ class SetupController extends Controller
      */
     public function actionDatabase()
     {
-        $errorMessage = "";
+        $errorMessage = '';
 
         $dynamicConfig = new DynamicConfig();
         $model = new DatabaseForm();

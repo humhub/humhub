@@ -21,8 +21,8 @@ use Yii;
  */
 class Text extends BaseType
 {
-    public const VALIDATOR_EMAIL = "email";
-    public const VALIDATOR_URL = "url";
+    public const VALIDATOR_EMAIL = 'email';
+    public const VALIDATOR_URL = 'url';
 
     /**
      * Minimum Text Length
@@ -187,20 +187,20 @@ class Text extends BaseType
             $rules[] = [$this->profileField->internal_name, 'url'];
         }
 
-        if ($this->maxLength == "" || $this->maxLength > 255) {
+        if ($this->maxLength == '' || $this->maxLength > 255) {
             $rules[] = [$this->profileField->internal_name, 'string', 'max' => 255];
         } else {
             $rules[] = [$this->profileField->internal_name, 'string', 'max' => $this->maxLength];
         }
 
-        if ($this->minLength != "") {
+        if ($this->minLength != '') {
             $rules[] = [$this->profileField->internal_name, 'string', 'min' => $this->minLength];
         }
 
-        if ($this->regexp != "") {
+        if ($this->regexp != '') {
             $errorMsg = $this->regexpErrorMessage;
             if (empty($errorMsg)) {
-                $errorMsg = Yii::t('UserModule.profile', "Invalid!");
+                $errorMsg = Yii::t('UserModule.profile', 'Invalid!');
             } else {
                 $errorMsg = Yii::t($this->profileField->getTranslationCategory(), $errorMsg);
             }

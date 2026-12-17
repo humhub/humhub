@@ -409,7 +409,7 @@ class Migration extends \yii\db\Migration
     {
         // add foreign key for table `user`
         return $this->safeAddForeignKey(
-            sprintf("fk-%s-%s", $this->table, $sourceField),
+            sprintf('fk-%s-%s', $this->table, $sourceField),
             $this->table,
             $sourceField,
             'user',
@@ -531,12 +531,12 @@ class Migration extends \yii\db\Migration
              *
              * Use a raw query for better performance.
              */
-            $updateSql = "
+            $updateSql = '
                 UPDATE activity
                 LEFT JOIN `like` ON like.object_model=activity.object_model AND like.object_id=activity.object_id
                 SET activity.object_model=:likeModelClass, activity.object_id=like.id
                 WHERE activity.class=:likedActivityClass AND like.id IS NOT NULL and activity.object_model != :likeModelClass
-            ";
+            ';
 
             Yii::$app->db->createCommand($updateSql, [
                 ':likeModelClass' => Like::class,

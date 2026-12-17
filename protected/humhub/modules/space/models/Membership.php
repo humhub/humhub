@@ -416,7 +416,7 @@ class Membership extends ActiveRecord
     public static function getMemberSpaceContainerIdQuery(User $user)
     {
         return (new Query())
-            ->select("space.contentcontainer_id AS id")
+            ->select('space.contentcontainer_id AS id')
             ->from('space')
             ->innerJoin('space_membership sm', 'space.id = sm.space_id')
             ->where('sm.user_id = :userId', [':userId' => $user->id])
@@ -446,7 +446,7 @@ class Membership extends ActiveRecord
         if ($space instanceof Space) {
             $spaceId = $space->id;
         } elseif ($space === null || null === $spaceId = filter_var($space, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE)) {
-            throw new InvalidArgumentException("Argument #2 (\$space) must be a Space object or space ID.");
+            throw new InvalidArgumentException('Argument #2 ($space) must be a Space object or space ID.');
         }
 
         if ($user instanceof User) {
@@ -454,7 +454,7 @@ class Membership extends ActiveRecord
         } elseif ($user !== 0 && empty($user)) {
             $userId = Yii::$app->user->id;
         } elseif (null === $userId = filter_var($user, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE)) {
-            throw new InvalidArgumentException("Argument #1 (\$user) must be a User object or user ID.");
+            throw new InvalidArgumentException('Argument #1 ($user) must be a User object or user ID.');
         }
 
         return Yii::$app->runtimeCache->getOrSet(self::class . "_$spaceId-$userId", fn() => Membership::findOne(['user_id' => $userId, 'space_id' => $spaceId]));

@@ -99,7 +99,7 @@ class MessageController extends \yii\console\controllers\MessageController
             $module = $this->getModuleByCategory($category);
             if ($module !== null) {
                 // Use Module Directory
-                $dirName = str_replace(Yii::getAlias("@humhub/messages"), $module->getBasePath() . '/messages', $dirNameBase);
+                $dirName = str_replace(Yii::getAlias('@humhub/messages'), $module->getBasePath() . '/messages', $dirNameBase);
                 preg_match('/.*?Module\.(.*)/', (string) $category, $result);
                 $category = $result[1];
             } else {
@@ -107,7 +107,7 @@ class MessageController extends \yii\console\controllers\MessageController
                 $dirName = $dirNameBase;
             }
 
-            $file = str_replace("\\", '/', "$dirName/$category.php");
+            $file = str_replace('\\', '/', "$dirName/$category.php");
             $path = dirname($file);
             FileHelper::createDirectory($path);
             $msgs = array_values(array_unique($msgs));
@@ -132,12 +132,12 @@ class MessageController extends \yii\console\controllers\MessageController
                 // module id already in correct format (-,_)
                 return Yii::$app->moduleManager->getModule($result[1], true);
             }
-            $moduleId = strtolower((string) preg_replace("/([A-Z])/", '_\1', lcfirst($result[1])));
+            $moduleId = strtolower((string) preg_replace('/([A-Z])/', '_\1', lcfirst($result[1])));
             try {
                 return Yii::$app->moduleManager->getModule($moduleId, true);
             } catch (Exception) {
                 // Module not found, try again with dash syntax
-                $moduleId = strtolower((string) preg_replace("/([A-Z])/", '-\1', lcfirst($result[1])));
+                $moduleId = strtolower((string) preg_replace('/([A-Z])/', '-\1', lcfirst($result[1])));
                 return Yii::$app->moduleManager->getModule($moduleId, true);
             }
         }
@@ -157,9 +157,9 @@ class MessageController extends \yii\console\controllers\MessageController
         }
 
         foreach (Yii::$app->params['availableLanguages'] as $language => $name) {
-            print "Processing " . $language . " ...";
+            print 'Processing ' . $language . ' ...';
 
-            if (!is_dir(Yii::getAlias("@humhub/messages/" . $language))) {
+            if (!is_dir(Yii::getAlias('@humhub/messages/' . $language))) {
                 print "Skipped (No message folder)\n";
                 continue;
             }

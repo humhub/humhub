@@ -127,14 +127,14 @@ class UserSearch extends User
         $query->andFilterWhere(['like', 'profile.firstname', $this->getAttribute('profile.firstname')]);
         $query->andFilterWhere(['like', 'profile.lastname', $this->getAttribute('profile.lastname')]);
 
-        if ($this->getAttribute('last_login') != "") {
+        if ($this->getAttribute('last_login') != '') {
             try {
                 $last_login = DateHelper::parseDateTime($this->getAttribute('last_login'));
 
                 $query->andWhere([
                     '=',
-                    new Expression("DATE(last_login)"),
-                    new Expression("DATE(:last_login)", [':last_login' => $last_login]),
+                    new Expression('DATE(last_login)'),
+                    new Expression('DATE(:last_login)', [':last_login' => $last_login]),
                 ]);
             } catch (InvalidArgumentException) {
                 // do not change the query if the date is wrong formatted

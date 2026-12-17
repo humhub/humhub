@@ -19,7 +19,7 @@ class m140830_145504_following extends Migration
 
         // Fix: Migrate space_follow table to follow table
         $rows = (new \yii\db\Query())
-                ->select("*")
+                ->select('*')
                 ->from('space_follow')
                 ->all();
         foreach ($rows as $row) {
@@ -28,7 +28,7 @@ class m140830_145504_following extends Migration
 
         // Fix: Migrate user_follow table to follow table
         $rows = (new \yii\db\Query())
-                ->select("*")
+                ->select('*')
                 ->from('user_follow')
                 ->all();
         foreach ($rows as $row) {

@@ -61,7 +61,7 @@ class SpaceController extends Controller
             }
         }
 
-        $this->stdout("\nAdded " . $countAssigns . " new members to space " . $space->name . "\n", Console::FG_GREEN);
+        $this->stdout("\nAdded " . $countAssigns . ' new members to space ' . $space->name . "\n", Console::FG_GREEN);
     }
 
 }

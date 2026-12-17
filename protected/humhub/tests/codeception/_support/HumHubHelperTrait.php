@@ -757,7 +757,7 @@ trait HumHubHelperTrait
     public static function &logFilterMessages($levels = null, ?array $categories = null, ?array $exceptCategories = null): array
     {
         if (!self::$logTarget instanceof ArrayTarget) {
-            throw new ErrorException("Log has not been initialized");
+            throw new ErrorException('Log has not been initialized');
         }
 
         Yii::getLogger()->flush();

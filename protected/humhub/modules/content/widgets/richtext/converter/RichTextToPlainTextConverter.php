@@ -165,7 +165,7 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
         # Note: GFM doesn't allow spaces after the backslash.
         if (isset($text[1]) && $text[1] === "\n") {
             # Here we just skip the  escape, since we have a new line anyways
-            return [["text", ''], 1];
+            return [['text', ''], 1];
         }
 
         # Otherwise parse the sequence normally

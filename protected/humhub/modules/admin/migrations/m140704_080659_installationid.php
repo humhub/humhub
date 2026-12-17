@@ -15,7 +15,7 @@ class m140704_080659_installationid extends Migration
         if (!$this->isInitialInstallation()) {
             $this->insert('setting', [
                 'name' => 'installationId',
-                'value' => md5(uniqid("", true)),
+                'value' => md5(uniqid('', true)),
                 'module_id' => 'admin',
             ]);
         }

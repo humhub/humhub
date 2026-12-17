@@ -80,7 +80,7 @@ class SpaceController extends Behavior
         }
 
         if (empty($this->owner->subLayout)) {
-            $this->owner->subLayout = "@humhub/modules/space/views/space/_layout";
+            $this->owner->subLayout = '@humhub/modules/space/views/space/_layout';
         }
 
         $this->owner->prependPageTitle($this->space->name);

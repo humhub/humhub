@@ -100,20 +100,20 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
 
     public function testNormalDebugMessage(): void
     {
-        Yii::error("Foo", "error");
+        Yii::error('Foo', 'error');
         self::assertSame("  [error] 'Foo'\n", static::getClean());
 
-        Yii::warning("Foo", "warning");
+        Yii::warning('Foo', 'warning');
         self::assertSame("  [warning] 'Foo'\n", static::getClean());
 
-        Yii::info("Foo", "info");
+        Yii::info('Foo', 'info');
         self::assertSame("  [info] 'Foo'\n", static::getClean());
 
         /**
          * debug messages are not prited
          * @see \Codeception\Lib\Connector\Yii2\Logger::log()
          */
-        Yii::debug("Foo", "debug");
+        Yii::debug('Foo', 'debug');
         self::assertEquals(null, static::getClean());
     }
 
@@ -134,7 +134,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
 
         static::assertLogCount(0);
 
-        Yii::error("Foo", "LogAssertionsSelfTest_error");
+        Yii::error('Foo', 'LogAssertionsSelfTest_error');
         self::assertSame("  [LogAssertionsSelfTest_error] 'Foo'\n", static::getClean());
         static::assertLogCount(1);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
@@ -155,7 +155,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertNotLog('Bar', null, ['LogAssertionsSelfTest_error', 'LogAssertionsSelfTest_warning']);
         static::assertNotLog('Foo', null, null, ['LogAssertionsSelfTest_error']);
 
-        Yii::warning("Foo", "LogAssertionsSelfTest_warning");
+        Yii::warning('Foo', 'LogAssertionsSelfTest_warning');
         self::assertSame("  [LogAssertionsSelfTest_warning] 'Foo'\n", static::getClean());
         static::assertLogCount(2);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
@@ -167,7 +167,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertLog('Foo', Logger::LEVEL_WARNING, ['LogAssertionsSelfTest_warning']);
         static::assertNotLog('Bar');
 
-        Yii::info("Bar", "LogAssertionsSelfTest");
+        Yii::info('Bar', 'LogAssertionsSelfTest');
         self::assertSame("  [LogAssertionsSelfTest] 'Bar'\n", static::getClean());
         static::assertLogCount(3);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
@@ -186,7 +186,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
          * debug messages are not printed
          * @see \Codeception\Lib\Connector\Yii2\Logger::log()
          */
-        Yii::debug("Foo", "LogAssertionsSelfTest");
+        Yii::debug('Foo', 'LogAssertionsSelfTest');
         self::assertEquals(null, static::getClean());
         static::assertLogCount(4);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
@@ -291,7 +291,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     {
         static::logInitialize();
 
-        Yii::debug("Foo", "LogAssertionsSelfTest");
+        Yii::debug('Foo', 'LogAssertionsSelfTest');
         self::assertEquals(null, static::getClean());
         static::assertLogCount(1);
 
@@ -308,7 +308,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     {
         static::logInitialize();
 
-        Yii::debug("Foo", "LogAssertionsSelfTest");
+        Yii::debug('Foo', 'LogAssertionsSelfTest');
         self::assertEquals(null, static::getClean());
         static::assertLogCount(1);
 

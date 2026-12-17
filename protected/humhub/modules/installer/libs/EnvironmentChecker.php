@@ -23,12 +23,12 @@ class EnvironmentChecker
     {
         $assetsPath = realpath(Yii::getAlias(Yii::$app->assetManager->basePath));
         if (!is_writable($assetsPath)) {
-            print "Error: The assets directory is not writable by the PHP process.";
+            print 'Error: The assets directory is not writable by the PHP process.';
             exit(1);
         }
 
-        if (!is_writable(realpath(Yii::getAlias("@runtime")))) {
-            print "Error: The runtime directory is not writable by the PHP process.";
+        if (!is_writable(realpath(Yii::getAlias('@runtime')))) {
+            print 'Error: The runtime directory is not writable by the PHP process.';
             exit(1);
         }
 
@@ -36,7 +36,7 @@ class EnvironmentChecker
         // halfway through the wizard as an exception, and the directory it needs moved in 1.20.
         $configPath = dirname(Yii::getAlias(Yii::$app->params['dynamicConfigFile']));
         if (!is_dir($configPath) || !is_writable($configPath)) {
-            print "Error: The configuration directory " . $configPath . " is not writable by the PHP process.";
+            print 'Error: The configuration directory ' . $configPath . ' is not writable by the PHP process.';
             exit(1);
         }
     }

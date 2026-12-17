@@ -80,7 +80,7 @@ class ScssHelper
 
             return $resolvedVariables;
         } catch (Exception $e) {
-            throw new RuntimeException("Error resolving SCSS variables: " . $e->getMessage());
+            throw new RuntimeException('Error resolving SCSS variables: ' . $e->getMessage());
         }
     }
 
@@ -338,7 +338,7 @@ class ScssHelper
                 $color = '#' . $color[1] . $color[1] . $color[2] . $color[2] . $color[3] . $color[3];
             } elseif (preg_match('/rgba?\((\d+),\s*(\d+),\s*(\d+)/', $color, $m)) {
                 // RGBA/RGB
-                $color = sprintf("#%02x%02x%02x", $m[1], $m[2], $m[3]);
+                $color = sprintf('#%02x%02x%02x', $m[1], $m[2], $m[3]);
             } elseif ($color) {
                 // Sass variable
                 $color = Yii::$app->view->theme->variable($color);

@@ -373,7 +373,7 @@ class Module extends \yii\base\Module
      */
     public function getConfigUrl()
     {
-        return "";
+        return '';
     }
 
     /**

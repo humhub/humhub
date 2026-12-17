@@ -16,12 +16,12 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $model->addRule('attr', 'required');
 
         $model->setAttributes([
-            'attr' => "  ",
+            'attr' => '  ',
         ]);
         $this->assertFalse($model->validate());
 
         $model->setAttributes([
-            'attr' => "   ",
+            'attr' => '   ',
         ]);
         $this->assertFalse($model->validate());
 
@@ -42,22 +42,22 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $model->addRule('attr', 'required');
 
         $model->setAttributes([
-            'attr' => "a",
+            'attr' => 'a',
         ]);
         $this->assertTrue($model->validate());
 
         $model->setAttributes([
-            'attr' => "  x  ",
+            'attr' => '  x  ',
         ]);
         $this->assertTrue($model->validate());
 
         $model->setAttributes([
-            'attr' => "абв",
+            'attr' => 'абв',
         ]);
         $this->assertTrue($model->validate());
 
         $model->setAttributes([
-            'attr' => "🙂",
+            'attr' => '🙂',
         ]);
         $this->assertTrue($model->validate());
     }

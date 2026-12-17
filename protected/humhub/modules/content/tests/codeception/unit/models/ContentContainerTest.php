@@ -57,8 +57,8 @@ class ContentContainerTest extends ContentModelTest
         $user->setOldAttributes(null);
         $user->id = null;
         $user->guid = null;
-        $user->username = "SomeNewUser";
-        $user->email = "SomeNewUser@example.com";
+        $user->username = 'SomeNewUser';
+        $user->email = 'SomeNewUser@example.com';
         $user->populateRelation('contentContainerRecord', null);
 
         $this->assertTrue($user->save());

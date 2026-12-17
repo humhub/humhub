@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
+- Enh #8978: Code: single quotes for strings without variables
 - Enh #8979: Code: removed doubled empty lines
 - Enh #8975: Code: space after `//` and `#` in comments
 - Chng #8974: Updated Symfony mailer packages to latest 7.4

@@ -406,7 +406,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getUserGroup(?User $user = null)
     {
-        return "";
+        return '';
     }
 
     /**

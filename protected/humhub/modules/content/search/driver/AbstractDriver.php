@@ -80,7 +80,7 @@ abstract class AbstractDriver extends Component
     {
         foreach (Content::find()->each() as $content) {
             if ($showDots) {
-                print ".";
+                print '.';
             }
         }
     }

@@ -30,7 +30,7 @@ class PasswordRecoveryController extends Controller
     /**
      * @inheritdoc
      */
-    public $layout = "@humhub/modules/user/views/layouts/main";
+    public $layout = '@humhub/modules/user/views/layouts/main';
 
     /**
      * Allow guest access independently from guest mode setting.

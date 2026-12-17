@@ -23,7 +23,7 @@ class m140303_125031_password extends Migration
         // Fix: Migrate Passwords from User Table to UserPasswords
         $algorithm = 'sha1md5';
         $rows = (new Query())
-            ->select("*")
+            ->select('*')
             ->from('user')
             ->all();
         foreach ($rows as $row) {
