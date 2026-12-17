@@ -246,7 +246,7 @@ public function getAccessRules()
 public function validateMyCustomRule($rule, $access)
 {
     if($rule['someParameter'] !== 'someValue') {
-         $access->code = 401;
+         $access->code = 403;
          $access->reason = 'Not authorized!';
          return false;
     }

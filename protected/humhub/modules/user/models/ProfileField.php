@@ -100,6 +100,7 @@ class ProfileField extends ActiveRecord
             ['internal_name', 'string', 'max' => 100],
             [['ldap_attribute', 'translation_category'], 'string', 'max' => 255],
             [['translation_category'], 'validateTranslationCategory'],
+            [['translation_category'], 'match', 'not' => true, 'pattern' => '#\.\.|[/\\\\]#'],
             ['internal_name', 'checkInternalName'],
             ['internal_name', 'match', 'not' => true, 'pattern' => '/[^a-zA-Z0-9_]/', 'message' => Yii::t('UserModule.profile', 'Only alphanumeric characters allowed!')],
             ['internal_name', 'match', 'pattern' => '/[a-zA-Z]/', 'message' => Yii::t('UserModule.profile', 'Must contain at least one character.')],

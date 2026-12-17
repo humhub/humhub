@@ -109,6 +109,8 @@ class Membership extends ActiveRecord
             [['space_id', 'user_id', 'originator_user_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['request_message'], 'string'],
             [['last_visit', 'created_at', 'group_id', 'updated_at'], 'safe'],
+            // The "in" rule skips an empty role
+            [['group_id'], 'required', 'on' => self::SCENARIO_EDIT_ROLE],
             [['group_id'], 'in', 'range' => static::getAssignableUserGroups(), 'on' => self::SCENARIO_EDIT_ROLE],
         ];
     }

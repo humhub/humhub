@@ -173,4 +173,14 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         $this->assertCount(1, $this->getSearchResultByKeyword('Anfangswort')->results);
         $this->assertLessThanOrEqual(65535, strlen(ContentFulltext::findOne(['content_id' => $post->content->id])->files));
     }
+
+    public function testFilterTopics(): void
+    {
+        parent::testFilterTopics();
+
+        // Topic names are searchable as keywords, the first topic of a content as well as the following ones
+        $this->assertCount(2, $this->getSearchResultByKeyword('red')->results);
+        $this->assertCount(2, $this->getSearchResultByKeyword('green')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword('blue')->results);
+    }
 }

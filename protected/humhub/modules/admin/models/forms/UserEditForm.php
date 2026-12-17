@@ -87,7 +87,7 @@ class UserEditForm extends User
                 if (!$this->isInGroupSelection($userGroup)) {
                     /* @var $groupUser GroupUser */
                     $groupUser = $this->getGroupUsers()->where(['group_id' => $userGroup->id])->one();
-                    if (!$groupUser->group->is_admin_group || Yii::$app->user->isAdmin()) {
+                    if ($groupUser->group->canManage()) {
                         $groupUser->delete();
                     }
                 }
@@ -100,7 +100,8 @@ class UserEditForm extends User
                 if (!$this->isCurrentlyMemberOf($groupId)) {
                     /* @var $group Group */
                     $group = Group::findOne(['id' => $groupId]);
-                    if ($group && (!$group->is_admin_group || Yii::$app->user->isAdmin())) {
+                    // Not the admin group, nor a group granting admin permissions the current user does not hold
+                    if ($group && $group->canManage()) {
                         $group->addUser($this);
                     }
                 }

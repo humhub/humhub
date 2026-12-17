@@ -136,10 +136,19 @@ class CreateController extends Controller
     /**
      * Activate / deactivate modules
      * @throws Exception
+     * @throws HttpException
      */
     public function actionModules($space_id)
     {
         $space = Space::find()->where(['id' => (int)$space_id])->one();
+
+        if (!$space) {
+            throw new HttpException(404);
+        }
+
+        if (!$space->isAdmin()) {
+            throw new HttpException(403);
+        }
 
         $installableModules = $space->moduleManager->getInstallable();
 

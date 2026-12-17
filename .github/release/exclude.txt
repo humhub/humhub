@@ -48,3 +48,7 @@
 /protected/vendor/codeception/codeception/tests/
 # getID3's Windows helper programs (not used by HumHub)
 /protected/vendor/james-heinrich/getid3/helperapps/
+# Test suites of the core and its modules (development only; this also drops the code coverage
+# collectors c3.php, which load Codeception from the vendor folder)
+/protected/humhub/tests/
+/protected/humhub/modules/*/tests/

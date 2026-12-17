@@ -7,6 +7,7 @@ namespace humhub\modules\activity\tests\codeception\unit;
 use Codeception\Module\Yii2;
 use humhub\components\mail\Message;
 use humhub\helpers\Html;
+use humhub\models\RecordMap;
 use humhub\modules\activity\components\MailSummary;
 use humhub\modules\activity\components\MailSummaryProcessor;
 use humhub\modules\activity\jobs\SendMailSummary;
@@ -17,6 +18,9 @@ use humhub\modules\comment\activities\NewCommentActivity;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\content\activities\ContentCreatedActivity;
 use humhub\modules\content\models\Content;
+use humhub\modules\like\activities\LikeActivity;
+use humhub\modules\like\models\Like;
+use humhub\modules\like\services\LikeService;
 use humhub\modules\notification\components\NotificationPrivacy;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
@@ -81,6 +85,35 @@ class MailSummaryTest extends HumHubDbTestCase
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your daily summary', $mail->getSubject());
+    }
+
+    public function testSpaceNameIsEncodedInMail(): void
+    {
+        $this->becomeUser('Admin');
+        (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
+        (new MailSummaryForm([
+            'user' => User::findOne(['id' => 2]),
+            'interval' => MailSummary::INTERVAL_DAILY,
+            'activities' => [ContentCreatedActivity::class],
+        ]))->save();
+
+        $space = Space::findOne(['id' => 4]);
+        $space->updateAttributes(['name' => '<b>Bold</b> Space']);
+
+        $post = new Post($space, ['message' => 'Daily Summary Test']);
+        $this->assertTrue($post->save());
+
+        MailSummaryProcessor::process(MailSummary::INTERVAL_DAILY);
+
+        $this->assertMailSent(1);
+
+        /* @var $yiiModule Yii2 */
+        $yiiModule = $this->getModule('Yii2');
+
+        /* @var $mail Message */
+        $mail = $yiiModule->grabLastSentEmail();
+        $this->assertStringNotContainsString('<b>Bold</b>', $mail->getHtmlBody());
+        $this->assertStringContainsString('&lt;b&gt;Bold&lt;/b&gt; Space</a>', $mail->getHtmlBody());
     }
 
     public function testWeeklyProcess(): void
@@ -245,6 +278,43 @@ class MailSummaryTest extends HumHubDbTestCase
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your daily summary', $mail->getSubject());
+    }
+
+
+    /**
+     * An activity whose target is gone (e.g. a like removed by a concurrent request while its
+     * activity was written) must not keep the summary of the other activities from being sent
+     */
+    public function testSummarySkipsActivityWithoutTarget(): void
+    {
+        $this->becomeUser('Admin');
+        (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
+        (new MailSummaryForm([
+            'user' => User::findOne(['id' => 2]),
+            'interval' => MailSummary::INTERVAL_HOURLY,
+            'activities' => [ContentCreatedActivity::class, LikeActivity::class],
+        ]))->save();
+
+        $post = new Post(Space::findOne(['id' => 4]), ['message' => 'Summary Test']);
+        $this->assertTrue($post->save());
+        $this->assertTrue((new LikeService($post))->like());
+
+        $activity = Activity::findOne(['class' => LikeActivity::class, 'content_id' => $post->content->id]);
+        $this->assertNotNull($activity);
+        Like::deleteAll(['id' => RecordMap::getById($activity->content_addon_record_id, Like::class)->id]);
+        Yii::$app->runtimeCache->flush();
+
+        MailSummaryProcessor::process(MailSummary::INTERVAL_HOURLY);
+
+        $this->assertMailSent(1);
+
+        /* @var $yiiModule Yii2 */
+        $yiiModule = $this->getModule('Yii2');
+
+        /* @var $mail Message */
+        $mail = $yiiModule->grabLastSentEmail();
+        $this->assertArrayHasKey('user1@example.com', $mail->getTo());
+        $this->assertStringContainsString('Summary Test', $mail->getTextBody());
     }
 
 

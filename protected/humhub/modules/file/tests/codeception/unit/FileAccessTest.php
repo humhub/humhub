@@ -11,9 +11,11 @@ declare(strict_types=1);
 namespace tests\codeception\unit\modules\file;
 
 use humhub\libs\BasePermission;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\file\actions\DownloadAction;
 use humhub\modules\file\components\FileManager;
+use humhub\modules\file\controllers\FileController;
 use humhub\modules\file\Events;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
@@ -71,6 +73,25 @@ class FileAccessTest extends HumHubDbTestCase
 
         $this->assertFalse($file->canDelete(User::findOne(2)));
         $this->assertFalse($file->canDelete(User::findOne(1)));
+    }
+
+    public function testFileOfCommentCanBeDeletedByCommentAuthorOnly(): void
+    {
+        // Post 3 was written by User1, the comment by User2
+        self::becomeUser('User2');
+        $comment = new Comment(['message' => 'With a file', 'content_id' => Post::findOne(['id' => 3])->content->id]);
+        $this->assertTrue($comment->save());
+        $file = $this->createFile(['created_by' => 3, 'object_model' => Comment::class, 'object_id' => $comment->id]);
+
+        $this->assertTrue($file->canDelete());
+
+        // Like the comment itself, see Comment::canDelete()
+        self::becomeUser('Admin');
+        $this->assertTrue($file->canDelete());
+
+        // The author of the commented content
+        self::becomeUser('User1');
+        $this->assertFalse($file->canDelete());
     }
 
     public function testUnassignedFileCanBeDeleted(): void
@@ -321,6 +342,26 @@ class FileAccessTest extends HumHubDbTestCase
 
         $user->updateAttributes(['status' => User::STATUS_ENABLED]);
         $this->assertEquals($user->id, DownloadAction::getUserByDownloadToken($token, $file)?->id);
+    }
+
+    public function testDownloadIsNotCacheableBySharedCaches()
+    {
+        self::becomeUser('User1');
+        $file = $this->createFile();
+        $file->store->setContent('Private content');
+        Yii::$app->request->setQueryParams(['guid' => $file->guid]);
+
+        $action = new DownloadAction('download', new FileController('file', Yii::$app->getModule('file')));
+        $this->assertTrue($action->beforeRun());
+
+        // The response depends on the access check of the current user
+        $this->assertSame('private, max-age=3600', Yii::$app->response->headers->get('Cache-Control'));
+
+        // Installations with a suitable shared cache can allow it
+        Yii::$app->getModule('file')->downloadCacheControl = 'public, max-age=600';
+        $action = new DownloadAction('download', new FileController('file', Yii::$app->getModule('file')));
+        $this->assertTrue($action->beforeRun());
+        $this->assertSame('public, max-age=600', Yii::$app->response->headers->get('Cache-Control'));
     }
 
     private function createFile(array $attributes = []): File

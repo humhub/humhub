@@ -53,7 +53,7 @@ class GroupController extends Controller
         return [
             [ControllerAccess::RULE_LOGGED_IN_ONLY],
             ['checkCanManageGroups'],
-            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions']],
+            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions', 'delete']],
         ];
     }
 
@@ -253,7 +253,7 @@ class GroupController extends Controller
             ['g.group_id' => $group->id],
         ]);
 
-        $query = User::find()->where(['not exists', $subQuery]);
+        $query = User::find()->visible()->andWhere(['not exists', $subQuery]);
 
         return UserPicker::filter([
             'keyword' => $keyword,
@@ -275,7 +275,7 @@ class GroupController extends Controller
         return $this->asJson(UserPicker::filter([
             'query' => $group->getUsers(),
             'keyword' => $keyword,
-            'fillQuery' => User::find(),
+            'fillQuery' => User::find()->visible(),
             'disableFillUser' => false,
         ]));
     }

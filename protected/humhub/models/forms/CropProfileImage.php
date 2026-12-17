@@ -95,7 +95,8 @@ class CropProfileImage extends Model
     {
         return [
             [['cropX', 'cropY', 'cropW', 'cropH'], 'required'],
-            [['cropX', 'cropY', 'cropW', 'cropH'], 'number'],
+            [['cropX', 'cropY'], 'number', 'min' => 0],
+            [['cropW', 'cropH'], 'number', 'min' => 1],
         ];
     }
 

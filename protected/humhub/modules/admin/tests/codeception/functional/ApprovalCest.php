@@ -4,6 +4,7 @@ namespace admin\functional;
 
 use admin\FunctionalTester;
 use humhub\modules\user\models\Invite;
+use humhub\modules\user\models\ProfileField;
 use Yii;
 use yii\helpers\Url;
 

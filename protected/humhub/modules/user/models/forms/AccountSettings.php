@@ -176,12 +176,12 @@ class AccountSettings extends Model
             return false;
         }
 
-        if ($this->isEmailChanged()) {
-            $this->sendEmailConfirmation();
+        if ($this->isUsernameChanged() && !$this->changeUsername()) {
+            return false;
         }
 
-        if ($this->isUsernameChanged()) {
-            $this->changeUsername();
+        if ($this->isEmailChanged()) {
+            $this->sendEmailConfirmation();
         }
 
         $this->getSettings()->set('hideTourPanel', $this->show_introduction_tour);
@@ -209,10 +209,24 @@ class AccountSettings extends Model
         $mail->send();
     }
 
-    private function changeUsername(): void
+    /**
+     * Saves the new username and sends a confirmation email.
+     *
+     * @return bool whether the username was saved
+     */
+    private function changeUsername(): bool
     {
+        $previousUsername = $this->user->username;
         $this->user->username = $this->username;
-        $this->user->save();
+        if (!$this->user->save()) {
+            $this->user->username = $previousUsername;
+            $errors = $this->user->getErrors('username') ?: [
+                Yii::t('base', 'An unexpected error occurred. If this keeps happening, please contact a site administrator.'),
+            ];
+            $this->addErrors(['username' => $errors]);
+
+            return false;
+        }
 
         $mail = Yii::$app->mailer->compose([
             'html' => '@humhub/modules/user/views/mails/ChangeUsername',
@@ -224,6 +238,8 @@ class AccountSettings extends Model
         $mail->setTo($this->user->email);
         $mail->setSubject(Yii::t('UserModule.account', 'Username has been changed'));
         $mail->send();
+
+        return true;
     }
 
     private function getSettings(): ContentContainerSettingsManager

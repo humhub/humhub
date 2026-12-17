@@ -523,6 +523,27 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         );
     }
 
+    public function testConvertMultipleOrderedListsKeepOwnNumbers(): void
+    {
+        $this->assertConversionResult(
+            "1. First Element\n2. Second Element\n\nText\n\n5. Fifth Element\n6. Sixth Element",
+            "1. First Element\n2. Second Element\n\nText\n\n5. Fifth Element\n6. Sixth Element",
+        );
+    }
+
+    public function testConvertManyOrderedLists(): void
+    {
+        $markdown = str_repeat("1. a\n***\n", 4000);
+
+        memory_reset_peak_usage();
+        $memory = memory_get_usage();
+        $result = RichText::convert($markdown, RichText::FORMAT_MARKDOWN);
+
+        static::assertSame(4000, substr_count($result, '1. a'));
+        // Each list keeps only the numbers of its own items: a few MB, instead of hundreds for one per line of the text
+        static::assertLessThan(32 * 1024 * 1024, memory_get_peak_usage() - $memory);
+    }
+
     public function testConvertOrderedSubList(): void
     {
         $this->assertConversionResult(

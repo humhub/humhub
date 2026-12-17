@@ -102,4 +102,25 @@ class MailInviteCest
 
         $I->see('Dashboard');
     }
+
+    public function testInviteByMailDeniedWhenOnlyInviteByLinkIsAllowed(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that users cannot invite by mail when only the invite by link is allowed');
+
+        Yii::$app->getModule('user')->settings->set('auth.internalUsersCanInviteByEmail', 0);
+        Yii::$app->getModule('user')->settings->set('auth.internalUsersCanInviteByLink', 1);
+
+        $I->amUser3();
+        $I->amOnRoute('/user/invite');
+        $I->seeElement('[name="secureLink"]');
+        $I->dontSeeElement('[name="Invite[emails]"]');
+
+        $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'a@test.de']);
+        $I->dontSeeEmailIsSent();
+        $I->seeResponseCodeIs(403);
+
+        // Denied before the addresses are validated
+        $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'invalid']);
+        $I->seeResponseCodeIs(403);
+    }
 }

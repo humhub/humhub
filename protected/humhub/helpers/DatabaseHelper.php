@@ -99,11 +99,11 @@ class DatabaseHelper
 <h2>Technical information</h2>
 <p><code>%s</code></p>
 <p><pre>%s</pre></p>
-', $error, $dsn, $additionalInfo, $ex)
+', Html::encode($error), Html::encode($dsn), Html::encode($additionalInfo), Html::encode((string) $ex))
             : sprintf('
 <h1>Invalid database configuration</h1>
 <p><strong>%s</strong></p>
-', $error);
+', Html::encode($error));
 
         $txtMessage = defined('YII_DEBUG') && YII_DEBUG
             ? sprintf('

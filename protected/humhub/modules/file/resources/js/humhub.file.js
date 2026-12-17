@@ -1542,7 +1542,11 @@ humhub.module('file', function (module, require, $) {
             }
         }
 
-        return url.replace('-guid-', guid);
+        // The guid may come from user content, so it must stay the value of the guid parameter and must not add or
+        // override other parameters. The callback keeps `$&` etc. in the guid from being read as replacement patterns.
+        return url.replace('-guid-', function () {
+            return encodeURIComponent(guid);
+        });
     };
 
     var filterFileUrl = function (url, mode) {
@@ -1552,11 +1556,22 @@ humhub.module('file', function (module, require, $) {
         };
 
         if (url.indexOf('file-guid:') === 0 || url.indexOf('file-guid-') === 0) {
-            result.guid = url.substr(10, url.length);
-            result.url = humhub.modules.file.getFileUrl(result.guid, mode);
+            var guid = url.substr(10, url.length);
+
+            if (isFileGuid(guid)) {
+                result.guid = guid;
+                result.url = humhub.modules.file.getFileUrl(result.guid, mode);
+            } else {
+                // Not a file guid, e.g. a crafted link in user content: neither a file url nor a file link
+                result.url = '#';
+            }
         }
 
         return result;
+    };
+
+    var isFileGuid = function (guid) {
+        return /^[0-9a-f]{8}(-?)[0-9a-f]{4}\1[0-9a-f]{4}\1[0-9a-f]{4}\1[0-9a-f]{12}$/i.test(guid);
     };
 
     var _delete = function (file) {

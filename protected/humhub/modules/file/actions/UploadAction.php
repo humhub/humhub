@@ -17,6 +17,7 @@ use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileUpload;
 use Yii;
 use yii\base\Action;
+use yii\web\MethodNotAllowedHttpException;
 use yii\web\UploadedFile;
 
 /**
@@ -56,7 +57,6 @@ class UploadAction extends Action
     public function init()
     {
         Yii::$app->response->format = 'json';
-        $this->loadRecord();
     }
 
     /**
@@ -64,6 +64,13 @@ class UploadAction extends Action
      */
     public function run()
     {
+        // The record is resolved only here, after the access rules and the CSRF check of the controller
+        if (!Yii::$app->request->isPost) {
+            throw new MethodNotAllowedHttpException();
+        }
+
+        $this->loadRecord();
+
         $files = [];
         $hideInStream = $this->isHideInStreamRequest();
         foreach (UploadedFile::getInstancesByName($this->uploadName) as $cFile) {

@@ -263,6 +263,31 @@ class ImpersonationTest extends HumHubDbTestCase
             $ownContent->canView(),
             'Private content of the impersonated user itself is hidden as well',
         );
+        $this->assertSame(
+            $allowPrivateContentAccess,
+            $ownContent->canEdit(),
+            'Editing own private content follows the impersonation setting',
+        );
+    }
+
+    public function testCanCreatePostsWithRestrictedImpersonation(): void
+    {
+        $this->becomeUser('Admin');
+        $this->impersonate('User1');
+
+        $profile = Yii::$app->user->identity;
+        $space = Space::findOne(self::VISIBLE_SPACE_ID);
+        $space->default_content_visibility = Content::VISIBILITY_PRIVATE;
+
+        foreach ([$profile, $space] as $container) {
+            $post = new Post($container, ['message' => 'New post during impersonation']);
+
+            $this->assertFalse($post->content->isPublic());
+            $this->assertTrue($post->content->canEdit(), 'The post creation permission remains available');
+            $this->assertTrue($post->save());
+            $this->assertSame(Content::VISIBILITY_PRIVATE, $post->content->visibility);
+            $this->assertFalse($post->content->canEdit(), 'The persisted private post cannot be edited');
+        }
     }
 
     #[DataProvider('configurationProvider')]

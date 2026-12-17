@@ -83,7 +83,10 @@ class ContentSearchProvider implements MetaSearchProviderInterface
 
         $results = [];
         foreach ($resultSet->results as $content) {
-            $results[] = Yii::createObject(SearchRecord::class, [$content, $this->getKeyword()]);
+            // A search index may contain outdated entries of content the user can no longer access
+            if ($content->canView()) {
+                $results[] = Yii::createObject(SearchRecord::class, [$content, $this->getKeyword()]);
+            }
         }
 
         return [

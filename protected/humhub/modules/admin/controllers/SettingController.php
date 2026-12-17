@@ -9,6 +9,7 @@
 namespace humhub\modules\admin\controllers;
 
 use Exception;
+use humhub\components\access\ControllerAccess;
 use humhub\models\UrlOembed;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\libs\CacheHelper;
@@ -77,6 +78,8 @@ class SettingController extends Controller
     {
         return [
             ['permissions' => ManageSettings::class],
+            // The mail transport decides where all system e-mails (e.g. password recovery links) are sent to
+            [ControllerAccess::RULE_ADMIN_ONLY => ['mailing-server', 'mailing-server-test']],
         ];
     }
 
@@ -181,14 +184,6 @@ class SettingController extends Controller
         return $this->render('mobile_app', [
             'model' => $form,
         ]);
-    }
-
-    /**
-     * Mobile App Debug Page
-     */
-    public function actionMobileAppDebug()
-    {
-        return $this->renderAjax('mobile_app_debug');
     }
 
     public function actionMailingServerTest()

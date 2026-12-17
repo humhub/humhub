@@ -239,6 +239,11 @@ class InviteForm extends Model
             return false;
         }
 
+        // A user given more than once is invited once
+        if (in_array($user->id, $this->inviteIds)) {
+            return true;
+        }
+
         $this->invites[] = $user;
         $this->inviteIds[] = $user->id;
 
@@ -316,7 +321,8 @@ class InviteForm extends Model
                 $user = User::findOne(['email' => $email]);
                 if ($user) {
                     $this->addUserToInviteList($user);
-                } else {
+                } elseif (!in_array(mb_strtolower($email), array_map('mb_strtolower', $this->_inviteEmails), true)) {
+                    // An address given more than once is invited once
                     $this->_inviteEmails[] = $email;
                 }
             }

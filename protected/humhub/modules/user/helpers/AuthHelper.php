@@ -81,4 +81,25 @@ class AuthHelper
         return $username . $usernameRandomSuffix;
     }
 
+    /**
+     * Checks if a value found by a database lookup is the value that was looked up, e.g. the e-mail address
+     * of the user found for the address an auth client reports, or the `source_id` of a `user_auth` record.
+     *
+     * The collation of these columns (`utf8mb4_unicode_ci`) also treats values as equal which differ in
+     * accents, character width or trailing spaces, e.g. `admin@exämple.com` and `admin@example.com`, and
+     * these may belong to someone else. Only the case of ASCII letters is ignored here.
+     *
+     * @param string|null $found the value of the record found by the database
+     * @param mixed $searched the value that was looked up, e.g. as reported by an auth client
+     * @since 1.19.6
+     */
+    public static function isSameIdentifier(?string $found, mixed $searched): bool
+    {
+        if ($found === null || (!is_string($searched) && !is_int($searched))) {
+            return false;
+        }
+
+        return strtolower($found) === strtolower((string)$searched);
+    }
+
 }

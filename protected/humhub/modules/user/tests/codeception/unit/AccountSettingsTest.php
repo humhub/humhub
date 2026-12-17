@@ -15,6 +15,7 @@ use humhub\modules\user\models\User;
 use humhub\modules\user\source\GenericUserSource;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\ModelEvent;
 
 /**
  * The form of the "General" tab of the account settings: username, e-mail address and introduction tour in one form
@@ -145,5 +146,39 @@ class AccountSettingsTest extends HumHubDbTestCase
         $this->assertSame('user1@example.com', $form->email);
         $this->assertEquals(1, $form->show_introduction_tour);
         $this->assertFalse($form->changesCredentials());
+    }
+
+    /**
+     * @dataProvider usernameSaveRejections
+     */
+    public function testARejectedUsernameChangeIsReported(?string $usernameError): void
+    {
+        $user = $this->becomeUser('User1');
+        $user->on(User::EVENT_BEFORE_UPDATE, static function (ModelEvent $event) use ($user, $usernameError): void {
+            if ($usernameError !== null) {
+                $user->addError('username', $usernameError);
+            }
+            $event->isValid = false;
+        });
+
+        $form = $this->form($user);
+        $form->load(['AccountSettings' => ['username' => 'RenamedUser']]);
+
+        $this->assertFalse($form->save());
+        $this->assertSame(
+            [$usernameError ?? Yii::t('base', 'An unexpected error occurred. If this keeps happening, please contact a site administrator.')],
+            $form->getErrors('username'),
+        );
+        $this->assertSame('User1', $user->username);
+        $this->assertSame('User1', User::findOne(['id' => $user->id])->username);
+        $this->assertMailSent(0);
+    }
+
+    public static function usernameSaveRejections(): array
+    {
+        return [
+            'with a username error' => ['This username was rejected.'],
+            'without an error' => [null],
+        ];
     }
 }

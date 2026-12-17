@@ -35,6 +35,24 @@ class RichTextToEmailHtmlConverter extends RichTextToHtmlConverter
     /**
      * @inheritdoc
      */
+    public function __construct(array $options = [])
+    {
+        parent::__construct($options);
+
+        // The parser result contains download tokens issued to the receiver,
+        // so a cached result must never be reused for another receiver
+        $receiver = $this->getOption(static::OPTION_RECEIVER_USER);
+        $cacheKey = $this->getOption(static::OPTION_CACHE_KEY);
+        if ($receiver && $cacheKey) {
+            $this->options[static::OPTION_CACHE_KEY] = $receiver instanceof User
+                ? $cacheKey . '_' . static::OPTION_RECEIVER_USER . '_' . $receiver->id
+                : null;
+        }
+    }
+
+    /**
+     * @inheritdoc
+     */
     protected function renderPlainImage(LinkParserBlock $linkBlock): string
     {
         // This inline style is required for GMail web client because it ignores styles from head <style>

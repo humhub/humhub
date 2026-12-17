@@ -104,6 +104,35 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
+    public function testNestedBracketsInLinkLabel(): void
+    {
+        $this->assertConversionResult(
+            'Test [a [b] c](http://localhost/p/site)',
+            '<p>Test <a href="http://localhost/p/site" target="_blank" rel="nofollow noreferrer noopener">a [b] c</a></p>',
+        );
+    }
+
+    public function testLinkAfterUnclosedBracket(): void
+    {
+        $this->assertConversionResult(
+            'Test [a [b](http://localhost/p/site)',
+            '<p>Test [a <a href="http://localhost/p/site" target="_blank" rel="nofollow noreferrer noopener">b</a></p>',
+        );
+    }
+
+    public function testManyUnclosedBrackets(): void
+    {
+        foreach (['[a' => ']', '![' => '!]'] as $open => $close) {
+            $start = microtime(true);
+            $result = RichText::convert(str_repeat($open, 1500) . $close, RichText::FORMAT_HTML);
+            $duration = microtime(true) - $start;
+
+            // Takes milliseconds when each bracket is looked at a few times only, seconds otherwise
+            static::assertLessThan(0.5, $duration, $open);
+            static::assertStringStartsWith('<p>' . str_repeat($open, 100), $result);
+        }
+    }
+
     public function testLinkWithMarkedText(): void
     {
         $this->assertConversionResult(
@@ -285,6 +314,20 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
         $this->assertConversionResult(
             'Test ![Video title><](http://localhost/static/sample.mp4 video controls autoplay muted loop =320x240)',
             '<p>Test <video class="d-block mx-auto" src="http://localhost/static/sample.mp4" width="320" height="240" title="Video title" controls autoplay muted loop></video></p>',
+        );
+    }
+
+    public function testConvertVideoWithUnknownOptions()
+    {
+        // Only the known media options become attributes
+        $this->assertConversionResult(
+            'Test ![Video title](http://localhost/static/sample.mp4 video onloadstart data-action-click=client.get style=x controls)',
+            '<p>Test <video src="http://localhost/static/sample.mp4" title="Video title" controls></video></p>',
+        );
+
+        $this->assertConversionResult(
+            "Test ![Video title](http://localhost/static/sample.mp4 {video data-ui-show-more data-read-more-text='x' class='fixed-top' loop})",
+            '<p>Test <video src="http://localhost/static/sample.mp4" title="Video title"></video></p>',
         );
     }
 

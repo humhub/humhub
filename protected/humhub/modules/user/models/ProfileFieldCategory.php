@@ -49,6 +49,7 @@ class ProfileFieldCategory extends ActiveRecord
             [['description'], 'string'],
             [['sort_order', 'module_id', 'visibility', 'is_system'], 'integer'],
             [['title', 'translation_category'], 'string', 'max' => 255],
+            [['translation_category'], 'match', 'not' => true, 'pattern' => '#\.\.|[/\\\\]#'],
         ];
     }
 

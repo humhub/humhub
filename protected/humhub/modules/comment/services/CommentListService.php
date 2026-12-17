@@ -128,6 +128,9 @@ class CommentListService
 
     public function getSiblings(int $commentId, int $limit = 5, string $sortOrder = self::LIST_DIR_PREV): array
     {
+        // A negative limit would remove the LIMIT clause from the query and load all comments
+        $limit = max($limit, 0);
+
         // Fetch two more than requested to detect whether exactly one comment
         // remains beyond the limit (see applyLimit())
         $query = Comment::find()

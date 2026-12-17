@@ -82,10 +82,15 @@ class MailSummary extends Component
             [$outputHtml, $outputPlaintext] = Mailer::runWithBaseUrl(function () use ($activities, $privacy): array {
                 $html = $text = '';
                 foreach ($activities as $record) {
-                    $renderService = new RenderService($record, $privacy);
+                    try {
+                        $renderService = new RenderService($record, $privacy);
 
-                    $html .= $renderService->getMailHtml();
-                    $text .= $renderService->getMailText();
+                        $html .= $renderService->getMailHtml();
+                        $text .= $renderService->getMailText();
+                    } catch (Throwable $e) {
+                        // Skip an activity whose target is gone, see ActivityBox::renderActivity()
+                        Yii::warning('Could not render Activity #' . $record->id . ': ' . $e->getMessage(), 'activity');
+                    }
                 }
 
                 return [$html, $text];

@@ -117,7 +117,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
             if ($this->content->container) {
                 $event = new NewCommentLive([
-                    'contentContainerId' => $this->content->container->id,
+                    'contentContainerId' => $this->content->contentcontainer_id,
                     'visibility' => $this->content->visibility,
                     'contentId' => $this->content->id,
                     'commentId' => $this->id,

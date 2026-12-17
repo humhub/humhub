@@ -136,7 +136,6 @@ class Registration extends HForm
         $form['elements']['username'] = [
             'type' => 'text',
             'class' => 'form-control',
-            'maxlength' => 25,
             'htmlOptions' => ['autocomplete' => 'username'],
             'readonly' => in_array('username', $managed, true),
         ];

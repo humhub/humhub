@@ -721,6 +721,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 }
             });
             ActivityManager::afterContentChange($this);
+            // The search index stores the container, e.g. for the access check of the Lucene driver
+            (new ContentSearchService($this))->update();
         }
 
         return $move;
@@ -964,6 +966,10 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         $user = UserHelper::getUserByParam($user);
 
         if (!$user instanceof User) {
+            return false;
+        }
+
+        if (!$this->isNewRecord && !$this->isPublic() && $user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
             return false;
         }
 

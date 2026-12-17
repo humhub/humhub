@@ -109,9 +109,8 @@ class SetupController extends Controller
             }
         }
 
-        if (!$model->isFixed('password')) {
-            $model->password = '';
-        }
+        // Never send a password to the browser, one fixed by the configuration is only shown as a placeholder
+        $model->password = $model->isFixed('password') ? self::PASSWORD_PLACEHOLDER : '';
 
         return $this->render('database', [
             'model' => $model,
