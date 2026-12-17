@@ -336,6 +336,7 @@ HumHub Changelog
 - Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
 - Enh #8933: Let modules prioritize role notifications when content is first published
 - Enh #8936: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
+- Enh #8972: Allow Mercure 1.0 to group subscriber topics within the hub pattern limits
 
 1.19.6 (Unreleased)
 -------------------

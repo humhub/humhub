@@ -6,7 +6,9 @@ namespace tests\codeception\unit\modules\live;
 
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use humhub\modules\content\models\Content;
 use humhub\modules\live\driver\MercurePushDriver;
+use humhub\modules\live\Module;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -107,6 +109,71 @@ class MercurePushDriverTest extends HumHubDbTestCase
         ]));
 
         static::assertSame('1.0', $driver->getJsConfig()['options']['protocolVersion']);
+    }
+
+    public function testGroupedSubscriberTopicsRespectPatternBudgets(): void
+    {
+        $publicIds = range(200001, 200020);
+        $memberIds = range(300001, 303000);
+        $ownerId = 400001;
+        $driverConfig = self::JWT_KEYS + ['hubUrl' => 'https://social.example.com/.well-known/mercure'];
+        $previousIdentity = Yii::$app->user->getIdentity();
+        $cacheKey = Module::$legitimateCachePrefix . $ownerId;
+        Yii::$app->cache->set($cacheKey, [
+            Content::VISIBILITY_PUBLIC => $publicIds,
+            Content::VISIBILITY_PRIVATE => $memberIds,
+            Content::VISIBILITY_OWNER => [$ownerId],
+        ]);
+        Yii::$app->user->setIdentity(new class (['id' => $ownerId, 'guid' => 'test-user-guid']) extends User {
+            public function mustChangePassword(): bool
+            {
+                return false;
+            }
+        });
+
+        try {
+            $key = new Key(self::JWT_KEYS['jwtKeySubscriber'], 'HS256');
+            $exact = JWT::decode((new MercurePushDriver($driverConfig))->getSubscriberToken(), $key);
+            $grouped = JWT::decode((new MercurePushDriver($driverConfig + ['groupSubscriberTopics' => true]))->getSubscriberToken(), $key);
+            $legacy = JWT::decode((new MercurePushDriver($driverConfig + [
+                'groupSubscriberTopics' => true,
+                'protocolVersion' => '0.x',
+            ]))->getSubscriberToken(), $key);
+        } finally {
+            Yii::$app->user->setIdentity($previousIdentity);
+            Yii::$app->cache->delete($cacheKey);
+        }
+
+        $exactTopics = array_column($exact->authorization_details[0]->topics, 'match');
+        static::assertCount(6023, $exactTopics);
+        static::assertSame($exactTopics, $legacy->mercure->subscribe);
+        $expandedTopics = [];
+        $fallbackTopics = [];
+        $patternLengths = [];
+        foreach ($grouped->authorization_details[0]->topics as $topic) {
+            if (($topic->match_type ?? 'exact') === 'exact') {
+                $fallbackTopics[] = $topic->match;
+                continue;
+            }
+
+            static::assertSame('urlpattern', $topic->match_type);
+            static::assertSame(1, preg_match('~^/humhub/live/(1|:visibility\(1\|0\))-:id\(([0-9]+(?:\|[0-9]+)*)\)$~D', $topic->match, $matches));
+            $patternLengths[] = strlen($topic->match);
+            foreach (explode('|', $matches[2]) as $id) {
+                $expandedTopics[] = '/humhub/live/1-' . $id;
+                if ($matches[1] !== '1') {
+                    $expandedTopics[] = '/humhub/live/0-' . $id;
+                }
+            }
+        }
+
+        static::assertGreaterThanOrEqual(3, count($patternLengths));
+        static::assertLessThan(4096, max($patternLengths));
+        static::assertLessThanOrEqual(8192, array_sum($patternLengths));
+        static::assertLessThan(7, 8192 - array_sum($patternLengths));
+        static::assertContains('/humhub/live/2-400001', $fallbackTopics);
+        static::assertContains('/humhub/live/0-303000', $fallbackTopics);
+        static::assertEqualsCanonicalizing($exactTopics, array_merge($fallbackTopics, $expandedTopics));
     }
 
     public function testLegacyHubStillReceivesLegacyPublisherClaim(): void

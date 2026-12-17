@@ -453,6 +453,7 @@ Mercure 1.0. Upgrade the hub and replace its legacy JWT directives with a truste
 | `internalHubUrl` | The server-side endpoint if it differs from `hubUrl`. |
 | `jwtKeyPublisher`, `jwtKeySubscriber` | The signing keys for the corresponding hub roles. |
 | `caFile` | Optional CA bundle for the publisher when the hub uses a private HTTPS CA. |
+| `groupSubscriberTopics` | Defaults to `false`. Set to `true` for a dedicated Mercure 1.0 hub to shrink subscriber tokens. The bundled Docker hub enables it by default. |
 
 With a separate internal listener, configure the same resource identifier on both
 listeners or set it to the identifier expected by the publishing listener and
@@ -465,6 +466,15 @@ headers, since the subscriber token grows with the number of subscribed topics.
 The relevant settings are
 [`large_client_header_buffers` in nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html#large_client_header_buffers)
 and [`LimitRequestFieldSize` in Apache](https://httpd.apache.org/docs/2.4/mod/core.html#limitrequestfieldsize).
+
+For large installations with a dedicated external Mercure 1.0 hub, enable
+`groupSubscriberTopics` when HumHub controls the topic URLs published to that hub.
+The driver groups container IDs into URL patterns and uses exact topics for any
+IDs that exceed Mercure's pattern budget. Mercure 1.1.7 separately limits a token
+to 100 matchers, including exact topics, and 64 KiB for the entire token. Users
+with many memberships can still exceed these limits or the HTTP header limit.
+Leave the setting off on a shared hub, where other publishers may use topic URLs
+that normalize to the same path.
 
 To keep an external 0.x hub during the transition, set `protocolVersion` to
 `'0.x'`. This setting is also required for a 1.0 hub running with

@@ -33,6 +33,9 @@ use yii\helpers\Url;
  */
 class MercurePushDriver extends BaseDriver
 {
+    private const MAX_TOPIC_PATTERN_BYTES = 4095;
+    private const MAX_TOKEN_PATTERN_BYTES = 8192;
+
     /**
      * @var string Public hub URL the browser uses to subscribe (SSE).
      * Defaults to the public site address (`/.well-known/mercure`).
@@ -53,6 +56,9 @@ class MercurePushDriver extends BaseDriver
 
     /** @since 1.20 The protocol spoken by the hub, either '1.0' or '0.x'. */
     public string $protocolVersion = '1.0';
+
+    /** @since 1.20 Group subscriber topics on a dedicated Mercure 1.0 hub. */
+    public bool $groupSubscriberTopics = false;
 
     /** @since 1.20 The trusted issuer ID, defaulting to the public hub URL's origin. */
     public string $issuer = '';
@@ -212,6 +218,11 @@ class MercurePushDriver extends BaseDriver
         $legitimation = $liveModule->getLegitimateContentContainerIds(Yii::$app->user->getIdentity());
 
         $topics = [];
+        $patterns = [];
+        $remainingPatternBytes = self::MAX_TOKEN_PATTERN_BYTES;
+        // Only use URL-safe path prefixes that have no URL Pattern syntax or dot segments.
+        $groupTopics = $this->groupSubscriberTopics && $this->hubProtocol === ProtocolVersion::V1
+            && preg_match('~^/(?:[A-Za-z0-9_-]+/)+$~D', $this->topicPrefix);
 
         $topicSuffixes = [
             Content::VISIBILITY_OWNER => [
@@ -225,6 +236,14 @@ class MercurePushDriver extends BaseDriver
 
         foreach ($legitimation as $visibility => $containerIds) {
             $visibilitiesToAdd = $topicSuffixes[$visibility];
+            if ($groupTopics && $visibility !== Content::VISIBILITY_OWNER) {
+                $visibilityPattern = count($visibilitiesToAdd) === 1
+                    ? (string)$visibilitiesToAdd[0]
+                    : ':visibility(' . implode('|', $visibilitiesToAdd) . ')';
+                $patternPrefix = $this->topicPrefix . $visibilityPattern . '-:id(';
+                $containerIds = $this->groupContainerIds($containerIds, $patternPrefix, $patterns, $remainingPatternBytes);
+            }
+
             foreach ($containerIds as $containerId) {
                 foreach ($visibilitiesToAdd as $topicVisibility) {
                     $topics[] = $this->topicPrefix . $topicVisibility . '-' . $containerId;
@@ -232,6 +251,44 @@ class MercurePushDriver extends BaseDriver
             }
         }
 
-        return $topics;
+        return $patterns === [] ? $topics : ['exact' => $topics, 'urlpattern' => $patterns];
+    }
+
+    private function groupContainerIds(array $containerIds, string $prefix, array &$patterns, int &$remainingBytes): array
+    {
+        $exactIds = [];
+        $pattern = $prefix;
+        $overhead = strlen($prefix) + 1; // Closing parenthesis.
+
+        foreach ($containerIds as $id) {
+            $idString = (string)$id;
+            if (!ctype_digit($idString)) {
+                $exactIds[] = $id;
+                continue;
+            }
+
+            $idBytes = strlen($idString);
+            $limit = min(self::MAX_TOPIC_PATTERN_BYTES, $remainingBytes);
+            if ($pattern !== $prefix && strlen($pattern) + $idBytes + 2 > $limit) {
+                $patterns[] = $pattern . ')';
+                $remainingBytes -= strlen($pattern) + 1;
+                $pattern = $prefix;
+                $limit = min(self::MAX_TOPIC_PATTERN_BYTES, $remainingBytes);
+            }
+
+            if ($overhead + $idBytes > $limit) {
+                $exactIds[] = $id;
+                continue;
+            }
+
+            $pattern .= ($pattern === $prefix ? '' : '|') . $idString;
+        }
+
+        if ($pattern !== $prefix) {
+            $patterns[] = $pattern . ')';
+            $remainingBytes -= strlen($pattern) + 1;
+        }
+
+        return $exactIds;
     }
 }
