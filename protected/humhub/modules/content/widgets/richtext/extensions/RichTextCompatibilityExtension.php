@@ -170,7 +170,7 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      */
     private function isCompatibilityMode()
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
         return $module->richtextCompatMode && $module->settings->get(static::DB_SETTING_KEY, 1);
     }

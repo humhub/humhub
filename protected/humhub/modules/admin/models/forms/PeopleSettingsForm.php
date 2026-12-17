@@ -112,8 +112,8 @@ class PeopleSettingsForm extends Model
             ->orderBy('profile_field_category.sort_order, profile_field.sort_order')
             ->all();
         foreach ($profileFields as $profileField) {
-            /** @var $profileField ProfileField */
-            /** @var $profileFieldCategory ProfileFieldCategory */
+            /** @var ProfileField $profileField */
+            /** @var ProfileFieldCategory $profileFieldCategory */
             $profileFieldCategory = $profileField->getCategory()->one();
 
             $this->detailOptions[$profileFieldCategory->title] ??= [];
@@ -162,7 +162,7 @@ class PeopleSettingsForm extends Model
 
         $groups = Group::find()->orderBy('name')->all();
         foreach ($groups as $group) {
-            /** @var $group Group */
+            /** @var Group $group */
             $options[$group->id] = $group->name;
         }
 

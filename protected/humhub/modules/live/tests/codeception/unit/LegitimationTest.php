@@ -27,7 +27,7 @@ class LegitimationTest extends HumHubDbTestCase
 
     public function testOwnProfileOwner(): void
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('live');
         $user = User::findOne(['id' => 1]);
         $legitimations = $module->getLegitimateContentContainerIds($user, false);
@@ -40,7 +40,7 @@ class LegitimationTest extends HumHubDbTestCase
 
     public function testSpaceMemberCanSeePrivateContent(): void
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('live');
         $user = User::findOne(['id' => 1]);
         $space1 = Space::findOne(['id' => 1]);
@@ -59,7 +59,7 @@ class LegitimationTest extends HumHubDbTestCase
 
     public function testInvitedUserCannotSeePrivateContent(): void
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('live');
         $user = User::findOne(['id' => 1]);
         $space1 = Space::findOne(['id' => 1]);
@@ -79,7 +79,7 @@ class LegitimationTest extends HumHubDbTestCase
 
     public function testApplicantCannotSeePrivateContent(): void
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('live');
         $user = User::findOne(['id' => 1]);
         $space1 = Space::findOne(['id' => 1]);
@@ -99,7 +99,7 @@ class LegitimationTest extends HumHubDbTestCase
 
     public function testFriendUserCanSeePrivateContent(): void
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('live');
         $user1 = User::findOne(['id' => 1]);
         $user2 = User::findOne(['id' => 2]);
@@ -118,7 +118,7 @@ class LegitimationTest extends HumHubDbTestCase
 
     public function testFollowingUserCanSeePublicProfileContent(): void
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('live');
         $user1 = User::findOne(['id' => 1]);
         $user2 = User::findOne(['id' => 2]);
@@ -136,7 +136,7 @@ class LegitimationTest extends HumHubDbTestCase
 
     public function testFollowingUserCanSeePublicSpaceContent(): void
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('live');
         $user1 = User::findOne(['id' => 1]);
         $space1 = Space::findOne(['id' => 1]);

@@ -29,7 +29,7 @@ class CheckboxColumn extends DataColumn
     public function init()
     {
         $this->value = function ($model) {
-            /** @var $model ProfileField */
+            /** @var ProfileField $model */
             $attr = $this->attribute;
 
             if (!$this->disabled) {

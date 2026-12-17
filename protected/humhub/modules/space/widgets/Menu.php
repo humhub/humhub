@@ -76,7 +76,7 @@ class Menu extends LeftNavigation
         $entries = (new static())->getEntries(MenuLink::class);
         $result = [];
         foreach ($entries as $entry) {
-            /** @var $entry MenuLink */
+            /** @var MenuLink $entry */
             $result[$entry->getUrl()] = $entry->getLabel();
         }
 

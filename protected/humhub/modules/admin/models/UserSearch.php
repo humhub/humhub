@@ -73,7 +73,7 @@ class UserSearch extends User
     public function search($params)
     {
         $query = ($this->query == null) ? User::find() : $this->query;
-        /** @var $query ActiveQueryUser */
+        /** @var ActiveQueryUser $query */
         $query->joinWith('profile');
 
         $dataProvider = new ActiveDataProvider([

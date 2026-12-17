@@ -130,7 +130,7 @@ class ContentContainerPermissionManager extends PermissionManager
                 ->all();
             $defaultPermissions = [];
             foreach ($records as $defaultPermission) {
-                /** @var $defaultPermission ContentContainerDefaultPermission */
+                /** @var ContentContainerDefaultPermission $defaultPermission */
                 $defaultPermissions[$defaultPermission->group_id][$defaultPermission->module_id][$defaultPermission->permission_id] = $defaultPermission->state;
             }
             return $defaultPermissions;

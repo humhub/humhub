@@ -234,7 +234,7 @@ class Group extends ActiveRecord
      */
     public function afterDelete()
     {
-        /** @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         if ($defaultGroup = $module->getDefaultGroup()) {
             $defaultGroup->assignDefaultGroup();
