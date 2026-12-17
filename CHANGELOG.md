@@ -4,6 +4,7 @@ HumHub Changelog
 1.19.7 (Unreleased)
 -------------------
 - Fix #8973: Docker images were not built for a release whose target is a commit instead of a branch; the notification now sends the branch that contains the tag
+- Fix #8981: Update from 1.17 or older: the colors of a custom LESS theme were reset to the defaults and its folder was not renamed to `.bs3.old`
 
 1.19.6 (December 17, 2026)
 --------------------------
