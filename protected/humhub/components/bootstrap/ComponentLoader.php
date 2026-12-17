@@ -44,7 +44,7 @@ class ComponentLoader implements BootstrapInterface
 
     private function getComponentDefinition($app, string $component, $property = null)
     {
-        if (!is_null($property)) {
+        if ($property !== null) {
             return ArrayHelper::getValue($app->components, [$component, $property]);
         }
         return ArrayHelper::getValue($app->components, $component, []);
