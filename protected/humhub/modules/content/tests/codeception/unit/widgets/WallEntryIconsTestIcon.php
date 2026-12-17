@@ -23,7 +23,7 @@ class WallEntryIconsTestIcon extends Widget
      */
     public $object;
 
-    public function run()
+    public function run(): string
     {
         return '<span class="test-module-icon" data-content-id="' . $this->object->content->id . '"></span>';
     }

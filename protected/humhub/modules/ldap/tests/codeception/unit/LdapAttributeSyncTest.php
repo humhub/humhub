@@ -167,7 +167,7 @@ class LdapAttributeSyncTest extends HumHubDbTestCase
     private function makeClient(string $id, array $attributes): BaseClient
     {
         $client = new class extends BaseClient {
-            protected function initUserAttributes()
+            protected function initUserAttributes(): array
             {
                 return [];
             }

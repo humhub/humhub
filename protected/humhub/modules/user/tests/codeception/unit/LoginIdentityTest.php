@@ -280,7 +280,7 @@ class LoginIdentityTest extends HumHubDbTestCase
  */
 class ExternalAuthClientStub extends BaseClient
 {
-    protected function initUserAttributes()
+    protected function initUserAttributes(): array
     {
         return [];
     }

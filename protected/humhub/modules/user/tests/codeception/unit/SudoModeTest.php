@@ -23,7 +23,7 @@ class SudoModeTest extends HumHubDbTestCase
 {
     private const PASSWORD = 'user^humhub@PASS%worD!';
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Yii::$app->cache->delete('user.sudo.failures.2');

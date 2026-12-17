@@ -54,9 +54,8 @@ class m201130_073907_default_permissions extends Migration
      * Check if the table already exists
      *
      * @param string $table Table name
-     * @return bool
      */
-    protected function tableExists($table)
+    protected function tableExists($table): bool
     {
         return Yii::$app->getDb()->getSchema()->getTableSchema($table) !== null;
     }
@@ -65,9 +64,8 @@ class m201130_073907_default_permissions extends Migration
      * Check if the table has a primary key
      *
      * @param string $table Table name
-     * @return bool
      */
-    protected function primaryKeyExists($table)
+    protected function primaryKeyExists($table): bool
     {
         return !empty(Yii::$app->getDb()->getSchema()->getTableSchema($table)->primaryKey);
     }

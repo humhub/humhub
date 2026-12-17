@@ -30,7 +30,7 @@ class FixedPermissionStateTest extends HumHubDbTestCase
     private User $outsider;
     private Post $post;
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 

@@ -29,7 +29,7 @@ use yii\queue\Queue;
 
 class MediaHelperTest extends HumHubDbTestCase
 {
-    protected function _after()
+    protected function _after(): void
     {
         $this->getFileModule()->mediaInfoReader = null;
         parent::_after();

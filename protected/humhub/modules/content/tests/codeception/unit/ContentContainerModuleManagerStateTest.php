@@ -30,7 +30,7 @@ class ContentContainerModuleManagerStateTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
 
         $module = new class (self::MODULE_ID, Yii::$app) extends ContentContainerModule {
-            public function getContentContainerTypes()
+            public function getContentContainerTypes(): array
             {
                 return [Space::class];
             }

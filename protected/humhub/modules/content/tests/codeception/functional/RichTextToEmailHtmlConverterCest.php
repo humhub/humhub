@@ -73,7 +73,7 @@ class RichTextToEmailHtmlConverterCest
         return $file;
     }
 
-    protected function createComment(File $file, array $link)
+    protected function createComment(File $file, array $link): void
     {
         $post = Post::findOne(['id' => 2]);
         $commentForm = new Comment();

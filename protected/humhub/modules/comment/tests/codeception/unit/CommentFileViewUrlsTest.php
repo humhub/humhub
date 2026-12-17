@@ -31,7 +31,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
 {
     private const HANDLER_USER = 'Admin';
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Yii::$app->cache->flush();
@@ -41,7 +41,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
         Event::on(FileHandlerCollection::class, FileHandlerCollection::EVENT_INIT, [$this, 'registerTestHandler']);
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Event::off(FileHandlerCollection::class, FileHandlerCollection::EVENT_INIT, [$this, 'registerTestHandler']);
         parent::_after();
@@ -56,7 +56,7 @@ class CommentFileViewUrlsTest extends HumHubDbTestCase
             && !Yii::$app->user->isGuest
             && Yii::$app->user->identity->username === self::HANDLER_USER) {
             $collection->register(new class extends BaseFileHandler {
-                public function getLinkAttributes()
+                public function getLinkAttributes(): array
                 {
                     return ['label' => 'Test'];
                 }

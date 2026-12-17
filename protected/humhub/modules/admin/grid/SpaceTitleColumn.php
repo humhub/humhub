@@ -31,15 +31,11 @@ class SpaceTitleColumn extends SpaceBaseColumn
     {
         parent::init();
 
-        if ($this->attribute === null) {
-            $this->attribute = 'name';
-        }
+        $this->attribute ??= 'name';
 
-        if ($this->label === null) {
-            $this->label = Space::find()->where(['not', ['sort_order' => 100]])->count()
-                ? Yii::t('SpaceModule.base', 'Name / Sort order')
-                : Yii::t('SpaceModule.base', 'Name');
-        }
+        $this->label ??= Space::find()->where(['not', ['sort_order' => 100]])->count()
+            ? Yii::t('SpaceModule.base', 'Name / Sort order')
+            : Yii::t('SpaceModule.base', 'Name');
     }
 
     /**

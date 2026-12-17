@@ -73,7 +73,7 @@ class BasePickerTest extends HumHubDbTestCase
         return json_decode($match[1], true);
     }
 
-    public function testRendersSelectWithPickerAttributes()
+    public function testRendersSelectWithPickerAttributes(): void
     {
         $html = BasePickerTestPicker::widget(['name' => 'items', 'selection' => [$this->item(1, 'One')]]);
 
@@ -87,7 +87,7 @@ class BasePickerTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('data-ui-widget', $html);
     }
 
-    public function testRendersSelectedOptionsWithTextSubTextAndImage()
+    public function testRendersSelectedOptionsWithTextSubTextAndImage(): void
     {
         $html = BasePickerTestPicker::widget(['name' => 'items', 'selection' => [
             $this->item(1, 'One', '/one.jpg', 'First'),
@@ -98,7 +98,7 @@ class BasePickerTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-image=\'{"type":"icon","name":"star"}\'', $html);
     }
 
-    public function testLockedAndDisabledItemsGoIntoTheConfig()
+    public function testLockedAndDisabledItemsGoIntoTheConfig(): void
     {
         $html = BasePickerTestPicker::widget([
             'name' => 'items',
@@ -115,7 +115,7 @@ class BasePickerTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('/<option value="1" selected[^>]*data-locked/', $html);
     }
 
-    public function testNamedSourceLegacyKeysAndPassThrough()
+    public function testNamedSourceLegacyKeysAndPassThrough(): void
     {
         $html = BasePickerTestNamedPicker::widget(['name' => 'items']);
         $config = $this->config($html);
@@ -128,7 +128,7 @@ class BasePickerTest extends HumHubDbTestCase
         $this->assertStringContainsString('data-custom-key="kept"', $html);
     }
 
-    public function testNewPropertiesAndFlags()
+    public function testNewPropertiesAndFlags(): void
     {
         $html = BasePickerTestPicker::widget([
             'name' => 'items', 'listed' => true, 'suggested' => 3, 'maxResults' => 6,
@@ -144,7 +144,7 @@ class BasePickerTest extends HumHubDbTestCase
         $this->assertMatchesRegularExpression('/<select[^>]* autofocus/', $html);
     }
 
-    public function testLegacySelect2AttributesOfTheOptionsBecomePickerAttributes()
+    public function testLegacySelect2AttributesOfTheOptionsBecomePickerAttributes(): void
     {
         $html = BasePickerTestPicker::widget(['name' => 'items', 'options' => [
             'data-placeholder' => 'Select Groups',
@@ -160,19 +160,19 @@ class BasePickerTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('data-tags', $html);
     }
 
-    public function testNoNewPrefixWithoutAddOptions()
+    public function testNoNewPrefixWithoutAddOptions(): void
     {
         $this->assertStringNotContainsString('data-picker-new-prefix', BasePickerTestPicker::widget(['name' => 'items']));
     }
 
-    public function testDefaultResultsBecomeItems()
+    public function testDefaultResultsBecomeItems(): void
     {
         $html = BasePickerTestPicker::widget(['name' => 'items', 'defaultResults' => [$this->item(7, 'Seven', '#ff0000')]]);
 
         $this->assertSame([['id' => '7', 'text' => 'Seven', 'subText' => null, 'image' => '#ff0000']], $this->config($html)['defaultResults']);
     }
 
-    public function testDefaultResultsAcceptTheJsonShape()
+    public function testDefaultResultsAcceptTheJsonShape(): void
     {
         $image = new class () implements \Stringable {
             public function __toString(): string
@@ -191,7 +191,7 @@ class BasePickerTest extends HumHubDbTestCase
         ], $this->config($html)['defaultResults']);
     }
 
-    public function testJsWidgetDefaultsApply()
+    public function testJsWidgetDefaultsApply(): void
     {
         $html = BasePickerTestPicker::widget(['name' => 'items', 'events' => ['change' => 'my.handler'], 'visible' => false]);
 
@@ -201,7 +201,7 @@ class BasePickerTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('data-ui-init', $html);
     }
 
-    public function testMultiSelectIsStatic()
+    public function testMultiSelectIsStatic(): void
     {
         $html = MultiSelect::widget(['name' => 'levels', 'items' => [1 => 'Error', 2 => 'Warning'], 'selection' => [2]]);
 

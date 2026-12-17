@@ -41,7 +41,7 @@ class TopicTable extends DataTableWidget
     public function init()
     {
         parent::init();
-        $this->tableId = !$this->container instanceof ContentContainerActiveRecord ? 'admin-topics' : 'container-topics';
+        $this->tableId = $this->container instanceof ContentContainerActiveRecord ? 'container-topics' : 'admin-topics';
     }
 
     /**

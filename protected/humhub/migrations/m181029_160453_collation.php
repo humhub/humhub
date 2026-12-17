@@ -35,7 +35,7 @@ class m181029_160453_collation extends Migration
         }
     }
 
-    protected function migrateTable($dbName, $tableName)
+    protected function migrateTable($dbName, $tableName): void
     {
         #print 'Migrate table ' . $tableName . " to collation: utf8mb4\n";
 

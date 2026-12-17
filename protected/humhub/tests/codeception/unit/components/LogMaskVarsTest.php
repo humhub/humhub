@@ -26,13 +26,13 @@ class LogMaskVarsTest extends Unit
     private array $serverBackup;
     private array $getBackup;
 
-    protected function _before()
+    protected function _before(): void
     {
         $this->serverBackup = $_SERVER;
         $this->getBackup = $_GET;
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         $_SERVER = $this->serverBackup;
         $_GET = $this->getBackup;

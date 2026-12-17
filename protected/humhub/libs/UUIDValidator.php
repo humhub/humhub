@@ -132,9 +132,7 @@ class UUIDValidator extends StringValidator
 
     public function init()
     {
-        if ($this->message === null) {
-            $this->message = Yii::t('base', '{attribute} must be a string (UUID) or null; {type} given.');
-        }
+        $this->message ??= Yii::t('base', '{attribute} must be a string (UUID) or null; {type} given.');
 
         $this->messageOnBlank ??= Yii::t('yii', '{attribute} cannot be blank.');
 
