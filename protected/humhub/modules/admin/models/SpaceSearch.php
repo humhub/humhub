@@ -43,7 +43,7 @@ class SpaceSearch extends Space
      */
     public function scenarios()
     {
-        //Bypass scenarios() implementation in the parent class
+        // Bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 

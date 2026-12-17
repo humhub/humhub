@@ -1,6 +1,6 @@
 <?php
 
-//Initialize Yii
+// Initialize Yii
 use Codeception\Configuration;
 use Codeception\Util\Autoload;
 

@@ -147,7 +147,7 @@ class PolymorphicRelation extends Behavior
             return true;
         }
 
-        if (DataTypeHelper::matchClassType($object, $this->mustBeInstanceOf)) { //|| $object->asa($instance) !== null
+        if (DataTypeHelper::matchClassType($object, $this->mustBeInstanceOf)) { // || $object->asa($instance) !== null
             return true;
         }
 

@@ -238,7 +238,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
             unset($message[3]);
 
             // traces
-            //unset($message[4]);
+            // unset($message[4]);
 
             // memory usage
             unset($message[5]);

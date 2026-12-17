@@ -76,7 +76,7 @@ class AssetManager extends \yii\web\AssetManager
         $path = Yii::getAlias($path);
 
         if (empty($options['forceCopy']) && ($published = $this->getPublished($path)) !== null) {
-            //Yii::debug("Cached asset '{$path}'", __METHOD__);
+            // Yii::debug("Cached asset '{$path}'", __METHOD__);
             return $published;
         }
 
@@ -156,11 +156,11 @@ class AssetManager extends \yii\web\AssetManager
     public function publishAssetImage(AssetImage $assetImage, string $fileNameWithOptions): array
     {
         if (($published = $this->getPublished($fileNameWithOptions)) !== null) {
-            //Yii::debug("Cached asset image '{$fileNameWithOptions}'", __METHOD__);
+            // Yii::debug("Cached asset image '{$fileNameWithOptions}'", __METHOD__);
             return $published;
         }
 
-        //Yii::debug("Published asset image '{$fileNameWithOptions}'", __METHOD__);
+        // Yii::debug("Published asset image '{$fileNameWithOptions}'", __METHOD__);
 
         // Remove root dir, and hash e.g. '/uploads/profile_image/', to store all AssetImage types in an individual directory
         $dstDir = '_/' . hash('xxh32', $assetImage->path);

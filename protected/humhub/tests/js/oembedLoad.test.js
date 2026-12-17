@@ -7,7 +7,15 @@ globalThis.humhub.module('ui.status', function (module) {
     module.export({warn: () => {}});
 });
 globalThis.humhub.module('util', function (module) {
-    module.export({});
+    module.export({
+        string: {
+            escapeHtml: (value) => String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;'),
+        },
+    });
 });
 await import('../../resources/js/humhub/humhub.oembed.js');
 
@@ -103,5 +111,15 @@ describe('oembed.load', () => {
         expect(await first).toEqual({});
         expect(await second).toEqual({});
         expect(status.warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('escapes an unreachable url in the warning, which is inserted as HTML', async () => {
+        const url = 'https://g.example/"><img src=x onerror=alert(1)>';
+        const result = oembed.load([url]);
+
+        responders.at(-1).resolve({data: {[url]: null}});
+
+        expect(await result).toEqual({});
+        expect(status.warn).toHaveBeenCalledWith('Cannot load https://g.example/&quot;&gt;&lt;img src=x onerror=alert(1)&gt;');
     });
 });

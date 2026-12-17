@@ -45,7 +45,7 @@ require_once __DIR__ . '/bootstrap/ModuleAutoLoaderTest.php';
 
 /**
  * @since 1.15
- **/
+ */
 class ModuleManagerTest extends HumHubDbTestCase
 {
     private static int $moduleDirCount;

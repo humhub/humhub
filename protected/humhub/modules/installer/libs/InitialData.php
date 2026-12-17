@@ -238,7 +238,7 @@ class InitialData
         $field->field_type_class = TextArea::class;
         $field->is_system = 1;
         if ($field->save()) {
-            #$field->fieldType->maxLength = 100;
+            # $field->fieldType->maxLength = 100;
             $field->fieldType->save();
         }
 
