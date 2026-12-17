@@ -51,7 +51,6 @@ class RichTextLinkExtension extends RichTextContentExtension
         return new RichTextLinkExtensionMatch(['match' => $match]);
     }
 
-
     public static function convertToPlainText($text, $url)
     {
         // The link of an extension that is not available (e.g. its module is disabled) leads to the url it carries

@@ -369,7 +369,6 @@ class SelfTest
             ];
         }
 
-
         // Checks APC(u) Extension
         $title = 'PHP - ' . Yii::t('AdminModule.information', '{phpExtension} Support', ['phpExtension' => 'APC(u)']);
         if (function_exists('apc_add') || function_exists('apcu_add')) {

@@ -235,7 +235,6 @@ class StreamCest
         $I->amUser();
         $I->amOnSpace2();
 
-
         $I->amGoingTo('filter the stream for involved posts.');
         $I->expect('not to see any posts since I did not participate in any posts yet.');
 
@@ -271,7 +270,6 @@ class StreamCest
         $I->waitForElementClickable($postSelector . ' .btn-comment-submit');
         $I->click($postSelector . ' .btn-comment-submit');
         $I->waitForText('My Comment', 10, $postSelector . ' .comment');
-
 
         $I->amGoingTo('reactivate the involved filter.');
         $I->expectTo('see the commented post after the stream reload.');

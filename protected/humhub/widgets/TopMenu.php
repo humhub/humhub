@@ -30,7 +30,6 @@ class TopMenu extends Menu
      */
     public $template = 'topNavigation';
 
-
     /**
      * @inheritdoc
      */
@@ -43,7 +42,5 @@ class TopMenu extends Menu
             $this->template = '';
         }
     }
-
-
 
 }

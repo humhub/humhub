@@ -24,5 +24,4 @@ class m201115_083832_add_notify_users_to_group extends Migration
         return true;
     }
 
-
 }

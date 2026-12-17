@@ -74,7 +74,6 @@ class ModuleAutoLoaderTest extends Unit
         array_pop(Yii::$app->params['moduleAutoloadPaths']);
     }
 
-
     /**
      * Return test cases for module loading by path
      * @return array

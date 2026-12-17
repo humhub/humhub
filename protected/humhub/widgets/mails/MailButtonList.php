@@ -21,7 +21,6 @@ class MailButtonList extends \yii\base\Widget
      */
     public $buttons = [];
 
-
     /**
      * @inheritdoc
      */

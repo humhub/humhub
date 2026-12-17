@@ -121,7 +121,6 @@ class FileValidator extends \yii\validators\FileValidator
         }
     }
 
-
     /**
      * Checks if given uploaded file have correct type (extension) according current validator settings.
      * @param UploadedFile $file

@@ -24,7 +24,6 @@ class InstallationState extends BaseObject implements StaticInstanceInterface
      */
     public const STATE_DATABASE_CONFIGURED = 1;
 
-
     /**
      * The database is created.
      * Condition: The database has been migrated (e.g. `settings` table exists)

@@ -51,7 +51,6 @@ class StringHelper extends \yii\helpers\StringHelper
         return strtolower($hex_guid_to_guid_str);
     }
 
-
     /**
      * @param mixed $string String to test, and if $convert is true, to turn into string
      * @param string|null $type returns the input type. If the input is an object, it returns its class. For diagnostic
@@ -94,7 +93,6 @@ class StringHelper extends \yii\helpers\StringHelper
                 return null;
         }
     }
-
 
     /**
      * @param mixed $string String to test, and if $convert is true, to turn into string

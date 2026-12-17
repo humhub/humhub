@@ -23,7 +23,6 @@ class CreatePrivateContent extends BasePermission
      */
     protected $moduleId = 'content';
 
-
     /**
      * @inheritdoc
      */

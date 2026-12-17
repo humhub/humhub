@@ -104,7 +104,6 @@ class SpaceSearch extends Space
             return $dataProvider;
         }
 
-
         // Freetext filters
         if (!empty($this->freeText)) {
             $query->andWhere([

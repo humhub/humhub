@@ -92,7 +92,6 @@ class MembershipSearch extends Membership
             'pagination' => ['pageSize' => 50],
         ]);
 
-
         $dataProvider->setSort([
             'attributes' => [
                 'user.profile.firstname' => [

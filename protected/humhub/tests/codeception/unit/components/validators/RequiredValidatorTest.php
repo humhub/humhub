@@ -15,7 +15,6 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
 
-
         $model->setAttributes([
             'attr' => "  ",
         ]);
@@ -41,7 +40,6 @@ class RequiredValidatorTest extends HumHubDbTestCase
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
-
 
         $model->setAttributes([
             'attr' => "a",
@@ -69,7 +67,6 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
         $model->addRule('attr', 'boolean');
-
 
         $model->setAttributes([
             'attr' => true,
@@ -103,7 +100,6 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $model->addRule('attr', 'required');
         $model->addRule('attr', 'number');
 
-
         $model->setAttributes([
             'attr' => 0,
         ]);
@@ -120,7 +116,6 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
         $model->addRule('attr', 'file');
-
 
         $model->setAttributes([
             'attr' => new UploadedFile(),

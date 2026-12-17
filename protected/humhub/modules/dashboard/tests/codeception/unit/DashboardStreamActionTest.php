@@ -70,7 +70,6 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $post2->save();
         $w2 = $post2->content->id;
 
-
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
 

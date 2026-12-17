@@ -306,7 +306,6 @@ class Invite extends ActiveRecord
         return User::find()->where(['email' => $this->email])->exists();
     }
 
-
     /**
      * Sends e-mail for user which already is registered with requested email
      */

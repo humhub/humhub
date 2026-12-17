@@ -52,7 +52,6 @@ class m181029_160453_collation extends Migration
         }
     }
 
-
     /**
      * {@inheritdoc}
      */

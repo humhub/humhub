@@ -449,7 +449,6 @@ class Migration extends \yii\db\Migration
         return $this->safeAddForeignKeyToUserTable('created_by');
     }
 
-
     /**
      * Returns the field configuration for a FK field
      *
@@ -478,7 +477,6 @@ class Migration extends \yii\db\Migration
                 ->append('DEFAULT CURRENT_TIMESTAMP')
             : $this->timestamp($precision);
     }
-
 
     /**
      * Renames a class
@@ -769,7 +767,6 @@ class Migration extends \yii\db\Migration
     {
         Yii::debug($this->logTranslation($message, $params), self::LOG_CATEGORY);
     }
-
 
     /**
      * Translate log messages

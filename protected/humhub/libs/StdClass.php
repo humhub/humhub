@@ -277,7 +277,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         return $this->__unserialize($clone);
     }
 
-
     /**
      * @return static
      * @throws InvalidConfigTypeException

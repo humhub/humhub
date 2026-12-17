@@ -199,7 +199,6 @@ class AssetManager extends \yii\web\AssetManager
         return $this->setPublished($fileNameWithOptions, [$dstFile, $this->baseUrl . '/' . $dstFile . '?t=' . $timestamp]);
     }
 
-
     public function unpublishAssetImage(AssetImage $assetImage, string $fileNameWithOptions): void
     {
         // Remove root dir, and hash e.g. '/uploads/profile_image/', to store all AssetImage types in an individual directory

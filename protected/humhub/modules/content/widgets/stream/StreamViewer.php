@@ -97,7 +97,6 @@ class StreamViewer extends JsWidget
      */
     public $init = true;
 
-
     /**
      * @inheritdoc
      * @throws InvalidConfigException

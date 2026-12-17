@@ -48,7 +48,6 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('V2', $file->store->getContent());
     }
 
-
     public function testANewVersionFromAPathOnDiskIsAVersionLikeAnyOther(): void
     {
         $file = $this->prepareFile();
@@ -94,7 +93,6 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertCount(0, $file->historyFiles);
         $this->assertSame('V3', $file->store->getContent());
     }
-
 
     private function prepareFile(): File
     {

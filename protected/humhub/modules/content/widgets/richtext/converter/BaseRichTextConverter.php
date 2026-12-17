@@ -130,7 +130,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      */
     protected $escapeBackslashBreak = true;
 
-
     /**
      * BaseRichTextParser constructor.
      */
@@ -284,7 +283,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
 
         return parent::renderAbsy($blocks);
     }
-
 
     /**
      * This function is called after the parser starts parsing the given `$text`.

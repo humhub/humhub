@@ -127,7 +127,6 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
         return Html::encode($block[1]);
     }
 
-
     /**
      * @return string
      */

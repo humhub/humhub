@@ -212,7 +212,6 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         // User 1 is not member of Space1
         $this->becomeUser('User1');
 
-
         $accessCheck = new ContentContainerControllerAccess([
             'contentContainer' => $space,
             'rules' => [['userGroup' => [Space::USERGROUP_MEMBER]]],

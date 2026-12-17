@@ -127,7 +127,6 @@ class UserSearch extends User
         $query->andFilterWhere(['like', 'profile.firstname', $this->getAttribute('profile.firstname')]);
         $query->andFilterWhere(['like', 'profile.lastname', $this->getAttribute('profile.lastname')]);
 
-
         if ($this->getAttribute('last_login') != "") {
             try {
                 $last_login = DateHelper::parseDateTime($this->getAttribute('last_login'));

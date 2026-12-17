@@ -227,7 +227,6 @@ class Group extends ActiveRecord
 
         parent::afterSave($insert, $changedAttributes);
 
-
     }
 
     /**

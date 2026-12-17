@@ -399,7 +399,6 @@ class ConfigController extends Controller
         return $this->render('modules', ['modules' => $modules]);
     }
 
-
     /**
      * Sample Data
      */
@@ -493,7 +492,6 @@ class ConfigController extends Controller
                 // Switch Identity
                 Yii::$app->user->switchIdentity($admin);
 
-
                 $space = Space::find()->orderBy(['id' => SORT_ASC])->one();
 
                 // Create a sample post
@@ -525,7 +523,6 @@ class ConfigController extends Controller
                 $comment2->content_id = $post->content->id;
                 $comment2->save();
 
-
                 (new LikeService($comment))->like();
                 (new LikeService($post))->like();
 
@@ -551,7 +548,6 @@ class ConfigController extends Controller
         if (User::find()->count() > 0) {
             return $this->redirect(Yii::$app->getModule('installer')->getNextConfigStepUrl());
         }
-
 
         $userModel = new User();
         $userModel->scenario = User::SCENARIO_EDIT_ADMIN;
@@ -633,7 +629,6 @@ class ConfigController extends Controller
 
             Group::getAdminGroup()->addUser($form->models['User']);
 
-
             // Reload the admin as a fresh instance - by its real id, not a
             // hardcoded 1 (which is null on a Galera cluster). The reload is
             // required: the group membership added above is not visible to
@@ -645,7 +640,6 @@ class ConfigController extends Controller
             // Auto-start the one-time welcome tour for the initial admin account.
             // Flagging the account explicitly avoids assuming it has the id 1.
             Yii::$app->getModule('tour')->settings->user($adminUser)->set('showWelcome', true);
-
 
             // Switch Identity
             Yii::$app->user->switchIdentity($adminUser);

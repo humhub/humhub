@@ -77,7 +77,6 @@ class m210211_051243_container_tag extends Migration
                 ->where(['id' => $contentContainer->id])
                 ->scalar();
 
-
             $containerTags = preg_split('/[;,#]\s?+/', (string) $containerTags);
             foreach ($containerTags as $tagName) {
                 if (!isset($tags[$tagName])) {

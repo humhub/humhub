@@ -79,7 +79,6 @@ class FileController extends Controller
         $this->stdout("OK!\n\n");
     }
 
-
     /**
      * Scales down already uploaded images to the maximum dimensions and quality.
      */

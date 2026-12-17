@@ -1,6 +1,5 @@
 <?php
 
-
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2020 HumHub GmbH & Co. KG
@@ -34,7 +33,6 @@ class LicenceManager extends Component
      */
     public const EVENT_GET_LICENCE = 'getLicence';
 
-
     public const SETTING_KEY_PE_LICENCE_KEY = 'licenceKey';
     public const SETTING_KEY_PE_LAST_FETCH = 'lastFetch';
     public const SETTING_KEY_PE_LICENCED_TO = 'licencedTo';
@@ -42,7 +40,6 @@ class LicenceManager extends Component
 
     public const PE_FETCH_INTERVAL = 60 * 60 * 2;
     public const PE_FETCH_TOLERANCE = 60 * 60 * 24 * 5;
-
 
     /**
      * Returns the current license object
@@ -59,7 +56,6 @@ class LicenceManager extends Component
 
         return static::$_licence;
     }
-
 
     /**
      * Returns the current license object
@@ -139,7 +135,6 @@ class LicenceManager extends Component
         return false;
     }
 
-
     /**
      * Removes the license from this installation and the HumHub Marketplace
      *
@@ -171,7 +166,6 @@ class LicenceManager extends Component
         return HumHubAPI::request($url, array_merge($params, static::getStats()));
     }
 
-
     /**
      * @return array some basic stats
      */
@@ -191,6 +185,5 @@ class LicenceManager extends Component
     {
         return Yii::$app->getModule('marketplace');
     }
-
 
 }

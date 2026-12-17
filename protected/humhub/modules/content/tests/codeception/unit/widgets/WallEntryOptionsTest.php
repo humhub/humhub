@@ -28,7 +28,6 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertEquals(WallEntry::class, $wallStreamEntryOptions->getStreamEntryWidgetClass());
     }
 
-
     public function testDisableControlsEdit(): void
     {
         $this->testDisableControlsItem(

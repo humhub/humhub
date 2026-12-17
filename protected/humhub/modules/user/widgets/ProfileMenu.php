@@ -35,7 +35,6 @@ class ProfileMenu extends LeftNavigation
      */
     public $user;
 
-
     /**
      * @inheritdoc
      */

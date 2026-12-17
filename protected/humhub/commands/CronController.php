@@ -33,7 +33,6 @@ class CronController extends Controller
      */
     public const EVENT_ON_DAILY_RUN = "daily";
 
-
     /**
      * @var string mutex to acquire
      */
@@ -48,7 +47,6 @@ class CronController extends Controller
 
         return parent::beforeAction($action);
     }
-
 
     /**
      * Runs the cron jobs
@@ -71,7 +69,6 @@ class CronController extends Controller
         return ExitCode::OK;
     }
 
-
     /**
      * Force run of the hourly cron jobs (Test Only)
      */
@@ -82,7 +79,6 @@ class CronController extends Controller
         return ExitCode::OK;
     }
 
-
     /**
      * Force run of the daily cron jobs (Test Only)
      */
@@ -92,7 +88,6 @@ class CronController extends Controller
         $this->runDaily(true);
         return ExitCode::OK;
     }
-
 
     /**
      * Runs the hourly cron jobs

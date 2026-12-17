@@ -85,7 +85,6 @@ class ApprovalCest
 
         $I->seeResponseCodeIs(403);
 
-
         $I->amOnRoute('/admin/approval/approve', ['id' => 8]);
         $I->seeResponseCodeIs(403);
     }

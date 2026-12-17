@@ -49,7 +49,6 @@ class AccountTopMenu extends Menu
                 ? Yii::t('UserModule.base', 'Sign in / up')
                 : Yii::t('UserModule.base', 'Sign in');
 
-
             $this->addEntry(new MenuLink([
                 'link' => ModalButton::primary($signUpText)->load(Url::toRoute('/user/auth/login'))->cssClass('btn-enter'),
                 'sortOrder' => 100,
@@ -76,7 +75,6 @@ class AccountTopMenu extends Menu
 
         if (AdminMenu::canAccess()) {
             $this->addEntry(new DropdownDivider(['sortOrder' => 300]));
-
 
             $this->addEntry(new MenuLink([
                 'label' => Yii::t('base', 'Administration'),

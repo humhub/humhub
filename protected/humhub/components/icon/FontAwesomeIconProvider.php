@@ -81,7 +81,6 @@ class FontAwesomeIconProvider implements IconProvider
             Html::addCssStyle($options, ['color' => $icon->color]);
         }
 
-
         return Html::beginTag('i', $options) . Html::endTag('i') . $ariaElement;
     }
 

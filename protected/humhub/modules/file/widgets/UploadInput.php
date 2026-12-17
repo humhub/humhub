@@ -139,7 +139,6 @@ class UploadInput extends JsWidget
      */
     public $hideInStream = false;
 
-
     /**
      * This flag can be used in order to only allow a single guid to be submitted.
      * Note that already attached files have to be removed manually.

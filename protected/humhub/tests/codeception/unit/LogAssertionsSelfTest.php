@@ -42,7 +42,6 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
 
     public static ?string $data = null;
 
-
     public static function setUpBeforeClass(...$args): void
     {
         self::$output = new class ($config = ['interactive' => false, 'colors' => false]) extends Output {

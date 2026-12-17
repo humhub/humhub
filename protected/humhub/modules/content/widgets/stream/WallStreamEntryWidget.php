@@ -282,7 +282,6 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
         ]);
     }
 
-
     /**
      * @return string renders the footer section with wall entry addons
      */

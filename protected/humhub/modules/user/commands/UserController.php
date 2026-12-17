@@ -178,7 +178,6 @@ class UserController extends Controller
             ? 'Are you sure you want to perform a (soft) delete? This permanently removes the user profiles.'
             : 'Are you sure you want to perform a (hard) delete? This permanently removes users AND all their content/spaces.';
 
-
         if ($this->confirm($confirmMessage)) {
             $count = 0;
             foreach ($query->all() as $user) {
@@ -209,7 +208,6 @@ class UserController extends Controller
         }
         return ExitCode::OK;
     }
-
 
     public function actionRemoveSoftDeleted(array $exceptUserIds = [])
     {
@@ -248,7 +246,6 @@ class UserController extends Controller
         }
         return ExitCode::OK;
     }
-
 
     private function getUser(string $username): false|User
     {

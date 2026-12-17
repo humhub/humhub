@@ -286,7 +286,6 @@ class StreamQuery extends Model
         return $this;
     }
 
-
     /**
      * Builder function used to set the $includes array in order to only include specific content types.
      *
