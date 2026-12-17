@@ -22,6 +22,8 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class MenuLabelEncodingTest extends HumHubDbTestCase
 {
+    protected $fixtureConfig = ['default'];
+
     private const LABEL = '<img src=x id=xss>';
 
     public static function menuProvider(): array
