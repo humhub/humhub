@@ -9,8 +9,8 @@
 namespace content\functional;
 
 use content\FunctionalTester;
-use humhub\modules\installer\forms\DatabaseForm;
 use humhub\modules\space\search\SpaceSearchProvider;
+use humhub\tests\codeception\_support\AutoloadProbe;
 use PHPUnit\Framework\Assert;
 use yii\helpers\Url;
 
@@ -35,7 +35,7 @@ class MetaSearchCest
         $I->wantTo('ensure a class name which is no offered search provider is never loaded');
 
         // ::class does not load the class, so it must still be unknown after the request
-        $class = DatabaseForm::class;
+        $class = AutoloadProbe::class;
         Assert::assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
 
         $I->amUser1();

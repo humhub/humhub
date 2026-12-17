@@ -9,10 +9,10 @@
 namespace admin\functional;
 
 use admin\FunctionalTester;
-use humhub\modules\installer\forms\DatabaseForm;
 use humhub\modules\user\models\fieldtype\Text;
 use humhub\modules\user\models\Profile;
 use humhub\modules\user\models\ProfileField;
+use humhub\tests\codeception\_support\AutoloadProbe;
 use PHPUnit\Framework\Assert;
 use yii\helpers\Url;
 
@@ -49,7 +49,7 @@ class ProfileFieldDeleteCest
         $I->wantTo('ensure the delete button without a stored field drops no column and loads no posted class');
 
         // ::class does not load the class, so it must still be unknown after the requests
-        $class = DatabaseForm::class;
+        $class = AutoloadProbe::class;
         Assert::assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
 
         $I->amAdmin();

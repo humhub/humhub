@@ -8,6 +8,7 @@ use humhub\modules\user\models\fieldtype\Text;
 use humhub\modules\user\models\ProfileField;
 use humhub\modules\user\models\ProfileFieldCategory;
 use humhub\modules\user\models\User;
+use humhub\tests\codeception\_support\AutoloadProbe;
 use tests\codeception\_support\HumHubDbTestCase;
 use yii\db\ActiveQuery;
 use yii\helpers\Json;
@@ -208,7 +209,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals('Admin', $field->getUserValue($user));
 
         // The "constant" test would load the class of a class constant through the autoloader
-        $class = 'humhub\\modules\\installer\\forms\\DatabaseForm';
+        $class = AutoloadProbe::class;
         $this->assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
         // Backslashes are escaped in a Twig string
         $field = $this->createTemplateField('{% if 1 is constant(\'' . addslashes($class) . '::X\') %}x{% endif %}');
