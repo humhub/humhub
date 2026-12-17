@@ -104,7 +104,7 @@ class UserController extends Controller
         $passwordModel->setPassword($password);
         $passwordModel->save();
 
-        $this->stdout("Password for user with ID " . $user->id . " successfully created!\n\n");
+        $this->stdout('Password for user with ID ' . $user->id . " successfully created!\n\n");
         return ExitCode::OK;
     }
 
@@ -120,7 +120,7 @@ class UserController extends Controller
 
         Group::getAdminGroup()->addUser($user);
 
-        $this->stdout("User with ID " . $user->id . " successfully added to the administrator group!\n\n");
+        $this->stdout('User with ID ' . $user->id . " successfully added to the administrator group!\n\n");
         return ExitCode::OK;
     }
 
@@ -156,7 +156,7 @@ class UserController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
-        $this->stdout("User with ID " . $user->id . " deletion process queued!\n\n");
+        $this->stdout('User with ID ' . $user->id . " deletion process queued!\n\n");
         return ExitCode::OK;
     }
 

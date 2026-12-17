@@ -26,11 +26,11 @@ class Events extends BaseObject
     {
         $integrityController = $event->sender;
 
-        $integrityController->showTestHeadline("Post  Module - Posts (" . Post::find()->count() . " entries)");
+        $integrityController->showTestHeadline('Post  Module - Posts (' . Post::find()->count() . ' entries)');
         foreach (Post::find()->each() as $post) {
             /* @var Post $post */
             if (empty($post->content->id)) {
-                if ($integrityController->showFix("Deleting post " . $post->id . " without existing content record!")) {
+                if ($integrityController->showFix('Deleting post ' . $post->id . ' without existing content record!')) {
                     $post->hardDelete();
                 }
             }

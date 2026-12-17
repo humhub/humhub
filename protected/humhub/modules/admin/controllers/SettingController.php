@@ -288,7 +288,7 @@ class SettingController extends Controller
         if ($dating) {
             $dating = date('Y-m-d H:i:s', (int)$dating->log_time);
         } else {
-            $dating = "the begining of time";
+            $dating = 'the begining of time';
         }
 
         $form = new LogsSettingsForm();

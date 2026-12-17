@@ -57,7 +57,7 @@ class AdminController extends Controller
 
         $enabled = false;
         $userCount = 0;
-        $errorMessage = "";
+        $errorMessage = '';
 
         // Registry is populated from the DB-backed LdapSettings. If the model
         // is "enabled" (checkbox checked, possibly only in POST after a failed

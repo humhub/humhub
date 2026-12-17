@@ -237,7 +237,7 @@ class ActiveQueryContent extends ActiveQuery
 
         if (in_array(self::USER_RELATED_SCOPE_SPACES, $scopes)) {
             $spaceMemberships = (new Query())
-                ->select("sm.id")
+                ->select('sm.id')
                 ->from('space_membership')
                 ->leftJoin('space sm', 'sm.id=space_membership.space_id')
                 ->where('space_membership.user_id=:userId AND space_membership.status=' . Membership::STATUS_MEMBER);
@@ -253,7 +253,7 @@ class ActiveQueryContent extends ActiveQuery
 
         if (in_array(self::USER_RELATED_SCOPE_FOLLOWED_SPACES, $scopes)) {
             $spaceFollow = (new Query())
-                ->select("sf.id")
+                ->select('sf.id')
                 ->from('user_follow')
                 ->leftJoin('space sf', 'sf.id=user_follow.object_id AND user_follow.object_model=:spaceClass')
                 ->where('user_follow.user_id=:userId AND sf.id IS NOT NULL');
@@ -264,7 +264,7 @@ class ActiveQueryContent extends ActiveQuery
 
         if (in_array(self::USER_RELATED_SCOPE_FOLLOWED_USERS, $scopes)) {
             $userFollow = (new Query())
-                ->select(["uf.id"])
+                ->select(['uf.id'])
                 ->from('user_follow')
                 ->leftJoin('user uf', 'uf.id=user_follow.object_id AND user_follow.object_model=:userClass')
                 ->where('user_follow.user_id=:userId AND uf.id IS NOT NULL');
@@ -274,7 +274,7 @@ class ActiveQueryContent extends ActiveQuery
         }
 
         if (count($conditions) !== 0) {
-            $this->andWhere("(" . implode(') OR (', $conditions) . ")", $params);
+            $this->andWhere('(' . implode(') OR (', $conditions) . ')', $params);
         } else {
             // No results, when no selector given
             $this->andWhere('1=2');

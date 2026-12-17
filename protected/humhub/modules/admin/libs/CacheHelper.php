@@ -25,7 +25,7 @@ class CacheHelper extends Component
 
     public static function flushCache(): string
     {
-        $output = "Flushing cache ...";
+        $output = 'Flushing cache ...';
         Yii::$app->cache->flush();
 
         $output .= "\nFlushing asset manager ...";

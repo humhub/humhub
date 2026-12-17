@@ -70,7 +70,7 @@ class CountrySelect extends Select
                 $items[$code] = Iso3166Codes::country($code);
             }
         } else {
-            foreach (explode(",", $this->options) as $code) {
+            foreach (explode(',', $this->options) as $code) {
                 $key = trim($code);
                 $value = Iso3166Codes::country($key, true);
                 if (!empty($key) && $key !== $value) {

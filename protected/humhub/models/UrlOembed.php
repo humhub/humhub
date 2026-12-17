@@ -120,7 +120,7 @@ class UrlOembed extends ActiveRecord
             return null;
         }
 
-        return str_replace("%url%", urlencode($this->url), $provider['endpoint']);
+        return str_replace('%url%', urlencode($this->url), $provider['endpoint']);
     }
 
     /**

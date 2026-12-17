@@ -96,14 +96,14 @@ class Events extends BaseObject
     public static function onIntegrityCheck($event)
     {
         $integrityController = $event->sender;
-        $integrityController->showTestHeadline("Like (" . Like::find()->count() . " entries)");
+        $integrityController->showTestHeadline('Like (' . Like::find()->count() . ' entries)');
 
         /** @var Like $like */
         foreach (Like::find()->each() as $like) {
             // Check underlying record exists
             if (
                 !$like->getContent()->exists()
-                && $integrityController->showFix("Deleting like id " . $like->id . " without existing target!")
+                && $integrityController->showFix('Deleting like id ' . $like->id . ' without existing target!')
             ) {
                 $like->delete();
                 continue;
@@ -112,7 +112,7 @@ class Events extends BaseObject
             // Check User exists
             if (
                 !$like->getCreatedBy()->exists()
-                && $integrityController->showFix("Deleting like id " . $like->id . " without existing user!")
+                && $integrityController->showFix('Deleting like id ' . $like->id . ' without existing user!')
             ) {
                 $like->delete();
             }

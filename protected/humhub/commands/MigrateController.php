@@ -190,7 +190,7 @@ class MigrateController extends \yii\console\controllers\MigrateController
             }
         }
 
-        throw new Exception("Could not find path for: " . $migration);
+        throw new Exception('Could not find path for: ' . $migration);
     }
 
     /**

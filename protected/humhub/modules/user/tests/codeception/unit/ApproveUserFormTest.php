@@ -64,7 +64,7 @@ class ApproveUserFormTest extends HumHubDbTestCase
 
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->setSendMessageDefaults();
-        $this->assertEquals("Hey UnApproved User, Admin Tester has a question about your account creation.", $form->message);
+        $this->assertEquals('Hey UnApproved User, Admin Tester has a question about your account creation.', $form->message);
     }
 
     public function testDefaultApproveMessage(): void
@@ -115,7 +115,7 @@ Mit freundlichen Grüßen
 
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->setApprovalDefaults();
-        $this->assertEquals("Hey UnApproved User your account was approved by Admin Tester, please click <a href=\"http://localhost/index-test.php?r=user%2Fauth%2Flogin\">http://localhost/index-test.php?r=user/auth/login</a>", $form->message);
+        $this->assertEquals('Hey UnApproved User your account was approved by Admin Tester, please click <a href="http://localhost/index-test.php?r=user%2Fauth%2Flogin">http://localhost/index-test.php?r=user/auth/login</a>', $form->message);
     }
 
     public function testApprovedMessageIsSentInUserLanguage(): void
@@ -127,7 +127,7 @@ Mit freundlichen Grüßen
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->user->setAttribute('language', 'de');
         $form->setApprovalDefaults();
-        $this->assertEquals("Hallo UnApproved User,
+        $this->assertEquals('Hallo UnApproved User,
 
 Dein Konto wurde aktiviert.
 
@@ -135,7 +135,7 @@ Klicke hier um dich einzuloggen:
 http://localhost/index-test.php?r=user%2Fauth%2Flogin
 
 Mit freundlichen Grüßen
-Admin Tester", $form->message);
+Admin Tester', $form->message);
     }
 
     public function testDeclineMessageIsSentInUserLanguage(): void
@@ -147,12 +147,12 @@ Admin Tester", $form->message);
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->user->setAttribute('language', 'de');
         $form->setDeclineDefaults();
-        $this->assertEquals("Hallo UnApproved User,
+        $this->assertEquals('Hallo UnApproved User,
 
 Deine Registrierungsanfrage wurde abgelehnt.
 
 Mit freundlichen Grüßen
-Admin Tester", $form->message);
+Admin Tester', $form->message);
     }
 
     public function testDefaultDeclineMessage(): void
@@ -177,7 +177,7 @@ Admin Tester", $form->message);
 
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->setDeclineDefaults();
-        $this->assertEquals("Hey UnApproved User your account was declined by Admin Tester.", $form->message);
+        $this->assertEquals('Hey UnApproved User your account was declined by Admin Tester.', $form->message);
     }
 
     public function testAdminCanSendMessageToUnapprovedUser(): void

@@ -32,7 +32,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test [Link](https://www.humhub.com/de)',
-            "Test [Link](https://www.humhub.com/de)",
+            'Test [Link](https://www.humhub.com/de)',
         );
     }
 
@@ -48,7 +48,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test [Link &< Link](https://www.humhub.com/de)',
-            "Test [Link &< Link](https://www.humhub.com/de)",
+            'Test [Link &< Link](https://www.humhub.com/de)',
         );
     }
 
@@ -56,7 +56,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test [Link](/p/site)',
-            "Test [Link](http://localhost/p/site)",
+            'Test [Link](http://localhost/p/site)',
         );
     }
 
@@ -64,7 +64,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test [Link &< Link](/p/site)',
-            "Test [Link &< Link](http://localhost/p/site)",
+            'Test [Link &< Link](http://localhost/p/site)',
         );
     }
 
@@ -72,7 +72,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test [](/p/site)',
-            "Test [](http://localhost/p/site)",
+            'Test [](http://localhost/p/site)',
         );
     }
 
@@ -80,7 +80,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test [**Bold** Url](http://localhost/p/site)',
-            "Test [**Bold** Url](http://localhost/p/site)",
+            'Test [**Bold** Url](http://localhost/p/site)',
         );
     }
 
@@ -88,7 +88,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test http://localhost/p/site',
-            "Test http://localhost/p/site",
+            'Test http://localhost/p/site',
         );
     }
 
@@ -108,7 +108,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Alt Text](https://www.humhub.com/static/img/logo.png)',
-            "Test ![Alt Text](https://www.humhub.com/static/img/logo.png)",
+            'Test ![Alt Text](https://www.humhub.com/static/img/logo.png)',
         );
     }
 
@@ -116,7 +116,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Alt & < Text](https://www.humhub.com/static/img/logo.png)',
-            "Test ![Alt & < Text](https://www.humhub.com/static/img/logo.png)",
+            'Test ![Alt & < Text](https://www.humhub.com/static/img/logo.png)',
         );
     }
 
@@ -124,7 +124,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Alt Text](/static/img/logo.png)',
-            "Test ![Alt Text](http://localhost/static/img/logo.png)",
+            'Test ![Alt Text](http://localhost/static/img/logo.png)',
         );
     }
 
@@ -132,7 +132,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Alt & < Text](/static/img/logo.png)',
-            "Test ![Alt & < Text](http://localhost/static/img/logo.png)",
+            'Test ![Alt & < Text](http://localhost/static/img/logo.png)',
         );
     }
 
@@ -140,7 +140,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Image Label](http://localhost/static/img/logo.png "Image Title")',
-            "Test ![Image Label](http://localhost/static/img/logo.png \"Image Title\")",
+            'Test ![Image Label](http://localhost/static/img/logo.png "Image Title")',
         );
     }
 
@@ -156,7 +156,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Scaled Image](http://localhost/static/img/logo.png =150x)',
-            "Test ![Scaled Image](http://localhost/static/img/logo.png)",
+            'Test ![Scaled Image](http://localhost/static/img/logo.png)',
         );
     }
 
@@ -164,7 +164,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Scaled Image>](http://localhost/static/img/logo.png =150x)',
-            "Test ![Scaled Image](http://localhost/static/img/logo.png)",
+            'Test ![Scaled Image](http://localhost/static/img/logo.png)',
         );
     }
 
@@ -172,7 +172,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Scaled Image<](http://localhost/static/img/logo.png =150x)',
-            "Test ![Scaled Image](http://localhost/static/img/logo.png)",
+            'Test ![Scaled Image](http://localhost/static/img/logo.png)',
         );
     }
 
@@ -180,7 +180,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test ![Scaled Image><](http://localhost/static/img/logo.png =150x)',
-            "Test ![Scaled Image](http://localhost/static/img/logo.png)",
+            'Test ![Scaled Image](http://localhost/static/img/logo.png)',
         );
     }
 
@@ -203,8 +203,8 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     public function testConvertEmojiToUtf8Text(): void
     {
         $this->assertConversionResult(
-            "Test emoji :smile:",
-            "Test emoji 😄",
+            'Test emoji :smile:',
+            'Test emoji 😄',
         );
     }
 
@@ -217,7 +217,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
 
         $this->assertConversionResult(
             'Test mention ' . MentioningExtension::buildMentioning($user),
-            "Test mention [@" . $user->getDisplayName() . "](" . $user->createUrl(null, [], true) . ")",
+            'Test mention [@' . $user->getDisplayName() . '](' . $user->createUrl(null, [], true) . ')',
         );
     }
 
@@ -225,7 +225,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test non existing mention [Non Existing](mention:xyz "...")',
-            "Test non existing mention @Non Existing",
+            'Test non existing mention @Non Existing',
         );
     }
 
@@ -236,7 +236,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
 
         $this->assertConversionResult(
             'Test mention ' . MentioningExtension::buildMentioning($user),
-            "Test mention @" . $user->getDisplayName(),
+            'Test mention @' . $user->getDisplayName(),
         );
     }
 
@@ -246,7 +246,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
 
         $this->assertConversionResult(
             'Test mention [](mention:' . $user->guid . ')',
-            "Test mention [@" . $user->getDisplayName() . "](" . $user->createUrl(null, [], true) . ")",
+            'Test mention [@' . $user->getDisplayName() . '](' . $user->createUrl(null, [], true) . ')',
         );
     }
 
@@ -275,7 +275,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
 
         $this->assertConversionResult(
             'Test file [Test File](file-guid:' . $guid . ')',
-            "Test file [Test File](" . $file->getUrl(null, true) . ")",
+            'Test file [Test File](' . $file->getUrl(null, true) . ')',
         );
     }
 
@@ -283,7 +283,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test file [Test File](file-guid:doesNotExist)',
-            "Test file Test File",
+            'Test file Test File',
         );
     }
 
@@ -362,7 +362,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         }
         $this->assertConversionResult(
             'Test file ![Test File](file-guid:' . $guid . ')',
-            "Test file ![Test File](" . $file->getUrl(null, true) . ")",
+            'Test file ![Test File](' . $file->getUrl(null, true) . ')',
         );
     }
 
@@ -387,7 +387,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         }
         $this->assertConversionResult(
             'Test file ![Test File>](file-guid:' . $guid . ')',
-            "Test file ![Test File](" . $file->getUrl(null, true) . ")",
+            'Test file ![Test File](' . $file->getUrl(null, true) . ')',
         );
     }
 
@@ -412,7 +412,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         }
         $this->assertConversionResult(
             'Test file ![Test File<](file-guid:' . $guid . ')',
-            "Test file ![Test File](" . $file->getUrl(null, true) . ")",
+            'Test file ![Test File](' . $file->getUrl(null, true) . ')',
         );
     }
 
@@ -437,7 +437,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
         }
         $this->assertConversionResult(
             'Test file ![Test File><](file-guid:' . $guid . ')',
-            "Test file ![Test File](" . $file->getUrl(null, true) . ")",
+            'Test file ![Test File](' . $file->getUrl(null, true) . ')',
         );
     }
 
@@ -445,7 +445,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test file ![Test File><](file-guid:doesNotExist)',
-            "Test file Test File",
+            'Test file Test File',
         );
     }
 
@@ -468,7 +468,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'This is **bold**',
-            "This is **bold**",
+            'This is **bold**',
         );
     }
 
@@ -476,7 +476,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'This is __bold__',
-            "This is **bold**",
+            'This is **bold**',
         );
     }
 
@@ -484,7 +484,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'This is _italic_',
-            "This is _italic_",
+            'This is _italic_',
         );
     }
 
@@ -492,7 +492,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'This is *italic*',
-            "This is _italic_",
+            'This is _italic_',
         );
     }
 
@@ -500,7 +500,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'This is `inline code`',
-            "This is `inline code`",
+            'This is `inline code`',
         );
     }
 
@@ -508,7 +508,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'This is ~~strikethrough text~~',
-            "This is ~~strikethrough text~~",
+            'This is ~~strikethrough text~~',
         );
     }
 
@@ -618,8 +618,8 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     public function testConvertSpecialCharacters(): void
     {
         $this->assertConversionResult(
-            "Test special chars like & or <test>>",
-            "Test special chars like & or <test>>",
+            'Test special chars like & or <test>>',
+            'Test special chars like & or <test>>',
         );
     }
 
@@ -630,8 +630,8 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     public function testConvertBlockQuote(): void
     {
         $this->assertConversionResult(
-            "> This is a quote",
-            "> This is a quote",
+            '> This is a quote',
+            '> This is a quote',
         );
     }
 
@@ -669,16 +669,16 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     public function testConvertBlockHeadline(): void
     {
         $this->assertConversionResult(
-            "# First order headline",
-            "# First order headline",
+            '# First order headline',
+            '# First order headline',
         );
     }
 
     public function testConvertBlockHeadlineSecondLevel(): void
     {
         $this->assertConversionResult(
-            "## First order headline",
-            "## First order headline",
+            '## First order headline',
+            '## First order headline',
         );
     }
 
@@ -689,8 +689,8 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         // Tags are not stripped since the richtext does not support html and interprets html as normal text
         $this->assertConversionResult(
-            "<div>This is html</div>",
-            "<div>This is html</div>",
+            '<div>This is html</div>',
+            '<div>This is html</div>',
         );
     }
 
@@ -698,8 +698,8 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         // Tags are not stripped since the richtext does not support html and interprets html as normal text
         $this->assertConversionResult(
-            "This is <em>bold text</em>",
-            "This is <em>bold text</em>",
+            'This is <em>bold text</em>',
+            'This is <em>bold text</em>',
         );
     }
 
@@ -720,7 +720,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         // Tags are not stripped since the richtext does not support html and interprets html as normal text
         $this->assertConversionResult(
-            "This is <br> was a hard line break",
+            'This is <br> was a hard line break',
             "This is \n was a hard line break",
         );
     }
@@ -738,7 +738,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     {
         // Tags are not stripped since the richtext does not support html and interprets html as normal text
         $this->assertConversionResult(
-            "<div>This is <br> html</div>",
+            '<div>This is <br> html</div>',
             "<div>This is \n html</div>",
         );
     }
@@ -780,8 +780,8 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
     public function testConvertHR(): void
     {
         $this->assertConversionResult(
-            "---",
-            "----------------------------------------",
+            '---',
+            '----------------------------------------',
         );
     }
 

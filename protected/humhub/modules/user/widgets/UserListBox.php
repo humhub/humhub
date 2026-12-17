@@ -69,7 +69,7 @@ class UserListBox extends Widget
         $pagination = new Pagination(['totalCount' => $countQuery->count(), 'pageSize' => $this->pageSize]);
         $this->query->offset($pagination->offset)->limit($pagination->limit);
 
-        return $this->render("userListBox", [
+        return $this->render('userListBox', [
             'title' => $this->title,
             'users' => $this->query->all(),
             'pagination' => $pagination,

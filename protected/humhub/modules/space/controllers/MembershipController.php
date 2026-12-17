@@ -206,7 +206,7 @@ class MembershipController extends ContentContainerController
 
         return $this->renderAjaxContent(UserListBox::widget([
             'query' => $this->getSpace()->getMemberListService()->getQuery(),
-            'title' => Yii::t('SpaceModule.manage', "<strong>Members</strong>"),
+            'title' => Yii::t('SpaceModule.manage', '<strong>Members</strong>'),
         ]));
     }
 }

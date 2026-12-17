@@ -70,10 +70,10 @@ class HForm extends \yii\base\Component
         $this->trigger(static::EVENT_AFTER_INIT);
     }
 
-    public function submitted($buttonName = "")
+    public function submitted($buttonName = '')
     {
         if (Yii::$app->request->method == 'POST') {
-            if ($buttonName == "" || isset($_POST[$buttonName])) {
+            if ($buttonName == '' || isset($_POST[$buttonName])) {
                 $allowedPostData = $this->getAllowedPostData();
                 foreach ($this->models as $model) {
                     $model->load($allowedPostData);
@@ -185,7 +185,7 @@ class HForm extends \yii\base\Component
 
     public function renderElements($elements, $forms = [])
     {
-        $output = "";
+        $output = '';
         foreach ($elements as $name => $element) {
             if (isset($element['type']) && $element['type'] == 'form') {
                 $forms[] = $name;
@@ -238,12 +238,12 @@ class HForm extends \yii\base\Component
 
     public function renderButtons($buttons)
     {
-        $output = "";
+        $output = '';
         foreach ($buttons as $buttonName => $definition) {
             $isVisible = $definition['isVisible'] ?? true;
             if ($definition['type'] == 'submit' && $isVisible) {
                 $output .= Html::submitButton($definition['label'], array_merge(['name' => $buttonName, 'class' => $definition['class'], 'data-ui-loader' => ''], $definition['options'] ?? []));
-                $output .= "&nbsp;";
+                $output .= '&nbsp;';
             }
         }
 
@@ -336,7 +336,7 @@ class HForm extends \yii\base\Component
                             $format = $definition['format'];
                         }
 
-                        $yearRange = $definition['yearRange'] ?? date('Y') - 100 . ":" . (date('Y') + 100);
+                        $yearRange = $definition['yearRange'] ?? date('Y') - 100 . ':' . (date('Y') + 100);
 
                         $field = $this->form->field($model, $name)->widget(DatePicker::class, [
                             'dateFormat' => $format,
@@ -367,7 +367,7 @@ class HForm extends \yii\base\Component
                             break;
                         }
 
-                        return "Field Type " . $definition['type'] . " not supported by Compat HForm";
+                        return 'Field Type ' . $definition['type'] . ' not supported by Compat HForm';
                 }
 
                 if (isset($definition['label']) && $definition['type'] !== 'checkbox') {
@@ -380,9 +380,9 @@ class HForm extends \yii\base\Component
 
                 return $field;
             }
-            return "No type found for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
+            return 'No type found for: FieldName: ' . $name . ' Forms: ' . print_r($forms, 1) . '<br>';
         }
-        return "No model for: FieldName: " . $name . " Forms: " . print_r($forms, 1) . "<br>";
+        return 'No model for: FieldName: ' . $name . ' Forms: ' . print_r($forms, 1) . '<br>';
     }
 
     /**

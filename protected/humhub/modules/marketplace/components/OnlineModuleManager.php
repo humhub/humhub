@@ -248,7 +248,7 @@ class OnlineModuleManager extends Component
 
         $httpClient = new HumHubApiClient();
         try {
-            $fp = fopen($fileName, "w");
+            $fp = fopen($fileName, 'w');
             $httpClient->get($url)->addOptions(['timeout' => 300])->setOutputFile($fp)->send();
             fclose($fp);
         } catch (\yii\httpclient\Exception $e) {

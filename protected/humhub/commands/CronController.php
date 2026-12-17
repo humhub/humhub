@@ -26,12 +26,12 @@ class CronController extends Controller
     /**
      * @event Event an event that is triggered when the hourly cron is started.
      */
-    public const EVENT_ON_HOURLY_RUN = "hourly";
+    public const EVENT_ON_HOURLY_RUN = 'hourly';
 
     /**
      * @event Event an event that is triggered when the daily cron is started.
      */
-    public const EVENT_ON_DAILY_RUN = "daily";
+    public const EVENT_ON_DAILY_RUN = 'daily';
 
 
     /**

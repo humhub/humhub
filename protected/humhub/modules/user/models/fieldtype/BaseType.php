@@ -45,7 +45,7 @@ class BaseType extends Model
      *
      * @since 1.12
      */
-    public const EVENT_INIT = "fieldTypesInit";
+    public const EVENT_INIT = 'fieldTypesInit';
 
     /**
      * Maximum length in bytes of the JSON encoded settings, the size of the TEXT column "field_type_config"

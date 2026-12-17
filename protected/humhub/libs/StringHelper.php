@@ -64,23 +64,23 @@ class StringHelper extends \yii\helpers\StringHelper
         $type = getType($string);
 
         switch ($type) {
-            case "string":
+            case 'string':
                 return $string;
 
-            case "bool":
-            case "boolean":
+            case 'bool':
+            case 'boolean':
                 return (string)(int)$string;
 
-            case "int":
-            case "integer":
-            case "null":
+            case 'int':
+            case 'integer':
+            case 'null':
                 return (string)$string;
 
-            case "double":
-            case "float":
+            case 'double':
+            case 'float':
                 return \yii\helpers\StringHelper::floatToString($string);
 
-            case "object":
+            case 'object':
                 $type = $string::class;
 
                 if ($string instanceof Stringable || (is_object($string) && is_callable([$string, '__toString']))) {

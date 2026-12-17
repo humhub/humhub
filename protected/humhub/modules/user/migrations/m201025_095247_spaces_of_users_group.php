@@ -27,7 +27,7 @@ class m201025_095247_spaces_of_users_group extends Migration
 
         //Old default group migration here.
         $rows = (new Query())
-            ->select("*")
+            ->select('*')
             ->from('group')
             ->where(['is not', 'group.space_id', new Expression('NULL')])
             ->all();

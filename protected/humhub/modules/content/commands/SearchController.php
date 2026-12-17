@@ -26,7 +26,7 @@ class SearchController extends Controller
      */
     public function actionOptimize()
     {
-        print "Optimizing search index: ";
+        print 'Optimizing search index: ';
         $driver = (new SearchDriverService())->getDriver();
         $driver->optimize();
         print "OK!\n\n";
@@ -41,7 +41,7 @@ class SearchController extends Controller
         $driver->purge();
         foreach (Content::find()->each() as $content) {
             (new ContentSearchService($content))->update(false);
-            print ".";
+            print '.';
         }
         ContentSearchService::flushCache();
         print "OK!\n\n";
@@ -79,7 +79,7 @@ class SearchController extends Controller
 
         $searchResultSet = (new SearchDriverService())->getDriver()->search($options);
 
-        print "Number of hits: " . $searchResultSet->pagination->totalCount . "\n";
+        print 'Number of hits: ' . $searchResultSet->pagination->totalCount . "\n";
 
         print "Results:\n";
         foreach ($searchResultSet->results as $content) {

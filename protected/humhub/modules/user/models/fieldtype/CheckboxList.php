@@ -133,10 +133,10 @@ class CheckboxList extends BaseType
     {
         // Try create column name
         if (Profile::columnExists($this->profileField->internal_name)) {
-            $sql = "ALTER TABLE profile DROP `" . self::getOtherColumnName($this->profileField->internal_name) . "`;";
+            $sql = 'ALTER TABLE profile DROP `' . self::getOtherColumnName($this->profileField->internal_name) . '`;';
             Yii::$app->db->createCommand($sql)->execute();
 
-            $sql = "ALTER TABLE profile DROP `" . $this->profileField->internal_name . "`;";
+            $sql = 'ALTER TABLE profile DROP `' . $this->profileField->internal_name . '`;';
             Yii::$app->db->createCommand($sql)->execute();
         }
 

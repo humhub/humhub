@@ -19,13 +19,13 @@ class DefaultStreamFilter extends StreamQueryFilter
     /**
      * Default filters
      */
-    public const FILTER_FILES = "entry_files";
-    public const FILTER_ARCHIVED = "entry_archived";
-    public const FILTER_MINE = "entry_mine";
-    public const FILTER_INVOLVED = "entry_userinvolved";
-    public const FILTER_PRIVATE = "visibility_private";
-    public const FILTER_PUBLIC = "visibility_public";
-    public const FILTER_HIDDEN = "entry_hidden";
+    public const FILTER_FILES = 'entry_files';
+    public const FILTER_ARCHIVED = 'entry_archived';
+    public const FILTER_MINE = 'entry_mine';
+    public const FILTER_INVOLVED = 'entry_userinvolved';
+    public const FILTER_PRIVATE = 'visibility_private';
+    public const FILTER_PUBLIC = 'visibility_public';
+    public const FILTER_HIDDEN = 'entry_hidden';
 
     /**
      * Array of stream filters to apply to the query.
@@ -108,7 +108,7 @@ class DefaultStreamFilter extends StreamQueryFilter
         // used for `object_id` and each content row would scan all files of its model. CONCAT() makes it a string
         // comparison in the collation of the file column (CAST() may fail with a mix of collations).
         $fileSelector = (new Query())
-            ->select(["id"])
+            ->select(['id'])
             ->from('file')
             ->where('file.object_model=content.object_model AND file.object_id=CONCAT(content.object_id)')
             ->limit(1);
@@ -154,7 +154,7 @@ class DefaultStreamFilter extends StreamQueryFilter
     {
         if ($this->streamQuery->user) {
             $this->query->leftJoin('user_follow AS user_involved', 'content.object_model=user_involved.object_model AND content.object_id=user_involved.object_id AND user_involved.user_id = :userId', ['userId' => $this->streamQuery->user->id]);
-            $this->query->andWhere("user_involved.id IS NOT NULL");
+            $this->query->andWhere('user_involved.id IS NOT NULL');
         }
         return $this;
     }

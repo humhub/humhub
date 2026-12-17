@@ -105,7 +105,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $post = Post::findOne(['id' => 1]);
 
         $file = new File();
-        $file->file_name = "Test";
+        $file->file_name = 'Test';
         $file->save();
 
         $post->fileManager->attach($file);

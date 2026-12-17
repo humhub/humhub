@@ -46,11 +46,11 @@ class ActiveRecord extends \yii\db\ActiveRecord
     public function beforeSave($insert)
     {
         if ($insert) {
-            if ($this->hasAttribute('created_at') && $this->created_at == "") {
+            if ($this->hasAttribute('created_at') && $this->created_at == '') {
                 $this->created_at = date('Y-m-d H:i:s');
             }
 
-            if (isset(Yii::$app->user) && $this->hasAttribute('created_by') && $this->created_by == "") {
+            if (isset(Yii::$app->user) && $this->hasAttribute('created_by') && $this->created_by == '') {
                 $this->created_by = Yii::$app->user->id;
             }
         }
@@ -88,7 +88,7 @@ class ActiveRecord extends \yii\db\ActiveRecord
      */
     public function getUniqueId()
     {
-        return str_replace('\\', '', static::class) . "_" . $this->primaryKey;
+        return str_replace('\\', '', static::class) . '_' . $this->primaryKey;
     }
 
     /**

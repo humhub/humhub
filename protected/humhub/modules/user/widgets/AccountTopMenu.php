@@ -36,7 +36,7 @@ class AccountTopMenu extends Menu
     /**
      * @inheritdoc
      */
-    public $template = "@humhub/modules/user/widgets/views/accountTopMenu";
+    public $template = '@humhub/modules/user/widgets/views/accountTopMenu';
 
     /**
      * @inheritdoc

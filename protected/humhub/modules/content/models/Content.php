@@ -248,8 +248,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      */
     public function beforeSave($insert)
     {
-        if ($this->object_model == "" || $this->object_id == "") {
-            throw new Exception("Could not save content with object_model or object_id!");
+        if ($this->object_model == '' || $this->object_id == '') {
+            throw new Exception('Could not save content with object_model or object_id!');
         }
 
         $this->archived ??= 0;
@@ -290,8 +290,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         $this->stream_sort_date = date('Y-m-d H:i:s');
 
-        if ($this->created_by == "") {
-            throw new Exception("Could not save content without created_by!");
+        if ($this->created_by == '') {
+            throw new Exception('Could not save content without created_by!');
         }
 
         return parent::beforeSave($insert);

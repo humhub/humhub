@@ -533,7 +533,7 @@ class Group extends ActiveRecord
             ]);
 
             $mail->setTo($manager->email);
-            $mail->setSubject(Yii::t('UserModule.auth', "New user needs approval"));
+            $mail->setSubject(Yii::t('UserModule.auth', 'New user needs approval'));
             $mail->send();
         }
 

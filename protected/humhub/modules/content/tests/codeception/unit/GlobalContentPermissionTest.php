@@ -42,12 +42,12 @@ class GlobalContentPermissionTest extends HumHubDbTestCase
         self::becomeUser('Admin');
 
         $this->privateTestContent = new TestContent();
-        $this->privateTestContent->message = "Private TestContent";
+        $this->privateTestContent->message = 'Private TestContent';
         $this->privateTestContent->content->visibility = Content::VISIBILITY_PRIVATE;
         $this->privateTestContent->save();
 
         $this->publicTestContent = new TestContent();
-        $this->publicTestContent->message = "Public TestContent";
+        $this->publicTestContent->message = 'Public TestContent';
         $this->publicTestContent->content->visibility = Content::VISIBILITY_PUBLIC;
         $this->publicTestContent->save();
     }

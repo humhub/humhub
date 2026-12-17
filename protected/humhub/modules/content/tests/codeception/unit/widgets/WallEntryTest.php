@@ -20,7 +20,7 @@ class WallEntryTest extends WallStreamEntryWidget
     /**
      * @inheritdoc
      */
-    public $widgetLayout = "@humhub/modules/content/tests/codeception/unit/widgets/views/wallEntry.php";
+    public $widgetLayout = '@humhub/modules/content/tests/codeception/unit/widgets/views/wallEntry.php';
 
     /**
      * @inheritdoc

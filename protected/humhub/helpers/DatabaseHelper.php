@@ -145,7 +145,7 @@ Technical information
             } elseif (Yii::$app instanceof \yii\console\Application && Yii::$app->controller instanceof \yii\console\Controller) {
                 Yii::$app->controller->stderr($txtMessage);
             } else {
-                header("HTTP/1.1 500 Internal Server Error");
+                header('HTTP/1.1 500 Internal Server Error');
                 echo $htmlMessage;
             }
         }

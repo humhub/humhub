@@ -39,12 +39,12 @@ class Events extends BaseObject
     public static function onIntegrityCheck($event)
     {
         $integrityChecker = $event->sender;
-        $integrityChecker->showTestHeadline("Notification Module (" . Notification::find()->count() . " entries)");
+        $integrityChecker->showTestHeadline('Notification Module (' . Notification::find()->count() . ' entries)');
 
         foreach (Notification::find()->each() as $notification) {
             /** @var Notification $notification */
             if (!class_exists($notification->class)) {
-                if ($integrityChecker->showFix("Deleting notification id " . $notification->id . " without valid class!")) {
+                if ($integrityChecker->showFix('Deleting notification id ' . $notification->id . ' without valid class!')) {
                     $notification->delete();
                 }
                 continue;
@@ -52,7 +52,7 @@ class Events extends BaseObject
 
             if ($notification->source_record_id !== null
                 && RecordMap::getById((int)$notification->source_record_id, ActiveRecord::class, false) === null) {
-                if ($integrityChecker->showFix("Deleting notification id " . $notification->id . " whose source record no longer exists!")) {
+                if ($integrityChecker->showFix('Deleting notification id ' . $notification->id . ' whose source record no longer exists!')) {
                     $notification->delete();
                 }
             }

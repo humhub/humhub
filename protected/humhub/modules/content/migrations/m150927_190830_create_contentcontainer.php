@@ -28,7 +28,7 @@ class m150927_190830_create_contentcontainer extends Migration
         $this->addColumn('space', 'contentcontainer_id', Schema::TYPE_INTEGER);
         $this->addColumn('user', 'contentcontainer_id', Schema::TYPE_INTEGER);
 
-        $spaces = (new Query())->select("space.*")->from('space');
+        $spaces = (new Query())->select('space.*')->from('space');
         foreach ($spaces->each() as $space) {
             $this->insertSilent('contentcontainer', [
                 'guid' => $space['guid'],
@@ -40,7 +40,7 @@ class m150927_190830_create_contentcontainer extends Migration
             $this->updateSilent('space', ['contentcontainer_id' => Yii::$app->db->getLastInsertID()], 'space.id=:spaceId', [':spaceId' => $space['id']]);
         }
 
-        $users = (new Query())->select("user.*")->from('user');
+        $users = (new Query())->select('user.*')->from('user');
         foreach ($users->each() as $user) {
             $this->insertSilent('contentcontainer', [
                 'guid' => $user['guid'],

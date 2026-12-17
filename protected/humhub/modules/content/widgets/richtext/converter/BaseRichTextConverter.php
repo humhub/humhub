@@ -329,7 +329,7 @@ abstract class BaseRichTextConverter extends GithubMarkdown
         if ($this->escapeBackslashBreak && isset($text[1]) && $text[1] === "\n") {
             $br = $this->html5 ? "<br>\n" : "<br />\n";
             # Return the line break
-            return [["text", $br], 2];
+            return [['text', $br], 2];
         }
 
         # Otherwise parse the sequence normally

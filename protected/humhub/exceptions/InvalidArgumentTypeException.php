@@ -40,7 +40,7 @@ class InvalidArgumentTypeException extends BaseInvalidArgumentException
     public function getName(): string
     {
         if (method_exists(parent::class, 'getName')) {
-            return $this->InvalidArgumentExceptionTrait_getName() . " Type";
+            return $this->InvalidArgumentExceptionTrait_getName() . ' Type';
         }
 
         return 'Invalid Type';

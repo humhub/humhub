@@ -413,7 +413,7 @@ class Profile extends ActiveRecord
             }
 
             if ($fieldType === null) {
-                $message = sprintf("Field %s has no valid type associated", $profileField->internal_name);
+                $message = sprintf('Field %s has no valid type associated', $profileField->internal_name);
 
                 if (YII_DEBUG) {
                     /** @noinspection PhpUnhandledExceptionInspection */

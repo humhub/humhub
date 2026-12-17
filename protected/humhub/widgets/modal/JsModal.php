@@ -117,7 +117,7 @@ class JsModal extends JsWidget
     public function getAttributes()
     {
         return [
-            'aria-hidden' => "true",
+            'aria-hidden' => 'true',
         ];
     }
 }
