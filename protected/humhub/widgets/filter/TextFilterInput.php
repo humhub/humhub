@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 05.10.2018
- * Time: 21:14
- */
-
 namespace humhub\widgets\filter;
 
 use humhub\helpers\Html;
