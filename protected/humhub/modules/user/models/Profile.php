@@ -325,8 +325,8 @@ class Profile extends ActiveRecord
     /**
      * Checks if the given column name already exists on the profile table.
      *
-     * @param String $name
-     * @return Boolean
+     * @param string $name
+     * @return bool
      */
     public static function columnExists($name)
     {

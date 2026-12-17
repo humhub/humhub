@@ -550,7 +550,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Returns the visibility of the content object
      *
-     * @return Integer
+     * @return int
      */
     public function getVisibility()
     {
@@ -640,7 +640,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Creates a list of pinned content objects of the wall
      *
-     * @return Int
+     * @return int
      */
     public function countPinnedItems()
     {

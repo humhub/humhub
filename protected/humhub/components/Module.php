@@ -106,7 +106,7 @@ class Module extends \yii\base\Module
      * Returns image url for this module
      * Place your modules image in <resourcesPath>/module_image.png
      *
-     * @return String Image Url
+     * @return string Image Url
      */
     public function getImage()
     {
