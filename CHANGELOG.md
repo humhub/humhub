@@ -1,6 +1,10 @@
 HumHub Changelog
 ================
 
+1.19.7 (Unreleased)
+-------------------
+- Fix: Docker images were not built for a release whose target is a commit instead of a branch; the notification now sends the branch that contains the tag
+
 1.19.6 (December 17, 2026)
 --------------------------
 
