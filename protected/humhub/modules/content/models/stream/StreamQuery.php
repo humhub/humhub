@@ -235,7 +235,7 @@ class StreamQuery extends Model
     /**
      * Builder function used to set the user perspective of the stream.
      *
-     * @param |null $user User if null the current user identity will be used
+     * @param User|null $user if null the current user identity will be used
      * @return static
      * @see checkUser
      */

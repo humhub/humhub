@@ -36,7 +36,7 @@ class UpdatedIcon extends Icon
     /**
      * Creates an updated icon with tooltip containing a formatted date
      *
-     * @param int|string|DateTime $updateDate $value the value to be formatted
+     * @param int|string|DateTime $updateDate the value to be formatted
      * @return Icon
      * @throws InvalidConfigException
      */
