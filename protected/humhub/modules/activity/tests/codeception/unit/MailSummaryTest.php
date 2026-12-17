@@ -14,10 +14,13 @@ use humhub\components\mail\Message;
 use humhub\modules\activity\components\MailSummary;
 use humhub\modules\activity\components\MailSummaryProcessor;
 use humhub\modules\activity\jobs\SendMailSummary;
+use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\models\MailSummaryForm;
 use humhub\modules\comment\activities\NewComment;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\content\activities\ContentCreated;
+use humhub\modules\like\activities\Liked;
+use humhub\modules\like\models\Like;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\activities\MemberAdded;
 use humhub\modules\space\models\Space;
@@ -78,6 +81,71 @@ class MailSummaryTest extends HumHubDbTestCase
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your daily summary', $mail->getSubject());
+    }
+
+    public function testSpaceNameIsEncodedInMail()
+    {
+        $this->becomeUser('Admin');
+        (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
+        (new MailSummaryForm([
+            'user' => User::findOne(['id' => 2]),
+            'interval' => MailSummary::INTERVAL_DAILY,
+            'activities' => [ContentCreated::class],
+        ]))->save();
+
+        $space = Space::findOne(['id' => 4]);
+        $space->updateAttributes(['name' => '<b>Bold</b> Space']);
+
+        $post = new Post($space, ['message' => 'Daily Summary Test']);
+        $this->assertTrue($post->save());
+
+        MailSummaryProcessor::process(MailSummary::INTERVAL_DAILY);
+
+        $this->assertMailSent(1);
+
+        /* @var $yiiModule Yii2 */
+        $yiiModule = $this->getModule('Yii2');
+
+        /* @var $mail Message */
+        $mail = $yiiModule->grabLastSentEmail();
+        $this->assertStringNotContainsString('<b>Bold</b>', $mail->getHtmlBody());
+        $this->assertStringContainsString('&lt;b&gt;Bold&lt;/b&gt; Space</a>', $mail->getHtmlBody());
+    }
+
+    /**
+     * An activity whose target is gone (e.g. a like removed by a concurrent request while its
+     * activity was written) must not keep the summary of the other activities from being sent
+     */
+    public function testSummarySkipsActivityWithoutTarget()
+    {
+        $this->becomeUser('Admin');
+        (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
+        (new MailSummaryForm([
+            'user' => User::findOne(['id' => 2]),
+            'interval' => MailSummary::INTERVAL_HOURLY,
+            'activities' => [ContentCreated::class, Liked::class],
+        ]))->save();
+
+        $post = new Post(Space::findOne(['id' => 4]), ['message' => 'Summary Test']);
+        $this->assertTrue($post->save());
+        $like = new Like(['object_model' => Post::class, 'object_id' => $post->id]);
+        $this->assertTrue($like->save());
+
+        $this->assertTrue(Activity::find()->where(['class' => Liked::class, 'object_model' => Like::class, 'object_id' => $like->id])->exists());
+        Like::deleteAll(['id' => $like->id]);
+        Yii::$app->runtimeCache->flush();
+
+        MailSummaryProcessor::process(MailSummary::INTERVAL_HOURLY);
+
+        $this->assertMailSent(1);
+
+        /* @var $yiiModule Yii2 */
+        $yiiModule = $this->getModule('Yii2');
+
+        /* @var $mail Message */
+        $mail = $yiiModule->grabLastSentEmail();
+        $this->assertArrayHasKey('user1@example.com', $mail->getTo());
+        $this->assertStringContainsString('Summary Test', $mail->getTextBody());
     }
 
     public function testWeeklyProcess()

@@ -8,17 +8,17 @@
 
 namespace humhub\modules\file\actions;
 
-use humhub\helpers\DataTypeHelper;
 use humhub\helpers\Html;
-use humhub\modules\content\components\ContentActiveRecord;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\components\ContentAddonActiveRecord;
+use humhub\modules\content\models\Content;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileUpload;
 use Yii;
 use yii\base\Action;
-use yii\db\ActiveRecord;
+use yii\web\MethodNotAllowedHttpException;
 use yii\web\UploadedFile;
 
 /**
@@ -58,7 +58,6 @@ class UploadAction extends Action
     public function init()
     {
         Yii::$app->response->format = 'json';
-        $this->loadRecord();
     }
 
     /**
@@ -66,6 +65,13 @@ class UploadAction extends Action
      */
     public function run()
     {
+        // The record is resolved only here, after the access rules and the CSRF check of the controller
+        if (!Yii::$app->request->isPost) {
+            throw new MethodNotAllowedHttpException();
+        }
+
+        $this->loadRecord();
+
         $files = [];
         $hideInStream = $this->isHideInStreamRequest();
         foreach (UploadedFile::getInstancesByName($this->uploadName) as $cFile) {
@@ -122,8 +128,12 @@ class UploadAction extends Action
     }
 
     /**
-     * Loads the target record by request parameter if defined.
-     * The default implementation only supports uploads to ContentActiveRecord or ContentAddonActiveRecords.
+     * Loads the target record by request parameter if defined: an existing content (ContentActiveRecord) or comment
+     * the user may edit. The files are attached to it right after the upload; any other record attaches them itself
+     * when it is saved.
+     *
+     * The class name of the request is never handed to the autoloader: a content is looked up by the class name
+     * stored with it (`content.object_model`), a comment by its id.
      */
     protected function loadRecord()
     {
@@ -135,15 +145,23 @@ class UploadAction extends Action
             $pk = Yii::$app->request->post('objectId');
         }
 
+        if (!is_string($model) || $model === '' || !is_scalar($pk) || (int)$pk <= 0) {
+            return;
+        }
 
-        /** @var ActiveRecord|string $model */
-        if ($model != '' && $pk != '' && $model = DataTypeHelper::matchClassType($model, ActiveRecord::class, true)) {
-            $record = $model::findOne(['id' => $pk]);
-            if ($record !== null && ($record instanceof ContentActiveRecord || $record instanceof ContentAddonActiveRecord)) {
-                if ($record->content->canEdit()) {
-                    $this->record = $record;
-                }
-            }
+        // Compared as a value only: Content::Get() loads the class stored with the content
+        $record = $model === Comment::class
+            ? Comment::findOne(['id' => (int)$pk])
+            : Content::Get($model, (int)$pk);
+
+        if ($record === null) {
+            return;
+        }
+
+        // The files of a comment belong to the comment, not to the content it comments on
+        $canEdit = $record instanceof ContentAddonActiveRecord ? $record->canEdit() : $record->content->canEdit();
+        if ($canEdit) {
+            $this->record = $record;
         }
     }
 

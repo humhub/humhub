@@ -194,4 +194,35 @@ class GroupTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject('New user needs approval');
 
     }
+
+    public function testNotifyAdminsForUserApprovalUsesBaseUrl()
+    {
+        // e.g. a forged Host header of the registration request
+        Yii::$app->urlManager->setHostInfo('http://forged-host.example');
+        Yii::$app->getModule('user')->settings->set('auth.needApproval', 1);
+
+        $user = User::findOne(['username' => 'UnapprovedNoGroup']);
+        $user->registrationGroupId = Group::findOne(['name' => 'Moderators'])->id;
+        static::assertTrue(Group::notifyAdminsForUserApproval($user));
+
+        // Only the approval link, the mail layout builds its own links
+        $html = $this->getYiiModule()->grabLastSentEmail()->getHtmlBody();
+        static::assertMatchesRegularExpression('#href="http://localhost/[^"]*admin%2Fapproval"#', $html);
+        static::assertDoesNotMatchRegularExpression('#forged-host\.example[^"]*admin%2Fapproval#', $html);
+    }
+
+    public function testNotifyAdminsForUserApprovalEncodesDisplayName()
+    {
+        Yii::$app->getModule('user')->settings->set('auth.needApproval', 1);
+
+        $user = User::findOne(['username' => 'UnapprovedNoGroup']);
+        $user->profile->firstname = '<a href=//evil.example/x';
+        $user->profile->lastname = '>View request</a>';
+        $user->registrationGroupId = Group::findOne(['name' => 'Moderators'])->id;
+        static::assertTrue(Group::notifyAdminsForUserApproval($user));
+
+        $html = $this->getYiiModule()->grabLastSentEmail()->getHtmlBody();
+        static::assertStringContainsString('&lt;a href=//evil.example/x &gt;View request&lt;/a&gt;', $html);
+        static::assertStringNotContainsString('<a href=//evil.example', $html);
+    }
 }

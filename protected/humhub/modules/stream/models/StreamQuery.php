@@ -502,7 +502,7 @@ class StreamQuery extends Model
     }
 
     /**
-     * Sets the default limit in case no limit has been set manually.
+     * Sets the default limit in case no limit or, for web requests, no valid limit has been set.
      */
     protected function checkLimit()
     {
@@ -511,7 +511,11 @@ class StreamQuery extends Model
         } elseif (Yii::$app->request->isConsoleRequest) {
             $this->limit = (int)$this->limit;
         } else {
-            $this->limit = ($this->limit > self::MAX_LIMIT) ? self::MAX_LIMIT : (int)$this->limit;
+            $this->limit = (int)$this->limit;
+            // A limit below 1 would be omitted by the query builder and return all entries
+            if ($this->limit < 1 || $this->limit > self::MAX_LIMIT) {
+                $this->limit = self::MAX_LIMIT;
+            }
         }
     }
 

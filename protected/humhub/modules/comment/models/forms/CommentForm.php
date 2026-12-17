@@ -96,7 +96,10 @@ class CommentForm extends yii\base\Model
             return false;
         }
 
-        $this->comment->setPolyMorphicRelation($this->target);
+        // The commented record of a stored comment never changes, e.g. to the record named in an edit request
+        if ($this->comment->isNewRecord) {
+            $this->comment->setPolyMorphicRelation($this->target);
+        }
 
         //check if model saved
         if ($this->comment->save()) {

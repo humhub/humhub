@@ -55,6 +55,10 @@ class ZendLucenceDriver extends AbstractDriver
 
     public function update(Content $content): void
     {
+        // A Lucene index cannot replace a document, remove the outdated ones first, otherwise they
+        // keep matching with their old visibility and container
+        $this->delete($content->id);
+
         $model = $content->getModel();
         if ($model === null) {
             // The content class no longer exists (e.g. the module was removed), nothing to index

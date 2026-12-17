@@ -43,7 +43,7 @@ class AuthClientUserService
             $this->user->auth_mode = $authClient->getId();
             $this->user->save();
         } elseif (!empty($attributes['id'])) {
-            $auth = Auth::findOne(['source' => $authClient->getId(), 'source_id' => $attributes['id']]);
+            $auth = Auth::findBySourceId((string)$authClient->getId(), (string)$attributes['id']);
 
             /**
              * Make sure authClient is not double assigned

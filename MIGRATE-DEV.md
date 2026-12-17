@@ -1,6 +1,21 @@
 Module Migration Guide
 ======================
 
+Version 1.18.9
+------------
+
+### Changed
+- `humhub\components\ModuleManager::getModule()` (and therefore `enableModules()` and `disableModules()`) only accepts module ids made of letters, digits, `_` and `-`; any other value, e.g. a path, is treated as a missing module. Since 1.16 an id that was no registered module was also taken as a directory, and the `config.php` found there was loaded and registered. Code that loads a module from a directory (mostly tests) registers it first: `$moduleManager->getModule($moduleManager->register($basePath))`.
+- The mail server settings (`/admin/setting/mailing-server`, `/admin/setting/mailing-server-test`) are restricted to system administrators, as their menu entry already was; "Manage Settings" no longer grants them. A custom mailer DSN with the option `command` (the command run by the `sendmail` transport) is rejected by the form and, when stored in the settings before, no longer used: e-mails are then saved as files and an error is logged. Such a DSN can only be set in the configuration file (`fixed-settings`). Added `humhub\modules\admin\models\forms\MailingSettingsForm::dsnHasCommand()` for this check.
+- `humhub\modules\user\models\Group::canManage()` is now also false for a group that grants, directly or through its parent group, an admin permission (`BaseAdminPermission`) the current user does not hold, the rule of `PermissionManager::currentUserCanGrant()`. *Create public space* and *Create private space* are not counted. System administrators are not affected. A module that adds users to a group, or links groups, checks `canManage()` of that group first.
+- `humhub.ui.showMore`: `data-read-more-text` and `data-read-less-text` are shown as text; markup in them is no longer rendered.
+- `humhub.modules.file`: `getFileUrl()` URL-encodes the guid, and `filterFileUrl()` only resolves a `file-guid:` value that is a guid; for any other value it returns the URL `#` and no guid.
+- pjax only swaps in responses of the type `text/html`. A GET request answered with another type (e.g. JSON) loads the URL as a full page instead, other requests only trigger `pjax:error`.
+- Users found by an auth client: the database collation (`utf8mb4_unicode_ci`) also treats e-mail addresses and external IDs as equal that differ in accents, character width or trailing spaces, so the found value is now compared with the reported one, ignoring only the case of ASCII letters. `AuthClientService::autoMapToExistingUser()` does not link an address that only looks alike, and an invite is only used for its own address. Added `humhub\modules\user\helpers\AuthHelper::isSameIdentifier()` for this comparison and `humhub\modules\user\models\Auth::findBySourceId()` to find a `user_auth` record by its external ID, which `AuthClientService::getUser()` and `AuthClientUserService::add()` use. A module that finds a user by such a value to link or sign in an external identity compares it the same way.
+
+### Removed
+- The Mobile App debug page: `humhub\modules\admin\controllers\SettingController::actionMobileAppDebug()` (`/admin/setting/mobile-app-debug`), its view `mobile_app_debug.php` and the `triggerNotification` parameter of `/admin/setting/mobile-app`, which only that page used.
+
 Version 1.18.8
 ------------
 

@@ -18,7 +18,7 @@ class UserPicker
      * Creates a json user array used in the userpicker js frontend.
      * The $cfg is used to specify the filter values the following values are available:
      *
-     * query - (ActiveQuery) The initial query which is used to append additional filters. - default = User Friends if friendship module is enabled else User::find()
+     * query - (ActiveQuery) The initial query which is used to append additional filters. - default = users visible to the current user
      *
      * active - (boolean) Specifies if only active user should be included in the result - default = true
      *
@@ -28,9 +28,9 @@ class UserPicker
      *
      * permission - (BasePermission) An additional permission filter
      *
-     * fillQuery - (ActiveQuery) Can be used to fill the result array if the initial query does not return the maxResults, these results will have a lower priority
+     * fillQuery - (ActiveQuery) Can be used to fill the result array if the initial query does not return the maxResults, these results will have a lower priority - default = users visible to the current user
      *
-     * fillUser - (boolean) When set to true and no fillQuery is given the result is filled with User::find() results
+     * fillUser - (boolean) When set to true and no fillQuery is given the result is filled with users visible to the current user
      *
      * disableFillUser - Specifies if the results of the fillQuery should be disabled in the userpicker results - default = true
      *
@@ -54,9 +54,9 @@ class UserPicker
 
         $cfg = ($cfg == null) ? $defaultCfg : array_merge($defaultCfg, $cfg);
 
-        //If no initial query is given we use getFriends if friendship module is enabled otherwise all users
+        //If no initial query is given we use all users visible to the current user
         if (!isset($cfg['query'])) {
-            $cfg['query'] = UserFilter::find();
+            $cfg['query'] = UserFilter::find()->visible();
         }
 
         //Filter the initial query and disable user without the given permission
@@ -67,7 +67,7 @@ class UserPicker
         if (count($user) < $cfg['maxResult'] && (isset($cfg['fillQuery']) || $cfg['fillUser'])) {
 
             //Filter out users by means of the fillQuery or default the fillQuery
-            $fillQuery = $cfg['fillQuery'] ?? UserFilter::find()->active();
+            $fillQuery = $cfg['fillQuery'] ?? UserFilter::find()->visible();
             UserFilter::addKeywordFilter($fillQuery, $cfg['keyword']);
             $fillQuery->andFilterWhere(['not in', 'user.id', self::getUserIdArray($user)]);
             $fillUser = $fillQuery->all();

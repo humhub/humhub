@@ -36,7 +36,11 @@ humhub.module('oembed', function(module, require, $) {
                 $.extend(cache, fetchedUrls);
                 const resolveUrls = $.extend(result, fetchedUrls);
                 if (brokenUrls.length > 0) {
-                    status.warn(module.text('brokenUrl').replace('{urls}',  brokenUrls.join(', ')));
+                    // The status message is inserted as HTML
+                    const urls = brokenUrls.map(function(url) {
+                        return util.string.escapeHtml(url, true);
+                    });
+                    status.warn(module.text('brokenUrl').replace('{urls}', urls.join(', ')));
                 }
 
                 resolve(resolveUrls);

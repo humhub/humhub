@@ -11,6 +11,8 @@ namespace humhub\modules\content\components;
 use humhub\components\behaviors\PolymorphicRelation;
 use humhub\components\Controller;
 use humhub\helpers\DataTypeHelper;
+use humhub\modules\comment\models\Comment;
+use humhub\modules\content\models\Content;
 use Yii;
 use yii\base\Exception;
 use yii\web\HttpException;
@@ -70,6 +72,10 @@ class ContentAddonController extends Controller
      */
     public function beforeAction($action)
     {
+        // The record is resolved only after the access rules and the CSRF check of the controller
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
 
         $modelClass = Yii::$app->request->get('contentModel');
         $pk = (int)Yii::$app->request->get('contentId');
@@ -81,17 +87,15 @@ class ContentAddonController extends Controller
         }
 
 
-        if ($modelClass == "" || $pk == 0) {
+        if (!is_string($modelClass) || $modelClass === '' || $pk <= 0) {
             throw new HttpException(500, 'Model & ID parameter required!');
         }
 
-        /** @var ContentAddonActiveRecord|ContentActiveRecord $modelClass */
-        $modelClass = DataTypeHelper::matchClassType(
-            $modelClass,
-            [ContentAddonActiveRecord::class, ContentActiveRecord::class],
-            true,
-        );
-        $target = $modelClass::findOne(['id' => $pk]);
+        // The class name of the request is never handed to the autoloader: a comment is looked up by its id, a
+        // content by the class name stored with it (compared as a value only, Content::Get() loads the stored class)
+        $target = $modelClass === Comment::class
+            ? Comment::findOne(['id' => $pk])
+            : Content::Get($modelClass, $pk);
 
         if ($target === null) {
             throw new HttpException(404, 'Could not find underlying content or content addon record!');
@@ -111,7 +115,7 @@ class ContentAddonController extends Controller
         $this->contentModel = PolymorphicRelation::getObjectModel($target);
         $this->contentId = $target->getPrimaryKey();
 
-        return parent::beforeAction($action);
+        return true;
     }
 
     /**

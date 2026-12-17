@@ -78,7 +78,7 @@ use yii\web\Controller;
  * public function validateTestRule($rule, $access)
  * {
  *     if($rule['someParameter'] == 'valid') {
- *          $access->code = 401;
+ *          $access->code = 403;
  *          $access->reason = 'Not authorized!';
  *          return false;
  *     }

@@ -50,7 +50,8 @@ class UrlValidator extends Validator
             $this->addError($model, $attribute, Yii::t('SpaceModule.manage', 'The url contains illegal characters!'));
         }
 
-        $query = Space::find()->where(['url' => $value]);
+        // Spaces are also addressed by their GUID, see UrlRule
+        $query = Space::find()->where(['or', ['url' => $value], ['guid' => $value]]);
         if (!$this->space->isNewRecord) {
             $query->andWhere(['!=', 'id', $this->space->id]);
         }
@@ -76,6 +77,9 @@ class UrlValidator extends Validator
         $existingSpaceUrls = [];
         foreach (Space::find()->where(['LIKE', 'url', $url . '%', false])->all() as $space) {
             $existingSpaceUrls[] = $space->url;
+        }
+        if (Space::find()->where(['guid' => $url])->exists()) {
+            $existingSpaceUrls[] = $url;
         }
 
         // Url is free

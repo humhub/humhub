@@ -5,10 +5,12 @@ namespace humhub\modules\user\models\fieldtype;
 use humhub\helpers\ArrayHelper;
 use humhub\modules\user\models\ProfileField;
 use Twig\Environment;
+use Twig\Error\Error;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityPolicy;
 use Yii;
+use yii\helpers\HtmlPurifier;
 
 /**
  * Template is a virtual profile field that combines other profile fields using a Twig template.
@@ -39,10 +41,29 @@ class Template extends BaseType
             fn(ProfileField $profileField) => $profileField->getUserValue($user, $raw, $encode),
         );
 
-        $twig = new Environment(new ArrayLoader([]));
-        $twig->addExtension(new SandboxExtension(new SecurityPolicy(['if'], ['escape']), true));
+        // Strict, so only the tests Twig always allows in a sandbox can be used, e.g. not "constant"
+        $policy = new SecurityPolicy(['if'], ['escape']);
+        $policy->setStrict(true);
 
-        return $twig->createTemplate($this->template)->render($variables);
+        $twig = new Environment(new ArrayLoader([]));
+        $twig->addExtension(new SandboxExtension($policy, true));
+
+        try {
+            $value = $twig->createTemplate($this->template)->render($variables);
+        } catch (Error $e) {
+            // An invalid template, or one using a Twig feature the sandbox does not allow, must not break the pages
+            // that show the profile
+            Yii::error(
+                'Could not render the template of the profile field "' . $this->profileField?->internal_name . '": '
+                . $e->getMessage(),
+                'user',
+            );
+
+            return '';
+        }
+
+        // The values are encoded, but the text of the template itself is not
+        return $encode ? HtmlPurifier::process($value) : $value;
     }
 
     public function getFormDefinition($definition = [])

@@ -3,11 +3,14 @@
 namespace tests\codeception\unit\models;
 
 use humhub\modules\user\models\fieldtype\Number;
+use humhub\modules\user\models\fieldtype\Template;
 use humhub\modules\user\models\fieldtype\Text;
 use humhub\modules\user\models\ProfileField;
+use humhub\modules\user\models\ProfileFieldCategory;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use yii\db\ActiveQuery;
+use yii\helpers\Json;
 
 class ProfileFieldModelTest extends HumHubDbTestCase
 {
@@ -166,6 +169,20 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals('Category', $model->getTranslationCategory());
     }
 
+    public function testTranslationCategoryMustNotBeAPath()
+    {
+        foreach (['../../tests/c3', 'UserModule.../base', 'base/base', 'base\\base'] as $category) {
+            $field = new ProfileField(['translation_category' => $category]);
+            $this->assertFalse($field->validate(['translation_category']), $category);
+
+            $fieldCategory = new ProfileFieldCategory(['translation_category' => $category]);
+            $this->assertFalse($fieldCategory->validate(['translation_category']), $category);
+        }
+
+        $fieldCategory = new ProfileFieldCategory(['translation_category' => 'UserModule.profile']);
+        $this->assertTrue($fieldCategory->validate(['translation_category']));
+    }
+
     public function testPreventToDeleteSystemFieldType()
     {
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
@@ -182,5 +199,51 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $model->load($validParams, '');
         $this->assertTrue($model->save());
         $this->assertEquals(1, $model->delete());
+    }
+
+    public function testTemplateFieldSandboxDeniesConstantTest()
+    {
+        $user = User::findOne(['username' => 'Admin']);
+        $field = $this->createTemplateField('{% if firstname is defined and firstname is not empty %}{{ firstname }}{% endif %}');
+        $this->assertEquals('Admin', $field->getUserValue($user));
+
+        // The "constant" test would load the class of a class constant through the autoloader
+        $class = 'humhub\\modules\\installer\\forms\\DatabaseForm';
+        $this->assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
+        // Backslashes are escaped in a Twig string
+        $field = $this->createTemplateField('{% if 1 is constant(\'' . addslashes($class) . '::X\') %}x{% endif %}');
+        // Not allowed: the field shows nothing instead of breaking the page
+        $this->assertSame('', $field->getUserValue($user));
+        $this->assertFalse(class_exists($class, false), 'The class of the constant was loaded');
+
+        // An invalid template (syntax error) shows nothing as well
+        $field = $this->createTemplateField('{% if %}');
+        $this->assertSame('', $field->getUserValue($user));
+    }
+
+    public function testTemplateFieldOutputIsPurified()
+    {
+        $user = User::findOne(['username' => 'Admin']);
+        $field = $this->createTemplateField('<script>alert(1)</script><b onclick="alert(2)">{{ firstname }}</b>');
+
+        $this->assertEquals('<b>Admin</b>', $field->getUserValue($user));
+        $this->assertEquals('<script>alert(1)</script><b onclick="alert(2)">Admin</b>', $field->getUserValue($user, true, false));
+    }
+
+    private function createTemplateField(string $template): ProfileField
+    {
+        $field = ProfileField::findOne(['internal_name' => 'template_test']) ?? new ProfileField();
+        $field->load([
+            'profile_field_category_id' => 1,
+            'field_type_class' => Template::class,
+            'internal_name' => 'template_test',
+            'title' => 'Template test',
+            'sort_order' => 900,
+            'visible' => 1,
+        ], '');
+        $field->field_type_config = Json::encode(['template' => $template]);
+        $this->assertTrue($field->save());
+
+        return ProfileField::findOne($field->id);
     }
 }

@@ -3,14 +3,23 @@
 namespace admin\functional;
 
 use admin\FunctionalTester;
+use humhub\modules\activity\components\MailSummary;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageModules;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\admin\permissions\SeeAdminInformation;
+use humhub\libs\BasePermission;
+use humhub\models\Setting;
+use humhub\modules\content\models\ContentContainerPermission;
+use humhub\modules\content\models\ContentContainerSetting;
+use humhub\modules\notification\components\NotificationManager;
+use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
+use humhub\modules\user\permissions\ViewAboutPage;
 use tests\codeception\_pages\AdminPage;
+use Yii;
 use yii\helpers\Url;
 
 class PermissionCest
@@ -183,6 +192,28 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
+    public function testGroupNameIsEncodedInGroupList(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that a group name set by a group manager is shown as text in the group list');
+
+        $groupName = '<a class="group-name-link" href="https://example.com/">Team</a>';
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageGroups());
+
+        $I->amOnRoute('/admin/group/edit');
+        $I->fillField('EditGroupForm[name]', $groupName);
+        $I->click('Save');
+        $I->seeRecord(Group::class, ['name' => $groupName]);
+
+        $I->amAdmin(true);
+        $I->amOnRoute('/admin/group');
+        $I->see($groupName, '.table td');
+        $I->dontSeeElement('.table td a.group-name-link');
+        // The badges next to the name are still rendered as HTML
+        $I->see('Default', '.table td > .badge');
+    }
+
     public function testCanManageSettings(FunctionalTester $I)
     {
         $I->wantTo('ensure that see manage settings permission works');
@@ -349,6 +380,214 @@ class PermissionCest
 
         $I->amOnRoute('/admin/information');
         $I->see('You are not permitted to access this section.');
+    }
+
+    public function testResetAllUsersSettingsWithoutPermissions(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that a user without admin permissions cannot reset the settings of all users');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $this->seeResetAllUsersSettings($I, false);
+    }
+
+    public function testResetAllUsersSettingsWithManageSettingsOnly(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage settings permission alone cannot reset the settings of all users');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSettings());
+        $this->seeResetAllUsersSettings($I, false);
+    }
+
+    public function testResetAllUsersSettingsWithManageUsersOnly(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage users permission alone cannot reset the settings of all users');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageUsers());
+        $this->seeResetAllUsersSettings($I, false);
+    }
+
+    public function testResetAllUsersSettingsWithManageSettingsAndManageUsers(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage settings and manage users permissions together can reset the settings of all users');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSettings());
+        $I->setGroupPermission(3, new ManageUsers());
+        $this->seeResetAllUsersSettings($I, true);
+    }
+
+    public function testResetAllUsersSettingsAsAdmin(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that a system administrator can reset the settings of all users');
+
+        $I->amAdmin();
+        $this->seeResetAllUsersSettings($I, true);
+    }
+
+    /**
+     * Posts both "Reset for all users" actions (notification and e-mail summary settings) and checks
+     * whether a setting saved by the system administrator was deleted.
+     */
+    private function seeResetAllUsersSettings(FunctionalTester $I, bool $allowed): void
+    {
+        $admin = User::findOne(['username' => 'Admin']);
+        Yii::$app->getModule('activity')->settings->user($admin)->set('mailSummaryInterval', MailSummary::INTERVAL_NONE);
+        Yii::$app->getModule('notification')->settings->user($admin)->set(NotificationManager::IS_TOUCHED_SETTINGS, true);
+
+        $settings = [
+            'activity' => 'mailSummaryInterval',
+            'notification' => NotificationManager::IS_TOUCHED_SETTINGS,
+        ];
+
+        foreach ($settings as $moduleId => $name) {
+            $I->sendAjaxPostRequest(Url::toRoute('/' . $moduleId . '/admin/reset-all-users'));
+            $I->seeResponseCodeIs($allowed ? 302 : 403);
+
+            $record = [
+                'module_id' => $moduleId,
+                'contentcontainer_id' => $admin->contentcontainer_id,
+                'name' => $name,
+            ];
+            if ($allowed) {
+                $I->dontSeeRecord(ContentContainerSetting::class, $record);
+            } else {
+                $I->seeRecord(ContentContainerSetting::class, $record);
+            }
+        }
+    }
+
+    public function testSwitchIndividualProfilePermissionsWithManageUsersOnly(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage users permission alone cannot switch off individual profile permissions');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageUsers());
+
+        $I->amOnRoute('/admin/user-permissions');
+        $I->dontSee('You are not permitted to access this section.');
+
+        $this->seeSwitchOffIndividualProfilePermissions($I, false);
+    }
+
+    public function testSwitchIndividualProfilePermissionsWithManageSettings(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage settings permission can switch off individual profile permissions');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSettings());
+
+        $I->amOnRoute('/admin/user-permissions');
+        $I->see('Enable individual profile permissions');
+
+        $this->seeSwitchOffIndividualProfilePermissions($I, true);
+    }
+
+    public function testSwitchIndividualProfilePermissionsAsAdmin(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that a system administrator can switch off individual profile permissions');
+
+        $I->amAdmin();
+        $this->seeSwitchOffIndividualProfilePermissions($I, true);
+    }
+
+    /**
+     * Switches off the individual profile permissions, which deletes the profile permissions of all users,
+     * and checks whether the setting and a profile permission of the system administrator were changed.
+     */
+    private function seeSwitchOffIndividualProfilePermissions(FunctionalTester $I, bool $allowed): void
+    {
+        $admin = User::findOne(['username' => 'Admin']);
+        $admin->getPermissionManager()->setGroupState(User::USERGROUP_USER, new ViewAboutPage(), BasePermission::STATE_DENY);
+
+        $setting = ['module_id' => 'user', 'name' => 'enableProfilePermissions', 'value' => '1'];
+        $permission = ['contentcontainer_id' => $admin->contentcontainer_id, 'class' => ViewAboutPage::class];
+        $I->seeRecord(Setting::class, $setting);
+        $I->seeRecord(ContentContainerPermission::class, $permission);
+
+        $I->sendAjaxPostRequest(
+            Url::toRoute('/admin/user-permissions/switch-individual-profile-permissions'),
+            ['isEnabled' => 'false'],
+        );
+        $I->seeResponseCodeIs($allowed ? 200 : 403);
+
+        if ($allowed) {
+            $I->dontSeeRecord(Setting::class, $setting);
+            $I->dontSeeRecord(ContentContainerPermission::class, $permission);
+        } else {
+            $I->seeRecord(Setting::class, $setting);
+            $I->seeRecord(ContentContainerPermission::class, $permission);
+        }
+    }
+
+    public function testSpaceSettingsWithManageSpacesOnly(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage spaces permission alone cannot open the global space settings');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSpaces());
+
+        $I->amOnRoute('/admin/space/settings');
+        $I->seeResponseCodeIs(403);
+        $I->see('You are not permitted to access this section.');
+
+        $I->amOnRoute('/admin/space/permissions');
+        $I->seeResponseCodeIs(403);
+        $I->see('You are not permitted to access this section.');
+    }
+
+    public function testSpaceSettingsWithManageSettings(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage settings permission can open the global space settings');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSettings());
+
+        $I->amOnRoute('/admin/space/settings');
+        $I->seeResponseCodeIs(200);
+        $I->see('Space Settings');
+
+        $I->amOnRoute('/admin/space/permissions');
+        $I->seeResponseCodeIs(200);
+        $I->see('Default Space Permissions');
+    }
+
+    public function testOpenSpaceWithManageSettingsOnly(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage settings permission alone cannot open a space from the space administration');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSettings());
+
+        // Space 5 is private and User2 is not a member, an unknown id answers the same
+        foreach ([5, 999] as $spaceId) {
+            $I->amOnRoute('/admin/space/open', ['id' => $spaceId]);
+            $I->seeResponseCodeIs(403);
+        }
+    }
+
+    public function testOpenSpaceWithManageSpaces(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that the manage spaces permission can open a space from the space administration');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSpaces());
+
+        $I->amOnRoute('/admin/space/open', ['id' => 3, 'section' => 'edit']);
+        $I->seeResponseCodeIs(200);
+        $I->see('Space settings');
+    }
+
+    public function testOpenSpaceAsAdmin(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that a system administrator can open a space from the space administration');
+
+        $I->amAdmin();
+
+        $I->amOnRoute('/admin/space/open', ['id' => 3, 'section' => 'edit']);
+        $I->seeResponseCodeIs(200);
+        $I->see('Space settings');
     }
 
 }

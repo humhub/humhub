@@ -139,7 +139,7 @@ class MentioningController extends Controller
         $contentId = (int)Yii::$app->request->get('id');
         $keyword = (string)Yii::$app->request->get('keyword');
 
-        if (!($content = Content::findOne(['id' => $contentId]))) {
+        if (!($content = Content::findOne(['id' => $contentId])) || !$content->canView()) {
             throw new HttpException(403, 'Access denied!');
         }
 

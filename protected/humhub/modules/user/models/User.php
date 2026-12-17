@@ -552,9 +552,15 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         Friendship::deleteAll(['friend_user_id' => $this->id]);
         Auth::deleteAll(['user_id' => $this->id]);
 
+        $username = 'deleted-' . $this->id;
+        if (static::find()->where(['username' => $username])->andWhere(['!=', 'id', $this->id])->exists()) {
+            // Another account has this name, it must not make the deletion fail and leave this account enabled
+            $username .= '-' . Yii::$app->security->generateRandomString(8);
+        }
+
         $this->updateAttributes([
             'email' => new Expression('NULL'),
-            'username' => 'deleted-' . $this->id,
+            'username' => $username,
             'status' => User::STATUS_SOFT_DELETED,
             'authclient_id' => new Expression('NULL'),
         ]);
@@ -646,6 +652,10 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     private function setUpApproved()
     {
         $userInvite = Invite::findOne(['email' => $this->email]);
+        if ($userInvite !== null && !AuthHelper::isSameIdentifier($userInvite->email, $this->email)) {
+            // The database collation also finds the invite of an address that only looks alike
+            $userInvite = null;
+        }
 
         if ($userInvite !== null) {
             // User was invited to a space

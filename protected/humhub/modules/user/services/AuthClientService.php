@@ -49,7 +49,7 @@ class AuthClientService
         }
 
         if (isset($attributes['id'])) {
-            $auth = Auth::find()->where(['source' => $this->authClient->getId(), 'source_id' => $attributes['id']])->one();
+            $auth = Auth::findBySourceId((string)$this->authClient->getId(), (string)$attributes['id']);
             if ($auth !== null) {
                 return $auth->user;
             }
@@ -196,7 +196,10 @@ class AuthClientService
         // Check if e-mail is already in use with another auth method
         if ($this->getUser() === null && isset($attributes['email'])) {
             $user = User::findOne(['email' => $attributes['email']]);
-            if ($user !== null) {
+            // The database collation also finds an address that only looks alike,
+            // e.g. admin@exämple.com for admin@example.com, which may belong to
+            // someone else
+            if ($user !== null && AuthHelper::isSameIdentifier($user->email, $attributes['email'])) {
                 // Map current auth method to user with same e-mail address
                 (new AuthClientUserService($user))->add($this->authClient);
             }

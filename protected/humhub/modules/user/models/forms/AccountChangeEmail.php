@@ -10,7 +10,7 @@ namespace humhub\modules\user\models\forms;
 
 use Yii;
 use yii\base\Model;
-use yii\helpers\Url;
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\user\models\User;
 use humhub\modules\user\components\CheckPasswordValidator;
 
@@ -77,7 +77,7 @@ class AccountChangeEmail extends Model
         ], [
             'user' => $user,
             'newEmail' => $this->newEmail,
-            'approveUrl' => Url::to([empty($approveUrl) ? "/user/account/change-email-validate" : $approveUrl, 'email' => $this->newEmail, 'token' => $token], true),
+            'approveUrl' => SafeBaseUrl::to([empty($approveUrl) ? "/user/account/change-email-validate" : $approveUrl, 'email' => $this->newEmail, 'token' => $token], true),
         ]);
         $mail->setTo($this->newEmail);
         $mail->setSubject(Yii::t('UserModule.account', 'E-Mail change'));

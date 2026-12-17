@@ -88,7 +88,7 @@ use humhub\modules\user\models\User;
                                                                         <!-- check if activity object has a space -->
                                                                         <?php if ($space !== null): ?>
                                                                             <?= Html::a(
-                                                                                $space->displayName,
+                                                                                Html::encode($space->displayName),
                                                                                 $space->createUrl(null, [], true),
                                                                                 [
                                                                                     'style' => 'text-decoration: none; color: ' . MailStyleHelper::getTextColorMain(),

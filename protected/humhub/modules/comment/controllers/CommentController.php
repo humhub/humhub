@@ -10,7 +10,6 @@ namespace humhub\modules\comment\controllers;
 
 use humhub\components\access\ControllerAccess;
 use humhub\components\Controller;
-use humhub\helpers\DataTypeHelper;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\models\forms\AdminDeleteCommentForm;
 use humhub\modules\comment\models\forms\CommentForm;
@@ -21,6 +20,7 @@ use humhub\modules\comment\widgets\Comment as CommentWidget;
 use humhub\modules\comment\widgets\Form;
 use humhub\modules\comment\widgets\ShowMore;
 use humhub\modules\content\components\ContentActiveRecord;
+use humhub\modules\content\models\Content;
 use humhub\modules\file\handler\FileHandlerCollection;
 use Throwable;
 use Yii;
@@ -67,9 +67,14 @@ class CommentController extends Controller
             $modelClass = Yii::$app->request->get('objectModel', Yii::$app->request->post('objectModel'));
             $modelPk = (int)Yii::$app->request->get('objectId', Yii::$app->request->post('objectId'));
 
-            /** @var Comment|ContentActiveRecord $modelClass */
-            $modelClass = DataTypeHelper::matchClassType($modelClass, [Comment::class, ContentActiveRecord::class], true);
-            $this->target = $modelClass::findOne(['id' => $modelPk]);
+            // The class name of the request is never handed to the autoloader: a comment is looked up by its id, a
+            // content by the class name stored with it (compared as a value only, Content::Get() loads the stored
+            // class)
+            if (is_string($modelClass) && $modelClass !== '' && $modelPk > 0) {
+                $this->target = $modelClass === Comment::class
+                    ? Comment::findOne(['id' => $modelPk])
+                    : Content::Get($modelClass, $modelPk);
+            }
 
             if (!$this->target) {
                 throw new NotFoundHttpException('Could not find underlying content or content addon record!');
@@ -94,7 +99,7 @@ class CommentController extends Controller
         $commentId = (int)Yii::$app->request->get('commentId');
         $type = Yii::$app->request->get('type', ShowMore::TYPE_PREVIOUS);
         $pageSize = (int)Yii::$app->request->get('pageSize', $this->module->commentsBlockLoadSize);
-        if ($pageSize > $this->module->commentsBlockLoadSize) {
+        if ($pageSize < 1 || $pageSize > $this->module->commentsBlockLoadSize) {
             $pageSize = $this->module->commentsBlockLoadSize;
         }
 

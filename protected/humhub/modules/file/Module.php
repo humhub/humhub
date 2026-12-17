@@ -47,6 +47,15 @@ class Module extends \humhub\components\Module
     ];
 
     /**
+     * @var string the `Cache-Control` header of file downloads, including preview images.
+     * Downloads are checked per user, so by default only the browser of the user may store them.
+     * Allow shared caches (e.g. `public, max-age=3600`) only if no proxy or CDN in front of HumHub
+     * stores responses together with their cookies.
+     * @since 1.18.9
+     */
+    public string $downloadCacheControl = 'private, max-age=3600';
+
+    /**
      * @var array Additional MIME types which are not detected correctly by function finfo_file()
      */
     public $additionalMimeTypes = [

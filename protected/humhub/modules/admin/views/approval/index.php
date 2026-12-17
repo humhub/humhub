@@ -121,7 +121,7 @@ $columns[] = [
         <div><hr class="dropdown-divider"></div>
         <div style="padding: 0 15px;">
             <?php foreach ($availableProfileFields as $field): ?>
-                <?= Html::checkbox('screenProfileFieldsId[]', array_key_exists($field->id, $profileFieldsColumns), ['id' => 'profile-select-' . $field->id, 'value' => $field->id, 'label' => Yii::t($field->getTranslationCategory(), $field->title)]) ?>
+                <?= Html::checkbox('screenProfileFieldsId[]', array_key_exists($field->id, $profileFieldsColumns), ['id' => 'profile-select-' . $field->id, 'value' => $field->id, 'label' => Html::encode(Yii::t($field->getTranslationCategory(), $field->title))]) ?>
             <?php endforeach; ?>
             <br>
             <?= Html::saveButton(Yii::t('AdminModule.user', 'Apply')) ?>

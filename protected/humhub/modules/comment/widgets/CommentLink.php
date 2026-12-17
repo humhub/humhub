@@ -9,6 +9,7 @@
 namespace humhub\modules\comment\widgets;
 
 use humhub\components\ActiveRecord;
+use humhub\components\behaviors\PolymorphicRelation;
 use humhub\components\Widget;
 use humhub\modules\comment\models\Comment as CommentModel;
 use humhub\modules\comment\Module;
@@ -67,7 +68,8 @@ class CommentLink extends Widget
         return $this->render('link', [
             'id' => $this->object->getUniqueId(),
             'mode' => $this->mode,
-            'objectModel' => $this->object::class,
+            // The class stored with the record, as the comment controller looks the record up by it
+            'objectModel' => PolymorphicRelation::getObjectModel($this->object),
             'objectId' => $this->object->getPrimaryKey(),
             'commentCount' => CommentModel::GetCommentCount($this->object::class, $this->object->getPrimaryKey()),
             'isNestedComment' => ($this->object instanceof CommentModel),

@@ -2,6 +2,8 @@
 
 namespace humhub\modules\admin\models\forms;
 
+use humhub\modules\admin\widgets\TrackingWidget;
+use Twig\Error\Error;
 use Yii;
 use yii\base\Model;
 
@@ -31,8 +33,21 @@ class StatisticSettingsForm extends Model
     public function rules()
     {
         return [
-            ['trackingHtmlCode', 'safe'],
+            ['trackingHtmlCode', 'string'],
+            ['trackingHtmlCode', 'validateTrackingCode'],
         ];
+    }
+
+    /**
+     * Checks that the tracking code can be rendered, so it cannot break the pages
+     */
+    public function validateTrackingCode($attribute)
+    {
+        try {
+            TrackingWidget::renderTrackingCode($this->$attribute);
+        } catch (Error $e) {
+            $this->addError($attribute, $e->getRawMessage());
+        }
     }
 
     /**

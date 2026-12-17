@@ -4,6 +4,7 @@ namespace admin\functional;
 
 use admin\FunctionalTester;
 use humhub\modules\user\models\Invite;
+use humhub\modules\user\models\ProfileField;
 use Yii;
 
 class ApprovalCest
@@ -88,6 +89,22 @@ class ApprovalCest
 
         $I->amOnRoute('/admin/approval/approve', ['id' => 8]);
         $I->seeResponseCodeIs(403);
+    }
+
+    public function testProfileFieldTitleIsEncodedInColumnOptions(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that profile field titles are shown as text in the column options');
+
+        ProfileField::findOne(['internal_name' => 'mobile'])->updateAttributes([
+            'show_at_registration' => 1,
+            'title' => '<b class="field-title-markup">Mobile</b>',
+        ]);
+
+        $I->amAdmin();
+        $I->amOnRoute('/admin/approval');
+        $I->see('Pending user approvals');
+        $I->see('<b class="field-title-markup">Mobile</b>', '#screen-options label');
+        $I->dontSeeElement('#screen-options b.field-title-markup');
     }
 
     private function register(FunctionalTester $I)

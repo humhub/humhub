@@ -161,12 +161,69 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
 
     RichText.component = 'humhub-ui-richtext';
 
+    /**
+     * Attributes the renderer sets on `<video>` and `<audio>` elements. The words of the media options in the Markdown
+     * (e.g. `![](url {video controls})`) end up as attributes too, so any other attribute is user input.
+     */
+    const MEDIA_ATTRIBUTES = ['src', 'title', 'width', 'height', 'class', 'controls', 'autoplay', 'muted', 'loop',
+        'playsinline', 'data-file-guid'];
+
+    /**
+     * Classes the renderer sets on `<video>` and `<audio>` elements for the alignment.
+     */
+    const MEDIA_CLASSES = ['float-start', 'float-end', 'd-block', 'mx-auto'];
+
+    /**
+     * Removes the attributes and classes of rendered `<video>` and `<audio>` elements that the renderer does not set.
+     *
+     * @param {string} html the rendered rich text
+     * @returns {string|Node[]} the html as it is if it contains no media element, otherwise the cleaned nodes
+     */
+    const sanitizeRenderedMedia = function (html) {
+        if (!/<(video|audio)/i.test(html)) {
+            return html;
+        }
+
+        // Without a context, jQuery parses into an inert document: nothing is loaded and no handler runs before
+        // the nodes are cleaned and inserted
+        const nodes = $.parseHTML(html);
+
+        $(nodes).find('video, audio').addBack('video, audio').each(function () {
+            const media = this;
+
+            // The html of an oEmbed provider is inserted as it is
+            if ($(media).parents('.oembed_snippet').length) {
+                return;
+            }
+
+            Array.from(media.attributes).forEach(function (attribute) {
+                if (MEDIA_ATTRIBUTES.indexOf(attribute.name) < 0) {
+                    media.removeAttribute(attribute.name);
+                }
+            });
+
+            if (media.hasAttribute('class')) {
+                const classes = media.getAttribute('class').split(/\s+/).filter(function (cssClass) {
+                    return MEDIA_CLASSES.indexOf(cssClass) >= 0;
+                });
+
+                if (classes.length) {
+                    media.setAttribute('class', classes.join(' '));
+                } else {
+                    media.removeAttribute('class');
+                }
+            }
+        });
+
+        return nodes;
+    };
+
     RichText.prototype.init = function () {
         // If in edit mode we do not actually render, we just hold the content
         if (!this.options.edit) {
             this.options.edit = false;
             this.editor = new MarkdownEditor(this.$, this.options);
-            this.$.html(this.editor.render());
+            this.$.html(sanitizeRenderedMedia(this.editor.render()));
             additions.applyTo(this.$, {filter: ['highlightCode']});
             this.$.find('table').wrap('<div class="table-responsive"></div>');
             this.$.trigger('afterRender');

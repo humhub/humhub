@@ -17,7 +17,6 @@ use humhub\modules\user\models\User;
 use Throwable;
 use Yii;
 use yii\base\Component;
-use yii\base\Exception;
 use yii\db\Expression;
 use yii\helpers\Url;
 
@@ -79,8 +78,17 @@ class MailSummary extends Component
 
         $mailRenderer = new ActivityMailRenderer();
         foreach ($this->getActivities() as $activity) {
-            $outputHtml .= $mailRenderer->render($activity);
-            $outputPlaintext .= $mailRenderer->renderText($activity);
+            try {
+                $html = $mailRenderer->render($activity);
+                $text = $mailRenderer->renderText($activity);
+            } catch (Throwable $e) {
+                // Skip an activity whose target is gone, e.g. a like removed by a concurrent request
+                Yii::warning('Could not render Activity ' . $activity::class . ': ' . $e->getMessage(), 'activity');
+                continue;
+            }
+
+            $outputHtml .= $html;
+            $outputPlaintext .= $text;
         }
 
         if (empty($outputHtml)) {
@@ -169,9 +177,10 @@ class MailSummary extends Component
                 if ($activity instanceof Activity) {
                     $activities[] = $activity->getActivityBaseClass();
                 }
-            } catch (Exception $ex) {
-                Yii::error($ex->getMessage());
-                return [];
+            } catch (Throwable $ex) {
+                // Skip an activity whose target is gone (e.g. a like removed by a concurrent request while its
+                // activity was written), the summary of the other activities is still sent
+                Yii::warning('Could not load Activity of Content #' . $content->id . ': ' . $ex->getMessage(), 'activity');
             }
         }
 

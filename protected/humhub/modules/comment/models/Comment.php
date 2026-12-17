@@ -81,6 +81,28 @@ class Comment extends ContentAddonActiveRecord
     /**
      * @inheritdoc
      */
+    public function beforeSave($insert)
+    {
+        if ($insert) {
+            // Only one level of replies is supported (see toggleCommentHandler() in humhub.comment.js),
+            // so a reply to a reply is attached to the top level comment, as the web UI does
+            $parentIds = [];
+            while ($this->object_model === static::class
+                && !in_array($this->object_id, $parentIds)
+                && ($parentComment = static::findOne(['id' => $this->object_id])) !== null
+                && $parentComment->object_model === static::class) {
+                $parentIds[] = $this->object_id;
+                $this->object_id = $parentComment->object_id;
+                $this->resetPolymorphicRelation();
+            }
+        }
+
+        return parent::beforeSave($insert);
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function beforeDelete()
     {
         $this->flushCache();
@@ -154,7 +176,7 @@ class Comment extends ContentAddonActiveRecord
 
             if ($this->content->container) {
                 Yii::$app->live->send(new NewCommentLive([
-                    'contentContainerId' => $this->content->container->id,
+                    'contentContainerId' => $this->content->contentcontainer_id,
                     'visibility' => $this->content->visibility,
                     'contentId' => $this->content->id,
                     'commentId' => $this->id,
@@ -289,7 +311,8 @@ class Comment extends ContentAddonActiveRecord
      */
     public static function getMoreComments($object, ?int $commentId = null, ?string $type = null, ?int $pageSize = null): array
     {
-        if (!$pageSize) {
+        // A negative page size would remove the LIMIT clause from the query and load all comments
+        if (!$pageSize || $pageSize < 1) {
             /** @var Module $module */
             $module = Yii::$app->getModule('comment');
             $pageSize = $module->commentsBlockLoadSize;
