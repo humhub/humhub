@@ -193,7 +193,7 @@ class StreamQuery extends Model
         $instance = new static();
 
         if (!is_int($includes)) {
-            //Allow single type
+            // Allow single type
             if (!is_array($includes)) {
                 $includes = [$includes];
             }

@@ -139,7 +139,7 @@ class File extends ActiveRecord implements ViewableInterface
      * @var StorageManagerInterface the storage manager
      *
      * @codingStandardsIgnoreStart PSR2.Methods.MethodDeclaration.Underscore
-     **/
+     */
     private $_store;
     /* @codingStandardsIgnoreEnd PSR2.Methods.MethodDeclaration.Underscore */
 

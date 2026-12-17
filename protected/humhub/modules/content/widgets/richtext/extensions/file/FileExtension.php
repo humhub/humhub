@@ -165,7 +165,7 @@ class FileExtension extends RichTextLinkExtension
                 $file = $this->parseBase64Data($match->getExtensionId(), $record);
                 if ($file && $file->guid) {
                     $result[$this->key][] = $file->guid;
-                    //return '['.$file->file_name.'](file-guid:'.$file->guid.' "'.$file->file_name.'"'.(isset($match[4]) ? $match[4] : '').')';
+                    // return '['.$file->file_name.'](file-guid:'.$file->guid.' "'.$file->file_name.'"'.(isset($match[4]) ? $match[4] : '').')';
                     return $this->buildExtensionLink($file->file_name, $file->guid, $file->file_name, $match->getAddition());
                 }
             }

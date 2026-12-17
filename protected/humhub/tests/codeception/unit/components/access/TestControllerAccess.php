@@ -174,14 +174,14 @@ class TestControllerAccess extends HumHubDbTestCase
             ['guestAccess' => ['testAction']],
         ]]);
 
-        #$this->assertTrue($controllerAccess->run());
+        # $this->assertTrue($controllerAccess->run());
 
 
         // If global guest restriction is given allow for all actions
         $controllerAccess = new ControllerAccess(['action' => 'testAction', 'rules' => [
             ['guestAccess'],
         ]]);
-        #$this->assertTrue($controllerAccess->run());
+        # $this->assertTrue($controllerAccess->run());
 
         // Non action related guestAccess rule should fail
         $controllerAccess = new ControllerAccess(['action' => 'testAction', 'rules' => [
