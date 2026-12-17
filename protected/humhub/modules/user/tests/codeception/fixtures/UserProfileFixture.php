@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace humhub\modules\user\tests\codeception\fixtures;
 
 use humhub\modules\user\models\Profile;
-use humhub\modules\user\tests\codeception\fixtures\ProfileFieldFixture;
 use yii\test\ActiveFixture;
 
 class UserProfileFixture extends ActiveFixture

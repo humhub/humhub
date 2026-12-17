@@ -52,7 +52,7 @@ class FileHelper extends \yii\helpers\FileHelper
          * `
          * @see \humhub\tests\codeception\unit\libs\FileHelperTest::testHasExtensionFalsePositives()
          */
-        return (str_contains($fileName, '.'));
+        return str_contains($fileName, '.');
     }
 
     /**

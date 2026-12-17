@@ -563,7 +563,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         while ($int-- > 0) {
             next($this);
 
-            if (null === key($this)) {
+            if (key($this) === null) {
                 throw new OutOfBoundsException("Seek position $int is out of range");
             }
         }

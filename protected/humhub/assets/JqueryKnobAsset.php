@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace humhub\assets;
 
-use humhub\assets\AppAsset;
 use yii\web\AssetBundle;
 use yii\web\View;
 

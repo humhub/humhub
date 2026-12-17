@@ -334,7 +334,7 @@ class Profile extends ActiveRecord
         $table = Yii::$app->getDb()->getSchema()->getTableSchema(self::tableName(), true);
         $columnNames = $table->getColumnNames();
 
-        return (in_array($name, $columnNames));
+        return in_array($name, $columnNames);
     }
 
     /**
