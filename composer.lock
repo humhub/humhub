@@ -17510,16 +17510,16 @@
         },
         {
             "name": "yiisoft/yii2-debug",
-            "version": "2.1.28",
+            "version": "2.1.29",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yiisoft/yii2-debug.git",
-                "reference": "0a2ce3cb91d36d5558c7189d9012795874e1ee60"
+                "reference": "0d96d617affd2fc80cbe17cd83282661cccb0d9b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yiisoft/yii2-debug/zipball/0a2ce3cb91d36d5558c7189d9012795874e1ee60",
-                "reference": "0a2ce3cb91d36d5558c7189d9012795874e1ee60",
+                "url": "https://api.github.com/repos/yiisoft/yii2-debug/zipball/0d96d617affd2fc80cbe17cd83282661cccb0d9b",
+                "reference": "0d96d617affd2fc80cbe17cd83282661cccb0d9b",
                 "shasum": ""
             },
             "require": {
@@ -17528,16 +17528,18 @@
                 "yiisoft/yii2": "~2.0.54"
             },
             "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "mspirkov/yii2-rector": "^0.2",
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpunit/phpunit": "^9.6",
-                "yiisoft/yii2-coding-standards": "~3.0",
+                "rector/rector": "^2.6",
                 "yiisoft/yii2-swiftmailer": "*"
             },
             "type": "yii2-extension",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "2.0.x-dev"
+                    "dev-master": "2.1.x-dev"
                 }
             },
             "autoload": {
@@ -17587,7 +17589,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-22T10:35:38+00:00"
+            "time": "2026-12-15T14:07:24+00:00",
+            "published-time": "2026-12-15T14:09:58+00:00"
         },
         {
             "name": "yiisoft/yii2-faker",
