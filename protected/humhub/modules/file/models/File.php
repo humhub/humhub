@@ -402,8 +402,9 @@ class File extends ActiveRecord implements ViewableInterface
 
         if ($object instanceof ContentAddonActiveRecord) {
             /** @var ContentAddonActiveRecord $object */
-            // The files of a comment belong to the comment, not to the content it comments on
-            return $object->canEdit($user) || $object->canDelete($user?->id);
+            // The files of a comment belong to the comment, not to the content it comments on. Moderators, who
+            // may delete the whole comment but not edit it, may not remove its files one by one either.
+            return $object->canEdit($user);
         }
 
         if ($object instanceof ContentActiveRecord) {

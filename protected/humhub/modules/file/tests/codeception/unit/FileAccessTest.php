@@ -85,9 +85,9 @@ class FileAccessTest extends HumHubDbTestCase
 
         $this->assertTrue($file->canDelete());
 
-        // Like the comment itself, see Comment::canDelete()
+        // A moderator may delete the whole comment (see Comment::canDelete()), but not edit it or remove its files
         self::becomeUser('Admin');
-        $this->assertTrue($file->canDelete());
+        $this->assertFalse($file->canDelete());
 
         // The author of the commented content
         self::becomeUser('User1');
