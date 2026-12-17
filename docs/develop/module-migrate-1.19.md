@@ -2,6 +2,11 @@
 
 Breaking changes, new APIs and deprecations of the 1.19 release cycle.
 
+- `humhub\components\Module::getPublishedUrl()` (and `getImage()`, which uses it) publishes only the requested file
+  (1.19.7), into a directory of its own, no longer the whole resources directory. A module that references other
+  files of its resources directory registers an asset bundle for them. `humhub\components\assets\AssetManager`
+  publishes a single file (`publish('@my-module/resources/image.png')`) to the assets mount and URL it returns; until
+  now the file was written to another path of the mount.
 - Removed the Mobile App debug page (1.19.6): `humhub\modules\admin\controllers\SettingController::actionMobileAppDebug()`
   (`/admin/setting/mobile-app-debug`), its view `mobile_app_debug.php` and the `triggerNotification` parameter of
   `/admin/setting/mobile-app`, which only that page used.

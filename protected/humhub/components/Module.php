@@ -130,8 +130,12 @@ class Module extends \yii\base\Module
     }
 
     /**
-     * Returns the url of a published module asset file (publishing the module's
-     * assets on demand), or `null` if the module does not ship the given file.
+     * Returns the url of a published module asset file (publishing the file on
+     * demand), or `null` if the module does not ship the given file.
+     *
+     * Only the file itself is published, not the whole resources directory: an
+     * asset bundle of the module may have published that directory before with an
+     * `only` filter, and a directory is not published again once it exists.
      *
      * Whether the module ships the file is checked against its own - always
      * local - resources directory. Whether the assets are already published is
@@ -149,9 +153,9 @@ class Module extends \yii\base\Module
             return null;
         }
 
-        $published = Yii::$app->assetManager->publish($this->getAssetPath());
+        $published = Yii::$app->assetManager->publish($this->getAssetPath() . $relativePath);
 
-        return isset($published[1]) ? $published[1] . $relativePath : null;
+        return $published[1] ?? null;
     }
 
     /**
@@ -196,6 +200,11 @@ class Module extends \yii\base\Module
                 $assetBundle->publishOptions['forceCopy'] = true;
                 $assetBundle->publish(Yii::$app->assetManager);
             }
+        }
+
+        if ($this->isPublished('/module_image.png')) {
+            // Published on its own, see getPublishedUrl()
+            Yii::$app->assetManager->publish($this->getAssetPath() . '/module_image.png', ['forceCopy' => true]);
         }
 
         return $this->hasAssets()

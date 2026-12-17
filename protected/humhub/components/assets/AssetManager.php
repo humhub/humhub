@@ -89,21 +89,37 @@ class AssetManager extends \yii\web\AssetManager
     {
         $dir = $this->hash($src);
         $fileName = basename($src);
-        $dstDir = $this->basePath . DIRECTORY_SEPARATOR . $dir;
-        $dstFile = $dstDir . DIRECTORY_SEPARATOR . $fileName;
+        $dstFile = $dir . DIRECTORY_SEPARATOR . $fileName;
 
-        if (
-            !$this->fs->fileExists($dstFile)
-            || $this->fs->lastModified($dstFile) < @filemtime($src)
-        ) {
-            $this->fs->writeStream($dstFile, fopen($src, 'r'));
+        // Like a directory, the file is published into a directory of its own whose hash changes with the file's
+        // modification time: probing the directory is enough, and only costs one lookup on remote mounts.
+        if (!$this->fs->directoryExists($dir)) {
+            $this->fs->writeStream($dstFile, fopen($src, 'r'), $this->filesystemOptions);
         }
 
-        if ($this->appendTimestamp && ($timestamp = $this->fs->lastModified($dstFile)) > 0) {
+        if ($this->appendTimestamp && ($timestamp = @filemtime($src)) > 0) {
             $fileName .= "?v=$timestamp";
         }
 
         return [$dstFile, $this->baseUrl . "/$dir/$fileName"];
+    }
+
+    /**
+     * A file is published into a directory of its own. Hashed like in Yii, by its
+     * directory and its modification time, it could get the directory of its source
+     * directory (same modification time, e.g. after an unzip), whose publishing is
+     * then skipped as the directory exists.
+     *
+     * @inheritdoc
+     * @since 1.19.7
+     */
+    protected function hash($path)
+    {
+        if (is_callable($this->hashCallback) || !is_file($path)) {
+            return parent::hash($path);
+        }
+
+        return sprintf('%x', crc32($path . filemtime($path) . Yii::getVersion() . '|' . $this->linkAssets));
     }
 
     protected function publishDirectory($src, $options)
