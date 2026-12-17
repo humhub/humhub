@@ -1,6 +1,20 @@
 HumHub Changelog
 ================
 
+1.18.9 (December 17, 2026)
+--------------------------
+
+> This release fixes [security](https://github.com/humhub/humhub/security/advisories) issues.
+
+- Fix GHSA-83xm-rjcp-mm99: Validate class names, module ids and paths taken from request parameters
+- Fix GHSA-hmv7-gw44-5xpw: Permission checks for users with delegated administration rights (group management, mail server settings, web installer, administration actions)
+- Fix GHSA-c4x7-982j-7625: Cross-site scripting in rich text content and administration views
+- Fix GHSA-c8w5-f2xj-p92c: Account linking, invitations and registration (exact e-mail comparison, single-use captcha, links from the Base URL)
+- Fix GHSA-gx8v-44mv-593c: Information disclosure and resource consumption issues
+- Fix #8668: Member search actions in the group administration now check access to the requested group
+- Fix #8810: The user picker search now applies the same visibility rules as the mention search
+- Fix: Update `predis/predis`, `web-token/jwt-library`, `spomky-labs/pki-framework`, `lcobucci/jwt`, `twig/twig`, `phpoffice/phpspreadsheet`, `guzzlehttp/psr7` and Symfony components (security fixes)
+
 1.18.8 (November 9, 2026)
 -------------------------
 
