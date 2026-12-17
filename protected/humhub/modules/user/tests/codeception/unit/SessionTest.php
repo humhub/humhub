@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit;
 
+use humhub\components\Request;
 use humhub\modules\user\components\Session;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -88,6 +89,41 @@ class SessionTest extends HumHubDbTestCase
         (new Session())->writeSession('sess-1', '');
 
         $this->assertSame(255, mb_strlen($this->getRow('sess-1')['user_agent']));
+    }
+
+    public function testBackgroundWritePreservesExpiryAndNewerData(): void
+    {
+        $this->becomeUser('User1');
+        $session = new Session();
+        $session->writeSession('sess-background', 'initial');
+        $expires = time() + 30;
+        Yii::$app->db->createCommand()->update(Session::TABLE, ['expire' => $expires], ['id' => 'sess-background'])->execute();
+
+        $request = Yii::$app->getRequest();
+        Yii::$app->set('request', new class extends Request {
+            public function init()
+            {
+            }
+
+            public function getIsLiveBackgroundRequest(): bool
+            {
+                return true;
+            }
+        });
+        try {
+            $this->assertSame('initial', $session->readSession('sess-background'));
+            $this->assertTrue($session->writeSession('sess-background', 'poll state'));
+            $row = $this->getRow('sess-background');
+            $this->assertSame('poll state', $row['data']);
+            $this->assertSame($expires, (int) $row['expire']);
+
+            $session->readSession('sess-background');
+            Yii::$app->db->createCommand()->update(Session::TABLE, ['data' => 'newer data'], ['id' => 'sess-background'])->execute();
+            $this->assertTrue($session->writeSession('sess-background', 'stale poll state'));
+            $this->assertSame('newer data', $this->getRow('sess-background')['data']);
+        } finally {
+            Yii::$app->set('request', $request);
+        }
     }
 
     private function getRow(string $id): array

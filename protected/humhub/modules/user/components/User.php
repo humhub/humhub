@@ -8,6 +8,7 @@
 
 namespace humhub\modules\user\components;
 
+use humhub\components\Request;
 use humhub\helpers\DeviceDetectorHelper;
 use humhub\helpers\MobileAppHelper;
 use humhub\libs\BasePermission;
@@ -257,6 +258,24 @@ class User extends \yii\web\User
         $cookie = $this->getIdentityAndDurationFromCookie();
 
         return empty($cookie['duration']) ? 0 : (int)$cookie['duration'];
+    }
+
+    protected function renewAuthStatus()
+    {
+        $request = Yii::$app->getRequest();
+        if (!$request instanceof Request || !$request->getIsLiveBackgroundRequest()) {
+            parent::renewAuthStatus();
+            return;
+        }
+
+        // A live request can use an existing session without signing in again from the identity cookie.
+        $enableAutoLogin = $this->enableAutoLogin;
+        $this->enableAutoLogin = false;
+        try {
+            parent::renewAuthStatus();
+        } finally {
+            $this->enableAutoLogin = $enableAutoLogin;
+        }
     }
 
     /**

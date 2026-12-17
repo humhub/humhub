@@ -26,6 +26,22 @@ class Request extends \yii\web\Request
      * @see \humhub\components\View::$viewContext
      */
     public const HEADER_VIEW_CONTEXT = 'HUMHUB-VIEW-CONTEXT';
+    public const HEADER_BACKGROUND = 'X-HumHub-Background';
+
+    /**
+     * Only the live update endpoints may opt out of renewing the user's session.
+     */
+    public function getIsLiveBackgroundRequest(): bool
+    {
+        if (!$this->getIsGet() || $this->getHeaders()->get(self::HEADER_BACKGROUND) !== '1') {
+            return false;
+        }
+
+        $route = Yii::$app->getUrlManager()->parseRequest($this)[0] ?? null;
+
+        return in_array($route, ['live/mercure/token', 'live/poll', 'live/poll/index'], true);
+    }
+
     /**
      * Whenever a secure connection is detected, force it.
      *

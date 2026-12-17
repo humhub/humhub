@@ -9,6 +9,7 @@
 namespace humhub\modules\user\components;
 
 use Exception;
+use humhub\components\Request as HumHubRequest;
 use Yii;
 use yii\db\Expression;
 use yii\web\DbSession;
@@ -30,6 +31,32 @@ class Session extends DbSession
      * @inheritdoc
      */
     public $sessionTable = self::TABLE;
+
+    private ?string $backgroundSessionData = null;
+
+    public function readSession($id)
+    {
+        $data = parent::readSession($id);
+        $this->backgroundSessionData = $this->isLiveBackgroundRequest() && is_string($data) ? $data : null;
+
+        return $data;
+    }
+
+    public function set($key, $value)
+    {
+        if ($this->isLiveBackgroundRequest() && $key === Yii::$app->user->authTimeoutParam) {
+            return;
+        }
+
+        parent::set($key, $value);
+    }
+
+    private function isLiveBackgroundRequest(): bool
+    {
+        $request = Yii::$app->getRequest();
+
+        return $request instanceof HumHubRequest && $request->getIsLiveBackgroundRequest();
+    }
 
     /**
      * Returns all current logged in users.
@@ -75,6 +102,19 @@ class Session extends DbSession
         // http://us.php.net/manual/en/function.session-set-save-handler.php
         try {
             $userId = Yii::$app->user->getIsGuest() ? null : (int)Yii::$app->user->id;
+
+            if ($this->isLiveBackgroundRequest()) {
+                // Save polling state without extending expiry or overwriting newer session data.
+                if ($userId !== null && $this->backgroundSessionData !== null && $data !== $this->backgroundSessionData) {
+                    $this->db->createCommand()->update(
+                        $this->sessionTable,
+                        ['data' => $data],
+                        ['and', ['id' => $id, 'user_id' => $userId, 'data' => $this->backgroundSessionData], ['>', 'expire', time()]],
+                    )->execute();
+                }
+
+                return true;
+            }
 
             $hasLoginColumns = $this->hasLoginColumns();
             $row = (new Query())->select($hasLoginColumns ? ['id', 'user_id', 'user_agent'] : ['id', 'user_id'])

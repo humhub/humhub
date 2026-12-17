@@ -136,6 +136,15 @@ describe('user.session', () => {
         expect(isOpen()).toBe(true);
     });
 
+    it('does not count successful background requests as activity', async () => {
+        await load();
+        await vi.advanceTimersByTimeAsync(300 * 1000);
+        $(document).trigger('ajaxSuccess', [{}, {headers: {'X-HumHub-Background': '1'}}]);
+
+        await vi.advanceTimersByTimeAsync(WARN_AT - 300 * 1000);
+        expect(isOpen()).toBe(true);
+    });
+
     it('closes the question when another tab extended the session', async () => {
         await load();
         await vi.advanceTimersByTimeAsync(WARN_AT);

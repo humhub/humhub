@@ -8,6 +8,7 @@
 
 namespace live\functional;
 
+use humhub\components\Request;
 use humhub\modules\live\driver\MercurePushDriver;
 use humhub\modules\live\driver\Poll;
 use humhub\modules\user\models\User;
@@ -70,5 +71,68 @@ class MercureTokenCest
 
         $I->seeResponseCodeIs(404);
         $I->dontSeeInSource('"jwt"');
+    }
+
+    public function testBackgroundRefreshPreservesIdleDeadline(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(2);
+        $deadline = time() + 30;
+        $key = Yii::$app->user->authTimeoutParam;
+        Yii::$app->session->set($key, $deadline);
+        $this->reloadUserComponent();
+        $I->haveHttpHeader(Request::HEADER_BACKGROUND, '1');
+        $I->amOnRoute('/live/mercure/token');
+
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame($deadline, Yii::$app->session->get($key));
+    }
+
+    public function testBackgroundRefreshRejectsExpiredSession(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(2);
+        Yii::$app->session->set(Yii::$app->user->authTimeoutParam, time() - 1);
+        $this->reloadUserComponent();
+        $I->haveHttpHeader(Request::HEADER_BACKGROUND, '1');
+        $I->stopFollowingRedirects();
+        $I->amOnRoute('/live/mercure/token');
+
+        $I->seeResponseCodeIs(403);
+        $I->dontSeeInSource('"jwt"');
+    }
+
+    public function testBackgroundPollPreservesIdleDeadline(FunctionalTester $I): void
+    {
+        Yii::$app->live->driver = new Poll();
+        $I->amLoggedInAs(2);
+        $deadline = time() + 30;
+        $key = Yii::$app->user->authTimeoutParam;
+        Yii::$app->session->set($key, $deadline);
+        $this->reloadUserComponent();
+        $I->haveHttpHeader(Request::HEADER_BACKGROUND, '1');
+        $I->amOnRoute('/live/poll/index', ['last' => time()]);
+
+        $I->seeResponseCodeIs(200);
+        $I->seeInSource('"queryTime"');
+        Assert::assertSame($deadline, Yii::$app->session->get($key));
+    }
+
+    public function testExplicitKeepAliveStillRenewsIdleDeadline(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(2);
+        $deadline = time() + 30;
+        $key = Yii::$app->user->authTimeoutParam;
+        Yii::$app->session->set($key, $deadline);
+        $this->reloadUserComponent();
+        $I->haveHttpHeader(Request::HEADER_BACKGROUND, '1');
+        $I->sendAjaxPostRequest('/index-test.php?r=user%2Fsession%2Fkeep-alive');
+
+        $I->seeResponseCodeIs(200);
+        Assert::assertGreaterThan($deadline, Yii::$app->session->get($key));
+    }
+
+    private function reloadUserComponent(): void
+    {
+        // Codeception keeps the user from amLoggedInAs() in memory between requests.
+        Yii::$app->set('user', Yii::$app->getComponents()['user']);
     }
 }
