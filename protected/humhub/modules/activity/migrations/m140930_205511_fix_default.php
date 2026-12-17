@@ -1,6 +1,5 @@
 <?php
 
-
 use humhub\components\Migration;
 
 class m140930_205511_fix_default extends Migration

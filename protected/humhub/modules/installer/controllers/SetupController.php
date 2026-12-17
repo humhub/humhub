@@ -118,7 +118,6 @@ class SetupController extends Controller
         ]);
     }
 
-
     public function actionMigrate()
     {
         if (!$this->module->checkDBConnection()) {

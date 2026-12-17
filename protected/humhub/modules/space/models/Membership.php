@@ -71,7 +71,6 @@ class Membership extends ActiveRecord
     public const USER_SPACES_CACHE_KEY = 'userSpaces_';
     public const USER_SPACEIDS_CACHE_KEY = 'userSpaceIds_';
 
-
     /**
      * @inheritdoc
      */

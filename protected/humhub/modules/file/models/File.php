@@ -589,7 +589,6 @@ class File extends ActiveRecord implements ViewableInterface
         $this->afterNewStoredFile();
     }
 
-
     /**
      * Sets a new file content from a file on the local disk, streamed: a large file is never
      * read into memory. Unlike [[setStoredFile()]] with an `UploadedFile`, the file need not

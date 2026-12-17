@@ -216,7 +216,6 @@ class Html extends \yii\bootstrap5\Html
         return static::beginTag('div', array_merge(['class' => ($isFluid) ? 'container-fluid' : 'container'], $options));
     }
 
-
     /**
      * Ends the bootstrap container tag
      *

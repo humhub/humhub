@@ -530,7 +530,6 @@ class RichTextShortTextConverterTest extends HumHubDbTestCase
         );
     }
 
-
     /*
      * oembed extension
      */
@@ -894,7 +893,6 @@ class RichTextShortTextConverterTest extends HumHubDbTestCase
             "",
         );
     }
-
 
     public function testCache(): void
     {

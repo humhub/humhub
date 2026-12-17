@@ -393,7 +393,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         }
     }
 
-
     /**
      * @return bool checks if the given content allows content creation notifications and activities
      * @throws IntegrityException

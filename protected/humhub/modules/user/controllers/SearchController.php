@@ -44,7 +44,6 @@ class SearchController extends Controller
         ]);
     }
 
-
     /**
      * JSON Search interface for Mentioning
      *

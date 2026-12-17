@@ -430,7 +430,6 @@ class RichTextPlaintextConverterTest extends HumHubDbTestCase
         );
     }
 
-
     /*
      * oembed extension
      */
@@ -569,7 +568,6 @@ class RichTextPlaintextConverterTest extends HumHubDbTestCase
             "| Tables        | Are           | Cool  |\n| ------------- |:-------------:| -----:|\n| col 3 is      | right-aligned | $1600 |",
         );
     }
-
 
     /*
      * encoding
@@ -719,7 +717,6 @@ class RichTextPlaintextConverterTest extends HumHubDbTestCase
             "```\ncode block\n```\n\nParagraph1",
         );
     }
-
 
     /*
      * HR

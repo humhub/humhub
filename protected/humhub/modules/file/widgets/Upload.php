@@ -352,7 +352,6 @@ class Upload extends Widget
             return [];
         }
 
-
         $resultMap = [];
 
         // Try fetching submitted files for this upload component if postState flag is active

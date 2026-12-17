@@ -162,7 +162,6 @@ class ActiveQueryActivity extends ActiveQuery
         return $this;
     }
 
-
     private function getContainerLegitimation(User $user)
     {
         /** @var Module $liveModule */
@@ -181,7 +180,6 @@ class ActiveQueryActivity extends ActiveQuery
             ) === MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
             $this->andWhere([$mode, 'activity.contentcontainer_id', $limitContainer]);
         }
-
 
         return $this;
     }
@@ -222,7 +220,6 @@ class ActiveQueryActivity extends ActiveQuery
 
         return $spaces;
     }
-
 
     public function mailLimitTypes(User $user): static
     {

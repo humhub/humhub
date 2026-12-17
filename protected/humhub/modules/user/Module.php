@@ -156,7 +156,6 @@ class Module extends \humhub\components\Module
         6 => 20,
     ];
 
-
     /**
      * @var array Forbidden names to register
      * @since 1.11
@@ -234,7 +233,6 @@ class Module extends \humhub\components\Module
      * @var bool
      */
     public $showRegistrationForm = true;
-
 
     /**
      * Allow new user registrations from the following AuthClient IDs even if "User Registration" is deactivated.

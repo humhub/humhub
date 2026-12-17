@@ -117,5 +117,4 @@ class PhpMessageSource extends PhpMessageSourceYii
         return (array)$messages;
     }
 
-
 }

@@ -52,7 +52,6 @@ class ExportButton extends Widget
         return $this->filter !== null;
     }
 
-
     /**
      * Executes the widget.
      * @return string the result of widget execution to be outputted.

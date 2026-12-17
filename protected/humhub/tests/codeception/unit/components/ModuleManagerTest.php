@@ -63,8 +63,6 @@ class ModuleManagerTest extends HumHubDbTestCase
     private static int $deprecatedEventHandlerCalls = 0;
     private static ModuleManager $originalModuleManager;
 
-
-
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -1186,7 +1184,6 @@ class ModuleManagerTest extends HumHubDbTestCase
         );
 
         static::assertTrue($this->moduleManager->hasModule($this->moduleId));
-
 
         if ($isEnabled) {
             // check module on app

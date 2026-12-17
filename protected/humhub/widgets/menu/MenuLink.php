@@ -129,7 +129,6 @@ class MenuLink extends MenuEntry
         // Add sort order for better debugging
         $this->getLink()->options(['data-sort-order' => $this->getSortOrder()]);
 
-
         return $this->getLink()->options;
     }
 
@@ -198,7 +197,6 @@ class MenuLink extends MenuEntry
         $this->getLink()->link($url);
         return $this;
     }
-
 
     /**
      * Returns the URL

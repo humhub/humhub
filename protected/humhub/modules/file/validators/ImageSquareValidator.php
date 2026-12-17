@@ -62,7 +62,6 @@ class ImageSquareValidator extends \yii\validators\FileValidator
         return null;
     }
 
-
     private function isSquared($image): bool
     {
         if (false === ($imageInfo = getimagesize($image->tempName))) {

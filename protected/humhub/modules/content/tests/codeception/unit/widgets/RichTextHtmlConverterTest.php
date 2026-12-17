@@ -63,7 +63,6 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-
     public function testConvertLinkWithTitleToHtml(): void
     {
         $this->assertConversionResult(
@@ -567,7 +566,6 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-
     /*
      * oembed extension
      */
@@ -786,7 +784,6 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
             $expected,
         );
     }
-
 
     /*
      * encoding

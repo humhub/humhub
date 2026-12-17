@@ -280,7 +280,6 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEquals('Your daily summary', $mail->getSubject());
     }
 
-
     /**
      * An activity whose target is gone (e.g. a like removed by a concurrent request while its
      * activity was written) must not keep the summary of the other activities from being sent
@@ -316,7 +315,6 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertStringContainsString('Summary Test', $mail->getTextBody());
     }
-
 
     public function testResetUserSettings(): void
     {
@@ -373,7 +371,6 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertTrue($form->save());
         $this->assertEquals(MailSummary::INTERVAL_WEEKLY, $settings->get('mailSummaryInterval'));
     }
-
 
     public function testSummarySpaceExcludeFilter(): void
     {
@@ -435,7 +432,6 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertCount(1, $user2Activities);
         $this->assertContainsActivity(MemberAddedActivity::class, $user2Activities, 'User2 must contain ' . MemberAddedActivity::class);
     }
-
 
     public function testSummaryUserActivityFilter(): void
     {
@@ -550,7 +546,6 @@ class MailSummaryTest extends HumHubDbTestCase
         codecept_debug($user3Activities);
         $this->assertEmpty($user3Activities);
     }
-
 
     public function testSummaryExcludesContentOfPendingSpaceInvite(): void
     {

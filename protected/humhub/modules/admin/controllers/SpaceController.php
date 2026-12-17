@@ -127,7 +127,6 @@ class SpaceController extends Controller
             Content::VISIBILITY_PUBLIC => Yii::t('SpaceModule.base', 'Public'),
         ];
 
-
         $indexModuleSelection = [
             '' => Yii::t('SpaceModule.manage', 'Stream (Default)'),
             '/space/space/about' => Yii::t('SpaceModule.base', 'About'),

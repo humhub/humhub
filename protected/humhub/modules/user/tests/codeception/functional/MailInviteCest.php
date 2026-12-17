@@ -32,10 +32,8 @@ class MailInviteCest
         $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'a@test.de,b@test.de']);
         $I->seeEmailIsSent(2);
 
-
         /* @var $messages MessageInterface[] */
         $messages = $I->grabSentEmails();
-
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {
             $I->see('a@test.de not in mails');
@@ -58,7 +56,6 @@ class MailInviteCest
         $I->fillField('Profile[lastname]', 'User');
         $I->click('#registration-form [type="submit"]');
 
-
         $I->see('Dashboard');
     }
 
@@ -77,7 +74,6 @@ class MailInviteCest
 
         /* @var $messages MessageInterface[] */
         $messages = $I->grabSentEmails();
-
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {
             $I->see('a@test.de not in mails');

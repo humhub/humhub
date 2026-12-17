@@ -220,7 +220,6 @@ abstract class BasePicker extends JsInputWidget
      */
     public $addOptions = false;
 
-
     /**
      * Can be used to overwrite the default placeholder.
      * @var string

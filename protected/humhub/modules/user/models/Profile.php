@@ -59,7 +59,6 @@ class Profile extends ActiveRecord
     public const SCENARIO_REGISTRATION = 'registration';
     public const SCENARIO_EDIT_PROFILE = 'editProfile';
 
-
     /**
      * @inheritdoc
      */

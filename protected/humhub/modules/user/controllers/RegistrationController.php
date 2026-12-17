@@ -142,7 +142,6 @@ class RegistrationController extends Controller
         ]);
     }
 
-
     /**
      * Renders the registration success view for users whose account was just
      * created via an auth client (SSO) and is awaiting admin approval.

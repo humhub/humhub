@@ -196,7 +196,6 @@ class DownloadAction extends Action
         return $file->canView($user);
     }
 
-
     /**
      * Creates a variant made on its first request: the display version of an image ([[DisplayImage]]) or its
      * preview ([[PreviewImage]]), or its original where it gets none
@@ -310,7 +309,6 @@ class DownloadAction extends Action
         ];
         return JWT::encode($token, static::getDownloadTokenKey(), 'HS256');
     }
-
 
     /**
      * @return string the secret key for file download tokens

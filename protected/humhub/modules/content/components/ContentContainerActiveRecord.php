@@ -205,7 +205,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
         return new $this->profileImageClass($this);
     }
 
-
     /**
      * Should be overwritten by implementation
      * @param bool $scheme since 1.8

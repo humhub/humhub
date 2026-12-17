@@ -28,7 +28,6 @@ class HeaderCounterSet extends CounterSet
      */
     public $space;
 
-
     /**
      * @inheritdoc
      */

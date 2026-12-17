@@ -94,7 +94,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
         ]);
     }
 
-
     /**
      * Adds default user order (e.g. by lastname)
      *
@@ -110,7 +109,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
 
         return $this;
     }
-
 
     /**
      * @inheritdoc

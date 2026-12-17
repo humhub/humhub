@@ -98,7 +98,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     { /* Not implemented */
     }
 
-
     /**
      * @inheritDoc
      */
@@ -224,11 +223,9 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
         return "----------------------------------------\n\n";
     }
 
-
     /*
      * INLINE MARKS
      */
-
 
     /**
      * @return string
@@ -281,7 +278,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
         return $this->br2nl($block[1]);
     }
 
-
     /**
      * Deactivates table parsing in caste [[identifyTable]] flag is false (default).
      * @return bool
@@ -301,7 +297,6 @@ class RichTextToMarkdownConverter extends BaseRichTextConverter
     {
         return $this->identifyQuote && parent::identifyQuote($line);
     }
-
 
     /**
      * Deactivated by removing marker
