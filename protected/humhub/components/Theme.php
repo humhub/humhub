@@ -203,7 +203,7 @@ class Theme extends BaseTheme
      */
     public function isActive()
     {
-        return ($this->name === Yii::$app->view->theme->name);
+        return $this->name === Yii::$app->view->theme->name;
     }
 
     /**

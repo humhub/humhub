@@ -135,7 +135,7 @@ class OnlineModuleManager extends Component
             FileHelper::removeDirectory($path);
         }
 
-        return (!is_dir($path));
+        return !is_dir($path);
     }
 
     private function unzip(string $file, $folder): bool

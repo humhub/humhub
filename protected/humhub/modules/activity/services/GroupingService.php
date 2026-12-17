@@ -283,10 +283,10 @@ final class GroupingService
 
     private function needsGrouping(): bool
     {
-        return (
+        return
             $this->groupQuery instanceof ActiveQueryActivity
             && $this->groupQuery->count() >= $this->threshold
-        );
+        ;
     }
 
     private function getSiblingActivity(): ?BaseActivity

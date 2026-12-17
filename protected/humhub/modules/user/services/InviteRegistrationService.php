@@ -39,7 +39,7 @@ final readonly class InviteRegistrationService
 
     public function isValid(): bool
     {
-        return ($this->getInvite() instanceof Invite);
+        return $this->getInvite() instanceof Invite;
     }
 
     private function getInvite(): ?Invite

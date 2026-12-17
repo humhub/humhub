@@ -178,7 +178,7 @@ class Module extends Model
 
     public function getIsNonFree(): bool
     {
-        return (!empty($this->price_eur) || !empty($this->price_request_quote));
+        return !empty($this->price_eur) || !empty($this->price_request_quote);
     }
 
     /**
