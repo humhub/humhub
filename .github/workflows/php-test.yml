@@ -108,7 +108,10 @@ jobs:
 #                mysql --host 127.0.0.1 --port ${{ job.services.mysql.ports['3306'] }} -uroot -proot -e "SHOW DATABASES"
 
             - name: Install npm dependencies
-              run: npm install
+              # grunt-cli is no longer preinstalled on the runner; the asset build also calls grunt as a command
+              run: |
+                npm install
+                npm install -g grunt-cli
 
             - name: Build production assets
               run: grunt build-assets
