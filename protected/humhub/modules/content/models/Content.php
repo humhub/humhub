@@ -684,6 +684,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 }
             });
             ActivityManager::afterContentChange($this);
+            // The search index stores the container, e.g. for the access check of the Lucene driver
+            (new ContentSearchService($this))->update();
         }
 
         return $move;

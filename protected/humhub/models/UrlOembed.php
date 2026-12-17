@@ -322,7 +322,8 @@ class UrlOembed extends ActiveRecord
                 'data' => [
                     'guid' => uniqid('oembed-', true),
                     'richtext-feature' => 1,
-                    'oembed-provider' => Html::encode(static::getProviderOptionByUrl($url, 'endpoint')),
+                    // Only the host, the endpoint may contain credentials, e.g. an `access_token`
+                    'oembed-provider' => (string) parse_url((string) static::getProviderOptionByUrl($url, 'endpoint'), PHP_URL_HOST),
                     'url' => Html::encode($url),
                 ],
                 'class' => 'oembed_snippet',

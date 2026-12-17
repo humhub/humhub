@@ -15,11 +15,17 @@ class EmojiMap
     public const DATA_PATH = '@npm/unicode-emoji-json/data-by-emoji.json';
 
     /**
+     * @var array|null the emojis by name, kept for the process, because the runtime cache of console
+     * applications such as the queue runner stores nothing
+     */
+    private static ?array $data = null;
+
+    /**
      * @since 1.16
      */
     public static function getData(): array
     {
-        return Yii::$app->runtimeCache->getOrSet('emoji-map', function () {
+        return self::$data ??= Yii::$app->runtimeCache->getOrSet('emoji-map', function () {
             $dataPath = Yii::getAlias(self::DATA_PATH);
 
             if (!is_file($dataPath)) {

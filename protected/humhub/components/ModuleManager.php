@@ -517,6 +517,9 @@ class ModuleManager extends Component
     /**
      * Returns a module instance by id
      *
+     * Only ids made of letters, digits, `_` and `-` are looked up; any other value (e.g. a path) is treated as a
+     * missing module. A module in a directory must be registered with [[register()]] first.
+     *
      * @param string $id Module Id
      * @param bool $throwOnMissingModule true - to throw exception, false - to return null
      *
@@ -528,6 +531,15 @@ class ModuleManager extends Component
     {
         if ($id instanceof Module) {
             return $id;
+        }
+
+        // A module id never contains a path: such a value (e.g. `phar://…`) must not reach the directory lookup below
+        if ((!is_string($id) && !is_int($id)) || !preg_match('/^[a-zA-Z0-9_-]+$/D', (string) $id)) {
+            if ($throwOnMissingModule) {
+                throw new Exception('Could not find/load requested module: invalid module id');
+            }
+
+            return null;
         }
 
         // Enabled Module (a configuration file entry has no class until the module is registered)

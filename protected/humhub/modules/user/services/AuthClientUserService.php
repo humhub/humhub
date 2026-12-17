@@ -52,7 +52,7 @@ class AuthClientUserService
             return;
         }
 
-        $auth = Auth::findOne(['source' => $clientId, 'source_id' => $attributes['id']]);
+        $auth = Auth::findBySourceId((string)$clientId, (string)$attributes['id']);
 
         if ($auth !== null && $auth->user_id != $this->user->id) {
             $auth->delete();

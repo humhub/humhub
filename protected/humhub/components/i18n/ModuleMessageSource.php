@@ -85,6 +85,10 @@ class ModuleMessageSource extends PhpMessageSource
      */
     private function getConfigMessageFilePath($category, $language)
     {
+        if (!static::isPathSafe($category) || !static::isPathSafe($language)) {
+            return '';
+        }
+
         return Yii::getAlias(Yii::$app->i18n->messageOverwritePath . "/$language/" . I18NHelper::getModuleTranslationCategory($this->module->id) . $category . '.php');
     }
 

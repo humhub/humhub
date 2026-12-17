@@ -4,6 +4,7 @@ namespace humhub\modules\content\tests\codeception\unit\search;
 
 use humhub\modules\content\models\Content;
 use humhub\modules\content\Module;
+use humhub\modules\content\search\ContentSearchProvider;
 use humhub\modules\content\search\driver\AbstractDriver;
 use humhub\modules\content\search\driver\ZendLucenceDriver;
 use humhub\modules\content\search\ResultSet;
@@ -433,6 +434,76 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
             $memberPublicPost->id,
             $memberPrivatePost->id,
         ], $this->getObjectIds($results));
+    }
+
+    /**
+     * The index must follow content that is made private, also for a driver that stores the
+     * visibility in its index
+     */
+    public function testContentMadePrivate()
+    {
+        $this->becomeUser('User2');
+        $post = new Post(Space::findOne(['id' => 3]), Content::VISIBILITY_PUBLIC, ['message' => 'TestPrivate Wombat']);
+        $this->assertTrue($post->save());
+
+        // Not a member of the Space
+        $this->becomeUser('User3');
+        $this->assertCount(1, $this->searchDriver->search(new SearchRequest(['keyword' => 'Wombat']))->results);
+
+        $this->becomeUser('User2');
+        $post->content->visibility = Content::VISIBILITY_PRIVATE;
+        $this->assertTrue($post->content->save());
+        $this->assertCount(1, $this->searchDriver->search(new SearchRequest(['keyword' => 'Wombat']))->results);
+
+        $this->becomeUser('User3');
+        $this->assertCount(0, $this->searchDriver->search(new SearchRequest(['keyword' => 'Wombat']))->results);
+    }
+
+    /**
+     * The index must follow content that is moved, also for a driver that stores the container
+     * in its index
+     */
+    public function testContentMoved()
+    {
+        $this->becomeUser('Admin');
+        $post = new Post(Space::findOne(['id' => 4]), Content::VISIBILITY_PRIVATE, ['message' => 'TestMoved Kangaroo']);
+        $this->assertTrue($post->save());
+
+        // Member of the Space 4, but not of the private Space 5
+        $this->becomeUser('User2');
+        $this->assertCount(1, $this->searchDriver->search(new SearchRequest(['keyword' => 'Kangaroo']))->results);
+
+        $this->becomeUser('Admin');
+        $this->assertTrue($post->content->move(Space::findOne(['id' => 5]), true));
+
+        $this->becomeUser('User2');
+        $this->assertCount(0, $this->searchDriver->search(new SearchRequest(['keyword' => 'Kangaroo']))->results);
+    }
+
+    /**
+     * The meta search must not show content the user cannot view, even if the search index is outdated
+     */
+    public function testMetaSearchSkipsContentNotViewable()
+    {
+        $this->becomeUser('User2');
+        $post = new Post(Space::findOne(['id' => 3]), Content::VISIBILITY_PUBLIC, ['message' => 'TestMeta Platypus']);
+        $this->assertTrue($post->save());
+
+        $this->becomeUser('User3');
+        $this->assertCount(1, $this->getMetaSearchResults('Platypus'));
+
+        // Made private without updating the search index
+        Content::updateAll(['visibility' => Content::VISIBILITY_PRIVATE], ['id' => $post->content->id]);
+
+        $this->assertCount(0, $this->getMetaSearchResults('Platypus'));
+    }
+
+    private function getMetaSearchResults(string $keyword): array
+    {
+        $provider = new ContentSearchProvider();
+        $provider->keyword = $keyword;
+
+        return $provider->getResults(5)['results'];
     }
 
     private function getObjectIds(array $results): array

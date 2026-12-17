@@ -3,6 +3,7 @@
 namespace humhub\modules\activity\tests\codeception\unit;
 
 use Codeception\Specify;
+use humhub\models\RecordMap;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\services\ActivityManager;
 use humhub\modules\activity\services\RenderService;
@@ -11,6 +12,9 @@ use humhub\modules\comment\activities\NewCommentActivity;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\content\activities\ContentCreatedActivity;
 use humhub\modules\content\models\Content;
+use humhub\modules\like\activities\LikeActivity;
+use humhub\modules\like\models\Like;
+use humhub\modules\like\services\LikeService;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use tests\codeception\_support\HumHubDbTestCase;
@@ -136,5 +140,50 @@ class ActivityTest extends HumHubDbTestCase
         Yii::$app->user->identity->delete();
 
         $this->assertNull(Activity::findOne(['activity.id' => $activityRecord->id]));
+    }
+
+    /**
+     * A like or comment deleted by a concurrent request while its activity is written must not
+     * leave an activity without its target behind, which could not be rendered
+     */
+    public function testDispatchDiscardsActivityWithoutTarget()
+    {
+        $this->becomeUser('User1');
+        $post = Post::findOne(['id' => 1]);
+
+        $like = new Like(['content_id' => $post->content->id]);
+        $this->assertTrue($like->save());
+        $recordId = RecordMap::getId($like);
+
+        // The like is deleted (without its events, as by the foreign key to the liked record)
+        // before its activity is written
+        Like::deleteAll(['id' => $like->id]);
+        Yii::$app->runtimeCache->flush();
+
+        $this->assertNull(ActivityManager::dispatch(LikeActivity::class, $like, $like->createdBy));
+        $this->assertFalse(Activity::find()->where(['content_addon_record_id' => $recordId])->exists());
+    }
+
+    /**
+     * Changing the visibility of a content (or moving it) must not fail on an activity of the
+     * content whose target is gone
+     */
+    public function testContentChangeWithActivityWithoutTarget()
+    {
+        $this->becomeUser('User1');
+        $post = Post::findOne(['id' => 1]);
+        $this->assertTrue((new LikeService($post))->like());
+
+        $activity = Activity::findOne(['class' => LikeActivity::class, 'content_id' => $post->content->id]);
+        $this->assertNotNull($activity);
+        Like::deleteAll(['id' => RecordMap::getById($activity->content_addon_record_id, Like::class)->id]);
+        Yii::$app->runtimeCache->flush();
+
+        $this->becomeUser('Admin');
+        $content = Content::findOne(['id' => $post->content->id]);
+        $content->visibility = $content->visibility === Content::VISIBILITY_PUBLIC
+            ? Content::VISIBILITY_PRIVATE
+            : Content::VISIBILITY_PUBLIC;
+        $this->assertTrue($content->save());
     }
 }

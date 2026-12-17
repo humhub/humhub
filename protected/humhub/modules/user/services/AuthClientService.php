@@ -11,6 +11,7 @@ namespace humhub\modules\user\services;
 use humhub\modules\user\authclient\Collection;
 use humhub\modules\user\authclient\Password;
 use humhub\modules\user\components\ActiveQueryUser;
+use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\Auth;
 use humhub\modules\user\models\User;
 use humhub\modules\user\Module;
@@ -54,7 +55,7 @@ class AuthClientService
         }
 
         if (isset($attributes['id'])) {
-            $auth = Auth::find()->where(['source' => $clientId, 'source_id' => $attributes['id']])->one();
+            $auth = Auth::findBySourceId($clientId, (string)$attributes['id']);
             if ($auth !== null) {
                 return $auth->user;
             }
@@ -175,6 +176,14 @@ class AuthClientService
         $user = User::findOne(['email' => $attributes['email']]);
         if ($user === null) {
             return AutoMapResult::NotFound;
+        }
+
+        // The database collation also finds an address that only looks alike,
+        // e.g. admin@exämple.com for admin@example.com, which may belong to
+        // someone else. Denied rather than NotFound: the registration would
+        // fail on the unique e-mail address as well.
+        if (!AuthHelper::isSameIdentifier($user->email, $attributes['email'])) {
+            return AutoMapResult::Denied;
         }
 
         // Respect the target user's source policy: only link if its source

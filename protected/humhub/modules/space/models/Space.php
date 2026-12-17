@@ -126,6 +126,8 @@ class Space extends ContentContainerActiveRecord
             [['tagsField', 'blockedUsersField'], 'safe'],
             [['description'], 'string', 'max' => 100],
             [['join_policy'], 'in', 'range' => [0, 1, 2]],
+            // The rules below skip an empty visibility, which beforeSave() would store as private
+            [['visibility'], 'required', 'on' => [self::SCENARIO_CREATE, self::SCENARIO_EDIT, self::SCENARIO_SECURITY_SETTINGS]],
             [['visibility'], 'in', 'range' => [0, 1, 2]],
             [['visibility'], 'checkVisibility'],
             [['guid'], UUIDValidator::class],

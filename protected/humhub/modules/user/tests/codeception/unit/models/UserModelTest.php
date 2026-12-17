@@ -176,6 +176,57 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertNull(Invite::findOne(['email' => $email]));
     }
 
+    public function testSetUpApprovedUsesInviteOfEmailInOtherAsciiCase()
+    {
+        // Neither a default space nor a space of the default group
+        $space = Space::findOne(['name' => 'Space 2']);
+        $invite = $this->createSpaceInvite('Ivan@Partner.example', $space);
+
+        $user = $this->registerByAuthClient('ivan', 'ivan@partner.example');
+
+        $this->assertTrue($space->isMember($user->id));
+        $this->assertNull(Invite::findOne(['id' => $invite->id]));
+    }
+
+    public function testSetUpApprovedIgnoresInviteOfLookalikeEmail()
+    {
+        $space = Space::findOne(['name' => 'Space 2']);
+        $invite = $this->createSpaceInvite('ivan@partner.example', $space);
+
+        // The collation utf8mb4_unicode_ci treats it as equal to ivan@partner.example
+        $user = $this->registerByAuthClient('lookalike', 'ivan@pärtner.example');
+
+        $this->assertFalse($space->isMember($user->id));
+        $this->assertNotNull(Invite::findOne(['id' => $invite->id]));
+    }
+
+    private function createSpaceInvite(string $email, Space $space): Invite
+    {
+        $invite = new Invite([
+            'email' => $email,
+            'source' => Invite::SOURCE_INVITE,
+            'user_originator_id' => User::findOne(['username' => 'Admin'])->id,
+            'space_invite_id' => $space->id,
+        ]);
+        $this->assertTrue($invite->save());
+
+        return $invite;
+    }
+
+    /**
+     * Like the registration form of an auth client, which takes the e-mail address from the auth client
+     */
+    private function registerByAuthClient(string $username, string $email): User
+    {
+        $user = new User();
+        $user->scenario = User::SCENARIO_REGISTRATION;
+        $user->username = $username;
+        $user->email = $email;
+        $this->assertTrue($user->save());
+
+        return $user;
+    }
+
     public function testIsCurrentUser()
     {
         $user = User::findOne(['username' => 'Admin']);

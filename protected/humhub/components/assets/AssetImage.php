@@ -5,6 +5,7 @@ namespace humhub\components\assets;
 use humhub\modules\file\libs\ImageHelper;
 use Imagine\Image\Box;
 use Imagine\Image\Format;
+use Imagine\Image\ImageInterface;
 use Imagine\Image\ManipulatorInterface;
 use Imagine\Image\Point;
 use League\Flysystem\Filesystem;
@@ -249,14 +250,13 @@ class AssetImage extends Component implements \Stringable
         ImageHelper::checkMaxDimensions($tempFileName);
         $image = Image::getImagine()->open($tempFileName);
         ImageHelper::fixJpegOrientation($image, $tempFileName);
+        // Reduced before the only write: a request that dies while reducing (e.g. memory limit) stores nothing,
+        // instead of leaving the full-size upload, which every later request would decode again
+        $image = $this->applyOptions($image, $this->masterOptions);
         $this->fs->write($this->file, $image->get($this->getFileFormat()), $this->filesystemOptions);
 
         $this->fileExists = true;
         $this->setCachedExists(true);
-
-        if (!empty($this->masterOptions)) {
-            $this->convert($this->file, $this->masterOptions);
-        }
     }
 
     private function getFileNameWithOptions(array $options): string
@@ -289,6 +289,18 @@ class AssetImage extends Component implements \Stringable
             $image = $image->open($this->defaultFile);
         }
 
+        $image = $this->applyOptions($image, $options);
+
+        $this->fs->write($newFileName, $image->get($this->getFileFormat()), $this->filesystemOptions);
+
+        return true;
+    }
+
+    /**
+     * Applies the `options` (see the class header) to a decoded image.
+     */
+    private function applyOptions(ImageInterface $image, array $options): ImageInterface
+    {
         if (isset($options['square'])) {
             $options['width'] = $options['square'];
             $options['height'] = $options['square'];
@@ -309,9 +321,7 @@ class AssetImage extends Component implements \Stringable
             $image = $image->resize($image->getSize()->widen($options['maxWidth']));
         }
 
-        $this->fs->write($newFileName, $image->get($this->getFileFormat()), $this->filesystemOptions);
-
-        return true;
+        return $image;
     }
 
     public function delete(): void
@@ -331,8 +341,15 @@ class AssetImage extends Component implements \Stringable
 
     public function crop($x, $y, $h, $w)
     {
-        $image = Image::getImagine()->load($this->fs->read($this->file))
-            ->crop(new Point($x, $y), new Box($w, $h));
+        $image = Image::getImagine()->load($this->fs->read($this->file));
+
+        // The box comes from the request: the GD driver would create an image of its size, also beyond the image
+        $size = $image->getSize();
+        $w = min((int)$w, $size->getWidth() - (int)$x);
+        $h = min((int)$h, $size->getHeight() - (int)$y);
+
+        $image = $image->crop(new Point($x, $y), new Box($w, $h));
+        $image = $this->applyOptions($image, $this->masterOptions);
 
         $this->fs->write($this->file, $image->get($this->getFileFormat()), $this->filesystemOptions);
 

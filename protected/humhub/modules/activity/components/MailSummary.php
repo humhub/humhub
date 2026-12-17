@@ -65,10 +65,15 @@ class MailSummary extends Component
         $outputPlaintext = '';
 
         foreach ($this->getActivities() as $record) {
-            $renderService = new RenderService($record);
+            try {
+                $renderService = new RenderService($record);
 
-            $outputHtml .= $renderService->getMailHtml();
-            $outputPlaintext .= $renderService->getMailText();
+                $outputHtml .= $renderService->getMailHtml();
+                $outputPlaintext .= $renderService->getMailText();
+            } catch (Throwable $e) {
+                // Skip an activity whose target is gone, see ActivityBox::renderActivity()
+                Yii::warning('Could not render Activity #' . $record->id . ': ' . $e->getMessage(), 'activity');
+            }
         }
 
         if (empty($outputHtml)) {

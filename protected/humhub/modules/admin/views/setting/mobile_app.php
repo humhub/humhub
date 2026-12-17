@@ -10,7 +10,6 @@ use humhub\modules\admin\models\forms\MobileSettingsForm;
 use humhub\modules\ui\icon\widgets\Icon;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
-use humhub\widgets\modal\ModalButton;
 use kartik\widgets\Select2;
 use yii\web\View;
 
@@ -52,10 +51,6 @@ use yii\web\View;
 <hr>
 
 <?= Button::save()->submit() ?>
-<?= ModalButton::light(Yii::t('AdminModule.settings', 'Debug'))
-    ->load(['mobile-app-debug'])
-    ->icon('bug')
-    ->right() ?>
 
 <?php ActiveForm::end() ?>
 <?php $this->endContent() ?>

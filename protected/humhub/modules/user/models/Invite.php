@@ -10,14 +10,14 @@ namespace humhub\modules\user\models;
 
 use humhub\components\access\ControllerAccess;
 use humhub\components\ActiveRecord;
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\Module;
 use Yii;
 use yii\base\InvalidConfigException;
-use yii\captcha\CaptchaValidator;
 use yii\db\ActiveQuery;
-use yii\helpers\Url;
+use yii\validators\UniqueValidator;
 
 /**
  * This is the model class for table "user_invite".
@@ -160,32 +160,44 @@ class Invite extends ActiveRecord
             return false;
         }
 
-        $this->source = self::SOURCE_SELF;
-        $this->language = Yii::$app->language;
-
-        // Delete existing invite for e-mail - but reuse token
-        $existingInvite = Invite::findOne(['email' => $this->email]);
-        if ($existingInvite !== null) {
-            $this->token = $existingInvite->token;
-            $existingInvite->delete();
-        }
-
         if (!$this->allowSelfInvite()) {
             return false;
         }
 
-        if ($this->isRegisteredUser()) {
-            if ($this->sendAlreadyRegisteredUserMail()) {
-                $this->refreshCaptchaCode();
-                return true;
-            }
+        // Check the captcha first, so the response does not depend on whether the e-mail address is registered
+        if ($this->isAttributeActive('captcha') && !$this->validate(['captcha'])) {
             return false;
+        }
+
+        // Check the e-mail address before it is used to find a user or an invite and as recipient of an e-mail,
+        // without the unique rule, because an existing invite is sent again below
+        foreach ($this->getActiveValidators('email') as $validator) {
+            if (!$validator instanceof UniqueValidator) {
+                $validator->validateAttributes($this, ['email']);
+            }
+        }
+        if ($this->hasErrors('email')) {
+            return false;
+        }
+
+        $this->source = self::SOURCE_SELF;
+        $this->language = Yii::$app->language;
+
+        if ($this->isRegisteredUser()) {
+            return $this->sendAlreadyRegisteredUserMail();
+        }
+
+        // Keep an existing invite, e.g. to a Space, and only send its registration link again
+        $existingInvite = Invite::findOne(['email' => $this->email]);
+        if ($existingInvite !== null) {
+            return $existingInvite->sendSelfInviteMail();
         }
 
         $transaction = Yii::$app->db->beginTransaction();
 
         try {
-            if ($this->save()) {
+            // The captcha was already checked above, and a code of the Yii captcha is only valid once
+            if ($this->validate(array_diff($this->activeAttributes(), ['captcha'])) && $this->save(false)) {
                 if (!$this->sendInviteMail()) {
                     throw new InvalidConfigException('Could not send an email.');
                 }
@@ -215,21 +227,13 @@ class Invite extends ActiveRecord
     {
         /** @var Module $module */
         $module = Yii::$app->moduleManager->getModule('user');
-        $registrationUrl = Url::to(['/user/registration', 'token' => $this->token], true);
+        $registrationUrl = SafeBaseUrl::to(['/user/registration', 'token' => $this->token], true);
 
         $result = false;
 
         // User requested registration link by its self
         if ($this->source === self::SOURCE_SELF || $this->source === self::SOURCE_INVITE_BY_LINK) {
-            $mail = Yii::$app->mailer->compose([
-                'html' => '@humhub/modules/user/views/mails/UserInviteSelf',
-                'text' => '@humhub/modules/user/views/mails/plaintext/UserInviteSelf',
-            ], [
-                'registrationUrl' => $registrationUrl,
-            ]);
-            $mail->setTo($this->email);
-            $mail->setSubject(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name]));
-            $result = $mail->send();
+            $result = $this->sendSelfInviteMail();
         } elseif ($this->source === self::SOURCE_INVITE && $this->space !== null) {
             if ($module->sendInviteMailsInGlobalLanguage) {
                 Yii::$app->setLanguage(Yii::$app->settings->get('defaultLanguage'));
@@ -282,6 +286,23 @@ class Invite extends ActiveRecord
     }
 
     /**
+     * Sends the registration link to a user who requested it
+     */
+    private function sendSelfInviteMail(): bool
+    {
+        $mail = Yii::$app->mailer->compose([
+            'html' => '@humhub/modules/user/views/mails/UserInviteSelf',
+            'text' => '@humhub/modules/user/views/mails/plaintext/UserInviteSelf',
+        ], [
+            'registrationUrl' => SafeBaseUrl::to(['/user/registration', 'token' => $this->token], true),
+        ]);
+        $mail->setTo($this->email);
+        $mail->setSubject(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name]));
+
+        return $mail->send();
+    }
+
+    /**
      * Check if user already registered with the requested email
      *
      * @return bool
@@ -303,26 +324,12 @@ class Invite extends ActiveRecord
             'html' => '@humhub/modules/user/views/mails/UserAlreadyRegistered',
             'text' => '@humhub/modules/user/views/mails/plaintext/UserAlreadyRegistered',
         ], [
-            'passwordRecoveryUrl' => Url::to(['/user/password-recovery'], true),
+            'passwordRecoveryUrl' => SafeBaseUrl::to(['/user/password-recovery'], true),
         ]);
         $mail->setTo($this->email);
         $mail->setSubject(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name]));
 
         return $mail->send();
-    }
-
-    private function refreshCaptchaCode()
-    {
-        foreach ($this->getActiveValidators('captcha') as $validator) {
-            if ($validator instanceof CaptchaValidator) {
-                $captchaValidator = $validator;
-                break;
-            }
-        }
-
-        if (isset($captchaValidator)) {
-            $captchaValidator->createCaptchaAction()->getVerifyCode(true);
-        }
     }
 
     /**

@@ -44,7 +44,8 @@ class UrlRule extends ContentContainerUrlRule
      */
     protected static function getContentContainerByUrl(string $url): ?ContentContainerActiveRecord
     {
-        return Space::find()->where(['guid' => $url])->orWhere(['url' => $url])->one();
+        // The GUID takes precedence, so the URL of one Space can never hide another Space
+        return Space::findOne(['guid' => $url]) ?? Space::findOne(['url' => $url]);
     }
 
     /**

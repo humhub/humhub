@@ -165,6 +165,12 @@ class UserProfileController extends Controller
             }
         }
         if ($form->submitted('delete')) {
+            // Delete the stored field, never the values posted with the delete button, e.g. another internal name or type
+            $field = ProfileField::findOne(['id' => $id]);
+            if ($field === null || $field->is_system) {
+                throw new HttpException(404);
+            }
+
             $field->delete();
             $this->view->success(Yii::t('AdminModule.user', 'Deleted'));
             return $this->redirect(['/admin/user-profile']);

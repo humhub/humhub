@@ -4,6 +4,7 @@ namespace modules\user\tests\codeception\unit\stream;
 
 use humhub\modules\content\models\Content;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\models\User;
 use humhub\modules\user\tests\codeception\_support\ProfileStreamTest;
 use yii\base\Exception;
 
@@ -119,6 +120,36 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
         $result = $this->createQuery(true)->all();
         $this->assertCount(1, $result);
         $this->assertEquals($post->content->id, $result[0]->id);
+    }
+
+    /**
+     * Make sure a guest sees only contributions in Spaces and on profiles which are visible for guests
+     *
+     * @throws Exception
+     */
+    public function testGuestSeesOnlyContributionsVisibleForGuests()
+    {
+        $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
+        $otherProfile = User::findOne(['username' => 'User2']);
+        $this->assertEquals(User::VISIBILITY_REGISTERED_ONLY, $otherProfile->visibility);
+        $registeredOnlySpace = Space::findOne(2);
+        $registeredOnlySpace->updateAttributes(['visibility' => Space::VISIBILITY_REGISTERED_ONLY]);
+        $guestSpace = Space::findOne(3);
+        $this->assertEquals(Space::VISIBILITY_ALL, $guestSpace->visibility);
+        $this->allowGuestAccess();
+
+        $guestSpacePost = $this->createPost($guestSpace, Content::VISIBILITY_PUBLIC);
+        $this->createPost($guestSpace, Content::VISIBILITY_PRIVATE);
+        $this->createPost($registeredOnlySpace, Content::VISIBILITY_PUBLIC);
+        $profilePost = $this->createProfilePost(Content::VISIBILITY_PUBLIC);
+        $this->createProfilePost(Content::VISIBILITY_PRIVATE);
+        $this->createPost($otherProfile, Content::VISIBILITY_PUBLIC);
+
+        $this->logout();
+
+        $contentIds = array_map(static fn(Content $content) => $content->id, $this->createQuery(false)->all());
+        sort($contentIds);
+        $this->assertEquals([$guestSpacePost->content->id, $profilePost->content->id], $contentIds);
     }
 
 }

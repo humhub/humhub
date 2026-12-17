@@ -47,8 +47,8 @@ class UserPermissionsController extends Controller
     protected function getAccessRules()
     {
         return [
-            ['permissions' => [ManageUsers::class]],
-            ['permissions' => [ManageSettings::class], 'actions' => ['index']],
+            ['permissions' => [ManageSettings::class]],
+            ['permissions' => [ManageUsers::class], 'actions' => ['index']],
         ];
     }
 

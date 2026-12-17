@@ -96,6 +96,9 @@ class DownloadAction extends Action
         }
 
         $httpCache = new HttpCache();
+        // The response depends on the access check for the current user and carries its session cookies,
+        // so by default only the user's browser may store it, never a shared cache (Yii's default is `public`)
+        $httpCache->cacheControlHeader = $this->getModule()->downloadCacheControl;
         $httpCache->lastModified = (fn() => Yii::$app->formatter->asTimestamp($this->file->updated_at));
         $httpCache->etagSeed = (fn() => $this->file->store->checksum($this->variant, 'md5'));
         if (!$httpCache->beforeAction($this)) {

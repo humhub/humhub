@@ -170,7 +170,7 @@ abstract class BaseRichTextConverter extends GithubMarkdown
     {
         if ($content instanceof ContentAddonActiveRecord) {
             // prevent cache key for comments to use the same cache key of original content
-            return static::buildCacheKeyForRecord($content);
+            return static::buildCacheKeyForRecord($content, $prefix);
         }
 
         $result = 'content_' . $content->content->id;
@@ -351,9 +351,9 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      */
     protected function parseLinkOrImage($markdown)
     {
-        if (str_contains((string) $markdown, ']') && preg_match('/\[((?>[^\]\[]+|(?R))*)\]/', (string) $markdown, $textMatches)) {
-            $text = $textMatches[1];
-            $offset = strlen($textMatches[0]);
+        $offset = $this->getLinkLabelLength((string) $markdown);
+        if ($offset > 0) {
+            $text = substr((string) $markdown, 1, $offset - 2);
             $markdown = substr((string) $markdown, $offset);
 
             $pattern = <<<REGEXP
@@ -390,6 +390,36 @@ REGEXP;
             }
         }
         return false;
+    }
+
+    /**
+     * Returns the length of the link label `[...]` (brackets included) the given markdown starts with.
+     *
+     * The label may contain balanced brackets up to [[maximumNestingLevel]] levels deep. It is searched in one pass
+     * and given up after that many unclosed brackets, as this is done for every `[` of a paragraph.
+     *
+     * @return int 0 if the markdown does not start with a link label
+     */
+    private function getLinkLabelLength(string $markdown): int
+    {
+        if (!str_starts_with($markdown, '[')) {
+            return 0;
+        }
+
+        $length = strlen($markdown);
+        $depth = 0;
+
+        for ($i = 0; $i < $length; $i += 1 + strcspn($markdown, '[]', $i + 1)) {
+            if ($markdown[$i] === '[') {
+                if (++$depth > $this->maximumNestingLevel) {
+                    return 0;
+                }
+            } elseif (--$depth === 0) {
+                return $i + 1;
+            }
+        }
+
+        return 0;
     }
 
     /**
@@ -560,8 +590,9 @@ REGEXP;
         if (is_array($lines) && count($lines) > 0 && !empty($result[0]['items'])) {
             $result[0]['origNums'] = [];
             $i = array_keys($result[0]['items'])[0];
-            foreach ($lines as $line) {
-                if (preg_match('/^(\d+)\./', (string) $line, $num)) {
+            // $lines are all lines of the text, the list consists of the lines $current to $result[1]
+            for ($l = $current; $l <= $result[1] && isset($lines[$l]); $l++) {
+                if (preg_match('/^(\d+)\./', (string) $lines[$l], $num)) {
                     $result[0]['origNums'][$i++] = $num[1];
                 }
             }

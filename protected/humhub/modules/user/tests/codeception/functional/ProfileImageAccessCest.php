@@ -43,7 +43,12 @@ class ProfileImageAccessCest
         $I->dontSeeElement('.image-upload-buttons');
 
         $I->amOnRoute('/user/image/upload', ['cguid' => $user2->guid]);
-        $I->seeInCurrentUrl('login');
+        $I->seeResponseCodeIs(403);
+
+        // A denied request must not log the user out
+        $I->amOnRoute('/dashboard/dashboard');
+        $I->seeResponseCodeIs(200);
+        $I->dontSeeInCurrentUrl('login');
     }
 
     public function testUploadAccessForSystemAdminWithGlobalEditActive(FunctionalTester $I)
@@ -77,6 +82,11 @@ class ProfileImageAccessCest
         $I->dontSeeElement('.image-upload-buttons');
 
         $I->amOnRoute('/user/image/upload', ['cguid' => $user2->guid]);
-        $I->seeInCurrentUrl('login');
+        $I->seeResponseCodeIs(403);
+
+        // A denied request must not log the user out
+        $I->amOnRoute('/dashboard/dashboard');
+        $I->seeResponseCodeIs(200);
+        $I->dontSeeInCurrentUrl('login');
     }
 }
