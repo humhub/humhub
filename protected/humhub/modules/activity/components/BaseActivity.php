@@ -496,7 +496,7 @@ abstract class BaseActivity extends BaseObject
         }
 
         $title = $this instanceof ConfigurableActivityInterface
-            ? static::getTitle()
+            ? $this::getTitle()
             : Yii::t('ActivityModule.base', 'New activity');
 
         return Yii::t('ActivityModule.base', '{displayName}: {title}', [

@@ -19,6 +19,7 @@
 /.stylelintrc.json
 /phpcs.xml.dist
 /.travis.yml
+/phpstan.neon
 /rector.php
 /recor.php
 /CHANGELOG.md

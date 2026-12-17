@@ -26,7 +26,7 @@ class SearchDriverService extends Component
         $module = Yii::$app->getModule('content');
         $this->driver = $module->getSearchDriver();
 
-        return parent::__construct($config);
+        parent::__construct($config);
     }
 
     public function getDriver(): AbstractDriver

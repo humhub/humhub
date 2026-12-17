@@ -1,0 +1,31 @@
+parameters:
+    level: 0
+
+    # lowest supported version, same result on any local PHP version
+    phpVersion: 80200
+
+    paths:
+        - protected/humhub
+
+    excludePaths:
+        analyse:
+            # IDE helper, only read for the types of Yii::$app
+            - protected/humhub/config/__autocomplete.php
+            # tentative return type errors, that cannot be ignored
+            - protected/humhub/compat/ArrayObject.php
+            - protected/humhub/messages/*
+            - protected/humhub/*/messages/*
+            - protected/humhub/tests/*
+            - protected/humhub/*/tests/*
+            - protected/humhub/views/*
+            - protected/humhub/*/views/*
+
+    ignoreErrors:
+        # Yii components are created this way
+        -
+            identifier: new.static
+        # optional external module
+        -
+            identifier: class.notFound
+            message: '#humhub\\modules\\fcmPush\\Module#'
+            path: protected/humhub/libs/SelfTest.php

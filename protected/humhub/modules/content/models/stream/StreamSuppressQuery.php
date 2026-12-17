@@ -73,13 +73,13 @@ class StreamSuppressQuery extends StreamQuery
     public function load($data, $formName = null)
     {
         // Hack to ensure booleans for suppressionsOnly parameter
-        if (parent::load($data, $formName)) {
-            if ($this->suppressionsOnly == 'true') {
-                $this->suppressionsOnly = true;
-            } else {
-                $this->suppressionsOnly = false;
-            }
+        if (!parent::load($data, $formName)) {
+            return false;
         }
+
+        $this->suppressionsOnly = $this->suppressionsOnly == 'true';
+
+        return true;
     }
 
     /**

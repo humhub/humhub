@@ -41,6 +41,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      */
     protected function initUserAttributes()
     {
+        return [];
     }
 
     /**
