@@ -441,7 +441,6 @@ class Profile extends ActiveRecord
     {
         $module = Yii::$app->getModule('user');
         /** @var $module Module */
-
         foreach (array_keys($this->getAttributes()) as $name) {
             if (!in_array($name, $module->softDeleteKeepProfileFields) && $name !== 'user_id') {
                 $this->setAttribute($name, '');

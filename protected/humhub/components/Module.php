@@ -188,7 +188,6 @@ class Module extends \yii\base\Module
     {
         /** @var $assetBundle AssetBundle */
         /** @var $manager AssetManager */
-
         if ($all) {
             foreach ($this->getAssetClasses() as $assetClass) {
                 $assetBundle = new $assetClass();

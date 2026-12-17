@@ -50,7 +50,6 @@ class Helpers
      * convert Objects: Helpers::arrayCompVal((array)$obj1, (array)$obj2)
      *
      * */
-
     public static function arrayCompVal($a, $b)
     {
         if (!is_array($a) || !is_array($b)) {

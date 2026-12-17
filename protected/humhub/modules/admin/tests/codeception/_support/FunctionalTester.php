@@ -28,7 +28,6 @@ class FunctionalTester extends \FunctionalTester
     /**
      * Define custom actions here
      */
-
     public function loginUserWithoutGroupManagerPermission(): User
     {
         $user = User::findOne(['username' => 'User2']);

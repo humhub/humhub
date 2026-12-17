@@ -26,7 +26,6 @@ class Birthday extends BaseType
      * The public property $defaultHideAge is configured by loadFieldConfig in BaseType and looks like an integer
      * but is stored as string. The value for $hideAge (the user input) looks like an integer and is stored as integer.
      */
-
     public const DEFAULT_HIDE_AGE_YES = '1';
     public const DEFAULT_HIDE_AGE_NO = '0';
 
