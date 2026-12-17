@@ -12594,16 +12594,16 @@
         },
         {
             "name": "yiisoft/yii2-httpclient",
-            "version": "2.0.17",
+            "version": "2.0.18",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yiisoft/yii2-httpclient.git",
-                "reference": "498e95675b6c10aa6426bfdd33773d600a4be8a0"
+                "reference": "9f1a0ee2354b1d06fd0291860c375dcb96f7d5b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yiisoft/yii2-httpclient/zipball/498e95675b6c10aa6426bfdd33773d600a4be8a0",
-                "reference": "498e95675b6c10aa6426bfdd33773d600a4be8a0",
+                "url": "https://api.github.com/repos/yiisoft/yii2-httpclient/zipball/9f1a0ee2354b1d06fd0291860c375dcb96f7d5b0",
+                "reference": "9f1a0ee2354b1d06fd0291860c375dcb96f7d5b0",
                 "shasum": ""
             },
             "require": {
@@ -12612,10 +12612,12 @@
                 "yiisoft/yii2": "~2.0.55"
             },
             "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "mspirkov/yii2-rector": "^0.2",
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpunit/phpunit": "^9.6",
-                "yiisoft/yii2-coding-standards": "^3.0",
+                "rector/rector": "^2.6",
                 "yiisoft/yii2-debug": "^2.1"
             },
             "type": "yii2-extension",
@@ -12667,7 +12669,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-25T21:16:42+00:00"
+            "time": "2026-12-15T17:22:08+00:00",
+            "published-time": "2026-12-15T17:25:00+00:00"
         },
         {
             "name": "yiisoft/yii2-imagine",
