@@ -136,7 +136,7 @@ class Impersonation extends Component
             return false;
         }
 
-        /* @var AdminModule $adminModule */
+        /** @var AdminModule $adminModule */
         $adminModule = Yii::$app->getModule('admin');
         $identity = $this->user->getIdentity();
 

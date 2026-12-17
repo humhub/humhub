@@ -273,7 +273,7 @@ final class NotificationSpaceService
             // and mark the user's notification settings as touched.
             // It is required after a new installation or when the notification settings
             // have been reset for all users by admin or for the user himself.
-            /* @var Module $module */
+            /** @var Module $module */
             $module = Yii::$app->getModule('notification');
             $module->settings->user($user)?->set(self::IS_TOUCHED_SETTINGS, true);
 

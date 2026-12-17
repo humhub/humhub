@@ -83,7 +83,7 @@ class Topic extends ContentTag
     {
         $content = $contentOwner->getContent();
 
-        /* @var $result static[] */
+        /** @var static[] $result */
         $result = [];
 
         // Clear all relations and append them again

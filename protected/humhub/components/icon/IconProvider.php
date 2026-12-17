@@ -36,7 +36,7 @@ interface IconProvider
      *
      * > Note: If the provider does not support a specific icon name or feature it should return null.
      *
-     * @param $icon string|Icon|[]|null either an icon name, icon instance or icon array definition
+     * @param string|Icon|[]|null $icon either an icon name, icon instance or icon array definition
      * @return mixed
      */
     public function render($icon, $options = []);

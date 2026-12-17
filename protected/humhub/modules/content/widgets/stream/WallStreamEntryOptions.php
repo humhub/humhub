@@ -300,7 +300,7 @@ class WallStreamEntryOptions extends StreamEntryOptions
 
     /**
      * Disables the given widget addon class
-     * @param $widgetClass string class name of the widget
+     * @param string $widgetClass class name of the widget
      * @return $this
      */
     public function disableAddonWidget($widgetClass)
@@ -310,7 +310,7 @@ class WallStreamEntryOptions extends StreamEntryOptions
     }
 
     /**
-     * @param $widgetClass string class name of the widget
+     * @param string $widgetClass class name of the widget
      * @return false|array|null either false to disable a widget addon, or an options array to overwrite widget options
      * or null if no specific options are set
      */

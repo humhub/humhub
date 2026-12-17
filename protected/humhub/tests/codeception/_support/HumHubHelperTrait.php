@@ -150,7 +150,6 @@ trait HumHubHelperTrait
      * ACTIVITIES
      * ==========
      */
-
     public static function assertHasActivity($class, ActiveRecord $source, $msg = '')
     {
         $activity = Activity::findOne([
@@ -400,7 +399,6 @@ trait HumHubHelperTrait
      * NOTIFICATIONS
      * =============
      */
-
     public static function assertHasNotification($class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = '')
     {
         if (is_string($target_id)) {

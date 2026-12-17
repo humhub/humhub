@@ -205,7 +205,7 @@ class Html extends \yii\bootstrap5\Html
     /**
      * Starts a Bootstrap container tag.
      *
-     * @param $fluid null|boolean if null fluid will be used if supported by active theme
+     * @param null|bool $fluid if null fluid will be used if supported by active theme
      *
      * @return string
      */

@@ -16,12 +16,12 @@ use humhub\modules\content\models\Content;
 interface ContentOwner
 {
     /**
-     * @returns Content content instance of this content owner
+     * @return Content content instance of this content owner
      */
     public function getContent();
 
     /**
-     * @returns string name of the content like 'comment', 'post'
+     * @return string name of the content like 'comment', 'post'
      */
     public function getContentName();
 
@@ -29,7 +29,7 @@ interface ContentOwner
      * Returns a text, markdown or richtext description e.g. the message of a post which is for example
      * used for content previews and mails.
      *
-     * @returns string a plaintext, markdown or richtext description e.g. the message of a post
+     * @return string a plaintext, markdown or richtext description e.g. the message of a post
      */
     public function getContentDescription();
 }

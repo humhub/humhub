@@ -86,7 +86,7 @@ class RichTextToEmailHtmlConverter extends RichTextToHtmlConverter
      */
     protected function tokenizeBlock(LinkParserBlock $linkBlock): LinkParserBlock
     {
-        /* @var User $receiver */
+        /** @var User $receiver */
         $receiver = $this->getOption('receiver');
 
         if (!($receiver && $linkBlock->getUrl() && $linkBlock->getFileId())) {

@@ -98,7 +98,7 @@ class ContentTagDropDown extends JsInputWidget
             }
         }
 
-        /* @var ContentTag[] $tags */
+        /** @var ContentTag[] $tags */
         $tags = $this->items = $this->query->all();
 
         $result = [];

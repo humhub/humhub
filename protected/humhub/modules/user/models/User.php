@@ -179,7 +179,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function rules()
     {
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
 
         $changed = fn($model, $attribute): bool => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute);
@@ -227,7 +227,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         if (!UserSourceService::getForUser($this)->isEmailRequired()) {
             return false;
         }
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
         return $userModule->emailRequired;
     }
@@ -723,7 +723,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $space->addMember($this->id);
         }
 
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
 
         // Add User to the default group if no yet
@@ -917,7 +917,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         }
 
         foreach ($auths->all() as $auth) {
-            /* @var Auth $auth */
+            /** @var Auth $auth */
             if ($auth->source === $type) {
                 return true;
             }
@@ -985,7 +985,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function getSettings(): ContentContainerSettingsManager
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         return $module->settings->contentContainer($this);
     }

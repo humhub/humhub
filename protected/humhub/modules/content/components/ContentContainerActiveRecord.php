@@ -521,7 +521,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function allowBlockUsers(): bool
     {
-        /* @var UserModule $userModule */
+        /** @var UserModule $userModule */
         $userModule = Yii::$app->getModule('user');
 
         return $userModule->allowBlockUsers();

@@ -17,7 +17,7 @@ class ContentTagService
     /**
      * Adds the given ContentTag array to this content.
      *
-     * @param $tags ContentTag[]
+     * @param ContentTag[] $tags
      * @since 1.3
      */
     public function addTags($tags): void

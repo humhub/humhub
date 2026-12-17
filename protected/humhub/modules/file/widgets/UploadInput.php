@@ -199,8 +199,8 @@ class UploadInput extends JsWidget
      * request in case of form-name based uploads or from the model in case of model based uploads.
      *
      * @param $model Model
-     * @param $attribute string
-     * @param $submitName string
+     * @param string $attribute
+     * @param string $submitName
      * @return array
      * @since 1.3.5
      */

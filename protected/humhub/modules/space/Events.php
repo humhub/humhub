@@ -97,7 +97,7 @@ class Events extends BaseObject
             ->where(['user_follow.object_model' => Space::class])
             ->andWhere(['space_membership.status' => Membership::STATUS_MEMBER]);
         foreach ($follows->each() as $follow) {
-            /* @var Follow $follow */
+            /** @var Follow $follow */
             if ($integrityController->showFix('Deleting a following of user #' . $follow->user_id . ' to space #' . $follow->object_id . ' because of membership!')) {
                 $follow->delete();
             }
@@ -134,7 +134,7 @@ class Events extends BaseObject
 
     public static function onSpaceHeaderControlsMenuInit($event)
     {
-        /* @var HeaderControlsMenu $menu */
+        /** @var HeaderControlsMenu $menu */
         $menu = $event->sender;
 
         if ($menu->space->getAdvancedSettings()->hideAbout) {

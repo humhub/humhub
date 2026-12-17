@@ -85,7 +85,7 @@ class UserEditForm extends User
             // Check old group selection and remove non selected groups
             foreach ($this->currentGroups as $userGroup) {
                 if (!$this->isInGroupSelection($userGroup)) {
-                    /* @var $groupUser GroupUser */
+                    /** @var GroupUser $groupUser */
                     $groupUser = $this->getGroupUsers()->where(['group_id' => $userGroup->id])->one();
                     if ($groupUser->group->canManage()) {
                         $groupUser->delete();
@@ -98,7 +98,7 @@ class UserEditForm extends User
             // Add all new selectedGroups to the given user
             foreach ($this->groupSelection as $groupId) {
                 if (!$this->isCurrentlyMemberOf($groupId)) {
-                    /* @var $group Group */
+                    /** @var Group $group */
                     $group = Group::findOne(['id' => $groupId]);
                     // Not the admin group, nor a group granting admin permissions the current user does not hold
                     if ($group && $group->canManage()) {

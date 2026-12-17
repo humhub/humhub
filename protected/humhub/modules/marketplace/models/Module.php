@@ -222,7 +222,7 @@ class Module extends Model
 
     public function isMarketplaced(): bool
     {
-        /* @var MarketplaceModule */
+        /** @var MarketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         return $this->latestCompatibleVersion

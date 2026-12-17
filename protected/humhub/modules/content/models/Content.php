@@ -550,7 +550,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Returns the visibility of the content object
      *
-     * @return Integer
+     * @return int
      */
     public function getVisibility()
     {
@@ -640,7 +640,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Creates a list of pinned content objects of the wall
      *
-     * @return Int
+     * @return int
      */
     public function countPinnedItems()
     {
@@ -749,7 +749,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         // Check if the related module is installed on the target space
         if (!$container->moduleManager->isEnabled($model->getModuleId())) {
-            /* @var $module Module */
+            /** @var Module $module */
             $module = Yii::$app->getModule($model->getModuleId());
             $moduleName = ($module instanceof ContentContainerModule) ? $module->getContentContainerName($container) : $module->getName();
             return Yii::t('ContentModule.base', 'The module {moduleName} is not enabled on the selected target Space.', ['moduleName' => $moduleName]);
@@ -1133,7 +1133,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns Content content instance of this content owner
+     * @return Content content instance of this content owner
      */
     public function getContent()
     {
@@ -1141,7 +1141,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns string name of the content like 'comment', 'post'
+     * @return string name of the content like 'comment', 'post'
      */
     public function getContentName()
     {
@@ -1149,7 +1149,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns string short content description
+     * @return string short content description
      */
     public function getContentDescription()
     {
@@ -1157,7 +1157,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns bool true if this content has been updated, otherwise false
+     * @return bool true if this content has been updated, otherwise false
      * @since 1.7
      */
     public function isUpdated()

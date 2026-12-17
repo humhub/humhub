@@ -27,42 +27,42 @@ class Text extends BaseType
     /**
      * Minimum Text Length
      *
-     * @var Integer
+     * @var int
      */
     public $minLength;
 
     /**
      * Maximum Text Length
      *
-     * @var Integer
+     * @var int
      */
     public $maxLength = 255;
 
     /**
      * Validator to use (email, url, none)
      *
-     * @var String
+     * @var string
      */
     public $validator;
 
     /**
      * Field Default Text
      *
-     * @var String
+     * @var string
      */
     public $default;
 
     /**
      * Regular Expression to check the field
      *
-     * @var String
+     * @var string
      */
     public $regexp;
 
     /**
      * Error Message when regular expression fails
      *
-     * @var String
+     * @var string
      */
     public $regexpErrorMessage;
 

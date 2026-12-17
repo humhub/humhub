@@ -26,7 +26,6 @@ class AcceptanceTester extends \AcceptanceTester
     /**
      * Define custom actions here
      */
-
     public function fillDateFilter($field, $value)
     {
         $this->fillField('[data-filter-id=' . $field . ']', $value);

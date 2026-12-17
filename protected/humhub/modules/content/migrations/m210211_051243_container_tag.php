@@ -64,13 +64,13 @@ class m210211_051243_container_tag extends Migration
     {
         $tags = [];
 
-        /* @var $contentContainerClass Space|User */
+        /** @var Space|User $contentContainerClass */
         $contentContainers = $contentContainerClass::find()
             ->where(['!=', 'tags', ''])
             ->andWhere(['IS NOT', 'tags', new Expression('NULL')])
             ->all();
 
-        /* @var $contentContainer Space|User */
+        /** @var Space|User $contentContainer */
         foreach ($contentContainers as $contentContainer) {
             $containerTags = $contentContainerClass::find()
                 ->select('tags')

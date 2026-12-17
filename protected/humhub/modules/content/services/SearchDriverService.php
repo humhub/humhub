@@ -22,7 +22,7 @@ class SearchDriverService extends Component
 
     public function __construct($config = [])
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
         $this->driver = $module->getSearchDriver();
 

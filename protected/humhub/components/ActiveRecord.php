@@ -84,7 +84,7 @@ class ActiveRecord extends \yii\db\ActiveRecord
     /**
      * Returns a unique id for this record/model
      *
-     * @return String Unique Id of this record
+     * @return string Unique Id of this record
      */
     public function getUniqueId()
     {

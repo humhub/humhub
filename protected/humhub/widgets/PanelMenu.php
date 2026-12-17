@@ -43,7 +43,7 @@ class PanelMenu extends Widget
      *
      * @deprecated since version 0.9
      * @internal description
-     * @var String
+     * @var string
      */
     public $extraMenus = '';
 

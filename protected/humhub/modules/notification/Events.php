@@ -67,7 +67,7 @@ class Events extends BaseObject
      */
     public static function onCronDailyRun($event)
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('notification');
 
         $controller = $event->sender;

@@ -151,7 +151,7 @@ class MentioningController extends Controller
         }
         // Else search content followers only on initial call without provided keyword:
 
-        /* @var CommentModule $commentModule */
+        /** @var CommentModule $commentModule */
         $commentModule = Yii::$app->getModule('comment');
 
         if (!($object = $content->getModel())

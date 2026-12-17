@@ -61,7 +61,7 @@ class TourController extends Controller
      */
     public function actionWelcome()
     {
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
         if (
