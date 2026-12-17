@@ -115,7 +115,6 @@ class PermissionManager extends Component
     /**
      * Verifies a single permission for a given permission subject.
      *
-     *
      * @return bool
      */
     protected function verify(BasePermission $permission)

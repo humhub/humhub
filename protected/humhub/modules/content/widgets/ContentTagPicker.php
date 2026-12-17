@@ -19,7 +19,6 @@ use yii\db\ActiveRecord;
 /**
  * This InputWidget provides a generic ContentTag Dropdown
  *
- *
  * @package humhub\modules\content\widgets
  */
 class ContentTagPicker extends BasePicker

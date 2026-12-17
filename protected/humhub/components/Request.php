@@ -15,7 +15,6 @@ use Yii;
 /**
  * @inheritdoc
  *
- *
  * @author luke
  */
 class Request extends \yii\web\Request

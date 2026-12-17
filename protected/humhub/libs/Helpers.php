@@ -176,7 +176,6 @@ class Helpers
      *
      * This is mainly required for grouped notifications.
      *
-     *
      * @since 1.2.1
      */
     public static function SqlMode($event)

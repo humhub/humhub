@@ -24,7 +24,6 @@ use yii\helpers\Url;
  * - getItemText for retrieving the option text for an item
  * - getItemImage for retrieving the option image (if required)
  *
- *
  * The JSON answer of a legacy search URL (`$url`/`$defaultRoute`, `?keyword=<term>`) is a list of
  * `{id, text, subText?, image?, disabled?}`; `image` a URL, `#colour`, Tabler icon name or an image
  * description (see docs/develop/ui-js-vuejs-picker.md), never HTML. The widget renders a native

@@ -89,8 +89,6 @@ use yii\web\HttpException;
  * > Note: You can also use the [[\humhub\components\Controller::access]] property
  * to define a ControllerAccess class string.
  *
- *
- *
  * @see ControllerAccess
  * @author luke
  */
