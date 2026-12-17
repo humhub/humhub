@@ -600,7 +600,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public function pin()
     {
         $this->pinned = 1;
-        //This prevents the call of beforeSave, and the setting of update_at
+        // This prevents the call of beforeSave, and the setting of update_at
         $this->updateAttributes(['pinned']);
     }
 

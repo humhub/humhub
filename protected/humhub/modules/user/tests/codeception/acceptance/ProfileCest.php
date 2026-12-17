@@ -25,7 +25,7 @@ class ProfileCest
         $I->expectTo('see the profile edit form');
 
         $I->waitForElementVisible('#profile-firstname', 20);
-        //$I->seeElement();
+        // $I->seeElement();
 
         $I->amGoingTo('fill only my firstname');
         $I->fillField('#profile-firstname', 'MyFirstName');

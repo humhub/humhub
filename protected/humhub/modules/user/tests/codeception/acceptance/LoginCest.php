@@ -102,5 +102,5 @@ class LoginCest
         $I->seeInCurrentUrl('/must-change-password');
     }
 
-    //Login by email
+    // Login by email
 }
