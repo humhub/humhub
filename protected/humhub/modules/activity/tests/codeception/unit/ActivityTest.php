@@ -252,7 +252,6 @@ class ActivityTest extends HumHubDbTestCase
         TestActivity::send($post);
         $activityRecord = Activity::findOne(['class' => TestActivity::class]);
 
-
         $this->assertInstanceOf(Activity::class, Activity::findOne(['activity.id' => $activityRecord->id]));
         Yii::$app->user->identity->softDelete();
 

@@ -303,7 +303,7 @@ class InviteForm extends Model
 
         // Check if email field is not empty
         if ($this->$attribute != '') {
-            $emails = explode(",", (string) $this->$attribute);
+            $emails = explode(',', (string) $this->$attribute);
 
             // Loop over each given e-mail
             foreach ($emails as $email) {
@@ -313,7 +313,7 @@ class InviteForm extends Model
                 if (!$validator->validate($email)) {
                     $this->addError(
                         $attribute,
-                        Yii::t('SpaceModule.base', "{email} is not valid!", ["{email}" => $email]),
+                        Yii::t('SpaceModule.base', '{email} is not valid!', ['{email}' => $email]),
                     );
                     continue;
                 }

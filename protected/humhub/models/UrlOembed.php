@@ -73,7 +73,6 @@ class UrlOembed extends ActiveRecord
      */
     protected static $client;
 
-
     /**
      * @var array Allowed oembed types
      */
@@ -120,7 +119,7 @@ class UrlOembed extends ActiveRecord
             return null;
         }
 
-        return str_replace("%url%", urlencode($this->url), $provider['endpoint']);
+        return str_replace('%url%', urlencode($this->url), $provider['endpoint']);
     }
 
     /**
@@ -317,7 +316,6 @@ class UrlOembed extends ActiveRecord
                 return null;
             }
 
-
             $data = static::fetchUrl($providerUrl);
             $html = static::buildHtmlPreview($url, $data);
 
@@ -329,7 +327,6 @@ class UrlOembed extends ActiveRecord
         } catch (RestrictedCallException $re) {
             Yii::warning($re);
         }
-
 
         return null;
     }
@@ -396,7 +393,6 @@ class UrlOembed extends ActiveRecord
             && isset($data['html'], $data['type'])
             && in_array($data['type'], static::$allowed_types, true);
     }
-
 
     /**
      * Checks if a given URL Supports OEmbed

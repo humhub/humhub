@@ -73,7 +73,7 @@ class MembershipTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
 
         $space->addMember(2);
-        $this->assertSentEmail(2); //Approval notification admin mail
+        $this->assertSentEmail(2); // Approval notification admin mail
         $this->assertHasNoNotification(SpaceApprovalRequestNotification::class, $space, 2, null, 'The approved request is removed');
         $this->assertHasNotification(
             SpaceApprovalAcceptedNotification::class,

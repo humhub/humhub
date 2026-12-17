@@ -263,7 +263,6 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $this->assertUserDoesNotSeeProfileContent(User::VISIBILITY_ALL, Content::VISIBILITY_PUBLIC, null, User::STATUS_DEACTIVATED);
     }
 
-
     /**
      * USER PROFILE TESTS WITH INCLUDE ALL PROFILES ADMIN ONLY
      */
@@ -404,7 +403,6 @@ class DashboardMemberStreamQueryTest extends DashboardStreamTest
         $stream = $this->fetchDashboardContent($user2);
         static::assertCount(0, $stream);
     }
-
 
     /**
      * USER PROFILE FRIENDSHIP TESTS

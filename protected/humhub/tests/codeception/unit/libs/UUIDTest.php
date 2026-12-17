@@ -515,14 +515,14 @@ class UUIDTest extends HumHubDbTestCase
         static::assertEquals(strtoupper($expected2), UUID::validate($input, false, false, false));
 
         // add curly brackets
-        $expected1 = sprintf("{%s}", $expected1);
+        $expected1 = sprintf('{%s}', $expected1);
 
         static::assertSame($expected1, UUID::validate($input, null, null, true));
         static::assertSame(strtolower($expected1), UUID::validate($input, null, true, true));
         static::assertSame(strtoupper($expected1), UUID::validate($input, null, false, true));
 
         // add curly brackets
-        $expected2 = sprintf("{%s}", $expected2);
+        $expected2 = sprintf('{%s}', $expected2);
 
         static::assertSame($expected2, UUID::validate($input, false, null, true));
         static::assertSame(strtolower($expected2), UUID::validate($input, false, true, true));

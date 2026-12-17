@@ -139,10 +139,10 @@ class SpaceSettingsForm extends Model
     {
         if (!empty($this->defaultSpaceGuid)) {
             foreach ($this->defaultSpaceGuid as $spaceGuid) {
-                if ($spaceGuid != "") {
+                if ($spaceGuid != '') {
                     $space = is_string($spaceGuid) ? Space::findOne(['guid' => $spaceGuid]) : null;
                     if ($space == null || !$this->canBeDefaultSpace($space)) {
-                        $this->addError($attribute, Yii::t('AdminModule.space', "Invalid space"));
+                        $this->addError($attribute, Yii::t('AdminModule.space', 'Invalid space'));
                     }
                 }
             }

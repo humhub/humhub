@@ -119,7 +119,6 @@ class OnlineModuleManager extends Component
         $this->refreshMarketplaceLastChange();
     }
 
-
     private function removeModuleDir(string $path)
     {
         if (is_dir($path)) {
@@ -219,7 +218,6 @@ class OnlineModuleManager extends Component
         $moduleDownloadFolder = Yii::getAlias($marketplaceModule->modulesDownloadPath);
         FileHelper::createDirectory($moduleDownloadFolder);
 
-
         // Download
         $downloadUrl = $moduleInfo['latestCompatibleVersion']['downloadUrl'];
         $downloadTargetFileName = $moduleDownloadFolder . DIRECTORY_SEPARATOR . basename((string) $downloadUrl);
@@ -238,7 +236,6 @@ class OnlineModuleManager extends Component
         return $downloadTargetFileName;
     }
 
-
     private function downloadFile(string $moduleId, string $fileName, $url, $sha256 = null): bool
     {
         if (is_file($fileName) && !empty($sha256) && hash_file('sha256', $fileName) === $sha256) {
@@ -248,7 +245,7 @@ class OnlineModuleManager extends Component
 
         $httpClient = new HumHubApiClient();
         try {
-            $fp = fopen($fileName, "w");
+            $fp = fopen($fileName, 'w');
             $httpClient->get($url)->addOptions(['timeout' => 300])->setOutputFile($fp)->send();
             fclose($fp);
         } catch (\yii\httpclient\Exception $e) {
@@ -265,7 +262,6 @@ class OnlineModuleManager extends Component
 
         return true;
     }
-
 
     /**
      * Updates a given module
@@ -453,7 +449,6 @@ class OnlineModuleManager extends Component
 
         return null;
     }
-
 
     public function getModuleUpdates($cached = true)
     {

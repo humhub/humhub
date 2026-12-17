@@ -68,7 +68,7 @@ class WebVttTest extends HumHubDbTestCase
         $this->assertTrue(WebVtt::isSrt($srt));
         $this->assertTrue(WebVtt::isSrt("\xEF\xBB\xBF" . str_replace("\n", "\r\n", $srt)));
         $this->assertFalse(WebVtt::isSrt(self::VALID));
-        $this->assertFalse(WebVtt::isSrt("Just some text"));
+        $this->assertFalse(WebVtt::isSrt('Just some text'));
     }
 
     public function testFromSrt(): void

@@ -312,8 +312,8 @@ abstract class BaseSettingsManager extends Component
 
         if ($prefix !== null) {
             if (StringHelper::isStringable($prefix)) {
-                if (!str_contains((string) $prefix, "%")) {
-                    $prefix .= "%";
+                if (!str_contains((string) $prefix, '%')) {
+                    $prefix .= '%';
                 }
             } elseif (!is_array($prefix)) {
                 throw new InvalidArgumentTypeException(

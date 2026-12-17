@@ -121,7 +121,6 @@ abstract class FilterNavigation extends JsWidget
      */
     abstract protected function initFilters();
 
-
     /**
      * Adds additional filters of the filter definition, which are not already part of the default filter setting.
      */

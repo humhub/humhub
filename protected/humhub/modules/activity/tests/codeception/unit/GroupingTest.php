@@ -266,7 +266,6 @@ class GroupingTest extends HumHubDbTestCase
         $this->becomeUser('User2'); // Sara Tester
         (new LikeService($comment))->like();
 
-
         $this->becomeUser('Admin');
         $this->assertSame(
             'Sara Tester likes Comment "Test comment!".',
@@ -520,7 +519,6 @@ class GroupingTest extends HumHubDbTestCase
         if ($activityRecord !== null) {
             return ActivityManager::load($activityRecord);
         }
-
 
         return null;
     }

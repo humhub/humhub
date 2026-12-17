@@ -67,7 +67,7 @@ class m260913_101500_move_dynamic_config extends Migration
             }
         }
 
-        echo "    > moved the dynamic configuration to " . $target . "\n";
+        echo '    > moved the dynamic configuration to ' . $target . "\n";
     }
 
     public function safeDown()

@@ -256,7 +256,6 @@ class StdClassConfig extends StdClass
             || parent::isModified();
     }
 
-
     public function getReflection(): ReflectionObject
     {
         return new ReflectionObject($this->__StdClassConfig_parent->get() ?? new \stdClass());

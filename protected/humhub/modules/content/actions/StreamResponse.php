@@ -94,7 +94,6 @@ class StreamResponse
         $this->errorCode = $code;
     }
 
-
     /**
      * Returns the stream response array.
      * @return array

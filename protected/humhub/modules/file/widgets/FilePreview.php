@@ -28,7 +28,7 @@ class FilePreview extends JsWidget
     /**
      * @inheritdoc
      */
-    public $jsWidget = "file.Preview";
+    public $jsWidget = 'file.Preview';
 
     /**
      * @var File[]|string[] file items to display if no $model is given or $model is a new record.

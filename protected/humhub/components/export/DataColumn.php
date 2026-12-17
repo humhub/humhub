@@ -60,7 +60,6 @@ class DataColumn extends Column
      */
     public $format = 'text';
 
-
     /**
      * @inheritdoc
      */

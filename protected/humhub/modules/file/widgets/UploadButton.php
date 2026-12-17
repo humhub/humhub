@@ -85,7 +85,7 @@ class UploadButton extends UploadInput
             'role' => 'button',
             'data' => [
                 'placement' => $this->tooltipPosition,
-                'action-click' => "file.upload",
+                'action-click' => 'file.upload',
                 'action-target' => '#' . $this->getId(true),
             ],
         ];

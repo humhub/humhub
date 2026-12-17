@@ -123,7 +123,7 @@ trait InvalidArgumentExceptionTrait
 
             return $this->parameter === null
                 ? 'Unknown argument'
-                : "Argument " . $parameter;
+                : 'Argument ' . $parameter;
         }
 
         return 'Argument #' . $int;
@@ -217,7 +217,7 @@ trait InvalidArgumentExceptionTrait
     public function getName(): string
     {
         if (method_exists(parent::class, 'getName')) {
-            return parent::getName() . " value";
+            return parent::getName() . ' value';
         }
 
         return 'Invalid value';
@@ -264,7 +264,7 @@ trait InvalidArgumentExceptionTrait
                 try {
                     $this->valid[] = (string)($value ?? 'NULL');
                 } catch (\Error) {
-                    throw new InvalidArgumentTypeException(sprintf("\$valid[%s]", $key), ['string'], $value, 0, $this);
+                    throw new InvalidArgumentTypeException(sprintf('$valid[%s]', $key), ['string'], $value, 0, $this);
                 }
             }
 

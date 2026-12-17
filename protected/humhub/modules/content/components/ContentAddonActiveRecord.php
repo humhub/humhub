@@ -42,7 +42,6 @@ abstract class ContentAddonActiveRecord extends ActiveRecord implements
      */
     protected $automaticContentFollowing = true;
 
-
     public function beforeSave($insert): bool
     {
         if (!$this->content) {

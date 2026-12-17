@@ -40,7 +40,6 @@ class CounterSetItem extends BaseObject
      */
     public $linkOptions = [];
 
-
     /**
      * @return bool
      */

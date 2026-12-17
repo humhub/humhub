@@ -45,7 +45,6 @@ class SettingsManager extends BaseSettingsManager
         ]);
     }
 
-
     /**
      * Clears runtime cached content container settings
      *

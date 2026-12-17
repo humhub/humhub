@@ -218,7 +218,6 @@ class SettingController extends Controller
         return $this->redirect(['/admin/setting/mailing-server']);
     }
 
-
     /**
      * @deprecated since 1.20, moved to Administration → Appearance
      */
@@ -247,7 +246,6 @@ class SettingController extends Controller
     {
         $form = new ProxySettingsForm();
 
-
         if ($form->load(Yii::$app->request->post()) && $form->validate() && $form->save()) {
             $this->view->saved();
             return $this->redirect(['/admin/setting/proxy']);
@@ -263,7 +261,6 @@ class SettingController extends Controller
     {
         $providers = UrlOembed::getProviders();
         $settings = new OEmbedSettingsForm();
-
 
         if ($settings->load(Yii::$app->request->post()) && $settings->save()) {
             $this->view->saved();
@@ -288,7 +285,7 @@ class SettingController extends Controller
         if ($dating) {
             $dating = date('Y-m-d H:i:s', (int)$dating->log_time);
         } else {
-            $dating = "the begining of time";
+            $dating = 'the begining of time';
         }
 
         $form = new LogsSettingsForm();

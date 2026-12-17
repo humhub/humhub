@@ -36,7 +36,7 @@ class AccountTopMenu extends Menu
     /**
      * @inheritdoc
      */
-    public $template = "@humhub/modules/user/widgets/views/accountTopMenu";
+    public $template = '@humhub/modules/user/widgets/views/accountTopMenu';
 
     /**
      * @inheritdoc
@@ -48,7 +48,6 @@ class AccountTopMenu extends Menu
             $signUpText = AuthController::isSelfRegistrationEnabled()
                 ? Yii::t('UserModule.base', 'Sign in / up')
                 : Yii::t('UserModule.base', 'Sign in');
-
 
             $this->addEntry(new MenuLink([
                 'link' => ModalButton::primary($signUpText)->load(Url::toRoute('/user/auth/login'))->cssClass('btn-enter'),
@@ -76,7 +75,6 @@ class AccountTopMenu extends Menu
 
         if (AdminMenu::canAccess()) {
             $this->addEntry(new DropdownDivider(['sortOrder' => 300]));
-
 
             $this->addEntry(new MenuLink([
                 'label' => Yii::t('base', 'Administration'),

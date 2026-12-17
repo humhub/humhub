@@ -23,7 +23,6 @@ class LogFilterForm extends Model
      */
     public const PAGE_SIZE = 10;
 
-
     /**
      * default category filter for including all
      */
@@ -263,7 +262,6 @@ class LogFilterForm extends Model
             default => null,
         };
     }
-
 
     /**
      * @return array

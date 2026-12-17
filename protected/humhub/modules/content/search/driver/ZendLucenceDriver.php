@@ -147,7 +147,6 @@ class ZendLucenceDriver extends AbstractDriver
             $resultSet->pagination->pageSize,
         );
 
-
         foreach ($hits as $hit) {
             try {
                 $contentId = $hit->getDocument()->getField('content_id')->getUtf8Value();
@@ -159,7 +158,7 @@ class ZendLucenceDriver extends AbstractDriver
             if ($content !== null) {
                 $resultSet->results[] = $content;
             } else {
-                Yii::warning("Deleted non-existing content from search index. Content ID: " . $contentId, 'content');
+                Yii::warning('Deleted non-existing content from search index. Content ID: ' . $contentId, 'content');
                 $this->delete($contentId);
             }
         }
@@ -337,7 +336,6 @@ class ZendLucenceDriver extends AbstractDriver
     {
         return empty($value) ? null : new Term($value . $suffix, $field);
     }
-
 
     private function getIndex(): Index
     {

@@ -261,7 +261,6 @@ class ContentTag extends ActiveRecord
         return null;
     }
 
-
     /**
      * Returns the parent tag relation.
      *

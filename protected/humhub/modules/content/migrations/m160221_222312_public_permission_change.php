@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 use humhub\modules\content\permissions\CreatePublicContent;
 

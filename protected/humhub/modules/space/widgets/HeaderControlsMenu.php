@@ -51,7 +51,6 @@ class HeaderControlsMenu extends DropdownMenu
             $this->template = '@humhub/widgets/menu/views/dropdown-menu.php';
         }
 
-
         // check user rights
         if ($this->space->isAdmin()) {
             $this->addEntry(new MenuLink([

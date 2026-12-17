@@ -24,7 +24,7 @@ class Controller extends \humhub\components\Controller
     /**
      * @inheritdoc
      */
-    public $subLayout = "@humhub/modules/admin/views/layouts/main";
+    public $subLayout = '@humhub/modules/admin/views/layouts/main';
 
     /**
      * @var bool if true only allows access for system admins else the access is restricted by getAccessRules()

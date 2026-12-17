@@ -690,7 +690,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         BaseTypeVirtual::flushCache($this);
     }
 
-
     private function setUpApproved(): void
     {
         $userInvite = Invite::findOne(['email' => $this->email]);
@@ -808,7 +807,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         return '';
     }
 
-
     /**
      * Checks if this user is the current logged in user.
      * @inheritdoc
@@ -866,7 +864,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $module->enableManageAllContentPermission
             && (new PermissionManager(['subject' => $this]))->can(ManageAllContent::class);
     }
-
 
     /**
      *

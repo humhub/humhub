@@ -23,12 +23,10 @@ class CounterSet extends Widget
      */
     public $counters = [];
 
-
     /**
      * @var string the template to use
      */
     public $template = '@humhub/widgets/views/counterSetHeader';
-
 
     /**
      * @inheritdoc

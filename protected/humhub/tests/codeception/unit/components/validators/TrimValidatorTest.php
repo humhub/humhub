@@ -14,27 +14,26 @@ class TrimValidatorTest extends HumHubDbTestCase
         $model = new DynamicModel();
         $model->addRule('attr', 'trim');
 
-
         $model->setAttributes([
-            'attr' => " test ",
+            'attr' => ' test ',
         ]);
         $model->validate();
         $this->assertEquals('test', $model->attr);
 
         $model->setAttributes([
-            'attr' => " абв ",
+            'attr' => ' абв ',
         ]);
         $model->validate();
         $this->assertEquals('абв', $model->attr);
 
         $model->setAttributes([
-            'attr' => " 🙂 ",
+            'attr' => ' 🙂 ',
         ]);
         $model->validate();
         $this->assertEquals('🙂', $model->attr);
 
         $model->setAttributes([
-            'attr' => "  test ",
+            'attr' => '  test ',
         ]);
         $model->validate();
         $this->assertEquals('test', $model->attr);

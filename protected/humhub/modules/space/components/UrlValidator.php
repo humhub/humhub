@@ -107,7 +107,7 @@ class UrlValidator extends Validator
         }
 
         // Shouldn't never happen - failed
-        return "";
+        return '';
     }
 
 }

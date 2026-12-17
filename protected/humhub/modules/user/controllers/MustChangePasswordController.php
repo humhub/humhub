@@ -23,7 +23,7 @@ class MustChangePasswordController extends Controller
     /**
      * @inheritdoc
      */
-    public $layout = "@humhub/modules/user/views/layouts/main";
+    public $layout = '@humhub/modules/user/views/layouts/main';
 
     /**
      * Must Change Password Form Action

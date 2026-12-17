@@ -285,7 +285,7 @@ class ModuleManager extends Component
         }
 
         $error = static function (string $message, bool $throw = false) use (&$config, $basePath): void {
-            $message = sprintf("Configuration at %s has an invalid event configuration: %s", $basePath, $message);
+            $message = sprintf('Configuration at %s has an invalid event configuration: %s', $basePath, $message);
 
             if ($throw) {
                 throw new InvalidConfigException($message);

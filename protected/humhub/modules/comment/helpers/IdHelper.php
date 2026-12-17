@@ -11,7 +11,7 @@ class IdHelper
 {
     public static function getId(Content $content, ?Comment $parentComment)
     {
-        return 'C' . $content->id . "P" . $parentComment?->id;
+        return 'C' . $content->id . 'P' . $parentComment?->id;
     }
 
 }

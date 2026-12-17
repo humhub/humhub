@@ -30,7 +30,7 @@ class StreamViewer extends JsWidget
     /**
      * @var string the path to Stream Action to use
      */
-    public $streamAction = "";
+    public $streamAction = '';
 
     /**
      * @since 1.1
@@ -58,23 +58,23 @@ class StreamViewer extends JsWidget
     /**
      * @var string the message when stream is empty and filters are active
      */
-    public $messageStreamEmptyWithFilters = "";
+    public $messageStreamEmptyWithFilters = '';
 
     /**
      *
      * @var string the CSS Class(es) for empty stream error with enabled filters
      */
-    public $messageStreamEmptyWithFiltersCss = "";
+    public $messageStreamEmptyWithFiltersCss = '';
 
     /**
      * @var string the message when stream is empty
      */
-    public $messageStreamEmpty = "";
+    public $messageStreamEmpty = '';
 
     /**
      * @var string the CSS Class(es) for message when stream is empty
      */
-    public $messageStreamEmptyCss = "";
+    public $messageStreamEmptyCss = '';
 
     /**
      * @inheritdoc
@@ -97,7 +97,6 @@ class StreamViewer extends JsWidget
      */
     public $init = true;
 
-
     /**
      * @inheritdoc
      * @throws InvalidConfigException
@@ -107,10 +106,10 @@ class StreamViewer extends JsWidget
         parent::init();
 
         // Setup default messages
-        if ($this->messageStreamEmpty == "") {
+        if ($this->messageStreamEmpty == '') {
             $this->messageStreamEmpty = Yii::t('ContentModule.base', 'Nothing here yet!');
         }
-        if ($this->messageStreamEmptyWithFilters == "") {
+        if ($this->messageStreamEmptyWithFilters == '') {
             $this->messageStreamEmptyWithFilters = Yii::t('ContentModule.base', 'No matches with your selected filters!');
         }
     }

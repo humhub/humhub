@@ -72,13 +72,10 @@ class AppAsset extends AssetBundle
         NProgressStyleAsset::class,
         PhotoSwipeStyleAsset::class,
 
-
         /**
          * Polyfills
          */
         IntersectionObserverPolyfillAsset::class,
-
-
 
         /**
          * Core HumHub API + commonly required modules

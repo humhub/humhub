@@ -208,7 +208,7 @@ class PermissionManager extends Component
         $record->state = $state;
 
         if ($record->save() === false) {
-            throw new RuntimeException("Saving permission failed: " . implode('; ', $record->getErrorSummary(true)));
+            throw new RuntimeException('Saving permission failed: ' . implode('; ', $record->getErrorSummary(true)));
         }
 
         $this->clear();

@@ -42,7 +42,7 @@ class RegistrationController extends Controller
     /**
      * @inheritdoc
      */
-    public $layout = "@humhub/modules/user/views/layouts/main";
+    public $layout = '@humhub/modules/user/views/layouts/main';
 
     /**
      * Allow guest access independently from guest mode setting.
@@ -141,7 +141,6 @@ class RegistrationController extends Controller
             'hasAuthClient' => $authClient !== null,
         ]);
     }
-
 
     /**
      * Renders the registration success view for users whose account was just
@@ -305,7 +304,7 @@ class RegistrationController extends Controller
         $attributes = $authClient->getUserAttributes();
 
         if (!isset($attributes['id'])) {
-            throw new Exception("No user id given by authclient!");
+            throw new Exception('No user id given by authclient!');
         }
 
         $registration = new Registration(enablePasswordForm: false);

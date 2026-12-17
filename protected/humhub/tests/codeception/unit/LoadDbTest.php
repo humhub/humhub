@@ -57,7 +57,6 @@ class LoadDbTest extends HumHubDbTestCase
         return parent::_fixtures();
     }
 
-
     public static function setUpBeforeClass(...$args): void
     {
         self::$humhubConsole = new Output([]);

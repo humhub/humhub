@@ -178,7 +178,7 @@ class ProfileField extends ActiveRecord
     {
 
         # Cause Endless
-        #$this->fieldType->save();
+        # $this->fieldType->save();
         return parent::afterSave($insert, $changedAttributes);
     }
 
@@ -221,7 +221,7 @@ class ProfileField extends ActiveRecord
         return [
             'ProfileField' => [
                 'type' => 'form',
-                #'showErrorSummary' => true,
+                # 'showErrorSummary' => true,
                 'elements' => [
                     'internal_name' => [
                         'type' => 'text',
@@ -249,7 +249,7 @@ class ProfileField extends ActiveRecord
                         'class' => 'form-control',
                         'value' => $this->getTranslationCategory(),
                     ],
-                    //ToDo: Hide me, when Ldap Support is disabled
+                    // ToDo: Hide me, when Ldap Support is disabled
                     'ldap_attribute' => [
                         'type' => 'text',
                         'maxlength' => 255,
@@ -389,10 +389,10 @@ class ProfileField extends ActiveRecord
     public function getTranslationCategory()
     {
 
-        if ($this->translation_category != "") {
+        if ($this->translation_category != '') {
             return $this->translation_category;
         }
 
-        return "UserModule.profile";
+        return 'UserModule.profile';
     }
 }

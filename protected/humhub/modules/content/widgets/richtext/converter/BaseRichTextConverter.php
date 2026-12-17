@@ -130,7 +130,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      */
     protected $escapeBackslashBreak = true;
 
-
     /**
      * BaseRichTextParser constructor.
      */
@@ -285,7 +284,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
         return parent::renderAbsy($blocks);
     }
 
-
     /**
      * This function is called after the parser starts parsing the given `$text`.
      * Sub classes may use this function to manipulate the parser result.
@@ -329,7 +327,7 @@ abstract class BaseRichTextConverter extends GithubMarkdown
         if ($this->escapeBackslashBreak && isset($text[1]) && $text[1] === "\n") {
             $br = $this->html5 ? "<br>\n" : "<br />\n";
             # Return the line break
-            return [["text", $br], 2];
+            return [['text', $br], 2];
         }
 
         # Otherwise parse the sequence normally

@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m131023_165625_initial extends Migration
@@ -28,7 +27,6 @@ class m131023_165625_initial extends Migration
             'updated_at' => 'datetime DEFAULT NULL',
             'updated_by' => 'int(11) DEFAULT NULL',
         ], '');
-
 
         $this->createTable('content', [
             'id' => 'pk',

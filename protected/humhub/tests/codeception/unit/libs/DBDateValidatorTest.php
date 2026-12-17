@@ -94,7 +94,6 @@ class DBDateValidatorTest extends HumHubDbTestCase
         $this->assertEquals('2019-12-01 11:00:00', $model->date);
     }
 
-
     public function testDoubleValidation(): void
     {
         // Ensure that double validation does not translate the value two times

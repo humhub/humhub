@@ -98,7 +98,7 @@ class TourConfig
             && !empty($config[self::KEY_DRIVER_JS]);
 
         if (!$isValid) {
-            Yii::error("Invalid Tour params: " . print_r($config, true), 'tour');
+            Yii::error('Invalid Tour params: ' . print_r($config, true), 'tour');
         }
 
         return $isValid;

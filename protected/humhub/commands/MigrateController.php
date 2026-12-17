@@ -98,7 +98,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      */
     private ?Migration $lastMigration = null;
 
-
     /**
      * @inerhitdoc
      */
@@ -120,7 +119,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
         Yii::$app->cache->flush();
         return parent::beforeAction($action);
     }
-
 
     /**
      * @inheritdoc
@@ -190,7 +188,7 @@ class MigrateController extends \yii\console\controllers\MigrateController
             }
         }
 
-        throw new Exception("Could not find path for: " . $migration);
+        throw new Exception('Could not find path for: ' . $migration);
     }
 
     /**

@@ -150,7 +150,6 @@ class Controller extends \yii\web\Controller
             return $this->renderAjaxContent($content);
         }
 
-
         $layoutFile = $this->findLayoutFile($this->getView());
         if ($layoutFile !== false) {
             return $this->getView()->renderFile($layoutFile, ['content' => Html::tag('div', $content, ['id' => 'layout-content'])], $this);
@@ -177,7 +176,7 @@ class Controller extends \yii\web\Controller
      * Create Redirect for AJAX Requests which output goes into HTML content.
      * Is an alternative method to redirect, for ajax responses.
      */
-    public function htmlRedirect($url = "")
+    public function htmlRedirect($url = '')
     {
         return $this->renderPartial('@humhub/views/htmlRedirect.php', [
             'url' => Url::to($url),

@@ -193,7 +193,7 @@ class StreamQuery extends Model
         $instance = new static();
 
         if (!is_int($includes)) {
-            //Allow single type
+            // Allow single type
             if (!is_array($includes)) {
                 $includes = [$includes];
             }
@@ -285,7 +285,6 @@ class StreamQuery extends Model
         $this->_query->andWhere(['content.stream_channel' => $channel]);
         return $this;
     }
-
 
     /**
      * Builder function used to set the $includes array in order to only include specific content types.
@@ -562,10 +561,10 @@ class StreamQuery extends Model
             if (!empty($this->from)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.stream_sort_date < (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)",
+                        'content.stream_sort_date < (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)',
                         ['and',
-                            "content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)",
-                            "content.id > :from",
+                            'content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)',
+                            'content.id > :from',
                         ],
                     ],
                     [':from' => $this->from],
@@ -573,10 +572,10 @@ class StreamQuery extends Model
             } elseif (!empty($this->to)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.stream_sort_date > (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)",
+                        'content.stream_sort_date > (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)',
                         ['and',
-                            "content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)",
-                            "content.id < :to",
+                            'content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)',
+                            'content.id < :to',
                         ],
                     ],
                     [':to' => $this->to],
@@ -587,10 +586,10 @@ class StreamQuery extends Model
             if (!empty($this->from)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.created_at < (SELECT created_at FROM content wd WHERE wd.id=:from)",
+                        'content.created_at < (SELECT created_at FROM content wd WHERE wd.id=:from)',
                         ['and',
-                            "content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:from)",
-                            "content.id < :from",
+                            'content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:from)',
+                            'content.id < :from',
                         ],
                     ],
                     [':from' => $this->from],
@@ -598,10 +597,10 @@ class StreamQuery extends Model
             } elseif (!empty($this->to)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.created_at > (SELECT created_at FROM content wd WHERE wd.id=:to)",
+                        'content.created_at > (SELECT created_at FROM content wd WHERE wd.id=:to)',
                         ['and',
-                            "content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:to)",
-                            "content.id > :to",
+                            'content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:to)',
+                            'content.id > :to',
                         ],
                     ],
                     [':to' => $this->to],

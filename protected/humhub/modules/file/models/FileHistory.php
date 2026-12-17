@@ -97,7 +97,6 @@ class FileHistory extends ActiveRecord
         return static::VARIANT_PREFIX . $this->id;
     }
 
-
     /**
      * Checks if the file histories has been enabled for a given file.
      *

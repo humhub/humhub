@@ -404,12 +404,12 @@ class Migration extends \yii\db\Migration
      * @see static::$table
      * @since 1.15
      * @noinspection PhpMissingReturnTypeInspection
-     **/
+     */
     public function safeAddForeignKeyToUserTable(string $sourceField)
     {
         // add foreign key for table `user`
         return $this->safeAddForeignKey(
-            sprintf("fk-%s-%s", $this->table, $sourceField),
+            sprintf('fk-%s-%s', $this->table, $sourceField),
             $this->table,
             $sourceField,
             'user',
@@ -449,7 +449,6 @@ class Migration extends \yii\db\Migration
         return $this->safeAddForeignKeyToUserTable('created_by');
     }
 
-
     /**
      * Returns the field configuration for a FK field
      *
@@ -478,7 +477,6 @@ class Migration extends \yii\db\Migration
                 ->append('DEFAULT CURRENT_TIMESTAMP')
             : $this->timestamp($precision);
     }
-
 
     /**
      * Renames a class
@@ -524,7 +522,7 @@ class Migration extends \yii\db\Migration
         $this->updateSilent('user_mentioning', ['object_model' => $newClass], ['object_model' => $oldClass]);
         $this->updateSilent('user_follow', ['object_model' => $newClass], ['object_model' => $oldClass]);
 
-        //$this->updateSilent('wall', ['object_model' => $newClass], ['object_model' => $oldClass]);
+        // $this->updateSilent('wall', ['object_model' => $newClass], ['object_model' => $oldClass]);
 
         if ($this->db->getTableSchema('like')->getColumn('object_model') !== null) {
             /**
@@ -533,12 +531,12 @@ class Migration extends \yii\db\Migration
              *
              * Use a raw query for better performance.
              */
-            $updateSql = "
+            $updateSql = '
                 UPDATE activity
                 LEFT JOIN `like` ON like.object_model=activity.object_model AND like.object_id=activity.object_id
                 SET activity.object_model=:likeModelClass, activity.object_id=like.id
                 WHERE activity.class=:likedActivityClass AND like.id IS NOT NULL and activity.object_model != :likeModelClass
-            ";
+            ';
 
             Yii::$app->db->createCommand($updateSql, [
                 ':likeModelClass' => Like::class,
@@ -769,7 +767,6 @@ class Migration extends \yii\db\Migration
     {
         Yii::debug($this->logTranslation($message, $params), self::LOG_CATEGORY);
     }
-
 
     /**
      * Translate log messages

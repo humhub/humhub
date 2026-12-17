@@ -101,7 +101,6 @@ class ContentContainerTagRelation extends ActiveRecord
         ]);
     }
 
-
     /**
      * Delete tag relations of the Content Container
      *

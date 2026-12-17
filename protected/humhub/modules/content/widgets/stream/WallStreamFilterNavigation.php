@@ -163,7 +163,6 @@ class WallStreamFilterNavigation extends FilterNavigation
             'sortOrder' => 600,
         ], static::PANEL_COLUMN_2);
 
-
         if (TopicPicker::showTopicPicker(ContentContainerHelper::getCurrent())) {
             $this->addFilterBlock(static::FILTER_BLOCK_TOPIC, [
                 'title' => Yii::t('ContentModule.filter', 'Topic'),
@@ -171,7 +170,6 @@ class WallStreamFilterNavigation extends FilterNavigation
             ], static::PANEL_COLUMN_3);
         }
     }
-
 
     /**
      * @inheritdoc
@@ -212,7 +210,6 @@ class WallStreamFilterNavigation extends FilterNavigation
             'title' => Yii::t('ContentModule.base', 'Archived'),
             'sortOrder' => 200,
         ], static::FILTER_BLOCK_BASIC);
-
 
         $this->addFilter([
             'id' => static::FILTER_HIDDEN,

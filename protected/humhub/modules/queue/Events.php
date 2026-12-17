@@ -31,7 +31,7 @@ class Events extends BaseObject
      */
     public static function onCronRun(Event $event)
     {
-        //Yii::$app->queue->push(new CleanupExclusiveJobs());
+        // Yii::$app->queue->push(new CleanupExclusiveJobs());
     }
 
     /**

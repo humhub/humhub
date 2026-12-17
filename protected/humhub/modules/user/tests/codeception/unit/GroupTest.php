@@ -44,7 +44,6 @@ class GroupTest extends HumHubDbTestCase
         $this->assertEquals('Moderators', $groups[0]->name);
         $this->assertEquals('Users', $groups[1]->name);
 
-
     }
 
     public function testRegistrationGroupsDisabled(): void

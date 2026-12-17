@@ -47,7 +47,6 @@ class ContainerProfileHeader extends JsWidget
 
     public $imageUploadName;
 
-
     public function init()
     {
         parent::init();

@@ -25,9 +25,9 @@ class m201025_095247_spaces_of_users_group extends Migration
         $this->addForeignKey('fk-group_space-space', 'group_space', 'space_id', 'space', 'id', 'CASCADE');
         $this->addForeignKey('fk-group_space-group', 'group_space', 'group_id', '`group`', 'id', 'CASCADE');
 
-        //Old default group migration here.
+        // Old default group migration here.
         $rows = (new Query())
-            ->select("*")
+            ->select('*')
             ->from('group')
             ->where(['is not', 'group.space_id', new Expression('NULL')])
             ->all();

@@ -65,7 +65,7 @@ class SetupController extends Controller
      */
     public function actionDatabase()
     {
-        $errorMessage = "";
+        $errorMessage = '';
 
         $dynamicConfig = new DynamicConfig();
         $model = new DatabaseForm();
@@ -117,7 +117,6 @@ class SetupController extends Controller
             'errorMessage' => $errorMessage,
         ]);
     }
-
 
     public function actionMigrate()
     {

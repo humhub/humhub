@@ -53,7 +53,6 @@ class DashboardStreamTest extends HumHubDbTestCase
         return Space::findOne(['visibility' => $visibility, 'status' => Space::STATUS_ENABLED]);
     }
 
-
     /**
      * @return Space
      */

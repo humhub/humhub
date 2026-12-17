@@ -59,7 +59,6 @@ class Profile extends ActiveRecord
     public const SCENARIO_REGISTRATION = 'registration';
     public const SCENARIO_EDIT_PROFILE = 'editProfile';
 
-
     /**
      * @inheritdoc
      */
@@ -413,7 +412,7 @@ class Profile extends ActiveRecord
             }
 
             if ($fieldType === null) {
-                $message = sprintf("Field %s has no valid type associated", $profileField->internal_name);
+                $message = sprintf('Field %s has no valid type associated', $profileField->internal_name);
 
                 if (YII_DEBUG) {
                     /** @noinspection PhpUnhandledExceptionInspection */

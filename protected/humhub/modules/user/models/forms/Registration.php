@@ -417,7 +417,6 @@ class Registration extends HForm
         return $this->_groupUser;
     }
 
-
     public function getErrors()
     {
         $errors = [];

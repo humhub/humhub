@@ -80,7 +80,7 @@ class HumHubDbTestCase extends Unit
             $m = $c->getMethod($this->getName(false));
             $doc = $m->getDocComment();
             if (preg_match('#@skip(.*?)\r?\n#s', $doc, $annotations)) {
-                throw new SkippedTestError("Test was skipped due to @skip annotation: " . (trim($annotations[1]) ?: "[No reason indicated!]"), 0);
+                throw new SkippedTestError('Test was skipped due to @skip annotation: ' . (trim($annotations[1]) ?: '[No reason indicated!]'), 0);
             }
             return;
         }

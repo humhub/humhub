@@ -51,7 +51,6 @@ class StringHelper extends \yii\helpers\StringHelper
         return strtolower($hex_guid_to_guid_str);
     }
 
-
     /**
      * @param mixed $string String to test, and if $convert is true, to turn into string
      * @param string|null $type returns the input type. If the input is an object, it returns its class. For diagnostic
@@ -64,23 +63,23 @@ class StringHelper extends \yii\helpers\StringHelper
         $type = getType($string);
 
         switch ($type) {
-            case "string":
+            case 'string':
                 return $string;
 
-            case "bool":
-            case "boolean":
+            case 'bool':
+            case 'boolean':
                 return (string)(int)$string;
 
-            case "int":
-            case "integer":
-            case "null":
+            case 'int':
+            case 'integer':
+            case 'null':
                 return (string)$string;
 
-            case "double":
-            case "float":
+            case 'double':
+            case 'float':
                 return \yii\helpers\StringHelper::floatToString($string);
 
-            case "object":
+            case 'object':
                 $type = $string::class;
 
                 if ($string instanceof Stringable || (is_object($string) && is_callable([$string, '__toString']))) {
@@ -94,7 +93,6 @@ class StringHelper extends \yii\helpers\StringHelper
                 return null;
         }
     }
-
 
     /**
      * @param mixed $string String to test, and if $convert is true, to turn into string

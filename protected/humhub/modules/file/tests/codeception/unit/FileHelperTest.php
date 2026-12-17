@@ -37,19 +37,19 @@ class FileHelperTest extends HumHubDbTestCase
 
     public function testHasExtension(): void
     {
-        static::assertFalse(FileHelper::hasExtension(""));
-        static::assertFalse(FileHelper::hasExtension("someDocument"));
-        static::assertFalse(FileHelper::hasExtension("path/someDocument"));
+        static::assertFalse(FileHelper::hasExtension(''));
+        static::assertFalse(FileHelper::hasExtension('someDocument'));
+        static::assertFalse(FileHelper::hasExtension('path/someDocument'));
 
-        static::assertTrue(FileHelper::hasExtension("someDocument.z"));
-        static::assertTrue(FileHelper::hasExtension("someDocument.doc"));
+        static::assertTrue(FileHelper::hasExtension('someDocument.z'));
+        static::assertTrue(FileHelper::hasExtension('someDocument.doc'));
     }
 
     public function testHasExtensionFalsePositives(): void
     {
         // ToDo: False Positives
 
-        $file = ".htaccess";
+        $file = '.htaccess';
         static::assertTrue(FileHelper::hasExtension($file));
         static::assertSame('htaccess', pathinfo($file, PATHINFO_EXTENSION));
         static::assertSame('', pathinfo($file, PATHINFO_FILENAME));
@@ -57,29 +57,29 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertFalse(self::hasExtension1($file));
         static::assertFalse(self::hasExtension2($file));
 
-        $file = "doc.";
+        $file = 'doc.';
         static::assertTrue(FileHelper::hasExtension($file));
         // possible solution
         static::assertFalse(self::hasExtension1($file));
         static::assertFalse(self::hasExtension2($file));
 
-        $file = "som/doc.with/extension";
+        $file = 'som/doc.with/extension';
         static::assertTrue(FileHelper::hasExtension($file));
         // possible solution
         static::assertFalse(self::hasExtension1($file));
         static::assertFalse(self::hasExtension2($file));
 
-        static::assertFalse(self::hasExtension1(""));
-        static::assertFalse(self::hasExtension2(""));
-        static::assertFalse(self::hasExtension1("someDocument"));
-        static::assertFalse(self::hasExtension2("someDocument"));
-        static::assertFalse(self::hasExtension1("path/someDocument"));
-        static::assertFalse(self::hasExtension2("path/someDocument"));
+        static::assertFalse(self::hasExtension1(''));
+        static::assertFalse(self::hasExtension2(''));
+        static::assertFalse(self::hasExtension1('someDocument'));
+        static::assertFalse(self::hasExtension2('someDocument'));
+        static::assertFalse(self::hasExtension1('path/someDocument'));
+        static::assertFalse(self::hasExtension2('path/someDocument'));
 
-        static::assertTrue(self::hasExtension1("someDocument.z"));
-        static::assertTrue(self::hasExtension2("someDocument.z"));
-        static::assertTrue(self::hasExtension1("someDocument.doc"));
-        static::assertTrue(self::hasExtension2("someDocument.doc"));
+        static::assertTrue(self::hasExtension1('someDocument.z'));
+        static::assertTrue(self::hasExtension2('someDocument.z'));
+        static::assertTrue(self::hasExtension1('someDocument.doc'));
+        static::assertTrue(self::hasExtension2('someDocument.doc'));
     }
 
     public function testGetExtension(): void

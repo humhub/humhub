@@ -156,7 +156,7 @@ class Mentioning extends ActiveRecord
         $originator = self::getOriginatorBySource($mentionedSource);
 
         if (!$originator) {
-            throw new Exception("Invalid polymorphic relation for Mentioning!");
+            throw new Exception('Invalid polymorphic relation for Mentioning!');
         }
 
         if (self::$silenced === 0 && !$this->deferNotification($mentionedSource)) {
@@ -201,7 +201,7 @@ class Mentioning extends ActiveRecord
     public static function mention($guids, $record)
     {
         if (!$record instanceof ContentActiveRecord && !$record instanceof ContentAddonActiveRecord) {
-            throw new InvalidArgumentException("Mentioning can only used in ContentActiveRecord or ContentAddonActiveRecord objects!");
+            throw new InvalidArgumentException('Mentioning can only used in ContentActiveRecord or ContentAddonActiveRecord objects!');
         }
 
         // Mention only for published content

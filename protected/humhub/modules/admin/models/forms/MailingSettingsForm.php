@@ -237,7 +237,6 @@ class MailingSettingsForm extends Model
         return true;
     }
 
-
     public function getTransportTypes(): array
     {
         $types = [
