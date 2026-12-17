@@ -433,7 +433,6 @@ class File extends ActiveRecord implements ViewableInterface
     /**
      * Checks if this file is attached to the given record
      *
-     *
      * @return bool
      */
     public function isAssignedTo(ActiveRecord $record)

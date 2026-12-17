@@ -75,7 +75,6 @@ use yii\base\Model;
  * // Create initial upload component
  * $upload = Upload::forModel($model, $attribute);
  *
- *
  * // Output upload button with additional settings
  * echo $upload->button(['label' => true]);
  *

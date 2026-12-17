@@ -22,7 +22,6 @@ use yii\web\ForbiddenHttpException;
 /**
  * Base Controller
  *
- *
  * @property View $view
  * @inheritdoc
  * @author luke
@@ -119,7 +118,6 @@ class Controller extends \yii\web\Controller
 
     /**
      * Renders a string as Ajax including assets without end page so it can be called several times.
-     *
      *
      * @return string Rendered content
      */

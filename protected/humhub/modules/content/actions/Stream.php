@@ -36,7 +36,6 @@ use humhub\modules\content\components\ContentActiveRecord;
  *      isLast              - boolean, is last content
  *      contentOrder        - array, list of content ids
  *
- *
  * @author luke
  * @since 0.11
  */

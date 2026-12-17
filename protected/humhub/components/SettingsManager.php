@@ -69,7 +69,6 @@ class SettingsManager extends BaseSettingsManager
     /**
      * Returns ContentContainerSettingsManager for the given $user or current logged-in user
      *
-     *
      * @throws Throwable
      */
     public function user(?User $user = null): ?ContentContainerSettingsManager
@@ -86,7 +85,6 @@ class SettingsManager extends BaseSettingsManager
 
     /**
      * Returns ContentContainerSettingsManager for the given $space or current controller space
-     *
      *
      * @return ContentContainerSettingsManager
      */

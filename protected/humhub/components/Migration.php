@@ -79,7 +79,6 @@ class Migration extends \yii\db\Migration
     /**
      * Helper function for self::up() and self::down()
      *
-     *
      * @since 1.15.0
      */
     protected function saveUpDown(array $action): ?bool
@@ -162,7 +161,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Check if the column already exists in the table
-     *
      *
      * @since 1.9.1
      */
@@ -256,7 +254,6 @@ class Migration extends \yii\db\Migration
     /**
      * Check if the index already exists in the table
      *
-     *
      * @throws Exception
      * @since 1.9.1
      */
@@ -291,7 +288,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Drop an index if it exists in the table
-     *
      *
      * @return bool indicates if the index has been dropped
      * @since 1.9.1
@@ -334,7 +330,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop a primary index if it exists in the table
      *
-     *
      * @return bool indicates if key has been added
      * @since 1.9.1
      * @see static::dropPrimaryKey()
@@ -376,7 +371,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Drop a foreign key if it exists in the table
-     *
      *
      * @return bool indicates if key has been dropped
      * @since 1.9.1
@@ -465,7 +459,6 @@ class Migration extends \yii\db\Migration
      * Returns the field configuration for a timestamp field that does not get automatically updated by mysql in case it
      * being the first timestamp column in the table.
      *
-     *
      * @since 1.15
      * @see https://dev.mysql.com/doc/refman/8.0/en/timestamp-initialization.html
      */
@@ -485,7 +478,6 @@ class Migration extends \yii\db\Migration
      * e.g. for polymorphic relations.
      *
      * This method is also required for 0.20 namespace migration!
-     *
      *
      * @throws Exception
      */

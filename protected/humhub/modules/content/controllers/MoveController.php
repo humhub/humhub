@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 01.07.2018
- * Time: 14:56
- */
-
 namespace humhub\modules\content\controllers;
 
 use humhub\helpers\Html;

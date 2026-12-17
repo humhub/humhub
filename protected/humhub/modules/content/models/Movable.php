@@ -2,13 +2,6 @@
 
 declare(strict_types=1);
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 22.06.2018
- * Time: 05:28
- */
-
 namespace humhub\modules\content\models;
 
 use humhub\modules\content\components\ContentContainerActiveRecord;

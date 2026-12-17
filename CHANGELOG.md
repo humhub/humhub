@@ -10,6 +10,7 @@ HumHub Changelog
 - Enh #8978: Code: single quotes for strings without variables
 - Enh #8979: Code: removed doubled empty lines
 - Enh #8975: Code: space after `//` and `#` in comments
+- Enh #8982: Code: removed dead docblock headers and doubled empty lines in docblocks
 - Chng #8974: Updated Symfony mailer packages to latest 7.4
 - Enh #8957: Docs: correct the module version rule and the release lines of the branches
 - Enh #8967: Code: `===` over `==` where both sides have the same type

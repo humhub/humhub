@@ -57,7 +57,6 @@ use yii\web\Application;
  * yii migrate/down
  * ~~~
  *
- *
  * @property-read string[] $newMigrations
  * @property-read string[] $migrationPaths
  */
@@ -176,7 +175,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
     /**
      * Returns the migration path of a given migration.
      * A map containing the path=>migration will be created by getNewMigrations method.
-     *
      *
      * @throws Exception
      */

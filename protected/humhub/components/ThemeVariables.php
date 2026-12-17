@@ -41,7 +41,6 @@ class ThemeVariables extends Component
     /**
      * Returns a variable by given key
      *
-     *
      * @return string|null
      */
     public function get($key, $default = null)
