@@ -404,7 +404,7 @@ class Migration extends \yii\db\Migration
      * @see static::$table
      * @since 1.15
      * @noinspection PhpMissingReturnTypeInspection
-     **/
+     */
     public function safeAddForeignKeyToUserTable(string $sourceField)
     {
         // add foreign key for table `user`
