@@ -21,6 +21,7 @@ class JSONResponse extends BaseObject
 {
     public const RESULT_KEY_OUTPUT = 'output';
     public const RESULT_KEY_SUCCESS = 'success';
+    public const STATE_ERROR_APPLICATION = 1;
 
     /**
      * The resulting json array

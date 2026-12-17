@@ -513,7 +513,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
-        return $this->__unset(
+        $this->__unset(
             $this->validatePropertyName($offset, __METHOD__, '$offset'),
         );
     }

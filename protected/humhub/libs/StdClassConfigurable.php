@@ -114,7 +114,7 @@ class StdClassConfigurable extends StdClass
             return $this;
         }
 
-        return parent::__unset($name);
+        parent::__unset($name);
     }
 
     public function __serialize(): array

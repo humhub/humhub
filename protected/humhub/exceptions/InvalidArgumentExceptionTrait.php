@@ -228,7 +228,7 @@ trait InvalidArgumentExceptionTrait
         return $this->parameter;
     }
 
-    public function setParameter(?string $parameter): InvalidArgumentExceptionTrait
+    public function setParameter(?string $parameter): self
     {
         $this->parameter = $parameter;
 
