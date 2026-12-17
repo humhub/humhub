@@ -1133,7 +1133,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns Content content instance of this content owner
+     * @return Content content instance of this content owner
      */
     public function getContent()
     {
@@ -1141,7 +1141,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns string name of the content like 'comment', 'post'
+     * @return string name of the content like 'comment', 'post'
      */
     public function getContentName()
     {
@@ -1149,7 +1149,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns string short content description
+     * @return string short content description
      */
     public function getContentDescription()
     {
@@ -1157,7 +1157,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns bool true if this content has been updated, otherwise false
+     * @return bool true if this content has been updated, otherwise false
      * @since 1.7
      */
     public function isUpdated()

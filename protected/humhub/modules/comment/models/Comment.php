@@ -225,7 +225,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
     /**
      * TODO: Unify with Content::isUpdated() see https://github.com/humhub/humhub/pull/4380
-     * @returns bool true if this comment has been updated, otherwise false
+     * @return bool true if this comment has been updated, otherwise false
      * @since 1.7
      */
     public function isUpdated()
