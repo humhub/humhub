@@ -1420,16 +1420,16 @@
         },
         {
             "name": "imagine/imagine",
-            "version": "1.5.4",
+            "version": "1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-imagine/Imagine.git",
-                "reference": "dd57a4c290ff4d223d17bcd219dac9ac8bf1cc16"
+                "reference": "0c5bf178de5800a3881f8c32c8bccfe199fd984f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-imagine/Imagine/zipball/dd57a4c290ff4d223d17bcd219dac9ac8bf1cc16",
-                "reference": "dd57a4c290ff4d223d17bcd219dac9ac8bf1cc16",
+                "url": "https://api.github.com/repos/php-imagine/Imagine/zipball/0c5bf178de5800a3881f8c32c8bccfe199fd984f",
+                "reference": "0c5bf178de5800a3881f8c32c8bccfe199fd984f",
                 "shasum": ""
             },
             "require": {
@@ -1476,9 +1476,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-imagine/Imagine/issues",
-                "source": "https://github.com/php-imagine/Imagine/tree/1.5.4"
+                "source": "https://github.com/php-imagine/Imagine/tree/1.6.1"
             },
-            "time": "2026-06-04T10:05:48+00:00"
+            "time": "2026-12-15T23:24:01+00:00",
+            "published-time": "2026-12-15T23:28:07+00:00"
         },
         {
             "name": "james-heinrich/getid3",
@@ -12575,41 +12576,36 @@
         },
         {
             "name": "yiisoft/yii2-imagine",
-            "version": "2.3.1",
+            "version": "2.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yiisoft/yii2-imagine.git",
-                "reference": "7ec4332dc25893aec5a7cf084722b162b3a4d55d"
+                "reference": "d36ef7d70cb5b088cdd3f23a3d7f9d55bc7e5c9c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yiisoft/yii2-imagine/zipball/7ec4332dc25893aec5a7cf084722b162b3a4d55d",
-                "reference": "7ec4332dc25893aec5a7cf084722b162b3a4d55d",
+                "url": "https://api.github.com/repos/yiisoft/yii2-imagine/zipball/d36ef7d70cb5b088cdd3f23a3d7f9d55bc7e5c9c",
+                "reference": "d36ef7d70cb5b088cdd3f23a3d7f9d55bc7e5c9c",
                 "shasum": ""
             },
             "require": {
-                "imagine/imagine": "^1.0",
-                "yiisoft/yii2": "~2.0.0"
+                "imagine/imagine": "^1.5",
+                "php": ">=7.4",
+                "yiisoft/yii2": "^2.0.54"
             },
             "require-dev": {
-                "cweagans/composer-patches": "^1.7",
-                "phpunit/phpunit": "4.8.34"
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "mspirkov/yii2-rector": "^0.2",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpunit/phpunit": "^9.6",
+                "rector/rector": "^2.6"
             },
             "type": "yii2-extension",
             "extra": {
-                "patches": {
-                    "phpunit/phpunit": {
-                        "Fix PHP 7 compatibility": "https://yiisoft.github.io/phpunit-patches/phpunit_php7.patch",
-                        "Fix PHP 8 compatibility": "https://yiisoft.github.io/phpunit-patches/phpunit_php8.patch"
-                    },
-                    "phpunit/phpunit-mock-objects": {
-                        "Fix PHP 7 and 8 compatibility": "https://yiisoft.github.io/phpunit-patches/phpunit_mock_objects.patch"
-                    }
-                },
                 "branch-alias": {
                     "dev-master": "2.0.x-dev"
-                },
-                "composer-exit-on-patch-failure": true
+                }
             },
             "autoload": {
                 "psr-4": {
@@ -12634,11 +12630,11 @@
                 "yii2"
             ],
             "support": {
-                "forum": "http://www.yiiframework.com/forum/",
-                "irc": "irc://irc.freenode.net/yii",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
                 "issues": "https://github.com/yiisoft/yii2-imagine/issues",
                 "source": "https://github.com/yiisoft/yii2-imagine",
-                "wiki": "http://www.yiiframework.com/wiki/"
+                "wiki": "https://www.yiiframework.com/wiki/"
             },
             "funding": [
                 {
@@ -12654,7 +12650,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2022-09-04T10:06:40+00:00"
+            "time": "2026-12-15T16:27:09+00:00",
+            "published-time": "2026-12-15T16:31:32+00:00"
         },
         {
             "name": "yiisoft/yii2-jui",
