@@ -1,8 +1,17 @@
 HumHub Changelog
 ================
 
-1.19.6 (Unreleased)
--------------------
+1.19.6 (December 17, 2026)
+--------------------------
+
+> This release also fixes [security](https://github.com/humhub/humhub/security/advisories) issues.
+
+- Fix GHSA-83xm-rjcp-mm99: Validate class names, module ids and paths taken from request parameters; release packages no longer contain the test suites
+- Fix GHSA-hmv7-gw44-5xpw: Permission checks for users with delegated administration rights (group management, mail server settings, web installer, administration actions)
+- Fix GHSA-c4x7-982j-7625: Cross-site scripting in rich text content and administration views
+- Fix GHSA-c8w5-f2xj-p92c: Account linking, invitations and registration (exact e-mail comparison, single-use captcha, links from the Base URL)
+- Fix GHSA-gx8v-44mv-593c: Information disclosure and resource consumption issues
+- Fix: Update `predis/predis`, `web-token/jwt-library`, `spomky-labs/pki-framework`, `lcobucci/jwt`, `nesbot/carbon` and Symfony components (security fixes)
 - Fix #8969: Checkbox list profile field: "Array to string conversion" when its raw value was read after the profile form was rendered or submitted
 - Fix #8951: Usernames longer than 50 characters were cut when `maximumUsernameLength` was raised; the column now holds 100 characters
 - Fix #8925: Validating an invite and approving a user invited to a Space failed in queue jobs and console commands
