@@ -221,7 +221,7 @@ class StreamQuery extends Model
     /**
      * Builder function for single content stream query.
      *
-     * @param $contentId int
+     * @param int $contentId
      * @return static
      */
     public function content($contentId)
@@ -235,7 +235,7 @@ class StreamQuery extends Model
     /**
      * Builder function used to set the user perspective of the stream.
      *
-     * @param $user |null User if null the current user identity will be used
+     * @param |null $user User if null the current user identity will be used
      * @return static
      * @see checkUser
      */
@@ -317,7 +317,7 @@ class StreamQuery extends Model
     /**
      * Builder function for query $sort field.
      *
-     * @param $sort string stream sorting either [[Stream::SORT_CREATED_AT]] or [[Stream::SORT_UPDATED_AT]]
+     * @param string $sort stream sorting either [[Stream::SORT_CREATED_AT]] or [[Stream::SORT_UPDATED_AT]]
      * @return static
      * @since 1.5
      */
@@ -345,7 +345,7 @@ class StreamQuery extends Model
      *
      * > Note: the content entry with the id $from will not be included itself!
      *
-     * @param $from int content id used for pagination
+     * @param int $from content id used for pagination
      * @return static
      */
     public function from($from = 0)
@@ -360,7 +360,7 @@ class StreamQuery extends Model
      *
      * > Note: the content entry with the id $to will not be included itself!
      *
-     * @param $from int content id used for pagination
+     * @param int $from content id used for pagination
      * @return static
      */
     public function to($to = null)

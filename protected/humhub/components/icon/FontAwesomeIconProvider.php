@@ -85,7 +85,7 @@ class FontAwesomeIconProvider implements IconProvider
     }
 
     /**
-     * @param $listDefinition []
+     * @param [] $listDefinition
      * @return $
      */
     public function renderList($listDefinition)

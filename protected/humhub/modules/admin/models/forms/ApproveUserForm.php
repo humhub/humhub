@@ -59,7 +59,7 @@ class ApproveUserForm extends Model
 
     /**
      * @inerhitdoc
-     * @param $usersId int|string|array
+     * @param int|string|array $usersId
      * @throws Throwable
      * @throws InvalidConfigException
      */
@@ -111,7 +111,7 @@ class ApproveUserForm extends Model
     }
 
     /**
-     * @param $ids array
+     * @param array $ids
      * @return array|User|User[]|null
      * @throws Throwable
      * @throws InvalidConfigException

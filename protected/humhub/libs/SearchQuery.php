@@ -69,7 +69,7 @@ class SearchQuery
     public array $notTerms = [];
 
     /**
-     * @param $query string The search query to parse
+     * @param string $query The search query to parse
      */
     public function __construct(string $query)
     {
