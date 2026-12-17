@@ -11,6 +11,7 @@ namespace tests\codeception\unit\modules\admin;
 use humhub\modules\admin\models\forms\StatisticSettingsForm;
 use humhub\modules\admin\widgets\TrackingWidget;
 use humhub\modules\web\security\helpers\Security;
+use humhub\tests\codeception\_support\AutoloadProbe;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 
@@ -29,7 +30,7 @@ class TrackingWidgetTest extends HumHubDbTestCase
     public function testInvalidTrackingCodeRendersNothing()
     {
         // The "constant" test would load the class of a class constant through the autoloader
-        $class = 'humhub\\modules\\installer\\forms\\DatabaseForm';
+        $class = AutoloadProbe::class;
         $this->assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
 
         // Backslashes are escaped in a Twig string
