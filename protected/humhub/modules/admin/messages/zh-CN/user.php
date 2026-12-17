@@ -196,6 +196,7 @@ Kind Regards
     'Permanently delete' => '',
     'Post-registration approval required' => '',
     'Prioritised User Group' => '',
+    'Private Spaces and private content are hidden while you impersonate this user.' => '',
     'Profile Permissions' => '',
     'Protected' => '',
     'Protected group can not be deleted!' => '',

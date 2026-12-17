@@ -213,6 +213,7 @@ Kind Regards
     'Parent group is required!' => '',
     'Password confirmation stays valid for (minutes)' => '',
     'Post-registration approval required' => '',
+    'Private Spaces and private content are hidden while you impersonate this user.' => '',
     'Protected group can not be deleted!' => '',
     'Registered' => '',
     'Remove group manager role' => '',

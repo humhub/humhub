@@ -220,6 +220,7 @@ Kind Regards
     'Parent Group' => '',
     'Parent group is required!' => '',
     'Password confirmation stays valid for (minutes)' => '',
+    'Private Spaces and private content are hidden while you impersonate this user.' => '',
     'Registered' => '',
     'Remove group manager role' => '',
     'Remove this user from the group?' => '',

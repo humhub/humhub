@@ -210,6 +210,7 @@ Kind Regards
     'Password confirmation stays valid for (minutes)' => '',
     'Post-registration approval required' => '',
     'Prioritised User Group' => '',
+    'Private Spaces and private content are hidden while you impersonate this user.' => '',
     'Protected group can not be deleted!' => '',
     'Registered' => '',
     'Remove group manager role' => '',
