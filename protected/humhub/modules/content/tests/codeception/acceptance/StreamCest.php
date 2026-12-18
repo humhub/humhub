@@ -129,7 +129,7 @@ class StreamCest
 
         $I->createPost('This is my second stream test post!');
 
-        $newEntrySelector2 = '[data-stream-entry]:nth-of-type(3)';
+        $newEntrySelector2 = 'div[data-stream-entry]:nth-of-type(3)';
         $I->waitForElementVisible($newEntrySelector2);
         $I->expectTo('my new post beeing the latest entry');
         $I->waitForText('This is my second stream test post', 10, '.s2_streamContent div:nth-child(1)');
@@ -215,7 +215,7 @@ class StreamCest
         $I->amGoingTo('Delete my new post again.');
         $I->waitForElementVisible('#wall-stream-filter-nav');
         $I->dontSee('This Space is still empty!');
-        $I->click('.preferences .dropdown-toggle', '[data-stream-entry]:nth-of-type(1)');
+        $I->click('.preferences .dropdown-toggle', 'div[data-stream-entry]:nth-of-type(1)');
         $I->wait(1);
         $I->click('Delete');
 
@@ -303,13 +303,13 @@ class StreamCest
         $I->wait(1);
         $I->createPost('POST5');
 
-        $I->see('POST5', '.s2_streamContent > [data-stream-entry]:nth-of-type(1)');
-        $I->see('POST4', '.s2_streamContent > [data-stream-entry]:nth-of-type(2)');
-        $I->see('POST3', '.s2_streamContent > [data-stream-entry]:nth-of-type(3)');
-        $I->see('POST2', '.s2_streamContent > [data-stream-entry]:nth-of-type(4)');
-        $I->see('POST1', '.s2_streamContent > [data-stream-entry]:nth-of-type(5)');
+        $I->see('POST5', '.s2_streamContent > div[data-stream-entry]:nth-of-type(1)');
+        $I->see('POST4', '.s2_streamContent > div[data-stream-entry]:nth-of-type(2)');
+        $I->see('POST3', '.s2_streamContent > div[data-stream-entry]:nth-of-type(3)');
+        $I->see('POST2', '.s2_streamContent > div[data-stream-entry]:nth-of-type(4)');
+        $I->see('POST1', '.s2_streamContent > div[data-stream-entry]:nth-of-type(5)');
 
-        $post4Selector = '[data-stream-entry]:nth-of-type(2)';
+        $post4Selector = 'div[data-stream-entry]:nth-of-type(2)';
 
         $I->click('Comment', $post4Selector);
         $I->wait(1);
@@ -328,11 +328,11 @@ class StreamCest
         $I->wait(2);
         $I->waitForElementVisible($post4Selector);
 
-        $I->see('POST4', '.s2_streamContent > [data-stream-entry]:nth-of-type(1)');
-        $I->see('POST5', '.s2_streamContent > [data-stream-entry]:nth-of-type(2)');
-        $I->see('POST3', '.s2_streamContent > [data-stream-entry]:nth-of-type(3)');
-        $I->see('POST2', '.s2_streamContent > [data-stream-entry]:nth-of-type(4)');
-        $I->see('POST1', '.s2_streamContent > [data-stream-entry]:nth-of-type(5)');
+        $I->see('POST4', '.s2_streamContent > div[data-stream-entry]:nth-of-type(1)');
+        $I->see('POST5', '.s2_streamContent > div[data-stream-entry]:nth-of-type(2)');
+        $I->see('POST3', '.s2_streamContent > div[data-stream-entry]:nth-of-type(3)');
+        $I->see('POST2', '.s2_streamContent > div[data-stream-entry]:nth-of-type(4)');
+        $I->see('POST1', '.s2_streamContent > div[data-stream-entry]:nth-of-type(5)');
     }
 
     /**
