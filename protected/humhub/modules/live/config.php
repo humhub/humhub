@@ -10,6 +10,7 @@ return [
     'id' => 'live',
     'class' => humhub\modules\live\Module::class,
     'isCoreModule' => true,
+    'backgroundRequestRoutes' => ['live/mercure/token', 'live/poll', 'live/poll/index'],
     'events' => [
         [Membership::class, Membership::EVENT_MEMBER_ADDED, [Events::class, 'onMemberEvent']],
         [Membership::class, Membership::EVENT_MEMBER_REMOVED, [Events::class, 'onMemberEvent']],

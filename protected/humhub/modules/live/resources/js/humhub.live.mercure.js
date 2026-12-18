@@ -74,7 +74,7 @@ humhub.module('live.mercure', function (module, require) {
         const response = await fetch(this.options.tokenUrl, {
             cache: 'no-store',
             redirect: 'manual',
-            headers: {Accept: 'application/json'},
+            headers: {Accept: 'application/json', 'X-HumHub-Background': '1'},
         });
         if (response.type === 'opaqueredirect' || [401, 403, 404].includes(response.status)) {
             return null;

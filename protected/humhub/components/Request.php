@@ -25,6 +25,23 @@ class Request extends \yii\web\Request
      * @see \humhub\components\View::$viewContext
      */
     public const HEADER_VIEW_CONTEXT = 'HUMHUB-VIEW-CONTEXT';
+    public const HEADER_BACKGROUND = 'X-HumHub-Background';
+
+    /**
+     * Whether this GET request targets a module's registered background route.
+     * @since 1.20
+     */
+    public function getIsBackgroundRequest(): bool
+    {
+        if (!$this->getIsGet() || $this->getHeaders()->get(self::HEADER_BACKGROUND) !== '1') {
+            return false;
+        }
+
+        $route = Yii::$app->getUrlManager()->parseRequest($this)[0] ?? null;
+
+        return in_array($route, Yii::$app->moduleManager->getBackgroundRequestRoutes(), true);
+    }
+
     /**
      * Whenever a secure connection is detected, force it.
      *
