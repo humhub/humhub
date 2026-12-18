@@ -77,7 +77,7 @@ class CommentController extends Controller
         $commentId = (int)Yii::$app->request->get('commentId');
         $direction = Yii::$app->request->get('direction', CommentListService::LIST_DIR_PREV);
         $pageSize = (int)Yii::$app->request->get('pageSize', $this->module->commentsBlockLoadSize);
-        if ($pageSize > $this->module->commentsBlockLoadSize) {
+        if ($pageSize < 1 || $pageSize > $this->module->commentsBlockLoadSize) {
             $pageSize = $this->module->commentsBlockLoadSize;
         }
 

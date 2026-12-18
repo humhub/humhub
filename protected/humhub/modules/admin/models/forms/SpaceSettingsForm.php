@@ -3,6 +3,7 @@
 namespace humhub\modules\admin\models\forms;
 
 use humhub\components\SettingsManager;
+use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\Module;
 use humhub\modules\stream\actions\Stream;
@@ -144,13 +145,25 @@ class SpaceSettingsForm extends Model
         if (!empty($this->defaultSpaceGuid)) {
             foreach ($this->defaultSpaceGuid as $spaceGuid) {
                 if ($spaceGuid != "") {
-                    $space = Space::findOne(['guid' => $spaceGuid]);
-                    if ($space == null) {
+                    $space = is_string($spaceGuid) ? Space::findOne(['guid' => $spaceGuid]) : null;
+                    if ($space == null || !$this->canBeDefaultSpace($space)) {
                         $this->addError($attribute, Yii::t('AdminModule.space', "Invalid space"));
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Every new user becomes a member of the default spaces, whatever their visibility and join policy.
+     * So a space is only added if the current user manages all spaces or can see it, as the space picker
+     * offers it. A space which already is a default space can be kept.
+     */
+    private function canBeDefaultSpace(Space $space): bool
+    {
+        return $space->auto_add_new_members
+            || Yii::$app->user->can(ManageSpaces::class)
+            || Space::find()->visible()->andWhere(['space.id' => $space->id])->exists();
     }
 
     /**
@@ -175,6 +188,17 @@ class SpaceSettingsForm extends Model
         $this->defaultShowTopicSidebar = $this->settingsManager->get('defaultShowTopicSidebar', $module->showTopicSidebar);
         $this->defaultTopicSidebarSortOrder = (int)$this->settingsManager->get('defaultTopicSidebarSortOrder', $module->topicSidebarSortOrder);
         $this->allowSpaceTopics = $this->settingsManager->get('allowSpaceTopics', true);
+    }
+
+    /**
+     * A private Space is joined by invite only and has private content only (see Space::beforeSave()),
+     * so the form locks the default join policy and the default content visibility with it.
+     *
+     * @since 1.19.6
+     */
+    public function isPrivateDefaultVisibility(): bool
+    {
+        return (int)$this->defaultVisibility === Space::VISIBILITY_NONE;
     }
 
     /**

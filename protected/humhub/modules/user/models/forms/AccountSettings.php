@@ -43,15 +43,20 @@ class AccountSettings extends Model
      */
     public function rules()
     {
-        return [
+        $rules = [
             [['tags', 'blockedUsers', 'allowedExternalSources'], 'safe'],
             [['hideOnlineStatus', 'show_introduction_tour'], 'boolean'],
             [['markdownEditorMode'], 'in', 'range' => [0, 1]],
             [['timeZone'], 'in', 'range' => DateTimeZone::listIdentifiers()],
             ['language', 'in', 'range' => array_keys(Yii::$app->i18n->getAllowedLanguages())],
-            ['visibility', 'in', 'range' => array_keys($this->getVisibilityOptions()),
-                'when' => fn(self $model) => $model->isVisibilityViewable() && $model->isVisibilityEditable()],
         ];
+
+        // Without a rule the attribute is not safe, so a posted value is ignored when the field is not offered
+        if ($this->isVisibilityViewable() && $this->isVisibilityEditable()) {
+            $rules[] = ['visibility', 'in', 'range' => array_keys($this->getVisibilityOptions())];
+        }
+
+        return $rules;
     }
 
     /**

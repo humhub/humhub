@@ -2,13 +2,15 @@
 
 namespace tests\codeception\unit\models;
 
+use humhub\modules\user\models\fieldtype\CheckboxList;
 use humhub\modules\user\models\fieldtype\Number;
 use humhub\modules\user\models\fieldtype\Template;
 use humhub\modules\user\models\fieldtype\Text;
 use humhub\modules\user\models\ProfileField;
+use humhub\modules\user\models\ProfileFieldCategory;
 use humhub\modules\user\models\User;
+use humhub\tests\codeception\_support\AutoloadProbe;
 use tests\codeception\_support\HumHubDbTestCase;
-use Twig\Sandbox\SecurityNotAllowedFilterError;
 use Yii;
 use yii\db\ActiveQuery;
 use yii\helpers\Json;
@@ -161,6 +163,49 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals('Admin', $model->getUserValue($user));
     }
 
+    public function testCheckboxListUserValueOfSubmittedValues()
+    {
+        $field = new ProfileField();
+        $field->load([
+            'profile_field_category_id' => 1,
+            'field_type_class' => CheckboxList::class,
+            'internal_name' => 'checkbox_list_test',
+            'title' => 'Checkbox list test',
+            'sort_order' => 900,
+            'visible' => 1,
+        ], '');
+        $field->field_type_config = Json::encode(['options' => "a=>Option A\nb=>Option B\nc=>Option C"]);
+        $this->assertTrue($field->save());
+        // Adds the column to the profile table
+        $this->assertTrue($field->fieldType->save());
+
+        try {
+            $user = User::findOne(['username' => 'Admin']);
+            $field = ProfileField::findOne($field->id);
+
+            // Stored value
+            $user->profile->checkbox_list_test = "a\nc";
+            $this->assertEquals("a\nc", $field->getUserValue($user));
+            $this->assertEquals('Option A, Option C', $field->getUserValue($user, false));
+
+            // Value after the profile form was rendered (HForm) or submitted, before the profile is saved
+            $user->profile->checkbox_list_test = ['a', 'c'];
+            $this->assertEquals("a\nc", $field->getUserValue($user));
+            $this->assertEquals("a\nc", $field->getUserValue($user, true, false));
+            $this->assertEquals('Option A, Option C', $field->getUserValue($user, false));
+
+            // Empty stored value after the form was rendered, and nothing ticked
+            $user->profile->checkbox_list_test = [''];
+            $this->assertSame('', $field->getUserValue($user));
+            $user->profile->checkbox_list_test = [];
+            $this->assertSame('', $field->getUserValue($user));
+        } finally {
+            // Drops the column again: schema changes are not rolled back with the test's transaction
+            $field->delete();
+            Yii::$app->db->getSchema()->refresh();
+        }
+    }
+
     public function testReturnTranslationCategory()
     {
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
@@ -168,6 +213,20 @@ class ProfileFieldModelTest extends HumHubDbTestCase
 
         $model->load(['translation_category' => 'Category'], '');
         $this->assertEquals('Category', $model->getTranslationCategory());
+    }
+
+    public function testTranslationCategoryMustNotBeAPath()
+    {
+        foreach (['../../tests/c3', 'UserModule.../base', 'base/base', 'base\\base'] as $category) {
+            $field = new ProfileField(['translation_category' => $category]);
+            $this->assertFalse($field->validate(['translation_category']), $category);
+
+            $fieldCategory = new ProfileFieldCategory(['translation_category' => $category]);
+            $this->assertFalse($fieldCategory->validate(['translation_category']), $category);
+        }
+
+        $fieldCategory = new ProfileFieldCategory(['translation_category' => 'UserModule.profile']);
+        $this->assertTrue($fieldCategory->validate(['translation_category']));
     }
 
     public function testPreventToDeleteSystemFieldType()
@@ -241,11 +300,8 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         // Profile field values must stay HTML encoded
         $field->field_type_config = Json::encode(['template' => '{{ firstname|raw }}']);
         $this->assertTrue($field->save());
-        try {
-            ProfileField::findOne($field->id)->getUserValue($user);
-            $this->fail('The raw filter must not be allowed by default');
-        } catch (SecurityNotAllowedFilterError) {
-        }
+        // Not allowed by default: the field shows nothing instead of breaking the page
+        $this->assertSame('', ProfileField::findOne($field->id)->getUserValue($user));
 
         $module = Yii::$app->getModule('user');
         $allowedFilters = $module->profileFieldTemplateAllowedFilters;
@@ -255,5 +311,51 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         } finally {
             $module->profileFieldTemplateAllowedFilters = $allowedFilters;
         }
+    }
+
+    public function testTemplateFieldSandboxDeniesConstantTest()
+    {
+        $user = User::findOne(['username' => 'Admin']);
+        $field = $this->createTemplateField('{% if firstname is defined and firstname is not empty %}{{ firstname }}{% endif %}');
+        $this->assertEquals('Admin', $field->getUserValue($user));
+
+        // The "constant" test would load the class of a class constant through the autoloader
+        $class = AutoloadProbe::class;
+        $this->assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
+        // Backslashes are escaped in a Twig string
+        $field = $this->createTemplateField('{% if 1 is constant(\'' . addslashes($class) . '::X\') %}x{% endif %}');
+        // Not allowed: the field shows nothing instead of breaking the page
+        $this->assertSame('', $field->getUserValue($user));
+        $this->assertFalse(class_exists($class, false), 'The class of the constant was loaded');
+
+        // An invalid template (syntax error) shows nothing as well
+        $field = $this->createTemplateField('{% if %}');
+        $this->assertSame('', $field->getUserValue($user));
+    }
+
+    public function testTemplateFieldOutputIsPurified()
+    {
+        $user = User::findOne(['username' => 'Admin']);
+        $field = $this->createTemplateField('<script>alert(1)</script><b onclick="alert(2)">{{ firstname }}</b>');
+
+        $this->assertEquals('<b>Admin</b>', $field->getUserValue($user));
+        $this->assertEquals('<script>alert(1)</script><b onclick="alert(2)">Admin</b>', $field->getUserValue($user, true, false));
+    }
+
+    private function createTemplateField(string $template): ProfileField
+    {
+        $field = ProfileField::findOne(['internal_name' => 'template_test']) ?? new ProfileField();
+        $field->load([
+            'profile_field_category_id' => 1,
+            'field_type_class' => Template::class,
+            'internal_name' => 'template_test',
+            'title' => 'Template test',
+            'sort_order' => 900,
+            'visible' => 1,
+        ], '');
+        $field->field_type_config = Json::encode(['template' => $template]);
+        $this->assertTrue($field->save());
+
+        return ProfileField::findOne($field->id);
     }
 }

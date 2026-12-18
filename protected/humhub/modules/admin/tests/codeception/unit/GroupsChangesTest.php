@@ -6,6 +6,7 @@ use humhub\libs\BasePermission;
 use humhub\modules\admin\models\forms\UserEditForm;
 use humhub\modules\admin\notifications\ExcludeGroupNotification;
 use humhub\modules\admin\notifications\IncludeGroupNotification;
+use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\forms\EditGroupForm;
@@ -27,6 +28,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertTrue($group->save());
 
         Yii::$app->user->permissionManager->setGroupState($group->id, ManageUsers::class, BasePermission::STATE_ALLOW);
+        Yii::$app->user->permissionManager->setGroupState($group->id, ManageGroups::class, BasePermission::STATE_ALLOW);
 
         $group2 = new EditGroupForm(['name' => 'SomeOtherGroup', 'managerGuids' => [User::findOne(['id' => 2])->guid]]);
         $this->assertTrue($group2->save());
@@ -62,6 +64,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertTrue($group->save());
 
         Yii::$app->user->permissionManager->setGroupState($group->id, ManageUsers::class, BasePermission::STATE_ALLOW);
+        Yii::$app->user->permissionManager->setGroupState($group->id, ManageGroups::class, BasePermission::STATE_ALLOW);
 
         $group2 = new EditGroupForm(['name' => 'SomeOtherGroup', 'managerGuids' => [User::findOne(['id' => 2])->guid]]);
         $this->assertTrue($group2->save());
@@ -141,9 +144,7 @@ class GroupsChangesTest extends HumHubDbTestCase
 
     /**
      * Builds a group managed by User1 with the given default spaces, without going through
-     * EditGroupForm - the form is the code under test here, and creating the fixture through
-     * it would require switching users, which the shared test setup doesn't support: the
-     * permission manager stays bound to the identity it was first created for.
+     * EditGroupForm - the form is the code under test here.
      */
     private function createManagedGroup(array $defaultSpaceIds = []): EditGroupForm
     {

@@ -8,6 +8,8 @@ use humhub\modules\activity\controllers\ActivityBoxController;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\services\RenderService;
 use humhub\modules\content\components\ContentContainerActiveRecord;
+use Throwable;
+use Yii;
 use yii\helpers\Url;
 
 class ActivityBox extends Widget
@@ -29,7 +31,16 @@ class ActivityBox extends Widget
 
     public static function renderActivity(Activity $activity): string
     {
-        return Html::tag('div', (new RenderService($activity))->getWeb(), [
+        try {
+            $entry = (new RenderService($activity))->getWeb();
+        } catch (Throwable $e) {
+            // An activity whose target is gone (e.g. deleted by a concurrent request while the
+            // activity was written) must not break the whole box, see also Activity::beforeDelete()
+            Yii::warning('Could not render Activity #' . $activity->id . ': ' . $e->getMessage(), 'activity');
+            return '';
+        }
+
+        return Html::tag('div', $entry, [
             'class' => 'activity-entry',
             'data-activity-id' => $activity->id,
         ]);

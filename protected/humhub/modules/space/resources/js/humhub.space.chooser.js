@@ -61,13 +61,6 @@ humhub.module('space.chooser', function (module, require, $) {
 
         var that = this;
 
-        // Forward click events to actual link
-        this.$.on('click', SELECTOR_ITEM, function (evt) {
-            if (this === evt.target) {
-                $(this).find('a')[0].click();
-            }
-        });
-
         // Focus on search on open and clear item selection when closed
         this.$menu.parent().on('shown.bs.dropdown', function () {
             if (!view.isSmall()) {
@@ -203,7 +196,7 @@ humhub.module('space.chooser', function (module, require, $) {
                     break;
                 case 13: // Enter
                     if ($selection.length) {
-                        $selection.find('a')[0].click();
+                        $selection[0].click();
                     }
                     break;
                 default:
@@ -468,7 +461,11 @@ humhub.module('space.chooser', function (module, require, $) {
     SpaceChooser.prototype._changeMenuButton = function (newButton) {
         var $newTitle = (newButton instanceof $) ? newButton : $(newButton);
         var $oldTitle = this.$menu.children();
-        this.$menu.append($newTitle.addClass('d-none'));
+        // One space before the caret, as in the server-rendered button, so the caret does not move
+        this.$menu.contents().filter(function () {
+            return this.nodeType === Node.TEXT_NODE;
+        }).remove();
+        this.$menu.append($newTitle.addClass('d-none'), ' ');
         ui.additions.switchButtons($oldTitle, $newTitle, {remove: true});
     };
 

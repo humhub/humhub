@@ -82,6 +82,11 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     protected $permissionManager = null;
 
     /**
+     * @var int|string|null the id of the identity $permissionManager was created for (null for a guest)
+     */
+    private int|string|null $_permissionManagerIdentityId = null;
+
+    /**
      * @var ContentContainerModuleManager
      */
     private $_moduleManager = null;
@@ -139,6 +144,8 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
         if ($this->_image === null) {
             $this->_image = $this->triggerInitImageEvent(self::EVENT_INIT_PROFILE_IMAGE, [
                 'file' => '/profile_image/' . $this->guid . '.jpg',
+                // Images uploaded before 1.19 keep their cropped version only as the variant of
+                // these options, other options show the center of their original, see m261118_080000_container_image_originals
                 'defaultOptions' => [
                     'width' => 150,
                     'height' => 150,
@@ -160,6 +167,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
         if ($this->_bannerImage === null) {
             $this->_bannerImage = $this->triggerInitImageEvent(self::EVENT_INIT_BANNER_IMAGE, [
                 'file' => '/profile_image/banner/' . $this->guid . '.jpg',
+                // See the default options of getImage()
                 'defaultOptions' => [
                     'width' => 1134,
                     'height' => 192,
@@ -358,6 +366,9 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      * Returns a ContentContainerPermissionManager instance for this ContentContainerActiveRecord as permission object
      * and the given user (or current user if not given) as permission subject.
      *
+     * The manager of the current user (and its cached results) belongs to the identity it was created for:
+     * after a login, a logout or a switch of the identity a new one is created.
+     *
      * @param User|IdentityInterface $user
      * @return ContentContainerPermissionManager
      */
@@ -370,9 +381,12 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             ]);
         }
 
-        if ($this->permissionManager !== null) {
+        $identityId = Yii::$app->user->getId();
+        if ($this->permissionManager !== null && $this->_permissionManagerIdentityId === $identityId) {
             return $this->permissionManager;
         }
+
+        $this->_permissionManagerIdentityId = $identityId;
 
         return $this->permissionManager = new ContentContainerPermissionManager([
             'contentContainer' => $this,

@@ -8,6 +8,7 @@
 
 namespace tests\codeception\unit;
 
+use Error;
 use humhub\libs\BasePermission;
 use humhub\modules\admin\models\UserApprovalSearch;
 use humhub\modules\admin\permissions\ManageGroups;
@@ -17,6 +18,7 @@ use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\admin\permissions\SeeAdminInformation;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\components\PeopleQuery;
+use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupSpace;
 use humhub\modules\user\models\GroupUser;
@@ -53,6 +55,24 @@ class PermissionManagerTest extends HumHubDbTestCase
             [false, [ManageSettings::class, ManageUsers::class], ['all' => true]],
             [true, [ManageUsers::class, ManageGroups::class], ['all' => true]],
         ]);
+    }
+
+    public function testPermissionManagerFollowsTheIdentity()
+    {
+        $this->becomeUser('User1');
+        $this->setUserPermission(ManageUsers::class);
+        $this->assertTrue(Yii::$app->user->can(ManageUsers::class));
+        $this->assertSame('User1', Yii::$app->user->permissionManager->subject->username);
+        $this->assertSame('User1', Yii::$app->user->getAuthClientUserService()->user->username);
+
+        $this->becomeUser('User2');
+        $this->assertSame('User2', Yii::$app->user->permissionManager->subject->username);
+        $this->assertSame('User2', Yii::$app->user->getAuthClientUserService()->user->username);
+        $this->assertFalse(Yii::$app->user->can(ManageUsers::class), 'not the results of the previous identity');
+
+        Yii::$app->user->logout();
+        $this->assertNull(Yii::$app->user->permissionManager->subject);
+        $this->assertFalse(Yii::$app->user->can(ManageUsers::class));
     }
 
     public function testSubgroupPermissions()
@@ -126,6 +146,28 @@ class PermissionManagerTest extends HumHubDbTestCase
         $peopleQuery = new PeopleQuery(['defaultFilters' => ['groupId' => $parentGroup->id]]);
         $people = $peopleQuery->select('user.username')->column();
         $this->assertEquals([$user->username, $unapprovedSubGroupUser->username], $people);
+    }
+
+    public function testPermissionsIgnoreNonHumHubModules()
+    {
+        $getPermissionClasses = static fn() => array_map(
+            static fn($permission) => $permission::class,
+            (new PermissionManager())->getPermissions(),
+        );
+        $permissionClasses = $getPermissionClasses();
+        $this->assertContains(ManageUsers::class, $permissionClasses);
+
+        // E.g. a configured `gii` module while the `yiisoft/yii2-gii` dev dependency is not installed
+        Yii::$app->setModule('notInstalled', ['class' => 'humhub\modules\notInstalled\Module']);
+        // E.g. a configured subclass of it (`humhub\modules\devtools\gii\Module`): loading the class fails with an `Error`
+        Yii::$app->setModule('notInstalledParent', static fn() => throw new Error('Class "yii\gii\Module" not found'));
+
+        try {
+            $this->assertSame($permissionClasses, $getPermissionClasses());
+        } finally {
+            Yii::$app->setModule('notInstalled', null);
+            Yii::$app->setModule('notInstalledParent', null);
+        }
     }
 
     private function assertUserGroups($hasGroups = [], $hasNotGroups = []): void

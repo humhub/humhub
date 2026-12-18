@@ -27,9 +27,9 @@ use yii\data\Pagination;
             <?= Yii::t('NotificationModule.base', 'No notifications found!'); ?>
         <?php endif; ?>
     </div>
-<?php if (!empty($notifications)): ?>
+<?php if ($pagination != null): ?>
     <div class="pagination-container">
-        <?= ($pagination != null) ? LinkPager::widget(['pagination' => $pagination]) : ''; ?>
+        <?= LinkPager::widget(['pagination' => $pagination]) ?>
     </div>
 <?php endif; ?>
 <?= Html::endTag('div');

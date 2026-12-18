@@ -212,7 +212,8 @@ class InviteForm extends Model
     }
 
     /**
-     * Checks if external user invitation setting is enabled
+     * Checks if invitation by link is enabled and the current user may see the link.
+     * The link can be reused by anybody, so it is limited to space administrators.
      *
      * @return bool
      */
@@ -220,7 +221,9 @@ class InviteForm extends Model
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
-        return !Yii::$app->user->isGuest && $module->settings->get('auth.internalUsersCanInviteByLink');
+        return !Yii::$app->user->isGuest
+            && $module->settings->get('auth.internalUsersCanInviteByLink')
+            && $this->space->isAdmin();
     }
 
     /**
@@ -235,6 +238,11 @@ class InviteForm extends Model
 
         if ($membership && (int)$membership->status === Membership::STATUS_MEMBER) {
             return false;
+        }
+
+        // A user given more than once is invited once
+        if (in_array($user->id, $this->inviteIds)) {
+            return true;
         }
 
         $this->invites[] = $user;
@@ -314,7 +322,8 @@ class InviteForm extends Model
                 $user = User::findOne(['email' => $email]);
                 if ($user) {
                     $this->addUserToInviteList($user);
-                } else {
+                } elseif (!in_array(mb_strtolower($email), array_map('mb_strtolower', $this->_inviteEmails), true)) {
+                    // An address given more than once is invited once
                     $this->_inviteEmails[] = $email;
                 }
             }

@@ -4,6 +4,7 @@ namespace humhub\modules\space\helpers;
 
 use humhub\libs\BasePermission;
 use humhub\modules\content\models\ContentContainerDefaultPermission;
+use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Chooser;
 use Yii;
@@ -13,7 +14,7 @@ use yii\web\IdentityInterface;
 final class CreateContentPermissionHelper
 {
     /**
-     * Returns a list of Spaces where the user has a special permission (e.g. CreatePost).
+     * Returns a list of Spaces where the user is a member and has the given permission (e.g. CreatePost).
      *
      * @param string $permissionClass
      * @param string|null $keyword
@@ -45,6 +46,7 @@ final class CreateContentPermissionHelper
                 AND contentcontainer_permission.permission_id = :permission_id',
             )
             ->andWhere(['space_membership.user_id' => $user->id])
+            ->andWhere(['space_membership.status' => Membership::STATUS_MEMBER])
             ->andWhere(['OR',
                 // Allowed by default
                 ['AND',

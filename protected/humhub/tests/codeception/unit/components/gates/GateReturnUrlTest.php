@@ -8,9 +8,13 @@
 
 namespace humhub\tests\codeception\unit\components\gates;
 
+use humhub\components\gates\GateFilter;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\Action;
+use yii\base\Controller;
 use yii\helpers\Url;
+use yii\web\Request;
 
 /**
  * A user gate page must never be used as the return URL, otherwise the gate page
@@ -93,6 +97,40 @@ class GateReturnUrlTest extends HumHubDbTestCase
             $this->assertEquals($url, Yii::$app->user->getReturnUrl());
         } finally {
             Yii::$app->set('user', $user);
+        }
+    }
+
+    /**
+     * The request URI of `http://host//evil.example/` is `//evil.example/`, which a browser
+     * resolves to another host when it is used as redirect target after the gate is closed.
+     */
+    public function testInterceptedRequestIsStoredAsAbsoluteReturnUrl()
+    {
+        $request = Yii::$app->request;
+
+        try {
+            Yii::$app->user->enableSession = true;
+            $interceptedRequest = new Request([
+                'hostInfo' => 'http://localhost',
+                'url' => '//evil.example/',
+            ]);
+            $interceptedRequest->headers->set('Accept', 'text/html');
+            Yii::$app->set('request', $interceptedRequest);
+
+            Yii::$app->gateManager->register(new FakeGate([
+                'id' => 'open-return-url-test',
+                'open' => true,
+                'cacheable' => false,
+                'route' => ['/myopengate/check'],
+            ]));
+
+            $action = new Action('index', new Controller('test', Yii::$app));
+            $this->assertFalse((new GateFilter())->beforeAction($action));
+
+            $this->assertEquals('http://localhost//evil.example/', Yii::$app->user->getReturnUrl());
+        } finally {
+            Yii::$app->gateManager->deregister('open-return-url-test');
+            Yii::$app->set('request', $request);
         }
     }
 }

@@ -10,6 +10,7 @@ namespace humhub\modules\space\models;
 
 use humhub\components\ActiveRecord;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\services\ContentSearchService;
 use humhub\modules\live\Module;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\models\User;
@@ -108,6 +109,8 @@ class Membership extends ActiveRecord
             [['space_id', 'user_id', 'originator_user_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['request_message'], 'string'],
             [['last_visit', 'created_at', 'group_id', 'updated_at'], 'safe'],
+            // The "in" rule skips an empty role
+            [['group_id'], 'required', 'on' => self::SCENARIO_EDIT_ROLE],
             [['group_id'], 'in', 'range' => static::getAssignableUserGroups(), 'on' => self::SCENARIO_EDIT_ROLE],
         ];
     }
@@ -209,6 +212,7 @@ class Membership extends ActiveRecord
     public function afterDelete()
     {
         static::unsetCache($this->space_id, $this->user_id);
+        ContentSearchService::flushCache();
 
         parent::afterDelete();
     }

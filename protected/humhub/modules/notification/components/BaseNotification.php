@@ -11,8 +11,6 @@ namespace humhub\modules\notification\components;
 use humhub\components\behaviors\PolymorphicRelation;
 use humhub\components\SocialActivity;
 use humhub\helpers\Html;
-use humhub\modules\content\components\ContentActiveRecord;
-use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\notification\events\UnreadCountChangedEvent;
 use humhub\modules\notification\jobs\SendBulkNotification;
 use humhub\modules\notification\jobs\SendNotification;
@@ -284,32 +282,41 @@ abstract class BaseNotification extends SocialActivity
      */
     public function isBlockedForUser(User $user): bool
     {
-        if ($this->isSpaceContent()) {
-            /* @var Space $space */
-            $space = $this->source->content->container;
-            if ($space->visibility === Space::VISIBILITY_NONE && !$space->isMember($user)) {
-                return true;
-            }
-        }
-
-        if ($this->hasContent() && !$this->getContent()->canView($user)) {
-            return true;
-        }
-
-        return false;
+        return !$this->isSourceViewableBy($user);
     }
 
     /**
-     * Check if the source is a Content from a Space
+     * Checks if the given $user can (still) view the source of this notification.
+     * This is also checked on rendering, since the $user may lose access after the
+     * notification was sent, e.g. by being removed from a private Space.
      *
+     * Unlike [[isBlockedForUser()]] this method must not contain rules which only
+     * apply when sending the notification, e.g. notification settings.
+     *
+     * @param User $user
      * @return bool
-     * @since 1.11.2
+     * @since 1.19.6
      */
-    private function isSpaceContent(): bool
+    public function isSourceViewableBy(User $user): bool
     {
-        return ($this->source instanceof ContentActiveRecord
-                || $this->source instanceof ContentAddonActiveRecord)
-            && $this->source->content->container instanceof Space;
+        if (!$this->hasContent()) {
+            return true;
+        }
+
+        $content = $this->getContent();
+        if ($content === null) {
+            return false;
+        }
+
+        // Content::canView() alone lets non-members view their own and public content of an invisible Space
+        $container = $content->container;
+        if ($container instanceof Space
+            && $container->visibility === Space::VISIBILITY_NONE
+            && !$container->isMember($user)) {
+            return false;
+        }
+
+        return $content->canView($user);
     }
 
     /**

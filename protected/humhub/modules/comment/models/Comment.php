@@ -50,6 +50,20 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         ];
     }
 
+    public function beforeSave($insert): bool
+    {
+        if ($insert) {
+            // Only one level of replies is supported (see toggleCommentHandler() in humhub.comment.js),
+            // so a reply to a reply is attached to the top level comment, as the web UI does
+            while (($grandParentComment = $this->parentComment?->parentComment) !== null) {
+                $this->parent_comment_id = $grandParentComment->id;
+                $this->populateRelation('parentComment', $grandParentComment);
+            }
+        }
+
+        return parent::beforeSave($insert);
+    }
+
     public function beforeDelete()
     {
         foreach (static::findAll(['parent_comment_id' => $this->id]) as $comment) {
@@ -92,7 +106,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
             if ($this->content->container) {
                 Yii::$app->live->send(new NewCommentLive([
-                    'contentContainerId' => $this->content->container->id,
+                    'contentContainerId' => $this->content->contentcontainer_id,
                     'visibility' => $this->content->visibility,
                     'contentId' => $this->content->id,
                     'commentId' => $this->id,

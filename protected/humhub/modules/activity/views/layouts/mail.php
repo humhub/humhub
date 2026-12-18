@@ -79,7 +79,7 @@ use humhub\helpers\MailStyleHelper;
                                                                         <!-- check if activity object has a space -->
                                                                         <?php if ($contentContainer?->polymorphicRelation instanceof Space): ?>
                                                                             <?= Html::a(
-                                                                                $contentContainer->polymorphicRelation->displayName,
+                                                                                Html::encode($contentContainer->polymorphicRelation->displayName),
                                                                                 $contentContainer->polymorphicRelation->createUrl(null, [], true),
                                                                                 [
                                                                                     'style' => 'text-decoration: none; color: ' . MailStyleHelper::getTextColorMain(),

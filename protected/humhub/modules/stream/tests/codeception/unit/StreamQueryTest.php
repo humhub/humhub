@@ -9,6 +9,7 @@ use humhub\modules\stream\actions\Stream;
 use humhub\modules\stream\models\filters\DefaultStreamFilter;
 use humhub\modules\stream\models\StreamQuery;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 use yii\base\Exception;
 
 class StreamQueryTest extends HumHubDbTestCase
@@ -221,6 +222,30 @@ class StreamQueryTest extends HumHubDbTestCase
         $this->assertCount(1, $result);
 
         $this->assertEquals($p1->message, $result[0]->getModel()->message);
+    }
+
+    /**
+     * Tests that the limit of a web request is between 1 and StreamQuery::MAX_LIMIT.
+     * @throws Exception
+     */
+    public function testLimitOfWebRequest()
+    {
+        for ($i = 1; $i <= StreamQuery::MAX_LIMIT + 5; $i++) {
+            $this->createPost('Test' . $i);
+        }
+
+        // Codeception runs as console request, where the limit is not restricted
+        Yii::$app->request->setIsConsoleRequest(false);
+
+        try {
+            $this->assertCount(5, (new StreamQuery())->limit(5)->all());
+            $this->assertCount(StreamQuery::MAX_LIMIT, (new StreamQuery())->limit(StreamQuery::MAX_LIMIT + 1)->all());
+            $this->assertCount(StreamQuery::MAX_LIMIT, (new StreamQuery())->limit(-1)->all());
+            $this->assertCount(StreamQuery::MAX_LIMIT, (new StreamQuery())->limit('-1')->all());
+            $this->assertCount(StreamQuery::MAX_LIMIT, (new StreamQuery())->limit('-100')->all());
+        } finally {
+            Yii::$app->request->setIsConsoleRequest(null);
+        }
     }
 
     /**

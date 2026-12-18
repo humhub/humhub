@@ -2,6 +2,46 @@
 
 Breaking changes, new APIs and deprecations of the 1.19 release cycle.
 
+- Removed the Mobile App debug page (1.19.6): `humhub\modules\admin\controllers\SettingController::actionMobileAppDebug()`
+  (`/admin/setting/mobile-app-debug`), its view `mobile_app_debug.php` and the `triggerNotification` parameter of
+  `/admin/setting/mobile-app`, which only that page used.
+- The mail server settings (`/admin/setting/mailing-server`, `/admin/setting/mailing-server-test`) are restricted
+  to system administrators (1.19.6), as their menu entry already was; "Manage Settings" no longer grants them. A
+  custom mailer DSN with the option `command` (the command run by the `sendmail` transport) is rejected by the form
+  (also in the web installer) and, when stored in the settings before, no longer used: e-mails are then saved as
+  files and an error is logged. Such a DSN can only be set in the configuration file (`fixed-settings`). Added
+  `humhub\modules\admin\models\forms\MailingSettingsForm::dsnHasCommand()` for this check.
+- `humhub\components\ModuleManager::getModule()` only accepts module ids made of letters, digits, `_` and `-`
+  (1.19.6); any other value, e.g. a path, is treated as a missing module. Since 1.16 an id that was no registered module
+  was also taken as a directory, and the `config.php` found there was loaded and registered. Code that loads a module
+  from a directory (mostly tests) registers it first: `$moduleManager->getModule($moduleManager->register($basePath))`.
+- Delegated group and user management (1.19.6):
+  - `humhub\modules\user\models\Group::canManage()` is now also false for a group that grants, directly or through
+    its parent group, an admin permission (`BaseAdminPermission`) the current user does not hold, the rule of
+    `PermissionManager::currentUserCanGrant()`. *Create public space* and *Create private space* are not counted.
+    System administrators are not affected. A module that adds users to a group, or links groups, checks
+    `canManage()` of that group first.
+- `humhub.ui.modal`: `Modal.load()` and `Modal.post()` show the error and close the modal when the request fails
+  (1.19.6, e.g. a URL answering 404), then reject as before; until now the modal kept loading unless the caller
+  handled the rejection. A module that shows the error in its own `catch()` (`module.log.error(e, true)`) drops that
+  call, or the error is shown twice ([Modals](ui-js-modals.md#loading-remote-content)).
+- Added `humhub\modules\post\widgets\Form::getSpaceMentioningUrl($container)` (1.19.6): the URL of the mention search
+  of a post form, the members of the Space when the current user may create posts in it, else `null` (the editor's
+  default search). The create and the edit form of a post use it.
+- `humhub.ui.showMore`: `data-read-more-text` and `data-read-less-text` are shown as text (1.19.6); markup in them is
+  no longer rendered.
+- `humhub.modules.file`: `getFileUrl()` URL-encodes the guid, and `filterFileUrl()` only resolves a `file-guid:` value
+  that is a guid (1.19.6); for any other value it returns the URL `#` and no guid.
+- pjax only swaps in responses of the type `text/html` (1.19.6). A GET request answered with another type (e.g. JSON)
+  loads the URL as a full page instead, other requests only trigger `pjax:error`.
+- Users found by an auth client (1.19.6): the database collation (`utf8mb4_unicode_ci`) also treats e-mail addresses
+  and external IDs as equal that differ in accents, character width or trailing spaces, so the found value is now
+  compared with the reported one, ignoring only the case of ASCII letters. `AuthClientService::autoMapToExistingUser()`
+  returns `AutoMapResult::Denied` for an address that only looks alike, and an invite is only used for its own
+  address. Added `humhub\modules\user\helpers\AuthHelper::isSameIdentifier()` for this comparison and
+  `humhub\modules\user\models\Auth::findBySourceId()` to find a `user_auth` record by its external ID, which
+  `AuthClientService::getUser()` and `AuthClientUserService::add()` use. A module that finds a user by such a value
+  to link or sign in an external identity compares it the same way.
 - Only one Select2 build is served now. `kartik\select2\Select2Asset` is emptied through the
   asset manager configuration and depends on `humhub\assets\Select2Asset` instead, so Krajee
   widgets (`kartik\select2\Select2` and subclasses such as `humhub\modules\ui\form\widgets\IconPicker`)
@@ -277,6 +317,7 @@ Breaking changes, new APIs and deprecations of the 1.19 release cycle.
   - New `humhub\modules\ldap\connection\LdapConnectionConfig` — plain value object holding hostname, port, baseDn, bindDn, attribute mappings, etc.
   - New `humhub\modules\ldap\connection\LdapConnectionRegistry` — keyed registry of connections; instantiated lazily on `Module::getConnectionRegistry()`. The default `'ldap'` connection is populated from the DB-backed `LdapSettings` UI; additional read-only connections can be added via `protected/config/common.php` → `modules.ldap.connections.<id> = [...]`.
   - `humhub\modules\ldap\authclient\LdapAuth` is now a vanilla `BaseFormClient` that references its connection by ID (`$connectionId`). Connection parameters (hostname/port/baseDn/bindUsername/bindPassword/userFilter/idAttribute/usernameAttribute/emailAttribute/languageAttribute/ignoredDNs/networkTimeout/disableCertificateChecking/autoRefreshUsers/syncUserTableAttributes) are gone — read them from `LdapConnectionConfig` via `LdapAuth::getConfig()` if needed.
+  - **Upgrade note, configuration files:** auth client configs under `components.authClientCollection.clients` that still set connection parameters (e.g. pre-1.19 multi-server setups with `'hostname' => ...`) fail with `UnknownPropertyException: Setting unknown property: ...LdapAuth::hostname`. There is no automatic conversion: move the parameters to `modules.ldap.connections.<id>` and keep the previous client ID as `<id>`, since existing users are linked to it. Drop `loginFilter`; users are looked up by `userFilter` combined with `usernameAttribute` or `emailAttribute`. Only client options such as `title` (or `profileImageAttribute` of advanced-ldap) may remain under `authClientCollection.clients.<id>`.
   - `LdapAuth` no longer implements `SerializableAuthClient` — it carries no connection state.
   - `LdapUserSource` is registered once per connection. The constructor takes `$connectionId` (not an `LdapAuth` instance). Sync uses the registered AuthClient for attribute normalisation but doesn't own it.
   - `LdapService` constructor now takes `LdapConnectionConfig` (was `LdapAuth`). Obtain instances via `Module::getConnectionRegistry()->getService($connectionId)`. The static `LdapService::create()` factory and `LdapService::getAuthClients()` are removed — use `LdapConnectionRegistry::getService($id)` and `LdapService::getAllUserEntries()` respectively.
@@ -438,3 +479,18 @@ Breaking changes, new APIs and deprecations of the 1.19 release cycle.
     dependency that is not declared is not.
   - Modules that already declare `humhub.modules` get it enforced; make sure every listed module
     is really required.
+- **Since 1.19.4, menu entry labels are HTML-encoded in the core templates of `humhub\widgets\TopMenu`,
+  `humhub\widgets\FooterMenu` (all locations) and `humhub\modules\user\widgets\PeopleHeadingButtons`**,
+  like in all other menus rendering `MenuLink` entries. A module that passes HTML as label
+  (e.g. a badge or `<strong>`) or encodes the label itself (`Html::encode(...)`) must set
+  `'encodeLabel' => false` on its `MenuLink` (and then encode untrusted parts itself), otherwise the
+  markup is shown as text or encoded twice. Themes overriding `widgets/views/topNavigation.php`,
+  `widgets/views/footerNavigation*.php` or `user/widgets/views/peopleHeadingButtonsTemplate.php`
+  should apply the same encoding.
+- **Since 1.19.6, `ContentContainerModule::getContentContainerName()` and `getContentContainerDescription()`
+  must return plain text, not HTML**: the module lists of Spaces and profiles
+  (`content/widgets/views/container-module.php`, `space/views/create/module-entry.php`) now apply
+  `Html::encode()` to them, as they can contain user input (e.g. a name configured by a Space
+  administrator). A module that encodes the value itself (`Html::encode(...)`) would now show it
+  encoded twice, and one that returns markup (e.g. an icon or `<strong>`) would show it as text:
+  return the raw text and let the core encode it.

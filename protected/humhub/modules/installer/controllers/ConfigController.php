@@ -573,7 +573,6 @@ class ConfigController extends Controller
                 'username' => [
                     'type' => 'text',
                     'class' => 'form-control',
-                    'maxlength' => 25,
                 ],
                 'email' => [
                     'type' => 'text',

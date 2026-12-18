@@ -6,6 +6,7 @@ use humhub\components\InstallationState;
 use humhub\components\mail\Mailer;
 use humhub\modules\admin\models\forms\AuthenticationSettingsForm;
 use humhub\modules\admin\models\forms\MailingSettingsForm;
+use Yii;
 use yii\base\BootstrapInterface;
 use yii\helpers\ArrayHelper;
 use yii\log\Logger;
@@ -98,7 +99,19 @@ class ComponentLoader implements BootstrapInterface
             } elseif ($transportType === MailingSettingsForm::TRANSPORT_PHP) {
                 $definition['transport']['dsn'] = 'native://default';
             } elseif ($transportType === MailingSettingsForm::TRANSPORT_DSN) {
-                $definition['transport']['dsn'] = $app->settings->get('mailerDsn');
+                $dsn = $app->settings->get('mailerDsn');
+
+                // A command for the sendmail transport can only be set in the configuration file,
+                // a DSN with it stored before (e.g. by an older version) is not used
+                if (!$app->settings->isFixed('mailerDsn') && MailingSettingsForm::dsnHasCommand((string)$dsn)) {
+                    Yii::error('The mailer DSN of the e-mail settings has the option "command", which is not allowed. E-mails are saved as files instead of being sent, until the setting is changed.', 'base');
+                    $definition = [
+                        'transport' => ['dsn' => 'native://default'],
+                        'useFileTransport' => true,
+                    ];
+                } else {
+                    $definition['transport']['dsn'] = $dsn;
+                }
             }
 
             $this->updateComponentDefinition($app, 'mailer', $definition);

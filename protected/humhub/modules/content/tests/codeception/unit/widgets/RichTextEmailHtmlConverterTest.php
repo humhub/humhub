@@ -157,6 +157,21 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
         $this->assertEquals($tokenUser, $receiverUser);
     }
 
+    public function testCachedResultIsNotSharedBetweenReceivers()
+    {
+        $file = new File();
+        $file->save();
+
+        foreach ([User::findOne(['id' => 1]), User::findOne(['id' => 2])] as $receiver) {
+            $result = RichTextToEmailHtmlConverter::process('![test.txt](file-guid:' . $file->guid . ')', [
+                RichTextToEmailHtmlConverter::OPTION_RECEIVER_USER => $receiver,
+                RichTextToEmailHtmlConverter::OPTION_CACHE_KEY => 'testCachedResultIsNotSharedBetweenReceivers',
+            ]);
+
+            $this->assertStringContainsString('token=' . DownloadAction::generateDownloadToken($file, $receiver), $result);
+        }
+    }
+
     public function testConvertEmojiToUnicode()
     {
         $this->assertConversionResult(

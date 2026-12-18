@@ -41,11 +41,11 @@ use yii\data\ActiveDataProvider;
         'columns' => [
             [
                 'attribute' => 'name',
-                'format' => 'html',
+                'format' => 'raw',
                 'headerOptions' => ['style' => 'min-width:100px'],
                 'value' => fn(Group $group) =>
                     // Yii::t is available for default texts
-                    Yii::t('AdminModule.base', $group->name) .
+                    Html::encode(Yii::t('AdminModule.base', $group->name)) .
                     ($group->is_default_group ? ' ' . Badge::light(Yii::t('AdminModule.user', 'Default')) : '') .
                     ($group->is_protected ? ' ' . Badge::light(Yii::t('AdminModule.user', 'Protected')) : '')
             ],
@@ -86,7 +86,7 @@ use yii\data\ActiveDataProvider;
                 'class' => ActionColumn::class,
                 'actions' => function ($group, $key, $index) {
                     /* @var $group Group */
-                    if ($group->is_admin_group && !Yii::$app->user->isAdmin()) {
+                    if (!$group->canManage()) {
                         return [];
                     }
 

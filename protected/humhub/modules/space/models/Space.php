@@ -126,6 +126,8 @@ class Space extends ContentContainerActiveRecord
             [['tagsField', 'blockedUsersField'], 'safe'],
             [['description'], 'string', 'max' => 100],
             [['join_policy'], 'in', 'range' => [0, 1, 2]],
+            // The rules below skip an empty visibility, which beforeSave() would store as private
+            [['visibility'], 'required', 'on' => [self::SCENARIO_CREATE, self::SCENARIO_EDIT, self::SCENARIO_SECURITY_SETTINGS]],
             [['visibility'], 'in', 'range' => [0, 1, 2]],
             [['visibility'], 'checkVisibility'],
             [['guid'], UUIDValidator::class],
@@ -258,9 +260,9 @@ class Space extends ContentContainerActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
-        $user = User::findOne(['id' => $this->created_by]);
+        $user = $insert ? User::findOne(['id' => $this->created_by]) : null;
 
-        if ($insert && $user) {
+        if ($user) {
             // Auto add creator as admin
             $this->addMember($user->id, 1, true, self::USERGROUP_ADMIN);
 
@@ -271,8 +273,6 @@ class Space extends ContentContainerActiveRecord
                 SpaceCreated::instance()->from($user)->about($this)->sendBulk(PermissionManager::findUsersByPermission(new ManageSpaces()));
             }
         }
-
-        Yii::$app->cache->delete('userSpaces_' . $user->id);
     }
 
     /**
@@ -478,7 +478,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function getDisplayNameSub(): string
     {
-        return $this->description;
+        return (string)$this->description;
     }
 
     /**

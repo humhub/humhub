@@ -13,6 +13,7 @@ use humhub\libs\BasePermission;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\permissions\CreatePublicContent;
 use humhub\modules\content\tests\codeception\unit\TestContent;
+use humhub\modules\content\widgets\WallCreateContentFormFooter;
 use humhub\modules\space\models\Space;
 use modules\content\tests\codeception\_support\ContentModelTest;
 use Yii;
@@ -105,6 +106,35 @@ class ContentVisibilityTest extends ContentModelTest
 
         $this->assertTrue($newModel->save());
         $this->assertEquals($newModel->content->visibility, Content::VISIBILITY_PRIVATE);
+    }
+
+    /**
+     * The post form's visibility checkbox is rendered as content.form's setDefaultVisibility() sets it, so the
+     * "Unsaved changes" check of a form loaded into a dialog does not see a change on close
+     */
+    public function testPostFormRendersTheDefaultVisibility()
+    {
+        // The Space admin may create public content
+        $this->becomeUser('User1');
+        $this->space->visibility = Space::VISIBILITY_ALL;
+        $this->space->default_content_visibility = Content::VISIBILITY_PUBLIC;
+        $this->assertTrue($this->isVisibilityCheckboxChecked());
+
+        $this->space->default_content_visibility = Content::VISIBILITY_PRIVATE;
+        $this->assertFalse($this->isVisibilityCheckboxChecked());
+
+        // No public content in a private Space, whatever its default
+        $this->space->visibility = Space::VISIBILITY_NONE;
+        $this->space->default_content_visibility = Content::VISIBILITY_PUBLIC;
+        $this->assertFalse($this->isVisibilityCheckboxChecked());
+    }
+
+    private function isVisibilityCheckboxChecked(): bool
+    {
+        $html = WallCreateContentFormFooter::widget(['contentContainer' => $this->space]);
+        $this->assertSame(1, preg_match('/<input[^>]*name="visibility"[^>]*>/', $html, $matches));
+
+        return str_contains($matches[0], ' checked');
     }
 
     /**

@@ -1,22 +1,109 @@
 HumHub Changelog
 ================
 
-1.19.4 (Unreleased)
+1.19.7 (Unreleased)
 -------------------
+- Fix #8973: Docker images were not built for a release whose target is a commit instead of a branch; the notification now sends the branch that contains the tag
+- Fix #8981: Update from 1.17 or older: the colors of a custom LESS theme were reset to the defaults and its folder was not renamed to `.bs3.old`
+- Fix #8697: A request that changed nothing in the session overwrote what a parallel request stored in it (e.g. the user name of the two-step login)
 
+1.19.6 (December 17, 2026)
+--------------------------
+
+> This release also fixes [security](https://github.com/humhub/humhub/security/advisories) issues.
+
+- Fix GHSA-83xm-rjcp-mm99: Validate class names, module ids and paths taken from request parameters; release packages no longer contain the test suites
+- Fix GHSA-hmv7-gw44-5xpw: Permission checks for users with delegated administration rights (group management, mail server settings, web installer, administration actions)
+- Fix GHSA-c4x7-982j-7625: Cross-site scripting in rich text content and administration views
+- Fix GHSA-c8w5-f2xj-p92c: Account linking, invitations and registration (exact e-mail comparison, single-use captcha, links from the Base URL)
+- Fix GHSA-gx8v-44mv-593c: Information disclosure and resource consumption issues
+- Fix: Update `predis/predis`, `web-token/jwt-library`, `spomky-labs/pki-framework`, `lcobucci/jwt`, `nesbot/carbon` and Symfony components (security fixes)
+- Fix #8969: Checkbox list profile field: "Array to string conversion" when its raw value was read after the profile form was rendered or submitted
+- Fix #8951: Usernames longer than 50 characters were cut when `maximumUsernameLength` was raised; the column now holds 100 characters
+- Fix #8925: Validating an invite and approving a user invited to a Space failed in queue jobs and console commands
+- Fix #8915: Search (MySQL driver) did not find content by the name of its first topic; rebuild the search index to update existing content
+- Fix #8883: A fixed setting whose value is the name of a PHP function (e.g. `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=file`) called that function and broke the application
+- Fix #8893: `module/list` listed the core modules as `disabled`
+- Fix #8891: Closing a dialog with a post form (e.g. a module's preview of the dashboard) asked to confirm unsaved changes when nothing was changed
+- Fix #8889: A dialog whose content fails to load (e.g. a URL answering 404) shows the error and closes instead of loading forever
+- Fix #8885: The hint of the LDAP "allowed authentication methods" was not shown, and the e-mail summary form gave its activity list a stray `labeloptions` attribute
+- Fix #8876: Editing a text that mentions a deleted user or Space no longer breaks the mention
+- Fix #8875: The post edit form suggested all users instead of the members of the Space when mentioning
+- Fix #8869: Dialogs rendered with `Modal::widget()` logged a JavaScript error (`Cannot read properties of undefined (reading 'backdrop')`)
+- Fix #8864: Admin Space settings: JavaScript error on load; a private default visibility did not lock the default join policy and content visibility
+- Fix #8874: Pressing Enter on a Space selected in the Space chooser search did not open it, and clicking the edge of a Space caused a JavaScript error
+- Fix #8871: The label of a checkbox or radio list names its group for screen readers (`role="group"`, `aria-labelledby`)
+- Fix #8849: `$space->can()` / `$user->can()` answered for the previous user after the identity changed in the same request
+- Fix #8844: Saving a Space whose creator was deleted, or that has no creator, failed
+- Fix #8835: `Yii::$app->user->can()` answered for the previous user after a login, logout or switch of the identity in the same request
+- Fix #8828: Updating a module on the command line (`module/update`, `module/update-all`) failed if the module has settings in the configuration file
+- Fix #8794: Files in a Space's about text were accessible to users who cannot view the Space
+- Fix #8813: Closing a guide on its last step (close button, Escape key or a click outside the guide window) started the next guide or opened the dashboard instead of just ending it
+- Fix #8796: Space invite links are only shown to Space admins and create a membership request on "Invite and request" Spaces
+- Fix #8799: Deleting a file version (e.g. in the Files module) deleted the file's content and all its other versions
+- Fix #8808: File links in emails only use the recipient's permissions while the account is enabled
+- Fix #8807: File download returned HTTP 500 instead of 400 for array `guid` or `token` parameters
+- Fix #8809: Cached search results could show content the user could no longer access
+- Fix #8818: Pages of a Space without a description (e.g. created by a console command) failed with HTTP 500
+- Fix #8820: The per-container name and description of a module (`getContentContainerName()`, `getContentContainerDescription()`) were not HTML-encoded in the module lists of Spaces and profiles, and the module name was not encoded in the tooltip of disabled picker entries (e.g. the target Space picker when moving content)
+- Fix #8810: The user picker search now applies the same visibility rules as the mention search
+- Fix #8827: `module/update-all` and `module/list-online` used a cached module list and missed recently released module updates
+- Fix #8819: The registration form was not shown to users of an auth client whose account could not be created automatically (e.g. missing required profile fields) if the self-registration is disabled
+- Fix #8811: Space member and invite searches respect user visibility and "Hide Members"; Member search requires login
+- Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
+- Fix #8823: Update `symfony/http-client`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `twig/twig`, `league/flysystem` and `web-token/jwt-library` (security fixes)
+- Fix #8892: Forms can be scrolled while a select dropdown is open, and on phones the field moves up
+- Fix #8949: Editing private content now respects the private-content access setting during impersonation
+- Fix #8958: Show an error if a username change fails to save and send the confirmation email only after saving
+- Fix #8968: The mobile share dialog only offers Spaces where the user is an active member with permission to post
+
+1.19.5 (November 25, 2026)
+--------------------------
+
+- Fix #8782: Topics used only on hidden content (e.g. wiki pages) were missing from the topic sidebar, and filtering the stream by a topic left out hidden content
+- Fix #8781: Empty registration page instead of an error message if a user of an auth client could not be created automatically and the registration form is not visible
+- Fix #8780: The first login via LDAP or an auth client with its own user source (e.g. Keycloak) could be assigned to an existing user whose ID matched the external user ID
+- Fix #8774: "Guide: Spaces" was not available for users who don't manage a space, and the dashboard guide led back to the dashboard instead of starting it
+- Fix #8772: Permission pages failed to load if a configured non-HumHub module was not installed (e.g. a `gii` module without the `yiisoft/yii2-gii` package)
+- Fix #8770: Activity mails (e.g. the mail summary) showed the whole preview text of a content in bold, not only its type
+- Fix #8769: German text of the content created activity used the article of a neuter noun for every content type (e.g. "ein neues Datei")
+- Fix #8765: Like tooltip of a single like showed no space between the name and the text in some languages (e.g. German)
+- Fix #8771: Outlook on Windows showed a grey line between entries of the mail summary
+- Fix #8760: Profile and banner images uploaded before 1.19 showed only their small cropped version in the full-size view and became blurry when cropped again; the update makes their originals the source again and keeps the cropped version where the image is displayed
+- Fix #8758: Attached media files without a preview (e.g. WAV audio or AVI video) were not shown on a post or comment if media files are excluded from the attachment list
+- Fix #8753: Logins via LDAP or an auth client and the LDAP sync no longer scan the whole `user_auth` table, which holds the LDAP identities since 1.19
+- Fix #8751: `ContentContainerModuleManager::isEnabled()` still reported the previous state right after `enable()` or `disable()` on the same container
+- Fix #8740: Password recovery page redirected to the login page in maintenance mode
+- Fix #8743: Followers with a hidden profile (or not visible to the commenter or author) were not notified of new comments, or of new content in a followed space or profile, unless the author was an admin or user manager
+- Fix: The current space's image in the space chooser button sat above the centre of the top bar, and the caret beside it moved after a page change
+- Fix: The `assertLogRegex()` and `assertContainsRegex()` test assertions only checked the first message or element, and `assertNotLogRegex()` and `assertNotContainsRegex()` passed even if a later one matched
+- Fix #8749: Posts with an empty message could be saved when only a file uploaded by the rich text editor was attached
+- Fix #8775: Long top navigation entries briefly wrapped into a second row on page load before being moved into the "Menu" dropdown
+
+1.19.4 (November 9, 2026)
+-------------------------
+
+> This release also fixes [security](https://github.com/humhub/humhub/security/advisories) issues.
+
+- Fix GHSA-wp2f-p7f6-j3rw: Validate the message categories requested from the JavaScript translations endpoint
+- Fix #8718: A message without translation in a JavaScript translation category was rendered empty instead of in English
+- Fix #8711: The mobile app settings (`/mobile-app/get-settings`) failed with a `TypeError` after the mobile settings were saved with no whitelisted URL, as the empty field was stored as an empty string instead of an empty list
 - Fix #8663: `module/remove` did nothing for an enabled module whose files are missing (e.g. no compatible version to reinstall); its enabled flag is now removed from the database
 - Fix #8665: The latest HumHub version (About page, update notification) was only refreshed after flushing the cache
 - Fix #8667: `Undefined property: Application::$user` when the `user` component sets a `returnUrl` (regression of #8657)
 - Fix #8668: Member search actions in the group administration now check access to the requested group
 - Fix #8686: LDAP user filter without enclosing parentheses (e.g. `objectClass=person`) caused a "Bad search filter" error on login
 - Fix #8669: Auth clients allowed only for login (e.g. JWT, password, SAML) cleared or overwrote the LDAP-managed profile fields of LDAP users; new `BaseUserSource::isAttributeSyncAllowed()` decides whether an auth client may write managed attributes; LDAP accepts only its own client
-- Fix #8671: The service worker is served at `/sw-js` instead of `/sw.js`, as web servers serving `.js` URLs as static files answered it with a 404 (the old URL still works when it reaches HumHub
 - Fix #8676: In the login page, if the login form is disabled, and an SSO button is displayed, don't show the "Or continue with" separator (same behavior as the modal login page)
 - Fix #8671: The service worker is served at `/sw-js` instead of `/sw.js`, as web servers serving `.js` URLs as static files answered it with a 404 (the old URL still works when it reaches HumHub)
 - Fix #8689: `module/update-all` reported all modules as up to date when the HumHub API could not be reached or was disabled; it now fails with an error
 - Fix #8694: Wide gap between icon and caret of dropdown buttons (e.g. space header settings menu)
 - Fix #8693: Accent border of the main menu flashed black on hover
-- Fix #8697: A request that changed nothing in the session still wrote all of it back when it ended, removing what a parallel request stored in the meantime (e.g. the user name of the two-step login, which then returned to step 1 without a message)
+- Fix #8708: Browser hung in an endless loop when the top menu overflowed without its "Menu" sub dropdown
+- Fix #8706: Wide avatar column in the space member request widget
+- Fix #8712: Secrets were not masked in the context dump of log targets configured outside the core (e.g. an `EmailTarget`)
+- Fix #8705: Browser autofill of the password field in the admin user edit form caused a "must be equal to Confirm new password" error on save
+- Fix GHSA-8fxv-7qxv-3x3r: Labels of top menu, footer menu and People heading button entries were not HTML-encoded
 
 1.19.3 (October 27, 2026)
 -------------------------

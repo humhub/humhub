@@ -584,9 +584,15 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         Friendship::deleteAll(['friend_user_id' => $this->id]);
         Auth::deleteAll(['user_id' => $this->id]);
 
+        $username = 'deleted-' . $this->id;
+        if (static::find()->where(['username' => $username])->andWhere(['!=', 'id', $this->id])->exists()) {
+            // Another account has this name, it must not make the deletion fail and leave this account enabled
+            $username .= '-' . Yii::$app->security->generateRandomString(8);
+        }
+
         $this->updateAttributes([
             'email' => new Expression('NULL'),
-            'username' => 'deleted-' . $this->id,
+            'username' => $username,
             'status' => User::STATUS_SOFT_DELETED,
         ]);
 
@@ -676,13 +682,23 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     private function setUpApproved()
     {
         $userInvite = Invite::findOne(['email' => $this->email]);
+        if ($userInvite !== null && !AuthHelper::isSameIdentifier($userInvite->email, $this->email)) {
+            // The database collation also finds the invite of an address that only looks alike
+            $userInvite = null;
+        }
+        $spaceToRequest = null;
 
         if ($userInvite !== null) {
             // User was invited to a space
             if (in_array($userInvite->source, [Invite::SOURCE_INVITE, Invite::SOURCE_INVITE_BY_LINK], true)) {
                 $space = $userInvite->space;
                 if ($space !== null) {
-                    $space->addMember($this->id);
+                    if ($userInvite->source === Invite::SOURCE_INVITE_BY_LINK
+                        && $space->join_policy == Space::JOIN_POLICY_APPLICATION) {
+                        $spaceToRequest = $space;
+                    } else {
+                        $space->addMember($this->id);
+                    }
                     Yii::$app->user->setReturnUrl($space->createUrl());
                 }
             }
@@ -702,6 +718,11 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         // Add User to the default group if no yet
         if ($this->allowAssignDefaultGroup() && ($defaultGroup = $userModule->getDefaultGroup())) {
             $defaultGroup->addUser($this);
+        }
+
+        // Requested last, the user may have become a member of a default space meanwhile
+        if ($spaceToRequest !== null && $spaceToRequest->getMembership($this->id) === null) {
+            $spaceToRequest->requestMembership($this->id);
         }
     }
 

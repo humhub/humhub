@@ -19,6 +19,7 @@ use Yii;
 use yii\authclient\ClientInterface;
 use yii\base\InvalidConfigException;
 use yii\helpers\Url;
+use yii\web\Application as WebApplication;
 
 /**
  * Description of User
@@ -122,6 +123,20 @@ class User extends \yii\web\User
         $this->permissionManager = new PermissionManager(['subject' => $this->getIdentity()]);
 
         return $this->permissionManager;
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The permission manager (its subject and its cached results) and the auth client service belong to
+     * the identity they were created for: a login, a logout or a switch of the identity drops them.
+     */
+    public function setIdentity($identity)
+    {
+        $this->permissionManager = null;
+        $this->authClientUserService = null;
+
+        parent::setIdentity($identity);
     }
 
     public function setCurrentAuthClient(ClientInterface $authClient)
@@ -265,10 +280,17 @@ class User extends \yii\web\User
      * be the gate page itself (endless redirect loop). A previously stored return URL is dropped
      * as well, so the user lands on the home page after login.
      *
+     * Nothing is stored without a session: the console application (e.g. a queue worker) has none,
+     * even if a `session` component is configured for it (e.g. Redis sessions by environment variables).
+     *
      * @since 1.19.3
      */
     public function setReturnUrl($url)
     {
+        if (!Yii::$app instanceof WebApplication || !Yii::$app->has('session')) {
+            return;
+        }
+
         if ($this->isGateUrl($url)) {
             Yii::$app->getSession()->remove($this->returnUrlParam);
             return;

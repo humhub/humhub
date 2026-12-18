@@ -62,7 +62,7 @@ Handler methods are always in `Events.php`. This is a fixed pattern across all m
 `docs/develop/module-migrate-<version>.md` is the authoritative record of all breaking API changes. Always read the file of the relevant release line first when assessing module impact.
 
 Structure:
-- One file per release line: `module-migrate-1.20.md` (`next`), `module-migrate-1.19.md` (`develop`), `module-migrate-1.18.md`, etc.
+- One file per release line: `module-migrate-1.20.md` (`develop`), `module-migrate-1.19.md` (`master`), `module-migrate-1.18.md`, etc.
 - `docs/develop/module-migrate.md` is **only an index** linking those files — never add entries there. Entries go into the file of the release line the PR targets, which keeps `develop` → `next` merges conflict-free.
 - Pre-1.15: `docs/develop/module-migrate-legacy.md`
 - Sections within each version: Replaced classes · Removed classes · Replaced methods · Deprecated · Refactored
@@ -87,15 +87,15 @@ External modules follow the same convention. A module's `develop` branch targets
 
 ### `@since` annotations
 
-New features belong to the release line of the branch they are developed on, not to the previous version: `@since 1.20` on `next`, `@since 1.19` on `develop`. Use it in docblocks even when surrounding code still shows older `@since` values from past PRs. `protected/humhub/config/common.php` `.version` tells you the current cycle of the checked-out branch.
+New features belong to the release line of the branch they are developed on, not to the previous version, e.g. `@since 1.20` on `develop`. Use it in docblocks even when surrounding code still shows older `@since` values from past PRs. `protected/humhub/config/common.php` `.version` tells you the current cycle of the checked-out branch.
 
 ## Changelog
 
-Every PR must include a changelog entry. In this core repo the changelog is `CHANGELOG.md` at the repository **root** (external modules use `docs/CHANGELOG.md`). Add a bullet under the `X.Y.Z (Unreleased)` section of the branch's own release line (open one at the top if the branch has no section of its own yet — `next` must not add entries to the `develop` section) in the form `- <Tag> #<PR>: <description>`, where `<Tag>` is `Enh`, `Fix`, etc. — match the existing entries. Do not bump the version for unreleased changes; the version is only bumped when a release is cut.
+Every PR must include a changelog entry. In this core repo the changelog is `CHANGELOG.md` at the repository **root** (external modules use `docs/CHANGELOG.md`). Add a bullet under the `X.Y.Z (Unreleased)` section of the branch's own release line (open one at the top if the branch has no section of its own yet — `next` must not add entries to the `develop` section) in the form `- <Tag> #<PR>: <description>`, where `<Tag>` is `Enh`, `Fix`, etc. — match the existing entries. Do not bump the core version for unreleased changes; it is only bumped when a release is cut (modules: `docs/develop/module-git.md`).
 
 ## Release packages
 
-Release packages are built by `.github/workflows/release-package.yml`. When a change adds, moves or removes files or directories outside `protected/humhub`, check whether `.github/release/exclude.txt` needs to be adjusted — see `docs/develop/internals-release-package.md`.
+Release packages are built by `.github/workflows/release-package.yml`. When a change adds, moves or removes files or directories outside `protected/humhub`, check whether `.github/release/exclude.txt` and the updater module's package rules (`config/package-rules.php` in humhub/updater) need to be adjusted — see `docs/develop/internals-release-package.md`.
 
 ## Running Tests
 

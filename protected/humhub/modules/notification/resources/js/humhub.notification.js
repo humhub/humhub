@@ -52,6 +52,7 @@ humhub.module('notification', function (module, require, $) {
         this.isOpen = false;
         this.lastEntryLoaded = false;
         this.lastEntryId = 0;
+        this.loadId = 0;
         this.originalTitle = document.title;
         this.initDropdown();
         this.handleResult(update);
@@ -114,6 +115,8 @@ humhub.module('notification', function (module, require, $) {
         // Always reset the loading settings so we reload the whole dropdown.
         this.lastEntryLoaded = false;
         this.lastEntryId = 0;
+        // Responses of requests sent before are ignored
+        this.loadId++;
 
         // Since the handler will be called before the bootstrap trigger, isOpen is true if the dropdown is shown
         this.isOpen = this.$dropdown.hasClass('show');
@@ -129,19 +132,39 @@ humhub.module('notification', function (module, require, $) {
         }
 
         var that = this;
+        var loadId = this.loadId;
+        var from = this.lastEntryId;
+        var loadNext = false;
         this.loader();
-        client.get(module.config.loadEntriesUrl, {data: {from: this.lastEntryId}})
-            .then($.proxy(this.handleResult, this))
+        client.get(module.config.loadEntriesUrl, {data: {from: from}})
+            .then(function (response) {
+                if (loadId !== that.loadId) {
+                    // The dropdown was opened again meanwhile
+                    return;
+                }
+
+                that.handleResult(response);
+
+                // Notifications the user cannot view were skipped and the page is not filled yet
+                loadNext = response.incomplete && that.lastEntryId !== from && that.$dropdown.hasClass('show');
+            })
             .catch(_errorHandler)
             .finally(function () {
                 that.loader(false);
                 that.loading = false;
+
+                if (loadNext) {
+                    that.loadEntries();
+                }
             });
     };
 
     NotificationDropDown.prototype.handleResult = function (response) {
         if (!response.counter) {
-            this.$entryList.append(string.template(module.templates.info, {'text': i18n.t('NotificationModule.base', 'There are no notifications yet.')}));
+            // A further page may contain no entries the user can view
+            if (!this.$entryList.children().length) {
+                this.$entryList.append(string.template(module.templates.info, {'text': i18n.t('NotificationModule.base', 'There are no notifications yet.')}));
+            }
         } else {
             this.lastEntryId = response.lastEntryId;
             this.$entryList.append(response.output);

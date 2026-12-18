@@ -29,6 +29,8 @@ class ManageController extends BaseAccountController
     {
         $dataProvider = new ActiveDataProvider([
             'query' => Friendship::getFriendsQuery($this->getUser()),
+            // Only by the public username, never by hidden attributes such as the e-mail address
+            'sort' => ['attributes' => ['username']],
             'pagination' => [
                 'pageSize' => 20,
             ],
@@ -44,6 +46,8 @@ class ManageController extends BaseAccountController
     {
         $dataProvider = new ActiveDataProvider([
             'query' => Friendship::getReceivedRequestsQuery($this->getUser()),
+            // Only by the public username, never by hidden attributes such as the e-mail address
+            'sort' => ['attributes' => ['username']],
             'pagination' => [
                 'pageSize' => 20,
             ],
@@ -59,6 +63,8 @@ class ManageController extends BaseAccountController
     {
         $dataProvider = new ActiveDataProvider([
             'query' => Friendship::getSentRequestsQuery($this->getUser()),
+            // Only by the public username, never by hidden attributes such as the e-mail address
+            'sort' => ['attributes' => ['username']],
             'pagination' => [
                 'pageSize' => 20,
             ],

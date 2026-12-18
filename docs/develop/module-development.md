@@ -89,7 +89,7 @@ Marketplace metadata.
 | Field         | Required | Description                                                                |
 |---------------|----------|----------------------------------------------------------------------------|
 | `id`          | yes      | Module ID                                                                  |
-| `version`     | yes      | `X.Y.Z` semver — only bumped on release                                    |
+| `version`     | yes      | `X.Y.Z` semver — the topmost version of `docs/CHANGELOG.md`                |
 | `name`        | yes      | Display name                                                               |
 | `description` | yes      | One-line description                                                       |
 | `humhub`      | no       | `minVersion` and `maxVersion` core compatibility, `modules` [dependencies](#module-dependencies) |

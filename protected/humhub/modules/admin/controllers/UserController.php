@@ -180,7 +180,6 @@ class UserController extends Controller
                 'username' => [
                     'type' => 'text',
                     'class' => 'form-control',
-                    'maxlength' => 25,
                     'readonly' => !UserSourceService::getForUser($user)->canChangeUsername(),
                 ],
                 'email' => [
@@ -228,11 +227,13 @@ class UserController extends Controller
                         'type' => 'password',
                         'class' => 'form-control',
                         'maxlength' => 45,
+                        'htmlOptions' => ['autocomplete' => 'new-password'],
                     ],
                     'newPasswordConfirm' => [
                         'type' => 'password',
                         'class' => 'form-control',
                         'maxlength' => 45,
+                        'htmlOptions' => ['autocomplete' => 'new-password'],
                     ],
                     'mustChangePassword' => [
                         'type' => 'checkbox',

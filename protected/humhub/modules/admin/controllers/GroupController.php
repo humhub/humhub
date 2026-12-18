@@ -10,6 +10,7 @@ namespace humhub\modules\admin\controllers;
 
 use humhub\components\access\ControllerAccess;
 use humhub\components\access\DelegateAccessValidator;
+use humhub\helpers\DataTypeHelper;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\jobs\ReassignGroupDefaultSpaces;
 use humhub\modules\admin\models\forms\AddGroupMemberForm;
@@ -24,6 +25,7 @@ use humhub\modules\user\models\User;
 use humhub\modules\user\models\UserPicker;
 use Yii;
 use yii\db\Query;
+use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 
@@ -55,7 +57,7 @@ class GroupController extends Controller
         return [
             [ControllerAccess::RULE_LOGGED_IN_ONLY],
             ['checkCanManageGroups'],
-            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions', 'edit-manager-role']],
+            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions', 'edit-manager-role', 'delete']],
         ];
     }
 
@@ -209,13 +211,19 @@ class GroupController extends Controller
         $group = Group::findOne(['id' => $request->get('id')]);
         $this->checkGroupAccess($group);
 
+        // A single user only, the group count below must be the one of the removed user
+        $userId = DataTypeHelper::filterInt($request->get('userId'));
+        if ($userId === null) {
+            throw new BadRequestHttpException('Invalid user id!');
+        }
+
         $userGroupsCount = GroupUser::find()
-            ->where(['user_id' => $request->get('userId')])
+            ->where(['user_id' => $userId])
             ->count();
 
         $error = '';
         if ($userGroupsCount > 1) {
-            if (!$group->removeUser($request->get('userId'))) {
+            if (!$group->removeUser($userId)) {
                 $error = Yii::t('AdminModule.user', 'The user cannot be removed from this Group!');
             }
         } else {
@@ -334,7 +342,7 @@ class GroupController extends Controller
             ['g.group_id' => $group->id],
         ]);
 
-        $query = User::find()->where(['not exists', $subQuery]);
+        $query = User::find()->visible()->andWhere(['not exists', $subQuery]);
 
         $result = UserPicker::filter([
             'keyword' => $keyword,
@@ -358,7 +366,7 @@ class GroupController extends Controller
         return $this->asJson(UserPicker::filter([
             'query' => $group->getUsers(),
             'keyword' => $keyword,
-            'fillQuery' => User::find(),
+            'fillQuery' => User::find()->visible(),
             'disableFillUser' => false,
         ]));
     }

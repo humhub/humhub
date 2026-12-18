@@ -105,10 +105,13 @@ class ApprovalController extends Controller
             $screenProfileFieldsId = Yii::$app->request->post('screenProfileFieldsId', []);
             $module->settings->user()->setSerialized(self::USER_SETTINGS_SCREEN_KEY, $screenProfileFieldsId);
         }
-        $profileFieldsColumns = !$screenProfileFieldsId ? [] : ProfileField::find()
-            ->where(['id' => $screenProfileFieldsId])
-            ->indexBy('id')
-            ->all();
+        // Only the fields offered above may be shown as columns
+        $profileFieldsColumns = [];
+        foreach ($availableProfileFields as $profileField) {
+            if (in_array($profileField->id, (array)$screenProfileFieldsId)) {
+                $profileFieldsColumns[$profileField->id] = $profileField;
+            }
+        }
 
         return $this->render('index', [
             'dataProvider' => $dataProvider,

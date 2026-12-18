@@ -22,7 +22,7 @@ use humhub\widgets\form\ActiveForm;
     <?= $form->field($model, 'currentPassword')->passwordInput(['maxlength' => 45, 'autocomplete' => 'new-password']) ?>
 <?php endif ?>
 
-<?= $form->field($model, 'newUsername')->textInput(['maxlength' => 45, 'autocomplete' => 'off']) ?>
+<?= $form->field($model, 'newUsername')->textInput(['maxlength' => true, 'autocomplete' => 'off']) ?>
 
 <?= Button::save()->submit() ?>
 

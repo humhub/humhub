@@ -9,6 +9,7 @@
 namespace humhub\modules\admin\controllers;
 
 use Exception;
+use humhub\components\access\ControllerAccess;
 use humhub\helpers\ThemeHelper;
 use humhub\models\UrlOembed;
 use humhub\modules\admin\components\Controller;
@@ -25,7 +26,6 @@ use humhub\modules\admin\models\forms\OEmbedSettingsForm;
 use humhub\modules\admin\models\forms\ProxySettingsForm;
 use humhub\modules\admin\models\forms\StatisticSettingsForm;
 use humhub\modules\admin\models\Log;
-use humhub\modules\admin\notifications\NewVersionAvailable;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\topic\models\forms\TopicSettingsForm;
 use humhub\modules\topic\models\Topic;
@@ -80,6 +80,8 @@ class SettingController extends Controller
     {
         return [
             ['permissions' => ManageSettings::class],
+            // The mail transport decides where all system e-mails (e.g. password recovery links) are sent to
+            [ControllerAccess::RULE_ADMIN_ONLY => ['mailing-server', 'mailing-server-test']],
         ];
     }
 
@@ -198,24 +200,9 @@ class SettingController extends Controller
             return $this->redirect(['mobile-app']);
         }
 
-        if (Yii::$app->request->get('triggerNotification') == 1) {
-            $updateNotification = new NewVersionAvailable();
-            $updateNotification->sendBulk(User::find()->where(['id' => Yii::$app->user->id]));
-            $this->view->success('Notification queued!');
-            return $this->redirect('mobile-app');
-        }
-
         return $this->render('mobile_app', [
             'model' => $form,
         ]);
-    }
-
-    /**
-     * Mobile App Debug Page
-     */
-    public function actionMobileAppDebug()
-    {
-        return $this->renderAjax('mobile_app_debug');
     }
 
     public function actionMailingServerTest()
