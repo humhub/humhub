@@ -84,7 +84,6 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         $this->assertSame($ids[1], $hiddenTestContentId);
     }
 
-
     public function testDeletedContent(): void
     {
         self::becomeUser('User2');

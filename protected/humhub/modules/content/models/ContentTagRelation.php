@@ -25,7 +25,7 @@ class ContentTagRelation extends ActiveRecord
 {
     public static function tableName()
     {
-        return "content_tag_relation";
+        return 'content_tag_relation';
     }
 
     /**

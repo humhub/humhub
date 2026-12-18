@@ -12,11 +12,14 @@ namespace humhub\tests\codeception\unit\components;
 
 use humhub\components\InstallationState;
 use humhub\components\SettingsManager;
+use humhub\modules\installer\controllers\SetupController;
 use tests\codeception\_support\HumHubDbTestCase;
 use Throwable;
 use Yii;
+use yii\base\InlineAction;
 use yii\caching\DummyCache;
 use yii\db\Connection;
+use yii\web\HttpException;
 
 /**
  * @since 1.19
@@ -121,6 +124,129 @@ class InstallationStateTest extends HumHubDbTestCase
             function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A missing database name is not an outage');
                 $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
+            },
+        );
+    }
+
+    /**
+     * The settings manager swallows an error while loading its values. When they could not be loaded (e.g. no
+     * free database connection at that moment) but the database answers when the state is determined, the stored
+     * state must be read again instead of taking the instance for one that is not installed yet.
+     */
+    public function testFailedSettingsLoadKeepsInstalledState()
+    {
+        InstallationState::instance()->setInstalled();
+        Yii::$app->settings->set('installationStateTestValue', 'stored');
+
+        $originalDb = Yii::$app->get('db');
+        $originalCache = Yii::$app->get('cache');
+        $originalSettings = Yii::$app->get('settings');
+
+        try {
+            Yii::$app->set('cache', ['class' => DummyCache::class]);
+            Yii::$app->set('db', [
+                'class' => Connection::class,
+                'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
+                'username' => 'humhub',
+                'password' => 'humhub',
+            ]);
+            Yii::$app->set('settings', ['class' => SettingsManager::class, 'moduleId' => 'base']);
+            $this->assertNull(Yii::$app->settings->get(InstallationState::class), 'The settings could not be loaded');
+
+            Yii::$app->set('db', $originalDb);
+            $state = InstallationState::instance(true);
+
+            $this->assertFalse($state->isDatabaseUnreachable());
+            $this->assertTrue($state->hasState(InstallationState::STATE_INSTALLED));
+            $this->assertSame('stored', Yii::$app->settings->get('installationStateTestValue'), 'The settings are loaded again');
+        } finally {
+            Yii::$app->set('db', $originalDb);
+            Yii::$app->set('cache', $originalCache);
+            Yii::$app->set('settings', $originalSettings);
+            Yii::$app->settings->delete('installationStateTestValue');
+            InstallationState::instance(true);
+        }
+    }
+
+    /**
+     * When the settings still cannot be loaded although the `setting` table exists, the state cannot be determined:
+     * handled like an unreachable database (503) instead of presenting the installer.
+     */
+    public function testSettingsThatCannotBeLoadedAreNotTakenForNotInstalled()
+    {
+        $originalCache = Yii::$app->get('cache');
+        $originalSettings = Yii::$app->get('settings');
+
+        try {
+            Yii::$app->set('cache', ['class' => DummyCache::class]);
+            Yii::$app->set('settings', new class (['moduleId' => 'base']) extends SettingsManager {
+                protected function loadValues()
+                {
+                    throw new \yii\db\Exception('SQLSTATE[HY000] [1040] Too many connections');
+                }
+            });
+
+            $state = InstallationState::instance(true);
+
+            $this->assertTrue($state->isDatabaseUnreachable());
+            $this->assertFalse($state->hasState(InstallationState::STATE_INSTALLED));
+        } finally {
+            Yii::$app->set('cache', $originalCache);
+            Yii::$app->set('settings', $originalSettings);
+            InstallationState::instance(true);
+        }
+    }
+
+    /**
+     * A reachable database without the `setting` table (e.g. empty, fresh install): the settings cannot be loaded
+     * either, but this is not an outage, so the installer is still offered.
+     */
+    public function testDatabaseWithoutSettingTableIsNotUnreachable()
+    {
+        $this->withDatabase(
+            fn(Connection $db) => [
+                'class' => Connection::class,
+                // A database that exists on every server and has no `setting` table
+                'dsn' => preg_replace('/dbname=[^;]*/', 'dbname=information_schema', $db->dsn),
+                'username' => $db->username,
+                'password' => $db->password,
+                'charset' => $db->charset,
+            ],
+            function (InstallationState $state) {
+                $this->assertFalse($state->isDatabaseUnreachable(), 'A database without tables is not an outage');
+                $this->assertTrue($state->hasState(InstallationState::STATE_DATABASE_CONFIGURED));
+                $this->assertFalse($state->hasState(InstallationState::STATE_DATABASE_CREATED));
+            },
+        );
+    }
+
+    /**
+     * While the configured database is unreachable the installation state is unknown, so the installer itself
+     * must answer 503 as well instead of offering to set up the instance again.
+     */
+    public function testInstallerIsNotOfferedWhileDatabaseIsUnreachable()
+    {
+        $this->withDatabase(
+            fn(Connection $db) => [
+                'class' => Connection::class,
+                'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
+                'username' => 'humhub',
+                'password' => 'humhub',
+            ],
+            function (InstallationState $state) {
+                $module = Yii::$app->getModule('installer');
+                $controller = new SetupController('setup', $module);
+                $originalController = Yii::$app->controller;
+                Yii::$app->controller = $controller;
+
+                try {
+                    $module->beforeAction(new InlineAction('database', $controller, 'actionDatabase'));
+                    $this->fail('The installer must not be offered while the database is unreachable');
+                } catch (HttpException $e) {
+                    $this->assertSame(503, $e->statusCode);
+                } finally {
+                    Yii::$app->controller = $originalController;
+                }
             },
         );
     }

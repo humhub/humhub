@@ -68,7 +68,7 @@ class RichTextOembedTest extends HumHubDbTestCase
             'preview' => 'yt2',
         ]))->save());
 
-        $text = "[https://www.youtube.com/watch?v=yt1](oembed:https://www.youtube.com/watch?v=yt1)";
+        $text = '[https://www.youtube.com/watch?v=yt1](oembed:https://www.youtube.com/watch?v=yt1)';
         $oembeds = OembedExtension::parseOembeds($text);
         static::assertCount(1, $oembeds);
         static::assertEquals('yt1', $oembeds['https://www.youtube.com/watch?v=yt1']);

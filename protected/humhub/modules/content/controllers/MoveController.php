@@ -1,15 +1,7 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 01.07.2018
- * Time: 14:56
- */
-
 namespace humhub\modules\content\controllers;
 
-use HttpException;
 use humhub\helpers\Html;
 use humhub\modules\content\components\ContentContainerController;
 use humhub\modules\content\models\Content;
@@ -18,6 +10,7 @@ use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Chooser;
 use Yii;
 use yii\data\Pagination;
+use yii\web\HttpException;
 
 class MoveController extends ContentContainerController
 {
@@ -25,7 +18,7 @@ class MoveController extends ContentContainerController
     {
         $form = new MoveContentForm(['id' => $id]);
 
-        if (!$form->content) {
+        if (!$form->content || !$form->content->canView()) {
             throw new HttpException(404);
         }
 
@@ -38,7 +31,6 @@ class MoveController extends ContentContainerController
             ]);
         }
 
-
         return $this->renderAjax('moveModal', ['model' => $form]);
 
     }
@@ -49,12 +41,15 @@ class MoveController extends ContentContainerController
      */
     public function actionSearch($contentId, $keyword)
     {
+        $content = Content::findOne(['id' => $contentId]);
+        if (!$content || !$content->canView()) {
+            throw new HttpException(404);
+        }
+
         $query = Space::find()->visible()->search($keyword);
 
         $countQuery = clone $query;
         $pagination = new Pagination(['totalCount' => $countQuery->count(), 'pageSizeParam' => 'limit']);
-
-        $content = Content::findOne(['id' => $contentId]);
 
         $json = [];
         foreach ($query->offset($pagination->offset)->limit($pagination->limit)->all() as $space) {

@@ -173,6 +173,9 @@ final class GroupingService
                 // second activity of theirs in the same group.
                 ->andWhere(['!=', 'activity.created_by', $this->activity->user->id])
                 ->andWhere(['!=', 'activity.created_by', $currentUser->id ?? 0])
+                // Users blocked by the reader are not named, as their activities are excluded
+                // (`ActiveQueryActivity::excludeBlockedUsers()`).
+                ->andFilterWhere(['NOT IN', 'user.id', $currentUser?->getBlockedUserIds()])
                 // One row per person, however many activities they contributed: the sentence
                 // counts people ("and 3 more"), not activities.
                 ->groupBy('user.id')
@@ -280,10 +283,8 @@ final class GroupingService
 
     private function needsGrouping(): bool
     {
-        return (
-            $this->groupQuery instanceof ActiveQueryActivity
-            && $this->groupQuery->count() >= $this->threshold
-        );
+        return $this->groupQuery instanceof ActiveQueryActivity
+            && $this->groupQuery->count() >= $this->threshold;
     }
 
     private function getSiblingActivity(): ?BaseActivity

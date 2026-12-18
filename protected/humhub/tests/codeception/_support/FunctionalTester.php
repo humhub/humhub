@@ -144,7 +144,6 @@ class FunctionalTester extends BaseTester
         return $space;
     }
 
-
     public function amUser($user = null, $password = 'user^humhub@PASS%worD!', $logout = false)
     {
         if ($logout) {

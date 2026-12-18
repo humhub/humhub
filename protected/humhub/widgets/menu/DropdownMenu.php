@@ -36,7 +36,6 @@ abstract class DropdownMenu extends Menu
      */
     public $template = '@humhub/widgets/menu/views/dropdown-menu.php';
 
-
     /**
      * @inheritdoc
      */

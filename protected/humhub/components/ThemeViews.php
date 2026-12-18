@@ -25,7 +25,6 @@ class ThemeViews extends Component
      */
     public $theme;
 
-
     /**
      * Converts a file to a themed file if possible.
      * If no view theme is available for the given view path null is returned.
@@ -52,7 +51,6 @@ class ThemeViews extends Component
         return null;
     }
 
-
     /**
      * Generic automatic view path translation
      *
@@ -65,7 +63,7 @@ class ThemeViews extends Component
      *      protected/humhub/widgets/mails/views/mailHeadline.php -> themes/example/views/humhub/widgets/mails/views/mailHeadline.php
      *      protected/humhub/views/error/index.php -> themes/example/views/humhub/error/index.php
      *
-     * @param $path string the original view path
+     * @param string $path the original view path
      * @return string the translated view path
      */
     protected function genericTranslate($path)
@@ -80,7 +78,6 @@ class ThemeViews extends Component
 
         return $this->theme->getBasePath() . '/views/' . $path;
     }
-
 
     /**
      * Tries to automatically maps the view file of a module to a themed one.

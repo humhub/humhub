@@ -28,7 +28,6 @@ class UserActionColumn extends ActionColumn
     protected function renderDataCellContent($model, $key, $index)
     {
         /** @var User $model */
-
         $actions = [];
         if ($model->status == User::STATUS_SOFT_DELETED) {
             $actions[Yii::t('AdminModule.user', 'Permanently delete')] = ['delete'];
@@ -47,7 +46,6 @@ class UserActionColumn extends ActionColumn
                     $actions[Yii::t('base', 'Delete')] = ['delete'];
                 }
             }
-
 
             if ($model->status == User::STATUS_ENABLED) {
                 $actions[] = '---';

@@ -193,7 +193,7 @@ class StreamQuery extends Model
         $instance = new static();
 
         if (!is_int($includes)) {
-            //Allow single type
+            // Allow single type
             if (!is_array($includes)) {
                 $includes = [$includes];
             }
@@ -221,7 +221,7 @@ class StreamQuery extends Model
     /**
      * Builder function for single content stream query.
      *
-     * @param $contentId int
+     * @param int $contentId
      * @return static
      */
     public function content($contentId)
@@ -235,7 +235,7 @@ class StreamQuery extends Model
     /**
      * Builder function used to set the user perspective of the stream.
      *
-     * @param $user |null User if null the current user identity will be used
+     * @param User|null $user if null the current user identity will be used
      * @return static
      * @see checkUser
      */
@@ -286,7 +286,6 @@ class StreamQuery extends Model
         return $this;
     }
 
-
     /**
      * Builder function used to set the $includes array in order to only include specific content types.
      *
@@ -318,7 +317,7 @@ class StreamQuery extends Model
     /**
      * Builder function for query $sort field.
      *
-     * @param $sort string stream sorting either [[Stream::SORT_CREATED_AT]] or [[Stream::SORT_UPDATED_AT]]
+     * @param string $sort stream sorting either [[Stream::SORT_CREATED_AT]] or [[Stream::SORT_UPDATED_AT]]
      * @return static
      * @since 1.5
      */
@@ -346,7 +345,7 @@ class StreamQuery extends Model
      *
      * > Note: the content entry with the id $from will not be included itself!
      *
-     * @param $from int content id used for pagination
+     * @param int $from content id used for pagination
      * @return static
      */
     public function from($from = 0)
@@ -361,7 +360,7 @@ class StreamQuery extends Model
      *
      * > Note: the content entry with the id $to will not be included itself!
      *
-     * @param $from int content id used for pagination
+     * @param int $from content id used for pagination
      * @return static
      */
     public function to($to = null)
@@ -508,7 +507,7 @@ class StreamQuery extends Model
     }
 
     /**
-     * Sets the default limit in case no limit has been set manually.
+     * Sets the default limit in case no limit or, for web requests, no valid limit has been set.
      */
     protected function checkLimit()
     {
@@ -517,7 +516,11 @@ class StreamQuery extends Model
         } elseif (Yii::$app->request->isConsoleRequest) {
             $this->limit = (int)$this->limit;
         } else {
-            $this->limit = ($this->limit > self::MAX_LIMIT) ? self::MAX_LIMIT : (int)$this->limit;
+            $this->limit = (int)$this->limit;
+            // A limit below 1 would be omitted by the query builder and return all entries
+            if ($this->limit < 1 || $this->limit > self::MAX_LIMIT) {
+                $this->limit = self::MAX_LIMIT;
+            }
         }
     }
 
@@ -540,6 +543,13 @@ class StreamQuery extends Model
             return;
         }
 
+        // The result depends on the sort date of the from/to content, so it must be visible for the user.
+        // Otherwise the result is empty, as for an unknown content id.
+        $anchorContentId = $this->from ?: $this->to;
+        if ($anchorContentId && !Content::findOne(['id' => $anchorContentId])?->canView($this->user)) {
+            $this->_query->andWhere('1=0');
+        }
+
         /**
          * Setup Sorting
          */
@@ -551,10 +561,10 @@ class StreamQuery extends Model
             if (!empty($this->from)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.stream_sort_date < (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)",
+                        'content.stream_sort_date < (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)',
                         ['and',
-                            "content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)",
-                            "content.id > :from",
+                            'content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)',
+                            'content.id > :from',
                         ],
                     ],
                     [':from' => $this->from],
@@ -562,10 +572,10 @@ class StreamQuery extends Model
             } elseif (!empty($this->to)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.stream_sort_date > (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)",
+                        'content.stream_sort_date > (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)',
                         ['and',
-                            "content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)",
-                            "content.id < :to",
+                            'content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)',
+                            'content.id < :to',
                         ],
                     ],
                     [':to' => $this->to],
@@ -576,10 +586,10 @@ class StreamQuery extends Model
             if (!empty($this->from)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.created_at < (SELECT created_at FROM content wd WHERE wd.id=:from)",
+                        'content.created_at < (SELECT created_at FROM content wd WHERE wd.id=:from)',
                         ['and',
-                            "content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:from)",
-                            "content.id < :from",
+                            'content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:from)',
+                            'content.id < :from',
                         ],
                     ],
                     [':from' => $this->from],
@@ -587,10 +597,10 @@ class StreamQuery extends Model
             } elseif (!empty($this->to)) {
                 $this->_query->andWhere(
                     ['or',
-                        "content.created_at > (SELECT created_at FROM content wd WHERE wd.id=:to)",
+                        'content.created_at > (SELECT created_at FROM content wd WHERE wd.id=:to)',
                         ['and',
-                            "content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:to)",
-                            "content.id > :to",
+                            'content.created_at = (SELECT created_at FROM content wd WHERE wd.id=:to)',
+                            'content.id > :to',
                         ],
                     ],
                     [':to' => $this->to],

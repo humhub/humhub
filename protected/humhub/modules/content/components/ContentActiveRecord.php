@@ -292,7 +292,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     public function getContentDescription()
     {
         // TODO: should be abstract this and the whole class...
-        return "";
+        return '';
     }
 
     /**

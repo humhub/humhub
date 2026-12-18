@@ -85,15 +85,14 @@ class StreamResponse
 
     /**
      * Can be used to set error information.
-     * @param $code int
-     * @param $msg string
+     * @param int $code
+     * @param string $msg
      */
     public function setError($code, $msg)
     {
         $this->error = $msg;
         $this->errorCode = $code;
     }
-
 
     /**
      * Returns the stream response array.
@@ -138,7 +137,7 @@ class StreamResponse
     }
 
     /**
-     * @param $isLast bool sets the isLast flag of the response
+     * @param bool $isLast sets the isLast flag of the response
      */
     private function isLast($isLast): void
     {

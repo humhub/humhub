@@ -202,7 +202,7 @@ abstract class Menu extends JsWidget
     /**
      * Returns the first entry with the given URL
      *
-     * @param $url string|array the url or route
+     * @param string|array $url the url or route
      * @return MenuLink
      */
     public function getEntryByUrl($url)
@@ -227,7 +227,7 @@ abstract class Menu extends JsWidget
     /**
      * Returns the first entry with the given id
      *
-     * @param $id string the menueId
+     * @param string $id the menueId
      * @return MenuEntry
      */
     public function getEntryById($id)

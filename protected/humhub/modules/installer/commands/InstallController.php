@@ -79,7 +79,7 @@ class InstallController extends Controller
 
         $this->stdout("  * Checking Database Connection\n", Console::FG_YELLOW);
         if (true !== $message = $this->checkDBConnection()) {
-            throw new Exception($message ?? "Could not connect to DB!");
+            throw new Exception($message ?? 'Could not connect to DB!');
         }
 
         $this->stdout("  * Installing Database\n", Console::FG_YELLOW);
@@ -105,7 +105,7 @@ class InstallController extends Controller
         $user->status = User::STATUS_ENABLED;
         $user->language = '';
         if (!$user->save()) {
-            throw new Exception("Could not save user");
+            throw new Exception('Could not save user');
         }
 
         $user->profile->title = 'System Administration';
@@ -145,7 +145,7 @@ class InstallController extends Controller
      */
     public function actionSetBaseUrl($base_url)
     {
-        $this->stdout("Setting base url", Console::FG_YELLOW);
+        $this->stdout('Setting base url', Console::FG_YELLOW);
         Yii::$app->settings->set('baseUrl', $base_url);
 
         return ExitCode::OK;

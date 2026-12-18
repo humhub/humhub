@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m131023_170159_initial extends Migration

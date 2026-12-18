@@ -2,6 +2,8 @@
 
 namespace humhub\modules\activity\components;
 
+use humhub\components\mail\Mailer;
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\Module;
 use humhub\modules\activity\services\RenderService;
@@ -12,7 +14,6 @@ use Throwable;
 use Yii;
 use yii\base\Component;
 use yii\db\Expression;
-use yii\helpers\Url;
 
 class MailSummary extends Component
 {
@@ -77,12 +78,23 @@ class MailSummary extends Component
         $outputPlaintext = '';
 
         if ($privacy !== NotificationPrivacy::Minimal) {
-            foreach ($activities as $record) {
-                $renderService = new RenderService($record, $privacy);
+            // Rendered before the mail, with links to the Base URL as in the mail views
+            [$outputHtml, $outputPlaintext] = Mailer::runWithBaseUrl(function () use ($activities, $privacy): array {
+                $html = $text = '';
+                foreach ($activities as $record) {
+                    try {
+                        $renderService = new RenderService($record, $privacy);
 
-                $outputHtml .= $renderService->getMailHtml();
-                $outputPlaintext .= $renderService->getMailText();
-            }
+                        $html .= $renderService->getMailHtml();
+                        $text .= $renderService->getMailText();
+                    } catch (Throwable $e) {
+                        // Skip an activity whose target is gone, see ActivityBox::renderActivity()
+                        Yii::warning('Could not render Activity #' . $record->id . ': ' . $e->getMessage(), 'activity');
+                    }
+                }
+
+                return [$html, $text];
+            });
         }
 
         if ($privacy === NotificationPrivacy::Minimal ? $activities === [] : empty($outputHtml)) {
@@ -93,7 +105,7 @@ class MailSummary extends Component
         $previousParams = array_intersect_key(Yii::$app->view->params, array_flip(['showUnsubscribe', 'unsubscribeUrl']));
         try {
             Yii::$app->view->params['showUnsubscribe'] = true;
-            Yii::$app->view->params['unsubscribeUrl'] = Url::to(['/activity/user'], true);
+            Yii::$app->view->params['unsubscribeUrl'] = SafeBaseUrl::to(['/activity/user'], true);
             $mail = Yii::$app->mailer->compose([
                 'html' => $this->layout,
                 'text' => $this->layoutPlaintext,

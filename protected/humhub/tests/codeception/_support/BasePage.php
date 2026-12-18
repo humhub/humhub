@@ -29,7 +29,6 @@ abstract class BasePage extends Component
      */
     public $route;
 
-
     /**
      * Constructor.
      *

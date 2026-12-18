@@ -109,7 +109,7 @@ class SpaceModelMembership extends Behavior
 
         $membership = $this->getMembership($userId);
 
-        return ($membership instanceof Membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER);
+        return $membership instanceof Membership && $membership->group_id == Space::USERGROUP_ADMIN && $membership->status == Membership::STATUS_MEMBER;
     }
 
     /**
@@ -535,7 +535,7 @@ class SpaceModelMembership extends Behavior
      * @throws Throwable
      * @throws InvalidConfigException
      */
-    private function handleRemoveMembershipEvent(Membership $membership, User $user)
+    private function handleRemoveMembershipEvent(Membership $membership, User $user): void
     {
         Membership::unsetCache($this->owner->id, $user->id);
 
@@ -545,13 +545,15 @@ class SpaceModelMembership extends Behavior
 
         switch ($membership->status) {
             case Membership::STATUS_MEMBER:
-                return $this->handleCancelMemberEvent($user);
+                $this->handleCancelMemberEvent($user);
+                break;
             case Membership::STATUS_INVITED:
-                return $this->handleCancelInvitationEvent($membership, $user);
+                $this->handleCancelInvitationEvent($membership, $user);
+                break;
             case Membership::STATUS_APPLICANT:
-                return $this->handleCancelApplicantEvent($membership, $user);
+                $this->handleCancelApplicantEvent($membership, $user);
+                break;
         }
-        return null;
     }
 
     /**

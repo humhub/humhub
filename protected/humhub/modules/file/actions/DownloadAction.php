@@ -99,6 +99,9 @@ class DownloadAction extends Action
         }
 
         $httpCache = new HttpCache();
+        // The response depends on the access check for the current user and carries its session cookies,
+        // so by default only the user's browser may store it, never a shared cache (Yii's default is `public`)
+        $httpCache->cacheControlHeader = $this->getModule()->downloadCacheControl;
         $httpCache->lastModified = (fn() => Yii::$app->formatter->asTimestamp($this->file->updated_at));
         $httpCache->etagSeed = (fn() => $this->file->store->checksum($this->variant, 'md5'));
         return (bool) $httpCache->beforeAction($this);
@@ -192,7 +195,6 @@ class DownloadAction extends Action
     {
         return $file->canView($user);
     }
-
 
     /**
      * Creates a variant made on its first request: the display version of an image ([[DisplayImage]]) or its
@@ -307,7 +309,6 @@ class DownloadAction extends Action
         ];
         return JWT::encode($token, static::getDownloadTokenKey(), 'HS256');
     }
-
 
     /**
      * @return string the secret key for file download tokens

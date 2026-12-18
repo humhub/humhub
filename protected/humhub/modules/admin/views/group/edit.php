@@ -1,6 +1,7 @@
 <?php
 
 use humhub\helpers\Html;
+use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\SpacePickerField;
 use humhub\modules\user\models\forms\EditGroupForm;
@@ -30,8 +31,8 @@ use yii\helpers\Url;
 <?= $form->field($group, 'defaultSpaceGuid')->widget(SpacePickerField::class, [
     'selection' => $defaultSpaces,
     'maxSelection' => 1000,
-    // Group managers should see spaces only where they are admins or owners
-    'url' => $canManage ? null : Url::to(['/space/browse/search-json', 'user' => 'admin-owner']),
+    // Only spaces the user administers or owns, see EditGroupForm::canManageDefaultSpace()
+    'url' => Yii::$app->user->can(ManageSpaces::class) ? null : Url::to(['/space/browse/search-json', 'user' => 'admin-owner']),
     'lockedItems' => $lockedDefaultSpaceGuids,
 ]) ?>
 <?= $form->field($group, 'updateSpaceMemberships')->checkbox() ?>

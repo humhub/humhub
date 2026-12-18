@@ -38,7 +38,7 @@ class MobileAppController extends Controller
             $this->forbidden();
         }
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('file');
 
         $mobileSettingsForm = new MobileSettingsForm();

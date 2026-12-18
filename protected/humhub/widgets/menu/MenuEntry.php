@@ -88,7 +88,7 @@ abstract class MenuEntry extends BaseObject
     }
 
     /**
-     * @param $state bool
+     * @param bool $state
      * @return static
      */
     public function setIsActive($state)
@@ -98,7 +98,7 @@ abstract class MenuEntry extends BaseObject
     }
 
     /**
-     * @param $id string the id
+     * @param string $id the id
      * @return static
      */
     public function setId($id)
@@ -188,7 +188,7 @@ abstract class MenuEntry extends BaseObject
      */
     public function isVisibilitySet()
     {
-        return ($this->isVisible !== null);
+        return $this->isVisible !== null;
     }
 
     /**

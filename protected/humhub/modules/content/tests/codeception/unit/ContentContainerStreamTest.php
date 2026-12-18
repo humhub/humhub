@@ -173,7 +173,6 @@ class ContentContainerStreamTest extends HumHubDbTestCase
         $this->assertSame([$hiddenPostId], $ids);
     }
 
-
     public function testDeletedContent(): void
     {
         $this->becomeUser('User2');

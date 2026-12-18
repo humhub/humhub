@@ -12,6 +12,7 @@ namespace tests\codeception\unit\modules\file;
 
 use humhub\modules\file\converter\DisplayImage;
 use humhub\modules\file\models\File;
+use humhub\modules\file\serializers\FileSerializer;
 use humhub\modules\file\Module;
 use humhub\modules\post\models\Post;
 use Imagick;
@@ -64,6 +65,40 @@ class DisplayImageTest extends HumHubDbTestCase
 
         $this->assertFalse((new DisplayImage(['file' => $file]))->prepare());
         $this->assertFalse($file->store->has(DisplayImage::VARIANT));
+        $this->assertSame([], $file->store->getVariants(), 'Not even the marker of an attempt');
+    }
+
+    public function testImageAboveTheProcessingLimitGetsNoVariant(): void
+    {
+        // 0.01 MP = 10486 pixels, the image has 45000
+        $this->getFileModule()->imageMaxProcessingMP = 0.01;
+        $file = $this->createImageFile($this->createImage('jpeg', 300, 150), 'image/jpeg');
+
+        $this->assertFalse((new DisplayImage(['file' => $file]))->prepare());
+        $this->assertFalse($file->store->has(DisplayImage::VARIANT));
+    }
+
+    public function testFailedConversionIsAttemptedOncePerStoredContent(): void
+    {
+        // A conversion may also fail by ending the request (time or memory limit)
+        $file = $this->createImageFile('not an image', 'image/jpeg');
+
+        $this->assertFalse((new DisplayImage(['file' => $file]))->prepare());
+        // The marker of the attempt is a variant like any other, e.g. in the list of the API
+        $this->assertSame(
+            [DisplayImage::VARIANT . '-attempted'],
+            array_column(FileSerializer::variants($file), 'name'),
+        );
+
+        // Not attempted again on the next request
+        $file->store->setContent($this->createImage('jpeg', 300, 150));
+        $this->assertFalse((new DisplayImage(['file' => $file]))->prepare());
+        $this->assertFalse($file->store->has(DisplayImage::VARIANT));
+
+        // A new content removes all variants and is converted
+        $file->setStoredFileContent($this->createImage('jpeg', 300, 150));
+        $this->assertTrue((new DisplayImage(['file' => $file]))->prepare());
+        $this->assertSame([DisplayImage::VARIANT], $file->store->getVariants());
     }
 
     public function testGifIsShownAsItIs(): void

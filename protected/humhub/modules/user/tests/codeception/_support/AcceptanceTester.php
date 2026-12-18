@@ -28,7 +28,6 @@ class AcceptanceTester extends \AcceptanceTester
     /**
      * Define custom actions here
      */
-
     public function impersonateUser($userName)
     {
         $this->clickAccountDropDown();

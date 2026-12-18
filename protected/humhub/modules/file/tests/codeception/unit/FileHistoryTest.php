@@ -48,7 +48,6 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('V2', $file->store->getContent());
     }
 
-
     public function testANewVersionFromAPathOnDiskIsAVersionLikeAnyOther(): void
     {
         $file = $this->prepareFile();
@@ -95,7 +94,6 @@ class FileHistoryTest extends HumHubDbTestCase
         $this->assertSame('V3', $file->store->getContent());
     }
 
-
     private function prepareFile(): File
     {
         // A file can only be attached by its own creator, so we need an authenticated
@@ -105,7 +103,7 @@ class FileHistoryTest extends HumHubDbTestCase
         $post = Post::findOne(['id' => 1]);
 
         $file = new File();
-        $file->file_name = "Test";
+        $file->file_name = 'Test';
         $file->save();
 
         $post->fileManager->attach($file);

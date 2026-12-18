@@ -147,7 +147,7 @@ class UUID
         }
 
         if ($withCurlyBrackets ?? (bool)$match[1] ?? false) {
-            $uuid = sprintf("{%s}", $uuid);
+            $uuid = sprintf('{%s}', $uuid);
         }
 
         return $uuid;

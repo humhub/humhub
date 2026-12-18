@@ -16,6 +16,20 @@ use yii\mail\MessageInterface;
 
 class MailInviteCest
 {
+    public function testRepeatedAddressIsInvitedOnce(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure that an address given more than once is invited once');
+
+        Yii::$app->getModule('user')->settings->set('auth.internalUsersCanInviteByEmail', 1);
+
+        $I->amUser2();
+        $I->sendAjaxPostRequest(Url::to(['/space/membership/invite', 'cguid' => $I->getFixtureSpace(0)->guid]), [
+            'InviteForm[inviteEmails]' => 'a@test.de,A@Test.de, a@test.de,b@test.de',
+        ]);
+
+        $I->seeEmailIsSent(2);
+    }
+
     public function testExternalInvite(FunctionalTester $I): void
     {
         $I->wantTo('ensure that users can be invited by mail within the directory');
@@ -31,9 +45,8 @@ class MailInviteCest
 
         $I->seeEmailIsSent(2);
 
-        /* @var $messages MessageInterface[] */
+        /** @var MessageInterface[] $messages */
         $messages = $I->grabSentEmails();
-
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {
             $I->see('a@test.de not in mails');

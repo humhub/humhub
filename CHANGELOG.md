@@ -3,6 +3,15 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
+- Enh #8977: Code: valid types and order in docblocks
+- Enh #8976: Code: removed needless parentheses and unused imports, `=== null` instead of `is_null()`
+- Enh #8970: Dev: PHPStan on level 0 in CI, run locally with `composer phpstan`
+- Enh #8978: Code: single quotes for strings without variables
+- Enh #8979: Code: removed doubled empty lines
+- Enh #8975: Code: space after `//` and `#` in comments
+- Enh #8982: Code: removed dead docblock headers and doubled empty lines in docblocks
+- Chng #8974: Updated Symfony mailer packages to latest 7.4
 - Enh #8957: Docs: correct the module version rule and the release lines of the branches
 - Enh #8967: Code: `===` over `==` where both sides have the same type
 - Enh #8966: Code: `??=` over the remaining if-null assigns
@@ -337,8 +346,21 @@ HumHub Changelog
 - Enh #8933: Let modules prioritize role notifications when content is first published
 - Enh #8936: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
 
-1.19.6 (Unreleased)
--------------------
+1.19.6 (December 17, 2026)
+--------------------------
+
+> This release also fixes [security](https://github.com/humhub/humhub/security/advisories) issues.
+
+- Fix GHSA-83xm-rjcp-mm99: Validate class names, module ids and paths taken from request parameters; release packages no longer contain the test suites
+- Fix GHSA-hmv7-gw44-5xpw: Permission checks for users with delegated administration rights (group management, mail server settings, web installer, administration actions)
+- Fix GHSA-c4x7-982j-7625: Cross-site scripting in rich text content and administration views
+- Fix GHSA-c8w5-f2xj-p92c: Account linking, invitations and registration (exact e-mail comparison, single-use captcha, links from the Base URL)
+- Fix GHSA-gx8v-44mv-593c: Information disclosure and resource consumption issues
+- Fix: Update `predis/predis`, `web-token/jwt-library`, `spomky-labs/pki-framework`, `lcobucci/jwt`, `nesbot/carbon` and Symfony components (security fixes)
+- Fix #8969: Checkbox list profile field: "Array to string conversion" when its raw value was read after the profile form was rendered or submitted
+- Fix #8951: Usernames longer than 50 characters were cut when `maximumUsernameLength` was raised; the column now holds 100 characters
+- Fix #8925: Validating an invite and approving a user invited to a Space failed in queue jobs and console commands
+- Fix #8915: Search (MySQL driver) did not find content by the name of its first topic; rebuild the search index to update existing content
 - Fix #8883: A fixed setting whose value is the name of a PHP function (e.g. `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=file`) called that function and broke the application
 - Fix #8893: `module/list` listed the core modules as `disabled`
 - Fix #8891: Closing a dialog with a post form (e.g. a module's preview of the dashboard) asked to confirm unsaved changes when nothing was changed
@@ -370,6 +392,9 @@ HumHub Changelog
 - Fix #8812: Notification list and overview no longer show notifications about content the user can no longer view
 - Fix #8823: Update `symfony/http-client`, `symfony/http-foundation`, `symfony/mailer`, `symfony/mime`, `twig/twig`, `league/flysystem` and `web-token/jwt-library` (security fixes)
 - Fix #8892: Forms can be scrolled while a select dropdown is open, and on phones the field moves up
+- Fix #8949: Editing private content now respects the private-content access setting during impersonation
+- Fix #8958: Show an error if a username change fails to save and send the confirmation email only after saving
+- Fix #8968: The mobile share dialog only offers Spaces where the user is an active member with permission to post
 
 1.19.5 (November 25, 2026)
 --------------------------

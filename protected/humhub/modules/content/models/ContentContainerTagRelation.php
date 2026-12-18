@@ -76,7 +76,7 @@ class ContentContainerTagRelation extends ActiveRecord
             ->all();
 
         $existingTagsArray = [];
-        /* @var $existingTag ContentContainerTag */
+        /** @var ContentContainerTag $existingTag */
         foreach ($existingTags as $existingTag) {
             $existingTagsArray[$existingTag->name] = $existingTag->id;
         }
@@ -100,7 +100,6 @@ class ContentContainerTagRelation extends ActiveRecord
             'tags_cached' => implode(', ', ContentContainerTagRelation::getNamesByContainer($contentContainer)),
         ]);
     }
-
 
     /**
      * Delete tag relations of the Content Container

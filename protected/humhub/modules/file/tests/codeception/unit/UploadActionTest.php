@@ -23,8 +23,19 @@ use Yii;
 
 class UploadActionTest extends HumHubDbTestCase
 {
+    private ?string $requestMethod = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Uploads are POST requests: the target record is only resolved for one
+        $this->requestMethod = $_SERVER['REQUEST_METHOD'] ?? null;
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+    }
+
     protected function tearDown(): void
     {
+        $_SERVER['REQUEST_METHOD'] = $this->requestMethod;
         Yii::$app->request->setQueryParams([]);
         parent::tearDown();
     }

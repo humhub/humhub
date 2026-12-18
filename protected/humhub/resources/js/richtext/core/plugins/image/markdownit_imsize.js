@@ -15,6 +15,9 @@ const MEDIA_TOKEN_MAP = {
     audio: 'audio'
 };
 
+// The media options that become attributes of the video or audio tag: any other word of the options is user input
+const MEDIA_ATTRIBUTE_FLAGS = ['controls', 'autoplay', 'muted', 'loop'];
+
 function parseMediaOptions(src, pos, max) {
     const result = {
         ok: false,
@@ -381,7 +384,9 @@ function image_with_size(md, options) {
                 attrs.push(['media-options', mediaOptions]);
                 if (mediaTokenType) {
                     parseOptionFlags(mediaOptions).forEach((flag) => {
-                        pushUniqueAttr(attrs, flag, flag);
+                        if (MEDIA_ATTRIBUTE_FLAGS.includes(flag)) {
+                            pushUniqueAttr(attrs, flag, flag);
+                        }
                     });
                 }
             }

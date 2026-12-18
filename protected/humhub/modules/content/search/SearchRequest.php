@@ -64,7 +64,7 @@ class SearchRequest extends Model
             [['contentType'], 'in', 'range' => array_keys(static::getContentTypes())],
             [['dateFrom', 'dateTo'], 'date', 'format' => 'php:' . FormatConverter::convertDateIcuToPhp(self::DATE_FORMAT)],
             [['page'], 'integer'],
-            //[['pageSize'], 'numeric'],
+            // [['pageSize'], 'numeric'],
             [['orderBy'], 'in', 'range' => [static::ORDER_BY_SCORE, static::ORDER_BY_CREATION_DATE]],
         ];
     }

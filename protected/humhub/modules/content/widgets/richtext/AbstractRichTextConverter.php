@@ -23,7 +23,6 @@ abstract class AbstractRichTextConverter extends BaseObject
      * If `$minimal = true` (default) the HTML result should only support a minimal set HTML text features
      * and avoid embedding complex elements as oembeds or iframes. Minimal output may be used in mails and previews.
      *
-     *
      * If not supported, this function should at least return a HTML encoded version of `convertToPlaintext()`
      *
      * The $options array may be used to manipulate the result e.g. by exluding/including richtext features.

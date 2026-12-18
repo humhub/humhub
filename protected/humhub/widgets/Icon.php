@@ -730,10 +730,8 @@ class Icon extends Widget implements \Stringable
      * // Will overwrite the instance configuration and return the given $instane
      * Icon::get($instance, $someOptions);
      *
-     *
      * // Will create an instance with the given icon name and options
      * Icon::get('tasks', $someOptoins);
-     *
      *
      * // Will create an instance from the given options array
      * Icon::get(['name' => 'tasks', color => 'success']);
@@ -863,7 +861,7 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $size string
+     * @param string $size
      * @return $this
      */
     public function size($size)
@@ -873,7 +871,7 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $size string
+     * @param string $size
      * @return $this
      * @since 1.7
      */

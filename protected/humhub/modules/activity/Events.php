@@ -69,7 +69,6 @@ class Events extends BaseObject
         }
     }
 
-
     public static function onSettingsMenuInit($event)
     {
         if (static::getModule()->enableMailSummaries) {
@@ -165,6 +164,5 @@ class Events extends BaseObject
 
         return true;
     }
-
 
 }

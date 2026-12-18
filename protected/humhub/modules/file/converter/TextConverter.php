@@ -83,12 +83,12 @@ class TextConverter extends BaseConverter
 
         if ($converter !== null) {
             if (Yii::$app->request->isConsoleRequest) {
-                print "C";
+                print 'C';
             }
 
             $command = str_replace('{fileName}', $tempFile, $converter['cmd']);
 
-            if (str_contains($command, "{outputFileName}")) {
+            if (str_contains($command, '{outputFileName}')) {
                 $tempOutFile = FileHelper::getTempFile();
 
                 $command = str_replace('{outputFileName}', $tempOutFile, $command);

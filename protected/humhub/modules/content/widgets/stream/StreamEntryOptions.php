@@ -210,5 +210,4 @@ class StreamEntryOptions extends Model
             && $currentContainer->contentcontainer_id === $content->contentcontainer_id;
     }
 
-
 }

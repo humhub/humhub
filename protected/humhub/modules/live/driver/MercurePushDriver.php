@@ -135,6 +135,8 @@ class MercurePushDriver extends BaseDriver
             true,
         );
         $this->hub->publish($update);
+
+        return true;
     }
 
     /**

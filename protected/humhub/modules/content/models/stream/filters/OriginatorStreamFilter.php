@@ -46,7 +46,7 @@ class OriginatorStreamFilter extends StreamQueryFilter
         $this->query->joinWith('contentContainer');
 
         if (count($this->originators) === 1) {
-            $this->query->andWhere(["user.guid" => $this->originators[0]]);
+            $this->query->andWhere(['user.guid' => $this->originators[0]]);
         } elseif (!empty($this->originators)) {
             $this->query->andWhere(['IN', 'user.guid', $this->originators]);
         }

@@ -90,7 +90,7 @@ class ProfileController extends Behavior
         $this->owner->prependPageTitle($this->user->displayName);
 
         if (empty($this->owner->subLayout)) {
-            $this->owner->subLayout = "@humhub/modules/user/views/profile/_layout";
+            $this->owner->subLayout = '@humhub/modules/user/views/profile/_layout';
         }
     }
 

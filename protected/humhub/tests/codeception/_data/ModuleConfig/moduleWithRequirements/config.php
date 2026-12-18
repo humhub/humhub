@@ -10,12 +10,12 @@ declare(strict_types=1);
 
 /** @noinspection MissedFieldInspection */
 
-require_once __DIR__ . "/Module.php";
+require_once __DIR__ . '/Module.php';
 
 return [
     'id' => 'moduleWithRequirements',
     'class' => \Some\Name\Space\moduleWithRequirements\Module::class,
-    'namespace' => "Some\\Name\\Space\\moduleWithRequirements",
+    'namespace' => 'Some\\Name\\Space\\moduleWithRequirements',
     'events' => [
         [
             'class' => \humhub\tests\codeception\unit\components\ModuleManagerTest::class,

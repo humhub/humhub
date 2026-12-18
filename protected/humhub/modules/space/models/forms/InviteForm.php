@@ -239,6 +239,11 @@ class InviteForm extends Model
             return false;
         }
 
+        // A user given more than once is invited once
+        if (in_array($user->id, $this->inviteIds)) {
+            return true;
+        }
+
         $this->invites[] = $user;
         $this->inviteIds[] = $user->id;
 
@@ -298,7 +303,7 @@ class InviteForm extends Model
 
         // Check if email field is not empty
         if ($this->$attribute != '') {
-            $emails = explode(",", (string) $this->$attribute);
+            $emails = explode(',', (string) $this->$attribute);
 
             // Loop over each given e-mail
             foreach ($emails as $email) {
@@ -308,7 +313,7 @@ class InviteForm extends Model
                 if (!$validator->validate($email)) {
                     $this->addError(
                         $attribute,
-                        Yii::t('SpaceModule.base', "{email} is not valid!", ["{email}" => $email]),
+                        Yii::t('SpaceModule.base', '{email} is not valid!', ['{email}' => $email]),
                     );
                     continue;
                 }
@@ -316,7 +321,8 @@ class InviteForm extends Model
                 $user = User::findOne(['email' => $email]);
                 if ($user) {
                     $this->addUserToInviteList($user);
-                } else {
+                } elseif (!in_array(mb_strtolower($email), array_map('mb_strtolower', $this->_inviteEmails), true)) {
+                    // An address given more than once is invited once
                     $this->_inviteEmails[] = $email;
                 }
             }

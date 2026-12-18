@@ -12,6 +12,7 @@ use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\Module;
 use humhub\modules\comment\serializers\CommentSerializer;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\widgets\richtext\extensions\mentioning\MentioningExtension;
 use Yii;
 
 /**
@@ -23,7 +24,9 @@ use Yii;
  * Everything caller-specific - like state, edit/delete permissions - is fetched separately and
  * never cached here. That includes the `viewUrl` of the attached files (the file handlers may
  * differ per user): whoever hands a payload out adds it per caller with
- * {@see CommentFileViewUrls}.
+ * {@see CommentFileViewUrls}. A payload whose text mentions a space that not every reader may see
+ * (resolved for the current user, see {@see MentioningExtension::getReaderDependentLookups()}) is
+ * not cached at all.
  *
  * What it saves: serializing a window costs a handful of queries per comment (child counts,
  * attached files, the rich-text extension pipeline). That price is paid on **every page
@@ -141,8 +144,14 @@ class CommentPayloadCache
             return $cached;
         }
 
+        $readerDependentLookups = MentioningExtension::getReaderDependentLookups();
         $payload = $build();
-        Yii::$app->cache->set($key, $payload, $ttl);
+
+        // A mentioned space that not all readers may see is resolved for the current user: such a payload is not
+        // caller-neutral, so it is not kept
+        if (MentioningExtension::getReaderDependentLookups() === $readerDependentLookups) {
+            Yii::$app->cache->set($key, $payload, $ttl);
+        }
 
         return $payload;
     }

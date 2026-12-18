@@ -33,7 +33,6 @@ class PreviewImage extends BaseConverter
      */
     public const VARIANT = 'preview-image';
 
-
     /**
      * @inheritdoc
      */
@@ -47,7 +46,6 @@ class PreviewImage extends BaseConverter
 
         parent::init();
     }
-
 
     /**
      * @inheritdoc
@@ -100,7 +98,11 @@ class PreviewImage extends BaseConverter
         try {
             if (!$this->file->store->has($fileName)) {
 
-                $image = Image::getImagine()->load($this->file->store->getContent());
+                $content = $this->file->store->getContent();
+                ImageHelper::checkMaxDimensionsOfContent($content);
+                $image = Image::getImagine()->load($content);
+                // Not kept in memory while the image is processed
+                unset($content);
                 ImageHelper::fixJpegOrientation($image, $this->file);
 
                 if ($image->getSize()->getHeight() > $this->options['height']) {
@@ -115,7 +117,6 @@ class PreviewImage extends BaseConverter
                 if (!($image instanceof \Imagine\Gd\Image) && count($image->layers()) > 1) {
                     $options = ['format' => 'gif', 'animated' => true];
                 }
-
 
                 $this->file->store->setContent($image->get(Format::ID_PNG, $options), $fileName);
             }

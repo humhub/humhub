@@ -23,12 +23,10 @@ class DeleteForm extends Model
      */
     public $spaceName;
 
-
     /**
      * @var string the space name given by the user
      */
     public $confirmSpaceName;
-
 
     /**
      * @inheritdoc

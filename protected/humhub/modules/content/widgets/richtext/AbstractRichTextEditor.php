@@ -241,7 +241,7 @@ class AbstractRichTextEditor extends JsInputWidget
     public function getLabel()
     {
         if (!$this->label) {
-            return "";
+            return '';
         }
 
         if ($this->label === true && $this->model != null) {

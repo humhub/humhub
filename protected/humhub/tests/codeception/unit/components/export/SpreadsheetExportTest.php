@@ -84,4 +84,26 @@ class SpreadsheetExportTest extends Unit
         $this->assertStringContainsString('"1","first"', $data, 'Data not present in content.');
         $this->assertStringContainsString('"2","second"', $data, 'Data not present in content.');
     }
+
+    public function testExportPreventsFormulas(): void
+    {
+        $exporter = new SpreadsheetExport([
+            'dataProvider' => new ArrayDataProvider([
+                'allModels' => [
+                    ['name' => '=1+1', 'tags' => '=HYPERLINK("https://example.com")'],
+                ],
+            ]),
+            'columns' => [
+                'name',
+                ['attribute' => 'tags', 'value' => fn($model) => $model['tags']],
+            ],
+        ]);
+
+        $exporter->export()->saveAs(self::TEST_FILE);
+        $data = file_get_contents(self::TEST_FILE);
+
+        $this->assertStringContainsString('"\'=1+1"', $data);
+        // The default "text" format of the column encodes the quotes
+        $this->assertStringContainsString('"\'=HYPERLINK(', $data);
+    }
 }

@@ -88,7 +88,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
      */
     public static function updateByContainer(ContentContainerActiveRecord $contentContainer, $newBlockedUserGuids = null)
     {
-        /* @var Module $moduleUser */
+        /** @var Module $moduleUser */
         $moduleUser = Yii::$app->getModule('user');
         if (!$moduleUser->allowBlockUsers()) {
             return;
@@ -104,7 +104,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
 
         $newBlockedUserIds = [];
         foreach ($newBlockedUsers as $newBlockedUser) {
-            /* @var User $newBlockedUser */
+            /** @var User $newBlockedUser */
             $newBlockedUserRelation = new ContentContainerBlockedUsers();
             $newBlockedUserRelation->contentcontainer_id = $contentContainer->contentcontainer_id;
             $newBlockedUserRelation->user_id = $newBlockedUser->id;

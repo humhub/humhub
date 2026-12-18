@@ -196,6 +196,19 @@ abstract class BaseActivity extends BaseObject
     }
 
     /**
+     * Whether the activity box shows the current user the sentence without content
+     * ({@see getRedactedMessage()}), e.g. a comment to a guest while the comment module hides
+     * comments from guests. Mails are not affected.
+     *
+     * @internal for the core's activities
+     * @since 1.20
+     */
+    protected function isRedactedInWeb(): bool
+    {
+        return false;
+    }
+
+    /**
      * The plain text sentence of the summary mail.
      *
      * @api
@@ -206,12 +219,16 @@ abstract class BaseActivity extends BaseObject
     }
 
     /**
-     * The HTML sentence of the activity box.
+     * The HTML sentence of the activity box, without content when {@see isRedactedInWeb()}.
      *
      * @api
      */
     final public function asWeb(): string
     {
+        if ($this->isRedactedInWeb()) {
+            return $this->renderRedacted(MessageFormat::Html);
+        }
+
         return $this->getMessage($this->getMessageParamsWeb());
     }
 
@@ -479,7 +496,7 @@ abstract class BaseActivity extends BaseObject
         }
 
         $title = $this instanceof ConfigurableActivityInterface
-            ? static::getTitle()
+            ? $this::getTitle()
             : Yii::t('ActivityModule.base', 'New activity');
 
         return Yii::t('ActivityModule.base', '{displayName}: {title}', [

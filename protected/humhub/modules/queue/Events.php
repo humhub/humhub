@@ -31,7 +31,7 @@ class Events extends BaseObject
      */
     public static function onCronRun(Event $event)
     {
-        //Yii::$app->queue->push(new CleanupExclusiveJobs());
+        // Yii::$app->queue->push(new CleanupExclusiveJobs());
     }
 
     /**
@@ -39,7 +39,7 @@ class Events extends BaseObject
      */
     public static function onQueueError(ExecEvent $event)
     {
-        /* @var $exception Exception */
+        /** @var Exception $exception */
         $exception = $event->error;
         Yii::error(
             'Could not execute queued job! Message: ' . $exception->getMessage(

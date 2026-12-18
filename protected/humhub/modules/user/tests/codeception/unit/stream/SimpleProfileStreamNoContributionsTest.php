@@ -59,7 +59,6 @@ class SimpleProfileStreamNoContributionsTest extends SimpleProfileStreamTest
     {
         $post = $this->createProfilePost(Content::VISIBILITY_PUBLIC);
 
-
         $this->becomeUser('User2');
 
         $result = $this->createQuery()->all();

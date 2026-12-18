@@ -49,6 +49,23 @@ class UserDeleteTest extends HumHubDbTestCase
         $this->assertNull(Content::findOne(['id' => 4]));
     }
 
+    public function testUserSoftDeleteWhenDeletedUsernameIsTaken(): void
+    {
+        // Another account was registered with the name the deletion gives to the user
+        User::findOne(['id' => 3])->updateAttributes(['username' => 'Deleted-2']);
+
+        $this->assertTrue(User::findOne(['id' => 2])->softDelete());
+
+        $user = User::findOne(['id' => 2]);
+        $this->assertEquals(User::STATUS_SOFT_DELETED, $user->status);
+        $this->assertNull($user->email);
+        $this->assertStringStartsWith('deleted-2-', $user->username);
+        $this->assertEquals('Deleted-2', User::findOne(['id' => 3])->username);
+
+        $this->assertTrue(User::findOne(['id' => 4])->softDelete());
+        $this->assertEquals('deleted-4', User::findOne(['id' => 4])->username);
+    }
+
     public function testUserDeleteWithContributions(): void
     {
         $this->becomeUser('Admin');

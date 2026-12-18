@@ -138,7 +138,7 @@ class MentioningController extends Controller
         $contentId = (int)Yii::$app->request->get('id');
         $keyword = (string)Yii::$app->request->get('keyword');
 
-        if (!($content = Content::findOne(['id' => $contentId]))) {
+        if (!($content = Content::findOne(['id' => $contentId])) || !$content->canView()) {
             throw new HttpException(403, 'Access denied!');
         }
 
@@ -151,7 +151,7 @@ class MentioningController extends Controller
         }
         // Else search content followers only on initial call without provided keyword:
 
-        /* @var CommentModule $commentModule */
+        /** @var CommentModule $commentModule */
         $commentModule = Yii::$app->getModule('comment');
 
         if (!($object = $content->getModel())

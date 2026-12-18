@@ -10,11 +10,15 @@ namespace humhub\modules\user\models;
 
 use humhub\components\ActiveRecord;
 use humhub\libs\ParameterEvent;
+use humhub\libs\SafeBaseUrl;
 use humhub\helpers\Html;
+use humhub\modules\admin\components\BaseAdminPermission;
 use humhub\modules\admin\notifications\ExcludeGroupNotification;
 use humhub\modules\admin\notifications\IncludeGroupNotification;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\space\models\Space;
+use humhub\modules\space\permissions\CreatePrivateSpace;
+use humhub\modules\space\permissions\CreatePublicSpace;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\Module;
@@ -24,7 +28,6 @@ use yii\base\InvalidConfigException;
 use yii\db\ActiveQuery;
 use yii\db\Expression;
 use yii\db\StaleObjectException;
-use yii\helpers\Url;
 
 /**
  * This is the model class for table "group".
@@ -72,7 +75,8 @@ class Group extends ActiveRecord
     public function rules()
     {
         return [
-            [['sort_order', 'notify_users', 'is_default_group', 'is_protected'], 'integer'],
+            // is_protected is set by code only (e.g. by modules), never from a request
+            [['sort_order', 'notify_users', 'is_default_group', '!is_protected'], 'integer'],
             [['description'], 'string'],
             [['name'], 'string', 'max' => 120],
             [['file_quota'], 'default', 'value' => 0],
@@ -223,7 +227,6 @@ class Group extends ActiveRecord
 
         parent::afterSave($insert, $changedAttributes);
 
-
     }
 
     /**
@@ -231,7 +234,7 @@ class Group extends ActiveRecord
      */
     public function afterDelete()
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         if ($defaultGroup = $module->getDefaultGroup()) {
             $defaultGroup->assignDefaultGroup();
@@ -505,7 +508,7 @@ class Group extends ActiveRecord
         }
 
         $group = self::findOne($user->registrationGroupId);
-        $approvalUrl = Url::to(['/admin/approval'], true);
+        $approvalUrl = SafeBaseUrl::to(['/admin/approval'], true);
 
         foreach ($group->getAllManagers()->each() as $manager) {
             Yii::$app->i18n->setUserLocale($manager);
@@ -513,12 +516,12 @@ class Group extends ActiveRecord
             $html = Yii::t(
                 'UserModule.auth',
                 'Hello {displayName},',
-                ['displayName' => $manager->displayName],
+                ['displayName' => Html::encode($manager->displayName)],
             ) . "<br><br>\n\n"
                 . Yii::t(
                     'UserModule.auth',
                     'a new user {displayName} needs approval.',
-                    ['displayName' => $user->displayName],
+                    ['displayName' => Html::encode($user->displayName)],
                 ) . "<br><br>\n\n"
                 . Yii::t('UserModule.auth', 'Please click on the link below to view request:')
                 . "<br>\n\n"
@@ -529,7 +532,7 @@ class Group extends ActiveRecord
             ]);
 
             $mail->setTo($manager->email);
-            $mail->setSubject(Yii::t('UserModule.auth', "New user needs approval"));
+            $mail->setSubject(Yii::t('UserModule.auth', 'New user needs approval'));
             $mail->send();
         }
 
@@ -633,8 +636,41 @@ class Group extends ActiveRecord
             return false;
         }
 
-        return Yii::$app->user->can(ManageGroups::class)
-            || $this->getAllManagers()->andWhere([User::tableName() . '.id' => Yii::$app->user->id])->exists();
+        return (Yii::$app->user->can(ManageGroups::class)
+            || $this->getAllManagers()->andWhere([User::tableName() . '.id' => Yii::$app->user->id])->exists())
+            && $this->canCurrentUserGrantAdminPermissions();
+    }
+
+    /**
+     * Checks if the current User holds every admin permission this Group grants to its members,
+     * directly or through its parent group. Managing a group (e.g. adding members, managers or
+     * subgroups) hands these permissions out, so the rule of PermissionManager::currentUserCanGrant()
+     * applies, otherwise e.g. a ManageGroups holder could add himself to a group with ManageSettings.
+     * The permissions to create spaces are admin permissions too, but are not counted here: they are
+     * given to ordinary users, and holding them grants no administration rights.
+     *
+     * @return bool
+     */
+    private function canCurrentUserGrantAdminPermissions(): bool
+    {
+        if ($this->isNewRecord || Yii::$app->user->isAdmin()) {
+            return true;
+        }
+
+        $permissionManager = Yii::$app->user->getPermissionManager();
+        $groupIds = array_filter([$this->id, $this->parent_group_id]);
+
+        foreach ($permissionManager->getPermissions() as $permission) {
+            if ($permission instanceof BaseAdminPermission
+                && !$permission instanceof CreatePublicSpace
+                && !$permission instanceof CreatePrivateSpace
+                && $permissionManager->getGroupState($groupIds, $permission) == BaseAdminPermission::STATE_ALLOW
+                && !$permissionManager->currentUserCanGrant($permission)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function getTypeTitle(): string

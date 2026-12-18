@@ -23,7 +23,7 @@ class BaseAccountController extends Controller
     /**
      * @inheritdoc
      */
-    public $subLayout = "@humhub/modules/user/views/account/_layout";
+    public $subLayout = '@humhub/modules/user/views/account/_layout';
 
     /**
      * @inheritdoc

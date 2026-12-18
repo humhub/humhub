@@ -36,7 +36,24 @@ class Events extends BaseObject
         /** @var RecordMap $recordMap */
         $recordMap = $event->sender;
 
-        foreach (Like::findAll(['content_addon_record_id' => $recordMap->id]) as $like) {
+        // A like cannot be liked, but likes of likes may have been stored before. Collect them
+        // and delete the deepest first, so a long chain doesn't recurse once per like.
+        $likes = [];
+        $recordMapIds = [$recordMap->id];
+        while ($recordMapIds !== []) {
+            $levelLikes = Like::findAll(['content_addon_record_id' => $recordMapIds]);
+            if ($levelLikes === []) {
+                break;
+            }
+
+            array_push($likes, ...$levelLikes);
+            $recordMapIds = RecordMap::find()
+                ->select('id')
+                ->where(['model' => Like::class, 'pk' => array_map(fn(Like $like) => $like->id, $levelLikes)])
+                ->column();
+        }
+
+        foreach (array_reverse($likes) as $like) {
             $like->delete();
         }
 
@@ -79,14 +96,14 @@ class Events extends BaseObject
     public static function onIntegrityCheck($event)
     {
         $integrityController = $event->sender;
-        $integrityController->showTestHeadline("Like (" . Like::find()->count() . " entries)");
+        $integrityController->showTestHeadline('Like (' . Like::find()->count() . ' entries)');
 
         /** @var Like $like */
         foreach (Like::find()->each() as $like) {
             // Check underlying record exists
             if (
                 !$like->getContent()->exists()
-                && $integrityController->showFix("Deleting like id " . $like->id . " without existing target!")
+                && $integrityController->showFix('Deleting like id ' . $like->id . ' without existing target!')
             ) {
                 $like->delete();
                 continue;
@@ -95,7 +112,7 @@ class Events extends BaseObject
             // Check User exists
             if (
                 !$like->getCreatedBy()->exists()
-                && $integrityController->showFix("Deleting like id " . $like->id . " without existing user!")
+                && $integrityController->showFix('Deleting like id ' . $like->id . ' without existing user!')
             ) {
                 $like->delete();
             }
@@ -111,7 +128,6 @@ class Events extends BaseObject
     {
         $event->sender->addWidget(widgets\LikeLink::class, ['object' => $event->sender->object], ['sortOrder' => 20]);
     }
-
 
     /**
      * @return Module the like module

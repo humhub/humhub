@@ -152,7 +152,6 @@ class ModuleManager extends Component
      * Registers a module to the manager
      * This is usually done by config.php in modules root folder.
      *
-     *
      * @throws InvalidConfigException Module configuration does not have both an id and class attribute
      * @see ModuleAutoLoader::bootstrap
      *
@@ -285,7 +284,7 @@ class ModuleManager extends Component
         }
 
         $error = static function (string $message, bool $throw = false) use (&$config, $basePath): void {
-            $message = sprintf("Configuration at %s has an invalid event configuration: %s", $basePath, $message);
+            $message = sprintf('Configuration at %s has an invalid event configuration: %s', $basePath, $message);
 
             if ($throw) {
                 throw new InvalidConfigException($message);
@@ -536,7 +535,7 @@ class ModuleManager extends Component
         }
 
         foreach ($modules as $id => $module) {
-            /* @var Module $module */
+            /** @var Module $module */
             $searchFields = [$id];
             if ($searchField = $module->getName()) {
                 $searchFields[] = $searchField;
@@ -608,11 +607,14 @@ class ModuleManager extends Component
             return false;
         }
 
-        return (in_array($this->getModule($id)::class, $this->coreModules));
+        return in_array($this->getModule($id)::class, $this->coreModules);
     }
 
     /**
      * Returns a module instance by id
+     *
+     * Only ids made of letters, digits, `_` and `-` are looked up; any other value (e.g. a path) is treated as a
+     * missing module. A module in a directory must be registered with [[register()]] first.
      *
      * @param string $id Module Id
      * @param bool $throwOnMissingModule true - to throw exception, false - to return null
@@ -625,6 +627,15 @@ class ModuleManager extends Component
     {
         if ($id instanceof Module) {
             return $id;
+        }
+
+        // A module id never contains a path (e.g. `phar://…`): only registered modules are looked up
+        if ((!is_string($id) && !is_int($id)) || !preg_match('/^[a-zA-Z0-9_-]+$/D', (string) $id)) {
+            if ($throwOnMissingModule) {
+                throw new Exception('Could not find/load requested module: invalid module id');
+            }
+
+            return null;
         }
 
         // Enabled Module (a configuration file entry has no class until the module is registered)
@@ -645,10 +656,6 @@ class ModuleManager extends Component
         if (isset($this->modules[$id])) {
             $class = $this->modules[$id];
             return Yii::createObject($class, [$id, Yii::$app]);
-        }
-
-        if (is_dir($id) && is_file($id . '/config.php')) {
-            return $this->getModule($this->register($id));
         }
 
         if ($throwOnMissingModule) {

@@ -3,7 +3,6 @@
 /**
  * Application configuration shared by all test types
  */
-
 $default = [
     'name' => 'HumHub Test',
     'language' => 'en-US',

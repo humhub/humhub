@@ -52,7 +52,7 @@ class FileHelper extends \yii\helpers\FileHelper
          * `
          * @see \humhub\tests\codeception\unit\libs\FileHelperTest::testHasExtensionFalsePositives()
          */
-        return (str_contains($fileName, '.'));
+        return str_contains($fileName, '.');
     }
 
     /**
@@ -246,7 +246,7 @@ class FileHelper extends \yii\helpers\FileHelper
     {
         $extensionsByMimeType = parent::getExtensionsByMimeType($mimeType, $magicFile);
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('file');
         if (isset($module->additionalMimeTypes) && is_array($module->additionalMimeTypes)) {
             foreach ($module->additionalMimeTypes as $additionalExtension => $additionalMimeType) {

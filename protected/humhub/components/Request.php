@@ -15,7 +15,6 @@ use Yii;
 /**
  * @inheritdoc
  *
- *
  * @author luke
  */
 class Request extends \yii\web\Request
@@ -55,7 +54,7 @@ class Request extends \yii\web\Request
 
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
             $secret = Yii::$app->settings->get('secret');
-            if ($secret != "") {
+            if ($secret != '') {
                 $this->cookieValidationKey = $secret;
             }
         }

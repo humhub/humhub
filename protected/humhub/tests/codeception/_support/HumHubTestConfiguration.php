@@ -74,7 +74,7 @@ class HumHubTestConfiguration
             $envCfgCommonFile = Yii::getAlias('@env/' . $env . '/common.php');
             $envCfgFile = Yii::getAlias('@env/' . $env . '/' . $suite . '.php');
 
-            //Merge with common environment config
+            // Merge with common environment config
             if (file_exists($envCfgCommonFile)) {
                 $result = \yii\helpers\ArrayHelper::merge(
                     $result,
@@ -83,7 +83,7 @@ class HumHubTestConfiguration
                 );
             }
 
-            //Merge with suite envornment config
+            // Merge with suite envornment config
             if (file_exists($envCfgFile)) {
                 $result = \yii\helpers\ArrayHelper::merge(
                     $result,

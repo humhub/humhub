@@ -8,7 +8,7 @@
 
 namespace humhub\components\mail;
 
-use humhub\components\mail\Message;
+use humhub\components\InstallationState;
 use humhub\interfaces\MailerInterface;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Transport;
@@ -87,6 +87,78 @@ class Mailer extends \yii\symfonymailer\Mailer implements MailerInterface
         }
 
         return $message;
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The views and the layout of a mail build absolute URLs from the Base URL ({@see runWithBaseUrl()}).
+     */
+    public function render($view, $params = [], $layout = false)
+    {
+        return static::runWithBaseUrl(fn() => parent::render($view, $params, $layout));
+    }
+
+    /**
+     * Runs the callback while absolute URLs (e.g. `Url::to($route, true)`, `createAbsoluteUrl()`) start with the
+     * "Base URL" of the general settings (scheme, host, port and path) instead of the host and path of the current
+     * request, as in a mail sent by the queue. The host, base URL and script URL of the URL manager are restored
+     * afterwards, also on an exception.
+     *
+     * Mail views and layouts are rendered this way. Use it for mail content built before
+     * {@see compose()}, e.g. HTML rendered outside of the mail views; a single link can use
+     * {@see \humhub\libs\SafeBaseUrl} instead.
+     *
+     * Without a Base URL (e.g. during the installation), the callback runs with the host of the request.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T the return value of the callback
+     * @since 1.20
+     */
+    public static function runWithBaseUrl(callable $callback): mixed
+    {
+        $baseUrl = self::getBaseUrlParts();
+        if ($baseUrl === null) {
+            return $callback();
+        }
+
+        $urlManager = Yii::$app->getUrlManager();
+        $previous = [$urlManager->getHostInfo(), $urlManager->getBaseUrl(), $urlManager->getScriptUrl()];
+        [$hostInfo, $path] = $baseUrl;
+        $urlManager->setHostInfo($hostInfo);
+        // As the URL manager of console requests: the path of the Base URL, with the entry script of the request
+        $urlManager->setBaseUrl($path);
+        $urlManager->setScriptUrl($path . '/' . basename($previous[2] ?: 'index.php'));
+        try {
+            return $callback();
+        } finally {
+            $urlManager->setHostInfo($previous[0]);
+            $urlManager->setBaseUrl($previous[1]);
+            $urlManager->setScriptUrl($previous[2]);
+        }
+    }
+
+    /**
+     * @return array{string, string}|null scheme, host and port of the Base URL, e.g. `https://example.com:8443`,
+     * and its path without trailing slash, e.g. `/community` or `''`
+     */
+    private static function getBaseUrlParts(): ?array
+    {
+        if (!Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
+            return null;
+        }
+
+        $baseUrl = Yii::$app->settings->get('baseUrl');
+        $parts = is_string($baseUrl) ? parse_url($baseUrl) : false;
+        if (empty($parts['scheme']) || empty($parts['host'])) {
+            return null;
+        }
+
+        return [
+            $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : ''),
+            rtrim($parts['path'] ?? '', '/'),
+        ];
     }
 
     public static function ensureHumHubDefaultFromValues(MessageInterface $message): MessageInterface

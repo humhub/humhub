@@ -28,6 +28,7 @@ use humhub\modules\user\behaviors\Followable;
 use humhub\modules\user\behaviors\ProfileController;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\components\PermissionManager;
+use humhub\modules\user\components\ReservedUsernameValidator;
 use humhub\modules\user\events\UserEvent;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\fieldtype\BaseTypeVirtual;
@@ -127,6 +128,13 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     public const EVENT_BEFORE_SOFT_DELETE = 'beforeSoftDelete';
 
     /**
+     * Start of the username of a soft deleted user (`deleted-<id>`, {@see softDelete()}), which a new or changed
+     * username must not have ({@see ReservedUsernameValidator})
+     * @since 1.20
+     */
+    public const DELETED_USERNAME_PREFIX = 'deleted-';
+
+    /**
      * A initial group for the user assigned while registration.
      * @var string|int
      */
@@ -171,8 +179,10 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function rules()
     {
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
+
+        $changed = fn($model, $attribute): bool => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute);
 
         $rules = [
             [['username', 'email'], 'trim'],
@@ -180,7 +190,9 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             [['username'], 'unique'],
             [['username'], 'string', 'max' => $userModule->maximumUsernameLength, 'min' => $userModule->minimumUsernameLength],
             // Client validation is disable due to invalid client pattern validation
-            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => fn($model, $attribute): bool => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute)],
+            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => $changed],
+            // A user who already has such a name (e.g. a deleted one) keeps it
+            [['username'], ReservedUsernameValidator::class, 'when' => $changed],
             [['created_by', 'updated_by'], 'integer'],
             [['status'], 'in', 'range' => array_keys(self::getStatusOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],
             [['visibility'], 'in', 'range' => array_keys(self::getVisibilityOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],
@@ -215,7 +227,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         if (!UserSourceService::getForUser($this)->isEmailRequired()) {
             return false;
         }
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
         return $userModule->emailRequired;
     }
@@ -582,9 +594,15 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         Friendship::deleteAll(['friend_user_id' => $this->id]);
         Auth::deleteAll(['user_id' => $this->id]);
 
+        $username = 'deleted-' . $this->id;
+        if (static::find()->where(['username' => $username])->andWhere(['!=', 'id', $this->id])->exists()) {
+            // Another account has this name, it must not make the deletion fail and leave this account enabled
+            $username .= '-' . Yii::$app->security->generateRandomString(8);
+        }
+
         $this->updateAttributes([
             'email' => new Expression('NULL'),
-            'username' => 'deleted-' . $this->id,
+            'username' => $username,
             'status' => User::STATUS_SOFT_DELETED,
         ]);
 
@@ -672,10 +690,13 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         BaseTypeVirtual::flushCache($this);
     }
 
-
     private function setUpApproved(): void
     {
         $userInvite = Invite::findOne(['email' => $this->email]);
+        if ($userInvite !== null && !AuthHelper::isSameIdentifier($userInvite->email, $this->email)) {
+            // The database collation also finds the invite of an address that only looks alike
+            $userInvite = null;
+        }
         $spaceToRequest = null;
 
         if ($userInvite !== null) {
@@ -702,7 +723,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $space->addMember($this->id);
         }
 
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
 
         // Add User to the default group if no yet
@@ -786,7 +807,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         return '';
     }
 
-
     /**
      * Checks if this user is the current logged in user.
      * @inheritdoc
@@ -823,7 +843,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         // Friend
         if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
-            return (Friendship::getStateForUser($this, $user) == Friendship::STATE_FRIENDS);
+            return Friendship::getStateForUser($this, $user) == Friendship::STATE_FRIENDS;
         }
 
         return false;
@@ -844,7 +864,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $module->enableManageAllContentPermission
             && (new PermissionManager(['subject' => $this]))->can(ManageAllContent::class);
     }
-
 
     /**
      *
@@ -898,7 +917,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         }
 
         foreach ($auths->all() as $auth) {
-            /* @var Auth $auth */
+            /** @var Auth $auth */
             if ($auth->source === $type) {
                 return true;
             }
@@ -966,7 +985,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function getSettings(): ContentContainerSettingsManager
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         return $module->settings->contentContainer($this);
     }

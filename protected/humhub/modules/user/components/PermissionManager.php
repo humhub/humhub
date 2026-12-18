@@ -115,7 +115,6 @@ class PermissionManager extends Component
     /**
      * Verifies a single permission for a given permission subject.
      *
-     *
      * @return bool
      */
     protected function verify(BasePermission $permission)
@@ -208,7 +207,7 @@ class PermissionManager extends Component
         $record->state = $state;
 
         if ($record->save() === false) {
-            throw new RuntimeException("Saving permission failed: " . implode('; ', $record->getErrorSummary(true)));
+            throw new RuntimeException('Saving permission failed: ' . implode('; ', $record->getErrorSummary(true)));
         }
 
         $this->clear();
@@ -302,7 +301,7 @@ class PermissionManager extends Component
         }
 
         foreach ($this->_groupPermissions[$groupId] as $groupPermission) {
-            /** @var $groupPermission GroupPermission */
+            /** @var GroupPermission $groupPermission */
             if (
                 $groupPermission->permission_id == $permission->getId()
                 && $groupPermission->module_id == $permission->getModuleId()
@@ -464,7 +463,7 @@ class PermissionManager extends Component
     {
         $permissions = [];
         foreach ($this->getPermissions() as $permission) {
-            /** @var $permission BasePermission */
+            /** @var BasePermission $permission */
             if (
                 $returnOnlyChangeable && !$permission->canChangeState($groupId)
                 || (

@@ -73,7 +73,6 @@ class ContentContainerController extends Controller
         $guid = Yii::$app->request->get('cguid', Yii::$app->request->get('sguid', Yii::$app->request->get('uguid')));
         $this->contentContainer = $this->getContentContainerByGuid($guid);
 
-
         if ($this->validContentContainerClasses !== null) {
             if (!$this->contentContainer instanceof ContentContainerActiveRecord || !in_array($this->contentContainer::class, $this->validContentContainerClasses)) {
                 throw new HttpException(400);
@@ -88,7 +87,6 @@ class ContentContainerController extends Controller
             throw new HttpException(400, 'You are blocked for this page!');
         }
     }
-
 
     /**
      * @inheritdoc
@@ -156,7 +154,7 @@ class ContentContainerController extends Controller
             return null;
         }
 
-        /* @var Space|User $contentContainerClass */
+        /** @var Space|User $contentContainerClass */
         $contentContainerClass = $contentContainer->class;
 
         return $contentContainerClass::find()->where(['guid' => $guid])->one();

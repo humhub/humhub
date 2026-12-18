@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace humhub\modules\user\tests\codeception\fixtures;
 
 use humhub\modules\user\models\Group;
-use humhub\modules\user\tests\codeception\fixtures\GroupUserFixture;
 use yii\test\ActiveFixture;
 
 class GroupFixture extends ActiveFixture

@@ -21,6 +21,7 @@ use Imagine\Image\Metadata\MetadataReaderInterface;
 use Imagine\Image\Palette\Color\ColorInterface;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\Exception;
 use yii\imagine\Image;
 
 class ImageHelperTest extends HumHubDbTestCase
@@ -55,6 +56,32 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertLessThanOrEqual(50, $image->getSize()->getWidth());
         $this->assertLessThanOrEqual(50, $image->getSize()->getHeight());
         $this->assertEquals($file->store->fileSize(), $file->size);
+    }
+
+    public function testDownscaleImageSkipsImageAboveMaxProcessingMegapixels(): void
+    {
+        $this->getFileModule()->imageMaxResolution = '50x50';
+        // 20000 pixels exceed 0.01 megapixels (10485 pixels)
+        $this->getFileModule()->imageMaxProcessingMP = 0.01;
+
+        $content = $this->createJpeg(200, 100);
+        $file = $this->createImageFile($content);
+
+        ImageHelper::downscaleImage($file);
+
+        $this->assertSame($content, $file->store->getContent());
+    }
+
+    public function testCheckMaxDimensionsOfContentReadsTheImageHeader(): void
+    {
+        $this->getFileModule()->imageMaxProcessingMP = 0.01;
+
+        $this->assertTrue(ImageHelper::checkMaxDimensionsOfContent($this->createJpeg(100, 100)));
+        // Content without readable dimensions is left to the decoder
+        $this->assertTrue(ImageHelper::checkMaxDimensionsOfContent('not an image'));
+
+        $this->expectException(Exception::class);
+        ImageHelper::checkMaxDimensionsOfContent($this->createJpeg(200, 100));
     }
 
     public function testFixJpegOrientationReadsExifFromStoredFile(): void

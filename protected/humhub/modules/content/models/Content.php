@@ -248,8 +248,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      */
     public function beforeSave($insert)
     {
-        if ($this->object_model == "" || $this->object_id == "") {
-            throw new Exception("Could not save content with object_model or object_id!");
+        if ($this->object_model == '' || $this->object_id == '') {
+            throw new Exception('Could not save content with object_model or object_id!');
         }
 
         $this->archived ??= 0;
@@ -290,8 +290,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         $this->stream_sort_date = date('Y-m-d H:i:s');
 
-        if ($this->created_by == "") {
-            throw new Exception("Could not save content without created_by!");
+        if ($this->created_by == '') {
+            throw new Exception('Could not save content without created_by!');
         }
 
         return parent::beforeSave($insert);
@@ -392,7 +392,6 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             AfterCommit::run(static fn() => Yii::$app->live->send($event));
         }
     }
-
 
     /**
      * @return bool checks if the given content allows content creation notifications and activities
@@ -551,7 +550,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Returns the visibility of the content object
      *
-     * @return Integer
+     * @return int
      */
     public function getVisibility()
     {
@@ -600,7 +599,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public function pin()
     {
         $this->pinned = 1;
-        //This prevents the call of beforeSave, and the setting of update_at
+        // This prevents the call of beforeSave, and the setting of update_at
         $this->updateAttributes(['pinned']);
     }
 
@@ -641,7 +640,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Creates a list of pinned content objects of the wall
      *
-     * @return Int
+     * @return int
      */
     public function countPinnedItems()
     {
@@ -721,6 +720,8 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
                 }
             });
             ActivityManager::afterContentChange($this);
+            // The search index stores the container, e.g. for the access check of the Lucene driver
+            (new ContentSearchService($this))->update();
         }
 
         return $move;
@@ -748,7 +749,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         // Check if the related module is installed on the target space
         if (!$container->moduleManager->isEnabled($model->getModuleId())) {
-            /* @var $module Module */
+            /** @var Module $module */
             $module = Yii::$app->getModule($model->getModuleId());
             $moduleName = ($module instanceof ContentContainerModule) ? $module->getContentContainerName($container) : $module->getName();
             return Yii::t('ContentModule.base', 'The module {moduleName} is not enabled on the selected target Space.', ['moduleName' => $moduleName]);
@@ -967,6 +968,10 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
             return false;
         }
 
+        if (!$this->isNewRecord && !$this->isPublic() && $user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
+            return false;
+        }
+
         // Owner can edit his content
         if ($this->created_by === $user->id) {
             return true;
@@ -1128,7 +1133,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns Content content instance of this content owner
+     * @return Content content instance of this content owner
      */
     public function getContent()
     {
@@ -1136,7 +1141,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns string name of the content like 'comment', 'post'
+     * @return string name of the content like 'comment', 'post'
      */
     public function getContentName()
     {
@@ -1144,7 +1149,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns string short content description
+     * @return string short content description
      */
     public function getContentDescription()
     {
@@ -1152,7 +1157,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     }
 
     /**
-     * @returns bool true if this content has been updated, otherwise false
+     * @return bool true if this content has been updated, otherwise false
      * @since 1.7
      */
     public function isUpdated()

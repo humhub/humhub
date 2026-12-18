@@ -15,6 +15,7 @@ use humhub\modules\content\widgets\richtext\extensions\file\FileExtension;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\helpers\UserHelper;
 use humhub\modules\user\models\Mentioning;
 use humhub\modules\user\models\User;
 use humhub\modules\user\notifications\MentionedNotification;
@@ -116,7 +117,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
             if ($this->content->container) {
                 $event = new NewCommentLive([
-                    'contentContainerId' => $this->content->container->id,
+                    'contentContainerId' => $this->content->contentcontainer_id,
                     'visibility' => $this->content->visibility,
                     'contentId' => $this->content->id,
                     'commentId' => $this->id,
@@ -198,6 +199,18 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         return $this->message;
     }
 
+    public function canEdit($user = null): bool
+    {
+        if (!parent::canEdit($user)) {
+            return false;
+        }
+
+        // Users on the block list of the Space or Profile may not edit their comments on its content
+        $container = $this->content->container;
+
+        return !$container || !$container->isBlockedForUser(UserHelper::getUserByParam($user));
+    }
+
     public function canDelete($userId = ''): bool
     {
         if ($userId == '') {
@@ -212,7 +225,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
     /**
      * TODO: Unify with Content::isUpdated() see https://github.com/humhub/humhub/pull/4380
-     * @returns bool true if this comment has been updated, otherwise false
+     * @return bool true if this comment has been updated, otherwise false
      * @since 1.7
      */
     public function isUpdated()

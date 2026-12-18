@@ -205,7 +205,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
         return new $this->profileImageClass($this);
     }
 
-
     /**
      * Should be overwritten by implementation
      * @param bool $scheme since 1.8
@@ -407,7 +406,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getUserGroup(?User $user = null)
     {
-        return "";
+        return '';
     }
 
     /**
@@ -522,7 +521,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function allowBlockUsers(): bool
     {
-        /* @var UserModule $userModule */
+        /** @var UserModule $userModule */
         $userModule = Yii::$app->getModule('user');
 
         return $userModule->allowBlockUsers();

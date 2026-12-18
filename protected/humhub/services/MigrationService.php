@@ -82,7 +82,7 @@ class MigrationService extends Component
         $realpath = $this->getPath(true);
 
         if ($realpath === null || !is_dir($realpath)) {
-            Yii::debug("Module has no migrations directory.", $this->module->id);
+            Yii::debug('Module has no migrations directory.', $this->module->id);
             $this->path = null;
         }
     }
@@ -274,7 +274,7 @@ class MigrationService extends Component
 
         /** @see \yii\console\controllers\BaseMigrateController::actionUp() */
         if ($result->result > ExitCode::OK) {
-            $errorMessage = "Migration failed!";
+            $errorMessage = 'Migration failed!';
             $exception = null;
 
             if ($migration instanceof Migration && $exception = $migration->getLastException()) {
@@ -313,7 +313,7 @@ class MigrationService extends Component
         $uninstallMigration = $path . '/uninstall.php';
 
         if (!file_exists($uninstallMigration)) {
-            Yii::warning("Module has no uninstall migration!", $this->module->id);
+            Yii::warning('Module has no uninstall migration!', $this->module->id);
             return null;
         }
 

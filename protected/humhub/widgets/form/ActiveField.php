@@ -56,7 +56,7 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      */
     public function widget($class, $config = [])
     {
-        /* @var $class Widget */
+        /** @var Widget $class */
         $config['model'] = $this->model;
         $config['attribute'] = $this->attribute;
         $config['view'] = $this->form->getView();

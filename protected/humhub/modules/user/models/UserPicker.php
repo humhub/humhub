@@ -54,23 +54,24 @@ class UserPicker
 
         $cfg = ($cfg == null) ? $defaultCfg : array_merge($defaultCfg, $cfg);
 
-        //If no initial query is given we use all users visible to the current user
+        // If no initial query is given we use all users visible to the current user
         $cfg['query'] ??= UserFilter::find()->visible();
 
-        //Filter the initial query and disable user without the given permission
+        // Filter the initial query and disable user without the given permission
         $user = UserFilter::filter($cfg['query'], $cfg['keyword'], $cfg['maxResult'], null, $cfg['active']);
         $jsonResult = self::asJSON($user, $cfg['permission'], 2, $cfg['disabledText']);
 
-        //Fill the result with additional users if it's allowed and the result count less than maxResult
+        // Fill the result with additional users if it's allowed and the result count less than maxResult
         if (count($user) < $cfg['maxResult'] && (isset($cfg['fillQuery']) || $cfg['fillUser'])) {
 
-            //Filter out users by means of the fillQuery or default the fillQuery
+            // Filter out users by means of the fillQuery or default the fillQuery
             $fillQuery = $cfg['fillQuery'] ?? UserFilter::find()->visible();
-            UserFilter::addKeywordFilter($fillQuery, $cfg['keyword']);
+            // Also a supplied fill query gets the active filter of the initial query
+            UserFilter::addQueryFilter($fillQuery, $cfg['keyword'], null, $cfg['active']);
             $fillQuery->andFilterWhere(['not in', 'user.id', self::getUserIdArray($user)]);
             $fillUser = $fillQuery->all();
 
-            //Either the additional users are disabled (by default) or we disable them by permission
+            // Either the additional users are disabled (by default) or we disable them by permission
             $disableCondition = $cfg['permission'] ?? $cfg['disableFillUser'];
             $jsonResult = array_merge($jsonResult, self::asJSON($fillUser, $disableCondition, 1, $cfg['disabledText']));
         }

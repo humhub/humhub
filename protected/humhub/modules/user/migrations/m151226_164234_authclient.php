@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m151226_164234_authclient extends Migration

@@ -129,7 +129,6 @@ class MenuLink extends MenuEntry
         // Add sort order for better debugging
         $this->getLink()->options(['data-sort-order' => $this->getSortOrder()]);
 
-
         return $this->getLink()->options;
     }
 
@@ -139,7 +138,7 @@ class MenuLink extends MenuEntry
     }
 
     /**
-     * @param $label string the label
+     * @param string $label the label
      * @return static
      */
     public function setLabel($label)
@@ -175,7 +174,7 @@ class MenuLink extends MenuEntry
     }
 
     /**
-     * @param $icon Icon|string the icon instance or icon name
+     * @param Icon|string $icon the icon instance or icon name
      * @return static
      * @throws Exception
      */
@@ -188,7 +187,7 @@ class MenuLink extends MenuEntry
     /**
      * Sets the URL
      *
-     * @param $url array|string
+     * @param array|string $url
      * @return static
      */
     public function setUrl($url)
@@ -198,7 +197,6 @@ class MenuLink extends MenuEntry
         $this->getLink()->link($url);
         return $this;
     }
-
 
     /**
      * Returns the URL

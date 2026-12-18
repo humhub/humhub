@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m140901_153403_addState extends Migration
