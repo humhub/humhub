@@ -111,19 +111,65 @@ class MercurePushDriverTest extends HumHubDbTestCase
         static::assertSame('1.0', $driver->getJsConfig()['options']['protocolVersion']);
     }
 
-    public function testGroupedSubscriberTopicsRespectPatternBudgets(): void
+    public function testExactTopicsAreKeptUntilMatcherLimitIsExceeded(): void
     {
-        $publicIds = range(200001, 200020);
-        $memberIds = range(300001, 303000);
         $ownerId = 400001;
+        $memberIds = range(300001, 300048);
+        $legitimation = [
+            Content::VISIBILITY_PUBLIC => [200001, $memberIds[0], $ownerId, 200001],
+            Content::VISIBILITY_PRIVATE => array_merge($memberIds, [$ownerId, $memberIds[0]]),
+            Content::VISIBILITY_OWNER => [$ownerId],
+        ];
+
+        [$exact, $grouped, $legacy] = $this->getSubscriberClaims($legitimation, $ownerId);
+        $exactTopics = array_column($exact->authorization_details[0]->topics, 'match');
+        static::assertCount(100, $exactTopics);
+        static::assertSame($exactTopics, $legacy->mercure->subscribe);
+        static::assertEquals($exact->authorization_details[0]->topics, $grouped->authorization_details[0]->topics);
+        static::assertSame([], array_filter($grouped->authorization_details[0]->topics, fn($topic) => isset($topic->match_type)));
+
+        $legitimation[Content::VISIBILITY_PUBLIC][] = 200002;
+        [$exact, $grouped, $legacy] = $this->getSubscriberClaims($legitimation, $ownerId);
+        [$fallback, $expanded, $lengths] = $this->expandTopics($grouped->authorization_details[0]->topics);
+        static::assertCount(101, $legacy->mercure->subscribe);
+        static::assertSame(array_slice($legacy->mercure->subscribe, 0, 100), array_column($exact->authorization_details[0]->topics, 'match'));
+        static::assertCount(2, $lengths);
+        static::assertEqualsCanonicalizing($legacy->mercure->subscribe, array_merge($fallback, $expanded));
+    }
+
+    public function testGroupedSubscriberTopicsRespectPatternBudgetsAndPriorities(): void
+    {
+        $ownerId = 400001;
+        [$exact, $grouped, $legacy] = $this->getSubscriberClaims([
+            Content::VISIBILITY_PUBLIC => range(200001, 200020),
+            Content::VISIBILITY_PRIVATE => range(300001, 303000),
+            Content::VISIBILITY_OWNER => [$ownerId],
+        ], $ownerId);
+
+        $allTopics = $legacy->mercure->subscribe;
+        static::assertCount(6023, $allTopics);
+        static::assertSame(array_slice($allTopics, 0, 100), array_column($exact->authorization_details[0]->topics, 'match'));
+        $matchers = $grouped->authorization_details[0]->topics;
+        static::assertCount(100, $matchers);
+        [$fallbackTopics, $expandedTopics, $patternLengths] = $this->expandTopics($matchers);
+        static::assertGreaterThanOrEqual(2, count($patternLengths));
+        static::assertLessThan(4096, max($patternLengths));
+        static::assertLessThanOrEqual(8192, array_sum($patternLengths));
+        static::assertContains('/humhub/live/2-400001', $fallbackTopics);
+        static::assertNotContains('/humhub/live/0-303000', $fallbackTopics);
+        static::assertNotContains('/humhub/live/1-200001', $expandedTopics);
+        $retainedTopics = array_merge($fallbackTopics, $expandedTopics);
+        static::assertLessThan(count($allTopics), count($retainedTopics));
+        static::assertGreaterThan(100, count($retainedTopics));
+        static::assertEqualsCanonicalizing(array_slice($allTopics, 0, count($retainedTopics)), $retainedTopics);
+    }
+
+    private function getSubscriberClaims(array $legitimation, int $ownerId): array
+    {
         $driverConfig = self::JWT_KEYS + ['hubUrl' => 'https://social.example.com/.well-known/mercure'];
         $previousIdentity = Yii::$app->user->getIdentity();
         $cacheKey = Module::$legitimateCachePrefix . $ownerId;
-        Yii::$app->cache->set($cacheKey, [
-            Content::VISIBILITY_PUBLIC => $publicIds,
-            Content::VISIBILITY_PRIVATE => $memberIds,
-            Content::VISIBILITY_OWNER => [$ownerId],
-        ]);
+        Yii::$app->cache->set($cacheKey, $legitimation);
         Yii::$app->user->setIdentity(new class (['id' => $ownerId, 'guid' => 'test-user-guid']) extends User {
             public function mustChangePassword(): bool
             {
@@ -144,13 +190,15 @@ class MercurePushDriverTest extends HumHubDbTestCase
             Yii::$app->cache->delete($cacheKey);
         }
 
-        $exactTopics = array_column($exact->authorization_details[0]->topics, 'match');
-        static::assertCount(6023, $exactTopics);
-        static::assertSame($exactTopics, $legacy->mercure->subscribe);
+        return [$exact, $grouped, $legacy];
+    }
+
+    private function expandTopics(array $matchers): array
+    {
         $expandedTopics = [];
         $fallbackTopics = [];
         $patternLengths = [];
-        foreach ($grouped->authorization_details[0]->topics as $topic) {
+        foreach ($matchers as $topic) {
             if (($topic->match_type ?? 'exact') === 'exact') {
                 $fallbackTopics[] = $topic->match;
                 continue;
@@ -167,13 +215,7 @@ class MercurePushDriverTest extends HumHubDbTestCase
             }
         }
 
-        static::assertGreaterThanOrEqual(3, count($patternLengths));
-        static::assertLessThan(4096, max($patternLengths));
-        static::assertLessThanOrEqual(8192, array_sum($patternLengths));
-        static::assertLessThan(7, 8192 - array_sum($patternLengths));
-        static::assertContains('/humhub/live/2-400001', $fallbackTopics);
-        static::assertContains('/humhub/live/0-303000', $fallbackTopics);
-        static::assertEqualsCanonicalizing($exactTopics, array_merge($fallbackTopics, $expandedTopics));
+        return [$fallbackTopics, $expandedTopics, $patternLengths];
     }
 
     public function testLegacyHubStillReceivesLegacyPublisherClaim(): void
