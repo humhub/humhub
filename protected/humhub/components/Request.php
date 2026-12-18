@@ -29,9 +29,10 @@ class Request extends \yii\web\Request
     public const HEADER_BACKGROUND = 'X-HumHub-Background';
 
     /**
-     * Only the live update endpoints may opt out of renewing the user's session.
+     * Whether this GET request targets a module's registered background route.
+     * @since 1.20
      */
-    public function getIsLiveBackgroundRequest(): bool
+    public function getIsBackgroundRequest(): bool
     {
         if (!$this->getIsGet() || $this->getHeaders()->get(self::HEADER_BACKGROUND) !== '1') {
             return false;
@@ -39,7 +40,7 @@ class Request extends \yii\web\Request
 
         $route = Yii::$app->getUrlManager()->parseRequest($this)[0] ?? null;
 
-        return in_array($route, ['live/mercure/token', 'live/poll', 'live/poll/index'], true);
+        return in_array($route, Yii::$app->moduleManager->getBackgroundRequestRoutes(), true);
     }
 
     /**

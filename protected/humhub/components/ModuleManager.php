@@ -103,6 +103,20 @@ class ModuleManager extends Component
     protected array $modules = [];
 
     /**
+     * @var string[] Routes registered by enabled modules for background GET requests.
+     */
+    private array $backgroundRequestRoutes = [];
+
+    /**
+     * @return string[] Routes declared by enabled modules for background GET requests.
+     * @since 1.20
+     */
+    public function getBackgroundRequestRoutes(): array
+    {
+        return $this->backgroundRequestRoutes;
+    }
+
+    /**
      * Root namespace of every registered module, with a trailing backslash, mapped to the
      * module id - what {@see getModuleIdByClass()} answers from. Filled by {@see register()}.
      *
@@ -246,6 +260,13 @@ class ModuleManager extends Component
         // Append URL Rules
         if (isset($config['urlManagerRules'])) {
             Yii::$app->urlManager->addRules($config['urlManagerRules'], false);
+        }
+
+        if (!empty($config['backgroundRequestRoutes'])) {
+            $this->backgroundRequestRoutes = array_merge(
+                $this->backgroundRequestRoutes,
+                $config['backgroundRequestRoutes'],
+            );
         }
 
         $moduleConfig = [

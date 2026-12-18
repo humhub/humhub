@@ -100,12 +100,12 @@ class SessionTest extends HumHubDbTestCase
         Yii::$app->db->createCommand()->update(Session::TABLE, ['expire' => $expires], ['id' => 'sess-background'])->execute();
 
         $request = Yii::$app->getRequest();
-        Yii::$app->set('request', new class extends Request {
+        Yii::$app->set('request', new class (['cookieValidationKey' => $request->cookieValidationKey]) extends Request {
             public function init()
             {
             }
 
-            public function getIsLiveBackgroundRequest(): bool
+            public function getIsBackgroundRequest(): bool
             {
                 return true;
             }

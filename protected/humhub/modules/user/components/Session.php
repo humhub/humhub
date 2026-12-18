@@ -37,25 +37,26 @@ class Session extends DbSession
     public function readSession($id)
     {
         $data = parent::readSession($id);
-        $this->backgroundSessionData = $this->isLiveBackgroundRequest() && is_string($data) ? $data : null;
+        $this->backgroundSessionData = $this->isBackgroundRequest() && is_string($data) ? $data : null;
 
         return $data;
     }
 
     public function set($key, $value)
     {
-        if ($this->isLiveBackgroundRequest() && $key === Yii::$app->user->authTimeoutParam) {
+        if ($this->isBackgroundRequest() && $key === Yii::$app->user->authTimeoutParam) {
             return;
         }
 
         parent::set($key, $value);
     }
 
-    private function isLiveBackgroundRequest(): bool
+    private function isBackgroundRequest(): bool
     {
         $request = Yii::$app->getRequest();
 
-        return $request instanceof HumHubRequest && $request->getIsLiveBackgroundRequest();
+        return $request instanceof HumHubRequest && $request->getIsBackgroundRequest()
+            && !Yii::$app->user->getHasRememberedLogin();
     }
 
     /**
@@ -103,7 +104,7 @@ class Session extends DbSession
         try {
             $userId = Yii::$app->user->getIsGuest() ? null : (int)Yii::$app->user->id;
 
-            if ($this->isLiveBackgroundRequest()) {
+            if ($this->isBackgroundRequest()) {
                 // Save polling state without extending expiry or overwriting newer session data.
                 if ($userId !== null && $this->backgroundSessionData !== null && $data !== $this->backgroundSessionData) {
                     $this->db->createCommand()->update(

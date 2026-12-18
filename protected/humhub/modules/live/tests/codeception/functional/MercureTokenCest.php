@@ -100,6 +100,27 @@ class MercureTokenCest
         $I->dontSeeInSource('"jwt"');
     }
 
+    public function testBackgroundRefreshRenewsRememberedLoginAfterIdleExpiry(FunctionalTester $I): void
+    {
+        $user = Yii::$app->user;
+        Assert::assertTrue($user->login(User::findOne(2), 3600));
+        $cookie = Yii::$app->response->cookies->get($user->identityCookie['name']);
+        Assert::assertNotNull($cookie);
+        $I->setCookie($cookie->name, $cookie->value);
+
+        $key = $user->authTimeoutParam;
+        Yii::$app->session->set($key, time() - 1);
+        $this->reloadUserComponent();
+        $I->haveHttpHeader(Request::HEADER_BACKGROUND, '1');
+        $I->amOnRoute('/live/mercure/token');
+
+        $I->seeResponseCodeIs(200);
+        $body = json_decode($I->grabPageSource(), true, 512, JSON_THROW_ON_ERROR);
+        Assert::assertNotEmpty($body['jwt'] ?? null);
+        Assert::assertSame(2, (int) Yii::$app->user->id);
+        Assert::assertGreaterThan(time(), Yii::$app->session->get($key));
+    }
+
     public function testBackgroundPollPreservesIdleDeadline(FunctionalTester $I): void
     {
         Yii::$app->live->driver = new Poll();
@@ -125,6 +146,20 @@ class MercureTokenCest
         $this->reloadUserComponent();
         $I->haveHttpHeader(Request::HEADER_BACKGROUND, '1');
         $I->sendAjaxPostRequest('/index-test.php?r=user%2Fsession%2Fkeep-alive');
+
+        $I->seeResponseCodeIs(200);
+        Assert::assertGreaterThan($deadline, Yii::$app->session->get($key));
+    }
+
+    public function testUnregisteredGetRouteStillRenewsIdleDeadline(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(2);
+        $deadline = time() + 30;
+        $key = Yii::$app->user->authTimeoutParam;
+        Yii::$app->session->set($key, $deadline);
+        $this->reloadUserComponent();
+        $I->haveHttpHeader(Request::HEADER_BACKGROUND, '1');
+        $I->amOnRoute('/user/account/search-tags-json');
 
         $I->seeResponseCodeIs(200);
         Assert::assertGreaterThan($deadline, Yii::$app->session->get($key));
