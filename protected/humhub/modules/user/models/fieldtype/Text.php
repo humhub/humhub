@@ -221,17 +221,22 @@ class Text extends BaseType
         $valueFormatted = $encode ? Html::encode($value) : $value;
 
         if (!$raw && $value !== '' && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
-            $prefix = $this->validator === self::VALIDATOR_EMAIL ? 'mailto:' : (string) $this->linkPrefix;
-            $url = (string) $value;
-
-            if (in_array(strtolower($prefix), ['tel:', 'tel://'], true)) {
-                $prefix = 'tel:';
-                $url = preg_replace('/\s+/u', '', $url);
-                $url = preg_replace('/^tel:(?:\/\/)?/i', $prefix, $url);
-            }
-
-            if ($prefix !== '' && !str_starts_with($url, $prefix)) {
-                $url = $prefix . $url;
+            // The scheme of the link never comes from the value, unless it is http(s)
+            $linkPrefix = trim((string) $this->linkPrefix);
+            if ($this->validator === self::VALIDATOR_EMAIL) {
+                $url = 'mailto:' . $value;
+            } elseif (preg_match('#^https?://#i', (string) $value)) {
+                // e.g. saved by the URL validator, with the Link Prefix already prepended (see getFieldRules())
+                $url = $value;
+            } elseif ($linkPrefix !== '') {
+                if (in_array(strtolower($linkPrefix), ['tel:', 'tel://'], true)) {
+                    // Phone number without spaces (RFC 3966), also for the formerly suggested prefix tel://
+                    $url = 'tel:' . preg_replace(['/\s+/u', '#^tel:(//)?#i'], '', (string) $value);
+                } else {
+                    $url = str_starts_with((string) $value, $linkPrefix) ? $value : $linkPrefix . $value;
+                }
+            } else {
+                return $valueFormatted;
             }
 
             return Html::a($valueFormatted, $url);

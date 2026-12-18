@@ -357,6 +357,34 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         }
     }
 
+    public function testTextFieldLink(): void
+    {
+        $user = User::findOne(['username' => 'Admin']);
+        $link = function (array $config, string $value) use ($user): string {
+            $field = ProfileField::findOne(['internal_name' => 'url']);
+            $field->field_type_config = Json::encode($config);
+            $user->profile->url = $value;
+            return $field->getUserValue($user, false);
+        };
+
+        // Without the URL validator, the Link Prefix is part of the link, not of the value
+        $tel = ['validator' => '', 'linkPrefix' => 'tel:'];
+        $this->assertEquals('<a href="tel:+49301234">+49301234</a>', $link($tel, '+49301234'));
+        $this->assertEquals('<a href="tel:+49301234">tel:+49301234</a>', $link($tel, 'tel:+49301234'));
+        $this->assertEquals('<a href="tel:javascript:alert(1)">javascript:alert(1)</a>', $link($tel, 'javascript:alert(1)'));
+
+        // The URL validator saves the value with the Link Prefix, an http(s) URL is never prefixed again
+        $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => 'https://'];
+        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertEquals('<a href="http://www.humhub.org">http://www.humhub.org</a>', $link($url, 'http://www.humhub.org'));
+
+        // A value that was not validated, e.g. saved before the validator was set, is only linked as http(s) URL
+        $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => ''];
+        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertEquals('javascript:alert(1)', $link($url, 'javascript:alert(1)'));
+        $this->assertEquals(' javascript:alert(1)', $link(['validator' => '', 'linkPrefix' => ' '], ' javascript:alert(1)'));
+    }
+
     public function testTemplateFieldSandboxDeniesConstantTest()
     {
         $user = User::findOne(['username' => 'Admin']);
