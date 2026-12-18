@@ -7,6 +7,7 @@ HumHub Changelog
 - Fix #8981: Update from 1.17 or older: the colors of a custom LESS theme were reset to the defaults and its folder was not renamed to `.bs3.old`
 - Fix #8697: A request that changed nothing in the session overwrote what a parallel request stored in it (e.g. the user name of the two-step login)
 - Fix #8987: Text profile fields with a Link Prefix now generate working links, including `tel:` links for phone numbers
+- Fix: Flaky profile and banner image upload acceptance tests waited a fixed time for the uploaded image instead of until it appeared
 
 1.19.6 (December 17, 2026)
 --------------------------
