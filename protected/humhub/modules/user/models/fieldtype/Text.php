@@ -72,7 +72,7 @@ class Text extends BaseType
     public $canBeDirectoryFilter = true;
 
     /**
-     * LinkPrefix - tel://, sip://, xmpp:// etc
+     * Link Prefix (e.g. https://, mailto:, tel:, sip:, xmpp:)
      *
      * @since 1.11
      * @var string
@@ -118,7 +118,7 @@ class Text extends BaseType
                         ],
                     ],
                     'linkPrefix' => [
-                        'label' => Yii::t('UserModule.profile', 'Link Prefix (e.g. https://, mailto:, tel://)'),
+                        'label' => Yii::t('UserModule.profile', 'Link Prefix (e.g. {schemes})', ['schemes' => 'https://, mailto:, tel:']),
                         'type' => 'text',
                         'class' => 'form-control',
                     ],
@@ -220,8 +220,20 @@ class Text extends BaseType
         $value = $user->profile->$internalName ?? '';
         $valueFormatted = $encode ? Html::encode($value) : $value;
 
-        if (!$raw && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
-            $url = ($this->validator === self::VALIDATOR_EMAIL) ? 'mailto:' . $value : $value;
+        if (!$raw && $value !== '' && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
+            $prefix = $this->validator === self::VALIDATOR_EMAIL ? 'mailto:' : (string) $this->linkPrefix;
+            $url = (string) $value;
+
+            if (in_array(strtolower($prefix), ['tel:', 'tel://'], true)) {
+                $prefix = 'tel:';
+                $url = preg_replace('/\s+/u', '', $url);
+                $url = preg_replace('/^tel:(?:\/\/)?/i', $prefix, $url);
+            }
+
+            if ($prefix !== '' && !str_starts_with($url, $prefix)) {
+                $url = $prefix . $url;
+            }
+
             return Html::a($valueFormatted, $url);
         }
 

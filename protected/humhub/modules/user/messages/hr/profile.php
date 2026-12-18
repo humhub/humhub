@@ -115,7 +115,7 @@ return [
     'Each line must be formatted as Key=>Value!' => '',
     'Group memberships' => '',
     'Instagram URL' => '',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => '',
+    'Link Prefix (e.g. {schemes})' => '',
     'Mastodon URL' => '',
     'This profile is disabled!' => '',
     'TikTok URL' => '',
