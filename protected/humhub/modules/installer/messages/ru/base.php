@@ -91,6 +91,7 @@ return [
     'The <strong>.htaccess</strong> file is missing from the <strong>public</strong> directory. It is part of HumHub - restore it from the release package.' => '',
     'The <strong>mod_rewrite</strong> module is active.' => '',
     'The <strong>mod_rewrite</strong> module is not enabled.' => '',
+    'The database password is set in the configuration, so the hostname must be set there as well.' => '',
     'Unable to automatically detect your web server type. Please ensure URL rewriting is configured.' => '',
     'Working email delivery is required for account activation, invitations, notifications and password recovery. Configure it now, or keep the default and adjust it later in the administration.' => '',
     'You entered a test recipient but haven’t sent a test email yet. Send the test email now instead of continuing?' => '',

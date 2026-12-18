@@ -125,6 +125,7 @@ return [
     'User Source' => '',
     'User actions' => '',
     'User not found.' => '',
+    'Usernames starting with "{prefix}" are reserved.' => '',
     'View profile image of {name}' => '',
     '{count} Followers' => '',
     '{count} Friends' => '',

@@ -122,4 +122,5 @@ return [
     'Zip' => 'Почтовый индекс',
     '{attribute} is required!' => 'Требуется указать {attribute}!',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
 ];

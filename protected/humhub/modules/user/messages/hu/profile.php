@@ -120,6 +120,7 @@ return [
     '{attribute} is required!' => '{attribute} kötelező!',
     'Each line must be formatted as Key=>Value!' => '',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
     'This profile is disabled!' => '',
     'Twig template that will be used to render this field. You can use the internal names as variables, e.g. `{{ firstname }} {{ lastname }}`' => '',
 ];

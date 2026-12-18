@@ -234,6 +234,7 @@ Kind Regards
     'Take the group manager role from this user?' => '',
     'The default user idle timeout is used when user session is idle for a certain time. The user is automatically logged out after this time.' => '',
     'This user group includes {count} additional members from the subgroup(s). To view the subgroups, check the Settings section.' => '',
+    'You cannot manage the selected group!' => '',
     '{count, plural, =1{1 invitation was deleted} other{# invitations were deleted}}.' => '',
     '{count, plural, =1{1 invitation was sent again} other{# invitations were sent again}}.' => '',
     '{count, plural, =1{1 member was left out} other{# members were left out}}.' => '',

@@ -29,5 +29,7 @@ return [
     'Disable Certificate Checking' => '',
     'Ignored LDAP entries' => '',
     'One DN per line which should not be imported automatically.' => '',
+    'Please enter the password again to use it with another server or encryption.' => '',
     'Select the authentication methods LDAP users may use. Unchecking "LDAP" disables direct LDAP password login and forces users through the other selected methods (e.g. SAML, OpenID Connect).' => '',
+    'The password is set in the configuration file and cannot be used with another server or encryption.' => '',
 ];

@@ -120,6 +120,7 @@ return [
     'Group memberships' => '',
     'Mastodon URL' => '',
     'Template' => '',
+    'The field type settings are too long!' => '',
     'This profile is disabled!' => '',
     'Twig template that will be used to render this field. You can use the internal names as variables, e.g. `{{ firstname }} {{ lastname }}`' => '',
 ];

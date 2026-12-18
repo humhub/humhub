@@ -114,6 +114,7 @@ return [
     'Searchable' => '',
     'Supported ISO3166 country codes' => '',
     'Template' => '',
+    'The field type settings are too long!' => '',
     'This profile is disabled!' => '',
     'This profile is no longer available!' => '',
     'This will add an additional input element for custom values' => '',

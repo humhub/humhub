@@ -112,6 +112,7 @@ return [
     'User has been invited.' => '',
     'User not found.' => '',
     'Username contains invalid characters.' => '',
+    'Usernames starting with "{prefix}" are reserved.' => '',
     'View profile image of {name}' => '',
     'Visible' => '',
     'Welcome to %appName%. Please click on the button below to proceed with your registration.' => '',

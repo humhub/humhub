@@ -233,6 +233,7 @@ Kind Regards
     'Using this option any contributions (e.g. contents, comments or likes) of this user will be irrevocably deleted.' => '',
     'View profile' => '',
     'Will be used as a filter in \'People\'.' => '',
+    'You cannot manage the selected group!' => '',
     '{count, plural, =1{1 invitation was deleted} other{# invitations were deleted}}.' => '',
     '{count, plural, =1{1 invitation was sent again} other{# invitations were sent again}}.' => '',
     '{count, plural, =1{1 member was left out} other{# members were left out}}.' => '',
