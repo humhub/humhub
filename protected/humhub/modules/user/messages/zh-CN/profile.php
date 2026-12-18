@@ -103,7 +103,7 @@ return [
     'Instagram URL' => '',
     'Invalid!' => '',
     'Last login date of the user' => '',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => '',
+    'Link Prefix (e.g. {schemes})' => '',
     'LinkedIn URL' => '',
     'Markdown' => '',
     'Mastodon URL' => '',

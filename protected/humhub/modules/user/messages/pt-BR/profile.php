@@ -55,7 +55,7 @@ return [
   'LDAP Attribute' => 'Atributo LDAP',
   'Last login date of the user' => 'Última data de conexão do usuário',
   'Last name' => 'Último nome',
-  'Link Prefix (e.g. https://, mailto:, tel://)' => 'Prefixo do link (exemplo: https://, mailto:, tel://)',
+  'Link Prefix (e.g. {schemes})' => 'Prefixo do link (exemplo: {schemes})',
   'LinkedIn URL' => 'LinkedIn',
   'Male' => 'Masculino',
   'Markdown' => 'Markdown',

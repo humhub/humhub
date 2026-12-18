@@ -12,6 +12,7 @@ use humhub\modules\user\models\User;
 use humhub\tests\codeception\_support\AutoloadProbe;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\DynamicModel;
 use yii\db\ActiveQuery;
 use yii\helpers\Json;
 
@@ -163,6 +164,49 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $this->assertEquals('Admin', $model->getUserValue($user));
     }
 
+    public function testTextFieldLinkPrefix()
+    {
+        $field = ProfileField::findOne(['internal_name' => 'url']);
+        $user = User::findOne(['username' => 'Admin']);
+
+        $cases = [
+            ['tel:', '', '+49 89 123456', '+49 89 123456', 'tel:+4989123456'],
+            ['tel://', '', '+49 89 123456', '+49 89 123456', 'tel:+4989123456'],
+            ['tel:', '', 'tel:+49 89 123456', 'tel:+49 89 123456', 'tel:+4989123456'],
+            ['tel:', '', 'tel://+49 89 123456', 'tel://+49 89 123456', 'tel:+4989123456'],
+            ['tel://', '', 'tel:+49 89 123456', 'tel:+49 89 123456', 'tel:+4989123456'],
+            ['https://', '', 'www.example.com', 'www.example.com', 'https://www.example.com'],
+            ['https://', '', 'https://www.example.com', 'https://www.example.com', 'https://www.example.com'],
+            ['https://', Text::VALIDATOR_URL, 'www.example.com', 'https://www.example.com', 'https://www.example.com'],
+            ['', Text::VALIDATOR_URL, 'https://www.example.com', 'https://www.example.com', 'https://www.example.com'],
+            ['', Text::VALIDATOR_EMAIL, 'user@example.com', 'user@example.com', 'mailto:user@example.com'],
+            ['mailto:', '', 'user@example.com', 'user@example.com', 'mailto:user@example.com'],
+            ['mailto:', Text::VALIDATOR_EMAIL, 'user@example.com', 'user@example.com', 'mailto:user@example.com'],
+        ];
+
+        foreach ($cases as [$prefix, $validator, $input, $storedValue, $href]) {
+            $field->fieldType->linkPrefix = $prefix;
+            $field->fieldType->validator = $validator;
+
+            $model = DynamicModel::validateData(['url' => $input], $field->fieldType->getFieldRules());
+            $this->assertFalse($model->hasErrors(), $prefix . ' ' . $input);
+            $this->assertSame($storedValue, $model->url);
+
+            $user->profile->url = $model->url;
+            $this->assertSame($storedValue, $field->getUserValue($user));
+            $this->assertSame('<a href="' . $href . '">' . $storedValue . '</a>', $field->getUserValue($user, false));
+        }
+
+        $field->fieldType->linkPrefix = 'tel:';
+        $field->fieldType->validator = '';
+        $user->profile->url = '';
+        $this->assertSame('', $field->getUserValue($user, false));
+
+        $field->fieldType->validator = Text::VALIDATOR_URL;
+        $model = DynamicModel::validateData(['url' => '+49 89 123456'], $field->fieldType->getFieldRules());
+        $this->assertTrue($model->hasErrors('url'));
+    }
+
     public function testCheckboxListUserValueOfSubmittedValues()
     {
         $field = new ProfileField();
@@ -311,6 +355,34 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         } finally {
             $module->profileFieldTemplateAllowedFilters = $allowedFilters;
         }
+    }
+
+    public function testTextFieldLink(): void
+    {
+        $user = User::findOne(['username' => 'Admin']);
+        $link = function (array $config, string $value) use ($user): string {
+            $field = ProfileField::findOne(['internal_name' => 'url']);
+            $field->field_type_config = Json::encode($config);
+            $user->profile->url = $value;
+            return $field->getUserValue($user, false);
+        };
+
+        // Without the URL validator, the Link Prefix is part of the link, not of the value
+        $tel = ['validator' => '', 'linkPrefix' => 'tel:'];
+        $this->assertEquals('<a href="tel:+49301234">+49301234</a>', $link($tel, '+49301234'));
+        $this->assertEquals('<a href="tel:+49301234">tel:+49301234</a>', $link($tel, 'tel:+49301234'));
+        $this->assertEquals('<a href="tel:javascript:alert(1)">javascript:alert(1)</a>', $link($tel, 'javascript:alert(1)'));
+
+        // The URL validator saves the value with the Link Prefix, an http(s) URL is never prefixed again
+        $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => 'https://'];
+        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertEquals('<a href="http://www.humhub.org">http://www.humhub.org</a>', $link($url, 'http://www.humhub.org'));
+
+        // A value that was not validated, e.g. saved before the validator was set, is only linked as http(s) URL
+        $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => ''];
+        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertEquals('javascript:alert(1)', $link($url, 'javascript:alert(1)'));
+        $this->assertEquals(' javascript:alert(1)', $link(['validator' => '', 'linkPrefix' => ' '], ' javascript:alert(1)'));
     }
 
     public function testTemplateFieldSandboxDeniesConstantTest()

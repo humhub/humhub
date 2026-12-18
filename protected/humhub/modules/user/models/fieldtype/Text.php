@@ -72,7 +72,7 @@ class Text extends BaseType
     public $canBeDirectoryFilter = true;
 
     /**
-     * LinkPrefix - tel://, sip://, xmpp:// etc
+     * Link Prefix (e.g. https://, mailto:, tel:, sip:, xmpp:)
      *
      * @since 1.11
      * @var string
@@ -118,7 +118,7 @@ class Text extends BaseType
                         ],
                     ],
                     'linkPrefix' => [
-                        'label' => Yii::t('UserModule.profile', 'Link Prefix (e.g. https://, mailto:, tel://)'),
+                        'label' => Yii::t('UserModule.profile', 'Link Prefix (e.g. {schemes})', ['schemes' => 'https://, mailto:, tel:']),
                         'type' => 'text',
                         'class' => 'form-control',
                     ],
@@ -220,8 +220,25 @@ class Text extends BaseType
         $value = $user->profile->$internalName ?? '';
         $valueFormatted = $encode ? Html::encode($value) : $value;
 
-        if (!$raw && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
-            $url = ($this->validator === self::VALIDATOR_EMAIL) ? 'mailto:' . $value : $value;
+        if (!$raw && $value !== '' && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
+            // The scheme of the link never comes from the value, unless it is http(s)
+            $linkPrefix = trim((string) $this->linkPrefix);
+            if ($this->validator === self::VALIDATOR_EMAIL) {
+                $url = 'mailto:' . $value;
+            } elseif (preg_match('#^https?://#i', (string) $value)) {
+                // e.g. saved by the URL validator, with the Link Prefix already prepended (see getFieldRules())
+                $url = $value;
+            } elseif ($linkPrefix !== '') {
+                if (in_array(strtolower($linkPrefix), ['tel:', 'tel://'], true)) {
+                    // Phone number without spaces (RFC 3966), also for the formerly suggested prefix tel://
+                    $url = 'tel:' . preg_replace(['/\s+/u', '#^tel:(//)?#i'], '', (string) $value);
+                } else {
+                    $url = str_starts_with((string) $value, $linkPrefix) ? $value : $linkPrefix . $value;
+                }
+            } else {
+                return $valueFormatted;
+            }
+
             return Html::a($valueFormatted, $url);
         }
 
