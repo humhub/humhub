@@ -43,7 +43,7 @@ class MimeHelperTest extends Unit
      * Testcases for valid extension
      * @return array
      */
-    public function dataValidExtension(): array
+    public static function dataValidExtension(): array
     {
         return [
             'word' => [MimeHelper::ICON_WORD, 'doc'],
