@@ -210,7 +210,7 @@ class FileHelper extends \yii\helpers\FileHelper
      * @return array the file infos
      * @since 1.2
      */
-    public static function getFileInfos(File $file)
+    public static function getFileInfos(File $file): array
     {
         $thumbnailUrl = '';
         $previewImage = new PreviewImage();

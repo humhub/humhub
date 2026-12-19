@@ -73,7 +73,7 @@ class ThemeSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         $colorAttributes = array_map(static::colorAttribute(...), static::COLORS);
 
@@ -170,7 +170,7 @@ class ThemeSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'theme' => Yii::t('AdminModule.settings', 'Theme'),
@@ -189,7 +189,7 @@ class ThemeSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'themePrimaryColor' => Yii::t('AdminModule.settings', 'The top bar, primary buttons and the checked state of a control.'),

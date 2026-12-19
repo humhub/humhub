@@ -47,7 +47,7 @@ class AccessibilitySettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['contrast', 'motion'], 'in', 'range' => [Appearance::SYSTEM, Appearance::OFF, Appearance::ON]],
@@ -59,7 +59,7 @@ class AccessibilitySettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'contrast' => Yii::t('AdminModule.settings', 'High contrast'),
@@ -74,7 +74,7 @@ class AccessibilitySettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'contrast' => Yii::t('AdminModule.settings', 'Stronger text and border colours, underlined links and a clearly visible focus.'),

@@ -20,7 +20,7 @@ use yii\base\Behavior;
  */
 class GUID extends Behavior
 {
-    public function events()
+    public function events(): array
     {
         return [
             ActiveRecord::EVENT_BEFORE_VALIDATE => 'setGuid',

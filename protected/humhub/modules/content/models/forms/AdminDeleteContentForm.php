@@ -31,7 +31,7 @@ class AdminDeleteContentForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['message'], 'required', 'when' => fn($model) => $model->notify],
@@ -40,7 +40,7 @@ class AdminDeleteContentForm extends Model
         ];
     }
 
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'message' => Yii::t('CommentModule.base', 'Reason'),

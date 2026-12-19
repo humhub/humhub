@@ -37,7 +37,7 @@ class MoveContentForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['target'], 'validateTarget'],
@@ -45,7 +45,7 @@ class MoveContentForm extends Model
         ];
     }
 
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'target' => Yii::t('ContentModule.base', 'Target Space'),

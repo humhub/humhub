@@ -25,7 +25,7 @@ class RequestMembershipForm extends Model
     /**
      * Declares the validation rules.
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['message', 'required'],
@@ -37,7 +37,7 @@ class RequestMembershipForm extends Model
      * If not declared here, an attribute would have a label that is
      * the same as its name with the first letter in upper case.
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'message' => Yii::t('SpaceModule.base', 'Your Message'),

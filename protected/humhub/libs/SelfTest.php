@@ -907,7 +907,7 @@ class SelfTest
     /**
      * @return array
      */
-    public static function getSupportedDatabaseDrivers()
+    public static function getSupportedDatabaseDrivers(): array
     {
         return [
             'mysql' => ['title' => 'MySQL', 'minVersion' => '5.7'],

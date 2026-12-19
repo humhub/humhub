@@ -26,7 +26,7 @@ class PendingRegistrationSearch extends Invite
         return array_merge(parent::attributes(), ['originator.username']);
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             [['id'], 'integer'],
