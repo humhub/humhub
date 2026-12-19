@@ -14,7 +14,6 @@ use yii\helpers\Inflector;
 use yii\validators\StringValidator;
 use yii\validators\Validator;
 use humhub\modules\space\models\Space;
-use yii\validators\StringValidator;
 
 /**
  * UrlValidator for space urls

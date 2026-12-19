@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6f4505190d2c1b59e564d003a90270fc",
+    "content-hash": "e7f08454617470922114eaff38ff55e8",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -14575,7 +14575,8 @@
                 "issues": "https://github.com/mspirkov/yii2-phpstan/issues",
                 "source": "https://github.com/mspirkov/yii2-phpstan/tree/0.22.0"
             },
-            "time": "2026-12-12T09:58:37+00:00"
+            "time": "2026-12-12T09:58:37+00:00",
+            "published-time": "2026-12-12T10:00:43+00:00"
         },
         {
             "name": "php-webdriver/webdriver",
