@@ -105,7 +105,8 @@ class FileValidator extends \yii\validators\FileValidator
     {
         $extension = mb_strtolower($file->extension, 'UTF-8');
 
-        if (FileHelper::getMimeTypeByExtension('test.' . $extension) !== null && $this->checkExtensionByMimeType) {
+        // Same default as the parent since Yii 2.0.56: `null` checks the MIME type when extensions are restricted
+        if (FileHelper::getMimeTypeByExtension('test.' . $extension) !== null && ($this->checkExtensionByMimeType ?? !empty($this->extensions))) {
             $mimeType = FileHelper::getMimeType($file->tempName, null, false);
             if ($mimeType === null) {
                 return false;
@@ -118,7 +119,7 @@ class FileValidator extends \yii\validators\FileValidator
             }
         }
 
-        if (!in_array($extension, $this->extensions, true)) {
+        if (!empty($this->extensions) && !in_array($extension, $this->extensions, true)) {
             return false;
         }
 

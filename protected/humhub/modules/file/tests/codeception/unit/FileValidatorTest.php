@@ -10,6 +10,7 @@ namespace tests\codeception\unit\modules\file;
 
 use humhub\modules\file\models\FileUpload;
 use humhub\modules\file\Module;
+use humhub\modules\file\validators\FileValidator;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\web\UploadedFile;
@@ -95,6 +96,23 @@ class FileValidatorTest extends HumHubDbTestCase
         $module->denyDoubleFileExtensions = true;
         $this->assertFalse($this->createFile("test.jpg.exe")->validate());
 
+    }
+
+    public function testExtensionMustMatchContent()
+    {
+        $textFile = tempnam(sys_get_temp_dir(), 'humhub');
+        file_put_contents($textFile, 'Plain text, not an image');
+
+        $validator = new FileValidator(['extensions' => 'jpg, txt']);
+        $this->assertFalse($validator->validate(new UploadedFile(['name' => 'text.jpg', 'tempName' => $textFile, 'size' => filesize($textFile)])));
+        $this->assertTrue($validator->validate(new UploadedFile(['name' => 'text.txt', 'tempName' => $textFile, 'size' => filesize($textFile)])));
+
+        // Without an extension restriction, an explicit MIME type check must not reject every file
+        $validator = new FileValidator(['useDefaultExtensionRestriction' => false, 'checkExtensionByMimeType' => true]);
+        $this->assertFalse($validator->validate(new UploadedFile(['name' => 'text.jpg', 'tempName' => $textFile, 'size' => filesize($textFile)])));
+        $this->assertTrue($validator->validate(new UploadedFile(['name' => 'text.txt', 'tempName' => $textFile, 'size' => filesize($textFile)])));
+
+        unlink($textFile);
     }
 
     private function createFile($name)

@@ -2,6 +2,18 @@
 
 Breaking changes, new APIs and deprecations of the 1.19 release cycle.
 
+- Yii 2.0.56 (1.19.7), see its [upgrade notes](https://github.com/yiisoft/yii2/blob/2.0.56/framework/UPGRADE.md#upgrade-from-yii-2055).
+  Changes that can affect modules:
+  - Routes with a hyphen before a digit or underscore (`step-2`) no longer reach `actionStep2()` and answer 404. Use
+    the id without the hyphen (`step2`).
+  - `Html::tag()`, `beginTag()`, `endTag()` and `renderTagAttributes()` throw an `InvalidArgumentException` for an
+    invalid tag name (e.g. an empty string) or an attribute name with whitespace, quotes, `<`, `>`, `/` or `=`.
+  - `FileValidator::$checkExtensionByMimeType` defaults to `null`: the MIME type is checked when `extensions` is
+    set, and also without `extensions` when it is set to `true`.
+    `humhub\modules\file\validators\FileValidator` follows the same rule.
+  - `StringValidator` rejects an empty array even with `skipOnEmpty`, and `Model::toArray()` reports unknown
+    fields of `fields()` / `extraFields()` again.
+
 - Removed the Mobile App debug page (1.19.6): `humhub\modules\admin\controllers\SettingController::actionMobileAppDebug()`
   (`/admin/setting/mobile-app-debug`), its view `mobile_app_debug.php` and the `triggerNotification` parameter of
   `/admin/setting/mobile-app`, which only that page used.
