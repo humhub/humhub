@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6f4505190d2c1b59e564d003a90270fc",
+    "content-hash": "a63195b751ea49bb983440ea428d446a",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -13838,52 +13838,6 @@
                 "source": "https://github.com/Codeception/module-yii2/tree/1.1.12"
             },
             "time": "2024-12-09T14:34:26+00:00"
-        },
-        {
-            "name": "codeception/specify",
-            "version": "1.4.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Codeception/Specify.git",
-                "reference": "17ae6d4d6cb201ef5461f6587ecfcff8c177f854"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Codeception/Specify/zipball/17ae6d4d6cb201ef5461f6587ecfcff8c177f854",
-                "reference": "17ae6d4d6cb201ef5461f6587ecfcff8c177f854",
-                "shasum": ""
-            },
-            "require": {
-                "myclabs/deep-copy": "~1.1",
-                "php": ">=7.1.0",
-                "phpunit/phpunit": ">=7.0 <10.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-0": {
-                    "Codeception\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Michael Bodnarchuk",
-                    "email": "davert@codeception.com"
-                },
-                {
-                    "name": "Gustavo Nieves",
-                    "homepage": "https://medium.com/@ganieves"
-                }
-            ],
-            "description": "BDD code blocks for PHPUnit and Codeception",
-            "support": {
-                "issues": "https://github.com/Codeception/Specify/issues",
-                "source": "https://github.com/Codeception/Specify/tree/1.4.0"
-            },
-            "time": "2020-08-27T20:17:29+00:00"
         },
         {
             "name": "codeception/verify",

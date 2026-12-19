@@ -6,7 +6,6 @@ namespace dashboard\unit;
 
 use Yii;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\dashboard\components\actions\DashboardStreamAction;
 use humhub\modules\space\models\Space;
@@ -14,8 +13,6 @@ use humhub\modules\content\models\Content;
 
 class DashboardStreamActionTest extends HumHubDbTestCase
 {
-    use Specify;
-
     /**
      * if a user follows another user, the public posts are included
      * the private not
