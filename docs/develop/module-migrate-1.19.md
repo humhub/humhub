@@ -2,6 +2,11 @@
 
 Breaking changes, new APIs and deprecations of the 1.19 release cycle.
 
+- Added `humhub\modules\file\libs\ImageHelper::fixIccProfile($image)` (1.19.7): removes the bytes that follow the ICC
+  profile of an image loaded with the Imagick driver, as in the photos of Samsung Galaxy phones. libpng 1.6.47 and later
+  refuse to write such a profile into a PNG, and Imagick before 3.8.1 then returns `null` from `$image->get()`. A module
+  that saves an uploaded image as PNG calls it after loading the image, as `PreviewImage` and `AssetImage::setByFile()`
+  do: `ImageHelper::fixIccProfile($image);`
 - Removed the Mobile App debug page (1.19.6): `humhub\modules\admin\controllers\SettingController::actionMobileAppDebug()`
   (`/admin/setting/mobile-app-debug`), its view `mobile_app_debug.php` and the `triggerNotification` parameter of
   `/admin/setting/mobile-app`, which only that page used.
