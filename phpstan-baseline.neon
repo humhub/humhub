@@ -73,18 +73,6 @@ parameters:
 			path: protected/humhub/modules/admin/models/forms/UserEditForm.php
 
 		-
-			message: '#^Cannot unset offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: protected/humhub/modules/admin/tests/codeception/unit/MailingSettingsFormPasswordTest.php
-
-		-
-			message: '#^Cannot unset offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: protected/humhub/modules/admin/tests/codeception/unit/MailingSettingsFormTest.php
-
-		-
 			message: '#^Object option "size" for humhub\\modules\\file\\models\\File must be string, int given\.$#'
 			identifier: mspirkovYii2.baseObjectInstantiationValidation
 			count: 1
@@ -229,12 +217,6 @@ parameters:
 			path: protected/humhub/modules/ldap/authclient/LdapAuth.php
 
 		-
-			message: '#^Cannot unset offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: protected/humhub/modules/ldap/tests/codeception/unit/LdapSettingsTest.php
-
-		-
 			message: '#^Value for attribute "email" on ActiveRecord humhub\\modules\\user\\models\\User in updateAll\(\) attributes must be string, null given\.$#'
 			identifier: mspirkovYii2.activeRecordUpdateValuesValidation
 			count: 3
@@ -257,12 +239,6 @@ parameters:
 			identifier: mspirkovYii2.activeRecordUpdateValuesValidation
 			count: 3
 			path: protected/humhub/modules/notification/tests/codeception/unit/MailTargetTest.php
-
-		-
-			message: '#^Cannot unset offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: protected/humhub/modules/notification/tests/codeception/unit/NotificationPrivacyTest.php
 
 		-
 			message: '#^Value for attribute "email" on ActiveRecord humhub\\modules\\user\\models\\User in updateAll\(\) attributes must be string, null given\.$#'
@@ -475,12 +451,6 @@ parameters:
 			path: protected/humhub/tests/codeception/api/SpaceMembershipRequestApiCest.php
 
 		-
-			message: '#^Cannot unset offset ''docker'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: protected/humhub/tests/codeception/unit/commands/VersionControllerTest.php
-
-		-
 			message: '#^Object option "job_message_id" for humhub\\modules\\queue\\models\\QueueExclusive must be string, int given\.$#'
 			identifier: mspirkovYii2.baseObjectInstantiationValidation
 			count: 1
@@ -545,12 +515,6 @@ parameters:
 			identifier: mspirkovYii2.activeRecordUpdateValuesValidation
 			count: 3
 			path: protected/humhub/tests/codeception/unit/modules/user/UserListTest.php
-
-		-
-			message: '#^Cannot unset offset ''fixed\-settings'' on array\{installed\: bool, databaseDefaultStorageEngine\: string, dynamicConfigFile\: string, moduleAutoloadPaths\: non\-empty\-list\<string\>, bsVersion\: int, availableLanguages\: array\{en\-US\: string, en\-GB\: string, de\: string, fr\: string, nl\: string, pl\: string, pt\: string, pt\-BR\: string, \.\.\.\}, ldap\: array\{dateFields\: array\}, formatter\: array\{defaultDateFormat\: string, timeAgoBefore\: int, timeAgoStatic\: bool, timeAgoHideTimeAfter\: int\}, \.\.\.\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: protected/humhub/tests/codeception/unit/services/DocumentRootProbeServiceTest.php
 
 		-
 			message: '#^Widget option "items" for humhub\\widgets\\form\\MultiSelect must be humhub\\widgets\\form\\type, array\<int, string\> given\.$#'
