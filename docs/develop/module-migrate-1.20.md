@@ -3673,3 +3673,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `/admin/information/database?migrate=1` and `/tour/tour/hide-panel` answer a GET with 405. A link to one of them
   posts (e.g. `data-method="post"`). After saving the mail server settings, `/admin/setting/mailing-server` redirects
   with 307, so the browser repeats the POST request to `mailing-server-test`.
+
+- **Tests run on PHPUnit 11** (was 9.6), with `codeception/module-webdriver` 4, `codeception/verify` 3 and
+  `symfony/browser-kit` 7.4. For a module with its own tests:
+  - `codeception/specify` is no longer installed, as it does not support PHPUnit 10 and later. Remove
+    `use Codeception\Specify;` and the `use Specify;` trait from the test classes; a `$this->specify()` block becomes a
+    test method of its own.
+  - Data providers are `public static` methods.
+  - `$this->getName(false)` is now `$this->name()`, and `$this->markTestSkipped()` replaces throwing `SkippedTestError`.

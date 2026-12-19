@@ -133,7 +133,7 @@ class DataTypeHelperTest extends Unit
             DataTypeHelperMock::matchTypeHelper(Stringable::class, $value, 'object'),
         );
 
-        $value = new static();
+        $value = $this;
 
         static::assertSame(
             'object',
