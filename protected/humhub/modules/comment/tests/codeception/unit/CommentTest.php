@@ -23,7 +23,6 @@ use humhub\modules\notification\models\Notification;
 use humhub\modules\user\models\User;
 use humhub\modules\user\notifications\MentionedNotification;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\space\models\Space;
@@ -31,8 +30,6 @@ use Yii;
 
 class CommentTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testCreateComment()
     {
         // Post 11 is a private Post in Space 2 (id 2), followed by Admin (id 1).
