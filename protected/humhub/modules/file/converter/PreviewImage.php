@@ -93,6 +93,7 @@ class PreviewImage extends BaseConverter
 
                 $image = Image::getImagine()->load($this->file->store->getContent());
                 ImageHelper::fixJpegOrientation($image, $this->file);
+                ImageHelper::fixIccProfile($image);
 
                 if ($image->getSize()->getHeight() > $this->options['height']) {
                     $image->resize($image->getSize()->heighten($this->options['height']));
@@ -107,8 +108,13 @@ class PreviewImage extends BaseConverter
                     $options = ['format' => 'gif', 'animated' => true];
                 }
 
+                $content = $image->get(Format::ID_PNG, $options);
+                if (!is_string($content) || $content === '') {
+                    // E.g. Imagick before 3.8.1 returns null when ImageMagick cannot encode the image
+                    throw new Exception('The image could not be encoded.');
+                }
 
-                $this->file->store->setContent($image->get(Format::ID_PNG, $options), $fileName);
+                $this->file->store->setContent($content, $fileName);
             }
         } catch (Exception $ex) {
             $message = 'Could not convert file with id ' . $this->file->id . '. Error: ' . $ex->getMessage();

@@ -70,6 +70,23 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([[400, 200]], $fs->getWrittenSizes(self::FILE));
     }
 
+    public function testJpegWithPaddedIccProfileIsStoredAsPng()
+    {
+        // The GD driver drops the ICC profile of an image
+        if (!Image::getImagine() instanceof \Imagine\Imagick\Imagine) {
+            $this->markTestSkipped('Requires the Imagick driver.');
+        }
+
+        // E.g. a photo of a Samsung Galaxy phone uploaded as login background
+        $image = $this->createAssetImage(['file' => '/tests/asset-image-processing/test-image.png']);
+        $this->useRecordingFilesystem($image);
+
+        $image->setByFile(Yii::getAlias('@file/tests/codeception/_data/icc-profile-padded.jpg'));
+
+        $size = getimagesizefromstring($image->fs->read('/tests/asset-image-processing/test-image.png'));
+        $this->assertSame([40, 20, IMAGETYPE_PNG], [$size[0], $size[1], $size[2]]);
+    }
+
     public function testCropIsLimitedToTheImage()
     {
         // The GD driver creates a crop of the requested size, also beyond the image (Imagick clips it)

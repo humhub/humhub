@@ -8,6 +8,7 @@ HumHub Changelog
 - Fix #8697: A request that changed nothing in the session overwrote what a parallel request stored in it (e.g. the user name of the two-step login)
 - Fix #8987: Text profile fields with a Link Prefix now generate working links, including `tel:` links for phone numbers
 - Fix: Flaky profile and banner image upload acceptance tests waited a fixed time for the uploaded image instead of until it appeared
+- Fix: No image preview for photos with a padded ICC profile (e.g. Samsung Galaxy) with libpng 1.6.47 or later; with Imagick before 3.8.1 their upload failed
 
 1.19.6 (December 17, 2026)
 --------------------------
