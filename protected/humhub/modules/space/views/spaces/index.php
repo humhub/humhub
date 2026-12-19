@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2021 HumHub GmbH & Co. KG
@@ -7,8 +9,8 @@
  */
 
 use humhub\components\View;
-use humhub\modules\space\widgets\SpaceDirectory;
+use humhub\modules\space\widgets\SpacesBrowser;
 
 /* @var $this View */
 ?>
-<?= SpaceDirectory::widget() ?>
+<?= SpacesBrowser::widget() ?>

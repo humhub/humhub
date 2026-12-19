@@ -29,7 +29,6 @@ class ArchivedIcon extends Icon
      * Renders an archive icon with tooltip for archived ContentActiveRecord models.
      * This function will return an empty string if the model was not archived.
      *
-     * @param ContentActiveRecord $model
      * @return Icon|string
      * @throws Exception
      */
@@ -40,7 +39,8 @@ class ArchivedIcon extends Icon
         }
 
         return static::get(static::ICON_NAME)
-            ->tooltip(Yii::t('ContentModule.base', 'Archived'), Yii::t('ContentModule.aria', 'This content is archived'));
+            ->tooltip(Yii::t('ContentModule.base', 'Archived'), Yii::t('ContentModule.aria', 'This content is archived'))
+            ->focusable();
     }
 
 }

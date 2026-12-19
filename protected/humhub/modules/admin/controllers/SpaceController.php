@@ -8,7 +8,7 @@
 
 namespace humhub\modules\admin\controllers;
 
-use humhub\modules\admin\models\SpaceSearch;
+use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\content\components\ContentContainerDefaultPermissionManager;
@@ -17,7 +17,6 @@ use humhub\modules\space\models\Space;
 use humhub\modules\space\Module;
 use humhub\modules\user\helpers\AuthHelper;
 use Yii;
-use humhub\modules\admin\components\Controller;
 use yii\web\HttpException;
 
 /**
@@ -49,7 +48,8 @@ class SpaceController extends Controller
     protected function getAccessRules()
     {
         return [
-            ['permissions' => [ManageSpaces::class, ManageSettings::class]],
+            ['permissions' => [ManageSettings::class]],
+            ['permissions' => [ManageSpaces::class], 'actions' => ['index', 'open']],
         ];
     }
 
@@ -62,13 +62,7 @@ class SpaceController extends Controller
             return $this->redirect(['settings']);
         }
 
-        $searchModel = new SpaceSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index', [
-            'dataProvider' => $dataProvider,
-            'searchModel' => $searchModel,
-        ]);
+        return $this->render('index');
     }
 
     /**
@@ -77,6 +71,10 @@ class SpaceController extends Controller
      */
     public function actionOpen($id, $section = null)
     {
+        if (!Yii::$app->user->can(ManageSpaces::class)) {
+            $this->forbidden();
+        }
+
         $space = Space::findOne(['id' => $id]);
         if ($space === null) {
             throw new HttpException(404);
@@ -84,17 +82,20 @@ class SpaceController extends Controller
 
         if ($section == 'members') {
             return $this->redirect($space->createUrl('/space/manage/member'));
-        } elseif ($section == 'owner') {
-            return $this->redirect($space->createUrl('/space/manage/member/change-owner'));
-        } elseif ($section == 'edit') {
-            return $this->redirect($space->createUrl('/space/manage'));
-        } elseif ($section == 'modules') {
-            return $this->redirect($space->createUrl('/space/manage/module'));
-        } elseif ($section == 'delete') {
-            return $this->redirect($space->createUrl('/space/manage/default/delete'));
-        } else {
-            return $this->redirect($space->getUrl());
         }
+        if ($section == 'owner') {
+            return $this->redirect($space->createUrl('/space/manage/member/change-owner'));
+        }
+        if ($section == 'edit') {
+            return $this->redirect($space->createUrl('/space/manage'));
+        }
+        if ($section == 'modules') {
+            return $this->redirect($space->createUrl('/space/manage/module'));
+        }
+        if ($section == 'delete') {
+            return $this->redirect($space->createUrl('/space/manage/default/delete'));
+        }
+        return $this->redirect($space->getUrl());
     }
 
     /**
@@ -125,7 +126,6 @@ class SpaceController extends Controller
             Content::VISIBILITY_PRIVATE => Yii::t('SpaceModule.base', 'Private'),
             Content::VISIBILITY_PUBLIC => Yii::t('SpaceModule.base', 'Public'),
         ];
-
 
         $indexModuleSelection = [
             '' => Yii::t('SpaceModule.manage', 'Stream (Default)'),

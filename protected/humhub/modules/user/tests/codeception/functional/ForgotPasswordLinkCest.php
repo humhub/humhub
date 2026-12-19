@@ -14,7 +14,7 @@ use Yii;
 
 class ForgotPasswordLinkCest
 {
-    public function testDefaultForgotPasswordLink(FunctionalTester $I)
+    public function testDefaultForgotPasswordLink(FunctionalTester $I): void
     {
         $I->wantTo('ensure that default forgot password link works');
         $loginPage = LoginPage::openBy($I);
@@ -24,7 +24,7 @@ class ForgotPasswordLinkCest
         $I->see('Password recovery');
     }
 
-    public function testDisabledForgotPasswordLink(FunctionalTester $I)
+    public function testDisabledForgotPasswordLink(FunctionalTester $I): void
     {
         $I->wantTo('ensure that forgot password link missing when disabled');
         Yii::$app->getModule('user')->passwordRecoveryRoute = null;
@@ -33,7 +33,7 @@ class ForgotPasswordLinkCest
         $I->dontSee('Forgot password?');
     }
 
-    public function testExternalForgotPasswordLink(FunctionalTester $I)
+    public function testExternalForgotPasswordLink(FunctionalTester $I): void
     {
         $I->wantTo('ensure that external forgot password link works');
         Yii::$app->getModule('user')->passwordRecoveryRoute = 'https://some.external.link';

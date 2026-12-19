@@ -146,7 +146,7 @@ class SearchFilters extends DirectoryFilters
             return [];
         }
 
-        return Topic::find()->where(['IN', 'id', $topics])->all();
+        return Topic::find()->andWhere(['IN', 'content_tag.id', $topics])->readable()->all();
     }
 
     protected function getAuthorsFromRequest(): array
@@ -175,6 +175,6 @@ class SearchFilters extends DirectoryFilters
             return [];
         }
 
-        return Space::find()->where(['IN', 'guid', $spaces])->all();
+        return Space::find()->visible()->andWhere(['IN', 'space.guid', $spaces])->all();
     }
 }

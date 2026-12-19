@@ -19,9 +19,11 @@ use humhub\modules\content\permissions\ManageContent;
 use humhub\modules\content\widgets\stream\StreamEntryWidget;
 use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
 use humhub\modules\file\models\File;
+use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\topic\models\Topic;
 use humhub\modules\topic\widgets\TopicBadge;
 use humhub\modules\user\behaviors\Followable;
+use humhub\modules\user\models\Mentioning;
 use humhub\modules\user\models\User;
 use humhub\widgets\bootstrap\Badge;
 use Throwable;
@@ -218,6 +220,9 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
      * Returns the name of this type of content.
      * You need to override this method in your content implementation.
      *
+     * The name is a fixed term that starts with a capital letter (e.g. "Post"), as it is inserted into
+     * sentences like "Anna likes your Post" as it is.
+     *
      * @return string the name of the content
      */
     public function getContentName()
@@ -266,7 +271,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
         }
 
         if ($includeContentName) {
-            $labels[] = Badge::light($this->getContentName())->icon($this->getIcon())->sortOrder(400);
+            $labels[] = Badge::neutral($this->getContentName())->icon($this->getIcon())->sortOrder(400);
         }
 
         foreach (Topic::findByContent($this->content)->all() as $topic) {
@@ -288,7 +293,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     public function getContentDescription()
     {
         // TODO: should be abstract this and the whole class...
-        return "";
+        return '';
     }
 
     /**
@@ -407,6 +412,47 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     }
 
     /**
+     * Adds role-specific notifications to the first-publication set, before mentions and
+     * generic new-content notifications, see {@see Content::notifyNewContent()}.
+     *
+     * Called once, when the content is first published (not when it is restored), after the record
+     * has been saved, including what its `afterSave()` stores. Also called for muted content.
+     *
+     * @api
+     * @since 1.20
+     */
+    public function addNewContentNotifications(NotificationSet $set): void
+    {
+    }
+
+    /**
+     * Inserts the record and notifies about the new content right after, see {@see Content::notifyNewContent()}.
+     *
+     * The mentions the record creates while it is inserted (in its `afterSave()`, see
+     * {@see \humhub\modules\content\widgets\richtext\RichText::postProcess()}) are not notified one by
+     * one: the mentioned users get the {@see \humhub\modules\user\notifications\MentionedNotification}
+     * within the set of the new content, after any role-specific notifications.
+     * A mention created after `insert()` has returned is notified on its own.
+     *
+     * @inheritdoc
+     */
+    public function insert($runValidation = true, $attributes = null)
+    {
+        $mentionedUserIds = [];
+        $result = Mentioning::withoutNotificationFor(
+            $this,
+            fn() => parent::insert($runValidation, $attributes),
+            $mentionedUserIds,
+        );
+
+        if ($result) {
+            $this->content->notifyNewContent($mentionedUserIds);
+        }
+
+        return $result;
+    }
+
+    /**
      * @inheritdoc
      */
     public function afterSave($insert, $changedAttributes)
@@ -426,7 +472,13 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
             // Save a Content only on each update of this Record or when the Content is creating first time.
             // Don't update the Content twice during inserting of this Record
             //   in order to don't touch the column `updated_at` when action is "creating" really.
+            $contentCreatedOnUpdate = !$insert && $this->content->isNewRecord;
             $this->content->save();
+
+            if ($contentCreatedOnUpdate) {
+                // A record without a content row gets it now, outside of insert()
+                $this->content->notifyNewContent([]);
+            }
         }
 
         parent::afterSave($insert, $changedAttributes);
@@ -434,9 +486,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
 
     /**
      * This method is called after state of the Content of this Active Record has been changed
-     *
-     * @param int|null $newState
-     * @param int|null $previousState
      */
     public function afterStateChange(?int $newState, ?int $previousState): void
     {
@@ -524,7 +573,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
 
     /**
      * Checks if the given user or the current logged in user if no user was given, is the owner of this content
-     * @param null $user
      * @return bool
      * @throws Throwable
      * @since 1.3
@@ -592,7 +640,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
      * This function should also validate all existing sub-content entries to prevent data inconsistency.
      *
      * > Note: Default checks for the underlying content are automatically handled within the [[Content::canMove()]]
-     * @param ContentContainerActiveRecord|null $container
      * @return bool|string
      * @throws InvalidConfigException
      */
@@ -602,10 +649,10 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
             return Yii::t('ContentModule.base', 'This content type can\'t be moved.');
         }
 
-        if ($container && is_string($this->canMove) && is_subclass_of($this->canMove, BasePermission::class)) {
+        if ($container instanceof ContentContainerActiveRecord && is_string($this->canMove) && is_subclass_of($this->canMove, BasePermission::class)) {
             $ownerPermissions = $container->getPermissionManager($this->content->createdBy);
             if (!$ownerPermissions->can($this->canMove)) {
-                return Yii::t('ContentModule.base', 'The author of this content is not allowed to create this type of content within this space.');
+                return Yii::t('ContentModule.base', 'The author of this content is not allowed to create this type of content within this Space.');
             }
         }
 
@@ -623,7 +670,6 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     /**
      * This function is called after the content hast been moved and can be overwritten
      * in order to define model specific logic as moving sub-content or other related.
-     * @param ContentContainerActiveRecord|null $container
      */
     public function afterMove(?ContentContainerActiveRecord $container = null)
     {

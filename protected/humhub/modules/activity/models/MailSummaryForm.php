@@ -68,7 +68,7 @@ class MailSummaryForm extends Model
     {
         return [
             [['interval'], 'integer'],
-            [['activities'], 'in', 'range' => array_keys($this->getActivitiesArray())],
+            [['activities'], 'in', 'range' => array_keys($this->getActivitiesArray()), 'allowArray' => true],
             [['limitSpaces'], 'safe'],
             [['limitSpacesMode'], 'boolean'],
         ];
@@ -104,8 +104,8 @@ class MailSummaryForm extends Model
     public function getLimitSpaceModes()
     {
         return [
-            static::LIMIT_MODE_EXCLUDE => Yii::t('ActivityModule.base', 'Exclude spaces below from the mail summary'),
-            static::LIMIT_MODE_INCLUDE => Yii::t('ActivityModule.base', 'Only include spaces below to the mail summary'),
+            static::LIMIT_MODE_EXCLUDE => Yii::t('ActivityModule.base', 'Exclude Spaces below from the mail summary'),
+            static::LIMIT_MODE_INCLUDE => Yii::t('ActivityModule.base', 'Only include Spaces below to the mail summary'),
         ];
     }
 
@@ -179,6 +179,10 @@ class MailSummaryForm extends Model
      */
     public function save()
     {
+        if (!$this->validate()) {
+            return false;
+        }
+
         if ($this->user !== null) {
             $settingsManager = Yii::$app->getModule('activity')->settings->user($this->user);
             $this->userSettingsLoaded = true;

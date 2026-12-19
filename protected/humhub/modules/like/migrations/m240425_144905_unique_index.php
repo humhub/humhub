@@ -11,14 +11,14 @@ class m240425_144905_unique_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $likes = Like::find()
             ->groupBy(['object_model', 'object_id', 'created_by'])
             ->having('COUNT(*) > 1');
 
         foreach ($likes->each() as $like) {
-            /* @var Like $like */
+            /** @var Like $like */
             Like::deleteAll(['AND',
                 ['object_model' => $like->object_model],
                 ['object_id' => $like->object_id],

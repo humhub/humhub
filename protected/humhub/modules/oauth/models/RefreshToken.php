@@ -19,6 +19,8 @@ use yii\db\ActiveQuery;
  * @property int $expires_at
  * @property int $is_revoked
  * @property string|null $access_token_id
+ * @property int $openid whether the sign-in had the scope `openid`: the refresh returns an ID token
+ * @property int|null $auth_time when the user authenticated for the sign-in
  *
  * @property-read Grant $grant
  *

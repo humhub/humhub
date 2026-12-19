@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -9,6 +11,7 @@
 namespace humhub\modules\oauth\tests\codeception\unit;
 
 use humhub\modules\oauth\models\Client;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\models\WebSessionCode;
 use humhub\modules\oauth\services\GrantService;
 use humhub\modules\oauth\services\WebSessionService;
@@ -22,7 +25,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         return (new GrantService())->createOAuthGrant(User::findOne(['id' => 2]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
     }
 
-    public function testCodeIsStoredHashedAndRedeemedOnce()
+    public function testCodeIsStoredHashedAndRedeemedOnce(): void
     {
         $service = new WebSessionService();
         $grant = $this->appGrant();
@@ -32,22 +35,22 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNotSame($code, $secret);
         $this->assertNull(WebSessionCode::findOne(['code_hash' => $code]), 'the code itself is never stored');
         $this->assertNull(WebSessionCode::findOne(['code_hash' => hash('sha256', $code)]), 'the hash covers the secret');
-        $this->assertNotNull(WebSessionCode::findOne(['code_hash' => hash('sha256', $code . ':' . $secret)]));
+        $this->assertInstanceOf(WebSessionCode::class, WebSessionCode::findOne(['code_hash' => hash('sha256', $code . ':' . $secret)]));
         $this->assertSame($grant->id, $service->redeem($code, $secret)?->id);
         $this->assertNull($service->redeem($code, $secret), 'single use');
     }
 
-    public function testWrongSecretIsRejectedWithoutConsumingTheCode()
+    public function testWrongSecretIsRejectedWithoutConsumingTheCode(): void
     {
         $service = new WebSessionService();
         ['code' => $code, 'secret' => $secret] = $service->createCode($this->appGrant());
 
         $this->assertNull($service->redeem($code, ''));
         $this->assertNull($service->redeem($code, $code));
-        $this->assertNotNull($service->redeem($code, $secret));
+        $this->assertInstanceOf(Grant::class, $service->redeem($code, $secret));
     }
 
-    public function testExpiredCodesAndUnusableGrantsAreRejected()
+    public function testExpiredCodesAndUnusableGrantsAreRejected(): void
     {
         $service = new WebSessionService();
         $grant = $this->appGrant();
@@ -61,7 +64,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNull($service->redeem($code, $secret));
     }
 
-    public function testOnlyAppGrantsGetCodes()
+    public function testOnlyAppGrantsGetCodes(): void
     {
         \humhub\modules\oauth\Module::instance()->settings->set('allowClients', true);
         $client = new Client([
@@ -75,7 +78,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         (new WebSessionService())->createCode($grant);
     }
 
-    public function testRedeemRejectsCodesOfNonAppGrants()
+    public function testRedeemRejectsCodesOfNonAppGrants(): void
     {
         \humhub\modules\oauth\Module::instance()->settings->set('allowClients', true);
         $client = new Client([
@@ -90,7 +93,7 @@ class WebSessionServiceTest extends HumHubDbTestCase
         $this->assertNull((new WebSessionService())->redeem('foreign', 'secret'));
     }
 
-    public function testBoundGrantIdIsNullWithoutSession()
+    public function testBoundGrantIdIsNullWithoutSession(): void
     {
         $this->assertNull((new WebSessionService())->getBoundGrantId());
     }

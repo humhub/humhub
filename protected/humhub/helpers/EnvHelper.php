@@ -26,7 +26,7 @@ class EnvHelper
             $value = self::normalizeValue($value);
 
             // Skip null values
-            if (is_null($value)) {
+            if ($value === null) {
                 continue;
             }
 
@@ -89,9 +89,6 @@ class EnvHelper
 
     /**
      * Writes variables defined in ENV with the syntax `HUMHUB_ALIASES__ALIASNAME` to the config alias map.
-     *
-     * @param array $config
-     * @return array
      */
     public static function resolveConfigAliases(array $config): array
     {

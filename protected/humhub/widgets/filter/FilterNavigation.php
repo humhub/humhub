@@ -121,7 +121,6 @@ abstract class FilterNavigation extends JsWidget
      */
     abstract protected function initFilters();
 
-
     /**
      * Adds additional filters of the filter definition, which are not already part of the default filter setting.
      */
@@ -195,9 +194,7 @@ abstract class FilterNavigation extends JsWidget
     /**
      * Adds a new filter block to the given `$panel`.
      *
-     * @param $id string filter block id
-     * @param $definition
-     * @param $panel
+     * @param string $id filter block id
      */
     public function addFilterBlock($id, $definition, $panel)
     {
@@ -214,8 +211,8 @@ abstract class FilterNavigation extends JsWidget
      *
      * Note: This function will only add the given filter if it is allowed by the [[definition]] and not already set.
      *
-     * @param $filter array filter definition
-     * @param $blockId string block id
+     * @param array $filter filter definition
+     * @param string $blockId block id
      */
     public function addFilter($filter, $blockId = null)
     {
@@ -227,9 +224,7 @@ abstract class FilterNavigation extends JsWidget
             return;
         }
 
-        if (!isset($filter['class'])) {
-            $filter['class'] = CheckboxListFilterInput::class;
-        }
+        $filter['class'] ??= CheckboxListFilterInput::class;
 
         if (array_key_exists($filter['id'], $this->definition)) {
             $definition = $this->definition[$filter['id']];
@@ -259,7 +254,6 @@ abstract class FilterNavigation extends JsWidget
     /**
      * Checks if the given $filterId is allowed by the definition.
      *
-     * @param $filterId
      * @return bool
      */
     public function isAllowedFilter($filterId)

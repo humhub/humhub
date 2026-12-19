@@ -60,28 +60,22 @@ class AppAsset extends AssetBundle
         BluebirdAsset::class,
         TablerIconsAsset::class, // listed before IconAsset: the production build only bundles direct dependencies
         IconAsset::class,
-        AnimateCssAsset::class, // preload
         OpenSansAsset::class,
         PjaxAsset::class,
         JqueryTimeAgoAsset::class,
         IntlMessageFormatAsset::class,
-        VueAsset::class,
 
         /**
          * Style only assets
          */
         HighlightJsStyleAsset::class,
         NProgressStyleAsset::class,
-        Select2StyleAsset::class,
-        BlueimpGalleryStyleAsset::class,
-
+        PhotoSwipeStyleAsset::class,
 
         /**
          * Polyfills
          */
         IntersectionObserverPolyfillAsset::class,
-
-
 
         /**
          * Core HumHub API + commonly required modules

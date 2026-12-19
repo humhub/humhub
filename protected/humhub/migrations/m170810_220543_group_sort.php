@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m170810_220543_group_sort extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('group', 'sort_order', $this->integer()->defaultValue(100)->notNull());
     }

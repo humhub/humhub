@@ -9,8 +9,10 @@
 namespace humhub\widgets\menu;
 
 use Exception;
+use humhub\helpers\Html;
 use humhub\widgets\Icon;
 use humhub\widgets\bootstrap\Button;
+use Yii;
 
 /**
  * Class MenuLink
@@ -31,6 +33,53 @@ class MenuLink extends MenuEntry
      * @var Button
      */
     protected $link;
+    /**
+     * @var bool whether this is the main action of its menu, e.g. "Invite" among the actions of
+     * a page header ({@see PageHeaderActions})
+     */
+    protected bool $isPrimary = false;
+
+    /**
+     * @var int|null how many things wait behind the entry (e.g. pending approvals); pill tabs
+     * show a dot for it, with the number for screen readers
+     * @since 1.20
+     */
+    protected ?int $count = null;
+
+    /**
+     * @since 1.20
+     */
+    public function setCount(?int $count): static
+    {
+        $this->count = $count;
+        return $this;
+    }
+
+    /**
+     * @since 1.20
+     */
+    public function getCount(): ?int
+    {
+        return $this->count;
+    }
+
+    /**
+     * Appends the waiting dot to the label when something waits behind the entry (`count` above 0): a dot, the
+     * number for screen readers. For menus that show a dot rather than the number (pill tabs, section menus).
+     *
+     * @since 1.20
+     */
+    public function appendWaitingDot(): static
+    {
+        if ($this->getCount() > 0) {
+            $link = $this->getLink();
+            $this->setLabel(($link->encodeLabel ? Html::encode($link->label) : $link->label)
+                . Html::tag('span', Html::tag('span', ' ' . Yii::t('base', '{count} waiting', ['count' => $this->getCount()]), ['class' => 'visually-hidden']), ['class' => 'badge-dot badge-dot-waiting']));
+            $this->setEncodeLabel(false);
+        }
+
+        return $this;
+    }
 
     public function setEncodeLabel(bool $encodeLabel)
     {
@@ -67,6 +116,8 @@ class MenuLink extends MenuEntry
     {
         if ($this->isActive) {
             $this->getLink()->cssClass('active');
+            // The current page for assistive technology (docs/ui/keyboard.md, "Landmarks and names")
+            $this->getLink()->options(['aria-current' => 'page']);
         }
 
         if ($this->getId()) {
@@ -78,7 +129,6 @@ class MenuLink extends MenuEntry
         // Add sort order for better debugging
         $this->getLink()->options(['data-sort-order' => $this->getSortOrder()]);
 
-
         return $this->getLink()->options;
     }
 
@@ -88,7 +138,7 @@ class MenuLink extends MenuEntry
     }
 
     /**
-     * @param $label string the label
+     * @param string $label the label
      * @return static
      */
     public function setLabel($label)
@@ -124,7 +174,7 @@ class MenuLink extends MenuEntry
     }
 
     /**
-     * @param $icon Icon|string the icon instance or icon name
+     * @param Icon|string $icon the icon instance or icon name
      * @return static
      * @throws Exception
      */
@@ -137,7 +187,7 @@ class MenuLink extends MenuEntry
     /**
      * Sets the URL
      *
-     * @param $url array|string
+     * @param array|string $url
      * @return static
      */
     public function setUrl($url)
@@ -147,7 +197,6 @@ class MenuLink extends MenuEntry
         $this->getLink()->link($url);
         return $this;
     }
-
 
     /**
      * Returns the URL
@@ -190,6 +239,24 @@ class MenuLink extends MenuEntry
     {
         $this->getLink()->options($htmlOptions);
         return $this;
+    }
+
+    /**
+     * @return static
+     * @since 1.20
+     */
+    public function setIsPrimary(bool $isPrimary)
+    {
+        $this->isPrimary = $isPrimary;
+        return $this;
+    }
+
+    /**
+     * @since 1.20
+     */
+    public function getIsPrimary(): bool
+    {
+        return $this->isPrimary;
     }
 
     /**

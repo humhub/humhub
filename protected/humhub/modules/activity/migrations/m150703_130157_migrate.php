@@ -1,6 +1,5 @@
 <?php
 
-
 use humhub\components\Migration;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\space\models\Space;
@@ -8,7 +7,7 @@ use yii\db\Query;
 
 class m150703_130157_migrate extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->renameClass('Activity', Activity::class);
 
@@ -46,7 +45,7 @@ class m150703_130157_migrate extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m150703_130157_migrate cannot be reverted.\n";
 

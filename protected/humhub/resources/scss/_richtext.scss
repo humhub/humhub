@@ -2,7 +2,15 @@
 // Richtext
 // --------------------------------------------------
 
+// The radius inside the editor's frame (`.ProseMirror-menubar-wrapper`), as Bootstrap's `$card-inner-border-radius`
+$richtext-frame-inner-border-radius: subtract($input-border-radius, $input-border-width) !default;
+
 @if not $prev-richtext {
+    // The height limit of an editor (`pluginOptions.maxHeight`, set by the max_height plugin)
+    .humhub-ui-richtext {
+        max-height: var(--hh-richtext-max-height, none);
+    }
+
     .ProsemirrorEditor.fullscreen {
         height: calc(100vh - 3px);
         position: fixed;
@@ -11,27 +19,27 @@
         width: 100vw;
         z-index: 9998;
 
+        // The text takes the height the menu bar leaves, on one row or more
         .ProseMirror-menubar-wrapper {
+            display: flex;
+            flex-direction: column;
             height: 100%;
         }
 
         .humhub-ui-richtext {
-            max-height: none !important;
+            max-height: none;
         }
 
         .ProseMirror {
-            height: calc(100% - 26px);
+            flex: 1;
             position: static;
             overflow: auto;
         }
+    }
 
-        .ProseMirror-menubar {
-            position: static !important;
-            top: 0 !important;
-            left: 0 !important;
-            margin: 0 !important;
-            width: 100% !important;
-        }
+    // The tooltips of its toolbar's icon buttons, appended to the body, show above the editor in full screen
+    body:has(.ProsemirrorEditor.fullscreen) .tooltip {
+        z-index: 9999;
     }
 
     .login-container, .modal-dialog {
@@ -46,42 +54,35 @@
      */
     .ProsemirrorEditor {
         .ProseMirror {
-            padding-right: 12px;
-
             &.form-control {
                 font-size: inherit;
             }
         }
 
         .ProseMirror-menu {
-            margin: 0 -4px;
+            margin: 0 ($spacer * -.25);
             line-height: 1;
-        }
-
-        .ProseMirror-tooltip .ProseMirror-menu {
-            width: fit-content;
-            white-space: pre;
         }
 
         .ProseMirror-menuitem {
             display: flex;
+            align-items: center;
             margin-right: 0;
         }
 
         .ProseMirror-menuseparator {
-            border-right: 1px solid var(--hh-background3);
-            margin-right: 1px;
+            border-right: 1px solid var(--bs-border-color);
         }
 
         .ProseMirror-menu-group {
             display: flex;
             flex-wrap: wrap;
-            min-height: 22px;
+            align-items: center;
         }
 
         .ProseMirror-menuitem {
             .ProseMirror-menu-group {
-                border-right: 1px solid var(--hh-background3);
+                border-right: 1px solid var(--bs-border-color);
             }
 
             .ProseMirror-menu-group.last {
@@ -93,7 +94,7 @@
             }
 
             .seperator {
-                border-right: 1px solid var(--hh-background3);
+                border-right: 1px solid var(--bs-border-color);
                 border-radius: 0;
             }
         }
@@ -113,7 +114,7 @@
         .ProseMirror-menu-dropdown {
             cursor: pointer;
             position: relative;
-            padding-right: 14px !important;
+            padding-right: $spacer !important;
         }
 
         .ProseMirror-menu-dropdown-wrap {
@@ -122,52 +123,46 @@
             position: relative;
         }
 
+        .ProseMirror-menu-dropdown-wrapper {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        // The caret: Tabler's chevron, as a dropdown's (`_dropdown.scss`)
         .ProseMirror-menu-dropdown:after {
-            content: "";
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-top: 4px solid currentColor;
+            @include hh-chevron(down);
+            font-size: 1rem;
             opacity: .6;
             position: absolute;
-            right: 4px;
-            top: calc(50% - 2px);
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
         }
 
-        .ProseMirror-menu-dropdown-menu, .ProseMirror-menu-submenu {
-            background: var(--hh-background-color-main);
-            border: 1px solid var(--hh-text-color-soft2);
-            border-bottom-left-radius: 4px;
-            border-bottom-right-radius: 4px;
-            color: var(--hh-text-color-highlight);
-            position: absolute;
-
-            .ProseMirror-menu-active {
-                background: var(--hh-background-color-secondary);
-                border-left: 2px solid var(--bs-accent);
-                opacity: 1 !important;
-                padding: 4px 7px 4px 5px;
-            }
-        }
-
+        // The dropdowns are Bootstrap's `.dropdown-menu` with `.dropdown-item` rows, so they look
+        // like every other context menu (`_dropdown.scss`); only the editor's states are mapped
         .ProseMirror-menu-dropdown-menu {
-            margin-top: 2px;
-            min-width: 6em;
+            top: 100%;
+            left: 0;
+            margin-top: var(--bs-dropdown-spacer);
             z-index: 15;
         }
 
-        .ProseMirror-menu-dropdown-item {
-            cursor: pointer;
-        }
+        .ProseMirror-menu-dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
 
-        .ProseMirror-menu-dropdown-item div[title],
-        .ProseMirror-menu-dropdown-item a.ProseMirror-menu-trigger,
-        .ProseMirror-menu-submenu-wrap {
-            display: block;
-            padding: 4px 7px;
-        }
+            &.ProseMirror-menu-disabled {
+                color: var(--bs-dropdown-link-disabled-color);
+                opacity: 1;
+                pointer-events: none;
+            }
 
-        .ProseMirror-menu-dropdown-item:hover {
-            background: var(--hh-background-color-secondary);
+            &.ProseMirror-menu-active {
+                color: var(--bs-dropdown-link-active-color);
+                background-color: var(--bs-dropdown-link-active-bg);
+            }
         }
 
         .ProseMirror-menu-submenu-wrap {
@@ -175,23 +170,18 @@
         }
 
         .ProseMirror-menu-submenu-label:after {
-            border-top: 4px solid transparent;
-            border-bottom: 4px solid transparent;
-            border-left: 4px solid currentColor;
-            content: "";
+            @include hh-chevron(right);
+            font-size: 1rem;
             opacity: .6;
             position: absolute;
-            right: 4px;
-            top: calc(50% - 4px);
+            right: $spacer * .25;
+            top: 50%;
+            transform: translateY(-50%);
         }
 
         .ProseMirror-menu-submenu {
-            background: var(--hh-background-color-main);
-            border-top-right-radius: 4px;
-            display: none;
-            min-width: 4em;
             left: 100%;
-            top: 0;
+            top: calc(-1 * var(--bs-dropdown-padding-y));
         }
 
         .ProseMirror-menu-disabled {
@@ -205,24 +195,15 @@
 
         .ProseMirror-icon {
             border: 1px solid transparent;
-            border-radius: 4px;
+            border-radius: $border-radius-sm;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-width: 28px;
-            padding: 0 5px;
+            padding: $spacer * .25;
 
             &.ProseMirror-menu-active {
-                border-color: var(--hh-text-color-soft3);
-            }
-
-            &.ProseMirror-menu-tableOption,
-            &.ProseMirror-menu-insertEmoji {
-                svg {
-                    padding-top: 1px;
-                    padding-left: 1px;
-                }
+                border-color: var(--hh-input-border-color);
             }
         }
 
@@ -235,20 +216,27 @@
             height: 20px;
         }
 
+        // The menu's Tabler icons (humhub-prosemirror-richtext 2.4), at the size of an icon beside a title
+        .ProseMirror-icon .ti {
+            display: block;
+            font-size: $font-size-lg;
+            line-height: 1;
+        }
+
         .ProseMirror-icon span {
             vertical-align: text-top;
         }
 
         .ProseMirror-editor-source {
-            border: 2px solid var(--hh-background-color-page);
-            border-radius: 0 4px 4px 4px;
+            border: 2px solid var(--bs-secondary-bg);
+            border-radius: 0 $border-radius-sm $border-radius-sm;
             box-sizing: border-box;
             display: block;
-            min-height: 36px;
+            min-height: $input-height;
             resize: none;
             overflow: auto;
             outline: none;
-            padding: 7px 12px;
+            padding: $input-padding-y $input-padding-x;
             width: 100%;
         }
 
@@ -262,36 +250,27 @@
      */
     .ProsemirrorEditor.plainMenu {
         .ProseMirror {
-            border-top-left-radius: 0 !important;
-            border-top-right-radius: 0 !important;
-            border-top-width: 1px !important;
-            min-height: 100px;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+            border-top-width: 1px;
+            // Room for a few lines, unless the form sets another height (e.g. `.content-form-body`, `_stream.scss`)
+            min-height: var(--hh-richtext-min-height, 6.25rem);
         }
 
         .ProseMirror-menu-group,
         .ProseMirror-menuitem .ProseMirror-menu-group {
-            padding: 2px;
+            padding: 0 ($spacer * .25);
         }
 
         .ProseMirror-menubar ~ .ProseMirror-focused {
-            border-color: var(--bs-accent) !important;
+            border-color: var(--bs-accent);
         }
 
-        .ProseMirror-textblock-dropdown {
-            min-width: 3em;
-        }
-
+        // Frame, colours and padding: in the block below, shared with `.focusMenu`
         .ProseMirror-menubar {
-            background: var(--hh-background-color-main);
-            border: 1px solid var(--hh-background3);
-            border-top-left-radius: 4px;
-            border-top-right-radius: 4px;
             box-sizing: border-box;
-            color: var(--hh-text-color-soft);
-            position: relative;
             min-height: 1em;
             overflow: visible;
-            padding: 2px 0;
             top: 0;
             left: 0;
             right: 0;
@@ -299,38 +278,65 @@
     }
 
     /**
-     * Editor style attached at the top of input only visible on focus
+     * One frame around the menu and the text, with an input's focus look: the block editor
+     * (e.g. a post) shows its menu always, the inline one (e.g. a comment) is an input until it
+     * is focused, then its menu joins it at the top
      */
-    .ProsemirrorEditor.focusMenu {
-        .form-control:focus {
-            border-top-left-radius: 0 !important;
+    .ProsemirrorEditor.focusMenu,
+    .ProsemirrorEditor.plainMenu {
+        .ProseMirror-menubar-wrapper {
+            border: $input-border-width solid $input-border-color;
+            border-radius: $input-border-radius;
+            background-color: $input-bg;
+            @include transition($input-transition);
+
+            &:focus-within {
+                border-color: $input-focus-border-color;
+                box-shadow: $input-focus-box-shadow;
+            }
+
+            // Keyboard focus: the ring around the frame, as `_form.scss` draws it on a text field
+            :root:not([data-hh-input-modality="pointer"]) &:has(.ProseMirror:focus-visible) {
+                @include hh-focus-ring;
+                box-shadow: $input-box-shadow;
+            }
         }
 
+        // Frame and background are the wrapper's: a background of its own would cover the inner edge of the
+        // frame's rounded corners
+        .ProseMirror.form-control {
+            border: 0;
+            border-radius: $richtext-frame-inner-border-radius;
+            background-color: transparent;
+            box-shadow: none;
+
+            &:focus-visible {
+                outline: none;
+            }
+        }
+
+        // Along the inner edge of the frame's top corners: rounder, the frame's background would show between them
         .ProseMirror-menubar {
-            background: var(--hh-background-color-main);
-            border: 1px solid var(--hh-text-color-soft2);
-            border-bottom: 0;
-            border-top-left-radius: 4px;
-            border-top-right-radius: 4px;
-            box-sizing: border-box;
-            color: var(--hh-text-color-soft);
-            float: left;
-            margin-top: -27px;
-            min-height: 1em;
-            overflow: visible;
-            padding: 2px 0;
+            background: var(--bs-secondary-bg);
+            border: 0;
+            border-bottom: $input-border-width solid var(--bs-border-color);
+            border-radius: $richtext-frame-inner-border-radius $richtext-frame-inner-border-radius 0 0;
+            color: var(--bs-body-color);
+            padding: $spacer * .25;
             position: relative;
-            top: 0;
-            left: 0;
-            right: 0;
             z-index: 10;
+        }
+
+        .ProseMirror-menubar:not(.d-none) ~ .ProseMirror.form-control {
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
         }
     }
 
     .ProsemirrorEditor {
         .ProseMirror {
             position: relative;
-            word-wrap: break-word;
+            overflow-wrap: break-word;
             white-space: pre-wrap;
             font-variant-ligatures: none;
         }
@@ -356,7 +362,7 @@
         }
 
         .ProseMirror-selectednode {
-            outline: 2px dashed lighten($accent, 30%);
+            outline: 2px dashed var(--bs-accent-border-subtle);
         }
 
         /* Make sure li selections wrap around markers */
@@ -365,29 +371,16 @@
             outline: none;
         }
 
+        // Around the marker too: the list's indent (Reboot's 2rem) and the 2px border
         li.ProseMirror-selectednode:after {
             content: "";
             position: absolute;
-            left: -32px;
+            left: calc(-2rem - 2px);
             right: -2px;
             top: -2px;
             bottom: -2px;
-            border: 2px solid lighten($accent, 30%);
+            border: 2px solid var(--bs-accent-border-subtle);
             pointer-events: none;
-        }
-
-        .ProseMirror-textblock-dropdown {
-            min-width: 3em;
-        }
-
-        .ProseMirror-menu {
-            margin: 0 -4px;
-            line-height: 1;
-        }
-
-        .ProseMirror-tooltip .ProseMirror-menu {
-            width: fit-content;
-            white-space: pre;
         }
 
         .ProseMirror-gapcursor {
@@ -402,7 +395,7 @@
             position: absolute;
             top: -2px;
             width: 20px;
-            border-top: 1px solid black;
+            border-top: 1px solid var(--bs-emphasis-color);
             animation: ProseMirror-cursor-blink 1.1s steps(2, start) infinite;
         }
 
@@ -414,26 +407,6 @@
 
         .ProseMirror-focused .ProseMirror-gapcursor {
             display: block;
-        }
-
-        /* Add space around the hr to make clicking it easier */
-
-        .ProseMirror-example-setup-style hr {
-            padding: 2px 10px;
-            border: none;
-            margin: 1em 0;
-        }
-
-        .ProseMirror-example-setup-style hr:after {
-            content: "";
-            display: block;
-            height: 1px;
-            background-color: silver;
-            line-height: 2px;
-        }
-
-        .ProseMirror-example-setup-style img {
-            cursor: default;
         }
 
         .ProseMirror p {
@@ -451,29 +424,8 @@
             margin-top: 1.2em;
         }
 
-        .ProsemirrorEditor {
-            position: relative;
-
-            .ProseMirror {
-                padding-right: 12px !important;
-            }
-        }
-
-        .ProsemirrorEditor img {
-            max-width: 100%;
-        }
-
-        .ProseMirror h1:first-child,
-        .ProseMirror h2:first-child,
-        .ProseMirror h3:first-child,
-        .ProseMirror h4:first-child,
-        .ProseMirror h5:first-child,
-        .ProseMirror h6:first-child {
-            margin-top: 10px;
-        }
-
         .ProseMirror [data-mention] {
-            color: var(--bs-accent);
+            color: var(--hh-accent-fg);
         }
 
         .ProseMirror {
@@ -493,12 +445,13 @@
             margin-bottom: 1em;
         }
 
-        .ProseMirror-textblock-dropdown {
-            min-width: 3em;
-        }
-
+        // The editor's placeholder, in the placeholder colour of every field. Its class is also Bootstrap's loading
+        // skeleton, whose fill and half opacity it drops
         .ProseMirror .placeholder {
-            padding: 0 !important;
+            color: $input-placeholder-color;
+            background-color: transparent;
+            opacity: 1;
+            padding: 0;
             pointer-events: none;
             height: 0;
             display: block;
@@ -514,7 +467,7 @@
         }
 
         .ProseMirror .column-resize-handle {
-            background-color: lighten($accent, 40%);
+            background-color: var(--bs-accent-border-subtle);
             pointer-events: none;
             position: absolute;
             right: -2px;
@@ -556,83 +509,69 @@
         }
     }
 
+    // The dialog of a link, an image, a table, a video or an audio file (`prompt.js`): a modal of HumHub, above the
+    // editor, also in its full screen, and above a modal the editor is in
     .ProseMirror-prompt {
-        background: var(--hh-background-color-main);
-        border: 1px solid silver;
-        border-radius: 3px;
-        box-shadow: -.5px 2px 5px rgba(0, 0, 0, .2);
-        padding: 5px 10px 5px 15px;
         position: fixed;
-        min-width: 300px;
+        inset: 0;
         z-index: 999999;
-
-        h5 {
-            font-weight: bold;
-            font-size: 100%;
-            margin: 15px 0;
-        }
-
-        input {
-            margin-bottom: 5px;
-        }
     }
 
-    .ProseMirror-prompt-close {
-        background: transparent;
-        color: var(--hh-text-color-soft);
-        padding: 0;
+    // Further actions below the fields, e.g. the edit handlers of a file (the subtitles of a video)
+    .ProseMirror-prompt-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacer * .5;
+    }
+
+    // The emoji picker (emoji-picker-element) in the colours of the theme
+    .humhub-emoji-picker {
         position: absolute;
-        left: 2px;
-        top: 1px;
-        border: none;
-    }
+        top: 0;
+        left: 0;
+        z-index: 11110;
+        border-radius: var(--bs-border-radius);
+        box-shadow: var(--bs-box-shadow);
 
-    .ProseMirror-prompt-close:after {
-        content: "✕";
-        font-size: 12px;
-    }
-
-    .ProseMirror-invalid {
-        background: lighten($warning, 40%);
-        border: 1px solid lighten($warning, 10%);
-        border-radius: 4px;
-        padding: 5px 10px;
-        position: absolute;
-        min-width: 10em;
-    }
-
-    .ProseMirror-prompt-buttons {
-        margin: 15px 0;
-        text-align: center;
-    }
-
-    [data-emoji-category] {
-        max-height: 200px;
-        display: block;
-        position: relative;
-        overflow: auto;
-
-        .atwho-emoji-entry {
-            width: 24px;
-            height: 28px;
-            overflow: hidden;
+        emoji-picker {
+            --background: var(--bs-body-bg);
+            --border-color: var(--bs-border-color);
+            --border-radius: var(--bs-border-radius);
+            --button-active-background: var(--bs-secondary-bg);
+            --button-hover-background: var(--bs-tertiary-bg);
+            --category-font-color: var(--bs-body-color);
+            // The text size; the picker's own `1rem` is larger
+            --category-font-size: #{$font-size-base};
+            --indicator-color: var(--bs-accent);
+            --input-border-color: var(--hh-input-border-color);
+            --input-border-radius: var(--bs-border-radius);
+            --input-font-color: var(--bs-body-color);
+            --input-font-size: #{$font-size-base};
+            --input-placeholder-color: var(--hh-input-placeholder-color);
+            --outline-color: var(--bs-accent);
         }
 
-        .atwho-emoji-entry.cur {
-            background-color: var(--hh-background-color-page) !important;
+        &.humhub-emoji-picker-small {
+            position: fixed;
+            top: auto;
+            right: 0;
+            bottom: 0;
+
+            emoji-picker {
+                width: 100%;
+                height: 50vh;
+            }
         }
     }
 
-    .emoji-nav {
-        padding-top: 10px;
+    // The inline autocomplete of `:smi`
+    .atwho-view.humhub-emoji-autocomplete {
+        max-width: none;
+        white-space: nowrap;
 
-        .emoji-nav-item {
-            border-top: 2px solid var(--hh-background-color-highlight);
-        }
-
-        .emoji-nav-item.cur {
-            border-left: 0;
-            border-top: 2px solid var(--bs-accent);
+        .humhub-emoji-autocomplete-emoji {
+            padding: 0;
+            font-size: 1.25em;
         }
     }
 
@@ -642,7 +581,46 @@
         overflow-wrap: break-word;
 
         a {
-            color: var(--bs-accent);
+            color: var(--hh-accent-fg);
+        }
+    }
+
+    // Headings of rendered content have a scale of their own, in `em` of the content's text: Bootstrap's h1 (2.5 ×)
+    // is a page title, too large inside a post. This is the only place that sizes h1–h6 (docs/ui/typography.md)
+    .markdown-render, [data-ui-markdown], [data-ui-richtext] {
+        h1 {
+            font-size: 1.7em;
+        }
+
+        h2 {
+            font-size: 1.5em;
+        }
+
+        h3 {
+            font-size: 1.2em;
+        }
+
+        h4 {
+            font-size: 1.1em;
+        }
+
+        h5 {
+            font-size: 1em;
+        }
+
+        h6 {
+            font-size: .85em;
+        }
+    }
+
+    // In a stream entry, below the entry's own title, the two largest levels are smaller
+    .wall-entry [data-ui-richtext] {
+        h1 {
+            font-size: 1.45em;
+        }
+
+        h2 {
+            font-size: 1.3em;
         }
     }
 
@@ -685,26 +663,17 @@
 
     @include media-breakpoint-down(sm) {
         .ProsemirrorEditor .ProseMirror-menu-dropdown-right {
+            left: auto;
             right: 0;
         }
     }
 
-    @include media-breakpoint-down(md) {
-        .ProsemirrorEditor.focusMenu {
-            .form-control:focus {
-                border-top-right-radius: 0 !important;
-            }
-
-            .ProseMirror-menubar {
-                min-height: 1em;
-                margin-top: 0;
-            }
-        }
-
-        .ProsemirrorEditor.focusMenu {
-            .humhub-ui-richtext {
-                margin-top: 0;
-            }
-        }
+    // ImageAltTextModal.vue: the image whose alt text is asked for
+    .image-alt-text-preview {
+        display: block;
+        max-width: 100%;
+        max-height: 200px;
+        margin: 0 auto $spacer;
+        border-radius: var(--bs-border-radius);
     }
 }

@@ -29,7 +29,7 @@ class PeopleSettingsForm extends Model
     /**
      * @var array Cached options for card details from tables of user profile and its categories
      */
-    private $detailOptions;
+    private ?array $detailOptions = null;
 
     /**
      * @inheritdoc
@@ -56,7 +56,7 @@ class PeopleSettingsForm extends Model
             ['detail2', 'in', 'range' => $this->getDetailKeys()],
             ['detail3', 'in', 'range' => $this->getDetailKeys()],
             ['defaultSorting', 'in', 'range' => array_keys(self::getSortingOptions())],
-            ['defaultSortingGroup', 'required', 'when' => fn($model) => $model->defaultSorting == ''],
+            ['defaultSortingGroup', 'required', 'when' => fn($model): bool => $model->defaultSorting == ''],
         ];
     }
 
@@ -112,13 +112,11 @@ class PeopleSettingsForm extends Model
             ->orderBy('profile_field_category.sort_order, profile_field.sort_order')
             ->all();
         foreach ($profileFields as $profileField) {
-            /* @var $profileField ProfileField */
-            /* @var $profileFieldCategory ProfileFieldCategory */
+            /** @var ProfileField $profileField */
+            /** @var ProfileFieldCategory $profileFieldCategory */
             $profileFieldCategory = $profileField->getCategory()->one();
 
-            if (!isset($this->detailOptions[$profileFieldCategory->title])) {
-                $this->detailOptions[$profileFieldCategory->title] = [];
-            }
+            $this->detailOptions[$profileFieldCategory->title] ??= [];
 
             $this->detailOptions[$profileFieldCategory->title][$profileField->internal_name] = Yii::t('UserModule.profile', $profileField->title) . ($profileField->visible ? '' : ' (' . Yii::t('AdminModule.user', 'Not visible') . ')');
         }
@@ -164,7 +162,7 @@ class PeopleSettingsForm extends Model
 
         $groups = Group::find()->orderBy('name')->all();
         foreach ($groups as $group) {
-            /* @var $group Group */
+            /** @var Group $group */
             $options[$group->id] = $group->name;
         }
 

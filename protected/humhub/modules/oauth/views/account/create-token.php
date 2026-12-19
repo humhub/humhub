@@ -2,7 +2,6 @@
 
 use humhub\components\View;
 use humhub\helpers\Html;
-use humhub\modules\oauth\components\RecentAuthentication;
 use humhub\modules\oauth\models\forms\PersonalAccessTokenForm;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
@@ -11,13 +10,13 @@ use humhub\widgets\form\ActiveForm;
 /* @var PersonalAccessTokenForm $model */
 ?>
 <?php $this->beginContent('@user/views/security/_layout.php') ?>
-<section class="security-section mb-4">
-    <h2 class="h5 mb-1"><?= Yii::t('OauthModule.base', 'Create token') ?></h2>
-    <p class="text-body-secondary">
+<section class="settings-section mb-4">
+    <h3 class="card-title"><?= Yii::t('OauthModule.base', 'Create token') ?></h3>
+    <p>
         <?= Yii::t('OauthModule.base', 'A personal access token lets a script or agent use the API with your account. Only grant the access it needs.') ?>
     </p>
 
-    <?php $form = ActiveForm::begin(['action' => ['/oauth/account/create-token']]) ?>
+    <?php $form = ActiveForm::begin(['action' => ['/oauth/account/create-token'], 'sudo' => true]) ?>
 
     <?= $form->field($model, 'name')->textInput(['maxlength' => 100, 'autocomplete' => 'off']) ?>
 
@@ -28,15 +27,6 @@ use humhub\widgets\form\ActiveForm;
     ]) ?>
 
     <?= $form->field($model, 'lifetime')->dropDownList($model->getLifetimeOptions()) ?>
-
-    <?php if ($model->requiresPassword()): ?>
-        <?= $form->field($model, 'currentPassword')->passwordInput(['autocomplete' => 'current-password']) ?>
-    <?php else: ?>
-        <p class="text-body-secondary">
-            <?= Yii::t('OauthModule.base', 'For your security, you must have signed in within the last {minutes} minutes.', ['minutes' => RecentAuthentication::MAX_LOGIN_AGE / 60]) ?>
-        </p>
-        <?= $form->field($model, 'currentPassword', ['template' => '{error}'])->hiddenInput() ?>
-    <?php endif ?>
 
     <?= Button::save(Yii::t('OauthModule.base', 'Create token'))->submit() ?>
     <?= Button::light(Yii::t('base', 'Cancel'))->link(['/user/security/sessions']) ?>

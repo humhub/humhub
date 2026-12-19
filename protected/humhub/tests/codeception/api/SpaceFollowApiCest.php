@@ -53,7 +53,7 @@ class SpaceFollowApiCest
         Follow::deleteAll(['object_model' => Space::class]);
     }
 
-    public function testReadsTheStateOfANonFollower(ApiTester $I)
+    public function testReadsTheStateOfANonFollower(ApiTester $I): void
     {
         $I->wantTo('read my follow state of a space I do not follow');
         $I->amLoggedInAs(4);
@@ -63,7 +63,7 @@ class SpaceFollowApiCest
         Assert::assertSame(['isFollowing' => false, 'followerCount' => 0, 'canFollow' => true], $this->state($I));
     }
 
-    public function testFollowsAndUnfollowsIdempotently(ApiTester $I)
+    public function testFollowsAndUnfollowsIdempotently(ApiTester $I): void
     {
         $I->wantTo('follow a space and stop following it again');
         $I->amLoggedInAs(4);
@@ -89,7 +89,7 @@ class SpaceFollowApiCest
         Assert::assertFalse($this->state($I)['isFollowing'], 'unfollowing twice is a success');
     }
 
-    public function testMembersCannotFollow(ApiTester $I)
+    public function testMembersCannotFollow(ApiTester $I): void
     {
         $I->wantTo('be refused following a space I am a member of');
         $I->amLoggedInAs(2);
@@ -104,7 +104,7 @@ class SpaceFollowApiCest
         Assert::assertNull($this->follow(2));
     }
 
-    public function testDisabledFollowingRefusesFollowButLetsAFollowEnd(ApiTester $I)
+    public function testDisabledFollowingRefusesFollowButLetsAFollowEnd(ApiTester $I): void
     {
         $I->wantTo('not follow while following is disabled, but end an existing follow');
         $follow = new Follow(['user_id' => 4, 'object_model' => Space::class, 'object_id' => self::SPACE_PUBLIC]);
@@ -134,7 +134,7 @@ class SpaceFollowApiCest
         }
     }
 
-    public function testUnknownAndInvisibleSpaces(ApiTester $I)
+    public function testUnknownAndInvisibleSpaces(ApiTester $I): void
     {
         $I->wantTo('get nothing for a space that does not exist or is invisible to me');
         $I->amLoggedInAs(4);
@@ -151,7 +151,7 @@ class SpaceFollowApiCest
         Assert::assertSame(0, (int)Follow::find()->where(['user_id' => 4, 'object_model' => Space::class])->count());
     }
 
-    public function testGuestsAreRejected(ApiTester $I)
+    public function testGuestsAreRejected(ApiTester $I): void
     {
         $I->wantTo('be rejected as a guest');
 
@@ -162,7 +162,7 @@ class SpaceFollowApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I)
+    public function testAStateChangingRequestNeedsACsrfToken(ApiTester $I): void
     {
         $I->wantTo('be refused without a CSRF token');
         $I->amLoggedInAs(4);
@@ -172,7 +172,7 @@ class SpaceFollowApiCest
         Assert::assertNull($this->follow(4));
     }
 
-    public function testWrongVerbsDoNotReachTheController(ApiTester $I)
+    public function testWrongVerbsDoNotReachTheController(ApiTester $I): void
     {
         $I->wantTo('find no POST route on the follow endpoint - it is set with PUT');
         $I->amLoggedInAs(4);
@@ -183,7 +183,7 @@ class SpaceFollowApiCest
         Assert::assertNull($this->follow(4));
     }
 
-    public function testTheWebFollowActionsAreGone(ApiTester $I)
+    public function testTheWebFollowActionsAreGone(ApiTester $I): void
     {
         $I->wantTo('find the old web follow actions removed - there is one way per transition');
         $guid = Space::findOne(['id' => self::SPACE_PUBLIC])->guid;

@@ -46,6 +46,7 @@ use humhub\widgets\bootstrap\Button;
         <p class="clearfix">
             <?= Button::primary(Yii::t('AdminModule.information', 'Update Database'))
                 ->link(['/admin/information/database', 'migrate' => 1])
+                ->options(['data-method' => 'post'])
                 ->right() ?>
         </p>
     <?php elseif ($migrationStatus === MigrationService::DB_ACTION_RUN): ?>

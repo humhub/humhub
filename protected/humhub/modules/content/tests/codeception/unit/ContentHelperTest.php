@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -15,29 +17,29 @@ use humhub\modules\post\models\Post;
 
 class ContentHelperTest extends HumHubDbTestCase
 {
-    public function testGetContentInfoWithPreview()
+    public function testGetContentInfoWithPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
 
-        $this->assertEquals('post "' . $post->message . '"', ContentHelper::getContentInfo($post));
+        $this->assertSame('Post "' . $post->message . '"', ContentHelper::getContentInfo($post));
         $this->assertEquals($post->message, ContentHelper::getContentInfo($post, false));
     }
 
-    public function testGetContentInfoFallsBackToContentNameOnEmptyPreview()
+    public function testGetContentInfoFallsBackToContentNameOnEmptyPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
         $post->updateAttributes(['message' => '']);
 
-        $this->assertEquals('post', ContentHelper::getContentInfo($post));
-        $this->assertEquals('post', ContentHelper::getContentInfo($post, false));
+        $this->assertSame('Post', ContentHelper::getContentInfo($post));
+        $this->assertSame('Post', ContentHelper::getContentInfo($post, false));
     }
 
-    public function testGetContentPlainTextInfoFallsBackToContentNameOnEmptyPreview()
+    public function testGetContentPlainTextInfoFallsBackToContentNameOnEmptyPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
         $post->updateAttributes(['message' => '']);
 
-        $this->assertEquals('post', ContentHelper::getContentPlainTextInfo($post));
-        $this->assertEquals('post', ContentHelper::getContentPlainTextInfo($post, false));
+        $this->assertSame('Post', ContentHelper::getContentPlainTextInfo($post));
+        $this->assertSame('Post', ContentHelper::getContentPlainTextInfo($post, false));
     }
 }

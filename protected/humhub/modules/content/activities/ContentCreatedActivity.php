@@ -66,13 +66,12 @@ final class ContentCreatedActivity extends BaseContentActivity implements Config
                 '{displayName} created a new {content} and {groupCount} more.',
                 $params,
             );
-        } else {
-            return Yii::t(
-                'ContentModule.activities',
-                '{displayName} created a new {content}.',
-                $params,
-            );
         }
+        return Yii::t(
+            'ContentModule.activities',
+            '{displayName} created a new {content}.',
+            $params,
+        );
     }
 
     /**

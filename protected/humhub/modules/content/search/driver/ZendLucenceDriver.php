@@ -3,6 +3,7 @@
 namespace humhub\modules\content\search\driver;
 
 use ArrayObject;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentTag;
 use humhub\modules\content\search\ResultSet;
@@ -55,8 +56,12 @@ class ZendLucenceDriver extends AbstractDriver
 
     public function update(Content $content): void
     {
+        // A Lucene index cannot replace a document, remove the outdated ones first, otherwise they
+        // keep matching with their old visibility and container
+        $this->delete($content->id);
+
         $model = $content->getModel();
-        if ($model === null) {
+        if (!$model instanceof ContentActiveRecord) {
             // The content class no longer exists (e.g. the module was removed), nothing to index
             return;
         }
@@ -142,7 +147,6 @@ class ZendLucenceDriver extends AbstractDriver
             $resultSet->pagination->pageSize,
         );
 
-
         foreach ($hits as $hit) {
             try {
                 $contentId = $hit->getDocument()->getField('content_id')->getUtf8Value();
@@ -154,7 +158,7 @@ class ZendLucenceDriver extends AbstractDriver
             if ($content !== null) {
                 $resultSet->results[] = $content;
             } else {
-                Yii::warning("Deleted non-existing content from search index. Content ID: " . $contentId, 'content');
+                Yii::warning('Deleted non-existing content from search index. Content ID: ' . $contentId, 'content');
                 $this->delete($contentId);
             }
         }
@@ -203,7 +207,7 @@ class ZendLucenceDriver extends AbstractDriver
             $query->addSubquery(new Range($dateFrom, $dateTo, true), true);
         }
 
-        if (!empty($request->topic)) {
+        if ($request->topic !== []) {
             $subQuery = new Boolean();
             foreach ($request->topic as $topic) {
                 $subQuery->addSubquery(new Wildcard(new Term('*-' . $topic . '-*', 'tags')));
@@ -327,21 +331,15 @@ class ZendLucenceDriver extends AbstractDriver
     /**
      * ZendLucene and Solr sometimes require a different format here.
      * e.g. Sol needs a "*" instead of "null" and quoted dates with time
-     *
-     * @param string $field
-     * @param string|null $value
-     * @param string $suffix
-     * @return Term|null
      */
     protected function convertRangeValue(string $field, ?string $value, string $suffix = ''): ?Term
     {
         return empty($value) ? null : new Term($value . $suffix, $field);
     }
 
-
     private function getIndex(): Index
     {
-        if ($this->_index) {
+        if ($this->_index instanceof SearchIndexInterface) {
             return $this->_index;
         }
 
@@ -367,7 +365,7 @@ class ZendLucenceDriver extends AbstractDriver
         return $path;
     }
 
-    private function commit()
+    private function commit(): void
     {
         try {
             $this->getIndex()->commit();

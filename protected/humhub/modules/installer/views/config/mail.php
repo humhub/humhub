@@ -18,13 +18,13 @@ use yii\helpers\Url;
 $transportTypeIsFixed = $settings->isFixed('mailerTransportType');
 $testUrl = Url::to(['/installer/config/mail-test']);
 ?>
-<div id="mail-form" class="panel panel-default animated fadeIn">
+<div id="mail-form" class="card content-card">
 
-    <div class="panel-heading">
-        <?= Yii::t('InstallerModule.base', 'E-Mail <strong>Delivery</strong>'); ?>
+    <div class="card-header">
+        <div class="card-title"><?= Yii::t('InstallerModule.base', 'E-Mail <strong>Delivery</strong>'); ?></div>
     </div>
 
-    <div class="panel-body">
+    <div class="card-body">
         <p><?= Yii::t('InstallerModule.base', 'Working email delivery is required for account activation, invitations, notifications and password recovery. Configure it now, or keep the default and adjust it later in the administration.'); ?></p>
 
         <?php $form = ActiveForm::begin(['id' => 'installer-mail-form']); ?>
@@ -77,7 +77,7 @@ $testUrl = Url::to(['/installer/config/mail-test']);
 
         <div id="dsnOptions">
             <?= $form->field($model, 'dsn')->textInput(['readonly' => $settings->isFixed('mailerDsn')]) ?>
-            <p class="help-block">
+            <p class="form-text">
                 <?= Yii::t('InstallerModule.base', 'You can find more configuration options here:') ?>
                 <a href="https://symfony.com/doc/current/mailer.html#transport-setup" target="_blank">Symfony Mailer</a>
             </p>
@@ -86,7 +86,7 @@ $testUrl = Url::to(['/installer/config/mail-test']);
         <hr>
 
         <?= $form->field($model, 'testEmail', [
-            'template' => "{label}\n<div class=\"input-group\">{input}\n<button type=\"button\" id=\"mail-test-btn\" class=\"btn btn-default\">" . Html::encode(Yii::t('InstallerModule.base', 'Test')) . "</button>\n</div>\n{error}\n{hint}",
+            'template' => "{label}\n<div class=\"input-group\">{input}\n<button type=\"button\" id=\"mail-test-btn\" class=\"btn btn-light\">" . Html::encode(Yii::t('InstallerModule.base', 'Test')) . "</button>\n</div>\n{error}\n{hint}",
         ])->textInput() ?>
 
         <div id="mail-test-result" class="mb-3"></div>
@@ -180,8 +180,4 @@ $testUrl = Url::to(['/installer/config/mail-test']);
             }
         }
     });
-
-    <?php if ($model->hasErrors()): ?>
-    $('#mail-form').removeClass('fadeIn').addClass('shake');
-    <?php endif; ?>
 </script>

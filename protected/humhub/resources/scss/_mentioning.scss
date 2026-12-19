@@ -3,19 +3,18 @@
 //
 
 @if not $prev-mentioning {
+    // A child of `body`: its type is the body's. The providers place it themselves (`margin-top`, `top`, `left`)
     .atwho-view {
-        background: var(--hh-background-color-main);
-        color: var(--hh-text-color-soft);
-        border: 1px solid var(--hh-background3);
-        border-radius: 4px;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        border: 1px solid var(--bs-border-color);
+        border-radius: $border-radius-sm;
         box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
         display: none;
-        font-size: 14px;
-        font-weight: 400;
-        margin-top: 18px;
+        // Widths stay px, as `$tooltip-max-width`
         min-width: 120px;
         max-width: 265px;
-        padding: 5px 0;
+        padding: $spacer * .25 0;
         position: absolute;
         top: 0;
         left: 0;
@@ -35,21 +34,17 @@
         border-left: 3px solid transparent;
         cursor: pointer;
         display: block;
-        padding: 4px 15px 4px 8px;
+        padding: $spacer * .25 $spacer $spacer * .25 $spacer * .5;
     }
 
     .atwho-view ul li.hint {
-        background: var(--hh-background-color-main) !important;
-        border-left: 3px solid transparent !important;
-        color: var(--hh-text-color-soft2);
-        font-size: 12px;
+        background: var(--bs-body-bg);
+        border-left: 3px solid transparent;
+        @include hh-text-style(meta);
     }
 
     .atwho-input.form-control {
-        height: auto;
-        min-height: 36px;
-        padding-right: 95px;
-        word-wrap: break-word;
+        overflow-wrap: break-word;
     }
 
     .atwho-input p {
@@ -57,49 +52,91 @@
         margin: 0;
     }
 
-    .atwho-emoji-entry {
-        float: left;
-        padding: 4px !important;
-        margin: 0 !important;
-        border: none !important;
-    }
-
-    .atwho-emoji-entry:hover, .atwho-emoji-entry:active, .atwho-emoji-entry:focus {
-        padding: 4px !important;
-        margin: 0 !important;
-        border: none !important;
-        background-color: var(--hh-background-color-secondary) !important;
-        border-radius: 3px;
-    }
-
     .atwho-view .cur {
-        border-left: 3px solid lighten($accent, 30%);
-        background-color: var(--hh-background-color-secondary) !important;
+        border-left: 3px solid var(--bs-accent-border-subtle);
+        background-color: var(--bs-tertiary-bg);
     }
 
     .atwho-view strong {
-        background-color: lighten($warning, 40%);
-    }
-
-    .atwho-view .cur strong {
-        background-color: lighten($warning, 40%);
+        background-color: var(--bs-highlight-bg);
     }
 
     .atwho-view small {
-        font-size: smaller;
-        color: var(--hh-text-color-secondary);
-        font-weight: normal;
+        color: var(--bs-secondary-color);
     }
 
     .atwho-view .cur small {
-        color: var(--bs-danger);
+        color: var(--hh-danger-fg);
     }
 
+    // A list with second lines: each image as high as name and line (2.5rem, as the picker's with sub texts,
+    // `_picker.scss`) at the top of its option, beside the column of name and line; a name alone stands centred
+    .atwho-view .mention-two-lines li {
+        --hh-content-container-image-width: 2.5rem;
+        --hh-content-container-image-height: 2.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: $spacer * .5;
+    }
+
+    // The image's wrapper and the column without the padding of `.atwho-view span` below; the wrapper as high as
+    // its image, without the line box below it
+    .atwho-view .mention-two-lines li > span {
+        display: flex;
+        padding: 0;
+    }
+
+    // The box of the image (2.5rem, the image size of the list): the image fills it, an icon stands centred in it
+    .atwho-view .mention-two-lines .mention-image {
+        align-items: center;
+        flex: none;
+        height: var(--hh-content-container-image-height);
+        justify-content: center;
+        width: var(--hh-content-container-image-width);
+
+        > * {
+            align-items: center;
+            display: flex;
+            height: 100%;
+            justify-content: center;
+            width: 100%;
+        }
+    }
+
+    // Name and line as high as the image together (tighter than the text's own line height), so that the space above
+    // the name and below the line is the same
+    .atwho-view .mention-two-lines .mention-text,
+    .atwho-view .mention-two-lines .mention-description,
+    .atwho-view .mention-two-lines .cur .mention-description {
+        line-height: 1.25;
+    }
+
+    .atwho-view .mention-text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-self: center;
+        min-width: 0;
+    }
+
+    // The optional second line of a mention suggestion (`description` of an item): one line, cut with an ellipsis;
+    // the full text stays in the option's accessible name
+    .atwho-view .mention-description,
+    .atwho-view .cur .mention-description {
+        @include hh-text-style(meta, false);
+        color: var(--bs-secondary-color);
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // The match is marked by its background, not by its weight
     .atwho-view strong, .atwho-view b {
-        font-weight: normal;
+        font-weight: inherit;
     }
 
     .atwho-view span {
-        padding: 5px;
+        padding: $spacer * .25;
     }
 }

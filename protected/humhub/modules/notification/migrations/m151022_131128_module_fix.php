@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m151022_131128_module_fix extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->update('notification', ['module' => 'space'], ['class' => 'humhub\modules\space\notifications\Invite']);
         $this->update('notification', ['module' => 'space'], ['class' => 'humhub\modules\space\notifications\InviteAccepted']);

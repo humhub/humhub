@@ -69,7 +69,6 @@ class DeviceDetectorHelper
 
     /**
      * Determines whether the app is a branded app with custom firebase configuration.
-     * @return bool
      */
     public static function isAppWithCustomFcm(): bool
     {

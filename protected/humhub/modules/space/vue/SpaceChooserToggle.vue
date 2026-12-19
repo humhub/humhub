@@ -1,10 +1,9 @@
 <template>
-    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered image or icon, see docblock -->
-    <span v-if="imageHtml" class="current-space" v-html="imageHtml"></span>
+    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered image, see docblock -->
+    <span v-if="imageHtml" class="current-space tt" :data-bs-title="noSpaceLabel" v-html="imageHtml"></span>
 
     <div v-else class="no-space">
-        <!-- eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock -->
-        <span v-html="noSpaceIconHtml"></span>
+        <i :class="'ti ti-' + noSpaceIcon" aria-hidden="true"></i>
         <br>
         {{ noSpaceLabel }}
     </div>
@@ -12,8 +11,10 @@
 
 <script>
 /**
- * What the space menu's button shows: the current space's image, or the "My spaces" placeholder
- * outside a space.
+ * What the space menu's button shows: the current space's image, or the "My Spaces" placeholder
+ * outside a space. The image (or the initials of the space) is a picture, not a label (WCAG 2.5.3): while it shows,
+ * a tooltip tells the button's name, so it can be said to speech input (`ui.tooltip` shows it on hover and when the
+ * button has the keyboard focus).
  *
  * Its own island rather than part of `SpaceChooser`, because the two sit in different places:
  * the button is a direct child of the menu item (`.nav > li.nav-item > a.nav-link` — a topbar
@@ -32,28 +33,24 @@
  *
  * @since 1.20
  */
-import { events, i18n } from '@humhub/vue';
+import { events } from '@humhub/vue';
 
 const SPACE_CHANGED = 'humhub:space:changed';
 const READY = 'humhub:ready';
 
 export default {
-    i18nCategories: ['SpaceModule.chooser'],
     props: {
         // Rendered image of the space currently shown, empty outside a space.
         initialImageHtml: { type: String, default: '' },
-        // Rendered icon of the "My spaces" state.
-        noSpaceIconHtml: { type: String, default: '' },
+        // Tabler icon name of the "My Spaces" state, resolved by the widget (`TablerIconProvider::resolveName()`).
+        noSpaceIcon: { type: String, default: 'circle-dot' },
+        // Label of the "My Spaces" state, translated by the widget.
+        noSpaceLabel: { type: String, default: '' },
     },
     data() {
         return {
             imageHtml: this.initialImageHtml,
         };
-    },
-    computed: {
-        noSpaceLabel() {
-            return i18n.t('SpaceModule.chooser', 'My spaces');
-        },
     },
     mounted() {
         events.on(SPACE_CHANGED, this.onSpaceChanged);

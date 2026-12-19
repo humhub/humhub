@@ -103,6 +103,7 @@ return [
     'Supported ISO3166 country codes' => '',
     'Text Field Options' => '',
     'Text area field options' => '',
+    'The field type settings are too long!' => '',
     'This profile is disabled!' => '',
     'This profile is no longer available!' => '',
     'This user account is not approved yet!' => '',

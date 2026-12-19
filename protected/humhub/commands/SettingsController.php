@@ -47,7 +47,6 @@ class SettingsController extends Controller
 
     }
 
-
     /**
      * Lists stored settings by given module id
      *
@@ -73,13 +72,11 @@ class SettingsController extends Controller
 
     }
 
-
     /**
      * Adds or updates a stored setting
      *
      * @param string $moduleId
      * @param string $name
-     * @param $value
      * @return int the exit code
      */
     public function actionSet($moduleId, $name, $value)

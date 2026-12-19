@@ -86,7 +86,12 @@ return [
 ];
 ```
 
-A module's `test.php` should list every non-core module the tests rely on under `modules`.
+A module's `test.php` must list every non-core module the tests rely on under `modules`, the module itself included.
+The list is exact: before each test (an acceptance suite: before the suite), the listed modules are enabled and every
+other non-core module is disabled, so a module enabled by an earlier suite does not run in later ones. Disabling only
+deregisters the module; its tables and data stay, so enabling it again later does not run its migrations from scratch.
+On a database shared by several checkouts, a suite run therefore disables the modules of a suite another checkout is
+running at the same time (an acceptance suite, for example, loses its module under the running web server).
 
 ## Building tests
 
@@ -203,4 +208,76 @@ Acceptance tests run against the production asset bundle. See [Build → Build p
 
 ```sh
 codecept run acceptance
+```
+
+## Visual comparison of the CSS
+
+The `visual` suite (`protected/humhub/tests/codeception/visual/VisualCest.php`) takes screenshots of a fixed set of pages with the default fixtures: the login page, dashboard, space, profile, the directories, account and administration pages, the opened menus of the top bar, and a few pages at phone width. The CI workflow `.github/workflows/css-visual.yml` takes them twice for a pull request that changes the SCSS - with the stylesheets of the base branch and with those of the pull request, everything else unchanged - and compares them pixel by pixel. The job summary lists the screenshots that differ; the `css-visual-diff` artifact contains all screenshots and, for each difference, the base, the changed version and the changed pixels in red side by side. The workflow does not fail on differences: an intended change of the look shows up there as well. A refactoring of the SCSS should come out with all screenshots identical.
+
+The suite is skipped unless `HUMHUB_VISUAL` names the folder under `codeception/_output/visual/` to write to. Locally, with the test server and ChromeDriver or Selenium running as for the [acceptance tests](#acceptance-tests):
+
+```sh
+cd protected/humhub/tests
+HUMHUB_VISUAL=base php ../../vendor/bin/codecept run visual
+# change the SCSS, then let the theme be compiled anew
+rm -f ../../../public/assets/tests/*/resources/css/theme.css
+HUMHUB_VISUAL=changed php ../../vendor/bin/codecept run visual
+python3 ../../../.github/scripts/visual-diff.py codeception/_output/visual/base codeception/_output/visual/changed codeception/_output/visual/diff
+```
+
+The comparison needs Python with [Pillow](https://pypi.org/project/pillow/). To cover another page, add it to `VisualCest::takeScreenshots()`. `HUMHUB_VISUAL_THEME=<name>` takes the screenshots with another theme, e.g. of a module (enable the module first); a menu the theme does not have is left out.
+
+A module that provides a theme compares its theme the same way, by calling the workflow of the core. The module is checked out into the core (`develop` by default, `core-ref`), and the `themes` folder of the pull request's base and head is compared:
+
+```yaml
+# .github/workflows/css-visual.yml of the module
+name: CSS Visual Comparison
+on:
+    pull_request:
+        paths:
+            - 'themes/**'
+jobs:
+    compare:
+        strategy:
+            matrix:
+                theme: [enterprise, enterprise-white]
+        uses: humhub/humhub/.github/workflows/css-visual.yml@develop
+        with:
+            module: enterprise-theme
+            theme: ${{ matrix.theme }}
+```
+
+## Accessibility checks
+
+The `a11y` suite (`protected/humhub/tests/codeception/a11y/A11yCest.php`) checks a fixed set of pages with [axe-core](https://github.com/dequelabs/axe-core) (an npm dev dependency, nothing of it is shipped) against WCAG 2.2 A/AA: the login page, dashboard, space, profile, the directories, account and administration pages, the opened menus of the top bar and two pages at phone width, each in the light and the dark colour mode, with and without high contrast. It writes `codeception/_output/a11y/report.json` and `summary.md`; the CI workflow `.github/workflows/a11y.yml` runs it for a pull request that changes the core and puts the summary into the job summary.
+
+A violation listed in `a11y/known.php` (rule, a part of the element's selector, the planned fix, optionally the modes) is reported as known, every other one as new. `HUMHUB_A11Y=report` only reports, `HUMHUB_A11Y=fail` fails on a new violation; the workflow reports for now and is to fail from the next release cycle on. A fix removes its entry from the list. Locally, with the test server and ChromeDriver or Selenium running as for the [acceptance tests](#acceptance-tests):
+
+```sh
+cd protected/humhub/tests
+HUMHUB_A11Y=report php ../../vendor/bin/codecept run a11y
+cat codeception/_output/a11y/summary.md
+```
+
+`HUMHUB_A11Y_PAGES` adds pages (comma-separated paths), `HUMHUB_A11Y_THEME` takes another theme. A module checks its pages by calling the workflow of the core; the module is checked out into the core (`develop` by default, `core-ref`) and enabled:
+
+```yaml
+# .github/workflows/a11y.yml of the module
+name: Accessibility Checks
+on:
+    pull_request:
+jobs:
+    check:
+        uses: humhub/humhub/.github/workflows/a11y.yml@develop
+        with:
+            module: calendar
+            pages: /calendar/global/index
+```
+
+## Linting the SCSS
+
+[Stylelint](https://stylelint.io/) checks the core's SCSS with the correctness rules of `stylelint-config-recommended-scss` (`.stylelintrc.json`), in CI by `.github/workflows/stylelint.yml`:
+
+```sh
+npm run lint:scss
 ```

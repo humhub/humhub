@@ -73,7 +73,6 @@ class UrlOembed extends ActiveRecord
      */
     protected static $client;
 
-
     /**
      * @var array Allowed oembed types
      */
@@ -112,8 +111,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Returns the OEmbed API Url if exists
-     *
-     * @return string|null
      */
     public function getProviderUrl(): ?string
     {
@@ -122,7 +119,7 @@ class UrlOembed extends ActiveRecord
             return null;
         }
 
-        return str_replace("%url%", urlencode($this->url), $provider['endpoint']);
+        return str_replace('%url%', urlencode($this->url), $provider['endpoint']);
     }
 
     /**
@@ -172,8 +169,7 @@ class UrlOembed extends ActiveRecord
                     // Fix to run the appended scripts after ajax/pjax loading
                     $result = preg_replace_callback('/<script\b([^>]*)>(.*?)<\/script>/is', function ($matches) {
                         $placeholderId = 'oembed_script_' . uniqid();
-                        // Add nonce for script
-                        $attrs = json_encode(html_entity_decode(trim($matches[1] . ' ' . Html::nonce()), ENT_QUOTES));
+                        $attrs = json_encode(self::parseScriptAttributes($matches[1]));
                         $content = json_encode(trim($matches[2]));
 
                         Yii::$app->view->registerJs(<<<JS
@@ -183,10 +179,9 @@ class UrlOembed extends ActiveRecord
                                     return;
                                 }
                                 const script = document.createElement('script');
-                                var attrs = {$attrs}.match(/([\w-]+)(?:="([^"]*)")?/g) || [];
-                                attrs.forEach(function(attr) {
-                                    const parts = attr.split('=');
-                                    script.setAttribute(parts[0], parts[1] ? parts[1].replace(/^"|"$/g, '') : '');
+                                const attrs = {$attrs};
+                                Object.keys(attrs).forEach(function(name) {
+                                    script.setAttribute(name, attrs[name]);
                                 });
                                 script.text = {$content};
                                 placeholder.replaceWith(script);
@@ -239,11 +234,42 @@ class UrlOembed extends ActiveRecord
     }
 
     /**
+     * Parses the attributes of a script tag of a preview. Each value is decoded on its own, so an encoded quote stays
+     * part of its value. Event handlers are left out, and the nonce of the current request is added.
+     *
+     * @param string $attributes the attributes part of a script tag
+     * @return array the attribute values by name
+     */
+    private static function parseScriptAttributes(string $attributes): array
+    {
+        $result = [];
+        preg_match_all(
+            '/([^\s"\'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+)))?/',
+            $attributes,
+            $matches,
+            PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL,
+        );
+        foreach ($matches as $match) {
+            $name = strtolower($match[1]);
+            if (str_starts_with($name, 'on') || $name === 'nonce') {
+                continue;
+            }
+            $result[$name] = html_entity_decode($match[2] ?? $match[3] ?? $match[4] ?? '', ENT_QUOTES | ENT_HTML5);
+        }
+
+        $nonce = Html::getNonce();
+        if ($nonce) {
+            $result['nonce'] = $nonce;
+        }
+
+        return $result;
+    }
+
+    /**
      * Checks if there is an existing UrlOembed record for the given $url.
      *
      * > Note: Results will be cached for this request if an record was found.
      *
-     * @param $url
      * @return UrlOembed|null
      * @throws RestrictedCallException
      */
@@ -290,7 +316,6 @@ class UrlOembed extends ActiveRecord
                 return null;
             }
 
-
             $data = static::fetchUrl($providerUrl);
             $html = static::buildHtmlPreview($url, $data);
 
@@ -303,14 +328,12 @@ class UrlOembed extends ActiveRecord
             Yii::warning($re);
         }
 
-
         return null;
     }
 
     /**
      * Builds the oembed preview html result in case the given $data array is valid.
      *
-     * @param $url
      * @param []|null $data
      * @param UrlOembed $urlOembed
      * @return string|null
@@ -322,7 +345,8 @@ class UrlOembed extends ActiveRecord
                 'data' => [
                     'guid' => uniqid('oembed-', true),
                     'richtext-feature' => 1,
-                    'oembed-provider' => Html::encode(static::getProviderOptionByUrl($url, 'endpoint')),
+                    // Only the host, the endpoint may contain credentials, e.g. an `access_token`
+                    'oembed-provider' => (string) parse_url((string) static::getProviderOptionByUrl($url, 'endpoint'), PHP_URL_HOST),
                     'url' => Html::encode($url),
                 ],
                 'class' => 'oembed_snippet',
@@ -333,9 +357,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Replace the embedded content with confirmation before display it
-     *
-     * @param string $url
-     * @return string
      */
     protected static function confirmationContent(string $url): string
     {
@@ -373,12 +394,8 @@ class UrlOembed extends ActiveRecord
             && in_array($data['type'], static::$allowed_types, true);
     }
 
-
     /**
      * Checks if a given URL Supports OEmbed
-     *
-     * @param string $url
-     * @return bool
      */
     public static function hasOEmbedSupport(string $url): bool
     {
@@ -387,9 +404,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Find provider by pattern with provided URL
-     *
-     * @param string $url
-     * @return array|null
      */
     public static function getProviderByUrl(string $url): ?array
     {
@@ -406,7 +420,6 @@ class UrlOembed extends ActiveRecord
     /**
      * Get provider option by URL
      *
-     * @param string $url
      * @param string $option 'name', 'pattern', 'endpoint'
      * @return array|null
      */
@@ -454,8 +467,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Sets the UrlOembedClient responsible for fetching OEmbed results.
-     *
-     * @param null $client
      */
     public static function setClient($client = null)
     {
@@ -517,8 +528,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Get domains always allowed to be displayed for current User
-     *
-     * @return array
      */
     public static function getAllowedDomains(): array
     {
@@ -526,7 +535,7 @@ class UrlOembed extends ActiveRecord
             return [];
         }
 
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
         $allowedUrls = $user->settings->get('allowedOembedUrls');
@@ -536,9 +545,6 @@ class UrlOembed extends ActiveRecord
 
     /**
      * Add a new allowed domain for oembed URLs to the current User settings
-     *
-     * @param string $domain
-     * @return bool
      */
     public static function saveAllowedDomain(string $domain): bool
     {
@@ -553,7 +559,7 @@ class UrlOembed extends ActiveRecord
         $allowedUrls = self::getAllowedDomains();
         $allowedUrls[] = $domain;
 
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
         $user->settings->set('allowedOembedUrls', implode(',', $allowedUrls));
 
@@ -564,8 +570,6 @@ class UrlOembed extends ActiveRecord
      * Restrict the domains always allowed for oembed URLs of the current User to the given ones.
      * Only already allowed domains are kept, new domains cannot be added this way.
      *
-     * @param array $domains
-     * @return bool
      * @since 1.19
      */
     public static function restrictAllowedDomains(array $domains): bool
@@ -578,7 +582,7 @@ class UrlOembed extends ActiveRecord
         // only removed. New domains are allowed only via the oEmbed confirmation (see saveAllowedDomain()).
         $allowedUrls = array_values(array_intersect(self::getAllowedDomains(), $domains));
 
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
         if ($allowedUrls === []) {
             $user->settings->delete('allowedOembedUrls');

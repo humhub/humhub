@@ -1,5 +1,6 @@
 <?php
 
+use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\WebDriverKeys;
 use tests\codeception\_pages\LoginPage;
 use yii\helpers\Url;
@@ -129,10 +130,36 @@ class AcceptanceTester extends BaseTester
         $this->amOnPage(Url::to($route));
     }
 
+    /**
+     * Runs an action of a data table's row (its ⋮ menu): the row is found by a text it shows,
+     * `$confirm` answers the confirmation the action asks for.
+     */
+    public function runTableRowAction(string $rowText, string $action, bool $confirm = false): void
+    {
+        $row = "//tr[@data-id][contains(., '" . $rowText . "')]";
+        $this->waitForElementVisible($row, 10);
+        $this->click($row . "//*[contains(@class, 'data-table-actions-toggle')]");
+        $this->waitForText($action, 5, '.dropdown-menu.show');
+        $this->click($action, '.dropdown-menu.show');
+
+        if ($confirm) {
+            $this->waitForElementVisible('#globalModalConfirm', 5);
+            $this->click($action, '#globalModalConfirm');
+        }
+    }
+
+    /**
+     * Waits until a data table's row showing the text is gone (e.g. after removing it).
+     */
+    public function waitForTableRowRemoved(string $rowText): void
+    {
+        $this->waitForElementNotVisible("//tr[@data-id][contains(., '" . $rowText . "')]", 10);
+    }
+
     public function createTopics($guid, $topics = [])
     {
         $this->amOnSpace($guid, '/topic/manage');
-        $this->waitForText('Topic Overview');
+        $this->waitForText('Topics', 10, '#layout-content-column .content-card .card-title');
 
         if (is_string($topics)) {
             $topics = [$topics];
@@ -172,59 +199,59 @@ class AcceptanceTester extends BaseTester
 
     public function seeSuccess($text = null)
     {
-        $this->waitForElementVisible('#status-bar .success', 30);
-        $this->waitForElementVisible('#status-bar .status-bar-close');
+        $this->waitForElementVisible('#status-bar .toast-success', 30);
+        $this->waitForElementVisible('#status-bar .toast-close');
 
         if ($text) {
             $this->see($text, '#status-bar');
         }
 
-        $this->jsClick('.status-bar-close');
-        $this->waitForElementNotVisible('#status-bar');
+        $this->jsClick('.toast-close');
+        $this->waitForElementNotVisible('#status-bar .toast');
     }
 
     public function seeWarning($text = null)
     {
-        $this->waitForElementVisible('#status-bar .warning', 20);
-        $this->waitForElementVisible('#status-bar .status-bar-close');
+        $this->waitForElementVisible('#status-bar .toast-warning', 20);
+        $this->waitForElementVisible('#status-bar .toast-close');
 
         if ($text) {
             $this->see($text, '#status-bar');
         }
 
-        $this->waitForElementVisible('#status-bar .status-bar-close');
+        $this->waitForElementVisible('#status-bar .toast-close');
         $this->wait(1);
-        $this->click('#status-bar .status-bar-close');
-        $this->waitForElementNotVisible('#status-bar');
+        $this->click('#status-bar .toast-close');
+        $this->waitForElementNotVisible('#status-bar .toast');
     }
 
     public function seeError($text = null)
     {
-        $this->waitForElementVisible('#status-bar .error', 20);
-        $this->waitForElementVisible('#status-bar .status-bar-close');
+        $this->waitForElementVisible('#status-bar .toast-danger', 20);
+        $this->waitForElementVisible('#status-bar .toast-close');
 
         if ($text) {
             $this->see($text, '#status-bar');
         }
-        $this->waitForElementVisible('#status-bar .status-bar-close');
+        $this->waitForElementVisible('#status-bar .toast-close');
         $this->wait(1);
-        $this->click('#status-bar .status-bar-close');
-        $this->waitForElementNotVisible('#status-bar');
+        $this->click('#status-bar .toast-close');
+        $this->waitForElementNotVisible('#status-bar .toast');
     }
 
     public function seeInfo($text = null)
     {
-        $this->waitForElementVisible('#status-bar .info', 20);
-        $this->waitForElementVisible('#status-bar .status-bar-close');
+        $this->waitForElementVisible('#status-bar .toast-info', 20);
+        $this->waitForElementVisible('#status-bar .toast-close');
 
         if ($text) {
             $this->see($text, '#status-bar');
         }
 
-        $this->waitForElementVisible('#status-bar .status-bar-close');
+        $this->waitForElementVisible('#status-bar .toast-close');
         $this->wait(1);
-        $this->click('#status-bar .status-bar-close');
-        $this->waitForElementNotVisible('#status-bar');
+        $this->click('#status-bar .toast-close');
+        $this->waitForElementNotVisible('#status-bar .toast');
     }
 
     public function amUser($user = null, $password = null, $logout = false)
@@ -265,7 +292,6 @@ class AcceptanceTester extends BaseTester
         $this->amOnSpace($guid);
     }
 
-
     public function clickAccountDropDown()
     {
         $this->jsClick('#account-dropdown-link');
@@ -297,9 +323,18 @@ class AcceptanceTester extends BaseTester
         $this->amOnPage('/u/user3/user/profile/home');
     }
 
+    /**
+     * Opens (or closes) the notification dropdown once its island has mounted.
+     */
+    public function toggleNotifications()
+    {
+        $this->waitForElementVisible('.notifications .ti-bell', 10);
+        $this->click('.notifications .ti-bell');
+    }
+
     public function seeInNotifications($text, $click = false)
     {
-        $this->click('.notifications .ti-bell');
+        $this->toggleNotifications();
         $this->waitForText('Notifications', 5, '.notifications');
         $this->waitForText($text, 5, '.notifications');
 
@@ -307,7 +342,7 @@ class AcceptanceTester extends BaseTester
             $this->click($text, '.notifications');
             $this->wait(2);
         } else {
-            $this->click('.notifications .ti-bell');
+            $this->toggleNotifications();
         }
 
     }
@@ -316,7 +351,6 @@ class AcceptanceTester extends BaseTester
      * Selects $userName for a given userPicker. Note this implementation will
      * just take the first result found for the given username.
      *
-     * @param $selector
      * @param string $userName
      * @throws Exception
      */
@@ -333,19 +367,28 @@ class AcceptanceTester extends BaseTester
                 $this->wait(1);
             }
         } else {
-            $select2Input = $selector . ' ~ span input';
-            $this->fillField($select2Input, $search);
-            $this->waitForText($search, 10, '.select2-results__option.select2-results__option--highlighted .picker-text');
-            $this->pressKey($select2Input, WebDriverKeys::ENTER);
+            $input = $selector . ' + .picker-host .picker-input';
+            // The picker is an island: it renders once its scripts are loaded, after the page
+            $this->waitForElementVisible($input, 10);
+            $this->fillField($input, $search);
+            // The answer to the text is in (no spinner), then its first item is active.
+            $this->waitForElementNotVisible($selector . ' + .picker-host .select-menu-spinner', 10);
+            $this->waitForText($search, 10, $selector . ' + .picker-host .select-menu-option.is-focused');
+            $this->pressKey($input, WebDriverKeys::ENTER);
+            // A multiple picker keeps its list open after a choice: close it, it may cover the next control.
+            // (Only when open: Escape on a closed picker would close a surrounding modal.)
+            if ($this->grabAttributeFrom($input, 'aria-expanded') === 'true') {
+                $this->pressKey($input, WebDriverKeys::ESCAPE);
+            }
         }
     }
 
     public function dontSeeInNotifications($text)
     {
-        $this->click('.notifications');
+        $this->toggleNotifications();
         $this->wait(1);
         $this->dontSee($text);
-        $this->click('.notifications');
+        $this->toggleNotifications();
     }
 
     public function scrollTop()
@@ -383,5 +426,41 @@ class AcceptanceTester extends BaseTester
     public function scrollToBottom()
     {
         $this->executeJS('window.scrollTo(0,document.body.scrollHeight);');
+    }
+
+    /**
+     * Presses keys on whatever has the focus, without focusing anything first (unlike `pressKey()`, which
+     * focuses its element). Takes `WebDriverKeys` constants and characters; a modifier (`SHIFT`, `CONTROL`,
+     * `ALT`, `META`) is held down for the keys that follow it, e.g. `pressKeyboard(WebDriverKeys::SHIFT, WebDriverKeys::TAB)`.
+     */
+    public function pressKeyboard(string ...$keys): void
+    {
+        $modifiers = [WebDriverKeys::SHIFT, WebDriverKeys::CONTROL, WebDriverKeys::ALT, WebDriverKeys::META];
+        $this->executeInSelenium(function (RemoteWebDriver $webDriver) use ($keys, $modifiers): void {
+            $actions = $webDriver->action();
+            $held = [];
+            foreach ($keys as $key) {
+                if (in_array($key, $modifiers, true)) {
+                    $actions->keyDown(null, $key);
+                    $held[] = $key;
+                } else {
+                    $actions->sendKeys(null, $key);
+                }
+            }
+            foreach (array_reverse($held) as $key) {
+                $actions->keyUp(null, $key);
+            }
+            $actions->perform();
+        });
+    }
+
+    /**
+     * A short description of the focused element: tag, id and classes, then its accessible text.
+     */
+    public function grabActiveElement(): string
+    {
+        return (string)$this->executeJS('const el = document.activeElement;'
+            . ' return el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className ? "." + String(el.className).trim().split(/\\s+/).join(".") : "")'
+            . ' + " :: " + (el.getAttribute("aria-label") || el.textContent.trim().replace(/\\s+/g, " ").slice(0, 60));');
     }
 }

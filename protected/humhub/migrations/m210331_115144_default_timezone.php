@@ -10,7 +10,7 @@ class m210331_115144_default_timezone extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->execute('INSERT INTO setting (name, value, module_id)
             SELECT "defaultTimeZone", value, module_id

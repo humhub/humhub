@@ -72,6 +72,7 @@ return [
     'Test email successfully sent to: {address}' => 'Test-E-Mail erfolgreich gesendet an: {address}',
     'Test message' => 'Testnachricht',
     'The <strong>.htaccess</strong> file is in place.' => 'Die <strong>.htaccess</strong>-Datei ist vorhanden.',
+    'The <strong>.htaccess</strong> file is missing from the <strong>public</strong> directory. It is part of HumHub - restore it from the release package.' => 'Die Datei <strong>.htaccess</strong> fehlt im Verzeichnis <strong>public</strong>. Sie ist Teil von HumHub – stelle sie aus dem Release-Paket wieder her.',
     'The <strong>mod_rewrite</strong> module is active.' => 'Das <strong>mod_rewrite</strong>-Modul ist aktiv.',
     'The <strong>mod_rewrite</strong> module is not enabled.' => 'Das <strong>mod_rewrite</strong>-Modul ist nicht aktiviert.',
     'The installation completed successfully! Have fun with your new social network.' => 'Die Installation wurde erfolgreich abgeschlossen! Viel Spaß mit deinem neuen Netzwerk.',
@@ -92,6 +93,6 @@ return [
     'You\'re almost done. In this step you have to fill out the form to create an admin account. With this account you can manage the whole network.' => 'Fast geschafft! Fülle in diesem Schritt das Eingabeformular aus, um das Administrator-Konto zu erstellen. Mit diesem Konto kannst du das ganze Netzwerk verwalten.',
     'Your MySQL password.' => 'Dein MySQL Passwort',
     'Your MySQL username' => 'Dein MySQL Benutzername',
-    'Your first sample space to discover the platform.' => 'Dein erstes Beispiel, um die Plattform zu entdecken',
-    'The <strong>.htaccess</strong> file is missing from the <strong>public</strong> directory. It is part of HumHub - restore it from the release package.' => '',
+    'Your first sample Space to discover the platform.' => 'Dein erstes Beispiel, um die Plattform zu entdecken',
+    'The database password is set in the configuration, so the hostname must be set there as well.' => '',
 ];

@@ -48,7 +48,6 @@ class Formatter extends \yii\i18n\Formatter
      * @since 1.2.2
      * @param int $dateType
      * @param int $timeType
-     * @param string|null $locale
      * @return null|string
      */
     public function getDateTimePattern($dateType = IntlDateFormatter::SHORT, $timeType = IntlDateFormatter::SHORT, $locale = null)
@@ -57,9 +56,8 @@ class Formatter extends \yii\i18n\Formatter
             $locale = empty($locale) ? $this->locale : $locale;
             $formatter = new IntlDateFormatter($locale, $dateType, $timeType, $this->timeZone, $this->calendar);
             return $formatter->getPattern();
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**
@@ -67,7 +65,6 @@ class Formatter extends \yii\i18n\Formatter
      * If no $locale is provided the Formatter locale will be used.
      *
      * @since 1.2.2
-     * @param null $locale
      * @return bool if the locale uses a 12 hour (AM/PM) otherwise a 24 hour time format is used.
      */
     public function isShowMeridiem($locale = null)
@@ -110,7 +107,6 @@ class Formatter extends \yii\i18n\Formatter
      * Fix unicode chars
      *
      * @param string $value
-     * @return string
      */
     private function fixUnicodeChars($value): string
     {

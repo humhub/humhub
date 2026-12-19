@@ -5,11 +5,11 @@ import CommentForm from '../../vue/components/CommentForm.vue';
 import CommentEntry from '../../vue/components/CommentEntry.vue';
 import LikeButton from '../../../../modules/like/vue/LikeButton.vue';
 import RichTextOutput from '../../../../vue/RichTextOutput.vue';
-import LegacyFormWrapper from '../../../../vue/LegacyFormWrapper.vue';
 import DropdownMenu from '../../../../vue/DropdownMenu.vue';
 import ExtensionSlot from '../../../../vue/ExtensionSlot.vue';
 import UserImage from '../../../../modules/user/vue/UserImage.vue';
 import AttachedFiles from '../../../../modules/file/vue/AttachedFiles.vue';
+import FileRow from '../../../../vue/FileRow.vue';
 import HumHubForm from '../../../../vue/HumHubForm.vue';
 import RichTextField from '../../../../vue/RichTextField.vue';
 import UploadField from '../../../../vue/UploadField.vue';
@@ -20,14 +20,15 @@ import TextareaField from '../../../../vue/TextareaField.vue';
 import CheckboxField from '../../../../vue/CheckboxField.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 
 const LIVE_NEW_COMMENT = 'humhub:modules:comment:live:NewComment';
+// The "Cancel Edit" button below a comment's edit form
+const findCancelEdit = (wrapper) => wrapper.findAll('#comment_editarea_1 button').find((button) => button.text() === 'Cancel Edit');
 const RICHTEXT_SELECTOR = '[data-ui-widget="ui.richtext.prosemirror.RichTextEditor"]';
 
-// v-additions is registered per Vue *app* by humhub.vue.js's island mounter,
+// v-additions is registered per Vue *app* by the runtime's island mounter (runtime/mount.js),
 // not globally on the Vue runtime - mirrors commentSection.test.js's stand-in
 // verbatim so spying on it observes exactly what production wiring calls.
 const additionsDirective = {
@@ -40,54 +41,34 @@ const additionsDirective = {
 };
 
 // CommentEntry/CommentForm/CommentControls no longer import RichTextOutput/
-// LegacyFormWrapper/DropdownMenu/ExtensionSlot/HumHubForm/RichTextField/SubmitButton
+// DropdownMenu/ExtensionSlot/HumHubForm/RichTextField/SubmitButton
 // directly (they now resolve through the global Vue component registry - see their own
 // docblocks) - @vue/test-utils' `global.components` stands in for that registry here, the
 // same way it already does for LikeButton below. UiModal/UserList are needed too - nested
-// two levels down, inside LikeButton's own (always-rendered) user-list modal.
+// two levels down, inside LikeButton's own (always-rendered) user-list modal; FileRow is the
+// core row AttachedFiles nests.
 const mountOptions = () => ({
     global: {
         directives: { additions: additionsDirective },
         components: {
-            LikeButton, RichTextOutput, LegacyFormWrapper, DropdownMenu, ExtensionSlot, UserImage, AttachedFiles,
+            LikeButton, RichTextOutput, DropdownMenu, ExtensionSlot, UserImage, AttachedFiles, FileRow,
             HumHubForm, RichTextField, SubmitButton, UploadField, UiModal, UserList, TextareaField, CheckboxField,
         },
     },
 });
 
-// Synthetic __VUEFORM__ shell (see LegacyFormWrapper's own docblock and
-// coreInterop.test.js): a <form> to attach the native submit interceptor
-// to, a `.humhub-ui-richtext` node the auto-boot handler below attaches a
-// fake editor to (exactly like a real richtext widget boot would), and a
-// `.richtext-create-buttons` container - the REAL production shell's button
-// group (see commentFormShell.php), which is where CommentForm's own
-// Vue-rendered submit button now Teleports itself into (see its "Submit
-// button placement" docblock section) - this is the PRIMARY, tested path.
-//
-// Deliberately has NO `.btn-comment-submit` button of its own (matching the
-// REAL production shell, see CommentForm's "Submit button" docblock section)
-// - only CommentForm's own Vue-rendered button carries that class, so tests
-// can select it unambiguously.
-const buildShell = () => `
-    <div id="comment_create_form___VUEFORM__" class="comment_create content_create">
-        <form id="w___VUEFORM__" action="/comment/comment/post" method="post">
-            <div data-ui-widget="ui.richtext.prosemirror.RichTextEditor" class="humhub-ui-richtext" id="newCommentForm___VUEFORM__"></div>
-            <div class="richtext-create-buttons"></div>
-        </form>
-    </div>
-`;
-
 /**
  * Attaches a fake `ui.richtext.prosemirror.RichTextEditor` instance to a DOM
  * node the same way the real widget caches itself once booted (jQuery
- * `.data('humhub-ui-richtexteditor', instance)` — see LegacyFormWrapper's own
- * docblock). `editor.serialize()`/`editor.init()` are wired to a shared
+ * `.data('humhub-ui-richtexteditor', instance)` — see RichTextField's own
+ * `getEditorInstance()`). `editor.serialize()`/`editor.init()` are wired to a shared
  * `currentValue` so getValue()/setValue() round-trip realistically.
  */
 const attachFakeEditor = (node, initialValue = 'hello') => {
     const fake = { currentValue: initialValue };
     fake.$ = jQuery(node);
     fake.focus = vi.fn();
+    fake.backup = vi.fn();
     fake.editor = {
         serialize: vi.fn(() => fake.currentValue),
         init: vi.fn((markdown) => {
@@ -199,12 +180,8 @@ describe('Comment mutations + live updates', () => {
     });
 
     describe('create (main form)', () => {
-        // Regression guard for the P2-7 finding: the __VUEFORM__ shell has no
-        // submit button of its own (see CommentForm's own "Submit button"
-        // docblock section) — the ONLY way a real user can submit is the
-        // Vue-owned button rendered alongside it. Clicking that button here,
-        // rather than dispatching a synthetic native 'submit' event, is what
-        // would have caught this gap.
+        // Submits through the button a user clicks, rather than a synthetic native
+        // 'submit' event.
         it('posts message+fileList, appends at the end, clears the editor and bumps the count', async () => {
             const initial = { results: [makeComment({ id: 1 })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 };
             let resolvePost;
@@ -212,7 +189,7 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial, canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial, canComment: true },
             });
 
             const countHandler = vi.fn();
@@ -225,6 +202,7 @@ describe('Comment mutations + live updates', () => {
             const submitButton = wrapper.find('.btn-comment-submit');
             expect(submitButton.exists()).toBe(true);
             expect(submitButton.attributes('disabled')).toBeUndefined();
+            const announce = vi.spyOn(vueModule, 'announce');
 
             await submitButton.trigger('click');
 
@@ -248,12 +226,72 @@ describe('Comment mutations + live updates', () => {
             expect(clearHandler).toHaveBeenCalledTimes(1);
             expect(countHandler).toHaveBeenCalledTimes(1);
             expect(countHandler.mock.calls[0][0].detail).toEqual({ contentId: 42, total: 2 });
+            // Said to a screen reader: the comment shows in the list, not where the focus is
+            expect(announce).toHaveBeenCalledExactlyOnceWith('Your comment has been added.');
+            announce.mockRestore();
 
             // Busy guard released — the button is re-enabled and a further click goes through.
             expect(wrapper.find('.btn-comment-submit').attributes('disabled')).toBeUndefined();
             globalThis.humhubStubs.client.post.mockClear();
             await wrapper.find('.btn-comment-submit').trigger('click');
             expect(globalThis.humhubStubs.client.post).toHaveBeenCalledTimes(1);
+        });
+
+        // While files upload, the send button keeps the focus and says why nothing is sent (WCAG 4.1.3)
+        it('says that files are still uploading instead of sending, and sends once they are done', async () => {
+            const initial = { results: [makeComment({ id: 1 })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 };
+            globalThis.humhubStubs.client.post = vi.fn(() => new Promise(() => {}));
+            const status = vi.spyOn(vueModule, 'status').mockImplementation(() => {});
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: { contentId: 42, initial, canComment: true },
+            });
+            const uploadField = wrapper.findComponent(UploadField);
+            const button = () => wrapper.find('.btn-comment-submit');
+
+            uploadField.vm.$emit('busy', true);
+            await flushPromises();
+
+            expect(button().attributes('disabled')).toBeUndefined();
+            expect(button().attributes('aria-disabled')).toBe('true');
+            button().element.click();
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+            expect(status).toHaveBeenCalledExactlyOnceWith('info', 'Files are still uploading.');
+
+            uploadField.vm.$emit('busy', false);
+            await flushPromises();
+            expect(button().attributes('aria-disabled')).toBeUndefined();
+            button().element.click();
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.post).toHaveBeenCalledTimes(1);
+            status.mockRestore();
+            wrapper.unmount();
+        });
+
+        // With the image descriptions required, an image without one stops the comment (WCAG 1.1.1)
+        it('sends nothing while an attached image has no description it requires', async () => {
+            const initial = { results: [makeComment({ id: 1 })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 };
+            globalThis.humhubStubs.client.post = vi.fn(() => new Promise(() => {}));
+            globalThis.humhub.config.module('file').upload = { altText: 'required' };
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: { contentId: 42, initial, canComment: true },
+            });
+            const image = { id: 7, guid: 'img1', fileName: 'bicycle.png', mimeType: 'image/png', size: 10, url: '/f/img1' };
+            wrapper.findComponent(CommentForm).vm.files = [image];
+            await flushPromises();
+
+            wrapper.find('.btn-comment-submit').element.click();
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+            expect(wrapper.find('.file-list-alt-error').text()).toContain('bicycle.png');
+            expect(document.activeElement).toBe(wrapper.find('button.file-row-alt').element);
+
+            delete globalThis.humhub.config.module('file').upload;
+            wrapper.unmount();
         });
 
         // The ONE retained synthetic-submit test: the native 'submit'
@@ -271,7 +309,7 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: emptyWindow(), canComment: true },
             });
 
             const editor = jQuery(wrapper.find(RICHTEXT_SELECTOR).element).data('humhub-ui-richtexteditor');
@@ -301,13 +339,37 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentForm, {
                 ...mountOptions(),
-                props: { shellHtml: buildShell(), contentId: 42 },
+                props: { contentId: 42 },
             });
 
             await wrapper.find('.btn-comment-submit').trigger('click');
             await vi.waitFor(() => expect(wrapper.vm.$refs.form.errors).toEqual({ message: ['Message cannot be blank.'] }));
 
             expect(wrapper.find('.invalid-feedback').text()).toBe('Message cannot be blank.');
+        });
+
+        // The message is said where the focus lands: the field describes itself by it (WCAG 3.3.1)
+        it('moves the focus to the first field with an error on a 422 response', async () => {
+            globalThis.humhubStubs.client.post = vi.fn(() => Promise.reject({
+                status: 422,
+                errors: { fileList: ['The file is gone.'] },
+            }));
+
+            const wrapper = mount(CommentForm, {
+                ...mountOptions(),
+                props: { contentId: 42 },
+                attachTo: document.body,
+            });
+
+            try {
+                const trigger = wrapper.element.querySelector('.fileinput-button');
+                await wrapper.find('.btn-comment-submit').trigger('click');
+                await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+
+                expect(document.getElementById(trigger.getAttribute('aria-describedby')).textContent).toBe('The file is gone.');
+            } finally {
+                wrapper.unmount();
+            }
         });
 
         // Clear-on-input parity with the native fields (browser-verified gap):
@@ -326,7 +388,7 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentForm, {
                 ...mountOptions(),
-                props: { shellHtml: buildShell(), contentId: 42 },
+                props: { contentId: 42 },
             });
 
             await wrapper.find('.btn-comment-submit').trigger('click');
@@ -348,7 +410,7 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: emptyWindow(), canComment: true },
             });
 
             await wrapper.find('.btn-comment-submit').trigger('click');
@@ -358,31 +420,16 @@ describe('Comment mutations + live updates', () => {
         });
     });
 
-    // Bug: Ctrl+S (STRG+S) in the richtext editor stopped submitting the
-    // comment form after the Vue island port. The legacy keyboard chain
-    // lives in the vendored `humhub-prosemirror-richtext` package
-    // (src/editor/core/plugins/save/plugin.js, bundled into
-    // dist/humhub-editor.js) - its `handleKeyDown` intercepts a bare Ctrl+S
-    // (`event.ctrlKey && event.key === 's'`), then does exactly:
+    // Ctrl+S in the editor submits: the richtext editor's save plugin
+    // (protected/humhub/resources/js/richtext/core/plugins/save/plugin.js) does exactly
     //   context.editor.$.closest('form').find('[type="submit"]').trigger('click')
-    // (`context.editor.$` is the richtext widget's own root element, the
-    // same node RICHTEXT_SELECTOR finds below). The Vue-owned submit button
-    // used to be `type="button"` (see CommentForm's "Submit button"
-    // docblock section, P2-7) so that `[type="submit"]` lookup came up
-    // empty and the shortcut silently did nothing - even though, since
-    // CommentForm.vue's own "Submit button placement" docblock section
-    // (P2-7), the button had ALREADY started Teleporting into
-    // `.richtext-create-buttons`, which is INSIDE the shell's `<form>`
-    // (see commentFormShell.php) - `closest('form')` would have found it
-    // fine, only the type attribute was wrong.
+    // (`context.editor.$` is the node RICHTEXT_SELECTOR finds below), so the submit button
+    // has to be a `type="submit"` inside the editor's form.
     //
-    // jsdom can't load the real ProseMirror plugin bundle, so this
-    // reproduces its exact DOM contract with real jQuery (the same library
-    // and the same `.trigger()` the plugin itself calls) instead of
-    // @vue/test-utils' own `.trigger()` (a plain jsdom `dispatchEvent()`
-    // that, unlike jQuery's, never falls back to the element's native
-    // `.click()` method and so never reaches a `type="submit"` button's
-    // form-submission activation behavior at all here).
+    // jsdom can't load the real ProseMirror plugin bundle, so this reproduces its exact DOM
+    // contract with real jQuery (the same `.trigger()` the plugin calls) instead of
+    // @vue/test-utils' own `.trigger()`, which never reaches a `type="submit"` button's
+    // form-submission activation behavior.
     describe('keyboard submit (Ctrl+S bridge)', () => {
         it('reaches the submit button via closest(form).find([type="submit"]).trigger("click"), same as the legacy keymap plugin', async () => {
             // A realistic resolved comment, not the default {} stub - CommentSection
@@ -392,15 +439,8 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: emptyWindow(), canComment: true },
             });
-
-            // The button Teleports into .richtext-create-buttons (INSIDE the shell's
-            // <form>) only from the tick after mount (see CommentForm's own "Submit
-            // button placement" docblock section / the dedicated Teleport-target test
-            // above) - before that it renders disabled/in-place, still findable by
-            // class but not yet a descendant of <form>.
-            await wrapper.vm.$nextTick();
 
             const editor = jQuery(wrapper.find(RICHTEXT_SELECTOR).element).data('humhub-ui-richtexteditor');
 
@@ -426,45 +466,9 @@ describe('Comment mutations + live updates', () => {
         });
     });
 
-    describe('submit button icon parity (F1)', () => {
-        // The legacy button was icon-only (Button::accent()->icon('send'), no visible
-        // label) - see Comments.php's `submitIconHtml` prop and CommentForm.vue's own
-        // "Submit button" docblock section for the exact evidence trail.
-        const ICON_HTML = '<i class="ti ti-send" aria-hidden="true"></i>';
-
-        it('renders the server-provided icon html, aria-label and btn-icon-only when submitIconHtml is given', () => {
-            const wrapper = mount(CommentSection, {
-                ...mountOptions(),
-                props: {
-                    contentId: 42,
-                    initial: emptyWindow(),
-                    canComment: true,
-                    formShellHtml: buildShell(),
-                    submitIconHtml: ICON_HTML,
-                },
-            });
-
-            const button = wrapper.find('.btn-comment-submit');
-            expect(button.exists()).toBe(true);
-            expect(button.classes()).toContain('btn-icon-only');
-            expect(button.attributes('aria-label')).toBe('Submit');
-            expect(button.find('.ti-send').exists()).toBe(true);
-            expect(button.text()).toBe(''); // icon-only - no visible text label
-        });
-
-        it('falls back to a visible text label (no btn-icon-only) when submitIconHtml is not provided', () => {
-            const wrapper = mount(CommentSection, {
-                ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: true, formShellHtml: buildShell() },
-            });
-
-            const button = wrapper.find('.btn-comment-submit');
-            expect(button.classes()).not.toContain('btn-icon-only');
-            expect(button.attributes('aria-label')).toBe('Submit');
-            expect(button.text()).toBe('Submit');
-        });
-
-        it('threads submitIconHtml down to a reply form too', async () => {
+    describe('submit button icon', () => {
+        // Icon-only, as the legacy `Button::accent()->icon('send')` was, named by its aria-label.
+        it('is an icon-only send button, in a reply form too', async () => {
             const comment = makeComment({ id: 1, replies: { total: 0, items: [], hasMore: false } });
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
@@ -472,10 +476,14 @@ describe('Comment mutations + live updates', () => {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
-                    submitIconHtml: ICON_HTML,
                 },
             });
+
+            const button = wrapper.find('.btn-comment-submit');
+            expect(button.classes()).toContain('btn-icon-only');
+            expect(button.attributes('aria-label')).toBe('Submit');
+            expect(button.find('.ti-send').exists()).toBe(true);
+            expect(button.text()).toBe('');
 
             const replyLink = wrapper.findAll('.wall-entry-controls a').find((a) => a.text().startsWith('Reply'));
             await replyLink.trigger('click');
@@ -485,47 +493,16 @@ describe('Comment mutations + live updates', () => {
         });
     });
 
-    describe('submit button placement (item 1 - Teleport into the shell button group)', () => {
-        // Primary path: the real production shell (commentFormShell.php) always carries
-        // `.richtext-create-buttons` (the upload dropdown's button group) - buildShell()
-        // above now includes it, so this is the shell every other test in this file already
-        // mounts CommentForm/CommentSection with.
-        it('teleports the submit button into the shell\'s .richtext-create-buttons container', async () => {
+    describe('submit button placement', () => {
+        it('renders the submit button in .richtext-create-buttons, bottom-right of the input', () => {
             const wrapper = mount(CommentForm, {
                 ...mountOptions(),
-                props: { shellHtml: buildShell(), contentId: 42 },
+                props: { contentId: 42 },
             });
 
-            // teleportTarget is only resolved in mounted() (the ref isn't populated any
-            // earlier - see CommentForm's own "Submit button placement" docblock section),
-            // so the Teleport itself only picks it up on the reactive update this triggers -
-            // one tick after the initial (fallback, in-place) render.
-            await wrapper.vm.$nextTick();
-
-            const group = wrapper.find('.richtext-create-buttons');
+            const group = wrapper.find('.richtext-create-input-group .richtext-create-buttons');
             expect(group.exists()).toBe(true);
             expect(group.find('.btn-comment-submit').exists()).toBe(true);
-        });
-
-        // Fallback path: a shell without the container (e.g. a caller that hasn't wired up
-        // the full production markup) must still get a working, visible button - Teleport's
-        // own `disabled` prop renders it in place instead of warning/vanishing.
-        it('falls back to rendering the button in place when the shell has no button-group container', () => {
-            const shellWithoutButtonGroup = `
-                <div id="comment_create_form___VUEFORM__" class="comment_create content_create">
-                    <form id="w___VUEFORM__" action="/comment/comment/post" method="post">
-                        <div data-ui-widget="ui.richtext.prosemirror.RichTextEditor" class="humhub-ui-richtext" id="newCommentForm___VUEFORM__"></div>
-                    </form>
-                </div>
-            `;
-
-            const wrapper = mount(CommentForm, {
-                ...mountOptions(),
-                props: { shellHtml: shellWithoutButtonGroup, contentId: 42 },
-            });
-
-            expect(wrapper.find('.richtext-create-buttons').exists()).toBe(false);
-            expect(wrapper.find('.btn-comment-submit').exists()).toBe(true);
         });
     });
 
@@ -542,16 +519,14 @@ describe('Comment mutations + live updates', () => {
                     contentId: 42,
                     initial: { results: [root], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                 },
             });
 
             const replyLink = wrapper.findAll('.wall-entry-controls a').find((a) => a.text().startsWith('Reply'));
-            // Mirrors legacy link.php's `.comment-count[data-count]` badge,
-            // hidden (not omitted) via inline style while zero, for theme
-            // CSS parity - see CommentEntry's own template comment.
-            expect(replyLink.find('.comment-count').attributes('data-count')).toBe('0');
-            expect(replyLink.find('.comment-count').attributes('style')).toBe('display: none;');
+            // The counter is part of the translated label `Reply ({count})`; without replies the link
+            // shows the text without it, like the Comment link.
+            expect(replyLink.text()).toBe('Reply');
+            expect(replyLink.find('.comment-count').exists()).toBe(false);
 
             await replyLink.trigger('click');
             await wrapper.vm.$nextTick();
@@ -571,10 +546,7 @@ describe('Comment mutations + live updates', () => {
             await vi.waitFor(() => expect(wrapper.find('.nested-comments-root .single-comment').exists()).toBe(true));
             expect(wrapper.vm.total).toBe(2);
 
-            const badge = wrapper.find('.comment-count');
-            expect(badge.attributes('data-count')).toBe('1');
-            expect(badge.attributes('style')).toBeUndefined();
-            expect(badge.text()).toBe('(1)');
+            expect(replyLink.text()).toBe('Reply (1)');
         });
     });
 
@@ -605,7 +577,6 @@ describe('Comment mutations + live updates', () => {
                     // docblock note on `total` vs. `rootTotal`.
                     initial: { results: [root], prevCount: 0, nextCount: 0, total: 3, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                 },
             });
 
@@ -642,7 +613,6 @@ describe('Comment mutations + live updates', () => {
                     // total: 5 (1 root + 4 replies), rootTotal: 1 (just the one root).
                     initial: { results: [root], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                     pageSize: 10,
                 },
             });
@@ -670,7 +640,7 @@ describe('Comment mutations + live updates', () => {
                 rootTotal: 1,
             }));
 
-            await wrapper.find('.nested-comments-root .showMore a').trigger('click');
+            await wrapper.find('.nested-comments-root .showMore button').trigger('click');
 
             // The cursor is still 15 - the pre-append oldest SHOWN reply - never the
             // own-appended one (20), which is now the array's tail.
@@ -684,7 +654,8 @@ describe('Comment mutations + live updates', () => {
                 // front of the already-loaded window (15, 16, 20).
                 expect(ids).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16', 'comment_20']);
             });
-            expect(wrapper.find('.nested-comments-root .showMore').exists()).toBe(false);
+            // Caught up: no "Show previous" left, only "Show less"
+            expect(wrapper.find('.nested-comments-root .showMore button').text()).toBe('Show less');
         });
 
         // Covers the delete side: `onChildRemoved()` keeps `childTotal` and `childItems`
@@ -706,7 +677,7 @@ describe('Comment mutations + live updates', () => {
                 },
             });
 
-            const showMoreLink = () => wrapper.find('.nested-comments-root .showMore a');
+            const showMoreLink = () => wrapper.find('.nested-comments-root .showMore button');
             // The root CommentEntry (index 0 - see findAllComponents() order: the outer
             // entry renders before its own recursively-nested reply entries) owns the
             // childRemaining/childHasMore this parent's link is derived from.
@@ -747,7 +718,6 @@ describe('Comment mutations + live updates', () => {
                     // No replies in this scenario - total and rootTotal coincide.
                     initial: { results: [commentA, commentB], prevCount: 0, nextCount: 1, total: 3, rootTotal: 3 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                     pageSize: 5,
                 },
             });
@@ -766,7 +736,7 @@ describe('Comment mutations + live updates', () => {
                 rootTotal: 4,
             }));
 
-            await wrapper.find('.showMore a').trigger('click');
+            await wrapper.find('.showMore button').trigger('click');
 
             // The cursor is the pre-append last loaded comment (6), never the
             // own-appended one (10) that is now items' tail.
@@ -800,7 +770,7 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial, canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial, canComment: true },
             });
 
             await wrapper.find('.btn-comment-submit').trigger('click');
@@ -827,7 +797,6 @@ describe('Comment mutations + live updates', () => {
                     // opening a phantom root-level "show next" link.
                     initial: { results: [root], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                 },
             });
 
@@ -853,7 +822,7 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: emptyWindow(), canComment: true },
             });
 
             await wrapper.find('.btn-comment-submit').trigger('click'); // create POST now in flight, unresolved
@@ -889,7 +858,6 @@ describe('Comment mutations + live updates', () => {
                     contentId: 42,
                     initial: { results: [root], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                 },
             });
 
@@ -948,10 +916,10 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
+                attachTo: document.body,
                 props: {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
-                    formShellHtml: buildShell(),
                 },
             });
 
@@ -968,14 +936,15 @@ describe('Comment mutations + live updates', () => {
                 .data('humhub-ui-richtexteditor');
             expect(editor.editor.init).toHaveBeenCalledWith('raw **markdown**');
 
-            // #5: the edit form is the same CommentForm component and also
-            // gets its own submit button (the shell it hosts has none).
+            // #5: the edit form is the same CommentForm component, with its own
+            // submit button.
             const editSubmit = wrapper.find('#comment_editarea_1 .btn-comment-submit');
             expect(editSubmit.exists()).toBe(true);
 
             globalThis.humhubStubs.client.ajax = vi.fn(() => Promise.resolve(
                 makeComment({ id: 1, message: 'after' }),
             ));
+            const announce = vi.spyOn(vueModule, 'announce');
 
             await editSubmit.trigger('click');
 
@@ -988,6 +957,8 @@ describe('Comment mutations + live updates', () => {
             );
 
             await vi.waitFor(() => expect(wrapper.text()).toContain('after'));
+            expect(announce).toHaveBeenCalledExactlyOnceWith('Your comment has been saved.');
+            announce.mockRestore();
             expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false); // back to read view
             expect(wrapper.text()).not.toContain('before');
 
@@ -996,6 +967,98 @@ describe('Comment mutations + live updates', () => {
             // DOM node identity itself changed.
             const afterEl = wrapper.find('#comment_1').element;
             expect(afterEl).not.toBe(beforeEl);
+            // The form is gone with its submit button: the saved comment takes the focus, not <body>
+            await vi.waitFor(() => expect(document.activeElement).toBe(afterEl));
+            wrapper.unmount();
+        });
+
+        it('leaves the focus where the user moved it while the edit was saving', async () => {
+            const comment = makeComment({ id: 1, message: 'before' });
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(makeComment({ id: 1, message: 'raw' })));
+
+            const elsewhere = document.createElement('input');
+            document.body.appendChild(elsewhere);
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+
+            try {
+                await openCommentMenu(wrapper);
+                const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
+                await editItem.trigger('click');
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+
+                let resolveSave;
+                globalThis.humhubStubs.client.ajax = vi.fn(() => new Promise((resolve) => {
+                    resolveSave = resolve;
+                }));
+                await wrapper.find('#comment_editarea_1 .btn-comment-submit').trigger('click');
+                await vi.waitFor(() => expect(resolveSave).toBeTypeOf('function'));
+
+                // The user moves on before the request returns
+                elsewhere.focus();
+                resolveSave(makeComment({ id: 1, message: 'after' }));
+
+                await vi.waitFor(() => expect(wrapper.text()).toContain('after'));
+                await wrapper.vm.$nextTick();
+                expect(document.activeElement).toBe(elsewhere);
+            } finally {
+                wrapper.unmount();
+                elsewhere.remove();
+            }
+        });
+
+        it('puts the focus into the editor, unless the user moved on while it was loading', async () => {
+            const comment = makeComment({ id: 1, message: 'before' });
+            // The comment and its files load together
+            const pending = [];
+            globalThis.humhubStubs.client.get = vi.fn(() => new Promise((resolve) => {
+                pending.push(() => resolve(makeComment({ id: 1, message: 'raw' })));
+            }));
+            const answer = () => pending.splice(0).forEach((resolve) => resolve());
+            const elsewhere = document.createElement('input');
+            document.body.appendChild(elsewhere);
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+            const editor = () => jQuery(wrapper.find('#comment_editarea_1 ' + RICHTEXT_SELECTOR).element).data('humhub-ui-richtexteditor');
+            const edit = async () => {
+                await openCommentMenu(wrapper);
+                const item = wrapper.findAll('.dropdown-item').find((candidate) => candidate.text() === 'Edit');
+                item.element.focus();
+                await item.trigger('click');
+            };
+
+            try {
+                await edit();
+                answer();
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+                // At the end of the text
+                await vi.waitFor(() => expect(editor().focus).toHaveBeenCalledWith(true));
+
+                await findCancelEdit(wrapper).trigger('click');
+                await edit();
+                // The user moves on before the comment is loaded
+                elsewhere.focus();
+                answer();
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+                await wrapper.vm.$nextTick();
+                expect(editor().focus).not.toHaveBeenCalled();
+                expect(document.activeElement).toBe(elsewhere);
+            } finally {
+                wrapper.unmount();
+                elsewhere.remove();
+            }
         });
 
         it('discards the fetched message and leaves the entry untouched on cancel', async () => {
@@ -1004,28 +1067,277 @@ describe('Comment mutations + live updates', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
+                attachTo: document.body,
                 props: {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
-                    formShellHtml: buildShell(),
                 },
             });
 
-            await openCommentMenu(wrapper);
-            const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
-            await editItem.trigger('click');
-            await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+            try {
+                await openCommentMenu(wrapper);
+                const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
+                await editItem.trigger('click');
+                await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
 
-            await wrapper.find('.comment-cancel-edit-link').trigger('click');
+                // A button of its own, named by its text, below the form
+                const cancel = findCancelEdit(wrapper);
+                expect(cancel.element.tagName).toBe('BUTTON');
+                expect(cancel.attributes('type')).toBe('button');
+                expect(cancel.classes()).toEqual(expect.arrayContaining(['btn', 'btn-light']));
 
-            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
-            expect(wrapper.text()).toContain('original');
-            expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+                cancel.element.focus();
+                await cancel.trigger('click');
+
+                expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
+                expect(wrapper.text()).toContain('original');
+                expect(globalThis.humhubStubs.client.post).not.toHaveBeenCalled();
+                // The button is gone with the form: the comment takes the focus, not <body>
+                await vi.waitFor(() => expect(document.activeElement).toBe(wrapper.find('#comment_1').element));
+            } finally {
+                wrapper.unmount();
+            }
         });
     });
 
-    describe('discarding a form resets its unsaved-changes guard (F2)', () => {
-        it('resets the edit form\'s acknowledgeForm baseline before it unmounts on cancel', async () => {
+    // The attached files of a comment: listed in its edit form, where removing one deletes it at once
+    describe('edit: attached files', () => {
+        const report = { id: 11, guid: 'guid-report', fileName: 'report.pdf', mimeType: 'application/pdf', size: 2048, url: '/f/report' };
+        const video = { id: 12, guid: 'guid-video', fileName: 'clip.mp4', mimeType: 'video/mp4', size: 4096, url: '/f/clip', viewUrl: '/media/play?guid=guid-video' };
+
+        const isFileList = (url) => String(url).startsWith('/api/v2/file?');
+
+        // The comment endpoint answers the raw message, the file API the attached files of the comment
+        const stubEditRequests = (files) => {
+            globalThis.humhubStubs.client.get = vi.fn((url) => {
+                if (isFileList(url)) {
+                    return files instanceof Error ? Promise.reject(files) : Promise.resolve({ results: files });
+                }
+
+                return Promise.resolve(makeComment({ id: 1, message: 'raw text', files: [report, video] }));
+            });
+        };
+
+        const openEdit = async () => {
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                attachTo: document.body,
+                props: {
+                    contentId: 42,
+                    initial: { results: [makeComment({ id: 1, files: [report, video] })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+                },
+            });
+            await openCommentMenu(wrapper);
+            await wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit').trigger('click');
+            await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+            await flushPromises();
+
+            return wrapper;
+        };
+
+        // The bridge sends both through the core client's ajax(): `DELETE file/<id>` and the comment's `PATCH`
+        const stubAjax = (deleteFile, updateComment = () => Promise.resolve(makeComment({ id: 1 }))) => {
+            const calls = { del: vi.fn(deleteFile), patch: vi.fn(updateComment) };
+            globalThis.humhubStubs.client.ajax = vi.fn((url, options) => (options.method === 'DELETE'
+                ? calls.del(url)
+                : calls.patch(url, options)));
+
+            return calls;
+        };
+
+        // A request the test answers itself
+        const deferred = () => {
+            const request = {};
+            request.promise = new Promise((resolve, reject) => Object.assign(request, { resolve, reject }));
+
+            return request;
+        };
+
+        const rowNames = (wrapper) => wrapper.findAll('#comment_editarea_1 .file-row .file-row-name').map((name) => name.text());
+        const removeButton = (wrapper, fileName) => wrapper.findAll('#comment_editarea_1 .file-row')
+            .find((row) => row.text().includes(fileName))
+            .find('button.file-row-action');
+
+        it('lists the files the file API answers for the comment, each with its named remove button', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+
+            // The comment is addressed by its record id (makeComment: 100), as for its likes
+            const listUrl = globalThis.humhubStubs.client.get.mock.calls.map(([url]) => String(url)).find(isFileList);
+            expect(Object.fromEntries(new URLSearchParams(listUrl.split('?')[1]))).toEqual({ recordId: '100' });
+            expect(rowNames(wrapper)).toEqual(['report.pdf', 'clip.mp4']);
+            expect(removeButton(wrapper, 'report.pdf').attributes('aria-label')).toBe('Remove report.pdf');
+            // A file a handler opens (a streamed video) links to its handler, as in the comment's attached files
+            const videoLink = wrapper.findAll('#comment_editarea_1 .file-row a.file-row-name')[1];
+            expect(videoLink.attributes('href')).toBe('/media/play?guid=guid-video');
+
+            wrapper.unmount();
+        });
+
+        it('opens the editor with an empty list when the files cannot be loaded', async () => {
+            stubEditRequests(new Error('list failed'));
+            const wrapper = await openEdit();
+
+            expect(rowNames(wrapper)).toEqual([]);
+            expect(wrapper.findComponent(CommentForm).vm.$refs.richtext.getValue()).toBe('raw text');
+
+            wrapper.unmount();
+        });
+
+        it('deletes a removed file at once: the row is busy meanwhile, then goes, announced, and the focus moves on', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const request = deferred();
+            const calls = stubAjax(() => request.promise);
+            const announce = vi.spyOn(vueModule, 'announce');
+
+            const button = removeButton(wrapper, 'report.pdf');
+            button.element.focus();
+            await button.trigger('click');
+            await flushPromises();
+
+            expect(calls.del).toHaveBeenCalledExactlyOnceWith('/api/v2/file/11');
+            // The row stays until the file is deleted, its button says so and takes no second click
+            expect(rowNames(wrapper)).toEqual(['report.pdf', 'clip.mp4']);
+            expect(removeButton(wrapper, 'report.pdf').attributes('aria-busy')).toBe('true');
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            expect(calls.del).toHaveBeenCalledTimes(1);
+            // The form is not sent meanwhile: the send button waits and says why
+            const status = vi.spyOn(vueModule, 'status').mockImplementation(() => {});
+            const send = wrapper.find('#comment_editarea_1 .btn-comment-submit');
+            expect(send.attributes('aria-disabled')).toBe('true');
+            expect(send.attributes('disabled')).toBeUndefined();
+            await send.trigger('click');
+            expect(status).toHaveBeenCalledWith('info', 'A file is still being deleted.');
+            expect(calls.patch).not.toHaveBeenCalled();
+            status.mockRestore();
+
+            request.resolve();
+            await flushPromises();
+
+            expect(rowNames(wrapper)).toEqual(['clip.mp4']);
+            expect(announce).toHaveBeenCalledWith('The file has been deleted.');
+            expect(document.activeElement).toBe(removeButton(wrapper, 'clip.mp4').element);
+            expect(wrapper.find('#comment_editarea_1 .btn-comment-submit').attributes('aria-disabled')).toBeUndefined();
+            // The edit form is still open, and the comment has lost the file as well
+            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true);
+            expect(wrapper.findComponent(CommentEntry).props('comment').files.map((file) => file.guid)).toEqual(['guid-video']);
+
+            announce.mockRestore();
+            wrapper.unmount();
+        });
+
+        it('keeps the row of a file the server refuses to delete, and says so', async () => {
+            stubEditRequests([report]);
+            const wrapper = await openEdit();
+            stubAjax(() => Promise.reject({ status: 403 }));
+            const announce = vi.spyOn(vueModule, 'announce');
+
+            const button = removeButton(wrapper, 'report.pdf');
+            button.element.focus();
+            await button.trigger('click');
+            await flushPromises();
+
+            expect(rowNames(wrapper)).toEqual(['report.pdf']);
+            expect(removeButton(wrapper, 'report.pdf').attributes('aria-busy')).toBeUndefined();
+            expect(document.activeElement).toBe(removeButton(wrapper, 'report.pdf').element);
+            expect(globalThis.humhubStubs.logCalls.error.length).toBe(1);
+            expect(announce).not.toHaveBeenCalled();
+            expect(wrapper.findComponent(CommentEntry).props('comment').files).toHaveLength(2);
+
+            announce.mockRestore();
+            wrapper.unmount();
+        });
+
+        it('takes the row of a file that is gone already (404)', async () => {
+            stubEditRequests([report]);
+            const wrapper = await openEdit();
+            stubAjax(() => Promise.reject({ status: 404 }));
+
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            await flushPromises();
+
+            expect(rowNames(wrapper)).toEqual([]);
+            expect(globalThis.humhubStubs.logCalls.error.length).toBe(0);
+
+            wrapper.unmount();
+        });
+
+        it('only drops a file added in this session, and sends it alone as fileList on save', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const calls = stubAjax(() => Promise.resolve(), () => Promise.resolve(makeComment({ id: 1, message: 'after' })));
+            const added = { id: 20, guid: 'guid-new', fileName: 'new.txt', mimeType: 'text/plain', size: 5, url: '/f/new' };
+            const dropped = { id: 21, guid: 'guid-dropped', fileName: 'dropped.txt', mimeType: 'text/plain', size: 5, url: '/f/dropped' };
+
+            wrapper.findComponent(CommentForm).vm.$refs.upload.attachFiles([added, dropped]);
+            await flushPromises();
+            await removeButton(wrapper, 'dropped.txt').trigger('click');
+            await flushPromises();
+            expect(rowNames(wrapper)).toEqual(['report.pdf', 'clip.mp4', 'new.txt']);
+            expect(calls.del).not.toHaveBeenCalled();
+
+            await wrapper.find('#comment_editarea_1 .btn-comment-submit').trigger('click');
+
+            // The attached files are not sent again
+            expect(calls.patch).toHaveBeenCalledWith(
+                '/api/v2/comment/1',
+                expect.objectContaining({ method: 'PATCH', data: { message: 'raw text', fileList: ['guid-new'] } }),
+            );
+            await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false));
+
+            wrapper.unmount();
+        });
+
+        it('takes a file out of the comment that is deleted after Cancel closed the form', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const request = deferred();
+            stubAjax(() => request.promise);
+
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            await findCancelEdit(wrapper).trigger('click');
+            await flushPromises();
+            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
+            expect(wrapper.findComponent(AttachedFiles).props('files')).toHaveLength(2);
+
+            request.resolve();
+            await flushPromises();
+
+            expect(wrapper.findComponent(AttachedFiles).props('files').map((file) => file.guid)).toEqual(['guid-video']);
+
+            wrapper.unmount();
+        });
+
+        it('shows the comment without a deleted file after Cancel', async () => {
+            stubEditRequests([report, video]);
+            const wrapper = await openEdit();
+            const calls = stubAjax(() => Promise.resolve());
+
+            await removeButton(wrapper, 'report.pdf').trigger('click');
+            await flushPromises();
+            await findCancelEdit(wrapper).trigger('click');
+            await flushPromises();
+
+            expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false);
+            expect(calls.patch).not.toHaveBeenCalled();
+            expect(wrapper.findComponent(AttachedFiles).props('files').map((file) => file.guid)).toEqual(['guid-video']);
+
+            wrapper.unmount();
+        });
+    });
+
+    // A discarded form only loses its DOM - the editor's sessionStorage draft outlives the
+    // unmount and would resurface the text later. The editor's 'clear' DOM event is what the
+    // real widget's own handler runs resetBackup() on (see humhub.ui.richtext.prosemirror.js).
+    describe('discarding a form drops its draft', () => {
+        const watchClear = (wrapper, scope) => {
+            const handler = vi.fn();
+            jQuery(wrapper.find(`${scope} ${RICHTEXT_SELECTOR}`).element).on('clear', handler);
+            return handler;
+        };
+
+        it('clears the edit form\'s editor before it unmounts on cancel', async () => {
             const comment = makeComment({ id: 1 });
             globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(makeComment({ id: 1, message: 'raw markdown' })));
 
@@ -1034,7 +1346,6 @@ describe('Comment mutations + live updates', () => {
                 props: {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
-                    formShellHtml: buildShell(),
                 },
             });
 
@@ -1042,35 +1353,14 @@ describe('Comment mutations + live updates', () => {
             const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
             await editItem.trigger('click');
             await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
+            const cleared = watchClear(wrapper, '#comment_editarea_1');
 
-            // `#comment_editarea_1 form` now also matches HumHubForm's own outer <form>
-            // (CommentForm is built on the suite - see its own docblock's "Built on
-            // HumHubForm" section) - resolving via the richtext editor node's
-            // closest('form') unambiguously reaches the INNER, legacy-shell-rendered
-            // form `resetAcknowledge()` actually operates on (see RichTextField.vue's/
-            // LegacyFormWrapper.vue's own docblocks), same as the production code and
-            // the "keyboard submit" test above already do.
-            const formEl = wrapper.find(`#comment_editarea_1 ${RICHTEXT_SELECTOR}`).element.closest('form');
-            // Simulates onBeforeLoad()'s own baseline capture at boot time.
-            jQuery(formEl).data('state', 'message=typed+but+discarded');
+            await findCancelEdit(wrapper).trigger('click');
 
-            await wrapper.find('.comment-cancel-edit-link').trigger('click');
-
-            // The node is gone from the wrapper's DOM by now (Vue unmounted it) -
-            // jQuery's data cache is keyed by the node object itself, still held
-            // here, so it stays inspectable regardless.
-            expect(jQuery(formEl).data('state')).toBeNull();
+            expect(cleared).toHaveBeenCalledTimes(1);
         });
 
-        // The save twin of the cancel test above (browser-verified gap): the
-        // edit form is discarded on success too, but the discard only removes
-        // DOM — the acknowledgeForm baseline and the richtext editor's
-        // sessionStorage draft backup both outlive the unmount, resurfacing
-        // the just-saved text as a phantom draft/"unsaved changes" confirm
-        // later. CommentForm therefore clear()s on edit success as well: the
-        // editor 'clear' DOM event is what the real widget's own handler runs
-        // resetBackup() on (see humhub.ui.richtext.prosemirror.js).
-        it('resets the edit form\'s acknowledgeForm baseline and triggers the editor backup clear on save', async () => {
+        it('clears the edit form\'s editor on save', async () => {
             const comment = makeComment({ id: 1 });
             globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(makeComment({ id: 1, message: 'raw markdown' })));
             globalThis.humhubStubs.client.ajax = vi.fn(() => Promise.resolve(
@@ -1082,7 +1372,6 @@ describe('Comment mutations + live updates', () => {
                 props: {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
-                    formShellHtml: buildShell(),
                 },
             });
 
@@ -1090,21 +1379,15 @@ describe('Comment mutations + live updates', () => {
             const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
             await editItem.trigger('click');
             await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(true));
-
-            const editorNode = wrapper.find(`#comment_editarea_1 ${RICHTEXT_SELECTOR}`).element;
-            const clearHandler = vi.fn();
-            jQuery(editorNode).on('clear', clearHandler);
-            const formEl = editorNode.closest('form');
-            jQuery(formEl).data('state', 'message=typed+then+saved');
+            const cleared = watchClear(wrapper, '#comment_editarea_1');
 
             await wrapper.find('#comment_editarea_1 .btn-comment-submit').trigger('click');
             await vi.waitFor(() => expect(wrapper.find('#comment_editarea_1 form').exists()).toBe(false));
 
-            expect(clearHandler).toHaveBeenCalledTimes(1);
-            expect(jQuery(formEl).data('state')).toBeNull();
+            expect(cleared).toHaveBeenCalledTimes(1);
         });
 
-        it('resets the reply form\'s acknowledgeForm baseline before it unmounts on close', async () => {
+        it('clears the reply form\'s editor before it unmounts on close', async () => {
             const comment = makeComment({ id: 1, replies: { total: 0, items: [], hasMore: false } });
 
             const wrapper = mount(CommentSection, {
@@ -1113,34 +1396,24 @@ describe('Comment mutations + live updates', () => {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                 },
             });
 
             const replyLink = wrapper.findAll('.wall-entry-controls a').find((a) => a.text().startsWith('Reply'));
             await replyLink.trigger('click');
             await wrapper.vm.$nextTick();
-
-            // See the edit-form test above for why this resolves via the richtext
-            // editor node's closest('form') rather than a plain 'form' selector.
-            const formEl = wrapper.find(`.nested-comments-root ${RICHTEXT_SELECTOR}`).element.closest('form');
-            jQuery(formEl).data('state', 'message=typed+but+discarded');
+            const cleared = watchClear(wrapper, '.nested-comments-root');
 
             await replyLink.trigger('click'); // toggles the reply form closed again
 
-            expect(jQuery(formEl).data('state')).toBeNull();
+            expect(cleared).toHaveBeenCalledTimes(1);
         });
     });
 
-    // Browser-verified bug: LegacyFormWrapper's per-page-load counter fallback
-    // produced `vueform-1` on EVERY page, so the richtext editor's
-    // sessionStorage draft backup (keyed by the hidden input's id, see
-    // humhub.ui.richtext.prosemirror.js) collided across pages — drafts of
-    // unrelated contents merged into one entry and armed phantom
-    // "unsaved changes" confirms. CommentForm now derives a key from its mount
-    // context instead (see its `formInstanceKey` computed): stable across page
-    // loads for the same logical form, and distinct between the main create
-    // form, each reply form and each edit form.
+    // The editor's sessionStorage draft is keyed by its input's id (see RichTextField's "Draft
+    // backup" docblock section): CommentForm derives the key from its mount context (see its
+    // `formInstanceKey`), stable across page loads for the same logical form and distinct
+    // between the main create form, each reply form and each edit form.
     describe('stable per-form instance ids (richtext draft backup key contract)', () => {
         it('derives main/reply/edit form ids from contentId/parent/comment id, not the page counter', async () => {
             const comment = makeComment({ id: 7 });
@@ -1152,24 +1425,23 @@ describe('Comment mutations + live updates', () => {
                     contentId: 42,
                     initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                     canComment: true,
-                    formShellHtml: buildShell(),
                 },
             });
 
             // Main create form: keyed by content id alone.
-            expect(wrapper.find('#newCommentForm_vueform-c42').exists()).toBe(true);
+            expect(wrapper.find('#richtext-c42').exists()).toBe(true);
 
             // Reply form: additionally keyed by the parent comment id.
             const replyLink = wrapper.findAll('.wall-entry-controls a').find((a) => a.text().startsWith('Reply'));
             await replyLink.trigger('click');
             await wrapper.vm.$nextTick();
-            expect(wrapper.find('#newCommentForm_vueform-c42-r7').exists()).toBe(true);
+            expect(wrapper.find('#richtext-c42-r7').exists()).toBe(true);
 
             // Edit form: keyed by the edited comment's own id.
             await openCommentMenu(wrapper);
             const editItem = wrapper.findAll('.dropdown-item').find((item) => item.text() === 'Edit');
             await editItem.trigger('click');
-            await vi.waitFor(() => expect(wrapper.find('#newCommentForm_vueform-c42-e7').exists()).toBe(true));
+            await vi.waitFor(() => expect(wrapper.find('#richtext-c42-e7').exists()).toBe(true));
         });
     });
 
@@ -1228,7 +1500,8 @@ describe('Comment mutations + live updates', () => {
                 },
             });
 
-            expect(wrapper.find('.comment-count').attributes('data-count')).toBe('1');
+            const replyLink = () => wrapper.findAll('.wall-entry-controls a').find((a) => a.text().startsWith('Reply'));
+            expect(replyLink().text()).toBe('Reply (1)');
 
             // Index 1 is the CHILD's menu (the root renders its own controls first), so the
             // single open menu makes the Delete item unambiguous.
@@ -1244,9 +1517,7 @@ describe('Comment mutations + live updates', () => {
             // A reply delete never touches rootTotal - only ROOT deletes do.
             expect(wrapper.vm.rootTotal).toBe(1);
 
-            const badge = wrapper.find('.comment-count');
-            expect(badge.attributes('data-count')).toBe('0');
-            expect(badge.attributes('style')).toBe('display: none;');
+            expect(replyLink().text()).toBe('Reply');
 
             wrapper.unmount();
         });
@@ -1353,7 +1624,7 @@ describe('Comment mutations + live updates', () => {
             checkbox.dispatchEvent(new Event('change', { bubbles: true }));
             await wrapper.vm.$nextTick();
 
-            expect(dialog.querySelector('textarea').disabled).toBe(true);
+            expect(dialog.querySelector('textarea').getAttribute('aria-disabled')).toBe('true');
             const confirmButton = dialog.querySelector('.btn-danger');
             expect(confirmButton.disabled).toBe(false); // no reason required without notify
 

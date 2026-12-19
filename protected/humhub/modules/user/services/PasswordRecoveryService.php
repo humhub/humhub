@@ -27,8 +27,6 @@ class PasswordRecoveryService
 
     /**
      * Check if email sending is limited with 10 minute pause
-     *
-     * @return bool
      */
     public function isLimited(): bool
     {
@@ -42,8 +40,6 @@ class PasswordRecoveryService
 
     /**
      * Sends a message with recovery info by e-mail
-     *
-     * @return bool
      */
     public function sendRecoveryInfo(): bool
     {
@@ -95,9 +91,6 @@ class PasswordRecoveryService
 
     /**
      * Check the request token is valid for the User
-     *
-     * @param string|null $token
-     * @return bool
      */
     public function checkToken(?string $token): bool
     {
@@ -116,9 +109,6 @@ class PasswordRecoveryService
 
     /**
      * Reset a password with checking a provided token
-     *
-     * @param Password $password
-     * @return bool
      */
     public function reset(Password $password): bool
     {

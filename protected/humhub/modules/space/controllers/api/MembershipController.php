@@ -101,20 +101,20 @@ class MembershipController extends BaseController
         $space = $this->findSpace((int)$id);
         $membership = $space->getMembership();
 
-        if ($membership !== null && (int)$membership->status === Membership::STATUS_INVITED) {
+        if ($membership instanceof Membership && (int)$membership->status === Membership::STATUS_INVITED) {
             $space->addMember(Yii::$app->user->id);
 
             return MembershipSerializer::state($space);
         }
 
-        if ($membership !== null) {
+        if ($membership instanceof Membership) {
             // Already a member or already applied - nothing to affirm, the state says so.
             return MembershipSerializer::state($space);
         }
 
         if (!$space->canJoin()) {
             throw new ForbiddenHttpException(
-                Yii::t('SpaceModule.base', 'You are not allowed to join this space!'),
+                Yii::t('SpaceModule.base', 'You are not allowed to join this Space!'),
             );
         }
 
@@ -144,7 +144,7 @@ class MembershipController extends BaseController
     {
         $space = $this->findSpace((int)$id);
 
-        if ($space->getMembership() === null) {
+        if (!$space->getMembership() instanceof Membership) {
             // Nothing to remove; answering the state rather than an error keeps the client's
             // view correct when it acts on a stale one.
             return MembershipSerializer::state($space);
@@ -158,7 +158,7 @@ class MembershipController extends BaseController
 
         if (!$space->canLeave()) {
             throw new ForbiddenHttpException(
-                Yii::t('SpaceModule.base', 'Sorry, you are not allowed to leave this space!'),
+                Yii::t('SpaceModule.base', 'Sorry, you are not allowed to leave this Space!'),
             );
         }
 

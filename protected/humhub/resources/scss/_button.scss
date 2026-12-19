@@ -6,69 +6,237 @@
 // Sizings, paddings, radius etc. are customized through Sass variables, see variables.scss.
 // Only selector-scoped customizations are declared here as `--bs-*` overrides.
 
+// The icon of a button of the regular size, with a label or without
+$btn-icon-size: $font-size-lg !default;
+$btn-icon-only-icon-size: $btn-icon-size !default;
+
+// "Show more" of a list (`.btn-more`): a small pill
+$btn-more-padding-y: $btn-padding-y-sm !default;
+$btn-more-padding-x: $btn-padding-x !default;
+$btn-more-font-size: $btn-font-size-sm !default;
+$btn-more-border-radius: $border-radius-pill !default;
+
 @if not $prev-button {
     .btn {
-        --hh-btn-gap: 0.6rem;
+        --hh-btn-gap: #{$spacer * .5};
+        // The height of a labelled button of the same size: its line, padding and border
+        --hh-btn-height: calc(var(--bs-btn-font-size) * var(--bs-btn-line-height) + 2 * var(--bs-btn-padding-y) + 2 * var(--bs-btn-border-width));
+        // Keyboard focus: the ring of `_base.scss`, not Bootstrap's shadow in the button's colour (`.btn-ghost` has
+        // no `--bs-btn-focus-shadow-rgb` for it anyway)
+        --bs-btn-focus-box-shadow: 0 0 0 0 transparent;
 
         display: inline-flex;
         align-items: center;
         gap: var(--hh-btn-gap);
         justify-content: center;
 
-        // Keep the height of a regular button for buttons without any content (e.g. an empty `.dropdown-toggle`
-        // showing only the caret), which are otherwise collapsed by `display: inline-flex`.
-        &:empty {
-            min-height: calc(var(--bs-btn-font-size) * var(--bs-btn-line-height) + 2 * var(--bs-btn-padding-y) + 2 * var(--bs-btn-border-width));
-        }
-
-        // Icons (`line-height: 1`) must keep the line height of the button, as in the former `inline-block` layout,
-        // otherwise buttons with only an icon get shorter than buttons with a text.
-        > .fa {
-            line-height: inherit;
+        // A flex button has no line and is only as high as its content: keep the height of a labelled button of the
+        // same size for one without a label, an empty `.dropdown-toggle` showing only the caret and an icon-only
+        // button (its icon has `line-height: 1`), dropdown toggles included
+        &:empty,
+        &.btn-icon-only {
+            min-height: var(--hh-btn-height);
         }
 
         &.input {
             outline: none;
         }
+
+        &:focus-visible,
+        .btn-check:focus-visible + & {
+            @include hh-focus-ring;
+        }
+    }
+
+    .btn-close:focus-visible {
+        @include hh-focus-ring;
+    }
+
+    // The flex gap already separates the caret
+    .btn.dropdown-toggle::after {
+        margin-left: 0;
+    }
+
+    // The caret as large as the button's icon
+    :where(.btn:not(.btn-sm)).dropdown-toggle::after {
+        font-size: $btn-icon-size;
+    }
+
+    // Keep the caret close to the icon, as before 1.19
+    .btn-icon-only.dropdown-toggle {
+        --hh-btn-gap: #{$caret-spacing};
     }
 
     .btn-sm, .btn-group-sm > .btn {
-        --hh-btn-gap: 0.4rem;
+        --hh-btn-gap: #{$spacer * .25};
     }
 
-    .btn-lg, .btn-group-lg > .btn {
-        --hh-btn-gap: 0.8rem;
+    // An icon-only button in a group (a split button's caret, the options of a view switch) stays narrow
+    .btn-group > .btn.btn-icon-only {
+        --bs-btn-padding-x: #{$spacer * .25};
     }
 
-    .btn-group > .btn {
-        --bs-btn-padding-x: 0.8rem;
+    .btn-group-lg > .btn.btn-icon-only {
+        --bs-btn-padding-x: #{$spacer * .5};
+    }
 
-        &.btn-icon-only {
-            --bs-btn-padding-x: 0.4rem;
+    // Icon-only button: a square of the button's own height (`Button::icon()` without a label,
+    // `.btn.btn-icon-only` in Vue). A dropdown toggle keeps its padding for the caret, a button
+    // with more than its icon (e.g. a label shown from a breakpoint on) its width. The hidden inputs of an
+    // upload button (`.fileinput-button`) do not count.
+    .btn-icon-only:not(.dropdown-toggle):not(:has(> :not(i, svg, input))) {
+        --bs-btn-padding-x: 0;
+
+        width: var(--hh-btn-height);
+        height: var(--hh-btn-height);
+
+        > .ti {
+            line-height: 1;
         }
     }
 
-    .btn-group-sm > .btn {
-        --bs-btn-padding-x: 0.4rem;
+    .btn-icon-only:not(.btn-sm):not(.dropdown-toggle) > .ti {
+        font-size: $btn-icon-only-icon-size;
+    }
 
-        &.btn-icon-only {
-            --bs-btn-padding-x: 0.3rem;
+    // The icon beside a label, a bit larger than the text; `:where()` keeps an explicit size
+    // (`.icon-lg`, … in `_icon.scss`) above it
+    :where(.btn:not(.btn-sm)) .ti {
+        font-size: $btn-icon-size;
+    }
+
+    // Bootstrap's toggle buttons (`.btn-check` + `label.btn`): the input stays hidden. The
+    // platform's own `input[type=checkbox|radio]` look (`_form.scss`, loaded later) would
+    // outweigh `.btn-check`, hence the attribute in the selector.
+    input[type].btn-check {
+        position: absolute;
+        clip-path: inset(50%);
+        padding: 0;
+        border: 0;
+        pointer-events: none;
+    }
+
+    // Ghost: no fill until hovered, for quiet tools (row actions, ⋮, pager); defined the way
+    // Bootstrap defines `.btn-link`, by the class's `--bs-btn-*` variables.
+    .btn-ghost {
+        --bs-btn-color: var(--bs-body-color);
+        --bs-btn-bg: transparent;
+        --bs-btn-border-color: transparent;
+        --bs-btn-hover-color: var(--bs-emphasis-color);
+        --bs-btn-hover-bg: var(--bs-secondary-bg);
+        --bs-btn-hover-border-color: transparent;
+        --bs-btn-active-color: var(--bs-emphasis-color);
+        --bs-btn-active-bg: var(--bs-secondary-bg);
+        --bs-btn-active-border-color: transparent;
+        --bs-btn-disabled-color: var(--bs-tertiary-color);
+        --bs-btn-disabled-bg: transparent;
+        --bs-btn-disabled-border-color: transparent;
+        --bs-btn-box-shadow: none;
+        --bs-btn-active-shadow: none;
+    }
+
+    // "Show more" above or below a list (comments, replies, cards, notifications): a small pill on the surface
+    // with a border, which reads on a card, a tinted area and the page in every colour mode; the accent on hover
+    .btn-more {
+        --bs-btn-padding-y: #{$btn-more-padding-y};
+        --bs-btn-padding-x: #{$btn-more-padding-x};
+        --bs-btn-font-size: #{$btn-more-font-size};
+        --bs-btn-border-radius: #{$btn-more-border-radius};
+        --bs-btn-color: var(--bs-body-color);
+        --bs-btn-bg: var(--bs-body-bg);
+        --bs-btn-border-color: var(--bs-border-color);
+        --bs-btn-hover-color: var(--hh-accent-fg);
+        --bs-btn-hover-bg: var(--bs-body-bg);
+        --bs-btn-hover-border-color: var(--hh-accent-fg);
+        --bs-btn-active-color: var(--hh-accent-fg);
+        --bs-btn-active-bg: var(--bs-body-bg);
+        --bs-btn-active-border-color: var(--hh-accent-fg);
+        --bs-btn-disabled-color: var(--bs-body-color);
+        --bs-btn-disabled-bg: var(--bs-body-bg);
+        --bs-btn-disabled-border-color: var(--bs-border-color);
+        --bs-btn-box-shadow: none;
+        --bs-btn-active-shadow: none;
+    }
+
+    // The neutral button (`Button::light()`): Bootstrap keeps `.btn-light` light in the dark mode, a light fill
+    // there looks like a highlight
+    @include color-mode(dark) {
+        .btn-light {
+            --bs-btn-color: var(--bs-body-color);
+            --bs-btn-bg: var(--bs-secondary-bg);
+            --bs-btn-border-color: var(--bs-secondary-bg);
+            --bs-btn-hover-color: var(--bs-emphasis-color);
+            --bs-btn-hover-bg: color-mix(in srgb, var(--bs-secondary-bg), var(--bs-emphasis-color) 10%);
+            --bs-btn-hover-border-color: color-mix(in srgb, var(--bs-secondary-bg), var(--bs-emphasis-color) 10%);
+            --bs-btn-active-color: var(--bs-emphasis-color);
+            --bs-btn-active-bg: color-mix(in srgb, var(--bs-secondary-bg), var(--bs-emphasis-color) 15%);
+            --bs-btn-active-border-color: color-mix(in srgb, var(--bs-secondary-bg), var(--bs-emphasis-color) 15%);
+            --bs-btn-disabled-color: var(--bs-tertiary-color);
+            --bs-btn-disabled-bg: var(--bs-secondary-bg);
+            --bs-btn-disabled-border-color: var(--bs-secondary-bg);
         }
     }
 
-    .btn-group-lg > .btn {
-        --bs-btn-padding-x: 1.2rem;
-
-        &.btn-icon-only {
-            --bs-btn-padding-x: 0.8rem;
-        }
+    // Ghost danger: neutral as a ghost at rest, so a list of rows doesn't show a red action in each; red on hover,
+    // keyboard focus and press (Bootstrap's `:focus-visible` takes the hover colours)
+    .btn-ghost-danger {
+        --bs-btn-color: var(--bs-body-color);
+        --bs-btn-hover-color: var(--hh-danger-fg);
+        --bs-btn-hover-bg: var(--bs-danger-bg-subtle);
+        --bs-btn-active-color: var(--hh-danger-fg);
+        --bs-btn-active-bg: var(--bs-danger-bg-subtle);
     }
 
-    // Outline buttons: use black color for texts if insufficient contrast relatively to background color main, as the background color is transparent
+    // Outline buttons: the text in the shade of the color that reads on the surfaces, as any theme color as text;
+    // `light` and `dark` take the emphasis color where their own doesn't read
     @each $color, $value in $theme-colors {
         .btn-outline-#{$color} {
-            @if contrast-ratio($background-color-main, $value) < $min-contrast-ratio {
-                color: var(--text-color-highlight);
+            @if index($hh-fg-colors, $color) {
+                --bs-btn-color: var(--hh-#{$color}-fg);
+            } @else if contrast-ratio($body-bg, $value) < $min-contrast-ratio {
+                color: var(--bs-emphasis-color);
+            }
+        }
+    }
+
+    // Temporary exceptions for "active" Primary and Info buttons to display as outlined
+    // See https://github.com/humhub/humhub-internal/issues/661#issuecomment-2968279827
+    // Primary: the colour itself on its contrast colour, readable in both colour modes (`--hh-primary-fg` is lightened
+    // in the dark mode, WCAG 1.4.3)
+    .btn-primary {
+        // stylelint-disable-next-line declaration-property-value-disallowed-list -- on its contrast colour, not a surface
+        --bs-btn-active-color: var(--bs-primary);
+        --bs-btn-active-bg: var(--hh-primary-contrast);
+        --bs-btn-active-border-color: var(--bs-primary);
+    }
+
+    .btn-info {
+        --bs-btn-active-color: var(--hh-accent-fg);
+        --bs-btn-active-bg: var(--hh-primary-contrast);
+        --bs-btn-active-border-color: var(--bs-accent);
+    }
+
+    // High contrast: the fill of `--bs-{color}` (see _root.scss); hovered and pressed a step further away from its
+    // text, mixed from the fill at runtime
+    :root {
+        @include hh-high-contrast {
+            @each $color in $hh-fg-colors {
+                .btn-#{$color} {
+                    $text: map-get($hh-contrast-colors, $color);
+                    $away: if(type-of($text) == color and lightness($text) > 50%, black, white);
+                    --bs-btn-bg: var(--bs-#{$color});
+                    --bs-btn-border-color: var(--bs-#{$color});
+                    --bs-btn-hover-bg: color-mix(in srgb, var(--bs-#{$color}) 85%, #{$away});
+                    --bs-btn-hover-border-color: color-mix(in srgb, var(--bs-#{$color}) 85%, #{$away});
+                    --bs-btn-disabled-bg: var(--bs-#{$color});
+                    --bs-btn-disabled-border-color: var(--bs-#{$color});
+
+                    // Pressed, checked, open. Primary and info show the outlined state above instead
+                    @if not index((primary, info), $color) {
+                        --bs-btn-active-bg: color-mix(in srgb, var(--bs-#{$color}) 80%, #{$away});
+                        --bs-btn-active-border-color: color-mix(in srgb, var(--bs-#{$color}) 80%, #{$away});
+                    }
+                }
             }
         }
     }

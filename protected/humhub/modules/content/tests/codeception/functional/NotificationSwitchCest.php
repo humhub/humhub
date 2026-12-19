@@ -18,7 +18,7 @@ use yii\helpers\Url;
 
 class NotificationSwitchCest
 {
-    public function testDenyNotificationSwitchForUnreadablePrivateSpaceContent(FunctionalTester $I)
+    public function testDenyNotificationSwitchForUnreadablePrivateSpaceContent(FunctionalTester $I): void
     {
         $I->wantTo('ensure non-members cannot follow private space content by direct notification switch requests');
 
@@ -36,7 +36,7 @@ class NotificationSwitchCest
         ]);
     }
 
-    public function testAllowNotificationSwitchForReadablePrivateSpaceContent(FunctionalTester $I)
+    public function testAllowNotificationSwitchForReadablePrivateSpaceContent(FunctionalTester $I): void
     {
         $I->wantTo('ensure members can still follow private space content');
 

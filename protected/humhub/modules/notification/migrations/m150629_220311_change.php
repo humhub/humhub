@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m150629_220311_change extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->safeRenameColumn('notification', 'source_object_model', 'source_class');
         $this->safeRenameColumn('notification', 'source_object_id', 'source_pk');
@@ -15,7 +15,7 @@ class m150629_220311_change extends Migration
         $this->safeAddColumn('notification', 'originator_user_id', 'int(11) DEFAULT NULL');
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m150629_220311_change cannot be reverted.\n";
 

@@ -9,16 +9,14 @@
 namespace content\acceptance;
 
 use Exception;
-use humhub\modules\content\models\Content;
 use content\AcceptanceTester;
 
 class TopicCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDeletePost(AcceptanceTester $I)
+    public function testDeletePost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->wantToTest('the deletion of a stream entry');

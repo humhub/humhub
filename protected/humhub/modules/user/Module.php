@@ -43,7 +43,7 @@ class Module extends \humhub\components\Module
     /**
      * @var string redirect url after logout (if not set, home url will be used)
      */
-    public $logoutUrl = null;
+    public $logoutUrl;
 
     /**
      * @since 1.14
@@ -54,7 +54,7 @@ class Module extends \humhub\components\Module
     /**
      * @var string the default route for user profiles
      */
-    public $profileDefaultRoute = null;
+    public $profileDefaultRoute;
 
     /**
      * @var int the default pagination size of the user list lightbox
@@ -77,7 +77,7 @@ class Module extends \humhub\components\Module
     public $validUsernameRegexp = '/^[\p{L}\d_\-@\.]+$/iu';
 
     /**
-     * @var int maximum username length
+     * @var int maximum username length, up to 100 (the size of the `user.username` column since 1.19.6)
      * @since 1.3
      */
     public $maximumUsernameLength = 50;
@@ -92,12 +92,12 @@ class Module extends \humhub\components\Module
      * @var callable a callback that returns the user displayName
      * @since 1.2
      */
-    public $displayNameCallback = null;
+    public $displayNameCallback;
 
     /**
      * @var callable a callback that returns the user displayName sub text
      */
-    public $displayNameSubCallback = null;
+    public $displayNameSubCallback;
 
     /**
      * @var bool defines if the user following is disabled or not.
@@ -136,7 +136,7 @@ class Module extends \humhub\components\Module
      * @var null|string
      * @since 1.17
      */
-    public $passwordHint = null;
+    public $passwordHint;
 
     /**
      * @var bool disable profile stream
@@ -155,7 +155,6 @@ class Module extends \humhub\components\Module
         2 => 10,
         6 => 20,
     ];
-
 
     /**
      * @var array Forbidden names to register
@@ -191,6 +190,33 @@ class Module extends \humhub\components\Module
     public ?string $peopleCardDetailsTemplate = null;
 
     /**
+     * @var string[] Twig tags allowed in the template of "Template" profile fields, which are rendered in a sandbox
+     * @see \humhub\modules\user\models\fieldtype\Template
+     * @since 1.19.1
+     */
+    public array $profileFieldTemplateAllowedTags = ['apply', 'for', 'if', 'set', 'verbatim', 'with'];
+
+    /**
+     * @var string[] Twig filters allowed in the template of "Template" profile fields.
+     * The `raw` filter is not allowed by default, as the profile field values must stay HTML encoded.
+     * @see \humhub\modules\user\models\fieldtype\Template
+     * @since 1.19.1
+     */
+    public array $profileFieldTemplateAllowedFilters = [
+        'abs', 'batch', 'capitalize', 'column', 'date', 'date_modify', 'default', 'e', 'escape', 'filter',
+        'find', 'first', 'format', 'join', 'json_encode', 'keys', 'last', 'length', 'lower', 'map', 'merge',
+        'nl2br', 'number_format', 'reduce', 'replace', 'reverse', 'round', 'shuffle', 'slice', 'sort',
+        'split', 'striptags', 'title', 'trim', 'upper', 'url_encode',
+    ];
+
+    /**
+     * @var string[] Twig functions allowed in the template of "Template" profile fields
+     * @see \humhub\modules\user\models\fieldtype\Template
+     * @since 1.19.1
+     */
+    public array $profileFieldTemplateAllowedFunctions = ['cycle', 'date', 'max', 'min', 'random', 'range'];
+
+    /**
      * Should the login form be displayed. This can be deactivated, e.g. to display only SSO providers.
      * With the parameter `?showLoginForm=1` the login form can still be displayed as a fallback.
      *
@@ -207,7 +233,6 @@ class Module extends \humhub\components\Module
      * @var bool
      */
     public $showRegistrationForm = true;
-
 
     /**
      * Allow new user registrations from the following AuthClient IDs even if "User Registration" is deactivated.
@@ -232,13 +257,12 @@ class Module extends \humhub\components\Module
             $permissions = [
                 new permissions\ViewAboutPage(),
             ];
-
             if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
                 $permissions[] = new permissions\CanMention();
             }
-
             return $permissions;
-        } elseif ($contentContainer instanceof Space) {
+        }
+        if ($contentContainer instanceof Space) {
             return [];
         }
 
@@ -256,6 +280,22 @@ class Module extends \humhub\components\Module
     }
 
     /**
+     * The `user.card` config of a page with user cards, registered by
+     * {@see \humhub\components\VueExtensions::register()}: which of following and friendship the
+     * platform offers.
+     *
+     * @return array{followEnabled: bool, friendshipEnabled: bool}
+     * @since 1.20
+     */
+    public function getCardConfig(): array
+    {
+        return [
+            'followEnabled' => !$this->disableFollow,
+            'friendshipEnabled' => Yii::$app->getModule('friendship')->isFriendshipEnabled(),
+        ];
+    }
+
+    /**
      * @inheritdoc
      */
     public function getPasswordStrength()
@@ -270,7 +310,7 @@ class Module extends \humhub\components\Module
      * @return array the default rules for password validation
      * @since 1.6.5
      */
-    private function getDefaultPasswordStrength()
+    private function getDefaultPasswordStrength(): array
     {
         return [
             '/^.{5,255}$/' => Yii::t('UserModule.base', 'Password needs to be at least {chars} characters long.', ['chars' => 5]),
@@ -333,8 +373,6 @@ class Module extends \humhub\components\Module
 
     /**
      * Check the blocking users is allowed
-     *
-     * @return bool
      */
     public function allowBlockUsers(): bool
     {
@@ -350,15 +388,9 @@ class Module extends \humhub\components\Module
     public function canMention($object)
     {
         //        $content = $object->content;
-
         //        if(!isset($content->container)) {
         //            return false;
         //        }
-
-        if ($object->permissionManager->can(CanMention::class)) {
-            return true;
-        }
-
-        return false;
+        return (bool) $object->permissionManager->can(CanMention::class);
     }
 }

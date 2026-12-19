@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\admin\assets;
 
 use yii\web\AssetBundle;

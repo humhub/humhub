@@ -32,10 +32,14 @@ $userModel = Yii::$app->user->identity;
     <?= Html::beginTag('ul', $options) ?>
     <li class="dropdown account">
         <a href="#" id="account-dropdown-link" class="dropdown-toggle" data-bs-toggle="dropdown"
-           aria-label="<?= Yii::t('base', 'Profile dropdown') ?>">
+           aria-label="<?= Html::encode(implode(', ', array_filter([
+               $userModel->displayName,
+               $this->context->showUserName ? $userModel->displayNameSub : '',
+               Yii::t('base', 'Profile dropdown'),
+           ]))) ?>">
 
             <?php if ($this->context->showUserName): ?>
-                <div class="user-title float-start d-none d-sm-block">
+                <div class="user-title float-start d-none d-sm-block" data-tooltip="overflow">
                     <strong><?= Html::encode($userModel->displayName); ?></strong><br/><span
                         class="truncate"><?= Html::encode($userModel->displayNameSub); ?></span>
                 </div>
@@ -44,12 +48,12 @@ $userModel = Yii::$app->user->identity;
             <?= Image::widget([
                 'user' => $userModel,
                 'link' => false,
-                'width' => 32,
+                'width' => 40,
                 'htmlOptions' => ['id' => 'user-account-image'],
                 'showSelfOnlineStatus' => true,
             ]) ?>
         </a>
-        <ul class="dropdown-menu dropdown-menu-end">
+        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-topbar">
             <?php foreach ($entries as $entry): ?>
                 <li><?= $entry->render(['class' => 'dropdown-item']) ?></li>
             <?php endforeach; ?>

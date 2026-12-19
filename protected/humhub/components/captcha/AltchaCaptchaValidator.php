@@ -25,6 +25,11 @@ class AltchaCaptchaValidator extends Validator
     public $skipOnEmpty = false;
 
     /**
+     * @var array challenges whose solutions this validator accepted, so the same model can be validated again
+     */
+    private array $acceptedChallenges = [];
+
+    /**
      * @inheritdoc
      */
     public function validateAttribute($model, $attribute): void
@@ -39,7 +44,10 @@ class AltchaCaptchaValidator extends Validator
                     $payload = json_decode($decodedValue, true, 512, JSON_THROW_ON_ERROR);
                     $altcha = new Altcha(static::getHmacKey());
                     if ($altcha->verifySolution($payload, true)) {
-                        return;
+                        if ($this->markAsUsed($payload)) {
+                            return;
+                        }
+                        $errorMessage = 'Solution has already been used';
                     }
                 }
             } catch (JsonException $e) {
@@ -64,6 +72,52 @@ class AltchaCaptchaValidator extends Validator
             $attribute,
             Yii::t('base', 'We couldn\'t verify that you\'re human. Please check the box again.'),
         );
+    }
+
+    /**
+     * Makes sure a solved challenge is accepted only once, until it expires.
+     *
+     * @param array $payload a verified solution payload
+     * @return bool whether the solution was not used before
+     */
+    private function markAsUsed(array $payload): bool
+    {
+        // The verified challenge is unique per issued challenge, unlike the encoded payload
+        $challenge = $payload['challenge'];
+        if (isset($this->acceptedChallenges[$challenge])) {
+            return true;
+        }
+
+        $expires = $this->getExpires($payload);
+        if ($expires === null) {
+            return false;
+        }
+
+        $key = 'altcha-solution-' . hash('sha256', $challenge);
+        $mutex = Yii::$app->mutex;
+        if (!$mutex->acquire($key, 5)) {
+            return false;
+        }
+
+        try {
+            if (!Yii::$app->cache->add($key, true, max(1, $expires - time() + 1))) {
+                return false;
+            }
+        } finally {
+            $mutex->release($key);
+        }
+
+        $this->acceptedChallenges[$challenge] = true;
+
+        return true;
+    }
+
+    private function getExpires(array $payload): ?int
+    {
+        $query = explode('?', (string)$payload['salt'], 2)[1] ?? '';
+        parse_str($query, $params);
+
+        return isset($params['expires']) && is_numeric($params['expires']) ? (int)$params['expires'] : null;
     }
 
     public static function getHmacKey(): ?string

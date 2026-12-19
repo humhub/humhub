@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2021 HumHub GmbH & Co. KG
@@ -7,8 +9,8 @@
  */
 
 use humhub\components\View;
-use humhub\modules\user\widgets\PeopleDirectory;
+use humhub\modules\user\widgets\PeopleBrowser;
 
 /* @var $this View */
 ?>
-<?= PeopleDirectory::widget() ?>
+<?= PeopleBrowser::widget() ?>

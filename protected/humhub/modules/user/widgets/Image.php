@@ -54,7 +54,7 @@ class Image extends BaseImage
         }
 
         Html::addCssClass($this->imageOptions, 'rounded');
-        Html::addCssStyle($this->imageOptions, 'width: ' . $this->width . 'px; height: ' . $this->height . 'px');
+        Html::addCssStyle($this->imageOptions, static::getSizeStyle($this->width, $this->height));
 
         if ($this->tooltipText || $this->showTooltip) {
             $this->imageOptions['data-bs-toggle'] = 'tooltip';
@@ -88,6 +88,7 @@ class Image extends BaseImage
             $userIsOnline = $isOnlineService->getStatus();
             $html .= Html::tag('span', '', [
                 'class' => ['tt user-online-status', $userIsOnline ? 'user-is-online' : 'user-is-offline'],
+                'role' => 'img', // So that its name is read, a bare span can't have one
                 'aria-label' => $userIsOnline
                     ? Yii::t('UserModule.base', 'Online')
                     : Yii::t('UserModule.base', 'Offline'),

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\modules\space\jobs\AddUsersToSpaceJob;
@@ -10,7 +12,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class AddUsersToSpaceJobTest extends HumHubDbTestCase
 {
-    public function testForcedMembershipNotifiesEachAddedUser()
+    public function testForcedMembershipNotifiesEachAddedUser(): void
     {
         $this->becomeUser('Admin');
 

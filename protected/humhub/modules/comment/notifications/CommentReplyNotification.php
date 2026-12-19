@@ -83,7 +83,7 @@ final class CommentReplyNotification extends BaseNotification
     {
         $reply = $this->getReply();
 
-        return $reply !== null
+        return $reply instanceof Comment
             ? [NotificationBlock::contentPreview($reply)]
             : parent::getBlocks($context);
     }

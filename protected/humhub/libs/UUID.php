@@ -25,7 +25,6 @@ class UUID
     /**
      * Creates a v4 UUID
      *
-     * @return String
      * @noinspection PhpUnhandledExceptionInspection
      * @noinspection PhpDocMissingThrowsInspection
      */
@@ -148,7 +147,7 @@ class UUID
         }
 
         if ($withCurlyBrackets ?? (bool)$match[1] ?? false) {
-            $uuid = sprintf("{%s}", $uuid);
+            $uuid = sprintf('{%s}', $uuid);
         }
 
         return $uuid;

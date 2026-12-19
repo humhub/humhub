@@ -10,6 +10,7 @@ namespace humhub\modules\user\source;
 
 use humhub\modules\user\models\User;
 use Yii;
+use yii\authclient\ClientInterface;
 use yii\base\Component;
 use yii\helpers\VarDumper;
 
@@ -111,6 +112,18 @@ abstract class BaseUserSource extends Component implements UserSourceInterface
     }
 
     /**
+     * @inheritdoc
+     *
+     * By default every allowed client may write managed attributes.
+     *
+     * @since 1.19.4
+     */
+    public function isAttributeSyncAllowed(ClientInterface $authClient): bool
+    {
+        return true;
+    }
+
+    /**
      * Default claim: the source's configured allow-list lists this auth client.
      * Attribute inspection is left to directory-backed sources that override.
      */
@@ -163,7 +176,7 @@ abstract class BaseUserSource extends Component implements UserSourceInterface
     public function updateUser(User $user, array $attributes): bool
     {
         $managed = $this->getManagedAttributes();
-        if (empty($managed)) {
+        if ($managed === []) {
             return true;
         }
 

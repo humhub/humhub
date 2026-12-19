@@ -101,7 +101,6 @@ class ContentTag extends ActiveRecord
      * Can be called either with a yii contfig array or with contentcontainer and name.
      *
      * @param array|ContentContainerActiveRecord $contentContainer
-     * @param string|null $name
      * @param array $config
      */
     public function __construct($contentContainer = [], $name = null, $config = [])
@@ -155,9 +154,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Validates
-     * @param $attribute
-     * @param $params
-     * @param $validator
      */
     public function validateUnique($attribute, $params, $validator)
     {
@@ -266,7 +262,6 @@ class ContentTag extends ActiveRecord
         return null;
     }
 
-
     /**
      * Returns the parent tag relation.
      *
@@ -303,7 +298,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Sets a ContentTagAddition for this instance, note you'll have to call `$tag->save()` manually
-     * @param ContentTagAddition $addition
      */
     public function setAddition(ContentTagAddition $addition)
     {
@@ -356,7 +350,6 @@ class ContentTag extends ActiveRecord
     /**
      * Adds content tag related fitler conditions to a given query.
      *
-     * @param ActiveQuery $query
      * @return ActiveQuery
      * @since 1.3
      */
@@ -375,9 +368,8 @@ class ContentTag extends ActiveRecord
     {
         if (is_numeric($condition)) {
             return static::find()->andWhere(['id' => $condition])->one();
-        } else {
-            return static::find()->andWhere($condition)->one();
         }
+        return static::find()->andWhere($condition)->one();
     }
 
     /**
@@ -391,7 +383,7 @@ class ContentTag extends ActiveRecord
     public static function typeQuery($query)
     {
         $instance = new static();
-        if ($instance->includeTypeQuery && static::class != ContentTag::class) {
+        if ($instance->includeTypeQuery && static::class !== ContentTag::class) {
             $query->andWhere(['content_tag.type' => static::class]);
         }
 
@@ -416,7 +408,6 @@ class ContentTag extends ActiveRecord
     /**
      * Finds ContentTag for the given $moduleId
      *
-     * @param $moduleId
      * @return ActiveQuery
      */
     public static function findByModule($moduleId)
@@ -439,7 +430,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Finds instances by given name and optionally by contentContainer.
-     * @param $name
      * @param ContentContainerActiveRecord|int|null $contentContainer
      * @return ContentTagActiveQuery
      */
@@ -469,7 +459,6 @@ class ContentTag extends ActiveRecord
     /**
      * Returns Content related tags.
      *
-     * @param Content $content
      * @param null $type
      * @return ActiveQuery
      */
@@ -489,7 +478,6 @@ class ContentTag extends ActiveRecord
     /**
      * Returns all tag relations of the given type for the given $content.
      *
-     * @param Content $content
      * @return ContentTagRelation[]
      */
     public static function getTagContentRelations(Content $content, $includeGlobal = true)
@@ -505,7 +493,7 @@ class ContentTag extends ActiveRecord
             $query->andWhere(['IS NOT', 'content_tag.contentcontainer_id', new Expression('NULL')]);
         }
 
-        if (static::class != ContentTag::class) {
+        if (static::class !== ContentTag::class) {
             $query->andWhere(['content_tag.type' => static::class]);
         }
 
@@ -514,8 +502,6 @@ class ContentTag extends ActiveRecord
 
     /**
      * Deletes all tag relations of the given type for the given $content.
-     *
-     * @param Content $content
      */
     public static function deleteContentRelations(Content $content, $includeGlobal = true)
     {
@@ -539,9 +525,8 @@ class ContentTag extends ActiveRecord
         if ($contentContainer) {
             $container_id = $contentContainer instanceof ContentContainerActiveRecord ? $contentContainer->contentcontainer_id : $contentContainer;
             return static::deleteAll(['module_id' => $instance->module_id, 'contentcontainer_id' => $container_id]);
-        } else {
-            return static::deleteAll(['module_id' => $instance->module_id]);
         }
+        return static::deleteAll(['module_id' => $instance->module_id]);
     }
 
     /**
@@ -556,9 +541,8 @@ class ContentTag extends ActiveRecord
         if ($contentContainer) {
             $container_id = $contentContainer instanceof ContentContainerActiveRecord ? $contentContainer->contentcontainer_id : $contentContainer;
             return static::deleteAll(['type' => $instance->type, 'contentcontainer_id' => $container_id]);
-        } else {
-            return static::deleteAll(['type' => $instance->type]);
         }
+        return static::deleteAll(['type' => $instance->type]);
     }
 
     /**
@@ -588,7 +572,6 @@ class ContentTag extends ActiveRecord
     /**
      * Searches for all content tags of this type.
      *
-     * @param $condition
      * @return ActiveRecord[]
      * @since 1.3.2
      */
@@ -613,7 +596,7 @@ class ContentTag extends ActiveRecord
      *
      * If $includeGlobal is set to true the query will also include global content tags of this type.
      *
-     * @param $container ContentContainerActiveRecord|int|null
+     * @param ContentContainerActiveRecord|int|null $container
      * @param bool $includeGlobal if true the query will include global tags as well @since 1.2.3
      * @return ContentTagActiveQuery
      * @internal param ContentContainerActiveRecord|int $record Container instance or contentcontainer_id
@@ -625,11 +608,10 @@ class ContentTag extends ActiveRecord
 
         if (!$includeGlobal) {
             return static::find()->andWhere(['content_tag.contentcontainer_id' => $container_id]);
-        } else {
-            return static::find()->andWhere(['or',
-                ['content_tag.contentcontainer_id' => $container_id],
-                'content_tag.contentcontainer_id IS NULL',
-            ]);
         }
+        return static::find()->andWhere(['or',
+            ['content_tag.contentcontainer_id' => $container_id],
+            'content_tag.contentcontainer_id IS NULL',
+        ]);
     }
 }

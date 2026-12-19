@@ -118,18 +118,21 @@ humhub.module('i18n', function(module, require, $) {
             data: {category: categoriesLoadingKey},
             method: 'GET'
         }).then(function(data) {
-            if (data && data.messages) {
-                $.each(data.messages, function(category, messages) {
-                    updateIntlMessages(category, messages);
-                    loadedCategories.add(category);
+            var messagesByCategory = (data && data.messages) || {};
 
-                    if (!coreConfig.debug) {
-                        try {
-                            localStorage.setItem(getStorageKey(category), JSON.stringify(messages));
-                        } catch (e) {}
-                    }
-                });
-            }
+            // A category the server has no translations for is loaded too (empty), so it is neither
+            // reported as not preloaded nor requested again
+            categoriesToLoad.forEach(function(category) {
+                var messages = messagesByCategory[category] || {};
+                updateIntlMessages(category, messages);
+                loadedCategories.add(category);
+
+                if (!coreConfig.debug) {
+                    try {
+                        localStorage.setItem(getStorageKey(category), JSON.stringify(messages));
+                    } catch (e) {}
+                }
+            });
             module.log.debug('i18n categories loaded', {categories: categoriesToLoad});
         }).always(function() {
             pendingLoads.delete(categoriesLoadingKey);
@@ -147,7 +150,9 @@ humhub.module('i18n', function(module, require, $) {
             module.log.warn(`Category '${category}' was not correctly preloaded for translation '${key}'`);
         }
 
-        var template = (globalMessages[category] && key in globalMessages[category]) ? globalMessages[category][key] : key;
+        var translations = globalMessages[category] || {};
+        // A message without translation ('' in the message file) is shown in the source language
+        var template = (key in translations && translations[key] !== '') ? translations[key] : key;
         return compileMessage(template).format(params);
     };
 
@@ -174,21 +179,21 @@ humhub.module('i18n', function(module, require, $) {
 
             setTimeout(function() {
                 var queued = Array.from(batchCategories);
+                var resolvers = batchResolvers;
                 batchCategories.clear();
+                batchResolvers = [];
+                // A call while this batch loads starts the next one, rather than waiting for categories it did not ask for
+                batchPromise = null;
 
                 module.log.debug('i18n preload batch', {categories: queued});
                 loadTranslations(queued).then(function() {
-                    batchResolvers.forEach(function(handler) {
+                    resolvers.forEach(function(handler) {
                         handler.resolve();
                     });
-                    batchResolvers = [];
-                    batchPromise = null;
                 }).catch(function(error) {
-                    batchResolvers.forEach(function(handler) {
+                    resolvers.forEach(function(handler) {
                         handler.reject(error);
                     });
-                    batchResolvers = [];
-                    batchPromise = null;
                 });
             }, 0);
         }
@@ -196,9 +201,18 @@ humhub.module('i18n', function(module, require, $) {
         return batchPromise;
     };
 
+    /**
+     * @param {string} category
+     * @returns {boolean} whether the category's translations are loaded
+     */
+    var isLoaded = function(category) {
+        return loadedCategories.has(category);
+    };
+
     module.export({
         init: init,
         t: translate,
+        isLoaded: isLoaded,
         loadTranslations: loadTranslations,
         preload: preload
     });

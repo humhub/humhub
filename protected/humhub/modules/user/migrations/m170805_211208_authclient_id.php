@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m170805_211208_authclient_id extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('user', 'authclient_id', $this->string(60)->null());
         $this->createIndex('unique_authclient_id', 'user', ['authclient_id'], true);

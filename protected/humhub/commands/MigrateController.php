@@ -57,7 +57,6 @@ use yii\web\Application;
  * yii migrate/down
  * ~~~
  *
- *
  * @property-read string[] $newMigrations
  * @property-read string[] $migrationPaths
  */
@@ -76,8 +75,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * Use 0/1 on the CLI — Yii2 coerces CLI values via settype(), so the string
      * "false" becomes bool true. Both --includeModuleMigrations=0 and
      * --includeModuleMigrations=false map to falsy with an int property.
-     *
-     * @var int
      */
     public int $includeModuleMigrations = 1;
 
@@ -86,26 +83,19 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * Mutually exclusive with --includeModuleMigrations=false.
      *
      * Example: yii migrate/up --moduleId=calendar
-     *
-     * @var string|null
      */
     public ?string $moduleId = null;
 
     /**
      * When includeModuleMigrations is enabled, this maps migrations to the
      * corresponding module.
-     *
-     * @var array
      */
     protected array $migrationPathMap = [];
 
     /**
      * Stores the last executed migration.
-     *
-     * @var Migration|null
      */
     private ?Migration $lastMigration = null;
-
 
     /**
      * @inerhitdoc
@@ -128,7 +118,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
         Yii::$app->cache->flush();
         return parent::beforeAction($action);
     }
-
 
     /**
      * @inheritdoc
@@ -187,9 +176,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * Returns the migration path of a given migration.
      * A map containing the path=>migration will be created by getNewMigrations method.
      *
-     * @param string $migration
-     *
-     * @return string
      * @throws Exception
      */
     public function getMigrationPath(string $migration): string
@@ -200,7 +186,7 @@ class MigrateController extends \yii\console\controllers\MigrateController
             }
         }
 
-        throw new Exception("Could not find path for: " . $migration);
+        throw new Exception('Could not find path for: ' . $migration);
     }
 
     /**

@@ -8,7 +8,7 @@
                     <UserImage v-bind="user" :size="50" :link="false" class="m-0" />
                 </div>
                 <div class="flex-grow-1">
-                    <h4 class="mt-0">{{ user.displayName }}</h4>
+                    <h4 class="mt-0 fs-6">{{ user.displayName }}</h4>
                 </div>
             </a>
         </div>
@@ -59,17 +59,6 @@ import { client, i18n, log } from '@humhub/vue';
  */
 export default {
     name: 'UserList',
-    // INERT for every consumer of this component today: the mounter (humhub.vue.js's
-    // mountElement()) only ever reads `i18nCategories` off the TOP-LEVEL component it
-    // mounts as an island, and `UserList` is always nested (e.g. inside `LikeButton`'s
-    // user-list modal) rather than mounted directly - see
-    // docs/develop/ui-js-vuejs-components.md, "Mounting and lifecycle", "i18n
-    // preloading". Left declared (rather than removed) because it becomes live and
-    // correct the moment some future caller mounts `<user-list>` directly as its own
-    // island; until then, every current top-level consumer must declare
-    // `UserModule.base` itself (`LikeButton.vue` does, alongside `base` for the same
-    // reason - see its own `i18nCategories` comment).
-    i18nCategories: ['UserModule.base'],
     props: {
         url: { type: String, required: true },
         pageSize: { type: Number, default: null },
@@ -97,7 +86,8 @@ export default {
         errorLabel() {
             // Own message, not an existing core string - stays in this component's own
             // module category (extractable: MessageController routes .vue files to the
-            // JsMessageExtractor via this exact `i18n.t('Category', 'Message')` call form).
+            // JsMessageExtractor via this exact `i18n.t(category, message)` call form with
+            // string literals).
             return i18n.t('UserModule.base', 'Could not load the user list.');
         },
         loadMoreLabel() {

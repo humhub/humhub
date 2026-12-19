@@ -3,6 +3,7 @@
 namespace humhub\modules\admin\models\forms;
 
 use humhub\components\SettingsManager;
+use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\Module;
 use humhub\modules\content\actions\Stream;
@@ -45,17 +46,17 @@ class SpaceSettingsForm extends Model
     /**
      * @var string|null
      */
-    public $defaultIndexRoute = null;
+    public $defaultIndexRoute;
 
     /**
      * @var string|null
      */
-    public $defaultIndexGuestRoute = null;
+    public $defaultIndexGuestRoute;
 
     /**
      * @var string|null
      */
-    public $defaultStreamSort = null;
+    public $defaultStreamSort;
 
     /**
      * @var bool
@@ -92,9 +93,6 @@ class SpaceSettingsForm extends Model
      */
     public $allowSpaceTopics = true;
 
-    /**
-     * @var SettingsManager|null
-     */
     public ?SettingsManager $settingsManager = null;
 
     /**
@@ -117,7 +115,7 @@ class SpaceSettingsForm extends Model
     public function attributeLabels()
     {
         return [
-            'defaultSpaceGuid' => Yii::t('AdminModule.space', 'Default space'),
+            'defaultSpaceGuid' => Yii::t('AdminModule.space', 'Default Space'),
             'defaultVisibility' => Yii::t('AdminModule.space', 'Default Visibility'),
             'defaultJoinPolicy' => Yii::t('AdminModule.space', 'Default Join Policy'),
             'defaultContentVisibility' => Yii::t('AdminModule.space', 'Default Content Visiblity'),
@@ -136,21 +134,31 @@ class SpaceSettingsForm extends Model
 
     /**
      * This validator function checks the defaultSpaceGuid.
-     * @param $attribute
-     * @param $params
      */
     public function checkSpaceGuid($attribute, $params)
     {
         if (!empty($this->defaultSpaceGuid)) {
             foreach ($this->defaultSpaceGuid as $spaceGuid) {
-                if ($spaceGuid != "") {
-                    $space = Space::findOne(['guid' => $spaceGuid]);
-                    if ($space == null) {
-                        $this->addError($attribute, Yii::t('AdminModule.space', "Invalid space"));
+                if ($spaceGuid != '') {
+                    $space = is_string($spaceGuid) ? Space::findOne(['guid' => $spaceGuid]) : null;
+                    if ($space == null || !$this->canBeDefaultSpace($space)) {
+                        $this->addError($attribute, Yii::t('AdminModule.space', 'Invalid space'));
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Every new user becomes a member of the default spaces, whatever their visibility and join policy.
+     * So a space is only added if the current user manages all spaces or can see it, as the space picker
+     * offers it. A space which already is a default space can be kept.
+     */
+    private function canBeDefaultSpace(Space $space): bool
+    {
+        return $space->auto_add_new_members
+            || Yii::$app->user->can(ManageSpaces::class)
+            || Space::find()->visible()->andWhere(['space.id' => $space->id])->exists();
     }
 
     /**
@@ -178,8 +186,16 @@ class SpaceSettingsForm extends Model
     }
 
     /**
-     * @return bool
+     * A private Space is joined by invite only and has private content only (see Space::beforeSave()),
+     * so the form locks the default join policy and the default content visibility with it.
+     *
+     * @since 1.19.6
      */
+    public function isPrivateDefaultVisibility(): bool
+    {
+        return (int)$this->defaultVisibility === Space::VISIBILITY_NONE;
+    }
+
     public function save(): bool
     {
         if (!$this->validate()) {

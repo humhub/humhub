@@ -35,12 +35,12 @@ class ContentContainerModuleManager extends Component
     /**
      * @var array the available module ids
      */
-    private $_available;
+    private ?array $_available = null;
 
     /**
      * @var array the cached states per module
      */
-    private $_states;
+    private ?array $_states = null;
 
     /**
      * Disables a module for the content container
@@ -57,7 +57,7 @@ class ContentContainerModuleManager extends Component
             $moduleState = $this->getModuleStateRecord($id);
             if ($moduleState instanceof ContentContainerModuleState) {
                 $moduleState->module_state = ContentContainerModuleState::STATE_DISABLED;
-                return $moduleState->save();
+                return $this->saveModuleState($moduleState);
             }
         }
 
@@ -79,11 +79,27 @@ class ContentContainerModuleManager extends Component
             $moduleState = $this->getModuleStateRecord($id);
             if ($moduleState instanceof ContentContainerModuleState) {
                 $moduleState->module_state = ContentContainerModuleState::STATE_ENABLED;
-                return $moduleState->save();
+                return $this->saveModuleState($moduleState);
             }
         }
 
         return false;
+    }
+
+    /**
+     * Saves a module state and drops the states cached by this manager, so that `isEnabled()`
+     * and `getEnabled()` reflect the change right away.
+     */
+    private function saveModuleState(ContentContainerModuleState $moduleState): bool
+    {
+        if (!$moduleState->save()) {
+            return false;
+        }
+
+        $this->_states = null;
+        Yii::$app->runtimeCache->delete(self::class . '::getContentClasses' . $this->contentContainer->contentcontainer_id);
+
+        return true;
     }
 
     /**
@@ -112,11 +128,7 @@ class ContentContainerModuleManager extends Component
     public function canEnable($id)
     {
         $available = $this->getAvailable();
-        if (!$this->isEnabled($id) && array_key_exists($id, $available)) {
-            return true;
-        }
-
-        return false;
+        return !$this->isEnabled($id) && array_key_exists($id, $available);
     }
 
     /**
@@ -127,11 +139,7 @@ class ContentContainerModuleManager extends Component
      */
     public function canDisable($id)
     {
-        if (!$this->isEnabled($id) || self::getDefaultState($this->contentContainer::class, $id) === ContentContainerModuleState::STATE_FORCE_ENABLED) {
-            return false;
-        }
-
-        return true;
+        return $this->isEnabled($id) && self::getDefaultState($this->contentContainer::class, $id) !== ContentContainerModuleState::STATE_FORCE_ENABLED;
     }
 
     /**
@@ -239,9 +247,7 @@ class ContentContainerModuleManager extends Component
 
         // Get default states, when no state is stored
         foreach ($this->getAvailable() as $module) {
-            if (!isset($this->_states[$module->id])) {
-                $this->_states[$module->id] = self::getDefaultState($this->contentContainer::class, $module->id);
-            }
+            $this->_states[$module->id] ??= self::getDefaultState($this->contentContainer::class, $module->id);
         }
 
         return $this->_states;
@@ -274,9 +280,8 @@ class ContentContainerModuleManager extends Component
 
         if ($state === null) {
             return null;
-        } else {
-            return (int)$state;
         }
+        return (int)$state;
     }
 
     /**
@@ -365,7 +370,7 @@ class ContentContainerModuleManager extends Component
      */
     public function getContentClasses(): array
     {
-        return Yii::$app->runtimeCache->getOrSet(__METHOD__ . $this->contentContainer->contentcontainer_id, function () {
+        return Yii::$app->runtimeCache->getOrSet(__METHOD__ . $this->contentContainer->contentcontainer_id, function (): array {
             $contentClasses = [];
             foreach ($this->getEnabled() as $moduleId) {
                 $module = Yii::$app->getModule($moduleId);

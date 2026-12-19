@@ -24,12 +24,12 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
     /**
      * @var int inline text counter used to skip block parsing if maxLength is reached
      */
-    private $textCount = 0;
+    private int $textCount = 0;
 
     /**
      * @var bool if true will skip further block parsing, this flag set if textCount reaches maxLength
      */
-    private $skipBlocks = false;
+    private bool $skipBlocks = false;
 
     /**
      * @inheritdoc
@@ -142,7 +142,6 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
 
     /**
      * Returns a plain text representation of an email
-     * @param $block
      * @return string
      */
     protected function renderEmail($block)
@@ -166,7 +165,7 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
         # Note: GFM doesn't allow spaces after the backslash.
         if (isset($text[1]) && $text[1] === "\n") {
             # Here we just skip the  escape, since we have a new line anyways
-            return [["text", ''], 1];
+            return [['text', ''], 1];
         }
 
         # Otherwise parse the sequence normally

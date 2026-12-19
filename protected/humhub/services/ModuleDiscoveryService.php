@@ -10,7 +10,6 @@ namespace humhub\services;
 
 use Yii;
 use yii\base\InvalidArgumentException;
-use yii\helpers\ArrayHelper;
 use yii\helpers\FileHelper;
 use yii\helpers\Json;
 
@@ -100,7 +99,7 @@ class ModuleDiscoveryService
      *
      * No module config.php is loaded. Modules without a module.json are ignored.
      *
-     * @return array<string, array{basePath: string, version: string|null}> map of moduleId => metadata
+     * @return array<string, array{basePath: string, version: string|null, name: string|null}> map of moduleId => metadata
      */
     public static function findInstalledModules(): array
     {
@@ -120,6 +119,7 @@ class ModuleDiscoveryService
                         $modules[$moduleId] = [
                             'basePath' => $moduleDir,
                             'version' => $info['version'] ?? null,
+                            'name' => $info['name'] ?? null,
                         ];
                     }
                 } catch (\Throwable) {
@@ -204,7 +204,7 @@ class ModuleDiscoveryService
         foreach ($paths as $path) {
             $dirs = array_filter(
                 self::scanPath($path),
-                static fn(string $dir) => is_file($dir . DIRECTORY_SEPARATOR . self::CONFIGURATION_FILE),
+                static fn(string $dir): bool => is_file($dir . DIRECTORY_SEPARATOR . self::CONFIGURATION_FILE),
             );
             $folders = array_merge($folders, $dirs);
         }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,7 +22,7 @@ class UserSessionServiceTest extends HumHubDbTestCase
 
     private User $user;
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         Yii::$app->db->createCommand()->delete('user_http_session')->execute();

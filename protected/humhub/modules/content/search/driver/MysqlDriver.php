@@ -9,6 +9,7 @@
 namespace humhub\modules\content\search\driver;
 
 use humhub\libs\SearchQuery;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentFulltext;
 use humhub\modules\content\models\ContentTag;
@@ -27,11 +28,14 @@ use yii\db\Expression;
 class MysqlDriver extends AbstractDriver
 {
     /**
+     * The bytes a column of the index (type TEXT) takes
+     */
+    private const MAX_COLUMN_BYTES = 65535;
+
+    /**
      * Minimum word length for "And Terms",
      * Words with less length are handled as "Or Terms"
      * NOTE: Using of the config value mysql.ft_min_word_len doesn't work properly.
-     *
-     * @var int $minAndTermLength
      */
     public int $minAndTermLength = 3;
 
@@ -45,14 +49,14 @@ class MysqlDriver extends AbstractDriver
         $this->delete($content->id);
 
         $model = $content->getModel();
-        if ($model === null) {
+        if (!$model instanceof ContentActiveRecord) {
             // The content class no longer exists (e.g. the module was removed), nothing to index
             return;
         }
 
         $record = new ContentFulltext();
         $record->content_id = $content->id;
-        $record->contents = $content->id;
+        $record->contents = $content->id . " \n";
 
         $record->contents .= implode(
             ', ',
@@ -65,6 +69,11 @@ class MysqlDriver extends AbstractDriver
 
         $record->comments .= (new ContentSearchService($content))->getCommentsAsText() . " \n";
         $record->files .= (new ContentSearchService($content))->getFileContentAsText() . " \n";
+
+        // The columns are of type TEXT: a longer text (e.g. the subtitles of a long recording) is cut
+        foreach (['contents', 'comments', 'files'] as $column) {
+            $record->$column = mb_strcut((string)$record->$column, 0, self::MAX_COLUMN_BYTES, 'UTF-8');
+        }
 
         $record->save();
     }
@@ -101,12 +110,12 @@ class MysqlDriver extends AbstractDriver
             $query->andWhere(['<=', 'content.created_at', $request->dateTo . ' 23:59:59']);
         }
 
-        if (!empty($request->topic)) {
+        if ($request->topic !== []) {
             $query->leftJoin('content_tag_relation', 'content_tag_relation.content_id = content.id')
                 ->andWhere(['IN', 'content_tag_relation.tag_id', $request->topic]);
         }
 
-        if (!empty($request->author)) {
+        if ($request->author !== []) {
             $query->leftJoin('user', 'user.id = content.created_by')
                 ->andWhere(['IN', 'user.guid', $request->author]);
         }
@@ -115,7 +124,7 @@ class MysqlDriver extends AbstractDriver
             $query->andWhere(['contentcontainer.class' => $request->contentContainerClass]);
         }
 
-        if (!empty($request->contentContainer)) {
+        if ($request->contentContainer !== []) {
             $query->andWhere(['IN', 'contentcontainer.guid', $request->contentContainer]);
         }
 
@@ -168,8 +177,14 @@ class MysqlDriver extends AbstractDriver
         // Remove chars `-` to avoid mysql error
         $term = preg_replace('/-+(\*?)$/', '$1', $term);
 
-        // Wrap a keyword in quotes to avoid error with the special chars in the sql MATCH-AGAINST expression
-        return preg_match('#[^\p{L}\d\*’\'`\-\_]#u', (string) $term) ? '"' . $term . '"' : $term;
+        // A quote inside a term cannot be escaped in the sql MATCH-AGAINST expression, it would close the
+        // quotes below and the rest of the term would become separate (wildcard) operators
+        $term = str_replace('"', ' ', (string) $term);
+
+        // Wrap a keyword in quotes to avoid error with the special chars in the sql MATCH-AGAINST expression.
+        // The char `*` is allowed only at the end, as each one inside a term is a further wildcard lookup,
+        // and a term which is no valid UTF-8 (preg_match() returns false) is quoted as well
+        return preg_match('#[^\p{L}\d\*’\'`\-\_]|\*.#us', $term) !== 0 ? '"' . $term . '"' : $term;
     }
 
     protected function addQueryFilterVisibility(ActiveQuery $query): ActiveQuery

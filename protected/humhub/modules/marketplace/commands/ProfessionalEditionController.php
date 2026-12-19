@@ -47,7 +47,7 @@ class ProfessionalEditionController extends Controller
             /** @var SettingsManager $settings */
             $settings = Yii::$app->getModule('marketplace')->settings;
 
-            $this->stdout(Yii::t('MarketplaceModule.base', "PROFESSIONAL EDITION") . "\n\n", Console::FG_GREY, Console::BOLD);
+            $this->stdout(Yii::t('MarketplaceModule.base', 'PROFESSIONAL EDITION') . "\n\n", Console::FG_GREY, Console::BOLD);
             $this->stdout('Licensed to: ' . $l->licencedTo . "\n");
             $this->stdout('Maximum users: ' . $l->maxUsers . "\n");
             $this->stdout('Last update: ' . Yii::$app->formatter->asDatetime($settings->get(LicenceManager::SETTING_KEY_PE_LAST_FETCH)) . "\n");
@@ -72,11 +72,10 @@ class ProfessionalEditionController extends Controller
             $this->stdout(Yii::t('MarketplaceModule.base', "\nThe license was successfully activated!\n\n"), Console::FG_GREEN, Console::BOLD);
             $this->actionInfo();
             return;
-        } else {
-            $this->stdout(Yii::t('MarketplaceModule.base', "\nThe license could not be activated:\n"), Console::FG_RED, Console::BOLD);
-            foreach ($model->getErrors() as $errors) {
-                print "- " . implode(', ', $errors);
-            }
+        }
+        $this->stdout(Yii::t('MarketplaceModule.base', "\nThe license could not be activated:\n"), Console::FG_RED, Console::BOLD);
+        foreach ($model->getErrors() as $errors) {
+            print '- ' . implode(', ', $errors);
         }
         $this->stdout("\n\n");
     }

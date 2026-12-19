@@ -8,13 +8,11 @@
 
 namespace humhub\modules\space\controllers;
 
-use humhub\components\access\ControllerAccess;
 use humhub\components\Controller;
-use humhub\modules\space\permissions\SpaceDirectoryAccess;
 use Yii;
 
 /**
- * SpacesController displays the spaces directory (the `SpaceDirectory` island)
+ * SpacesController displays the spaces browser (the `SpacesBrowser` island)
  *
  * @since 1.9
  */

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace activity\unit;
 
 use Codeception\Specify;
@@ -52,7 +54,7 @@ class GroupingTest extends HumHubDbTestCase
         $a2 = TestContentGroupActivity::send($post);
         $a3 = TestContentGroupActivity::send($post);
         $a4 = TestContentGroupActivity::send($post);
-        $a5 = TestContentGroupActivity::send($post);
+        TestContentGroupActivity::send($post);
 
         $a1->record->refresh();
         $this->assertEquals(
@@ -140,7 +142,7 @@ class GroupingTest extends HumHubDbTestCase
         TestActivity::send($post);
 
         $a1 = TestContentGroupActivity::send($post);
-        $a2 = TestContentGroupActivity::send($post);
+        TestContentGroupActivity::send($post);
         $a3 = TestContentGroupActivity::send($post);
 
         // Check is still ungrouped
@@ -199,7 +201,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertEquals(2, $query->count());
 
         $activity = ActivityManager::load($query->one());
-        $this->assertEquals('Sara Tester created a new post "D" and 3 more.', $activity->asMailText());
+        $this->assertSame('Sara Tester created a new Post "D" and 3 more.', $activity->asMailText());
     }
 
     public function testLikeGrouping()
@@ -215,14 +217,14 @@ class GroupingTest extends HumHubDbTestCase
         $this->becomeUser('User3'); // Andreas Tester
         (new LikeService($post))->like();
 
-        $this->assertEquals(
-            'Sara Tester likes post "Hello World!".',
+        $this->assertSame(
+            'Sara Tester likes Post "Hello World!".',
             $this->getActivityForContent($post)->asMailText(),
         );
 
         $this->becomeUser('Admin'); // Admin
-        $this->assertEquals(
-            'Andreas Tester and Sara Tester like post "Hello World!".',
+        $this->assertSame(
+            'Andreas Tester and Sara Tester like Post "Hello World!".',
             $this->getActivityForContent($post)->asMailText(),
         );
 
@@ -230,19 +232,19 @@ class GroupingTest extends HumHubDbTestCase
         (new LikeService($post))->like();
 
         $this->becomeUser('Admin'); // Admin
-        $this->assertEquals(
-            'Peter Tester, Andreas Tester and 1 more like post "Hello World!".',
+        $this->assertSame(
+            'Peter Tester, Andreas Tester and 1 more like Post "Hello World!".',
             $this->getActivityForContent($post)->asMailText(),
         );
 
         $this->becomeUser('User1'); // Peter Tester
-        $this->assertEquals(
-            'Andreas Tester and Sara Tester like post "Hello World!".',
+        $this->assertSame(
+            'Andreas Tester and Sara Tester like Post "Hello World!".',
             $this->getActivityForContent($post)->asMailText(),
         );
         (new LikeService($post))->unlike();
-        $this->assertEquals(
-            'Andreas Tester and Sara Tester like post "Hello World!".',
+        $this->assertSame(
+            'Andreas Tester and Sara Tester like Post "Hello World!".',
             $this->getActivityForContent($post)->asMailText(),
         );
     }
@@ -264,10 +266,9 @@ class GroupingTest extends HumHubDbTestCase
         $this->becomeUser('User2'); // Sara Tester
         (new LikeService($comment))->like();
 
-
         $this->becomeUser('Admin');
-        $this->assertEquals(
-            'Sara Tester likes comment "Test comment!".',
+        $this->assertSame(
+            'Sara Tester likes Comment "Test comment!".',
             $this->getActivityForContent($post, LikeActivity::class)->asMailText(),
         );
 
@@ -275,8 +276,8 @@ class GroupingTest extends HumHubDbTestCase
         (new LikeService($comment))->like();
 
         $this->becomeUser('Admin');
-        $this->assertEquals(
-            'Peter Tester and Sara Tester like comment "Test comment!".',
+        $this->assertSame(
+            'Peter Tester and Sara Tester like Comment "Test comment!".',
             $this->getActivityForContent($post, LikeActivity::class)->asMailText(),
         );
 
@@ -284,8 +285,8 @@ class GroupingTest extends HumHubDbTestCase
         (new LikeService($comment))->like();
 
         $this->becomeUser('Admin');
-        $this->assertEquals(
-            'Andreas Tester, Peter Tester and 1 more like comment "Test comment!".',
+        $this->assertSame(
+            'Andreas Tester, Peter Tester and 1 more like Comment "Test comment!".',
             $this->getActivityForContent($post, LikeActivity::class)->asMailText(),
         );
 
@@ -293,8 +294,8 @@ class GroupingTest extends HumHubDbTestCase
         (new LikeService($comment))->unlike();
 
         $this->becomeUser('Admin');
-        $this->assertEquals(
-            'Andreas Tester and Sara Tester like comment "Test comment!".',
+        $this->assertSame(
+            'Andreas Tester and Sara Tester like Comment "Test comment!".',
             $this->getActivityForContent($post, LikeActivity::class)->asMailText(),
         );
     }
@@ -420,7 +421,7 @@ class GroupingTest extends HumHubDbTestCase
         (new LikeService($comment2))->like();
 
         $sizes = array_map(
-            static fn(Activity $record) => (int)$record->group_count,
+            static fn(Activity $record): int => (int)$record->group_count,
             Activity::find()->enableGrouping()
                 ->andWhere(['activity.class' => LikeActivity::class, 'activity.content_id' => $post->content->id])
                 ->all(),
@@ -518,7 +519,6 @@ class GroupingTest extends HumHubDbTestCase
         if ($activityRecord !== null) {
             return ActivityManager::load($activityRecord);
         }
-
 
         return null;
     }

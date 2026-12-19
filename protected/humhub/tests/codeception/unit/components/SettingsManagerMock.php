@@ -26,9 +26,6 @@ class SettingsManagerMock extends SettingsManager
         return parent::getCacheKey();
     }
 
-    /**
-     * @return bool
-     */
     public function didAccessDB(): bool
     {
         $read = $this->usedFind;
@@ -36,7 +33,7 @@ class SettingsManagerMock extends SettingsManager
         return $read;
     }
 
-    public function invalidateCache()
+    public function invalidateCache(): void
     {
         parent::invalidateCache();
     }

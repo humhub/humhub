@@ -23,12 +23,12 @@ use Yii;
  *
  * @since 1.20
  */
-final class ListContext
+final readonly class ListContext
 {
     public function __construct(
-        public readonly ?User $user = null,
-        public readonly ?string $purpose = null,
-        public readonly ?ContentContainerActiveRecord $container = null,
+        public ?User $user = null,
+        public ?string $purpose = null,
+        public ?ContentContainerActiveRecord $container = null,
     ) {
     }
 

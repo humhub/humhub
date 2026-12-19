@@ -97,11 +97,9 @@ class FileHistory extends ActiveRecord
         return static::VARIANT_PREFIX . $this->id;
     }
 
-
     /**
      * Checks if the file histories has been enabled for a given file.
      *
-     * @param File $file
      * @return bool
      * @throws IntegrityException
      */
@@ -121,9 +119,6 @@ class FileHistory extends ActiveRecord
 
     /**
      * Copies the current contents of a file to the history.
-     *
-     * @param File $file
-     * @return bool
      */
     public static function createEntryForFile(File $file): bool
     {

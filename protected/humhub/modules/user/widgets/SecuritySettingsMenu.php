@@ -14,7 +14,7 @@ use humhub\modules\user\widgets\security\SecurityLoginSections;
 use humhub\modules\user\widgets\security\SecurityPrivacySections;
 use humhub\modules\user\widgets\security\SecuritySessionSections;
 use humhub\widgets\menu\MenuLink;
-use humhub\widgets\menu\TabMenu;
+use humhub\widgets\menu\PillTabs;
 use Yii;
 
 /**
@@ -27,7 +27,7 @@ use Yii;
  *
  * @since 1.20
  */
-class SecuritySettingsMenu extends TabMenu
+class SecuritySettingsMenu extends PillTabs
 {
     /**
      * @inheritdoc
@@ -40,7 +40,7 @@ class SecuritySettingsMenu extends TabMenu
             'label' => Yii::t('UserModule.account', 'Login'),
             'url' => ['/user/security/login'],
             'sortOrder' => 100,
-            'isActive' => ControllerHelper::isActivePath('user', 'security', 'login'),
+            'isActive' => ControllerHelper::isActivePath('user', 'security', ['login', 'change-password']),
             'isVisible' => (new SecurityLoginSections())->hasVisibleSections(),
         ]));
 
@@ -69,15 +69,5 @@ class SecuritySettingsMenu extends TabMenu
         ]));
 
         parent::init();
-    }
-
-    /**
-     * @return string|null the URL of the first visible tab
-     */
-    public function getFirstUrl(): ?string
-    {
-        $entry = $this->getFirstEntry(MenuLink::class, true);
-
-        return $entry?->getUrl();
     }
 }

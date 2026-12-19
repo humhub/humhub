@@ -9,6 +9,7 @@
 namespace humhub\widgets;
 
 use humhub\components\InstallationState;
+use humhub\components\VueExtensions;
 use humhub\helpers\DeviceDetectorHelper;
 use humhub\helpers\MobileAppHelper;
 use humhub\modules\admin\widgets\TrackingWidget;
@@ -39,20 +40,20 @@ class LayoutAddons extends BaseStack
                 $this->addWidget(TrackingWidget::class);
             }
 
-            $this->addWidget(LoaderWidget::class, ['show' => false, 'id' => "humhub-ui-loader-default"]);
+            $this->addWidget(LoaderWidget::class, ['show' => false, 'id' => 'humhub-ui-loader-default']);
             $this->addWidget(StatusBar::class);
-            if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
-                $this->addWidget(BlueimpGallery::class);
-
-                if (Yii::$app->params['enablePjax']) {
-                    $this->addWidget(PjaxLayoutContent::class);
-                }
+            if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)
+                && Yii::$app->params['enablePjax']) {
+                $this->addWidget(PjaxLayoutContent::class);
             }
         }
 
         parent::init();
 
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
+            // The modules extending islands on every page load their bundles
+            VueExtensions::register($this->getView(), VueExtensions::PAGE);
+
             // If the mobile app Opener page is open (after login and switching instance)
             if (DeviceDetectorHelper::appOpenerState()) {
                 MobileAppHelper::registerHideOpenerScript();

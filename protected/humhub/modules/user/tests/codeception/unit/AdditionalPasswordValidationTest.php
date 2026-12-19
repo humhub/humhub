@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\user\models\Password;
@@ -15,7 +17,7 @@ class AdditionalPasswordValidationTest extends HumHubDbTestCase
         parent::setUp();
     }
 
-    public function testValidateNewPasswordNeedsToBeAtLeast8CharactersLong()
+    public function testValidateNewPasswordNeedsToBeAtLeast8CharactersLong(): void
     {
         $this->password->newPassword = 'qWErty';
         $this->assertFalse($this->password->validate(['newPassword']));
@@ -24,7 +26,7 @@ class AdditionalPasswordValidationTest extends HumHubDbTestCase
         $this->assertTrue($this->password->validate(['newPassword']));
     }
 
-    public function testValidateNewPasswordHasToContainTwoUppercaseLetter()
+    public function testValidateNewPasswordHasToContainTwoUppercaseLetter(): void
     {
         $this->password->newPassword = 'qwertyqwerty';
         $this->assertFalse($this->password->validate(['newPassword']));
@@ -33,7 +35,7 @@ class AdditionalPasswordValidationTest extends HumHubDbTestCase
         $this->assertTrue($this->password->validate(['newPassword']));
     }
 
-    public function testValidateNewPasswordConfirmNeedsToBeAtLeast8CharactersLong()
+    public function testValidateNewPasswordConfirmNeedsToBeAtLeast8CharactersLong(): void
     {
         $this->password->newPasswordConfirm = 'qWErty';
         $this->assertFalse($this->password->validate(['newPasswordConfirm']));
@@ -42,7 +44,7 @@ class AdditionalPasswordValidationTest extends HumHubDbTestCase
         $this->assertTrue($this->password->validate(['newPasswordConfirm']));
     }
 
-    public function testValidateNewPasswordConfirmHasToContainTwoUppercaseLetter()
+    public function testValidateNewPasswordConfirmHasToContainTwoUppercaseLetter(): void
     {
         $this->password->newPasswordConfirm = 'qwertyqwerty';
         $this->assertFalse($this->password->validate(['newPasswordConfirm']));

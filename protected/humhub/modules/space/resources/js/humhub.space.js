@@ -10,9 +10,6 @@ humhub.module('space', function (module, require, $) {
     var event = require('event');
     var i18n = require('i18n');
 
-    // Current space options (guid, image)
-    var options;
-
     module.requiredI18nCategories = ['base'];
 
     var isSpacePage = function () {
@@ -28,15 +25,11 @@ humhub.module('space', function (module, require, $) {
         }
     };
 
-    var guid = function () {
-        return (options) ? options.guid : null;
-    };
-
     var archive = function (evt) {
         client.post(evt).then(function (response) {
             if (response.success) {
                 additions.switchButtons(evt.$trigger, evt.$trigger.siblings('.unarchive'));
-                module.log.success(i18n.t('base', 'The space has been archived.'));
+                module.log.success(i18n.t('base', 'The Space has been archived.'));
                 event.trigger('humhub:space:archived', response.space);
             }
         }).catch(function (err) {
@@ -48,7 +41,7 @@ humhub.module('space', function (module, require, $) {
         client.post(evt).then(function (response) {
             if (response.success) {
                 additions.switchButtons(evt.$trigger, evt.$trigger.siblings('.archive'));
-                module.log.success(i18n.t('base', 'The space has been unarchived.'));
+                module.log.success(i18n.t('base', 'The Space has been unarchived.'));
 
                 event.trigger('humhub:space:unarchived', response.space);
             }
@@ -98,7 +91,6 @@ humhub.module('space', function (module, require, $) {
     module.export({
         init: init,
         initOnPjaxLoad: true,
-        guid: guid,
         archive: archive,
         unarchive: unarchive,
         leave: leave,

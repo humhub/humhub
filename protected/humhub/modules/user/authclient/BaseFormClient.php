@@ -29,18 +29,19 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
     /**
      * @var Login the login form model
      */
-    public $login = null;
+    public $login;
 
     /**
      * @var User User from submitted login form (by username, without password)
      */
-    private $loginUser = null;
+    private ?User $loginUser = null;
 
     /**
      * @inheritdoc
      */
     protected function initUserAttributes()
     {
+        return [];
     }
 
     /**
@@ -60,17 +61,28 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      */
     public function getUserByLogin()
     {
-        if (!$this->loginUser) {
+        if (!$this->loginUser instanceof User) {
             $this->loginUser = ($this->login instanceof Login)
-                ? User::find()
-                    ->where(['username' => $this->login->username])
-                    ->orWhere(['email' => $this->login->username])
-                    ->andWhere(['user_source' => $this->id])
-                    ->one()
+                ? $this->findUserByLogin((string) $this->login->username)
                 : null;
         }
 
         return $this->loginUser;
+    }
+
+    /**
+     * Finds the user a login (username or email) belongs to, among the users of
+     * the user source this client authenticates.
+     *
+     * @since 1.19.1
+     */
+    protected function findUserByLogin(string $login): ?User
+    {
+        return User::find()
+            ->where(['username' => $login])
+            ->orWhere(['email' => $login])
+            ->andWhere(['user_source' => $this->id])
+            ->one();
     }
 
     /**
@@ -147,7 +159,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
             return;
         }
 
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
         $delaySeconds = 0;

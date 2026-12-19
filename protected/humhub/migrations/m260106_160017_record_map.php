@@ -7,7 +7,7 @@ class m260106_160017_record_map extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('record_map', [
             'id' => $this->primaryKey(),

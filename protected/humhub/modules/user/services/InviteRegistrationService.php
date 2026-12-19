@@ -8,6 +8,7 @@
 
 namespace humhub\modules\user\services;
 
+use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\forms\Registration;
 use humhub\modules\user\models\Invite;
 use Yii;
@@ -29,7 +30,8 @@ final readonly class InviteRegistrationService
 
         if (!$token) {
             $invite = Invite::findOne(['email' => $email]);
-            $token = $invite->token ?? null;
+            // The database collation also finds the invite of an address that only looks alike
+            $token = $invite !== null && AuthHelper::isSameIdentifier($invite->email, $email) ? $invite->token : null;
         }
 
         return new InviteRegistrationService($token);
@@ -37,7 +39,7 @@ final readonly class InviteRegistrationService
 
     public function isValid(): bool
     {
-        return ($this->getInvite() !== null);
+        return $this->getInvite() instanceof Invite;
     }
 
     private function getInvite(): ?Invite
@@ -48,7 +50,7 @@ final readonly class InviteRegistrationService
     public function populateRegistration(Registration $registration): void
     {
         $invite = $this->getInvite();
-        if ($invite !== null) {
+        if ($invite instanceof Invite) {
             if (Yii::$app->request->post('ChooseLanguage') === null) {
                 Yii::$app->setLanguage($invite->language);
             }

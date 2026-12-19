@@ -4,7 +4,6 @@ import {
     fetchCommentPermissions, fetchLikeStates, fetchWindow, isAdminDelete, mapComment, updateComment,
 } from '../../vue/components/commentApi.js';
 
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // The wire fixtures below are literal API payloads (camelCase fields, ISO-8601
 // timestamps — see docs/develop/concept-api.md and the PHP-side CommentSerializer);

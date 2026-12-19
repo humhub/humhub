@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -13,6 +15,8 @@ use humhub\modules\notification\components\NotificationCategory;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\components\NotificationPrivacy;
 use humhub\modules\notification\Module;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestFixedChannelsNotification;
+use humhub\modules\notification\tests\codeception\unit\notifications\TestFixedOwnMailNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestUnlistedNotification;
 use humhub\modules\notification\services\NotificationSettingsService;
 use humhub\modules\notification\services\NotificationSpaceService;
@@ -29,7 +33,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testCategoriesAreOnByDefaultUnlessTheCategorySaysOtherwise()
+    public function testCategoriesAreOnByDefaultUnlessTheCategorySaysOtherwise(): void
     {
         $service = new NotificationSettingsService($this->user(1));
 
@@ -46,7 +50,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertFalse($service->isCategoryEnabled(new MailTarget(), NotificationCategory::followers()));
     }
 
-    public function testStoredLegacyModeIsIgnored()
+    public function testStoredLegacyModeIsIgnored(): void
     {
         Yii::$app->getModule('notification')->settings->set('email.mode', 'off');
         Yii::$app->getModule('notification')->settings->user($this->user(1))->set('email.mode', 'off');
@@ -54,7 +58,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertTrue((new MailTarget())->isEnabled(NewCommentNotification::class, $this->user(1)));
     }
 
-    public function testDirectCategoryIsAlwaysEnabled()
+    public function testDirectCategoryIsAlwaysEnabled(): void
     {
         $target = new MailTarget();
         Yii::$app->getModule('notification')->settings->set('email.category.direct', 0);
@@ -64,7 +68,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertTrue((new NotificationSettingsService($this->user(1)))->isCategoryEnabled($target, NotificationCategory::direct()));
     }
 
-    public function testCategorySwitchedOffGlobally()
+    public function testCategorySwitchedOffGlobally(): void
     {
         $target = new MailTarget();
         $this->assertTrue((new NotificationSettingsService($this->user(1)))->isCategoryEnabled($target, NotificationCategory::social()));
@@ -80,7 +84,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertTrue((new NotificationSettingsService($this->user(1)))->isCategoryEnabled($target, NotificationCategory::content()));
     }
 
-    public function testResetRemovesTheUsersKeysOnly()
+    public function testResetRemovesTheUsersKeysOnly(): void
     {
         $mail = new MailTarget();
         $mobile = new MobileTarget();
@@ -101,7 +105,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertFalse((new NotificationSettingsService($this->user(2)))->isCategoryEnabled($mail, NotificationCategory::social()));
     }
 
-    public function testResetAllUsers()
+    public function testResetAllUsers(): void
     {
         $mail = new MailTarget();
         foreach ([1, 2] as $id) {
@@ -130,7 +134,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         }
     }
 
-    public function testToArrayForAUser()
+    public function testToArrayForAUser(): void
     {
         (new NotificationSettingsService())->setCategory(new MailTarget(), NotificationCategory::content(), false);
         (new NotificationSettingsService($this->user(2)))->setCategory(new MailTarget(), NotificationCategory::social(), false);
@@ -148,7 +152,9 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertNotContains('admin', $categoryIds, 'the admin category is not shown to a user without an administrative permission');
 
         $direct = $this->category($data, 'direct');
-        $this->assertSame(['id', 'title', 'description', 'icon', 'module', 'fixed', 'channels'], array_keys($direct));
+        $this->assertSame(['id', 'title', 'description', 'icon', 'module', 'fixed', 'fixedChannels', 'channels'], array_keys($direct));
+        $this->assertSame(['web', 'email'], $direct['fixedChannels'], 'every channel of a category that is not switchable');
+        $this->assertSame([], $this->category($data, 'social')['fixedChannels']);
         $this->assertSame('ti-at', $direct['icon']);
         $this->assertFalse($direct['module']);
         $this->assertTrue($direct['fixed']);
@@ -168,7 +174,26 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertIsArray($data['spaces']['selected']);
     }
 
-    public function testToArrayGlobalShowsEveryCategoryAndTheDefaultSpaces()
+    public function testToArrayLeavesOutTheMailChannelForAUserWithoutEmailButKeepsItsSwitches(): void
+    {
+        (new NotificationSettingsService($this->user(2)))->setCategory(new MailTarget(), NotificationCategory::social(), false);
+        User::updateAll(['email' => null], ['id' => 2]);
+
+        $data = (new NotificationSettingsService($this->user(2)))->toArray();
+
+        $this->assertSame([['id' => 'web', 'title' => 'Web']], $data['channels']);
+        foreach ($data['categories'] as $category) {
+            $this->assertEquals(['web'], array_keys((array)$category['channels']), $category['id']);
+        }
+
+        // the address is back: the column and the stored switch too
+        User::updateAll(['email' => 'user1@example.com'], ['id' => 2]);
+        $data = (new NotificationSettingsService($this->user(2)))->toArray();
+        $this->assertSame(['web', 'email'], array_column($data['channels'], 'id'));
+        $this->assertEquals((object)['web' => true, 'email' => false], $this->category($data, 'social')['channels']);
+    }
+
+    public function testToArrayGlobalShowsEveryCategoryAndTheDefaultSpaces(): void
     {
         $space = Space::findOne(['id' => 1]);
         (new NotificationSpaceService())->setSpaces([$space->guid]);
@@ -183,7 +208,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertSame(['mode' => 'full', 'fixed' => false], $data['privacy']);
     }
 
-    public function testFromArraySetsThePrivacyMode()
+    public function testFromArraySetsThePrivacyMode(): void
     {
         $service = new NotificationSettingsService();
 
@@ -194,7 +219,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertSame(['mode' => 'redacted', 'fixed' => false], $service->toArray()['privacy']);
     }
 
-    public function testFromArrayRejectsAnInvalidPrivacyMode()
+    public function testFromArrayRejectsAnInvalidPrivacyMode(): void
     {
         $this->assertSame(['privacy' => ['Invalid value.']], (new NotificationSettingsService())->fromArray(['privacy' => 'none']));
         $this->assertSame(['privacy' => ['Invalid value.']], (new NotificationSettingsService())->fromArray(['privacy' => ['minimal']]));
@@ -205,7 +230,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertSame(NotificationPrivacy::Full, NotificationPrivacy::current());
     }
 
-    public function testThePrivacyModeOfTheConfigurationIsReadOnly()
+    public function testThePrivacyModeOfTheConfigurationIsReadOnly(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('notification');
@@ -227,7 +252,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         }
     }
 
-    public function testToArrayLeavesOutTheWebChannelOfACategoryWithoutListedNotifications()
+    public function testToArrayLeavesOutTheWebChannelOfACategoryWithoutListedNotifications(): void
     {
         $this->registerUnlistedModuleCategory();
 
@@ -246,7 +271,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         );
     }
 
-    public function testFromArrayWritesCategoriesAndSpaces()
+    public function testFromArrayWritesCategoriesAndSpaces(): void
     {
         $user = $this->user(2);
         $space = Space::findOne(['id' => 3]);
@@ -272,7 +297,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertTrue((new NotificationSettingsService())->isCategoryEnabled(new MailTarget(), NotificationCategory::social()));
     }
 
-    public function testNullFollowsTheDefaultAgain()
+    public function testNullFollowsTheDefaultAgain(): void
     {
         $user = $this->user(2);
         (new NotificationSettingsService())->setCategory(new MailTarget(), NotificationCategory::content(), false);
@@ -291,7 +316,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertFalse($service->isCategoryEnabled(new MailTarget(), NotificationCategory::followers()), 'the category default');
     }
 
-    public function testPartialUpdateKeepsTheDefaultSpaces()
+    public function testPartialUpdateKeepsTheDefaultSpaces(): void
     {
         $user = $this->user(2);
         $space = Space::findOne(['id' => 3]);
@@ -304,7 +329,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertContains($space->id, array_map(fn(Space $s) => $s->id, (new NotificationSpaceService())->getSpaces($user)));
     }
 
-    public function testFromArrayGlobal()
+    public function testFromArrayGlobal(): void
     {
         $space = Space::findOne(['id' => 2]);
         $service = new NotificationSettingsService();
@@ -320,7 +345,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertSame([$space->guid], Yii::$app->getModule('notification')->settings->getSerialized('sendNotificationSpaces'));
     }
 
-    public function testFromArrayRejectsInvalidValuesAndWritesNothing()
+    public function testFromArrayRejectsInvalidValuesAndWritesNothing(): void
     {
         $service = new NotificationSettingsService($this->user(2));
 
@@ -345,7 +370,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
             'categories.admin' => ['Unknown category.'],
             'categories.content.mobile' => ['This channel is not available for the category.'],
             'categories.followers' => ['Invalid value.'],
-            'spaces' => ['Invalid spaces.'],
+            'spaces' => ['Invalid Spaces.'],
         ], $errors);
         $this->assertTrue($service->isCategoryEnabled(new MailTarget(), NotificationCategory::social()), 'nothing is written');
         $this->assertFalse(NotificationSpaceService::isTouchedSettings($this->user(2)));
@@ -353,7 +378,7 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertSame(['categories' => ['Invalid categories.']], $service->fromArray(['categories' => [['id' => 'social']]]));
     }
 
-    public function testFromArrayIgnoresSpacesTheUserCannotSee()
+    public function testFromArrayIgnoresSpacesTheUserCannotSee(): void
     {
         $user = $this->user(2);
         $hidden = Space::findOne(['id' => 1]);
@@ -365,6 +390,62 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
         $this->assertSame([], $service->fromArray(['spaces' => [$hidden->id, $visible->id]]));
 
         $this->assertNotContains($hidden->id, array_column($service->toArray()['spaces']['selected'], 'id'));
+    }
+
+    public function testAFixedChannelIsAlwaysOnWhileTheOthersStaySwitchable(): void
+    {
+        $category = TestFixedChannelsNotification::category();
+        $user = $this->user(2);
+        Yii::$app->getModule('notification')->settings->set('web.category.example-announcements', 0);
+        Yii::$app->getModule('notification')->settings->user($user)->set('web.category.example-announcements', 0);
+
+        $service = new NotificationSettingsService($user);
+        $this->assertTrue($service->isCategoryEnabled(new WebTarget(), $category), 'a stored switch-off does not count');
+        $this->assertTrue((new NotificationSettingsService())->isCategoryEnabled(new WebTarget(), $category));
+        $this->assertTrue((new WebTarget())->isEnabled(TestFixedChannelsNotification::class, $user));
+
+        $this->assertTrue($service->isCategoryEnabled(new MailTarget(), $category));
+        $service->setCategory(new MailTarget(), $category, false);
+        $this->assertFalse($service->isCategoryEnabled(new MailTarget(), $category));
+        $this->assertFalse((new MailTarget())->isEnabled(TestFixedChannelsNotification::class, $user));
+    }
+
+    public function testToArrayAndFromArrayOfACategoryWithFixedChannels(): void
+    {
+        $this->registerModuleNotification(TestFixedChannelsNotification::class);
+        $service = new NotificationSettingsService($this->user(2));
+
+        $category = $this->category($service->toArray(), 'example-announcements');
+        $this->assertFalse($category['fixed'], 'the category stays switchable');
+        // the mobile target is not active without a push provider, so it does not apply
+        $this->assertSame(['web'], $category['fixedChannels']);
+        $this->assertEquals((object)['web' => true, 'email' => true], $category['channels']);
+
+        $this->assertSame(
+            ['categories.example-announcements.web' => ['This channel cannot be switched off for this category.']],
+            $service->fromArray(['categories' => ['example-announcements' => ['web' => false, 'email' => false]]]),
+        );
+        $this->assertTrue($service->isCategoryEnabled(new MailTarget(), TestFixedChannelsNotification::category()), 'nothing is written');
+
+        $this->assertSame([], $service->fromArray(['categories' => ['example-announcements' => ['web' => true, 'email' => false]]]));
+        $this->assertNotContains('web.category.example-announcements', $this->settingNames(2), 'nothing is stored for a fixed channel');
+        $this->assertEquals((object)['web' => true, 'email' => false], $this->category($service->toArray(), 'example-announcements')['channels']);
+    }
+
+    public function testAFixedChannelLeftOutIsShownAlwaysOn(): void
+    {
+        $this->registerModuleNotification(TestFixedOwnMailNotification::class);
+        $service = new NotificationSettingsService($this->user(2));
+
+        // the module sends the mails itself: the settings still show its mail switch, always on
+        $category = $this->category($service->toArray(), 'example-fixed-own-mail');
+        $this->assertSame([MailTarget::ID], $category['fixedChannels']);
+        $this->assertEquals((object)[WebTarget::ID => true, MailTarget::ID => true], $category['channels']);
+
+        $this->assertSame(
+            ['categories.example-fixed-own-mail.email' => ['This channel cannot be switched off for this category.']],
+            $service->fromArray(['categories' => ['example-fixed-own-mail' => [MailTarget::ID => false]]]),
+        );
     }
 
     private function category(array $data, string $id): array
@@ -379,12 +460,17 @@ class NotificationSettingsServiceTest extends HumHubDbTestCase
 
     private function registerUnlistedModuleCategory(): void
     {
+        $this->registerModuleNotification(TestUnlistedNotification::class);
+    }
+
+    private function registerModuleNotification(string $notificationClass): void
+    {
         Yii::$app->set('notification', [
             'class' => NotificationManager::class,
             'targets' => Yii::$app->notification->targets,
         ]);
-        Yii::$app->notification->on(NotificationManager::EVENT_SEARCH_MODULE_NOTIFICATIONS, function ($event): void {
-            $event->result[] = TestUnlistedNotification::class;
+        Yii::$app->notification->on(NotificationManager::EVENT_SEARCH_MODULE_NOTIFICATIONS, function ($event) use ($notificationClass): void {
+            $event->result[] = $notificationClass;
         });
     }
 

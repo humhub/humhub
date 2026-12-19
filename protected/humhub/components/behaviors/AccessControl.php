@@ -70,7 +70,7 @@ use yii\web\HttpException;
  * public function validateMyCustomRule($rule, $access)
  * {
  *     if($rule['someParameter'] !== 'someValue') {
- *          $access->code = 401;
+ *          $access->code = 403;
  *          $access->reason = 'Not authorized!';
  *          return false;
  *     }
@@ -89,8 +89,6 @@ use yii\web\HttpException;
  * > Note: You can also use the [[\humhub\components\Controller::access]] property
  * to define a ControllerAccess class string.
  *
- *
- *
  * @see ControllerAccess
  * @author luke
  */
@@ -101,7 +99,7 @@ class AccessControl extends ActionFilter
      *
      * @var array
      */
-    public $rules = null;
+    public $rules;
 
     /**
      * Action ids which are allowed when Guest Mode is enabled
@@ -193,9 +191,7 @@ class AccessControl extends ActionFilter
      */
     protected function getControllerAccess($rules = null)
     {
-        if ($rules === null) {
-            $rules = [['strict']];
-        }
+        $rules ??= [['strict']];
 
         $instance = null;
         if (method_exists($this->owner, 'getAccess')) {

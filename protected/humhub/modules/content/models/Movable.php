@@ -1,11 +1,6 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 22.06.2018
- * Time: 05:28
- */
+declare(strict_types=1);
 
 namespace humhub\modules\content\models;
 
@@ -47,7 +42,6 @@ interface Movable
      *
      * This function may call [[afterMove()]] once the move has been performed successfully.
      *
-     * @param ContentContainerActiveRecord|null $container
      * @param bool $force
      * @return bool
      */

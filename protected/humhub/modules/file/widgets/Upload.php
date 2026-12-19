@@ -75,7 +75,6 @@ use yii\base\Model;
  * // Create initial upload component
  * $upload = Upload::forModel($model, $attribute);
  *
- *
  * // Output upload button with additional settings
  * echo $upload->button(['label' => true]);
  *
@@ -142,7 +141,6 @@ class Upload extends Widget
     /**
      * Static initializer for model based forms.
      *
-     * @param $model
      * @param string $attribute
      * @param array $cfg
      * @return static
@@ -156,7 +154,6 @@ class Upload extends Widget
     /**
      * Static initializer for simple form name based uploads
      *
-     * @param $submitName
      * @param string|array $uploadName
      * @param array $cfg
      * @return static
@@ -346,7 +343,6 @@ class Upload extends Widget
     /**
      * Assembles files for the preview widget.
      *
-     * @param null $showInStream
      * @return array
      */
     protected function getPreviewFiles($showInStream = null)
@@ -354,7 +350,6 @@ class Upload extends Widget
         if ($this->reset) {
             return [];
         }
-
 
         $resultMap = [];
 

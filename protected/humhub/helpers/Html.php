@@ -99,9 +99,7 @@ class Html extends \yii\bootstrap5\Html
             $label = Yii::t('base', 'Save');
         }
 
-        if (!isset($options['class'])) {
-            $options['class'] = 'btn btn-primary';
-        }
+        $options['class'] ??= 'btn btn-primary';
         $options['data-ui-loader'] = '';
 
         return parent::submitButton($label, $options);
@@ -119,8 +117,6 @@ class Html extends \yii\bootstrap5\Html
      */
     public static function backButton($url = '', $options = [])
     {
-        $label = '';
-
         if (!isset($options['label'])) {
             $label = Yii::t('base', 'Back');
         } else {
@@ -137,9 +133,7 @@ class Html extends \yii\bootstrap5\Html
 
         $options['data-ui-loader'] = '';
 
-        if (!isset($options['class'])) {
-            $options['class'] = '';
-        }
+        $options['class'] ??= '';
 
         $options['class'] .= ' btn btn-light';
 
@@ -162,18 +156,17 @@ class Html extends \yii\bootstrap5\Html
 
         if ($container instanceof Space) {
             return static::a(static::encode($container->name), $container->getUrl(), $options);
-        } elseif ($container instanceof User) {
+        }
+        if ($container instanceof User) {
             if ($container->status == User::STATUS_SOFT_DELETED) {
                 return static::beginTag('strike') . static::encode($container->displayName) . static::endTag('strike');
             }
             return static::a(static::encode($container->displayName), $container->getUrl(), $options);
-        } else {
-            throw new InvalidArgumentException('Content container type not supported!');
         }
+        throw new InvalidArgumentException('Content container type not supported!');
     }
 
     /**
-     * @param $options
      * @return void
      * @since 1.3
      */
@@ -183,7 +176,6 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @param $options
      * @return bool
      * @since 1.4
      */
@@ -203,9 +195,6 @@ class Html extends \yii\bootstrap5\Html
     /**
      * Adds a tooltip to the given options array.
      * Note, this will overwrite the title attribute.
-     *
-     * @param $options
-     * @param $tooltip
      */
     public static function addTooltip(&$options, $tooltip)
     {
@@ -216,8 +205,7 @@ class Html extends \yii\bootstrap5\Html
     /**
      * Starts a Bootstrap container tag.
      *
-     * @param $fluid null|boolean if null fluid will be used if supported by active theme
-     * @param $options
+     * @param null|bool $fluid if null fluid will be used if supported by active theme
      *
      * @return string
      */
@@ -227,7 +215,6 @@ class Html extends \yii\bootstrap5\Html
 
         return static::beginTag('div', array_merge(['class' => ($isFluid) ? 'container-fluid' : 'container'], $options));
     }
-
 
     /**
      * Ends the bootstrap container tag
@@ -239,36 +226,40 @@ class Html extends \yii\bootstrap5\Html
         return static::endTag('div');
     }
 
+    /**
+     * The options that make a drop-down list an enhanced select (the Vue `PickerInput`, see
+     * docs/develop/ui-js-vuejs-picker.md): `data-ui-picker`, and `data-picker-search` from
+     * `minimumResultsForSearch` (the search input shows from that many options on; -1 never,
+     * 0 always; default 5, a `prompt` not counted). `data-ui-select2-allow-new` (deprecated) and
+     * `data-picker-allow-new` let the typed text be chosen; `data-ui-select2 => false` (deprecated)
+     * and `data-ui-picker => false` keep the native select.
+     */
     public static function getDropDownListOptions(array $options = []): array
     {
-        if (isset($options['minimumResultsForSearch'])) {
-            $minimumResultsForSearch = (int) $options['minimumResultsForSearch'];
-            unset($options['minimumResultsForSearch']);
+        $search = isset($options['minimumResultsForSearch']) ? (int)$options['minimumResultsForSearch'] : 5;
+        unset($options['minimumResultsForSearch']);
+
+        if (!empty($options['data-ui-select2-allow-new']) || !empty($options['data-picker-allow-new'])) {
+            $search = 0;
+            $options['data-picker-allow-new'] = 'true';
         } else {
-            $minimumResultsForSearch = 5;
+            unset($options['data-picker-allow-new']);
         }
 
-        if ($minimumResultsForSearch >= 0 && isset($options['prompt'])) {
-            // Don't consider an empty option like "Please select:" as real option for searching
-            $minimumResultsForSearch++;
+        if (array_key_exists('data-ui-select2', $options) && $options['data-ui-select2'] === false) {
+            $options['data-ui-picker'] = false;
         }
 
-        if ($minimumResultsForSearch > 0 && isset($options['data-ui-select2-allow-new'])) {
-            // Don't use this limit when new item is allowed for adding,
-            // otherwise a new item input is hidden by Select2 JS code
-            $minimumResultsForSearch = 0;
-        }
+        unset($options['data-ui-select2'], $options['data-ui-select2-allow-new'], $options['data-ui-select2-new-sign']);
 
         return ArrayHelper::merge([
-            'data-ui-select2' => true,
-            'style' => 'width:100%',
-            'data-search-input-placeholder' => Yii::t('base', 'Search...'),
-            'data-minimum-results-for-search' => $minimumResultsForSearch,
+            'data-ui-picker' => true,
+            'data-picker-search' => $search,
         ], $options);
     }
 
     /**
-     * Override Active drop-down list to enable plugin Select2 with
+     * Override Active drop-down list to make it an enhanced select (`PickerInput`) with
      *     searchable feature if items >= $options['minimumResultsForSearch'],
      *     -1 - to never display the search box,
      *      0 - always display the search box.
@@ -280,7 +271,7 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * Override drop-down list to enable plugin Select2 with
+     * Override drop-down list to make it an enhanced select (`PickerInput`) with
      *     searchable feature if items >= $options['minimumResultsForSearch'],
      *     -1 - to never display the search box,
      *      0 - always display the search box.

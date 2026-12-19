@@ -5,7 +5,9 @@ namespace humhub\modules\like\activities;
 use humhub\modules\activity\components\BaseContentActivity;
 use humhub\modules\activity\interfaces\ConfigurableActivityInterface;
 use humhub\modules\activity\models\Activity;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\components\ContentAddonActiveRecord;
+use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\like\models\Like;
 use humhub\modules\notification\components\Grouping;
 use humhub\modules\notification\components\MessageParam;
@@ -20,7 +22,7 @@ class LikeActivity extends BaseContentActivity implements ConfigurableActivityIn
     {
         parent::__construct($record, $config);
 
-        if ($this->contentAddon === null) {
+        if (!$this->contentAddon instanceof ContentProvider) {
             throw new InvalidValueException('No content addon has been set.' . $this->record->id);
         }
 
@@ -45,9 +47,8 @@ class LikeActivity extends BaseContentActivity implements ConfigurableActivityIn
     {
         if ($this->groupCount > 1) {
             return Yii::t('LikeModule.base', '{displayNames} like {content}.', $params);
-        } else {
-            return Yii::t('LikeModule.base', '{displayName} likes {content}.', $params);
         }
+        return Yii::t('LikeModule.base', '{displayName} likes {content}.', $params);
     }
 
     /**
@@ -59,6 +60,18 @@ class LikeActivity extends BaseContentActivity implements ConfigurableActivityIn
         return $this->like->getContentOwnerObject() instanceof ContentAddonActiveRecord
             ? Yii::t('LikeModule.base', '{groupCount, plural, =1{{displayName} likes} other{{displayNames} like}} a comment.', $params)
             : Yii::t('LikeModule.base', '{groupCount, plural, =1{{displayName} likes} other{{displayNames} like}} a {contentType}.', $params);
+    }
+
+    /**
+     * Guests don't see a liked comment while the comment module hides comments from them.
+     *
+     * @inheritdoc
+     */
+    protected function isRedactedInWeb(): bool
+    {
+        return $this->like->getContentOwnerObject() instanceof Comment
+            && Yii::$app->user->isGuest
+            && Yii::$app->getModule('comment')->guestHideComments;
     }
 
     /**

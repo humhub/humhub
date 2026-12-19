@@ -22,7 +22,7 @@ use yii\db\Query;
  */
 class m260502_000002_ldap_migration extends Migration
 {
-    public function up()
+    public function up(): void
     {
         // Only migrate while the legacy columns still exist. Once they are gone
         // the data move has already completed, so a re-run becomes a no-op here.
@@ -54,14 +54,14 @@ class m260502_000002_ldap_migration extends Migration
         $this->safeDropColumn('user', 'auth_mode');
     }
 
-    public function down()
+    public function down(): void
     {
         $this->safeAddColumn('user', 'auth_mode', $this->string(10)->notNull()->defaultValue('local'));
         $this->safeAddColumn('user', 'authclient_id', $this->string(60)->null());
         $this->safeCreateIndex('unique_authclient_id', 'user', ['authclient_id'], true);
 
         // Restore auth_mode from user_source
-        $this->execute("UPDATE `user` SET `auth_mode` = `user_source`");
+        $this->execute('UPDATE `user` SET `auth_mode` = `user_source`');
 
         // Restore authclient_id from user_auth for LDAP users
         $this->execute("

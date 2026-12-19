@@ -1,15 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\content\tests\codeception\unit\search;
 
+use humhub\components\ActiveRecord;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\Module;
+use humhub\modules\content\search\ContentSearchProvider;
 use humhub\modules\content\search\driver\AbstractDriver;
-use humhub\modules\content\search\driver\ZendLucenceDriver;
 use humhub\modules\content\search\ResultSet;
 use humhub\modules\content\search\SearchRequest;
 use humhub\modules\content\services\ContentSearchService;
 use humhub\modules\content\tests\codeception\unit\TestContent;
+use humhub\modules\file\libs\FileVariants;
+use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\topic\models\Topic;
@@ -27,7 +33,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
     {
         $this->searchDriver = $this->createDriver();
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
         $module->set('search', ['class' => $this->searchDriver::class]);
 
@@ -266,7 +272,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(4, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space2->guid, $space3->guid];
-        $result = $this->searchDriver->search($request);
+        $this->searchDriver->search($request);
         $this->assertCount(5, $this->searchDriver->search($request)->results);
 
         $request->contentContainer = [$space1->guid, $space2->guid, $space3->guid];
@@ -433,6 +439,146 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
             $memberPublicPost->id,
             $memberPrivatePost->id,
         ], $this->getObjectIds($results));
+    }
+
+    public function testSubtitlesOfVideos()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A recording']);
+        $post->save();
+        $video = $this->attachMediaFile($post);
+
+        $this->assertCount(0, $this->getSearchResultByKeyword('Zebrafinkenlied')->results);
+
+        $variants = new FileVariants($video);
+        $this->assertSame([], $variants->put('subtitles-de.vtt', "WEBVTT\n\nNOTE Kein Suchtext\n\n00:00.000 --> 00:01.000\nDas Zebrafinkenlied\n"));
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Zebrafinkenlied')->results));
+        $this->assertCount(0, $this->getSearchResultByKeyword('Suchtext')->results, 'Not the comments of the track');
+
+        $variants->delete('subtitles-de.vtt');
+        $this->assertCount(0, $this->getSearchResultByKeyword('Zebrafinkenlied')->results);
+    }
+
+    public function testSubtitlesOfVideosInComments()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A post']);
+        $post->save();
+        $comment = new Comment(['message' => 'A comment', 'content_id' => $post->content->id]);
+        $this->assertTrue($comment->save());
+        $video = $this->attachMediaFile($comment);
+
+        (new FileVariants($video))->put('captions-en.vtt', "WEBVTT\n\n00:00.000 --> 00:01.000\nThe nightingale chorus\n");
+
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('nightingale')->results));
+    }
+
+    public function testRecognizedTextOfImages()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'A photo of the whiteboard']);
+        $post->save();
+        $image = $this->attachMediaFile($post, 'board.png', 'image/png');
+
+        (new FileVariants($image))->put(FileVariants::RECOGNIZED_TEXT, 'Quartalsziele Kranichprojekt');
+
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
+    }
+
+    public function testTranscriptOfRecordings()
+    {
+        $space = Space::findOne(['id' => 1]);
+        $this->becomeUser('Admin');
+        $post = new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'The recording of the meeting']);
+        $post->save();
+        $audio = $this->attachMediaFile($post, 'meeting.mp3', 'audio/mpeg');
+
+        (new FileVariants($audio))->put(FileVariants::TRANSCRIPT, 'Wir besprechen das Kranichprojekt');
+
+        $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
+    }
+
+    private function attachMediaFile(ActiveRecord $record, string $fileName = 'talk.mp4', string $mimeType = 'video/mp4'): File
+    {
+        $file = new File(['file_name' => $fileName, 'mime_type' => $mimeType]);
+        $this->assertTrue($file->save());
+        $record->fileManager->attach($file);
+        $file->setStoredFileContent('V');
+
+        return File::findOne($file->id);
+    }
+
+    /**
+     * The index must follow content that is made private, also for a driver that stores the
+     * visibility in its index
+     */
+    public function testContentMadePrivate(): void
+    {
+        $this->becomeUser('User2');
+        $post = new Post(Space::findOne(['id' => 3]), Content::VISIBILITY_PUBLIC, ['message' => 'TestPrivate Wombat']);
+        $this->assertTrue($post->save());
+
+        // Not a member of the Space
+        $this->becomeUser('User3');
+        $this->assertCount(1, $this->searchDriver->search(new SearchRequest(['keyword' => 'Wombat']))->results);
+
+        $this->becomeUser('User2');
+        $post->content->visibility = Content::VISIBILITY_PRIVATE;
+        $this->assertTrue($post->content->save());
+        $this->assertCount(1, $this->searchDriver->search(new SearchRequest(['keyword' => 'Wombat']))->results);
+
+        $this->becomeUser('User3');
+        $this->assertCount(0, $this->searchDriver->search(new SearchRequest(['keyword' => 'Wombat']))->results);
+    }
+
+    /**
+     * The index must follow content that is moved, also for a driver that stores the container
+     * in its index
+     */
+    public function testContentMoved(): void
+    {
+        $this->becomeUser('Admin');
+        $post = new Post(Space::findOne(['id' => 4]), Content::VISIBILITY_PRIVATE, ['message' => 'TestMoved Kangaroo']);
+        $this->assertTrue($post->save());
+
+        // Member of the Space 4, but not of the private Space 5
+        $this->becomeUser('User2');
+        $this->assertCount(1, $this->searchDriver->search(new SearchRequest(['keyword' => 'Kangaroo']))->results);
+
+        $this->becomeUser('Admin');
+        $this->assertTrue($post->content->move(Space::findOne(['id' => 5]), true));
+
+        $this->becomeUser('User2');
+        $this->assertCount(0, $this->searchDriver->search(new SearchRequest(['keyword' => 'Kangaroo']))->results);
+    }
+
+    /**
+     * The meta search must not show content the user cannot view, even if the search index is outdated
+     */
+    public function testMetaSearchSkipsContentNotViewable(): void
+    {
+        $this->becomeUser('User2');
+        $post = new Post(Space::findOne(['id' => 3]), Content::VISIBILITY_PUBLIC, ['message' => 'TestMeta Platypus']);
+        $this->assertTrue($post->save());
+
+        $this->becomeUser('User3');
+        $this->assertCount(1, $this->getMetaSearchResults('Platypus'));
+
+        // Made private without updating the search index
+        Content::updateAll(['visibility' => Content::VISIBILITY_PRIVATE], ['id' => $post->content->id]);
+
+        $this->assertCount(0, $this->getMetaSearchResults('Platypus'));
+    }
+
+    private function getMetaSearchResults(string $keyword): array
+    {
+        $provider = new ContentSearchProvider();
+        $provider->keyword = $keyword;
+
+        return $provider->getResults(5)['results'];
     }
 
     private function getObjectIds(array $results): array

@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'components' => [
         'db' => [
             'dsn' => 'mysql:host=127.0.0.1;dbname=humhub_test',
             'username' => 'root',
             'password' => 'root',
-            'charset' => 'utf8',
+            'charset' => 'utf8mb4',
             'attributes' => [
                 PDO::ATTR_PERSISTENT => true,
             ],
@@ -30,7 +32,7 @@ return [
             ],
         ],
         'queue' => [
-            'class' => 'humhub\modules\queue\driver\Instant',
+            'class' => \humhub\modules\queue\driver\Instant::class,
         ],
         'urlManager' => [
             'class' => \humhub\components\console\UrlManager::class,

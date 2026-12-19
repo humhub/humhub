@@ -31,7 +31,7 @@ class FormTabs extends Tabs
         parent::beforeSortItems();
     }
 
-    private function initTabbedFormItems()
+    private function initTabbedFormItems(): void
     {
         if (!($this->form instanceof TabbedFormModel && $this->form instanceof Model)) {
             return;

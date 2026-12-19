@@ -9,6 +9,7 @@
 namespace humhub\modules\content\components;
 
 use humhub\libs\BaseSettingsManager;
+use humhub\modules\content\models\ContentContainerSetting;
 use Yii;
 
 /**
@@ -22,7 +23,7 @@ class ContentContainerSettingsManager extends BaseSettingsManager
     /**
      * @inheritdoc
      */
-    public string $modelClass = 'humhub\modules\content\models\ContentContainerSetting';
+    public string $modelClass = ContentContainerSetting::class;
 
     /**
      * @var ContentContainerActiveRecord the content container this settings manager belongs to

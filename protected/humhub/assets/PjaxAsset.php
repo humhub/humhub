@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -12,7 +14,7 @@ use humhub\components\assets\AssetBundle;
 use yii\web\View;
 
 /**
- * select2
+ * Modified jquery.pjax (pjax navigation).
  *
  * @author buddha
  */

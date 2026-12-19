@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\VueExtensions;
 use humhub\modules\space\widgets\HeaderControlsMenu;
 use humhub\modules\user\models\User;
 use humhub\modules\space\Events;
@@ -21,6 +22,16 @@ return [
         ['pattern' => 'api/v2/space/<id:\d+>/membership', 'route' => 'space/api/membership/state', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/space/<id:\d+>/membership', 'route' => 'space/api/membership/affirm', 'verb' => 'PUT'],
         ['pattern' => 'api/v2/space/<id:\d+>/membership', 'route' => 'space/api/membership/remove', 'verb' => 'DELETE'],
+        ['pattern' => 'api/v2/space/<id:\d+>/member', 'route' => 'space/api/member/index', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => 'api/v2/space/<id:\d+>/member/bulk/remove', 'route' => 'space/api/member/bulk-remove', 'verb' => 'POST'],
+        ['pattern' => 'api/v2/space/<id:\d+>/member/<userId:\d+>/role/<role:admin|moderator|member>', 'route' => 'space/api/member/role', 'verb' => 'POST'],
+        ['pattern' => 'api/v2/space/<id:\d+>/member/<userId:\d+>/remove', 'route' => 'space/api/member/remove', 'verb' => 'POST'],
+        ['pattern' => 'api/v2/space/<id:\d+>/invitation', 'route' => 'space/api/invitation/index', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => 'api/v2/space/<id:\d+>/invitation/bulk/cancel', 'route' => 'space/api/invitation/bulk-cancel', 'verb' => 'POST'],
+        ['pattern' => 'api/v2/space/<id:\d+>/invitation/<userId:\d+>/cancel', 'route' => 'space/api/invitation/cancel', 'verb' => 'POST'],
+        ['pattern' => 'api/v2/space/<id:\d+>/applicant', 'route' => 'space/api/applicant/index', 'verb' => ['GET', 'HEAD']],
+        ['pattern' => 'api/v2/space/<id:\d+>/applicant/bulk/<action:accept|decline>', 'route' => 'space/api/applicant/bulk', 'verb' => 'POST'],
+        ['pattern' => 'api/v2/space/<id:\d+>/applicant/<userId:\d+>/<action:accept|decline>', 'route' => 'space/api/applicant/<action>', 'verb' => 'POST'],
         ['pattern' => 'api/v2/space/<id:\d+>/follow', 'route' => 'space/api/follow/state', 'verb' => ['GET', 'HEAD']],
         ['pattern' => 'api/v2/space/<id:\d+>/follow', 'route' => 'space/api/follow/follow', 'verb' => 'PUT'],
         ['pattern' => 'api/v2/space/<id:\d+>/follow', 'route' => 'space/api/follow/unfollow', 'verb' => 'DELETE'],
@@ -42,5 +53,6 @@ return [
         [IntegrityController::class, IntegrityController::EVENT_ON_RUN, [Events::class, 'onIntegrityCheck']],
         [TopMenu::class, TopMenu::EVENT_INIT, [Events::class, 'onTopMenuInit']],
         [HeaderControlsMenu::class, HeaderControlsMenu::EVENT_INIT, [Events::class, 'onSpaceHeaderControlsMenuInit']],
+        [VueExtensions::class, VueExtensions::EVENT_REGISTER, [Events::class, 'onVueExtensionsRegister']],
     ],
 ];

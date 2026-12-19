@@ -21,7 +21,7 @@ use yii\data\Pagination;
 ]) ?>
 
     <?php if (count($spaces) === 0) : ?>
-        <p><?= Yii::t('SpaceModule.base', 'No spaces found.'); ?></p>
+        <p><?= Yii::t('SpaceModule.base', 'No Spaces found.'); ?></p>
     <?php endif; ?>
 
     <div id="spacelist-content" class="hh-list">
@@ -36,8 +36,8 @@ use yii\data\Pagination;
                 </div>
 
                 <div class="flex-grow-1">
-                    <h4 class="mt-0"><?= Html::encode($space->name) ?></h4>
-                    <h5><?= Html::encode($space->description) ?></h5>
+                    <h4 class="mt-0 fs-6"><?= Html::encode($space->name) ?></h4>
+                    <h5 class="fs-6 fw-normal"><?= Html::encode($space->description) ?></h5>
                 </div>
             </a>
 

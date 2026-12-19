@@ -6,17 +6,13 @@ use humhub\components\Migration;
 
 class m160509_214811_spaceurl extends Migration
 {
-    public function up()
+    public function up(): void
     {
-        if (!class_exists('URLify')) {
-            throw new Exception('URLify class not found - please run composer update!');
-        }
-
         $this->addColumn('space', 'url', $this->string(45));
         $this->createIndex('url-unique', 'space', 'url', true);
 
         $rows = (new Query())
-            ->select("*")
+            ->select('*')
             ->from('space')
             ->all();
         foreach ($rows as $row) {
@@ -25,7 +21,7 @@ class m160509_214811_spaceurl extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m160509_214811_spaceurl cannot be reverted.\n";
 

@@ -17,7 +17,7 @@ Core examples:
 - `humhub\modules\comment\notifications\NewCommentNotification` — a new comment on followed content
 - `humhub\modules\comment\notifications\CommentReplyNotification` — a reply to the user's comment
 - `humhub\modules\like\notifications\NewLikeNotification` — somebody liked a post or comment
-- `humhub\modules\content\notifications\ContentCreatedNotification` — new content in a space the user receives notifications for
+- `humhub\modules\content\notifications\ContentCreatedNotification` — new content in a space the user receives notifications for; a user mentioned in it gets the `MentionedNotification` only
 
 ## Implementing a notification
 
@@ -113,7 +113,7 @@ HTML mail, plain text for the text mail, the mail subject and push. The built-in
 | `displayNames` | the originators of a grouped notification: "Anna, Bob and 2 more" (empty for a single one) |
 | `groupCount` | how many notifications the entry stands for (1 when ungrouped) |
 | `namedCount` | how many people `displayNames` names: 0 when empty, 1 when the group collapses to one person (e.g. one originator's notifications), 2 for "Anna and Bob" as well as "Anna, Bob and 2 more" |
-| `content` | type and preview of the `getSubjectRecord()`: *post "Release notes"* (only for a notification about a content; "[Deleted]" when the content's record is gone) |
+| `content` | type and preview of the `getSubjectRecord()`: *Post "Release notes"* (only for a notification about a content; "[Deleted]" when the content's record is gone) |
 | `contentTitle` | the preview alone ("[Deleted]" as well when the record is gone) |
 | `spaceName` | the name of the `getSpace()`, emphasized (only for a notification that belongs to a space) |
 
@@ -125,7 +125,7 @@ is a plain string — plain text, encoded for HTML — or a `humhub\modules\noti
 | `MessageParam::text($text, ?$maxLength)` | encoded | as is |
 | `MessageParam::emphasis($text, ?$maxLength)` | encoded in `<strong>` | in “quotes” |
 | `MessageParam::user($user)` | the display name, encoded in `<strong>` | the display name |
-| `MessageParam::content($record, ?$withType)` | type and preview of a content or comment: *post "Release notes…"*, the preview as short HTML (in `<strong>` in a mail) | the same as plain text |
+| `MessageParam::content($record, ?$withType)` | type and preview of a content or comment: *Post "Release notes…"*, the preview as short HTML (in `<strong>` in a mail) | the same as plain text |
 
 `$maxLength` cuts the text (with an ellipsis) before it is encoded. Numbers stay numbers, for
 ICU `plural` and `select`. `MessageParam::content()` takes the preview length of the channel
@@ -140,7 +140,7 @@ keeps the translations together:
 // the same verb: pick the subject
 '{groupCount, plural, =1{{displayName}} other{{displayNames}}} commented {content}.'
 // a verb that agrees with the number of people
-'{namedCount, plural, =2{{displayNames} like} other{{displayName} likes}} {content}.'
+'{namedCount, plural, =2{{displayNames} like} other{{displayName} likes}} your {content}.'
 ```
 
 Branching on `$this->groupCount` in `getMessage()` and returning two messages is valid as well.
@@ -174,6 +174,7 @@ readonly properties:
 | `static category(): NotificationCategory` | the module's own category, `NotificationCategory::ofModule(static::class)` |
 | `static priority(): NotificationPriority` | the category's priority |
 | `static listed(): bool` | `true`: shown in the web list |
+| `static excludedChannels(): array` | `[]`: delivered by every channel |
 | `static grouping(): ?Grouping` | `null`, no grouping — see [Grouping](#grouping) |
 | `getMessageParams(): array` | `[]` |
 | `getMailSubject(array $params): string` | the sentence |
@@ -182,6 +183,7 @@ readonly properties:
 | `getSubjectRecord(): ?ContentOwner` | the content's record — what `content`/`contentTitle` name; e.g. the liked comment instead |
 | `getBlocks(NotificationContext $context): NotificationBlock[]` | the preview of the subject record (when there is one) and a "View online" button — everything shown below the sentence, see [Content blocks](#content-blocks) |
 | `static standalone(): bool` | `false`; `true`: always delivered as a message of its own, see [Content blocks](#content-blocks) |
+| `beforeMailSend(MessageInterface $message, NotificationContext $context): void` | nothing; adjusts the mail of a standalone notification, e.g. its own sender, see [Mail](#mail) |
 | `getSpace(): ?Space` | the container when it is a space — the `spaceName` parameter; override when the notification is about a space without being bound to it, e.g. a membership |
 | `canReceive(User $user): bool` | `true`; a last filter at dispatch time beyond the generic checks |
 
@@ -232,7 +234,28 @@ Categories are compared by id. A switchable category is on for every channel exc
 own switches override that, see [Settings](#settings). `permissions` lists global permission
 classes of which a user needs any to see the category on the settings page (none: everyone);
 space permissions are not supported. The channel ids are the constants `WebTarget::ID` (`web`),
-`MailTarget::ID` (`email`) and `MobileTarget::ID` (`mobile`).
+`MailTarget::ID` (`email`) and `MobileTarget::ID` (`mobile`). A module that had categories in
+1.19 keeps their ids: the users' switches are carried over under the same id
+(`m261006_100100_settings`).
+
+`fixedChannels` lists the channels a switchable category is always on for: they cannot be
+switched off, by the administrator or the user, while the category's other channels stay
+switchable (`isFixed($channelId)`; a category with `switchable: false` is fixed for every channel).
+The settings page shows such a channel as a checked, disabled switch described as *Always on*,
+and the profiles leave it on:
+
+```php
+// web list and push always, the e-mail as the user likes
+return new NotificationCategory(
+    'example-announcements',
+    Yii::t('ExampleModule.base', 'Announcements'),
+    fixedChannels: [WebTarget::ID, MobileTarget::ID],
+);
+```
+
+A module that decides at runtime (a setting of its own) returns a category with or without
+`fixedChannels` accordingly; nothing is stored for a fixed channel, so the user's earlier switch
+applies again once it is no longer fixed.
 
 The **priority** says how urgently a notification should go out: `High` without the adaptive
 delay (at once on push, after a minute on mail), `Normal` after the adaptive delay, `Low` with the next mail that goes out anyway. It defaults to the category's;
@@ -245,6 +268,22 @@ by the delivery layer and handed to push providers (`DeliveryBatch::isHighPriori
 has its own list for these entries — the messenger shows messages in its inbox, so its
 notifications return `false` and only exist for mail and push. A category has a web switch only
 when at least one of its classes is listed (`WebTarget::appliesTo()`).
+
+`excludedChannels()` lists the ids of the channels the core leaves out for the class, because its module serves them
+itself, so the user does not get the same notification twice; none by default. E.g. a module that sends its own mails
+(through its own mail service), and keeps the web list and the push of the core:
+
+```php
+public static function excludedChannels(): array
+{
+    return [MailTarget::ID];
+}
+```
+
+The category keeps its switch for a left-out channel on the settings page: the module reads it as the user's preference
+with `Yii::$app->notification->getTarget(MailTarget::ID)->isEnabled(X::class, $user)` before sending its mail. Channels
+added later by modules still deliver the notification. The web list is not one of these channels: a notification is kept
+out of it with `listed()`, which also removes the category's web switch.
 
 The web list is a channel like the others: a listed notification whose category the user
 switched off for the web is still written when another channel delivers it, but stored with
@@ -322,6 +361,23 @@ $result = Mentioning::withoutNotification(fn() => RichText::postProcess($this->m
 $mentionedUsers = $result['mentioning'] ?? [];
 ```
 
+For new content, `Content::notifyNewContent()` sends one set at its first publication (a published
+record is inserted, or a draft or scheduled content is published), after the record has been saved,
+including what its `afterSave()` stores. The record adds its own entries first, in
+`ContentActiveRecord::addNewContentNotifications(NotificationSet $set)` (empty by default), e.g. the
+`AssignedNotification` of a task; then come the `MentionedNotification`, the
+`ContentCreatedNotification` for the users picked in the content form and the one for the followers.
+A user mentioned in a new content therefore gets the mention only, an assignee the assignment only;
+a user the record's entry skips (e.g. its category switched off) still gets the mention or the
+"created" notification. The method is also called with `silentContentCreation`, which leaves out the
+"created" entries only. A restored content is not announced at all, even one that was never
+published before (a deleted draft is published when it is restored): no set, no activity.
+
+This holds when the content type processes its rich text (`RichText::postProcess()`) in the
+`afterSave()` of its record, as the core's post does. A module should do the same: a mention created
+after `save()` has returned is notified on its own, so the mentioned user gets the mention and the
+"created" notification.
+
 ### Revoking and marking seen
 
 To take notifications back when their cause is undone (a like removed, an assignee removed):
@@ -390,6 +446,14 @@ The core notifications:
 Grouping happens when a notification is written, so the list reads the groups as they are
 stored. A group is one entry in the list, a mail or push sent for a grouped notification carries
 the grouped sentence, and marking it as seen marks every member.
+
+A group links to the target of its newest member and previews its subject. When the members have
+no common target, the class overrides `getUrl()` and `getBlocks()` for `groupCount > 1`:
+`ContentCreatedNotification` links to the stream of the container and shows the "View online"
+button only. `notification/entry`, the link of the mail and of the web list, loads the clicked
+notification as it is, with the size of its group, so these overrides apply there, too, while a
+member of a group keeps its own target (an older follower's notification still leads to that
+follower's profile).
 
 ### Content blocks
 
@@ -466,6 +530,24 @@ sentence and a link, under the heading of its space where there is one; a group 
 with the grouped sentence. How much a mail shows depends on the [privacy mode](#privacy-mode).
 Nothing in your module renders mail.
 
+The mail of a [standalone](#content-blocks) notification passes through its `beforeMailSend()`
+before it is sent, e.g. to send a module's mails from an address of its own, with the replies
+going there too (instead of the site's reply-to address, set before the hook), or to attach a
+file such as a calendar's ICS. The hook is never called for a class that is not standalone, even
+when its notification goes out alone:
+
+```php
+public function beforeMailSend(MessageInterface $message, NotificationContext $context): void
+{
+    $message->setFrom(['support@example.com' => 'Support']);
+    $message->setReplyTo(['support@example.com' => 'Support']);
+}
+```
+
+Headers may always be set. The content (subject, body, attachments) only when
+`$context->privacy === NotificationPrivacy::Full`: under the other [privacy modes](#privacy-mode)
+it would show what the administrator hides.
+
 The activity summary mail mentions the number of unread notifications (the badge count,
 `NotificationListService::unseenCount()`) with a link to the notification overview, when there
 are any. It lists no notifications and is not sent because of them alone.
@@ -541,9 +623,9 @@ image — checks `$batch->privacy` (or `$batch->getContext()->privacy`) first.
 The module-facing API, marked `@api` in the code — stable across minor versions:
 
 - `BaseNotification`: `send()`, `revoke()`, `markSeen()`; the hooks `category()`, `priority()`,
-  `listed()`, `standalone()`, `grouping()`, `getMessage()`, `getMessageParams()`,
+  `listed()`, `excludedChannels()`, `standalone()`, `grouping()`, `getMessage()`, `getMessageParams()`,
   `getMailSubject()`, `getRedactedMessage()`, `getUrl()`, `getSubjectRecord()`, `getBlocks()`,
-  `getSpace()`, `canReceive()`; the properties `$record`, `$recipient`, `$originator`,
+  `getSpace()`, `canReceive()`, `beforeMailSend()`; the properties `$record`, `$recipient`, `$originator`,
   `$content`, `$contentContainer`, `$sourceRecord`, `$payload`, `$groupCount`
 - `NotificationCategory`, `NotificationPriority`, `humhub\modules\notification\components\Grouping`, `NotificationBlock` (its
   factories), `NotificationContext` (its properties), `NotificationPrivacy` (for reading)
@@ -559,7 +641,7 @@ internal.
 
 The web list and the live event are immediate (when the web channel is enabled for the
 recipient, see [listing](#category-priority-listing)). For every other channel enabled for the recipient
-(`BaseTarget::isEnabled()`), the dispatch job does not send but schedules: the
+(`BaseTarget::isEnabled()`) that the class does not leave out, the dispatch job does not send but schedules: the
 `DeliveryScheduler` writes a row per notification and channel into `notification_delivery`, with
 a due time, and pushes a `DeliverJob` for the recipient and channel, delayed to that time.
 
@@ -581,12 +663,13 @@ a due time, and pushes a `DeliverJob` for the recipient and channel, delayed to 
   result (`sent`/`failed`). The messages of one run count once for the adaptive delay.
 - **Skipping.** Right before sending, a row is skipped when the notification was seen in the
   meantime, when the channel is no longer active or enabled for it (category switch), when the
-  recipient is no longer enabled, or when the notification no longer loads (e.g. its source is
-  gone). The minute the first mail waits is what makes the seen rule work for a user on the site:
-  what they read right away is not mailed, while a user whose tab is open but who is away still
-  gets the mail. A channel with `skipWhenOnline` (off by default, also for mail) skips the rows
-  that are due while the user was active on the site within the last minute
-  (`IsOnlineService::isRecentlyActive()`); rows not due yet stay pending. It is off because
+  recipient is no longer enabled, when the notification no longer loads (e.g. its source is gone),
+  or when the recipient may no longer view its content (`isViewableByRecipient()`, e.g. after
+  being removed from a private space). The minute the first mail waits is what makes the seen rule
+  work for a user on the site: what they read right away is not mailed, while a user whose tab is
+  open but who is away still gets the mail. A channel with `skipWhenOnline` (off by default, also
+  for mail) skips the rows that are due while the user was active on the site within the last
+  minute (`IsOnlineService::isRecentlyActive()`); rows not due yet stay pending. It is off because
   "active within the last minute" includes an open tab polling the server, so it would also drop
   mails to users who are not at their screen.
 - **Rate limit.** Once the channel sent the recipient `rateLimit` notifications (200 by default)
@@ -655,7 +738,8 @@ the settings page as one more checkbox per category. Override `isActive(?User $u
 parent) when the channel is not available to everyone, and `appliesTo(NotificationCategory $category)`
 when it cannot carry some categories (every category by default; the web list only those with a
 listed class) — those categories get no switch for the channel. `isEnabled($notificationClass,
-$user)` is true when the target is active and the class's category is on for it. Push providers implement
+$user)` is true when the target is active and the class's category is on for it; the core delivers through it unless
+the class leaves it out (`excludedChannels()`). Push providers implement
 `MobileTargetProvider` — `isActive()` and the same `deliver(DeliveryBatch)` — and register it in
 the DI container under that interface.
 
@@ -680,7 +764,8 @@ The keys, in the notification module's settings (global defaults) and user setti
 `<channel>.category.<category id>` (`mobile.category.social`, `web.category.followers`,
 `email.category.example`). A user without an own value inherits the global default; without one
 the category's default decides (`NotificationCategory::isEnabledByDefault()`). A category that
-is not switchable is always on. `NotificationSettingsService` reads and writes them. The
+is not switchable is always on, and so is a channel of a category's `fixedChannels`
+(`NotificationCategory::isFixed()`); a switch-off sent for it is refused. `NotificationSettingsService` reads and writes them. The
 administration page also holds the network's [privacy mode](#privacy-mode) (module setting
 `privacyMode`: `full`, `redacted` or `minimal`), read-only when the configuration file sets
 it.
@@ -692,6 +777,10 @@ target:
 Yii::$app->notification->getTarget(MailTarget::ID)->isEnabled(MailNotification::class, $user);
 ```
 
+The e-mail channel is not active for a user without an e-mail address, so `isEnabled(…, $user)` is
+`false` for them whatever their switches say; the settings page hides the *E-Mail* column for such
+a user and keeps the stored switches, which apply again once an address is set.
+
 ## API and live updates
 
 - `GET /api/v2/notification` — the caller's own list, one entry per group, newest group first,
@@ -700,7 +789,7 @@ Yii::$app->notification->getTarget(MailTarget::ID)->isEnabled(MailNotification::
   `notification\serializers\NotificationSerializer`.
 - `GET`/`PATCH /api/v2/notification/settings` — the settings page's data
   (`NotificationSettingsService::toArray()`/`fromArray()`): `scope`, `channels` (`[{id, title}]`),
-  `categories` (`[{id, title, description, icon, module, fixed, channels: {<channel>: bool}}]`,
+  `categories` (`[{id, title, description, icon, module, fixed, fixedChannels, channels: {<channel>: bool}}]`,
   only the channels that apply to the category), `defaults` (the user's switches without own
   settings, `{<category>: {<channel>: bool}}`; `null` for the global scope), `spaces` and
   `privacy` (global scope: `{mode, fixed}`; `null` for a user). `PATCH` is partial:

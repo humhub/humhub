@@ -27,10 +27,7 @@ class IconFactory extends Component
      */
     public const EVENT_AFTER_INIT = 'afterInit';
 
-    /**
-     * @var IconProvider
-     */
-    private static $defaultProvider;
+    private static ?IconProvider $defaultProvider = null;
 
     /**
      * @var IconProvider
@@ -40,7 +37,7 @@ class IconFactory extends Component
     /**
      * @var [] array  of IconProvider instances associated with a provider id
      */
-    private static $provider = [];
+    private static array $provider = [];
 
     /**
      * @var IconFactory singleton instance
@@ -63,8 +60,6 @@ class IconFactory extends Component
     /**
      * Adds a provider to this factory, if `$isDefault` is set to true the current default IconProvider
      * will be overwritten.
-     *
-     * @param IconProvider $instance
      */
     public static function registerProvider(IconProvider $instance, $isDefault = false)
     {
@@ -87,7 +82,6 @@ class IconFactory extends Component
     }
 
     /**
-     * @param $icon
      * @param array $options
      * @return mixed
      * @see IconProvider::render()
@@ -122,8 +116,6 @@ class IconFactory extends Component
 
     /**
      *
-     * @param $listDefinition
-     * @param null $providerId
      * @return mixed
      * @see IconProvider::renderList()
      */
@@ -140,7 +132,6 @@ class IconFactory extends Component
     /**
      * Returns the supported icon names of the IconProvider
      *
-     * @param null $providerId
      * @return string[]
      * @see IconProvider::getNames()
      */

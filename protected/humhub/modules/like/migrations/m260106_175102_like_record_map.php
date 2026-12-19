@@ -9,7 +9,7 @@ class m260106_175102_like_record_map extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // record_map may have been created with a different collation than `like` (e.g. the database default)
         $this->safeConvertTableCollation('record_map', 'like');
@@ -23,7 +23,6 @@ class m260106_175102_like_record_map extends Migration
         $this->execute(
             'UPDATE `like` l JOIN record_map rm ON rm.`model` = l.object_model AND rm.`pk` = l.object_id SET l.content_addon_record_id = rm.id WHERE l.content_addon_record_id IS NULL AND l.object_model IS NOT NULL AND l.object_model != "";',
         );
-
 
         // Copy the parent content_id from each liked content-addon into the
         // `like` row. Content addons store their parent content via their own
@@ -73,7 +72,6 @@ class m260106_175102_like_record_map extends Migration
                 }
             }
         }
-
 
         $this->safeAddForeignKey('fk_like_content_addon', 'like', 'content_addon_record_id', 'record_map', 'id', 'CASCADE', 'CASCADE');
 

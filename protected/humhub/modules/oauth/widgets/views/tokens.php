@@ -3,11 +3,9 @@
 use humhub\helpers\Html;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\services\PersonalAccessTokenService;
-use humhub\widgets\bootstrap\Button;
 
 /* @var Grant[] $grants */
 /* @var array<int, string[]> $scopeLabels */
-/* @var bool $canCreate */
 /* @var bool $limitReached */
 ?>
 <?php if ($grants !== []): ?>
@@ -28,23 +26,19 @@ use humhub\widgets\bootstrap\Button;
                 'title' => $grant->name,
                 'titleHint' => null,
                 'details' => [
-                    Html::tag('span', Html::encode(PersonalAccessTokenService::PREFIX . '…' . $grant->token_hint), ['class' => 'font-monospace']),
+                    // An imported password (`PersonalAccessTokenService::import()`) has no hint
+                    ...($grant->token_hint === null ? [] : [Html::tag('span', Html::encode(PersonalAccessTokenService::PREFIX . '…' . $grant->token_hint), ['class' => 'font-monospace'])]),
                     ...array_map([Html::class, 'encode'], $scopeLabels[$grant->id] ?? []),
                     $grant->isExpired() ? Html::tag('span', Html::encode($expiry), ['class' => 'text-danger']) : Html::encode($expiry),
                 ],
                 'actionLabel' => Yii::t('OauthModule.base', 'Revoke'),
                 'confirmTitle' => Yii::t('OauthModule.base', 'Revoke this token?'),
-                'confirm' => Yii::t('OauthModule.base', 'Scripts and agents using this token lose access to your account.'),
+                'confirm' => Yii::t('OauthModule.base', 'Devices, scripts and agents using this token lose access to your account.'),
             ]) ?>
         <?php endforeach ?>
     </ul>
 <?php endif ?>
 
-<?php if ($canCreate && $limitReached): ?>
+<?php if ($limitReached): ?>
     <p class="text-body-secondary"><?= Html::encode(PersonalAccessTokenService::getLimitMessage()) ?></p>
-<?php elseif ($canCreate): ?>
-    <?= Button::primary(Yii::t('OauthModule.base', 'Create token'))
-        ->link(['/oauth/account/create-token'])
-        ->icon('plus')
-        ->sm() ?>
 <?php endif ?>

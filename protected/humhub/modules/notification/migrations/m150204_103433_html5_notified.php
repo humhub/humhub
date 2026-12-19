@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m150204_103433_html5_notified extends Migration
 {
-    public function up()
+    public function up(): void
     {
         if (!$this->isInitialInstallation()) {
             $this->insert('setting', [
@@ -18,7 +18,7 @@ class m150204_103433_html5_notified extends Migration
         $this->update('notification', ['desktop_notified' => 1]);
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m150204_103433_html5_notified does not support migration down.\n";
         return false;

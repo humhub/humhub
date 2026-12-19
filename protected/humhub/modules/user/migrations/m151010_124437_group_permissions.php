@@ -6,7 +6,7 @@ use yii\db\Schema;
 
 class m151010_124437_group_permissions extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('group_permission', [
             'permission_id' => $this->string(150)->notNull(),
@@ -18,7 +18,7 @@ class m151010_124437_group_permissions extends Migration
 
         $this->addPrimaryKey('permission_pk', 'group_permission', ['permission_id', 'group_id', 'module_id']);
 
-        $groups = (new Query())->select("group.*")->from('group');
+        $groups = (new Query())->select('group.*')->from('group');
         foreach ($groups->each() as $group) {
             if ($group['can_create_public_spaces'] != 1) {
                 $this->insertSilent('group_permission', [
@@ -45,7 +45,7 @@ class m151010_124437_group_permissions extends Migration
 
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m151010_124437_group_permissions cannot be reverted.\n";
 

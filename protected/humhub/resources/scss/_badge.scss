@@ -2,59 +2,55 @@
 // Badges
 // --------------------------------------------------
 
+// The theme colours that are badge tones (no `light`, `dark`, `primary`, `secondary`)
+$badge-tones: accent, success, info, warning, danger !default;
+
+$badge-dot-size: .5rem !default; // 8px, grows with the text it stands beside
+
+// A dot in its colour as text, its hidden text in the surface colour; as tokens, so that forced colours and an active
+// entry still set the dot's own colour
+@mixin hh-badge-dot-fg {
+    .badge-dot {
+        --bs-danger: var(--hh-danger-fg);
+        --hh-danger-contrast: var(--bs-body-bg);
+        --bs-accent: var(--hh-accent-fg);
+        --hh-accent-contrast: var(--bs-body-bg);
+    }
+}
+
 @if not $prev-badge {
     .badge-space {
-        margin-top: 6px;
-    }
-
-    .badge-space-chooser {
-        padding: 3px 5px;
-        margin-left: 1px;
+        margin-top: $spacer * .25;
     }
 
     .badge {
-        font-family: Arial, sans-serif;
         text-transform: uppercase;
         vertical-align: bottom;
         white-space: nowrap;
         text-shadow: none;
-        background-color: var(--hh-background3);
-        line-height: 1;
+        background-color: var(--bs-secondary-bg);
 
-        // Badges rendered as links (eg. Button::asBadge()->link(), tag lists on
-        // the people/space directory cards) - box-shadow follows the badge's own
-        // border-radius, so no need to redeclare it here.
-        &:is(a):focus-visible {
-            outline: 0;
-            box-shadow: 0 0 0 2px var(--accent);
+        // Clickable badges: links (eg. Button::asBadge()->link()) and buttons (the tags of the
+        // entity cards, the marketplace's type filters). An edge in the badge's colour on hover,
+        // following the badge's own border-radius.
+        &:is(a, button) {
+            @include transition(box-shadow .15s ease-in-out);
+
+            &:hover {
+                box-shadow: inset 0 0 0 1px currentColor;
+            }
         }
 
-        &.text-bg-accent {
-            color: var(--hh-accent-contrast) !important;
+        &:is(button) {
+            border: 0;
+            cursor: pointer;
         }
-        &.text-bg-primary {
-            color: var(--hh-primary-contrast) !important;
-        }
-        &.text-bg-secondary {
-            color: var(--hh-secondary-contrast) !important;
-        }
-        &.text-bg-info {
-            color: var(--hh-info-contrast) !important;
-        }
-        &.text-bg-success {
-            color: var(--hh-success-contrast) !important;
-        }
-        &.text-bg-warning {
-            color: var(--hh-warning-contrast) !important;
-        }
-        &.text-bg-danger {
-            color: var(--hh-danger-contrast) !important;
-        }
-        &.text-bg-light {
-            color: var(--hh-light-contrast) !important;
-        }
-        &.text-bg-dark {
-            color: var(--hh-dark-contrast) !important;
+
+        // An icon beside the text (e.g. ↑ 1.4.2), centred on it
+        &:has(> i) {
+            display: inline-flex;
+            align-items: center;
+            gap: $spacer * .25;
         }
 
         &.badge-new {
@@ -66,6 +62,81 @@
             &:empty {
                 display: inline-block; // Overwrites BS5 `&:empty {display: none;}`
             }
+        }
+    }
+
+    // Icon-only badge (`.badge.badge-icon-only`, e.g. the Marketplace's featured star): a circle as high as a badge
+    // with text, the same padding on every side
+    .badge-icon-only {
+        --bs-badge-padding-x: var(--bs-badge-padding-y);
+        justify-content: center;
+        aspect-ratio: 1;
+    }
+
+    // Tones (docs/ui/badges.md): the subtle fill and text of a theme colour, e.g. `.badge-success`.
+    // A plain `.badge` is the neutral one (for a tag, an "off", a plain fact).
+    @each $tone in $badge-tones {
+        .badge-#{$tone} {
+            --bs-badge-color: var(--bs-#{$tone}-text-emphasis);
+            background-color: var(--bs-#{$tone}-bg-subtle);
+        }
+    }
+
+    // In high contrast the text reaches 7:1 on the fill: `--bs-<tone>-text-emphasis` follows it (_root.scss)
+
+    // Badges coloured with a background utility only (`badge bg-success`, Bootstrap 5.0 style):
+    // the contrast colour on it, as with `text-bg-*` above
+    @each $color, $value in $theme-colors {
+        .badge.bg-#{$color} {
+            --bs-badge-color: var(--hh-#{$color}-contrast);
+        }
+    }
+
+    // A dot: something waits (red) or is unsaved (accent); an empty element with visually hidden
+    // text inside (docs/ui/badges.md). That text in the contrast colour of the dot, which contrast
+    // checkers take as its background (WCAG 1.4.3). The dot holds that text (`position: absolute`): otherwise it stays
+    // where the dot was laid out when a strip scrolls sideways, and widens the page on a narrow screen (WCAG 1.4.10)
+    .badge-dot {
+        position: relative;
+        display: inline-block;
+        flex: 0 0 auto;
+        width: $badge-dot-size;
+        height: $badge-dot-size;
+        border-radius: 50%;
+        background: var(--bs-danger);
+        color: var(--hh-danger-contrast);
+        vertical-align: middle;
+    }
+
+    .badge-dot-unsaved {
+        background: var(--bs-accent);
+        color: var(--hh-accent-contrast);
+    }
+
+    // A colour as a fill is made readable for its white text, which leaves a dot on a dark surface below 3:1 (WCAG
+    // 1.4.11): in the dark mode at 2.5:1 on a hovered or active item, in high contrast (the fills darkened in both colour
+    // modes) at 2.3:1. There the dot takes the colour as text, 4.5:1 on the surfaces (7:1 in high contrast)
+    @if $enable-dark-mode {
+        @include color-mode(dark) {
+            @include hh-badge-dot-fg;
+        }
+    }
+
+    :root {
+        @include hh-high-contrast {
+            @include hh-badge-dot-fg;
+        }
+    }
+
+    // Forced colours (e.g. a Windows contrast theme) drop the fill, the dot would vanish: in the system's text colour,
+    // in an active entry (the system's colours of a selection, see `_nav.scss`) in its text colour
+    @media (forced-colors: active) {
+        .badge-dot {
+            background-color: CanvasText;
+        }
+
+        .nav-link.active .badge-dot {
+            background-color: HighlightText;
         }
     }
 }

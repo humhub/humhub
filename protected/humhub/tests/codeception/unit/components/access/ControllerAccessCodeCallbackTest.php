@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,10 +22,10 @@ use yii\base\InvalidConfigException;
  */
 class ControllerAccessCodeCallbackTest extends HumHubDbTestCase
 {
-    public function testLegacyCodeCallbackValidatorThrows()
+    public function testLegacyCodeCallbackValidatorThrows(): void
     {
         $access = new class (['action' => 'test']) extends ControllerAccess {
-            public function init()
+            public function init(): void
             {
                 parent::init();
                 $this->registerValidator(LegacyCodeCallbackValidator::class);
@@ -48,7 +50,7 @@ class LegacyCodeCallbackValidator extends AccessValidator
      */
     public $codeCallback = 'someEnforcementMethod';
 
-    public function run()
+    public function run(): bool
     {
         return false;
     }

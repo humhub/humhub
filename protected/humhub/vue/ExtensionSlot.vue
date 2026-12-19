@@ -3,7 +3,7 @@
         v-for="entry in visibleEntries"
         :is="entry.component"
         :key="entry.id"
-        v-bind="context"
+        v-bind="readonlyContext"
     />
 </template>
 
@@ -50,27 +50,21 @@
  *
  * ## Reactivity
  *
- * Entries appear automatically once both halves of a registration are in place, without
- * the host island remounting — the established "late artifact" tolerance the whole Vue
- * island runtime is built on (see docs/develop/ui-js-vuejs.md and humhub.vue.js's own
- * top-of-file docblock):
+ * Entries appear once both halves of a registration are there, without the host island remounting: the slot
+ * registry (`getSlotComponents()`) is reactive, and `isRegistered()` follows later component registrations
+ * (protected/humhub/vue/runtime/components.js).
  *
- * - `getSlotComponents()` reads from `registerSlotComponent()`'s own registry, which is a
- *   genuine `Vue.reactive()` store — a slot gaining an entry (even its very first one)
- *   invalidates every computed that has read it, this component's `visibleEntries` below
- *   included.
- * - The component REGISTRY (`register()`'s `components` map in humhub.vue.js) is a plain
- *   object, not reactive — reading it directly would not trigger `visibleEntries` to
- *   re-evaluate once a not-yet-registered entry's component finally registers. humhub.vue.js
- *   solves this with a small reactive generation counter bumped once per `register()` call;
- *   its exported `isRegistered()` reads that counter for its dependency-tracking side effect
- *   before returning the (non-reactive) lookup — see its own declaration comment. Reading
- *   `isRegistered()` from inside this computed is what makes late component registration
- *   visible here too, not just late slot registration.
+ * ## Read-only context
+ *
+ * An entry gets the context to read, not to change: its objects are handed down read-only
+ * (`readonly()`), so an extension cannot change the host's state behind its back. It reports
+ * what it wants changed with an event, as the card actions do (`follow-change`).
  *
  * @since 1.20
  */
-import { getSlotComponents, isRegistered } from '@humhub/vue';
+import { readonly } from 'vue';
+import { isRegistered } from '@humhub/vue';
+import { getSlotComponents } from './runtime/registry/slots.js';
 
 export default {
     name: 'ExtensionSlot',
@@ -79,6 +73,9 @@ export default {
         context: { type: Object, default: () => ({}) },
     },
     computed: {
+        readonlyContext() {
+            return readonly(this.context);
+        },
         visibleEntries() {
             return getSlotComponents(this.name).filter((entry) => isRegistered(entry.component));
         },

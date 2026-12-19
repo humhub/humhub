@@ -10,7 +10,7 @@ class m241022_084028_delete_desktop_notified extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeDropColumn('notification', 'desktop_notified');
         $this->delete('contentcontainer_setting', [

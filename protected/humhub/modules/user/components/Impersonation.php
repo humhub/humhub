@@ -73,7 +73,7 @@ class Impersonation extends Component
     {
         parent::init();
 
-        if ($this->user === null) {
+        if (!$this->user instanceof \humhub\modules\user\components\User) {
             $this->user = Yii::$app->user;
         }
     }
@@ -89,8 +89,6 @@ class Impersonation extends Component
      * browser session) — otherwise the private-content restriction below would silently not
      * apply to the platform's own frontend calling the API while impersonating. See
      * [[User::isSessionBased()]].
-     *
-     * @return bool
      */
     public function isActive(): bool
     {
@@ -103,8 +101,6 @@ class Impersonation extends Component
     /**
      * Determines if the current session may access private content.
      * Only `false` while an impersonation is active and [[$allowPrivateContentAccess]] is disabled.
-     *
-     * @return bool
      */
     public function canAccessPrivateContent(): bool
     {
@@ -133,9 +129,6 @@ class Impersonation extends Component
      * impersonation must be enabled ([[AdminModule::$allowUserImpersonate]]), the given user must not
      * be the current user, a System Administrator can only be impersonated by another System
      * Administrator, and the current user needs the `ManageUsers` permission.
-     *
-     * @param UserModel $user
-     * @return bool
      */
     public function canStart(UserModel $user): bool
     {
@@ -143,7 +136,7 @@ class Impersonation extends Component
             return false;
         }
 
-        /* @var AdminModule $adminModule */
+        /** @var AdminModule $adminModule */
         $adminModule = Yii::$app->getModule('admin');
         $identity = $this->user->getIdentity();
 
@@ -158,7 +151,6 @@ class Impersonation extends Component
     /**
      * Starts impersonating the given user.
      *
-     * @param UserModel $user
      * @return bool whether the impersonation has been started
      */
     public function start(UserModel $user): bool
@@ -208,7 +200,7 @@ class Impersonation extends Component
 
         Yii::$app->session->remove(self::SESSION_KEY);
 
-        if ($impersonator === null) {
+        if (!$impersonator instanceof UserModel) {
             $this->user->logout();
         } else {
             $this->user->switchIdentity($impersonator, is_array($data) ? (int)($data['duration'] ?? 0) : 0);

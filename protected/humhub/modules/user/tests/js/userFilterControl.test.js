@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import UserFilterControl, { SEARCH_DEBOUNCE_MS } from '../../vue/UserFilterControl.vue';
 import FilterBar from '../../../../vue/FilterBar.vue';
+import { getFilterType } from '../../../../vue/runtime/registry/filterTypes.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 // Registers the component and the `user` filter type, as in production.
 await import('../../vue/index.js');
 
@@ -35,7 +35,7 @@ const mountControl = (props = {}) => {
     return wrapper;
 };
 const input = (wrapper) => wrapper.find('input[role="combobox"]');
-const optionTexts = (wrapper) => wrapper.findAll('[role="option"]').map((option) => option.find('.c-user-filter__name').text());
+const optionTexts = (wrapper) => wrapper.findAll('[role="option"]').map((option) => option.find('.user-filter-name').text());
 const key = (wrapper, name) => input(wrapper).trigger('keydown', { key: name });
 const type = async (wrapper, text) => {
     input(wrapper).element.value = text;
@@ -75,7 +75,7 @@ describe('UserFilterControl', () => {
     });
 
     it('is registered as the `user` filter type', () => {
-        expect(vueModule.getFilterType('user')).toBe('UserFilterControl');
+        expect(getFilterType('user')).toBe('UserFilterControl');
         expect(vueModule.isRegistered('UserFilterControl')).toBe(true);
     });
 
@@ -83,14 +83,14 @@ describe('UserFilterControl', () => {
         const wrapper = mountControl();
         const field = input(wrapper);
 
-        expect(wrapper.find('.ti-user').exists()).toBe(true);
+        expect(wrapper.find('.picker-filter-icon').exists()).toBe(false);
         expect(field.attributes('id')).toBe('filter-userId');
         expect(field.attributes('placeholder')).toBe('Any author');
         expect(field.attributes('aria-label')).toBe('Author');
         expect(field.attributes('aria-expanded')).toBe('false');
         expect(field.attributes('aria-autocomplete')).toBe('list');
         expect(field.attributes('aria-controls')).toBe(wrapper.find('[role="listbox"]').attributes('id'));
-        expect(wrapper.find('.c-picker__chip').exists()).toBe(false);
+        expect(wrapper.find('.picker-chip').exists()).toBe(false);
     });
 
     it('takes the label as placeholder without one', () => {
@@ -116,7 +116,7 @@ describe('UserFilterControl', () => {
         expect(optionTexts(wrapper)).toEqual(['Peter Tester', 'Sara Tester']);
         const avatar = wrapper.find('[role="option"] img');
         expect(avatar.attributes('src')).toBe('/img/2.jpg');
-        expect(avatar.attributes('style')).toContain('width: 24px');
+        expect(avatar.attributes('style')).toContain('width: var(--hh-content-container-image-width, 24px)');
     });
 
     it('sends no request for an empty text', async () => {
@@ -150,7 +150,7 @@ describe('UserFilterControl', () => {
         await typeAndWait(wrapper, 'nobody');
 
         expect(optionTexts(wrapper)).toEqual([]);
-        expect(wrapper.find('.c-select__feedback').text()).toBe('No results found!');
+        expect(wrapper.find('.select-menu-feedback').text()).toBe('No results found!');
         expect(wrapper.find('[role="status"]').text()).toBe('No results found!');
     });
 
@@ -163,13 +163,13 @@ describe('UserFilterControl', () => {
         expect(emitted(wrapper)).toEqual(['3']);
         await wrapper.setProps({ modelValue: '3' });
 
-        const chip = wrapper.find('.c-picker__chip');
-        expect(chip.find('.c-picker__chip-label').text()).toBe('Sara Tester');
+        const chip = wrapper.find('.picker-chip');
+        expect(chip.find('.picker-chip-label').text()).toBe('Sara Tester');
         expect(chip.find('img').attributes('src')).toBe('/img/3.jpg');
         expect(input(wrapper).exists()).toBe(false);
         await flushPromises();
-        expect(document.activeElement).toBe(chip.find('.c-picker__chip-remove').element, 'the focus stays in the control');
-        expect(chip.find('.c-picker__chip-remove').attributes('id')).toBe('filter-userId');
+        expect(document.activeElement).toBe(chip.find('.picker-chip-remove').element, 'the focus stays in the control');
+        expect(chip.find('.picker-chip-remove').attributes('id')).toBe('filter-userId');
         // Known from the suggestions: nothing to resolve.
         expect(globalThis.humhubStubs.client.get).toHaveBeenCalledTimes(1);
     });
@@ -180,7 +180,7 @@ describe('UserFilterControl', () => {
         await wrapper.find('[role="option"]').trigger('click');
         await wrapper.setProps({ modelValue: '3' });
 
-        const remove = wrapper.find('.c-picker__chip-remove');
+        const remove = wrapper.find('.picker-chip-remove');
         expect(remove.attributes('aria-label')).toBe('Remove Sara Tester');
         await remove.trigger('click');
         expect(emitted(wrapper).at(-1)).toBe('');
@@ -201,13 +201,13 @@ describe('UserFilterControl', () => {
         expect(wrapper.classes()).toContain('is-loading');
         expect(input(wrapper).attributes('disabled')).toBeDefined();
         expect(input(wrapper).attributes('aria-busy')).toBe('true');
-        expect(wrapper.find('.c-select__spinner').exists()).toBe(true);
+        expect(wrapper.find('.select-menu-spinner').exists()).toBe(true);
 
         pending[0].resolve({ results: [people[2]] });
         await flushPromises();
 
         expect(wrapper.classes()).not.toContain('is-loading');
-        expect(wrapper.find('.c-picker__chip-label').text()).toBe('Sam User');
+        expect(wrapper.find('.picker-chip-label').text()).toBe('Sam User');
         expect(emitted(wrapper)).toEqual([]);
     });
 
@@ -240,7 +240,7 @@ describe('UserFilterControl', () => {
         const wrapper = mountControl({ modelValue: '8' });
         await flushPromises();
 
-        const chip = wrapper.find('.c-picker__chip');
+        const chip = wrapper.find('.picker-chip');
         expect(chip.attributes('role')).toBe('group');
         expect(chip.attributes('aria-label')).toBe('Author');
     });
@@ -262,8 +262,8 @@ describe('UserFilterControl', () => {
         expect(globalThis.humhubStubs.logCalls.error).toHaveLength(1);
         expect(wrapper.classes()).not.toContain('is-loading');
         // The value stays, shown as it is, and can be removed.
-        expect(wrapper.find('.c-picker__chip-label').text()).toBe('8');
-        await wrapper.find('.c-picker__chip-remove').trigger('click');
+        expect(wrapper.find('.picker-chip-label').text()).toBe('8');
+        await wrapper.find('.picker-chip-remove').trigger('click');
         expect(emitted(wrapper)).toEqual(['']);
 
         await wrapper.setProps({ modelValue: '' });
@@ -285,7 +285,7 @@ describe('UserFilterControl', () => {
         expect(active()).toBe(options()[0].attributes('id'));
         await key(wrapper, 'ArrowDown');
         expect(active()).toBe(options()[1].attributes('id'));
-        expect(options()[1].classes()).toContain('is-active');
+        expect(options()[1].classes()).toContain('is-focused');
         await key(wrapper, 'ArrowDown');
         expect(active()).toBe(options()[1].attributes('id'), 'stays at the last');
         await key(wrapper, 'Home');
@@ -334,7 +334,7 @@ describe('UserFilterControl', () => {
         });
         mounted.push(wrapper);
 
-        const field = wrapper.find('.c-filter-bar__item--user input[role="combobox"]');
+        const field = wrapper.find('.filter-bar-item-user input[role="combobox"]');
         expect(field.attributes('id')).toBe('filter-userId');
 
         field.element.value = 'peter';
@@ -346,6 +346,123 @@ describe('UserFilterControl', () => {
 
         expect(emitted(wrapper).at(-1)).toEqual({ userId: '2' });
         expect(window.location.search).toBe('?userId=2');
-        expect(wrapper.find('.c-picker__chip-label').text()).toBe('Peter Tester');
+        expect(wrapper.find('.picker-chip-label').text()).toBe('Peter Tester');
+    });
+    describe('suggestions without a text (`props.suggestionsUrl`)', () => {
+        const suggesting = { ...filter, props: { suggestionsUrl: '/api/v2/suggest?filter=userId' } };
+        const suggestionRequests = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => url.startsWith('/api/v2/suggest'));
+
+        beforeEach(() => {
+            const search = globalThis.humhubStubs.client.get;
+            globalThis.humhubStubs.client.get = vi.fn((url) => (url.startsWith('/api/v2/suggest')
+                ? Promise.resolve({ results: [people[1], people[0]] })
+                : search(url)));
+        });
+
+        it('loads them when the empty field first gets the focus, and lists them', async () => {
+            const wrapper = mountControl({ filter: suggesting });
+            expect(suggestionRequests()).toHaveLength(0);
+
+            await input(wrapper).trigger('focus');
+            expect(input(wrapper).attributes('aria-expanded')).toBe('true');
+            expect(wrapper.find('.select-menu-feedback').text()).toBe('Loading...');
+
+            await flushPromises();
+            expect(optionTexts(wrapper)).toEqual(['Sara Tester', 'Peter Tester']);
+            expect(suggestionRequests()).toHaveLength(1);
+        });
+
+        it('requests them once', async () => {
+            const wrapper = mountControl({ filter: suggesting });
+
+            await input(wrapper).trigger('focus');
+            await flushPromises();
+            await key(wrapper, 'Escape');
+            await key(wrapper, 'ArrowDown');
+
+            expect(optionTexts(wrapper)).toEqual(['Sara Tester', 'Peter Tester']);
+            expect(suggestionRequests()).toHaveLength(1);
+        });
+
+        it('activates none of them until ArrowDown', async () => {
+            const wrapper = mountControl({ filter: suggesting });
+
+            await input(wrapper).trigger('focus');
+            await flushPromises();
+            expect(wrapper.findAll('[role="option"].is-focused')).toHaveLength(0);
+            expect(input(wrapper).attributes('aria-activedescendant')).toBeUndefined();
+
+            await key(wrapper, 'Enter');
+            expect(emitted(wrapper)).toEqual([]);
+
+            await key(wrapper, 'ArrowDown');
+            expect(wrapper.findAll('[role="option"]')[0].classes()).toContain('is-focused');
+
+            await key(wrapper, 'Enter');
+            expect(emitted(wrapper)).toEqual(['3']);
+        });
+
+        it('chooses one like a found person', async () => {
+            const wrapper = mountControl({ filter: suggesting });
+
+            await input(wrapper).trigger('focus');
+            await flushPromises();
+            await wrapper.findAll('[role="option"]')[1].trigger('click');
+
+            expect(emitted(wrapper)).toEqual(['2']);
+        });
+
+        it('lists them again once a typed text is deleted, and closes on Escape until ArrowDown', async () => {
+            const wrapper = mountControl({ filter: suggesting });
+            await input(wrapper).trigger('focus');
+            await flushPromises();
+
+            await typeAndWait(wrapper, 'sam');
+            expect(optionTexts(wrapper)).toEqual(['Sam User']);
+
+            await type(wrapper, '');
+            expect(optionTexts(wrapper)).toEqual(['Sara Tester', 'Peter Tester']);
+
+            await key(wrapper, 'Escape');
+            expect(input(wrapper).attributes('aria-expanded')).toBe('false');
+
+            await key(wrapper, 'ArrowDown');
+            expect(input(wrapper).attributes('aria-expanded')).toBe('true');
+            expect(optionTexts(wrapper)).toEqual(['Sara Tester', 'Peter Tester']);
+        });
+
+        it('shows what is typed while they load, not them', async () => {
+            const pending = deferredClient();
+            const wrapper = mountControl({ filter: suggesting });
+
+            await input(wrapper).trigger('focus');
+            await typeAndWait(wrapper, 'sam');
+            pending.find(({ url }) => !url.startsWith('/api/v2/suggest')).resolve({ results: [people[2]] });
+            await flushPromises();
+            pending.find(({ url }) => url.startsWith('/api/v2/suggest')).resolve({ results: [people[1]] });
+            await flushPromises();
+
+            expect(optionTexts(wrapper)).toEqual(['Sam User']);
+        });
+
+        it('logs a failed request and lists nothing', async () => {
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.reject(new Error('down')));
+            const wrapper = mountControl({ filter: suggesting });
+
+            await input(wrapper).trigger('focus');
+            await flushPromises();
+
+            expect(globalThis.humhubStubs.logCalls.error).toHaveLength(1);
+            expect(input(wrapper).attributes('aria-expanded')).toBe('false');
+        });
+
+        it('lists nothing on focus without them', async () => {
+            const wrapper = mountControl();
+
+            await input(wrapper).trigger('focus');
+
+            expect(input(wrapper).attributes('aria-expanded')).toBe('false');
+            expect(wrapper.findAll('[role="option"]')).toHaveLength(0);
+        });
     });
 });

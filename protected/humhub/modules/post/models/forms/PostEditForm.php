@@ -8,6 +8,8 @@
 
 namespace humhub\modules\post\models\forms;
 
+use humhub\modules\content\widgets\richtext\extensions\file\FileExtension;
+use humhub\modules\file\libs\FileHelper;
 use humhub\modules\post\models\Post;
 use Yii;
 use yii\base\Model;
@@ -75,18 +77,19 @@ class PostEditForm extends Model
         }
 
         $this->post->addError('message', Yii::t('PostModule.base', 'The post must not be empty!'));
+        return null;
     }
 
     /**
-     * Checks if the post has file attachments, either newly uploaded ones pending attach
-     * or ones already attached to an existing post.
+     * Checks if the post has file attachments shown in the stream, either newly uploaded ones pending attach
+     * or ones already attached to an existing post. Files hidden in the stream (uploaded by the rich text
+     * editor) are not counted, they are shown only when they are referenced in the message.
      *
-     * @return bool
      * @since 1.18.6
      */
     protected function hasAttachments(): bool
     {
-        return !empty($this->fileList) || (!$this->post->isNewRecord && $this->post->fileManager->find()->count());
+        return FileHelper::existsStreamFile($this->fileList) || (!$this->post->isNewRecord && $this->post->fileManager->findStreamFiles());
     }
 
     /**
@@ -101,13 +104,39 @@ class PostEditForm extends Model
             return false;
         }
 
+        $removedFileGuids = array_diff(
+            FileExtension::getFileGuids($this->post->getOldAttribute('message')),
+            FileExtension::getFileGuids($this->post->message),
+        );
+
         if ($this->post->save()) {
-            $this->post->fileManager->attach($this->fileList);
+            // Files hidden in the stream (uploaded by the rich text editor) are attached only when the message references them
+            $this->post->fileManager->attach(FileHelper::filterStreamFiles($this->fileList));
+            $this->deleteRemovedFiles($removedFileGuids);
             return true;
         }
 
         $this->post->addError('message', Yii::t('PostModule.base', 'Post could not be saved!'));
         return false;
+    }
+
+    /**
+     * Deletes the files, which are hidden in the stream and were removed from the message, they are not
+     * shown anywhere anymore.
+     *
+     * @param string[] $fileGuids GUIDs of the files removed from the message
+     */
+    private function deleteRemovedFiles(array $fileGuids): void
+    {
+        if ($fileGuids === []) {
+            return;
+        }
+
+        foreach ($this->post->fileManager->findAll() as $file) {
+            if (!$file->show_in_stream && in_array($file->guid, $fileGuids, true)) {
+                $file->delete();
+            }
+        }
     }
 
     /**

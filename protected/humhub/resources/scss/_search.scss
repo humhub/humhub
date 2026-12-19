@@ -7,10 +7,10 @@
         left: auto;
         right: 0;
         max-width: 100%;
-        min-width: 400px;
+        min-width: 400px; // A panel's width, as the notifications' (`_topbar.scss`); the full width on a phone
         padding: 0;
         border: none;
-        border-radius: 8px;
+        border-radius: $border-radius-lg;
         top: 115%;
 
         &.show {
@@ -19,18 +19,17 @@
             max-height: calc(100vh - var(--hh-fixed-header-height) - var(--hh-mobile-app-safe-area-inset-bottom, env(safe-area-inset-bottom)));
 
             @include media-breakpoint-down(md) {
-                max-height: calc(100vh - 15px - var(--hh-fixed-header-height) - var(--hh-mobile-app-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+                max-height: calc(100vh - #{$spacer} - var(--hh-fixed-header-height) - var(--hh-mobile-app-safe-area-inset-bottom, env(safe-area-inset-bottom)));
             }
         }
 
+        // Type and colour are those of a top bar menu's header (`_topbar.scss`)
         .dropdown-header {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--hh-text-color-highlight);
-            padding: 24px 24px 16px;
+            padding: $spacer * 1.5 $spacer * 1.5 $spacer;
             margin: 0;
             flex: 0 0 auto;
 
+            // A drawn shape: px
             .arrow {
                 position: absolute;
                 display: block;
@@ -42,7 +41,7 @@
                 right: 10px;
                 margin-left: -18px;
                 border-top-width: 0;
-                border-bottom-color: var(--hh-background4);
+                border-bottom-color: var(--bs-border-color);
                 top: -8px;
                 z-index: 1035;
 
@@ -55,47 +54,46 @@
                     top: 1px;
                     margin-left: -8px;
                     border-top-width: 0;
-                    border-bottom-color: var(--hh-background-color-main);
+                    border-bottom-color: var(--bs-body-bg);
                     z-index: 1035;
                 }
             }
 
             #dropdown-search-close {
                 float: right;
-                font-size: 18px;
+                padding: 0;
+                border: 0;
+                background: none;
+                color: inherit;
+                line-height: 1;
                 cursor: pointer;
             }
         }
 
         .dropdown-search-form {
             position: relative;
-            padding: 0 16px 16px;
+            padding: 0 $spacer $spacer;
             flex: 0 1 auto;
 
             .dropdown-search-keyword {
-                background: var(--hh-background-color-secondary);
-                border-color: var(--hh-background-color-secondary);
-                border-radius: 6px;
-                padding-left: 32px;
-                font-weight: 500;
+                background: var(--bs-tertiary-bg);
+                padding-left: $spacer * 2; // Past the search button's icon
 
                 &:-webkit-autofill,
                 &:-webkit-autofill:hover,
                 &:-webkit-autofill:focus,
                 &:-webkit-autofill:active {
-                    -webkit-text-fill-color: var(--hh-text-color-secondary) !important;
-                    -webkit-box-shadow: 0 0 0 30px var(--hh-background-color-secondary) inset !important;
+                    -webkit-text-fill-color: var(--bs-secondary-color) !important;
+                    -webkit-box-shadow: 0 0 0 30px var(--bs-tertiary-bg) inset !important;
                 }
             }
 
             .dropdown-search-button {
                 position: absolute;
-                padding: 5px 10px;
+                padding: $spacer * .25 $spacer * .5;
                 background: none;
                 border: 0;
-                font-size: 16px;
-                font-weight: 600;
-                color: var(--hh-text-color-secondary) !important;
+                color: var(--bs-secondary-color);
                 box-shadow: none;
 
                 &:active {
@@ -106,8 +104,11 @@
 
         .dropdown-search-list {
             list-style: none;
-            padding: 0 16px 24px;
+            padding: 0 $spacer $spacer * 1.5;
             flex: 0 1 auto;
+            // The results scroll in the dropdown, the page behind stays
+            overflow-y: auto;
+            overscroll-behavior: contain;
 
             > li:first-child {
                 margin-top: 0;
@@ -117,16 +118,15 @@
 
         .search-provider {
             display: none;
-            padding-top: 16px;
+            padding-top: $spacer;
 
             .search-provider-title {
-                padding: 8px;
-                font-weight: 600;
-                font-size: 18px;
-                color: var(--hh-text-color-highlight);
+                padding: $spacer * .5;
+                @include hh-text-style(title);
 
+                // The count, a step below the title: no text style of its own
                 > span {
-                    font-size: 14px;
+                    font-size: $font-size-base;
                 }
             }
 
@@ -146,34 +146,34 @@
 
             .search-provider-content {
                 > .hh-loader {
-                    margin-top: 10px;
+                    margin-top: $spacer * .5;
 
                     .spinner-border {
-                        width: 1rem;
-                        height: 1rem;
+                        width: $spinner-width-sm;
+                        height: $spinner-height-sm;
                     }
                 }
 
                 a.search-provider-record {
                     display: flex;
                     align-items: center;
-                    padding: 8px;
+                    padding: $spacer * .5;
 
                     &:hover, &:focus {
-                        background: var(--hh-background-color-secondary);
-                        border-radius: 3px;
-                        outline: none;
+                        background: var(--bs-tertiary-bg);
+                        border-radius: $border-radius-sm;
                     }
 
+                    // As the record images (px)
                     .search-provider-record-image {
                         width: 36px;
                         flex: 0 0 36px;
 
                         > i.ti {
-                            font-size: 25px;
-                            color: var(--bs-accent);
-                            background: var(--hh-background-color-secondary);
-                            border-radius: 4px;
+                            font-size: 1.75em;
+                            color: var(--hh-accent-fg);
+                            background: var(--bs-tertiary-bg);
+                            border-radius: $border-radius-sm;
                             display: flex;
                             align-items: center;
                             justify-content: center;
@@ -184,7 +184,7 @@
                     }
 
                     .search-provider-record-text {
-                        padding-left: 16px;
+                        padding-left: $spacer;
                         flex: 1;
                         min-width: 0;
 
@@ -194,15 +194,12 @@
                             overflow: hidden;
                             white-space: nowrap;
 
-                            &:first-child { //Title
-                                font-size: 14px;
-                                font-weight: 500;
+                            &:first-child { // The record's name
+                                @include hh-text-style(strong, $color: false);
                             }
 
                             &:last-child { // Description
-                                font-size: 12px;
-                                font-weight: 400;
-                                color: var(--hh-text-color-soft);
+                                @include hh-text-style(meta);
                             }
                         }
                     }
@@ -210,15 +207,15 @@
             }
 
             .search-provider-no-results {
-                padding: 8px;
+                padding: $spacer * .5;
             }
 
             .search-provider-actions {
-                padding: 16px 8px 0;
+                padding: $spacer $spacer * .5 0;
 
                 .btn {
                     width: 100%;
-                    font-size: 12px;
+                    font-size: $btn-font-size-sm; // A small button's
                 }
             }
         }
@@ -232,11 +229,11 @@
             bottom: 0;
             left: 0;
             z-index: 990;
-            background: rgba($text-color-highlight, 0.15);
+            background: rgba(var(--bs-emphasis-color-rgb), 0.15);
         }
 
         #search-menu.show {
-            background: var(--hh-background-color-main);
+            background: var(--bs-body-bg);
             border-bottom: 3px solid var(--bs-accent);
             z-index: 1000;
             position: relative;
@@ -258,12 +255,11 @@
     }
 
     // Search results page list:
+    // The count of the results
     .search-results-header {
-        color: var(--hh-text-color-highlight);
-        font-size: 12px;
-        line-height: 1.5;
-        padding: 10px 0 15px;
-        margin-bottom: 10px;
-        border-bottom: 1px solid var(--hh-background3);
+        @include hh-text-style(meta);
+        padding: $spacer * .5 0 $spacer;
+        margin-bottom: $spacer * .5;
+        border-bottom: 1px solid var(--bs-border-color);
     }
 }

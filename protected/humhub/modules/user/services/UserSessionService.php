@@ -55,7 +55,7 @@ class UserSessionService
         }
 
         // The current session first, the order of the others stays by last activity
-        usort($sessions, fn(UserSession $a, UserSession $b) => $b->isCurrent <=> $a->isCurrent);
+        usort($sessions, fn(UserSession $a, UserSession $b): int => $b->isCurrent <=> $a->isCurrent);
 
         return $sessions;
     }

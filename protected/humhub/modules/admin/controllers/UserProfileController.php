@@ -94,7 +94,7 @@ class UserProfileController extends Controller
             throw new HttpException(500, Yii::t('AdminModule.user', 'Could not load category.'));
         }
 
-        if (count($category->fields) != 0) {
+        if (count($category->fields) !== 0) {
             throw new HttpException(500, Yii::t('AdminModule.user', 'You can only delete empty categories!'));
         }
 
@@ -165,6 +165,12 @@ class UserProfileController extends Controller
             }
         }
         if ($form->submitted('delete')) {
+            // Delete the stored field, never the values posted with the delete button, e.g. another internal name or type
+            $field = ProfileField::findOne(['id' => $id]);
+            if ($field === null || $field->is_system) {
+                throw new HttpException(404);
+            }
+
             $field->delete();
             $this->view->success(Yii::t('AdminModule.user', 'Deleted'));
             return $this->redirect(['/admin/user-profile']);

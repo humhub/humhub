@@ -1,116 +1,125 @@
 <template>
     <div
         ref="root"
-        class="c-select c-picker c-picker-filter"
-        :class="[block, { 'is-open': open, 'has-selection': hasValue, 'is-disabled': resolving, 'is-loading': resolving, 'is-multiple': multiple, 'keeps-placeholder': keepsPlaceholder }]"
-        :style="keepsPlaceholder ? { '--c-picker-placeholder-chars': placeholder.length } : null"
+        class="select-menu picker picker-filter"
+        :class="[block, { 'is-open': open, 'has-selection': hasValue, 'is-disabled': resolving, 'is-loading': resolving, 'is-multiple': multiple, 'keeps-placeholder': keepsPlaceholder, 'is-drop-up': dropUp }]"
+        :style="keepsPlaceholder ? { '--hh-picker-placeholder-chars': placeholder.length } : null"
     >
-        <div class="c-picker__field" @click="onFieldClick">
+        <div ref="field" class="form-control picker-field" @click="onFieldClick">
             <template v-if="multiple">
-                <i v-if="icon" class="ti c-picker-filter__icon" :class="[icon, `${block}__icon`]" aria-hidden="true"></i>
+                <i v-if="icon" class="ti picker-filter-icon" :class="[icon, `${block}-icon`]" aria-hidden="true"></i>
                 <span
                     v-for="chip in chips"
                     :key="chip.id"
-                    class="c-picker__chip c-picker-filter__chip"
-                    :class="`${block}__chip`"
-                    :title="chipTitle(chip)"
+                    class="picker-chip picker-filter-chip"
+                    :class="`${block}-chip`"
+                    :data-bs-toggle="chipTitle(chip) ? 'tooltip' : null"
+                    :data-bs-title="chipTitle(chip)"
                 >
-                    <span class="c-picker-filter__avatar" :class="`${block}__avatar`" aria-hidden="true">
+                    <span class="picker-filter-avatar" :class="`${block}-avatar`" aria-hidden="true">
                         <slot v-if="chip.item" name="chip" :item="chip.item"></slot>
                     </span>
-                    <span class="c-picker__chip-label">{{ chip.label }}</span>
+                    <span class="picker-chip-label">{{ chip.label }}</span>
                     <button
                         type="button"
-                        class="c-picker__chip-remove"
+                        class="picker-chip-remove"
                         :aria-label="removeLabel(chip.label)"
-                        :title="removeLabel(chip.label)"
+                        data-bs-toggle="tooltip"
+                        :data-bs-title="removeLabel(chip.label)"
                         @click.stop="remove(chip.id)"
-                    ><i class="ti ti-x" aria-hidden="true"></i></button>
+                    ><i class="ti ti-circle-x" aria-hidden="true"></i></button>
                 </span>
             </template>
             <span
                 v-else-if="hasValue && !resolving"
-                class="c-picker__chip c-picker-filter__chip"
-                :class="`${block}__chip`"
-                :title="chipTitle(chips[0])"
+                class="picker-chip picker-filter-chip"
+                :class="`${block}-chip`"
+                :data-bs-toggle="chipTitle(chips[0]) ? 'tooltip' : null"
+                :data-bs-title="chipTitle(chips[0])"
                 role="group"
                 :aria-label="accessibleName"
             >
-                <span class="c-picker-filter__avatar" :class="`${block}__avatar`" aria-hidden="true">
+                <span class="picker-filter-avatar" :class="`${block}-avatar`" aria-hidden="true">
                     <slot v-if="chips[0].item" name="chip" :item="chips[0].item"></slot>
                 </span>
-                <span class="c-picker__chip-label">{{ chips[0].label }}</span>
+                <span class="picker-chip-label">{{ chips[0].label }}</span>
                 <button
                     :id="inputId"
                     ref="remove"
                     type="button"
-                    class="c-picker__chip-remove"
+                    class="picker-chip-remove"
                     :aria-label="removeLabel(chips[0].label)"
-                    :title="removeLabel(chips[0].label)"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="removeLabel(chips[0].label)"
                     @click.stop="remove(chips[0].id)"
-                ><i class="ti ti-x" aria-hidden="true"></i></button>
+                ><i class="ti ti-circle-x" aria-hidden="true"></i></button>
             </span>
-            <i v-if="!multiple && !(hasValue && !resolving) && icon" class="ti c-picker-filter__icon" :class="[icon, `${block}__icon`]" aria-hidden="true"></i>
+            <i v-if="!multiple && !(hasValue && !resolving) && icon" class="ti picker-filter-icon" :class="[icon, `${block}-icon`]" aria-hidden="true"></i>
             <input
                 v-if="multiple || !(hasValue && !resolving)"
                 :id="inputId"
                 ref="input"
                 type="text"
-                class="c-picker__input"
+                class="picker-input"
                 role="combobox"
                 autocomplete="off"
+                spellcheck="false"
+                autocapitalize="off"
                 aria-autocomplete="list"
                 :aria-expanded="open ? 'true' : 'false'"
                 :aria-controls="listboxId"
                 :aria-activedescendant="activeDescendant"
                 :aria-label="accessibleName"
-                :aria-busy="resolving || searching ? 'true' : null"
+                :aria-busy="resolving || searching || loadingSuggestions ? 'true' : null"
                 :placeholder="multiple && hasValue && !keepPlaceholder ? '' : placeholder"
                 :value="query"
                 :disabled="resolving"
                 @input="onInput"
                 @keydown="onKeydown"
+                @focus="onFocus"
             >
         </div>
-        <span v-if="resolving" class="spinner-border spinner-border-sm c-select__spinner" aria-hidden="true"></span>
+        <span v-if="resolving" class="spinner-border spinner-border-sm select-menu-spinner" aria-hidden="true"></span>
         <ul
             :id="listboxId"
             ref="listbox"
-            class="c-select__drawer"
-            :class="{ 'is-open': open }"
+            class="dropdown-menu select-menu-drawer"
+            :class="{ show: open }"
+            data-bs-popper="static"
             role="listbox"
             :aria-label="accessibleName"
-            :aria-busy="searching ? 'true' : null"
+            :aria-busy="searching || loadingSuggestions ? 'true' : null"
         >
             <li
                 v-for="(result, index) in results"
                 :id="optionId(index)"
                 :key="idOf(result.id)"
-                class="c-select__option c-picker-filter__option"
-                :class="[`${block}__option`, { 'is-active': index === activeIndex }]"
+                class="dropdown-item select-menu-option picker-filter-option"
+                :class="[`${block}-option`, { 'is-focused': index === activeIndex }]"
                 role="option"
                 :aria-selected="index === activeIndex ? 'true' : 'false'"
                 @pointerdown.prevent
                 @click="choose(result)"
                 @mousemove="activeIndex = index"
             >
-                <span class="c-picker-filter__avatar" :class="`${block}__avatar`" aria-hidden="true">
+                <span class="picker-filter-avatar" :class="`${block}-avatar`" aria-hidden="true">
                     <slot name="option" :item="result"></slot>
                 </span>
-                <span class="c-picker-filter__name" :class="`${block}__name`">{{ itemLabel(result) }}</span>
-                <span v-if="$slots['option-detail']" class="c-picker-filter__detail" :class="`${block}__detail`">
+                <span class="picker-filter-name" :class="`${block}-name`">{{ itemLabel(result) }}</span>
+                <span v-if="$slots['option-detail']" class="picker-filter-detail" :class="`${block}-detail`">
                     <span class="visually-hidden">, </span>
                     <slot name="option-detail" :item="result"></slot>
                 </span>
             </li>
-            <li v-if="feedback" class="c-select__feedback" role="presentation">{{ feedback }}</li>
+            <li v-if="feedback" class="dropdown-item-text select-menu-feedback" role="presentation">{{ feedback }}</li>
         </ul>
         <span class="visually-hidden" role="status">{{ open ? (feedback || '') : '' }}</span>
     </div>
 </template>
 
 <script>
-import { i18n, log } from '@humhub/vue';
+import { client, i18n, log } from '@humhub/vue';
+import comboboxMixin from './picker/comboboxMixin.js';
 import { TEXT_DEBOUNCE_MS } from './FilterBar.vue';
 
 /**
@@ -149,9 +158,9 @@ const ID_PATTERN = /^[1-9]\d*$/;
  * (`registerFilterType('topic', 'TopicFilterControl')`); the PHP side is a filter whose
  * definition has that `type`.
  *
- * After the WAI-ARIA combobox pattern, styled as a `FilterPicker` (`.c-select`, `.c-picker`,
- * `.c-picker-filter` in `_page-toolbar.scss`, plus the control's own `block` class and its
- * `<block>__icon|chip|avatar|option|name|detail` element classes):
+ * After the WAI-ARIA combobox pattern, styled as a `FilterPicker` (`.select-menu`, `.picker`,
+ * `.picker-filter` in `_filter-bar.scss`, plus the control's own `block` class and its
+ * `<block>-icon|chip|avatar|option|name|detail` element classes):
  *
  * - Props: `filter` (the definition: `placeholder`, else `label`, as placeholder; `label` as
  *   accessible name), `modelValue` (an id as a string, `''` for none; with `multiple` an array
@@ -166,8 +175,15 @@ const ID_PATTERN = /^[1-9]\d*$/;
  *   chosen item ends). Emits `update:modelValue` with the new value (ids as strings).
  * - Search: a typed text (trimmed, not empty) is searched after `SEARCH_DEBOUNCE_MS`; only the
  *   answer to the latest text is shown, its first suggestion active; with `multiple` the chosen
- *   items are not suggested again. A suggestion is the `option` slot (an image), the label and
- *   the `option-detail` slot (after the label in a `.c-picker-filter__detail`, behind a
+ *   items are not suggested again.
+ * - Suggestions without a text: with the definition's `props.suggestionsUrl` (put there by a
+ *   list whose PHP filter has `suggest` — see `HasSuggestions`) the empty field lists what that
+ *   URL answers (`{results: [...]}`, items in the shape `search()` answers) as soon as it gets
+ *   the focus (a click, Tab, ArrowDown) and again once a typed text is deleted; the chosen ones
+ *   are left out. Requested once, when first needed ("Loading..." meanwhile), and kept. None of
+ *   them is active until ArrowDown (or the pointer) moves to one: nothing typed asks for the
+ *   first. Without the URL the field lists nothing until a text is typed. A suggestion is the `option` slot (an image), the label and
+ *   the `option-detail` slot (after the label in a `.picker-filter-detail`, behind a
  *   visually hidden comma, so part of the option's accessible name — the container of a
  *   topic, say).
  * - Without `multiple`: a search field without a value, a chip (the `chip` slot, the label, a
@@ -193,6 +209,7 @@ const ID_PATTERN = /^[1-9]\d*$/;
  */
 export default {
     name: 'PickerFilterControl',
+    mixins: [comboboxMixin],
     props: {
         filter: { type: Object, required: true },
         modelValue: { type: [String, Number, Array], default: '' },
@@ -210,10 +227,10 @@ export default {
     data() {
         return {
             query: '',
-            open: false,
-            activeIndex: -1,
             results: [],
             searching: false,
+            // The suggestions for an empty field are being loaded
+            loadingSuggestions: false,
             resolving: false,
             // Items seen among the suggestions or resolved, by id: a value of them needs no request.
             known: {},
@@ -249,6 +266,10 @@ export default {
         term() {
             return this.query.trim();
         },
+        // Where the list's suggestions for an empty field load from (see "Suggestions without a text").
+        suggestionsUrl() {
+            return this.filter.props?.suggestionsUrl || null;
+        },
         placeholder() {
             return this.filter.placeholder || this.filter.label || '';
         },
@@ -259,6 +280,9 @@ export default {
         accessibleName() {
             return this.filter.label || this.filter.placeholder || null;
         },
+        comboboxOptions() {
+            return this.results;
+        },
         activeDescendant() {
             return this.open && this.activeIndex >= 0 && this.activeIndex < this.results.length ? this.optionId(this.activeIndex) : null;
         },
@@ -266,25 +290,37 @@ export default {
             if (this.results.length) {
                 return null;
             }
-            return this.searching ? i18n.t('base', 'Loading...') : i18n.t('base', 'No results found!');
+            return this.searching || this.loadingSuggestions ? i18n.t('base', 'Loading...') : i18n.t('base', 'No results found!');
         },
     },
     watch: {
+        comboboxOptions() {
+            this.$nextTick(() => this.placeDrawer());
+        },
         valueKey() {
             this.show();
             if (this.pendingFocus) {
                 // After a choice (single: the chip's X) or a removal (the input): whichever the
                 // applied value renders keeps the focus in the control.
                 this.pendingFocus = false;
-                this.$nextTick(() => (this.$refs.input || this.$refs.remove)?.focus());
+                this.$nextTick(() => {
+                    this.quietFocus = true;
+                    (this.$refs.input || this.$refs.remove)?.focus();
+                    this.quietFocus = false;
+                });
             }
         },
     },
     created() {
+        // The suggestions, once loaded (`null` before).
+        this.suggested = null;
+        this.suggestSeq = 0;
         this.searchSeq = 0;
         this.resolveSeq = 0;
         this.searchTimer = null;
         this.pendingFocus = false;
+        // The focus the control moves itself (after a choice or a removal) lists no suggestions.
+        this.quietFocus = false;
         // Not an immediate watcher: that would run before the fields above exist.
         this.show();
     },
@@ -294,13 +330,10 @@ export default {
         // bind document listeners of an instance that is gone) nor emit.
         this.searchSeq++;
         this.resolveSeq++;
-        this.unbindOutside();
+        this.suggestSeq++;
     },
     methods: {
         idOf,
-        optionId(index) {
-            return `${this.listboxId}-${index}`;
-        },
         chipTitle(chip) {
             return (chip.item && this.itemTitle && this.itemTitle(chip.item)) || null;
         },
@@ -358,6 +391,70 @@ export default {
         onInput(event) {
             this.query = event.target.value;
             this.runSearch();
+            if (this.term === '') {
+                this.suggest();
+            }
+        },
+        onFocus() {
+            if (!this.quietFocus && this.term === '') {
+                this.suggest();
+            }
+        },
+        // Lists the suggestions for an empty field, the chosen ones left out (loaded first, when
+        // that is still to do); none: closed.
+        suggest() {
+            if (!this.suggestionsUrl) {
+                this.close();
+                return;
+            }
+            if (this.suggested === null) {
+                this.loadSuggestions();
+                return;
+            }
+            const chosen = this.ids;
+            this.results = this.suggested.filter((item) => !chosen.includes(idOf(item.id)));
+            if (!this.results.length) {
+                this.close();
+                return;
+            }
+            // None active: nothing was typed that one of them would answer - ArrowDown starts.
+            this.activeIndex = -1;
+            this.openListbox();
+        },
+        loadSuggestions() {
+            if (this.loadingSuggestions) {
+                return;
+            }
+            const seq = ++this.suggestSeq;
+            this.loadingSuggestions = true;
+            this.results = [];
+            this.openListbox();
+            client.get(this.suggestionsUrl).then((response) => {
+                if (seq === this.suggestSeq) {
+                    this.suggested = response.results || [];
+                    this.suggested.forEach((item) => (this.known[idOf(item.id)] = item));
+                }
+            }).catch((response) => {
+                if (seq === this.suggestSeq) {
+                    log.error(response);
+                    this.suggested = [];
+                }
+            }).finally(() => {
+                if (seq !== this.suggestSeq) {
+                    return;
+                }
+                this.loadingSuggestions = false;
+                // Still waiting for them: nothing typed meanwhile, the list not closed.
+                if (this.open && this.term === '') {
+                    this.suggest();
+                }
+            });
+        },
+        openListbox() {
+            if (!this.open) {
+                this.open = true;
+                this.bindOutside();
+            }
         },
         runSearch() {
             clearTimeout(this.searchTimer);
@@ -398,7 +495,11 @@ export default {
             });
         },
         openList() {
-            if (this.open || this.term === '') {
+            if (this.open) {
+                return;
+            }
+            if (this.term === '') {
+                this.suggest();
                 return;
             }
             this.open = true;
@@ -431,6 +532,7 @@ export default {
             this.pendingFocus = true;
             this.emitIds(this.ids.filter((entry) => entry !== id));
         },
+        // Overrides the mixin's: an index below the first clamps to it instead of being ignored.
         moveTo(index) {
             if (!this.results.length) {
                 return;
@@ -451,6 +553,13 @@ export default {
                         }
                     } else {
                         this.moveTo(this.activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+                    }
+                    break;
+                case 'PageDown':
+                case 'PageUp':
+                    if (this.open && this.results.length) {
+                        event.preventDefault();
+                        this.movePage(event.key === 'PageDown' ? 1 : -1);
                     }
                     break;
                 case 'Home':
@@ -487,32 +596,6 @@ export default {
                     break;
                 default:
             }
-        },
-        scrollActiveIntoView() {
-            const node = this.activeIndex >= 0 ? this.$refs.listbox?.children[this.activeIndex] : null;
-            if (node && typeof node.scrollIntoView === 'function') {
-                node.scrollIntoView({ block: 'nearest' });
-            }
-        },
-        bindOutside() {
-            if (this.outsideHandler) {
-                return;
-            }
-            this.outsideHandler = (event) => {
-                if (this.$refs.root && !this.$refs.root.contains(event.target)) {
-                    this.close();
-                }
-            };
-            document.addEventListener('pointerdown', this.outsideHandler, true);
-            document.addEventListener('focusin', this.outsideHandler, true);
-        },
-        unbindOutside() {
-            if (!this.outsideHandler) {
-                return;
-            }
-            document.removeEventListener('pointerdown', this.outsideHandler, true);
-            document.removeEventListener('focusin', this.outsideHandler, true);
-            this.outsideHandler = null;
         },
     },
 };

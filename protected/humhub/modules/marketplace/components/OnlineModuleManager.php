@@ -11,6 +11,7 @@ namespace humhub\modules\marketplace\components;
 use humhub\components\ModuleEvent;
 use humhub\models\ModuleEnabled;
 use humhub\modules\admin\libs\HumHubAPI;
+use humhub\services\ModuleDependencyService;
 use humhub\services\ModuleDiscoveryService;
 use humhub\services\ModuleService;
 use humhub\modules\marketplace\models\Module as ModelModule;
@@ -25,6 +26,7 @@ use yii\base\ErrorException;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii\helpers\FileHelper;
+use yii\helpers\Json;
 use yii\web\HttpException;
 use yii\web\ServerErrorHttpException;
 use ZipArchive;
@@ -58,7 +60,7 @@ class OnlineModuleManager extends Component
      */
     public const FAILURE_CACHE_TTL = 120;
 
-    private $_modules = null;
+    private $_modules;
 
     /**
      * Installs latest compatible module version
@@ -117,8 +119,7 @@ class OnlineModuleManager extends Component
         $this->refreshMarketplaceLastChange();
     }
 
-
-    private function removeModuleDir($path)
+    private function removeModuleDir(string $path)
     {
         if (is_dir($path)) {
             $files = new RecursiveIteratorIterator(
@@ -134,10 +135,10 @@ class OnlineModuleManager extends Component
             FileHelper::removeDirectory($path);
         }
 
-        return (!is_dir($path));
+        return !is_dir($path);
     }
 
-    private function unzip($file, $folder)
+    private function unzip(string $file, $folder): bool
     {
         $zip = new ZipArchive();
         $res = $zip->open($file);
@@ -150,8 +151,18 @@ class OnlineModuleManager extends Component
         return true;
     }
 
-    private function checkRequirements($moduleId, $moduleZipFile)
+    private function checkRequirements($moduleId, string $moduleZipFile): void
     {
+        $dependencyService = new ModuleDependencyService($this->readPackageModuleInfo($moduleId, $moduleZipFile));
+        $unmetDependencies = $dependencyService->getUnmetDependencies();
+        if ($unmetDependencies !== []) {
+            $this->throwError($moduleId, implode(' ', $unmetDependencies));
+        }
+
+        // Lets a requirements.php that checks its dependencies via Yii::$app->getModule() also work
+        // in console commands, which do not load third-party modules
+        $dependencyService->registerDependencies();
+
         $zip = new ZipArchive();
         $zip->open($moduleZipFile);
         if ($zip->locateName($moduleId . '/requirements.php')) {
@@ -160,6 +171,40 @@ class OnlineModuleManager extends Component
                 $this->throwError($moduleId, $requirementCheckResult);
             }
         }
+    }
+
+    /**
+     * Downloads the latest compatible version of a module and returns the `module.json` of the package.
+     *
+     * The download is kept, so a following {@see install()} or {@see update()} of the same version
+     * does not download it again.
+     *
+     * @return array the `module.json` contents, an empty array if the package has none
+     * @throws ServerErrorHttpException
+     * @since 1.19.1
+     */
+    public function getPackageModuleInfo(string $moduleId): array
+    {
+        return $this->readPackageModuleInfo($moduleId, $this->downloadModule($moduleId));
+    }
+
+    private function readPackageModuleInfo(string $moduleId, string $moduleZipFile): array
+    {
+        $zip = new ZipArchive();
+        if ($zip->open($moduleZipFile) !== true) {
+            return [];
+        }
+
+        $moduleJson = $zip->getFromName($moduleId . '/module.json');
+        $zip->close();
+
+        try {
+            $moduleInfo = $moduleJson !== false ? Json::decode($moduleJson) : [];
+        } catch (\Throwable) {
+            $moduleInfo = [];
+        }
+
+        return is_array($moduleInfo) ? $moduleInfo : [];
     }
 
     private function downloadModule($moduleId): string
@@ -172,7 +217,6 @@ class OnlineModuleManager extends Component
         // Check Module Folder exists
         $moduleDownloadFolder = Yii::getAlias($marketplaceModule->modulesDownloadPath);
         FileHelper::createDirectory($moduleDownloadFolder);
-
 
         // Download
         $downloadUrl = $moduleInfo['latestCompatibleVersion']['downloadUrl'];
@@ -192,8 +236,7 @@ class OnlineModuleManager extends Component
         return $downloadTargetFileName;
     }
 
-
-    private function downloadFile(string $moduleId, $fileName, $url, $sha256 = null)
+    private function downloadFile(string $moduleId, string $fileName, $url, $sha256 = null): bool
     {
         if (is_file($fileName) && !empty($sha256) && hash_file('sha256', $fileName) === $sha256) {
             // File already downloaded
@@ -202,7 +245,7 @@ class OnlineModuleManager extends Component
 
         $httpClient = new HumHubApiClient();
         try {
-            $fp = fopen($fileName, "w");
+            $fp = fopen($fileName, 'w');
             $httpClient->get($url)->addOptions(['timeout' => 300])->setOutputFile($fp)->send();
             fclose($fp);
         } catch (\yii\httpclient\Exception $e) {
@@ -220,11 +263,9 @@ class OnlineModuleManager extends Component
         return true;
     }
 
-
     /**
      * Updates a given module
      *
-     * @param $moduleId
      * @return void
      * @throws Exception
      * @throws InvalidConfigException
@@ -409,7 +450,6 @@ class OnlineModuleManager extends Component
         return null;
     }
 
-
     public function getModuleUpdates($cached = true)
     {
         $updates = [];
@@ -528,7 +568,6 @@ class OnlineModuleManager extends Component
     /**
      * Get only purchased modules
      *
-     * @param bool $cached
      * @return ModelModule[]
      */
     public function getPurchasedModules(bool $cached = true): array
@@ -562,9 +601,6 @@ class OnlineModuleManager extends Component
 
     /**
      * Get online module by ID
-     *
-     * @param string $id
-     * @return ModelModule|null
      */
     public function getModule(string $id): ?ModelModule
     {

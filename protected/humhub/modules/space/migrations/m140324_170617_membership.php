@@ -1,11 +1,10 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m140324_170617_membership extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $this->renameTable('user_space_membership', 'space_membership');

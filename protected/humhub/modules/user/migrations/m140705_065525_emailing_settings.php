@@ -1,16 +1,15 @@
 <?php
 
-
 use humhub\components\Migration;
 use yii\db\Query;
 
 class m140705_065525_emailing_settings extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $rows = (new Query())
-            ->select("*")
+            ->select('*')
             ->from('user')
             ->all();
         foreach ($rows as $row) {
@@ -53,19 +52,17 @@ class m140705_065525_emailing_settings extends Migration
 
         if (!$this->isInitialInstallation()) {
             $this->insert('setting', [
-                'name' => 'receive_email_activities',
-                'value' => '1',
                 'name' => 'mailing',
+                'value' => '1',
             ]);
             $this->insert('setting', [
-                'name' => 'receive_email_notifications',
-                'value' => '2',
                 'name' => 'mailing',
+                'value' => '2',
             ]);
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m140705_065525_emailing_settings does not support migration down.\n";
         return false;

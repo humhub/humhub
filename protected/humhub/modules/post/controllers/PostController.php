@@ -15,6 +15,7 @@ use humhub\modules\content\widgets\stream\StreamEntryWidget;
 use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
 use humhub\modules\content\widgets\WallCreateContentForm;
 use humhub\modules\file\handler\FileHandlerCollection;
+use humhub\modules\file\libs\FileHelper;
 use humhub\modules\post\models\forms\PostEditForm;
 use humhub\modules\post\models\Post;
 use humhub\modules\post\widgets\Form;
@@ -32,7 +33,6 @@ use yii\web\NotFoundHttpException;
 class PostController extends ContentContainerController
 {
     /**
-     * @param $id
      * @return string
      * @throws HttpException
      * @throws Throwable
@@ -61,7 +61,6 @@ class PostController extends ContentContainerController
         ]);
     }
 
-
     /**
      * @return array|mixed
      * @throws Throwable
@@ -79,11 +78,14 @@ class PostController extends ContentContainerController
 
         $post->load(Yii::$app->request->post(), 'Post');
 
-        if (!empty(Yii::$app->request->post('fileList'))) {
+        if (FileHelper::existsStreamFile(Yii::$app->request->post('fileList'))) {
             $post->scenario = Post::SCENARIO_HAS_FILES;
         }
 
-        return Post::getDb()->transaction(fn($db) => WallCreateContentForm::create($post, $this->contentContainer));
+        // Files hidden in the stream (uploaded by the rich text editor) are attached only when the message references them
+        $fileList = FileHelper::filterStreamFiles(Yii::$app->request->post('fileList'));
+
+        return Post::getDb()->transaction(fn($db) => WallCreateContentForm::create($post, $this->contentContainer, $fileList));
     }
 
     public function actionEdit($id)
@@ -104,9 +106,8 @@ class PostController extends ContentContainerController
             if ($model->save()) {
                 $post = Post::findOne(['id' => $id]);
                 return $this->renderAjaxContent(StreamEntryWidget::renderStreamEntry($post, WallStreamEntryOptions::getInstanceFromRequest()));
-            } else {
-                Yii::$app->response->statusCode = 400;
             }
+            Yii::$app->response->statusCode = 400;
         }
 
         return $this->renderAjax('edit', [
@@ -114,6 +115,7 @@ class PostController extends ContentContainerController
             'fileHandlers' => FileHandlerCollection::getByType([FileHandlerCollection::TYPE_IMPORT, FileHandlerCollection::TYPE_CREATE]),
             'submitUrl' => $post->content->container->createUrl('/post/post/edit', ['id' => $post->id]),
             'viewContext' => Yii::$app->request->get('viewContext'),
+            'mentioningUrl' => Form::getSpaceMentioningUrl($post->content->container),
         ]);
     }
 

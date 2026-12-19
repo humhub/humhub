@@ -8,18 +8,17 @@
 
 namespace humhub\modules\user\controllers;
 
-use Collator;
 use humhub\compat\HForm;
 use humhub\modules\content\widgets\ContainerTagPicker;
 use humhub\modules\user\components\BaseAccountController;
-use humhub\modules\user\models\forms\AccountChangeEmail;
-use humhub\modules\user\models\forms\AccountChangeUsername;
+use humhub\modules\user\components\SudoFilter;
 use humhub\modules\user\models\forms\AccountSettings;
 use humhub\modules\user\models\User;
 use humhub\modules\user\services\UserSourceService;
 use Throwable;
 use Yii;
 use yii\web\HttpException;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 /**
@@ -38,13 +37,30 @@ class AccountController extends BaseAccountController
     {
         $this->setActionTitles([
             'edit' => Yii::t('UserModule.base', 'Profile'),
-            'edit-settings' => Yii::t('UserModule.base', 'Settings'),
+            'edit-tags' => Yii::t('UserModule.base', 'Profile'),
+            'edit-settings' => Yii::t('UserModule.account', 'Account'),
+            'change-email-validate' => Yii::t('UserModule.account', 'Account'),
             'edit-modules' => Yii::t('UserModule.base', 'Modules'),
-            'notification' => Yii::t('UserModule.base', 'Notifications'),
-            'change-email' => Yii::t('UserModule.base', 'Email'),
-            'change-email-validate' => Yii::t('UserModule.base', 'Email'),
         ]);
         return parent::init();
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function behaviors()
+    {
+        return array_merge(parent::behaviors(), [
+            // Only a change of the username or the e-mail address asks for it, not one of the other settings
+            'sudo' => [
+                'class' => SudoFilter::class,
+                'only' => ['edit-settings'],
+                'when' => function (): bool {
+                    $model = $this->getSettingsForm();
+                    return $model->load(Yii::$app->request->post()) && $model->changesCredentials();
+                },
+            ],
+        ]);
     }
 
     /**
@@ -61,82 +77,104 @@ class AccountController extends BaseAccountController
     }
 
     /**
-     * Edit Users Profile
+     * Edit Users Profile, one category of the profile fields per page
+     *
+     * @param int|null $category the id of the category, the first one by default
      * @throws Throwable
      */
-    public function actionEdit()
+    public function actionEdit($category = null)
     {
         /** @var User $user */
         $user = Yii::$app->user->getIdentity();
         $user->profile->scenario = 'editProfile';
 
-        // Get Form Definition
-        $definition = $user->profile->getFormDefinition();
-        $definition['buttons'] = [
-            'save' => [
-                'type' => 'submit',
-                'label' => Yii::t('UserModule.account', 'Save profile'),
-                'class' => 'btn btn-primary',
-            ],
-        ];
+        $categories = $user->profile->getFormCategories();
+        $id = $category === null ? array_key_first($categories) : (int)$category;
+        if (!isset($categories[$id])) {
+            throw new NotFoundHttpException();
+        }
+        $fields = $categories[$id];
+        unset($fields['title']); // The card is titled with the category
 
-        $form = new HForm($definition, $user->profile);
+        $form = new HForm([
+            'elements' => ['category_' . $id => $fields],
+            'buttons' => [
+                'save' => [
+                    'type' => 'submit',
+                    'label' => Yii::t('UserModule.account', 'Save profile'),
+                    'class' => 'btn btn-primary',
+                ],
+            ],
+        ], $user->profile);
         $form->showErrorSummary = true;
+        // Only the fields of this category, so an empty required field of another one does not block saving
+        $form->attributeNames = array_keys($fields['elements']);
+
         if ($form->submitted('save') && $form->validate() && $form->save()) {
             // Trigger search refresh
             $user->save();
 
             $this->view->saved();
-            return $this->redirect(['edit']);
+            return $this->redirect(['edit', 'category' => $id]);
         }
 
         return $this->render('edit', ['hForm' => $form]);
     }
 
     /**
-     * Change Account
-     *
-     * @todo Add Group
+     * The tags of the profile, a page of the profile tabs
      */
-    public function actionEditSettings()
+    public function actionEditTags()
     {
         /** @var User $user */
         $user = Yii::$app->user->getIdentity();
+        $user->scenario = User::SCENARIO_EDIT_PROFILE;
+        $user->tagsField = $user->getTags();
 
-        $model = new AccountSettings(['user' => $user]);
-        $model->language = Yii::$app->i18n->getAllowedLanguage($user->language);
-        $model->timeZone = $user->time_zone;
-        if (empty($model->timeZone)) {
-            $model->timeZone = Yii::$app->settings->get('defaultTimeZone');
+        if ($user->load(Yii::$app->request->post())) {
+            // An emptied picker posts an empty string
+            $user->tagsField = is_array($user->tagsField) ? $user->tagsField : [];
+            if ($user->save()) {
+                $this->view->saved();
+                return $this->redirect(['edit-tags']);
+            }
         }
 
-        $model->tags = $user->getTags();
-        $model->markdownEditorMode = $user->settings->get("markdownEditorMode");
-        $model->show_introduction_tour = Yii::$app->getModule('tour')->settings->contentContainer($user)->get("hideTourPanel");
+        return $this->render('editTags', ['user' => $user]);
+    }
 
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            $user->settings->set('markdownEditorMode', $model->markdownEditorMode);
-            Yii::$app->getModule('tour')->settings->contentContainer($user)->set('hideTourPanel', $model->show_introduction_tour);
+    /**
+     * The "General" tab of the account settings: username, e-mail address and the introduction tour in one form
+     */
+    public function actionEditSettings()
+    {
+        $model = $this->getSettingsForm();
 
-            $user->scenario = User::SCENARIO_EDIT_ACCOUNT_SETTINGS;
-            $user->language = $model->language;
-            $user->tagsField = $model->tags;
-            $user->time_zone = $model->timeZone;
-            $user->save();
-
-            $this->view->saved();
-            return $this->redirect(['edit-settings']);
+        if (!$model->load(Yii::$app->request->post())) {
+            return $this->render('editSettings', ['model' => $model]);
         }
 
-        // Sort countries list based on user language
-        $languages = Yii::$app->i18n->getAllowedLanguages();
-        $col = new Collator(Yii::$app->language);
-        $col->asort($languages);
+        // Before saving: afterwards the new username is the current one
+        $messages = [];
+        if ($model->isUsernameChanged()) {
+            $messages[] = Yii::t('UserModule.account', 'Your username has been successfully changed. We\'ve just sent an e-mail to you with new information.');
+        }
+        if ($model->isEmailChanged()) {
+            $messages[] = Yii::t('UserModule.account', 'We\'ve just sent a confirmation e-mail to your new address. Please follow the instructions inside.');
+        }
 
-        return $this->render('editSettings', [
-            'model' => $model,
-            'languages' => $languages,
-        ]);
+        if (!$model->save()) {
+            return $this->render('editSettings', ['model' => $model]);
+        }
+
+        $messages === [] ? $this->view->saved() : $this->view->success(implode(' ', $messages));
+
+        return $this->redirect(['edit-settings']);
+    }
+
+    private function getSettingsForm(): AccountSettings
+    {
+        return new AccountSettings(['user' => Yii::$app->user->getIdentity()]);
     }
 
     /**
@@ -175,9 +213,7 @@ class AccountController extends BaseAccountController
      */
     public function actionEditModules()
     {
-        $this->subLayout = '@humhub/modules/user/views/account/_userModulesLayout';
-
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
         return $this->render('editModules', [
@@ -225,10 +261,9 @@ class AccountController extends BaseAccountController
 
         if (!Yii::$app->request->isAjax) {
             return $this->redirect(['/user/account/edit-modules']);
-        } else {
-            Yii::$app->response->format = 'json';
-            return ['success' => true];
         }
+        Yii::$app->response->format = 'json';
+        return ['success' => true];
     }
 
     /**
@@ -237,43 +272,6 @@ class AccountController extends BaseAccountController
     public function actionDelete()
     {
         return $this->redirect(['/user/security/delete'], 301);
-    }
-
-    /**
-     * Change Current Username
-     */
-    public function actionChangeUsername()
-    {
-        if (!UserSourceService::getForUser()->canChangeUsername()) {
-            throw new HttpException(500, 'Change Username is not allowed');
-        }
-
-        $model = new AccountChangeUsername();
-
-        if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->sendChangeUsername()) {
-            return $this->render('changeUsername_success', ['model' => $model]);
-        }
-
-        $this->view->warn(Yii::t('UserModule.account', 'Changing the username can make some links unusable, for example old links to the profile.'));
-        return $this->render('changeUsername', ['model' => $model]);
-    }
-
-    /**
-     * Change Current E-mail
-     */
-    public function actionChangeEmail()
-    {
-        if (!UserSourceService::getForUser()->canChangeEmail()) {
-            throw new HttpException(500, 'Change E-Mail is not allowed');
-        }
-
-        $model = new AccountChangeEmail();
-
-        if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->sendChangeEmail()) {
-            return $this->render('changeEmail_success', ['model' => $model]);
-        }
-
-        return $this->render('changeEmail', ['model' => $model]);
     }
 
     /**
@@ -305,7 +303,8 @@ class AccountController extends BaseAccountController
         $user->email = $email;
         $user->save();
 
-        return $this->render('changeEmailValidate', ['newEmail' => $email]);
+        $this->view->success(Yii::t('UserModule.account', 'Your e-mail address has been successfully changed to {email}.', ['{email}' => $email]));
+        return $this->redirect(['edit-settings']);
     }
 
     /**

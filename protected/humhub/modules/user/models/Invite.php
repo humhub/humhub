@@ -10,14 +10,14 @@ namespace humhub\modules\user\models;
 
 use humhub\components\access\ControllerAccess;
 use humhub\components\ActiveRecord;
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\Module;
 use Yii;
 use yii\base\InvalidConfigException;
-use yii\captcha\CaptchaValidator;
 use yii\db\ActiveQuery;
-use yii\helpers\Url;
+use yii\validators\UniqueValidator;
 
 /**
  * This is the model class for table "user_invite".
@@ -74,7 +74,7 @@ class Invite extends ActiveRecord
      */
     public function rules()
     {
-        return [
+        $rules = [
             [['user_originator_id', 'space_invite_id'], 'integer'],
             [['token'], 'unique'],
             [['firstname', 'lastname'], 'string', 'max' => 255],
@@ -84,8 +84,14 @@ class Invite extends ActiveRecord
             [['email'], 'required'],
             [['email'], 'unique', 'except' => self::SCENARIO_INVITE_BY_LINK_FORM],
             [['email'], 'email'],
-            [['captcha'], Yii::$app->captcha->getValidatorClass(), 'on' => [self::SCENARIO_INVITE, self::SCENARIO_INVITE_BY_LINK_FORM]],
         ];
+
+        // The console application (e.g. a queue worker) has no captcha component
+        if (Yii::$app->has('captcha')) {
+            $rules[] = [['captcha'], Yii::$app->captcha->getValidatorClass(), 'on' => [self::SCENARIO_INVITE, self::SCENARIO_INVITE_BY_LINK_FORM]];
+        }
+
+        return $rules;
     }
 
     /**
@@ -124,10 +130,25 @@ class Invite extends ActiveRecord
     public function beforeSave($insert)
     {
         if ($insert && $this->token == '') {
-            $this->token = Yii::$app->security->generateRandomString(self::EMAIL_TOKEN_LENGTH);
+            $this->token = static::generateToken(self::EMAIL_TOKEN_LENGTH);
         }
 
         return parent::beforeSave($insert);
+    }
+
+    /**
+     * Generates a random token which doesn't end with "-" or "_",
+     * because such a trailing character is often cut off when a link is auto-detected in texts.
+     *
+     * @since 1.19.3
+     */
+    public static function generateToken(int $length): string
+    {
+        do {
+            $token = Yii::$app->security->generateRandomString($length);
+        } while (!ctype_alnum(substr($token, -1)));
+
+        return $token;
     }
 
     public function selfInvite()
@@ -137,32 +158,44 @@ class Invite extends ActiveRecord
             return false;
         }
 
-        $this->source = self::SOURCE_SELF;
-        $this->language = Yii::$app->language;
-
-        // Delete existing invite for e-mail - but reuse token
-        $existingInvite = Invite::findOne(['email' => $this->email]);
-        if ($existingInvite !== null) {
-            $this->token = $existingInvite->token;
-            $existingInvite->delete();
-        }
-
         if (!$this->allowSelfInvite()) {
             return false;
         }
 
-        if ($this->isRegisteredUser()) {
-            if ($this->sendAlreadyRegisteredUserMail()) {
-                $this->refreshCaptchaCode();
-                return true;
-            }
+        // Check the captcha first, so the response does not depend on whether the e-mail address is registered
+        if ($this->isAttributeActive('captcha') && !$this->validate(['captcha'])) {
             return false;
+        }
+
+        // Check the e-mail address before it is used to find a user or an invite and as recipient of an e-mail,
+        // without the unique rule, because an existing invite is sent again below
+        foreach ($this->getActiveValidators('email') as $validator) {
+            if (!$validator instanceof UniqueValidator) {
+                $validator->validateAttributes($this, ['email']);
+            }
+        }
+        if ($this->hasErrors('email')) {
+            return false;
+        }
+
+        $this->source = self::SOURCE_SELF;
+        $this->language = Yii::$app->language;
+
+        if ($this->isRegisteredUser()) {
+            return $this->sendAlreadyRegisteredUserMail();
+        }
+
+        // Keep an existing invite, e.g. to a Space, and only send its registration link again
+        $existingInvite = Invite::findOne(['email' => $this->email]);
+        if ($existingInvite !== null) {
+            return $existingInvite->sendSelfInviteMail();
         }
 
         $transaction = Yii::$app->db->beginTransaction();
 
         try {
-            if ($this->save()) {
+            // The captcha was already checked above, and a code of the Yii captcha is only valid once
+            if ($this->validate(array_diff($this->activeAttributes(), ['captcha'])) && $this->save(false)) {
                 if (!$this->sendInviteMail()) {
                     throw new InvalidConfigException('Could not send an email.');
                 }
@@ -185,28 +218,18 @@ class Invite extends ActiveRecord
 
     /**
      * Sends the invite e-mail
-     *
-     * @return bool
      */
     public function sendInviteMail(): bool
     {
         /** @var Module $module */
         $module = Yii::$app->moduleManager->getModule('user');
-        $registrationUrl = Url::to(['/user/registration', 'token' => $this->token], true);
+        $registrationUrl = SafeBaseUrl::to(['/user/registration', 'token' => $this->token], true);
 
         $result = false;
 
         // User requested registration link by its self
         if ($this->source === self::SOURCE_SELF || $this->source === self::SOURCE_INVITE_BY_LINK) {
-            $mail = Yii::$app->mailer->compose([
-                'html' => '@humhub/modules/user/views/mails/UserInviteSelf',
-                'text' => '@humhub/modules/user/views/mails/plaintext/UserInviteSelf',
-            ], [
-                'registrationUrl' => $registrationUrl,
-            ]);
-            $mail->setTo($this->email);
-            $mail->setSubject(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name]));
-            $result = $mail->send();
+            $result = $this->sendSelfInviteMail();
         } elseif ($this->source === self::SOURCE_INVITE && $this->space !== null) {
             if ($module->sendInviteMailsInGlobalLanguage) {
                 Yii::$app->setLanguage(Yii::$app->settings->get('defaultLanguage'));
@@ -259,28 +282,15 @@ class Invite extends ActiveRecord
     }
 
     /**
-     * Check if user already registered with the requested email
-     *
-     * @return bool
+     * Sends the registration link to a user who requested it
      */
-    public function isRegisteredUser(): bool
-    {
-        return User::find()->where(['email' => $this->email])->exists();
-    }
-
-
-    /**
-     * Sends e-mail for user which already is registered with requested email
-     *
-     * @return bool
-     */
-    public function sendAlreadyRegisteredUserMail(): bool
+    private function sendSelfInviteMail(): bool
     {
         $mail = Yii::$app->mailer->compose([
-            'html' => '@humhub/modules/user/views/mails/UserAlreadyRegistered',
-            'text' => '@humhub/modules/user/views/mails/plaintext/UserAlreadyRegistered',
+            'html' => '@humhub/modules/user/views/mails/UserInviteSelf',
+            'text' => '@humhub/modules/user/views/mails/plaintext/UserInviteSelf',
         ], [
-            'passwordRecoveryUrl' => Url::to(['/user/password-recovery'], true),
+            'registrationUrl' => SafeBaseUrl::to(['/user/registration', 'token' => $this->token], true),
         ]);
         $mail->setTo($this->email);
         $mail->setSubject(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name]));
@@ -288,18 +298,29 @@ class Invite extends ActiveRecord
         return $mail->send();
     }
 
-    private function refreshCaptchaCode()
+    /**
+     * Check if user already registered with the requested email
+     */
+    public function isRegisteredUser(): bool
     {
-        foreach ($this->getActiveValidators('captcha') as $validator) {
-            if ($validator instanceof CaptchaValidator) {
-                $captchaValidator = $validator;
-                break;
-            }
-        }
+        return User::find()->where(['email' => $this->email])->exists();
+    }
 
-        if (isset($captchaValidator)) {
-            $captchaValidator->createCaptchaAction()->getVerifyCode(true);
-        }
+    /**
+     * Sends e-mail for user which already is registered with requested email
+     */
+    public function sendAlreadyRegisteredUserMail(): bool
+    {
+        $mail = Yii::$app->mailer->compose([
+            'html' => '@humhub/modules/user/views/mails/UserAlreadyRegistered',
+            'text' => '@humhub/modules/user/views/mails/plaintext/UserAlreadyRegistered',
+        ], [
+            'passwordRecoveryUrl' => SafeBaseUrl::to(['/user/password-recovery'], true),
+        ]);
+        $mail->setTo($this->email);
+        $mail->setSubject(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name]));
+
+        return $mail->send();
     }
 
     /**
@@ -355,13 +376,11 @@ class Invite extends ActiveRecord
 
     public function getAllowedSources(): array
     {
-        if ($this->allowedSources === null) {
-            $this->allowedSources = [
-                self::SOURCE_INVITE => Yii::t('AdminModule.base', 'Invite by email'),
-                self::SOURCE_INVITE_BY_LINK => Yii::t('AdminModule.base', 'Invite by link'),
-                self::SOURCE_SELF => Yii::t('AdminModule.base', 'Sign up'),
-            ];
-        }
+        $this->allowedSources ??= [
+            self::SOURCE_INVITE => Yii::t('AdminModule.base', 'Invite by email'),
+            self::SOURCE_INVITE_BY_LINK => Yii::t('AdminModule.base', 'Invite by link'),
+            self::SOURCE_SELF => Yii::t('AdminModule.base', 'Sign up'),
+        ];
 
         return $this->allowedSources;
     }

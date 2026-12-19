@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -48,7 +50,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertTrue($password->save());
     }
 
-    public function testChangeRevokesAllGrantsOfTheUserOnly()
+    public function testChangeRevokesAllGrantsOfTheUserOnly(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);
@@ -61,7 +63,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 3])->count());
     }
 
-    public function testGrantsStayWhenTheSettingIsOff()
+    public function testGrantsStayWhenTheSettingIsOff(): void
     {
         $this->createGrants(2);
         $this->changePassword(2);
@@ -69,7 +71,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testFirstPasswordRevokesNothing()
+    public function testFirstPasswordRevokesNothing(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         Password::deleteAll(['user_id' => 2]);
@@ -80,7 +82,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testUpdatingTheExistingRowRevokes()
+    public function testUpdatingTheExistingRowRevokes(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);
@@ -92,7 +94,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testUpdateWithoutPasswordChangeKeepsGrants()
+    public function testUpdateWithoutPasswordChangeKeepsGrants(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);
@@ -104,7 +106,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame(2, (int)Grant::find()->where(['user_id' => 2])->count());
     }
 
-    public function testTheGrantOfTheCurrentAppSessionSurvives()
+    public function testTheGrantOfTheCurrentAppSessionSurvives(): void
     {
         Module::instance()->settings->set('revokeOnPasswordChange', true);
         $this->createGrants(2);
@@ -116,7 +118,7 @@ class PasswordChangeTest extends HumHubDbTestCase
         $this->assertSame([(int)$appGrant->id], array_map('intval', Grant::find()->select('id')->where(['user_id' => 2])->column()));
 
         $password = Password::findOne(['user_id' => 2]);
-        $this->assertNotNull($password);
+        $this->assertInstanceOf(Password::class, $password);
         $password->setPassword('Third123!');
         $password->save();
         $this->assertSame(1, (int)Grant::find()->where(['user_id' => 2])->count());

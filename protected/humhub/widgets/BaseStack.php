@@ -78,6 +78,17 @@ class BaseStack extends Widget
     {
         $this->trigger(self::EVENT_RUN);
 
+        return str_replace('{content}', $this->renderWidgets(), $this->template);
+    }
+
+    /**
+     * Renders the widgets of the stack in their order, joined by the separator, without the template.
+     *
+     * @return string an empty string when no widget has anything to show
+     * @since 1.20
+     */
+    protected function renderWidgets(): string
+    {
         $content = '';
 
         $hasContent = false;
@@ -95,7 +106,7 @@ class BaseStack extends Widget
             }
         }
 
-        return str_replace('{content}', $content, $this->template);
+        return $content;
     }
 
     /**
@@ -120,17 +131,17 @@ class BaseStack extends Widget
     protected function getWidgets()
     {
 
-        usort($this->widgets, function ($a, $b) {
+        usort($this->widgets, function (array $a, array $b): int {
             $sortA = $a[2]['sortOrder'] ?? static::DEFAULT_SORT_ORDER;
             $sortB = $b[2]['sortOrder'] ?? static::DEFAULT_SORT_ORDER;
 
             if ($sortA == $sortB) {
                 return 0;
-            } elseif ($sortA < $sortB) {
-                return -1;
-            } else {
-                return 1;
             }
+            if ($sortA < $sortB) {
+                return -1;
+            }
+            return 1;
         });
 
         return $this->widgets;
@@ -145,9 +156,7 @@ class BaseStack extends Widget
      */
     public function addWidget($className, $params = [], $options = [])
     {
-        if (!isset($options['sortOrder'])) {
-            $options['sortOrder'] = static::DEFAULT_SORT_ORDER;
-        }
+        $options['sortOrder'] ??= static::DEFAULT_SORT_ORDER;
 
         $this->widgets[] = [
             $className,

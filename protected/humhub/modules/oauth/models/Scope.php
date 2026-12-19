@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -13,11 +15,11 @@ namespace humhub\modules\oauth\models;
  *
  * @since 1.20
  */
-final class Scope
+final readonly class Scope
 {
     public function __construct(
-        public readonly string $id,
-        public readonly string $label,
+        public string $id,
+        public string $label,
     ) {
     }
 }

@@ -10,7 +10,7 @@ class m210924_114847_container_blocked_users extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('contentcontainer_blocked_users', [
             'contentcontainer_id' => $this->integer()->notNull(),
@@ -24,7 +24,7 @@ class m210924_114847_container_blocked_users extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->dropTable('contentcontainer_blocked_users');
     }

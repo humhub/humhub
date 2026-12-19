@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\space\widgets;
 
 use humhub\components\Widget;

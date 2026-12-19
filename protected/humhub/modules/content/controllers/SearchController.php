@@ -48,13 +48,19 @@ class SearchController extends Controller
         $page = $resultSet ? $resultSet->pagination->getPage() + 1 : 1;
         $totalCount = $resultSet ? $resultSet->pagination->totalCount : 0;
         $results = $this->renderResults($resultSet);
+        // Check the found items, because a whole page may be skipped on rendering
+        $isLast = !$resultSet || $resultSet->results === [] || $page >= $resultSet->pagination->getPageCount();
 
         return $this->asJson([
             'content' => $page > 1
                 ? $results
-                : $this->renderAjax('results', ['results' => $results, 'totalCount' => $totalCount]),
+                : $this->renderAjax('results', [
+                    'results' => $results,
+                    'totalCount' => $totalCount,
+                    'isLast' => $isLast,
+                ]),
             'page' => $page,
-            'isLast' => $results === '' || !$resultSet || $page === $resultSet->pagination->getPageCount(),
+            'isLast' => $isLast,
         ]);
     }
 
@@ -67,7 +73,10 @@ class SearchController extends Controller
         $results = '';
         $options = (new WallStreamEntryOptions())->viewContext(WallStreamEntryOptions::VIEW_CONTEXT_SEARCH);
         foreach ($resultSet->results as $result) {
-            $results .= StreamEntryWidget::renderStreamEntry($result->getModel(), $options);
+            // Cached results may contain content the user can no longer access
+            if ($result->canView()) {
+                $results .= StreamEntryWidget::renderStreamEntry($result->getModel(), $options);
+            }
         }
 
         return $results;

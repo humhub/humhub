@@ -49,7 +49,7 @@ class IncludeAllContributionsFilter extends ContentContainerStreamFilter
 
         // TODO: Refactor to unify with ActiveQueryContent::readable()
         $this->query->leftJoin('space', 'contentcontainer.pk=space.id AND contentcontainer.class=:spaceClass', [':spaceClass' => Space::class]);
-        $queryUser && $this->query->leftJoin('user cuser', 'contentcontainer.pk=cuser.id AND contentcontainer.class=:userClass', [':userClass' => User::class]);
+        $this->query->leftJoin('user cuser', 'contentcontainer.pk=cuser.id AND contentcontainer.class=:userClass', [':userClass' => User::class]);
 
         $queryUser && $this->query->leftJoin(
             'space_membership',
@@ -62,6 +62,16 @@ class IncludeAllContributionsFilter extends ContentContainerStreamFilter
             ['content.created_by' => $this->container->id],
             ['content.contentcontainer_id' => $this->container->contentcontainer_id],
         ]);
+
+        if ($queryUser === null) {
+            // Guests: public content of Spaces and profiles visible for guests, as in ActiveQueryContent::readable()
+            $conditionSpace = 'space.id IS NOT NULL AND space.visibility=' . Space::VISIBILITY_ALL . ' AND content.visibility=1';
+            $conditionUser = 'cuser.id IS NOT NULL AND cuser.visibility=' . User::VISIBILITY_ALL . ' AND content.visibility=1';
+            $globalCondition = 'content.contentcontainer_id IS NULL AND content.visibility=1';
+
+            $this->query->andWhere("{$conditionSpace} OR {$conditionUser} OR {$globalCondition}");
+            return;
+        }
 
         if ($queryUser && $queryUser->canManageAllContent()) {
             // Don't restrict if user can view all content:
@@ -94,6 +104,7 @@ class IncludeAllContributionsFilter extends ContentContainerStreamFilter
         $queryUser && $conditionUser .= 'OR content.created_by=' . $queryUser->id;
 
         $this->query->andWhere("{$conditionSpace} OR {$conditionUser} OR content.contentcontainer_id IS NULL");
+        return null;
     }
 
     /**

@@ -9,9 +9,12 @@
 namespace humhub\widgets;
 
 use humhub\components\api\ApiRules;
+use humhub\components\VueRuntime;
+use humhub\helpers\EmojiHelper;
 use humhub\modules\admin\libs\CacheHelper;
+use humhub\modules\file\converter\DisplayImage;
+use humhub\modules\file\serializers\FileHandlerSerializer;
 use humhub\modules\file\validators\FileValidator;
-use humhub\widgets\Icon;
 use humhub\modules\user\models\User;
 use humhub\modules\user\models\UserPicker;
 use Yii;
@@ -44,18 +47,21 @@ class CoreJsConfig extends Widget
         $userConfig['locale'] = Yii::$app->formatter->locale;
         $userConfig['loginUrl'] = Url::to(Yii::$app->user->loginUrl);
 
+        // The size limit an upload is validated against: the file module's setting, capped by PHP's limits
+        $maxFileSize = (int)(new FileValidator())->getSizeLimit();
+
         $this->getView()->registerJsConfig(
             [
                 'user' => $userConfig,
+                'user.session' => $this->getSessionConfig(),
                 'live' => [
                     'client' => Yii::$app->live->driver->getJsConfig(),
                     'isActive' => Yii::$app->getModule('live')->isActive && !Yii::$app->user->isGuest,
                 ],
                 'client' => [
                     'baseUrl' => Yii::$app->settings->get('baseUrl'),
-                    // Base of the HTTP API the Vue islands consume (see humhub.vue.js's
-                    // apiUrl() and docs/develop/concept-api.md). Relative to the host the page
-                    // is served from, not the configured base URL: a request to another host is
+                    // Base of the HTTP API the Vue islands consume (see `apiUrl()` of `@humhub/vue` and
+                    // docs/develop/concept-api.md). Relative to the host the page is served from, not the configured base URL: a request to another host is
                     // cross-origin, which the Content Security Policy (`default-src 'self'`)
                     // blocks - and the two differ whenever the site is reached under a second
                     // name, an IP, or through a proxy. @since 1.20
@@ -63,6 +69,8 @@ class CoreJsConfig extends Widget
                     'reloadableScripts' => CacheHelper::getReloadableScriptUrls(),
                     'syncScriptOrigins' => $this->getAssetOrigins(),
                 ],
+                // Where the Vue bundles of the modules are, see VueRuntime
+                'vue' => VueRuntime::getJsConfig(),
                 'core' => [
                     'debug' => YII_DEBUG,
                     'systemRevision' => Yii::$app->systemRevision->getPublicSignature(),
@@ -75,14 +83,32 @@ class CoreJsConfig extends Widget
                     'upload' => [
                         'url' => Url::to(['/file/file/upload']),
                         'deleteUrl' => Url::to(['/file/file/delete']),
+                        // The most files a content's form may attach (`UploadField`'s `max`).
+                        // @since 1.20
+                        'maxAttachedFiles' => (int)Yii::$app->getModule('content')->maxAttachedFiles,
+                        // The largest file in bytes the server takes, so the upload widgets refuse a larger one
+                        // before sending it; 0 if unknown. @since 1.20
+                        'maxFileSize' => max(0, $maxFileSize),
+                        // Whether the file rows of a form ask to describe an image (off, optional or required, as
+                        // the editor's `image.altText`). @since 1.20
+                        'altText' => Yii::$app->getModule('content')->getImageAltTextMode(),
                     ],
+                    // The file handlers the user may add a file with, for the Vue islands'
+                    // upload and editor menus (see FileHandlerSerializer). Taken per page, not
+                    // per island: they depend on the user only. @since 1.20
+                    'handlers' => Yii::$app->user->isGuest ? [] : FileHandlerSerializer::addHandlers(),
+                    // Whether a content's attachment list leaves out what its media preview
+                    // shows (the file module's `excludeMediaFilesPreview`). @since 1.20
+                    'excludeMediaFilesPreview' => Yii::$app->getModule('file')->getExcludeMediaFilesPreview(),
                     'url' => [
                         'download' => Url::to(['/file/file/download', 'download' => true, 'guid' => '-guid-'], true),
                         'load' => Url::to(['/file/file/download', 'guid' => '-guid-'], true),
+                        // What the media viewer shows of an image. @since 1.20
+                        'display' => Url::to(['/file/file/download', 'guid' => '-guid-', 'variant' => DisplayImage::VARIANT], true),
                         'view' => Url::to(['/file/view', 'guid' => '-guid-'], true),
                     ],
                     'text' => [
-                        'error.unknown' => Yii::t('base', 'An unexpected error occurred. Please check whether your file exceeds the allowed upload limit of {maxUploadSize}.', ['maxUploadSize' => Yii::$app->formatter->asShortSize((new FileValidator())->getSizeLimit())]) . (Yii::$app->user->isAdmin()
+                        'error.unknown' => Yii::t('base', 'An unexpected error occurred. Please check whether your file exceeds the allowed upload limit of {maxUploadSize}.', ['maxUploadSize' => Yii::$app->formatter->asShortSize($maxFileSize)]) . (Yii::$app->user->isAdmin()
                                 ? '(' . Yii::t('base', 'verify your upload_max_filesize and post_max_size php settings.') . ')' : ''),
                     ],
                 ],
@@ -90,7 +116,6 @@ class CoreJsConfig extends Widget
                     'icon' => Icon::get(Yii::$app->getModule('topic')->icon)->asString(),
                 ],
                 'ui.richtext' => [
-                    'emoji.url' => Yii::getAlias(Yii::$app->assetManager->getPublishedUrl('@humhub/resources') . '/img/emoji/'),
                     'text' => [
                         'info.minInput' => Yii::t('base', 'Please type at least 3 characters'),
                         'info.loading' => Yii::t('base', 'Loading...'),
@@ -98,13 +123,16 @@ class CoreJsConfig extends Widget
                 ],
                 'ui.richtext.prosemirror' => [
                     'emoji' => [
-                        'twemoji' => [
-                            'base' => Yii::getAlias(Yii::$app->params['twemoji']['path'] ?? Yii::$app->assetManager->getPublishedUrl('@humhub/resources') . '/img/twemoji/'),
-                            'size' => Yii::$app->params['twemoji']['size'],
-                        ],
+                        'dataUrl' => EmojiHelper::getDataUrl(),
+                        'locale' => EmojiHelper::getDataLocale(),
                     ],
                     'oembed' => [
                         'max' => Yii::$app->getModule('content')->maxOembeds,
+                    ],
+                    // Whether the editor asks for the alt text of an uploaded image (its
+                    // `image.altText` option: off, optional or required). @since 1.20
+                    'image' => [
+                        'altText' => Yii::$app->getModule('content')->getImageAltTextMode(),
                     ],
                     'markdownEditorMode' => Yii::$app->user->getIdentity()
                         ? Yii::$app->user->getIdentity()->settings->get('markdownEditorMode')
@@ -161,6 +189,20 @@ class CoreJsConfig extends Widget
                         500 => Yii::t('base', 'An unexpected server error occurred. If this keeps happening, please contact a site administrator.'),
                     ],
                 ],
+                'ui.gallery' => [
+                    'text' => [
+                        'dialog' => Yii::t('base', 'Media viewer'),
+                        'close' => Yii::t('base', 'Close'),
+                        'prev' => Yii::t('base', 'Previous'),
+                        'next' => Yii::t('base', 'Next'),
+                        'zoom' => Yii::t('base', 'Zoom'),
+                        'download' => Yii::t('base', 'Download'),
+                        'open' => Yii::t('base', 'Open'),
+                        'position' => Yii::t('base', '{index} of {count}'),
+                        'imageError' => Yii::t('base', 'The image cannot be loaded.'),
+                        'videoError' => Yii::t('base', 'The video cannot be played in this browser.'),
+                    ],
+                ],
                 'ui.status' => [
                     'showMore' => Yii::$app->user->isAdmin() || YII_DEBUG,
                     'text' => [
@@ -204,6 +246,34 @@ class CoreJsConfig extends Widget
                 ],
             ],
         );
+    }
+
+    /**
+     * The time limit of the session, for the warning before it ends (`humhub.user.session.js`, WCAG 2.2.1). None
+     * for a remembered login: its cookie signs the user in again.
+     *
+     * @since 1.20
+     */
+    private function getSessionConfig(): array
+    {
+        $user = Yii::$app->user;
+        if ($user->isGuest || !$user->enableSession || !$user->authTimeout
+            || ($user->enableAutoLogin && Yii::$app->request->cookies->has($user->identityCookie['name'] ?? '_identity'))) {
+            return ['timeout' => 0];
+        }
+
+        return [
+            'timeout' => (int)$user->authTimeout,
+            'keepAliveUrl' => Url::to(['/user/session/keep-alive']),
+            'text' => [
+                'warningTitle' => Yii::t('UserModule.auth', 'Are you still there?'),
+                'warning' => Yii::t('UserModule.auth', 'Nothing has happened for a while. For your security, you will be signed out in {time} minutes.'),
+                'stay' => Yii::t('UserModule.auth', 'Stay signed in'),
+                'endedTitle' => Yii::t('UserModule.auth', 'You have been signed out'),
+                'ended' => Yii::t('UserModule.auth', 'Nothing has happened for a while, so you have been signed out for your security.'),
+                'signIn' => Yii::t('UserModule.auth', 'Sign in again'),
+            ],
+        ];
     }
 
     /**

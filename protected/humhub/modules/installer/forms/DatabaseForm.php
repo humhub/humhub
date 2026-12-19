@@ -50,7 +50,7 @@ class DatabaseForm extends Model
      */
     public $create;
 
-    private $fixedAttributes = [];
+    private array $fixedAttributes = [];
 
     /**
      * @var array Additional db component configuration that is not represented
@@ -67,10 +67,36 @@ class DatabaseForm extends Model
     {
         return [
             [['hostname', 'username', 'database'], 'required'],
+            ['hostname', 'validateHostOfFixedPassword', 'skipOnEmpty' => false],
             ['password', 'safe'],
             ['port', 'integer'],
+            // The name is put into the DSN and SQL statements as it is
+            ['database', 'match', 'pattern' => '/^[\w$-]+$/u', 'when' => fn($model) => !$model->isFixed('database'), 'enableClientValidation' => false],
             ['create', 'in', 'range' => [0, 1]],
         ];
+    }
+
+    /**
+     * Attributes fixed by the configuration (see [[autoLoad()]]) cannot be changed by the request.
+     *
+     * @inheritdoc
+     */
+    public function safeAttributes()
+    {
+        return array_values(array_diff(parent::safeAttributes(), $this->fixedAttributes));
+    }
+
+    /**
+     * A password fixed by the configuration must only be sent to the host of the configuration,
+     * never to a host given in the request.
+     *
+     * @param string $attribute
+     */
+    public function validateHostOfFixedPassword($attribute)
+    {
+        if ($this->isFixed('password') && !$this->isFixed('hostname')) {
+            $this->addError($attribute, Yii::t('InstallerModule.base', 'The database password is set in the configuration, so the hostname must be set there as well.'));
+        }
     }
 
     /**
@@ -140,6 +166,10 @@ class DatabaseForm extends Model
         if (preg_match('/port=([^;]+)/', (string) $dsn ?: '', $matches)) {
             $this->port = $matches[1];
             $this->fixedAttributes[] = 'port';
+        } elseif ($this->isFixed('hostname')) {
+            // A fixed host without a port means the default port, not one from the request
+            $this->port = '';
+            $this->fixedAttributes[] = 'port';
         }
 
         if (preg_match('/dbname=([^;]+)/', (string) $dsn ?: '', $matches)) {
@@ -192,7 +222,7 @@ class DatabaseForm extends Model
         $optionalAttributes = array_filter(array_values(array_diff([
             'port',
             'password',
-        ], $this->fixedAttributes)), fn($attribute) => !empty($this->{$attribute}));
+        ], $this->fixedAttributes)), fn($attribute): bool => !empty($this->{$attribute}));
 
         return ArrayHelper::merge(
             $this->getAttributes(

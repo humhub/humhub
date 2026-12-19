@@ -21,12 +21,12 @@ use PHPUnit\Framework\Assert;
  */
 class ManagePagesCest
 {
-    public function _before(FunctionalTester $I)
+    public function _before(FunctionalTester $I): void
     {
         $I->enableFriendships();
     }
 
-    public function testFriendsListRendersTheIslandPerFriend(FunctionalTester $I)
+    public function testFriendsListRendersTheIslandPerFriend(FunctionalTester $I): void
     {
         $I->wantTo('see my friends list act through the friendship island');
 
@@ -46,7 +46,7 @@ class ManagePagesCest
         );
     }
 
-    public function testReceivedRequestsRenderTheIslandPerRequest(FunctionalTester $I)
+    public function testReceivedRequestsRenderTheIslandPerRequest(FunctionalTester $I): void
     {
         $I->wantTo('answer a received friend request through the island');
 
@@ -65,7 +65,7 @@ class ManagePagesCest
         );
     }
 
-    public function testSentRequestsRenderTheIslandPerRequest(FunctionalTester $I)
+    public function testSentRequestsRenderTheIslandPerRequest(FunctionalTester $I): void
     {
         $I->wantTo('withdraw a sent friend request through the island');
 
@@ -84,7 +84,7 @@ class ManagePagesCest
         );
     }
 
-    public function testTheWebRequestActionsAreGone(FunctionalTester $I)
+    public function testTheWebRequestActionsAreGone(FunctionalTester $I): void
     {
         $I->wantTo('confirm the friendship transitions have one way, the API');
 

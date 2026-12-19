@@ -1,10 +1,10 @@
 <template>
-    <div v-if="filter.type === 'text'" class="c-search-field">
-        <i class="ti ti-search c-search-field__icon" aria-hidden="true"></i>
+    <div v-if="filter.type === 'text'" class="search-field">
+        <i class="ti ti-search search-field-icon" aria-hidden="true"></i>
         <input
             :id="inputId"
             type="text"
-            class="c-search-field__input"
+            class="form-control search-field-input"
             autocomplete="off"
             :value="modelValue"
             :placeholder="filter.placeholder || filter.label || ''"
@@ -35,19 +35,19 @@
         :reload-key="reloadKey"
         @update:model-value="$emit('update:modelValue', $event)"
     />
-    <div v-else-if="filter.type === 'tags'" class="c-filter-tags" role="group" :aria-label="filter.label">
-        <span v-if="filter.label" class="c-filter-tags__label" aria-hidden="true">{{ filter.label }}</span>
+    <div v-else-if="filter.type === 'tags'" class="filter-tags" role="group" :aria-label="filter.label">
+        <span v-if="filter.label" class="filter-tags-label" aria-hidden="true">{{ filter.label }}</span>
         <button
             v-for="option in options"
             :key="option.value"
             type="button"
-            class="c-filter-tags__tag"
+            class="btn btn-light btn-sm rounded-pill filter-tags-tag"
             :class="{ active: isTagActive(option.value) }"
             :aria-pressed="isTagActive(option.value) ? 'true' : 'false'"
             @click="toggleTag(option.value)"
         >{{ option.label }}</button>
     </div>
-    <div v-else-if="filter.type === 'checkbox'" class="c-filter-check form-check">
+    <div v-else-if="filter.type === 'checkbox'" class="filter-check form-check">
         <input
             :id="inputId"
             class="form-check-input"
@@ -57,6 +57,13 @@
         >
         <label class="form-check-label" :for="inputId">{{ filter.label }}</label>
     </div>
+    <FilterDateRange
+        v-else-if="filter.type === 'daterange'"
+        :filter="filter"
+        :model-value="String(modelValue ?? '')"
+        :input-id="inputId"
+        @update:model-value="$emit('update:modelValue', $event)"
+    />
     <component
         :is="component"
         v-else-if="component"
@@ -68,6 +75,7 @@
 </template>
 
 <script>
+import FilterDateRange from './FilterDateRange.vue';
 import FilterPicker from '../FilterPicker.vue';
 import FilterSelect from '../FilterSelect.vue';
 
@@ -76,15 +84,15 @@ import FilterSelect from '../FilterSelect.vue';
  * values, the options (static ones followed by those loaded from `optionsUrl`) and their
  * loading state — but for a `picker`, which loads its own suggestions from `optionsUrl` as the
  * user types (`FilterPicker`). Renders the core types itself (`text`, `select`, `picker`,
- * `tags`, `checkbox`) and any other type through `component`, the name the bar resolved from the
- * filter-type registry (see `registerFilterType()` in humhub.vue.js); with neither it renders
+ * `tags`, `checkbox`, `daterange` — `FilterDateRange`) and any other type through `component`, the name the bar resolved from the
+ * filter-type registry (see `registerFilterType()` of `@humhub/vue`); with neither it renders
  * nothing.
  *
  * @since 1.20
  */
 export default {
     name: 'FilterControl',
-    components: { FilterPicker, FilterSelect },
+    components: { FilterDateRange, FilterPicker, FilterSelect },
     props: {
         filter: { type: Object, required: true },
         modelValue: { type: [String, Array, Boolean, Number], default: '' },

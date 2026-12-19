@@ -28,6 +28,7 @@ use humhub\modules\user\behaviors\Followable;
 use humhub\modules\user\behaviors\ProfileController;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\components\PermissionManager;
+use humhub\modules\user\components\ReservedUsernameValidator;
 use humhub\modules\user\events\UserEvent;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\fieldtype\BaseTypeVirtual;
@@ -113,6 +114,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     public const SCENARIO_REGISTRATION = 'registration';
     public const SCENARIO_REGISTRATION_EMAIL = 'registration_email';
     public const SCENARIO_EDIT_ACCOUNT_SETTINGS = 'editAccountSettings';
+    public const SCENARIO_EDIT_PROFILE = 'editProfile';
     public const SCENARIO_APPROVE = 'approve';
 
     /**
@@ -126,25 +128,32 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     public const EVENT_BEFORE_SOFT_DELETE = 'beforeSoftDelete';
 
     /**
+     * Start of the username of a soft deleted user (`deleted-<id>`, {@see softDelete()}), which a new or changed
+     * username must not have ({@see ReservedUsernameValidator})
+     * @since 1.20
+     */
+    public const DELETED_USERNAME_PREFIX = 'deleted-';
+
+    /**
      * A initial group for the user assigned while registration.
      * @var string|int
      */
-    public $registrationGroupId = null;
+    public $registrationGroupId;
 
     /**
      * @var bool|null is system admin (cached)
      */
-    private $_isSystemAdmin = null;
+    private $_isSystemAdmin;
 
     /**
      * @var bool|null is a manager of at least one group (cached)
      */
-    private $_isGroupManager = null;
+    private $_isGroupManager;
 
     /**
      * @var bool|null can a default group be assigned to the user (cached)
      */
-    private $_allowAssignDefaultGroup = null;
+    private $_allowAssignDefaultGroup;
 
     /**
      * @inheritdoc
@@ -170,8 +179,10 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function rules()
     {
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
+
+        $changed = fn($model, $attribute): bool => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute);
 
         $rules = [
             [['username', 'email'], 'trim'],
@@ -179,7 +190,9 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             [['username'], 'unique'],
             [['username'], 'string', 'max' => $userModule->maximumUsernameLength, 'min' => $userModule->minimumUsernameLength],
             // Client validation is disable due to invalid client pattern validation
-            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => fn($model, $attribute) => $model->getAttribute($attribute) !== $model->getOldAttribute($attribute)],
+            [['username'], 'match', 'pattern' => $userModule->validUsernameRegexp, 'message' => Yii::t('UserModule.base', 'Username contains invalid characters.'), 'enableClientValidation' => false, 'when' => $changed],
+            // A user who already has such a name (e.g. a deleted one) keeps it
+            [['username'], ReservedUsernameValidator::class, 'when' => $changed],
             [['created_by', 'updated_by'], 'integer'],
             [['status'], 'in', 'range' => array_keys(self::getStatusOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],
             [['visibility'], 'in', 'range' => array_keys(self::getVisibilityOptions()), 'on' => self::SCENARIO_EDIT_ADMIN],
@@ -214,7 +227,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         if (!UserSourceService::getForUser($this)->isEmailRequired()) {
             return false;
         }
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
         return $userModule->emailRequired;
     }
@@ -277,7 +290,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * Checks if user is a manager of at least one group
      *
      * @param bool $cached True to get a result from cache if available
-     * @return bool
      */
     public function isGroupManager(bool $cached = true): bool
     {
@@ -352,6 +364,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         $scenarios[self::SCENARIO_LOGIN] = ['username', 'password'];
         $scenarios[self::SCENARIO_EDIT_ADMIN] = ['username', 'email', 'status', 'visibility', 'language', 'tagsField'];
         $scenarios[self::SCENARIO_EDIT_ACCOUNT_SETTINGS] = ['language', 'visibility', 'time_zone', 'tagsField', 'blockedUsersField'];
+        $scenarios[self::SCENARIO_EDIT_PROFILE] = ['tagsField'];
         $scenarios[self::SCENARIO_REGISTRATION_EMAIL] = ['username', 'email', 'time_zone'];
         $scenarios[self::SCENARIO_REGISTRATION] = ['username', 'time_zone'];
 
@@ -373,6 +386,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             'profile.lastname' => Yii::t('UserModule.profile', 'Last name'),
             'user_source' => Yii::t('UserModule.base', 'User Source'),
             'tags' => Yii::t('UserModule.base', 'Tags'),
+            'tagsField' => Yii::t('UserModule.account', 'Profile Tags'),
             'language' => Yii::t('UserModule.base', 'Language'),
             'created_at' => Yii::t('UserModule.base', 'Created at'),
             'created_by' => Yii::t('UserModule.base', 'Created by'),
@@ -465,7 +479,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
     /**
      * Checks if the user has at least one group assigned.
-     * @return bool
      */
     public function hasGroup(): bool
     {
@@ -525,11 +538,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     {
         $event = new UserEvent(['user' => $this, 'result' => ['isVisible' => true]]);
         $this->trigger(self::EVENT_CHECK_VISIBILITY, $event);
-        if ($event->result['isVisible'] && $this->isActive() && $this->visibility !== self::VISIBILITY_HIDDEN) {
-            return true;
-        }
-
-        return false;
+        return $event->result['isVisible'] && $this->isActive() && $this->visibility !== self::VISIBILITY_HIDDEN;
     }
 
     /**
@@ -585,9 +594,15 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         Friendship::deleteAll(['friend_user_id' => $this->id]);
         Auth::deleteAll(['user_id' => $this->id]);
 
+        $username = 'deleted-' . $this->id;
+        if (static::find()->where(['username' => $username])->andWhere(['!=', 'id', $this->id])->exists()) {
+            // Another account has this name, it must not make the deletion fail and leave this account enabled
+            $username .= '-' . Yii::$app->security->generateRandomString(8);
+        }
+
         $this->updateAttributes([
             'email' => new Expression('NULL'),
-            'username' => 'deleted-' . $this->id,
+            'username' => $username,
             'status' => User::STATUS_SOFT_DELETED,
         ]);
 
@@ -604,7 +619,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     {
         if ($insert) {
             if (empty($this->user_source)) {
-                $this->user_source = (new PasswordAuth())->getId();
+                $this->user_source = PasswordAuth::ID;
             }
 
             if (AuthHelper::isGuestAccessEnabled()) {
@@ -675,17 +690,26 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         BaseTypeVirtual::flushCache($this);
     }
 
-
-    private function setUpApproved()
+    private function setUpApproved(): void
     {
         $userInvite = Invite::findOne(['email' => $this->email]);
+        if ($userInvite !== null && !AuthHelper::isSameIdentifier($userInvite->email, $this->email)) {
+            // The database collation also finds the invite of an address that only looks alike
+            $userInvite = null;
+        }
+        $spaceToRequest = null;
 
         if ($userInvite !== null) {
             // User was invited to a space
             if (in_array($userInvite->source, [Invite::SOURCE_INVITE, Invite::SOURCE_INVITE_BY_LINK], true)) {
                 $space = $userInvite->space;
                 if ($space !== null) {
-                    $space->addMember($this->id);
+                    if ($userInvite->source === Invite::SOURCE_INVITE_BY_LINK
+                        && $space->join_policy == Space::JOIN_POLICY_APPLICATION) {
+                        $spaceToRequest = $space;
+                    } else {
+                        $space->addMember($this->id);
+                    }
                     Yii::$app->user->setReturnUrl($space->createUrl());
                 }
             }
@@ -699,12 +723,17 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $space->addMember($this->id);
         }
 
-        /* @var $userModule Module */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
 
         // Add User to the default group if no yet
         if ($this->allowAssignDefaultGroup() && ($defaultGroup = $userModule->getDefaultGroup())) {
             $defaultGroup->addUser($this);
+        }
+
+        // Requested last, the user may have become a member of a default space meanwhile
+        if ($spaceToRequest !== null && $spaceToRequest->getMembership($this->id) === null) {
+            $spaceToRequest->requestMembership($this->id);
         }
     }
 
@@ -712,7 +741,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * Check if a default group can be assigned to the user.
      *
      * @param bool|null $forceResult Override the result
-     * @return bool
      */
     public function allowAssignDefaultGroup(?bool $forceResult = null): bool
     {
@@ -720,9 +748,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $this->_allowAssignDefaultGroup = $forceResult;
         }
 
-        if ($this->_allowAssignDefaultGroup === null) {
-            $this->_allowAssignDefaultGroup = !$this->hasGroup();
-        }
+        $this->_allowAssignDefaultGroup ??= !$this->hasGroup();
 
         return $this->_allowAssignDefaultGroup;
     }
@@ -751,7 +777,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             }
 
             // Return always username as fallback
-            if ($name == '' || $name == ' ') {
+            if ($name === '' || $name === ' ') {
                 return $this->username;
             }
 
@@ -780,7 +806,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         return '';
     }
-
 
     /**
      * Checks if this user is the current logged in user.
@@ -818,7 +843,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         // Friend
         if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
-            return (Friendship::getStateForUser($this, $user) == Friendship::STATE_FRIENDS);
+            return Friendship::getStateForUser($this, $user) == Friendship::STATE_FRIENDS;
         }
 
         return false;
@@ -827,7 +852,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     /**
      * Checks if the user is allowed to manage all content
      *
-     * @return bool
      * @throws InvalidConfigException
      * @since 1.17
      */
@@ -840,7 +864,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
             $module->enableManageAllContentPermission
             && (new PermissionManager(['subject' => $this]))->can(ManageAllContent::class);
     }
-
 
     /**
      *
@@ -864,7 +887,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     /**
      * User can manage other users
      *
-     * @return bool
      * @throws InvalidConfigException
      * @since 1.18
      */
@@ -885,9 +907,6 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
     /**
      * Check if this user has at least one authentication or the authentication with requested type
-     *
-     * @param string|null $type
-     * @return bool
      */
     public function hasAuth(?string $type = null): bool
     {
@@ -898,7 +917,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         }
 
         foreach ($auths->all() as $auth) {
-            /* @var Auth $auth */
+            /** @var Auth $auth */
             if ($auth->source === $type) {
                 return true;
             }
@@ -941,7 +960,8 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         if (!$user) {
             return self::USERGROUP_GUEST;
-        } elseif ($this->is($user)) {
+        }
+        if ($this->is($user)) {
             return self::USERGROUP_SELF;
         }
 
@@ -965,7 +985,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function getSettings(): ContentContainerSettingsManager
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         return $module->settings->contentContainer($this);
     }

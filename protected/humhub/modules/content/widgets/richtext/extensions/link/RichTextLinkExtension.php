@@ -2,13 +2,20 @@
 
 namespace humhub\modules\content\widgets\richtext\extensions\link;
 
-use humhub\components\ActiveRecord;
 use humhub\modules\content\widgets\richtext\extensions\RichTextContentExtension;
 use humhub\modules\content\widgets\richtext\extensions\RichTextExtensionMatch;
 use humhub\modules\content\widgets\richtext\ProsemirrorRichText;
 
 class RichTextLinkExtension extends RichTextContentExtension
 {
+    /**
+     * The schemes of ordinary links and those a browser would execute or open as a document, a link with one of them
+     * is never a link of an extension. Keep in sync with `NON_EXTENSION_SCHEMES` of `linkUtil.js`.
+     *
+     * @since 1.20
+     */
+    public const NON_EXTENSION_SCHEMES = ['http', 'https', 'ftp', 'ftps', 'mailto', 'javascript', 'data', 'vbscript', 'file', 'blob'];
+
     /**
      * Can be used to scan for link extensions of the form [<text>](<extension>:<url> "<title>") in which the actual meaning
      * of the placeholders is up to the extension itself.
@@ -37,7 +44,6 @@ class RichTextLinkExtension extends RichTextContentExtension
     }
 
     /**
-     * @param RichTextExtensionMatch $match
      * @return string
      */
     public function initMatch(array $match): RichTextExtensionMatch
@@ -45,9 +51,11 @@ class RichTextLinkExtension extends RichTextContentExtension
         return new RichTextLinkExtensionMatch(['match' => $match]);
     }
 
-
     public static function convertToPlainText($text, $url)
     {
+        // The link of an extension that is not available (e.g. its module is disabled) leads to the url it carries
+        $url = static::getExtensionTargetUrl($url) ?? $url;
+
         if (!static::validateNonExtensionUrl($url)) {
             return $text;
         }
@@ -68,8 +76,30 @@ class RichTextLinkExtension extends RichTextContentExtension
     }
 
     /**
+     * The url of a link `<extension>:<http(s) url>`, e.g. `https://example.com` of `my-extension:https://example.com`.
+     *
+     * A reader whose rich text has no extension for such a link (e.g. its module is disabled) gets a link to this url
+     * instead of a dead link.
+     *
+     * @param string|null $url the link url
+     * @return string|null the http(s) url the extension link leads to, null if the url is not an extension link of this form
+     * @since 1.20
+     */
+    public static function getExtensionTargetUrl(?string $url): ?string
+    {
+        if (!preg_match('/^([a-z][a-z0-9_-]+):(https?:\/\/.+)$/is', (string) $url, $match)) {
+            return null;
+        }
+
+        if (in_array(strtolower($match[1]), self::NON_EXTENSION_SCHEMES, true)) {
+            return null;
+        }
+
+        return $match[2];
+    }
+
+    /**
      * @param array $match
-     * @return string
      */
     public function getRegex(): string
     {
@@ -118,12 +148,12 @@ class RichTextLinkExtension extends RichTextContentExtension
      */
     public static function getLinkExtensionPattern($extension = '[a-zA-Z-_]+'): string
     {
-        if ($extension === null) {
-            $extension = '[a-zA-Z-_]+';
-        }
+        $extension ??= '[a-zA-Z-_]+';
 
         // [<text>](<extension>:<id> "<title>" <addition>   )
-        return '/(?<!\\\\)!?\[([^\]]*)\]\((' . $extension . '):{1}([^\)\s]*)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';
+        // Linear time on any text: <text> ends at an unescaped "[" (the link starts at the last one, as in the
+        // browser), and <id> does not give back characters, which <addition> would only scan again
+        return '/(?<!\\\\)!?\[((?:\\\\\[|[^\[\]])*+)\]\((' . $extension . '):{1}([^\)\s]*+)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';
     }
 
     public function onBeforeConvert(string $text, string $format, array $options = []): string

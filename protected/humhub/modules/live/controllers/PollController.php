@@ -114,7 +114,7 @@ class PollController extends Controller
     {
         $liveEvent = LiveEvent::fromSerialized($serializedEvent);
 
-        if ($liveEvent === null) {
+        if (!$liveEvent instanceof LiveEvent) {
             Yii::error('Could not unserialize live event or invalid live event class!', 'live');
         }
 
@@ -124,7 +124,6 @@ class PollController extends Controller
     /**
      * Checks if the live event is visible for the current user.
      *
-     * @param LiveEvent $liveEvent
      * @return bool is visible
      */
     protected function checkVisibility(LiveEvent $liveEvent)

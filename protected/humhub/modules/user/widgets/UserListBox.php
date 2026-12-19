@@ -46,7 +46,7 @@ class UserListBox extends Widget
     /**
      * @var int displayed users per page
      */
-    public $pageSize = null;
+    public $pageSize;
 
     public bool $hideOnlineStatus = false;
 
@@ -55,9 +55,7 @@ class UserListBox extends Widget
      */
     public function init()
     {
-        if ($this->pageSize === null) {
-            $this->pageSize = Yii::$app->getModule('user')->userListPaginationSize;
-        }
+        $this->pageSize ??= Yii::$app->getModule('user')->userListPaginationSize;
 
         parent::init();
     }
@@ -71,7 +69,7 @@ class UserListBox extends Widget
         $pagination = new Pagination(['totalCount' => $countQuery->count(), 'pageSize' => $this->pageSize]);
         $this->query->offset($pagination->offset)->limit($pagination->limit);
 
-        return $this->render("userListBox", [
+        return $this->render('userListBox', [
             'title' => $this->title,
             'users' => $this->query->all(),
             'pagination' => $pagination,

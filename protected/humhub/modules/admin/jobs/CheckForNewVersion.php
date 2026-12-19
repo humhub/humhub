@@ -36,15 +36,15 @@ class CheckForNewVersion extends ActiveJob
             return;
         }
 
-        $latestVersion = HumHubAPI::getLatestHumHubVersion();
+        $latestVersion = HumHubAPI::getLatestHumHubVersion(false);
 
         if (!empty($latestVersion)) {
 
             $adminUserQuery = Group::getAdminGroup()->getUsers();
 
             $latestNotifiedVersion = $adminModule->settings->get('lastVersionNotify');
-            $adminsNotified = !($latestNotifiedVersion == "" || version_compare($latestVersion, $latestNotifiedVersion, ">"));
-            $newVersionAvailable = (version_compare($latestVersion, Yii::$app->version, ">"));
+            $adminsNotified = $latestNotifiedVersion != '' && !version_compare($latestVersion, $latestNotifiedVersion, '>');
+            $newVersionAvailable = (version_compare($latestVersion, Yii::$app->version, '>'));
 
             // Cleanup existing notifications - only administrators receive them, so all rows of the class
             if (!$newVersionAvailable || ($newVersionAvailable && !$adminsNotified)) {

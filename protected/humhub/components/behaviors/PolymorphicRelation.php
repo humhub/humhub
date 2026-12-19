@@ -55,7 +55,6 @@ class PolymorphicRelation extends Behavior
     /**
      * Returns the Underlying Object
      *
-     * @return ActiveRecordInterface|ActiveRecord|object|null
      * @throws IntegrityException
      */
     public function getPolymorphicRelation(): ?object
@@ -77,7 +76,7 @@ class PolymorphicRelation extends Behavior
             );
         }
 
-        if ($record !== null && $this->validateUnderlyingObjectType($record)) {
+        if ($record instanceof ActiveRecordInterface && $this->validateUnderlyingObjectType($record)) {
             $this->cached = $record;
 
             return $record;
@@ -88,8 +87,6 @@ class PolymorphicRelation extends Behavior
 
     /**
      * Sets the related object
-     *
-     * @param object|null $object
      */
     public function setPolymorphicRelation(?object $object)
     {
@@ -143,18 +140,14 @@ class PolymorphicRelation extends Behavior
 
     /**
      * Validates if given object is of an allowed type
-     *
-     * @param mixed $object
-     *
-     * @return bool
      */
-    private function validateUnderlyingObjectType(?object $object)
+    private function validateUnderlyingObjectType(?object $object): bool
     {
-        if (empty($this->mustBeInstanceOf)) {
+        if ($this->mustBeInstanceOf === []) {
             return true;
         }
 
-        if (DataTypeHelper::matchClassType($object, $this->mustBeInstanceOf)) { //|| $object->asa($instance) !== null
+        if (DataTypeHelper::matchClassType($object, $this->mustBeInstanceOf)) { // || $object->asa($instance) !== null
             return true;
         }
 
@@ -163,14 +156,10 @@ class PolymorphicRelation extends Behavior
         return false;
     }
 
-
     /**
      * Loads an active record based on classname and primary key.
      *
-     * @param string|null $className
      * @param string|int $primaryKey
-     *
-     * @return null|ActiveRecord|ActiveRecordInterface
      */
     public static function loadActiveRecord(?string $className, $primaryKey): ?ActiveRecordInterface
     {

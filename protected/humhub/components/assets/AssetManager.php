@@ -76,7 +76,7 @@ class AssetManager extends \yii\web\AssetManager
         $path = Yii::getAlias($path);
 
         if (empty($options['forceCopy']) && ($published = $this->getPublished($path)) !== null) {
-            //Yii::debug("Cached asset '{$path}'", __METHOD__);
+            // Yii::debug("Cached asset '{$path}'", __METHOD__);
             return $published;
         }
 
@@ -156,11 +156,11 @@ class AssetManager extends \yii\web\AssetManager
     public function publishAssetImage(AssetImage $assetImage, string $fileNameWithOptions): array
     {
         if (($published = $this->getPublished($fileNameWithOptions)) !== null) {
-            //Yii::debug("Cached asset image '{$fileNameWithOptions}'", __METHOD__);
+            // Yii::debug("Cached asset image '{$fileNameWithOptions}'", __METHOD__);
             return $published;
         }
 
-        //Yii::debug("Published asset image '{$fileNameWithOptions}'", __METHOD__);
+        // Yii::debug("Published asset image '{$fileNameWithOptions}'", __METHOD__);
 
         // Remove root dir, and hash e.g. '/uploads/profile_image/', to store all AssetImage types in an individual directory
         $dstDir = '_/' . hash('xxh32', $assetImage->path);
@@ -198,7 +198,6 @@ class AssetManager extends \yii\web\AssetManager
         // caches whenever the published copy is rewritten.
         return $this->setPublished($fileNameWithOptions, [$dstFile, $this->baseUrl . '/' . $dstFile . '?t=' . $timestamp]);
     }
-
 
     public function unpublishAssetImage(AssetImage $assetImage, string $fileNameWithOptions): void
     {
@@ -285,15 +284,12 @@ class AssetManager extends \yii\web\AssetManager
 
     /**
      * Temporary Hack for dynamic CSS Compile
+     *
+     * @throws FilesystemException if the file cannot be written
      */
     public function fileWrite($file, $content)
     {
-        try {
-            $this->fs->write($this->normalizePath($file), $content, $this->filesystemOptions);
-        } catch (FilesystemException $e) {
-            print $e->getMessage();
-            die();
-        }
+        $this->fs->write($this->normalizePath($file), $content, $this->filesystemOptions);
     }
 
     public function fileExists($file)

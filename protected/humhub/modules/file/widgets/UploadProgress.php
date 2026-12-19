@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\file\widgets;
 
 use humhub\widgets\JsWidget;
@@ -12,7 +14,7 @@ use humhub\widgets\JsWidget;
  */
 class UploadProgress extends JsWidget
 {
-    public $jsWidget = "ui.progress.Progress";
+    public $jsWidget = 'ui.progress.Progress';
 
     public $visible = false;
 

@@ -62,8 +62,8 @@ class Module extends BaseModule
      * @var array A list of module ids that cannot be installed.
      */
     public $moduleBlacklist = [];
-    private $_onlineModuleManager = null;
-    private $_humhubApi = null;
+    private ?OnlineModuleManager $_onlineModuleManager = null;
+    private ?HumHubApiClient $_humhubApi = null;
 
     /**
      * @inheritdoc
@@ -89,12 +89,9 @@ class Module extends BaseModule
         }
     }
 
-    /**
-     * @return bool
-     */
     public static function isMarketplaceEnabled(): bool
     {
-        /* @var Module $marketplaceModule */
+        /** @var Module $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         return $marketplaceModule && $marketplaceModule->enabled;
@@ -105,9 +102,7 @@ class Module extends BaseModule
      */
     public function getOnlineModuleManager()
     {
-        if ($this->_onlineModuleManager === null) {
-            $this->_onlineModuleManager = new OnlineModuleManager();
-        }
+        $this->_onlineModuleManager ??= new OnlineModuleManager();
 
         return $this->_onlineModuleManager;
     }
@@ -147,9 +142,7 @@ class Module extends BaseModule
      */
     public function getHumHubApi()
     {
-        if ($this->_humhubApi === null) {
-            $this->_humhubApi = new HumHubApiClient();
-        }
+        $this->_humhubApi ??= new HumHubApiClient();
 
         return $this->_humhubApi;
     }

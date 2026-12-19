@@ -14,10 +14,9 @@ use Exception;
 class ActivityStreamCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSimpleStream(AcceptanceTester $I)
+    public function testSimpleStream(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace3();
@@ -31,13 +30,11 @@ class ActivityStreamCest
 
         $I->waitForText('Activity test post!', 10, '.wall-entry');
 
-
         $I->wantToTest('that i don\'t see my own activity in the activity stream');
 
         $I->amOnSpace2();
 
         $I->waitForText('There are no activities yet.', 10, '.panel-activities');
-
 
         $I->wantToTest('that another user see my activity in the activity stream');
         $I->amUser2(true);
@@ -46,7 +43,7 @@ class ActivityStreamCest
 
         $I->waitForElementVisible('.activity-box-entry');
         $I->wait(1);
-        $I->see('Peter Tester created a new post "Activity test post!"', '.panel-activities');
+        $I->see('Peter Tester created a new Post "Activity test post!"', '.panel-activities');
 
         // ToDo: Reimplement click on Activity
         /*

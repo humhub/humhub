@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -13,7 +15,7 @@ use humhub\components\View;
 use yii\jui\JuiAsset;
 
 /**
- * select2
+ * Resolves conflicting jQuery UI and Bootstrap plugin namespaces.
  *
  * @author buddha
  */

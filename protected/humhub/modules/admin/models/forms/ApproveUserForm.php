@@ -2,7 +2,9 @@
 
 namespace humhub\modules\admin\models\forms;
 
+use humhub\components\mail\Mailer;
 use humhub\helpers\Html;
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\content\widgets\richtext\converter\RichTextToEmailHtmlConverter;
 use humhub\modules\content\widgets\richtext\extensions\file\FileExtension;
 use humhub\modules\file\models\File;
@@ -13,7 +15,6 @@ use Yii;
 use yii\base\InvalidConfigException;
 use yii\base\Model;
 use yii\db\StaleObjectException;
-use yii\helpers\Url;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 
@@ -58,7 +59,7 @@ class ApproveUserForm extends Model
 
     /**
      * @inerhitdoc
-     * @param $usersId int|string|array
+     * @param int|string|array $usersId
      * @throws Throwable
      * @throws InvalidConfigException
      */
@@ -110,7 +111,7 @@ class ApproveUserForm extends Model
     }
 
     /**
-     * @param $ids array
+     * @param array $ids
      * @return array|User|User[]|null
      * @throws Throwable
      * @throws InvalidConfigException
@@ -171,7 +172,6 @@ class ApproveUserForm extends Model
 
     /**
      * Sends a message to the user requesting an account
-     * @return bool
      */
     public function sendMessage(): bool
     {
@@ -192,7 +192,6 @@ class ApproveUserForm extends Model
 
     /**
      * Approves user by sending approval mail and updating user status and running initial approval logic.
-     * @return bool
      */
     public function approve(): bool
     {
@@ -217,7 +216,6 @@ class ApproveUserForm extends Model
 
     /**
      * Declines user by sending denial mail and deleting the user.
-     * @return bool
      * @throws Throwable
      * @throws StaleObjectException
      */
@@ -289,13 +287,11 @@ class ApproveUserForm extends Model
         return true;
     }
 
-    /**
-     * @return bool
-     */
     public function send(): bool
     {
         $mail = Yii::$app->mailer->compose(['html' => '@humhub/views/mail/TextOnly'], [
-            'message' => RichTextToEmailHtmlConverter::process($this->message),
+            // The links of the text (e.g. mentions) go to the Base URL, as in the mail views
+            'message' => Mailer::runWithBaseUrl(fn() => RichTextToEmailHtmlConverter::process($this->message)),
         ]);
         $mail->setTo($this->user->email);
         $mail->setSubject($this->subject);
@@ -335,7 +331,7 @@ class ApproveUserForm extends Model
             ->andWhere(['OR', ['public' => 0], ['standalone' => 0]]);
 
         foreach ($files->all() as $file) {
-            /* @var File $file */
+            /** @var File $file */
             $file->updateAttributes(['public' => 1, 'standalone' => 1]);
         }
     }
@@ -389,7 +385,7 @@ class ApproveUserForm extends Model
             ['{displayName}' => Html::encode($this->user->displayName)],
         );
 
-        $loginURL = Url::to(['/user/auth/login'], true);
+        $loginURL = SafeBaseUrl::to(['/user/auth/login'], true);
         $loginLink = Html::a(urldecode($loginURL), $loginURL);
         $userName = Html::encode($this->user->displayName);
         $adminName = Html::encode($this->admin->displayName);
@@ -512,8 +508,6 @@ class ApproveUserForm extends Model
     }
 
     /**
-     * @param int $userId
-     * @return int
      * @throws \Throwable
      */
     public static function getNumberMessageSent(int $userId): int

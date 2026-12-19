@@ -1,21 +1,22 @@
 <?php
 
 use humhub\compat\HForm;
-use humhub\helpers\Html;
+use humhub\modules\admin\widgets\UserEditMenu;
+use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /* @var $hForm HForm */
 /* @var $user \humhub\modules\user\models\User */
+/* @var $tabs UserEditMenu */
 ?>
 
-<div class="clearfix">
-    <div class="panel-body">
-        <?= Html::backButton(['index'], ['label' => Yii::t('AdminModule.base', 'Back to overview'), 'class' => 'float-end']); ?>
-        <h4 class="float-start"><?= Yii::t('AdminModule.user', 'Edit user: {name}', ['name' => Html::encode($user->displayName)]); ?></h4>
-    </div>
-</div>
-<div class="panel-body">
-    <?php $form = ActiveForm::begin(['options' => ['data-ui-widget' => 'ui.form.TabbedForm', 'data-ui-init' => '', 'style' => 'display:none']]); ?>
-    <?= $hForm->render($form); ?>
-    <?php ActiveForm::end(); ?>
-</div>
+<?php ContentCard::begin([
+    'title' => Yii::t('AdminModule.user', 'Edit user: {name}', ['name' => $user->displayName]),
+    'backUrl' => ['index'],
+    'backLabel' => Yii::t('AdminModule.base', 'Back to overview'),
+    'tabs' => $tabs,
+]) ?>
+<?php $form = ActiveForm::begin(['acknowledge' => true]); ?>
+<?= $hForm->render($form); ?>
+<?php ActiveForm::end(); ?>
+<?php ContentCard::end() ?>

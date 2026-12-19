@@ -9,6 +9,7 @@
 namespace humhub\modules\user\services;
 
 use humhub\components\SettingsManager;
+use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Invite;
 use humhub\modules\user\models\User;
@@ -80,7 +81,7 @@ final class LinkRegistrationService
 
     public function getStoredToken(): ?string
     {
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             return $this->space->settings->get(self::SETTING_VAR_SPACE_TOKEN);
         }
 
@@ -97,8 +98,8 @@ final class LinkRegistrationService
 
     public function setNewToken(): string
     {
-        $newToken = Yii::$app->security->generateRandomString(Invite::LINK_TOKEN_LENGTH);
-        if ($this->space) {
+        $newToken = Invite::generateToken(Invite::LINK_TOKEN_LENGTH);
+        if ($this->space instanceof Space) {
             $this->space->settings->set(self::SETTING_VAR_SPACE_TOKEN, $newToken);
         } else {
             $settingName = $this->target === 'admin'
@@ -129,7 +130,7 @@ final class LinkRegistrationService
         ]);
         $invite->skipCaptchaValidation = true;
         $invite->source = Invite::SOURCE_INVITE_BY_LINK;
-        if ($this->space) {
+        if ($this->space instanceof Space) {
             $invite->space_invite_id = $this->space->id;
         }
 
@@ -145,22 +146,33 @@ final class LinkRegistrationService
         return $invite;
     }
 
-    public function storeInSession()
+    public function storeInSession(): void
     {
         Yii::$app->session->set(self::class . '::token', $this->token);
         Yii::$app->session->set(self::class . '::spaceId', $this->space->id ?? null);
     }
 
     /**
+     * Lets a registered user join the space of the invite link.
+     *
+     * On spaces with the join policy "Invite and request" only a membership
+     * request is created, an existing request or invitation is not changed.
+     *
      * @throws Exception
      */
     public function inviteToSpace(?User $user): bool
     {
-        if ($this->space && $user) {
-            $this->space->inviteMember($user->id, $this->space->ownerUser->id, false);
-            return true;
+        if (!$this->space instanceof Space || !$user instanceof User) {
+            return false;
         }
-        return false;
+
+        if ($this->space->join_policy != Space::JOIN_POLICY_APPLICATION) {
+            $this->space->inviteMember($user->id, $this->space->ownerUser->id, false);
+        } elseif (!$this->space->getMembership($user->id) instanceof Membership && $this->space->canJoin($user->id)) {
+            $this->space->requestMembership($user->id);
+        }
+
+        return true;
     }
 
     public function getSpace(): ?Space
@@ -170,7 +182,7 @@ final class LinkRegistrationService
 
     private function getSettings(): SettingsManager
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         return $module->settings;
     }

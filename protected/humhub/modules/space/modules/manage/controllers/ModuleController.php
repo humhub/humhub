@@ -44,10 +44,9 @@ class ModuleController extends Controller
 
         if (!Yii::$app->request->isAjax) {
             return $this->redirect($space->createUrl('/space/manage/module'));
-        } else {
-            Yii::$app->response->format = 'json';
-            return ['success' => true];
         }
+        Yii::$app->response->format = 'json';
+        return ['success' => true];
     }
 
     /**
@@ -67,10 +66,9 @@ class ModuleController extends Controller
 
         if (!Yii::$app->request->isAjax) {
             return $this->redirect($space->createUrl('/space/manage/module'));
-        } else {
-            Yii::$app->response->format = 'json';
-            return ['success' => true];
         }
+        Yii::$app->response->format = 'json';
+        return ['success' => true];
 
     }
 

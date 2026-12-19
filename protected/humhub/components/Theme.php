@@ -59,7 +59,7 @@ class Theme extends BaseTheme
     /**
      * @inheritdoc
      */
-    private $_baseUrl = null;
+    private $_baseUrl;
 
     /**
      * @var array|null memoized `[path, url]` of [[publish()]]
@@ -74,23 +74,19 @@ class Theme extends BaseTheme
     /**
      * @var ThemeVariables
      */
-    public $variables = null;
+    public $variables;
 
     /**
      * @var ThemeViews
      */
-    public $views = null;
+    public $views;
 
     /**
      * @var Theme[] the parent themes
      */
     protected $parents;
 
-    /**
-     * @var bool
-     */
     private bool $pathMapInitialized = false;
-
 
     /**
      * @inheritdoc
@@ -184,7 +180,6 @@ class Theme extends BaseTheme
         Yii::$app->response->refresh();
     }
 
-
     /**
      * Activate this theme
      */
@@ -208,7 +203,7 @@ class Theme extends BaseTheme
      */
     public function isActive()
     {
-        return ($this->name === Yii::$app->view->theme->name);
+        return $this->name === Yii::$app->view->theme->name;
     }
 
     /**
@@ -317,9 +312,7 @@ class Theme extends BaseTheme
         }
         $this->pathMapInitialized = true;
 
-        if ($this->pathMap === null) {
-            $this->pathMap = [];
-        }
+        $this->pathMap ??= [];
 
         $defaultViewPaths = [$this->getBasePath() . '/views'];
         foreach ($this->getParents() as $theme) {
@@ -434,9 +427,7 @@ class Theme extends BaseTheme
             $this->parents = ActiveThemeService::getParents();
         }
 
-        if ($this->parents === null) {
-            $this->parents = ThemeHelper::getThemeTree($this, false);
-        }
+        $this->parents ??= ThemeHelper::getThemeTree($this, false);
 
         return $this->parents;
     }

@@ -26,13 +26,14 @@ use humhub\modules\user\models\Profile;
 use humhub\modules\user\models\ProfileField;
 use humhub\modules\user\models\User;
 use humhub\modules\user\permissions\PeopleAccess;
+use humhub\modules\user\serializers\UserSerializer;
 use PHPUnit\Framework\Assert;
 use Yii;
 use yii\base\Event;
 
 /**
  * The user list (`humhub\modules\user\controllers\api\UserController`) — the user search of the
- * platform, read by the People directory and requiring access to it — and its picker
+ * platform, read by the People browser and requiring access to it — and its picker
  * (`user/picker`), which does not.
  *
  * Fixture ground truth used here: the enabled users are 1 (`Admin`), 2 (`User1`, Peter), 3
@@ -164,7 +165,7 @@ class UserApiCest
         (new PermissionManager())->setGroupState($groupId, PeopleAccess::class, $deny ? BasePermission::STATE_DENY : null);
     }
 
-    public function testListsOnlyAvailableUsers(ApiTester $I)
+    public function testListsOnlyAvailableUsers(ApiTester $I): void
     {
         $I->wantTo('list the users I may see');
         $I->amLoggedInAs(4);
@@ -181,7 +182,7 @@ class UserApiCest
         $I->seeResponseJsonMatchesJsonPath('$.pages');
     }
 
-    public function testLeavesHiddenAndBlockingUsersOut(ApiTester $I)
+    public function testLeavesHiddenAndBlockingUsersOut(ApiTester $I): void
     {
         $I->wantTo('not see hidden users or users who blocked me');
         User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['id' => 3]);
@@ -198,7 +199,7 @@ class UserApiCest
         Assert::assertSame([1, 4, 8], $this->sortedIds($I));
     }
 
-    public function testCarriesTheListShape(ApiTester $I)
+    public function testCarriesTheListShape(ApiTester $I): void
     {
         $I->wantTo('read what a listed user carries');
         Yii::$app->settings->set('people.detail1', 'lastname');
@@ -225,7 +226,7 @@ class UserApiCest
         $I->dontSeeResponseJsonMatchesJsonPath('$.results[0].friendship');
     }
 
-    public function testCarriesFollowerAndFriendCounts(ApiTester $I)
+    public function testCarriesFollowerAndFriendCounts(ApiTester $I): void
     {
         $I->wantTo('see how many followers and friends a listed user has');
         $I->amLoggedInAs(4);
@@ -255,7 +256,7 @@ class UserApiCest
         }
     }
 
-    public function testSearches(ApiTester $I)
+    public function testSearches(ApiTester $I): void
     {
         $I->wantTo('search users by name');
         $I->amLoggedInAs(4);
@@ -265,7 +266,7 @@ class UserApiCest
         Assert::assertSame([2], $this->ids($I));
     }
 
-    public function testScopesToFollows(ApiTester $I)
+    public function testScopesToFollows(ApiTester $I): void
     {
         $I->wantTo('list the users I follow, and my followers');
         $I->amLoggedInAs(1);
@@ -278,7 +279,7 @@ class UserApiCest
         Assert::assertSame([], $this->ids($I));
     }
 
-    public function testScopesToFriends(ApiTester $I)
+    public function testScopesToFriends(ApiTester $I): void
     {
         $I->wantTo('list my friends and the requests I sent');
         $this->enableFriendship();
@@ -296,7 +297,7 @@ class UserApiCest
         Assert::assertSame([3], $this->ids($I), 'not the request I received');
     }
 
-    public function testRefusesScopesOfAFeatureThatIsOff(ApiTester $I)
+    public function testRefusesScopesOfAFeatureThatIsOff(ApiTester $I): void
     {
         $I->wantTo('be told a scope is not available');
         $I->amLoggedInAs(4);
@@ -316,7 +317,7 @@ class UserApiCest
         }
     }
 
-    public function testFiltersByGroupAndSpace(ApiTester $I)
+    public function testFiltersByGroupAndSpace(ApiTester $I): void
     {
         $I->wantTo('list the members of a group or a space');
         $I->amLoggedInAs(4);
@@ -330,7 +331,7 @@ class UserApiCest
         Assert::assertSame([2], $this->ids($I));
     }
 
-    public function testRefusesGroupsAndSpacesTheCallerMayNotUse(ApiTester $I)
+    public function testRefusesGroupsAndSpacesTheCallerMayNotUse(ApiTester $I): void
     {
         $I->wantTo('be refused a hidden group, a private space and unknown ones');
         Yii::$app->db->createCommand()->update('group', ['show_at_directory' => 0], ['id' => 2])->execute();
@@ -343,7 +344,7 @@ class UserApiCest
         }
     }
 
-    public function testFiltersByProfileFields(ApiTester $I)
+    public function testFiltersByProfileFields(ApiTester $I): void
     {
         $I->wantTo('filter users by a directory profile field');
         $this->genderField();
@@ -363,7 +364,7 @@ class UserApiCest
         Assert::assertArrayHasKey('fields[firstname]', json_decode($I->grabResponse(), true)['errors']);
     }
 
-    public function testSortsByTheRequestedOrder(ApiTester $I)
+    public function testSortsByTheRequestedOrder(ApiTester $I): void
     {
         $I->wantTo('sort the user list');
         foreach ([1 => '2020-01-03', 2 => '2020-01-05', 3 => null, 4 => '2020-01-01', 8 => '2020-01-04'] as $id => $lastLogin) {
@@ -386,7 +387,7 @@ class UserApiCest
         Assert::assertSame([1, 4, 2, 3, 8], $this->ids($I), "without a sort the administrator's order");
     }
 
-    public function testNarrowsToIdsAndExcludes(ApiTester $I)
+    public function testNarrowsToIdsAndExcludes(ApiTester $I): void
     {
         $I->wantTo('ask for named users only, or leave some out');
         $I->amLoggedInAs(4);
@@ -402,7 +403,7 @@ class UserApiCest
         Assert::assertSame([3, 4, 8], $this->sortedIds($I));
     }
 
-    public function testRejectsUnknownValues(ApiTester $I)
+    public function testRejectsUnknownValues(ApiTester $I): void
     {
         $I->wantTo('be told about a parameter value the list does not know');
         $I->amLoggedInAs(4);
@@ -420,7 +421,7 @@ class UserApiCest
         }
     }
 
-    public function testCapsTheIdLists(ApiTester $I)
+    public function testCapsTheIdLists(ApiTester $I): void
     {
         $I->wantTo('be refused naming more than 100 users');
         $I->amLoggedInAs(4);
@@ -437,7 +438,7 @@ class UserApiCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testCapsThePageSize(ApiTester $I)
+    public function testCapsThePageSize(ApiTester $I): void
     {
         $I->wantTo('not get more than 100 users per page');
         $I->amLoggedInAs(4);
@@ -453,7 +454,7 @@ class UserApiCest
         Assert::assertSame(5, $I->grabDataFromResponseByJsonPath('$.total')[0]);
     }
 
-    public function testTheListRequiresPeopleAccess(ApiTester $I)
+    public function testTheListRequiresPeopleAccess(ApiTester $I): void
     {
         $I->wantTo('be refused the list without access to People, whatever the purpose');
         $this->denyPeopleAccess(2);
@@ -469,7 +470,7 @@ class UserApiCest
         }
     }
 
-    public function testThePickerNeedsNoPeopleAccess(ApiTester $I)
+    public function testThePickerNeedsNoPeopleAccess(ApiTester $I): void
     {
         $I->wantTo('search users for a picker without access to People');
         $this->denyPeopleAccess(2);
@@ -497,7 +498,7 @@ class UserApiCest
         }
     }
 
-    public function testThePickerTakesOnlyItsOwnParameters(ApiTester $I)
+    public function testThePickerTakesOnlyItsOwnParameters(ApiTester $I): void
     {
         $I->wantTo('be told about a parameter the picker does not take, the filters of the directory and the purpose included');
         $I->amLoggedInAs(4);
@@ -513,7 +514,7 @@ class UserApiCest
         Assert::assertSame(['fields[gender]' => ['Unknown parameter.']], $I->grabDataFromResponseByJsonPath('$.errors')[0]);
     }
 
-    public function testThePickerNeedsASearchIdsOrASpace(ApiTester $I)
+    public function testThePickerNeedsASearchIdsOrASpace(ApiTester $I): void
     {
         $I->wantTo('be told that a picker needs a search, ids or a space');
         $I->amLoggedInAs(4);
@@ -525,7 +526,7 @@ class UserApiCest
         }
     }
 
-    public function testThePickerAnswersAtMost20(ApiTester $I)
+    public function testThePickerAnswersAtMost20(ApiTester $I): void
     {
         $I->wantTo('get at most 20 users per page and name at most 20 from the picker, with access to People too');
         $I->amLoggedInAs(4);
@@ -548,7 +549,7 @@ class UserApiCest
         $I->seeResponseCodeIs(422); // repeated as well
     }
 
-    public function testThePickerIsForLoggedInUsers(ApiTester $I)
+    public function testThePickerIsForLoggedInUsers(ApiTester $I): void
     {
         $I->wantTo('see the picker stay closed to guests, also with guest access');
         Yii::$app->getModule('user')->settings->set('auth.allowGuestAccess', 1);
@@ -561,7 +562,7 @@ class UserApiCest
         }
     }
 
-    public function testThePickerAnswersTheShortShape(ApiTester $I)
+    public function testThePickerAnswersTheShortShape(ApiTester $I): void
     {
         $I->wantTo('get the short user shape from the picker');
         $I->amLoggedInAs(4);
@@ -569,17 +570,17 @@ class UserApiCest
         $I->sendGet('user/picker', ['ids' => '3']);
         $I->seeResponseCodeIs(200);
         $result = $I->grabDataFromResponseByJsonPath('$.results[0]')[0];
-        Assert::assertSame(['id', 'guid', 'displayName', 'url', 'imageUrl', 'contentContainerId'], array_keys($result));
+        Assert::assertSame(['id', 'guid', 'displayName', 'url', 'imageUrl', 'contentContainerId', 'displayNameSub'], array_keys($result), 'the short shape plus the sub title');
         Assert::assertSame(3, $result['id']);
 
         $I->sendGet('user', ['purpose' => 'picker', 'ids' => '3']);
         Assert::assertArrayHasKey('followerCount', $I->grabDataFromResponseByJsonPath('$.results[0]')[0], 'the list keeps its shape, whatever the purpose');
     }
 
-    public function testThePickerIsTheListForThePickerPurpose(ApiTester $I)
+    public function testThePickerIsTheListForThePickerPurpose(ApiTester $I): void
     {
         $I->wantTo('see a module restricting the picker purpose restrict the picker');
-        $build = static function (ListEvent $event) {
+        $build = static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_PICKER) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 3]);
             }
@@ -596,7 +597,7 @@ class UserApiCest
         }
     }
 
-    public function testRefusesUnknownParameters(ApiTester $I)
+    public function testRefusesUnknownParameters(ApiTester $I): void
     {
         $I->wantTo('be told about a parameter the list does not know');
         $I->amLoggedInAs(4);
@@ -610,18 +611,18 @@ class UserApiCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testModulesAddAFilterAndRestrictByPurpose(ApiTester $I)
+    public function testModulesAddAFilterAndRestrictByPurpose(ApiTester $I): void
     {
         $I->wantTo('let a module add its own filter and restrict the list by the purpose');
         $received = null;
-        $init = static function (ListEvent $event) {
+        $init = static function (ListEvent $event): void {
             $event->list->addFilter(new EnumFilter(
                 'interest',
                 values: ['sara' => 'Sara'],
                 apply: static fn(QueryListBuilder $list) => $list->query()->andWhere(['user.id' => [2, 3]]),
             ));
         };
-        $build = static function (ListEvent $event) use (&$received) {
+        $build = static function (ListEvent $event) use (&$received): void {
             $received = ['purpose' => $event->context->purpose, 'interest' => $event->value('interest')];
             if ($event->context->purpose === UserList::PURPOSE_MENTIONING) {
                 $event->builder->query()->andWhere(['user.id' => 3]);
@@ -651,7 +652,7 @@ class UserApiCest
         }
     }
 
-    public function testRequiresAuthentication(ApiTester $I)
+    public function testRequiresAuthentication(ApiTester $I): void
     {
         $I->wantTo('be rejected without a session');
         foreach (['user', 'user/states', 'user/field-values?field=gender', 'user/tags', 'user/picker?q=a'] as $url) {
@@ -660,7 +661,7 @@ class UserApiCest
         }
     }
 
-    public function testStatesTellWhatTheCallerIsToTheUsers(ApiTester $I)
+    public function testStatesTellWhatTheCallerIsToTheUsers(ApiTester $I): void
     {
         $I->wantTo('learn per user whether it is me, whether I follow them and may follow them');
         $I->amLoggedInAs(1);
@@ -669,13 +670,16 @@ class UserApiCest
         $I->seeResponseCodeIs(200);
         $states = json_decode($I->grabResponse(), true)['results'];
 
-        Assert::assertSame(['isSelf' => true, 'isFollowing' => false, 'canFollow' => false, 'friendship' => null, 'isOnline' => null], $states[1]);
-        Assert::assertSame(['isSelf' => false, 'isFollowing' => true, 'canFollow' => true, 'friendship' => null, 'isOnline' => false], $states[2], 'user 1 follows user 2');
+        $counts = UserSerializer::counts(User::findAll(['id' => [1, 2]]));
+        Assert::assertSame(['isSelf' => true, 'isFollowing' => false, 'canFollow' => false, 'friendship' => null, 'isOnline' => null] + $counts[1], $states[1]);
+        Assert::assertSame(['isSelf' => false, 'isFollowing' => true, 'canFollow' => true, 'friendship' => null, 'isOnline' => false] + $counts[2], $states[2], 'user 1 follows user 2');
+        Assert::assertGreaterThanOrEqual(1, $states[2]['followerCount'], 'the counts of the list');
+        Assert::assertNull($states[2]['friendCount'], 'no friend count while the friendship system is off');
         Assert::assertFalse($states[3]['isFollowing']);
         Assert::assertNull($states[3]['friendship'], 'no friendship while the system is off');
     }
 
-    public function testStatesCarryTheFriendshipShape(ApiTester $I)
+    public function testStatesCarryTheFriendshipShape(ApiTester $I): void
     {
         $I->wantTo('learn my friendship with the users I am shown, as the friendship API tells it');
         $this->enableFriendship();
@@ -695,7 +699,7 @@ class UserApiCest
         Assert::assertSame(json_decode($I->grabResponse(), true), $states[3]['friendship'], 'the friendship route is still reached');
     }
 
-    public function testStatesTellWhenFollowingIsDisabled(ApiTester $I)
+    public function testStatesTellWhenFollowingIsDisabled(ApiTester $I): void
     {
         $I->wantTo('not be offered following while it is disabled');
         $module = Yii::$app->getModule('user');
@@ -711,7 +715,7 @@ class UserApiCest
         }
     }
 
-    public function testStatesTellWhetherTheUsersAreOnline(ApiTester $I)
+    public function testStatesTellWhetherTheUsersAreOnline(ApiTester $I): void
     {
         $I->wantTo('learn who of the users I am shown is online, but not about myself');
         Yii::$app->cache->set('is_online_user_id_2', true, 60);
@@ -726,7 +730,7 @@ class UserApiCest
         Assert::assertNull($states[4]['isOnline'], 'no online status of oneself');
     }
 
-    public function testStatesLeaveOutAnOnlineStatusThatIsHidden(ApiTester $I)
+    public function testStatesLeaveOutAnOnlineStatusThatIsHidden(ApiTester $I): void
     {
         $I->wantTo('learn no online status of a user who hides it, and none while the administrator hides it');
         Yii::$app->cache->set('is_online_user_id_2', true, 60);
@@ -749,7 +753,7 @@ class UserApiCest
         Assert::assertNull($states[3]['isOnline']);
     }
 
-    public function testStatesLeaveOutUsersTheCallerMayNotSee(ApiTester $I)
+    public function testStatesLeaveOutUsersTheCallerMayNotSee(ApiTester $I): void
     {
         $I->wantTo('learn nothing about users I may not see');
         $I->amLoggedInAs(4);
@@ -759,7 +763,7 @@ class UserApiCest
         Assert::assertSame(['2'], array_map('strval', array_keys(json_decode($I->grabResponse(), true)['results'])));
     }
 
-    public function testStatesLeaveOutHiddenUsers(ApiTester $I)
+    public function testStatesLeaveOutHiddenUsers(ApiTester $I): void
     {
         $I->wantTo('learn nothing about hidden users, as the directory never lists them - not even as an administrator');
         User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['id' => 3]);
@@ -771,7 +775,7 @@ class UserApiCest
         Assert::assertSame(['2'], array_map('strval', array_keys(json_decode($I->grabResponse(), true)['results'])));
     }
 
-    public function testStatesRequirePeopleAccess(ApiTester $I)
+    public function testStatesRequirePeopleAccess(ApiTester $I): void
     {
         $I->wantTo('be refused the states without access to People');
         $this->denyPeopleAccess(2);
@@ -785,7 +789,7 @@ class UserApiCest
         }
     }
 
-    public function testStatesAnswerAnEmptyMapWithoutIds(ApiTester $I)
+    public function testStatesAnswerAnEmptyMapWithoutIds(ApiTester $I): void
     {
         $I->wantTo('ask for no states at all');
         $I->amLoggedInAs(4);
@@ -795,7 +799,7 @@ class UserApiCest
         Assert::assertSame('{"results":{}}', $I->grabResponse());
     }
 
-    public function testFieldValuesOfADropdown(ApiTester $I)
+    public function testFieldValuesOfADropdown(ApiTester $I): void
     {
         $I->wantTo('load the options of a profile field filter');
         $this->genderField();
@@ -810,7 +814,7 @@ class UserApiCest
         );
     }
 
-    public function testFieldValuesOfATextField(ApiTester $I)
+    public function testFieldValuesOfATextField(ApiTester $I): void
     {
         $I->wantTo('load what users entered into a text field');
         ProfileField::updateAll(['directory_filter' => 1, 'field_type_class' => Text::class], ['internal_name' => 'mobile']);
@@ -828,7 +832,7 @@ class UserApiCest
         );
     }
 
-    public function testFieldValuesSearch(ApiTester $I)
+    public function testFieldValuesSearch(ApiTester $I): void
     {
         $I->wantTo('search the values of a profile field filter as a picker user types');
         $this->genderField();
@@ -851,7 +855,7 @@ class UserApiCest
         Assert::assertSame([['id' => 'female', 'name' => 'Female']], json_decode($I->grabResponse(), true)['results']);
     }
 
-    public function testTagsAreTheTopTagsOfTheUsersICanSee(ApiTester $I)
+    public function testTagsAreTheTopTagsOfTheUsersICanSee(ApiTester $I): void
     {
         $I->wantTo('load the user tags for the tag picker, searched as I type');
         $this->tag(1, ['PHP', 'Go']);
@@ -872,7 +876,7 @@ class UserApiCest
         Assert::assertSame([['id' => 'Go', 'name' => 'Go', 'count' => 1]], json_decode($I->grabResponse(), true)['results']);
     }
 
-    public function testFiltersByTags(ApiTester $I)
+    public function testFiltersByTags(ApiTester $I): void
     {
         $I->wantTo('list the users having all the given tags');
         $this->tag(2, ['PHP', 'Go']);
@@ -892,7 +896,7 @@ class UserApiCest
         Assert::assertSame([2], $this->ids($I), 'comma-separated, ignoring case');
     }
 
-    public function testCapsTheSearchAndTheTags(ApiTester $I)
+    public function testCapsTheSearchAndTheTags(ApiTester $I): void
     {
         $I->wantTo('be refused a search longer than 255 characters and more than 20 tags');
         ProfileField::updateAll(['directory_filter' => 1, 'field_type_class' => Text::class], ['internal_name' => 'mobile']);
@@ -915,7 +919,7 @@ class UserApiCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testSuggestionsFollowTheDirectoryRestrictionsOfModules(ApiTester $I)
+    public function testSuggestionsFollowTheDirectoryRestrictionsOfModules(ApiTester $I): void
     {
         $I->wantTo('get no tags and field values of a user a module hides from the directory');
         ProfileField::updateAll(['directory_filter' => 1, 'field_type_class' => Text::class], ['internal_name' => 'mobile']);
@@ -923,7 +927,7 @@ class UserApiCest
         Profile::updateAll(['mobile' => '777'], ['user_id' => 3]);
         $this->tag(1, ['PHP']);
         $this->tag(3, ['Secret']);
-        $build = static function (ListEvent $event) {
+        $build = static function (ListEvent $event): void {
             if ($event->context->purpose === UserList::PURPOSE_DIRECTORY) {
                 $event->builder->query()->andWhere(['!=', 'user.id', 3]);
             }
@@ -958,7 +962,7 @@ class UserApiCest
         ContentContainerTagRelation::updateByContainer(User::findOne($userId), $tags);
     }
 
-    public function testFieldValuesRefuseOtherFields(ApiTester $I)
+    public function testFieldValuesRefuseOtherFields(ApiTester $I): void
     {
         $I->wantTo('be refused the values of a field that is no directory filter');
         $I->amLoggedInAs(2);
@@ -974,7 +978,7 @@ class UserApiCest
         }
     }
 
-    public function testFieldsOfAnUnsupportedTypeOrInvisibleAreNoFilters(ApiTester $I)
+    public function testFieldsOfAnUnsupportedTypeOrInvisibleAreNoFilters(ApiTester $I): void
     {
         $I->wantTo('neither filter by nor list the values of a birthday or an invisible field');
         ProfileField::updateAll(['directory_filter' => 1], ['internal_name' => ['birthday', 'mobile']]);
@@ -992,7 +996,7 @@ class UserApiCest
         }
     }
 
-    public function testFieldValuesRequirePeopleAccess(ApiTester $I)
+    public function testFieldValuesRequirePeopleAccess(ApiTester $I): void
     {
         $I->wantTo('be refused the directory filter values and the tags without access to People');
         $this->genderField();

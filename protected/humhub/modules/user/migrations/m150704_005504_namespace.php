@@ -1,12 +1,11 @@
 <?php
 
-
 use humhub\components\Migration;
 use humhub\modules\user\models\User;
 
 class m150704_005504_namespace extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $this->update('profile_field', ['field_type_class' => 'humhub\modules\user\models\fieldtype\Text'], ['field_type_class' => 'ProfileFieldTypeText']);
@@ -20,7 +19,7 @@ class m150704_005504_namespace extends Migration
         $this->renameClass('UserFollow', User::class);
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m150704_005504_namespace cannot be reverted.\n";
 

@@ -122,4 +122,5 @@ return [
     'Zip' => '郵便番号',
     '{attribute} is required!' => '{attribute}が必要です！',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
 ];

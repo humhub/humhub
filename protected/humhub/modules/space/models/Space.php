@@ -25,6 +25,7 @@ use humhub\modules\space\permissions\CreatePrivateSpace;
 use humhub\modules\space\permissions\CreatePublicSpace;
 use humhub\modules\space\services\MemberListService;
 use humhub\modules\user\behaviors\Followable;
+use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\Follow;
@@ -99,10 +100,7 @@ class Space extends ContentContainerActiveRecord
      */
     public $defaultRoute = '/space/space';
 
-    /**
-     * @var AdvancedSettings|null
-     */
-    private $_advancedSettings = null;
+    private ?AdvancedSettings $_advancedSettings = null;
 
     /**
      * @inheritdoc
@@ -125,6 +123,8 @@ class Space extends ContentContainerActiveRecord
             [['tagsField', 'blockedUsersField'], 'safe'],
             [['description'], 'string', 'max' => 100],
             [['join_policy'], 'in', 'range' => [0, 1, 2]],
+            // The rules below skip an empty visibility, which beforeSave() would store as private
+            [['visibility'], 'required', 'on' => [self::SCENARIO_CREATE, self::SCENARIO_EDIT, self::SCENARIO_SECURITY_SETTINGS]],
             [['visibility'], 'in', 'range' => [0, 1, 2]],
             [['visibility'], 'checkVisibility'],
             [['guid'], UUIDValidator::class],
@@ -235,12 +235,10 @@ class Space extends ContentContainerActiveRecord
 
     /**
      * Returns advanced space settings
-     *
-     * @return AdvancedSettings
      */
     public function getAdvancedSettings(): AdvancedSettings
     {
-        if ($this->_advancedSettings === null) {
+        if (!$this->_advancedSettings instanceof AdvancedSettings) {
             $this->_advancedSettings = new AdvancedSettings(['space' => $this]);
             $this->_advancedSettings->loadBySettings();
         }
@@ -257,9 +255,9 @@ class Space extends ContentContainerActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
-        $user = User::findOne(['id' => $this->created_by]);
+        $user = $insert ? User::findOne(['id' => $this->created_by]) : null;
 
-        if ($insert && $user) {
+        if ($user) {
             // Auto add creator as admin
             $this->addMember($user->id, 1, true, self::USERGROUP_ADMIN);
 
@@ -274,8 +272,6 @@ class Space extends ContentContainerActiveRecord
                 );
             }
         }
-
-        Yii::$app->cache->delete('userSpaces_' . $user->id);
     }
 
     /**
@@ -337,7 +333,6 @@ class Space extends ContentContainerActiveRecord
         return new ActiveQuerySpace(static::class);
     }
 
-
     /**
      * Indicates whether this user is allowed to start joining this Space —
      * either instantly or by submitting a membership application, depending
@@ -347,7 +342,6 @@ class Space extends ContentContainerActiveRecord
      * whether immediate membership without admin approval is allowed.
      *
      * @param int|string|null $userId User ID
-     * @return bool
      */
     public function canJoin($userId = null): bool
     {
@@ -368,12 +362,7 @@ class Space extends ContentContainerActiveRecord
         }
 
         $user = Yii::$app->runtimeCache->getOrSet(User::class . '#' . $userId, fn() => User::findOne($userId));
-
-        if ($this->isBlockedForUser($user)) {
-            return false;
-        }
-
-        return true;
+        return !$this->isBlockedForUser($user);
     }
 
     /**
@@ -383,7 +372,6 @@ class Space extends ContentContainerActiveRecord
      * as a guard directly before calling addMember().
      *
      * @param int|string|null $userId User ID
-     * @return bool
      */
     public function canJoinFree($userId = null): bool
     {
@@ -404,12 +392,7 @@ class Space extends ContentContainerActiveRecord
         }
 
         $user = Yii::$app->runtimeCache->getOrSet(User::class . '#' . $userId, fn() => User::findOne($userId));
-
-        if ($this->isBlockedForUser($user)) {
-            return false;
-        }
-
-        return true;
+        return !$this->isBlockedForUser($user);
     }
 
     /**
@@ -460,11 +443,11 @@ class Space extends ContentContainerActiveRecord
         }
 
         if ($visibility == self::VISIBILITY_NONE && !Yii::$app->user->permissionManager->can(new CreatePrivateSpace())) {
-            $this->addError($attribute, Yii::t('SpaceModule.base', 'You cannot create private visible spaces!'));
+            $this->addError($attribute, Yii::t('SpaceModule.base', 'You cannot create private visible Spaces!'));
         }
 
         if (($visibility == self::VISIBILITY_REGISTERED_ONLY || $visibility == self::VISIBILITY_ALL) && !Yii::$app->user->permissionManager->can(new CreatePublicSpace())) {
-            $this->addError($attribute, Yii::t('SpaceModule.base', 'You cannot create public visible spaces!'));
+            $this->addError($attribute, Yii::t('SpaceModule.base', 'You cannot create public visible Spaces!'));
         }
     }
 
@@ -481,7 +464,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function getDisplayNameSub(): string
     {
-        return $this->description;
+        return (string)$this->description;
     }
 
     /**
@@ -514,9 +497,8 @@ class Space extends ContentContainerActiveRecord
             return true;
         }
 
-        return ($this->isMember($user));
+        return $this->isMember($user);
     }
-
 
     /**
      * Returns all Membership relations with status = STATUS_MEMBER.
@@ -610,10 +592,10 @@ class Space extends ContentContainerActiveRecord
             return self::USERGROUP_GUEST;
         }
 
-        /* @var  $membership  Membership */
+        /** @var Membership $membership */
         $membership = $this->getMembership($user);
 
-        if ($membership && $membership->isMember()) {
+        if ($membership instanceof Membership && $membership->isMember()) {
             if ($this->isSpaceOwner($user->id)) {
                 return self::USERGROUP_OWNER;
             }
@@ -625,9 +607,8 @@ class Space extends ContentContainerActiveRecord
             }
 
             return $membership->group_id;
-        } else {
-            return self::USERGROUP_USER;
         }
+        return self::USERGROUP_USER;
     }
 
     /**
@@ -655,7 +636,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function getSettings(): ContentContainerSettingsManager
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('space');
         return $module->settings->contentContainer($this);
     }
@@ -663,21 +644,27 @@ class Space extends ContentContainerActiveRecord
     /**
      * Returns space privileged groups and their members` User model in array
      *
+     * Only the users visible to the current user are returned.
+     *
      * @return array
      * @since 1.7
      */
     public function getPrivilegedGroupUsers()
     {
-        $owner = $this->getOwnerUser()->one();
-        $groups[self::USERGROUP_OWNER][] = $owner;
+        $groups = [];
+
+        $owner = $this->getOwnerUser()->visible()->one();
+        if ($owner !== null) {
+            $groups[self::USERGROUP_OWNER][] = $owner;
+        }
 
         $query = Membership::find()
-            ->joinWith('user')
+            ->joinWith(['user' => fn(ActiveQueryUser $query) => $query->visible()])
             ->with('user.profile')
             ->andWhere(['IN', 'group_id', [self::USERGROUP_ADMIN, self::USERGROUP_MODERATOR]])
             ->andWhere(['space_id' => $this->id])
-            ->andWhere(['!=', 'user_id', $owner->id])
-            ->andWhere(['user.status' => User::STATUS_ENABLED]);
+            ->andWhere(['space_membership.status' => Membership::STATUS_MEMBER])
+            ->andFilterWhere(['!=', 'user_id', $this->created_by]);
 
         foreach ($query->all() as $membership) {
             $groups[$membership->group_id][] = $membership->user;
@@ -698,7 +685,6 @@ class Space extends ContentContainerActiveRecord
     }
 
     /**
-     * @return MemberListService
      * @since 1.14
      */
     public function getMemberListService(): MemberListService

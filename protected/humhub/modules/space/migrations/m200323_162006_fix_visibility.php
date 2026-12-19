@@ -10,7 +10,7 @@ class m200323_162006_fix_visibility extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->update('space', ['visibility' => 0], 'visibility IS NULL');
     }

@@ -5,6 +5,7 @@ namespace humhub\modules\space\widgets;
 use humhub\modules\content\widgets\ContentContainerPickerField;
 use humhub\modules\space\models\Space;
 use Yii;
+use yii\db\ActiveQuery;
 
 /**
  * Mutliselect input field for selecting space guids.
@@ -34,12 +35,12 @@ class SpacePickerField extends ContentContainerPickerField
     {
         $result = parent::getData();
         $allowMultiple = $this->maxSelection !== 1;
-        $result['placeholder'] = Yii::t('SpaceModule.chooser', 'Select {n,plural,=1{space} other{spaces}}', ['n' => ($allowMultiple) ? 2 : 1]);
+        $result['placeholder'] = Yii::t('SpaceModule.chooser', 'Select {n,plural,=1{Space} other{Spaces}}', ['n' => ($allowMultiple) ? 2 : 1]);
         $result['placeholder-more'] = Yii::t('SpaceModule.chooser', 'Add Space');
-        $result['no-result'] = Yii::t('SpaceModule.chooser', 'No spaces found for the given query');
+        $result['no-result'] = Yii::t('SpaceModule.chooser', 'No Spaces found for the given query');
 
         if ($this->maxSelection) {
-            $result['maximum-selected'] = Yii::t('SpaceModule.chooser', 'This field only allows a maximum of {n,plural,=1{# space} other{# spaces}}', ['n' => $this->maxSelection]);
+            $result['maximum-selected'] = Yii::t('SpaceModule.chooser', 'This field only allows a maximum of {n,plural,=1{# Space} other{# Spaces}}', ['n' => $this->maxSelection]);
         }
 
         return $result;
@@ -47,12 +48,29 @@ class SpacePickerField extends ContentContainerPickerField
 
     /**
      * @inheritdoc
+     *
+     * The given GUIDs may come from a request or stored settings, so only spaces visible for the current user are loaded.
      */
-    protected function getItemImage($item)
+    public function loadItems($selection = null)
     {
-        return Image::widget([
-            'space' => $item,
-            'width' => 24,
-        ]);
+        if (empty($selection) || $selection instanceof ActiveQuery) {
+            return parent::loadItems($selection);
+        }
+
+        // For older version (prior 1.2) - try to convert comma separated list to array
+        if (!is_array($selection)) {
+            $selection = explode(',', $selection);
+        }
+
+        return Space::find()->visible()->andWhere(['space.' . $this->itemKey => $selection])->all();
+    }
+
+    /**
+     * @inheritdoc
+     * @since 1.20
+     */
+    public function getSource(): ?array
+    {
+        return $this->hasOwnSearch(self::class) ? null : ['source' => 'space', 'params' => ['scope' => 'all']];
     }
 }

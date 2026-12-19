@@ -63,10 +63,11 @@ category was off is switched off, a category with any former category on stays o
 category none of whose former categories was ever stored follows the new defaults (so *New
 followers* by e-mail and push is off unless a user had switched it on).
 
-A module's settings are carried over when its former category had the module's id, which is
-true for many modules (e.g. Calendar, News, Messenger). The settings of other module categories are
-dropped and their default applies again. If users had switched module notifications off, you may
-want to ask them to check their notification settings after the update.
+A module's settings are carried over to its category of the same id, which most modules keep
+(e.g. Calendar, News, Messenger, Tasks). A category a module renamed or merged starts from its
+default; Messenger's former *Conversation* switch is not used, its category follows the former
+switch for messages. If users had switched module notifications off, you may want to ask them to
+check their notification settings after the update.
 
 ## Privacy of e-mails and push
 
@@ -257,9 +258,14 @@ run. Both are properties of the notification module:
   wait in the queue.
 - **Web notifications arrive, mails do not:** check the user's switches for the category, the
   mailer settings, the delivery records below, and the application log (*Administration →
-  Information → Logging*) for entries of the category `notification` — a failing channel is
-  logged as `Notification #… for user …: delivery through email failed`, a mail the mailer
-  refused as `Notification mail to … was not sent`.
+  Information → Logging*). A failing channel is logged in the category `notification` as
+  `Notification #… for user …: delivery through email failed`; its delivery record is `failed`.
+  With `Notification mail to … was not sent` as the reason the mailer refused the mail, mostly
+  because of a transport error (wrong SMTP settings, the mail server is not reachable). That
+  message does not say why: the cause is in the mailer's own log entry, category
+  `yii\symfonymailer\Mailer::sendMessage`, not in the category `notification`. Users without an
+  e-mail address get no mail deliveries at all, and the *E-Mail* column is not shown on their
+  notification settings.
 - **Mails arrive although the user is on the site:** by default only what the user has not seen
   within a minute (or the delay of the message) is mailed. With `skipWhenOnline` switched on,
   check that the queue worker shares the cache with the web server (see
@@ -277,7 +283,7 @@ once sent, `sent_at`. Its `state`:
 |---|---|
 | 0 pending | waiting for `due_at`, or for the next message to take it along |
 | 1 sent | went out; the rows of one message share `sent_at` |
-| 2 skipped | not sent: seen meanwhile, category switched off for the channel, user online (with `skipWhenOnline`), user disabled, or the notification no longer loads |
+| 2 skipped | not sent: seen meanwhile, category switched off for the channel, user online (with `skipWhenOnline`), user disabled, the notification no longer loads, or the user may no longer view its content |
 | 3 failed | the channel failed; the error is in the log, category `notification`; no retry |
 
 Pending rows overdue by more than five minutes are re-queued by the hourly cron. Finished rows

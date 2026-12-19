@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -41,7 +43,7 @@ class LoadDbTest extends HumHubDbTestCase
 
     public function _fixtures(...$args): array
     {
-        if (false !== getenv('HUMHUB_DB_INITIALIZE') || in_array('--load', $_SERVER['argv'], true)) {
+        if (getenv('HUMHUB_DB_INITIALIZE') !== false || in_array('--load', $_SERVER['argv'], true)) {
             $this->humhubLoadDb = true;
             $this->fixtureConfig = ['default'];
 
@@ -55,7 +57,6 @@ class LoadDbTest extends HumHubDbTestCase
         return parent::_fixtures();
     }
 
-
     public static function setUpBeforeClass(...$args): void
     {
         self::$humhubConsole = new Output([]);
@@ -67,7 +68,7 @@ class LoadDbTest extends HumHubDbTestCase
      * @throws InjectionException
      * @throws ModuleException
      */
-    public function testLoadFixtures()
+    public function testLoadFixtures(): void
     {
         /**
          * @var Yii2 $yii2

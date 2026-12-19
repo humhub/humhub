@@ -8,6 +8,7 @@
 
 namespace humhub\modules\user\source;
 
+use humhub\modules\user\components\ReservedUsernameValidator;
 use humhub\modules\user\models\User;
 
 /**
@@ -29,6 +30,9 @@ class UsernameResolver
      * Returns the resolved username string, or null if:
      * - strategy is USERNAME_REQUIRE and no username is in attributes
      * - strategy is USERNAME_AUTO_OR_ERROR and a unique name cannot be found
+     *
+     * A name starting with the prefix of deleted users (`deleted-`, {@see ReservedUsernameValidator}) is never
+     * returned: it becomes `deleted_…`, and a given one counts as a name in use for USERNAME_AUTO_OR_ERROR.
      */
     public function resolve(array $attributes, string $strategy): ?string
     {
@@ -53,14 +57,13 @@ class UsernameResolver
     private function generateOrFail(array $attributes): ?string
     {
         $base = $this->deriveBase($attributes);
-        $candidate = $this->makeUnique($base);
         // makeUnique returns null if MAX_SUFFIX exceeded
-        return $candidate;
+        return $this->makeUnique($base);
     }
 
     private function ensureUnique(string $username, string $strategy): ?string
     {
-        if (!User::find()->where(['username' => $username])->exists()) {
+        if (!ReservedUsernameValidator::isReserved($username) && !User::find()->where(['username' => $username])->exists()) {
             return $username;
         }
 
@@ -68,7 +71,7 @@ class UsernameResolver
             return null;
         }
 
-        return $this->makeUnique($username);
+        return $this->makeUnique($this->unreserve($username));
     }
 
     private function deriveBase(array $attributes): string
@@ -87,7 +90,17 @@ class UsernameResolver
         $base = preg_replace('/[^a-zA-Z0-9._-]/', '', $base);
         $base = trim((string) $base, '._-');
 
-        return $base ?: 'user';
+        return $this->unreserve($base ?: 'user');
+    }
+
+    /**
+     * `deleted-anna` becomes `deleted_anna`, as the prefix of deleted users is reserved
+     */
+    private function unreserve(string $username): string
+    {
+        return ReservedUsernameValidator::isReserved($username)
+            ? substr_replace($username, '_', strlen(User::DELETED_USERNAME_PREFIX) - 1, 1)
+            : $username;
     }
 
     private function makeUnique(string $base): ?string

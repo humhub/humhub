@@ -129,8 +129,6 @@ class I18N extends BaseI18N
 
     /**
      * Sets the language locale of `Yii::$app->language` and `Yii::$app->formatter`.
-     *
-     * @param $locale
      */
     protected function setLocale($locale)
     {
@@ -172,7 +170,7 @@ class I18N extends BaseI18N
             $moduleCategory = I18NHelper::getModuleTranslationCategory($moduleId);
             if (str_starts_with($category, $moduleCategory)) {
                 $this->translations[$moduleCategory . '*'] = [
-                    'class' => 'humhub\components\i18n\ModuleMessageSource',
+                    'class' => ModuleMessageSource::class,
                     'moduleId' => $moduleId,
                 ];
             }
@@ -206,7 +204,6 @@ class I18N extends BaseI18N
      *
      * @since 1.12.2
      * @param string|null $language NULL - to get a language from browser
-     * @return string|null
      */
     public function getAllowedLanguage(?string $language = null): ?string
     {
@@ -230,23 +227,23 @@ class I18N extends BaseI18N
             $fixedParams = [];
             // Try to fix old placeholder formats
             foreach ($params as $param => $value) {
-                if (str_starts_with((string) $param, "%") && str_ends_with((string) $param, "%") && strlen((string) $param) > 2) {
+                if (str_starts_with((string) $param, '%') && str_ends_with((string) $param, '%') && strlen((string) $param) > 2) {
                     // Fix: %param% style params
-                    $fixedParam = str_replace("%", "", $param);
+                    $fixedParam = str_replace('%', '', $param);
                     $fixedParams[$fixedParam] = $value;
                     $message = str_replace('%' . $fixedParam . '%', '{' . $fixedParam . '}', $message);
-                } elseif (str_starts_with((string) $param, "%")) {
+                } elseif (str_starts_with((string) $param, '%')) {
                     // Fix: %param style params
-                    $fixedParam = str_replace("%", "", $param);
+                    $fixedParam = str_replace('%', '', $param);
                     $fixedParams[$fixedParam] = $value;
                     $message = str_replace('%' . $fixedParam, '{' . $fixedParam . '}', $message);
-                } elseif (str_starts_with((string) $param, "{") && str_ends_with((string) $param, "}")) {
+                } elseif (str_starts_with((string) $param, '{') && str_ends_with((string) $param, '}')) {
                     // Fix: {param} style params
-                    $fixedParam = str_replace(['{', '}'], "", $param);
+                    $fixedParam = str_replace(['{', '}'], '', $param);
                     $fixedParams[$fixedParam] = $value;
-                } elseif (str_starts_with((string) $param, ":")) {
+                } elseif (str_starts_with((string) $param, ':')) {
                     // Fix: :param style params
-                    $fixedParam = str_replace(':', "", $param);
+                    $fixedParam = str_replace(':', '', $param);
                     $fixedParams[$fixedParam] = $value;
                     $message = str_replace(':' . $fixedParam, '{' . $fixedParam . '}', $message);
                 } else {

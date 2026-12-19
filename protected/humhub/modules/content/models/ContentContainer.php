@@ -87,7 +87,6 @@ class ContentContainer extends ActiveRecord
     }
 
     /**
-     * @param $guid
      * @return ContentContainerActiveRecord|null
      * @throws IntegrityException
      * @since 1.4

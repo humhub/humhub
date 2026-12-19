@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -48,7 +50,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
     private function queries(callable $call): int
     {
         // The server's own statement counter of this session - independent of logging setup.
-        $count = fn() => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
+        $count = fn(): int => (int)Yii::$app->db->createCommand("SHOW SESSION STATUS LIKE 'Questions'")->queryOne()['Value'];
 
         $before = $count();
         $call();
@@ -99,7 +101,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         Yii::$app->runtimeCache->flush();
     }
 
-    public function testCountsFollowersAndFriends()
+    public function testCountsFollowersAndFriends(): void
     {
         $this->enableFriendships();
         $follow = new Follow(['user_id' => 1, 'object_model' => User::class, 'object_id' => 2]);
@@ -118,7 +120,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertSame(['followerCount' => 0, 'friendCount' => 0], $counts[4]);
     }
 
-    public function testCountsAreNullWhileTheFeatureIsOff()
+    public function testCountsAreNullWhileTheFeatureIsOff(): void
     {
         $this->enableFriendships(false);
         $module = Yii::$app->getModule('user');
@@ -131,19 +133,19 @@ class UserStatesBatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testCountsDoNotQueryPerUser()
+    public function testCountsDoNotQueryPerUser(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
         $this->warmUp();
 
         $this->assertSame(
-            $this->queries(fn() => UserSerializer::counts($this->users([1]))),
-            $this->queries(fn() => UserSerializer::counts($this->users([1, 2, 3, 4]))),
+            $this->queries(fn(): array => UserSerializer::counts($this->users([1]))),
+            $this->queries(fn(): array => UserSerializer::counts($this->users([1, 2, 3, 4]))),
         );
     }
 
-    public function testBatchDoesNotQueryPerUser()
+    public function testBatchDoesNotQueryPerUser(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -156,12 +158,12 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $many = $this->users([1, 2, 3, 4]);
 
         $this->assertSame(
-            $this->queries(fn() => UserSerializer::batch($one)),
-            $this->queries(fn() => UserSerializer::batch($many)),
+            $this->queries(fn(): array => UserSerializer::batch($one)),
+            $this->queries(fn(): array => UserSerializer::batch($many)),
         );
     }
 
-    public function testListCarriesTheCardFields()
+    public function testListCarriesTheCardFields(): void
     {
         $this->becomeUser('User1');
         $this->titleField();
@@ -185,7 +187,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertSame(['https://example.com/<b>'], UserSerializer::list($this->users([3])[0])['details'], 'a field that is not visible is no detail');
     }
 
-    public function testCardFieldsArePlainTextOfLinkingFields()
+    public function testCardFieldsArePlainTextOfLinkingFields(): void
     {
         $this->becomeUser('User1');
         Yii::$app->db->createCommand()->insert(ProfileField::tableName(), [
@@ -208,7 +210,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $this->assertSame(['sara&co@example.com'], $sara['details']);
     }
 
-    public function testFriendshipStatesMatchTheSingleState()
+    public function testFriendshipStatesMatchTheSingleState(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -229,7 +231,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
         }
     }
 
-    public function testFriendshipStatesDoNotQueryPerUser()
+    public function testFriendshipStatesDoNotQueryPerUser(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
@@ -238,27 +240,27 @@ class UserStatesBatchTest extends HumHubDbTestCase
         $one = $this->users([3]);
         $many = $this->users([1, 3, 4, 8]);
 
-        $forOne = $this->queries(fn() => FriendshipSerializer::states($one));
+        $forOne = $this->queries(fn(): array => FriendshipSerializer::states($one));
         $this->assertGreaterThan(0, $forOne, 'the measurement sees queries');
-        $this->assertSame($forOne, $this->queries(fn() => FriendshipSerializer::states($many)));
+        $this->assertSame($forOne, $this->queries(fn(): array => FriendshipSerializer::states($many)));
     }
 
-    public function testFriendshipStatesTakeTheFollowsTheCallerLoaded()
+    public function testFriendshipStatesTakeTheFollowsTheCallerLoaded(): void
     {
         $this->enableFriendships();
         $this->becomeUser('User1');
         $this->warmUp();
         $users = $this->users([1, 3, 4]);
 
-        $loaded = $this->queries(fn() => FriendshipSerializer::states($users, [4]));
-        $this->assertSame($this->queries(fn() => FriendshipSerializer::states($users)) - 1, $loaded, 'no follow query');
+        $loaded = $this->queries(fn(): array => FriendshipSerializer::states($users, [4]));
+        $this->assertSame($this->queries(fn(): array => FriendshipSerializer::states($users)) - 1, $loaded, 'no follow query');
 
         $states = FriendshipSerializer::states($users, [4]);
         $this->assertTrue($states[4]['isFollowing']);
         $this->assertFalse($states[3]['isFollowing']);
     }
 
-    public function testOnlineStatusesMatchTheSingleStatus()
+    public function testOnlineStatusesMatchTheSingleStatus(): void
     {
         Yii::$app->getModule('user')->settings->delete('auth.hideOnlineStatus');
         $users = $this->users([1, 2, 3, 4]);
@@ -278,7 +280,7 @@ class UserStatesBatchTest extends HumHubDbTestCase
             $this->assertSame($service->isEnabled() ? $service->getStatus() : null, $statuses[$user->id], 'user ' . $user->id);
         }
 
-        $this->assertSame(1, $this->queries(fn() => IsOnlineService::getStatuses($users)), 'one settings query for all users');
+        $this->assertSame(1, $this->queries(fn(): array => IsOnlineService::getStatuses($users)), 'one settings query for all users');
 
         Yii::$app->getModule('user')->settings->set('auth.hideOnlineStatus', 1);
         try {

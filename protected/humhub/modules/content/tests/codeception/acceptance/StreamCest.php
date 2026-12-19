@@ -17,10 +17,9 @@ use Yii;
 class StreamCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDeletePost(AcceptanceTester $I)
+    public function testDeletePost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -47,10 +46,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testArchivePost(AcceptanceTester $I)
+    public function testArchivePost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -111,10 +109,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testPinPost(AcceptanceTester $I)
+    public function testPinPost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -152,10 +149,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testEditPost(AcceptanceTester $I)
+    public function testEditPost(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
@@ -199,16 +195,15 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testEmptyStream(AcceptanceTester $I)
+    public function testEmptyStream(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace3();
         $I->wantToTest('the empty stream message and filter');
 
-        $I->waitForText('This space is still empty!');
+        $I->waitForText('This Space is still empty!');
         $I->dontSeeElement('#wall-stream-filter-nav');
 
         $I->amGoingTo('create a new post and delete it afterwards');
@@ -219,7 +214,7 @@ class StreamCest
 
         $I->amGoingTo('Delete my new post again.');
         $I->waitForElementVisible('#wall-stream-filter-nav');
-        $I->dontSee('This space is still empty!');
+        $I->dontSee('This Space is still empty!');
         $I->click('.preferences .dropdown-toggle', '[data-stream-entry]:nth-of-type(1)');
         $I->wait(1);
         $I->click('Delete');
@@ -228,19 +223,17 @@ class StreamCest
         $I->see('Delete content?');
         $I->click('Delete', '#globalModalConfirm');
 
-        $I->waitForText('This space is still empty!');
+        $I->waitForText('This Space is still empty!');
         $I->dontSeeElement('#wall-stream-filter-nav');
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testFilterInvolved(AcceptanceTester $I)
+    public function testFilterInvolved(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace2();
-
 
         $I->amGoingTo('filter the stream for involved posts.');
         $I->expect('not to see any posts since I did not participate in any posts yet.');
@@ -270,15 +263,13 @@ class StreamCest
         $I->wait(1);
         $I->click('Comment', $postSelector);
         $I->waitForElementVisible($postSelector . ' .comment-container');
-        // The comment form is a Vue island now (comment\vue\CommentSection.vue) - it has no
-        // native submit button of its own (the shell only holds the editor/upload widgets,
-        // see CommentFormShell.php); submission goes through the island's own
-        // `.btn-comment-submit` button instead of the removed `[data-action-click=submit]`.
+        // The comment form is a Vue island now (comment\vue\CommentSection.vue) - submission
+        // goes through its own `.btn-comment-submit` button instead of the removed
+        // `[data-action-click=submit]`.
         $I->fillField($postSelector . ' .comment_create .humhub-ui-richtext', 'My Comment');
         $I->waitForElementClickable($postSelector . ' .btn-comment-submit');
         $I->click($postSelector . ' .btn-comment-submit');
         $I->waitForText('My Comment', 10, $postSelector . ' .comment');
-
 
         $I->amGoingTo('reactivate the involved filter.');
         $I->expectTo('see the commented post after the stream reload.');
@@ -293,10 +284,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSortStream(AcceptanceTester $I)
+    public function testSortStream(AcceptanceTester $I): void
     {
         $I->amUser();
         $I->amOnSpace3();
@@ -346,10 +336,9 @@ class StreamCest
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDateFilter(AcceptanceTester $I)
+    public function testDateFilter(AcceptanceTester $I): void
     {
         $I->amAdmin();
         $I->amOnSpace1();
@@ -358,7 +347,6 @@ class StreamCest
 
         $postTitle = 'Post for test date filter';
         $today = Yii::$app->formatter->asDate(new DateTime(), 'short');
-        $yesterday = Yii::$app->formatter->asDate((new DateTime())->modify('-1 day'), 'short');
 
         $I->createPost($postTitle);
         $I->waitForText($postTitle, 10, '.s2_streamContent');
@@ -391,7 +379,7 @@ class StreamCest
     /**
      * @skip Skip it while Yii::$app->getModule('content')->showDeactivatedUserContent === true
      */
-    public function testDisabledUserPost(AcceptanceTester $I)
+    public function testDisabledUserPost(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that content of disabled users is not visible');
 

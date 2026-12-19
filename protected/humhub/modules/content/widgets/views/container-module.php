@@ -24,10 +24,10 @@ use humhub\modules\content\widgets\ContainerModuleActionButtons;
             ]) ?>
         </div>
         <div class="col-10 col-md-3 col-lg-2 ps-0">
-            <?= $module->getContentContainerName($contentContainer) ?>
+            <?= Html::encode($module->getContentContainerName($contentContainer)) ?>
             <br><small><?= Yii::t('AdminModule.base', 'Version') . ' ' . $module->getVersion() ?></small>
         </div>
-        <div class="col-6 col-md-5 col-lg-6 ps-0"><?= $module->getContentContainerDescription($contentContainer) ?></div>
+        <div class="col-6 col-md-5 col-lg-6 ps-0"><?= Html::encode($module->getContentContainerDescription($contentContainer)) ?></div>
         <div class="col-6 col-md-3 module-actions pe-0">
             <?= ContainerModuleActionButtons::widget([
                 'module' => $module,

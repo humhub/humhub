@@ -13,10 +13,8 @@ use humhub\components\Controller;
 use humhub\modules\content\widgets\ContainerTagPicker;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Chooser;
-use Throwable;
 use Yii;
 use yii\data\Pagination;
-use yii\web\Response;
 
 /**
  * BrowseController
@@ -82,7 +80,7 @@ class BrowseController extends Controller
     }
 
     /**
-     * @param $spaces Space[] array of spaces
+     * @param Space[] $spaces array of spaces
      * @return array
      */
     protected function prepareResult($spaces)

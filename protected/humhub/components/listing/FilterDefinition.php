@@ -41,7 +41,7 @@ use yii\base\InvalidConfigException;
  *
  * @since 1.20
  */
-final class FilterDefinition
+final readonly class FilterDefinition
 {
     public const PLACEMENT_PRIMARY = 'primary';
     public const PLACEMENT_PANEL = 'panel';
@@ -53,20 +53,20 @@ final class FilterDefinition
      * @throws InvalidConfigException for an empty type or an unknown placement
      */
     public function __construct(
-        public readonly string $type,
-        public readonly ?string $label = null,
-        public readonly ?string $placeholder = null,
-        public readonly ?array $options = null,
-        public readonly ?string $optionsUrl = null,
-        public readonly ?bool $multiple = null,
-        public readonly ?bool $custom = null,
-        public readonly mixed $default = null,
-        public readonly ?bool $hidden = null,
-        public readonly ?bool $wide = null,
-        public readonly string $placement = self::PLACEMENT_PRIMARY,
-        public readonly int $sortOrder = 1000,
-        public readonly ?string $key = null,
-        public readonly array $props = [],
+        public string $type,
+        public ?string $label = null,
+        public ?string $placeholder = null,
+        public ?array $options = null,
+        public ?string $optionsUrl = null,
+        public ?bool $multiple = null,
+        public ?bool $custom = null,
+        public mixed $default = null,
+        public ?bool $hidden = null,
+        public ?bool $wide = null,
+        public string $placement = self::PLACEMENT_PRIMARY,
+        public int $sortOrder = 1000,
+        public ?string $key = null,
+        public array $props = [],
     ) {
         if ($type === '') {
             throw new InvalidConfigException('A filter definition needs a type.');
@@ -97,6 +97,29 @@ final class FilterDefinition
     }
 
     /**
+     * A copy with `$props` merged over the definition's own.
+     */
+    public function withProps(array $props): self
+    {
+        return new self(
+            $this->type,
+            $this->label,
+            $this->placeholder,
+            $this->options,
+            $this->optionsUrl,
+            $this->multiple,
+            $this->custom,
+            $this->default,
+            $this->hidden,
+            $this->wide,
+            $this->placement,
+            $this->sortOrder,
+            $this->key,
+            array_merge($this->props, $props),
+        );
+    }
+
+    /**
      * The definition as the kit reads it: `{key, type, label?, placeholder?, options?,
      * optionsUrl?, multiple?, custom?, default?, hidden?, wide?, placement, props?}` in this
      * order, without the keys that are `null` — `props` also omitted when it is empty.
@@ -117,6 +140,6 @@ final class FilterDefinition
             'wide' => $this->wide,
             'placement' => $this->placement,
             'props' => $this->props !== [] ? $this->props : null,
-        ], static fn($value) => $value !== null);
+        ], static fn($value): bool => $value !== null);
     }
 }

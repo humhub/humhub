@@ -2,68 +2,92 @@
 // Mixins
 // --------------------------------------------------
 
+// The text styles of docs/ui/typography.md: size, weight, line height and colour together. A component takes one with
+// `hh-text-style()` instead of setting these properties itself. `color: null` leaves the colour to the element
+$hh-text-styles: (
+    text: (font-size: $font-size-base, font-weight: $font-weight-normal, line-height: $line-height-base, color: var(--bs-body-color)),
+    strong: (font-size: $font-size-base, font-weight: $font-weight-semibold, line-height: $line-height-base, color: var(--bs-emphasis-color)),
+    control: (font-size: $font-size-base, font-weight: $font-weight-medium, line-height: $line-height-base, color: null),
+    meta: (font-size: $font-size-sm, font-weight: $font-weight-normal, line-height: $line-height-base, color: var(--bs-body-color)),
+    title: (font-size: $h5-font-size, font-weight: $font-weight-semibold, line-height: $headings-line-height, color: var(--bs-emphasis-color)),
+    title-lg: (font-size: $h4-font-size, font-weight: $font-weight-semibold, line-height: $headings-line-height, color: var(--bs-emphasis-color)),
+) !default;
+
+// `$color: false` where the element has a colour of its own (a link, a button, a menu entry)
+@mixin hh-text-style($name, $color: true) {
+    $style: map-get($hh-text-styles, $name);
+    @if not $style {
+        @error "Unknown text style `#{$name}`, see $hh-text-styles";
+    }
+    @each $property, $value in $style {
+        @if $value != null and ($property != color or $color) {
+            #{$property}: $value;
+        }
+    }
+}
+
+// A Tabler chevron drawn by a pseudo-element: the caret of a dropdown (`_dropdown.scss`), of the rich text editor's
+// menus and of the stream's filter link. It only decorates, so its empty alternative text keeps the glyph out of the
+// accessible name (docs/ui/accessibility.md)
+$hh-chevrons: (down: "\ea5f", up: "\ea62", right: "\ea61", left: "\ea60") !default;
+
+@mixin hh-chevron($direction: down) {
+    @if not map-has-key($hh-chevrons, $direction) {
+        @error "Unknown chevron `#{$direction}`, see $hh-chevrons";
+    }
+    content: map-get($hh-chevrons, $direction) / "";
+    font-family: "tabler-icons";
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+}
+
 @mixin text-break {
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-    word-break: break-word;
+    overflow-wrap: anywhere;
     hyphens: auto;
 }
 
-// Community Navbar horizontal scrolling
-@mixin scroll-navbar() {
-    width: 100%;
-    display: inline !important;
-    white-space: nowrap;
-    float: left;
-    position: relative;
-    overflow-x: scroll !important;
-}
-
-@mixin button-variant-dark-active($color, $darken-amount: 10%) {
-    --bs-btn-active-bg: #{darken($color, $darken-amount)};
-}
-
-@mixin listGroupItemActiveOrFocus {
+@mixin listGroupItemActive {
     z-index: 2;
-    border-left: 3px solid var(--bs-accent) !important;
+    border-left: 3px solid var(--bs-accent) !important; // see _list-group.scss
 }
 
-@mixin mobileListGroupItemActiveOrFocus {
-    background: var(--bs-primary) !important;
-    color: var(--hh-primary-contrast) !important;
-    border-left: none !important;
+@mixin mobileListGroupItemActive {
+    background: var(--bs-primary);
+    color: var(--hh-primary-contrast);
+    border-left: none !important; // see _list-group.scss
 }
 
-// $see http://gethumhub.com/css/#forms-control-validation
-@mixin select2-validation-state-focus($color) {
-    $shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 6px lighten($color, 20%);
+// Keyboard focus (`:focus-visible`): the ring, `--hh-focus-ring-offset` outside the control (docs/ui/colours.md).
+// Inset for a control in a box that clips, or that fills a row: the ring inside the edge, with the same gap
+@mixin hh-focus-ring($inset: false) {
+    outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
+    outline-offset: if($inset, calc((var(--bs-focus-ring-width) + var(--hh-focus-ring-offset)) * -1), var(--hh-focus-ring-offset));
+}
 
-    &.select2-dropdown,
-    &.select2-selection {
-        border-color: $color;
+// The accessibility options of the user (`<html data-hh-*>`, see `\humhub\components\Appearance`). Each applies the
+// user's choice, else the system setting as long as the user didn't turn it off. Include on `:root`.
+
+@mixin hh-high-contrast {
+    &[data-hh-contrast="more"] {
+        @content;
     }
 
-    &.select2-container--focus .select2-selection,
-    &.select2-container--open .select2-selection {
-        @include box-shadow($shadow);
-        border-color: darken($color, 10%);
-    }
-
-    &.select2-drop.select2-drop-above {
-        border-top-color: darken($color, 10%);
+    @media (prefers-contrast: more) {
+        &:not([data-hh-contrast]) {
+            @content;
+        }
     }
 }
 
-// dropdown arrow when dropdown is open
-@mixin select2-dropdown-arrow() {
-    .select2-selection--single {
-        /**
-         * Make the dropdown arrow point up while the dropdown is visible.
-         */
+@mixin hh-reduced-motion {
+    &[data-hh-motion="reduce"] {
+        @content;
+    }
 
-        .select2-selection__arrow b {
-            border-color: transparent transparent $dropdown-border-color transparent;
-            border-width: 0 $caret-width $caret-width $caret-width;
+    @media (prefers-reduced-motion: reduce) {
+        &:not([data-hh-motion]) {
+            @content;
         }
     }
 }

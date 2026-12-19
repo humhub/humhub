@@ -9,6 +9,7 @@
 namespace humhub\modules\space\widgets;
 
 use humhub\helpers\Html;
+use humhub\helpers\ScssHelper;
 use humhub\modules\space\models\Space;
 use humhub\widgets\BaseImage;
 
@@ -27,40 +28,43 @@ class Image extends BaseImage
      */
     public $acronymCount = 2;
 
-
     /**
      * @inheritdoc
      */
     public function run()
     {
-        if (!isset($this->linkOptions['href'])) {
-            $this->linkOptions['href'] = $this->space->getUrl();
-        }
+        $this->linkOptions['href'] ??= $this->space->getUrl();
 
+        // The initials are decoration (hidden for screen readers), so the link is named by the space, whether it shows
+        // the image or the initials
+        $this->linkOptions['aria-label'] ??= $this->space->name;
+
+        // The initials in white or black, whichever is readable on the space's colour (WCAG 1.4.3), as on a theme
+        // colour as fill; without a colour in the text colour, on the border colour (in high contrast on a lighter fill,
+        // `--hh-space-acronym-bg` in _space.scss)
         if ($this->space->color != null) {
             $color = Html::encode($this->space->color);
+            $textColor = ScssHelper::getColorContrast($this->space->color) ?? 'var(--bs-white)';
         } else {
-            $color = 'var(--background3)';
+            $color = 'var(--hh-space-acronym-bg, var(--bs-border-color))';
+            $textColor = 'var(--bs-body-color)';
         }
 
-        if (!isset($this->htmlOptions['class'])) {
-            $this->htmlOptions['class'] = '';
-        }
+        $this->htmlOptions['class'] ??= '';
 
-        if (!isset($this->htmlOptions['style'])) {
-            $this->htmlOptions['style'] = '';
-        }
+        $this->htmlOptions['style'] ??= '';
 
         $acronymHtmlOptions = $this->htmlOptions;
         $imageHtmlOptions = $this->htmlOptions;
 
-        $acronymHtmlOptions['class'] .= " space-profile-acronym-" . $this->space->id . " space-acronym d-inline-flex justify-content-center align-items-center";
-        $acronymHtmlOptions['style'] .= " background-color: " . $color . "; width: " . $this->width . "px; height: " . $this->height . "px;";
-        $acronymHtmlOptions['style'] .= " " . $this->getDynamicStyles($this->width);
+        $acronymHtmlOptions['class'] .= ' space-profile-acronym-' . $this->space->id . ' space-acronym d-inline-flex justify-content-center align-items-center';
+        $acronymHtmlOptions['style'] .= ' background-color: ' . $color . '; color: ' . $textColor . '; ' . static::getSizeStyle($this->width, $this->height);
+        $acronymHtmlOptions['style'] .= ' ' . $this->getDynamicStyles($this->width);
         $acronymHtmlOptions['data-contentcontainer-id'] = $this->space->contentcontainer_id;
+        $acronymHtmlOptions['aria-hidden'] = 'true';
 
-        $imageHtmlOptions['class'] .= " space-profile-image-" . $this->space->id . " rounded profile-user-photo";
-        $imageHtmlOptions['style'] .= " width: " . $this->width . "px; height: " . $this->height . "px;";
+        $imageHtmlOptions['class'] .= ' space-profile-image-' . $this->space->id . ' rounded profile-user-photo';
+        $imageHtmlOptions['style'] .= ' ' . static::getSizeStyle($this->width, $this->height);
         $imageHtmlOptions['alt'] = Html::encode($this->space->name);
 
         $imageHtmlOptions['data-contentcontainer-id'] = $this->space->contentcontainer_id;
@@ -115,7 +119,7 @@ class Image extends BaseImage
             $borderRadius = 2;
         }
 
-        return "border-radius: " . $borderRadius . "px;";
+        return 'border-radius: ' . $borderRadius . 'px;';
     }
 
 }

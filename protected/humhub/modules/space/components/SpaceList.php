@@ -20,6 +20,7 @@ use humhub\components\listing\QueryListBuilder;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Follow;
+use humhub\modules\user\models\User;
 use Yii;
 use yii\db\Expression;
 
@@ -142,7 +143,7 @@ class SpaceList extends FilterableList
                     'sortOrder' => 300,
                 ],
             ),
-            new BoolFilter('archived', apply: static function (QueryListBuilder $list, bool $archived) {
+            new BoolFilter('archived', apply: static function (QueryListBuilder $list, bool $archived): void {
                 if ($archived) {
                     self::onlyArchived($list);
                 }
@@ -220,7 +221,7 @@ class SpaceList extends FilterableList
         $archived = $this->value($values, 'archived');
 
         if ($scope === self::SCOPE_ARCHIVED && $archived === false) {
-            throw new ListValidationException(['archived' => [Yii::t('SpaceModule.base', 'Archived spaces cannot be left out of the archived scope.')]]);
+            throw new ListValidationException(['archived' => [Yii::t('SpaceModule.base', 'Archived Spaces cannot be left out of the archived scope.')]]);
         }
 
         if ($scope !== self::SCOPE_ARCHIVED && $archived !== true) {
@@ -257,7 +258,7 @@ class SpaceList extends FilterableList
 
         $query = $list->query();
 
-        if ($context->user === null) {
+        if (!$context->user instanceof User) {
             if ($scope !== self::SCOPE_NONE) {
                 $query->andWhere('0=1');
             }
@@ -308,7 +309,7 @@ class SpaceList extends FilterableList
     private function applyOrder($query, ?string $sort, string $scope, ListContext $context): void
     {
         if ($sort === null) {
-            if (in_array($scope, [self::SCOPE_MEMBER, self::SCOPE_FOLLOWING, self::SCOPE_MINE], true) && $context->user !== null) {
+            if (in_array($scope, [self::SCOPE_MEMBER, self::SCOPE_FOLLOWING, self::SCOPE_MINE], true) && $context->user instanceof User) {
                 $this->applyScopeOrder($query);
 
                 return;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2015 HumHub GmbH & Co. KG
@@ -18,12 +20,12 @@ class WallEntryTest extends WallStreamEntryWidget
     /**
      * @inheritdoc
      */
-    public $widgetLayout = "@humhub/modules/content/tests/codeception/unit/widgets/views/wallEntry.php";
+    public $widgetLayout = '@humhub/modules/content/tests/codeception/unit/widgets/views/wallEntry.php';
 
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): string
     {
         return '<div>Wallentry:' . $this->contentObject->message . '</div>';
     }

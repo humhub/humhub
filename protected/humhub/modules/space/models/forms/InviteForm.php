@@ -142,7 +142,7 @@ class InviteForm extends Model
     public function isQueuedJob()
     {
         // Pre-check if adding without invite / adding all members was requested
-        if (!($this->withoutInvite || $this->allRegisteredUsers)) {
+        if (!$this->withoutInvite && !$this->allRegisteredUsers) {
             return false;
         }
 
@@ -156,7 +156,7 @@ class InviteForm extends Model
         if (Yii::$app->getModule('space')->membersCanAddWithoutInvite === true) {
             $membership = Membership::findMembership($this->space->id, Yii::$app->user->identity->id);
 
-            if ($membership && $membership->status == Membership::STATUS_MEMBER) {
+            if ($membership instanceof Membership && $membership->status == Membership::STATUS_MEMBER) {
                 return true;
             }
         }
@@ -212,7 +212,8 @@ class InviteForm extends Model
     }
 
     /**
-     * Checks if external user invitation setting is enabled
+     * Checks if invitation by link is enabled and the current user may see the link.
+     * The link can be reused by anybody, so it is limited to space administrators.
      *
      * @return bool
      */
@@ -220,21 +221,27 @@ class InviteForm extends Model
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
-        return !Yii::$app->user->isGuest && $module->settings->get('auth.internalUsersCanInviteByLink');
+        return !Yii::$app->user->isGuest
+            && $module->settings->get('auth.internalUsersCanInviteByLink')
+            && $this->space->isAdmin();
     }
 
     /**
      * Add User to invite list
      *
-     * @param User $user
      * @return bool true if user can be added to invite list
      */
     private function addUserToInviteList(User $user): bool
     {
         $membership = Membership::findMembership($this->space->id, $user->id);
 
-        if ($membership && (int)$membership->status === Membership::STATUS_MEMBER) {
+        if ($membership instanceof Membership && (int)$membership->status === Membership::STATUS_MEMBER) {
             return false;
+        }
+
+        // A user given more than once is invited once
+        if (in_array($user->id, $this->inviteIds)) {
+            return true;
         }
 
         $this->invites[] = $user;
@@ -275,7 +282,7 @@ class InviteForm extends Model
                         $attribute,
                         Yii::t(
                             'SpaceModule.base',
-                            "User '{username}' is already a member of this space!",
+                            "User '{username}' is already a member of this Space!",
                             ['username' => $user->getDisplayName()],
                         ),
                     );
@@ -296,7 +303,7 @@ class InviteForm extends Model
 
         // Check if email field is not empty
         if ($this->$attribute != '') {
-            $emails = explode(",", (string) $this->$attribute);
+            $emails = explode(',', (string) $this->$attribute);
 
             // Loop over each given e-mail
             foreach ($emails as $email) {
@@ -306,7 +313,7 @@ class InviteForm extends Model
                 if (!$validator->validate($email)) {
                     $this->addError(
                         $attribute,
-                        Yii::t('SpaceModule.base', "{email} is not valid!", ["{email}" => $email]),
+                        Yii::t('SpaceModule.base', '{email} is not valid!', ['{email}' => $email]),
                     );
                     continue;
                 }
@@ -314,7 +321,8 @@ class InviteForm extends Model
                 $user = User::findOne(['email' => $email]);
                 if ($user) {
                     $this->addUserToInviteList($user);
-                } else {
+                } elseif (!in_array(mb_strtolower($email), array_map('mb_strtolower', $this->_inviteEmails), true)) {
+                    // An address given more than once is invited once
                     $this->_inviteEmails[] = $email;
                 }
             }

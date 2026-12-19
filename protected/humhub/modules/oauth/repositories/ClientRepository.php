@@ -24,7 +24,7 @@ class ClientRepository implements ClientRepositoryInterface
     public function getClientEntity(string $clientIdentifier): ?ClientEntityInterface
     {
         $client = $this->findUsableClient($clientIdentifier);
-        return $client === null ? null : new ClientEntity($client);
+        return $client instanceof Client ? new ClientEntity($client) : null;
     }
 
     public function validateClient(string $clientIdentifier, ?string $clientSecret, ?string $grantType): bool
@@ -33,7 +33,7 @@ class ClientRepository implements ClientRepositoryInterface
             return false;
         }
 
-        return $this->authenticateClient($clientIdentifier, $clientSecret) !== null;
+        return $this->authenticateClient($clientIdentifier, $clientSecret) instanceof Client;
     }
 
     /**
@@ -42,7 +42,7 @@ class ClientRepository implements ClientRepositoryInterface
     public function authenticateClient(string $clientIdentifier, ?string $clientSecret): ?Client
     {
         $client = $this->findUsableClient($clientIdentifier);
-        if ($client === null) {
+        if (!$client instanceof Client) {
             return null;
         }
 
@@ -53,7 +53,7 @@ class ClientRepository implements ClientRepositoryInterface
     public function findUsableClient(string $clientIdentifier): ?Client
     {
         $client = Client::findByClientId($clientIdentifier);
-        if ($client === null || !$client->is_active || !(new GrantService())->isClientTypeAllowed($client)) {
+        if (!$client instanceof Client || !$client->is_active || !(new GrantService())->isClientTypeAllowed($client)) {
             return null;
         }
 

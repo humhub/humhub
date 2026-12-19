@@ -10,7 +10,7 @@
 // belong in a component file as a `--bs-*` override.
 // --------------------------------------------------
 
-$isFluid: false;
+$isFluid: false !default;
 
 
 //
@@ -18,26 +18,23 @@ $isFluid: false;
 // --------------------------------------------------
 
 $primary: #435f6f !default;
-$secondary: #7a7a7a !default;
-$info: #0582FF !default;
-$success: #52a11c !default;
+$secondary: #767676 !default;
+$info: #0474e3 !default;
+$success: #438417 !default;
 $warning: #FFC107 !default;
-$danger: #FC4A64 !default;
-$light: #e7e7e7 !default;
+$danger: #d43e54 !default;
 $dark: #333 !default;
+// `$light`, the neutral button, is derived from the surface below
 
 
 //
 // HumHub Accent color (can be overwritten in Administration -> Settings -> Appearance)
 // --------------------------------------------------
 
-$accent: #21A1B3 !default;
+$accent: #1b8291 !default;
 $accent-text-emphasis: shade-color($accent, 60%) !default;
-$accent-bg-subtle: tint-color($accent, 80%) !default;
-$accent-border-subtle: tint-color($accent, 60%) !default;
 $accent-text-emphasis-dark: tint-color($accent, 60%) !default;
-$accent-bg-subtle-dark: shade-color($accent, 80%) !default;
-$accent-border-subtle-dark: shade-color($accent, 60%) !default;
+// Its subtle fill and border are mixed from the surface, as the other theme colors' (below)
 
 
 //
@@ -45,68 +42,130 @@ $accent-border-subtle-dark: shade-color($accent, 60%) !default;
 // --------------------------------------------------
 
 $link-color: #000000 !default;
-$link-hover-color: $link-color;
-$code-color: mix(black, $accent, 10%) !default;
+$link-hover-color: $link-color !default;
+$code-color: $accent !default; // Made readable on the fill of inline code, see "Inks" below
+// Form fields: 1px border (Bootstrap's $input-border-width) in `--hh-input-border-color` (3:1, below),
+// focus = accent border + a 2px accent ring. Their height comes from $input-btn-padding-y (see "Buttons")
+$input-border-color: var(--hh-input-border-color) !default;
+$input-placeholder-color: var(--hh-input-placeholder-color) !default; // Has a value per mode, see "Inks" below
+// No inner shadow ($enable-shadows is on); not `none`, which Bootstrap would combine with the focus ring
+$input-box-shadow: 0 0 0 0 transparent !default;
+$input-hover-border-color: var(--bs-accent) !default; // HumHub: an editable field under the pointer
+$input-focus-border-color: var(--bs-accent) !default;
+$input-focus-box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-accent) 50%, transparent) !default;
+$form-select-focus-box-shadow: $input-focus-box-shadow !default; // As a text field's, not Bootstrap's 25 % primary
+// Keyboard focus: a ring in the accent as text (readable on the surfaces), 2px outside the control, see the
+// `hh-focus-ring` mixin and docs/ui/colours.md
+$focus-ring-width: 2px !default;
+$focus-ring-color: var(--hh-accent-fg) !default;
+$hh-focus-ring-offset: 2px !default;
+
+
+//
+// Colors of text, surfaces and lines: Bootstrap's semantic variables, and `$hh-*` for the roles Bootstrap lacks.
+// They become the CSS variables of the same name (`--bs-body-color`, `--hh-page-bg`, ...), see _root.scss and
+// docs/ui/colours.md. A `$hh-*` variable is HumHub's, any other one Bootstrap's. A theme sets the base colors (the
+// theme colors, `$body-bg`, `$body-color`, `$body-emphasis-color`); the others are derived from them, see
+// docs/develop/concept-design-tokens.md, "Derivation".
+// --------------------------------------------------
+
+// Text that has to be read is the body or the emphasis color; a smaller size or weight sets it back (see "Inks")
 $body-color: #555 !default;
-$body-bg: #ededed !default;
-$input-border-color: #e9ecef !default;
-$input-bg: #fff !default; // default is $body-bg
+$body-emphasis-color: #000 !default; // Headings, a link, a hovered or active item
+
+// Surfaces
+// `$body-bg` can be set in Administration → Appearance → Theme. The page, the other surfaces and the lines are mixed
+// from it, so they follow its hue: a cream surface gets a cream page. A theme can still set each of them
+$body-bg: #fff !default; // A surface: panel, card, dropdown, dialog, field. Bootstrap's components take it
+$hh-page-bg: mix(black, $body-bg, 7%) !default; // The page, behind the surfaces
+$body-tertiary-bg: mix(black, $body-bg, 2.4%) !default; // A sunken area in a surface: comments, tabs, a filter
+$body-secondary-bg: mix(black, $body-bg, 7%) !default; // The fill of a hovered or active item, a neutral badge; a light separator
+$light: mix(black, $body-bg, 9.4%) !default; // Bootstrap's `light` theme color: the neutral button (`Button::light()`), a light edge
+
+// A tinted surface is its color mixed into the surface, so it follows the surface. A theme color's subtle fill (an
+// alert, a selected item) and its border; on white the same as Bootstrap's `tint-color()`
+$primary-bg-subtle: mix($primary, $body-bg, 20%) !default;
+$secondary-bg-subtle: mix($secondary, $body-bg, 20%) !default;
+$accent-bg-subtle: mix($accent, $body-bg, 20%) !default;
+$info-bg-subtle: mix($info, $body-bg, 20%) !default;
+$success-bg-subtle: mix($success, $body-bg, 20%) !default;
+$warning-bg-subtle: mix($warning, $body-bg, 20%) !default;
+$danger-bg-subtle: mix($danger, $body-bg, 20%) !default;
+$primary-border-subtle: mix($primary, $body-bg, 40%) !default;
+$secondary-border-subtle: mix($secondary, $body-bg, 40%) !default;
+$accent-border-subtle: mix($accent, $body-bg, 40%) !default;
+$info-border-subtle: mix($info, $body-bg, 40%) !default;
+$success-border-subtle: mix($success, $body-bg, 40%) !default;
+$warning-border-subtle: mix($warning, $body-bg, 40%) !default;
+$danger-border-subtle: mix($danger, $body-bg, 40%) !default;
+$hh-accent-bg-soft: mix($accent, $body-bg, 8%) !default; // A lighter selection: a checked choice, a hovered new item; inline code
+$mark-bg: mix($warning, $body-bg, 20%) !default; // Marked text
+
+// Inks: a color drawn as text or as an icon reads on the surfaces it is drawn on, the darkest of them (`hh-readable()`).
+// A theme's own value passes the check too: the lines without `!default` come after the theme's variables
+$hh-fg-contrast-ratio: 4.5 !default; // WCAG 2.2 AA for normal text
+// The surfaces text is drawn on: the fill of a hovered item and the tinted ones. A text color reads on each of them
+$hh-text-surfaces: ($body-secondary-bg, $primary-bg-subtle, $secondary-bg-subtle, $accent-bg-subtle, $info-bg-subtle, $success-bg-subtle, $warning-bg-subtle, $danger-bg-subtle, $hh-accent-bg-soft, $mark-bg) !default;
+$body-color: hh-readable($body-color, $hh-text-surfaces, $hh-fg-contrast-ratio);
+$body-emphasis-color: hh-readable($body-emphasis-color, $hh-text-surfaces, $hh-fg-contrast-ratio);
+// Muted text (Bootstrap's `.text-body-secondary`, `.form-text`) is the body text; a lighter grey a theme sets reads too
+$body-secondary-color: $body-color !default;
+$body-secondary-color: hh-readable($body-secondary-color, $hh-text-surfaces, $hh-fg-contrast-ratio);
+// A field's placeholder: halfway between the body text and the field, darkened until it reads on the field, so it is
+// lighter than a value. Bootstrap's `$input-placeholder-color` takes it as `--hh-input-placeholder-color`
+$hh-input-placeholder-color: mix($body-color, $body-bg, 50%) !default;
+$hh-input-placeholder-color: hh-readable($hh-input-placeholder-color, $body-bg, $hh-fg-contrast-ratio);
+// Disabled: the text and the icon of a disabled item, never text that has to be read (exempt from contrast)
+$body-tertiary-color: mix($body-color, $body-bg, 50%) !default;
+$code-color: hh-readable($code-color, $hh-accent-bg-soft, $hh-fg-contrast-ratio);
+
+// A theme color as text (a link, an icon, a label), see `--hh-{color}-fg`. `fg` (foreground) is the name Bootstrap 6
+// gives this role, next to `bg`, `bg-subtle` and `contrast`. The color itself where it reads on the darkest surface and
+// on its own subtle fill, otherwise darker
+$hh-fg-colors: primary, secondary, accent, info, success, warning, danger !default; // Those with a `--hh-{color}-fg`
+$hh-primary-fg: $primary !default;
+$hh-secondary-fg: $secondary !default;
+$hh-accent-fg: $accent !default;
+$hh-info-fg: $info !default;
+$hh-success-fg: $success !default;
+$hh-warning-fg: $warning !default;
+$hh-danger-fg: $danger !default;
+$hh-primary-fg: hh-readable($hh-primary-fg, ($body-secondary-bg, $primary-bg-subtle), $hh-fg-contrast-ratio);
+$hh-secondary-fg: hh-readable($hh-secondary-fg, ($body-secondary-bg, $secondary-bg-subtle), $hh-fg-contrast-ratio);
+$hh-accent-fg: hh-readable($hh-accent-fg, ($body-secondary-bg, $accent-bg-subtle), $hh-fg-contrast-ratio);
+$hh-info-fg: hh-readable($hh-info-fg, ($body-secondary-bg, $info-bg-subtle), $hh-fg-contrast-ratio);
+$hh-success-fg: hh-readable($hh-success-fg, ($body-secondary-bg, $success-bg-subtle), $hh-fg-contrast-ratio);
+$hh-warning-fg: hh-readable($hh-warning-fg, ($body-secondary-bg, $warning-bg-subtle), $hh-fg-contrast-ratio);
+$hh-danger-fg: hh-readable($hh-danger-fg, ($body-secondary-bg, $danger-bg-subtle), $hh-fg-contrast-ratio);
+// By the names of `$hh-fg-colors`, for the loops
+$hh-fg: (
+    primary: $hh-primary-fg,
+    secondary: $hh-secondary-fg,
+    accent: $hh-accent-fg,
+    info: $hh-info-fg,
+    success: $hh-success-fg,
+    warning: $hh-warning-fg,
+    danger: $hh-danger-fg,
+) !default;
+// Lines
+$border-color: mix(black, $body-bg, 13.3%) !default; // A separator, the border of a box
+// The border of an input (a field, select, checkbox, radio, switch): the line, darkened to 3:1 on the input's fill (WCAG
+// 1.4.11). Bootstrap's `$input-border-color` takes it as `--hh-input-border-color`, which follows the color mode
+$hh-input-border-color: hh-readable($border-color, $body-bg, 3) !default;
+
+// The top bar and the account menu hanging from it
+$hh-topbar-bg: var(--bs-primary) !default;
+$hh-topbar-color: var(--hh-primary-contrast) !default;
+
+// Bootstrap's greys ($gray-100 ... $gray-900) are not used: the components that would show one take a semantic color
+$dropdown-header-color: var(--bs-secondary-color) !default;
+$blockquote-footer-color: var(--bs-secondary-color) !default;
+$btn-link-disabled-color: var(--bs-secondary-color) !default;
+$form-floating-label-disabled-color: var(--bs-secondary-color) !default;
 
 
 //
-// HumHub Text colors
-// --------------------------------------------------
-
-// Default body text color.
-$text-color-main: $body-color !default;
-
-// used for default icons and buttons etc.
-$text-color-default: #4b4b4b !default;
-
-// used for some icons and buttons etc. - former $font2
-$text-color-secondary: #7a7a7a !default;
-
-// highlighted text like some active links hovered links etc. - former $font3
-$text-color-highlight: #000 !default;
-
-// side information like dates, placeholder, some dropdown headers - former $font4
-$text-color-soft: #555555 !default;
-
-// also side information wall entry links (like/comment), help blocks in forms etc.  - former $font5
-$text-color-soft2: #aeaeae !default;
-
-// used in gridview summary and installer - former $font1
-$text-color-soft3: #bac2c7 !default;
-
-
-//
-// Background colors
-// --------------------------------------------------
-
-// main content background color should be in contrast with $text-color-main, $text-color-secondary and other text colors
-$background-color-main: #fff !default;
-
-// used beside others for tabs - former $background1
-$background-color-secondary: #f9f9f9 !default;
-
-// page background which is also used for other ui components as comment box etc. - former $background2
-$background-color-page: $body-bg !default;
-
-// Informative highlighting color
-// (e.g. Comment Permalink, Shared Item, Calendar CurDay, Wiki Active Page Nav, Mail Module Speech Bubble)
-$background-color-highlight: rgba($accent, 0.2) !default;
-
-// Informative highlighting soft color
-// (e.g. Wiki Active Category)
-$background-color-highlight-soft: lighten(desaturate(adjust-hue($accent, 6), 16%), 55%) !default;
-
-// Additional background colors
-$background3: #d7d7d7 !default;
-$background4: #b2b2b2 !default;
-
-
-//
-// HumHub Text contrast colors
+// Text on a background in a theme color
 // --------------------------------------------------
 
 //
@@ -115,7 +174,7 @@ $background4: #b2b2b2 !default;
 // Acceptable values for WCAG 2.2 are 3, 4.5 and 7.
 // See https://www.w3.org/TR/WCAG/#contrast-minimum
 //
-$min-contrast-ratio: 3 !default;
+$min-contrast-ratio: 4.5 !default; // WCAG 2.2 AA for normal text: white below it turns black, which always reaches it
 
 // Required for color-contrast():
 $white: #fff !default;
@@ -123,45 +182,46 @@ $black: #000 !default;
 $color-contrast-dark: $black !default;
 $color-contrast-light: $white !default;
 
-// Text contrast colors for each Bootstrap background color:
-$text-color-accent-contrast: color-contrast($accent);
-$text-color-primary-contrast: color-contrast($primary);
-$text-color-secondary-contrast: color-contrast($secondary);
-$text-color-info-contrast: color-contrast($info);
-$text-color-success-contrast: color-contrast($success);
-$text-color-warning-contrast: color-contrast($warning);
-$text-color-danger-contrast: color-contrast($danger);
-$text-color-light-contrast: color-contrast($light);
-$text-color-dark-contrast: color-contrast($dark);
-
-
-//
-// Bootstrap Alert boxes
-// --------------------------------------------------
-
-// Alert box success (used in forms)
-$background-color-success: #f7fbf4 !default;
-$text-color-success: #84be5e !default;
-$border-color-success: #97d271 !default;
-
-// Alert box warning (used in forms)
-$background-color-warning: #fffbf7 !default;
-$text-color-warning: #e9b168 !default;
-$border-color-warning: #fdd198 !default;
-
-// Alert box danger (used in forms)
-$background-color-danger: #fff6f6 !default;
-$text-color-danger: #ff8989 !default;
-$border-color-danger: #ff8989 !default;
+$hh-accent-contrast: color-contrast($accent) !default;
+$hh-primary-contrast: color-contrast($primary) !default;
+$hh-secondary-contrast: color-contrast($secondary) !default;
+$hh-info-contrast: color-contrast($info) !default;
+$hh-success-contrast: color-contrast($success) !default;
+$hh-warning-contrast: color-contrast($warning) !default;
+$hh-danger-contrast: color-contrast($danger) !default;
+$hh-light-contrast: color-contrast($light) !default;
+$hh-dark-contrast: color-contrast($dark) !default;
+// The text on each theme color as a fill, by the names of `$hh-fg-colors`
+$hh-contrast-colors: (
+    primary: $hh-primary-contrast,
+    secondary: $hh-secondary-contrast,
+    accent: $hh-accent-contrast,
+    info: $hh-info-contrast,
+    success: $hh-success-contrast,
+    warning: $hh-warning-contrast,
+    danger: $hh-danger-contrast,
+) !default;
 
 
 //
 // Fonts
 // --------------------------------------------------
 
-$font-family-base: 'Open Sans', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !default;
+// 'HumHub Emoji' is the Noto emoji font (\humhub\assets\EmojiFontAsset); a browser without COLRv1 (Safari) skips it
+// and uses the emojis of the operating system
+$font-family-base: 'Open Sans', 'HumHub Emoji', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !default;
 $font-family-sans-serif: $font-family-base !default;
-$font-size-root: 14px !default; // affects the value of `rem`, which is used for as well font sizes, paddings, and margins
+// 14px at the browser's default font size. No $font-size-root: `1rem` is the browser's font size, as in
+// Bootstrap. This is the one variable a theme sets for its text size (docs/ui/typography.md)
+$font-size-base: .875rem !default;
+// Bootstrap's heading scale shifted down by one step at the bottom, so that its habitual classes give HumHub's text
+// styles (docs/ui/typography.md): `h5`/`.fs-5` a title (16px), `h4`/`.fs-4` a large title (17.5px)
+$h5-font-size: 1rem !default;
+$h4-font-size: $font-size-base * 1.25 !default;
+// A heading tag in the weight and colour of a title, so that `h5` and `h4` are the Title and Large title styles
+// ($font-weight-semibold, not defined yet here; the dark mode's colour below)
+$headings-font-weight: 600 !default;
+$headings-color: var(--bs-emphasis-color) !default;
 $font-weight-base: 400 !default;
 $mail-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', ’Helvetica Neue’, Helvetica, Arial, sans-serif !default;
 
@@ -171,13 +231,13 @@ $mail-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', ’Helvetica N
 // Define the maximum width of `.container` for different screen sizes.
 // --------------------------------------------------
 
-// Must be in ascending order
+// Bootstrap's widths, without `sm`: the full width below `md` (phones, also in landscape), as the mobile layout's cards
+// from edge to edge. Must be in ascending order
 $container-max-widths: (
-    sm: 768px, // fullwidth
-    md: 770px,
-    lg: 970px,
-    xl: 1170px,
-    xxl: 1200px
+    md: 720px,
+    lg: 960px,
+    xl: 1140px,
+    xxl: 1320px
 ) !default;
 
 
@@ -185,55 +245,65 @@ $container-max-widths: (
 // Badges
 //
 
-$badge-font-size: 0.75rem !default;
-$badge-font-weight: normal !default;
-$badge-padding-y: 3px !default;
-$badge-padding-x: 5px !default;
-$badge-border-radius: 2px !default;
+// As secondary text (12.25px beside 14px text); Bootstrap's .75em is 10.5px, below the smallest text
+$badge-font-size: .875em !default;
+// A badge is semibold and fully rounded (docs/ui/badges.md): Bootstrap's $font-weight-semibold and $border-radius-pill
+// (neither defined yet here)
+$badge-font-weight: 600 !default;
+$badge-border-radius: 50rem !default;
+// A plain `.badge` is the neutral one (background in _badge.scss); tones: `.badge-<tone>`. Its text is the secondary
+// colour as text, which reads on the badge's fill (`--bs-secondary-bg`, the darkest surface)
+$badge-color: var(--hh-secondary-fg) !default;
 
 
 //
 // Buttons
 // --------------------------------------------------
 
-$btn-padding-y: 0.5rem !default;
-$btn-padding-x: 1.1rem !default;
-$btn-padding-y-sm: 0.2rem !default;
-$btn-padding-x-sm: 0.5rem !default;
-$btn-padding-y-lg: 0.9rem !default;
-$btn-padding-x-lg: 1.75rem !default;
-$btn-font-size-lg: 1.1rem !default;
-$btn-font-weight: 600 !default;
+// Buttons and form fields are 39px high (1.5 × 14px line + 2 × .5rem + 2 × 1px border); Bootstrap's .375rem
+// gives 35px at 14px text
+$input-btn-padding-y: .5rem !default;
+$btn-font-weight: 500 !default; // $font-weight-medium (not defined yet here): the text style of a control
 $btn-white-space: nowrap !default;
 $btn-transition: color 0.3s, background-color 0.3s, border-color 0.3s !default;
-$btn-border-radius: 3px !default;
-$btn-border-radius-sm: $btn-border-radius !default;
-$btn-border-radius-lg: $btn-border-radius !default;
 
 
 //
 // Dropdowns
 // --------------------------------------------------
 
-$dropdown-bg: var(--hh-background-color-main) !default;
+// One look for every menu, wherever it sits (_dropdown.scss): rows inset with rounded corners,
+// a light accent fill on hover and while pressed
+$dropdown-min-width: 15rem !default;
+$dropdown-padding-x: .5rem !default; // $spacer * .5 (not defined yet here): the rows are inset, with rounded corners
+// Rows as high as a button (37px) and their content half a spacer from the row's rounded edge; Bootstrap's rows are
+// 29px and made for a menu without inset
+$dropdown-item-padding-x: .5rem !default;
+$dropdown-item-padding-y: .5rem !default;
+$dropdown-link-hover-bg: var(--bs-accent-bg-subtle) !default;
+$dropdown-link-hover-color: var(--bs-emphasis-color) !default;
+$dropdown-link-active-bg: $dropdown-link-hover-bg !default;
+$dropdown-link-active-color: $dropdown-link-hover-color !default;
 
 
 //
 // List groups
 // --------------------------------------------------
 
-$list-group-bg: var(--hh-background-color-main) !default;
 $list-group-border-width: 0 !default;
-$list-group-active-color: var(--hh-text-color-highlight) !default;
-$list-group-active-bg: var(--hh-background-color-secondary) !default;
+$list-group-active-color: var(--bs-emphasis-color) !default;
+$list-group-active-bg: var(--bs-tertiary-bg) !default;
 
 
 //
 // Navs
 // --------------------------------------------------
 
+// $font-weight-medium (not defined yet here): a tab's or menu entry's label is a control (docs/ui/typography.md)
+$nav-link-font-weight: 500 !default;
 $nav-link-hover-color: var(--bs-link-color) !default;
-$nav-tabs-link-active-bg: var(--hh-background-color-main) !default;
+// Pill tabs: fully rounded, Bootstrap's $border-radius-pill (not defined yet here); the rest in _nav.scss
+$nav-pills-border-radius: 50rem !default;
 
 
 //
@@ -242,7 +312,6 @@ $nav-tabs-link-active-bg: var(--hh-background-color-main) !default;
 
 $popover-border-width: 1px !default;
 $popover-border-color: rgba(0, 0, 0, 0.15) !default;
-$popover-border-radius: 4px !default;
 $popover-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175) !default;
 
 
@@ -250,10 +319,24 @@ $popover-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175) !default;
 // Progress bars
 // --------------------------------------------------
 
-$progress-height: 10px !default;
-$progress-bg: var(--hh-background-color-page) !default;
-$progress-border-radius: 10px !default;
+$progress-bg: var(--bs-secondary-bg) !default;
 $progress-box-shadow: none !default;
+
+
+//
+// Accordion (see _accordion.scss)
+// --------------------------------------------------
+
+$accordion-button-active-bg: var(--bs-tertiary-bg) !default;
+$accordion-button-active-color: var(--bs-emphasis-color) !default;
+
+
+//
+// Toasts (the status messages, see _toast.scss)
+// --------------------------------------------------
+
+// Solid; Bootstrap's is translucent
+$toast-background-color: var(--bs-body-bg) !default;
 
 
 //
@@ -261,7 +344,8 @@ $progress-box-shadow: none !default;
 // --------------------------------------------------
 
 $table-color: var(--bs-body-color) !default;
-$table-bg: var(--hh-background-color-main) !default;
+// $font-weight-semibold (not defined yet here): a column's header (docs/ui/typography.md)
+$table-th-font-weight: 600 !default;
 
 
 //
@@ -269,10 +353,6 @@ $table-bg: var(--hh-background-color-main) !default;
 // --------------------------------------------------
 
 $tooltip-max-width: 400px !default;
-// 12px. Bootstrap passes font sizes through RFS, which converts `px` to `rem`
-// assuming a 16px root font size, so font sizes must be expressed in `rem`
-// relatively to $font-size-root.
-$tooltip-font-size: divide(12px, $font-size-root) * 1rem !default;
 $tooltip-color: var(--hh-primary-contrast) !default;
 $tooltip-bg: var(--bs-primary) !default;
 
@@ -282,101 +362,147 @@ $tooltip-bg: var(--bs-primary) !default;
 // --------------------------------------------------
 
 $enable-shadows: true !default;
-$grid-gutter-width: 30px !default;
-$line-height-base: 1.5 !default;
+$enable-caret: false !default; // The caret is Tabler's chevron (_dropdown.scss), not Bootstrap's triangle
+$enable-reduced-motion: false !default; // The user's option decides, see `hh-reduced-motion` and _accessibility.scss
 $form-check-padding-start: 2em !default; // Fix checkbox with multiple lines label
-$focus-ring-box-shadow: none !default;
-$component-active-color: $text-color-primary-contrast !default; // Because $component-active-bg has Primary color
+$focus-ring-box-shadow: none !default; // The ring is an outline (`hh-focus-ring`), not Bootstrap's shadow
+$component-active-color: $hh-primary-contrast !default; // Because $component-active-bg has Primary color
+// As a token, not compiled in: a checked box follows `--bs-primary` wherever that is redefined (high contrast)
+$form-check-input-checked-bg-color: var(--bs-primary) !default;
+$form-check-input-indeterminate-bg-color: var(--bs-primary) !default;
+// The track and the knob of a switch (`.form-switch`) that is off, as the border of a checkbox; the knob 3:1 on the
+// track's fill (`--bs-secondary-bg`, WCAG 1.4.11). The knob is drawn in an SVG and takes the compiled colors, the dark
+// one is `$form-switch-color-dark`
+$form-check-input-border: var(--bs-border-width) solid var(--hh-input-border-color) !default;
+$form-switch-color: hh-readable($hh-input-border-color, $body-secondary-bg, 3) !default;
+// The thumb of a range (the seek line of an audio file) shows its value: readable in both colour modes (WCAG 1.4.11),
+// as a token, not compiled in (the compiled primary was 1.7:1 in the dark mode; lighter there, see _form.scss). The
+// track as the border of a field, 3:1 (Bootstrap's `--bs-secondary-bg` was 1.1:1)
+$form-range-thumb-bg: var(--hh-primary-fg) !default;
+$form-range-track-bg: var(--hh-input-border-color) !default;
 
 //
-// @deprecated since 1.18
+// Dark color mode (`[data-bs-theme="dark"]`)
 // --------------------------------------------------
 
-$default: #e7e7e7 !default;
-$link: $primary !default;
-$text-color-contrast: #fff !default;
-$text-color-contrast-dark: #fff !default;
+$link-color-dark: #fff !default; // As the light mode's black: the emphasis color
+$link-hover-color-dark: $link-color-dark !default;
+$code-color-dark: $accent !default;
 
-// Dark color mode variables
-//
-// Custom variables for the `[data-bs-theme="dark"]` theme.
-
-//
-// Color Bootstrap overwritten variables
-// --------------------------------------------------
-
-$link-hover-color-dark: mix(white, $primary, 10%) !default;
-$code-color-dark: mix(white, $accent, 10%) !default;
 $body-color-dark: #ddd !default;
-$body-bg-dark: #000 !default;
-$input-border-color-dark: #1f2225 !default;
-$input-bg-dark: #000 !default; // default is $body-bg-dark
+$body-emphasis-color-dark: #fff !default;
+$headings-color-dark: var(--bs-emphasis-color) !default;
+
+// As in the light mode, from `$body-bg-dark`: the page and the top bar mixed with black, the other surfaces and the lines
+// with white. The page stays a soft dark of the surface's hue, not black
+$body-bg-dark: #222 !default;
+$hh-page-bg-dark: mix(black, $body-bg-dark, 35%) !default;
+$body-tertiary-bg-dark: mix(white, $body-bg-dark, 7.7%) !default;
+$body-secondary-bg-dark: mix(white, $body-bg-dark, 10.4%) !default;
+// The tinted surfaces, mixed into the dark surface as in the light mode: lighter than a card, not darker
+$primary-bg-subtle-dark: mix($primary, $body-bg-dark, 20%) !default;
+$secondary-bg-subtle-dark: mix($secondary, $body-bg-dark, 20%) !default;
+$accent-bg-subtle-dark: mix($accent, $body-bg-dark, 20%) !default;
+$info-bg-subtle-dark: mix($info, $body-bg-dark, 20%) !default;
+$success-bg-subtle-dark: mix($success, $body-bg-dark, 20%) !default;
+$warning-bg-subtle-dark: mix($warning, $body-bg-dark, 20%) !default;
+$danger-bg-subtle-dark: mix($danger, $body-bg-dark, 20%) !default;
+$primary-border-subtle-dark: mix($primary, $body-bg-dark, 40%) !default;
+$secondary-border-subtle-dark: mix($secondary, $body-bg-dark, 40%) !default;
+$accent-border-subtle-dark: mix($accent, $body-bg-dark, 40%) !default;
+$info-border-subtle-dark: mix($info, $body-bg-dark, 40%) !default;
+$success-border-subtle-dark: mix($success, $body-bg-dark, 40%) !default;
+$warning-border-subtle-dark: mix($warning, $body-bg-dark, 40%) !default;
+$danger-border-subtle-dark: mix($danger, $body-bg-dark, 40%) !default;
+$hh-accent-bg-soft-dark: mix($accent, $body-bg-dark, 8%) !default;
+$mark-bg-dark: mix($warning, $body-bg-dark, 20%) !default;
+
+// The inks, readable on the lightest dark surface they are drawn on (see "Inks" above)
+$hh-text-surfaces-dark: ($body-secondary-bg-dark, $primary-bg-subtle-dark, $secondary-bg-subtle-dark, $accent-bg-subtle-dark, $info-bg-subtle-dark, $success-bg-subtle-dark, $warning-bg-subtle-dark, $danger-bg-subtle-dark, $hh-accent-bg-soft-dark, $mark-bg-dark) !default;
+$body-color-dark: hh-readable($body-color-dark, $hh-text-surfaces-dark, $hh-fg-contrast-ratio);
+$body-emphasis-color-dark: hh-readable($body-emphasis-color-dark, $hh-text-surfaces-dark, $hh-fg-contrast-ratio);
+$body-secondary-color-dark: $body-color-dark !default;
+$body-secondary-color-dark: hh-readable($body-secondary-color-dark, $hh-text-surfaces-dark, $hh-fg-contrast-ratio);
+$hh-input-placeholder-color-dark: mix($body-color-dark, $body-bg-dark, 50%) !default;
+$hh-input-placeholder-color-dark: hh-readable($hh-input-placeholder-color-dark, $body-bg-dark, $hh-fg-contrast-ratio);
+$body-tertiary-color-dark: mix($body-color-dark, $body-bg-dark, 50%) !default;
+$code-color-dark: hh-readable($code-color-dark, $hh-accent-bg-soft-dark, $hh-fg-contrast-ratio);
+$hh-primary-fg-dark: $primary !default;
+$hh-secondary-fg-dark: $secondary !default;
+$hh-accent-fg-dark: $accent !default;
+$hh-info-fg-dark: $info !default;
+$hh-success-fg-dark: $success !default;
+$hh-warning-fg-dark: $warning !default;
+$hh-danger-fg-dark: $danger !default;
+$hh-primary-fg-dark: hh-readable($hh-primary-fg-dark, ($body-secondary-bg-dark, $primary-bg-subtle-dark), $hh-fg-contrast-ratio);
+$hh-secondary-fg-dark: hh-readable($hh-secondary-fg-dark, ($body-secondary-bg-dark, $secondary-bg-subtle-dark), $hh-fg-contrast-ratio);
+$hh-accent-fg-dark: hh-readable($hh-accent-fg-dark, ($body-secondary-bg-dark, $accent-bg-subtle-dark), $hh-fg-contrast-ratio);
+$hh-info-fg-dark: hh-readable($hh-info-fg-dark, ($body-secondary-bg-dark, $info-bg-subtle-dark), $hh-fg-contrast-ratio);
+$hh-success-fg-dark: hh-readable($hh-success-fg-dark, ($body-secondary-bg-dark, $success-bg-subtle-dark), $hh-fg-contrast-ratio);
+$hh-warning-fg-dark: hh-readable($hh-warning-fg-dark, ($body-secondary-bg-dark, $warning-bg-subtle-dark), $hh-fg-contrast-ratio);
+$hh-danger-fg-dark: hh-readable($hh-danger-fg-dark, ($body-secondary-bg-dark, $danger-bg-subtle-dark), $hh-fg-contrast-ratio);
+$hh-fg-dark: (
+    primary: $hh-primary-fg-dark,
+    secondary: $hh-secondary-fg-dark,
+    accent: $hh-accent-fg-dark,
+    info: $hh-info-fg-dark,
+    success: $hh-success-fg-dark,
+    warning: $hh-warning-fg-dark,
+    danger: $hh-danger-fg-dark,
+) !default;
+
+$border-color-dark: mix(white, $body-bg-dark, 13.1%) !default;
+$hh-input-border-color-dark: hh-readable($border-color-dark, $body-bg-dark, 3) !default;
+$form-switch-color-dark: hh-readable($hh-input-border-color-dark, $body-secondary-bg-dark, 3) !default;
+$hh-topbar-bg-dark: mix(black, $body-bg-dark, 50%) !default; // Darker than the surfaces, as the primary color in the light mode
+$hh-topbar-color-dark: var(--bs-emphasis-color) !default;
+
 
 //
-// HumHub Text colors
+// High contrast (`[data-hh-contrast="more"]` or `prefers-contrast: more`), see _root.scss
 // --------------------------------------------------
 
-// Default body text color.
+// The lines, 4.5:1 on the surface
+$hh-border-color-contrast: hh-readable($border-color, $body-bg, 4.5) !default;
+$hh-border-color-contrast-dark: hh-readable($border-color-dark, $body-bg-dark, 4.5) !default;
+// The body text, a theme color as text and the text on a theme color fill reach this contrast (WCAG 2.2 AAA)
+$hh-high-contrast-ratio: 7 !default;
+// The edge of a surface (a panel, a card, the page header) instead of its soft shadow
+$hh-surface-box-shadow-contrast: 0 0 0 1px var(--bs-border-color) !default;
+// Links that are controls (a button, a menu item, a tab, a badge) and stay without an underline, in running text and
+// in high contrast
+$hh-link-underline-exclude: ".btn, .dropdown-item, .dropdown-toggle, .nav-link, .navbar-brand, .list-group-item, .page-link, .badge, .link-topic, [role=tab], [role=button], [role=menuitem]" !default;
+
+
+//
+// @deprecated since 1.20, the former names of the color variables, see variables-deprecated.scss. Not used by the
+// core: for themes and modules that still read them.
+// --------------------------------------------------
+
+$text-color-main: $body-color !default;
+$text-color-highlight: $body-emphasis-color !default;
+$text-color-secondary: $body-secondary-color !default;
+$text-color-soft2: $body-tertiary-color !default;
+$background-color-main: $body-bg !default;
+$background-color-secondary: $body-tertiary-bg !default;
+$background-color-page: $hh-page-bg !default;
+$background-color-highlight-soft: $hh-accent-bg-soft !default;
+$background3: $border-color !default;
 $text-color-main-dark: $body-color-dark !default;
-
-// used for default icons and buttons etc.
-$text-color-default-dark: #f0f0f0 !default;
-
-// used for some icons and buttons etc. - former $font2
-$text-color-secondary-dark: #bbb !default;
-
-// highlighted text like some active links hovered links etc. - former $font3
-$text-color-highlight-dark: #fff !default;
-
-// side information like dates, placeholder, some dropdown headers - former $font4
-$text-color-soft-dark: #ddd !default;
-
-// also side information wall entry links (like/comment), help blocks in forms etc.  - former $font5
-$text-color-soft2-dark: #ccc !default;
-
-// used in gridview summary and installer - former $font1
-$text-color-soft3-dark: #7b7773 !default;
-
-//
-// Background colors
-// --------------------------------------------------
-
-// main content background color should be in contrast with $text-color-main-dark, $text-color-secondary-dark and other text colors
-$background-color-main-dark: #222 !default;
-
-// used beside others for tabs - former $background1
-$background-color-secondary-dark: #333 !default;
-
-// page background which is also used for other ui components as comment box etc. - former $background2
-$background-color-page-dark: $body-bg-dark !default;
-
-// Informative highlighting color
-// (e.g. Comment Permalink, Shared Item, Calendar CurDay, Wiki Active Page Nav, Mail Module Speech Bubble)
-$background-color-highlight-dark: rgba($accent, 0.2) !default;
-
-// Informative highlighting soft color
-// (e.g. Wiki Active Category)
-$background-color-highlight-soft-dark: darken(desaturate(adjust-hue($accent, 6), 16%), 55%) !default;
-
-// Additional background colors
-$background3-dark: #393939 !default;
-$background4-dark: #5e5e5e !default;
-
-//
-// Bootstrap Alert boxes
-// --------------------------------------------------
-
-// Alert box success (used in forms)
-$background-color-success-dark: #3e423b !default;
-$text-color-success-dark: #84be5e !default;
-$border-color-success-dark: #97d271 !default;
-
-// Alert box warning (used in forms)
-$background-color-warning-dark: #4d443b !default;
-$text-color-warning-dark: #e9b168 !default;
-$border-color-warning-dark: #fdd198 !default;
-
-// Alert box danger (used in forms)
-$background-color-danger-dark: #372a2a !default;
-$text-color-danger-dark: #ff8989 !default;
-$border-color-danger-dark: #ff8989 !default;
+$text-color-highlight-dark: $body-emphasis-color-dark !default;
+$text-color-secondary-dark: $body-secondary-color-dark !default;
+$text-color-soft2-dark: $body-tertiary-color-dark !default;
+$background-color-main-dark: $body-bg-dark !default;
+$background-color-secondary-dark: $body-tertiary-bg-dark !default;
+$background-color-page-dark: $hh-page-bg-dark !default;
+$background-color-highlight-soft-dark: $hh-accent-bg-soft-dark !default;
+$background3-dark: $border-color-dark !default;
+$text-color-accent-contrast: $hh-accent-contrast !default;
+$text-color-primary-contrast: $hh-primary-contrast !default;
+$text-color-secondary-contrast: $hh-secondary-contrast !default;
+$text-color-info-contrast: $hh-info-contrast !default;
+$text-color-success-contrast: $hh-success-contrast !default;
+$text-color-warning-contrast: $hh-warning-contrast !default;
+$text-color-danger-contrast: $hh-danger-contrast !default;
+$text-color-light-contrast: $hh-light-contrast !default;
+$text-color-dark-contrast: $hh-dark-contrast !default;

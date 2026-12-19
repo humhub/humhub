@@ -9,7 +9,6 @@
 namespace humhub\modules\admin\controllers;
 
 use humhub\widgets\menu\MenuLink;
-use Yii;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\widgets\AdminMenu;
 use yii\web\HttpException;
@@ -26,7 +25,6 @@ class IndexController extends Controller
      */
     public $adminOnly = false;
 
-
     /**
      * List all available user groups
      */
@@ -34,7 +32,7 @@ class IndexController extends Controller
     {
         $adminMenu = new AdminMenu();
 
-        /* @var $firstVisible MenuLink */
+        /** @var MenuLink $firstVisible */
         $firstVisible = $adminMenu->getFirstEntry(MenuLink::class, true);
 
         if (!$firstVisible) {

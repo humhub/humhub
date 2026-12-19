@@ -42,7 +42,7 @@ class RegistrationController extends Controller
     /**
      * @inheritdoc
      */
-    public $layout = "@humhub/modules/user/views/layouts/main";
+    public $layout = '@humhub/modules/user/views/layouts/main';
 
     /**
      * Allow guest access independently from guest mode setting.
@@ -97,7 +97,7 @@ class RegistrationController extends Controller
 
             // Invite links shouldn't fall back to the local form when it's not
             // meant to be shown (see redirectToExternalAuthClient()).
-            if (($response = $this->redirectToExternalAuthClient()) !== null) {
+            if (($response = $this->redirectToExternalAuthClient()) instanceof Response) {
                 return $response;
             }
 
@@ -135,11 +135,12 @@ class RegistrationController extends Controller
 
         return $this->render('index', [
             'hForm' => $registration,
-            'showRegistrationForm' => AuthController::isRegistrationFormVisible($hasValidInviteToken),
+            // A pending auth client already passed the registration guard of
+            // AuthController::register(), like a valid invite token.
+            'showRegistrationForm' => $authClient !== null || AuthController::isRegistrationFormVisible($hasValidInviteToken),
             'hasAuthClient' => $authClient !== null,
         ]);
     }
-
 
     /**
      * Renders the registration success view for users whose account was just
@@ -164,8 +165,6 @@ class RegistrationController extends Controller
 
     /**
      * Invitation by link
-     * @param null $token
-     * @param null $spaceId
      * @return string
      * @throws HttpException
      * @throws Throwable
@@ -190,7 +189,7 @@ class RegistrationController extends Controller
         // flow instead of showing the "invite by link" landing page. The
         // space invite survives the round trip via LinkRegistrationService's
         // session state (see storeInSession() above).
-        if (($response = $this->redirectToExternalAuthClient()) !== null) {
+        if (($response = $this->redirectToExternalAuthClient()) instanceof Response) {
             return $response;
         }
 
@@ -199,7 +198,7 @@ class RegistrationController extends Controller
             'scenario' => Invite::SCENARIO_INVITE_BY_LINK_FORM,
         ]);
         if ($form->load(Yii::$app->request->post()) && $form->validate()) {
-            if ($invite = $linkRegistrationService->convertToInvite($form->email)) {
+            if (($invite = $linkRegistrationService->convertToInvite($form->email)) instanceof Invite) {
                 $invite->sendInviteMail();
             } else {
                 $invite = new Invite(['email' => $form->email]);
@@ -287,7 +286,7 @@ class RegistrationController extends Controller
 
         $externalClients = array_filter(
             $collection->getClients(),
-            static fn($client) => !$client instanceof BaseFormClient,
+            static fn($client): bool => !$client instanceof BaseFormClient,
         );
 
         return count($externalClients) === 1 ? reset($externalClients)->getId() : null;
@@ -305,7 +304,7 @@ class RegistrationController extends Controller
         $attributes = $authClient->getUserAttributes();
 
         if (!isset($attributes['id'])) {
-            throw new Exception("No user id given by authclient!");
+            throw new Exception('No user id given by authclient!');
         }
 
         $registration = new Registration(enablePasswordForm: false);

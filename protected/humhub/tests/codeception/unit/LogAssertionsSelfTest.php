@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -40,7 +42,6 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     protected static $streamFilter;
 
     public static ?string $data = null;
-
 
     public static function setUpBeforeClass(...$args): void
     {
@@ -98,26 +99,26 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testNormalDebugMessage()
+    public function testNormalDebugMessage(): void
     {
-        Yii::error("Foo", "error");
-        self::assertEquals("  [error] 'Foo'\n", static::getClean());
+        Yii::error('Foo', 'error');
+        self::assertSame("  [error] 'Foo'\n", static::getClean());
 
-        Yii::warning("Foo", "warning");
-        self::assertEquals("  [warning] 'Foo'\n", static::getClean());
+        Yii::warning('Foo', 'warning');
+        self::assertSame("  [warning] 'Foo'\n", static::getClean());
 
-        Yii::info("Foo", "info");
-        self::assertEquals("  [info] 'Foo'\n", static::getClean());
+        Yii::info('Foo', 'info');
+        self::assertSame("  [info] 'Foo'\n", static::getClean());
 
         /**
          * debug messages are not prited
          * @see \Codeception\Lib\Connector\Yii2\Logger::log()
          */
-        Yii::debug("Foo", "debug");
+        Yii::debug('Foo', 'debug');
         self::assertEquals(null, static::getClean());
     }
 
-    public function testInitializationRequired()
+    public function testInitializationRequired(): void
     {
         $this->expectException(ErrorException::class);
         $this->expectExceptionMessage('Log has not been initialized');
@@ -128,14 +129,14 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     /**
      * @noinspection UnsetConstructsCanBeMergedInspection
      */
-    public function testAssertingDebugMessage()
+    public function testAssertingDebugMessage(): void
     {
         static::logInitialize();
 
         static::assertLogCount(0);
 
-        Yii::error("Foo", "LogAssertionsSelfTest_error");
-        self::assertEquals("  [LogAssertionsSelfTest_error] 'Foo'\n", static::getClean());
+        Yii::error('Foo', 'LogAssertionsSelfTest_error');
+        self::assertSame("  [LogAssertionsSelfTest_error] 'Foo'\n", static::getClean());
         static::assertLogCount(1);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
         static::assertLogCount(0, null, Logger::LEVEL_WARNING | Logger::LEVEL_INFO | Logger::LEVEL_TRACE);
@@ -155,8 +156,8 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertNotLog('Bar', null, ['LogAssertionsSelfTest_error', 'LogAssertionsSelfTest_warning']);
         static::assertNotLog('Foo', null, null, ['LogAssertionsSelfTest_error']);
 
-        Yii::warning("Foo", "LogAssertionsSelfTest_warning");
-        self::assertEquals("  [LogAssertionsSelfTest_warning] 'Foo'\n", static::getClean());
+        Yii::warning('Foo', 'LogAssertionsSelfTest_warning');
+        self::assertSame("  [LogAssertionsSelfTest_warning] 'Foo'\n", static::getClean());
         static::assertLogCount(2);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
         static::assertLogCount(1, null, Logger::LEVEL_WARNING);
@@ -167,8 +168,8 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertLog('Foo', Logger::LEVEL_WARNING, ['LogAssertionsSelfTest_warning']);
         static::assertNotLog('Bar');
 
-        Yii::info("Bar", "LogAssertionsSelfTest");
-        self::assertEquals("  [LogAssertionsSelfTest] 'Bar'\n", static::getClean());
+        Yii::info('Bar', 'LogAssertionsSelfTest');
+        self::assertSame("  [LogAssertionsSelfTest] 'Bar'\n", static::getClean());
         static::assertLogCount(3);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
         static::assertLogCount(1, null, Logger::LEVEL_WARNING);
@@ -186,7 +187,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
          * debug messages are not printed
          * @see \Codeception\Lib\Connector\Yii2\Logger::log()
          */
-        Yii::debug("Foo", "LogAssertionsSelfTest");
+        Yii::debug('Foo', 'LogAssertionsSelfTest');
         self::assertEquals(null, static::getClean());
         static::assertLogCount(4);
         static::assertLogCount(1, null, Logger::LEVEL_ERROR);
@@ -212,6 +213,9 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         static::assertNotLogRegex('@Oo@');
         static::assertLogRegex('@Oo@i');
         static::assertLogRegexCount(1, '@foo|Ba@');
+        // Not only the first message is checked
+        static::assertLogRegex('@^Bar$@');
+        static::assertNotLogRegex('@^Baz$@');
 
         static::assertEquals(
             [
@@ -235,7 +239,7 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
             unset($message[3]);
 
             // traces
-            //unset($message[4]);
+            // unset($message[4]);
 
             // memory usage
             unset($message[5]);
@@ -284,11 +288,11 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     /**
      * @noinspection UnsetConstructsCanBeMergedInspection
      */
-    public function testInvalidRegex1()
+    public function testInvalidRegex1(): void
     {
         static::logInitialize();
 
-        Yii::debug("Foo", "LogAssertionsSelfTest");
+        Yii::debug('Foo', 'LogAssertionsSelfTest');
         self::assertEquals(null, static::getClean());
         static::assertLogCount(1);
 
@@ -301,11 +305,11 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
     /**
      * @noinspection UnsetConstructsCanBeMergedInspection
      */
-    public function testInvalidRegex2()
+    public function testInvalidRegex2(): void
     {
         static::logInitialize();
 
-        Yii::debug("Foo", "LogAssertionsSelfTest");
+        Yii::debug('Foo', 'LogAssertionsSelfTest');
         self::assertEquals(null, static::getClean());
         static::assertLogCount(1);
 
@@ -313,6 +317,23 @@ class LogAssertionsSelfTest extends HumHubDbTestCase
         $this->expectExceptionMessage("Invalid regex given: '@Oo'");
 
         static::assertLogRegexCount(1, '@Oo');
+    }
+
+    public function testContainsRegex(): void
+    {
+        $stringable = new class implements \Stringable {
+            public function __toString(): string
+            {
+                return 'Baz';
+            }
+        };
+
+        static::assertContainsRegex('@^Bar$@', ['Foo', 'Bar']);
+        static::assertNotContainsRegex('@^Bar$@', ['Foo', 'Foo']);
+
+        // Elements that are neither strings nor Stringable are ignored
+        static::assertContainsRegex('@^Baz$@', [1, null, new \stdClass(), $stringable]);
+        static::assertNotContainsRegex('@^1$@', [1, new \stdClass()]);
     }
 
     public static function get(): ?string

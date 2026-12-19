@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -9,9 +11,6 @@
 namespace humhub\modules\comment\assets;
 
 use humhub\components\assets\VueAssetBundle;
-use humhub\modules\file\assets\FileVueAsset;
-use humhub\modules\like\assets\LikeVueAsset;
-use humhub\modules\user\assets\UserVueAsset;
 
 /**
  * Compiled Vue components of the comment module (`vue/`, built via
@@ -21,14 +20,4 @@ use humhub\modules\user\assets\UserVueAsset;
  */
 class CommentVueAsset extends VueAssetBundle
 {
-    /**
-     * @inheritdoc
-     *
-     * The components `CommentEntry.vue` nests by tag: `<LikeButton>`, `<UserImage>` and `<AttachedFiles>`.
-     */
-    public $depends = [
-        FileVueAsset::class,
-        LikeVueAsset::class,
-        UserVueAsset::class,
-    ];
 }

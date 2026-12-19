@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\comment\components;
 
 use humhub\modules\comment\models\Comment;
@@ -13,7 +15,7 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class CommentDeleteServiceTest extends HumHubDbTestCase
 {
-    public function testPlainDeleteRemovesCommentAndReplies()
+    public function testPlainDeleteRemovesCommentAndReplies(): void
     {
         $this->becomeUser('User2');
 
@@ -27,7 +29,7 @@ class CommentDeleteServiceTest extends HumHubDbTestCase
         $this->assertNull(Notification::findOne(['class' => CommentDeletedNotification::class]));
     }
 
-    public function testDeleteWithNotificationInformsTheAuthor()
+    public function testDeleteWithNotificationInformsTheAuthor(): void
     {
         $this->becomeUser('User2');
         ($comment = new Comment(['message' => 'To be moderated', 'content_id' => 11]))->save();
@@ -40,7 +42,7 @@ class CommentDeleteServiceTest extends HumHubDbTestCase
         $this->assertNull(Comment::findOne(['id' => $comment->id]));
 
         $notification = Notification::findOne(['class' => CommentDeletedNotification::class, 'user_id' => $authorId]);
-        $this->assertNotNull($notification);
+        $this->assertInstanceOf(Notification::class, $notification);
         $this->assertEquals(1, $notification->listed);
         $this->assertNull($notification->content_id);
         $this->assertStringContainsString('Against the rules', (string)$notification->payload);

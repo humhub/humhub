@@ -1,11 +1,21 @@
 //
-// Dropdowns
+// Dropdowns and context menus: Bootstrap's `.dropdown-menu`, one look wherever it sits (the
+// `$dropdown-*` variables, see variables.scss), plus a row's icon column and a destructive row.
+// The ⋮ trigger of the legacy `.nav-pills.preferences` menus looks like a ghost icon button
+// (`_nav.scss`). See docs/ui/context-menu.md.
 // --------------------------------------------------
 
+// A leading icon, a little larger than the label (in the label's em)
+$dropdown-item-icon-size: 1.25em !default;
+$dropdown-item-icon-width: 1em !default;
+$dropdown-item-icon-gap: $spacer * .5 !default;
+$dropdown-item-border-radius: var(--bs-border-radius-sm) !default;
+$dropdown-item-transition: color .15s ease-in-out, background-color .15s ease-in-out !default;
+
 @if not $prev-dropdown {
-    // Bootstrap overwrite
-    // Global dropdown customizations are made through Sass variables, see variables.scss.
     .dropdown-menu {
+        --bs-dropdown-item-border-radius: #{$dropdown-item-border-radius};
+
         // Fix: dropdown flipped upward by Popper (not enough space below,
         // e.g. browser zoom > 100%) can end up hidden behind the fixed
         // topbars (#topbar-first/.fixed-top: 1030, #topbar-second: 1029)
@@ -14,120 +24,98 @@
         }
     }
 
-    .dropdown-menu {
-        li {
-            a {
-                @include media-breakpoint-up(sm) {
-                    white-space: nowrap;
-                }
-
-                @include media-breakpoint-down(md) {
-                    small {
-                        white-space: normal;
-                    }
-                }
-
-                i {
-                    margin-right: 5px;
-                    font-size: 14px;
-                    display: inline-block;
-                    width: 14px;
-                }
-
-                &:not(.btn) {
-                    &:hover,
-                    &:visited,
-                    &:hover,
-                    &:focus {
-                        cursor: pointer;
-                    }
-                }
-            }
-        }
-
-        li:hover,
-        li.selected {
-            color: var(--hh-text-color-highlight);
-        }
-
-        li:first-child {
-            margin-top: 3px;
-        }
-
-        li:last-child {
-            margin-bottom: 3px;
-        }
+    // A legacy menu's plain link is a row like any other
+    .dropdown-menu > li > a:not(.dropdown-item):not(.btn) {
+        @extend .dropdown-item;
     }
 
-    .modal,
-    .panel,
-    .nav-tabs {
-        .dropdown-menu {
-            border: 1px solid var(--hh-background3);
+    // A menu entry is a control; Bootstrap sets its weight to 400
+    .dropdown-item {
+        @include hh-text-style(control, $color: false);
+        cursor: pointer;
+        @include transition($dropdown-item-transition);
 
-            li {
-                border-left: 3px solid var(--hh-background-color-main);
+        // Keyboard focus: the ring inside the row, which fills the menu
+        &:focus-visible {
+            @include hh-focus-ring(true);
+        }
 
-                &:hover,
-                &.selected {
-                    border-left: 3px solid var(--bs-accent);
-                    background-color: var(--hh-background-color-secondary) !important;
-                }
+        // A leading icon (`.dropdown-item-icon`, or any `<i>` of a legacy row) in a column of its
+        // own, so the labels line up
+        > .dropdown-item-icon,
+        > i:first-child {
+            display: inline-block;
+            font-size: $dropdown-item-icon-size;
+            width: $dropdown-item-icon-width;
+            vertical-align: -.125em;
+            margin-right: $dropdown-item-icon-gap;
+            text-align: center;
+        }
 
-                .dropdown-divider {
-                    background-color: var(--hh-background-color-secondary);
-                    border-bottom: none;
-                    margin: 9px 1px !important;
-                }
-
-                a {
-                    font-size: 13px;
-                    font-weight: 600;
-                    padding: 4px 15px;
-
-                    i {
-                        margin-right: 5px;
-                    }
-                }
-
-                a:hover {
-                    background: none;
-                }
+        @include media-breakpoint-down(md) {
+            small {
+                white-space: normal;
             }
         }
     }
 
-    ul.contextMenu {
-        border: 1px solid var(--hh-background3);
+    // A destructive row: red text and icon, a red hover fill
+    .dropdown-item-danger {
+        --bs-dropdown-link-color: var(--hh-danger-fg);
+        --bs-dropdown-link-hover-color: var(--hh-danger-fg);
+        --bs-dropdown-link-hover-bg: var(--bs-danger-bg-subtle);
+        --bs-dropdown-link-active-color: var(--hh-danger-fg);
+        --bs-dropdown-link-active-bg: var(--bs-danger-bg-subtle);
+    }
 
-        li {
-            border-left: 3px solid var(--hh-background-color-main);
+    // A menu filled like the top bar it hangs from (the account menu). The hover fill and the
+    // divider are the text color over the top bar's, so any color works.
+    .dropdown-menu-topbar {
+        --bs-dropdown-bg: var(--hh-topbar-bg);
+        --bs-dropdown-color: var(--hh-topbar-color);
+        --bs-dropdown-border-color: transparent;
+        --bs-dropdown-link-color: var(--hh-topbar-color);
+        --bs-dropdown-link-hover-color: var(--hh-topbar-color);
+        --bs-dropdown-link-hover-bg: color-mix(in srgb, var(--hh-topbar-color) 12%, transparent);
+        --bs-dropdown-link-active-color: var(--hh-topbar-color);
+        --bs-dropdown-link-active-bg: color-mix(in srgb, var(--hh-topbar-color) 18%, transparent);
+        --bs-dropdown-link-disabled-color: color-mix(in srgb, var(--hh-topbar-color) 50%, transparent);
+        --bs-dropdown-divider-bg: color-mix(in srgb, var(--hh-topbar-color) 20%, transparent);
+        --bs-dropdown-header-color: color-mix(in srgb, var(--hh-topbar-color) 70%, transparent);
+    }
+}
 
-            &:hover,
-            &.selected {
-                border-left: 3px solid var(--bs-accent);
-                background-color: var(--hh-background-color-secondary) !important;
-            }
+// The caret of a `.dropdown-toggle`: Tabler's chevron, as in the design system, pointing where the menu
+// opens. Bootstrap's triangle is off (`$enable-caret`, variables.scss), so it is drawn for every theme.
+.dropdown-toggle::after,
+.dropend .dropdown-toggle::after,
+.dropstart .dropdown-toggle::before {
+    display: inline-block;
+    margin-left: $caret-spacing;
+    vertical-align: -.125em; // As a `.ti` icon
+    @include hh-chevron(down);
+}
 
-            .dropdown-divider {
-                background-color: var(--hh-background-color-secondary);
-                border-bottom: none;
-                margin: 9px 1px !important;
-            }
+.dropdown-toggle:empty::after {
+    margin-left: 0;
+}
 
-            a {
-                font-size: 14px;
-                font-weight: 400;
-                padding: 4px 15px;
+.dropup .dropdown-toggle::after {
+    @include hh-chevron(up);
+}
 
-                i {
-                    margin-right: 5px;
-                }
-            }
+.dropend .dropdown-toggle::after {
+    @include hh-chevron(right);
+}
 
-            a:hover {
-                background: none;
-            }
-        }
+.dropstart .dropdown-toggle {
+    &::after {
+        display: none;
+    }
+
+    &::before {
+        margin-right: $caret-spacing;
+        margin-left: 0;
+        @include hh-chevron(left);
     }
 }

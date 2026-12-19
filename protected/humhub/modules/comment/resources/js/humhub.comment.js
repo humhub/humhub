@@ -12,18 +12,22 @@
  *    it). Dispatches a `humhub:comment:toggle` CustomEvent on the resolved island mount
  *    element; `CommentSection.vue` listens for it (see its own `mounted()`) to lift the
  *    `d-none` collapse and focus the form.
- *  - `scrollActive`/`scrollInactive` - bound via the `events` option of the `RichTextField`
- *    rendered into the comment form shell (see `comment/widgets/views/commentFormShell.php`);
- *    toggles the scroll-shadow class on the editor's wrapper exactly like the pre-Vue form did.
+ *  - `showComments` - bound via `data-action-click="comment.showComments"` in the same
+ *    view's popup mode (`CommentLink::MODE_POPUP`, e.g. under a gallery or link list entry):
+ *    opens the global modal with a `<comment-section>` mount point for the link's
+ *    `data-content-id`. The island loads the thread and the form by that id alone (see
+ *    `CommentSection.vue`, "Mounted by `contentId` alone"); the modal's additions mount it.
  *
  * Count bookkeeping used to be this module's own job (`Form.prototype.incrementCommentCount`
  * walking up to the nearest `.stream-entry-addons`/`[data-action-component="comment.Comment"]`
  * ancestor). A reply's own badge is now owned entirely by `CommentEntry.vue` (reactive
  * `childTotal`), so the only remaining DOM outside the island is the wall entry's overall
- * "Comment (n)" link rendered by `CommentLink` - `onCountChanged()` below updates that badge
+ * "Comment (n)" link rendered by `CommentLink` - `onCountChanged()` below updates that label
  * when the island dispatches `humhub:comment:countChanged` (bubbling `{contentId, total}`).
  */
 humhub.module('comment', function (module, require, $) {
+
+    var modal = require('ui.modal');
 
     var toggleComment = function (evt) {
         var target = evt.$target && evt.$target.get(0);
@@ -34,21 +38,26 @@ humhub.module('comment', function (module, require, $) {
         target.dispatchEvent(new CustomEvent('humhub:comment:toggle', {bubbles: true}));
     };
 
-    var scrollActive = function (evt) {
-        evt.$trigger.closest('.richtext-create-input-group').addClass('scrollActive');
-    };
+    var showComments = function (evt) {
+        var contentId = parseInt(evt.$trigger.data('content-id'), 10);
+        if (!contentId) {
+            return;
+        }
 
-    var scrollInactive = function (evt) {
-        evt.$trigger.closest('.richtext-create-input-group').removeClass('scrollActive');
+        modal.global.set({
+            header: evt.$trigger.data('modal-title'),
+            body: '<comment-section content-id="' + contentId + '"></comment-section>',
+        }).show();
+        modal.global.applyAdditions();
     };
 
     /**
-     * Updates the `.comment-count` badge of the `CommentLink` rendered alongside the island
+     * Updates the `.comment-label` of the `CommentLink` rendered alongside the island
      * that dispatched the event - i.e. the "Comment (n)" link inside the same wall entry's
      * `.stream-entry-addons` (see `content/widgets/views/wallEntry.php` -
-     * `WallEntryAddons::widget()` renders both `WallEntryLinks` - which carries the badge -
+     * `WallEntryAddons::widget()` renders both `WallEntryLinks` - which carries the label -
      * and `Comments` - the island - as siblings). No-op when the island isn't inside a wall
-     * entry (e.g. a standalone `Comments::widget()` embed) or carries no such badge.
+     * entry (e.g. a standalone `Comments::widget()` embed) or carries no such label.
      */
     var onCountChanged = function (evt) {
         var addons = evt.target.closest && evt.target.closest('.stream-entry-addons');
@@ -56,22 +65,26 @@ humhub.module('comment', function (module, require, $) {
             return;
         }
 
-        var $commentCount = $(addons).find('.wall-entry-controls:first .comment-count');
-        if (!$commentCount.length) {
+        var $label = $(addons).find('.wall-entry-controls:first .comment-label');
+        if (!$label.length) {
             return;
         }
 
+        // The link carries both texts: the translated label with the `{count}` placeholder and the one
+        // without the counter (see `CommentLink`), so there is nothing to compose here.
         var total = evt.detail.total;
-        $commentCount
-            .text(' (' + total + ')')
+        var text = total > 0
+            ? String($label.attr('data-label')).replace('{count}', total)
+            : $label.attr('data-label-zero');
+
+        $label
+            .text(text)
             .attr('data-count', total)
-            .data('count', total)
-            .toggle(total > 0);
+            .data('count', total);
     };
 
     module.init = function () {
-        // `document` is never replaced by pjax (only `#layout-content`'s content is -
-        // see humhub.vue.js's island MutationObserver), so a single document-level listener keeps
+        // `document` is never replaced by pjax (only `#layout-content`'s content is), so a single document-level listener keeps
         // receiving the bubbling event from every island for the lifetime of the page.
         // Guarded so re-running init() (defensive - this module does not set
         // `initOnPjaxLoad`, so the core only calls it once) never double-binds.
@@ -85,7 +98,6 @@ humhub.module('comment', function (module, require, $) {
 
     module.export({
         toggleComment: toggleComment,
-        scrollActive: scrollActive,
-        scrollInactive: scrollInactive
+        showComments: showComments
     });
 });

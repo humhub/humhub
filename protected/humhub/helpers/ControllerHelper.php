@@ -15,11 +15,8 @@ class ControllerHelper
     /**
      * Check the current path (module/controller/action) is active now
      *
-     * @param string|null $moduleId
      * @param string|array $controllerIds
      * @param string|array $actionIds
-     * @param array $queryParams
-     * @return bool
      */
     public static function isActivePath(?string $moduleId = null, $controllerIds = [], $actionIds = [], array $queryParams = []): bool
     {

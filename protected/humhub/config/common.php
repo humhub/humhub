@@ -31,6 +31,7 @@ if (!defined('PKCS7_DETACHED')) {
     define('PKCS7_DETACHED', 64);
 }
 
+// Secrets in the context dump of log entries are masked for every target by `humhub\components\log\Dispatcher`.
 $logTargetConfig = [
     'levels' => ['error', 'warning'],
     'except' => [
@@ -43,12 +44,6 @@ $logTargetConfig = [
         'yii\web\User::renewAuthStatus',
     ],
     'logVars' => ['_GET', '_SERVER'],
-    'maskVars' => [
-        '_SERVER.HTTP_AUTHORIZATION',
-        '_SERVER.PHP_AUTH_USER',
-        '_SERVER.PHP_AUTH_PW',
-        '_SERVER.HUMHUB_CONFIG__COMPONENTS__DB__PASSWORD',
-    ],
 ];
 
 // The installation root. Only `public/` below it is meant to be reachable over the web.
@@ -96,6 +91,10 @@ $config = [
                 'session.*:read' => ['burst' => ['limit' => 600, 'span' => 60], 'long' => ['limit' => 10000, 'span' => 3600]],
                 'session.*:write' => ['burst' => ['limit' => 120, 'span' => 60], 'long' => ['limit' => 2000, 'span' => 3600]],
                 'session.full' => ['burst' => ['limit' => 600, 'span' => 60], 'long' => ['limit' => 10000, 'span' => 3600]],
+                // WebDAV clients are chatty (a PROPFIND per folder, LOCK/PUT/UNLOCK per file) and do not retry on 429.
+                'dav.*:read' => ['burst' => ['limit' => 3000, 'span' => 60], 'long' => ['limit' => 50000, 'span' => 3600]],
+                'dav.*:write' => ['burst' => ['limit' => 1200, 'span' => 60], 'long' => ['limit' => 20000, 'span' => 3600]],
+                'dav.full' => ['burst' => ['limit' => 3000, 'span' => 60], 'long' => ['limit' => 50000, 'span' => 3600]],
             ],
         ],
         'gateManager' => [
@@ -126,6 +125,7 @@ $config = [
             ],
         ],
         'log' => [
+            'class' => \humhub\components\log\Dispatcher::class,
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
                 \yii\log\FileTarget::class => \yii\helpers\ArrayHelper::merge(
@@ -201,10 +201,14 @@ $config = [
                 return file_exists($file) ? require $file : [];
             })(),
         ],
+        'appearance' => [
+            'class' => \humhub\components\Appearance::class,
+        ],
         'img' => [
             'class' => 'humhub\components\assets\AssetImageRegistry',
             'definitions' => [
                 'logo' => ['file' => '/logo_image/logo.png'],
+                'logoDark' => ['file' => '/logo_image/logo-dark.png'],
                 'icon' => [
                     'file' => '/icon/icon.png',
                     'defaultFile' => '@humhub/resources/img/default_icon.png',
@@ -320,7 +324,7 @@ $config = [
         'ldap' => [
             // LDAP date field formats
             'dateFields' => [
-                //'birthday' => 'Y.m.d'
+                // 'birthday' => 'Y.m.d'
             ],
         ],
         'formatter' => [
@@ -336,9 +340,9 @@ $config = [
             // Set to false to always display time
             'timeAgoHideTimeAfter' => 259200,
             // Optional: Callback for TimageAgo FullDateFormat
-            //'timeAgoFullDateCallBack' => function($timestamp) {
+            // 'timeAgoFullDateCallBack' => function($timestamp) {
             //    return 'formatted';
-            //}
+            // }
         ],
         'humhub' => [
             // Marketplace / New Version Check
@@ -356,10 +360,6 @@ $config = [
         'defaultPermissions' => [],
         'richText' => [
             'class' => \humhub\modules\content\widgets\richtext\ProsemirrorRichText::class,
-        ],
-        'twemoji' => [
-            'path' => null,
-            'size' => '72x72',
         ],
         'enablePjax' => true,
         'dailyCronExecutionTime' => '18:00',

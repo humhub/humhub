@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "baseUrl": ".",
+        "paths": {
+            "@humhub/vue": ["protected/humhub/vue/runtime/api.js"]
+        }
+    },
+    "include": [
+        "protected/humhub/vue/**/*",
+        "protected/humhub/modules/*/vue/**/*",
+        "protected/modules/*/vue/**/*"
+    ]
+}

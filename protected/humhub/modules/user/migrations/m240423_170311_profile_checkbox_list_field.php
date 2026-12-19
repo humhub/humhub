@@ -14,13 +14,13 @@ class m240423_170311_profile_checkbox_list_field extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $fields = ProfileField::find()
             ->where(['IN', 'field_type_class', [CheckboxList::class, Select::class]]);
 
         foreach ($fields->all() as $field) {
-            /* @var ProfileField $field */
+            /** @var ProfileField $field */
             $fixedConfig = $this->getFixedProfileFieldConfig($field);
             if ($fixedConfig !== null) {
                 $field->field_type_config = $fixedConfig;

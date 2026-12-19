@@ -59,7 +59,6 @@ class Profile extends ActiveRecord
     public const SCENARIO_REGISTRATION = 'registration';
     public const SCENARIO_EDIT_PROFILE = 'editProfile';
 
-
     /**
      * @inheritdoc
      */
@@ -145,7 +144,7 @@ class Profile extends ActiveRecord
      *
      * Just holds message labels for the Yii Message Command
      */
-    private function translationOnly()
+    private function translationOnly(): void
     {
         Yii::t('UserModule.profile', 'First name');
         Yii::t('UserModule.profile', 'Last name');
@@ -224,6 +223,9 @@ class Profile extends ActiveRecord
 
         $safeAttributes = $this->safeAttributes();
 
+        // Autofill fills in the data of the one using the browser: not when an admin edits someone else
+        $ownProfile = $this->isOwnProfile();
+
         foreach (ProfileFieldCategory::find()->orderBy('sort_order')->all() as $profileFieldCategory) {
             $category = [
                 'type' => 'form',
@@ -261,6 +263,11 @@ class Profile extends ActiveRecord
                     $fieldDefinition[$profileField->internal_name]['hint'] = Yii::t($profileField->getTranslationCategory() ?: $profileFieldCategory->getTranslationCategory(), $profileField->description);
                 }
 
+                $autocomplete = $ownProfile ? $profileField->getAutocomplete() : null;
+                if ($autocomplete !== null && isset($fieldDefinition[$profileField->internal_name])) {
+                    $fieldDefinition[$profileField->internal_name]['htmlOptions']['autocomplete'] = $autocomplete;
+                }
+
                 $category['elements'] = array_merge($category['elements'], $fieldDefinition);
 
                 $profileField->fieldType->loadDefaults($this);
@@ -270,6 +277,36 @@ class Profile extends ActiveRecord
         }
 
         return $definition;
+    }
+
+    /**
+     * @return bool whether the profile is the one of the signed in user, or of a guest signing up
+     */
+    private function isOwnProfile(): bool
+    {
+        if (!Yii::$app->has('user')) {
+            return false;
+        }
+
+        $webUser = Yii::$app->user;
+
+        return $webUser->isGuest || ($this->user_id !== null && (int)$this->user_id === (int)$webUser->id);
+    }
+
+    /**
+     * @return array the categories of [[getFormDefinition()]] that have fields, by category id
+     * @since 1.20
+     */
+    public function getFormCategories(): array
+    {
+        $categories = [];
+        foreach ($this->getFormDefinition()['elements'] as $key => $category) {
+            if (!empty($category['elements'])) {
+                $categories[(int)substr($key, strlen('category_'))] = $category;
+            }
+        }
+
+        return $categories;
     }
 
     /**
@@ -288,8 +325,8 @@ class Profile extends ActiveRecord
     /**
      * Checks if the given column name already exists on the profile table.
      *
-     * @param String $name
-     * @return Boolean
+     * @param string $name
+     * @return bool
      */
     public static function columnExists($name)
     {
@@ -297,7 +334,7 @@ class Profile extends ActiveRecord
         $table = Yii::$app->getDb()->getSchema()->getTableSchema(self::tableName(), true);
         $columnNames = $table->getColumnNames();
 
-        return (in_array($name, $columnNames));
+        return in_array($name, $columnNames);
     }
 
     /**
@@ -331,7 +368,7 @@ class Profile extends ActiveRecord
                 ->andFilterWhere(['NOT IN', 'field_type_class', (array) $withoutTypes])
                 ->orderBy('sort_order');
 
-            if ($category !== null) {
+            if ($category instanceof ProfileFieldCategory) {
                 $query->andWhere(['profile_field_category_id' => $category->id]);
             }
 
@@ -353,7 +390,6 @@ class Profile extends ActiveRecord
      *
      * @param bool $skipVirtual if provided and true, virtual fields will be omitted
      *
-     * @return array
      * @since 1.15
      * @noinspection PhpDocMissingThrowsInspection
      */
@@ -376,7 +412,7 @@ class Profile extends ActiveRecord
             }
 
             if ($fieldType === null) {
-                $message = sprintf("Field %s has no valid type associated", $profileField->internal_name);
+                $message = sprintf('Field %s has no valid type associated', $profileField->internal_name);
 
                 if (YII_DEBUG) {
                     /** @noinspection PhpUnhandledExceptionInspection */
@@ -404,8 +440,7 @@ class Profile extends ActiveRecord
     public function softDelete()
     {
         $module = Yii::$app->getModule('user');
-        /* @var $module Module */
-
+        /** @var Module $module */
         foreach (array_keys($this->getAttributes()) as $name) {
             if (!in_array($name, $module->softDeleteKeepProfileFields) && $name !== 'user_id') {
                 $this->setAttribute($name, '');
@@ -419,11 +454,6 @@ class Profile extends ActiveRecord
 
     /**
      * Get field value for this profile
-     *
-     * @param string $field
-     * @param bool $raw
-     * @param bool $encode
-     * @return string|null
      */
     public function getFieldValue(string $field, bool $raw = false, bool $encode = true): ?string
     {

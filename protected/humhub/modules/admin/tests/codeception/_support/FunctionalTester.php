@@ -5,7 +5,6 @@ namespace admin;
 use Codeception\Lib\Friend;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
-use Yii;
 
 /**
  * Inherited Methods
@@ -29,7 +28,6 @@ class FunctionalTester extends \FunctionalTester
     /**
      * Define custom actions here
      */
-
     public function loginUserWithoutGroupManagerPermission(): User
     {
         $user = User::findOne(['username' => 'User2']);

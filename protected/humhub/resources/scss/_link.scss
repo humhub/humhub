@@ -5,17 +5,42 @@
 @if not $prev-link {
     a.link {
         &:not(.link-icon-only) i.ti {
-            margin-right: 0.4rem;
-        }
-        &.link-topic i.ti {
-            margin-right: 0.2rem;
+            margin-right: $spacer * .25;
         }
     }
 
-    @each $color, $value in $theme-colors {
+    // A link in running text is underlined, its color alone doesn't set it apart from the text around it (WCAG 1.4.1):
+    // in rendered rich text, a paragraph, the hint of a field and an alert. Not the links that are controls
+    // (`$hh-link-underline-exclude`); an icon is an inline block and stays without the line
+    .markdown-render,
+    [data-ui-markdown],
+    [data-ui-richtext],
+    p,
+    .form-text,
+    .help-block,
+    .alert {
+        a:not(#{$hh-link-underline-exclude}) {
+            text-decoration: underline;
+
+            .ti,
+            .fa,
+            svg {
+                display: inline-block;
+            }
+        }
+    }
+
+    // A link in a theme color, readable on the surfaces in both color modes (Bootstrap's takes the color as it is, and
+    // its `!important` has to be outdone here, in the same layer). Hovered, a step toward the emphasis color
+    @each $color in $hh-fg-colors {
         .link-#{$color} {
-            @if contrast-ratio($background-color-main, $value) < $min-contrast-ratio {
-                color: var(--text-color-highlight) !important;
+            color: var(--hh-#{$color}-fg) !important;
+            text-decoration-color: var(--hh-#{$color}-fg) !important;
+
+            &:hover,
+            &:focus {
+                color: color-mix(in srgb, var(--hh-#{$color}-fg) 75%, var(--bs-emphasis-color)) !important;
+                text-decoration-color: color-mix(in srgb, var(--hh-#{$color}-fg) 75%, var(--bs-emphasis-color)) !important;
             }
         }
     }

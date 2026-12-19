@@ -43,12 +43,12 @@ class ExportResult extends BaseObject
     /**
      * @var Spreadsheet Spreadsheet instance
      */
-    private $spreadsheet;
+    private ?Spreadsheet $spreadsheet = null;
 
     /**
      * @var string temporary files directory name
      */
-    private $tempFileName;
+    private ?string $tempFileName = null;
 
     /**
      * @var string name of the result file.
@@ -83,9 +83,7 @@ class ExportResult extends BaseObject
      */
     public function getResultFileName()
     {
-        if ($this->resultFileName === null) {
-            $this->resultFileName = $this->fileBaseName . '.' . $this->writerType;
-        }
+        $this->resultFileName ??= $this->fileBaseName . '.' . $this->writerType;
         return $this->resultFileName;
     }
 

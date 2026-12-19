@@ -22,14 +22,14 @@ return [
             [
                 'popover' => [
                     'title' => Yii::t('TourModule.administration', '<strong>Administration</strong>'),
-                    'description' => Yii::t('TourModule.administration', "As an admin, you can manage the whole platform from here.<br><br>Apart from the modules, we are not going to go into each point in detail here, as each has its own short description elsewhere."),
+                    'description' => Yii::t('TourModule.administration', 'As an admin, you can manage the whole platform from here.<br><br>Apart from the modules, we are not going to go into each point in detail here, as each has its own short description elsewhere.'),
                 ],
             ],
             [
-                'element' => ".list-group-item.modules",
+                'element' => '#admin-menu .modules',
                 'popover' => [
                     'title' => Yii::t('TourModule.administration', '<strong>Modules</strong>'),
-                    'description' => Yii::t('TourModule.administration', 'You are currently in the tools menu. From here you can access the HumHub online marketplace, where you can install an ever increasing number of tools on-the-fly.<br><br>As already mentioned, the tools increase the features available for your space.'),
+                    'description' => Yii::t('TourModule.administration', 'You are currently in the tools menu. From here you can access the HumHub online marketplace, where you can install an ever increasing number of tools on-the-fly.<br><br>As already mentioned, the tools increase the features available for your Space.'),
                 ],
             ],
             [

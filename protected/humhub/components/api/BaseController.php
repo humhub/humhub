@@ -13,6 +13,8 @@ use humhub\components\Controller;
 use humhub\modules\oauth\components\ScopeFilter;
 use humhub\modules\oauth\components\TokenAuth;
 use humhub\modules\oauth\Module as OAuthModule;
+use humhub\modules\user\components\SudoFilter;
+use humhub\modules\user\components\SudoMode;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\User as UserModel;
 use Yii;
@@ -145,11 +147,19 @@ abstract class BaseController extends Controller
     protected array $scopes = [];
 
     /**
+     * @var bool whether the endpoint belongs to the administration: with the setting "Require password confirmation
+     *      for the administration", the browser session reaches it only in sudo mode, like the administration's pages
+     *      (docs/develop/concept-sudo-mode.md). A token is not affected, its scopes decide.
+     * @since 1.20
+     */
+    protected bool $administration = false;
+
+    /**
      * @inheritdoc
      */
     public function behaviors()
     {
-        return [
+        $behaviors = [
             'authenticator' => [
                 'class' => ApiAuth::class,
                 'optional' => AuthHelper::isGuestAccessEnabled() ? $this->guestAllowedActions : [],
@@ -166,6 +176,13 @@ abstract class BaseController extends Controller
                 'scopes' => $this->scopes,
             ],
         ];
+
+        // After the authenticator: the filter needs the user and passes token requests
+        if ($this->administration && SudoMode::isRequiredForAdmin()) {
+            $behaviors['sudo'] = ['class' => SudoFilter::class];
+        }
+
+        return $behaviors;
     }
 
     /**
@@ -191,6 +208,12 @@ abstract class BaseController extends Controller
             // the web UI (irrelevant for the session-less token methods).
             'authTimeout' => $appUser->authTimeout,
             'absoluteAuthTimeout' => $appUser->absoluteAuthTimeout,
+            // The configured impersonation restrictions (e.g. hidden private content) apply to
+            // API requests as well
+            'impersonation' => [
+                'allowPrivateContentAccess' => $appUser->getImpersonation()->allowPrivateContentAccess,
+                'log' => $appUser->getImpersonation()->log,
+            ],
         ], $this->getUserComponentConfig()));
 
         Yii::$app->response->format = 'json';
@@ -280,7 +303,7 @@ abstract class BaseController extends Controller
         foreach ($params as $param => $value) {
             // A bracket key (`fields[age]`) is refused under its full key, as the list does.
             $keys = is_array($value) && $value !== [] && !array_is_list($value)
-                ? array_map(static fn($key) => $param . '[' . $key . ']', array_keys($value))
+                ? array_map(static fn($key): string => $param . '[' . $key . ']', array_keys($value))
                 : [(string)$param];
             foreach ($keys as $key) {
                 if (!in_array($key, $allowed, true)) {
@@ -319,8 +342,8 @@ abstract class BaseController extends Controller
         $values = is_array($value) ? $value : explode(',', (string)($value ?? ''));
 
         return array_values(array_filter(
-            array_map(static fn($item) => is_scalar($item) ? trim((string)$item) : '', $values),
-            static fn(string $item) => $item !== '',
+            array_map(static fn($item): string => is_scalar($item) ? trim((string)$item) : '', $values),
+            static fn(string $item): bool => $item !== '',
         ));
     }
 
@@ -347,7 +370,6 @@ abstract class BaseController extends Controller
      * missing parameter.
      *
      * @param Model|array<string, string[]> $errors
-     * @return array
      */
     protected function validationErrors(Model|array $errors): array
     {

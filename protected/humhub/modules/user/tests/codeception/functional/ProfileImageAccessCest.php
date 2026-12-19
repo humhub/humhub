@@ -12,11 +12,10 @@ namespace user\functional;
 use humhub\modules\user\models\User;
 use user\FunctionalTester;
 use Yii;
-use yii\helpers\Url;
 
 class ProfileImageAccessCest
 {
-    public function testUploadAccessForCurrentUser(FunctionalTester $I)
+    public function testUploadAccessForCurrentUser(FunctionalTester $I): void
     {
         $I->wantTo('ensure that system admins can access profile image upload if adminCanChangeUserProfileImages is active');
 
@@ -31,7 +30,7 @@ class ProfileImageAccessCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testUploadAccessForOtherUser(FunctionalTester $I)
+    public function testUploadAccessForOtherUser(FunctionalTester $I): void
     {
         $I->wantTo('ensure that other users can not access profile image upload');
 
@@ -43,10 +42,15 @@ class ProfileImageAccessCest
         $I->dontSeeElement('.image-upload-buttons');
 
         $I->amOnRoute('/user/image/upload', ['cguid' => $user2->guid]);
-        $I->seeInCurrentUrl('login');
+        $I->seeResponseCodeIs(403);
+
+        // A denied request must not log the user out
+        $I->amOnRoute('/dashboard/dashboard');
+        $I->seeResponseCodeIs(200);
+        $I->dontSeeInCurrentUrl('login');
     }
 
-    public function testUploadAccessForSystemAdminWithGlobalEditActive(FunctionalTester $I)
+    public function testUploadAccessForSystemAdminWithGlobalEditActive(FunctionalTester $I): void
     {
         $I->wantTo('ensure that system admins can access profile image upload if adminCanChangeUserProfileImages is active');
 
@@ -63,7 +67,7 @@ class ProfileImageAccessCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testUploadAccessForSystemAdminWithGlobalEditInactive(FunctionalTester $I)
+    public function testUploadAccessForSystemAdminWithGlobalEditInactive(FunctionalTester $I): void
     {
         $I->wantTo('ensure that system admins can not access profile image upload if adminCanChangeUserProfileImages is not active');
 
@@ -77,6 +81,28 @@ class ProfileImageAccessCest
         $I->dontSeeElement('.image-upload-buttons');
 
         $I->amOnRoute('/user/image/upload', ['cguid' => $user2->guid]);
-        $I->seeInCurrentUrl('login');
+        $I->seeResponseCodeIs(403);
+
+        // A denied request must not log the user out
+        $I->amOnRoute('/dashboard/dashboard');
+        $I->seeResponseCodeIs(200);
+        $I->dontSeeInCurrentUrl('login');
+    }
+
+    /**
+     * The buttons on the cover and the profile image are in the Tab order and say which image they act on
+     * (WCAG 2.1.1, 4.1.2)
+     */
+    public function testImageButtonsAreNamed(FunctionalTester $I): void
+    {
+        $I->amUser2();
+        $I->amOnRoute('/user/profile', ['cguid' => User::findOne(['id' => 3])->guid]);
+
+        foreach (['.profile-banner-image-container' => 'cover image', '.profile-user-photo-container' => 'profile image'] as $box => $name) {
+            $buttons = $box . ' .image-upload-buttons ';
+            $I->seeElement($buttons . 'span.profile-image-upload[role="button"][tabindex="0"][aria-label="Upload ' . $name . '"]');
+            $I->seeElement($buttons . 'button.profile-image-crop[aria-label="Edit ' . $name . '"]');
+            $I->seeElement($buttons . 'button.profile-image-delete[aria-label="Delete ' . $name . '"]');
+        }
     }
 }

@@ -23,7 +23,7 @@ class BaseAccountController extends Controller
     /**
      * @inheritdoc
      */
-    public $subLayout = "@humhub/modules/user/views/account/_layout";
+    public $subLayout = '@humhub/modules/user/views/account/_layout';
 
     /**
      * @inheritdoc
@@ -45,7 +45,7 @@ class BaseAccountController extends Controller
      */
     public function init()
     {
-        $this->appendPageTitle(Yii::t('UserModule.base', 'My Account'));
+        $this->appendPageTitle(Yii::t('UserModule.account', 'My Settings'));
         parent::init();
     }
 
@@ -56,9 +56,7 @@ class BaseAccountController extends Controller
      */
     public function getUser()
     {
-        if ($this->user === null) {
-            $this->user = Yii::$app->user->getIdentity();
-        }
+        $this->user ??= Yii::$app->user->getIdentity();
 
         return $this->user;
     }

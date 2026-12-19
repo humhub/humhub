@@ -1,0 +1,387 @@
+//
+// Filter bar: the Vue components FilterBar, FilterSelect, FilterPicker and PickerFilterControl
+// (protected/humhub/vue/), with the search field. The custom select and the picker live in
+// `_picker.scss`. Built on Bootstrap: the search field is a `.form-control`, the filter toggle
+// and the clear X `.btn`s. The page header and the entity browser build on it
+// (`_page-header.scss`, `_entity-browser.scss`). See docs/ui/filter-bar.md, docs/ui/select-pickers.md.
+// @since 1.20
+// --------------------------------------------------
+
+$filter-bar-gap: $spacer * .5 !default;
+$filter-bar-padding: $spacer * .5 !default;
+$filter-bar-item-width: 256px !default;
+// Below this width the bar collapses to its kept filters and the toggle
+$filter-bar-collapse-width: 570px !default;
+// One row: the taller of a `.form-control` (2px border, see `_form.scss`) and a `.btn`
+$filter-bar-field-height: $select-menu-field-height !default;
+$filter-bar-btn-height: calc(#{$btn-line-height * $btn-font-size} + #{$btn-padding-y * 2} + #{$btn-border-width} * 2) !default;
+$filter-bar-row-height: max(#{$filter-bar-field-height}, #{$filter-bar-btn-height}) !default;
+$filter-bar-icon-size: $select-menu-icon-size !default;
+$filter-bar-icon-color: $select-menu-icon-color !default;
+$filter-bar-field-icon-space: $select-menu-icon-space !default;
+// A date range: the narrowest a date field gets (its date in full and the picker icon), and the
+// room of both fields with the separator between them, below which they stack
+$filter-date-range-input-min-width: 10rem !default;
+$filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $spacer !default;
+
+@if not $prev-filter-bar {
+    // Filter bar
+    .filter-bar {
+        container-type: inline-size;
+        container-name: filter-bar;
+    }
+
+    .filter-bar-body {
+        --hh-filter-bar-clear-reserve: calc(#{$filter-bar-btn-height} + #{$filter-bar-gap});
+
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        align-content: flex-start;
+        gap: $filter-bar-gap;
+        margin: 0;
+        padding: $filter-bar-padding;
+    }
+
+    .filter-bar-item {
+        flex: 1 1 $filter-bar-item-width;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .filter-bar-item-checkbox,
+    .filter-bar-item-tags {
+        flex: 0 1 auto;
+        align-self: center;
+    }
+
+    // A period: two date fields and their label, the room of two cells
+    .filter-bar-item-daterange {
+        flex-basis: calc(#{$filter-bar-item-width * 2} + #{$filter-bar-gap});
+    }
+
+    .filter-bar-item-wide {
+        flex-basis: 100%;
+    }
+
+    .filter-bar-toggle {
+        display: none;
+
+        &.is-active {
+            --bs-btn-color: var(--hh-accent-fg);
+            --bs-btn-bg: var(--bs-accent-bg-subtle);
+            --bs-btn-hover-color: var(--hh-accent-fg);
+            --bs-btn-hover-bg: var(--bs-accent-bg-subtle);
+        }
+    }
+
+    // With a panel: a labelled "Filters" toggle, shown at every width
+    .filter-bar-body.has-panel {
+        @include transition(max-height .3s ease);
+
+        &.is-animating {
+            overflow: hidden;
+        }
+    }
+
+    .filter-bar-toggle-labeled {
+        display: inline-flex;
+        width: auto;
+
+        > .ti {
+            font-size: $filter-bar-icon-size;
+        }
+    }
+
+    .filter-bar-count {
+        --bs-badge-font-size: #{$font-size-sm};
+    }
+
+    // The panel: a full row of its own below the row's filters, shown while the bar is open
+    // (and while it is collapsing, so the bar shrinks past it)
+    .filter-bar-panel {
+        display: none;
+        flex: 1 0 100%;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: $filter-bar-gap;
+        padding-top: $filter-bar-gap;
+        border-top: var(--bs-border-width) solid var(--bs-border-color);
+
+        > .filter-bar-item {
+            flex: 1 1 $filter-bar-item-width;
+        }
+
+        > .filter-bar-item-checkbox,
+        > .filter-bar-item-tags {
+            flex: 0 1 auto;
+        }
+
+        > .filter-bar-item-daterange {
+            flex-basis: calc(#{$filter-bar-item-width * 2} + #{$filter-bar-gap});
+        }
+
+        > .filter-bar-item-wide {
+            flex-basis: 100%;
+        }
+    }
+
+    .filter-bar-body.is-open > .filter-bar-panel,
+    .filter-bar-body.is-collapsing > .filter-bar-panel {
+        display: flex;
+    }
+
+    .filter-bar-clear {
+        --bs-btn-hover-color: var(--hh-danger-fg);
+        --bs-btn-hover-bg: var(--bs-danger-bg-subtle);
+        --bs-btn-active-color: var(--hh-danger-fg);
+        --bs-btn-active-bg: var(--bs-danger-bg-subtle);
+
+        &.is-flipping {
+            animation: none;
+            @include transition(transform .3s ease);
+        }
+    }
+
+    .filter-bar-clear-enter-active {
+        animation: hh-clear-slide-in 180ms ease forwards;
+    }
+
+    .filter-bar-clear-leave-active {
+        animation: hh-clear-slide-out 160ms ease forwards;
+    }
+
+    @container filter-bar (max-width: #{$filter-bar-collapse-width}) {
+        .filter-bar-toggle {
+            display: inline-flex;
+        }
+
+        .filter-bar-body {
+            max-height: calc(#{$filter-bar-row-height} + #{$filter-bar-padding * 2});
+            overflow: hidden;
+            @include transition(max-height .3s ease);
+        }
+
+        // Open without an inline height too (a panel filter set on load opens the bar at once);
+        // while animating, the inline `max-height` wins.
+        .filter-bar-body.is-open {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .filter-bar-body:not(.is-open):not(.is-collapsing) > :not([data-filter-bar-keep]):not([data-filter-bar-toggle]) {
+            display: none;
+        }
+
+        .filter-bar-body > .filter-bar-item[data-filter-bar-keep] {
+            flex: 1 1 0;
+        }
+
+        .filter-bar-body > :not([data-filter-bar-keep]):not([data-filter-bar-toggle]) {
+            flex-basis: calc(100% - var(--hh-filter-bar-clear-reserve));
+            min-width: 0;
+        }
+
+        .filter-bar-body > .filter-bar-panel {
+            flex-basis: 100%;
+
+            > .filter-bar-item {
+                flex-basis: 100%;
+            }
+        }
+    }
+
+    // Search field: a `.form-control` led by an icon
+    .search-field {
+        position: relative;
+        display: flex;
+        width: 100%;
+    }
+
+    .search-field-icon {
+        position: absolute;
+        top: 50%;
+        left: $input-padding-x;
+        transform: translateY(-50%);
+        color: $filter-bar-icon-color;
+        font-size: $filter-bar-icon-size;
+        pointer-events: none;
+    }
+
+    .search-field-input {
+        padding-left: $filter-bar-field-icon-space;
+    }
+
+    // Record filters (`PickerFilterControl`: the user module's UserFilterControl, the `user`
+    // filter type, `.user-filter`; the space module's SpaceFilterControl, the `space` type,
+    // `.space-filter`; the topic module's TopicFilterControl, `.topic-filter`): a `.picker`
+    // without a chevron (an `icon` may lead it), a chosen record a chip with its image; the
+    // suggestions carry images too.
+    .picker-filter .picker-field {
+        padding-right: $input-padding-x;
+    }
+
+    // `keepPlaceholder`: the placeholder stays next to the chips, the input never narrower than it
+    // (its length in characters, set inline by the control) unless the field itself is.
+    .picker-filter.keeps-placeholder .picker-input {
+        flex-basis: min(100%, calc(var(--hh-picker-placeholder-chars) * 1ch + #{$spacer * .25}));
+        min-width: min(100%, calc(var(--hh-picker-placeholder-chars) * 1ch + #{$spacer * .25}));
+    }
+
+    .picker-filter.is-loading .picker-field {
+        padding-right: $filter-bar-field-icon-space;
+    }
+
+    .picker-filter-icon {
+        flex: 0 0 auto;
+        margin-left: $picker-field-text-indent; // where the field's text starts (`_picker.scss`)
+        margin-right: $spacer * .25;
+        color: $filter-bar-icon-color;
+        font-size: $filter-bar-icon-size;
+    }
+
+    .picker-filter-avatar {
+        display: inline-flex;
+        flex: 0 0 auto;
+
+        img {
+            display: block;
+        }
+    }
+
+    // The image of a chip as in every picker (`.picker-chip-image`): as far from the chip's left
+    // edge as from its top and bottom.
+    .picker-filter-chip {
+        padding-left: calc((#{$picker-chip-height} - #{$picker-chip-image-size}) * .5);
+    }
+
+    .picker-filter-name {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    // The topic module's TopicFilterControl (the `topic` type): the topic module's star for an
+    // image — in the topic's colour inline, a neutral one without —, a topic of another
+    // container than the filter's followed by that container's name.
+    .topic-filter-star {
+        display: block;
+        color: var(--bs-body-color);
+        font-size: $filter-bar-icon-size;
+        line-height: 1;
+    }
+
+    // In a chip as big as every chip's image, in the chip's colour
+    .topic-filter-chip .topic-filter-star {
+        color: inherit;
+        font-size: $picker-chip-image-size;
+    }
+
+    .topic-filter-container {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        @include hh-text-style(meta);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Tags and checkbox filters
+    .filter-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $spacer * .25;
+        min-height: $filter-bar-field-height;
+    }
+
+    .filter-tags-label,
+    .filter-date-range-label {
+        margin-right: $spacer * .25;
+        color: $filter-bar-icon-color;
+    }
+
+    // A tag: Bootstrap's toggle button (`.btn.btn-light.btn-sm.rounded-pill`, `.active` +
+    // `aria-pressed`), pressed in the accent colour
+    .filter-tags-tag {
+        --bs-btn-active-color: var(--hh-accent-contrast);
+        --bs-btn-active-bg: var(--bs-accent);
+        --bs-btn-active-border-color: var(--bs-accent);
+    }
+
+    // A period: the filter's label and two date fields (`FilterDateRange.vue`) sharing the cell.
+    // The fields sit beside the label while they fit, else they wrap below it; in a cell
+    // narrower than both fields they stack, without the separator.
+    .filter-date-range {
+        container: filter-date-range / inline-size;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $spacer * .25;
+    }
+
+    .filter-date-range-label {
+        white-space: nowrap;
+    }
+
+    .filter-date-range-fields {
+        display: flex;
+        flex: 1 1 $filter-date-range-fields-min-width;
+        align-items: center;
+        gap: $spacer * .25;
+        min-width: 0;
+    }
+
+    .filter-date-range-input {
+        flex: 1 1 0;
+        min-width: $filter-date-range-input-min-width;
+    }
+
+    .filter-date-range-separator {
+        color: $filter-bar-icon-color;
+    }
+
+    @container filter-date-range (max-width: #{$filter-date-range-fields-min-width}) {
+        .filter-date-range-fields {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-date-range-input {
+            min-width: 0;
+        }
+
+        .filter-date-range-separator {
+            display: none;
+        }
+    }
+
+    .filter-check {
+        display: flex;
+        align-items: center;
+        min-height: $filter-bar-field-height;
+        margin: 0;
+    }
+
+    // Motion
+    @keyframes hh-clear-slide-in {
+        from {
+            opacity: 0;
+            transform: translateX(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes hh-clear-slide-out {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(12px);
+        }
+    }
+}

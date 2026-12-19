@@ -17,15 +17,15 @@ class CommentLink extends Widget
     public const MODE_POPUP = 'popup';
 
     public Content $content;
-    public ?CommentModel $parentComment = null;
 
     /**
      * @deprecated since 1.20, set {@see self::$content} instead. Kept for backward
      * compatibility - some modules still call `CommentLink::widget(['object' => $x])` (the
-     * API before #7917 replaced polymorphic `object` relations with `content_id`).
+     * API before #7917 replaced polymorphic `object` relations with `content_id`). A comment
+     * given here stands for its content: replies are linked by the comment island itself.
      * @var ContentActiveRecord|CommentModel|null
      */
-    public $object = null;
+    public $object;
 
     /**
      * Mode
@@ -42,13 +42,46 @@ class CommentLink extends Widget
         parent::init();
 
         if ($this->object !== null && !isset($this->content)) {
-            if ($this->object instanceof CommentModel) {
-                $this->parentComment = $this->object;
-                $this->content = $this->object->content;
-            } else {
-                $this->content = $this->object->content;
-            }
+            $this->content = $this->object->content;
         }
+    }
+
+    /**
+     * The label of the link with the counter in the translated text, e.g. "Comment (3)": the one string
+     * `Comment ({count})` is translated, so every language places the counter as it needs.
+     *
+     * @param int $count the number of comments
+     * @return string plain text
+     * @since 1.20
+     */
+    public static function getLabel(int $count): string
+    {
+        if ($count < 1) {
+            return static::getLabelWithoutCount();
+        }
+
+        return str_replace('{count}', (string) $count, static::getLabelTemplate());
+    }
+
+    /**
+     * The label with the `{count}` placeholder, for the script that updates the link when the number changes.
+     *
+     * @since 1.20
+     */
+    public static function getLabelTemplate(): string
+    {
+        return Yii::t('CommentModule.base', 'Comment ({count})', ['count' => '{count}']);
+    }
+
+    /**
+     * The label without comments: the translated text without the counter. Translators place the counter in
+     * brackets, the Chinese ones use full-width brackets.
+     *
+     * @since 1.20
+     */
+    public static function getLabelWithoutCount(): string
+    {
+        return trim(preg_replace('/\s*[(（]\s*0\s*[)）]/u', '', Yii::t('CommentModule.base', 'Comment ({count})', ['count' => 0])));
     }
 
     public function run()
@@ -56,11 +89,8 @@ class CommentLink extends Widget
         /** @var Module $module */
         $module = Yii::$app->getModule('comment');
 
-        if (Yii::$app->user->isGuest && $module->guestHideComments) {
-            if ($this->parentComment !== null) {
-                return '';
-            }
-        } elseif (!$module->canComment($this->content)) {
+        // A guest who may not see comments still gets the link, to the login
+        if (!(Yii::$app->user->isGuest && $module->guestHideComments) && !$module->canComment($this->content)) {
             return '';
         }
 
@@ -69,12 +99,10 @@ class CommentLink extends Widget
         }
 
         return $this->render('link', [
-            'id' => IdHelper::getId($this->content, $this->parentComment),
+            'id' => IdHelper::getId($this->content, null),
             'mode' => $this->mode,
             'content' => $this->content,
-            'parentComment' => $this->parentComment,
-            'commentCount' => (new CommentListService($this->content, $this->parentComment))->getCount(),
-            'isNestedComment' => ($this->parentComment !== null),
+            'commentCount' => (new CommentListService($this->content, null))->getCount(),
             'module' => $module,
         ]);
     }

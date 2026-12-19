@@ -6,14 +6,20 @@
     // Bootstrap overwrite: see the tooltip Sass variables in variables.scss.
     // The arrow colors are derived from `$tooltip-bg` by Bootstrap itself.
 
+    // A hint, in the tooltip's colour on its dark surface
     .tooltip-inner {
         text-align: left;
-        padding: 2px 8px 4px;
-        font-weight: bold;
+        @include hh-text-style(meta, $color: false);
         white-space: pre-wrap;
     }
 
     .tooltip.in {
         opacity: 1;
+    }
+
+    // Not next to a trigger scrolled out of view, e.g. of a list: Popper keeps it there and marks it so
+    .tooltip[data-popper-reference-hidden] {
+        visibility: hidden;
+        pointer-events: none;
     }
 }

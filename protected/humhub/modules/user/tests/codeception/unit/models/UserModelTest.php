@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\models;
 
 use humhub\modules\admin\permissions\ManageAllContent;
@@ -12,36 +14,36 @@ use yii\db\ActiveQuery;
 
 class UserModelTest extends HumHubDbTestCase
 {
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new User();
         $model->scenario = 'registration_email';
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new User();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 
-    public function testReturnArrayOfScenarios()
+    public function testReturnArrayOfScenarios(): void
     {
         $model = new User();
-        $this->assertTrue(is_array($model->scenarios()));
-        $this->assertTrue(array_key_exists('login', $model->scenarios()));
-        $this->assertTrue(array_key_exists('editAdmin', $model->scenarios()));
-        $this->assertTrue(array_key_exists('registration_email', $model->scenarios()));
-        $this->assertTrue(array_key_exists('registration', $model->scenarios()));
+        $this->assertIsArray($model->scenarios());
+        $this->assertArrayHasKey('login', $model->scenarios());
+        $this->assertArrayHasKey('editAdmin', $model->scenarios());
+        $this->assertArrayHasKey('registration_email', $model->scenarios());
+        $this->assertArrayHasKey('registration', $model->scenarios());
     }
 
-    public function testFindIdentityByAccessToken()
+    public function testFindIdentityByAccessToken(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals($user, User::findIdentityByAccessToken($user->guid));
     }
 
-    public function testCheckForSystemAdmin()
+    public function testCheckForSystemAdmin(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertTrue($user->super_admin);
@@ -50,7 +52,7 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertFalse($user->super_admin);
     }
 
-    public function testManageAllContentPermission()
+    public function testManageAllContentPermission(): void
     {
         $user = User::findOne(['username' => 'User2']);
         $this->assertFalse($user->canManageAllContent());
@@ -64,7 +66,7 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertTrue($user->canManageAllContent());
     }
 
-    public function testGetProfileInfo()
+    public function testGetProfileInfo(): void
     {
         $user = new User();
         $user->scenario = 'registration';
@@ -77,31 +79,31 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertNotNull($user->profile);
     }
 
-    public function testReturnAuthKey()
+    public function testReturnAuthKey(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals($user->guid, $user->getAuthKey());
     }
 
-    public function testValidateAuthKey()
+    public function testValidateAuthKey(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertTrue($user->validateAuthKey($user->guid));
     }
 
-    public function testReturnPasswordRelationship()
+    public function testReturnPasswordRelationship(): void
     {
         $model = new User();
-        $this->assertTrue($model->getCurrentPassword() instanceof ActiveQuery);
+        $this->assertInstanceOf(ActiveQuery::class, $model->getCurrentPassword());
     }
 
-    public function testHasGroup()
+    public function testHasGroup(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertTrue($user->hasGroup());
     }
 
-    public function testReturnDisplayName()
+    public function testReturnDisplayName(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals('Admin Tester', $user->getDisplayName());
@@ -112,13 +114,13 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertEquals('Admin', $user->getDisplayName());
 
         $userModule = Yii::$app->getModule('user');
-        $userModule->displayNameCallback = (fn() => 'Callback display name');
+        $userModule->displayNameCallback = (fn(): string => 'Callback display name');
 
         Yii::$app->runtimeCache->flush();
         $this->assertEquals('Callback display name', $user->getDisplayName());
     }
 
-    public function testSetUpApproved()
+    public function testSetUpApproved(): void
     {
         Yii::$app->getModule('user')->settings->set('auth.defaultUserProfileVisibility', 2);
         $admin = User::findOne(['username' => 'Admin']);
@@ -150,7 +152,84 @@ class UserModelTest extends HumHubDbTestCase
         $this->assertTrue($publicSpace2->isMember($user->id));
     }
 
-    public function testIsCurrentUser()
+    public function testSetUpApprovedWithoutSession(): void
+    {
+        // Like the console application of a queue worker, e.g. a job creating users
+        $this->logout();
+        Yii::$app->user->enableSession = false;
+        Yii::$app->set('session', null);
+
+        $email = 'approved-without-session@example.com';
+        $space = Space::findOne(['name' => 'Space 2']);
+        $invite = new Invite([
+            'email' => $email,
+            'source' => Invite::SOURCE_INVITE,
+            'user_originator_id' => User::findOne(['username' => 'Admin'])->id,
+            'space_invite_id' => $space->id,
+        ]);
+        $this->assertTrue($invite->save());
+
+        $user = new User();
+        $user->scenario = 'registration_email';
+        $user->load(['username' => 'approvedwithoutsession', 'email' => $email], '');
+        $this->assertTrue($user->save());
+
+        $this->assertTrue($space->isMember($user->id));
+        $this->assertNull(Invite::findOne(['email' => $email]));
+    }
+
+    public function testSetUpApprovedUsesInviteOfEmailInOtherAsciiCase(): void
+    {
+        // Neither a default space nor a space of the default group
+        $space = Space::findOne(['name' => 'Space 2']);
+        $invite = $this->createSpaceInvite('Ivan@Partner.example', $space);
+
+        $user = $this->registerByAuthClient('ivan', 'ivan@partner.example');
+
+        $this->assertTrue($space->isMember($user->id));
+        $this->assertNull(Invite::findOne(['id' => $invite->id]));
+    }
+
+    public function testSetUpApprovedIgnoresInviteOfLookalikeEmail(): void
+    {
+        $space = Space::findOne(['name' => 'Space 2']);
+        $invite = $this->createSpaceInvite('ivan@partner.example', $space);
+
+        // The collation utf8mb4_unicode_ci treats it as equal to ivan@partner.example
+        $user = $this->registerByAuthClient('lookalike', 'ivan@pärtner.example');
+
+        $this->assertFalse($space->isMember($user->id));
+        $this->assertNotNull(Invite::findOne(['id' => $invite->id]));
+    }
+
+    private function createSpaceInvite(string $email, Space $space): Invite
+    {
+        $invite = new Invite([
+            'email' => $email,
+            'source' => Invite::SOURCE_INVITE,
+            'user_originator_id' => User::findOne(['username' => 'Admin'])->id,
+            'space_invite_id' => $space->id,
+        ]);
+        $this->assertTrue($invite->save());
+
+        return $invite;
+    }
+
+    /**
+     * Like the registration form of an auth client, which takes the e-mail address from the auth client
+     */
+    private function registerByAuthClient(string $username, string $email): User
+    {
+        $user = new User();
+        $user->scenario = User::SCENARIO_REGISTRATION;
+        $user->username = $username;
+        $user->email = $email;
+        $this->assertTrue($user->save());
+
+        return $user;
+    }
+
+    public function testIsCurrentUser(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $this->assertFalse($user->isCurrentUser());

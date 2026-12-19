@@ -19,6 +19,30 @@ The category before the dot maps to your module's directory in `messages/`. Nami
 
 The convention is `PascalCase` of the module ID with `Module` appended.
 
+## Nouns and verbs
+
+The English text is the key, and Yii has no translation context: one English text is one translation per category. A word that is a noun and a verb in English (`Comment`, `Post`, `Archive`, `View`, `Search`, `Share`, `Reply`, ...) therefore gets one translation, although many languages need two different words.
+
+For new strings:
+
+- A single word of this kind is the **noun**, the name of a thing: `Yii::t('CommentModule.base', 'Comment')`. This is also the text of a content type, see `ContentActiveRecord::getContentName()`, which is inserted into sentences ("... commented on your Post") and starts with a capital letter.
+- An **action** with such a word gets an object or a context, so it is another text: `Archive Space`, `Comment ({count})`, `Share Post`.
+- Unambiguous verbs (`Save`, `Edit`, `Delete`, `Cancel`) stay single words.
+
+Do not separate a noun and a verb by the case of the key (`Comment` and `comment`), which is easy to get wrong in a translation file, or by an own message category: the project keeps the number of categories small.
+
+### A label with a counter
+
+Put the counter into the translated text, so every language places it as it needs, instead of appending it in code:
+
+```php
+Yii::t('CommentModule.base', 'Comment ({count})', ['count' => 3]); // "Comment (3)"
+```
+
+Without a counter (no comments) the text of the label is the translated one without the brackets: remove them with a pattern that accepts the full-width brackets of the Chinese translations, `/\s*[(（]\s*0\s*[)）]/u`, applied to the text translated with `count` 0. A script that updates the label gets both texts from the markup (`data-label` with the `{count}` placeholder and `data-label-zero`) and only picks one, see `humhub\modules\comment\widgets\CommentLink`.
+
+The Reply link of a comment does the same in the Vue component: `i18n.t('CommentModule.base', 'Reply ({count})', { count })`, without the brackets at zero.
+
 ## Extracting messages
 
 Generate or refresh translation files for a module:

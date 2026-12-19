@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\like;
 
+use humhub\models\RecordMap;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\like\activities\LikeActivity;
 use humhub\modules\like\notifications\NewLikeNotification;
@@ -10,10 +13,12 @@ use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
+use yii\base\Event;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Codeception\Specify;
 use humhub\modules\like\models\Like;
+use Yii;
 
 class LikeTest extends HumHubDbTestCase
 {
@@ -25,9 +30,9 @@ class LikeTest extends HumHubDbTestCase
 
         $likeService = new LikeService(Post::findOne(['id' => 1]));
 
-        $this->assertEquals($likeService->getCount(), 0);
+        $this->assertSame(0, $likeService->getCount());
         $this->assertTrue($likeService->like());
-        $this->assertEquals($likeService->getCount(), 1);
+        $this->assertSame(1, $likeService->getCount());
 
         $this->assertMailSent(1);
         $this->assertHasNotification(NewLikeNotification::class, Post::findOne(['id' => 1]), 3, 1);
@@ -57,7 +62,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertTrue($record->save());
         $html = NotificationManager::fromRecord($record)->asWeb();
 
-        $this->assertStringEndsWith('likes post.', $html);
+        $this->assertStringEndsWith('likes your Post.', $html);
     }
 
     public function testLikesOnOnePostGroup()
@@ -109,6 +114,28 @@ class LikeTest extends HumHubDbTestCase
         $this->assertSame($comment->getUrl(true), NotificationManager::load($record)->getUrl(true));
     }
 
+    public function testNotificationMailOfCommentLike()
+    {
+        $this->becomeUser('User2');
+
+        $post = new Post(['message' => 'Test post']);
+        $post->silentContentCreation = true;
+        $post->content->setContainer(Space::findOne(['id' => 3]));
+        $this->assertTrue($post->save());
+
+        $this->becomeUser('User1');
+        $comment = new Comment(['message' => 'Test comment', 'content_id' => $post->content->id]);
+        $this->assertTrue($comment->save());
+
+        Yii::$app->getModule('notification')->settings->user(User::findOne(['id' => 2]))->set('notification.like_email', 1);
+
+        $this->becomeUser('User2');
+        $this->assertTrue((new LikeService($comment))->like());
+
+        $this->assertEqualsLastEmailTo('user1@example.com');
+        $this->assertEqualsLastEmailSubject('Sara Tester likes your Comment "Test comment".');
+    }
+
     public function testDeleteLikesOnContentHardDelete()
     {
         $this->becomeUser('User2');
@@ -117,10 +144,47 @@ class LikeTest extends HumHubDbTestCase
         $likeService = new LikeService($post);
 
         $this->assertTrue($likeService->like());
-        $this->assertNotNull(Like::findOne(['content_id' => $post->content->id]));
+        $this->assertInstanceOf(Like::class, Like::findOne(['content_id' => $post->content->id]));
 
         $this->assertTrue($post->hardDelete());
         $this->assertNull(Like::findOne(['content_id' => $post->content->id]));
+    }
+
+    public function testDeleteLikesOfLikesWithoutRecursion()
+    {
+        $this->becomeUser('User1');
+
+        $comment = new Comment(['message' => 'Test comment', 'content_id' => Post::findOne(['id' => 10])->content->id]);
+        $this->assertTrue($comment->save());
+
+        // A like cannot be liked, but a chain of likes of likes may have been stored before
+        $target = $comment;
+        for ($i = 0; $i < 5; $i++) {
+            $like = new Like(['content_id' => $comment->content_id, 'content_addon_record_id' => RecordMap::getId($target)]);
+            $this->assertTrue($like->save());
+            $target = $like;
+        }
+
+        $depth = 0;
+        $maxDepth = 0;
+        $onBeforeDelete = function () use (&$depth, &$maxDepth) {
+            $maxDepth = max($maxDepth, ++$depth);
+        };
+        $onAfterDelete = function () use (&$depth) {
+            $depth--;
+        };
+        Event::on(Like::class, Like::EVENT_BEFORE_DELETE, $onBeforeDelete);
+        Event::on(Like::class, Like::EVENT_AFTER_DELETE, $onAfterDelete);
+        try {
+            $this->assertEquals(1, $comment->delete());
+        } finally {
+            Event::off(Like::class, Like::EVENT_BEFORE_DELETE, $onBeforeDelete);
+            Event::off(Like::class, Like::EVENT_AFTER_DELETE, $onAfterDelete);
+        }
+
+        $this->assertFalse(Like::find()->where(['content_id' => $comment->content_id])->exists());
+        // The likes are deleted one after the other, not one nested delete per level of the chain
+        $this->assertEquals(1, $maxDepth);
     }
 
 }

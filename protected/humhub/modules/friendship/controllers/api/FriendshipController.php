@@ -37,6 +37,11 @@ use yii\web\NotFoundHttpException;
  *
  * Both answer the new state, in the same shape `GET` returns.
  *
+ * A request is only sent to, and accepted from, a user the caller may see and who has not
+ * blocked them (`403` otherwise, as for following, see
+ * {@see \humhub\modules\user\controllers\api\FollowController}); an existing friendship or
+ * request can always be removed.
+ *
  * ## Why this replaces a re-render
  *
  * The server-rendered friendship button was re-rendered after every transition, which meant
@@ -123,6 +128,12 @@ class FriendshipController extends BaseController
             // Already friends, or already waiting for an answer - nothing to affirm, the state
             // says so.
             return FriendshipSerializer::state($user);
+        }
+
+        // Only to a visible, active user who has not blocked the caller - a request makes the
+        // caller follow the user, accepting one makes them friends.
+        if (!User::find()->available()->andWhere(['user.id' => $user->id])->exists()) {
+            throw new ForbiddenHttpException();
         }
 
         // One call for both: a request where there is none, the accepting counterpart where

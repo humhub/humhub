@@ -66,6 +66,11 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
     public static $cache = [];
 
     /**
+     * @var int the nesting level of [[parseBlocks()]] and [[parseInline()]], the one of the parent class is private
+     */
+    private $nestingLevel = 0;
+
+    /**
      * @inheritDoc
      */
     protected function onAfterParse($text): string
@@ -77,7 +82,7 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
         }
 
         return HtmlPurifier::process($text, function ($config): void {
-            /* @var HTMLPurifier_Config $config */
+            /** @var HTMLPurifier_Config $config */
             // Make sure we use non xhtml tags, unfortunately HTML5 is not supported by html purifier
             $config->set('HTML.Doctype', $this->doctype);
 
@@ -92,7 +97,6 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
             $htmlDefinition = $config->getHTMLDefinition(true);
 
             $htmlDefinition->addAttribute('a', 'target', 'Text');
-            $htmlDefinition->addAttribute('img', 'style', 'Text');
             $htmlDefinition->addElement('video', 'Inline', 'Optional: (source, Flow) | Flow', 'Common', [
                 'src'      => 'URI',
                 'title'    => 'Text',
@@ -115,29 +119,25 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
     }
 
     /**
-     * @param $block
      * @return string
      */
     protected function renderUrl($block)
     {
         // We currently do not support automatic url to link
-        return $block[1];
+        return Html::encode($block[1]);
     }
 
-
     /**
-     * @param $block
      * @return string
      */
     protected function renderAutoUrl($block)
     {
         // We currently do not support automatic url to link
-        return $block[1];
+        return Html::encode($block[1]);
     }
 
     /**
      * Returns a plain text representation of an inline html
-     * @param $block
      * @return string
      */
     protected function renderInlineHtml($block)
@@ -152,12 +152,95 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
 
     /**
      * Returns a plain text representation of a html block
-     * @param $block
      * @return string
      */
     protected function renderHtml($block)
     {
         // We do not support direct html in richtext markdown
         return '<p>' . nl2br(Html::encode($this->br2nl($block['content']))) . '</p>';
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function renderImageText(string $text): string
+    {
+        return Html::encode($text);
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The escaped `\<` and `\>` are text and are encoded like any other html in the richtext.
+     *
+     * @marker \
+     */
+    protected function parseEscape($text)
+    {
+        if (isset($text[1]) && ($text[1] === '<' || $text[1] === '>')) {
+            return [['text', Html::encode($text[1])], 2];
+        }
+
+        return parent::parseEscape($text);
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The parent class returns the lines beyond the maximum nesting level unparsed, so they are encoded here.
+     */
+    protected function parseBlocks($lines)
+    {
+        if ($this->nestingLevel >= $this->maximumNestingLevel) {
+            return [['text', Html::encode(implode("\n", $lines))]];
+        }
+
+        $this->nestingLevel++;
+        $blocks = parent::parseBlocks($lines);
+        $this->nestingLevel--;
+
+        return $blocks;
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The parent class returns the text beyond the maximum nesting level unparsed, so it is encoded here.
+     */
+    protected function parseInline($text)
+    {
+        if ($this->nestingLevel >= $this->maximumNestingLevel) {
+            return [['text', Html::encode($text)]];
+        }
+
+        $this->nestingLevel++;
+        $paragraph = parent::parseInline($text);
+        $this->nestingLevel--;
+
+        return $paragraph;
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function renderCode($block)
+    {
+        // The parent class prints the text after the opening fence unencoded into the class attribute
+        if (isset($block['language'])) {
+            $block['language'] = Html::encode($block['language']);
+        }
+
+        return parent::renderCode($block);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function renderEmail($block)
+    {
+        // The parent class does not encode quotes, which end the href attribute
+        $email = Html::encode($block[1]);
+
+        return '<a href="mailto:' . $email . '">' . $email . '</a>';
     }
 }

@@ -39,10 +39,15 @@ class LockCommentsIcon extends Icon
     public const ICON_UNLOCKED = 'comment';
 
     /**
+     * @var ContentActiveRecord|null the record whose icon the widget renders, empty if its comments are not locked
+     * (`LockCommentsIcon::widget(['model' => $record])`, as in {@see WallEntryIcons})
+     * @since 1.20
+     */
+    public ?ContentActiveRecord $model = null;
+
+    /**
      * Returns a comments status icon with tooltip for the given $model.
      *
-     * @param ContentActiveRecord $model
-     * @return string
      * @throws Throwable
      */
     public static function getByModel(ContentActiveRecord $model, bool $displayEnabledIcon = false): string
@@ -51,14 +56,19 @@ class LockCommentsIcon extends Icon
             return '';
         }
 
-        return static::get(static::getCommentsStatusIcon($model))->tooltip(static::getCommentsStatusIconTitle($model));
+        return static::get(static::getCommentsStatusIcon($model))->tooltip(static::getCommentsStatusIconTitle($model))->focusable();
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function run()
+    {
+        return $this->model instanceof ContentActiveRecord ? static::getByModel($this->model) : parent::run();
     }
 
     /**
      * Returns a comments status icon name for the given $model.
-     *
-     * @param ContentActiveRecord $model
-     * @return string
      */
     private static function getCommentsStatusIcon(ContentActiveRecord $model): string
     {
@@ -68,8 +78,6 @@ class LockCommentsIcon extends Icon
     /**
      * Determines the tooltip text for the given $model.
      *
-     * @param ContentActiveRecord $model
-     * @return string
      * @throws Throwable
      */
     private static function getCommentsStatusIconTitle(ContentActiveRecord $model): string

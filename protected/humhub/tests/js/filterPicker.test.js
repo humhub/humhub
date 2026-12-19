@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import FilterPicker, { SEARCH_DEBOUNCE_MS } from '../../vue/FilterPicker.vue';
 
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 
 const staticOptions = [
     { value: '', label: 'All' },
@@ -22,7 +21,7 @@ const mountPicker = (props = {}) => {
     return wrapper;
 };
 const input = (wrapper) => wrapper.find('input[role="combobox"]');
-const optionTexts = (wrapper) => wrapper.findAll('[role="option"]').map((option) => option.find('.c-picker__option-label').text());
+const optionTexts = (wrapper) => wrapper.findAll('[role="option"]').map((option) => option.find('.picker-option-label').text());
 const key = (wrapper, name) => input(wrapper).trigger('keydown', { key: name });
 const type = async (wrapper, text) => {
     input(wrapper).element.value = text;
@@ -62,13 +61,15 @@ describe('FilterPicker', () => {
         expect(field.attributes('placeholder')).toBe('Tags');
         expect(field.attributes('aria-controls')).toBe(wrapper.find('[role="listbox"]').attributes('id'));
         expect(wrapper.classes()).not.toContain('is-open');
-        expect(wrapper.find('.c-select__clear').attributes('disabled')).toBeDefined();
+        expect(wrapper.find('.select-menu-clear').attributes('disabled')).toBeDefined();
+        // Points down while closed, like a form select: the open state turns it up
+        expect(wrapper.find('.select-menu-chevron').classes()).toContain('ti-chevron-down');
     });
 
     it('opens on a click with the static options, without the empty one', async () => {
         const wrapper = mountPicker({ options: staticOptions });
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
 
         expect(wrapper.classes()).toContain('is-open');
         expect(input(wrapper).attributes('aria-expanded')).toBe('true');
@@ -84,7 +85,7 @@ describe('FilterPicker', () => {
 
         await type(wrapper, 'rust');
         expect(optionTexts(wrapper)).toEqual([]);
-        expect(wrapper.find('.c-select__feedback').text()).toBe('No results found!');
+        expect(wrapper.find('.select-menu-feedback').text()).toBe('No results found!');
         expect(wrapper.find('[role="status"]').text()).toBe('No results found!');
     });
 
@@ -95,9 +96,9 @@ describe('FilterPicker', () => {
         expect(globalThis.humhubStubs.client.get).toHaveBeenCalledWith('/api/v2/user/tags');
         await flushPromises();
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         expect(optionTexts(wrapper)).toEqual(['Berlin', 'Hamburg', 'Bern']);
-        expect(wrapper.findAll('.c-picker__option-count').map((count) => count.text())).toEqual(['3', '2', '1']);
+        expect(wrapper.findAll('.picker-option-count').map((count) => count.text())).toEqual(['3', '2', '1']);
         expect(globalThis.humhubStubs.client.get).toHaveBeenCalledTimes(1);
     });
 
@@ -105,16 +106,16 @@ describe('FilterPicker', () => {
         const pending = deferredClient();
         const wrapper = mountPicker({ optionsUrl: '/api/v2/user/tags' });
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         expect(wrapper.classes()).toContain('is-loading');
-        expect(wrapper.find('.c-select__spinner').exists()).toBe(true);
+        expect(wrapper.find('.select-menu-spinner').exists()).toBe(true);
         expect(wrapper.find('[role="listbox"]').attributes('aria-busy')).toBe('true');
-        expect(wrapper.find('.c-select__feedback').text()).toBe('Loading...');
+        expect(wrapper.find('.select-menu-feedback').text()).toBe('Loading...');
 
         pending[0].resolve({ results: [] });
         await flushPromises();
         expect(wrapper.classes()).not.toContain('is-loading');
-        expect(wrapper.find('.c-select__feedback').text()).toBe('No options');
+        expect(wrapper.find('.select-menu-feedback').text()).toBe('No options');
     });
 
     it('searches the optionsUrl with q while typing, debounced', async () => {
@@ -158,7 +159,7 @@ describe('FilterPicker', () => {
     it('answers a text typed before from what it loaded, and reloads after reloadKey changed', async () => {
         const wrapper = mountPicker({ optionsUrl: '/api/v2/user/tags' });
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         await flushPromises();
         await type(wrapper, 'x');
         await type(wrapper, '');
@@ -183,9 +184,9 @@ describe('FilterPicker', () => {
         await wrapper.setProps({ modelValue: 'go' });
         expect(input(wrapper).element.value).toBe('Go');
         expect(wrapper.classes()).toContain('has-selection');
-        expect(wrapper.find('.c-picker__chip').exists()).toBe(false);
+        expect(wrapper.find('.picker-chip').exists()).toBe(false);
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         expect(wrapper.find('[aria-selected="true"]').text()).toBe('Go');
     });
 
@@ -204,14 +205,14 @@ describe('FilterPicker', () => {
     it('in multiple mode adds chips, stays open and leaves chosen values out of the suggestions', async () => {
         const wrapper = mountPicker({ multiple: true, modelValue: [], options: staticOptions });
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         await wrapper.findAll('[role="option"]')[0].trigger('click');
         expect(emitted(wrapper)).toEqual([['php']]);
         await wrapper.setProps({ modelValue: ['php'] });
 
         expect(wrapper.classes()).toContain('is-open');
         expect(wrapper.find('[role="listbox"]').attributes('aria-multiselectable')).toBe('true');
-        expect(wrapper.findAll('.c-picker__chip-label').map((chip) => chip.text())).toEqual(['PHP']);
+        expect(wrapper.findAll('.picker-chip-label').map((chip) => chip.text())).toEqual(['PHP']);
         expect(optionTexts(wrapper)).toEqual(['JavaScript', 'Go']);
         // The chips replace the placeholder.
         expect(input(wrapper).attributes('placeholder')).toBe('');
@@ -226,9 +227,9 @@ describe('FilterPicker', () => {
         const wrapper = mountPicker({ multiple: true, modelValue: ['php', 'js', 'Rust'], options: staticOptions });
 
         // A value none of the options has shows as is.
-        expect(wrapper.findAll('.c-picker__chip-label').map((chip) => chip.text())).toEqual(['PHP', 'JavaScript', 'Rust']);
+        expect(wrapper.findAll('.picker-chip-label').map((chip) => chip.text())).toEqual(['PHP', 'JavaScript', 'Rust']);
 
-        const remove = wrapper.findAll('.c-picker__chip-remove')[1];
+        const remove = wrapper.findAll('.picker-chip-remove')[1];
         expect(remove.attributes('aria-label')).toBe('Remove JavaScript');
         await remove.trigger('click');
         expect(emitted(wrapper)).toEqual([['php', 'Rust']]);
@@ -240,6 +241,15 @@ describe('FilterPicker', () => {
         await type(wrapper, 'a');
         await key(wrapper, 'Backspace');
         expect(emitted(wrapper)).toHaveLength(2);
+    });
+
+    it('jumps a page with PageDown and PageUp', async () => {
+        const wrapper = mountPicker({ options: Array.from({ length: 25 }, (_, index) => ({ value: `o${index}`, label: `Option ${index}` })) });
+        await key(wrapper, 'ArrowDown');
+        await key(wrapper, 'PageDown');
+        expect(wrapper.find('.is-focused').text()).toContain('Option 10');
+        await key(wrapper, 'PageUp');
+        expect(wrapper.find('.is-focused').text()).toContain('Option 0');
     });
 
     it('moves the active option with the arrow keys, Home and End, and chooses it with Enter', async () => {
@@ -293,11 +303,11 @@ describe('FilterPicker', () => {
     it('closes on Tab and on a click outside', async () => {
         const wrapper = mountPicker({ options: staticOptions });
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         await key(wrapper, 'Tab');
         expect(wrapper.classes()).not.toContain('is-open');
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
         await flushPromises();
         expect(wrapper.classes()).not.toContain('is-open');
@@ -305,7 +315,7 @@ describe('FilterPicker', () => {
 
     it('clears the value with the clear X', async () => {
         const single = mountPicker({ modelValue: 'php', options: staticOptions });
-        const clear = single.find('.c-select__clear');
+        const clear = single.find('.select-menu-clear');
         expect(clear.attributes('disabled')).toBeUndefined();
         expect(clear.attributes('aria-label')).toBe('Clear selection');
         await clear.trigger('click');
@@ -313,16 +323,30 @@ describe('FilterPicker', () => {
         expect(document.activeElement).toBe(input(single).element);
 
         const multiple = mountPicker({ multiple: true, modelValue: ['php', 'go'], options: staticOptions });
-        await multiple.find('.c-select__clear').trigger('click');
+        await multiple.find('.select-menu-clear').trigger('click');
         expect(emitted(multiple)).toEqual([[]]);
     });
 
     it('does nothing while disabled', async () => {
         const wrapper = mountPicker({ options: staticOptions, disabled: true });
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         expect(wrapper.classes()).not.toContain('is-open');
-        expect(input(wrapper).attributes('disabled')).toBeDefined();
+        expect(input(wrapper).attributes('aria-disabled')).toBe('true');
+        expect(input(wrapper).element.readOnly).toBe(true);
+        expect(input(wrapper).element.disabled).toBe(false);
+    });
+
+    it('while disabled stays in the Tab order, loads nothing on focus and keeps its chips', async () => {
+        const wrapper = mountPicker({ optionsUrl: '/api/v2/user/tags', options: staticOptions, multiple: true, modelValue: ['php', 'go'], disabled: true });
+        input(wrapper).element.focus();
+        expect(document.activeElement).toBe(input(wrapper).element);
+
+        await input(wrapper).trigger('focus');
+        expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
+        expect(wrapper.find('.picker-chip-remove').exists()).toBe(false);
+        await key(wrapper, 'Backspace');
+        expect(emitted(wrapper)).toEqual([]);
     });
 
     it('with allowCustom leads with a "Use" entry for the typed text, applied by Enter', async () => {
@@ -333,7 +357,7 @@ describe('FilterPicker', () => {
         await flushPromises();
 
         expect(optionTexts(wrapper)).toEqual(['Use “Ber”', 'Berlin', 'Bern']);
-        expect(wrapper.findAll('[role="option"]')[0].classes()).toContain('is-active');
+        expect(wrapper.findAll('[role="option"]')[0].classes()).toContain('is-focused');
 
         await key(wrapper, 'Enter');
         expect(emitted(wrapper)).toEqual(['Ber']);
@@ -389,10 +413,38 @@ describe('FilterPicker', () => {
         globalThis.humhubStubs.client.get = vi.fn(() => Promise.reject(new Error('down')));
         const wrapper = mountPicker({ options: staticOptions, optionsUrl: '/api/v2/user/tags' });
 
-        await wrapper.find('.c-picker__field').trigger('click');
+        await wrapper.find('.picker-field').trigger('click');
         await flushPromises();
 
         expect(optionTexts(wrapper)).toEqual(['PHP', 'JavaScript', 'Go']);
         expect(wrapper.classes()).not.toContain('is-loading');
+    });
+
+    it('positions the open listbox fixed under its field and releases it when closed', async () => {
+        const wrapper = mountPicker({ options: staticOptions });
+        await input(wrapper).trigger('focus');
+        await key(wrapper, 'ArrowDown');
+        await wrapper.vm.$nextTick();
+
+        const listbox = wrapper.find('[role="listbox"]').element;
+        expect(listbox.style.position).toBe('fixed');
+
+        await key(wrapper, 'Escape');
+        expect(listbox.style.position).toBe('');
+    });
+
+    it('places the open listbox again on a resize of the window', async () => {
+        const errors = [];
+        const onError = (event) => errors.push(event.error);
+        window.addEventListener('error', onError);
+        const wrapper = mountPicker({ options: staticOptions });
+        await key(wrapper, 'ArrowDown');
+        await wrapper.vm.$nextTick();
+
+        window.dispatchEvent(new Event('resize'));
+        window.removeEventListener('error', onError);
+
+        expect(errors).toEqual([]);
+        expect(wrapper.find('[role="listbox"]').element.style.position).toBe('fixed');
     });
 });

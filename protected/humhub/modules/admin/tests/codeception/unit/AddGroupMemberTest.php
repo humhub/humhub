@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -26,7 +28,7 @@ class AddGroupMemberTest extends HumHubDbTestCase
      * User2 is group manager of "Moderators" only and must not be able to add
      * anyone (including himself) to the unrelated "Users" group.
      */
-    public function testGroupManagerCannotAddMembersToForeignGroup()
+    public function testGroupManagerCannotAddMembersToForeignGroup(): void
     {
         $user = $this->becomeUser('User2');
         $foreignGroup = Group::findOne(['name' => 'Users']);
@@ -53,7 +55,7 @@ class AddGroupMemberTest extends HumHubDbTestCase
     /**
      * The same request through the controller action must be denied as well.
      */
-    public function testGroupManagerCannotAddMembersToForeignGroupViaController()
+    public function testGroupManagerCannotAddMembersToForeignGroupViaController(): void
     {
         $user = $this->becomeUser('User2');
         $foreignGroup = Group::findOne(['name' => 'Users']);
@@ -80,7 +82,7 @@ class AddGroupMemberTest extends HumHubDbTestCase
     /**
      * A group manager is still able to add members to a group they manage.
      */
-    public function testGroupManagerCanAddMembersToOwnGroup()
+    public function testGroupManagerCanAddMembersToOwnGroup(): void
     {
         $ownGroup = $this->createGroupManagedByUser2();
         $newMember = User::findOne(['username' => 'User3']);
@@ -99,9 +101,30 @@ class AddGroupMemberTest extends HumHubDbTestCase
     }
 
     /**
+     * Only enabled users can be added, so a group manager cannot pull a pending
+     * registration into his group to approve or decline it there.
+     */
+    public function testOnlyEnabledUsersCanBeAdded(): void
+    {
+        $ownGroup = $this->createGroupManagedByUser2();
+        $usernames = ['User3', 'UnapprovedNoGroup', 'DisabledUser'];
+
+        $this->becomeUser('User2');
+
+        $form = new AddGroupMemberForm([
+            'groupId' => $ownGroup->id,
+            'userGuids' => User::find()->select('guid')->where(['username' => $usernames])->column(),
+        ]);
+
+        $this->assertTrue($form->validate());
+        $this->assertTrue($form->save());
+        $this->assertEquals(['User3'], $ownGroup->getUsers()->select('username')->andWhere(['username' => $usernames])->column());
+    }
+
+    /**
      * An administrator is still able to add members to any group.
      */
-    public function testAdminCanAddMembersToAnyGroup()
+    public function testAdminCanAddMembersToAnyGroup(): void
     {
         $groupIds = [
             $this->createGroupManagedByUser2()->id,
@@ -145,7 +168,7 @@ class AddGroupMemberTest extends HumHubDbTestCase
     /**
      * The admin group stays protected for non administrators.
      */
-    public function testGroupManagerCannotAddMembersToAdminGroup()
+    public function testGroupManagerCannotAddMembersToAdminGroup(): void
     {
         $user = $this->becomeUser('User2');
         $adminGroup = Group::getAdminGroup();

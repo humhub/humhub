@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -9,8 +11,6 @@
 namespace humhub\modules\activity\assets;
 
 use humhub\components\assets\VueAssetBundle;
-use humhub\modules\space\assets\SpaceVueAsset;
-use humhub\modules\user\assets\UserVueAsset;
 
 /**
  * Compiled Vue components of the activity module (`vue/`, built via
@@ -20,13 +20,4 @@ use humhub\modules\user\assets\UserVueAsset;
  */
 class ActivityVueAsset extends VueAssetBundle
 {
-    /**
-     * @inheritdoc
-     *
-     * The components an entry nests by tag: `<UserImage>` for the author, `<SpaceImage>` for the space badge.
-     */
-    public $depends = [
-        SpaceVueAsset::class,
-        UserVueAsset::class,
-    ];
 }

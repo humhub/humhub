@@ -42,16 +42,12 @@ class ViewMeta extends BaseObject
      */
     public $view;
 
-    /**
-     * @var ContentActiveRecord
-     */
-    private $content;
+    private ?ContentActiveRecord $content = null;
 
     /**
      * The type metadata to preview the content with Open Graph protocol
-     * @var string
      */
-    private $contentType;
+    private ?string $contentType = null;
 
     /**
      * The URL metadata to preview the content with Open Graph protocol
@@ -63,17 +59,14 @@ class ViewMeta extends BaseObject
      * The Preview Image Urls
      * @var string[]
      */
-    private $images = [];
+    private array $images = [];
 
     /**
      * @var string
      */
     private $title;
 
-    /**
-     * @var string
-     */
-    private $description;
+    private string $description = '';
 
     /**
      * Called by View to register Tags before rendering
@@ -86,25 +79,16 @@ class ViewMeta extends BaseObject
         $this->registerTwitterMetaTags();
     }
 
-    /**
-     * @param ContentActiveRecord $content
-     */
     public function setContent(ContentActiveRecord $content)
     {
         $this->content = $content;
     }
 
-    /**
-     * @return string
-     */
     public function getDescription(): string
     {
         return $this->description;
     }
 
-    /**
-     * @param string $description
-     */
     public function setDescription(string $description): void
     {
         $this->description = $description;
@@ -137,17 +121,11 @@ class ViewMeta extends BaseObject
         }
     }
 
-    /**
-     * @return string
-     */
     public function getTitle(): string
     {
         return $this->title;
     }
 
-    /**
-     * @param string $title
-     */
     public function setTitle(string $title): void
     {
         $this->title = $title;
@@ -156,7 +134,7 @@ class ViewMeta extends BaseObject
     /**
      * Automatically sets default values
      */
-    private function setDefaults()
+    private function setDefaults(): void
     {
         if (empty($this->title)) {
             $this->title = $this->view->getPageTitle();
@@ -170,9 +148,9 @@ class ViewMeta extends BaseObject
             $this->url = Yii::$app->getRequest()->getAbsoluteUrl();
         }
 
-        if (empty($this->images)) {
+        if ($this->images === []) {
             // Use ContentContainer Image
-            $contentContainer = ($this->content !== null) ? $this->content->content->container : null;
+            $contentContainer = ($this->content instanceof ContentActiveRecord) ? $this->content->content->container : null;
             if ($contentContainer === null && isset($this->view->context->contentContainer)) {
                 $contentContainer = $this->view->context->contentContainer;
             }
@@ -191,7 +169,7 @@ class ViewMeta extends BaseObject
     /**
      * Add metadata to view to preview the content with Open Graph protocol
      */
-    private function addMetaTags()
+    private function addMetaTags(): void
     {
         $this->view->registerLinkTag(['rel' => 'canonical', 'href' => $this->url]);
 

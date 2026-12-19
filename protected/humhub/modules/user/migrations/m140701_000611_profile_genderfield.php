@@ -1,12 +1,11 @@
 <?php
 
-
 use humhub\components\Migration;
 use yii\db\Query;
 
 class m140701_000611_profile_genderfield extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         // Check if the installer already ran when not create new profile field
@@ -14,13 +13,13 @@ class m140701_000611_profile_genderfield extends Migration
         if (!$this->isInitialInstallation()) {
 
             $row = (new Query())
-                ->select("*")
+                ->select('*')
                 ->from('profile_field_category')
                 ->where(['title' => 'General'])
                 ->one();
 
             $categoryId = $row['id'];
-            if ($categoryId == "") {
+            if ($categoryId == '') {
                 throw new yii\base\Exception("Could not find 'General' profile field category!");
             }
 
@@ -42,7 +41,7 @@ class m140701_000611_profile_genderfield extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m140701_000611_profile_genderfield does not support migration down.\n";
         return false;

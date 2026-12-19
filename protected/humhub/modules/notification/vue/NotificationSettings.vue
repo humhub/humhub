@@ -1,178 +1,167 @@
 <template>
-    <HumHubForm ref="form" class="c-notification-settings" model-name="NotificationSettings" :class="`c-notification-settings--${scope}`">
-        <section v-if="showProfiles" class="panel panel-default c-notification-settings__card c-notification-settings__intro">
-            <div class="c-notification-settings__head">
-                <h2 class="c-notification-settings__title">{{ labels.title }}</h2>
-                <span
-                    class="c-notification-settings__status"
-                    :class="`is-${saveState}`"
-                    role="status"
-                    aria-live="polite"
-                ><template v-if="statusLabel"><i class="ti" :class="statusIcon" aria-hidden="true"></i>{{ statusLabel }}</template></span>
+    <HumHubForm ref="form" class="notification-settings" model-name="NotificationSettings" :class="`notification-settings-${scope}`">
+        <section v-if="showProfiles" class="card content-card notification-settings-intro">
+            <div class="card-header">
+                <h2 class="card-title notification-settings-title">{{ labels.profile }}</h2>
             </div>
-            <p class="c-notification-settings__lead">{{ labels.intro }}</p>
-            <div class="c-notification-settings__profiles" role="radiogroup" :aria-label="labels.profile">
-                <button
-                    v-for="option in profiles"
-                    :key="option.id"
-                    type="button"
-                    role="radio"
-                    class="c-notification-settings__profile"
-                    :class="{ 'is-selected': profile === option.id }"
-                    :aria-checked="profile === option.id ? 'true' : 'false'"
-                    :tabindex="profile === option.id ? 0 : -1"
-                    :data-profile="option.id"
-                    @click="selectProfile(option.id)"
-                    @keydown="onProfileKeydown($event, option.id)"
-                >
-                    <span class="c-notification-settings__radio" aria-hidden="true"></span>
-                    <span class="c-notification-settings__profile-text">
-                        <span class="c-notification-settings__profile-title">{{ option.title }}</span>
-                        <span class="c-notification-settings__profile-description">{{ option.description }}</span>
-                    </span>
-                </button>
+            <div class="card-body">
+                <p class="notification-settings-lead">{{ labels.intro }}</p>
+                <div class="form-check-cards" role="radiogroup" :aria-label="labels.profile">
+                    <label v-for="option in profiles" :key="option.id" class="form-check-card">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            :name="`${radioName}-profile`"
+                            :value="option.id"
+                            :checked="profile === option.id"
+                            :data-profile="option.id"
+                            @change="onRadioChange($event, () => selectProfile(option.id), () => profile)"
+                        >
+                        <span class="form-check-card-body">
+                            <span class="form-check-card-title">{{ option.title }}</span>
+                            <span class="form-check-card-text">{{ option.description }}</span>
+                        </span>
+                    </label>
+                </div>
             </div>
         </section>
 
-        <section class="c-notification-settings__card c-notification-settings__categories" :class="{ 'panel panel-default': showProfiles }">
-            <div class="c-notification-settings__head c-notification-settings__categories-head">
-                <h3 class="c-notification-settings__subtitle">{{ labels.categories }}</h3>
-                <span
-                    v-if="!showProfiles"
-                    class="c-notification-settings__status"
-                    :class="`is-${saveState}`"
-                    role="status"
-                    aria-live="polite"
-                ><template v-if="statusLabel"><i class="ti" :class="statusIcon" aria-hidden="true"></i>{{ statusLabel }}</template></span>
+        <section class="notification-settings-categories" :class="{ 'card content-card': showProfiles }">
+            <div class="notification-settings-head" :class="{ 'card-header': showProfiles }">
+                <h3 class="notification-settings-subtitle" :class="{ 'card-title': showProfiles }">{{ labels.categories }}</h3>
             </div>
-            <template v-for="(category, index) in categories" :key="category.id">
-                <h4
-                    v-if="category.module && (index === 0 || !categories[index - 1].module)"
-                    class="c-notification-settings__divider"
-                >{{ labels.fromModules }}</h4>
-                <div
-                    class="c-notification-settings__category"
-                    :class="{ 'is-expanded': isExpanded(category), 'is-fixed': category.fixed }"
-                    :data-category="category.id"
-                >
-                    <component
-                        :is="category.fixed ? 'div' : 'button'"
-                        :type="category.fixed ? null : 'button'"
-                        class="c-notification-settings__category-head"
-                        :aria-expanded="category.fixed ? null : (isExpanded(category) ? 'true' : 'false')"
-                        :aria-controls="category.fixed ? null : panelId(category)"
-                        @click="toggle(category)"
+            <template v-for="group in categoryGroups" :key="group.module ? 'modules' : 'core'">
+                <h4 v-if="group.module" class="notification-settings-divider">{{ labels.fromModules }}</h4>
+                <div class="accordion notification-settings-accordion" :class="{ 'accordion-flush': showProfiles }">
+                    <div
+                        v-for="category in group.items"
+                        :key="category.id"
+                        class="accordion-item notification-settings-category"
+                        :data-category="category.id"
                     >
-                        <span class="c-notification-settings__category-icon" aria-hidden="true"><i class="ti" :class="category.icon"></i></span>
-                        <span class="c-notification-settings__category-text">
-                            <span class="c-notification-settings__category-title">{{ category.title }}</span>
-                            <span v-if="category.description" class="c-notification-settings__category-description">{{ category.description }}</span>
-                        </span>
-                        <span class="c-notification-settings__badges">
-                            <span
-                                v-for="channel in channelsOf(category)"
-                                :key="channel.id"
-                                class="c-notification-settings__badge"
-                                :class="{ 'is-on': category.channels[channel.id] }"
-                                :data-channel="channel.id"
-                            >{{ channel.title }}<span class="visually-hidden">: {{ category.channels[channel.id] ? labels.on : labels.off }}</span></span>
-                        </span>
-                        <span v-if="category.fixed" class="c-notification-settings__category-state" :title="labels.alwaysOn">
-                            <i class="ti ti-lock" aria-hidden="true"></i><span class="visually-hidden">{{ labels.alwaysOn }}</span>
-                        </span>
-                        <span v-else class="c-notification-settings__category-state" aria-hidden="true">
-                            <i class="ti" :class="isExpanded(category) ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
-                        </span>
-                    </component>
-                    <div v-if="!category.fixed && isExpanded(category)" :id="panelId(category)" class="c-notification-settings__category-body">
-                        <div class="c-notification-settings__channels" role="group" :aria-label="category.title">
-                            <CheckboxField
-                                v-for="channel in channelsOf(category)"
-                                :key="channel.id"
-                                :model-value="category.channels[channel.id]"
-                                :attribute="`categories.${category.id}.${channel.id}`"
-                                :label="channel.title"
-                                @update:model-value="setSwitch(category, channel.id, $event)"
-                            />
-                        </div>
-                        <div v-if="category.id === 'content' && spaces.enabled" class="c-notification-settings__spaces">
-                            <label :for="spacesInputId" class="form-label c-notification-settings__spaces-label">{{ labels.spaces }}</label>
-                            <PickerFilterControl
-                                :model-value="spaceIds"
-                                :filter="spacesFilter"
-                                :input-id="spacesInputId"
-                                :multiple="true"
-                                keep-placeholder
-                                :search="searchSpaces"
-                                :resolve="resolveSpaces"
-                                :item-label="spaceLabel"
-                                icon="ti-users-group"
-                                block="c-space-filter"
-                                @update:model-value="setSpaces"
+                        <h5 class="accordion-header">
+                            <component
+                                :is="category.fixed ? 'div' : 'button'"
+                                :type="category.fixed ? null : 'button'"
+                                class="accordion-button"
+                                :class="{ collapsed: !isExpanded(category), 'accordion-button-static': category.fixed }"
+                                :aria-expanded="category.fixed ? null : (isExpanded(category) ? 'true' : 'false')"
+                                :aria-controls="category.fixed ? null : panelId(category)"
+                                @click="toggle(category)"
                             >
-                                <template #option="{ item }">
-                                    <SpaceImage v-bind="spaceImageProps(item)" :width="24" :link="false" />
-                                </template>
-                                <template #chip="{ item }">
-                                    <SpaceImage v-bind="spaceImageProps(item)" :width="18" :link="false" />
-                                </template>
-                            </PickerFilterControl>
+                                <span class="accordion-icon" aria-hidden="true"><i class="ti" :class="category.icon"></i></span>
+                                <span class="accordion-title">
+                                    {{ category.title }}
+                                    <span v-if="category.description" class="accordion-subtitle">{{ category.description }}</span>
+                                </span>
+                                <span class="notification-settings-badges">
+                                    <span
+                                        v-for="channel in channelsOf(category)"
+                                        :key="channel.id"
+                                        class="badge"
+                                        :class="{ 'badge-accent': category.channels[channel.id] }"
+                                        :data-channel="channel.id"
+                                        :data-on="category.channels[channel.id] ? 'true' : 'false'"
+                                    >{{ channel.title }}<span class="visually-hidden">: {{ category.channels[channel.id] ? labels.on : labels.off }}<template v-if="!category.fixed && isFixedChannel(category, channel.id)">, {{ labels.alwaysOn }}</template></span></span>
+                                </span>
+                                <span v-if="category.fixed" class="accordion-static-icon" :title="labels.alwaysOn">
+                                    <i class="ti ti-lock" aria-hidden="true"></i><span class="visually-hidden">{{ labels.alwaysOn }}</span>
+                                </span>
+                            </component>
+                        </h5>
+                        <div v-if="!category.fixed && isExpanded(category)" :id="panelId(category)" class="accordion-collapse collapse show">
+                            <div class="accordion-body notification-settings-category-body">
+                                <div class="notification-settings-channels" role="group" :aria-label="category.title">
+                                    <CheckboxField
+                                        v-for="channel in channelsOf(category)"
+                                        :key="channel.id"
+                                        :model-value="isFixedChannel(category, channel.id) || category.channels[channel.id]"
+                                        :attribute="`categories.${category.id}.${channel.id}`"
+                                        :label="channel.title"
+                                        :disabled="isFixedChannel(category, channel.id)"
+                                        :hint="isFixedChannel(category, channel.id) ? labels.alwaysOn : null"
+                                        @update:model-value="setSwitch(category, channel.id, $event)"
+                                    />
+                                </div>
+                                <div v-if="category.id === 'content' && spaces.enabled" class="notification-settings-spaces">
+                                    <label :for="spacesInputId" class="form-label">{{ labels.spaces }}</label>
+                                    <PickerFilterControl
+                                        :model-value="spaceIds"
+                                        :filter="spacesFilter"
+                                        :input-id="spacesInputId"
+                                        :multiple="true"
+                                        keep-placeholder
+                                        :search="searchSpaces"
+                                        :resolve="resolveSpaces"
+                                        :item-label="spaceLabel"
+                                        icon="ti-users-group"
+                                        block="space-filter"
+                                        @update:model-value="setSpaces"
+                                    >
+                                        <template #option="{ item }">
+                                            <SpaceImage v-bind="spaceImageProps(item)" :width="24" :link="false" />
+                                        </template>
+                                        <template #chip="{ item }">
+                                            <SpaceImage v-bind="spaceImageProps(item)" :width="18" :link="false" />
+                                        </template>
+                                    </PickerFilterControl>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </template>
+            <div v-if="showProfiles" class="card-footer notification-settings-footer">
+                <span class="notification-settings-autosave">{{ labels.autosave }}</span>
+                <button
+                    v-if="resetUrl"
+                    type="button"
+                    class="btn btn-light notification-settings-reset"
+                    :disabled="resetting"
+                    @click="reset"
+                >{{ labels.reset }}</button>
+            </div>
         </section>
 
-        <section v-if="privacy" class="c-notification-settings__card c-notification-settings__privacy">
-            <h3 class="c-notification-settings__subtitle">{{ labels.privacy }}</h3>
-            <p class="c-notification-settings__lead">{{ labels.privacyIntro }}</p>
-            <p v-if="privacy.fixed" class="c-notification-settings__privacy-fixed">
+        <section v-if="privacy" class="notification-settings-privacy">
+            <h3 class="notification-settings-subtitle">{{ labels.privacy }}</h3>
+            <p class="notification-settings-lead">{{ labels.privacyIntro }}</p>
+            <p v-if="privacy.fixed" class="notification-settings-privacy-fixed">
                 <i class="ti ti-lock" aria-hidden="true"></i>{{ labels.privacyFixed }}
             </p>
             <div
-                class="c-notification-settings__profiles"
+                class="form-check-cards"
                 role="radiogroup"
                 :aria-label="labels.privacy"
                 :aria-disabled="privacy.fixed ? 'true' : null"
                 data-field="privacy"
             >
-                <button
-                    v-for="option in privacyModes"
-                    :key="option.id"
-                    type="button"
-                    role="radio"
-                    class="c-notification-settings__profile"
-                    :class="{ 'is-selected': privacy.mode === option.id }"
-                    :aria-checked="privacy.mode === option.id ? 'true' : 'false'"
-                    :tabindex="privacy.mode === option.id ? 0 : -1"
-                    :disabled="privacy.fixed"
-                    :data-privacy="option.id"
-                    @click="selectPrivacy(option.id)"
-                    @keydown="onPrivacyKeydown($event, option.id)"
-                >
-                    <span class="c-notification-settings__radio" aria-hidden="true"></span>
-                    <span class="c-notification-settings__profile-text">
-                        <span class="c-notification-settings__profile-title">{{ option.title }}</span>
-                        <span class="c-notification-settings__profile-description">{{ option.description }}</span>
-                        <span class="c-notification-settings__privacy-example">{{ option.example }}</span>
+                <label v-for="option in privacyModes" :key="option.id" class="form-check-card">
+                    <input
+                        class="form-check-input"
+                        type="radio"
+                        :name="`${radioName}-privacy`"
+                        :value="option.id"
+                        :checked="privacy.mode === option.id"
+                        :disabled="privacy.fixed"
+                        :data-privacy="option.id"
+                        @change="onRadioChange($event, () => selectPrivacy(option.id), () => privacy.mode)"
+                    >
+                    <span class="form-check-card-body">
+                        <span class="form-check-card-title">{{ option.title }}</span>
+                        <span class="form-check-card-text">{{ option.description }}</span>
+                        <span class="notification-settings-privacy-example">{{ option.example }}</span>
                     </span>
-                </button>
+                </label>
             </div>
         </section>
 
-        <div class="c-notification-settings__footer">
-            <span class="c-notification-settings__autosave">{{ labels.autosave }}</span>
-            <button
-                v-if="scope === 'user' && resetUrl"
-                type="button"
-                class="btn btn-light c-notification-settings__reset"
-                :disabled="resetting"
-                @click="reset"
-            >{{ labels.reset }}</button>
+        <div v-if="!showProfiles" class="notification-settings-footer">
+            <span class="notification-settings-autosave">{{ labels.autosave }}</span>
             <button
                 v-if="scope === 'global' && resetAllUrl"
                 type="button"
-                class="btn btn-danger c-notification-settings__reset-all"
+                class="btn btn-danger notification-settings-reset-all"
                 :disabled="resetting"
                 @click="resetAll"
             >{{ labels.resetAll }}</button>
@@ -181,7 +170,7 @@
 </template>
 
 <script>
-import { apiUrl, client, i18n, log, modal } from '@humhub/vue';
+import { apiUrl, client, i18n, log, modal, status } from '@humhub/vue';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -203,6 +192,9 @@ const mergePatch = (target, patch) => {
     return target;
 };
 
+// Names the radio groups of an instance apart from those of another
+let radioUid = 0;
+
 /**
  * The notification settings page — the account page (`scope = user`, the caller's settings) and
  * the administration page (`scope = global`, the defaults for everyone), mounted by
@@ -218,12 +210,15 @@ const mergePatch = (target, patch) => {
  *   on, every other channel only for the categories that cannot be switched off) and *Custom*. The
  *   profile shown is computed from the switches: the first of Recommended, Everything,
  *   Important only they equal, else Custom; choosing Custom changes nothing.
- * - A row per category (core categories, then those of modules under a heading): its icon,
- *   title, description and a badge per channel that applies to it, highlighted when on. A
- *   switchable category's row is a disclosure button revealing a checkbox per channel — and, for
+ * - A Bootstrap accordion item per category (core categories, then those of modules under a
+ *   heading, each group an `.accordion`): its icon, title, description and a `.badge` per channel
+ *   that applies to it (`badge-accent` when on, a plain, neutral `.badge` when off). A switchable
+ *   category's header is the accordion button revealing a checkbox per channel — and, for
  *   the `content` category, the spaces whose new content notifies (the core `PickerFilterControl`
  *   searching the spaces the caller may see, with the space module's images); a category that
- *   cannot be switched off shows a lock instead.
+ *   cannot be switched off is a static header (`.accordion-button-static`) with a lock. A channel the
+ *   category is always on for (`fixedChannels`) is a checked, disabled checkbox described by
+ *   *Always on*, and the profiles leave it on.
  * - Global scope: the network's privacy mode of mails and push (`privacy`) — a radio group of
  *   *Full details*, *Hide content* and *Minimal*, each with an example line; disabled with a
  *   note when the configuration file sets it (`privacy.fixed`).
@@ -232,15 +227,16 @@ const mergePatch = (target, patch) => {
  *   `SPACES_DEBOUNCE_MS`, a profile as one request. Requests run one after another; changes
  *   made meanwhile are merged into the next one (the latest value of a switch wins). A failed
  *   request puts the switches it carried back to the last saved state; a `422` lands on the
- *   fields (or the form's error summary), any other failure is logged. The state of the saving
- *   shows next to the title (*Saving…*, *Saved*, *Not saved*), not in the status bar.
+ *   fields (or the form's error summary), any other failure in the status bar. Once nothing
+ *   waits to be sent any more, the status bar says *Saved*, as after any other save.
+ * - The autosave line and *Reset to defaults* are the categories card's footer (user scope);
+ *   the autosave line and *Reset all users* end the page (global scope, inside the page's card).
  * - A reset is confirmed, posts and replaces the state with the answer.
  *
  * @since 1.20
  */
 export default {
     name: 'NotificationSettings',
-    i18nCategories: ['NotificationModule.base', 'base'],
     props: {
         initial: { type: Object, required: true },
         settingsUrl: { type: String, required: true },
@@ -252,9 +248,9 @@ export default {
         return {
             ...this.stateOf(this.initial),
             expanded: {},
-            saveState: 'idle',
             resetting: false,
             spacesInputId: 'notificationsettings-spaces',
+            radioName: `notificationsettings-${++radioUid}`,
         };
     },
     created() {
@@ -273,7 +269,6 @@ export default {
     computed: {
         labels() {
             return {
-                title: i18n.t('NotificationModule.base', 'Notifications'),
                 intro: i18n.t('NotificationModule.base', 'Pick a profile for where your notifications reach you. Any change below turns it into “Custom”.'),
                 profile: i18n.t('NotificationModule.base', 'Profile'),
                 categories: i18n.t('NotificationModule.base', 'Categories'),
@@ -283,9 +278,7 @@ export default {
                 off: i18n.t('NotificationModule.base', 'off'),
                 spaces: i18n.t('NotificationModule.base', 'From these Spaces'),
                 spacesPlaceholder: i18n.t('NotificationModule.base', 'Add a Space…'),
-                saving: i18n.t('NotificationModule.base', 'Saving…'),
                 saved: i18n.t('base', 'Saved'),
-                notSaved: i18n.t('NotificationModule.base', 'Not saved'),
                 autosave: i18n.t('NotificationModule.base', 'Changes are saved right away.'),
                 reset: i18n.t('NotificationModule.base', 'Reset to defaults'),
                 resetConfirm: i18n.t('NotificationModule.base', 'Do you want to reset your notification settings to the defaults?'),
@@ -337,11 +330,11 @@ export default {
                     .every((channelId) => current[category.id][channelId] === this.profileValue(id, category, channelId))));
             return match || 'custom';
         },
-        statusLabel() {
-            return { saving: this.labels.saving, saved: this.labels.saved, error: this.labels.notSaved }[this.saveState] || '';
-        },
-        statusIcon() {
-            return { saving: 'ti-loader-2 c-notification-settings__spin', saved: 'ti-check', error: 'ti-alert-circle' }[this.saveState] || '';
+        // The core's categories, then those of modules under their own heading; each an accordion.
+        categoryGroups() {
+            return [false, true]
+                .map((module) => ({ module, items: this.categories.filter((category) => !!category.module === module) }))
+                .filter((group) => group.items.length);
         },
         spacesFilter() {
             return { key: 'spaces', label: this.labels.spaces, placeholder: this.labels.spacesPlaceholder, multiple: true };
@@ -378,9 +371,13 @@ export default {
         channelsOf(category) {
             return this.channels.filter((channel) => Object.prototype.hasOwnProperty.call(category.channels, channel.id));
         },
+        // Whether the category is always on for the channel: not switchable, or one of its `fixedChannels`.
+        isFixedChannel(category, channelId) {
+            return !!category.fixed || (category.fixedChannels || []).includes(channelId);
+        },
         // What the profile sets the channel of the category to.
         profileValue(profileId, category, channelId) {
-            if (category.fixed) {
+            if (this.isFixedChannel(category, channelId)) {
                 return true;
             }
             switch (profileId) {
@@ -426,7 +423,7 @@ export default {
             }
             const patch = { categories: {} };
             this.categories.filter((category) => !category.fixed).forEach((category) => {
-                Object.keys(category.channels).forEach((channelId) => {
+                Object.keys(category.channels).filter((channelId) => !this.isFixedChannel(category, channelId)).forEach((channelId) => {
                     const value = this.profileValue(profileId, category, channelId);
                     category.channels[channelId] = value;
                     patch.categories[category.id] = patch.categories[category.id] || {};
@@ -445,27 +442,15 @@ export default {
             this.privacy.mode = mode;
             this.enqueue({ privacy: mode });
         },
-        // Arrow keys move the choice within the radio group, as with native radio buttons.
-        onProfileKeydown(event, profileId) {
-            this.moveChoice(event, this.profiles, profileId, this.selectProfile, 'data-profile');
-        },
-        onPrivacyKeydown(event, mode) {
-            this.moveChoice(event, this.privacyModes, mode, this.selectPrivacy, 'data-privacy');
-        },
-        moveChoice(event, options, current, select, attribute) {
-            const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-            if (!steps[event.key]) {
-                return;
-            }
-            event.preventDefault();
-            const ids = options.map((option) => option.id);
-            const next = ids[(ids.indexOf(current) + steps[event.key] + ids.length) % ids.length];
-            select(next);
-            this.$nextTick(() => this.$el.querySelector(`[${attribute}="${next}"]`)?.focus());
+        // A radio of a group (arrow keys move the choice natively). A choice the state does not
+        // take (Custom) is put back: the group is checked by the state, not by the click.
+        onRadioChange(event, select, current) {
+            select();
+            const group = this.$el.querySelectorAll(`input[name="${event.target.name}"]`);
+            this.$nextTick(() => group.forEach((input) => { input.checked = input.value === current(); }));
         },
         enqueue(patch) {
             this.pending = mergePatch(this.pending || {}, patch);
-            this.saveState = 'saving';
             this.flush();
         },
         flush() {
@@ -481,16 +466,15 @@ export default {
                 if (this.pending) {
                     return this.flush();
                 }
-                this.saveState = 'saved';
+                status('success', this.labels.saved);
                 return null;
             }).catch((response) => {
                 this.inFlight = null;
                 this.revert(patch);
-                this.saveState = 'error';
                 if (response && response.status === 422) {
                     this.$refs.form?.setErrors(response);
                 } else {
-                    log.error(response);
+                    log.error(response, true);
                 }
                 return this.pending ? this.flush() : null;
             });
@@ -555,18 +539,16 @@ export default {
                     return null;
                 }
                 this.resetting = true;
-                this.saveState = 'saving';
                 this.$refs.form.clearErrors();
                 return client.post(url).then((response) => {
                     this.resetting = false;
                     if (replace) {
                         this.applyState(response);
                     }
-                    this.saveState = 'saved';
+                    status('success', this.labels.saved);
                 }).catch((response) => {
                     this.resetting = false;
-                    this.saveState = 'error';
-                    log.error(response);
+                    log.error(response, true);
                 });
             });
         },

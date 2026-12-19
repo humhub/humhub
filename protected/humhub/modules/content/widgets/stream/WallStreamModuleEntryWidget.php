@@ -40,7 +40,11 @@ abstract class WallStreamModuleEntryWidget extends WallStreamEntryWidget
      */
     protected function renderHeadImage()
     {
-        return Html::a($this->renderIconImage(), $this->getPermaLink());
+        // The title next to it is the same link: one tab stop per entry, nothing to read twice
+        return Html::a($this->renderIconImage(), $this->getPermaLink(), [
+            'aria-hidden' => 'true',
+            'tabindex' => '-1',
+        ]);
     }
 
     /**

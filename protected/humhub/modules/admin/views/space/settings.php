@@ -2,8 +2,11 @@
 
 use humhub\modules\admin\assets\AdminSpaceAsset;
 use humhub\modules\admin\models\forms\SpaceSettingsForm;
+use humhub\modules\content\models\Content;
+use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\SpacePickerField;
 use humhub\widgets\bootstrap\Button;
+use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 
@@ -14,13 +17,19 @@ use humhub\widgets\form\SortOrderField;
 /* @var $indexModuleSelection array */
 
 AdminSpaceAsset::register($this);
+
+// With the private default visibility the two dependent fields are locked and show the value a private Space gets.
+// Display only: a disabled field is not sent, the stored settings are kept. The stored value is shown again when
+// the visibility is changed (humhub.admin.space.js).
+$privateLock = fn(int $value, $storedValue): array => $model->isPrivateDefaultVisibility()
+    ? ['disabled' => true, 'value' => $value, 'data' => ['unlocked-value' => (int)$storedValue]]
+    : [];
 ?>
 
-<h4><?= Yii::t('AdminModule.space', 'Space Settings'); ?></h4>
-<div class="text-body-secondary">
-    <?= Yii::t('AdminModule.space', 'Here you can define your default settings for new spaces. These settings can be overwritten for each individual space.'); ?>
-</div>
-
+<?php ContentCard::begin([
+    'title' => Yii::t('AdminModule.space', 'Settings'),
+    'description' => Yii::t('AdminModule.space', 'Here you can define your default settings for new Spaces. These settings can be overwritten for each individual Space.'),
+]) ?>
 <?php $form = ActiveForm::begin(['id' => 'space-settings-form', 'acknowledge' => true]); ?>
 
 <?= SpacePickerField::widget([
@@ -30,11 +39,11 @@ AdminSpaceAsset::register($this);
     'selection' => $model->defaultSpaces,
 ]) ?>
 
-<?= $form->field($model, 'defaultVisibility')->dropDownList($visibilityOptions) ?>
+<?= $form->field($model, 'defaultVisibility')->dropDownList($visibilityOptions, ['data' => ['action-change' => 'admin.space.changeDefaultVisibility']]) ?>
 
-<?= $form->field($model, 'defaultJoinPolicy')->dropDownList($joinPolicyOptions, ['disabled' => $model->defaultVisibility == 0]) ?>
+<?= $form->field($model, 'defaultJoinPolicy')->dropDownList($joinPolicyOptions, $privateLock(Space::JOIN_POLICY_NONE, $model->defaultJoinPolicy)) ?>
 
-<?= $form->field($model, 'defaultContentVisibility')->dropDownList($contentVisibilityOptions, ['disabled' => $model->defaultVisibility == 0]) ?>
+<?= $form->field($model, 'defaultContentVisibility')->dropDownList($contentVisibilityOptions, $privateLock(Content::VISIBILITY_PRIVATE, $model->defaultContentVisibility)) ?>
 
 <?= $form->field($model, 'defaultIndexRoute')->dropDownList($indexModuleSelection) ?>
 
@@ -59,3 +68,4 @@ AdminSpaceAsset::register($this);
 <?= Button::primary(Yii::t('base', 'Save'))->submit(); ?>
 
 <?php ActiveForm::end(); ?>
+<?php ContentCard::end() ?>

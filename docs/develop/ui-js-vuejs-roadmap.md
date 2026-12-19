@@ -10,9 +10,6 @@ only what is still to do, and is intentionally brief.
   miss — would take a 19-comment window from 77 SELECTs to roughly ten.
 - **HTTP caching** on top of the server-side payload cache (ETag/Last-Modified, shared caches
   for guest-visible content) — core has no infrastructure for it yet.
-- **Rate limiting** for the session-reachable endpoints: always-available API endpoints
-  multiply request volume from every logged-in browser. Decide before the API is declared
-  stable.
 - **Portable message formats**: a `messageFormat` parameter (`richtext`, `markdown`, `html`,
   `plaintext`) for rich text fields, backed by `RichText::convert()`, the format part of the
   payload cache key; writes keep accepting richtext only.
@@ -26,14 +23,10 @@ Web routes an endpoint duplicates, still in place because other consumers depend
 - **File upload** — `file/file/upload` (`UploadAction`) next to `POST /api/v2/file`: the
   jQuery upload widget, the mobile app (`fileUploadUrl`) and module actions extending
   `UploadAction` still use it.
-- **Space picker search** — `space/browse/search-json` next to `GET /api/v2/space`: the
-  picker widgets expect its result shape. Moves together with the pickers becoming islands,
-  which then search with an endpoint of their own, `GET /api/v2/space/picker`, after the user
-  picker's (`ids`/`exclude` for the chosen spaces; see "Lists" in `concept-api.md`).
 - **Module enabling** — `admin/module/enable|disable` next to
-  `POST /api/v2/module/<id>/enable`: the module administration (`admin/module/list`,
-  `InstalledModuleList`) is still server-rendered. Moves when it becomes an island;
-  `POST …/disable` joins then.
+  `POST /api/v2/module/<id>/enable`: the module administration (`admin/module/list`) is the
+  `ModuleTable` island and enables through the API, but disables and uninstalls by form POST to
+  the web routes (they answer with a redirect). Moves with `POST …/disable` and `…/remove`.
 
 ## Islands & extension APIs
 
@@ -45,16 +38,9 @@ Web routes an endpoint duplicates, still in place because other consumers depend
   deprecated HTML fallback of `GET /api/v2/content/<id>/controls`.
 - **Presence** as its own component, driven by live events (the live poll already refreshes
   the caller's own status) — replaces the removed `online` field of the user shape.
-- **Dynamic imports** for heavy components, and a **component override** mechanism for themes
-  and modules (see [Extending islands](ui-js-vuejs-extensions.md#component-override)).
 
 ## Directory pages
 
-- **Search page on the card directory kit** — the content search (`content/search`,
+- **Search page on the entity browser kit** — the content search (`content/search`,
   `SearchFilters`) is the last core user of `humhub\widgets\DirectoryFilters` and
   `humhub.cards.js` (`CardsAsset`); both can be deprecated once it moves.
-
-## Core bugs found along the way
-
-Separate PRs: the `AssetBundle` `defaultDepends` typo, the `additions.extend()` `applyOnInit`
-string bug, the selector-less timeago addition registration.

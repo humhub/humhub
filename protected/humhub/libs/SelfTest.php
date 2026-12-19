@@ -369,7 +369,6 @@ class SelfTest
             ];
         }
 
-
         // Checks APC(u) Extension
         $title = 'PHP - ' . Yii::t('AdminModule.information', '{phpExtension} Support', ['phpExtension' => 'APC(u)']);
         if (function_exists('apc_add') || function_exists('apcu_add')) {
@@ -480,7 +479,7 @@ class SelfTest
             if ($cronPhpVersion = ArrayHelper::getValue($cronPhpInfo, 'version')) {
                 $title = Yii::t('AdminModule.information', 'Settings') . ' - ' . Yii::t('AdminModule.information', 'Web Application and Cron uses the same PHP version');
 
-                if ($cronPhpVersion == phpversion()) {
+                if ($cronPhpVersion == PHP_VERSION) {
                     $checks[] = [
                         'title' => $title,
                         'state' => 'OK',
@@ -489,7 +488,7 @@ class SelfTest
                     $checks[] = [
                         'title' => $title,
                         'state' => 'WARNING',
-                        'hint' => Yii::t('AdminModule.information', 'Web Application PHP version: `{webPhpVersion}`, Cron PHP Version: `{cronPhpVersion}`', ['webPhpVersion' => phpversion(), 'cronPhpVersion' => $cronPhpVersion]),
+                        'hint' => Yii::t('AdminModule.information', 'Web Application PHP version: `{webPhpVersion}`, Cron PHP Version: `{cronPhpVersion}`', ['webPhpVersion' => PHP_VERSION, 'cronPhpVersion' => $cronPhpVersion]),
                     ];
                 }
             }
@@ -619,7 +618,6 @@ class SelfTest
      * whether the installation root beside the document root is reachable over the web.
      *
      * @param array $checks results collected so far
-     * @return array
      * @since 1.20
      */
     private static function getDocumentRootResults(array $checks): array
@@ -698,7 +696,6 @@ class SelfTest
      * files it shipped empty, are not reported - they say nothing about whether anything was moved.
      *
      * @param array $checks results collected so far
-     * @return array
      * @since 1.20
      */
     private static function getConfigDirectoryResults(array $checks): array
@@ -835,7 +832,7 @@ class SelfTest
             // Checks Table Collations
             $title = $driver['title'] . ' - ' . Yii::t('AdminModule.information', 'Table collations') . ' - ' . implode(', ', $tableCollations);
 
-            if (empty($tablesWithNotRecommendedCollations) && count($tableCollations) == 1) {
+            if ($tablesWithNotRecommendedCollations === [] && count($tableCollations) === 1) {
                 $checks[] = [
                     'title' => $title,
                     'state' => 'OK',
@@ -849,7 +846,7 @@ class SelfTest
                     ]);
                 }
 
-                if (!empty($tablesWithNotRecommendedCollations)) {
+                if ($tablesWithNotRecommendedCollations !== []) {
                     $hint[] = Yii::t('AdminModule.information', 'Recommended collation is {collation} for the tables: {tables}', [
                         'collation' => $recommendedCollation,
                         'tables' => implode(', ', $tablesWithNotRecommendedCollations),
@@ -866,7 +863,7 @@ class SelfTest
             // Checks Table Engines
             $title = $driver['title'] . ' - ' . Yii::t('AdminModule.information', 'Table engines') . ' - ' . implode(', ', $tableEngines);
 
-            if (empty($tablesWithNotRecommendedEngines)) {
+            if ($tablesWithNotRecommendedEngines === []) {
                 $checks[] = [
                     'title' => $title,
                     'state' => 'OK',
@@ -974,8 +971,6 @@ class SelfTest
      *  - hint
      *
      * @param array Results initialized before
-     *
-     * @return array
      */
     public static function getMarketplaceResults($checks = []): array
     {
@@ -998,7 +993,7 @@ class SelfTest
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
 
             // Check installed modules by marketplace
-            /* @var \humhub\components\Module[] $modules */
+            /** @var \humhub\components\Module[] $modules */
             $modules = Yii::$app->moduleManager->getModules();
             $deprecatedModules = [];
             $customModules = [];
@@ -1087,7 +1082,7 @@ class SelfTest
 
     public static function isPushModuleAvailable(): bool
     {
-        /* @var \humhub\modules\fcmPush\Module|null $pushModule */
+        /** @var \humhub\modules\fcmPush\Module|null $pushModule */
         $pushModule = Yii::$app->getModule('fcm-push');
         return
             $pushModule instanceof \humhub\modules\fcmPush\Module
@@ -1097,7 +1092,6 @@ class SelfTest
     /**
      * Returns an array with legacy HumHub configuration options.
      *
-     * @return array
      * @since 1.16
      */
     public static function getLegacyConfigSettings(): array

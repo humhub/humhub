@@ -13,6 +13,7 @@ humhub.module('content.form', function (module, require, $) {
     var Widget = require('ui.widget').Widget;
     var loader = require('ui.loader');
     var modal = require('ui.modal');
+    var additions = require('ui.additions');
     var i18n = require('i18n');
 
     var instance;
@@ -37,10 +38,13 @@ humhub.module('content.form', function (module, require, $) {
 
         this.setDefaultVisibility();
         this.$.fadeIn('fast');
-        this.showMenu();
+        if (!this.isModal) {
+            this.showMenu();
+        }
 
         if (!module.config['disabled']) {
-            this.$.on('click.humhub:content:form dragover.humhub:content:form', function (evt) {
+            // The form expands on a click and when the keyboard focus enters it (Tab into the editor)
+            this.$.on('click.humhub:content:form dragover.humhub:content:form focusin.humhub:content:form', function (evt) {
                 // Prevent fading in for topic remove button clicks
                 if ($(evt.target).closest('.topic-remove-label').length) {
                     return;
@@ -48,12 +52,25 @@ humhub.module('content.form', function (module, require, $) {
 
                 if (!this.isModal) {
                     this.$.find('.contentForm_options').fadeIn();
-                    this.expandFields();
+                    // The keyboard focus stays where the user put it (docs/ui/keyboard.md, "Moving the focus")
+                    this.expandFields(evt.type !== 'focusin');
                 }
             }.bind(this));
         } else {
             this.$.find('.humhub-ui-richtext').trigger('disable');
         }
+
+        this.initFileUpload();
+    };
+
+    // A post can't be sent while its files are still uploading: the submit button waits for the uploads of the
+    // attachments and of the richtext
+    CreateForm.prototype.initFileUpload = function () {
+        require('file').lockFormWhileUploading(this.$, this.getSubmitButton());
+    };
+
+    CreateForm.prototype.getSubmitButton = function () {
+        return $('#post_submit_button' + (this.isModal ? '_modal' : ''));
     };
 
     CreateForm.prototype.showMenu = function () {
@@ -68,10 +85,13 @@ humhub.module('content.form', function (module, require, $) {
 
     /**
      * Expands the create form: marks it as expanded (which reveals the fixed
-     * editor toolbar, see post form.php) and reveals additional fields hidden
-     * until the user starts interacting with the form (e.g. the post title).
+     * editor toolbar, see `.content-form-body` in _stream.scss) and reveals
+     * additional fields hidden until the user starts interacting with the form
+     * (e.g. the post title).
+     *
+     * @param {boolean} [focusFirst=true] whether the first revealed text field takes the focus
      */
-    CreateForm.prototype.expandFields = function () {
+    CreateForm.prototype.expandFields = function (focusFirst) {
         this.$.addClass('contentForm-expanded');
 
         var $fields = this.$.find('[data-content-form-expand]:hidden');
@@ -80,10 +100,18 @@ humhub.module('content.form', function (module, require, $) {
         }
 
         $fields.fadeIn();
-        this.$.find('input[type=text], textarea').first().trigger('focus');
+        if (focusFirst !== false) {
+            this.$.find('input[type=text], textarea').first().trigger('focus');
+        }
     };
 
     CreateForm.prototype.submit = function (evt) {
+        // An image without the description the administration requires: its file list says which
+        if (!require('file').checkAltTexts(this.$)) {
+            evt.finish();
+            return;
+        }
+
         this.$.find('.nav-pills, .fileinput-button').hide();
         this.$.find('.invalid-feedback').html('');
         this.$.find('.is-invalid').removeClass('is-invalid');
@@ -98,6 +126,8 @@ humhub.module('content.form', function (module, require, $) {
                 event.trigger('humhub:content:newEntry', response.output, this);
                 event.trigger('humhub:content:afterSubmit', response.output, this);
                 if ($('#share-intend-modal').length) {
+                    // The form is not reset, so its sent text must not come back as a draft
+                    that.$.find('.humhub-ui-richtext').trigger('discardBackup');
                     modal.global.close();
                     // If the dashboard stream is not displayed on the current page, redirect to the content container, to make sure the user sees the new content
                     if (response.url && !$('.dashboard-wall-stream').length) {
@@ -145,14 +175,14 @@ humhub.module('content.form', function (module, require, $) {
     };
 
     CreateForm.prototype.resetSettingInputs = function () {
+        // The pickers follow the form's reset (see resetForm()).
         this.$.find('.notifyUserContainer').hide();
-        Widget.instance('#notifyUserInput' + (this.isModal ? 'Modal' : '')).reset();
         $('#postTopicContainer' + (this.isModal ? 'Modal' : '')).hide();
+    };
 
-        var topicPicker = Widget.instance('#postTopicInput' + (this.isModal ? 'Modal' : ''));
-        if (topicPicker) {
-            topicPicker.reset();
-        }
+    // Focuses the input of the picker on the given `<select>`.
+    var focusPicker = function (selector) {
+        $(selector).next('.picker-host').find('.picker-input').trigger('focus');
     };
 
     CreateForm.prototype.resetFilePreview = function () {
@@ -169,6 +199,8 @@ humhub.module('content.form', function (module, require, $) {
         if (upload) {
             upload.reset();
         }
+        this.getSubmitButton().prop('disabled', false);
+        require('file').unlockSubmit(this.getSubmitButton());
     };
 
     CreateForm.prototype.handleError = function (response) {
@@ -183,7 +215,7 @@ humhub.module('content.form', function (module, require, $) {
                 var fieldSelector = '.field-' + model + '-' + fieldName;
                 var inputSelector = '.field-contentForm_' + fieldName;
                 var multiInputSelector = '[name="' + fieldName + '[]"]';
-                that.$.find(fieldSelector + ' .form-control,' + inputSelector + '_input, ' + inputSelector + ' .select2-selection, ' + multiInputSelector)
+                that.$.find(fieldSelector + ' .form-control,' + inputSelector + '_input, ' + inputSelector + ' .picker-field, ' + multiInputSelector)
                     .addClass('is-invalid');
                 that.$.find(fieldSelector + ', ' + inputSelector + ', ' + inputSelector + '_input, ' + multiInputSelector)
                     .find('.invalid-feedback:first').html(errorMessages.join('<br>'));
@@ -196,10 +228,13 @@ humhub.module('content.form', function (module, require, $) {
     };
 
     CreateForm.prototype.changeVisibility = function () {
+        // The badge shows it next to the menu, a screen reader is told (WCAG 4.1.3)
         if (!this.$.find('.contentForm_visibility').prop('checked')) {
             this.setPublicVisibility();
+            require('ui.status').announce(i18n.t('ContentModule.base', 'The content will be public.'));
         } else {
             this.setPrivateVisibility();
+            require('ui.status').announce(i18n.t('ContentModule.base', 'The content will be private.'));
         }
     };
 
@@ -225,16 +260,12 @@ humhub.module('content.form', function (module, require, $) {
 
     CreateForm.prototype.notifyUser = function () {
         this.$.find('.notifyUserContainer').show();
-        Widget.instance('#notifyUserInput' + (this.isModal ? 'Modal' : '')).focus();
+        focusPicker('#notifyUserInput' + (this.isModal ? 'Modal' : ''));
     };
 
     CreateForm.prototype.setTopics = function () {
         $('#postTopicContainer' + (this.isModal ? 'Modal' : '')).show();
-
-        var topicPicker = Widget.instance('#postTopicInput' + (this.isModal ? 'Modal' : ''));
-        if (topicPicker) {
-            topicPicker.focus();
-        }
+        focusPicker('#postTopicInput' + (this.isModal ? 'Modal' : ''));
     };
 
     CreateForm.prototype.changeState = function (state, title, buttonTitle) {
@@ -243,7 +274,7 @@ humhub.module('content.form', function (module, require, $) {
         const button = $('#post_submit_button' + (this.isModal ? '_modal' : ''));
 
         if (!stateLabel.length) {
-            stateLabel = $('<span>').addClass('badge text-bg-warning badge-content-state');
+            stateLabel = $('<span>').addClass('badge badge-warning badge-content-state');
             this.$.find('.badge-container').append(stateLabel);
         }
 
@@ -287,7 +318,7 @@ humhub.module('content.form', function (module, require, $) {
         this.$.find('.badge-content-state').hide();
         this.$.find('.nav-pills [data-action-click=notifyUser]').parent().show();
         const notifyUserContainer = this.$.find('.notifyUserContainer');
-        if (notifyUserContainer.find('ul .select2-selection__clear').length) {
+        if (notifyUserContainer.find('select option:checked').length) {
             notifyUserContainer.show();
         }
     }
@@ -365,7 +396,7 @@ humhub.module('content.form', function (module, require, $) {
     CreateFormMenu.prototype.init = function () {
         this.topMenu = this.$.find('ul.nav');
         this.subMenu = this.$.find('li.content-create-menu-more');
-        this.formPanel = this.$.parent().find('.panel');
+        this.formPanel = this.$.parent().find('.content-card, .panel').first();
         if (!this.formPanel.find('form').length) {
             this.$.fadeIn();
             this.$.addClass('menu-without-form');
@@ -391,7 +422,9 @@ humhub.module('content.form', function (module, require, $) {
 
         client.get(evt).then(function (response) {
             that.formPanel.replaceWith(response.html);
-            that.formPanel = that.$.parent().find('.panel');
+            that.formPanel = that.$.parent().find('.content-card, .panel').first();
+            // The loaded form is not part of the page ready sweep: mount its pickers and other additions
+            additions.applyTo(that.formPanel);
             that.formPanel.find('[data-action-component], [data-ui-widget]').each(function () {
                 Widget.instance($(this));
             });

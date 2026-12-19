@@ -60,14 +60,20 @@ class InviteController extends Controller
             throw new HttpException(403, 'Invite denied!');
         }
 
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            foreach ($model->getEmails() as $email) {
-                $this->createInvite($email);
+        if ($model->load(Yii::$app->request->post())) {
+            if (!$canInviteByEmail) {
+                throw new HttpException(403, 'Invite by email denied!');
             }
 
-            return ModalClose::widget([
-                'success' => Yii::t('UserModule.base', 'User has been invited.'),
-            ]);
+            if ($model->validate()) {
+                foreach ($model->getEmails() as $email) {
+                    $this->createInvite($email);
+                }
+
+                return ModalClose::widget([
+                    'success' => Yii::t('UserModule.base', 'User has been invited.'),
+                ]);
+            }
         }
 
         return $this->renderAjax('index', [

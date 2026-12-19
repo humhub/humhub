@@ -163,7 +163,6 @@ class WallStreamFilterNavigation extends FilterNavigation
             'sortOrder' => 600,
         ], static::PANEL_COLUMN_2);
 
-
         if (TopicPicker::showTopicPicker(ContentContainerHelper::getCurrent())) {
             $this->addFilterBlock(static::FILTER_BLOCK_TOPIC, [
                 'title' => Yii::t('ContentModule.filter', 'Topic'),
@@ -171,7 +170,6 @@ class WallStreamFilterNavigation extends FilterNavigation
             ], static::PANEL_COLUMN_3);
         }
     }
-
 
     /**
      * @inheritdoc
@@ -212,7 +210,6 @@ class WallStreamFilterNavigation extends FilterNavigation
             'title' => Yii::t('ContentModule.base', 'Archived'),
             'sortOrder' => 200,
         ], static::FILTER_BLOCK_BASIC);
-
 
         $this->addFilter([
             'id' => static::FILTER_HIDDEN,
@@ -289,7 +286,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         ], static::FILTER_BLOCK_SORTING);
     }
 
-    private function initTopicFilter()
+    private function initTopicFilter(): void
     {
         if (TopicPicker::showTopicPicker(ContentContainerHelper::getCurrent())) {
             $this->addFilter([
@@ -306,7 +303,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         }
     }
 
-    private function initContentTypeFilter()
+    private function initContentTypeFilter(): void
     {
         $this->addFilter([
             'id' => static::FILTER_CONTENT_TYPE,
@@ -320,7 +317,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         ], static::FILTER_BLOCK_CONTENT_TYPE);
     }
 
-    private function initOriginatorFilter()
+    private function initOriginatorFilter(): void
     {
         $this->addFilter([
             'id' => static::FILTER_ORIGINATORS,
@@ -335,7 +332,7 @@ class WallStreamFilterNavigation extends FilterNavigation
         ], static::FILTER_BLOCK_ORIGINATORS);
     }
 
-    private function initDateFilters()
+    private function initDateFilters(): void
     {
         $this->addFilter([
             'id' => static::FILTER_DATE_FROM,

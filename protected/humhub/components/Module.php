@@ -106,7 +106,7 @@ class Module extends \yii\base\Module
      * Returns image url for this module
      * Place your modules image in <resourcesPath>/module_image.png
      *
-     * @return String Image Url
+     * @return string Image Url
      */
     public function getImage()
     {
@@ -183,13 +183,11 @@ class Module extends \yii\base\Module
     /**
      * Publishes the basePath/resourcesPath (assets) module directory if existing.
      * @param bool $all whether or not to publish sub assets within the `assets` directory
-     * @return array|null
      */
     public function publishAssets(bool $all = false): ?array
     {
         /** @var AssetBundle $assetBundle */
         /** @var AssetManager $manager */
-
         if ($all) {
             foreach ($this->getAssetClasses() as $assetClass) {
                 $assetBundle = new $assetClass();
@@ -222,8 +220,6 @@ class Module extends \yii\base\Module
 
     /**
      * Check this module is enabled
-     *
-     * @return bool
      */
     public function getIsEnabled(): bool
     {
@@ -376,7 +372,7 @@ class Module extends \yii\base\Module
      */
     public function getConfigUrl()
     {
-        return "";
+        return '';
     }
 
     /**
@@ -506,7 +502,7 @@ class Module extends \yii\base\Module
 
     public function getOnlineModule(): ?OnlineModelModule
     {
-        /* @var \humhub\modules\marketplace\Module $marketplaceModule */
+        /** @var \humhub\modules\marketplace\Module $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         if (!$marketplaceModule->enabled) {

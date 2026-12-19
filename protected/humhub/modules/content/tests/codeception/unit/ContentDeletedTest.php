@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\content\notifications;
 
 use humhub\modules\notification\components\NotificationContext;
@@ -30,7 +32,7 @@ class ContentDeletedTest extends HumHubDbTestCase
      * Regression test for the stored XSS via the admin deletion reason (issue #1311).
      * The reason is a raw form string and must be HTML encoded in the notification.
      */
-    public function testDeletionReasonIsEncoded()
+    public function testDeletionReasonIsEncoded(): void
     {
         $html = $this->buildNotification('<script>alert(1)</script>', 'post "hello"')->asWeb();
 
@@ -42,15 +44,15 @@ class ContentDeletedTest extends HumHubDbTestCase
      * contentTitle is plain text (RichTextToPlainTextConverter does NOT encode),
      * so the web sentence must encode it to neutralize markup from the content body.
      */
-    public function testContentTitleIsEncoded()
+    public function testContentTitleIsEncoded(): void
     {
-        $notification = $this->buildNotification('a reason', 'post "<img src=x onerror=alert(1)>"');
+        $notification = $this->buildNotification('a reason', 'Post "<img src=x onerror=alert(1)>"');
         $html = $notification->asWeb();
 
         $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $html);
         $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $html);
         // plain text channels carry it unencoded
-        $this->assertStringContainsString('post "<img src=x onerror=alert(1)>"', $notification->asMailSubject());
+        $this->assertStringContainsString('Post "<img src=x onerror=alert(1)>"', $notification->asMailSubject());
         $this->assertSame('Your content has been deleted by ' . $notification->originator->displayName . '.', $notification->asRedactedText());
         // nothing to link to: no "View online" button
         $this->assertSame([], $notification->getRenderedBlocks(new NotificationContext(MailTarget::ID)));

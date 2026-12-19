@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\validators;
 
 use tests\codeception\_support\HumHubDbTestCase;
@@ -7,32 +9,31 @@ use yii\base\DynamicModel;
 
 class TrimValidatorTest extends HumHubDbTestCase
 {
-    public function testWhitespaceSuffixPrefix()
+    public function testWhitespaceSuffixPrefix(): void
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'trim');
 
-
         $model->setAttributes([
-            'attr' => " test ",
+            'attr' => ' test ',
         ]);
         $model->validate();
         $this->assertEquals('test', $model->attr);
 
         $model->setAttributes([
-            'attr' => " абв ",
+            'attr' => ' абв ',
         ]);
         $model->validate();
         $this->assertEquals('абв', $model->attr);
 
         $model->setAttributes([
-            'attr' => " 🙂 ",
+            'attr' => ' 🙂 ',
         ]);
         $model->validate();
         $this->assertEquals('🙂', $model->attr);
 
         $model->setAttributes([
-            'attr' => "  test ",
+            'attr' => '  test ',
         ]);
         $model->validate();
         $this->assertEquals('test', $model->attr);

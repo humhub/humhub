@@ -1,11 +1,10 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m140901_080432_indices extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createIndex('index_object', 'file', 'object_model, object_id', false);
     }

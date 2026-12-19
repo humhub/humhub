@@ -11,7 +11,6 @@ namespace humhub\modules\space\widgets;
 use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\serializers\FollowSerializer;
-use humhub\widgets\Icon;
 use humhub\widgets\VueWidget;
 use Yii;
 
@@ -48,12 +47,12 @@ class FollowButton extends VueWidget
     /**
      * @var string|null ignored since 1.20, see the class docblock
      */
-    public $followLabel = null;
+    public $followLabel;
 
     /**
      * @var string|null ignored since 1.20, see the class docblock
      */
-    public $unfollowLabel = null;
+    public $unfollowLabel;
 
     /**
      * @var array options of the "Follow" state; only `class` is used since 1.20
@@ -105,7 +104,6 @@ class FollowButton extends VueWidget
             'isMember' => $this->space->isMember(),
             'followClass' => $this->followOptions['class'] ?? '',
             'followingClass' => $this->unfollowOptions['class'] ?? '',
-            'checkIconHtml' => Icon::get('check')->asString(),
         ];
     }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace topic;
 
 use Codeception\Lib\Friend;

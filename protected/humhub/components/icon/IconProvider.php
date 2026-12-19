@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\components\icon;
 
 use humhub\widgets\Icon;
@@ -34,7 +36,7 @@ interface IconProvider
      *
      * > Note: If the provider does not support a specific icon name or feature it should return null.
      *
-     * @param $icon string|Icon|[]|null either an icon name, icon instance or icon array definition
+     * @param string|Icon|[]|null $icon either an icon name, icon instance or icon array definition
      * @return mixed
      */
     public function render($icon, $options = []);
@@ -49,7 +51,6 @@ interface IconProvider
      *
      * > Note: If the provider does not support this feature, it should return null.
      *
-     * @param $listDefinition
      * @return $
      */
     public function renderList($listDefinition);

@@ -1,11 +1,10 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m160216_160119_initial extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('user_friendship', [
             'id' => $this->primaryKey(),

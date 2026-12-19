@@ -26,12 +26,16 @@ class NewSpaces extends Widget
         $query = Space::find();
 
         /**
-         * Show private spaces only if user is member
+         * Show private spaces only if user is member, guests can view only spaces which are visible for all
          */
         $query->leftJoin('space_membership', 'space.id=space_membership.space_id AND space_membership.user_id=:userId', [':userId' => Yii::$app->user->id]);
-        $query->andWhere([
-            '!=', 'space.visibility', Space::VISIBILITY_NONE,
-        ]);
+        if (Yii::$app->user->isGuest) {
+            $query->andWhere(['space.visibility' => Space::VISIBILITY_ALL]);
+        } else {
+            $query->andWhere([
+                '!=', 'space.visibility', Space::VISIBILITY_NONE,
+            ]);
+        }
         $query->orWhere([
             'space_membership.status' => Membership::STATUS_MEMBER,
         ]);

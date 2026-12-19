@@ -183,9 +183,7 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
     {
         parent::init();
 
-        if ($this->createMode === null) {
-            $this->createMode = $this->editMode;
-        }
+        $this->createMode ??= $this->editMode;
 
         if (!$this->renderOptions) {
             $this->renderOptions = (new WallStreamEntryOptions());
@@ -279,9 +277,10 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
         return UserImage::widget([
             'user' => $this->model->content->createdBy,
             'width' => 40,
+            // The name next to it is the same link: one tab stop per author
+            'linkOptions' => ['tabindex' => '-1'],
         ]);
     }
-
 
     /**
      * @return string renders the footer section with wall entry addons
@@ -367,7 +366,7 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
 
         // Don't show edit link, when content container is space and archived
         if ($this->model->content->container instanceof Space && $this->model->content->container->status == Space::STATUS_ARCHIVED) {
-            return "";
+            return '';
         }
 
         $params = ['id' => $this->model->id];
@@ -384,16 +383,13 @@ abstract class WallStreamEntryWidget extends StreamEntryWidget
      */
     public function getAttributes()
     {
-        return [
+        return array_merge(parent::getAttributes(), [
             'class' => $this->renderOptions->isPinned($this->model) ? 'wall-entry pinned-entry' : 'wall-entry',
-        ];
+        ]);
     }
 
     /**
      * Get Wall Entry Widget by Content
-     *
-     * @param ContentActiveRecord $content
-     * @return WallStreamEntryWidget|null
      */
     public static function getByContent(ContentActiveRecord $content): ?WallStreamEntryWidget
     {

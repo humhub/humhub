@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -8,8 +10,8 @@
 
 namespace humhub\tests\codeception\unit\assets;
 
-use humhub\assets\CoreVueAsset;
 use humhub\components\assets\VueAssetBundle;
+use humhub\components\View;
 use humhub\modules\activity\assets\ActivityVueAsset;
 use humhub\modules\comment\assets\CommentVueAsset;
 use humhub\modules\content\assets\ContentVueAsset;
@@ -25,35 +27,31 @@ use yii\base\InvalidConfigException;
 
 class VueAssetBundleTest extends HumHubDbTestCase
 {
-    public function testDerivesSourcePathAndArtifactFromTheModuleTheClassBelongsTo()
+    public function testDerivesSourcePathAndArtifactFromTheModuleTheClassBelongsTo(): void
     {
         // Nothing is declared: the class lives in humhub\modules\comment\assets, that is enough.
         $bundle = new CommentVueAsset();
 
         $this->assertSame(Yii::getAlias('@comment/resources'), $bundle->sourcePath);
         $this->assertSame(['js/humhub.comment.vue.js'], $bundle->js);
+        $this->assertSame('module', $bundle->jsOptions['type']);
     }
 
-    public function testAlwaysDependsOnTheCoreVueBundleFirst()
+    /**
+     * The runtime's loader loads the bundle from the module's `resources/` when a component is used by name: from
+     * another directory it would be another URL, and the bundle would run twice.
+     */
+    public function testRefusesAnotherSourcePath(): void
     {
-        // PHP names an anonymous class after its parent, so it still belongs to the comment module.
-        $bundle = new class extends CommentVueAsset {
-            public $depends = [LikeVueAsset::class];
-        };
+        $this->assertSame(Yii::getAlias('@comment/resources'), (new CommentVueAsset(['sourcePath' => '@comment/resources/']))->sourcePath);
 
-        $this->assertSame([CoreVueAsset::class, LikeVueAsset::class], $bundle->depends);
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('published from @comment/resources, not from @comment/assets');
+
+        new CommentVueAsset(['sourcePath' => '@comment/assets']);
     }
 
-    public function testDoesNotDuplicateAnExplicitCoreDependency()
-    {
-        $bundle = new class extends CommentVueAsset {
-            public $depends = [LikeVueAsset::class, CoreVueAsset::class];
-        };
-
-        $this->assertSame([LikeVueAsset::class, CoreVueAsset::class], $bundle->depends);
-    }
-
-    public function testRefusesABundleOutsideEveryModuleNamespace()
+    public function testRefusesABundleOutsideEveryModuleNamespace(): void
     {
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('belongs to no registered module');
@@ -64,11 +62,25 @@ class VueAssetBundleTest extends HumHubDbTestCase
     }
 
     /**
-     * Every core module shipping Vue components is built on the base class, is attributed to its
-     * module without declaring it, and its committed artifact (plus sourcemap) exists — see
-     * `grunt build-vue --module=all`.
+     * An ES module is one module per URL: the script tag names it as the runtime's loader does, with the version of
+     * the build instead of the timestamp.
      */
-    public function testEveryCoreModuleBundleShipsItsArtifact()
+    public function testRegistersTheBundleWithTheVersionOfTheBuild(): void
+    {
+        $view = new View();
+        LikeVueAsset::register($view);
+        $view->getAssetManager()->getBundle(LikeVueAsset::class)->registerAssetFiles($view);
+
+        $scripts = implode("\n", array_merge(...array_values($view->jsFiles)));
+        $version = \humhub\components\VueRuntime::readManifest('@like/resources', 'js/humhub.like.vue.js')['version'];
+        $this->assertMatchesRegularExpression('#<script type="module" src="[^"?]+/js/humhub\.like\.vue\.js\?v=' . $version . '"#', $scripts);
+    }
+
+    /**
+     * Every core module shipping Vue components is built on the base class, is attributed to its module without
+     * declaring it, and its committed artifacts exist — see `grunt build-vue --module=all`.
+     */
+    public function testEveryCoreModuleBundleShipsItsArtifacts(): void
     {
         $bundles = [
             'activity' => ActivityVueAsset::class,
@@ -87,11 +99,11 @@ class VueAssetBundleTest extends HumHubDbTestCase
             $this->assertInstanceOf(VueAssetBundle::class, $bundle, $class);
             $this->assertSame(Yii::getAlias('@' . $moduleId . '/resources'), $bundle->sourcePath, $class);
             $this->assertSame(['js/humhub.' . $moduleId . '.vue.js'], $bundle->js, $class);
-            $this->assertContains(CoreVueAsset::class, $bundle->depends, $class);
 
-            $artifact = $bundle->sourcePath . '/' . $bundle->js[0];
-            $this->assertFileExists($artifact, $class);
-            $this->assertFileExists($artifact . '.map', $class);
+            $artifact = $bundle->sourcePath . '/js/humhub.' . $moduleId . '.vue';
+            $this->assertFileExists($artifact . '.js', $class);
+            $this->assertFileExists($artifact . '.js.map', $class);
+            $this->assertFileExists($artifact . '.json', $class);
         }
     }
 }

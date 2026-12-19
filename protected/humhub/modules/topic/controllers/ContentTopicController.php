@@ -24,7 +24,8 @@ class ContentTopicController extends Controller
 
         if (!$content) {
             throw new HttpException(404);
-        } elseif (!$content->canEdit()) {
+        }
+        if (!$content->canEdit()) {
             throw new HttpException(403);
         }
 

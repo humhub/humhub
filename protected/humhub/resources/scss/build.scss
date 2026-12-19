@@ -106,11 +106,12 @@ $prev-markdown: false !default;
 $prev-sidebar: false !default;
 @import "sidebar";
 
-$prev-datepicker: false !default;
-@import "datepicker";
-
 $prev-user-feedback: false !default;
 @import "user-feedback";
+$prev-toast: false !default;
+@import "toast";
+$prev-accordion: false !default;
+@import "accordion";
 
 $prev-tags: false !default;
 @import "tags";
@@ -130,11 +131,25 @@ $prev-print: false !default;
 $prev-cards: false !default;
 @import "cards";
 
-$prev-page-toolbar: false !default;
-@import "page-toolbar";
+$prev-page-header: false !default;
+@import "page-header";
 
-$prev-card-directory: false !default;
-@import "card-directory";
+$prev-card: false !default;
+@import "card";
+
+$prev-section-menu: false !default;
+@import "section-menu";
+
+$prev-picker: false !default;
+@import "picker";
+
+$prev-filter-bar: false !default;
+@import "filter-bar";
+
+$prev-entity-browser: false !default;
+@import "entity-browser";
+$prev-data-table: false !default;
+@import "data-table";
 
 $prev-item-browser: false !default;
 @import "item-browser";
@@ -145,11 +160,11 @@ $prev-marketplace: false !default;
 $prev-entity-card: false !default;
 @import "entity-card";
 
-$prev-space-directory: false !default;
-@import "space-directory";
+$prev-spaces-browser: false !default;
+@import "spaces-browser";
 
-$prev-people-directory: false !default;
-@import "people-directory";
+$prev-people-browser: false !default;
+@import "people-browser";
 
 $prev-notification-settings: false !default;
 @import "notification-settings";
@@ -160,5 +175,5 @@ $prev-modules: false !default;
 $prev-search: false !default;
 @import "search";
 
-$prev-select2: false !default;
-@import "select2";
+$prev-accessibility: false !default;
+@import "accessibility";

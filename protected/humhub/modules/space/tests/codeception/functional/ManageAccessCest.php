@@ -1,11 +1,6 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 19.07.2018
- * Time: 21:30
- */
+declare(strict_types=1);
 
 namespace humhub\modules\space\tests\codeception\functional;
 
@@ -14,7 +9,7 @@ use humhub\modules\space\models\Space;
 
 class ManageAccessCest
 {
-    public function testSpaceAccessManage(FunctionalTester $I)
+    public function testSpaceAccessManage(FunctionalTester $I): void
     {
         $I->assertSpaceAccessFalse(Space::USERGROUP_MEMBER, '/space/manage');
         $I->assertSpaceAccessFalse(Space::USERGROUP_USER, '/space/manage');

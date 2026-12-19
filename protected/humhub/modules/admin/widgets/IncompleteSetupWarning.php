@@ -33,35 +33,32 @@ class IncompleteSetupWarning extends Widget
     public const PROBLEM_LEGACY_ENTRY_SCRIPT = 'legacy-entry-script';
     public const PROBLEM_DOCUMENT_ROOT_EXPOSED = 'document-root-exposed';
 
-
     /**
      * {@inheritdoc}
      */
     public function run()
     {
         if (!Yii::$app->user->isAdmin()) {
-            return;
+            return null;
         }
 
         /** @var Module $module */
         $module = Yii::$app->getModule('admin');
 
         if (!$module->showDashboardIncompleteSetupWarning) {
-            return;
+            return null;
         }
-
 
         $problems = $this->getProblems();
 
         if (count($problems) === 0) {
-            return;
+            return null;
         }
 
         return $this->render('incomplete-setup-warning', [
             'problems' => $problems,
         ]);
     }
-
 
     /**
      * Returns an array with found problem keys
@@ -126,7 +123,6 @@ class IncompleteSetupWarning extends Widget
 
         // Only for database queue
         if (Yii::$app->queue instanceof Queue) {
-            /** @var Queue $queue */
             $queue = Yii::$app->queue;
 
             $time = time() - 60 * 20;
@@ -137,7 +133,6 @@ class IncompleteSetupWarning extends Widget
                 ->andWhere(['channel' => $queue->channel, 'reserved_at' => null])
                 ->andWhere('[[pushed_at]] <= :time - delay', [':time' => $time])
                 ->one($queue->db);
-
 
             if (is_array($counter) && array_key_exists('jobCount', $counter) && $counter['jobCount'] > 0) {
                 return false;
@@ -153,11 +148,7 @@ class IncompleteSetupWarning extends Widget
     protected function checkCron()
     {
         $lastRun = (int)Yii::$app->settings->getUncached('cronLastRun');
-        if (empty($lastRun) || $lastRun < time() - 60 * 60) {
-            return false;
-        }
-
-        return true;
+        return !empty($lastRun) && !($lastRun < time() - 60 * 60);
     }
 
     public static function docBtn(string $url): string
@@ -169,6 +160,7 @@ class IncompleteSetupWarning extends Widget
             ->icon('external-link')
             ->loader(false)
             ->options(['target' => '_blank'])
+            ->cssClass('text-decoration-underline') // In the running text of a warning (WCAG 1.4.1)
             ->sm();
     }
 }

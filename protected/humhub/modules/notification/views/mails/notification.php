@@ -41,7 +41,7 @@ $spaceOf = static fn(BaseNotification $notification): ?Space => $batch->privacy 
 
 $textStyle = 'font-size: 14px; line-height: 22px; font-family: ' . MailStyleHelper::getFontFamily()
     . '; color: ' . MailStyleHelper::getTextColorMain() . '; font-weight: 300; text-align: left;';
-$linkStyle = 'text-decoration: none; color: ' . MailStyleHelper::getColorPrimary() . '; font-weight: bold;';
+$linkStyle = 'text-decoration: none; color: ' . MailStyleHelper::getLinkColor() . '; font-weight: bold;';
 ?>
 <!-- START NOTIFICATION -->
 <tr>
@@ -87,7 +87,7 @@ $linkStyle = 'text-decoration: none; color: ' . MailStyleHelper::getColorPrimary
                             $sections = ['' => ['space' => null, 'notifications' => []]];
                             foreach ($batch->notifications as $notification) {
                                 $space = $spaceOf($notification);
-                                $key = $space ? (string)$space->id : '';
+                                $key = $space instanceof Space ? (string)$space->id : '';
                                 $sections[$key] ??= ['space' => $space, 'notifications' => []];
                                 $sections[$key]['notifications'][] = $notification;
                             }

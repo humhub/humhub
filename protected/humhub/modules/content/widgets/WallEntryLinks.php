@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\content\widgets;
 
 use humhub\modules\content\components\ContentActiveRecord;
@@ -19,12 +21,12 @@ class WallEntryLinks extends BaseStack
     /**
      * @var ContentActiveRecord
      */
-    public $object = null;
+    public $object;
 
     /**
      * @inheritdoc
      */
-    public $seperator = ' &middot; ';
+    public $seperator = '';
 
     /**
      * @inheritdoc

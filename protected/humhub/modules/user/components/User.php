@@ -19,6 +19,7 @@ use Yii;
 use yii\authclient\ClientInterface;
 use yii\base\InvalidConfigException;
 use yii\helpers\Url;
+use yii\web\Application as WebApplication;
 
 /**
  * Description of User
@@ -35,7 +36,7 @@ class User extends \yii\web\User
     /**
      * @var PermissionManager
      */
-    protected $permissionManager = null;
+    protected $permissionManager;
 
     /**
      * @var string Route to force user to change password
@@ -147,6 +148,20 @@ class User extends \yii\web\User
         $this->permissionManager = new PermissionManager(['subject' => $this->getIdentity()]);
 
         return $this->permissionManager;
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The permission manager (its subject and its cached results) and the auth client service belong to
+     * the identity they were created for: a login, a logout or a switch of the identity drops them.
+     */
+    public function setIdentity($identity)
+    {
+        $this->permissionManager = null;
+        $this->authClientUserService = null;
+
+        parent::setIdentity($identity);
     }
 
     public function setCurrentAuthClient(ClientInterface $authClient)
@@ -310,6 +325,66 @@ class User extends \yii\web\User
 
     /**
      * @inheritdoc
+     *
+     * The own flow page of a registered user gate (e.g. `/twofa/check`) is never stored as the
+     * return URL: the gate page redirects to the return URL once the gate is closed, which would
+     * be the gate page itself (endless redirect loop). A previously stored return URL is dropped
+     * as well, so the user lands on the home page after login.
+     *
+     * Nothing is stored without a session: the console application (e.g. a queue worker) has none,
+     * even if a `session` component is configured for it (e.g. Redis sessions by environment variables).
+     *
+     * @since 1.19.3
+     */
+    public function setReturnUrl($url)
+    {
+        if (!Yii::$app instanceof WebApplication || !Yii::$app->has('session')) {
+            return;
+        }
+
+        if ($this->isGateUrl($url)) {
+            Yii::$app->getSession()->remove($this->returnUrlParam);
+            return;
+        }
+
+        parent::setReturnUrl($url);
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * Ignores the stored return URL if it points to a user gate page, e.g. in sessions that
+     * stored it before [[setReturnUrl()]] filtered it, and falls back to `$defaultUrl` or the home URL.
+     *
+     * @since 1.19.3
+     */
+    public function getReturnUrl($defaultUrl = null)
+    {
+        $url = parent::getReturnUrl($defaultUrl);
+
+        if (!$this->isGateUrl($url)) {
+            return $url;
+        }
+
+        return ($defaultUrl !== null && !$this->isGateUrl($defaultUrl))
+            ? Url::to($defaultUrl)
+            : Yii::$app->getHomeUrl();
+    }
+
+    private function isGateUrl($url): bool
+    {
+        // Not before this instance is registered as `Yii::$app->user`: a `returnUrl` configured on
+        // the component is applied while it is still being created, and a gate reading
+        // `Yii::$app->user` in its route (e.g. MustChangePasswordGate) would re-enter the
+        // application's `__get()` ("Undefined property: Application::$user").
+        return (is_string($url) || is_array($url))
+            && Yii::$app->has('user', true)
+            && Yii::$app->has('gateManager')
+            && Yii::$app->gateManager->isGateUrl($url);
+    }
+
+    /**
+     * @inheritdoc
      */
     public function loginRequired($checkAjax = true, $checkAcceptHeader = true)
     {
@@ -343,7 +418,7 @@ class User extends \yii\web\User
 
     public function getAuthClientUserService(): AuthClientUserService
     {
-        if ($this->authClientUserService === null) {
+        if (!$this->authClientUserService instanceof AuthClientUserService) {
             $this->authClientUserService = new AuthClientUserService($this->identity);
         }
 

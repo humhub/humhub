@@ -9,14 +9,13 @@
 namespace humhub\modules\admin\controllers;
 
 use Exception;
-use humhub\helpers\ThemeHelper;
+use humhub\components\access\ControllerAccess;
 use humhub\models\UrlOembed;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\libs\CacheHelper;
 use humhub\modules\admin\libs\HumHubAPI;
 use humhub\modules\admin\models\forms\AddTopicForm;
 use humhub\modules\admin\models\forms\BasicSettingsForm;
-use humhub\modules\admin\models\forms\DesignSettingsForm;
 use humhub\modules\admin\models\forms\FileSettingsForm;
 use humhub\modules\admin\models\forms\LogsSettingsForm;
 use humhub\modules\admin\models\forms\MailingSettingsForm;
@@ -33,7 +32,6 @@ use humhub\modules\topic\models\Topic;
 use humhub\modules\user\models\User;
 use humhub\widgets\modal\ModalClose;
 use Yii;
-use yii\data\ActiveDataProvider;
 use yii\db\Expression;
 use yii\web\NotFoundHttpException;
 
@@ -60,7 +58,6 @@ class SettingController extends Controller
             'statistic' => Yii::t('AdminModule.base', 'Statistics'),
             'mailing' => Yii::t('AdminModule.base', 'Mailing'),
             'mailing-server' => Yii::t('AdminModule.base', 'Mailing'),
-            'design' => Yii::t('AdminModule.base', 'Design'),
             'permissions' => Yii::t('AdminModule.base', 'Permissions'),
             'file' => Yii::t('AdminModule.base', 'Files'),
             'cronjobs' => Yii::t('AdminModule.base', 'Cronjobs'),
@@ -81,6 +78,8 @@ class SettingController extends Controller
     {
         return [
             ['permissions' => ManageSettings::class],
+            // The mail transport decides where all system e-mails (e.g. password recovery links) are sent to
+            [ControllerAccess::RULE_ADMIN_ONLY => ['mailing-server', 'mailing-server-test']],
         ];
     }
 
@@ -106,48 +105,12 @@ class SettingController extends Controller
     }
 
     /**
-     * Deletes Logo Image
-     */
-    public function actionDeleteLogoImage()
-    {
-        $this->forcePostRequest();
-        Yii::$app->img->logo->delete();
-
-        Yii::$app->response->format = 'json';
-        return [];
-    }
-
-    public function actionDeleteLoginBackgroundImage()
-    {
-        $this->forcePostRequest();
-        Yii::$app->img->loginBackground->delete();
-        Yii::$app->response->format = 'json';
-        return [];
-    }
-
-    public function actionDeleteMailHeaderImage()
-    {
-        $this->forcePostRequest();
-        Yii::$app->img->mailHeader->delete();
-        Yii::$app->response->format = 'json';
-        return [];
-    }
-
-    /**
-     * Delete Icon Image
-     */
-    public function actionDeleteIconImage()
-    {
-        $this->forcePostRequest();
-        Yii::$app->img->icon->delete();
-        return $this->asJson([]);
-    }
-
-    /**
      * Caching Options
      */
     public function actionClearCache()
     {
+        $this->forcePostRequest();
+
         CacheHelper::flushCache();
         $this->view->success(Yii::t('AdminModule.settings', 'Caches flushed successfully'));
 
@@ -187,7 +150,9 @@ class SettingController extends Controller
     {
         $form = new MailingSettingsForm();
         if ($form->load(Yii::$app->request->post()) && $form->validate() && $form->save()) {
-            return $this->redirect(['/admin/setting/mailing-server-test']);
+            // The mailer is configured from the saved settings on the next request. 307 makes the browser
+            // repeat this POST request (with its CSRF token) there, the test e-mail is only sent on POST.
+            return $this->redirect(['/admin/setting/mailing-server-test'], 307);
         }
 
         return $this->render('mailing_server', [
@@ -221,16 +186,10 @@ class SettingController extends Controller
         ]);
     }
 
-    /**
-     * Mobile App Debug Page
-     */
-    public function actionMobileAppDebug()
-    {
-        return $this->renderAjax('mobile_app_debug');
-    }
-
     public function actionMailingServerTest()
     {
+        $this->forcePostRequest();
+
         /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
@@ -259,26 +218,12 @@ class SettingController extends Controller
         return $this->redirect(['/admin/setting/mailing-server']);
     }
 
-
+    /**
+     * @deprecated since 1.20, moved to Administration → Appearance
+     */
     public function actionDesign()
     {
-        $form = new DesignSettingsForm();
-        $post = Yii::$app->request->post();
-
-        if ($form->load($post) && $form->validate() && $form->save()) {
-            $newTheme = ThemeHelper::getThemeByName($form->theme);
-            $buildResult = ThemeHelper::buildCss($newTheme);
-            if ($buildResult === true) {
-                $this->view->saved();
-            } else {
-                $this->view->error($buildResult);
-            }
-            return $this->refresh(); // Reload the page without ajax to refresh the theme
-        }
-
-        return $this->render('design', [
-            'model' => $form,
-        ]);
+        return $this->redirect(['/admin/appearance/theme']);
     }
 
     /**
@@ -301,7 +246,6 @@ class SettingController extends Controller
     {
         $form = new ProxySettingsForm();
 
-
         if ($form->load(Yii::$app->request->post()) && $form->validate() && $form->save()) {
             $this->view->saved();
             return $this->redirect(['/admin/setting/proxy']);
@@ -317,7 +261,6 @@ class SettingController extends Controller
     {
         $providers = UrlOembed::getProviders();
         $settings = new OEmbedSettingsForm();
-
 
         if ($settings->load(Yii::$app->request->post()) && $settings->save()) {
             $this->view->saved();
@@ -342,7 +285,7 @@ class SettingController extends Controller
         if ($dating) {
             $dating = date('Y-m-d H:i:s', (int)$dating->log_time);
         } else {
-            $dating = "the begining of time";
+            $dating = 'the begining of time';
         }
 
         $form = new LogsSettingsForm();
@@ -394,15 +337,6 @@ class SettingController extends Controller
 
         return $this->render('topics', [
             'contentContainer' => null,
-            'dataProvider' => new ActiveDataProvider([
-                'query' => Topic::find()
-                    ->orderBy('sort_order, name')
-                    ->where(['is', 'contentcontainer_id', new Expression('NULL')])
-                    ->andWhere(['module_id' => (new Topic())->moduleId, 'type' => Topic::class]),
-                'pagination' => [
-                    'pageSize' => 20,
-                ],
-            ]),
             'addModel' => $model,
             'suggestGlobalConversion' => $suggestGlobalConversion,
             'topicSettings' => $topicSettings,
@@ -426,6 +360,7 @@ class SettingController extends Controller
 
         return $this->asJson([
             'success' => true,
+            'removed' => true,
             'message' => Yii::t('AdminModule.settings', 'Topic has been deleted!'),
         ]);
     }
@@ -460,7 +395,7 @@ class SettingController extends Controller
     {
         $form = new OEmbedProviderForm();
 
-        $name = Yii::$app->request->get('name');
+        $name = (string)Yii::$app->request->get('name', '');
         $providers = UrlOembed::getProviders();
 
         if (isset($providers[$name])) {
@@ -494,7 +429,7 @@ class SettingController extends Controller
     public function actionOembedDelete()
     {
         $this->forcePostRequest();
-        $name = Yii::$app->request->get('name');
+        $name = (string)Yii::$app->request->get('name', '');
         $providers = UrlOembed::getProviders();
 
         if (isset($providers[$name])) {

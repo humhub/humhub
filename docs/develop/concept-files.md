@@ -165,6 +165,12 @@ class MyDownloadAction extends DownloadAction
 }
 ```
 
+## Storage quota
+
+`file.total_size` holds the bytes of a file with all its variants, kept up to date by the storage manager. An
+administrator can set a quota per group; `FileValidator` refuses an upload that does not fit into the uploader's
+quota. See [File quota](concept-file-quota.md).
+
 ## Storage backend
 
 The default backend writes to `uploads/file/` on the local filesystem. Alternative storage drivers (S3 etc.) are typically provided by third-party modules and configured on the `file` module.

@@ -7,12 +7,6 @@ use yii\base\Model;
 use humhub\modules\content\models\Content;
 use humhub\modules\space\models\Space;
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 30.06.2018
- * Time: 23:25
- */
 class MoveContentForm extends Model
 {
     public $id;
@@ -63,7 +57,7 @@ class MoveContentForm extends Model
         $targetContainer = $this->getTargetContainer();
 
         if (!$targetContainer) {
-            $this->addError($attribute, Yii::t('ContentModule.base', 'Invalid space selection.'));
+            $this->addError($attribute, Yii::t('ContentModule.base', 'Invalid Space selection.'));
         } else {
             $result = $this->content->canMove($targetContainer);
             if ($result !== true) {

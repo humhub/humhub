@@ -171,6 +171,13 @@ be deleted; HumHub does not remove it for you.
 use. If you have a CDN or a caching proxy in front of HumHub, its rules may need the new path — one
 more reason to move the document root instead.
 
+**`.env` is read strictly.** A malformed `.env` file — for example a value with an opening quote but no
+closing one, or a variable name that is not valid UTF-8 — now stops every web and console request with an
+error that names the problem (e.g. *missing closing quote*). Before, the broken value and every line after
+it were silently ignored, so settings below it never took effect. If HumHub does not start after the
+update, check `.env` first. A UTF-8 byte order mark at the start of the file, which failed before, is now
+accepted.
+
 **`HUMHUB_PUBLIC_URL`** exists for layouts the automatic derivation cannot cover: the deprecated
 entry script in use *and* `public/` not below it. Set it in `.env` to the URL `public/` is reachable
 under. You almost certainly do not need it; Prerequisites tells you when you do.
@@ -381,7 +388,7 @@ The icon font is Tabler Icons now; Font Awesome 4 is no longer shipped. Nothing 
 installations that only use the shipped themes and modules — markup and icon names of older modules
 keep rendering through a compatibility layer until 1.22.
 
-Custom SCSS entered under *Administration → Settings → Appearance* and themes that style icons by
+Custom SCSS entered under *Administration → Appearance* and themes that style icons by
 their Font Awesome class have to be adjusted: icons rendered by HumHub carry the class `ti` (and
 `ti-<name>`) instead of `fa` (`fa-<name>`), so a rule such as `.panel-heading .fa { color: … }`
 stops applying and becomes `.panel-heading .ti { color: … }`. Font Awesome glyphs placed by
@@ -392,9 +399,20 @@ stops applying and becomes `.panel-heading .ti { color: … }`. Font Awesome gly
 
 1.20 brings an OAuth 2.0 server and personal access tokens: the HumHub app signs in through the
 system browser, administrators can register clients for integrations, and users can create
-tokens for scripts. Only the app is allowed after the update; clients and tokens stay off until
-you allow them under *Administration → Users → Settings → Apps & API Access*. A white-label build
-of the app needs its app ID entered there. See [Apps & API access](api-access.md).
+tokens for scripts. The app and personal access tokens are allowed after the update; clients
+stay off until you allow them under *Administration → Users → Settings → Apps & API Access*.
+Users create tokens of their own only with the group permission *Create personal access
+tokens*, which no group has by default; modules create tokens as passwords for devices (see
+below). A white-label build of the app needs its app ID entered there. See
+[Apps & API access](api-access.md).
+
+## WebDAV
+
+HumHub 1.20 serves the files of modules over WebDAV at `/dav/`: users connect them as a network
+drive, with a password the module creates for the device in a dialog (a personal access
+token). It is off while personal access tokens are not allowed. See
+[Apps & API access](api-access.md#devices) for how it works and what the web server must pass
+on.
 
 ## Rate limiting of the API
 
@@ -402,7 +420,7 @@ of the app needs its app ID entered there. See [Apps & API access](api-access.md
 for the platform's own frontend, per IP for guests). Defaults: reading 300 requests per minute
 and 5000 per hour for tokens (600 and 10000 for the frontend), writing 60 and 1000 (120 and
 2000). Refused requests answer `429` with a `Retry-After` header. Personal access tokens are
-capped at 3 unexpired tokens per user (`maxPersonalAccessTokensPerUser`, 0 = unlimited; also
+capped at 10 unexpired tokens per user (`maxPersonalAccessTokensPerUser`, 0 = unlimited; also
 under *Apps & API Access*).
 
 Override the policies in `config/common.php` or per environment variable, which takes the
@@ -426,6 +444,42 @@ Otherwise every guest request appears to come from the proxy and all guests shar
 Details: [Apps & API access — Rate limiting](api-access.md#rate-limiting), and for developers
 [Rate limiting](../develop/concept-rate-limiting.md).
 
+## Live updates with Mercure
+
+If you use `humhub\modules\live\driver\MercurePushDriver`, HumHub 1.20 defaults to
+Mercure 1.0. Upgrade the hub and replace its legacy JWT directives with a trusted
+`issuer` block. In `config/common.php`, set these options under
+`components.live.driver`:
+
+| Option | Value |
+| --- | --- |
+| `protocolVersion` | `'1.0'` (default) or `'0.x'` for a legacy hub |
+| `issuer` | The trusted issuer ID in the hub. Defaults to the origin of `hubUrl`. |
+| `resourceIdentifier` | The hub's audience identifier. Defaults to `hubUrl`. |
+| `hubUrl` | The public endpoint used by browsers. |
+| `internalHubUrl` | The server-side endpoint if it differs from `hubUrl`. |
+| `jwtKeyPublisher`, `jwtKeySubscriber` | The signing keys for the corresponding hub roles. |
+| `caFile` | Optional CA bundle for the publisher when the hub uses a private HTTPS CA. |
+
+With a separate internal listener, configure the same resource identifier on both
+listeners or set it to the identifier expected by the publishing listener and
+configure the public listener to accept it too. Both URLs use the same token
+audience. For a hub on another origin, allow the HumHub origin and the
+`Authorization` request header in its CORS configuration. The browser sends the
+subscriber token as a Bearer header in both protocol modes.
+Configure reverse proxies in front of the hub to accept large `Authorization`
+headers, since the subscriber token grows with the number of subscribed topics.
+The relevant settings are
+[`large_client_header_buffers` in nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html#large_client_header_buffers)
+and [`LimitRequestFieldSize` in Apache](https://httpd.apache.org/docs/2.4/mod/core.html#limitrequestfieldsize).
+
+To keep an external 0.x hub during the transition, set `protocolVersion` to
+`'0.x'`. This setting is also required for a 1.0 hub running with
+`protocol_version_compatibility 8` and configured with the legacy
+`publisher_jwt` and `subscriber_jwt` directives. That configuration rejects 1.0
+tokens for both publishing and subscribing. Switch the hub and HumHub to 1.0
+together when ready. See the [Mercure upgrade guide](https://mercure.rocks/docs/UPGRADE).
+
 ## Notification settings
 
 The notification settings of users and your defaults are converted on update. Those of the core
@@ -433,6 +487,52 @@ categories and of most modules carry over; a module whose former category id dif
 module id loses its settings and starts from the default again. If users had switched module
 notifications off, you may want to ask them to check their notification settings. Details:
 [Notifications — Updating from 1.19](notifications.md#updating-from-119).
+
+## Appearance
+
+*Appearance* is a menu item of its own in the Administration now, with the tabs General (name,
+default language and time zone, date format), Logo & Images, Theme, Dark Mode, Accessibility and
+Custom SCSS. Pagination, display name, "My Spaces" sorting, stream order and post title moved to
+*Settings → General*. All values carry over. The dark mode is experimental and off until you allow
+it. Users find their language, time zone, editor, colour mode and the accessibility options (high
+contrast, reduced motion, readable font) under *Account → Appearance & Accessibility*.
+
+**Text on coloured buttons needs 4.5:1 now.** White text on a theme colour as a fill (a button, a
+badge, the top bar) has to reach a contrast of 4.5:1, the WCAG AA level for normal text; before it
+was 3:1. On a colour where white does not reach it, the text turns black. The default colours are
+darkened just enough to keep white text, so nothing changes for an installation that uses them. If
+you chose your own colours under *Administration → Appearance → Theme*, look at your buttons after
+the update: a slightly darker colour keeps the text white. To bring back the former behaviour, add
+this line under *Administration → Appearance → Custom SCSS*:
+
+```scss
+$min-contrast-ratio: 3;
+```
+
+White text then shows again from 3:1 on, which is below the AA level and may be flagged by
+accessibility checks.
+
+## Browsers and asset hosts
+
+**HumHub 1.20 needs Chrome or Edge 111, Firefox 121 or Safari 16.4 or newer.** Parts of the
+interface, such as the notification bell, the status messages and the data tables, are JavaScript
+modules loaded through an import map; in older browsers they stay empty, and HumHub shows a notice
+at the top of every page that asks to update the browser. Colours and some layouts need these
+versions too. Devices that cannot be updated past iOS 15 (iPhone 6s and 7, the first iPhone SE) are
+affected.
+
+**An asset host has to allow CORS.** If the assets are served from another origin than the pages
+(a CDN or an asset domain set as the asset manager's `baseUrl`), that host must send an
+`Access-Control-Allow-Origin` header for them. Browsers load JavaScript modules with CORS: without
+the header those parts of the interface stay empty, and only the browser console says why (a
+request blocked "by CORS policy"). Assets served by HumHub itself need nothing. On nginx, for
+example:
+
+```nginx
+location /assets/ {
+    add_header Access-Control-Allow-Origin "https://humhub.example.com";
+}
+```
 
 ## Modules
 

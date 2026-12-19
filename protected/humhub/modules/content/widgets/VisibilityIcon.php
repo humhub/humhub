@@ -42,21 +42,34 @@ class VisibilityIcon extends Icon
     public const ICON_PRIVATE = 'lock';
 
     /**
+     * @var ContentActiveRecord|null the record whose icon the widget renders
+     * (`VisibilityIcon::widget(['model' => $record])`, as in {@see WallEntryIcons})
+     * @since 1.20
+     */
+    public ?ContentActiveRecord $model = null;
+
+    /**
      * Returns an visibility icon with tooltip for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return Icon
      * @throws Throwable
      */
     public static function getByModel(ContentActiveRecord $model)
     {
-        return static::get(static::getVisibilityIcon($model))->tooltip(static::getVisibilityTitle($model));
+        return static::get(static::getVisibilityIcon($model))->tooltip(static::getVisibilityTitle($model))->focusable();
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function run()
+    {
+        return $this->model instanceof ContentActiveRecord ? (string) static::getByModel($this->model) : parent::run();
     }
 
     /**
      * Returns the visibility icon name for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return string
      */
     private static function getVisibilityIcon(ContentActiveRecord $model)
@@ -71,7 +84,6 @@ class VisibilityIcon extends Icon
     /**
      * Determines the tooltip text for the given $model.
      *
-     * @param ContentActiveRecord $model
      * @return string
      * @throws Throwable
      */
@@ -82,7 +94,6 @@ class VisibilityIcon extends Icon
         if ($model->content->isPublic()) {
             return static::getPublicVisibilityText();
         }
-
 
         if (!$container) { // private global
             return Yii::t('ContentModule.base', 'Visible to all signed in users');

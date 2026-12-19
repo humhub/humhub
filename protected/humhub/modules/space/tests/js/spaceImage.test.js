@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import SpaceImage from '../../vue/SpaceImage.vue';
 
+// colorContrast() of @humhub/vue
+await import('../../../../resources/js/humhub/humhub.url.js');
+
 // The serialized space shape (space\serializers\SpaceSerializer::short()).
 const space = (overrides = {}) => ({
     id: 7,
@@ -42,10 +45,17 @@ describe('SpaceImage', () => {
         expect(wrapper.find('.space-acronym').classes()).toContain('d-none-space-image');
     });
 
-    it('falls back to the theme background when the space has no colour', () => {
-        const wrapper = mountImage({ color: null });
+    it('falls back to the theme background and the text colour when the space has no colour', () => {
+        const style = mountImage({ color: null }).find('.space-acronym').attributes('style');
 
-        expect(wrapper.find('.space-acronym').attributes('style')).toContain('background-color: var(--background3)');
+        expect(style).toContain('background-color: var(--hh-space-acronym-bg, var(--bs-border-color))');
+        expect(style).toContain('color: var(--bs-body-color)');
+    });
+
+    it('writes the initials in white or black, whichever is readable on the colour, as the PHP widget', () => {
+        // White reaches 4.5:1 on a dark colour, only 4.08:1 on this teal
+        expect(mountImage({ color: '#123456' }).find('.space-acronym').attributes('style')).toMatch(/(^|; )color: rgb\(255, 255, 255\)/);
+        expect(mountImage({ color: '#028c8e' }).find('.space-acronym').attributes('style')).toMatch(/(^|; )color: rgb\(0, 0, 0\)/);
     });
 
     it('applies the size to both variants and picks the border radius by width', () => {
@@ -57,10 +67,10 @@ describe('SpaceImage', () => {
             .toContain('border-radius: 4px');
 
         const sized = mountImage({ width: 32, imageUrl: 'https://example.com/space.jpg' });
-        expect(sized.find('img').attributes('style')).toContain('width: 32px');
-        expect(sized.find('img').attributes('style')).toContain('height: 32px');
+        expect(sized.find('img').attributes('style')).toContain('width: var(--hh-content-container-image-width, 32px)');
+        expect(sized.find('img').attributes('style')).toContain('height: var(--hh-content-container-image-height, 32px)');
         expect(mountImage({ width: 32, height: 64 }).find('.space-acronym').attributes('style'))
-            .toContain('height: 64px');
+            .toContain('height: var(--hh-content-container-image-height, 64px)');
     });
 
     it('derives the acronym like the PHP widget does', () => {
@@ -75,5 +85,13 @@ describe('SpaceImage', () => {
         expect(mountImage().find('a').exists()).toBe(false);
         expect(mountImage({ link: true }).find('a').attributes('href'))
             .toBe('https://example.com/s/product-team/');
+    });
+
+    it('hides the initials from screen readers and names the link by the space', () => {
+        const wrapper = mountImage({ link: true });
+
+        expect(wrapper.find('.space-acronym').attributes('aria-hidden')).toBe('true');
+        expect(wrapper.find('a').attributes('aria-label')).toBe('Product Team');
+        expect(mountImage().find('span').attributes('aria-label')).toBeUndefined();
     });
 });

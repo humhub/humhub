@@ -52,7 +52,7 @@ class ContentContainerController extends Controller
     /**
      * @var ContentContainerActiveRecord the content container (e.g. Space or User record)
      */
-    public $contentContainer = null;
+    public $contentContainer;
 
     /**
      * Limit this controller only for usage on given contentcontainer types (e.g. Space).
@@ -60,7 +60,7 @@ class ContentContainerController extends Controller
      * @since 1.3
      * @var array|null an array of valid content container classes. if null all container types (User & Space) are allowed.
      */
-    public $validContentContainerClasses = null;
+    public $validContentContainerClasses;
 
     /**
      * @inheritdoc
@@ -73,22 +73,20 @@ class ContentContainerController extends Controller
         $guid = Yii::$app->request->get('cguid', Yii::$app->request->get('sguid', Yii::$app->request->get('uguid')));
         $this->contentContainer = $this->getContentContainerByGuid($guid);
 
-
         if ($this->validContentContainerClasses !== null) {
-            if ($this->contentContainer === null || !in_array($this->contentContainer::class, $this->validContentContainerClasses)) {
+            if (!$this->contentContainer instanceof ContentContainerActiveRecord || !in_array($this->contentContainer::class, $this->validContentContainerClasses)) {
                 throw new HttpException(400);
             }
         }
 
-        if ($this->contentContainer !== null && $this->contentContainer->controllerBehavior) {
+        if ($this->contentContainer instanceof ContentContainerActiveRecord && $this->contentContainer->controllerBehavior) {
             $this->attachBehavior('containerControllerBehavior', ['class' => $this->contentContainer->controllerBehavior]);
         }
 
-        if ($this->contentContainer !== null && $this->contentContainer->isBlockedForUser()) {
+        if ($this->contentContainer instanceof ContentContainerActiveRecord && $this->contentContainer->isBlockedForUser()) {
             throw new HttpException(400, 'You are blocked for this page!');
         }
     }
-
 
     /**
      * @inheritdoc
@@ -145,10 +143,6 @@ class ContentContainerController extends Controller
         }
     }
 
-    /**
-     * @param string|null $guid
-     * @return ContentContainerActiveRecord|null
-     */
     private function getContentContainerByGuid(?string $guid): ?ContentContainerActiveRecord
     {
         if (empty($guid)) {
@@ -160,7 +154,7 @@ class ContentContainerController extends Controller
             return null;
         }
 
-        /* @var Space|User $contentContainerClass */
+        /** @var Space|User $contentContainerClass */
         $contentContainerClass = $contentContainer->class;
 
         return $contentContainerClass::find()->where(['guid' => $guid])->one();

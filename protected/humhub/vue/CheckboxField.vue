@@ -9,11 +9,12 @@
                 class="form-check-input"
                 :class="{ 'is-invalid': hasError }"
                 value="1"
-                :disabled="isDisabled"
+                :aria-disabled="isDisabled ? 'true' : null"
                 :aria-required="required ? 'true' : null"
                 :aria-invalid="hasError ? 'true' : null"
                 :aria-describedby="describedBy"
                 v-model="internalValue"
+                @click="onClick"
             >
             <label v-if="label" :for="fieldId" class="form-check-label">{{ label }}</label>
             <div v-if="hasError" :id="errorId" class="invalid-feedback">
@@ -42,6 +43,12 @@
  * (`ActiveField::render()` always calls `begin()`/`end()` around the template,
  * regardless of which template is active).
  *
+ * ## Disabled
+ *
+ * Disabled (its `disabled` prop or the form's `busy`) is `aria-disabled`, not `disabled`: the checkbox stays in the
+ * Tab order, and its hint, the reason it cannot be changed, stays readable (`docs/ui/form-fields.md`). A click, a
+ * click on its label or Space does not change it.
+ *
  * @since 1.20
  */
 import fieldMixin from './form/fieldMixin.js';
@@ -58,12 +65,21 @@ export default {
                 return this.modelValue;
             },
             set(value) {
+                if (this.refuseWhileDisabled()) {
+                    return;
+                }
                 this.$emit('update:modelValue', value);
                 this.clearOwnError();
             },
         },
     },
     methods: {
+        // A disabled checkbox keeps its state: the cancelled click neither toggles it nor fires `change`
+        onClick(event) {
+            if (this.isDisabled) {
+                event.preventDefault();
+            }
+        },
         focus() {
             if (this.$refs.input) {
                 this.$refs.input.focus();

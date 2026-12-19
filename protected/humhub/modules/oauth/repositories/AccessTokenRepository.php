@@ -48,7 +48,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
         $grant = Grant::findByGuid($accessTokenEntity->getUserIdentifier());
-        if ($grant === null) {
+        if (!$grant instanceof Grant) {
             throw OAuthServerException::invalidGrant('The authorization is no longer valid.');
         }
 
@@ -80,8 +80,15 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
         AccessToken::updateAll(['is_revoked' => 1], ['id' => $tokenId]);
     }
 
-    public function isAccessTokenRevoked(string $tokenId): bool
+    /**
+     * A JWT of this server without `jti`, an ID token, is never an access token.
+     */
+    public function isAccessTokenRevoked(?string $tokenId): bool
     {
+        if ($tokenId === null) {
+            return true;
+        }
+
         $token = AccessToken::findOne(['id' => $tokenId]);
         if ($token === null || !$token->isValid()) {
             return true;

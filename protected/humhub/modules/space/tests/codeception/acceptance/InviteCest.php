@@ -14,10 +14,9 @@ use space\AcceptanceTester;
 class InviteCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSpaceUserInviteAccept(AcceptanceTester $I)
+    public function testSpaceUserInviteAccept(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that accepting an users invitation to a space works.');
 
@@ -29,7 +28,7 @@ class InviteCest
         $I->click('Send', '#globalModal');
 
         $I->amUser2(true);
-        $I->seeInNotifications('Peter Tester invited you to the space Space 2', true);
+        $I->seeInNotifications('Peter Tester invited you to the Space Space 2', true);
         $I->waitForText('Accept Invite', 10, '.controls-header');
         $I->dontSee('Admin Space 2 Post Private', '#wallStream');
         $I->click('Accept Invite', '.controls-header');
@@ -41,15 +40,14 @@ class InviteCest
         $I->dontSee('Accept Invite');
 
         $I->amUser1(true);
-        $I->seeInNotifications('Sara Tester accepted your invite for the space Space 2', true);
+        $I->seeInNotifications('Sara Tester accepted your invite for the Space Space 2', true);
         $I->waitForText('Sara Tester joined this Space.');
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSpaceUserInviteDecline(AcceptanceTester $I)
+    public function testSpaceUserInviteDecline(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that declining an user invitation to a space works.');
 
@@ -61,7 +59,7 @@ class InviteCest
         $I->click('Send', '#globalModal');
 
         $I->amUser2(true);
-        $I->seeInNotifications('Peter Tester invited you to the space Space 2', true);
+        $I->seeInNotifications('Peter Tester invited you to the Space Space 2', true);
         $I->waitForText('Accept Invite', 10, '.controls-header');
 
         $I->click('.dropdown-toggle', '.controls-header');
@@ -70,14 +68,13 @@ class InviteCest
         $I->waitForText('Join');
 
         $I->amUser1(true);
-        $I->seeInNotifications('Sara Tester declined your invite for the space Space 2');
+        $I->seeInNotifications('Sara Tester declined your invite for the Space Space 2');
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testSpaceUserInviteRevoke(AcceptanceTester $I)
+    public function testSpaceUserInviteRevoke(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that revoking an user invitation to a space works.');
 
@@ -97,13 +94,11 @@ class InviteCest
         $I->waitForText('Pending Invites');
         $I->click('Pending Invites');
 
-        $I->waitForText('Cancel', 10, '.layout-content-container');
-        $I->click('Cancel', '.layout-content-container');
-        $I->acceptPopup();
-        $I->waitForText('Member since', 10, '.layout-content-container');
+        $I->runTableRowAction('Sara Tester', 'Cancel invitation', true);
+        $I->waitForTableRowRemoved('Sara Tester');
 
         $I->amUser2(true);
-        $I->seeInNotifications('Peter Tester revoked your invitation for the space Space 2');
+        $I->seeInNotifications('Peter Tester revoked your invitation for the Space Space 2');
 
     }
 }

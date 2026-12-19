@@ -68,7 +68,7 @@ final class GroupingService
      */
     private function buildGroupQuery(): ?ActiveQueryNotification
     {
-        if ($this->grouping === null) {
+        if (!$this->grouping instanceof Grouping) {
             return null;
         }
 
@@ -127,25 +127,23 @@ final class GroupingService
      */
     public function getOtherGroupedUsers(): array
     {
-        if ($this->groupQuery === null) {
+        if (!$this->groupQuery instanceof ActiveQueryNotification) {
             return [];
         }
 
-        if ($this->_groupedUsers === null) {
-            $this->_groupedUsers = User::find()->visible($this->notification->recipient)
-                ->leftJoin('notification', 'user.id = notification.originator_id')
-                ->andWhere(['notification.grouping_key' => $this->notification->record->grouping_key])
-                ->andWhere(['notification.user_id' => $this->notification->recipient->id])
-                // The notification's own originator is named separately by the sentence
-                // (the `displayNames` message parameter), so they are not one of the "others".
-                ->andWhere(['!=', 'notification.originator_id', $this->notification->originator?->id ?? 0])
-                ->andWhere(['!=', 'notification.originator_id', $this->notification->recipient->id])
-                // One row per person: the sentence counts people ("and 3 more"), not notifications.
-                ->groupBy('user.id')
-                ->orderBy([new Expression('MAX(notification.id) DESC')])
-                ->limit(5)
-                ->all();
-        }
+        $this->_groupedUsers ??= User::find()->visible($this->notification->recipient)
+            ->leftJoin('notification', 'user.id = notification.originator_id')
+            ->andWhere(['notification.grouping_key' => $this->notification->record->grouping_key])
+            ->andWhere(['notification.user_id' => $this->notification->recipient->id])
+            // The notification's own originator is named separately by the sentence
+            // (the `displayNames` message parameter), so they are not one of the "others".
+            ->andWhere(['!=', 'notification.originator_id', $this->notification->originator?->id ?? 0])
+            ->andWhere(['!=', 'notification.originator_id', $this->notification->recipient->id])
+            // One row per person: the sentence counts people ("and 3 more"), not notifications.
+            ->groupBy('user.id')
+            ->orderBy([new Expression('MAX(notification.id) DESC')])
+            ->limit(5)
+            ->all();
 
         return $this->_groupedUsers;
     }
@@ -156,7 +154,7 @@ final class GroupingService
      */
     public function countOtherGroupedUsers(): int
     {
-        if ($this->groupQuery === null) {
+        if (!$this->groupQuery instanceof ActiveQueryNotification) {
             return 0;
         }
 
@@ -210,7 +208,7 @@ final class GroupingService
      */
     public function afterUpdate(): void
     {
-        if ($this->groupQuery === null) {
+        if (!$this->groupQuery instanceof ActiveQueryNotification) {
             return;
         }
 
@@ -230,7 +228,7 @@ final class GroupingService
 
             // Semantic re-check of the old group after leaveGroup(): is it still matched often enough?
             // Without a sibling the group shrank concurrently, nothing is left to check.
-            if ($sibling !== null && !$sibling->getGroupingService()->needsGrouping()) {
+            if ($sibling instanceof BaseNotification && !$sibling->getGroupingService()->needsGrouping()) {
                 $sibling->record->refresh();
                 $sibling->getGroupingService()->destroyGroup();
             }
@@ -244,7 +242,7 @@ final class GroupingService
      */
     private function hasSibling(int $id): bool
     {
-        return $this->groupQuery !== null
+        return $this->groupQuery instanceof ActiveQueryNotification
             && (clone $this->groupQuery)->andWhere(['notification.id' => $id])->exists();
     }
 
@@ -294,7 +292,7 @@ final class GroupingService
 
     private function needsGrouping(): bool
     {
-        return $this->groupQuery !== null
+        return $this->groupQuery instanceof ActiveQueryNotification
             && $this->groupQuery->count() >= $this->getThreshold();
     }
 
@@ -303,7 +301,7 @@ final class GroupingService
      */
     private function getSibling(): ?BaseNotification
     {
-        if ($this->_sibling === null) {
+        if (!$this->_sibling instanceof BaseNotification) {
             $record = Notification::find()
                 ->andWhere($this->groupCondition())
                 ->andWhere(['!=', 'notification.id', $this->notification->record->id])

@@ -1,0 +1,259 @@
+//
+// Third-party libraries
+// --------------------------------------------------
+// Styles of the core for the CSS of third-party libraries (jQuery UI's date picker, PhotoSwipe, NProgress, the icon
+// fonts). The library CSS is not in a cascade layer, so these rules are not either: in a layer they would lose
+// against it whatever their specificity. Imported by \humhub\helpers\ThemeHelper after the layers.
+
+// A theme deactivates a component by its `$prev-*` variable in variables.scss; the defaults of build.scss are only
+// defined within the `core` layer.
+$prev-button: false !default;
+$prev-form: false !default;
+$prev-media: false !default;
+$prev-progress: false !default;
+$prev-datepicker: false !default;
+$prev-richtext: false !default;
+
+@if not $prev-button {
+    // Icons (`line-height: 1`) must keep the line height of the button, as in the former `inline-block` layout,
+    // otherwise buttons with only an icon get shorter than buttons with a text.
+    .btn > .fa {
+        line-height: inherit;
+    }
+}
+
+@if not $prev-form {
+    .radio-pills div.radio.active .fa.radio-pill-active-icon {
+        display: inline;
+    }
+}
+
+@if not $prev-media {
+    // The media viewer (`humhub.ui.gallery`, PhotoSwipe): dark in both colour modes, white controls
+    .pswp {
+        --pswp-bg: var(--bs-black);
+        --pswp-icon-color: var(--bs-white);
+        --pswp-icon-color-secondary: var(--bs-black);
+        --pswp-icon-stroke-color: var(--bs-black);
+        --pswp-error-text-color: var(--bs-white);
+    }
+
+    // The focus ring of the core is drawn for light surfaces: white here, inside the control so the edge of the
+    // screen doesn't cut it
+    .pswp__button:focus-visible,
+    .pswp a:focus-visible {
+        outline: 2px solid var(--bs-white);
+        outline-offset: -4px;
+        box-shadow: none;
+    }
+
+    // The "Open" button: an icon font glyph instead of PhotoSwipe's SVG
+    .hh-gallery-open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--pswp-icon-color);
+        font-size: 1.5rem;
+    }
+
+    // A button of the viewer that is off for the slide ("Open" or download)
+    .pswp__button[hidden] {
+        display: none;
+    }
+
+    // Below the image, in the room `paddingFn` keeps free for it
+    .hh-gallery-caption {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 64px;
+        padding: $spacer * 0.5 $spacer;
+        color: var(--bs-white);
+        text-align: center;
+        overflow-wrap: anywhere;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    // A video fills its slide below the top bar, in its own aspect ratio
+    .hh-gallery-video {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px $spacer;
+
+        video {
+            max-width: 100%;
+            max-height: 100%;
+        }
+    }
+
+    .hh-gallery-error {
+        padding: $spacer;
+        line-height: $line-height-base;
+        text-align: center;
+
+        a {
+            color: var(--bs-white);
+            text-decoration: underline;
+        }
+    }
+}
+
+@if not $prev-progress {
+    // Pjax page loader bar since 1.2
+    #nprogress .bar {
+        height: 2px;
+        background: var(--bs-accent);
+    }
+}
+
+@if not $prev-datepicker {
+    // jQuery UI's date picker: its own CSS comes earlier with the same specificity, `.ui-widget.ui-widget-content`
+    // is jQuery UI's border of the widget
+    .ui-widget-header {
+        border: none;
+        background: var(--bs-body-bg);
+        color: var(--bs-secondary-color);
+        font-weight: $font-weight-normal; // Not jQuery UI's bold: the header holds the month's and year's fields
+    }
+
+    .ui-widget-content,
+    .ui-widget.ui-widget-content {
+        border: 1px solid var(--bs-border-color);
+        border-radius: 0;
+        background: var(--bs-body-bg);
+        color: var(--bs-emphasis-color);
+        box-shadow: 0 6px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    // jQuery UI's `margin: 0 0 .4em`
+    .ui-datepicker table {
+        margin-bottom: 0;
+    }
+
+    .ui-datepicker .ui-datepicker-prev span,
+    .ui-datepicker .ui-datepicker-next span {
+        opacity: 0.2;
+    }
+
+    .ui-datepicker .ui-datepicker-prev:hover,
+    .ui-datepicker .ui-datepicker-next:hover {
+        background: var(--bs-body-bg);
+        border: none;
+        margin: 1px;
+    }
+
+    .ui-state-default,
+    .ui-widget-content .ui-state-default,
+    .ui-widget-header .ui-state-default {
+        border: none;
+        background: var(--bs-tertiary-bg);
+        color: var(--bs-secondary-color);
+    }
+
+    .ui-state-highlight,
+    .ui-widget-content .ui-state-highlight,
+    .ui-widget-header .ui-state-highlight {
+        border: 1px solid var(--hh-input-border-color);
+    }
+
+    .ui-state-active,
+    .ui-widget-content .ui-state-active,
+    .ui-widget-header .ui-state-active {
+        border: 1px solid var(--bs-accent);
+        background: var(--bs-accent);
+        color: var(--hh-accent-contrast);
+    }
+}
+
+@if not $prev-richtext {
+    // ProseMirror positions the menu bar by inline styles
+    .ProsemirrorEditor.fullscreen .ProseMirror-menubar {
+        position: static !important;
+        top: 0 !important;
+        left: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+}
+
+// highlight.js: its `github.css` is light in both colour modes, and not in a layer, so it wins against `_markdown.scss`.
+// A code block takes the fill of a sunken area and the body colour, its tokens the theme colours as text, which read
+// on that fill in each mode and in high contrast. Not behind a `$prev-*`: every `pre code` is highlighted
+.hljs {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+// In rich text the `pre` has the fill
+.markdown-render pre code.hljs,
+[data-ui-markdown] pre code.hljs,
+[data-ui-richtext] pre code.hljs {
+    background: transparent;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+    color: var(--bs-body-color);
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+    color: var(--hh-secondary-fg);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+    color: var(--hh-accent-fg);
+}
+
+.hljs-string,
+.hljs-doctag {
+    color: var(--hh-danger-fg);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id,
+.hljs-type,
+.hljs-class .hljs-title {
+    color: var(--hh-primary-fg);
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-attribute,
+.hljs-built_in,
+.hljs-builtin-name {
+    color: var(--hh-info-fg);
+}
+
+.hljs-regexp,
+.hljs-link {
+    color: var(--hh-success-fg);
+}
+
+.hljs-symbol,
+.hljs-bullet {
+    color: var(--hh-warning-fg);
+}
+
+.hljs-deletion {
+    background: var(--bs-danger-bg-subtle);
+}
+
+.hljs-addition {
+    background: var(--bs-success-bg-subtle);
+}

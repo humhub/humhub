@@ -42,9 +42,7 @@ class Widget extends \yii\base\Widget
      */
     public static function widget($config = [])
     {
-        if (!isset($config['class'])) {
-            $config['class'] = static::class;
-        }
+        $config['class'] ??= static::class;
 
         if (isset($config['render']) && $config['render'] === false) {
             return '';
@@ -55,7 +53,7 @@ class Widget extends \yii\base\Widget
         ob_start();
         ob_implicit_flush(false);
         try {
-            /* @var $widget Widget */
+            /** @var Widget $widget */
             $widget = Yii::createObject($config);
             $out = '';
             if ($widget->beforeRun()) {

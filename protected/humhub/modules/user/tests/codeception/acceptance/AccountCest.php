@@ -7,7 +7,7 @@ use tests\codeception\_pages\DirectoryPage;
 
 class AccountCest
 {
-    public function testBaseAccountSettings(AcceptanceTester $I)
+    public function testBaseAccountSettings(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that the basic account settings work');
 
@@ -16,17 +16,15 @@ class AccountCest
         $I->amOnProfile();
 
         $I->click('Edit account');
-        $I->waitForText('Your Account');
-        $I->click('General');
+        $I->waitForText('My Settings', 30, '.section-menu');
+        $I->click('Tags', '.page-header');
 
-        $I->waitForText('Basic Settings');
+        $I->amGoingTo('fill the tags of the profile form');
 
-        $I->amGoingTo('fill the basic settings form');
-
-        $I->selectFromPicker('#accountsettings-tags', 'Tester');
-        $I->selectFromPicker('#accountsettings-tags', 'Actor');
-        #$I->selectOption('#accountsettings-language', 'Deutsch');
-        $I->click('Save');
+        $I->waitForElementVisible('#user-tagsfield');
+        $I->selectFromPicker('#user-tagsfield', 'Tester');
+        $I->selectFromPicker('#user-tagsfield', 'Actor');
+        $I->click('Save', 'form[action*="edit-tags"]');
 
         /*
         $I->expectTo('see the german translation');
@@ -51,7 +49,7 @@ class AccountCest
         $I->see('Actor');
     }
 
-    public function testSaveBaseNotifications(AcceptanceTester $I)
+    public function testSaveBaseNotifications(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that the notification settings can be saved');
 
@@ -60,11 +58,9 @@ class AccountCest
         $I->amOnProfile();
 
         $I->click('Edit account');
-        $I->waitForText('Your Account');
-        $I->click('General');
-        $I->waitForText('Basic Settings');
+        $I->waitForText('My Settings', 30, '.section-menu');
 
-        $I->click('Notifications'); //Notification tab
+        $I->click('Notifications & E-Mails');
         $I->waitForText('Categories');
 
         $I->expectTo('see the notification settings');
@@ -72,11 +68,11 @@ class AccountCest
         $I->see('Reactions on my content');
 
         $I->amGoingTo('switch off the e-mails about reactions; the change is saved right away');
-        $I->click('[data-category="social"] .c-notification-settings__category-head');
+        $I->click('[data-category="social"] .accordion-button');
         $I->waitForElementVisible('[name="NotificationSettings[categories.social.email]"]');
         $I->jsClick('[name="NotificationSettings[categories.social.email]"]');
 
-        $I->waitForText('Saved', 10, '.c-notification-settings__status');
-        $I->see('Custom', '[role="radiogroup"] [aria-checked="true"]');
+        $I->seeSuccess('Saved');
+        $I->seeCheckboxIsChecked('[role="radiogroup"] [data-profile="custom"]');
     }
 }

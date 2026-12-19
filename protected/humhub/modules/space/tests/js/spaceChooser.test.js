@@ -5,7 +5,6 @@ import SpaceChooserToggle from '../../vue/SpaceChooserToggle.vue';
 import SpaceImage from '../../vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const additionsDirective = {
     mounted(el) {
@@ -93,11 +92,13 @@ afterEach(() => {
 
 describe('SpaceChooser', () => {
     it('renders the menu without asking for anything until it is opened', () => {
-        wrapper = mountInDropdown({ createSpaceUrl: '/space/create', directoryUrl: '/spaces' });
+        wrapper = mountInDropdown({ createSpaceUrl: '/space/create', directoryUrl: '/spaces', directoryLabel: 'Spaces' });
 
-        expect(wrapper.find('#space-menu-search').exists()).toBe(true);
+        expect(wrapper.find('#space-menu-search').attributes('aria-label')).toBe('Search for Spaces');
         expect(wrapper.find('#space-menu-spaces.hh-list').exists()).toBe(true);
         expect(wrapper.find('#space-directory-link a').attributes('href')).toBe('/spaces');
+        // An icon only: the link is named for screen readers
+        expect(wrapper.find('#space-directory-link a').attributes('aria-label')).toBe('Spaces');
         expect(wrapper.find('.dropdown-footer a').attributes('data-action-url')).toBe('/space/create');
         // Lazy: a page whose menu is never opened costs no space queries.
         expect(getCalls).toHaveLength(0);
@@ -139,6 +140,9 @@ describe('SpaceChooser', () => {
         expect(item.attributes('data-space-member')).toBeDefined();
         expect(item.find('.space-name').text()).toBe('Product Team');
         expect(item.find('[data-message-count]').text()).toBe('2');
+        // The count in words for a screen reader, the bare number is hidden from it
+        expect(item.find('[data-message-count]').attributes('aria-hidden')).toBe('true');
+        expect(item.find('.visually-hidden').text()).toContain('since your last visit');
     });
 
     it('marks a space the caller only follows', async () => {
@@ -149,6 +153,8 @@ describe('SpaceChooser', () => {
         const item = wrapper.find('[data-space-chooser-item]');
         expect(item.attributes('data-space-following')).toBeDefined();
         expect(item.find('.ti-star-filled').exists()).toBe(true);
+        // ... in words for a screen reader too
+        expect(item.find('.visually-hidden').text()).toBe('You are following this Space');
         // No count without a membership - "new since your last visit" has no meaning then.
         expect(item.find('[data-message-count]').exists()).toBe(false);
     });
@@ -193,6 +199,31 @@ describe('SpaceChooser', () => {
 
         expect(wrapper.text()).toContain('No Spaces found.');
         vi.useRealTimers();
+    });
+
+    it('clears the search with its reset button and keeps the menu open for the next one', async () => {
+        wrapper = mountInDropdown();
+        await openMenu();
+
+        const reset = wrapper.find('#space-search-reset');
+        expect(reset.element.tagName).toBe('BUTTON');
+        expect(reset.attributes('type')).toBe('button');
+        expect(reset.attributes('aria-label')).toBe('Clear search');
+        expect(reset.isVisible()).toBe(false);
+
+        await wrapper.find('#space-menu-search').setValue('product');
+        expect(reset.isVisible()).toBe(true);
+
+        // Bootstrap closes the menu on a click that reaches the document
+        const reachedDocument = vi.fn();
+        document.addEventListener('click', reachedDocument);
+        await reset.trigger('click');
+        document.removeEventListener('click', reachedDocument);
+
+        expect(wrapper.find('#space-menu-search').element.value).toBe('');
+        expect(reset.isVisible()).toBe(false);
+        expect(document.activeElement).toBe(wrapper.find('#space-menu-search').element);
+        expect(reachedDocument).not.toHaveBeenCalled();
     });
 
     it('counts content arriving live in a space the caller is a member of', async () => {
@@ -260,7 +291,8 @@ describe('SpaceChooserToggle', () => {
         wrapper = mount(SpaceChooserToggle, {
             props: {
                 initialImageHtml: '<img class="current-space-image" src="/s3.jpg">',
-                noSpaceIconHtml: '<i class="ti ti-circle-dot"></i>',
+                noSpaceIcon: 'circle-dot',
+                noSpaceLabel: 'My Spaces',
             },
         });
 
@@ -272,11 +304,38 @@ describe('SpaceChooserToggle', () => {
         await flushPromises();
 
         expect(wrapper.find('img.current-space-image').exists()).toBe(false);
-        expect(wrapper.find('.no-space').text()).toContain('My spaces');
+        expect(wrapper.find('.no-space').text()).toContain('My Spaces');
+    });
+
+    // The image or initials of the space are its picture, not a label (WCAG 2.5.3): its name is told by a tooltip,
+    // which ui.tooltip shows on hover and when the button has the keyboard focus. Not beside the visible label
+    it('tells its name in a tooltip while it shows the space', async () => {
+        wrapper = mount(SpaceChooserToggle, {
+            props: { initialImageHtml: '<span class="space-acronym">S3</span>', noSpaceLabel: 'My Spaces' },
+        });
+
+        const current = wrapper.find('.current-space');
+        expect(current.classes()).toContain('tt');
+        expect(current.attributes('data-bs-title')).toBe('My Spaces');
+
+        globalThis.humhub.modules.space = { isSpacePage: () => false };
+        globalThis.humhubStubs.event.trigger('humhub:ready', []);
+        await flushPromises();
+
+        expect(wrapper.find('.tt').exists()).toBe(false);
+    });
+
+    it('shows the label set by the widget outside a space', () => {
+        wrapper = mount(SpaceChooserToggle, {
+            props: { noSpaceIcon: 'rocket', noSpaceLabel: 'My communities' },
+        });
+
+        expect(wrapper.find('.no-space .ti-rocket').exists()).toBe(true);
+        expect(wrapper.find('.no-space').text()).toBe('My communities');
     });
 
     it('follows a pjax navigation into another space', async () => {
-        wrapper = mount(SpaceChooserToggle, { props: { noSpaceIconHtml: '<i></i>' } });
+        wrapper = mount(SpaceChooserToggle, { props: {} });
 
         expect(wrapper.find('.no-space').exists()).toBe(true);
 

@@ -10,7 +10,7 @@ class m221117_214310_rename_setting extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->update('contentcontainer_setting', [
             'name' => 'hideMembers',

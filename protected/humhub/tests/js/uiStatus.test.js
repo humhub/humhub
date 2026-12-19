@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // `ui.status` is legacy JS, but it is now the façade in front of the status island
 // (StatusBar.vue) that 18 external modules and View::endBody() call into - so its
@@ -26,11 +26,9 @@ globalThis.humhub.module('log', function (module) {
 // ui.status actually runs against.
 await import('../../resources/js/humhub/humhub.util.js');
 await import('../../resources/js/humhub/humhub.url.js');
-await import('../../resources/js/humhub/humhub.vue.js');
 await import('../../resources/js/humhub/humhub.ui.status.js');
 
 const status = globalThis.humhub.modules['ui.status'];
-const vueModule = globalThis.humhub.modules.vue;
 const log = globalThis.humhub.modules.log;
 const { Response } = globalThis.humhubStubs.client;
 
@@ -38,11 +36,50 @@ let sent;
 
 beforeEach(() => {
     sent = [];
-    vi.spyOn(vueModule, 'status').mockImplementation((...args) => sent.push(args));
+    status.setHandler((entry) => sent.push([entry.level, entry.message, entry.details, entry.closeAfter]));
+});
+
+afterEach(() => {
+    status.setHandler(null);
+});
+
+describe('ui.status queue', () => {
+    it('keeps the messages until a handler takes them, in order', () => {
+        status.setHandler(null);
+        status.success('Saved');
+        status.show('error', 'Raw <b>text</b>', 'trace', 1000);
+        expect(sent).toEqual([]);
+
+        status.setHandler((entry) => sent.push([entry.level, entry.message, entry.details, entry.closeAfter]));
+
+        expect(sent).toEqual([
+            ['success', 'Saved', undefined, undefined],
+            ['error', 'Raw <b>text</b>', 'trace', 1000],
+        ]);
+    });
+
+    it('hands a message to the handler at once once there is one', () => {
+        status.info('Now');
+
+        expect(sent).toEqual([['info', 'Now', undefined, undefined]]);
+    });
+
+    it('lets a handler report a message while the queue is handed over', () => {
+        status.setHandler(null);
+        status.warn('First');
+        status.setHandler((entry) => {
+            sent.push([entry.level, entry.message]);
+            if (entry.message === 'First') {
+                status.error('Second');
+            }
+        });
+
+        expect(sent).toEqual([['warn', 'First'], ['error', 'Second']]);
+    });
 });
 
 describe('ui.status façade', () => {
-    it('forwards each level to the bridge with the caller\'s closeAfter', () => {
+    it('forwards each level to the status bar with the caller\'s closeAfter', () => {
         status.success('Saved');
         status.info('Heads up', 3000);
         status.warn('Careful', undefined, 500);
@@ -136,5 +173,64 @@ describe('ui.status façade', () => {
         // A success message never carries a trace block, matching the legacy switch.
         expect(sent[3][2]).toBeUndefined();
         expect(sent[0][2]).toBe('trace');
+    });
+});
+
+describe('ui.status announce()', () => {
+    const region = () => document.getElementById('status-announcer');
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+    });
+
+    it('has its live region on the page before the first announcement', () => {
+        expect(region()).not.toBeNull();
+        expect(region().getAttribute('role')).toBe('status');
+        expect(region().getAttribute('aria-atomic')).toBe('true');
+        expect(region().className).toBe('visually-hidden');
+        expect(region().textContent).toBe('');
+    });
+
+    it('says the message without a toast', () => {
+        status.announce('Your comment has been added.');
+        vi.advanceTimersByTime(100);
+
+        expect(region().textContent).toBe('Your comment has been added.');
+        expect(sent).toEqual([]);
+    });
+
+    it('says the same message again', () => {
+        status.announce('You like this.');
+        vi.advanceTimersByTime(100);
+
+        status.announce('You like this.');
+        // Emptied first, so that setting the same text is a change
+        expect(region().textContent).toBe('');
+        vi.advanceTimersByTime(100);
+        expect(region().textContent).toBe('You like this.');
+    });
+
+    it('clears the message after a while, so it is not found at the end of the page', () => {
+        status.announce('The content is public now.');
+        vi.advanceTimersByTime(100 + 10000);
+
+        expect(region().textContent).toBe('');
+    });
+
+    it('puts the message in as text', () => {
+        status.announce('<img src=x onerror=alert(1)> &amp; more');
+        vi.advanceTimersByTime(100);
+
+        expect(region().textContent).toBe('<img src=x onerror=alert(1)> & more');
+        expect(region().children.length).toBe(0);
+    });
+
+    it('is reached from Vue through the bridge', () => {
+        globalThis.humhub.modules.vue.announce('From an island');
+        vi.advanceTimersByTime(100);
+
+        expect(region().textContent).toBe('From an island');
     });
 });

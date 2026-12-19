@@ -49,7 +49,7 @@ class ContentVisibilitySelect extends InputWidget
     /**
      * @var bool|null Readonly mode (automatically determined if null)
      */
-    public $readonly = null;
+    public $readonly;
 
     /**
      * @var string Property name who is real content owner (For cases when original model is a form model)
@@ -76,7 +76,7 @@ class ContentVisibilitySelect extends InputWidget
 
         if ($this->getContentContainer() instanceof Space) {
             $this->options['label'] .= ' '
-                . Yii::t('ContentModule.base', '(Also visible to non-members of this space)');
+                . Yii::t('ContentModule.base', '(Also visible to non-members of this Space)');
         }
 
         if (
@@ -102,8 +102,7 @@ class ContentVisibilitySelect extends InputWidget
             . '</div>';
     }
 
-
-    private function setDefaultValue()
+    private function setDefaultValue(): void
     {
         $model = $this->model;
         $attribute = $this->attribute;
@@ -117,10 +116,7 @@ class ContentVisibilitySelect extends InputWidget
         }
     }
 
-    /**
-     * @return bool
-     */
-    private function shouldHide()
+    private function shouldHide(): bool
     {
         $contentContainer = $this->getContentContainer();
 
@@ -133,16 +129,9 @@ class ContentVisibilitySelect extends InputWidget
                 return true;
             }
         }
-
         // Should hide on global content if Guest access is disabled
-        if (
-            $contentContainer === null
-            && !AuthHelper::isGuestAccessEnabled()
-        ) {
-            return true;
-        }
-
-        return false;
+        return $contentContainer === null
+            && !AuthHelper::isGuestAccessEnabled();
     }
 
     /**

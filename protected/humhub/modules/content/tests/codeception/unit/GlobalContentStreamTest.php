@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\content;
 
 use humhub\modules\content\models\Content;
@@ -82,7 +84,6 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         $this->assertSame($ids[1], $hiddenTestContentId);
     }
 
-
     public function testDeletedContent(): void
     {
         self::becomeUser('User2');
@@ -109,7 +110,7 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         $this->assertNotContains($containerContentId, $ids);
     }
 
-    private function getStreamActionIds($limit = 4, $filters = []): array
+    private function getStreamActionIds(int $limit = 4, $filters = []): array
     {
         $action = new GlobalContentStream('stream', Yii::$app->controller, [
             'limit' => $limit,
@@ -131,18 +132,14 @@ class GlobalContentStreamTest extends HumHubDbTestCase
         return $this->createTestContent('Public TestContent', ['visibility' => Content::VISIBILITY_PUBLIC]);
     }
 
-    private function createTestContent($message, $content = [], ?Space $space = null): int
+    private function createTestContent(string $message, array $content = [], ?Space $space = null): int
     {
-        if (!isset($content['visibility'])) {
-            $content['visibility'] = Content::VISIBILITY_PRIVATE;
-        }
-        if (!isset($content['state'])) {
-            $content['state'] = Content::STATE_PUBLISHED;
-        }
+        $content['visibility'] ??= Content::VISIBILITY_PRIVATE;
+        $content['state'] ??= Content::STATE_PUBLISHED;
 
         $testContent = new TestContent();
         $testContent->message = $message;
-        if ($space) {
+        if ($space instanceof Space) {
             $testContent->content->setContainer($space);
         }
         $testContent->content->setAttributes($content, false);

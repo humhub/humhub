@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -19,21 +21,21 @@ class MessageParamTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testTextIsEncodedForHtmlOnly()
+    public function testTextIsEncodedForHtmlOnly(): void
     {
         $param = MessageParam::text('Tom & <Jerry>');
         $this->assertSame('Tom &amp; &lt;Jerry&gt;', $param->render(MessageFormat::Html));
         $this->assertSame('Tom & <Jerry>', $param->render(MessageFormat::Text));
     }
 
-    public function testEmphasisIsStrongForHtmlAndQuotedForText()
+    public function testEmphasisIsStrongForHtmlAndQuotedForText(): void
     {
         $param = MessageParam::emphasis('Sales & <Marketing>');
         $this->assertSame('<strong>Sales &amp; &lt;Marketing&gt;</strong>', $param->render(MessageFormat::Html));
         $this->assertSame('“Sales & <Marketing>”', $param->render(MessageFormat::Text));
     }
 
-    public function testUserIsStrongForHtmlAndPlainForText()
+    public function testUserIsStrongForHtmlAndPlainForText(): void
     {
         $user = User::findOne(['id' => 1]);
         $param = MessageParam::user($user);
@@ -41,7 +43,7 @@ class MessageParamTest extends HumHubDbTestCase
         $this->assertSame($user->displayName, $param->render(MessageFormat::Text));
     }
 
-    public function testTruncatesBeforeEncoding()
+    public function testTruncatesBeforeEncoding(): void
     {
         $this->assertSame('abcd…', MessageParam::text('abcdefgh', 5)->render(MessageFormat::Text));
         $this->assertSame('&amp;&amp;…', MessageParam::text('&&&&&', 3)->render(MessageFormat::Html));
@@ -50,14 +52,14 @@ class MessageParamTest extends HumHubDbTestCase
         $this->assertSame('äöü…', MessageParam::text('äöüßäöü', 4)->render(MessageFormat::Text), 'multibyte safe');
     }
 
-    public function testHtmlKeepsItsMarkup()
+    public function testHtmlKeepsItsMarkup(): void
     {
         $param = MessageParam::html('<em>x</em> &amp; y', '*x* & y');
         $this->assertSame('<em>x</em> &amp; y', $param->render(MessageFormat::Html));
         $this->assertSame('*x* & y', $param->render(MessageFormat::Text));
     }
 
-    public function testRenderAll()
+    public function testRenderAll(): void
     {
         $params = [
             'name' => 'A & B',
@@ -69,26 +71,26 @@ class MessageParamTest extends HumHubDbTestCase
         $this->assertSame(['name' => 'A & B', 'title' => '“T”', 'count' => 3], MessageParam::renderAll($params, MessageFormat::Text));
     }
 
-    public function testContentIsTypeAndPreview()
+    public function testContentIsTypeAndPreview(): void
     {
         $post = $this->createPost('Tom & <Jerry> are friends');
 
         $param = MessageParam::content($post);
-        $this->assertSame('post "Tom &amp; &lt;Jerry&gt; are friends"', $param->render(MessageFormat::Html));
-        $this->assertSame('post "Tom & <Jerry> are friends"', $param->render(MessageFormat::Text));
-        $this->assertSame('<strong>post "Tom &amp; &lt;Jerry&gt; are friends"</strong>', $param->render(MessageFormat::Html, emphasizeContent: true));
-        $this->assertSame('post "Tom & <Jerry>..."', $param->render(MessageFormat::Text, 13));
+        $this->assertSame('Post "Tom &amp; &lt;Jerry&gt; are friends"', $param->render(MessageFormat::Html));
+        $this->assertSame('Post "Tom & <Jerry> are friends"', $param->render(MessageFormat::Text));
+        $this->assertSame('<strong>Post</strong> "Tom &amp; &lt;Jerry&gt; are friends"', $param->render(MessageFormat::Html, emphasizeContent: true));
+        $this->assertSame('Post "Tom & <Jerry>..."', $param->render(MessageFormat::Text, 13));
         $this->assertSame('Tom & <Jerry> are friends', MessageParam::content($post, withType: false)->render(MessageFormat::Text));
     }
 
-    public function testRedactedContentIsTheType()
+    public function testRedactedContentIsTheType(): void
     {
         $param = MessageParam::content($this->createPost('Secret plans'));
-        $this->assertSame('post', $param->render(MessageFormat::Text, redacted: true));
-        $this->assertSame('<strong>post</strong>', $param->render(MessageFormat::Html, emphasizeContent: true, redacted: true));
+        $this->assertSame('Post', $param->render(MessageFormat::Text, redacted: true));
+        $this->assertSame('<strong>Post</strong>', $param->render(MessageFormat::Html, emphasizeContent: true, redacted: true));
     }
 
-    public function testRenderRedactedKeepsNamesNumbersAndContentTypes()
+    public function testRenderRedactedKeepsNamesNumbersAndContentTypes(): void
     {
         $params = [
             'user' => MessageParam::user(User::findOne(['id' => 1])),
@@ -102,7 +104,7 @@ class MessageParamTest extends HumHubDbTestCase
         ]);
 
         $this->assertSame(
-            'Admin Tester commented your post (2)',
+            'Admin Tester commented your Post (2)',
             MessageParam::renderRedacted($message('{user} commented your {content} ({count}){empty}'), $params, MessageFormat::Text),
             'a value the sentence does not use does not matter',
         );

@@ -12,6 +12,7 @@ use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\Module;
 use humhub\modules\comment\serializers\CommentSerializer;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\widgets\richtext\extensions\mentioning\MentioningExtension;
 use Yii;
 
 /**
@@ -21,7 +22,11 @@ use Yii;
  * identical for everyone who may read the content, so one serialization can be handed to all
  * of them (see `docs/develop/concept-api.md`, "Caller context is not part of a payload").
  * Everything caller-specific - like state, edit/delete permissions - is fetched separately and
- * never cached here.
+ * never cached here. That includes the `viewUrl` of the attached files (the file handlers may
+ * differ per user): whoever hands a payload out adds it per caller with
+ * {@see CommentFileViewUrls}. A payload whose text mentions a space that not every reader may see
+ * (resolved for the current user, see {@see MentioningExtension::getReaderDependentLookups()}) is
+ * not cached at all.
  *
  * What it saves: serializing a window costs a handful of queries per comment (child counts,
  * attached files, the rich-text extension pipeline). That price is paid on **every page
@@ -43,13 +48,22 @@ use Yii;
  * once. `Comment::afterSave()`/`afterDelete()` call it, so a created, edited or deleted
  * comment (including a reply, which changes its root's preview) takes effect immediately.
  *
+ * The attached files are part of a payload, and they change without the comment being saved:
+ * the edit form deletes a file the user removes at once (`DELETE /api/v2/file/<id>`) and stores
+ * the description of an image through `PATCH /api/v2/file/<id>`. The comment module therefore
+ * handles `File::EVENT_AFTER_DELETE` and `File::EVENT_AFTER_UPDATE`
+ * ({@see \humhub\modules\comment\Events::onFileChanged()}) and retires the payloads of the
+ * content when the file is attached to one of its comments.
+ *
  * A random token rather than a counter, because two concurrent invalidations would otherwise
  * be able to settle on the same value and resurrect what they just retired.
  *
  * Deliberately NOT invalidated, and therefore only as fresh as the TTL:
  *
  * - the author's display name and profile image URL, which the payload embeds,
- * - a file detached from a comment without touching the comment itself.
+ * - what changes a file of a comment past these events: a write that triggers none
+ *   (`updateAttributes()`, `updateAll()`), such as the dimensions of an older image, which a
+ *   queue job collects into the metadata.
  *
  * Set the comment module's `payloadCacheTtl` to `0` to disable caching entirely.
  *
@@ -77,7 +91,7 @@ class CommentPayloadCache
         return static::remember(
             $content->id,
             ['window', $parentComment?->id, $commentId, $direction, $pageSize, $limit],
-            fn() => CommentSerializer::window($content, $parentComment, $commentId, $direction, $pageSize, $limit),
+            fn(): array => CommentSerializer::window($content, $parentComment, $commentId, $direction, $pageSize, $limit),
         );
     }
 
@@ -91,7 +105,7 @@ class CommentPayloadCache
         return static::remember(
             $comment->content_id,
             ['comment', $comment->id],
-            fn() => CommentSerializer::comment($comment),
+            fn(): array => CommentSerializer::comment($comment),
         );
     }
 
@@ -130,8 +144,14 @@ class CommentPayloadCache
             return $cached;
         }
 
+        $readerDependentLookups = MentioningExtension::getReaderDependentLookups();
         $payload = $build();
-        Yii::$app->cache->set($key, $payload, $ttl);
+
+        // A mentioned space that not all readers may see is resolved for the current user: such a payload is not
+        // caller-neutral, so it is not kept
+        if (MentioningExtension::getReaderDependentLookups() === $readerDependentLookups) {
+            Yii::$app->cache->set($key, $payload, $ttl);
+        }
 
         return $payload;
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -8,6 +10,7 @@
 
 namespace humhub\modules\notification\tests\codeception\unit;
 
+use humhub\modules\content\models\Content;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\serializers\NotificationSerializer;
@@ -17,6 +20,7 @@ use humhub\modules\notification\tests\codeception\unit\notifications\TestGrouped
 use humhub\modules\notification\tests\codeception\unit\notifications\TestHighPriorityNotification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 
@@ -31,7 +35,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testSerializesTheEntryDataAroundTheServerRenderedSentence()
+    public function testSerializesTheEntryDataAroundTheServerRenderedSentence(): void
     {
         // post 1: on the admin's profile, not in a space
         TestNotification::send([1], Post::findOne(['id' => 1]), User::findOne(['id' => 2]));
@@ -65,7 +69,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
         $this->assertNull($result['space']);
     }
 
-    public function testSerializesTheSpaceOfASpaceBoundNotification()
+    public function testSerializesTheSpaceOfASpaceBoundNotification(): void
     {
         // post 10: in Space 2
         TestContentNotification::send([1], Post::findOne(['id' => 10]));
@@ -80,7 +84,51 @@ class NotificationSerializerTest extends HumHubDbTestCase
         $this->assertSame('normal', $result['priority']);
     }
 
-    public function testHighPriority()
+    public function testHidesContentAndSpaceWhileTheRecipientHasNoAccess(): void
+    {
+        $this->becomeUser('Admin');
+        // Space 5: private and invisible, user 2 is a member
+        $space = Space::findOne(['id' => 5]);
+
+        $records = [];
+        // a non-member passes Content::canView() for the public one
+        foreach ([Content::VISIBILITY_PRIVATE, Content::VISIBILITY_PUBLIC] as $visibility) {
+            $post = new Post($space, ['message' => 'SecretMessage']);
+            $post->content->visibility = $visibility;
+            $this->assertTrue($post->save());
+
+            TestContentNotification::send([2], $post, User::findOne(['id' => 1]));
+            $records[] = Notification::find()
+                ->forUser(2)
+                ->andWhere(['notification.class' => TestContentNotification::class, 'notification.content_id' => $post->content->id])
+                ->one()->id;
+        }
+
+        $this->assertContentShown($records);
+
+        $space->removeMember(2);
+
+        foreach ($records as $id) {
+            $result = NotificationSerializer::notification(NotificationManager::load(Notification::findOne(['id' => $id])));
+            $this->assertStringNotContainsString('SecretMessage', $result['html']);
+            $this->assertNull($result['space']);
+        }
+
+        $space->addMember(2);
+
+        $this->assertContentShown($records);
+    }
+
+    private function assertContentShown(array $ids): void
+    {
+        foreach ($ids as $id) {
+            $result = NotificationSerializer::notification(NotificationManager::load(Notification::findOne(['id' => $id])));
+            $this->assertStringContainsString('SecretMessage', $result['html']);
+            $this->assertSame('Space 5', $result['space']['name']);
+        }
+    }
+
+    public function testHighPriority(): void
     {
         TestHighPriorityNotification::send([1]);
 
@@ -89,7 +137,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
         $this->assertSame('high', $result['priority']);
     }
 
-    public function testGroupedPairIsOneEntryOfTheNewestMember()
+    public function testGroupedPairIsOneEntryOfTheNewestMember(): void
     {
         // post 2: public post on the admin's profile
         $post = Post::findOne(['id' => 2]);
@@ -114,7 +162,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
         $this->assertFalse($this->serializeGroup((int)$newest->grouping_key)['isNew']);
     }
 
-    public function testSeenNotificationIsNotNew()
+    public function testSeenNotificationIsNotNew(): void
     {
         TestNotification::send([1]);
         $record = $this->latest(TestNotification::class);
@@ -130,7 +178,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
             ->grouped()
             ->andWhere(['notification.grouping_key' => $groupingKey])
             ->one();
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(Notification::class, $row);
 
         return NotificationSerializer::notification(NotificationManager::load($row));
     }
@@ -142,7 +190,7 @@ class NotificationSerializerTest extends HumHubDbTestCase
             ->andWhere(['notification.class' => $class])
             ->orderBy(['notification.id' => SORT_DESC])
             ->one();
-        $this->assertNotNull($record, 'a ' . $class . ' was dispatched');
+        $this->assertInstanceOf(Notification::class, $record, 'a ' . $class . ' was dispatched');
 
         return $record;
     }

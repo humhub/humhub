@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m160714_142827_remove_space_id extends Migration
 {
-    public function up()
+    public function up(): void
     {
         try {
             $this->dropColumn('comment', 'space_id');

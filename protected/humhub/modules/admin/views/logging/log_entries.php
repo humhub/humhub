@@ -42,7 +42,7 @@ use yii\log\Logger;
                             $levelName = Yii::t('AdminModule.information', 'Warning');
                             break;
                         case Logger::LEVEL_TRACE:
-                            $bsColor = 'light';
+                            $bsColor = 'neutral';
                             $levelName = Yii::t('AdminModule.information', 'Trace');
                             break;
                         case Logger::LEVEL_ERROR:
@@ -51,11 +51,11 @@ use yii\log\Logger;
                             $levelName = Yii::t('AdminModule.information', 'Error');
                     } ?>
 
-                    <h4 class="mt-0">
+                    <h3 class="fs-6 mt-0">
                         <?= Badge::instance($levelName, $bsColor) ?>&nbsp;
                         <?= date('r', (int)$entry->log_time) ?>&nbsp;
                         <span class="float-end"><?= Html::encode($entry->category) ?></span>
-                    </h4>
+                    </h3>
                     <div data-ui-show-more data-collapse-at="150">
                         <?= nl2br(Html::encode($entry->message)) ?>
                     </div>

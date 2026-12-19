@@ -10,6 +10,7 @@ namespace humhub\modules\oauth\controllers\api;
 
 use humhub\components\api\BaseController;
 use humhub\modules\oauth\components\ScopeRegistry;
+use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\services\WebSessionService;
 use Yii;
@@ -45,7 +46,7 @@ class WebSessionController extends BaseController
     public function actionCreate(): array
     {
         $grant = Module::instance()->activeGrant;
-        if ($grant === null) {
+        if (!$grant instanceof Grant) {
             throw new ForbiddenHttpException(Yii::t('OauthModule.base', 'Only the HumHub app can open web sessions.'));
         }
 

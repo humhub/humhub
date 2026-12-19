@@ -1,11 +1,10 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m131023_165755_initial extends Migration
 {
-    public function up()
+    public function up(): void
     {
 
         $this->createTable('setting', [
@@ -19,7 +18,6 @@ class m131023_165755_initial extends Migration
             'updated_at' => 'datetime NOT NULL',
             'updated_by' => 'int(11) NOT NULL',
         ], '');
-
 
         $this->createTable('module_enabled', [
             'module_id' => 'varchar(100) NOT NULL',

@@ -38,7 +38,6 @@ class SearchJobService
 
     /**
      * @param $attempt Number of the current attempt
-     * @return bool
      */
     public function canRetry($attempt): bool
     {

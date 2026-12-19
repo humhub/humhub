@@ -1,0 +1,159 @@
+//
+// Content card: the card below a page header, on Bootstrap's `.card` with the modifier
+// `.content-card`, which sets the card's `--bs-card-*` variables (a plain `.card` keeps
+// Bootstrap's look). PHP: humhub\widgets\ContentCard; Vue: ContentCard.vue. See docs/ui/card.md.
+// @since 1.20
+// --------------------------------------------------
+
+$content-card-border-radius: $border-radius-lg !default;
+$content-card-box-shadow: 0 0 4px 1px rgba(150, 150, 150, .16) !default;
+$content-card-box-shadow-dark: 0 0 4px 1px rgba(0, 0, 0, .48) !default;
+$content-card-bg: var(--bs-body-bg) !default;
+$content-card-header-gap: $spacer * .5 !default;
+// The header's padding: as much space above the title as in the page header, and with the body's
+// padding 1.5rem between title and content
+$content-card-header-padding-top: $spacer !default;
+$content-card-header-padding-bottom: $spacer * .5 !default;
+$content-card-tabs-padding-top: $spacer * .5 !default;
+// Titles (text styles, docs/ui/typography.md): the card's title a Title, the title of a section in its body Strong text
+$content-card-title-badges-gap: $spacer * .5 !default;
+$content-card-subtitle-margin-top: $spacer * .5 !default;
+$content-card-section-title-margin-top: $spacer * 1.5 !default;
+$content-card-section-title-margin-bottom: $spacer * .5 !default;
+$content-card-margin-bottom: $spacer !default; // Between stacked cards (sidebar, stream) and to what follows
+// A card for a problem that needs action (an incomplete setup, open approvals)
+$content-card-danger-border-width: 2px !default;
+
+@if not $prev-card {
+    // A title's size comes from its component, so that its tag (h1–h6) is free to say the outline
+    .card-title {
+        @include hh-text-style(title);
+
+        // One weight: translations still bold a title's first word ("<strong>Latest</strong> activities")
+        strong,
+        b {
+            font-weight: inherit;
+        }
+    }
+
+    // A title that opens something (the members of a space): a plain button in the title's look
+    .card-title-action {
+        display: inline;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+    }
+
+    .content-card {
+        --bs-card-border-width: 0;
+        --bs-card-border-radius: #{$content-card-border-radius};
+        --bs-card-inner-border-radius: #{$content-card-border-radius};
+        --bs-card-box-shadow: #{$content-card-box-shadow};
+        --bs-card-bg: #{$content-card-bg};
+        --bs-card-cap-bg: transparent;
+        --hh-content-card-header-gap: #{$content-card-header-gap};
+        @include text-break();
+        // Stacked cards (the sidebar, the stream) and the last one to what follows
+        margin-bottom: $content-card-margin-bottom;
+
+        // `.card` draws its shadow only with `$enable-shadows`; a content card always has one
+        box-shadow: var(--bs-card-box-shadow);
+    }
+
+    // In a stack with a gap (the section layouts' `.d-flex.flex-column.gap-3`) the gap separates the cards
+    :where(.flex-column.gap-3, .vstack.gap-3) > .content-card:not(:last-child) {
+        margin-bottom: 0;
+    }
+
+    // A problem that needs action: a danger border (not Bootstrap's border width, which would also draw the header's
+    // bottom border) and title (below)
+    .content-card-danger {
+        border: $content-card-danger-border-width solid var(--bs-danger);
+    }
+
+    @if $enable-dark-mode {
+        @include color-mode(dark) {
+            .content-card {
+                --bs-card-box-shadow: #{$content-card-box-shadow-dark};
+            }
+        }
+    }
+
+    .content-card > .card-header {
+        padding-top: $content-card-header-padding-top;
+        padding-bottom: $content-card-header-padding-bottom;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--hh-content-card-header-gap);
+    }
+
+    // The title, or the title with its description below
+    .content-card > .card-header > .card-title,
+    .content-card > .card-header > .card-heading {
+        flex: 1 0 0;
+        min-width: 0;
+    }
+
+    // A Title, also where the title has a class of its own (e.g. `.notification-settings-subtitle`)
+    .content-card > .card-header .card-title {
+        margin: 0;
+        @include hh-text-style(title);
+        overflow-wrap: anywhere;
+    }
+
+    .content-card-danger > .card-header .card-title {
+        color: var(--hh-danger-fg);
+    }
+
+    // The title with badges next to it
+    .content-card > .card-header .card-title-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $content-card-title-badges-gap;
+    }
+
+    // The description: ordinary text below the title
+    .content-card > .card-header .card-subtitle {
+        margin: $content-card-subtitle-margin-top 0 0;
+        @include hh-text-style(text);
+    }
+
+    // A title in the body is that of a section of the card's content, a step below the card's title; also in a body
+    // further down (a tab pane's) of a page's card
+    :where(.content-card .card-body) .card-title {
+        margin: 0 0 $content-card-section-title-margin-bottom;
+        @include hh-text-style(strong);
+
+        // Below other content; a form's hidden CSRF input before it is not content
+        &:not(:first-child, input[type="hidden"]:first-child + *) {
+            margin-top: $content-card-section-title-margin-top;
+        }
+    }
+
+    // Secondary pill tabs between the header and the body
+    .content-card > .card-tabs {
+        padding: $content-card-tabs-padding-top var(--bs-card-spacer-x) 0;
+    }
+
+    // Older (module) views rendered into a card bring a `.panel-body` of their own: the card body
+    // already pads them
+    .content-card > .card-body > .panel-body {
+        padding: 0;
+
+        & + .panel-body {
+            margin-top: $spacer;
+        }
+    }
+
+    .card-header-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--hh-content-card-header-gap);
+        margin-left: auto;
+    }
+}

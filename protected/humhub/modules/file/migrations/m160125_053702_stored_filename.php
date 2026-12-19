@@ -1,14 +1,13 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m160125_053702_stored_filename extends Migration
 {
-    public function up()
+    public function up(): void
     {
         foreach (\humhub\modules\file\models\File::find()->all() as $file) {
-            /* @var $file \humhub\modules\file\models\File */
+            /** @var \humhub\modules\file\models\File $file */
             $oldFileName = $file->store->get('') . DIRECTORY_SEPARATOR . $file->file_name;
             $newFileName = $file->store->get('') . DIRECTORY_SEPARATOR . 'file';
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -9,8 +11,7 @@
 namespace humhub\modules\ui\menu\widgets;
 
 /**
- * @deprecated since 1.20, use \humhub\widgets\menu\TabMenu instead. Will be removed in 1.21.
+ * @deprecated since 1.20, use \humhub\widgets\menu\PillTabs instead. Will be removed in 1.21.
  */
-abstract class TabMenu extends \humhub\widgets\menu\TabMenu
-{
-}
+abstract class TabMenu extends \humhub\widgets\menu\PillTabs
+{}

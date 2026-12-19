@@ -18,7 +18,7 @@ class UserPicker
      * Creates a json user array used in the userpicker js frontend.
      * The $cfg is used to specify the filter values the following values are available:
      *
-     * query - (ActiveQuery) The initial query which is used to append additional filters. - default = User Friends if friendship module is enabled else User::find()
+     * query - (ActiveQuery) The initial query which is used to append additional filters. - default = users visible to the current user
      *
      * active - (boolean) Specifies if only active user should be included in the result - default = true
      *
@@ -28,9 +28,9 @@ class UserPicker
      *
      * permission - (BasePermission) An additional permission filter
      *
-     * fillQuery - (ActiveQuery) Can be used to fill the result array if the initial query does not return the maxResults, these results will have a lower priority
+     * fillQuery - (ActiveQuery) Can be used to fill the result array if the initial query does not return the maxResults, these results will have a lower priority - default = users visible to the current user
      *
-     * fillUser - (boolean) When set to true and no fillQuery is given the result is filled with User::find() results
+     * fillUser - (boolean) When set to true and no fillQuery is given the result is filled with users visible to the current user
      *
      * disableFillUser - Specifies if the results of the fillQuery should be disabled in the userpicker results - default = true
      *
@@ -54,25 +54,24 @@ class UserPicker
 
         $cfg = ($cfg == null) ? $defaultCfg : array_merge($defaultCfg, $cfg);
 
-        //If no initial query is given we use getFriends if friendship module is enabled otherwise all users
-        if (!isset($cfg['query'])) {
-            $cfg['query'] = UserFilter::find();
-        }
+        // If no initial query is given we use all users visible to the current user
+        $cfg['query'] ??= UserFilter::find()->visible();
 
-        //Filter the initial query and disable user without the given permission
+        // Filter the initial query and disable user without the given permission
         $user = UserFilter::filter($cfg['query'], $cfg['keyword'], $cfg['maxResult'], null, $cfg['active']);
         $jsonResult = self::asJSON($user, $cfg['permission'], 2, $cfg['disabledText']);
 
-        //Fill the result with additional users if it's allowed and the result count less than maxResult
+        // Fill the result with additional users if it's allowed and the result count less than maxResult
         if (count($user) < $cfg['maxResult'] && (isset($cfg['fillQuery']) || $cfg['fillUser'])) {
 
-            //Filter out users by means of the fillQuery or default the fillQuery
-            $fillQuery = $cfg['fillQuery'] ?? UserFilter::find()->active();
-            UserFilter::addKeywordFilter($fillQuery, $cfg['keyword']);
+            // Filter out users by means of the fillQuery or default the fillQuery
+            $fillQuery = $cfg['fillQuery'] ?? UserFilter::find()->visible();
+            // Also a supplied fill query gets the active filter of the initial query
+            UserFilter::addQueryFilter($fillQuery, $cfg['keyword'], null, $cfg['active']);
             $fillQuery->andFilterWhere(['not in', 'user.id', self::getUserIdArray($user)]);
             $fillUser = $fillQuery->all();
 
-            //Either the additional users are disabled (by default) or we disable them by permission
+            // Either the additional users are disabled (by default) or we disable them by permission
             $disableCondition = $cfg['permission'] ?? $cfg['disableFillUser'];
             $jsonResult = array_merge($jsonResult, self::asJSON($fillUser, $disableCondition, 1, $cfg['disabledText']));
         }
@@ -90,7 +89,7 @@ class UserPicker
      * @param array $users array of user models
      * @return array user id array
      */
-    private static function getUserIdArray($users)
+    private static function getUserIdArray($users): array
     {
         $result = [];
         foreach ($users as $user) {
@@ -117,9 +116,8 @@ class UserPicker
                 }
             }
             return $result;
-        } else {
-            return self::createJSONUserInfo($users, $permission, $priority, $disabledText);
         }
+        return self::createJSONUserInfo($users, $permission, $priority, $disabledText);
     }
 
     /**
@@ -129,9 +127,8 @@ class UserPicker
      *
      * @param User $user
      * @param BasePermission|bool|null if boolean is given
-     * @return array
      */
-    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null)
+    private static function createJSONUserInfo($user, $permission = null, $priority = null, $disabledText = null): array
     {
         $disabled = false;
 

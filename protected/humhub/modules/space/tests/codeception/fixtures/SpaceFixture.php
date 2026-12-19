@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2015 HumHub GmbH & Co. KG
@@ -8,13 +10,15 @@
 
 namespace humhub\modules\space\tests\codeception\fixtures;
 
+use humhub\modules\content\tests\codeception\fixtures\ContentContainerFixture;
+use humhub\modules\space\models\Space;
 use yii\test\ActiveFixture;
 
 class SpaceFixture extends ActiveFixture
 {
-    public $modelClass = 'humhub\modules\space\models\Space';
+    public $modelClass = Space::class;
     public $depends = [
-        'humhub\modules\content\tests\codeception\fixtures\ContentContainerFixture',
+        ContentContainerFixture::class,
     ];
 
 }

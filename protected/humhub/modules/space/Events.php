@@ -9,7 +9,10 @@
 namespace humhub\modules\space;
 
 use humhub\components\Event;
+use humhub\components\VueExtensions;
+use humhub\events\VueExtensionsEvent;
 use humhub\helpers\ControllerHelper;
+use humhub\modules\space\assets\SpaceVueAsset;
 use humhub\modules\space\helpers\MembershipHelper;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
@@ -30,8 +33,6 @@ class Events extends BaseObject
 {
     /**
      * Callback on user soft deletion
-     *
-     * @param UserEvent $event
      */
     public static function onUserSoftDelete(UserEvent $event)
     {
@@ -64,27 +65,27 @@ class Events extends BaseObject
     {
         $integrityController = $event->sender;
 
-        $integrityController->showTestHeadline("Space Module - Spaces (" . Space::find()->count() . " entries)");
+        $integrityController->showTestHeadline('Space Module - Spaces (' . Space::find()->count() . ' entries)');
         foreach (Space::find()->each() as $space) {
             foreach ($space->applicants as $applicant) {
                 if ($applicant->user == null) {
-                    if ($integrityController->showFix("Deleting applicant record id " . $applicant->id . " without existing user!")) {
+                    if ($integrityController->showFix('Deleting applicant record id ' . $applicant->id . ' without existing user!')) {
                         $applicant->delete();
                     }
                 }
             }
         }
 
-        $integrityController->showTestHeadline("Space Module - Memberships (" . models\Membership::find()->count() . " entries)");
+        $integrityController->showTestHeadline('Space Module - Memberships (' . models\Membership::find()->count() . ' entries)');
         foreach (models\Membership::find()->joinWith('space')->each() as $membership) {
             if ($membership->space == null) {
-                if ($integrityController->showFix("Deleting space membership " . $membership->space_id . " without existing space!")) {
+                if ($integrityController->showFix('Deleting space membership ' . $membership->space_id . ' without existing space!')) {
                     $membership->delete();
                     continue;
                 }
             }
             if ($membership->user == null) {
-                if ($integrityController->showFix("Deleting space membership " . $membership->user_id . " without existing user!")) {
+                if ($integrityController->showFix('Deleting space membership ' . $membership->user_id . ' without existing user!')) {
                     $membership->delete();
                 }
             }
@@ -96,7 +97,7 @@ class Events extends BaseObject
             ->where(['user_follow.object_model' => Space::class])
             ->andWhere(['space_membership.status' => Membership::STATUS_MEMBER]);
         foreach ($follows->each() as $follow) {
-            /* @var Follow $follow */
+            /** @var Follow $follow */
             if ($integrityController->showFix('Deleting a following of user #' . $follow->user_id . ' to space #' . $follow->object_id . ' because of membership!')) {
                 $follow->delete();
             }
@@ -133,7 +134,7 @@ class Events extends BaseObject
 
     public static function onSpaceHeaderControlsMenuInit($event)
     {
-        /* @var HeaderControlsMenu $menu */
+        /** @var HeaderControlsMenu $menu */
         $menu = $event->sender;
 
         if ($menu->space->getAdvancedSettings()->hideAbout) {
@@ -148,4 +149,15 @@ class Events extends BaseObject
         ]));
     }
 
+    /**
+     * Space cards on the page: the space module's bundle (`SpaceCard`, its actions).
+     *
+     * @since 1.20
+     */
+    public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
+    {
+        if ($event->is(VueExtensions::SPACE_CARD)) {
+            SpaceVueAsset::register($event->view);
+        }
+    }
 }

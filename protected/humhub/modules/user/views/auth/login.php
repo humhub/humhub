@@ -24,25 +24,23 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div class="panel panel-default mb-4 animated bounceIn" id="login-form">
-        <div class="panel-heading">
-            <strong class="fw-bolder"><?= Yii::t('UserModule.auth', 'Sign In') ?></strong>
+    <div class="card content-card mb-4" id="login-form">
+        <div class="card-header">
+            <h1 class="card-title"><strong><?= Yii::t('UserModule.auth', 'Sign In') ?></strong></h1>
         </div>
-        <div class="panel-body pt-0">
+        <div class="card-body">
             <?php if (Yii::$app->session->hasFlash('error')): ?>
                 <?= Alert::danger(Yii::$app->session->getFlash('error'))->closeButton(false) ?>
             <?php endif; ?>
 
             <?php if ($showLoginForm): ?>
-                <p class="mb-2"><?= $model->getAttributeLabel('username') ?></p>
                 <?php $form = ActiveForm::begin(['id' => 'account-login-form', 'enableClientValidation' => false]) ?>
                     <?= $form->field($model, 'username')->textInput([
                         'id' => 'login_username',
                         'placeholder' => $model->getAttributeLabel('username'),
-                        'aria-label' => $model->getAttributeLabel('username'),
                         'autocomplete' => 'username',
                         'autofocus' => true,
-                    ])->label(false) ?>
+                    ])->label(null, ['class' => 'form-label fw-normal']) ?>
 
                     <?= Html::submitButton(
                         Yii::t('UserModule.auth', 'Continue'),
@@ -62,11 +60,13 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
     </div>
 
     <?php if (AuthChoice::hasClients()): ?>
-        <div class="panel panel-default mb-4 animated bounceIn" id="auth-choice-panel">
-            <div class="panel-body">
-                <p class="text-center mb-2">
-                    <?= Yii::t('UserModule.auth', 'Or continue with') ?>
-                </p>
+        <div class="card content-card mb-4" id="auth-choice-panel">
+            <div class="card-body">
+                <?php if ($showLoginForm): ?>
+                    <p class="text-center mb-2">
+                        <?= Yii::t('UserModule.auth', 'Or continue with') ?>
+                    </p>
+                <?php endif; ?>
                 <?= AuthChoice::widget() ?>
             </div>
         </div>
@@ -79,9 +79,4 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
     $(function () {
         $('#login_username').focus();
     });
-
-    <?php if ($model->hasErrors()) { ?>
-    $('#login-form').removeClass('bounceIn').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php } ?>
 </script>

@@ -12,7 +12,7 @@ class m240203_112155_search extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('content_fulltext', [
             'content_id' => $this->integer(),

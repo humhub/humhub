@@ -114,7 +114,7 @@ class StdClassConfigurable extends StdClass
             return $this;
         }
 
-        return parent::__unset($name);
+        parent::__unset($name);
     }
 
     public function __serialize(): array
@@ -229,8 +229,6 @@ class StdClassConfigurable extends StdClass
     }
 
     /**
-     * @param $value
-     *
      * @return static
      */
     public function setDefaultValue($value): self
@@ -248,11 +246,7 @@ class StdClassConfigurable extends StdClass
     /**
      * This function is used internally to validate property names
      *
-     * @param $name
-     * @param string $method
      * @param string|array $parameter
-     *
-     * @return void
      */
     protected function validatePropertyName($name, string $method, string $parameter = '$name'): ?string
     {

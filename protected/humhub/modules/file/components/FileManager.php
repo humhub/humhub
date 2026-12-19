@@ -53,7 +53,7 @@ class FileManager extends Component
         }
 
         foreach ($files as $file) {
-            if (is_string($file) && $file != '') {
+            if (is_string($file) && $file !== '') {
                 $file = File::findOne(['guid' => $file]);
             }
 
@@ -139,12 +139,10 @@ class FileManager extends Component
                 +$showInStream,
                 [],
             );
-        } else {
-            if ($showInStream) {
-                return $this->find()->andWhere(['show_in_stream' => 1])->all();
-            } else {
-                return $this->find()->andWhere(['show_in_stream' => 0])->all();
-            }
         }
+        if ($showInStream) {
+            return $this->find()->andWhere(['show_in_stream' => 1])->all();
+        }
+        return $this->find()->andWhere(['show_in_stream' => 0])->all();
     }
 }

@@ -11,7 +11,7 @@ class m210204_054203_fix_settings_unique_index extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         // Remove old duplicated settings, keep only the latest saved value of each duplicated setting
         $duplicateSettings = Setting::find()

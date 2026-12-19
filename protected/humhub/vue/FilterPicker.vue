@@ -1,28 +1,31 @@
 <template>
     <div
         ref="root"
-        class="c-select c-picker"
-        :class="{ 'is-open': open, 'has-selection': hasSelection, 'is-disabled': disabled, 'is-loading': loading, 'is-multiple': multiple }"
+        class="select-menu picker"
+        :class="{ 'is-open': open, 'has-selection': hasSelection, 'is-disabled': disabled, 'is-loading': loading, 'is-multiple': multiple, 'is-drop-up': dropUp }"
     >
-        <div class="c-picker__field" @click="onFieldClick">
-            <span v-for="chip in chips" :key="chip.value" class="c-picker__chip">
-                <span class="c-picker__chip-label">{{ chip.label }}</span>
+        <div ref="field" class="form-control picker-field" @click="onFieldClick">
+            <span v-for="chip in chips" :key="chip.value" class="picker-chip">
+                <span class="picker-chip-label">{{ chip.label }}</span>
                 <button
+                    v-if="!disabled"
                     type="button"
-                    class="c-picker__chip-remove"
-                    :disabled="disabled"
+                    class="picker-chip-remove"
                     :aria-label="removeLabel(chip.label)"
-                    :title="removeLabel(chip.label)"
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="removeLabel(chip.label)"
                     @click.stop="remove(chip.value)"
-                ><i class="ti ti-x" aria-hidden="true"></i></button>
+                ><i class="ti ti-circle-x" aria-hidden="true"></i></button>
             </span>
             <input
                 :id="inputId"
                 ref="input"
                 type="text"
-                class="c-picker__input"
+                class="picker-input"
                 role="combobox"
                 autocomplete="off"
+                spellcheck="false"
+                autocapitalize="off"
                 aria-autocomplete="list"
                 :aria-expanded="open ? 'true' : 'false'"
                 :aria-controls="listboxId"
@@ -31,28 +34,31 @@
                 :aria-busy="loading ? 'true' : null"
                 :placeholder="inputPlaceholder"
                 :value="inputText"
-                :disabled="disabled"
+                :readonly="disabled"
+                :aria-disabled="disabled ? 'true' : null"
                 @input="onInput"
                 @keydown="onKeydown"
                 @focus="onFocus"
             >
         </div>
-        <span v-if="loading" class="spinner-border spinner-border-sm c-select__spinner" aria-hidden="true"></span>
-        <i v-else class="ti ti-chevron-up c-select__chevron" aria-hidden="true"></i>
+        <span v-if="loading" class="spinner-border spinner-border-sm select-menu-spinner" aria-hidden="true"></span>
+        <i v-else class="ti ti-chevron-down select-menu-chevron" aria-hidden="true"></i>
         <button
             type="button"
-            class="c-select__clear"
+            class="select-menu-clear"
             :disabled="!hasSelection || disabled"
             :aria-hidden="hasSelection ? null : 'true'"
             :aria-label="clearLabel"
-            :title="clearLabel"
+            data-bs-toggle="tooltip"
+            :data-bs-title="clearLabel"
             @click.stop="clear"
         ><i class="ti ti-x" aria-hidden="true"></i></button>
         <ul
             :id="listboxId"
             ref="listbox"
-            class="c-select__drawer"
-            :class="{ 'is-open': open }"
+            class="dropdown-menu select-menu-drawer"
+            :class="{ show: open }"
+            data-bs-popper="static"
             role="listbox"
             :aria-label="accessibleName"
             :aria-multiselectable="multiple ? 'true' : null"
@@ -62,18 +68,18 @@
                 v-for="(option, index) in choices"
                 :id="optionId(index)"
                 :key="option.custom ? `custom:${option.value}` : option.value"
-                class="c-select__option"
-                :class="{ 'is-selected': !option.custom && isChosen(option.value), 'is-active': index === activeIndex, 'is-custom': option.custom }"
+                class="dropdown-item select-menu-option"
+                :class="{ active: !option.custom && isChosen(option.value), 'is-focused': index === activeIndex, 'is-custom': option.custom }"
                 role="option"
                 :aria-selected="!option.custom && isChosen(option.value) ? 'true' : 'false'"
                 @pointerdown.prevent
                 @click="choose(option)"
                 @mousemove="activeIndex = index"
             >
-                <span class="c-picker__option-label">{{ option.custom ? customLabel(option.value) : option.label }}</span>
-                <span v-if="option.count !== null" class="c-picker__option-count">{{ option.count }}</span>
+                <span class="picker-option-label">{{ option.custom ? customLabel(option.value) : option.label }}</span>
+                <span v-if="option.count !== null" class="picker-option-count">{{ option.count }}</span>
             </li>
-            <li v-if="feedback" class="c-select__feedback" role="presentation">{{ feedback }}</li>
+            <li v-if="feedback" class="dropdown-item-text select-menu-feedback" role="presentation">{{ feedback }}</li>
         </ul>
         <span class="visually-hidden" role="status">{{ open ? statusText : '' }}</span>
     </div>
@@ -81,6 +87,7 @@
 
 <script>
 import { client, i18n, log } from '@humhub/vue';
+import comboboxMixin from './picker/comboboxMixin.js';
 
 export const SEARCH_DEBOUNCE_MS = 250;
 
@@ -134,13 +141,17 @@ const contains = (label, term) => term === '' || label.toLocaleLowerCase().inclu
  *   Escape closes the listbox (and, when closed, drops the typed text), Tab closes it and moves
  *   on, Backspace in an empty input removes the last chip (`multiple`). A click outside closes it.
  *   The clear X resets the value (`''` / `[]`).
- * - Styling: `.c-select` (drawer, options, clear X, chevron, spinner) and `.c-picker` (the field
- *   with the chips and the input) in `resources/scss/_page-toolbar.scss`.
+ * - Disabled, the input is `readonly` and `aria-disabled`, not `disabled`: it stays in the Tab
+ *   order (`docs/ui/form-fields.md`), loads and opens nothing, the chips lose their remove
+ *   buttons and the value does not change.
+ * - Styling: `.select-menu` (drawer, options, clear X, chevron, spinner) and `.picker` (the field
+ *   with the chips and the input) in `resources/scss/_picker.scss`; combobox basics from `picker/comboboxMixin.js`.
  *
  * @since 1.20
  */
 export default {
     name: 'FilterPicker',
+    mixins: [comboboxMixin],
     props: {
         modelValue: { type: [String, Array], default: '' },
         options: { type: Array, default: () => [] },
@@ -157,8 +168,6 @@ export default {
     data() {
         const key = ++uid;
         return {
-            open: false,
-            activeIndex: -1,
             // The typed text, and (single mode) whether the input shows it instead of the choice.
             query: '',
             editing: false,
@@ -209,6 +218,9 @@ export default {
                 return null;
             }
             return { value: this.term, label: this.term, count: null, custom: true };
+        },
+        comboboxOptions() {
+            return this.choices;
         },
         choices() {
             return this.customChoice ? [this.customChoice, ...this.suggestions] : this.suggestions;
@@ -269,6 +281,9 @@ export default {
                 this.remember(options.map(normalize));
             },
         },
+        comboboxOptions() {
+            this.$nextTick(() => this.placeDrawer());
+        },
         choices(choices) {
             if (this.activeIndex >= choices.length) {
                 this.activeIndex = choices.length - 1;
@@ -291,12 +306,8 @@ export default {
     },
     beforeUnmount() {
         clearTimeout(this.searchTimer);
-        this.unbindOutside();
     },
     methods: {
-        optionId(index) {
-            return `${this.listboxId}-${index}`;
-        },
         labelOf(value) {
             return this.labels[value] ?? value;
         },
@@ -359,7 +370,7 @@ export default {
         },
         // The first page is fetched once the input gets the focus, before anything is typed.
         onFocus() {
-            if (this.optionsUrl && this.remoteTerm === null && !this.loading) {
+            if (!this.disabled && this.optionsUrl && this.remoteTerm === null && !this.loading) {
                 this.load('');
             }
         },
@@ -426,33 +437,32 @@ export default {
                 this.search();
                 this.$refs.input?.focus();
                 if (!this.values.includes(option.value)) {
-                    this.$emit('update:modelValue', [...this.values, option.value]);
+                    this.emitValue([...this.values, option.value]);
                 }
                 return;
             }
             this.close();
             if (option.value !== this.values[0]) {
-                this.$emit('update:modelValue', option.value);
+                this.emitValue(option.value);
+            }
+        },
+        // Every change of the value goes through here; while disabled there is none
+        emitValue(value) {
+            if (!this.disabled) {
+                this.$emit('update:modelValue', value);
             }
         },
         remove(value) {
             this.$refs.input?.focus();
-            this.$emit('update:modelValue', this.values.filter((entry) => entry !== value));
+            this.emitValue(this.values.filter((entry) => entry !== value));
         },
         clear() {
             this.query = '';
             this.editing = false;
             this.$refs.input?.focus();
             if (this.hasSelection) {
-                this.$emit('update:modelValue', this.multiple ? [] : '');
+                this.emitValue(this.multiple ? [] : '');
             }
-        },
-        moveTo(index) {
-            if (index < 0 || !this.choices.length) {
-                return;
-            }
-            this.activeIndex = Math.min(index, this.choices.length - 1);
-            this.$nextTick(() => this.scrollActiveIntoView());
         },
         onKeydown(event) {
             const last = this.choices.length - 1;
@@ -471,6 +481,13 @@ export default {
                         this.show(last);
                     } else {
                         this.moveTo(Math.max(this.activeIndex - 1, 0));
+                    }
+                    break;
+                case 'PageDown':
+                case 'PageUp':
+                    if (this.open && this.choices.length) {
+                        event.preventDefault();
+                        this.movePage(event.key === 'PageDown' ? 1 : -1);
                     }
                     break;
                 case 'Home':
@@ -514,32 +531,6 @@ export default {
                     break;
                 default:
             }
-        },
-        scrollActiveIntoView() {
-            const node = this.activeIndex >= 0 ? this.$refs.listbox?.children[this.activeIndex] : null;
-            if (node && typeof node.scrollIntoView === 'function') {
-                node.scrollIntoView({ block: 'nearest' });
-            }
-        },
-        bindOutside() {
-            if (this.outsideHandler) {
-                return;
-            }
-            this.outsideHandler = (event) => {
-                if (this.$refs.root && !this.$refs.root.contains(event.target)) {
-                    this.close();
-                }
-            };
-            document.addEventListener('pointerdown', this.outsideHandler, true);
-            document.addEventListener('focusin', this.outsideHandler, true);
-        },
-        unbindOutside() {
-            if (!this.outsideHandler) {
-                return;
-            }
-            document.removeEventListener('pointerdown', this.outsideHandler, true);
-            document.removeEventListener('focusin', this.outsideHandler, true);
-            this.outsideHandler = null;
         },
     },
 };

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2021 HumHub GmbH & Co. KG
@@ -46,7 +48,7 @@ class TestTabbedFormModel extends Model implements TabbedFormModel
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'firstname' => 'First name',
@@ -61,7 +63,7 @@ class TestTabbedFormModel extends Model implements TabbedFormModel
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['firstname', 'lastname', 'email'], 'string'],

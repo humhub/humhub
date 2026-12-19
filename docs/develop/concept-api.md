@@ -166,7 +166,7 @@ from the route on its own (`yii\base\Module::createController()` turns
 
 Server-rendered markup that addresses an endpoint (a legacy `data-action-url`, see the
 "Cancel Membership" entry of `space\widgets\HeaderControlsMenu`) builds the URL with
-`ApiRules::url('space/3/membership')`, the PHP counterpart of `apiUrl()` in `humhub.vue.js` —
+`ApiRules::url('space/3/membership')`, the PHP counterpart of `apiUrl()` of `@humhub/vue` —
 never with `Url::to()` and the controller route, which a URL manager without pretty URLs
 renders as `index.php?r=…`, a form the prefix guard below refuses.
 
@@ -251,18 +251,26 @@ TTL).
 
 Because they are caller-neutral, one serialization serves everyone:
 `comment\services\CommentPayloadCache` wraps `CommentSerializer::window()`/`comment()` and is
-what the comment widget and the API controller call.
+what the comment widget and the API controller call. What depends on the caller is added
+after the cache: `comment\services\CommentFileViewUrls` gives the attached files their `viewUrl`
+(the modal of the file handlers, which may differ per user) with one query per payload. A
+payload whose message mentions a space that not every reader may see is not caller-neutral (the
+mention shows the space's current name only to those who can see it): it is built per request
+and not cached (`MentioningExtension::getReaderDependentLookups()`).
 
 - **Key**: content id + a per-content invalidation token + the language + what distinguishes
   the payload within its content (parent comment, cursor, direction, page size, limit).
 - **Invalidation**: `Comment::afterSave()`/`afterDelete()` replace the content's token, which
   retires all of its entries at once - no key enumeration for the arbitrarily many windows a
   content has. A random token rather than a counter, so two concurrent invalidations cannot
-  settle on the same value and resurrect what they just retired.
+  settle on the same value and resurrect what they just retired. A file of a comment that is
+  deleted or changed on its own (the edit form deletes a removed file and stores the
+  description of an image through the file API) does the same: the comment module handles
+  `File::EVENT_AFTER_DELETE` and `File::EVENT_AFTER_UPDATE` (`comment\Events::onFileChanged()`).
 - **Not invalidated**, and therefore only as fresh as the TTL (`comment` module's
   `payloadCacheTtl`, default one hour, `0` disables): the author display name and profile
-  image URL the payload embeds, and a file detached from a comment without touching the
-  comment itself.
+  image URL the payload embeds, and a change of a file that triggers no event (a direct
+  database write).
 - **Authorization is not cached.** The cache is keyed by content, never by caller; every
   request still passes `Content::canView()` and the `guestHideComments` check before anything
   is read from it, so a hit can never widen access. This holds because
@@ -417,7 +425,10 @@ them, whether it is available in a context (`ListContext`: user, purpose, contai
 narrows the list and how the page presents it (`FilterDefinition`) — so the controller only
 calls `build()` and pages, and the page's `FilterBar` gets `definitions()` of the same filters
 as a prop. A module adds one filter on the list's `EVENT_INIT` and restricts on `EVENT_BUILD`.
-Ready filters cover the common kinds (`SearchFilter`, `EnumFilter`, `BoolFilter`, `IdsFilter`),
+Ready filters cover the common kinds (`SearchFilter`, `EnumFilter`, `BoolFilter`, `IdsFilter`,
+`DateRangeFilter` — a period `from..to` of the days of the context's user, applied to a datetime
+`column` or by a callback, `DateRangeFilter::bounds($range, $context)` giving the range in the
+system time zone),
 and `humhub\modules\user\components\listing\UserFilter` one person (an "Author", an
 "Assignee": `userId`, the id of a user the user search shows the caller as a picker — else
 `422` —, rendered as the `user` filter type; not available to guests), whose suggestions come
@@ -438,7 +449,15 @@ to the control as `props.containerId`): its `containerId`, else the list context
 else none (every visible topic); and matches content with any of them. It is
 the `topic` filter type, rendered by the topic module's `TopicFilterControl` with suggestions from
 `GET /api/v2/topic/picker`; not available to guests, and a page using it lists `TopicVueAsset` in
-its asset bundle's `$depends`.
+its asset bundle's `$depends`. All three take `suggest`, `fn(ListContext $context, int $limit): int[]`:
+the ids of what the control lists as soon as the empty field gets the focus — the latest authors of
+the list's items, say, the most relevant first (`HasSuggestions`, `SuggestingFilter`). They are
+loaded lazily, when the control first needs them: the list answers them through an endpoint of its
+own (`FilterableList::suggestions($key, $context)` — the items the filter's picker shows the caller,
+at most `HasSuggestions::LIMIT` (6), in the shape the picker's search answers — as
+`{results: [...]}`) and names it by overriding `FilterableList::suggestionsUrl($key, $context)`,
+which puts it into the filter's definition as `props.suggestionsUrl`. A page render computes
+nothing of them.
 
 A purpose never changes the permission, the parameters, the limits or the shape of a list
 endpoint. Where a consumer needs another rule — a user picker for every logged-in user, without

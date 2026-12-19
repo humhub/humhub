@@ -20,10 +20,11 @@ class MailStyleHelper
 {
     public const DEFAULT_FONT_FAMILY = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif";
     public const DEFAULT_COLOR_PRIMARY = '#435f6f';
-    public const DEFAULT_COLOR_INFO = '#0582FF';
+    public const DEFAULT_LINK_COLOR = '#435f6f';
+    public const DEFAULT_COLOR_INFO = '#0474e3';
     public const DEFAULT_TEXT_COLOR_MAIN = '#555555';
     public const DEFAULT_TEXT_COLOR_SOFT = '#555555';
-    public const DEFAULT_TEXT_COLOR_SOFT2 = '#aeaeae';
+    public const DEFAULT_TEXT_COLOR_SOFT2 = '#555555';
     public const DEFAULT_TEXT_COLOR_HIGHLIGHT = '#000000';
     public const DEFAULT_TEXT_COLOR_CONTRAST = '#ffffff';
     public const DEFAULT_BACKGROUND_COLOR_MAIN = '#ffffff';
@@ -40,6 +41,16 @@ class MailStyleHelper
         return static::getVariable('primary', self::DEFAULT_COLOR_PRIMARY);
     }
 
+    /**
+     * A link: the primary colour as text, in the shade that reads on the surfaces (`$hh-primary-fg`)
+     *
+     * @since 1.20
+     */
+    public static function getLinkColor(): string
+    {
+        return static::getVariable('hh-primary-fg', self::DEFAULT_LINK_COLOR);
+    }
+
     public static function getColorInfo(): string
     {
         return static::getVariable('info', self::DEFAULT_COLOR_INFO);
@@ -47,42 +58,46 @@ class MailStyleHelper
 
     public static function getTextColorSoft(): string
     {
-        return static::getVariable('text-color-soft', self::DEFAULT_TEXT_COLOR_SOFT);
+        return static::getVariable('body-color', self::DEFAULT_TEXT_COLOR_SOFT);
     }
 
+    /**
+     * Quieter text of a mail (a footer link, an info line): the muted text colour, readable as any text. The
+     * disabled grey (`$body-tertiary-color`) is no text colour (WCAG 1.4.3)
+     */
     public static function getTextColorSoft2(): string
     {
-        return static::getVariable('text-color-soft2', self::DEFAULT_TEXT_COLOR_SOFT2);
+        return static::getVariable('body-secondary-color', self::DEFAULT_TEXT_COLOR_SOFT2);
     }
 
     public static function getTextColorMain(): string
     {
-        return static::getVariable('text-color-main', self::DEFAULT_TEXT_COLOR_MAIN);
+        return static::getVariable('body-color', self::DEFAULT_TEXT_COLOR_MAIN);
     }
 
     public static function getTextColorHighlight(): string
     {
-        return static::getVariable('text-color-highlight', self::DEFAULT_TEXT_COLOR_HIGHLIGHT);
+        return static::getVariable('body-emphasis-color', self::DEFAULT_TEXT_COLOR_HIGHLIGHT);
     }
 
     public static function getTextColorContrast(): string
     {
-        return static::getVariable('text-color-contrast', self::DEFAULT_TEXT_COLOR_CONTRAST);
+        return ScssHelper::getColorContrast('primary') ?? self::DEFAULT_TEXT_COLOR_CONTRAST;
     }
 
     public static function getBackgroundColorMain(): string
     {
-        return static::getVariable('background-color-main', self::DEFAULT_BACKGROUND_COLOR_MAIN);
+        return static::getVariable('body-bg', self::DEFAULT_BACKGROUND_COLOR_MAIN);
     }
 
     public static function getBackgroundColorPage(): string
     {
-        return static::getVariable('background-color-page', self::DEFAULT_BACKGROUND_COLOR_PAGE);
+        return static::getVariable('hh-page-bg', self::DEFAULT_BACKGROUND_COLOR_PAGE);
     }
 
     public static function getBackgroundColorSecondary(): string
     {
-        return static::getVariable('background-color-secondary', self::DEFAULT_BACKGROUND_COLOR_SECONDARY);
+        return static::getVariable('body-tertiary-bg', self::DEFAULT_BACKGROUND_COLOR_SECONDARY);
     }
 
     public static function getVariable(string $key, ?string $default = null): string

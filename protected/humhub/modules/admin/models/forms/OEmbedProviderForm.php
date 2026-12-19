@@ -25,7 +25,7 @@ class OEmbedProviderForm extends Model
             [['name', 'pattern', 'endpoint'], 'string'],
             [['name', 'pattern', 'endpoint'], 'required'],
             ['endpoint', 'url'],
-            ['access_token', 'required', 'when' => function ($model) {
+            ['access_token', 'required', 'when' => function ($model): bool {
                 parse_str((string) $model->endpoint, $query);
                 return isset($query['access_token']);
             }],

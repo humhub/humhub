@@ -22,7 +22,6 @@ use yii\web\ForbiddenHttpException;
 /**
  * Base Controller
  *
- *
  * @property View $view
  * @inheritdoc
  * @author luke
@@ -38,7 +37,7 @@ class Controller extends \yii\web\Controller
      * @var null|string the name of the sub layout to be applied to this controller's views.
      * This property mainly affects the behavior of [[render()]].
      */
-    public $subLayout = null;
+    public $subLayout;
 
     /**
      * @var string title of the rendered page
@@ -120,8 +119,6 @@ class Controller extends \yii\web\Controller
     /**
      * Renders a string as Ajax including assets without end page so it can be called several times.
      *
-     * @param string $content
-     *
      * @return string Rendered content
      */
     public function renderAjaxPartial(string $content): string
@@ -151,13 +148,11 @@ class Controller extends \yii\web\Controller
             return $this->renderAjaxContent($content);
         }
 
-
         $layoutFile = $this->findLayoutFile($this->getView());
         if ($layoutFile !== false) {
             return $this->getView()->renderFile($layoutFile, ['content' => Html::tag('div', $content, ['id' => 'layout-content'])], $this);
-        } else {
-            return $content;
         }
+        return $content;
     }
 
     /**
@@ -179,7 +174,7 @@ class Controller extends \yii\web\Controller
      * Create Redirect for AJAX Requests which output goes into HTML content.
      * Is an alternative method to redirect, for ajax responses.
      */
-    public function htmlRedirect($url = "")
+    public function htmlRedirect($url = '')
     {
         return $this->renderPartial('@humhub/views/htmlRedirect.php', [
             'url' => Url::to($url),

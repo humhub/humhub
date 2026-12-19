@@ -38,7 +38,7 @@ class ProfileHeaderCounterSet extends CounterSet
         if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
             $this->counters[] = new CounterSetItem([
                 'label' => Yii::t('UserModule.profile', 'Friends'),
-                'value' => Friendship::getFriendsQuery($this->user)->count(),
+                'value' => Friendship::getFriendsQuery($this->user)->visible()->count(),
                 'url' => Yii::$app->user->isGuest ? null : '#',
                 'linkOptions' => Yii::$app->user->isGuest ? [] : [
                     'data-action-click' => 'ui.modal.load',

@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import FollowButton from '../../vue/FollowButton.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const FOLLOW_CHANGED = 'space:follow-changed';
 const MEMBERSHIP_CHANGED = 'space:membership-changed';
@@ -100,10 +99,7 @@ describe('FollowButton', () => {
 
     it('follows through PUT, renders the answered state and dispatches it', async () => {
         const changes = listen(FOLLOW_CHANGED);
-        const wrapper = mountButton({
-            initial: followState(),
-            checkIconHtml: '<i class="ti ti-check"></i>',
-        });
+        const wrapper = mountButton({ initial: followState() });
 
         await wrapper.find('button').trigger('click');
         await flushPromises();

@@ -71,9 +71,7 @@ class JsMessageExtractor extends Component
 
                 $message = $this->unescapeJsString($message);
 
-                if (!isset($messages[$category])) {
-                    $messages[$category] = [];
-                }
+                $messages[$category] ??= [];
                 $messages[$category][] = $message;
             }
         }

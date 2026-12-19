@@ -62,7 +62,7 @@ class UserFilter extends User
             $query->limit($maxResults);
         }
 
-        //We filter active user by default
+        // We filter active user by default
         if (($active != null && $active) || $active == null) {
             $query->active();
         }
@@ -86,8 +86,6 @@ class UserFilter extends User
      * Returns a subset of the given array containing all users of the given set
      * which are permitted. If the permission is null this method returns the
      *
-     * @param $users
-     * @param $permission
      * @return array
      */
     public static function filterByPermission($users, $permission)

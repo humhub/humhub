@@ -18,6 +18,8 @@ use yii\data\ActiveDataProvider;
  * SpaceSearch for administration
  *
  * @author luke
+ * @deprecated since 1.20 the administration's space list is the `DataTable` island of
+ * {@see \humhub\modules\admin\widgets\SpaceTable}, on {@see \humhub\modules\admin\components\AdminSpaceList}
  */
 class SpaceSearch extends Space
 {
@@ -41,7 +43,7 @@ class SpaceSearch extends Space
      */
     public function scenarios()
     {
-        //Bypass scenarios() implementation in the parent class
+        // Bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
@@ -101,7 +103,6 @@ class SpaceSearch extends Space
             $query->emulateExecution();
             return $dataProvider;
         }
-
 
         // Freetext filters
         if (!empty($this->freeText)) {

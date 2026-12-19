@@ -178,7 +178,7 @@ class Module extends Model
 
     public function getIsNonFree(): bool
     {
-        return (!empty($this->price_eur) || !empty($this->price_request_quote));
+        return !empty($this->price_eur) || !empty($this->price_request_quote);
     }
 
     /**
@@ -191,11 +191,11 @@ class Module extends Model
     public function getUseCaseList(): array
     {
         $useCases = array_map(
-            static fn(string $useCase) => strtolower(trim($useCase)),
+            static fn(string $useCase): string => strtolower(trim($useCase)),
             explode(',', (string)$this->useCases),
         );
 
-        return array_values(array_filter($useCases, static fn(string $useCase) => $useCase !== ''));
+        return array_values(array_filter($useCases, static fn(string $useCase): bool => $useCase !== ''));
     }
 
     public function getVersion(): string
@@ -222,7 +222,7 @@ class Module extends Model
 
     public function isMarketplaced(): bool
     {
-        /* @var MarketplaceModule */
+        /** @var MarketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         return $this->latestCompatibleVersion

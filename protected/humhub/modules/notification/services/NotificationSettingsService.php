@@ -29,7 +29,8 @@ use Yii;
  * notification module: `<target id>.category.<category id>`, whether the category reaches the user through
  * the channel, e.g. `mobile.category.social = 0`. A user without an own value inherits the global
  * default; without a global default the category's {@see NotificationCategory::isEnabledByDefault()}
- * decides. A category that is not switchable is always on.
+ * decides. A category that is not switchable is always on, and so is a channel of its
+ * {@see NotificationCategory::$fixedChannels}.
  *
  * The global scope also holds the network's {@see NotificationPrivacy} (`privacyMode`, see
  * {@see Module::getPrivacy()}).
@@ -47,12 +48,12 @@ final readonly class NotificationSettingsService
     }
 
     /**
-     * True for a category that is not switchable; else the user's switch, inherited from the global
-     * default, else the category's default for the channel.
+     * True for a channel that is fixed ({@see NotificationCategory::isFixed()}); else the user's switch,
+     * inherited from the global default, else the category's default for the channel.
      */
     public function isCategoryEnabled(BaseTarget $target, NotificationCategory $category): bool
     {
-        if (!$category->switchable) {
+        if ($category->isFixed($target->id)) {
             return true;
         }
 
@@ -113,11 +114,12 @@ final readonly class NotificationSettingsService
      *
      * - `scope`: `user` or `global`;
      * - `channels`: `[{id, title}]`, the targets active in this scope, the web list first;
-     * - `categories`: `[{id, title, description, icon, module, fixed, channels}]`, the categories visible
+     * - `categories`: `[{id, title, description, icon, module, fixed, fixedChannels, channels}]`, the categories visible
      *   to the user (all of them for the global defaults) that at least one channel of the scope
      *   applies to, the core categories first; `module` for a
-     *   module's own category, `fixed` for a category that is not switchable (`direct`, always on), and
-     *   `channels` maps the id of every channel that applies to the category
+     *   module's own category, `fixed` for a category that is not switchable (`direct`, always on),
+     *   `fixedChannels` the ids of the channels applying to the category that are always on
+     *   ({@see NotificationCategory::isFixed()}; all of them for a `fixed` category), and `channels` maps the id of every channel that applies to the category
      *   ({@see BaseTarget::appliesTo()}) to whether the category is on for it;
      * - `defaults`: for a user, what the category switches would be without their own settings -
      *   `{<category id>: {<channel id>: bool}}`, shaped like the `channels` of the categories; `null` for
@@ -136,16 +138,20 @@ final readonly class NotificationSettingsService
     {
         $categories = $this->getCategories();
         $targets = $this->getTargets();
-        $defaults = $this->user === null ? null : new self();
+        $defaults = $this->user instanceof User ? new self() : null;
 
         $categoryData = [];
         $defaultData = [];
         foreach ($categories as $category) {
             $switches = [];
+            $fixedChannels = [];
             foreach ($targets as $target) {
                 if ($target->appliesTo($category)) {
                     $switches[$target->id] = $this->isCategoryEnabled($target, $category);
-                    if ($defaults !== null) {
+                    if ($category->isFixed($target->id)) {
+                        $fixedChannels[] = $target->id;
+                    }
+                    if ($defaults instanceof NotificationSettingsService) {
                         $defaultData[$category->id][$target->id] = $defaults->isCategoryEnabled($target, $category);
                     }
                 }
@@ -161,23 +167,24 @@ final readonly class NotificationSettingsService
                 'icon' => $category->icon,
                 'module' => !$category->isCore(),
                 'fixed' => !$category->switchable,
+                'fixedChannels' => $fixedChannels,
                 'channels' => (object)$switches,
             ];
         }
 
         return [
-            'scope' => $this->user === null ? 'global' : 'user',
-            'channels' => array_map(fn(BaseTarget $target) => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
+            'scope' => $this->user instanceof User ? 'user' : 'global',
+            'channels' => array_map(fn(BaseTarget $target): array => ['id' => $target->id, 'title' => $target->getTitle()], $targets),
             'categories' => $categoryData,
-            'defaults' => $defaults === null ? null : (object)array_map(fn(array $switches) => (object)$switches, $defaultData),
+            'defaults' => $defaults instanceof NotificationSettingsService ? (object)array_map(fn(array $switches): object => (object)$switches, $defaultData) : null,
             'spaces' => [
                 'selected' => array_map(SpaceSerializer::short(...), $this->getSpaces()),
-                'enabled' => array_filter($categories, fn(NotificationCategory $category) => $category->id === NotificationCategory::ID_CONTENT) !== [],
+                'enabled' => array_filter($categories, fn(NotificationCategory $category): bool => $category->id === NotificationCategory::ID_CONTENT) !== [],
             ],
-            'privacy' => $this->user === null ? [
+            'privacy' => $this->user instanceof User ? null : [
                 'mode' => self::module()->getPrivacy()->value,
                 'fixed' => self::module()->isPrivacyFixed(),
-            ] : null,
+            ],
         ];
     }
 
@@ -187,7 +194,8 @@ final readonly class NotificationSettingsService
      *
      * - `categories`: `{<category id>: {<channel id>: bool|null}}` - a category or channel left out is not
      *   changed, `null` removes the switch of this scope (it follows the default again,
-     *   {@see setCategory()}); a category that is not switchable only accepts `true` (and `null`);
+     *   {@see setCategory()}); a fixed channel ({@see NotificationCategory::isFixed()}) only accepts `true`
+     *   (and `null`), and nothing is stored for it;
      * - `spaces`: the ids of the spaces whose new content notifies the user (of those the user
      *   may see; others are ignored) - the default notification spaces for the global scope;
      * - `privacy`: the network's {@see NotificationPrivacy} (`full`, `redacted` or `minimal`),
@@ -243,9 +251,11 @@ final readonly class NotificationSettingsService
                     $errors[$field][] = Yii::t('NotificationModule.base', 'Invalid value.');
                     continue;
                 }
-                if (!$category->switchable) {
+                if ($category->isFixed($targetId)) {
                     if ($enabled === false) {
-                        $errors[$field][] = Yii::t('NotificationModule.base', 'This category cannot be switched off.');
+                        $errors[$field][] = $category->switchable
+                            ? Yii::t('NotificationModule.base', 'This channel cannot be switched off for this category.')
+                            : Yii::t('NotificationModule.base', 'This category cannot be switched off.');
                     }
                     continue;
                 }
@@ -256,11 +266,11 @@ final readonly class NotificationSettingsService
         $spaceGuids = null;
         if (array_key_exists('spaces', $data)) {
             $ids = is_array($data['spaces']) ? $data['spaces'] : null;
-            if ($ids === null || array_filter($ids, fn($id) => !is_int($id) && !(is_string($id) && ctype_digit($id))) !== []) {
-                $errors['spaces'][] = Yii::t('NotificationModule.base', 'Invalid spaces.');
+            if ($ids === null || array_filter($ids, fn($id): bool => !is_int($id) && !(is_string($id) && ctype_digit($id))) !== []) {
+                $errors['spaces'][] = Yii::t('NotificationModule.base', 'Invalid Spaces.');
             } else {
                 $query = Space::find()->andWhere(['space.id' => array_map('intval', $ids)]);
-                if ($this->user !== null) {
+                if ($this->user instanceof User) {
                     $query->visible($this->user);
                 }
                 $spaceGuids = $ids === [] ? [] : $query->select('space.guid')->column();
@@ -270,7 +280,7 @@ final readonly class NotificationSettingsService
         $privacy = null;
         if (array_key_exists('privacy', $data)) {
             $privacy = is_string($data['privacy']) ? NotificationPrivacy::tryFrom($data['privacy']) : null;
-            if ($this->user !== null) {
+            if ($this->user instanceof User) {
                 $errors['privacy'][] = Yii::t('NotificationModule.base', 'The privacy mode is set for the whole network.');
             } elseif ($privacy === null) {
                 $errors['privacy'][] = Yii::t('NotificationModule.base', 'Invalid value.');
@@ -290,7 +300,7 @@ final readonly class NotificationSettingsService
                 }
 
                 if ($spaceGuids !== null) {
-                    if ($this->user !== null) {
+                    if ($this->user instanceof User) {
                         // The selection is stored: from now on only it counts, the default notification
                         // spaces no longer apply implicitly. Set before the spaces, so they are not added.
                         self::moduleSettings()->user($this->user)->set(NotificationSpaceService::IS_TOUCHED_SETTINGS, true);
@@ -304,7 +314,7 @@ final readonly class NotificationSettingsService
             });
         } catch (\Throwable $e) {
             // The settings managers cached what was rolled back.
-            if ($this->user === null) {
+            if (!$this->user instanceof User) {
                 self::moduleSettings()->reload();
             } else {
                 self::moduleSettings()->user($this->user)->reload();
@@ -323,7 +333,7 @@ final readonly class NotificationSettingsService
     private function getCategories(): array
     {
         $categories = Yii::$app->notification->getCategories($this->user);
-        usort($categories, fn(NotificationCategory $a, NotificationCategory $b) => $b->isCore() <=> $a->isCore());
+        usort($categories, fn(NotificationCategory $a, NotificationCategory $b): int => $b->isCore() <=> $a->isCore());
 
         return $categories;
     }
@@ -336,7 +346,7 @@ final readonly class NotificationSettingsService
     private function getTargets(): array
     {
         $targets = Yii::$app->notification->getTargets($this->user);
-        usort($targets, fn(BaseTarget $a, BaseTarget $b) => ($b instanceof WebTarget) <=> ($a instanceof WebTarget));
+        usort($targets, fn(BaseTarget $a, BaseTarget $b): int => ($b instanceof WebTarget) <=> ($a instanceof WebTarget));
 
         return $targets;
     }
@@ -346,7 +356,7 @@ final readonly class NotificationSettingsService
      */
     private function getSpaces(): array
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             $guids = self::moduleSettings()->getSerialized('sendNotificationSpaces');
 
             return empty($guids) ? [] : Space::find()->where(['guid' => $guids])->orderBy('name')->all();
@@ -362,7 +372,7 @@ final readonly class NotificationSettingsService
 
     private function get(string $key): mixed
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             return self::moduleSettings()->get($key);
         }
 
@@ -371,7 +381,7 @@ final readonly class NotificationSettingsService
 
     private function settings(): SettingsManager|ContentContainerSettingsManager
     {
-        return $this->user === null ? self::moduleSettings() : self::moduleSettings()->user($this->user);
+        return $this->user instanceof User ? self::moduleSettings()->user($this->user) : self::moduleSettings();
     }
 
     private static function moduleSettings(): SettingsManager

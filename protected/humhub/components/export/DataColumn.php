@@ -60,7 +60,6 @@ class DataColumn extends Column
      */
     public $format = 'text';
 
-
     /**
      * @inheritdoc
      */
@@ -74,13 +73,13 @@ class DataColumn extends Column
 
         if ($this->label === null) {
             if ($provider instanceof ActiveDataProvider && $provider->query instanceof ActiveQueryInterface) {
-                /* @var $model Model */
+                /** @var Model $model */
                 $model = new $provider->query->modelClass();
                 $label = $model->getAttributeLabel($this->attribute);
             } else {
                 $models = $provider->getModels();
                 if (($model = reset($models)) instanceof Model) {
-                    /* @var $model Model */
+                    /** @var Model $model */
                     $label = $model->getAttributeLabel($this->attribute);
                 } else {
                     $label = Inflector::camel2words($this->attribute);
@@ -105,10 +104,10 @@ class DataColumn extends Column
         if ($this->value !== null) {
             if (is_string($this->value)) {
                 return ArrayHelper::getValue($model, $this->value);
-            } else {
-                return call_user_func($this->value, $model, $key, $index, $this);
             }
-        } elseif ($this->attribute !== null) {
+            return call_user_func($this->value, $model, $key, $index, $this);
+        }
+        if ($this->attribute !== null) {
             return ArrayHelper::getValue($model, $this->attribute);
         }
         return null;
@@ -125,8 +124,7 @@ class DataColumn extends Column
                 return $this->grid->nullDisplay;
             }
             return $this->grid->formatter->format($value, $this->format);
-        } else {
-            return parent::renderDataCellContent($model, $key, $index);
         }
+        return parent::renderDataCellContent($model, $key, $index);
     }
 }

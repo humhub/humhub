@@ -27,7 +27,9 @@ use humhub\modules\content\assets\ContainerHeaderAsset;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\file\widgets\Upload;
 use humhub\modules\space\models\Space;
+use humhub\widgets\BaseImage;
 use humhub\widgets\bootstrap\Link;
+use humhub\widgets\PageHeader;
 
 ContainerHeaderAsset::register($this);
 
@@ -47,12 +49,23 @@ $profileImageHeight = $container->image->defaultOptions['height'];
 
     <div class="image-upload-container profile-banner-image-container">
         <!-- profile image output-->
-        <?= Html::img($container->bannerImage, ['width => 100%', 'class' => 'img-profile-header-background']) ?>
+        <?= Html::img($container->bannerImage, [
+            'width => 100%',
+            // Without an uploaded banner: the background color of the theme instead of the default image
+            'class' => 'img-profile-header-background' . ($container->bannerImage->exists() ? '' : ' img-profile-header-default'),
+        ]) ?>
 
         <!-- show user name and title -->
         <div class="img-profile-data">
-            <h1 class="<?= $classPrefix ?>"><?= Link::to($title)->link($container->getUrl())->encodeLabel(false) ?></h1>
-            <h2 class="<?= $classPrefix ?>"><?= $subTitle ?></h2>
+            <?php // The page's own title is its h1 if it has one, the name is the context then; the subtitle is no heading ?>
+            <?= Html::tag(
+                ($this->params[PageHeader::VIEW_PARAM_H1] ?? false) ? 'div' : 'h1',
+                Link::to($title)->link($container->getUrl())->encodeLabel(false),
+                ['class' => ['h1', $classPrefix]],
+            ) ?>
+            <?php if ($subTitle !== null && $subTitle !== '') : ?>
+                <div class="h2 <?= $classPrefix ?>" data-tooltip="overflow"><?= $subTitle ?></div>
+            <?php endif; ?>
         </div>
 
 
@@ -69,21 +82,24 @@ $profileImageHeight = $container->image->defaultOptions['height'];
                 'cropUrl' => $coverCropUrl,
                 'deleteUrl' => $coverDeleteUrl,
                 'dropZone' => '.profile-banner-image-container',
+                'uploadLabel' => Yii::t('ContentModule.base', 'Upload cover image'),
+                'editLabel' => Yii::t('ContentModule.base', 'Edit cover image'),
+                'deleteLabel' => Yii::t('ContentModule.base', 'Delete cover image'),
                 'confirmBody' => $container instanceof Space
-                    ? Yii::t('SpaceModule.base', 'Do you really want to delete the space title image?')
+                    ? Yii::t('SpaceModule.base', 'Do you really want to delete the Space title image?')
                     : Yii::t('SpaceModule.base', 'Do you really want to delete your title image?'),
             ]) ?>
         <?php endif; ?>
     </div>
 
     <div class="image-upload-container profile-user-photo-container"
-         style="width: <?= $profileImageWidth ?>px; height: <?= $profileImageHeight ?>px;">
+         style="<?= BaseImage::getSizeStyle($profileImageWidth, $profileImageHeight) ?>">
 
         <?php if ($container->image->exists()) : ?>
             <a data-ui-gallery="spaceHeader"
                href="<?= $container->image->getUrl([]) ?>"
                aria-label="<?= Html::encode($container instanceof Space
-                       ? Yii::t('SpaceModule.base', 'View space image of {name}', ['name' => $container->displayName])
+                       ? Yii::t('SpaceModule.base', 'View Space image of {name}', ['name' => $container->displayName])
                        : Yii::t('UserModule.base', 'View profile image of {name}', ['name' => $container->displayName])) ?>">
                 <?= $container->getProfileImage()->render($profileImageWidth - 10, [
                     'class' => 'img-profile-header-background profile-user-photo',
@@ -106,8 +122,17 @@ $profileImageHeight = $container->image->defaultOptions['height'];
                 'deleteUrl' => $imageDeleteUrl,
                 'cropUrl' => $imageCropUrl,
                 'dropZone' => '.profile-user-photo-container',
+                'uploadLabel' => $container instanceof Space
+                    ? Yii::t('ContentModule.base', 'Upload Space image')
+                    : Yii::t('ContentModule.base', 'Upload profile image'),
+                'editLabel' => $container instanceof Space
+                    ? Yii::t('ContentModule.base', 'Edit Space image')
+                    : Yii::t('ContentModule.base', 'Edit profile image'),
+                'deleteLabel' => $container instanceof Space
+                    ? Yii::t('ContentModule.base', 'Delete Space image')
+                    : Yii::t('ContentModule.base', 'Delete profile image'),
                 'confirmBody' => $container instanceof Space
-                    ? Yii::t('SpaceModule.base', 'Do you really want to delete the space image?')
+                    ? Yii::t('SpaceModule.base', 'Do you really want to delete the Space image?')
                     : Yii::t('SpaceModule.base', 'Do you really want to delete your profile image?'),
             ]) ?>
         <?php endif; ?>

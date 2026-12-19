@@ -64,7 +64,7 @@ class ApiRules
 
     /**
      * The URL of an API endpoint, for markup the server renders (a `data-action-url`, a link):
-     * the PHP counterpart of `apiUrl()` in `humhub.vue.js`, built the same way.
+     * the PHP counterpart of `apiUrl()` of `@humhub/vue`, built the same way.
      *
      * The path is the endpoint's path below the version prefix, `space/3/membership` -
      * NOT built through `Url::to()` with the controller route: a URL manager without pretty
@@ -74,18 +74,12 @@ class ApiRules
      * `CoreJsConfig` gives.
      *
      * @param string $path endpoint path below {@see self::PREFIX_V2}, empty for the prefix itself
-     * @return string
      */
     public static function url(string $path = ''): string
     {
         return rtrim(Url::base(), '/') . '/' . static::PREFIX_V2 . ltrim($path, '/');
     }
 
-    /**
-     * @param array $rules
-     * @param string $prefix
-     * @return array
-     */
     protected static function prefix(array $rules, string $prefix): array
     {
         foreach ($rules as $i => $rule) {

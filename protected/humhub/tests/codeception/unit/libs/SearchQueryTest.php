@@ -13,7 +13,7 @@ use humhub\libs\SearchQuery;
 
 class SearchQueryTest extends Unit
 {
-    public function testTermsWithSigns()
+    public function testTermsWithSigns(): void
     {
         $query = new SearchQuery('Apple Pie +"Foo" -"Foo bar"');
         $this->assertEquals(['Apple*', 'Pie*', 'Foo'], $query->terms);
@@ -40,7 +40,7 @@ class SearchQueryTest extends Unit
         $this->assertEquals(['Orange', 'Apple pie', 'Banana tree'], $query->notTerms);
     }
 
-    public function testTermsWithWords()
+    public function testTermsWithWords(): void
     {
         $query = new SearchQuery('Apple Pie AND "Foo" NOT "Foo bar"');
         $this->assertEquals(['Apple*', 'Pie*', 'AND*', 'Foo'], $query->terms);
@@ -67,7 +67,7 @@ class SearchQueryTest extends Unit
         $this->assertEquals(['Orange*'], $query->notTerms);
     }
 
-    public function testInvalid()
+    public function testInvalid(): void
     {
         $query = new SearchQuery('Apple "Pie');
         $this->assertEquals(['Apple*', 'Pie*'], $query->terms);
@@ -94,7 +94,34 @@ class SearchQueryTest extends Unit
         $this->assertEquals([], $query->notTerms);
     }
 
-    public function testTermsWithNumbers()
+    public function testRepeatedTerms(): void
+    {
+        $query = new SearchQuery('Apple Apple +Apple "Apple" "Apple" -Pie NOT Pie -"Pie"');
+        $this->assertEquals(['Apple*', 'Apple'], $query->terms);
+        $this->assertEquals(['Pie*', 'Pie'], $query->notTerms);
+    }
+
+    public function testMaxTerms(): void
+    {
+        $words = array_map(fn($i) => 'Word' . $i, range(1, SearchQuery::MAX_TERMS + 5));
+
+        $query = new SearchQuery(implode(' ', $words));
+        $this->assertCount(SearchQuery::MAX_TERMS, $query->terms);
+        $this->assertEquals('Word1*', $query->terms[0]);
+        $this->assertEquals('Word' . SearchQuery::MAX_TERMS . '*', $query->terms[SearchQuery::MAX_TERMS - 1]);
+        $this->assertEquals([], $query->notTerms);
+
+        // Required and excluded terms together
+        $query = new SearchQuery('Apple -' . implode(' -', $words));
+        $this->assertEquals(['Apple*'], $query->terms);
+        $this->assertCount(SearchQuery::MAX_TERMS - 1, $query->notTerms);
+
+        // Repeated and empty terms are not counted
+        $query = new SearchQuery(str_repeat('Apple "" ', SearchQuery::MAX_TERMS * 2) . 'Banana');
+        $this->assertEquals(['Apple*', 'Banana*'], $query->terms);
+    }
+
+    public function testTermsWithNumbers(): void
     {
         $query = new SearchQuery('Quote 2024');
         $this->assertEquals(['Quote*', '2024*'], $query->terms);

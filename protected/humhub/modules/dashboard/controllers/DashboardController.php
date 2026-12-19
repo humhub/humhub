@@ -69,11 +69,10 @@ class DashboardController extends Controller
     {
         if (Yii::$app->user->isGuest) {
             return $this->render('index_guest', []);
-        } else {
-            return $this->render('index', [
-                'showProfilePostForm' => Yii::$app->getModule('dashboard')->settings->get('showProfilePostForm'),
-                'contentContainer' => Yii::$app->user->getIdentity(),
-            ]);
         }
+        return $this->render('index', [
+            'showProfilePostForm' => Yii::$app->getModule('dashboard')->settings->get('showProfilePostForm'),
+            'contentContainer' => Yii::$app->user->getIdentity(),
+        ]);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,13 +22,13 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class TokenResolverTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Module::instance()->getKeyStore()->generateIfMissing();
     }
 
-    public function testAccessAndRefreshTokensResolveToTheirGrant()
+    public function testAccessAndRefreshTokensResolveToTheirGrant(): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
 
@@ -41,13 +43,13 @@ class TokenResolverTest extends HumHubDbTestCase
         $this->assertSame(1, $byAccess->user_id);
     }
 
-    public function testForeignTokensResolveToNothing()
+    public function testForeignTokensResolveToNothing(): void
     {
         $this->assertFalse(TokenResolver::isOwnJwt('eyJhbGciOiJIUzUxMiJ9.eyJ1aWQiOjF9.sig'));
         $this->assertNull(TokenResolver::resolveGrant('not-a-token'));
     }
 
-    public function testForgedAndTamperedTokensResolveToNothing()
+    public function testForgedAndTamperedTokensResolveToNothing(): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
         $jti = (new \Lcobucci\JWT\Token\Parser(new \Lcobucci\JWT\Encoding\JoseEncoder()))

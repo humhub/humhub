@@ -9,7 +9,6 @@ use humhub\modules\user\models\User;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\GroupUser;
 use Yii;
-use yii\db\Expression;
 
 /**
  * Description of EditGroupForm
@@ -89,16 +88,35 @@ class EditGroupForm extends Group
     public function validateTypeGroups()
     {
         if ($this->type === self::TYPE_SUBGROUP) {
+            $this->parent = (array)$this->parent;
             if (empty($this->parent[0])) {
                 $this->addError('parent', Yii::t('AdminModule.user', 'Parent group is required!'));
                 return;
             }
-            $parentIsSubGroup = Group::find()
-                ->where(['id' => $this->parent[0]])
-                ->andWhere(['IS NOT', 'parent_group_id', new Expression('NULL') ]);
-            if ($parentIsSubGroup->exists()) {
+            // Members of a subgroup get the permissions of the parent group,
+            // so it must be a group the current user may manage
+            $parentGroup = Group::findOne(['id' => $this->parent[0]]);
+            if ($parentGroup === null || !$parentGroup->canManage()) {
+                $this->addError('parent', Yii::t('AdminModule.user', 'You cannot manage the selected group!'));
+                return;
+            }
+            if ($parentGroup->parent_group_id !== null) {
                 $this->addError('parent', 'Parent group cannot be a subgroup!');
                 return;
+            }
+            $this->parent = [$parentGroup->id];
+        } elseif (is_array($this->subgroups) && $this->subgroups !== []) {
+            // A new subgroup is changed and its members get the permissions of this group,
+            // so it must be a group the current user may manage
+            $subgroupIds = $this->isNewRecord ? [] : Group::find()
+                ->select('id')
+                ->where(['parent_group_id' => $this->id])
+                ->column();
+            foreach (Group::findAll(['id' => $this->subgroups]) as $subgroup) {
+                if (!in_array($subgroup->id, $subgroupIds) && !$subgroup->canManage()) {
+                    $this->addError('subgroups', Yii::t('AdminModule.user', 'You cannot manage the selected group!'));
+                    return;
+                }
             }
         }
 
@@ -177,8 +195,9 @@ class EditGroupForm extends Group
 
     /**
      * Checks whether the current user may add or remove the given space as a default space of
-     * this group. Users with the global ManageGroups permission may manage any space, group
-     * managers (SCENARIO_MANAGER) only those they administer or own themselves.
+     * this group. A default space makes every group member a member of the space, so group
+     * managers and users with the ManageGroups permission alike may manage only spaces they
+     * administer or own themselves, or all with the ManageSpaces permission (see Space::isAdmin()).
      *
      * A space that no longer exists is treated as manageable so leftover group_space rows can
      * still be cleaned up rather than becoming undeletable through the UI.
@@ -186,17 +205,10 @@ class EditGroupForm extends Group
      * This is the single source of truth for the default space authorization: GroupController
      * uses it to decide which of the already selected spaces are rendered as locked in the
      * picker, updateDefaultSpaces() enforces it on save.
-     *
-     * @param Space|null $space
-     * @return bool
      */
     public function canManageDefaultSpace(?Space $space): bool
     {
-        if ($this->getScenario() !== self::SCENARIO_MANAGER) {
-            return true;
-        }
-
-        return $space === null || $space->isAdmin();
+        return !$space instanceof Space || $space->isAdmin();
     }
 
     protected function updateTypeFields(): void

@@ -28,6 +28,7 @@ Use the right tool for the job:
 |---|---|
 | "Complete flow X, then continue" — 2FA check, terms, password change, wizard | **User gate** |
 | "You are not allowed to do this" → 403 / error page, also for single routes | `AccessControl` / `ControllerAccess` |
+| "Confirm it's you, then continue" before a sensitive action or the administration | [Sudo mode](concept-sudo-mode.md) (`SudoFilter`, scoped to actions, remembered per session) |
 | Identity switch, layout/asset tweaks, logging per request | plain `EVENT_BEFORE_ACTION` |
 
 ## Writing a gate
@@ -188,7 +189,7 @@ Gates are enforced by a single `ActionFilter` on `humhub\components\Controller`,
 
 - console requests, installer state, guests (per gate via `isOpen()`)
 - request classification (see below)
-- infrastructure routes every page depends on to render (`i18n/translations`, routes
+- infrastructure routes every page depends on to render (`i18n/translations`, `pwa/manifest`, routes
   declared via `GateManager::registerInfrastructureRoute()`) — they are never intercepted
   by any gate, since a gate's own page requests them too and would otherwise reload itself
   in an endless loop or render without its stylesheet
@@ -210,6 +211,28 @@ exempt from all gates with a *larger* `sortOrder`, but remain interceptable by *
 The result is a strictly ordered funnel — password → 2FA → terms → wizard → target page. The
 2FA gate may intercept the terms page, never vice versa. Cycles are impossible and no module
 needs to know any other module's routes.
+
+## Return URL
+
+The dispatcher stores the requested URL as the return URL before it sends the user into a gate
+(`GateFilter`), and a gate's page redirects to `Yii::$app->user->getReturnUrl()` once the gate
+is closed.
+
+**A gate's own page is never a return URL.** Core's login redirect (`loginRequired()`) stores the
+requested URL, so a guest opening a gate page (for example `/twofa/check` from a tab left open after
+the session expired) would otherwise get that page as return URL. After login and passing the gate,
+the gate page would redirect to itself, endlessly (`ERR_TOO_MANY_REDIRECTS`). The user component
+therefore:
+
+- does not store the `getRoute()` page of a registered gate as return URL (`setReturnUrl()`); a previously stored
+  return URL is dropped, so the user lands on the home page after login, and
+- falls back to the home URL in `getReturnUrl()` if the stored return URL is a gate page (covers
+  values stored in running sessions).
+
+URLs are compared by the route they resolve to, so pretty URLs and `?r=` URLs behave the same.
+`getAllowedRoutes()` are not affected. Gate pages and modules need no special handling: just
+redirect to `Yii::$app->user->getReturnUrl()`. `GateManager::isGateUrl()` / `isGateRoute()` are available
+for custom checks.
 
 ## Holding back optional UI until all gates are closed
 

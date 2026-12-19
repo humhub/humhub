@@ -58,9 +58,7 @@ class Follow extends ActiveRecord
     public function init()
     {
         // Set send_notifications to 0 by default
-        if ($this->send_notifications === null) {
-            $this->send_notifications = 0;
-        }
+        $this->send_notifications ??= 0;
     }
 
     /**
@@ -150,7 +148,7 @@ class Follow extends ActiveRecord
     {
         try {
             $targetClass = $this->object_model;
-            if ($targetClass != "" && is_subclass_of($targetClass, ActiveRecord::class)) {
+            if ($targetClass != '' && is_subclass_of($targetClass, ActiveRecord::class)) {
                 return $targetClass::findOne(['id' => $this->object_id]);
             }
         } catch (Exception $e) {
@@ -161,10 +159,9 @@ class Follow extends ActiveRecord
     }
 
     /**
-     * Returns all followed spaces of the given user as ActiveQuery.
+     * Returns all followed spaces of the given user as ActiveQuery, only spaces which are visible for the user.
      * If $withNotifications is set only follower with the given send_notifications setting are returned.
      *
-     * @param User $user
      * @param bool|null $withNotifications by notification setting (default is null without notification handling)
      * @return ActiveQuery Space query of all followed spaces
      * @since 1.2
@@ -183,12 +180,11 @@ class Follow extends ActiveRecord
 
         return Space::find()
             ->where(['exists', $subQuery])
+            ->visible($user)
             ->defaultOrderBy();
     }
 
     /**
-     * @param User $user
-     * @param null $withNotifications
      * @return ActiveQueryUser
      */
     public static function getFollowedUserQuery(User $user, $withNotifications = null)
@@ -210,7 +206,6 @@ class Follow extends ActiveRecord
      * Returns a query searching for all container ids the user is following. If $containerClass is given we only search
      * for a certain container type.
      *
-     * @param User $user
      * @param string $containerClass
      * @return Query
      * @since 1.8
@@ -218,7 +213,7 @@ class Follow extends ActiveRecord
     public static function getFollowedContainerIdQuery(User $user, $containerClass = null)
     {
         return (new Query())
-            ->select("contentcontainer.id AS id")
+            ->select('contentcontainer.id AS id')
             ->from('user_follow')
             ->innerJoin('contentcontainer', 'contentcontainer.pk = user_follow.object_id AND contentcontainer.class = user_follow.object_model')
             ->where(['user_follow.user_id' => $user->id])
@@ -232,11 +227,14 @@ class Follow extends ActiveRecord
      * Returns all active users following the given $target record.
      * If $withNotifications is set only follower with the given send_notifications setting are returned.
      *
-     * @param ActiveRecord $target
+     * By default only the followers visible to the current user are returned. Set $applyVisibility to false
+     * to select the recipients of a notification, which must not depend on who triggers it.
+     *
      * @param bool $withNotifications
+     * @param bool $applyVisibility Since 1.19.5
      * @return ActiveQueryUser
      */
-    public static function getFollowersQuery(ActiveRecord $target, $withNotifications = null)
+    public static function getFollowersQuery(ActiveRecord $target, $withNotifications = null, bool $applyVisibility = true)
     {
         $subQuery = self::find()
             ->where(['user_follow.object_model' => $target::class, 'user_follow.object_id' => $target->getPrimaryKey()])
@@ -248,7 +246,9 @@ class Follow extends ActiveRecord
             $subQuery->andWhere(['user_follow.send_notifications' => 0]);
         }
 
-        return User::find()->visible()->andWhere(['exists', $subQuery]);
+        $query = User::find();
+
+        return ($applyVisibility ? $query->visible() : $query->active())->andWhere(['exists', $subQuery]);
     }
 
 }

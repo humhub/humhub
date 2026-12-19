@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2015 HumHub GmbH & Co. KG
@@ -23,6 +25,7 @@ class UserAsset extends AssetBundle
     public $js = [
         'js/humhub.user.js',
         'js/humhub.user.login.js',
+        'js/humhub.user.session.js',
     ];
 
 }

@@ -1,33 +1,41 @@
 <?php
 
-use humhub\libs\TimezoneHelper;
-use humhub\modules\content\widgets\ContainerTagPicker;
 use humhub\modules\user\models\forms\AccountSettings;
+use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
 /* @var AccountSettings $model */
-/* @var array $languages */
+
+$editable = $model->canChangeUsername() || $model->canChangeEmail() || $model->isTourAvailable();
 ?>
-
 <?php $this->beginContent('@user/views/account/_userSettingsLayout.php') ?>
+<?php $form = ActiveForm::begin(['id' => 'account-settings-form', 'acknowledge' => true, 'sudo' => true]) ?>
 
-<?php $form = ActiveForm::begin(['id' => 'basic-settings-form', 'acknowledge' => true]); ?>
+<?= $form->field($model, 'username')->textInput([
+    'maxlength' => Yii::$app->getModule('user')->maximumUsernameLength,
+    'autocomplete' => 'username',
+    'disabled' => !$model->canChangeUsername(),
+    'data-sudo-field' => true,
+])->hint($model->canChangeUsername()
+    ? Yii::t('UserModule.account', 'Changing the username can make some links unusable, for example old links to the profile.')
+    : false) ?>
 
-<?= $form->field($model, 'tags')->widget(ContainerTagPicker::class, ['minInput' => 2]); ?>
+<?= $form->field($model, 'email')->input('email', [
+    'maxlength' => 150,
+    'autocomplete' => 'email',
+    'disabled' => !$model->canChangeEmail(),
+    'data-sudo-field' => true,
+])->hint($model->canChangeEmail()
+    ? Yii::t('UserModule.account', 'A new address is used once you have confirmed it by the link we send to it.')
+    : false) ?>
 
-<?php if (count($languages) > 1): ?>
-    <?= $form->field($model, 'language')->dropDownList($languages, ['data-ui-select2' => '']); ?>
-<?php endif; ?>
+<?php if ($model->isTourAvailable()): ?>
+    <?= $form->field($model, 'show_introduction_tour')->checkbox() ?>
+<?php endif ?>
 
-<?= $form->field($model, 'timeZone')->dropDownList(TimezoneHelper::generateList(true)); ?>
+<?php if ($editable): ?>
+    <?= Button::save()->submit() ?>
+<?php endif ?>
 
-<?php if (Yii::$app->getModule('tour')->settings->get('enable') == 1): ?>
-    <?= $form->field($model, 'show_introduction_tour')->checkbox(); ?>
-<?php endif; ?>
-
-<?= $form->field($model, 'markdownEditorMode')->dropDownList($model->getEditorModeList(), ['data-ui-select2' => '']) ?>
-
-<button class="btn btn-primary" type="submit" data-ui-loader><?= Yii::t('UserModule.account', 'Save') ?></button>
-
-<?php ActiveForm::end(); ?>
-<?php $this->endContent(); ?>
+<?php ActiveForm::end() ?>
+<?php $this->endContent() ?>

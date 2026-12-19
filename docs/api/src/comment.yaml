@@ -370,8 +370,19 @@ components:
           description: Absolute permalink
         files:
           type: array
+          description: |
+            The attachments listed below the comment. A file the message embeds (`file-guid:`)
+            is not among them. Each file may carry `viewUrl`, which is not part of the `File`
+            schema: the URL a file handler contributed to open the file in a modal (an office or
+            subtitles editor), absolute, only when there is one for this file and the caller.
+            It depends on the caller, so a client must not cache it across users.
           items:
-            $ref: "common.yaml#/components/schemas/File"
+            allOf:
+              - $ref: "common.yaml#/components/schemas/File"
+              - type: object
+                properties:
+                  viewUrl:
+                    type: string
         childCount:
           type: integer
           description: Number of replies
@@ -417,6 +428,9 @@ components:
           description: Markdown message, must not be empty when sent
         fileList:
           type: array
-          description: Guids of the files to attach — replaces the current attachment list
+          description: |
+            Guids of already uploaded files to attach; the files attached already stay. An attached
+            file is removed through `DELETE /file/{id}`, the files of a comment are listed by
+            `GET /file?recordId=…` (the comment's `recordId`).
           items:
             type: string

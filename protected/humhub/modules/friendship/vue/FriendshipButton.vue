@@ -4,14 +4,14 @@
         href="#"
         :class="[buttonClass, { disabled: busy }]"
         @click.prevent="request"
-    ><span v-html="plusIconHtml"></span>{{ friendsLabel }}</a>
+    ><i class="ti ti-plus" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
 
     <div v-else-if="isRequestReceived" :class="groupClass">
         <a
             href="#"
             :class="[stateClass, { disabled: busy }]"
             @click.prevent="accept"
-        ><span v-html="clockIconHtml"></span>{{ acceptLabel }}</a>
+        ><i class="ti ti-clock" aria-hidden="true"></i><span class="text-truncate">{{ acceptLabel }}</span></a>
         <button
             type="button"
             class="dropdown-toggle"
@@ -26,7 +26,7 @@
                     href="#"
                     class="dropdown-item"
                     @click.prevent="deny"
-                ><span v-html="timesIconHtml"></span>&nbsp;&nbsp;{{ denyLabel }}</a>
+                ><i class="ti ti-x" aria-hidden="true"></i>{{ denyLabel }}</a>
             </li>
         </ul>
     </div>
@@ -34,16 +34,16 @@
     <a
         v-else-if="isRequestSent"
         href="#"
-        :class="[stateClass, { disabled: busy }]"
+        :class="[pendingClass || stateClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><span v-html="clockIconHtml"></span>{{ pendingLabel }}</a>
+    ><i class="ti ti-hourglass" aria-hidden="true"></i><span class="text-truncate">{{ pendingLabel }}</span></a>
 
     <a
         v-else-if="isFriends"
         href="#"
         :class="[stateClass, { disabled: busy }]"
         @click.prevent="end"
-    ><span v-html="checkIconHtml"></span>{{ friendsLabel }}</a>
+    ><i class="ti ti-check" aria-hidden="true"></i><span class="text-truncate">{{ friendsLabel }}</span></a>
 </template>
 
 <script>
@@ -63,7 +63,7 @@
  * |-------------------|---------------------------------------------------|---------------|
  * | `none`            | "＋ Friends"                                       | PUT           |
  * | `requestReceived` | "Accept Friend Request" + dropdown "Deny …"       | PUT / DELETE  |
- * | `requestSent`     | "Pending"                                          | DELETE        |
+ * | `requestSent`     | "⧗ Pending"                                        | DELETE        |
  * | `friends`         | "✓ Friends"                                        | DELETE        |
  *
  * Every one of them confirms first, exactly like the `data-action-confirm` attributes of the
@@ -73,12 +73,9 @@
  *
  * `buttonClass` carries the classes of the "add" button and `stateClass` those of the three
  * states that follow (`togglerClass`/`groupClass` the invite-style dropdown around the
- * received-request state). The widget's own properties feed them. Deliberately fewer knobs
+ * received-request state, `pendingClass` — when given — the sent request's own look). The widget's own properties feed them. Deliberately fewer knobs
  * than the option array had: it allowed a separate class per button, which no caller ever
  * used — both core call sites give the three state buttons one look.
- *
- * Icons come as rendered markup because the icon provider is pluggable — a client cannot
- * build them.
  *
  * ## Domain events: the follow button next door
  *
@@ -87,7 +84,8 @@
  * follow. After every successful transition the island dispatches
  * `user:friendship-changed` `{userId, state, isFollowing}` on the `events` bridge — the follow
  * button refetches its state when `isFollowing` differs from what it shows — and emits
- * `change` with the same payload (a People card updates its friend count and state from it).
+ * `change` with the same payload (a `UserCard`'s host gets it as `friendship-change`; the
+ * page's user state store follows the bus event).
  *
  * @since 1.20
  */
@@ -100,7 +98,6 @@ const STATE_FRIENDS = 'friends';
 const FRIENDSHIP_CHANGED = 'user:friendship-changed';
 
 export default {
-    i18nCategories: ['FriendshipModule.base', 'base'],
     props: {
         userId: { type: Number, required: true },
         // Used in the confirmation dialogs, as trusted markup — see `userNameHtml`.
@@ -112,11 +109,8 @@ export default {
         stateClass: { type: String, default: 'btn btn-accent active' },
         togglerClass: { type: String, default: 'btn btn-accent active' },
         groupClass: { type: String, default: 'btn-group' },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        checkIconHtml: { type: String, default: '' },
-        plusIconHtml: { type: String, default: '' },
-        clockIconHtml: { type: String, default: '' },
-        timesIconHtml: { type: String, default: '' },
+        // The sent request's classes; `stateClass` when empty.
+        pendingClass: { type: String, default: '' },
     },
     emits: ['change'],
     data() {
@@ -162,7 +156,7 @@ export default {
             return i18n.t('FriendshipModule.base', 'Pending');
         },
         toggleDropdownLabel() {
-            return i18n.t('base', 'Toggle Dropdown');
+            return i18n.t('base', 'More actions');
         },
     },
     created() {

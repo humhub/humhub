@@ -5,13 +5,32 @@
 @if not $prev-base {
     html {
         scroll-padding-top: var(--hh-fixed-header-height);
+        // Room for the scrollbar on short pages too, so the layout doesn't shift sideways
+        // between pages with and without one
+        scrollbar-gutter: stable;
+    }
+
+    // Bootstrap pads the page by the scrollbar's width while a modal hides it; the gutter
+    // already keeps that room
+    body.modal-open {
+        padding-right: 0 !important;
+
+        .fixed-top,
+        .fixed-bottom,
+        .is-fixed {
+            padding-right: 0 !important;
+        }
+
+        .sticky-top {
+            margin-right: 0 !important;
+        }
     }
 
     body {
         @include text-break();
         padding-top: var(--hh-fixed-header-height);
         padding-bottom: var(--hh-mobile-app-safe-area-inset-bottom, env(safe-area-inset-bottom)); // for the web view space (safe area) on mobile devices
-        background-color: var(--bs-body-bg);
+        background-color: var(--hh-page-bg);
         color: var(--bs-body-color);
         font-family: var(--bs-body-font-family);
         font-size: var(--bs-body-font-size);
@@ -27,8 +46,9 @@
         }
     }
 
+    // The weight of Strong text only: size and colour stay those of the text around it (a name in a meta line, in a link)
     b, strong {
-        font-weight: 700;
+        font-weight: $font-weight-semibold;
     }
 
     a:hover {
@@ -36,13 +56,17 @@
     }
 
     hr {
-        margin-top: 10px;
-        margin-bottom: 10px;
+        margin-top: $spacer * .5;
+        margin-bottom: $spacer * .5;
         opacity: 0.1;
     }
 
-    .d-revert {
-        display: revert !important;
+    // Skeleton blocks: a light grey instead of Bootstrap's text color, so loading states stay calm;
+    // also wins over the legacy `.placeholder` text (_form.scss)
+    .placeholder-glow .placeholder,
+    .placeholder-wave .placeholder {
+        padding: 0;
+        color: var(--bs-secondary-bg);
     }
 
     // Cols (change position property to prevent the cutting of tooltips or menus)
@@ -61,9 +85,8 @@
         position: inherit;
     }
 
+    // A column (`.col-lg-2`): its side padding is Bootstrap's half gutter
     .layout-nav-container {
-        padding: 0 15px;
-
         .left-navigation {
             margin-bottom: 0;
         }
@@ -71,20 +94,10 @@
 
     @include media-breakpoint-up(md) {
         .layout-nav-container {
-            padding: 0 0 0 15px;
-
             .left-navigation {
-                margin-bottom: 15px;
+                margin-bottom: $spacer;
             }
         }
-    }
-
-    h4 {
-        font-size: 150%;
-    }
-
-    h5, .h5 {
-        font-size: 1rem;
     }
 
     input[type=text],
@@ -101,15 +114,16 @@
 
     [data-ui-show-more] {
         overflow: hidden;
+
+        // A collapsed content fades out at its bottom: a mask, so it shows whatever lies behind in any color mode
+        &.show-more-collapsed {
+            mask-image: linear-gradient(to bottom, black calc(100% - 40px), transparent);
+        }
     }
 
     @include media-breakpoint-only(md) {
-        .layout-nav-container {
-            padding: 0 15px;
-        }
-
         :root {
-            --hh-fixed-header-height: 120px;
+            --hh-fixed-header-height: calc(var(--hh-topbar-height) * 2 + #{$spacer});
         }
     }
 
@@ -119,10 +133,30 @@
         }
     }
 
-    // Fix system blue outline issues:
-    // - Safari: When the top account menu is focused on mouse click
-    // - Chrome(and other browsers): When a link is focused on press "Tab" key
+    // The skip links (`View::renderBodyBeginHtml()`): to the content column while the page has one, else to the
+    // main area; to the navigation and the sidebar only while the page has one. The links sit outside the pjax
+    // container, so the page decides, not the server. Selected by `data-skip-target`: `ui.focus` takes the
+    // `href` of a hidden one
+    body:has(#layout-content-column) .skip-link[data-skip-target="#main-content"],
+    body:not(:has(#layout-content-column)) .skip-link[data-skip-target="#layout-content-column"],
+    body:not(:has(#topbar-second)) .skip-link[data-skip-target="#topbar-second"],
+    body:not(:has(#layout-sidebar)) .skip-link[data-skip-target="#layout-sidebar"] {
+        display: none;
+    }
+
+    // Keyboard focus: one ring for everything the keyboard reaches, see docs/ui/colours.md. Bootstrap's components
+    // set `outline: 0` for their own (off) shadow ring, each gets this one back in its partial
     :focus-visible {
+        @include hh-focus-ring;
+    }
+
+    // The ring follows the control's corners, a plain link or button gets rounded ones (zero specificity)
+    :where(a, button, summary):where(:focus-visible) {
+        border-radius: var(--bs-border-radius);
+    }
+
+    // Focused by script only (a dialog, a pane): no ring
+    [tabindex="-1"]:focus-visible {
         outline: none;
     }
 
@@ -138,39 +172,38 @@
         color: lightgrey;
     }
 
+    // "Show more" below a list: a secondary detail, its link keeps its colour
     .showMore {
-        font-size: 13px;
+        @include hh-text-style(meta, $color: false);
     }
 
     .filter-toggle-link {
-        font-size: 12px;
-        // Right caret
+        @include hh-text-style(meta, $color: false);
+        // The caret after the label, as a dropdown's (`_dropdown.scss`)
         &::after {
             display: inline-block;
-            margin-left: 0.4em;
-            vertical-align: 0.1em;
-            content: "";
-            border-top: 0.4em solid;
-            border-right: 0.4em solid transparent;
-            border-bottom: 0;
-            border-left: 0.4em solid transparent;
-        }
-
-        &:focus-visible {
-            outline: 0;
-            box-shadow: 0 0 0 2px var(--accent);
-            border-radius: 2px;
+            margin-left: $caret-spacing;
+            vertical-align: -.125em;
+            @include hh-chevron(down);
         }
     }
 
     .table-responsive {
-        word-wrap: normal;
+        // Holds the visually hidden texts of its table (`position: absolute`), which would otherwise widen the page
+        // past the scrolling table (WCAG 1.4.10)
+        position: relative;
         overflow-wrap: normal;
         word-break: normal;
         hyphens: none;
     }
 
-    .bg-light {
-        background-color: var(--hh-background-color-secondary) !important;
+    // The site logo when a dark logo exists, see widgets/views/logo.php
+    .hh-logo-dark,
+    [data-bs-theme="dark"] .hh-logo-light {
+        display: none;
+    }
+
+    [data-bs-theme="dark"] .hh-logo-dark {
+        display: inline;
     }
 }

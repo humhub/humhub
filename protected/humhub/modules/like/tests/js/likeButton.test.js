@@ -6,7 +6,6 @@ import UserList from '../../../../modules/user/vue/UserList.vue';
 import UserImage from '../../../../modules/user/vue/UserImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // PUT (set) and DELETE (remove) both go through the vue bridge's put()/del() → client.ajax();
 // `put`/`del` answer each verb separately.
@@ -73,6 +72,9 @@ describe('LikeButton', () => {
         // opens the Vue-native UiModal locally (see the "user-list modal" describe block
         // below).
         const countLink = wrapper.find('.likeCount').element.closest('a');
+        // Named after the list it opens, not just the number
+        expect(countLink.getAttribute('aria-label')).toBe('Users who like this (2)');
+        expect(countLink.getAttribute('aria-haspopup')).toBe('dialog');
         expect(countLink.getAttribute('data-bs-target')).toBeNull();
         expect(countLink.getAttribute('href')).toBe('#');
         expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
@@ -124,6 +126,49 @@ describe('LikeButton', () => {
         // The record is addressed in the path; a like carries no body
         expect(put).toHaveBeenCalledWith('/api/v2/like/7', expect.objectContaining({ method: 'PUT' }));
         expect(wrapper.find('.likeCount').text()).toBe('(3)');
+    });
+
+    it('tells a screen reader the new state and the count after a toggle', async () => {
+        const announce = vi.spyOn(vueModule, 'announce');
+        const t = vi.spyOn(globalThis.humhubStubs.i18n, 't');
+        const wrapper = mount(LikeButton, {
+            ...mountOptions(),
+            props: { recordId: 7, likeCount: 2, currentUserLiked: false },
+        });
+
+        await wrapper.find('a.like').trigger('click');
+        await vi.waitFor(() => expect(announce).toHaveBeenCalledTimes(1));
+        // Liked, 3 in all: "You and 2 others like this." (the test's i18n leaves the plural unformatted)
+        expect(t).toHaveBeenCalledWith('LikeModule.base', expect.stringContaining('other{You and # others like this.}'), { others: 2 });
+        expect(announce).toHaveBeenLastCalledWith(expect.stringContaining('You and # others like this.'));
+
+        await wrapper.find('a.unlike').trigger('click');
+        await vi.waitFor(() => expect(announce).toHaveBeenCalledTimes(2));
+        // Unliked, 1 left: "You no longer like this. One person likes this."
+        expect(t).toHaveBeenCalledWith('LikeModule.base', expect.stringContaining('=1{You no longer like this. One person likes this.}'), { count: 1 });
+        expect(announce).toHaveBeenLastCalledWith(expect.stringContaining('You no longer like this.'));
+
+        announce.mockRestore();
+        t.mockRestore();
+    });
+
+    it('keeps the focus on the same button when it switches, and toggles with Space', async () => {
+        const wrapper = mount(LikeButton, {
+            ...mountOptions(),
+            props: { recordId: 7, likeCount: 2, currentUserLiked: false },
+            attachTo: document.body,
+        });
+
+        const button = wrapper.find('a.likeAnchor');
+        expect(button.attributes('role')).toBe('button');
+        button.element.focus();
+
+        await button.trigger('keydown', { key: ' ', code: 'Space' });
+        await vi.waitFor(() => expect(wrapper.find('a.unlike').exists()).toBe(true));
+
+        expect(wrapper.find('a.likeAnchor').element).toBe(button.element);
+        expect(document.activeElement).toBe(button.element);
+        wrapper.unmount();
     });
 
     it('sends DELETE to the like url when already liked', async () => {

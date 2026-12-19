@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace dashboard\unit;
 
 use Yii;
@@ -23,7 +25,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('User1');
 
         $post1 = new Post();
-        $post1->message = "Private Post";
+        $post1->message = 'Private Post';
         $post1->content->container = Yii::$app->user->getIdentity();
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
@@ -31,7 +33,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Public Post";
+        $post2->message = 'Public Post';
         $post2->content->container = Yii::$app->user->getIdentity();
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();
@@ -41,8 +43,8 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
 
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     /**
@@ -55,25 +57,24 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $space = Space::findOne(['id' => 2]);
 
         $post1 = new Post();
-        $post1->message = "Private Post";
+        $post1->message = 'Private Post';
         $post1->content->setContainer($space);
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Public Post";
+        $post2->message = 'Public Post';
         $post2->content->setContainer($space);
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();
         $w2 = $post2->content->id;
 
-
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
 
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertTrue(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertContainsEquals($w2, $ids);
     }
 
     /**
@@ -86,25 +87,25 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $space = Space::findOne(['id' => 1]);
 
         $post1 = new Post();
-        $post1->message = "Private Post";
+        $post1->message = 'Private Post';
         $post1->content->setContainer($space);
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Public Post";
+        $post2->message = 'Public Post';
         $post2->content->setContainer($space);
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();
         $w2 = $post2->content->id;
 
-        $this->assertEquals($this->getStreamActionIds(2), [$w2, $w1]);
+        $this->assertEquals([$w2, $w1], $this->getStreamActionIds(2));
 
         $this->becomeUser('User3');
         $ids = $this->getStreamActionIds(2);
-        $this->assertFalse(in_array($w1, $ids));
-        $this->assertFalse(in_array($w2, $ids));
+        $this->assertNotContainsEquals($w1, $ids);
+        $this->assertNotContainsEquals($w2, $ids);
     }
 
     /**
@@ -115,14 +116,14 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
 
         $post1 = new Post();
-        $post1->message = "Own Private Post";
+        $post1->message = 'Own Private Post';
         $post1->content->container = Yii::$app->user->getIdentity();
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Own Public Post";
+        $post2->message = 'Own Public Post';
         $post2->content->container = Yii::$app->user->getIdentity();
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();
@@ -132,7 +133,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->assertEquals($ids, [$w2, $w1]);
     }
 
-    private function getStreamActionIds($limit = 4)
+    private function getStreamActionIds(int $limit = 4): array
     {
         $action = new DashboardStreamAction('stream', Yii::$app->controller, [
             'limit' => $limit,

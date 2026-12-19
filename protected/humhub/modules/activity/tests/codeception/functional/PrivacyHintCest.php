@@ -20,7 +20,7 @@ use yii\helpers\Url;
  */
 class PrivacyHintCest
 {
-    public function testAdminPageShowsNoHintWithFullDetails(FunctionalTester $I)
+    public function testAdminPageShowsNoHintWithFullDetails(FunctionalTester $I): void
     {
         $I->wantTo('see no privacy hint on the summary defaults with full details');
         $I->amAdmin();
@@ -31,7 +31,7 @@ class PrivacyHintCest
         $I->dontSee('Privacy mode:');
     }
 
-    public function testAdminPageShowsTheHiddenContentWithALink(FunctionalTester $I)
+    public function testAdminPageShowsTheHiddenContentWithALink(FunctionalTester $I): void
     {
         $I->wantTo('see the privacy mode on the summary defaults with a link to the notification settings');
         $this->setPrivacy(NotificationPrivacy::Redacted);
@@ -47,7 +47,7 @@ class PrivacyHintCest
         }
     }
 
-    public function testAdminPageShowsAMinimalModeOfTheConfigurationWithoutLink(FunctionalTester $I)
+    public function testAdminPageShowsAMinimalModeOfTheConfigurationWithoutLink(FunctionalTester $I): void
     {
         $I->wantTo('see a privacy mode of the configuration file on the summary defaults without a link');
         $this->module()->privacyMode = NotificationPrivacy::Minimal->value;
@@ -62,7 +62,7 @@ class PrivacyHintCest
         }
     }
 
-    public function testAccountPageShowsNoHintWithFullDetails(FunctionalTester $I)
+    public function testAccountPageShowsNoHintWithFullDetails(FunctionalTester $I): void
     {
         $I->wantTo('see no privacy hint on my summary settings with full details');
         $I->amUser2();
@@ -73,7 +73,7 @@ class PrivacyHintCest
         $I->dontSee('Your network sends e-mail summaries');
     }
 
-    public function testAccountPageShowsTheHint(FunctionalTester $I)
+    public function testAccountPageShowsTheHint(FunctionalTester $I): void
     {
         $I->wantTo('see on my summary settings that the network hides the content');
         $this->setPrivacy(NotificationPrivacy::Redacted);

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,7 +22,7 @@ class AssetManagerBaseUrlTest extends HumHubDbTestCase
      * `AssetBundle::register($view)->baseUrl` directly to build URLs, so the alias has to
      * be resolved.
      */
-    public function testBaseUrlAliasIsResolved()
+    public function testBaseUrlAliasIsResolved(): void
     {
         Yii::setAlias('@web', '/humhub');
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\models;
 
 use humhub\modules\user\models\GroupPermission;
@@ -7,20 +9,20 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class GroupPermissionTest extends HumHubDbTestCase
 {
-    public function testReturnTableName()
+    public function testReturnTableName(): void
     {
         $this->assertEquals('group_permission', GroupPermission::tableName());
     }
 
-    public function testReturnArrayOfRules()
+    public function testReturnArrayOfRules(): void
     {
         $model = new GroupPermission();
-        $this->assertTrue(is_array($model->rules()));
+        $this->assertIsArray($model->rules());
     }
 
-    public function testReturnArrayOfAttributeLabels()
+    public function testReturnArrayOfAttributeLabels(): void
     {
         $model = new GroupPermission();
-        $this->assertTrue(is_array($model->attributeLabels()));
+        $this->assertIsArray($model->attributeLabels());
     }
 }

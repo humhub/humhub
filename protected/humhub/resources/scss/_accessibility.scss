@@ -1,0 +1,61 @@
+//
+// Accessibility options of the user, see `hh-high-contrast` and `hh-reduced-motion` in _mixins.scss
+// --------------------------------------------------
+
+@if not $prev-accessibility {
+    :root {
+        // Durations instead of `animation: none`, so `animationend` and `transitionend` still fire
+        @include hh-reduced-motion {
+            &,
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        @include hh-high-contrast {
+            // The focus ring (`hh-focus-ring`): wider, in the emphasis colour
+            --bs-focus-ring-width: 3px;
+            --bs-focus-ring-color: var(--bs-emphasis-color);
+
+            // Every text link, not only those in running text ("Reply" next to "Like"), but not the controls that
+            // look like one (`$hh-link-underline-exclude`). An icon is an inline block and stays without the line
+            a:not(#{$hh-link-underline-exclude}) {
+                text-decoration: underline;
+
+                .ti,
+                .fa,
+                svg {
+                    display: inline-block;
+                }
+            }
+
+            // Surfaces: the same clear edge for the old panels and the new cards
+            .panel,
+            .cards .card .card-panel {
+                box-shadow: $hh-surface-box-shadow-contrast;
+            }
+
+            .page-header {
+                --hh-page-header-box-shadow: #{$hh-surface-box-shadow-contrast};
+            }
+
+            .content-card {
+                --bs-card-box-shadow: #{$hh-surface-box-shadow-contrast};
+            }
+
+            .entity-browser,
+            .entity-grid {
+                --hh-surface-shadow: #{$hh-surface-box-shadow-contrast};
+            }
+        }
+
+        &[data-hh-font="readable"] {
+            --bs-body-font-family: "Lexend Variable", #{$font-family-base};
+        }
+    }
+}

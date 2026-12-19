@@ -34,6 +34,23 @@ final class ScopeRegistry
     public const FULL = 'full';
 
     /**
+     * The claims of the user's profile at the userinfo endpoint. Named as in OpenID Connect,
+     * since SSO clients request exactly this name.
+     */
+    public const PROFILE = 'profile';
+
+    /**
+     * The e-mail address at the userinfo endpoint, named as in OpenID Connect.
+     */
+    public const EMAIL = 'email';
+
+    /**
+     * Signing in with OpenID Connect: the token response carries an ID token. Every admin client
+     * may request it, it is no scope of personal access tokens.
+     */
+    public const OPENID = 'openid';
+
+    /**
      * Scopes contributed by modules are prefixed with the module id.
      */
     public const MODULE_SCOPE_PATTERN = '/^[a-z0-9-]+:[a-z0-9:_-]+$/';
@@ -95,8 +112,8 @@ final class ScopeRegistry
     public static function getDefaultRestrictedScopeIds(): array
     {
         return array_values(array_filter(
-            array_map(static fn(Scope $scope) => $scope->id, self::getCoreScopes()),
-            static fn(string $id) => str_ends_with($id, ':read'),
+            array_map(static fn(Scope $scope): string => $scope->id, self::getCoreScopes()),
+            static fn(string $id): bool => str_ends_with($id, ':read'),
         ));
     }
 
@@ -115,14 +132,17 @@ final class ScopeRegistry
     {
         return [
             new Scope(self::FULL, Yii::t('OauthModule.base', 'Full access to your account')),
+            new Scope(self::OPENID, Yii::t('OauthModule.base', 'Sign you in with your account')),
+            new Scope(self::PROFILE, Yii::t('OauthModule.base', 'Read your name, username and profile picture')),
+            new Scope(self::EMAIL, Yii::t('OauthModule.base', 'Read your e-mail address')),
             new Scope('account:read', Yii::t('OauthModule.base', 'Read your account and settings')),
             new Scope('account:write', Yii::t('OauthModule.base', 'Change your settings')),
             new Scope('notifications:read', Yii::t('OauthModule.base', 'Read your notifications')),
             new Scope('notifications:write', Yii::t('OauthModule.base', 'Mark notifications as seen')),
             new Scope('users:read', Yii::t('OauthModule.base', 'Read people and profiles')),
             new Scope('users:write', Yii::t('OauthModule.base', 'Follow people and manage friendships')),
-            new Scope('spaces:read', Yii::t('OauthModule.base', 'Read spaces and memberships')),
-            new Scope('spaces:write', Yii::t('OauthModule.base', 'Join, leave and follow spaces')),
+            new Scope('spaces:read', Yii::t('OauthModule.base', 'Read Spaces and memberships')),
+            new Scope('spaces:write', Yii::t('OauthModule.base', 'Join, leave and follow Spaces')),
             new Scope('content:read', Yii::t('OauthModule.base', 'Read content, comments and likes')),
             new Scope('content:write', Yii::t('OauthModule.base', 'Write comments, like, upload files')),
         ];

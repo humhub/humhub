@@ -7,7 +7,7 @@ use humhub\modules\admin\components\DatabaseInfo;
 
 class DatabaseInfoTest extends Unit
 {
-    public function testGetDatabaseNameByMysqlDsn()
+    public function testGetDatabaseNameByMysqlDsn(): void
     {
         $data = [
             'humhub_demo1' => 'mysql:host=127.0.0.1;dbname=humhub_demo1',

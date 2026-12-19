@@ -56,13 +56,13 @@ class ActiveQueryContent extends ActiveQuery
      */
     public array $stateFilterCondition = ['OR', ['content.state' => Content::STATE_PUBLISHED]];
 
-    private ?User $user = null;
+    private ?User $user;
 
     public function __construct($modelClass, ?User $user = null, $config = [])
     {
         $this->user = $user ?? Yii::$app->user->getIdentity();
 
-        if ($this->user !== null) {
+        if ($this->user instanceof User) {
             $this->stateFilterCondition[] = [
                 'AND',
                 ['content.state' => Content::STATE_DRAFT],
@@ -91,7 +91,7 @@ class ActiveQueryContent extends ActiveQuery
         }
 
         $user = $this->user;
-        if ($user !== null) {
+        if ($user instanceof User) {
             $this->leftJoin('space_membership', 'contentcontainer.pk=space_membership.space_id AND contentcontainer.class=:spaceClass AND space_membership.user_id=:userId', [':userId' => $user->id, ':spaceClass' => Space::class]);
 
             if ($user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
@@ -164,8 +164,8 @@ class ActiveQueryContent extends ActiveQuery
     /**
      * Returns only content which has one or all of given ContentTags
      *
-     * @param $contentTags ContentTag[]|ContentTag
-     * @param $mode string
+     * @param ContentTag[]|ContentTag $contentTags
+     * @param string $mode
      * @return ActiveQueryContent
      */
     public function contentTag($contentTags, $mode = 'AND')
@@ -193,7 +193,6 @@ class ActiveQueryContent extends ActiveQuery
         return $this;
     }
 
-
     /**
      * Adds an additional WHERE condition to the existing one.
      *
@@ -218,7 +217,7 @@ class ActiveQueryContent extends ActiveQuery
      */
     public function userRelated($scopes = [])
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             return $this->andWhere('false');
         }
 
@@ -237,7 +236,7 @@ class ActiveQueryContent extends ActiveQuery
 
         if (in_array(self::USER_RELATED_SCOPE_SPACES, $scopes)) {
             $spaceMemberships = (new Query())
-                ->select("sm.id")
+                ->select('sm.id')
                 ->from('space_membership')
                 ->leftJoin('space sm', 'sm.id=space_membership.space_id')
                 ->where('space_membership.user_id=:userId AND space_membership.status=' . Membership::STATUS_MEMBER);
@@ -253,7 +252,7 @@ class ActiveQueryContent extends ActiveQuery
 
         if (in_array(self::USER_RELATED_SCOPE_FOLLOWED_SPACES, $scopes)) {
             $spaceFollow = (new Query())
-                ->select("sf.id")
+                ->select('sf.id')
                 ->from('user_follow')
                 ->leftJoin('space sf', 'sf.id=user_follow.object_id AND user_follow.object_model=:spaceClass')
                 ->where('user_follow.user_id=:userId AND sf.id IS NOT NULL');
@@ -264,7 +263,7 @@ class ActiveQueryContent extends ActiveQuery
 
         if (in_array(self::USER_RELATED_SCOPE_FOLLOWED_USERS, $scopes)) {
             $userFollow = (new Query())
-                ->select(["uf.id"])
+                ->select(['uf.id'])
                 ->from('user_follow')
                 ->leftJoin('user uf', 'uf.id=user_follow.object_id AND user_follow.object_model=:userClass')
                 ->where('user_follow.user_id=:userId AND uf.id IS NOT NULL');
@@ -273,8 +272,8 @@ class ActiveQueryContent extends ActiveQuery
             $params[':userId'] = $user->id;
         }
 
-        if (count($conditions) != 0) {
-            $this->andWhere("(" . implode(') OR (', $conditions) . ")", $params);
+        if (count($conditions) !== 0) {
+            $this->andWhere('(' . implode(') OR (', $conditions) . ')', $params);
         } else {
             // No results, when no selector given
             $this->andWhere('1=2');

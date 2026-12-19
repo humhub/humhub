@@ -16,6 +16,9 @@ use humhub\modules\user\models\User;
  * UserActionColumn
  *
  * @author Luke
+ * @deprecated since 1.20 the user list is the `DataTable` island of
+ * {@see \humhub\modules\admin\widgets\UserTable}; add, replace or remove row actions on
+ * {@see \humhub\modules\admin\components\UserTable::EVENT_INIT} instead
  */
 class UserActionColumn extends ActionColumn
 {
@@ -25,7 +28,6 @@ class UserActionColumn extends ActionColumn
     protected function renderDataCellContent($model, $key, $index)
     {
         /** @var User $model */
-
         $actions = [];
         if ($model->status == User::STATUS_SOFT_DELETED) {
             $actions[Yii::t('AdminModule.user', 'Permanently delete')] = ['delete'];
@@ -44,7 +46,6 @@ class UserActionColumn extends ActionColumn
                     $actions[Yii::t('base', 'Delete')] = ['delete'];
                 }
             }
-
 
             if ($model->status == User::STATUS_ENABLED) {
                 $actions[] = '---';

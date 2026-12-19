@@ -196,6 +196,19 @@ abstract class BaseActivity extends BaseObject
     }
 
     /**
+     * Whether the activity box shows the current user the sentence without content
+     * ({@see getRedactedMessage()}), e.g. a comment to a guest while the comment module hides
+     * comments from guests. Mails are not affected.
+     *
+     * @internal for the core's activities
+     * @since 1.20
+     */
+    protected function isRedactedInWeb(): bool
+    {
+        return false;
+    }
+
+    /**
      * The plain text sentence of the summary mail.
      *
      * @api
@@ -206,12 +219,16 @@ abstract class BaseActivity extends BaseObject
     }
 
     /**
-     * The HTML sentence of the activity box.
+     * The HTML sentence of the activity box, without content when {@see isRedactedInWeb()}.
      *
      * @api
      */
     final public function asWeb(): string
     {
+        if ($this->isRedactedInWeb()) {
+            return $this->renderRedacted(MessageFormat::Html);
+        }
+
         return $this->getMessage($this->getMessageParamsWeb());
     }
 
@@ -359,7 +376,8 @@ abstract class BaseActivity extends BaseObject
                     'displayName2' => $formatter($otherUsers[0]->displayName),
                 ],
             );
-        } elseif (count($otherUsers) > 1) {
+        }
+        if (count($otherUsers) > 1) {
             return Yii::t(
                 'ActivityModule.base',
                 '{displayName1}, {displayName2} and {count} more',
@@ -386,7 +404,7 @@ abstract class BaseActivity extends BaseObject
         $params = $this->getNameParams();
 
         $space = $this->getSpace();
-        if ($space !== null) {
+        if ($space instanceof Space) {
             $params['spaceName'] = MessageParam::html(Html::strong(Html::encode($space->name)), $space->name);
         }
 
@@ -447,7 +465,7 @@ abstract class BaseActivity extends BaseObject
      */
     public function getGroupingService(): GroupingService
     {
-        if ($this->_groupingService === null) {
+        if (!$this->_groupingService instanceof GroupingService) {
             $this->_groupingService = new GroupingService($this);
         }
 
@@ -478,7 +496,7 @@ abstract class BaseActivity extends BaseObject
         }
 
         $title = $this instanceof ConfigurableActivityInterface
-            ? static::getTitle()
+            ? $this::getTitle()
             : Yii::t('ActivityModule.base', 'New activity');
 
         return Yii::t('ActivityModule.base', '{displayName}: {title}', [
@@ -518,7 +536,7 @@ abstract class BaseActivity extends BaseObject
         return [
             'displayName' => MessageParam::user($this->user),
             'displayNames' => MessageParam::html(
-                $this->formatDisplayNames(static fn($dn) => Html::strong(Html::encode($dn))),
+                $this->formatDisplayNames(static fn($dn): string => Html::strong(Html::encode($dn))),
                 $this->formatDisplayNames(static fn($dn) => $dn),
                 redactable: true,
             ),

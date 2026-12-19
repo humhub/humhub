@@ -32,7 +32,7 @@ class ContentContainerModule extends Module
         // disable in content containers
         $contentContainerQuery = ContentContainerModuleManager::getContentContainerQueryByModule($this->id);
         foreach ($contentContainerQuery->all() as $contentContainer) {
-            /* @var $contentContainer ContentContainer */
+            /** @var ContentContainer $contentContainer */
             $this->disableContentContainer($contentContainer->getPolymorphicRelation());
         }
 
@@ -93,7 +93,6 @@ class ContentContainerModule extends Module
      * Returns the name of the module used in content container context.
      * By default the main module name is returned.
      *
-     * @param ContentContainerActiveRecord $container
      * @return string the module name
      */
     public function getContentContainerName(ContentContainerActiveRecord $container)
@@ -105,7 +104,6 @@ class ContentContainerModule extends Module
      * Returns the url to the module image shown in content containers module section.
      * By default the main module image url is returned.
      *
-     * @param ContentContainerActiveRecord $container
      * @return string the url to the image
      */
     public function getContentContainerImage(ContentContainerActiveRecord $container)
@@ -116,19 +114,16 @@ class ContentContainerModule extends Module
     /**
      * Returns the url to configure this module in a content container
      *
-     * @param ContentContainerActiveRecord $container
      * @return string the config url
      */
     public function getContentContainerConfigUrl(ContentContainerActiveRecord $container)
     {
-        return "";
+        return '';
     }
 
     /**
      * Enables this module on the given content container
      * Override this method e.g. to set default settings.
-     *
-     * @param ContentContainerActiveRecord $container
      */
     public function enableContentContainer(ContentContainerActiveRecord $container)
     {
@@ -211,7 +206,6 @@ class ContentContainerModule extends Module
     /**
      * This method is called to determine available permissions only for containers this module is enabled on.
      *
-     * @param null $contentContainer
      * @return array
      * @see ContentContainerModule::getPermissions()
      * @since 1.3.11
@@ -235,8 +229,6 @@ class ContentContainerModule extends Module
 
     /**
      * Returns all content classes provided by the module.
-     *
-     * @return array
      */
     public function getContentClasses(): array
     {

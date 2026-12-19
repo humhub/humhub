@@ -89,7 +89,7 @@ class MarketplaceListService
             $results[] = ['id' => $id, 'name' => self::humanizeUseCase($id), 'count' => $count];
         }
 
-        usort($results, static fn(array $a, array $b) => $a['name'] <=> $b['name']);
+        usort($results, static fn(array $a, array $b): int => $a['name'] <=> $b['name']);
 
         return $results;
     }
@@ -99,7 +99,7 @@ class MarketplaceListService
      */
     public function updateCount(): int
     {
-        return count(array_filter($this->all(), static fn(Module $module) => $module->isUpdateAvailable()));
+        return count(array_filter($this->all(), static fn(Module $module): bool => $module->isUpdateAvailable()));
     }
 
     /**

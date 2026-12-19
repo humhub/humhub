@@ -56,7 +56,7 @@ use humhub\modules\content\widgets\richtext\extensions\RichTextCompatibilityExte
  * Allows pasting of raw markdown content into the richtext editor.
  *
  * ### emoji
- * [twemoji](https://github.com/twitter/twemoji) and [markdown-it-emoji](https://www.npmjs.com/package/markdown-it-emoji) based emojies
+ * Emoji picker, `:name` autocomplete and text shortcuts like `:)`. Emojis are stored as Unicode, see [[\humhub\helpers\EmojiHelper]].
  *
  * ### fullscreen
  * Adds a enlarge/shrink button to the rich text editor.
@@ -163,7 +163,9 @@ class ProsemirrorRichText extends AbstractRichText
      * The result is the same for every reader: what an extension contributes here is derived from
      * the text and the record alone. Per-user work such as fetching oembed previews (the oembed
      * consent) belongs to {@see \humhub\modules\content\widgets\richtext\extensions\RichTextExtension::onAfterOutput()},
-     * which only {@see self::run()} calls.
+     * which only {@see self::run()} calls. The one exception are mentioned spaces, shown with their
+     * current name and URL only to the users who can see them: a caller sharing the result between
+     * users checks {@see \humhub\modules\content\widgets\richtext\extensions\mentioning\MentioningExtension::getReaderDependentLookups()}.
      *
      * No return type declared (matching `$this->text`'s own undeclared, effectively nullable
      * type) - `$this->text` can legitimately be `null` (e.g. an empty editor initialization

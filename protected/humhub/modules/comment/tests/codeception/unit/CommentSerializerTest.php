@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -8,10 +10,13 @@
 
 namespace tests\codeception\unit\modules\comment\components;
 
+use humhub\libs\UUID;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\serializers\CommentSerializer;
+use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use tests\codeception\_support\HumHubDbTestCase;
+use Throwable;
 use Yii;
 
 /**
@@ -36,7 +41,45 @@ class CommentSerializerTest extends HumHubDbTestCase
         return $comment;
     }
 
-    public function testCommentShape()
+    private function createFile(string $name): File
+    {
+        $file = new File([
+            'guid' => UUID::v4(),
+            'file_name' => $name,
+            'hash_sha1' => 'xxx',
+            'mime_type' => 'image/png',
+            'size' => 1024,
+        ]);
+
+        try {
+            $file->save();
+        } catch (Throwable) {
+            // Need to catch since hash saving will fail
+        }
+
+        return $file;
+    }
+
+    /**
+     * The attachment list is what the legacy ShowFiles widget lists: a file the text embeds
+     * is shown by the text, not a second time as an attachment.
+     */
+    public function testFilesAreTheAttachmentsNotTheEmbeddedOnes(): void
+    {
+        $this->becomeUser('User2');
+        $embedded = $this->createFile('embedded.png');
+        $attached = $this->createFile('attached.png');
+
+        $comment = $this->createComment('![A picture](file-guid:' . $embedded->guid . ' "embedded.png")');
+        $comment->fileManager->attach($attached);
+
+        $files = CommentSerializer::comment(Comment::findOne($comment->id))['files'];
+
+        $this->assertSame([$attached->guid], array_column($files, 'guid'));
+        $this->assertSame([$embedded->guid, $attached->guid], array_column($comment->fileManager->findAll(), 'guid'), 'Both files are attached to the comment');
+    }
+
+    public function testCommentShape(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('Hello **world**');
@@ -83,7 +126,7 @@ class CommentSerializerTest extends HumHubDbTestCase
         $this->assertArrayNotHasKey('online', $data['createdBy']);
     }
 
-    public function testUpdatedAtDiffersAfterAnEdit()
+    public function testUpdatedAtDiffersAfterAnEdit(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('Before');
@@ -97,7 +140,7 @@ class CommentSerializerTest extends HumHubDbTestCase
         $this->assertNotSame($data['createdAt'], $data['updatedAt']);
     }
 
-    public function testTheShapeIsIdenticalForEveryReader()
+    public function testTheShapeIsIdenticalForEveryReader(): void
     {
         $this->becomeUser('User2');
         $comment = $this->createComment('By User2');
@@ -116,7 +159,7 @@ class CommentSerializerTest extends HumHubDbTestCase
         $this->assertSame($asAuthor, $asGuest);
     }
 
-    public function testReplyPreviewAndNesting()
+    public function testReplyPreviewAndNesting(): void
     {
         $this->becomeUser('User2');
         $root = $this->createComment('Root');
@@ -134,7 +177,7 @@ class CommentSerializerTest extends HumHubDbTestCase
         );
     }
 
-    public function testWindowCountsAndOrder()
+    public function testWindowCountsAndOrder(): void
     {
         $this->becomeUser('User2');
         $roots = [];
@@ -155,7 +198,7 @@ class CommentSerializerTest extends HumHubDbTestCase
         $this->assertSame(0, $window['nextCount']);
     }
 
-    public function testWindowCursorPagingAndPageSizeClamp()
+    public function testWindowCursorPagingAndPageSizeClamp(): void
     {
         $this->becomeUser('User2');
         $roots = [];
@@ -171,7 +214,7 @@ class CommentSerializerTest extends HumHubDbTestCase
         $this->assertSame([$roots[3]->id], array_column($clamped['results'], 'id'));
     }
 
-    public function testWindowScopedToOneThread()
+    public function testWindowScopedToOneThread(): void
     {
         $this->becomeUser('User2');
         $root = $this->createComment('Root');

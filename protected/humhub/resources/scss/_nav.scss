@@ -2,63 +2,234 @@
 // Navs
 // --------------------------------------------------
 
+// Pill tabs (`.nav-scroller > .nav-pills`, see docs/ui/tabs.md): outlined pills, the active one
+// filled and with a darker outline; the secondary variant without outlines
+$nav-pills-gap: $spacer * .5 !default;
+$nav-pills-color: var(--bs-body-color) !default;
+$nav-pills-hover-color: var(--bs-emphasis-color) !default;
+$nav-pills-hover-bg: var(--bs-tertiary-bg) !default;
+$nav-pills-active-color: var(--bs-emphasis-color) !default;
+$nav-pills-active-bg: var(--bs-secondary-bg) !default;
+$nav-pills-border-width: 2px !default;
+$nav-pills-border-color: var(--bs-border-color) !default;
+$nav-pills-active-border-color: rgba(var(--bs-emphasis-color-rgb), .64) !default;
+$nav-pills-secondary-hover-bg: $nav-pills-hover-bg !default;
+// The dot of a tab behind which something waits (`MenuLink::$count`): smaller than a badge dot,
+// centred on the label
+$nav-link-dot-size: 6px !default;
+$nav-link-dot-gap: $spacer * .5 !default;
+// The "more" menu of the tabs that don't fit (`humhub.ui.tabs`): an icon-only pill as high as the tabs, square
+$nav-pills-more-size: $nav-link-height !default;
+// A strip that scrolls on a touch screen fades out over this width at each edge with tabs behind it
+$nav-overflow-fade-width: $spacer * 2 !default;
+
+// The ⋮ of a legacy `.nav-pills.preferences` menu: 28px, the size of a small icon-only button
+$preferences-toggle-size: 1.75rem !default;
+$preferences-toggle-icon-size: $font-size-lg !default;
+
 @if not $prev-nav {
     // Bootstrap overwrite: see the nav Sass variables in variables.scss
 
+    // The icon's fixed-width box (as `.icon-fw`), so the labels line up
     .nav, .list-group {
-        --hh-nav-icon-width: 20px;
+        --hh-nav-icon-width: 1.25em;
     }
 
     .nav .nav-item > .nav-link > i {
         width: var(--hh-nav-icon-width);
     }
 
+    // Pill tabs (`humhub\widgets\menu\PillTabs`): Bootstrap's nav pills in a strip that scrolls
+    // sideways instead of wrapping. See docs/ui/tabs.md.
+    .nav-scroller {
+        // Holds what is positioned inside, such as the visually hidden text of a badge: otherwise it sticks out of
+        // the strip and widens the page on a narrow screen (WCAG 1.4.10)
+        position: relative;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        > .nav {
+            flex-wrap: nowrap;
+            white-space: nowrap;
+        }
+
+        // The tabs fade out at each edge that has more behind it (`.has-start-fade`, `.has-end-fade`, set by
+        // `humhub.ui.tabs` on a touch screen): a mask, whatever is behind the strip
+        &:is(.has-start-fade, .has-end-fade) {
+            // A tab scrolled into view (a focused one) stays clear of the fades
+            scroll-padding-inline: $nav-overflow-fade-width;
+
+            // The mask also cuts off what the strip's entries show outside it (an entry's own dropdown), so not while
+            // one is open
+            &:not(:has(.show)) {
+                $fade: linear-gradient(var(--hh-nav-fade-direction, to right), var(--hh-nav-fade-start, black),
+                    black $nav-overflow-fade-width, black calc(100% - #{$nav-overflow-fade-width}), var(--hh-nav-fade-end, black));
+                -webkit-mask-image: $fade;
+                mask-image: $fade;
+            }
+        }
+
+        &.has-start-fade {
+            --hh-nav-fade-start: transparent;
+        }
+
+        &.has-end-fade {
+            --hh-nav-fade-end: transparent;
+        }
+
+        // Chrome before 120 lacks :dir(): there a right-to-left strip fades at the wrong edges
+        // stylelint-disable-next-line plugin/no-unsupported-browser-features
+        &:dir(rtl) {
+            --hh-nav-fade-direction: to left;
+        }
+    }
+
+    // Keyboard focus: the ring of `_base.scss`, which Bootstrap's `.nav-link:focus-visible` turns off for its own
+    .nav-link:focus-visible {
+        @include hh-focus-ring;
+    }
+
+    .nav-scroller > .nav-pills {
+        --bs-nav-link-color: #{$nav-pills-color};
+        --bs-nav-link-hover-color: #{$nav-pills-hover-color};
+        --bs-nav-pills-link-active-color: #{$nav-pills-active-color};
+        --bs-nav-pills-link-active-bg: #{$nav-pills-active-bg};
+        --hh-nav-pills-border-color: #{$nav-pills-border-color};
+        --hh-nav-pills-active-border-color: #{$nav-pills-active-border-color};
+        --hh-nav-pills-hover-bg: #{$nav-pills-hover-bg};
+        gap: $nav-pills-gap;
+
+        // The outline is an inset shadow: the scrolling strip would cut off anything outside
+        .nav-link {
+            box-shadow: inset 0 0 0 $nav-pills-border-width var(--hh-nav-pills-border-color);
+
+            &:hover:not(.active) {
+                background-color: var(--hh-nav-pills-hover-bg);
+            }
+
+            &.active {
+                box-shadow: inset 0 0 0 $nav-pills-border-width var(--hh-nav-pills-active-border-color);
+            }
+
+            &:focus-visible {
+                @include hh-focus-ring(true);
+            }
+        }
+    }
+
+    // Forced colours (e.g. a Windows contrast theme) drop the fill and the outline (a shadow): the active pill in the
+    // system's colours of a selection, set as they are (no backplate behind the text in the canvas colour), the focus
+    // ring in its text colour
+    @media (forced-colors: active) {
+        .nav-pills .nav-link.active {
+            --bs-focus-ring-color: HighlightText;
+            forced-color-adjust: none;
+            background-color: Highlight;
+            color: HighlightText;
+        }
+    }
+
+    .nav-link:has(> .badge-dot) {
+        display: inline-flex;
+        align-items: center;
+        gap: $nav-link-dot-gap;
+    }
+
+    .nav-link > .badge-dot {
+        width: $nav-link-dot-size;
+        height: $nav-link-dot-size;
+    }
+
+    // The tabs that don't fit, in a menu at the end of the strip (with a mouse, see docs/ui/tabs.md)
+    .nav-pills-more {
+        margin-inline-start: auto;
+
+        > .nav-link {
+            width: $nav-pills-more-size;
+            padding-inline: 0;
+            text-align: center;
+
+            &.show {
+                background-color: var(--hh-nav-pills-hover-bg);
+            }
+        }
+
+        // The strip keeps its labels on one line, the menu wraps them (reflow on a narrow screen)
+        > .dropdown-menu {
+            white-space: normal;
+        }
+
+        .dropdown-item > .badge-dot {
+            width: $nav-link-dot-size;
+            height: $nav-link-dot-size;
+            margin-inline-start: $nav-link-dot-gap;
+            vertical-align: middle;
+        }
+    }
+
+    // Secondary: pills inside a card, panel or dialog, without outlines
+    .nav-pills.nav-pills-secondary {
+        --bs-nav-pills-link-active-color: #{$nav-pills-active-color};
+        --bs-nav-pills-link-active-bg: #{$nav-pills-active-bg};
+        --hh-nav-pills-border-color: transparent;
+        --hh-nav-pills-active-border-color: transparent;
+        --hh-nav-pills-hover-bg: #{$nav-pills-secondary-hover-bg};
+    }
+
+    // Between a module panel's heading and body, as between a content card's header and body (`.card-tabs`)
+    .panel > .nav-scroller {
+        padding: $spacer * .5 $card-spacer-x 0;
+    }
+
     .tab-sub-menu {
-        padding-left: 10px;
+        padding-left: $spacer * .5;
 
         .nav-link {
             &:hover,
             &:focus {
-                background-color: var(--hh-background-color-secondary);
+                background-color: var(--bs-tertiary-bg);
                 border-bottom-color: var(--bs-nav-tabs-border-color);
             }
 
             &.active {
-                background-color: var(--hh-background-color-main);
+                background-color: var(--bs-body-bg);
                 border-bottom-color: transparent;
             }
         }
     }
 
+    // Legacy tabs (`Tabs`, `SettingsTabs`): a hovered or active tab's top border is 3px, it takes the 2px it adds
+    // from the padding, so the tab keeps its height
     .tab-menu {
-        padding-top: 10px;
-        background-color: var(--hh-background-color-main);
+        padding-top: $spacer * .5;
+        background-color: var(--bs-body-bg);
 
         .nav-tabs {
-            padding-left: 10px;
+            padding-left: $spacer * .5;
 
             .nav-link {
-                padding-top: 12px;
                 border-color: var(--bs-nav-tabs-border-color);
                 border-bottom: var(--bs-nav-tabs-border-width) solid var(--bs-nav-tabs-border-color);
-                background-color: var(--hh-background-color-secondary);
-                max-height: 41px;
-                outline: none;
+                background-color: var(--bs-tertiary-bg);
 
                 &:hover,
                 &:focus {
-                    padding-top: 10px;
+                    padding-top: calc(var(--bs-nav-link-padding-y) - 2px);
                     border-top: 3px solid var(--bs-nav-tabs-border-color);
                 }
 
                 &:hover {
-                    background-color: var(--hh-background-color-secondary);
+                    background-color: var(--bs-tertiary-bg);
                 }
 
                 &.active {
-                    padding-top: 10px;
+                    padding-top: calc(var(--bs-nav-link-padding-y) - 2px);
                     border-top: 3px solid var(--bs-accent);
-                    background-color: var(--hh-background-color-main);
+                    background-color: var(--bs-body-bg);
                     border-bottom-color: transparent;
                 }
             }
@@ -66,35 +237,32 @@
     }
 
     ul.tab-menu {
-        padding-top: 10px;
-        background-color: var(--hh-background-color-main);
+        padding-top: $spacer * .5;
+        background-color: var(--bs-body-bg);
 
-        padding-left: 10px;
+        padding-left: $spacer * .5;
     }
 
     ul.tab-menu-settings {
         .nav-link {
-            padding-top: 12px;
             border-color: var(--bs-nav-tabs-border-color);
             border-bottom: var(--bs-nav-tabs-border-width) solid var(--bs-nav-tabs-border-color);
-            background-color: var(--hh-background-color-secondary);
-            max-height: 41px;
-            outline: none;
+            background-color: var(--bs-tertiary-bg);
 
             &:hover,
             &:focus {
-                padding-top: 10px;
+                padding-top: calc(var(--bs-nav-link-padding-y) - 2px);
                 border-top: 3px solid var(--bs-nav-tabs-border-color) !important;
             }
 
             &:hover {
-                background-color: var(--hh-background-color-secondary);
+                background-color: var(--bs-tertiary-bg);
             }
 
             &.active {
-                padding-top: 10px;
+                padding-top: calc(var(--bs-nav-link-padding-y) - 2px);
                 border-top: 3px solid var(--bs-accent) !important;
-                background-color: var(--hh-background-color-main);
+                background-color: var(--bs-body-bg);
                 border-bottom-color: transparent !important;
             }
         }
@@ -103,97 +271,54 @@
     .nav-pills,
     .nav-tabs,
     .account {
-        .dropdown-menu {
-            background-color: var(--bs-primary);
-            border: none;
-
-            li {
-                border-left: 3px solid var(--bs-primary);
-
-                &:hover,
-                &.selected {
-                    border-left: 3px solid var(--bs-accent);
-                    color: var(--hh-primary-contrast) !important;
-                    background-color: darken($primary, 5%) !important;
-                }
-
-                .dropdown-divider {
-                    background-color: darken($primary, 5%);
-                    border-bottom: none;
-                    margin: 9px 1px !important;
-                }
-
-                a, a.link {
-                    color: var(--hh-primary-contrast);
-                    font-weight: 400;
-                    font-size: 13px;
-                    padding: 4px 15px;
-
-                    i {
-                        margin-right: 0;
-                        font-size: 14px;
-                        display: inline-block;
-                        width: var(--hh-nav-icon-width);
-                    }
-
-                    &:hover,
-                    &:visited,
-                    &:hover,
-                    &:focus {
-                        background: none;
-                    }
-                }
-            }
-        }
-
         .nav-link.dropdown-toggle {
-            font-size: 16px; // Size of the dropdown caret
-            padding-top: 0.2em;
-            padding-bottom: 0.2em;
+            font-size: $font-size-lg; // Size of the dropdown caret
+            padding-top: $spacer * .25;
+            padding-bottom: $spacer * .25;
         }
     }
 
+    // The ⋮ of a legacy menu (`ul.nav.nav-pills.preferences` > `.dropdown` > `.dropdown-toggle`,
+    // e.g. WallEntryControls, PanelMenu): a ghost icon button with the vertical dots, as the
+    // menus of headers and tables (`.btn.btn-ghost.btn-icon-only`)
     .nav-pills.preferences {
         position: absolute;
-        right: 10px;
-        top: 10px;
+        // In a card's corner, centred on the first line of its title (the line of a legacy entry's author is as high)
+        right: $card-spacer-x;
+        top: $card-spacer-y + ($h5-font-size * $headings-line-height - $preferences-toggle-size) * .5;
 
         .dropdown .dropdown-toggle {
-            padding: 4px 2px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: $preferences-toggle-size;
+            height: $preferences-toggle-size;
+            padding: 0;
+            border-radius: var(--bs-border-radius);
+            color: var(--bs-secondary-color);
+            @include transition($btn-transition);
 
-            &:hover {
-                background-color: var(--hh-background-color-secondary);
+            &:hover,
+            &:focus-visible,
+            &.show {
+                background-color: var(--bs-secondary-bg);
+                color: var(--bs-emphasis-color);
             }
 
-            // Replace the BS caret with 3 horizontal dots (Meatball menu)
+            // The dots replace Bootstrap's caret
             &::after {
-                content: "";
-                display: block;
-                width: 15px;
-                height: 15px;
-                // Black meatball menu
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='currentColor' viewBox='0 0 16 16'%3E%3Cpath d='M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z'/%3E%3C/svg%3E");
-                // For vertical dots (Kebab menu): background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='currentColor' viewBox='0 0 16 16'%3E%3Cpath d='M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: center;
-                background-size: contain;
-                vertical-align: middle;
-                border: none; // Remove the BS caret
+                content: "\ea94"; // Tabler `dots-vertical`
+                margin: 0;
+                border: 0;
+                font-family: "tabler-icons";
+                font-size: $preferences-toggle-icon-size;
+                line-height: 1;
+                vertical-align: 0;
             }
-            // Use a provided icon instead of the default from :after
+
+            // Use a provided icon instead of the dots
             &:has(i)::after {
                 display: none;
-            }
-
-            &.show {
-                color: var(--hh-primary-contrast);
-                background-color: var(--bs-primary);
-
-                &::after {
-                    // White meatball menu
-                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z'/%3E%3C/svg%3E");
-                    // For vertical dots (Kebab menu): background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z'/%3E%3C/svg%3E");
-                }
             }
         }
 
@@ -213,7 +338,7 @@
 
     // Nav-Tabs
     .nav-tabs {
-        margin-bottom: 10px;
+        margin-bottom: $spacer * .5;
 
         &.tabs-center {
             li {
@@ -222,28 +347,21 @@
             }
         }
 
-        &.tabs-small {
-            li > a {
-                padding: 5px 7px;
-            }
-        }
-
         > li.nav-item {
-            font-weight: 600;
-            font-size: 12px;
+            @include hh-text-style(control, $color: false);
 
             > a.nav-link {
                 &,
                 &[data-bs-toggle] {
-                    margin-right: 2px;
-                    color: var(--hh-text-color-main);
+                    margin-right: $spacer * .25;
+                    color: var(--bs-body-color);
                 }
 
                 &.active,
                 &:hover,
                 &:focus {
                     border-bottom-color: transparent;
-                    color: var(--hh-text-color-highlight);
+                    color: var(--bs-emphasis-color);
                 }
             }
         }
@@ -257,52 +375,46 @@
         }
     }
 
-    .tab-content .tab-pane {
-        .mb-3 {
-            margin-bottom: 5px;
-        }
-    }
-
     .nav .caret,
     .nav .caret:hover,
     .nav .caret:active {
-        border-top-color: var(--hh-text-color-highlight);
-        border-bottom-color: var(--hh-text-color-highlight);
+        border-top-color: var(--bs-emphasis-color);
+        border-bottom-color: var(--bs-emphasis-color);
         height: 6.928px;
     }
 
     .nav li.dropdown > a:hover .caret,
     .nav li.dropdown > a:active .caret {
-        border-top-color: var(--hh-text-color-highlight);
-        border-bottom-color: var(--hh-text-color-highlight);
+        border-top-color: var(--bs-emphasis-color);
+        border-bottom-color: var(--bs-emphasis-color);
     }
 
     .nav .open > a .caret,
     .nav .open > a:hover .caret,
     .nav .open > a:focus .caret {
-        border-top-color: var(--hh-text-color-highlight);
-        border-bottom-color: var(--hh-text-color-highlight);
+        border-top-color: var(--bs-emphasis-color);
+        border-bottom-color: var(--bs-emphasis-color);
     }
 
     .nav .open > a,
     .nav .open > a:hover,
     .nav .open > a:focus {
-        border-color: #ededed;
+        border-color: var(--bs-secondary-bg);
     }
 
     .footer-nav {
         filter: opacity(.6);
-        font-size: 12px;
+        @include hh-text-style(meta, $color: false);
         text-align: center;
 
-        .select2-container {
+        .picker {
             text-align: initial;
         }
     }
 
     @include media-breakpoint-down(lg) {
         .controls-header {
-            text-align: left !important;
+            text-align: left;
         }
     }
 
@@ -311,7 +423,7 @@
         display: none;
 
         &.menu-without-form a {
-            border-radius: 4px;
+            border-radius: $border-radius-sm;
         }
 
         .nav-tabs {
@@ -323,14 +435,14 @@
                 position: relative;
 
                 &, &.active {
-                    color: #7A7A7A;
-                    background: var(--hh-background-color-main);
-                    border-color: var(--hh-background-color-main);
+                    color: var(--bs-secondary-color);
+                    background: var(--bs-body-bg);
+                    border-color: var(--bs-body-bg);
                 }
 
                 &:hover, &.active {
                     z-index: 1;
-                    color: var(--text-color-default);
+                    color: var(--bs-body-color);
                 }
             }
         }
@@ -342,35 +454,14 @@
         }
 
         .content-create-menu-more {
-            padding-right: 3px;
-
             > i {
-                border-radius: 4px 4px 0 0;
-                background: var(--hh-background-color-main);
-                padding: 10px 15px 11px;
-                font-size: 18px;
+                border-radius: $border-radius-sm $border-radius-sm 0 0;
+                background: var(--bs-body-bg);
+                padding: $spacer * .5 $spacer;
+                font-size: $font-size-lg;
 
                 &:hover {
-                    color: #333;
-                }
-            }
-
-            .dropdown-menu {
-                background-color: var(--hh-background-color-main);
-                border: 1px solid #D7D7D7;
-                border-radius: 4px;
-
-                li {
-                    border-left-color: var(--hh-background-color-main);
-
-                    &:hover, &.selected {
-                        border-left-color: var(--bs-accent);
-                        background-color: var(--hh-background-color-secondary) !important;
-                    }
-
-                    a {
-                        color: var(--hh-text-color-default);
-                    }
+                    color: color-mix(in srgb, var(--bs-emphasis-color) 80%, var(--bs-body-bg)); // #333 on white
                 }
             }
         }
@@ -392,17 +483,6 @@
                         }
                     }
                 }
-            }
-        }
-    }
-
-    /**
-     * Dark Mode styles
-     */
-    @if $enable-dark-mode {
-        @include color-mode(dark, true) {
-            .nav-pills.preferences .dropdown .dropdown-toggle::after {
-                filter: invert(100%);
             }
         }
     }

@@ -53,7 +53,7 @@ class SpaceController extends Controller
             } else {
                 $this->stdout("\t" . $user->displayName . " added. \n", Console::FG_YELLOW);
 
-                #Yii::app()->user->setId($user->id);
+                # Yii::app()->user->setId($user->id);
 
                 Yii::$app->user->switchIdentity($user);
                 $space->addMember($user->id);
@@ -61,7 +61,7 @@ class SpaceController extends Controller
             }
         }
 
-        $this->stdout("\nAdded " . $countAssigns . " new members to space " . $space->name . "\n", Console::FG_GREEN);
+        $this->stdout("\nAdded " . $countAssigns . ' new members to space ' . $space->name . "\n", Console::FG_GREEN);
     }
 
 }

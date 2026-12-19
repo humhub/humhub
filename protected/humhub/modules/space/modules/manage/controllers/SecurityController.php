@@ -44,11 +44,10 @@ class SecurityController extends Controller
                     // Delete all followers because they cannot see private space anymore
                     Follow::deleteAll(['object_id' => $space->id, 'object_model' => Space::class]);
                 }
-
                 $this->view->saved();
-
                 return $this->redirect($space->createUrl('index'));
-            } elseif (Yii::$app->request->post()) {
+            }
+            if (Yii::$app->request->post()) {
                 $this->view->error(Yii::t('SpaceModule.base', 'Settings could not be saved!'));
             }
         }

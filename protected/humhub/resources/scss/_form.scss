@@ -2,6 +2,15 @@
 // Forms
 // --------------------------------------------------
 
+// 20px at the browser's default font size, grows with it like the label beside it
+$form-choice-size: 1.25rem !default;
+$form-choice-border-radius: $border-radius-sm !default;
+// The height of a checkbox or radio row, the input and its label, and of a switch's target (WCAG 2.5.8); the input
+// keeps its size
+$form-choice-target-size: 1.5rem !default;
+// A radio card's edge and fill blend in on hover and when chosen, at a form control's pace
+$form-check-card-transition: $input-transition, background-color .15s ease-in-out !default;
+
 @if not $prev-form {
     // Fix input lists (radio, checkboxes, dropdown) for Bootstrap 5
     // See https://github.com/yiisoft/yii2-bootstrap5/issues/99
@@ -20,12 +29,14 @@
     }
 
 
+    // The weight of a control's label (Control, docs/ui/typography.md); its size is that of where it stands, e.g. a
+    // small filter
     label {
-        font-weight: 700;
+        font-weight: $font-weight-medium;
 
         &[required]:after {
             content: " *";
-            color: var(--bs-accent);
+            color: var(--hh-accent-fg);
         }
     }
 
@@ -36,28 +47,16 @@
 
     div.required > label:after {
         content: " *";
-        color: var(--bs-accent);
+        color: var(--hh-accent-fg);
     }
 
-    .form-checkboxes-normal {
-        .radio label,
-        .checkbox label {
-            font-weight: 500;
-        }
-    }
-
+    // Border, padding, size and focus come from Bootstrap's `$input-*` variables (variables.scss)
     %form-control-base {
-        border: 2px solid var(--hh-background-color-page);
-        box-shadow: none;
-        min-height: 35px;
-        background-color: var(--hh-background-color-main);
-        font-size: 14px;
+        background-color: var(--bs-body-bg);
 
         &:focus {
-            border: 2px solid var(--bs-accent);
             outline: 0;
-            box-shadow: none;
-            background-color: var(--hh-background-color-main);
+            background-color: var(--bs-body-bg);
         }
 
         &[readonly] {
@@ -65,9 +64,12 @@
             opacity: 1;
         }
 
-        &.form-search {
-            border-radius: 30px;
-            padding-left: 34px;
+        // A disabled field is `aria-disabled`, so it stays in the Tab order (docs/ui/form-fields.md): Bootstrap's
+        // look of `:disabled`
+        &[aria-disabled=true] {
+            border-color: $input-disabled-border-color;
+            background-color: $input-disabled-bg;
+            opacity: 1;
         }
     }
 
@@ -75,45 +77,37 @@
         @extend %form-control-base;
     }
 
-    .form-group-search {
-        position: relative;
+    // As Bootstrap's `.form-select:disabled`, for `aria-disabled` (above)
+    .form-select[aria-disabled=true] {
+        border-color: $form-select-disabled-border-color;
+        background-color: $form-select-disabled-bg;
+        color: $form-select-disabled-color;
+    }
 
-        &:before {
-            font: 14px 'tabler-icons';
-            content: "\eb1c"; /* Tabler search */
-            color: var(--hh-background-color-page);
-            position: absolute;
-            top: 10px;
-            left: 13px;
-        }
+    // Keyboard focus (Tab) shows the ring instead of the glow; a click, which `:focus-visible` matches on a text
+    // field too, only the glow. `data-hh-input-modality` is kept by `ui.appearance`
+    :root:not([data-hh-input-modality="pointer"]) :is(.form-control, .form-select):focus-visible {
+        @include hh-focus-ring;
+        box-shadow: $input-box-shadow;
+    }
 
-        .form-button-search {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            border-radius: 30px;
-        }
+    // An editable field under the pointer: its border in the accent; focus adds the ring
+    :is(.form-control, .form-select):hover:not(:disabled, [readonly], [aria-disabled=true], .is-invalid, .is-valid) {
+        border-color: $input-hover-border-color;
     }
 
     select.form-control:not([multiple]) {
         appearance: none;
-        background-image: url("../img/select_arrow.png") !important;
+        background-image: url("../img/select_arrow.png");
         background-repeat: no-repeat;
-        background-position: right 16px;
+        background-position: right center;
         overflow: hidden;
     }
 
-    div.PendingRegistrations {
-        thead > tr > th > label, tbody > tr > td > label {
-            margin-bottom: 0;
-            height: 17px;
-        }
-    }
-
-    // Placeholder text
+    // Placeholder text (Bootstrap's `$input-placeholder-color`, also a select's "nothing chosen", _picker.scss)
 
     ::placeholder {
-        color: var(--hh-text-color-soft3) !important;
+        color: $input-placeholder-color !important;
     }
 
     /* hide native password reveal icons */
@@ -123,55 +117,48 @@
 
     // Placeholder text for empty content
     .placeholder {
-        padding: 10px;
-        color: var(--hh-text-color-secondary);
+        padding: $spacer * .5;
+        color: var(--bs-secondary-color);
     }
 
     // HTML5 Placeholder jQuery Plugin
     input.placeholder,
     textarea.placeholder {
-        padding: 0 0 0 10px;
-        color: var(--hh-text-color-secondary);
+        padding: 0 0 0 $spacer * .5;
+        color: $input-placeholder-color;
     }
 
-    .invalid-feedback {
-        font-size: 12px;
+    .form-text {
+        @include hh-text-style(meta);
     }
 
-    .form-text, .text-body-secondary {
-        color: var(--hh-text-color-soft);
-        font-size: 13px;
+    // A colour utility used for hints: Meta's size, the weight and line height of where it stands
+    .text-body-secondary {
+        color: var(--bs-body-color);
+        font-size: $font-size-sm;
     }
 
     .panel-body > .text-body-secondary {
-        padding-right: 20px;
-        margin-bottom: 20px;
+        padding-right: $spacer;
+        margin-bottom: $spacer;
     }
 
     .hint-block {
-        color: var(--hh-text-color-soft2) !important;
-        font-size: 12px;
+        @include hh-text-style(meta);
     }
 
     .hint-block:hover {
-        color: var(--hh-text-color-secondary) !important;
-        font-size: 12px;
-    }
-
-    a.input-field-addon {
-        font-size: 12px;
-        float: right;
-        margin-top: -10px;
+        color: var(--bs-body-color);
     }
 
     a.input-field-addon-sm {
-        font-size: 11px;
+        @include hh-text-style(meta, $color: false);
         float: right;
-        margin-top: -10px;
+        margin-top: $spacer * -.5;
     }
 
     .timeZoneInputContainer {
-        padding-top: 10px;
+        padding-top: $spacer * .5;
     }
 
     .timeZoneInputContainer ~ .form-text {
@@ -180,41 +167,30 @@
 
     // Flatelements
     .radio input[type=radio],
-    .radio-inline input[type=radio],
-    .checkbox input[type=checkbox],
-    .checkbox-inline input[type=checkbox] {
+    .checkbox input[type=checkbox] {
         position: relative;
         margin-left: 0;
     }
 
+    // Checkbox and radio: a 20px square / circle (docs/ui/choice-controls.md)
     input[type=checkbox], input[type=radio] {
         -webkit-appearance: none;
         position: relative;
         display: inline-block;
-        width: auto;
-        height: auto;
+        box-sizing: border-box;
+        width: $form-choice-size;
+        height: $form-choice-size;
         min-height: auto;
-        padding: 7px;
-        margin: 0 6px 0 0;
+        padding: 0;
+        margin: 0 $spacer * .25 0 0;
         vertical-align: middle;
-        background: var(--hh-background-color-main);
-        border: 2px solid var(--hh-background3);
-        border-radius: 3px;
+        background: var(--bs-body-bg);
+        border: 2px solid var(--hh-input-border-color);
+        border-radius: $form-choice-border-radius;
         cursor: pointer;
-
-        &:disabled {
-            background: var(--hh-background3) !important;
-            border: 2px solid var(--hh-background3) !important;
-            cursor: not-allowed;
-        }
     }
 
     input[type=checkbox] {
-        &:focus {
-            border: 2px solid var(--hh-text-color-highlight) !important;
-            outline: none;
-        }
-
         &:checked {
             border: 2px solid var(--bs-accent);
             background: var(--bs-accent);
@@ -223,10 +199,13 @@
             &::after {
                 content: '\ea5e'; /* Tabler check */
                 font-family: 'tabler-icons';
-                font-size: 12px;
+                font-size: $font-size-base; // In rem as the box, so it fits at any font size
+                line-height: 1;
                 position: absolute;
-                top: -1px;
-                left: 1px;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
                 color: var(--hh-accent-contrast);
             }
         }
@@ -236,21 +215,48 @@
         border-radius: 50%;
 
         &:checked {
-            border: 2px solid var(--hh-background3);
-            color: #99a1a7;
+            border: 2px solid var(--hh-input-border-color);
 
             &::after {
                 content: ' ';
-                width: 8px;
-                height: 8px;
+                width: 10px;
+                height: 10px;
                 border-radius: 50%;
                 position: absolute;
-                top: 3px;
+                top: calc(50% - 5px);
+                left: calc(50% - 5px);
                 background: var(--bs-accent);
-                text-shadow: none;
-                left: 3px;
-                font-size: 32px;
             }
+        }
+    }
+
+    // Keyboard focus: the ring of `_base.scss`, which Bootstrap's `.form-check-input:focus` turns off for its own
+    .form-check-input:focus-visible {
+        @include hh-focus-ring;
+    }
+
+    // The same for a range (the seek line of an audio file), whose own is a faint shadow on the thumb
+    .form-range:focus-visible {
+        @include hh-focus-ring;
+    }
+
+    // The thumb of a range in the dark mode: the primary of high contrast, lighter than the merely readable one
+    @if $enable-dark-mode {
+        @include color-mode(dark) {
+            .form-range {
+                --hh-primary-fg: #{map-get($hh-fg-high-contrast-dark, primary)};
+            }
+        }
+    }
+
+    // After `:checked`, so it wins without `!important`. `aria-disabled` looks the same: a disabled field stays in the
+    // Tab order (docs/ui/form-fields.md), e.g. the Vue `CheckboxField`
+    input[type=checkbox], input[type=radio] {
+        &:disabled,
+        &[aria-disabled=true] {
+            background: var(--bs-border-color);
+            border: 2px solid var(--bs-border-color);
+            cursor: not-allowed;
         }
     }
 
@@ -258,10 +264,204 @@
         cursor: pointer;
     }
 
+    // Bootstrap's look of a disabled `.form-check-input` and its label, for `aria-disabled` too
+    .form-check-input[aria-disabled=true] {
+        filter: none;
+        opacity: $form-check-input-disabled-opacity;
+
+        // Reachable by keyboard: the focus ring at full strength, the box keeps its muted fill
+        &:focus-visible {
+            opacity: 1;
+        }
+
+        ~ .form-check-label {
+            cursor: default;
+            opacity: $form-check-label-disabled-opacity;
+        }
+    }
+
+    // A checkbox, radio or switch row is `$form-choice-target-size` high (WCAG 2.5.8): its label, which takes a press
+    // too, is padded to it round its line, and the input sits on the middle of the first line, the box or circle at
+    // 20px, a switch's track with its target (below) on the row
+    .form-check > .form-check-input ~ .form-check-label {
+        padding-block: calc((#{$form-choice-target-size} - #{$line-height-base * 1em}) * .5);
+    }
+
+    .form-check:not(.form-switch) > .form-check-input {
+        margin-top: ($form-choice-target-size - $form-choice-size) * .5;
+    }
+
+    // Beside its label only: a switch inside a larger target (the row of the Columns chooser) is placed by that row
+    .form-check.form-switch:has(> .form-check-label) > .form-check-input {
+        margin-top: calc((#{$form-choice-target-size} - #{$form-check-input-width}) * .5);
+    }
+
+    // Bootstrap's switch (`.form-switch` > `input.form-check-input[role=switch]`), restored over the
+    // checkbox look above: a track with a knob, on in the accent colour like a ticked checkbox
+    .form-switch input.form-check-input[type=checkbox] {
+        width: $form-switch-width;
+        height: $form-check-input-width;
+        min-height: 0;
+        padding: 0;
+        border: $form-check-input-border;
+        border-radius: $form-switch-border-radius;
+        background: var(--bs-secondary-bg) var(--bs-form-switch-bg) left center / contain no-repeat;
+        @include transition($form-switch-transition);
+
+        // The target `$form-choice-target-size` high (WCAG 2.5.8): an invisible area above and below the track,
+        // which keeps its look; beside its label it fills the row (above)
+        &::before {
+            position: absolute;
+            inset-block: calc((#{$form-check-input-width} - #{$form-choice-target-size}) * .5 - var(--bs-border-width));
+            inset-inline: calc(-1 * var(--bs-border-width));
+            content: "";
+        }
+
+        // Before `:checked`, whose knob wins
+        &:focus {
+            --bs-form-switch-bg: #{escape-svg($form-switch-focus-bg-image)};
+        }
+
+        &:checked {
+            --bs-form-switch-bg: #{escape-svg($form-switch-checked-bg-image)};
+            border-color: var(--bs-accent);
+            background-color: var(--bs-accent);
+            background-position: right center;
+
+            &::after {
+                content: none;
+            }
+        }
+
+        // After `:checked`, the focus colours the border of a switched-on switch too
+        &:focus {
+            border: $form-check-input-border;
+            border-color: $form-check-input-focus-border;
+            box-shadow: $form-check-input-focus-box-shadow;
+        }
+
+        // As Bootstrap's: the colours of its state, paler; the knob stays visible
+        &:disabled {
+            opacity: $form-check-input-disabled-opacity;
+        }
+    }
+
+    // High contrast darkens the accent as a fill for its white check, in both colour modes: a checked box, the dot of a
+    // radio and the track of a switch that is on fall to 2.3:1 on a dark surface (WCAG 1.4.11). There they take the
+    // accent as text, 7:1 on the surfaces, the check in the surface colour; in the dark mode the knob too
+    :root {
+        @include hh-high-contrast {
+            input[type=checkbox], input[type=radio] {
+                --bs-accent: var(--hh-accent-fg);
+                --hh-accent-contrast: var(--bs-body-bg);
+            }
+
+            &[data-bs-theme="dark"] .form-switch input.form-check-input[type=checkbox]:checked {
+                --bs-form-switch-bg: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$body-bg-dark}'/></svg>"))};
+            }
+        }
+    }
+
+    // Radio cards (`.form-check-cards` > `label.form-check-card`): a choice with a title and a
+    // description, e.g. a notification profile. On wider screens the card's border shows the
+    // choice and the radio stays hidden (focusable); on a phone the cards stack and show it.
+    // See docs/ui/choice-controls.md.
+    .form-check-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacer * .75;
+    }
+
+    .form-check-card {
+        position: relative;
+        display: flex;
+        flex: 1 1 10rem; // The narrowest a card gets before the row wraps
+        align-items: flex-start;
+        gap: $spacer * .75;
+        margin: 0;
+        padding: $spacer * .75 $spacer;
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+        background: var(--bs-body-bg);
+        @include hh-text-style(text); // Not a label's: the card holds a title and a text
+        cursor: pointer;
+        @include transition($form-check-card-transition);
+
+        &:hover {
+            border-color: var(--bs-accent);
+        }
+
+        // The ring around the card, not the radio (shown on a phone)
+        &:has(.form-check-input:focus-visible) {
+            @include hh-focus-ring;
+        }
+
+        .form-check-input:focus-visible {
+            outline: none;
+        }
+
+        &:has(.form-check-input:checked) {
+            border-color: var(--bs-accent);
+            box-shadow: inset 0 0 0 1px var(--bs-accent);
+            background: var(--hh-accent-bg-soft);
+        }
+
+        &:has(.form-check-input:disabled) {
+            cursor: default;
+            opacity: .65;
+
+            &:hover {
+                border-color: var(--bs-border-color);
+            }
+        }
+
+        > .form-check-input {
+            position: absolute;
+            margin: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    .form-check-card-body {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .form-check-card-title {
+        @include hh-text-style(strong);
+    }
+
+    .form-check-card-text {
+        @include hh-text-style(meta);
+    }
+
+    @include media-breakpoint-down(sm) {
+        .form-check-cards {
+            flex-direction: column;
+            gap: $spacer * .5;
+        }
+
+        .form-check-card {
+            flex-basis: auto;
+            align-items: center;
+            padding: $spacer * .5 $spacer;
+
+            // Back in the flow; still the box its dot (`::after`) is placed in
+            > .form-check-input {
+                position: relative;
+                flex: 0 0 auto;
+                opacity: 1;
+            }
+        }
+    }
+
     div.mb-3 {
         div.checkbox {
+            // Under the label, past the checkbox
             .form-text {
-                margin-left: 23px;
+                margin-left: $form-choice-size + $spacer * .25;
             }
 
             // avoid spacing between checkbox and hint
@@ -271,49 +471,54 @@
         }
     }
 
-    // Radio pills
+    // Radio pills: hovered and checked on the hover fill, where the text reads in both colour modes; the checked one
+    // also shows its check icon, so its state isn't told by the fill alone (WCAG 1.4.3, 1.4.11)
     .radio-pills {
         display: flex;
         flex-wrap: wrap;
-        border: 1px solid var(--bs-light);
-        border-radius: 4px;
+        border: 1px solid var(--bs-border-color);
+        border-radius: $border-radius-sm;
         width: fit-content;
 
         div.radio {
             flex: 1;
             text-align: center;
-            font-size: 12px;
-            border-radius: 3px;
-            background: var(--hh-background-color-main);
+            @include hh-text-style(control, $color: false);
+            border-radius: $border-radius-sm;
+            background: var(--bs-body-bg);
             box-shadow: none;
             margin: 0 !important;
             white-space: nowrap;
 
             &:hover, &.active {
-                background: var(--bs-light);
+                background: var(--bs-secondary-bg);
             }
 
             .ti {
-                margin-right: 5px;
+                margin-right: $spacer * .25;
 
                 &.radio-pill-active-icon {
                     display: none;
                 }
             }
 
-            &.active .fa.radio-pill-active-icon {
-                display: inline;
+            &.active .ti.radio-pill-active-icon {
+                display: inline-block;
+            }
+
+            // The radio has the keyboard focus (arrow keys within the group); the ring inside the pill, as its
+            // neighbours would cover one outside
+            &:has(> input:focus-visible) {
+                @include hh-focus-ring(true);
             }
 
             label {
-                font-weight: 600;
-                padding: 2px 12px;
-                line-height: 21px;
+                padding: $spacer * .25 $spacer;
             }
 
             &::after {
                 content: ' ';
-                border-right: 1px solid var(--bs-light);
+                border-right: 1px solid var(--bs-border-color);
                 position: absolute;
                 top: 20%;
                 height: 60%;
@@ -328,8 +533,9 @@
             }
         }
 
+        // Hidden from sight only: the radios stay reachable by keyboard and screen readers (WCAG 2.1.1, 4.1.2)
         input[type=radio] {
-            display: none;
+            @include visually-hidden;
         }
     }
 
@@ -350,8 +556,8 @@
     // Errror handling
     //
     .errorMessage {
-        color: var(--bs-danger);
-        padding: 10px 0;
+        color: var(--hh-danger-fg);
+        padding: $spacer * .5 0;
     }
 
     // Errror handling
@@ -359,61 +565,57 @@
         border-color: var(--bs-danger) !important;
     }
 
-    .bootstrap-timepicker-widget .form-control {
-        padding: 0;
-    }
-
-    // The show/hide password icon (appended in humhub.ui.form.elements.js) is a
-    // plain <div>, so it needs its own focus style: :focus-visible outline is
-    // reset to none globally in _base.scss (see comment there). Negative
-    // outline-offset keeps the ring inside the icon's own box so it never
-    // pokes out past the input's border.
+    // The show/hide password icon (appended in humhub.ui.form.elements.js): the ring inside its own box, so it
+    // never pokes out past the input's border
     .humhub-pw-show {
-        border-radius: 4px;
+        border-radius: $border-radius-sm;
 
         &:focus-visible {
-            outline: 2px solid var(--bs-accent);
-            outline-offset: -2px;
+            @include hh-focus-ring(true);
         }
     }
 
+    // A group of `ActiveForm::beginCollapsibleFields()`: an accordion with one item (see
+    // _accordion.scss); consecutive groups join into one accordion
     .form-collapsible-fields {
-        margin-bottom: 12px;
-        border-left: 3px solid var(--bs-primary);
-        background-color: var(--hh-background-color-secondary);
-    }
+        margin-bottom: $spacer;
 
-    .form-collapsible-fields-label {
-        margin-bottom: 0;
-        padding: 12px;
-        cursor: pointer;
-        &:focus-visible {
-            border-left: 3px solid var(--bs-accent);
-            margin-left: -3px;
+        .accordion-header {
+            margin: 0;
         }
 
-        label {
-            margin-bottom: 0;
+        // Like `.accordion-title` of the notification settings
+        .accordion-button {
+            @include hh-text-style(strong);
             cursor: pointer;
-        }
-    }
 
-    .form-collapsible-fields fieldset {
-        padding-top: 15px;
-        padding-left: 12px;
-        padding-right: 12px;
-    }
-
-    .form-collapsible-fields-label {
-        .ti-plus {
-            display: none;
-        }
-        &.collapsed {
-            .ti-minus {
-                display: none;
+            label {
+                margin: 0;
+                color: inherit;
+                font: inherit;
+                cursor: inherit;
             }
-            .ti-plus {
-                display: initial;
+        }
+
+        &:has(+ .form-collapsible-fields) {
+            margin-bottom: 0;
+
+            .accordion-item,
+            .accordion-button.collapsed {
+                border-bottom-right-radius: 0;
+                border-bottom-left-radius: 0;
+            }
+        }
+
+        & + .form-collapsible-fields {
+            .accordion-item {
+                border-top: 0;
+            }
+
+            .accordion-item,
+            .accordion-button {
+                border-top-left-radius: 0;
+                border-top-right-radius: 0;
             }
         }
     }
@@ -432,7 +634,7 @@
                 margin-bottom: 0 !important;
 
                 [data-ui-markdown] {
-                    word-break: break-word !important;
+                    overflow-wrap: anywhere !important;
 
                     pre code {
                         display: block;
@@ -449,25 +651,31 @@
         // fileupload button
         .richtext-create-buttons {
             white-space: nowrap;
-            padding-top: 6px;
+            padding-top: $spacer * .25;
 
             .btn:not(.dropdown-toggle) {
-                margin-left: 6px;
+                margin-left: $spacer * .25;
             }
 
+            // Through the button's variables, so a surface can set them (the comments, `_comment.scss`)
             .btn.fileinput-button, .fileinput-button + .dropdown-toggle {
-                background: var(--hh-background-color-page);
-                color: var(--hh-text-color-default) !important;
-                border-color: var(--hh-background-color-page);
+                --bs-btn-color: var(--bs-body-color);
+                --bs-btn-bg: var(--bs-secondary-bg);
+                --bs-btn-border-color: var(--bs-secondary-bg);
+                --bs-btn-hover-color: var(--bs-body-color);
+                --bs-btn-hover-bg: var(--bs-border-color);
+                --bs-btn-hover-border-color: var(--bs-border-color);
+                --bs-btn-active-color: var(--bs-body-color);
+                --bs-btn-active-bg: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg)); // #b3b3b3 on white
+                --bs-btn-active-border-color: color-mix(in srgb, var(--bs-emphasis-color) 30%, var(--bs-body-bg));
+                --bs-btn-disabled-color: var(--bs-body-color);
+                --bs-btn-disabled-bg: var(--bs-secondary-bg);
+                --bs-btn-disabled-border-color: var(--bs-secondary-bg);
 
-                &:hover, &:focus {
-                    background: var(--hh-background3) !important;
-                    border-color: var(--hh-background3);
-                }
-
-                &:active, &.active {
-                    background: var(--hh-background4) !important;
-                    border-color: var(--hh-background4);
+                // Also after a click, as Bootstrap's `:focus-visible`
+                &:focus:not(:active, .active) {
+                    background-color: var(--bs-btn-hover-bg);
+                    border-color: var(--bs-btn-hover-border-color);
                 }
             }
 
@@ -475,13 +683,5 @@
                 margin-left: 0;
             }
         }
-
-        .fileinput-button:active {
-            box-shadow: none !important;
-        }
-    }
-
-    #choose-language-form {
-        min-width: 150px;
     }
 }

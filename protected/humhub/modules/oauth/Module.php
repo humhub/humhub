@@ -30,7 +30,7 @@ class Module extends \humhub\components\Module
     /**
      * App IDs are used as private-use URI schemes, so only what a scheme allows (RFC 3986), in reverse-domain form.
      */
-    private const DEFAULT_MAX_PERSONAL_ACCESS_TOKENS_PER_USER = 3;
+    private const DEFAULT_MAX_PERSONAL_ACCESS_TOKENS_PER_USER = 10;
 
     private const APP_ID_PATTERN = '/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/';
 
@@ -43,6 +43,13 @@ class Module extends \humhub\components\Module
      * @var string|null the public key (PEM or `file://` path), overrides the stored key
      */
     public ?string $publicKey = null;
+
+    /**
+     * @var string|null the public key of the next key pair (PEM or `file://` path), published in the JWKS ahead of a
+     * rotation, when the key pair is configured with [[privateKey]] and [[publicKey]]
+     * @since 1.20
+     */
+    public ?string $nextPublicKey = null;
 
     /**
      * @var string|null the defuse encryption key (ASCII-safe string or `file://` path), overrides the stored key
@@ -103,6 +110,14 @@ class Module extends \humhub\components\Module
      * An endpoint URL on the issuer's host (the metadata must be consistent with `issuer`).
      * `Url::to()` already contains the base path, so only scheme, host and port are taken from the issuer.
      */
+    /**
+     * The OpenID Connect discovery URL: the issuer and `/.well-known/openid-configuration`.
+     */
+    public function getDiscoveryUrl(): string
+    {
+        return $this->getIssuer() . '/.well-known/openid-configuration';
+    }
+
     public function getEndpointUrl(array $route): string
     {
         $parts = parse_url($this->getIssuer());
@@ -123,7 +138,7 @@ class Module extends \humhub\components\Module
 
     public function allowsPersonalAccessTokens(): bool
     {
-        return (bool)$this->settings->get('allowPersonalAccessTokens', false);
+        return (bool)$this->settings->get('allowPersonalAccessTokens', true);
     }
 
     /**
@@ -145,8 +160,8 @@ class Module extends \humhub\components\Module
             $ids = Client::decodeList($this->settings->get('appIds'));
         }
 
-        $ids = array_map(static fn($id) => self::normalizeAppId((string)$id), $ids);
-        $ids = array_filter($ids, static fn(string $id) => $id !== self::BUILT_IN_APP_ID && self::isValidAppId($id));
+        $ids = array_map(static fn($id): string => self::normalizeAppId((string)$id), $ids);
+        $ids = array_filter($ids, static fn(string $id): bool => $id !== self::BUILT_IN_APP_ID && self::isValidAppId($id));
 
         return array_values(array_unique($ids));
     }

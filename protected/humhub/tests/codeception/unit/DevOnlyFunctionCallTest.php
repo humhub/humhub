@@ -19,7 +19,7 @@ use RegexIterator;
  */
 class DevOnlyFunctionCallTest extends Unit
 {
-    public function testNoCodeceptDebugInProductionCode()
+    public function testNoCodeceptDebugInProductionCode(): void
     {
         $root = dirname(__DIR__, 3);
 

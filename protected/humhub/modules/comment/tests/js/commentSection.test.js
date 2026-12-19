@@ -2,13 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import CommentSection from '../../vue/CommentSection.vue';
 import CommentForm from '../../vue/components/CommentForm.vue';
+import CommentList from '../../vue/components/CommentList.vue';
+import CommentEntry from '../../vue/components/CommentEntry.vue';
 import LikeButton from '../../../../modules/like/vue/LikeButton.vue';
 import RichTextOutput from '../../../../vue/RichTextOutput.vue';
-import LegacyFormWrapper from '../../../../vue/LegacyFormWrapper.vue';
 import DropdownMenu from '../../../../vue/DropdownMenu.vue';
 import ExtensionSlot from '../../../../vue/ExtensionSlot.vue';
 import UserImage from '../../../../modules/user/vue/UserImage.vue';
 import AttachedFiles from '../../../../modules/file/vue/AttachedFiles.vue';
+import FileRow from '../../../../vue/FileRow.vue';
 import HumHubForm from '../../../../vue/HumHubForm.vue';
 import RichTextField from '../../../../vue/RichTextField.vue';
 import UploadField from '../../../../vue/UploadField.vue';
@@ -17,13 +19,13 @@ import UiModal from '../../../../vue/UiModal.vue';
 import UserList from '../../../../modules/user/vue/UserList.vue';
 import TextareaField from '../../../../vue/TextareaField.vue';
 import CheckboxField from '../../../../vue/CheckboxField.vue';
+import { resetMenus } from '../../../../vue/runtime/registry/menus.js';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const vueModule = globalThis.humhub.modules.vue;
 
-// v-additions is registered per Vue *app* by humhub.vue.js's island mounter,
+// v-additions is registered per Vue *app* by the runtime's island mounter (runtime/mount.js),
 // not globally on the Vue runtime - mirrors coreInterop.test.js's stand-in
 // verbatim so spying on it observes exactly what production wiring calls.
 const additionsDirective = {
@@ -36,35 +38,22 @@ const additionsDirective = {
 };
 
 // CommentEntry/CommentForm/CommentControls no longer import RichTextOutput/
-// LegacyFormWrapper/DropdownMenu/ExtensionSlot/HumHubForm/RichTextField/SubmitButton
+// DropdownMenu/ExtensionSlot/HumHubForm/RichTextField/SubmitButton
 // directly (they now resolve through the global Vue component registry - see their own
 // docblocks) - @vue/test-utils' `global.components` stands in for that registry here, the
 // same way it already does for LikeButton below. UiModal/UserList are needed too - nested
 // two levels down, inside LikeButton's own (always-rendered) user-list modal; AttachedFiles
-// is the file module's shared attachment renderer CommentEntry resolves the same way.
+// is the file module's shared attachment renderer CommentEntry resolves the same way, FileRow
+// the core row it nests.
 const mountOptions = () => ({
     global: {
         directives: { additions: additionsDirective },
         components: {
-            LikeButton, RichTextOutput, LegacyFormWrapper, DropdownMenu, ExtensionSlot, UserImage, AttachedFiles,
+            LikeButton, RichTextOutput, DropdownMenu, ExtensionSlot, UserImage, AttachedFiles, FileRow,
             HumHubForm, RichTextField, SubmitButton, UploadField, UiModal, UserList, TextareaField, CheckboxField,
         },
     },
 });
-
-// Synthetic __VUEFORM__ shell: a minimal stand-in for the real
-// comment/widgets/views/form.php contract (see LegacyFormWrapper's own
-// docblock and coreInterop.test.js) - only what CommentForm itself
-// touches (a <form> to attach the submit listener to, a `.humhub-ui-richtext`
-// node so LegacyFormWrapper.focus()/getValue() have something to look up).
-const buildShell = () => `
-    <div id="comment_create_form___VUEFORM__" class="comment_create content_create">
-        <form id="w___VUEFORM__" action="/comment/comment/post" method="post">
-            <div data-ui-widget="ui.richtext.prosemirror.RichTextEditor" class="humhub-ui-richtext" id="newCommentForm___VUEFORM__"></div>
-            <button type="submit" class="btn-comment-submit">Send</button>
-        </form>
-    </div>
-`;
 
 // API user shape (camelCase, see `user\serializers\UserSerializer::short()`) —
 // consumed as-is, no client-side mapping.
@@ -239,7 +228,7 @@ describe('CommentSection', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: emptyWindow(), canComment: true },
             });
 
             expect(wrapper.findComponent(CommentForm).exists()).toBe(false);
@@ -248,7 +237,7 @@ describe('CommentSection', () => {
         it('hides the form when canComment is false', () => {
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: false, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: emptyWindow(), canComment: false },
             });
 
             expect(wrapper.findComponent(CommentForm).exists()).toBe(false);
@@ -257,10 +246,43 @@ describe('CommentSection', () => {
         it('renders the form for a logged-in user who can comment', () => {
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: emptyWindow(), canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: emptyWindow(), canComment: true },
             });
 
             expect(wrapper.findComponent(CommentForm).exists()).toBe(true);
+        });
+    });
+
+    // A page that opens a thread client-side mounts the island with nothing but `contentId`:
+    // one request, whose response also says whether the caller may comment.
+    describe('mounted by contentId alone', () => {
+        it('takes whether the caller may comment from the first window', async () => {
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ ...emptyWindow(), canComment: true }));
+
+            const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42 } });
+            await flushPromises();
+
+            expect(globalThis.humhubStubs.client.get).toHaveBeenCalledTimes(1);
+            expect(decodeURIComponent(globalThis.humhubStubs.client.get.mock.calls[0][0])).toContain('content/42/comments');
+            expect(wrapper.findComponent(CommentForm).exists()).toBe(true);
+        });
+
+        it('shows no form where the window says the caller may not comment', async () => {
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ ...emptyWindow(), canComment: false }));
+
+            const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42 } });
+            await flushPromises();
+
+            expect(wrapper.findComponent(CommentForm).exists()).toBe(false);
+        });
+
+        it('keeps what it was told over what the window says', async () => {
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve({ ...emptyWindow(), canComment: true }));
+
+            const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42, canComment: false } });
+            await flushPromises();
+
+            expect(wrapper.findComponent(CommentForm).exists()).toBe(false);
         });
     });
 
@@ -284,7 +306,7 @@ describe('CommentSection', () => {
 
             const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42, initial, pageSize: 2 } });
 
-            await wrapper.find('.showMore a').trigger('click');
+            await wrapper.find('.showMore button').trigger('click');
 
             expect(globalThis.humhubStubs.client.get).toHaveBeenCalledWith(
                 '/api/v2/content/42/comments?cursor=5&direction=previous&limit=2',
@@ -316,7 +338,7 @@ describe('CommentSection', () => {
 
             const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42, initial, pageSize: 2 } });
 
-            await wrapper.find('.showMore a').trigger('click');
+            await wrapper.find('.showMore button').trigger('click');
 
             expect(globalThis.humhubStubs.client.get).toHaveBeenCalledWith(
                 '/api/v2/content/42/comments?cursor=6&direction=next&limit=2',
@@ -341,8 +363,8 @@ describe('CommentSection', () => {
                 props: { contentId: 42, initial, initialLikeStates: { 100: { total: 0, liked: false, canLike: true } } },
             });
 
-            await wrapper.find('.showMore a').trigger('click');
-            await wrapper.find('.showMore a').trigger('click');
+            await wrapper.find('.showMore button').trigger('click');
+            await wrapper.find('.showMore button').trigger('click');
             expect(globalThis.humhubStubs.client.get).toHaveBeenCalledTimes(1);
 
             // total: 1 (not 3) - the response confirms nothing remains before item 5 in
@@ -364,6 +386,28 @@ describe('CommentSection', () => {
             const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42, initial } });
 
             expect(wrapper.find('.showMore').exists()).toBe(false);
+        });
+
+        it('is a button that stays focusable while its request runs', async () => {
+            let resolveGet;
+            globalThis.humhubStubs.client.get = vi.fn(() => new Promise((resolve) => { resolveGet = resolve; }));
+            const initial = { results: [makeComment({ id: 5 })], prevCount: 2, nextCount: 0, total: 3, rootTotal: 3 };
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                props: { contentId: 42, initial, initialLikeStates: { 100: { total: 0, liked: false, canLike: true } } },
+            });
+
+            const button = wrapper.find('.showMore button');
+            expect(button.attributes('type')).toBe('button');
+            await button.trigger('click');
+
+            // Busy without the `disabled` attribute, which would take the focus (and the feed keys) away
+            expect(button.classes()).toContain('disabled');
+            expect(button.attributes('aria-disabled')).toBe('true');
+            expect(button.attributes('disabled')).toBeUndefined();
+
+            resolveGet({ results: [makeComment({ id: 4 })], prevCount: 1, nextCount: 0, total: 3, rootTotal: 3 });
+            await vi.waitFor(() => expect(wrapper.find('.showMore button').attributes('aria-disabled')).toBeUndefined());
         });
     });
 
@@ -418,7 +462,7 @@ describe('CommentSection', () => {
 
             const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42, initial, pageSize: 2 } });
 
-            await wrapper.find('.showMore a').trigger('click');
+            await wrapper.find('.showMore button').trigger('click');
 
             await vi.waitFor(() => expect(wrapper.findAll('.single-comment').length).toBe(3));
             expect(wrapper.vm.rootTotal).toBe(3);
@@ -467,18 +511,18 @@ describe('CommentSection', () => {
             // Pinned here is the message KEY - "previous", not "next" - plus the remaining
             // count the label interpolates (the i18n test stub substitutes ICU placeholders
             // like the real humhub.i18n.t(), see protected/humhub/tests/js/support/setup.mjs).
-            expect(nested.find('.showMore a').text()).toBe('Show previous 2 comments');
+            expect(nested.find('.showMore button').text()).toBe('Show more (2) older replies');
 
-            // The link is the FIRST child of `.comment` - i.e. rendered ABOVE the replies
+            // The link is the FIRST child of the container - i.e. rendered ABOVE the replies
             // (chronologically correct: older, hidden replies belong above the newest-first
-            // preview) - not after them the way the old next-direction UI had it.
-            const commentChildren = [...nested.find('.comment').element.children];
-            const showMoreIndex = commentChildren.findIndex((el) => el.classList.contains('showMore'));
-            const firstReplyIndex = commentChildren.findIndex((el) => el.id === 'comment_15');
+            // preview) - and before their feed, which holds its articles only.
+            const containerChildren = [...nested.find('.comment-container').element.children];
+            const showMoreIndex = containerChildren.findIndex((el) => el.classList.contains('showMore'));
+            const feedIndex = containerChildren.findIndex((el) => el.classList.contains('comment'));
             expect(showMoreIndex).toBe(0);
-            expect(showMoreIndex).toBeLessThan(firstReplyIndex);
+            expect(showMoreIndex).toBeLessThan(feedIndex);
 
-            await nested.find('.showMore a').trigger('click');
+            await nested.find('.showMore button').trigger('click');
 
             // Both params asserted: direction=previous (not next), cursored from 15 - the
             // oldest currently-SHOWN reply, not 16 (the newest).
@@ -491,7 +535,8 @@ describe('CommentSection', () => {
                 // Prepended in correct chronological order: [13,14,15,16].
                 expect(ids).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']);
             });
-            expect(wrapper.find('.nested-comments-root .showMore').exists()).toBe(false);
+            // All there: the button folds the loaded ones away again
+            expect(wrapper.find('.nested-comments-root .showMore button').text()).toBe('Show less');
         });
 
         it('does not show a reply toggle on an already-nested reply', () => {
@@ -502,7 +547,7 @@ describe('CommentSection', () => {
 
             const wrapper = mount(CommentSection, {
                 ...mountOptions(),
-                props: { contentId: 42, initial: { results: [root], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 }, canComment: true, formShellHtml: buildShell() },
+                props: { contentId: 42, initial: { results: [root], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 }, canComment: true },
             });
 
             const rootControls = wrapper.find('.single-comment').find('.wall-entry-controls');
@@ -548,7 +593,6 @@ describe('CommentSection', () => {
                         contentId: 42,
                         initial: { results: [root], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
                         canComment: true,
-                        formShellHtml: buildShell(),
                     },
                 });
 
@@ -601,6 +645,139 @@ describe('CommentSection', () => {
             // .flex-grow-1 > .nested-comments-root > .comment-container > .comment), which
             // is exactly why hovering it also matches `.single-comment:hover` for the root.
             expect(rootComment.element.contains(replyComment.element)).toBe(true);
+        });
+    });
+
+    describe('feed roles (keyboard, docs/ui/keyboard.md "Feeds")', () => {
+        const feedMore = (element, direction) => {
+            element.dispatchEvent(new CustomEvent('humhub:feed:more', { bubbles: true, detail: { direction } }));
+        };
+        // The window requests only (the island also fetches like states on mount)
+        const windowRequests = () => globalThis.humhubStubs.client.get.mock.calls
+            .map((call) => String(call[0]))
+            .filter((url) => url.includes('direction='));
+
+        it('renders the list as a feed of articles named by their heading, and the replies as a feed inside', () => {
+            const reply = makeComment({ id: 15, parentCommentId: 4, replies: null });
+            const root = makeComment({ id: 4, replies: { total: 1, items: [reply], hasMore: false } });
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                props: { contentId: 42, initial: { results: [root, makeComment({ id: 5 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 2 } },
+            });
+
+            const list = wrapper.find('.comment-container > .comment');
+            expect(list.attributes('role')).toBe('feed');
+            expect(list.attributes('aria-label')).toBe('Comments');
+            expect(list.attributes('aria-busy')).toBeUndefined();
+
+            const entry = wrapper.find('#comment_4');
+            expect(entry.attributes('role')).toBe('article');
+            expect(entry.attributes('tabindex')).toBe('0');
+            expect(wrapper.find('#' + entry.attributes('aria-labelledby')).text()).toContain('Alice');
+
+            const replies = wrapper.find('.nested-comments-root .comment');
+            expect(replies.attributes('role')).toBe('feed');
+            expect(replies.attributes('aria-label')).toBe('Replies');
+            expect(wrapper.find('#comment_15').attributes('role')).toBe('article');
+        });
+
+        it('keeps the "Show more" links beside the feeds, which may only hold their articles', () => {
+            const reply = makeComment({ id: 15, parentCommentId: 4, replies: null });
+            const root = makeComment({ id: 4, replies: { total: 3, items: [reply], hasMore: true } });
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                props: { contentId: 42, initial: { results: [root], prevCount: 2, nextCount: 2, total: 7, rootTotal: 5 } },
+            });
+
+            const links = wrapper.findAll('.showMore');
+            expect(links.length).toBe(3);
+            // Owned by an article (the replies' link is in the content of its comment) or by no feed at all
+            links.forEach((link) => {
+                const owner = link.element.closest('[role="feed"], [role="article"]');
+                expect(owner === null || owner.getAttribute('role') === 'article').toBe(true);
+            });
+            const list = wrapper.find('.comment-container > .comment').element;
+            expect([...list.children].every((child) => child.matches('hr, [role="article"]'))).toBe(true);
+        });
+
+        it('drops the feed role while the list has no entries', () => {
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                props: { contentId: 42, initial: { results: [], prevCount: 0, nextCount: 0, total: 0, rootTotal: 0 } },
+            });
+            expect(wrapper.find('.comment-container > .comment').attributes('role')).toBeUndefined();
+        });
+
+        it('marks a masked comment as an article named by its label', () => {
+            globalThis.humhub.config.module('user').blockedUserIds = [9];
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                props: { contentId: 42, initial: { results: [makeComment({ id: 1 })], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 } },
+            });
+            const masked = wrapper.find('.comment-blocked-user');
+            expect(masked.attributes('role')).toBe('article');
+            expect(masked.attributes('tabindex')).toBe('0');
+            expect(masked.attributes('aria-label')).toBe('Comment of blocked user.');
+        });
+
+        it('loads the next comments on humhub:feed:more and is busy until they are rendered', async () => {
+            const initial = { results: [makeComment({ id: 5 }), makeComment({ id: 6 })], prevCount: 0, nextCount: 3, total: 5, rootTotal: 5 };
+            let resolve;
+            globalThis.humhubStubs.client.get = vi.fn(() => new Promise((r) => { resolve = r; }));
+            const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42, initial, pageSize: 2 } });
+            const list = wrapper.find('.comment-container > .comment');
+
+            feedMore(list.element, 'next');
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.get).toHaveBeenCalledWith(
+                '/api/v2/content/42/comments?cursor=6&direction=next&limit=2',
+            );
+            expect(list.attributes('aria-busy')).toBe('true');
+
+            resolve({ results: [makeComment({ id: 7 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 3 });
+            await vi.waitFor(() => {
+                expect(wrapper.findAll('.single-comment').length).toBe(3);
+            });
+            await flushPromises();
+            expect(list.attributes('aria-busy')).toBeUndefined();
+        });
+
+        it('loads the previous comments on direction prev, and nothing when there is nothing to load', async () => {
+            const initial = { results: [makeComment({ id: 5 }), makeComment({ id: 6 })], prevCount: 3, nextCount: 0, total: 5, rootTotal: 5 };
+            const response = { results: [makeComment({ id: 3 }), makeComment({ id: 4 })], prevCount: 1, nextCount: 0, total: 5, rootTotal: 5 };
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(response));
+            const wrapper = mount(CommentSection, { ...mountOptions(), props: { contentId: 42, initial, pageSize: 2 } });
+            const list = wrapper.find('.comment-container > .comment');
+
+            feedMore(list.element, 'next'); // nothing newer to load
+            await flushPromises();
+            expect(windowRequests()).toEqual([]);
+
+            feedMore(list.element, 'prev');
+            await flushPromises();
+            expect(globalThis.humhubStubs.client.get).toHaveBeenCalledWith(
+                '/api/v2/content/42/comments?cursor=5&direction=previous&limit=2',
+            );
+        });
+
+        it('lets the replies load older ones on their own feed event, which the list does not answer', async () => {
+            const reply15 = makeComment({ id: 15, parentCommentId: 4, replies: null });
+            const reply16 = makeComment({ id: 16, parentCommentId: 4, replies: null });
+            const root = makeComment({ id: 4, contentId: 2, replies: { total: 4, items: [reply15, reply16], hasMore: true } });
+            const response = { results: [makeComment({ id: 13, parentCommentId: 4, replies: null }), makeComment({ id: 14, parentCommentId: 4, replies: null })], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 };
+            globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(response));
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                // prevCount 3: the list would load previous comments if it answered the replies' event
+                props: { contentId: 2, initial: { results: [root], prevCount: 3, nextCount: 0, total: 5, rootTotal: 1 }, pageSize: 10 },
+            });
+
+            feedMore(wrapper.find('.nested-comments-root .comment').element, 'prev');
+            await flushPromises();
+            expect(windowRequests()).toEqual(['/api/v2/comment/4/replies?cursor=15&direction=previous&limit=10']);
+            await vi.waitFor(() => {
+                expect(wrapper.findAll('.nested-comments-root .single-comment').length).toBe(4);
+            });
         });
     });
 
@@ -670,7 +847,6 @@ describe('CommentSection', () => {
                     contentId: 42,
                     initial: emptyWindow(),
                     canComment: true,
-                    formShellHtml: buildShell(),
                     collapsed: true,
                 },
             });
@@ -854,11 +1030,17 @@ describe('CommentSection', () => {
             expect(wrapper.find('.post-files-images a').attributes('data-ui-gallery')).toBe('gallery-comment-1');
         });
 
-        // The file module's `excludeMediaFilesPreview` setting reaches every entry through
-        // CommentSection's provide(), the same way the like states do — see the widget.
-        it('leaves media out of the list below the grid when the section says so', () => {
-            expect(mountWith().findAll('.post-file-list li')).toHaveLength(1);
-            expect(mountWith({ excludeMediaFiles: true }).find('.post-file-list').exists()).toBe(false);
+        // The file module's `excludeMediaFilesPreview` setting (core JS config) reaches every
+        // entry through CommentSection's provide(), the same way the like states do.
+        it('leaves media out of the list below the grid when the setting says so', () => {
+            expect(mountWith().findAll('.file-row[data-preview-guid]')).toHaveLength(1);
+
+            globalThis.humhub.config.module('file').excludeMediaFilesPreview = true;
+            try {
+                expect(mountWith().find('.file-list').exists()).toBe(false);
+            } finally {
+                delete globalThis.humhub.config.module('file').excludeMediaFilesPreview;
+            }
         });
     });
 
@@ -902,10 +1084,11 @@ describe('CommentSection', () => {
 
             expect(replyLink).toBeTruthy();
             expect(likeContainer).toBeTruthy();
-            // CommentEntryLinks: CommentLink sortOrder 100 before LikeLink sortOrder 200.
+            // As the former PHP CommentEntryLinks: CommentLink sortOrder 100 before LikeLink sortOrder 200.
             // eslint-disable-next-line no-bitwise
             expect(replyLink.compareDocumentPosition(likeContainer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-            expect(controls.textContent).toContain(' · ');
+            // No glue text: the flex gap of `.wall-entry-controls` separates the links.
+            expect(controls.textContent).not.toContain('·');
         });
 
         it('renders Reply with no separator when the caller cannot like', () => {
@@ -943,6 +1126,16 @@ describe('CommentSection', () => {
             const authorLink = wrapper.find('.comment-heading a');
             expect(authorLink.attributes('data-contentcontainer-id')).toBe('7');
             expect(authorLink.attributes('data-guid')).toBe('user-guid-7');
+        });
+
+        it('keeps the avatar link out of the tab order, the name next to it is the same link', () => {
+            const wrapper = mount(CommentSection, {
+                ...mountOptions(),
+                props: { contentId: 42, initial: { results: [makeComment()], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 } },
+            });
+
+            expect(wrapper.find('.comment-header-image a').attributes('tabindex')).toBe('-1');
+            expect(wrapper.find('.comment-heading a').attributes('tabindex')).toBeUndefined();
         });
     });
 
@@ -1076,6 +1269,41 @@ describe('CommentSection', () => {
             expect(controls.element.lastElementChild).toBe(probe.element);
         });
 
+        it('renders a probe component registered for comment.addons after the attached files', () => {
+            const comment = makeComment({
+                files: [{
+                    id: 7,
+                    guid: 'img-guid',
+                    mimeType: 'image/png',
+                    size: 4096,
+                    fileName: 'shot.png',
+                    mimeIcon: 'mime-image',
+                    url: '/file/file/download?guid=img-guid',
+                    downloadUrl: '/file/file/download?download=1&guid=img-guid',
+                    previewUrl: '/preview/img-guid.png',
+                }],
+            });
+            const probeDef = {
+                props: { comment: { type: Object, required: true } },
+                render() {
+                    return Vue.h('div', { class: 'probe-addons' }, 'Media of #' + this.comment.recordId);
+                },
+            };
+            vueModule.registerSlotComponent('comment.addons', 'ProbeCommentAddons');
+
+            const wrapper = mountWithProbe('ProbeCommentAddons', probeDef, {
+                contentId: 42,
+                initial: { results: [comment], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 },
+            });
+
+            const probe = wrapper.find('.comment-message ~ .probe-addons');
+            expect(probe.exists()).toBe(true);
+            expect(probe.text()).toBe('Media of #' + comment.recordId);
+            // After the core attached files
+            const images = wrapper.find('.post-files-images').element;
+            expect(images.compareDocumentPosition(probe.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
     });
 
     // `comment.controls` is a data-driven DropdownMenu menu (registerMenuEntry()/
@@ -1084,13 +1312,13 @@ describe('CommentSection', () => {
     // CommentControls.vue's own built-in Edit/Delete entries are keyed under, so every test
     // below shares that one production id.
     describe('menu entries (comment.controls)', () => {
-        // resetMenuRegistry() is a TEST-ONLY seam (see its own docblock in humhub.vue.js) that
+        // resetMenus() is a TEST-ONLY seam (runtime/registry/menus.js) that
         // wipes every registerMenuEntry()/removeMenuEntry() call — including the otherwise
         // PERMANENT removals a test below makes (there is no "un-remove", see
         // removeMenuEntry()'s own docblock) — so each test starts from a clean registry
         // instead of depending on running order relative to the others in this block.
         beforeEach(() => {
-            vueModule.resetMenuRegistry();
+            resetMenus();
         });
 
         it('renders a registered component entry, passing the comment via context', () => {
@@ -1227,5 +1455,285 @@ describe('CommentSection', () => {
 
             expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalledWith(expect.stringContaining('/permissions'));
         });
+    });
+});
+
+describe('focus hand-over when a comment is deleted (docs/ui/keyboard.md)', () => {
+    const mountComments = (comments) => mount(CommentSection, {
+        ...mountOptions(),
+        attachTo: document.body,
+        props: {
+            contentId: 42,
+            initial: { results: comments, prevCount: 0, nextCount: 0, total: comments.length, rootTotal: comments.length },
+        },
+    });
+    const twoComments = () => mountComments([makeComment({ id: 1, message: 'first' }), makeComment({ id: 2, message: 'second' })]);
+    const focusAuthorOf = (id) => document.querySelector('#comment_' + id + ' .comment-heading a').focus();
+
+    it('moves the focus to the next comment when the focused one is removed', async () => {
+        const wrapper = twoComments();
+        focusAuthorOf(1);
+
+        wrapper.findComponent(CommentList).vm.removeRoot(1);
+        await flushPromises();
+
+        expect(document.activeElement.closest('#comment_2')).not.toBeNull();
+        wrapper.unmount();
+    });
+
+    it('moves the focus to the previous comment when the last one is removed', async () => {
+        const wrapper = twoComments();
+        focusAuthorOf(2);
+
+        wrapper.findComponent(CommentList).vm.removeRoot(2);
+        await flushPromises();
+
+        expect(document.activeElement.closest('#comment_1')).not.toBeNull();
+        wrapper.unmount();
+    });
+
+    it('moves the focus to the list when the only comment is removed', async () => {
+        const wrapper = mountComments([makeComment({ id: 1 })]);
+        focusAuthorOf(1);
+
+        wrapper.findComponent(CommentList).vm.removeRoot(1);
+        await flushPromises();
+
+        expect(document.activeElement.classList.contains('comment')).toBe(true);
+        wrapper.unmount();
+    });
+
+    it('acts when the focus was already lost to body', async () => {
+        const wrapper = twoComments();
+        focusAuthorOf(1);
+        document.activeElement.blur();
+
+        wrapper.findComponent(CommentList).vm.removeRoot(1);
+        await flushPromises();
+
+        expect(document.activeElement.closest('#comment_2')).not.toBeNull();
+        wrapper.unmount();
+    });
+
+    it('leaves the focus alone when something else holds it', async () => {
+        const wrapper = twoComments();
+        document.body.insertAdjacentHTML('beforeend', '<button id="elsewhere">x</button>');
+        document.getElementById('elsewhere').focus();
+
+        wrapper.findComponent(CommentList).vm.removeRoot(1);
+        await flushPromises();
+
+        expect(document.activeElement.id).toBe('elsewhere');
+        document.getElementById('elsewhere').remove();
+        wrapper.unmount();
+    });
+
+    it('moves the focus to the author link of the parent when the only reply is removed', async () => {
+        const reply = makeComment({ id: 5, parentCommentId: 4, replies: null, message: 'reply' });
+        const root = makeComment({ id: 4, replies: { total: 1, items: [reply], hasMore: false } });
+        const wrapper = mountComments([root]);
+        focusAuthorOf(5);
+
+        wrapper.findComponent(CommentEntry).vm.onChildRemoved(5);
+        await flushPromises();
+
+        expect(document.activeElement).toBe(document.querySelector('#comment_4 .comment-heading a'));
+        wrapper.unmount();
+    });
+});
+
+describe('"Show more" and "Show less": focus and folding', () => {
+    const likeStates = { 100: { total: 0, liked: false, canLike: true } };
+    const mountWindow = (initial) => mount(CommentSection, {
+        ...mountOptions(),
+        attachTo: document.body,
+        props: { contentId: 42, initial, initialLikeStates: likeStates },
+    });
+    // The window for the comments and replies, nothing for the like states of the loaded ones
+    const answer = (window) => {
+        globalThis.humhubStubs.client.get = vi.fn((url) => Promise.resolve(/\/(comments|replies)/.test(String(url)) ? window : {}));
+    };
+    const windowCalls = () => globalThis.humhubStubs.client.get.mock.calls.filter(([url]) => /\/(comments|replies)/.test(String(url))).length;
+    const shownIds = (scope = document) => [...scope.querySelectorAll('.single-comment')].map((entry) => entry.id);
+    const olderWindow = () => ({ results: [makeComment({ id: 5 })], prevCount: 2, nextCount: 0, total: 3, rootTotal: 3 });
+    const newerWindow = () => ({ results: [makeComment({ id: 5 })], prevCount: 0, nextCount: 2, total: 3, rootTotal: 3 });
+
+    it('keeps the focus on the button while more remain', async () => {
+        answer({ results: [makeComment({ id: 4 })], prevCount: 1, nextCount: 0, total: 3, rootTotal: 3 });
+        const wrapper = mountWindow(olderWindow());
+        const button = document.querySelector('.showMore button');
+        button.focus();
+
+        button.click();
+        await vi.waitFor(() => expect(document.querySelector('#comment_4')).not.toBeNull());
+        await flushPromises();
+
+        expect(document.activeElement).toBe(button);
+        wrapper.unmount();
+    });
+
+    it('turns into "Show less" once all older comments are there, and keeps the focus', async () => {
+        answer({ results: [makeComment({ id: 3 }), makeComment({ id: 4 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 3 });
+        const wrapper = mountWindow(olderWindow());
+        const button = document.querySelector('.showMore button');
+        button.focus();
+
+        button.click();
+        await vi.waitFor(() => expect(document.querySelector('#comment_3')).not.toBeNull());
+        await flushPromises();
+
+        expect(document.querySelector('.showMore button').textContent).toBe('Show less');
+        expect(document.activeElement).toBe(document.querySelector('.showMore button'));
+        wrapper.unmount();
+    });
+
+    it('folds the loaded older comments away with "Show less" and brings them back without a request', async () => {
+        answer({ results: [makeComment({ id: 3 }), makeComment({ id: 4 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 3 });
+        const wrapper = mountWindow(olderWindow());
+        const button = () => document.querySelector('.showMore button');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds()).toEqual(['comment_3', 'comment_4', 'comment_5']));
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds()).toEqual(['comment_5']));
+        expect(button().textContent).toBe('Show more (2) older Comments');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds()).toEqual(['comment_3', 'comment_4', 'comment_5']));
+        expect(button().textContent).toBe('Show less');
+        expect(windowCalls()).toBe(1);
+        wrapper.unmount();
+    });
+
+    it('folds loaded older replies away the same way', async () => {
+        const reply = (id) => makeComment({ id, parentCommentId: 4, replies: null });
+        answer({ results: [reply(13), reply(14)], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const root = makeComment({ id: 4, replies: { total: 4, items: [reply(15), reply(16)], hasMore: true } });
+        const wrapper = mountWindow({ results: [root], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const nested = () => document.querySelector('.nested-comments-root');
+        const button = () => nested().querySelector('.showMore button');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        expect(button().textContent).toBe('Show less');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_15', 'comment_16']));
+        expect(button().textContent).toBe('Show more (2) older replies');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        expect(windowCalls()).toBe(1);
+        wrapper.unmount();
+    });
+
+    // As for the comments: the button stays, so the focus does not move to a reply
+    it('keeps the focus on the replies button through "Show less" and back', async () => {
+        const reply = (id) => makeComment({ id, parentCommentId: 4, replies: null });
+        answer({ results: [reply(13), reply(14)], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const root = makeComment({ id: 4, replies: { total: 4, items: [reply(15), reply(16)], hasMore: true } });
+        const wrapper = mountWindow({ results: [root], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const nested = () => document.querySelector('.nested-comments-root');
+        const button = () => nested().querySelector('.showMore button');
+        button().focus();
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_15', 'comment_16']));
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        await flushPromises();
+
+        expect(document.activeElement).toBe(button());
+        wrapper.unmount();
+    });
+
+    // The three buttons look the same, "Show more (n)", their place tells which is which (WCAG 2.4.6)
+    it('names which comments each "Show more" loads, with words after the visible text', () => {
+        const visible = (button) => button.textContent.replace(button.querySelector('.visually-hidden').textContent, '').trim();
+        const reply = (id) => makeComment({ id, parentCommentId: 5, replies: null });
+
+        let wrapper = mountWindow(olderWindow());
+        let button = document.querySelector('.showMore button');
+        expect(button.textContent).toBe('Show more (2) older Comments');
+        expect(visible(button)).toBe('Show more (2)');
+        wrapper.unmount();
+
+        wrapper = mountWindow(newerWindow());
+        button = document.querySelector('.showMore button');
+        expect(button.textContent).toBe('Show more (2) newer Comments');
+        expect(visible(button)).toBe('Show more (2)');
+        wrapper.unmount();
+
+        const root = makeComment({ id: 5, replies: { total: 3, items: [reply(16)], hasMore: true } });
+        wrapper = mountWindow({ results: [root], prevCount: 0, nextCount: 0, total: 4, rootTotal: 1 });
+        button = document.querySelector('.nested-comments-root .showMore button');
+        expect(button.textContent).toBe('Show more (2) older replies');
+        expect(visible(button)).toBe('Show more (2)');
+        wrapper.unmount();
+    });
+
+    it('announces that "Show less" hid the older comments, as the focus stays on the button', async () => {
+        answer({ results: [makeComment({ id: 3 }), makeComment({ id: 4 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 3 });
+        const announce = vi.spyOn(vueModule, 'announce');
+        const wrapper = mountWindow(olderWindow());
+        const button = () => document.querySelector('.showMore button');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds()).toEqual(['comment_3', 'comment_4', 'comment_5']));
+        expect(announce).not.toHaveBeenCalled();
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds()).toEqual(['comment_5']));
+        expect(announce).toHaveBeenCalledExactlyOnceWith('Older Comments hidden');
+        announce.mockRestore();
+        wrapper.unmount();
+    });
+
+    it('announces that "Show less" hid the older replies', async () => {
+        const reply = (id) => makeComment({ id, parentCommentId: 4, replies: null });
+        answer({ results: [reply(13), reply(14)], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const announce = vi.spyOn(vueModule, 'announce');
+        const root = makeComment({ id: 4, replies: { total: 4, items: [reply(15), reply(16)], hasMore: true } });
+        const wrapper = mountWindow({ results: [root], prevCount: 0, nextCount: 0, total: 5, rootTotal: 1 });
+        const nested = () => document.querySelector('.nested-comments-root');
+        const button = () => nested().querySelector('.showMore button');
+
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_13', 'comment_14', 'comment_15', 'comment_16']));
+        button().click();
+        await vi.waitFor(() => expect(shownIds(nested())).toEqual(['comment_15', 'comment_16']));
+
+        expect(announce).toHaveBeenCalledExactlyOnceWith('Older replies hidden');
+        announce.mockRestore();
+        wrapper.unmount();
+    });
+
+    it('moves the focus to the first loaded comment when the button that had it is gone', async () => {
+        answer({ results: [makeComment({ id: 6 }), makeComment({ id: 7 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 3 });
+        const wrapper = mountWindow(newerWindow());
+        const button = document.querySelector('.showMore button');
+        button.focus();
+
+        button.click();
+        await vi.waitFor(() => expect(document.querySelector('.showMore')).toBeNull());
+        await flushPromises();
+
+        expect(document.activeElement).toBe(document.querySelector('#comment_6 .comment-heading a'));
+        wrapper.unmount();
+    });
+
+    it('leaves the focus alone when the button did not have it (a click without focus)', async () => {
+        answer({ results: [makeComment({ id: 6 }), makeComment({ id: 7 })], prevCount: 0, nextCount: 0, total: 3, rootTotal: 3 });
+        const wrapper = mountWindow(newerWindow());
+
+        document.querySelector('.showMore button').click();
+        await vi.waitFor(() => expect(document.querySelector('.showMore')).toBeNull());
+        await flushPromises();
+
+        expect(document.activeElement).toBe(document.body);
+        wrapper.unmount();
     });
 });

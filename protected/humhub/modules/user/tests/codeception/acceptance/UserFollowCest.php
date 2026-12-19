@@ -6,13 +6,12 @@ use user\AcceptanceTester;
 
 class UserFollowCest
 {
-    public function testBaseAccountSettings(AcceptanceTester $I)
+    public function testBaseAccountSettings(AcceptanceTester $I): void
     {
         $I->wantTo('test the user follow by directory link');
 
-
         $I->amUser1();
-        //$I->wait(300);
+        // $I->wait(300);
         $I->amOnProfile();
 
         $I->createPost('New User1 profile post');

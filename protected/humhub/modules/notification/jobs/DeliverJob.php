@@ -33,11 +33,12 @@ use Yii;
  *
  * - all rows when the target is gone or no longer active, or the recipient is no longer enabled;
  * - rows whose notification was seen meanwhile (`seen_at` set), whose class is gone, or for whose
- *   class the target is no longer enabled ({@see BaseTarget::isEnabled()}, also when it throws);
+ *   class the target no longer delivers ({@see BaseTarget::delivers()}, also when it throws);
  * - due rows when the target has {@see BaseTarget::$skipWhenOnline} and the recipient was active
  *   on the site within the last minute ({@see IsOnlineService::isRecentlyActive()}) - they see the
  *   web list; rows not yet due stay pending;
- * - rows whose notification no longer loads (e.g. its source is gone);
+ * - rows whose notification no longer loads (e.g. its source is gone) or whose content the
+ *   recipient can no longer view;
  * - the rows of the messages beyond the {@see BaseTarget::$rateLimit} of the channel - with a
  *   warning in the log.
  *
@@ -145,7 +146,7 @@ class DeliverJob extends ActiveJob
 
             if (!isset($enabled[$record->class])) {
                 try {
-                    $enabled[$record->class] = $target->isEnabled($record->class, $user);
+                    $enabled[$record->class] = $target->delivers($record->class, $user);
                 } catch (Throwable $e) {
                     Yii::error('Could not check the channel ' . $this->channel . ' for ' . $record->class . ': ' . $e, 'notification');
                     $enabled[$record->class] = false;
@@ -163,7 +164,7 @@ class DeliverJob extends ActiveJob
         $messages = [];
         $collected = ['notifications' => [], 'rows' => []];
         foreach ($this->loadGroups($user, $byGroup) as $groupingKey => $notification) {
-            if ($notification === null) {
+            if ($notification === null || !$notification->isViewableByRecipient()) {
                 array_push($skipped, ...$byGroup[$groupingKey]);
                 continue;
             }

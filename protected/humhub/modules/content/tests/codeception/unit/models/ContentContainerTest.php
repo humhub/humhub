@@ -17,7 +17,7 @@ use modules\content\tests\codeception\_support\ContentModelTest;
 
 class ContentContainerTest extends ContentModelTest
 {
-    public function testUniqueGuid()
+    public function testUniqueGuid(): void
     {
         $user = User::findOne(['id' => 1]);
         $contentContainer = new ContentContainer(['guid' => $user->guid]);
@@ -27,18 +27,17 @@ class ContentContainerTest extends ContentModelTest
         $this->assertNotEmpty($contentContainer->getErrors('guid'));
     }
 
-    public function testUniqueModel()
+    public function testUniqueModel(): void
     {
         $user = User::findOne(['id' => 1]);
         $contentContainer = new ContentContainer(['guid' => UUID::v4()]);
         $contentContainer->setPolymorphicRelation($user);
 
-
         $this->assertFalse($contentContainer->save());
         $this->assertNotEmpty($contentContainer->getErrors('pk'));
     }
 
-    public function testGuid()
+    public function testGuid(): void
     {
         $user = User::findOne(['id' => 1]);
 
@@ -58,8 +57,8 @@ class ContentContainerTest extends ContentModelTest
         $user->setOldAttributes(null);
         $user->id = null;
         $user->guid = null;
-        $user->username = "SomeNewUser";
-        $user->email = "SomeNewUser@example.com";
+        $user->username = 'SomeNewUser';
+        $user->email = 'SomeNewUser@example.com';
         $user->populateRelation('contentContainerRecord', null);
 
         $this->assertTrue($user->save());
@@ -67,7 +66,7 @@ class ContentContainerTest extends ContentModelTest
         $this->assertEmpty($user->contentContainerRecord->getErrors('guid'));
     }
 
-    public function testModelRequired()
+    public function testModelRequired(): void
     {
         $contentContainer = new ContentContainer();
 
@@ -75,7 +74,7 @@ class ContentContainerTest extends ContentModelTest
         $this->assertNotEmpty($contentContainer->getErrors('class'));
     }
 
-    public function testInvalidModel()
+    public function testInvalidModel(): void
     {
         $contentContainer = new ContentContainer();
         $contentContainer->setPolymorphicRelation(Content::findOne(['id' => 1]));
@@ -84,7 +83,7 @@ class ContentContainerTest extends ContentModelTest
         $this->assertNotEmpty($contentContainer->getErrors('class'));
     }
 
-    public function testFindByGuid()
+    public function testFindByGuid(): void
     {
         $user = User::findOne(['id' => 1]);
         $userRecord = ContentContainer::findRecord($user->guid);
@@ -94,7 +93,7 @@ class ContentContainerTest extends ContentModelTest
         $this->assertEquals($user->contentcontainer_id, $userRecord->contentcontainer_id);
     }
 
-    public function testFindByInvalidGuid()
+    public function testFindByInvalidGuid(): void
     {
         $this->assertNull(ContentContainer::findRecord('xxx'));
     }

@@ -32,7 +32,7 @@ class IsOnlineService
      */
     public function updateStatus(): void
     {
-        if ($this->user && !Yii::$app->cache->exists($this->getCacheKey())) {
+        if ($this->user instanceof User && !Yii::$app->cache->exists($this->getCacheKey())) {
             Yii::$app->cache->set($this->getCacheKey(), true, 60); // Expires in 60 seconds
         }
     }
@@ -56,16 +56,16 @@ class IsOnlineService
      */
     public function isRecentlyActive(): bool
     {
-        return $this->user !== null && Yii::$app->cache->exists($this->getCacheKey());
+        return $this->user instanceof User && Yii::$app->cache->exists($this->getCacheKey());
     }
 
     public function isEnabled(): bool
     {
-        if (!$this->user) {
+        if (!$this->user instanceof User) {
             return false;
         }
 
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         $settingsManager = $module->settings;
 
@@ -90,10 +90,10 @@ class IsOnlineService
             return [];
         }
 
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         if ($module->settings->get('auth.hideOnlineStatus')) {
-            return array_fill_keys(array_map(static fn(User $user) => (int)$user->id, $users), null);
+            return array_fill_keys(array_map(static fn(User $user): int => (int)$user->id, $users), null);
         }
 
         // What `$user->settings->get('hideOnlineStatus')` reads, for all users in one query.
@@ -112,7 +112,7 @@ class IsOnlineService
             }
         }
 
-        $keys = array_map(static fn(User $user) => self::CACHE_IS_ONLINE_PREFIX . $user->id, $users);
+        $keys = array_map(static fn(User $user): string => self::CACHE_IS_ONLINE_PREFIX . $user->id, $users);
         $online = Yii::$app->cache->multiGet($keys);
 
         $statuses = [];

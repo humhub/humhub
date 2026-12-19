@@ -1,4 +1,0 @@
-<?php
-return [
-  'Message' => 'Žinutė',
-];

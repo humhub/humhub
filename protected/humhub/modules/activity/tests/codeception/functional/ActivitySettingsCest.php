@@ -18,13 +18,16 @@ use yii\helpers\Url;
 
 class ActivitySettingsCest
 {
-    public function testSimpleActivityLink(FunctionalTester $I)
+    public function testSimpleActivityLink(FunctionalTester $I): void
     {
         $I->wantTo('the activity link works');
         $I->amAdmin();
         $I->amOnRoute('/activity/admin/defaults');
+        // The list's options are HTML attributes: no option meant for its labels lands there
+        $I->seeElement('#mailsummaryform-activities');
+        $I->dontSeeElement('#mailsummaryform-activities[labeloptions]');
 
-        $I->submitForm('.panel-body form', [
+        $I->submitForm('.content-card form', [
             'MailSummaryForm[interval]' => '1',
             'MailSummaryForm[limitSpacesMode]' => '1',
             'MailSummaryForm[limitSpaces][]' => Space::findOne(1)->guid,
@@ -40,7 +43,7 @@ class ActivitySettingsCest
         $I->seeCheckboxIsChecked($this->getActivityCheckboxSelector(ContentCreatedActivity::class));
         $I->dontSeeCheckboxIsChecked($this->getActivityCheckboxSelector(LikeActivity::class));
 
-        $I->submitForm('.panel-body form', [
+        $I->submitForm('.content-card form', [
             'MailSummaryForm[interval]' => '2',
             'MailSummaryForm[limitSpacesMode]' => '',
             'MailSummaryForm[limitSpaces][]' => '',
@@ -73,4 +76,14 @@ class ActivitySettingsCest
         return '[value="' . str_replace('\\', '\\\5c ', $className) . '"]';
     }
 
+    public function testUserPageIsATabOfTheNotificationSettings(FunctionalTester $I): void
+    {
+        $I->amUser1();
+        $I->amOnRoute('/activity/user');
+
+        $I->see('Notifications & E-Mails', '.page-header-title');
+        $I->see('E-Mail Summaries', '.page-header .nav-pills .nav-link.active');
+        $I->seeElement('.section-menu [data-menu-id="account-settings-notifications"].active');
+        $I->dontSeeElement('.section-menu [data-menu-id="account-settings-emailsummary"]');
+    }
 }

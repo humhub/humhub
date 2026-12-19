@@ -40,12 +40,12 @@ final class BootstrapService
         $this->legacyConfigPath = $legacyConfig ?: $this->legacyConfigPath;
     }
 
-    private function prepare()
+    private function prepare(): void
     {
         $debug = filter_var($_ENV['HUMHUB_DEBUG'] ?? $this->debug, FILTER_VALIDATE_BOOLEAN);
 
-        defined('YII_DEBUG') or define('YII_DEBUG', $debug);
-        defined('YII_ENV') or define('YII_ENV', $debug ? 'dev' : 'prod');
+        defined('YII_DEBUG') || define('YII_DEBUG', $debug);
+        defined('YII_ENV') || define('YII_ENV', $debug ? 'dev' : 'prod');
 
         require($this->vendorPath . '/yiisoft/yii2/Yii.php');
 
@@ -112,7 +112,7 @@ final class BootstrapService
         try {
             (new \humhub\components\Application($this->getConfig('web')))->run();
         } catch (Throwable $e) {
-            if (null === DatabaseHelper::handleConnectionErrors($e)) {
+            if (DatabaseHelper::handleConnectionErrors($e) === null) {
                 throw $e;
             }
         }
@@ -123,14 +123,14 @@ final class BootstrapService
         $this->prepare();
 
         // fcgi doesn't have STDIN and STDOUT defined by default
-        defined('STDIN') or define('STDIN', fopen('php://stdin', 'r'));
-        defined('STDOUT') or define('STDOUT', fopen('php://stdout', 'w'));
+        defined('STDIN') || define('STDIN', fopen('php://stdin', 'r'));
+        defined('STDOUT') || define('STDOUT', fopen('php://stdout', 'w'));
 
         try {
             $exitCode = (new \humhub\components\console\Application($this->getConfig('console')))->run();
             exit($exitCode);
         } catch (\Throwable $e) {
-            if (null === DatabaseHelper::handleConnectionErrors($e)) {
+            if (DatabaseHelper::handleConnectionErrors($e) === null) {
                 throw $e;
             }
         }

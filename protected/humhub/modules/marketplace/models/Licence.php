@@ -70,7 +70,6 @@ class Licence extends Model
         ];
     }
 
-
     /**
      * Registers the license
      *

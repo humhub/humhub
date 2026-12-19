@@ -49,7 +49,7 @@ class ScopeRepository implements ScopeRepositoryInterface
         $service = new GrantService();
 
         if (
-            $grant === null
+            !$grant instanceof Grant
             || $grant->type !== Grant::TYPE_OAUTH
             || !$clientEntity instanceof ClientEntity
             || (int)$grant->client_id !== $clientEntity->recordId
@@ -58,6 +58,6 @@ class ScopeRepository implements ScopeRepositoryInterface
             throw OAuthServerException::invalidGrant('The authorization is no longer valid.');
         }
 
-        return array_map(static fn(string $id) => new ScopeEntity($id), $service->getEffectiveScopes($grant));
+        return array_map(static fn(string $id): ScopeEntity => new ScopeEntity($id), $service->getEffectiveScopes($grant));
     }
 }

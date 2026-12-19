@@ -17,7 +17,6 @@ use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\permissions\CreatePersonalAccessToken;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\services\GrantService;
-use humhub\modules\oauth\services\PersonalAccessTokenService;
 use humhub\modules\user\models\GroupPermission;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
@@ -30,12 +29,12 @@ class AdminCest
         'patScopes', 'patMaxLifetimeDays', 'maxPersonalAccessTokensPerUser', 'refreshTokenLifetimeDays', 'grantMaxLifetimeDays', 'revokeOnPasswordChange',
     ];
 
-    public function _before(FunctionalTester $I)
+    public function _before(FunctionalTester $I): void
     {
         $this->cleanUp();
     }
 
-    public function _after(FunctionalTester $I)
+    public function _after(FunctionalTester $I): void
     {
         $this->cleanUp();
     }
@@ -56,7 +55,7 @@ class AdminCest
         Module::instance()->maxPersonalAccessTokensPerUser = null;
     }
 
-    public function testMenuEntryAndPageForAdmin(FunctionalTester $I)
+    public function testMenuEntryAndPageForAdmin(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/admin/authentication');
@@ -67,7 +66,7 @@ class AdminCest
         $I->see('Personal access tokens');
     }
 
-    public function testEnabledFeatureWithoutGroupPermissionIsFlagged(FunctionalTester $I)
+    public function testEnabledFeatureWithoutGroupPermissionIsFlagged(FunctionalTester $I): void
     {
         Module::instance()->settings->set('allowPersonalAccessTokens', true);
         $I->amAdmin();
@@ -80,8 +79,9 @@ class AdminCest
         $I->dontSee('No group has the permission "Create personal access tokens" yet');
     }
 
-    public function testTokenSettingsAreHiddenWhileTokensAreOff(FunctionalTester $I)
+    public function testTokenSettingsAreHiddenWhileTokensAreOff(FunctionalTester $I): void
     {
+        Module::instance()->settings->set('allowPersonalAccessTokens', false);
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/index');
         $I->seeElement('#oauth-pat-settings.d-none');
@@ -96,7 +96,7 @@ class AdminCest
         $I->see('No group has the permission "Create personal access tokens" yet', '#oauth-pat-settings');
     }
 
-    public function testSettingsAreSaved(FunctionalTester $I)
+    public function testSettingsAreSaved(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/index');
@@ -124,7 +124,7 @@ class AdminCest
         Assert::assertTrue($module->revokesOnPasswordChange());
     }
 
-    public function testSystemAdminSetsAppIds(FunctionalTester $I)
+    public function testSystemAdminSetsAppIds(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/index');
@@ -152,7 +152,7 @@ class AdminCest
         Assert::assertSame(['com.humhub.app', 'com.acme.app', 'de.example.intranet'], Module::instance()->getAppIds());
     }
 
-    public function testOnlySystemAdminsChangeAppIds(FunctionalTester $I)
+    public function testOnlySystemAdminsChangeAppIds(FunctionalTester $I): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.acme.app']));
         $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
@@ -182,7 +182,7 @@ class AdminCest
         Assert::assertSame(['com.humhub.app', 'com.acme.app'], Module::instance()->getAppIds());
     }
 
-    public function testOnlySystemAdminsChangeFullAccessForTokens(FunctionalTester $I)
+    public function testOnlySystemAdminsChangeFullAccessForTokens(FunctionalTester $I): void
     {
         $settings = Module::instance()->settings;
         $settings->set('allowPersonalAccessTokens', true);
@@ -230,7 +230,7 @@ class AdminCest
         Assert::assertSame(['content:read'], Module::instance()->getPatScopes());
     }
 
-    public function testConfiguredTokenLimitIsReadOnly(FunctionalTester $I)
+    public function testConfiguredTokenLimitIsReadOnly(FunctionalTester $I): void
     {
         Module::instance()->settings->set('maxPersonalAccessTokensPerUser', 4);
         Module::instance()->maxPersonalAccessTokensPerUser = 9;
@@ -249,7 +249,7 @@ class AdminCest
         Assert::assertSame(9, Module::instance()->getMaxPersonalAccessTokensPerUser());
     }
 
-    public function testConfiguredAppIdsAreReadOnly(FunctionalTester $I)
+    public function testConfiguredAppIdsAreReadOnly(FunctionalTester $I): void
     {
         Module::instance()->settings->set('appIds', json_encode(['com.stored.app']));
         Module::instance()->appIds = ['com.configured.app'];
@@ -269,7 +269,7 @@ class AdminCest
         Assert::assertSame(json_encode(['com.stored.app']), Module::instance()->settings->get('appIds'));
     }
 
-    public function testRefreshTokenLifetimeOfZeroIsRejected(FunctionalTester $I)
+    public function testRefreshTokenLifetimeOfZeroIsRejected(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/index');
@@ -284,7 +284,7 @@ class AdminCest
         Assert::assertSame(90, Module::instance()->getRefreshTokenLifetimeDays());
     }
 
-    public function testDefaultScopeSelectionStaysUnset(FunctionalTester $I)
+    public function testDefaultScopeSelectionStaysUnset(FunctionalTester $I): void
     {
         $default = ScopeRegistry::getDefaultRestrictedScopeIds();
         Module::instance()->settings->set('patScopes', json_encode(['content:read']));
@@ -301,7 +301,7 @@ class AdminCest
         Assert::assertNull(Module::instance()->settings->get('patScopes'));
     }
 
-    public function testUnregisteredStoredScopeDoesNotBlockSaving(FunctionalTester $I)
+    public function testUnregisteredStoredScopeDoesNotBlockSaving(FunctionalTester $I): void
     {
         Module::instance()->settings->set('patScopes', json_encode(['content:read', 'gone:read']));
         Assert::assertSame(['content:read'], (new SettingsForm())->patScopes);
@@ -318,7 +318,7 @@ class AdminCest
         Assert::assertTrue(Module::instance()->allowsClients());
     }
 
-    public function testNormalUserIsForbidden(FunctionalTester $I)
+    public function testNormalUserIsForbidden(FunctionalTester $I): void
     {
         $I->amUser1();
         $I->amOnRoute('/oauth/admin/index');
@@ -358,7 +358,7 @@ class AdminCest
         return $match[1];
     }
 
-    public function testClientsAreListedAndSystemClientIsProtected(FunctionalTester $I)
+    public function testClientsAreListedAndSystemClientIsProtected(FunctionalTester $I): void
     {
         $this->adminClient();
         $system = Client::findByClientId(Client::SYSTEM_CLIENT_ID);
@@ -366,8 +366,8 @@ class AdminCest
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/clients');
         $I->seeResponseCodeIs(200);
-        $I->see('Research Agent');
-        $I->see(Client::SYSTEM_CLIENT_ID);
+        // The rows of the table (AdminOauthApiCest)
+        $I->seeElement('.data-table');
 
         $I->amOnRoute('/oauth/admin/client', ['id' => $system->id]);
         $I->seeResponseCodeIs(403);
@@ -378,7 +378,7 @@ class AdminCest
         Assert::assertNotNull(Client::findByClientId(Client::SYSTEM_CLIENT_ID));
     }
 
-    public function testClientIsCreatedAndSecretShownOnce(FunctionalTester $I)
+    public function testClientIsCreatedAndSecretShownOnce(FunctionalTester $I): void
     {
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/client');
@@ -405,13 +405,35 @@ class AdminCest
         Assert::assertSame(['full'], $client->getAllowedScopes());
 
         $I->amOnRoute('/oauth/admin/clients');
-        $I->see('Server app');
         $I->dontSee($secret);
         $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
         $I->dontSee($secret);
     }
 
-    public function testClientIsEditedAndDeactivated(FunctionalTester $I)
+    public function testTheClientPageShowsWhatARelyingPartyNeeds(FunctionalTester $I): void
+    {
+        $client = $this->adminClient();
+
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        $I->seeInField('#oauth-client-id', $client->client_id);
+        $I->seeInField('#oauth-discovery-url', Module::instance()->getIssuer() . '/.well-known/openid-configuration');
+        $I->seeElement('button[aria-label="Copy Client ID"]');
+        $I->seeElement('button[aria-label="Copy Discovery URL"]');
+
+        $I->submitForm('#oauth-client-form', [
+            'ClientForm[name]' => 'Research Agent',
+            'ClientForm[redirectUris]' => 'https://example.org/cb',
+            'ClientForm[postLogoutRedirectUris]' => 'https://example.org/signed-out',
+            'ClientForm[confidential]' => '1',
+            'ClientForm[scopes]' => ['spaces:read'],
+            'ClientForm[isActive]' => '1',
+        ]);
+        $client->refresh();
+        Assert::assertSame(['https://example.org/signed-out'], $client->getPostLogoutRedirectUris());
+    }
+
+    public function testClientIsEditedAndDeactivated(FunctionalTester $I): void
     {
         $client = $this->adminClient();
         $grant = $this->grant(2, $client);
@@ -443,7 +465,35 @@ class AdminCest
         Assert::assertFalse((new GrantService())->isUsable(Grant::findOne(['id' => $grant->id])));
     }
 
-    public function testSecretIsRegenerated(FunctionalTester $I)
+    public function testGroupsArePickedInASearchableDropdown(FunctionalTester $I): void
+    {
+        $client = $this->adminClient();
+
+        $I->amAdmin();
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        // Installations with hundreds of groups: no checkbox per group
+        $I->seeElement('select[name="ClientForm[groupIds][]"][multiple]');
+        $I->dontSeeElement('input[type="checkbox"][name="ClientForm[groupIds][]"]');
+        // Removing every group submits an empty selection instead of keeping the former one
+        $I->seeElement('input[type="hidden"][name="ClientForm[groupIds]"][value=""]');
+
+        $I->submitForm('#oauth-client-form', [
+            'ClientForm[name]' => 'Research Agent',
+            'ClientForm[redirectUris]' => 'https://example.org/cb',
+            'ClientForm[confidential]' => '1',
+            'ClientForm[scopes]' => ['spaces:read'],
+            'ClientForm[restrictToGroups]' => '1',
+            'ClientForm[groupIds]' => ['3'],
+            'ClientForm[isActive]' => '1',
+        ]);
+        $client->refresh();
+        Assert::assertSame([3], $client->getGroupIds());
+
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        $I->seeElement('select[name="ClientForm[groupIds][]"] option[value="3"][selected]');
+    }
+
+    public function testSecretIsRegenerated(FunctionalTester $I): void
     {
         $client = $this->adminClient();
 
@@ -462,7 +512,7 @@ class AdminCest
         Assert::assertTrue($client->validateSecret($secret));
     }
 
-    public function testClientIsDeletedWithItsGrants(FunctionalTester $I)
+    public function testClientIsDeletedWithItsGrants(FunctionalTester $I): void
     {
         $client = $this->adminClient();
         $grant = $this->grant(2, $client);
@@ -477,70 +527,16 @@ class AdminCest
         Assert::assertFalse(Grant::find()->where(['id' => $grant->id])->exists());
     }
 
-    public function testGrantsAreFilteredAndRevoked(FunctionalTester $I)
+    public function testGrantsPageShowsTheTable(FunctionalTester $I): void
     {
-        $agent = $this->adminClient();
-        $other = $this->adminClient(['client_id' => 'other', 'name' => 'Other Tool']);
-        $user1 = $this->grant(2, $agent);
-        $user2 = $this->grant(3, $agent);
-        $otherGrant = $this->grant(2, $other);
-
         $I->amAdmin();
         $I->amOnRoute('/oauth/admin/grants');
         $I->seeResponseCodeIs(200);
-        $I->see('Research Agent', 'table');
-        $I->see('Other Tool', 'table');
-
-        $I->amOnRoute('/oauth/admin/grants', ['GrantSearch' => ['user' => User::findOne(['id' => 3])->username]]);
-        $I->see('Research Agent', 'table');
-        $I->dontSee('Other Tool', 'table');
-        Assert::assertSame(1, substr_count($I->grabPageSource(), 'data-action-confirm-header="Revoke this grant?"'));
-
-        $I->amOnRoute('/oauth/admin/grants', ['GrantSearch' => ['client_id' => $other->id]]);
-        $I->see('Other Tool', 'table');
-        $I->dontSee('Research Agent', 'table');
-
-        $I->amOnRoute('/oauth/admin/grants', ['GrantSearch' => ['type' => Grant::TYPE_PAT]]);
-        $I->dontSee('Research Agent', 'table');
-        $I->dontSee('Other Tool', 'table');
-
-        $this->post($I, 'oauth/admin/revoke-grant', ['id' => $user1->id]);
-        Assert::assertFalse(Grant::find()->where(['id' => $user1->id])->exists());
-        Assert::assertTrue(Grant::find()->where(['id' => $user2->id])->exists());
+        // The rows of the table, filtered and revoked (AdminOauthApiCest)
+        $I->seeElement('.data-table');
     }
 
-    public function testRevokeAllUsesTheCurrentFilter(FunctionalTester $I)
-    {
-        $agent = $this->adminClient();
-        $other = $this->adminClient(['client_id' => 'other', 'name' => 'Other Tool']);
-        $this->grant(2, $agent);
-        $this->grant(3, $agent);
-        $keep = $this->grant(2, $other);
-
-        $I->amAdmin();
-        $I->amOnRoute('/oauth/admin/grants', ['GrantSearch' => ['client_id' => $agent->id]]);
-        // The button posts exactly the filter of the list
-        $source = $I->grabPageSource();
-        Assert::assertStringContainsString('GrantSearch%5Bclient_id%5D=' . $agent->id, html_entity_decode($source));
-
-        // A GET does nothing
-        $I->amOnRoute('/oauth/admin/revoke-grants', ['GrantSearch' => ['client_id' => $agent->id]]);
-        Assert::assertSame(3, (int)Grant::find()->count());
-
-        $this->post($I, 'oauth/admin/revoke-grants', ['GrantSearch' => ['client_id' => $agent->id]]);
-        Assert::assertSame([$keep->id], array_map('intval', Grant::find()->select('id')->column()));
-    }
-
-    public function testInvalidFilterRevokesNothing(FunctionalTester $I)
-    {
-        $this->grant(2, $this->adminClient());
-
-        $I->amAdmin();
-        $this->post($I, 'oauth/admin/revoke-grants', ['GrantSearch' => ['type' => 'bogus']]);
-        Assert::assertSame(1, (int)Grant::find()->count());
-    }
-
-    public function testClientAndGrantPagesAreForbiddenForUsers(FunctionalTester $I)
+    public function testClientAndGrantPagesAreForbiddenForUsers(FunctionalTester $I): void
     {
         $I->amUser1();
         foreach (['clients', 'client', 'grants'] as $action) {
@@ -549,53 +545,18 @@ class AdminCest
         }
     }
 
-    public function testRevokeAllNeedsAFilter(FunctionalTester $I)
-    {
-        $this->grant(2, $this->adminClient());
-
-        $I->amAdmin();
-        $I->amOnRoute('/oauth/admin/grants');
-        $I->dontSee('Revoke all');
-
-        $this->post($I, 'oauth/admin/revoke-grants');
-        $I->seeResponseCodeIs(400);
-        Assert::assertSame(1, (int)Grant::find()->count());
-    }
-
-    public function testRevokeAllByTypeKeepsOtherTypes(FunctionalTester $I)
-    {
-        $oauth = $this->grant(2, $this->adminClient());
-        [, $pat] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 2]), 'Script', ['content:read'], 30);
-
-        $I->amAdmin();
-        $this->post($I, 'oauth/admin/revoke-grants', ['GrantSearch' => ['type' => Grant::TYPE_PAT]]);
-        Assert::assertTrue(Grant::find()->where(['id' => $oauth->id])->exists());
-        Assert::assertFalse(Grant::find()->where(['id' => $pat->id])->exists());
-    }
-
-    public function testSingleRevokeKeepsTheFilter(FunctionalTester $I)
-    {
-        $grant = $this->grant(2, $this->adminClient());
-
-        $I->amAdmin();
-        $this->post($I, 'oauth/admin/revoke-grant', ['id' => $grant->id, 'GrantSearch' => ['type' => 'oauth']]);
-        $I->seeResponseCodeIs(302);
-        Assert::assertStringContainsString('GrantSearch%5Btype%5D=oauth', (string)$I->grabHttpHeader('X-Redirect'));
-    }
-
-    public function testPostOnlyActionsDoNotMutateOnGet(FunctionalTester $I)
+    public function testPostOnlyActionsDoNotMutateOnGet(FunctionalTester $I): void
     {
         $client = $this->adminClient();
         $grant = $this->grant(2, $client);
 
         $I->amAdmin();
-        $I->amOnRoute('/oauth/admin/revoke-grant', ['id' => $grant->id]);
         $I->amOnRoute('/oauth/admin/regenerate-secret', ['id' => $client->id]);
         Assert::assertTrue(Grant::find()->where(['id' => $grant->id])->exists());
         Assert::assertTrue(Client::findOne(['id' => $client->id])->validateSecret('old-secret'));
     }
 
-    public function testOnlySystemAdminsSetFullAndSkipConsent(FunctionalTester $I)
+    public function testOnlySystemAdminsSetFullAndSkipConsent(FunctionalTester $I): void
     {
         $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
         $privileged = $this->adminClient(['scopes' => json_encode(['full']), 'skip_consent' => 1]);
@@ -638,7 +599,7 @@ class AdminCest
         Assert::assertSame(1, (int)$privileged->skip_consent);
     }
 
-    public function testNoSecretIsCreatedWhileImpersonating(FunctionalTester $I)
+    public function testNoSecretIsCreatedWhileImpersonating(FunctionalTester $I): void
     {
         $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
         $client = $this->adminClient();
@@ -658,29 +619,5 @@ class AdminCest
 
         Assert::assertTrue(Client::findOne(['id' => $client->id])->validateSecret('old-secret'));
         Assert::assertFalse(Client::find()->where(['name' => 'Backdoor'])->exists());
-    }
-
-    public function testArrayFilterValuesAreIgnored(FunctionalTester $I)
-    {
-        $this->grant(2, $this->adminClient());
-
-        $I->amAdmin();
-        $I->amOnRoute('/oauth/admin/grants', ['GrantSearch' => ['user' => ['x'], 'type' => ['oauth']]]);
-        $I->seeResponseCodeIs(200);
-        $I->dontSee('Revoke all');
-
-        $this->post($I, 'oauth/admin/revoke-grants', ['GrantSearch' => ['user' => ['x'], 'client_id' => ['1']]]);
-        $I->seeResponseCodeIs(400);
-        Assert::assertSame(1, (int)Grant::find()->count());
-    }
-
-    public function testGrantsShowScopeLabels(FunctionalTester $I)
-    {
-        $this->grant(2, $this->adminClient());
-
-        $I->amAdmin();
-        $I->amOnRoute('/oauth/admin/grants');
-        $I->see('Read content, comments and likes', 'table');
-        $I->dontSee('content:read', 'table');
     }
 }

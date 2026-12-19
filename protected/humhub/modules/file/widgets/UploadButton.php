@@ -71,25 +71,32 @@ class UploadButton extends UploadInput
             }
         }
 
+        $tooltip = ($this->tooltip === true) ? Yii::t('FileModule.base', 'Upload files') : $this->tooltip;
+
         $defaultButtonOptions = [
             'class' => trim($classPrefix . ' ' . $this->cssButtonClass . ' fileinput-button'),
-            'title' => ($this->tooltip === true) ? Yii::t('FileModule.base', 'Upload files') : $this->tooltip,
+            'data-bs-title' => $tooltip,
             // Rendered as a <span>, which cannot receive focus or be operated via
             // keyboard (Enter/Space) by default, unlike a real <button> (e.g. the
             // adjacent dropdown-toggle). tabindex makes it focusable/reachable via
             // Tab, role announces it correctly to assistive tech, and
-            // humhub.file.js adds the matching Enter/Space -> click handling.
+            // the action framework (humhub.action.js) turns Enter/Space into its click.
             'tabindex' => '0',
             'role' => 'button',
             'data' => [
                 'placement' => $this->tooltipPosition,
-                'action-click' => "file.upload",
+                'action-click' => 'file.upload',
                 'action-target' => '#' . $this->getId(true),
             ],
         ];
 
         if ($this->tooltip) {
             $defaultButtonOptions['data-bs-toggle'] = 'tooltip';
+        }
+
+        // Without a visible label, the tooltip's text is the button's only name
+        if ($this->label === '') {
+            $defaultButtonOptions['aria-label'] = $tooltip ?: Yii::t('FileModule.base', 'Upload files');
         }
 
         $options = ArrayHelper::merge($defaultButtonOptions, $this->buttonOptions);

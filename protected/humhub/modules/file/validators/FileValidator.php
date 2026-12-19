@@ -11,9 +11,11 @@ namespace humhub\modules\file\validators;
 use humhub\modules\file\Module;
 use Yii;
 use yii\base\InvalidConfigException;
+use yii\console\Application as ConsoleApplication;
 use yii\web\UploadedFile;
 use humhub\modules\file\models\File;
 use humhub\modules\file\libs\FileHelper;
+use humhub\modules\file\libs\FileQuota;
 
 /**
  * FileValidator
@@ -35,6 +37,13 @@ class FileValidator extends \yii\validators\FileValidator
     public $denyDoubleFileExtensions;
 
     /**
+     * @var bool whether the file must fit into the file quota of the current user ({@see FileQuota}); false for files
+     * that are not stored as HumHub files, e.g. passed on to an external storage
+     * @since 1.20
+     */
+    public bool $checkQuota = true;
+
+    /**
      * @inheritdoc
      */
     public function init()
@@ -46,13 +55,9 @@ class FileValidator extends \yii\validators\FileValidator
             $this->extensions = $module->settings->get('allowedExtensions');
         }
 
-        if ($this->maxSize === null) {
-            $this->maxSize = $module->settings->get('maxFileSize');
-        }
+        $this->maxSize ??= $module->settings->get('maxFileSize');
 
-        if ($this->denyDoubleFileExtensions === null) {
-            $this->denyDoubleFileExtensions = $module->denyDoubleFileExtensions;
-        }
+        $this->denyDoubleFileExtensions ??= $module->denyDoubleFileExtensions;
 
         parent::init();
     }
@@ -66,6 +71,28 @@ class FileValidator extends \yii\validators\FileValidator
         if ($errors !== null) {
             return $errors;
         }
+
+        return $this->validateQuota($file);
+    }
+
+    /**
+     * Checks the file quota of the logged-in user; guests, console commands and queue jobs are not checked
+     */
+    private function validateQuota(UploadedFile $file): ?array
+    {
+        if (!$this->checkQuota || Yii::$app instanceof ConsoleApplication || Yii::$app->user->isGuest) {
+            return null;
+        }
+
+        $quota = new FileQuota(Yii::$app->user->getIdentity());
+        if ($quota->allows((int)$file->size)) {
+            return null;
+        }
+
+        return [Yii::t('FileModule.base', 'Not enough storage space for this file. You are using {used} of {quota}.'), [
+            'used' => Yii::$app->formatter->asShortSize($quota->getUsage(), 1),
+            'quota' => Yii::$app->formatter->asShortSize($quota->getLimit(), 1),
+        ]];
     }
 
     /**
@@ -94,7 +121,6 @@ class FileValidator extends \yii\validators\FileValidator
         }
     }
 
-
     /**
      * Checks if given uploaded file have correct type (extension) according current validator settings.
      * @param UploadedFile $file
@@ -117,11 +143,6 @@ class FileValidator extends \yii\validators\FileValidator
                 return false;
             }
         }
-
-        if (!in_array($extension, $this->extensions, true)) {
-            return false;
-        }
-
-        return true;
+        return in_array($extension, $this->extensions, true);
     }
 }

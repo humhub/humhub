@@ -19,6 +19,8 @@ use Yii;
  *
  * @since 1.3
  * @author Luke
+ * @deprecated since 1.20 the administration's space list is the `DataTable` island of
+ * {@see \humhub\modules\admin\widgets\SpaceTable}, on {@see \humhub\modules\admin\components\AdminSpaceList}
  */
 class SpaceTitleColumn extends SpaceBaseColumn
 {
@@ -29,15 +31,11 @@ class SpaceTitleColumn extends SpaceBaseColumn
     {
         parent::init();
 
-        if ($this->attribute === null) {
-            $this->attribute = 'name';
-        }
+        $this->attribute ??= 'name';
 
-        if ($this->label === null) {
-            $this->label = Space::find()->where(['not', ['sort_order' => 100]])->count()
-                ? Yii::t('SpaceModule.base', 'Name / Sort order')
-                : Yii::t('SpaceModule.base', 'Name');
-        }
+        $this->label ??= Space::find()->where(['not', ['sort_order' => 100]])->count()
+            ? Yii::t('SpaceModule.base', 'Name / Sort order')
+            : Yii::t('SpaceModule.base', 'Name');
     }
 
     /**
@@ -55,7 +53,7 @@ class SpaceTitleColumn extends SpaceBaseColumn
         return Html::tag(
             'div',
             Html::encode($space->name) . $badge
-            . ($space->sort_order === 100 ? '' : ' ' . Badge::light($space->sort_order))
+            . ($space->sort_order === 100 ? '' : ' ' . Badge::neutral($space->sort_order))
             . '<br> ' . '<small>' . Html::encode(Helpers::trimText($space->description, 100)) . '</small>',
         );
     }

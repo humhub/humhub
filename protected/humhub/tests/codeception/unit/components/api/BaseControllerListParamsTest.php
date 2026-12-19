@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -20,7 +22,7 @@ use yii\filters\auth\QueryParamAuth;
  */
 class BaseControllerListParamsTest extends HumHubDbTestCase
 {
-    public function testStripsTheTokenParameterOfEveryQueryParamAuthConfiguration()
+    public function testStripsTheTokenParameterOfEveryQueryParamAuthConfiguration(): void
     {
         Yii::$app->request->setQueryParams([
             'r' => 'space/api/space',
@@ -45,7 +47,7 @@ class BaseControllerListParamsTest extends HumHubDbTestCase
         $this->assertSame(['q' => 'cal'], $controller->publicListParams());
     }
 
-    public function testKeepsATokenNameOfNoConfiguredMethod()
+    public function testKeepsATokenNameOfNoConfiguredMethod(): void
     {
         Yii::$app->request->setQueryParams(['access-token' => 'a', 'custom-token' => 'b']);
 

@@ -1,14 +1,12 @@
 <?php
 
-
 use yii\db\Migration;
 use yii\db\Query;
 
 class m140303_125031_password extends Migration
 {
-    public function up()
+    public function up(): void
     {
-
 
         // Create New User Password Table
         $this->createTable('user_password', [
@@ -22,11 +20,10 @@ class m140303_125031_password extends Migration
 
         $this->createIndex('idx_user_id', 'user_password', 'user_id', false);
 
-
         // Fix: Migrate Passwords from User Table to UserPasswords
         $algorithm = 'sha1md5';
         $rows = (new Query())
-            ->select("*")
+            ->select('*')
             ->from('user')
             ->all();
         foreach ($rows as $row) {

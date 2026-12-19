@@ -9,10 +9,13 @@
 namespace humhub\modules\user\services;
 
 use humhub\modules\user\authclient\Collection;
+use humhub\modules\user\authclient\Password;
 use humhub\modules\user\components\ActiveQueryUser;
+use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\Auth;
 use humhub\modules\user\models\User;
 use humhub\modules\user\Module;
+use humhub\modules\user\source\UserSourceInterface;
 use Yii;
 use yii\authclient\ClientInterface;
 
@@ -30,29 +33,32 @@ class AuthClientService
     /**
      * Returns the user object linked to the current AuthClient.
      *
-     * Two lookup paths:
-     *  - via the user_auth table (source + source_id) for clients that record
-     *    an external identity (OAuth, SAML, LDAP)
-     *  - via user.user_source matching the AuthClient ID (Password and any
-     *    other source-owning client whose attributes['id'] is the user's PK)
+     * Lookup paths:
+     *  - for the Password client by the user's PK in attributes['id'], if the
+     *    user's source allows password login (the user may belong to any source)
+     *  - via the user_auth table (source + source_id) for all other clients
+     *    (OAuth, SAML, LDAP), whose attributes['id'] is an external identity
+     *    and never the user's PK
      */
     public function getUser(): ?User
     {
         $attributes = $this->authClient->getUserAttributes();
         $clientId = $this->authClient->getId();
 
+        // The Password client stores the HumHub user.id as attributes['id'] and
+        // doesn't use the user_auth table, so a user_auth row must not bypass
+        // the source check.
+        if ($clientId === Password::ID) {
+            $user = isset($attributes['id']) ? User::findOne(['id' => $attributes['id']]) : null;
+
+            return $user !== null && UserSourceService::getForUser($user)->isAuthClientAllowed($clientId) ? $user : null;
+        }
+
         if (isset($attributes['id'])) {
-            $auth = Auth::find()->where(['source' => $clientId, 'source_id' => $attributes['id']])->one();
+            $auth = Auth::findBySourceId($clientId, (string)$attributes['id']);
             if ($auth !== null) {
                 return $auth->user;
             }
-        }
-
-        // Source-owning clients (e.g. Password) store the HumHub user.id as attributes['id']
-        // and don't use the user_auth table.
-        $source = UserSourceService::getCollection()->findUserSourceForAuthClient($clientId);
-        if ($source->getId() === $clientId && isset($attributes['id'])) {
-            return User::findOne(['id' => $attributes['id'], 'user_source' => $clientId]);
         }
 
         return null;
@@ -61,24 +67,29 @@ class AuthClientService
     /**
      * Updates a user with attributes provided by the AuthClient.
      *
-     * The user's UserSource must allow this AuthClient to push attributes
-     * (via `getAllowedAuthClientIds()`); otherwise the call is a no-op so
-     * that AuthClients used purely for authentication cannot overwrite data
-     * managed by the user's source.
+     * The user's UserSource must allow this AuthClient to log in (via
+     * `getAllowedAuthClientIds()`) and to write attributes (via
+     * {@see UserSourceInterface::isAttributeSyncAllowed()}); otherwise the call is
+     * a no-op so that AuthClients used purely for authentication cannot
+     * overwrite data managed by the user's source.
      *
      * A failure here must NOT block login — the caller logs and proceeds.
      */
     public function updateUser(?User $user = null): bool
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             $user = $this->getUser();
-            if ($user === null) {
+            if (!$user instanceof User) {
                 return false;
             }
         }
 
         $service = UserSourceService::getForUser($user);
         if (!$service->isAuthClientAllowed($this->authClient->getId())) {
+            return true;
+        }
+
+        if (!$service->getUserSource()->isAttributeSyncAllowed($this->authClient)) {
             return true;
         }
 
@@ -102,7 +113,7 @@ class AuthClientService
             ->findUserSourceForAuthClient($this->authClient->getId(), $attributes);
 
         $user = $userSource->createUser($attributes);
-        if ($user === null) {
+        if (!$user instanceof User) {
             return null;
         }
 
@@ -115,8 +126,6 @@ class AuthClientService
 
     /**
      * Returns all users which are using an given authclient
-     *
-     * @return ActiveQueryUser
      */
     public function getUsersQuery(): ActiveQueryUser
     {
@@ -152,7 +161,7 @@ class AuthClientService
      */
     public function autoMapToExistingUser(): AutoMapResult
     {
-        if ($this->getUser() !== null) {
+        if ($this->getUser() instanceof User) {
             return AutoMapResult::Mapped;
         }
 
@@ -164,6 +173,14 @@ class AuthClientService
         $user = User::findOne(['email' => $attributes['email']]);
         if ($user === null) {
             return AutoMapResult::NotFound;
+        }
+
+        // The database collation also finds an address that only looks alike,
+        // e.g. admin@exämple.com for admin@example.com, which may belong to
+        // someone else. Denied rather than NotFound: the registration would
+        // fail on the unique e-mail address as well.
+        if (!AuthHelper::isSameIdentifier($user->email, $attributes['email'])) {
+            return AutoMapResult::Denied;
         }
 
         // Respect the target user's source policy: only link if its source
@@ -195,7 +212,6 @@ class AuthClientService
     }
 
     /**
-     * @return bool
      * @since 1.15
      */
     public function allowSelfRegistration(): bool
@@ -209,12 +225,7 @@ class AuthClientService
 
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
-
         // Anonymous Registration is enabled
-        if ($module->settings->get('auth.anonymousRegistration')) {
-            return true;
-        }
-
-        return false;
+        return (bool) $module->settings->get('auth.anonymousRegistration');
     }
 }

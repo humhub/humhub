@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -221,7 +223,7 @@ class TopicFilterTest extends HumHubDbTestCase
     public function testNarrowsByItsCallback(): void
     {
         $applied = null;
-        $filter = new TopicFilter('topics', apply: static function (ListBuilder $list, array $ids) use (&$applied) {
+        $filter = new TopicFilter('topics', apply: static function (ListBuilder $list, array $ids) use (&$applied): void {
             $applied = $ids;
         });
         $list = new QueryListBuilder(Content::find());
@@ -259,6 +261,21 @@ class TopicFilterTest extends HumHubDbTestCase
         $definition = (new TopicFilter(definition: ['props' => ['extra' => 1]], containerId: 5))->definition($this->context());
 
         $this->assertSame(['extra' => 1, 'containerId' => 5], $definition->props);
+    }
+
+    public function testSuggestsTheTopicsItsCallbackNamesThatTheCallerMaySee(): void
+    {
+        $filter = new TopicFilter(definition: [], suggest: fn(ListContext $context, int $limit): array => [
+            $this->topics['Private'],
+            $this->topics['Public'],
+            $this->topics['Global'],
+        ]);
+
+        $suggestions = $filter->suggestions($this->context());
+
+        $this->assertSame([$this->topics['Public'], $this->topics['Global']], array_column($suggestions, 'id'), 'in order, only those the caller may see');
+        $this->assertSame('Public', $suggestions[0]['name'], 'the shape of the picker');
+        $this->assertSame([], (new TopicFilter())->suggestions($this->context()), 'none without a callback');
     }
 
     public function testDefinitionCannotOverrideTypeOrMultiple(): void

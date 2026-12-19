@@ -12,6 +12,7 @@ use humhub\components\api\Format;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationPriority;
 use humhub\modules\notification\services\NotificationListService;
+use humhub\modules\space\models\Space;
 use humhub\modules\space\serializers\SpaceSerializer;
 use humhub\modules\user\serializers\UserSerializer;
 
@@ -36,6 +37,12 @@ use humhub\modules\user\serializers\UserSerializer;
  * opaque grouping key, identical to the live event's `notificationGroup` (see
  * {@see \humhub\modules\notification\jobs\DispatchJob}), so a client can dedupe an arriving live
  * event against an already listed entry.
+ *
+ * ## Access
+ *
+ * A notification stays listed when the reader loses access to its content
+ * ({@see BaseNotification::isViewableByRecipient()}). Its `html` is then the sentence without
+ * content ({@see BaseNotification::asRedactedHtml()}) and `space` is `null`.
  *
  * ## Caller context
  *
@@ -63,11 +70,12 @@ class NotificationSerializer
     public static function notification(BaseNotification $notification): array
     {
         $record = $notification->record;
-        $space = $notification->getSpace();
+        $isViewable = $notification->isViewableByRecipient();
+        $space = $isViewable ? $notification->getSpace() : null;
 
         return [
             'id' => (int)$record->id,
-            'html' => $notification->asWeb(),
+            'html' => $isViewable ? $notification->asWeb() : $notification->asRedactedHtml(),
             // The `/notification/entry` redirect, which marks the group seen. Absolute like
             // every other URL of the API, so a token client can follow it too.
             'url' => $notification->getEntryUrl(),
@@ -80,7 +88,7 @@ class NotificationSerializer
             'count' => $notification->groupCount,
             'priority' => self::priority((int)$record->priority),
             'originator' => UserSerializer::short($notification->originator),
-            'space' => $space !== null ? SpaceSerializer::short($space) : null,
+            'space' => $space instanceof Space ? SpaceSerializer::short($space) : null,
         ];
     }
 

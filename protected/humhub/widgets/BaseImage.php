@@ -14,7 +14,7 @@ class BaseImage extends Widget
     /**
      * @var int the height of the image
      */
-    public $height = null;
+    public $height;
 
     /**
      * @var array html options for the generated tag
@@ -41,7 +41,7 @@ class BaseImage extends Widget
      * @var string the tooltip text (default is users or spaces display name)
      * @since 1.3
      */
-    public $tooltipText = null;
+    public $tooltipText;
 
     /**
      * @var array optional html options for the image tag
@@ -55,8 +55,19 @@ class BaseImage extends Widget
     {
         parent::init();
 
-        if ($this->height === null) {
-            $this->height = $this->width;
-        }
+        $this->height ??= $this->width;
+    }
+
+    /**
+     * The inline size of the image. The CSS variables `--hh-content-container-image-width` and `--hh-content-container-image-height` override it, so a
+     * stylesheet can change the size without `!important` (e.g. the profile header on a phone).
+     *
+     * @param int|string $width in px
+     * @param int|string $height in px
+     * @since 1.20
+     */
+    public static function getSizeStyle($width, $height): string
+    {
+        return 'width: var(--hh-content-container-image-width, ' . $width . 'px); height: var(--hh-content-container-image-height, ' . $height . 'px);';
     }
 }

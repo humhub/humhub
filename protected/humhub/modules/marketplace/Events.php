@@ -53,11 +53,11 @@ class Events extends BaseObject
             return;
         }
 
-        /* @var AccountTopMenu $menu */
+        /** @var AccountTopMenu $menu */
         $menu = $event->sender;
 
         $updatesCount = (new MarketplaceService())->getPendingModuleUpdateCount();
-        $updatesCountInfo = $updatesCount > 0 ? ' ' . Badge::light($updatesCount) : '';
+        $updatesCountInfo = $updatesCount > 0 ? ' ' . Badge::neutral($updatesCount) : '';
 
         $menu->addEntry(new MenuLink([
             'label' => Html::encode(Yii::t('MarketplaceModule.base', 'Marketplace')) . $updatesCountInfo,
@@ -76,7 +76,7 @@ class Events extends BaseObject
             return;
         }
 
-        /* @var MetaSearchWidget $widget */
+        /** @var MetaSearchWidget $widget */
         $widget = $event->sender;
 
         $widget->addProvider(MarketplaceSearchProvider::class);

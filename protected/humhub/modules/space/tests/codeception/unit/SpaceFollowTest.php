@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use Yii;
@@ -26,17 +28,17 @@ class SpaceFollowTest extends HumHubDbTestCase
 
         // Check if follow record was saved
         $follow = Follow::findOne(['object_model' => Space::class, 'object_id' => $space->id, 'user_id' => $userId]);
-        $this->assertNotNull($follow);
+        $this->assertInstanceOf(Follow::class, $follow);
         $this->assertFalse(boolval($follow->send_notifications));
 
         // Get all spaces this user follows and check if the new space is included
         $spaces = Follow::getFollowedSpacesQuery(Yii::$app->user->getIdentity())->all();
-        $this->assertEquals(count($spaces), 1);
+        $this->assertCount(1, $spaces);
         $this->assertEquals($spaces[0]->id, $space->id);
 
         // Get all followers of Space 2 and check if the user is included
         $followers = Follow::getFollowersQuery($space)->all();
-        $this->assertEquals(count($followers), 1);
+        $this->assertCount(1, $followers);
 
         if ($followers[0]->id == $userId) {
             $this->assertTrue(true);
@@ -45,6 +47,19 @@ class SpaceFollowTest extends HumHubDbTestCase
         } else {
             $this->assertTrue(false, 'User not in follower list.');
         }
+    }
+
+    public function testFollowedSpacesAreOnlyVisibleSpaces(): void
+    {
+        // User2 is no member of Space 2 (visible for all) and the private Space 5
+        $user = $this->becomeUser('User2');
+        foreach ([2, 5] as $spaceId) {
+            $follow = new Follow(['object_model' => Space::class, 'object_id' => $spaceId, 'user_id' => $user->id]);
+            $this->assertTrue($follow->save());
+        }
+
+        $spaceIds = Follow::getFollowedSpacesQuery($user)->select('space.id')->column();
+        $this->assertEquals([2], array_map('intval', $spaceIds));
     }
 
 }

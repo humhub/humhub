@@ -3,6 +3,7 @@
 namespace user;
 
 use Codeception\Lib\Friend;
+use humhub\modules\user\models\fieldtype\BaseType;
 use humhub\modules\user\models\User;
 
 /**
@@ -27,7 +28,6 @@ class AcceptanceTester extends \AcceptanceTester
     /**
      * Define custom actions here
      */
-
     public function impersonateUser($userName)
     {
         $this->clickAccountDropDown();
@@ -35,11 +35,7 @@ class AcceptanceTester extends \AcceptanceTester
         $this->expectTo('see the users list');
 
         $user = User::findOne(['username' => $userName]);
-        $this->waitForText('User administration');
-        $this->jsClick('tr[data-key=' . $user->id . '] div.dropdown button');
-        $this->waitForText('Impersonate');
-        $this->click('Impersonate', '.dropdown-menu.show');
-        $this->acceptPopup();
+        $this->runTableRowAction($user->displayName, 'Impersonate', true);
     }
 
     public function stopImpersonation()
@@ -48,6 +44,9 @@ class AcceptanceTester extends \AcceptanceTester
         $this->click('Stop impersonation');
     }
 
+    /**
+     * @param string $type the class of the field type; the form's select sends its id ({@see BaseType::getFieldTypeId()})
+     */
     public function createProfileField(string $title, string $type, $options = [])
     {
         $options = array_merge([
@@ -61,7 +60,7 @@ class AcceptanceTester extends \AcceptanceTester
             'checkboxlist-options' => '',
         ], $options);
 
-        $this->waitForText('Manage profile attributes');
+        $this->waitForText('Profiles', 10, '.content-card .card-title');
         $this->waitForText($options['categoryTitle']);
         $this->click($options['categoryTitle']);
         $this->waitForText('Add new field', 10, '.tab-pane.active');
@@ -69,7 +68,7 @@ class AcceptanceTester extends \AcceptanceTester
         $this->waitForText('Create new profile field');
         $this->fillField('#profilefield-internal_name', $options['internalName']);
         $this->fillField('#profilefield-title', $title);
-        $this->selectOption('#profilefield-field_type_class', $type);
+        $this->selectOption('#profilefield-fieldtypeid', ['value' => (string)(new BaseType())->getFieldTypeId($type)]);
 
         $this->scrollToBottom();
         $this->wait(1);

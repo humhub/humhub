@@ -8,6 +8,8 @@
 
 namespace humhub\widgets;
 
+use humhub\modules\notification\widgets\Overview;
+
 /**
  * NotificationAddonWidget is used to add items like Notification, Mail, Timer to the main layout
  *
@@ -32,7 +34,7 @@ class NotificationArea extends BaseStack
     protected function addNotificationOverview()
     {
         $found = false;
-        $notificationOverviewClass = 'humhub\modules\notification\widgets\Overview';
+        $notificationOverviewClass = Overview::class;
         foreach ($this->getWidgets() as $widget) {
             if ($widget[0] == $notificationOverviewClass) {
                 $found = true;

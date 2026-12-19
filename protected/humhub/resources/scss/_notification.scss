@@ -3,29 +3,6 @@
 // --------------------------------------------------
 
 @if not $prev-notification {
-    #notification_overview_filter label {
-        display: block;
-    }
-
-    .field-filterform-allfilter {
-        input[type=checkbox] {
-            border-color: #ccc;
-
-            &:checked {
-                border-color: var(--bs-light);
-                background: var(--bs-light);
-
-                &::after {
-                    color: var(--text-color-main);
-                }
-            }
-
-            &:focus {
-                border-color: #ccc !important;
-            }
-        }
-    }
-
     #notification_overview_list {
         .d-flex {
             border-left: none;
@@ -33,18 +10,18 @@
 
             &:hover {
                 border-left: none;
-                background-color: var(--hh-background-color-secondary);
+                background-color: var(--bs-tertiary-bg);
             }
 
             &.new {
                 time {
-                    color: var(--bs-accent);
+                    color: var(--hh-accent-fg);
                 }
             }
 
             &:not(.new) {
-                * &, strong {
-                    color: var(--hh-text-color-secondary);
+                &, strong {
+                    color: var(--bs-secondary-color);
                 }
             }
         }
@@ -55,14 +32,15 @@
             // Overwrite BS classes as -md variants doesn't exist
             position: static !important;
             transform: none !important;
+        }
 
-            .dropdown-menu {
-                width: 300px !important;
-                margin-left: 0 !important;
+        // Above the width and position of `_topbar.scss`
+        #topbar-first .notifications .dropdown-menu {
+            width: 300px;
+            margin-left: 0;
 
-                .arrow {
-                    margin-left: -142px !important;
-                }
+            .arrow {
+                margin-left: -142px;
             }
         }
     }

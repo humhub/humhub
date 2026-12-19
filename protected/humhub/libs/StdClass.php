@@ -82,9 +82,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         self::SERIALIZE_VALUE__DATA,
     ];
 
-    /**
-     * @var \stdClass|null
-     */
     protected static ?\stdClass $validatedObject = null;
 
     /**
@@ -114,14 +111,14 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         static $current;
 
         if ($current === null) {
-            if ($object) {
+            if ($object instanceof StdClass) {
                 $current = $object;
             }
 
             return false;
         }
 
-        if ($end && $object && $object === $current) {
+        if ($end && $object instanceof StdClass && $object === $current) {
             $current = null;
 
             return false;
@@ -131,8 +128,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     }
 
     /**
-     * @param $name
-     * @param $value
      *
      * @return $this
      */
@@ -233,7 +228,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         if (!is_string($serialized)) {
             throw new InvalidArgumentTypeException(
                 '$serialized',
-                ["string"],
+                ['string'],
                 $serialized,
             );
         }
@@ -281,7 +276,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         // now translate that into the real structure
         return $this->__unserialize($clone);
     }
-
 
     /**
      * @return static
@@ -445,7 +439,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         }
         unset($status);
 
-        $fields = array_filter($fields, static fn($value) => $filter === null ? $value !== null : $value === $filter);
+        $fields = array_filter($fields, static fn($value): bool => $filter === null ? $value !== null : $value === $filter);
         $fields = count($fields) ? $fields : null;
 
         if ($fields !== null && $filter !== null) {
@@ -464,6 +458,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      * @inheritdoc
      * @noinspection PhpParamsInspection
      */
+    #[\ReturnTypeWillChange]
     public function current()
     {
         return current($this);
@@ -474,6 +469,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      * @return string|int|null
      * @noinspection PhpParamsInspection
      */
+    #[\ReturnTypeWillChange]
     public function key()
     {
         return key($this);
@@ -483,6 +479,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      * @inheritdoc
      * @noinspection PhpParamsInspection
      */
+    #[\ReturnTypeWillChange]
     public function next()
     {
         next($this);
@@ -495,6 +492,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         return $this->__isset($offset);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return $this->__get(
@@ -502,6 +500,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         );
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         return $this->__set(
@@ -510,9 +509,10 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         );
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
-        return $this->__unset(
+        $this->__unset(
             $this->validatePropertyName($offset, __METHOD__, '$offset'),
         );
     }
@@ -523,6 +523,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      * @noinspection PhpParamsInspection
      * @noinspection PhpMissingReturnTypeInspection
      */
+    #[\ReturnTypeWillChange]
     public function rewind()
     {
         reset($this);
@@ -535,6 +536,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      * @return string|int the current key after seek
      * @noinspection PhpParamsInspection
      */
+    #[\ReturnTypeWillChange]
     public function seek($position)
     {
         if (
@@ -561,7 +563,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         while ($int-- > 0) {
             next($this);
 
-            if (null === key($this)) {
+            if (key($this) === null) {
                 throw new OutOfBoundsException("Seek position $int is out of range");
             }
         }
@@ -581,11 +583,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     /**
      * This function is used internally to validate property names
      *
-     * @param $name
-     * @param string $method
      * @param string|array $parameter
-     *
-     * @return void
      */
     protected function validatePropertyName($name, string $method, string $parameter = '$name'): ?string
     {
@@ -727,7 +725,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             }
 
             throw new InvalidConfigTypeException(sprintf(
-                "Invalid class property type for %s: %s",
+                'Invalid class property type for %s: %s',
                 static::class,
                 get_debug_type($class),
             ), 1);
@@ -739,7 +737,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             }
 
             throw new InvalidConfigTypeException(sprintf(
-                "Invalid class name or non-existing class for %s: %s",
+                'Invalid class name or non-existing class for %s: %s',
                 static::class,
                 get_debug_type($class),
             ), 2);
@@ -753,7 +751,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             }
 
             throw new InvalidConfigTypeException(sprintf(
-                "Class %s is not a subclass of %s",
+                'Class %s is not a subclass of %s',
                 get_debug_type($class),
                 $parentClass,
             ), 3);
@@ -770,11 +768,9 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
      *          - invalid (true) or
      *          - valid (false).
      *        To get a list of all invalid classes, use `array_flip(array_filter((array)$found))`
-     * @param bool $throw
      * @param int|null $recursion recursion will be performed for the level as indicated by this parameter.
      *        If `null` the default value of 1 will be applied
      *
-     * @return bool
      * @throws InvalidConfigTypeException
      */
     protected function validateClassIncomplete(&$serialized, ?array &$found = null, bool $throw = true, ?int $recursion = 1): bool
@@ -820,7 +816,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
 
                                 Yii::warning(
                                     sprintf(
-                                        "Reflection Exception occurred while validating metadata! %s",
+                                        'Reflection Exception occurred while validating metadata! %s',
                                         serialize($item),
                                     ),
                                     'File',
@@ -834,7 +830,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
                         }
 
                         Yii::warning(
-                            sprintf("Invalid metadata found and removed! %s", serialize($item)),
+                            sprintf('Invalid metadata found and removed! %s', serialize($item)),
                             'File',
                         );
 
@@ -889,7 +885,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
 
     protected static function validatedObject(): \stdClass
     {
-        if (self::$validatedObject === null) {
+        if (!self::$validatedObject instanceof \stdClass) {
             self::$validatedObject = new class extends \stdClass {
             };
         }

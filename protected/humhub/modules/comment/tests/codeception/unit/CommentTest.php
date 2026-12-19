@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\comment\components;
 
 use humhub\modules\notification\components\NotificationContext;
@@ -7,11 +9,15 @@ use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\notification\components\NotificationBlock;
 use humhub\models\RecordMap;
 use humhub\modules\activity\models\Activity;
+use humhub\modules\comment\live\NewComment as NewCommentLive;
+use humhub\modules\comment\Module;
 use humhub\modules\comment\notifications\CommentReplyNotification;
 use humhub\modules\comment\notifications\NewCommentNotification;
+use humhub\modules\comment\services\CommentListService;
+use humhub\modules\content\models\ContentContainerBlockedUsers;
+use humhub\modules\live\models\Live;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationCategory;
-use humhub\modules\comment\services\CommentListService;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\user\models\User;
@@ -21,6 +27,7 @@ use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\space\models\Space;
+use Yii;
 
 class CommentTest extends HumHubDbTestCase
 {
@@ -43,12 +50,77 @@ class CommentTest extends HumHubDbTestCase
         $comment->save();
 
         $this->assertMailSent(1);
-        $this->assertEqualsLastEmailSubject('Sara Tester commented post "User 2 Space 2 Post Private" in Space Space 2');
+        $this->assertEqualsLastEmailSubject('Sara Tester commented on Post "User 2 Space 2 Post Private" in Space Space 2');
         $this->assertNotEmpty($comment->id);
         $this->assertNotEmpty($comment->content->getPolymorphicRelation()->getFollowersWithNotificationQuery());
 
-        $this->assertNotNull(Activity::findOne(['content_addon_record_id' => RecordMap::getId($comment)]));
+        $this->assertInstanceOf(Activity::class, Activity::findOne(['content_addon_record_id' => RecordMap::getId($comment)]));
         $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
+    }
+
+    public function testNewCommentLiveEventGoesToTheContentContainer()
+    {
+        // Post 11 is a private Post in Space 2 (space id 2, contentcontainer id 5)
+        $this->becomeUser('User2');
+
+        $comment = new Comment([
+            'message' => 'User2 comment!',
+            'content_id' => 11,
+        ]);
+        $this->assertTrue($comment->save());
+
+        $live = Live::find()->orderBy(['id' => SORT_DESC])->one();
+        $this->assertInstanceOf(NewCommentLive::class, unserialize($live->serialized_data));
+        $this->assertEquals($comment->content->contentcontainer_id, $live->contentcontainer_id);
+    }
+
+    public function testHiddenFollowerIsNotifiedOfNewComment()
+    {
+        Space::findOne(['id' => 2])->addMember(1, 1, true);
+
+        // The profile visibility is relative to the commenter (User2 is not an admin),
+        // it must not prevent the follower from being notified
+        User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['id' => 1]);
+
+        $this->becomeUser('User2');
+
+        $comment = new Comment([
+            'message' => 'User2 comment!',
+            'content_id' => 11,
+        ]);
+        $comment->save();
+
+        $this->assertMailSent(1);
+        $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
+    }
+
+    public function testBlockedUserCannotCommentOrEditComment()
+    {
+        /** @var Module $module */
+        $module = Yii::$app->getModule('comment');
+        $user1 = User::findOne(['username' => 'User1']);
+
+        // Public posts in Space 1, where User1 is not a member, and on the profile of User2
+        foreach ([Post::findOne(['id' => 7]), Post::findOne(['id' => 6])] as $post) {
+            $this->becomeUser('User1');
+            $this->assertTrue($module->canComment($post->content));
+            $comment = new Comment(['message' => 'Comment before block', 'content_id' => $post->content->id]);
+            $this->assertTrue($comment->save());
+            $this->assertTrue($comment->canEdit());
+
+            $this->becomeUser('Admin');
+            ContentContainerBlockedUsers::updateByContainer($post->content->container, [$user1->guid]);
+
+            $this->becomeUser('User1');
+            $this->assertFalse($module->canComment($post->content));
+            $this->assertFalse($comment->canEdit());
+            $this->assertFalse($comment->canEdit($user1));
+            $this->assertTrue($comment->canDelete());
+
+            // Other users are not affected
+            $this->becomeUser('User3');
+            $this->assertTrue($module->canComment($post->content));
+        }
     }
 
     public function testDeleteUser()
@@ -101,7 +173,7 @@ class CommentTest extends HumHubDbTestCase
         $html = $this->buildNotification($comment)->asWeb();
 
         $this->assertStringNotContainsString('[Deleted]', $html);
-        $this->assertStringEndsWith('commented post.', $html);
+        $this->assertStringEndsWith('commented on Post.', $html);
     }
 
     public function testNotificationHtmlForDeletedRecord()
@@ -223,10 +295,10 @@ class CommentTest extends HumHubDbTestCase
         $author = $this->load(NewCommentNotification::class, 1);
         $follower = $this->load(NewCommentNotification::class, 2);
         $name = User::findOne(['id' => 3])->displayName;
-        $this->assertSame($name . ' commented your post "' . $post->message . '".', $author->asMailText());
-        $this->assertSame($name . ' commented post "' . $post->message . '".', $follower->asMailText());
-        $this->assertSame($name . ' just commented your post "' . $post->message . '"', $author->asMailSubject());
-        $this->assertSame($name . ' commented post "' . $post->message . '"', $follower->asMailSubject());
+        $this->assertSame($name . ' commented on your Post "' . $post->message . '".', $author->asMailText());
+        $this->assertSame($name . ' commented on Post "' . $post->message . '".', $follower->asMailText());
+        $this->assertSame($name . ' just commented on your Post "' . $post->message . '"', $author->asMailSubject());
+        $this->assertSame($name . ' commented on Post "' . $post->message . '"', $follower->asMailSubject());
     }
 
     public function testReplyNotification()
@@ -242,8 +314,8 @@ class CommentTest extends HumHubDbTestCase
 
         $notification = $this->load(CommentReplyNotification::class, 2);
         $this->assertTrue($notification::category()->equals(NotificationCategory::direct()));
-        $this->assertSame(User::findOne(['id' => 3])->displayName . ' replied to your comment "Root comment".', $notification->asMailText());
-        $this->assertSame(User::findOne(['id' => 3])->displayName . ' replied to your comment.', $notification->asRedactedText());
+        $this->assertSame(User::findOne(['id' => 3])->displayName . ' replied to your Comment "Root comment".', $notification->asMailText());
+        $this->assertSame(User::findOne(['id' => 3])->displayName . ' replied to your Comment.', $notification->asRedactedText());
         // links to the reply, highlighted by the comment permalink
         $this->assertSame($first->getUrl(), $notification->getUrl());
         $this->assertSame($first->id, $notification->getReply()->id);
@@ -261,7 +333,7 @@ class CommentTest extends HumHubDbTestCase
 
         $head = NotificationManager::load(Notification::find()->forUser(2)->grouped()->andWhere(['notification.class' => CommentReplyNotification::class])->one());
         $this->assertSame(3, $head->groupCount);
-        $this->assertStringContainsString(' replied to your comment "Root comment".', $head->asMailText());
+        $this->assertStringContainsString(' replied to your Comment "Root comment".', $head->asMailText());
 
         // a deleted reply takes its notification along; the others stay
         $second->delete();
@@ -295,7 +367,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertCount(2, $rendered);
         $this->assertEquals(NotificationBlock::button('View online', $notification->getEntryUrl()), $rendered[1]);
         $this->assertStringContainsString(Post::findOne(['id' => 2])->message, $notification->asWeb());
-        $this->assertStringContainsString('just commented your', $notification->asMailSubject());
+        $this->assertStringContainsString('just commented on your', $notification->asMailSubject());
         $this->assertSame($second->getUrl(), $notification->getUrl());
     }
 
@@ -317,7 +389,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertTrue($record->save());
 
         $this->assertSame(
-            User::findOne(['id' => 3])->displayName . ' commented post "' . Post::findOne(['id' => 2])->message . '"',
+            User::findOne(['id' => 3])->displayName . ' commented on Post "' . Post::findOne(['id' => 2])->message . '"',
             NotificationManager::fromRecord($record)->asMailSubject(),
         );
     }
@@ -359,6 +431,21 @@ class CommentTest extends HumHubDbTestCase
         $this->assertEquals('Test comment3', $comments[0]->message);
         $this->assertEquals('Test comment4', $comments[1]->message);
 
+    }
+
+    public function testGetSiblingsWithNegativeLimit()
+    {
+        $this->becomeUser('User2');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->assertTrue((new Comment(['message' => 'Test comment' . $i, 'content_id' => 11]))->save());
+        }
+
+        // A negative limit must not remove the LIMIT of the query and load all comments
+        $service = CommentListService::create(Post::findOne(['id' => 11]));
+        $this->assertCount(0, $service->getSiblings(0, -3));
+        $this->assertCount(0, $service->getSiblings(0, -3, CommentListService::LIST_DIR_NEXT));
+        $this->assertCount(2, $service->getSiblings(0, 2));
     }
 
     public function testGetCommentLimitedWithHighlightedComment()
@@ -497,7 +584,7 @@ class CommentTest extends HumHubDbTestCase
     private function load(string $class, int $userId): BaseNotification
     {
         $row = Notification::find()->andWhere(['class' => $class, 'user_id' => $userId])->orderBy(['id' => SORT_DESC])->one();
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(Notification::class, $row);
 
         return NotificationManager::load($row);
     }

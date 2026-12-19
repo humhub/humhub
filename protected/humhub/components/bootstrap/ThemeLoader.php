@@ -36,7 +36,7 @@ class ThemeLoader implements BootstrapInterface
 
         $theme = ActiveThemeService::getTheme();
 
-        if ($theme !== null) {
+        if ($theme instanceof Theme) {
             self::mergeConfiguredPathMap($app->view->theme, $theme);
             $app->view->theme = $theme;
             $app->mailer->view->theme = $theme;
@@ -62,7 +62,7 @@ class ThemeLoader implements BootstrapInterface
      */
     private static function mergeConfiguredPathMap(?BaseTheme $configured, BaseTheme $active): void
     {
-        if ($configured === null || empty($configured->pathMap)) {
+        if (!$configured instanceof BaseTheme || empty($configured->pathMap)) {
             return;
         }
 

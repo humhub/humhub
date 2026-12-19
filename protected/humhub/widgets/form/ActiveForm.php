@@ -9,8 +9,10 @@
 namespace humhub\widgets\form;
 
 use humhub\helpers\Html;
-use humhub\widgets\Icon;
+use humhub\modules\user\components\SudoMode;
+use Yii;
 use yii\base\Widget;
+use yii\helpers\Url;
 
 /**
  * A HumHub enhanced version of native bootstrap ActiveForm
@@ -44,6 +46,14 @@ class ActiveForm extends \yii\bootstrap5\ActiveForm
     public $acknowledge = false;
 
     /**
+     * @var bool whether the form's action is protected by the sudo mode: while the user's sudo mode is not active,
+     * `humhub.ui.sudo` asks for the confirmation before the form is sent (docs/develop/concept-sudo-mode.md). Inputs
+     * with the attribute `data-sudo-field` narrow it: the form asks only when one of them was changed.
+     * @since 1.20
+     */
+    public bool $sudo = false;
+
+    /**
      * @inheritdoc
      */
     public function init(): void
@@ -52,6 +62,10 @@ class ActiveForm extends \yii\bootstrap5\ActiveForm
 
         if ($this->acknowledge) {
             $this->options['data-ui-addition'] = 'acknowledgeForm';
+        }
+
+        if ($this->sudo && SudoMode::forCurrentUser()?->isActive() === false) {
+            $this->options['data-sudo-required'] = Url::to(['/user/sudo/confirm']);
         }
     }
 
@@ -67,30 +81,52 @@ class ActiveForm extends \yii\bootstrap5\ActiveForm
      */
     public function beginCollapsibleFields($title, $isClosed = true)
     {
+        $id = 'collapsibleFields-' . (new Widget())->id;
+
+        // A Bootstrap accordion with one item; consecutive groups look like one accordion
         return
             Html::beginTag('div', [
-                'class' => 'form-collapsible-fields',
+                'class' => 'accordion form-collapsible-fields',
                 'data-ui-widget' => 'ui.form.elements.FormFieldsCollapsible',
                 'data-ui-init' => 1,
             ])
+            . Html::beginTag('div', ['class' => 'accordion-item'])
+            // The header keeps the former `.form-collapsible-fields-label` with a `<label>` inside,
+            // which module tests click; keyboard handling is in `FormFieldsCollapsible`
             . Html::tag(
-                'div',
-                Icon::get('plus') . Icon::get('minus') . ' &nbsp;'
-                . Html::label($title, null, ['class' => 'control-label']),
-                [
-                    'class' => 'form-collapsible-fields-label' . ($isClosed ? ' collapsed' : ''),
+                'h3',
+                Html::tag('div', Html::label($title, null, ['id' => $id . '-label']) . self::renderUnsavedDot(), [
+                    'class' => 'accordion-button form-collapsible-fields-label' . ($isClosed ? ' collapsed' : ''),
                     'data-bs-toggle' => 'collapse',
-                    'data-bs-target' => '#collapsibleFields-' . ($fieldsetId = (new Widget())->id),
+                    'data-bs-target' => '#' . $id,
                     'tabindex' => '0',
                     'role' => 'button',
                     'aria-expanded' => $isClosed ? 'false' : 'true',
-                    'aria-controls' => 'collapsibleFields-' . $fieldsetId,
-                ],
+                    'aria-controls' => $id,
+                ]),
+                ['class' => 'accordion-header'],
             )
+            // Named by the title only, without the unsaved dot
             . Html::beginTag('fieldset', [
-                'id' => 'collapsibleFields-' . $fieldsetId,
-                'class' => 'collapse' . ($isClosed ? '' : ' show'),
-            ]);
+                'id' => $id,
+                'class' => 'accordion-collapse collapse' . ($isClosed ? '' : ' show'),
+                'aria-labelledby' => $id . '-label',
+            ])
+            . Html::beginTag('div', ['class' => 'accordion-body']);
+    }
+
+    /**
+     * The dot of a group with unsaved changes, shown by `FormFieldsCollapsible`
+     */
+    private static function renderUnsavedDot(): string
+    {
+        $label = Yii::t('base', 'Unsaved changes');
+
+        return Html::tag('span', Html::tag('span', $label, ['class' => 'visually-hidden']), [
+            'class' => 'accordion-dot badge-dot badge-dot-unsaved d-none',
+            'data-bs-toggle' => 'tooltip',
+            'data-bs-title' => $label,
+        ]);
     }
 
     /**
@@ -101,7 +137,9 @@ class ActiveForm extends \yii\bootstrap5\ActiveForm
      */
     public function endCollapsibleFields()
     {
-        return Html::endTag('fieldset')
+        return Html::endTag('div')
+            . Html::endTag('fieldset')
+            . Html::endTag('div')
             . Html::endTag('div');
     }
 }

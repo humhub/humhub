@@ -14,31 +14,31 @@ use Exception;
 /**
  * Exercises the comment Vue island end-to-end (see `comment\vue\CommentSection.vue`) - the
  * comment list itself is no longer server-rendered HTML, only the initial JSON window and the
- * reusable form shell travel with the page (see `comment\widgets\Comments`/`CommentFormShell`).
+ * form's props travel with the page (see `comment\widgets\Comments`); the form's editor is
+ * rendered client-side (`RichTextField.vue`).
  *
  * Selectors below are browser-verified against the island's rendered DOM rather than the
  * removed server-rendered `comment.php`/`form.php` markup:
- *  - the form has NO native submit button anymore - `CommentForm.vue` renders its own
- *    Vue-owned `button.btn-comment-submit` outside the shell's `<form>` (see that component's
- *    own docblock);
+ *  - the submit button is `CommentForm.vue`'s own `button.btn-comment-submit` (see that
+ *    component's own docblock);
  *  - the editable richtext root is `.ProseMirror[contenteditable="true"]` inside
  *    `[data-ui-widget="ui.richtext.prosemirror.RichTextEditor"]` (the `.humhub-ui-richtext`
  *    class also lands on that same contenteditable node - either selector reaches it - but the
  *    widget instance itself is cached on the `[data-ui-widget]` root, not on that class; see
- *    the `e6e0362228` fix and `LegacyFormWrapper.vue`'s own docblock);
+ *    the `e6e0362228` fix and `RichTextField.vue`'s `getEditorInstance()`);
  *  - a comment entry's root is `#comment_<id>` (`.single-comment`), not the legacy
  *    `#comment-message-<id>` - that id no longer exists, the message itself is an
  *    unidentified `.comment-message` child of the entry root;
  *  - validation errors render into `.invalid-feedback` inside the form, not a
  *    server-re-rendered form partial;
- *  - a reply/"Comment" count badge is `.comment-count[data-count]`, mirroring the legacy
- *    `CommentLink`/`link.php` markup (`CommentLink` itself stays server-rendered PHP - only
- *    the list became an island, see the plan's non-goal on islandizing it);
+ *  - the reply/"Comment" counter is part of the link text ("Reply (1)", "Comment (2)"), one
+ *    translated text without a separate element (`CommentLink` itself stays server-rendered
+ *    PHP - only the list became an island, see the plan's non-goal on islandizing it);
  *  - delete goes through the island's own `CommentDeleteModal` (a native `UiModal`
  *    teleported into `document.body`, so `.modal.show` - see `CommentEntry.vue`'s
  *    `onDelete()`), not the legacy `#globalModalConfirm` dialog `stream\StreamCest` uses;
- *    the entry's `.preferences` menu toggle stays `visibility: hidden` until its comment
- *    is hovered (`_comment.scss`).
+ *    the entry's `.preferences` menu toggle stays `opacity: 0` until its comment
+ *    is hovered or holds the focus (`_comment.scss`).
  *
  * Every test method starts from the same clean fixture state: this suite enables
  * `DynamicFixtureHelper` (see `comment/tests/codeception/acceptance.suite.yml`), which
@@ -57,10 +57,9 @@ class CommentCest
     /**
      * Mirrors the legacy scenario: empty-submit validation, then a successful create.
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testCreateComment(AcceptanceTester $I)
+    public function testCreateComment(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace2();
@@ -69,11 +68,11 @@ class CommentCest
         $this->openCommentForm($I);
 
         $I->click('.btn-comment-submit', self::COMMENT_SECTION);
-        // `#comment-message-error` (the `Comment[message]` field id plus `-error`, see
-        // `vue/form/fieldMixin.js`) rather than a bare `.invalid-feedback`: the legacy form
-        // shell renders its own - always empty - feedback element before it, and Codeception
-        // resolves a wait selector to the FIRST match only, which would never carry the text.
-        $I->waitForText('The comment must not be empty!', 10, self::COMMENT_SECTION . ' #comment-message-error');
+        // The message has an id per editor (the comment forms of a stream share model and attribute), and it
+        // describes the editor, which the focus moves to
+        $I->waitForText('The comment must not be empty!', 10, self::COMMENT_SECTION . ' .richtext-field .invalid-feedback');
+        $errorId = $I->grabAttributeFrom(self::COMMENT_SECTION . ' .richtext-field .invalid-feedback', 'id');
+        $I->waitForElement(self::COMMENT_SECTION . ' .ProseMirror[aria-describedby~="' . $errorId . '"]', 10);
 
         $I->fillField(self::RICHTEXT, 'Test comment');
         $I->click('.btn-comment-submit', self::COMMENT_SECTION);
@@ -84,12 +83,11 @@ class CommentCest
     }
 
     /**
-     * Replies to the comment created above and checks the parent's "Reply (n)" badge.
+     * Replies to the comment created above and checks the parent's "Reply (n)" link.
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testReplyToComment(AcceptanceTester $I)
+    public function testReplyToComment(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace2();
@@ -106,18 +104,17 @@ class CommentCest
 
         $I->waitForElementVisible($comment . ' .nested-comments-root .single-comment', 10);
         $I->see('Test reply', $comment . ' .nested-comments-root .single-comment .comment-message');
-        // The parent's own "Reply (n)" badge (see link.php's legacy .comment-count markup,
-        // mirrored by CommentEntry.vue) reflects the new reply immediately.
-        $I->see('(1)', $comment . ' .comment-count');
+        // The parent's own "Reply (n)" link (one translated text, see CommentEntry.vue)
+        // reflects the new reply immediately.
+        $I->see('Reply (1)', $comment);
     }
 
     /**
      * Deletes the comment created above via the shared confirm modal.
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDeleteComment(AcceptanceTester $I)
+    public function testDeleteComment(AcceptanceTester $I): void
     {
         $I->amUser1();
         $I->amOnSpace2();
@@ -125,8 +122,8 @@ class CommentCest
 
         $comment = $this->createComment($I, 'Test comment');
 
-        // The entry's menu toggle is `visibility: hidden` until its comment is hovered
-        // (see `_comment.scss`), so a plain click would not be interactable.
+        // The entry's menu toggle is `opacity: 0` until its comment is hovered
+        // or holds the focus (see `_comment.scss`), so a plain click would not be interactable.
         $I->moveMouseOver($comment);
         $I->click('.preferences .dropdown-toggle', $comment);
         // `Edit`/`Delete` only appear once the entry's permissions have been fetched

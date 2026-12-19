@@ -19,13 +19,13 @@ class DefaultStreamFilter extends StreamQueryFilter
     /**
      * Default filters
      */
-    public const FILTER_FILES = "entry_files";
-    public const FILTER_ARCHIVED = "entry_archived";
-    public const FILTER_MINE = "entry_mine";
-    public const FILTER_INVOLVED = "entry_userinvolved";
-    public const FILTER_PRIVATE = "visibility_private";
-    public const FILTER_PUBLIC = "visibility_public";
-    public const FILTER_HIDDEN = "entry_hidden";
+    public const FILTER_FILES = 'entry_files';
+    public const FILTER_ARCHIVED = 'entry_archived';
+    public const FILTER_MINE = 'entry_mine';
+    public const FILTER_INVOLVED = 'entry_userinvolved';
+    public const FILTER_PRIVATE = 'visibility_private';
+    public const FILTER_PUBLIC = 'visibility_public';
+    public const FILTER_HIDDEN = 'entry_hidden';
 
     /**
      * Array of stream filters to apply to the query.
@@ -90,8 +90,8 @@ class DefaultStreamFilter extends StreamQueryFilter
 
         if ($this->isFilterActive(self::FILTER_HIDDEN)) {
             $this->filterHidden();
-        } elseif (!$this->streamQuery->isSingleContentQuery()) {
-            // Only omit hidden content by default when we load more than one entry
+        } elseif (!$this->streamQuery->isSingleContentQuery() && !$this->isTopicFilterActive()) {
+            // Only omit hidden content by default when we load more than one entry and don't filter by topic
             $this->unFilterHidden();
         }
 
@@ -104,10 +104,13 @@ class DefaultStreamFilter extends StreamQueryFilter
 
     protected function filterFile()
     {
+        // `file.object_id` is a string, `content.object_id` an integer. Compared as numbers, the file index can't be
+        // used for `object_id` and each content row would scan all files of its model. CONCAT() makes it a string
+        // comparison in the collation of the file column (CAST() may fail with a mix of collations).
         $fileSelector = (new Query())
-            ->select(["id"])
+            ->select(['id'])
             ->from('file')
-            ->where('file.object_model=content.object_model AND file.object_id=content.object_id')
+            ->where('file.object_model=content.object_model AND file.object_id=CONCAT(content.object_id)')
             ->limit(1);
 
         $fileSelectorSql = Yii::$app->db->getQueryBuilder()->build($fileSelector)[0];
@@ -151,7 +154,7 @@ class DefaultStreamFilter extends StreamQueryFilter
     {
         if ($this->streamQuery->user) {
             $this->query->leftJoin('user_follow AS user_involved', 'content.object_model=user_involved.object_model AND content.object_id=user_involved.object_id AND user_involved.user_id = :userId', ['userId' => $this->streamQuery->user->id]);
-            $this->query->andWhere("user_involved.id IS NOT NULL");
+            $this->query->andWhere('user_involved.id IS NOT NULL');
         }
         return $this;
     }
@@ -178,5 +181,12 @@ class DefaultStreamFilter extends StreamQueryFilter
     {
         $this->query->andWhere(['content.hidden' => 0]);
         return $this;
+    }
+
+    private function isTopicFilterActive(): bool
+    {
+        $topicFilter = $this->streamQuery->getFilterHandler(TopicStreamFilter::class);
+
+        return $topicFilter instanceof TopicStreamFilter && !empty($topicFilter->topics);
     }
 }

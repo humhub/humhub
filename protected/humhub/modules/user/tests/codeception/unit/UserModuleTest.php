@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\models;
 
 use humhub\modules\user\models\User;
@@ -12,7 +14,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class UserModuleTest extends HumHubDbTestCase
 {
-    public function testModuleMethods()
+    public function testModuleMethods(): void
     {
         $module = new Module('user');
 

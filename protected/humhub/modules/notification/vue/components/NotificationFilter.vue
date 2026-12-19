@@ -1,6 +1,6 @@
 <template>
     <div class="form-checkboxes-normal">
-        <div class="btn-group w-100 mb-3" role="group" :aria-label="seenFilterLabel">
+        <div class="btn-group flex-wrap w-100 mb-3" role="group" :aria-label="seenFilterLabel">
             <button
                 v-for="option in seenOptions"
                 :key="option.value || 'all'"
@@ -9,10 +9,10 @@
                 :class="option.value === seen ? 'btn-primary' : 'btn-light'"
                 :aria-pressed="option.value === seen ? 'true' : 'false'"
                 @click="selectSeen(option.value)"
-            ><span v-if="option.icon" v-html="option.icon"></span> {{ option.label }}</button>
+            ><i class="ti" :class="option.icon" aria-hidden="true"></i>{{ option.label }}</button>
         </div>
 
-        <div style="padding-left:5px">
+        <div class="ps-1" role="group" :aria-label="categoriesLabel">
             <div class="form-check">
                 <input
                     id="notification-filter-all"
@@ -67,20 +67,21 @@ export default {
         selected: { type: Array, default: () => [] },
         // '' (all), 'unseen' or 'seen'.
         seen: { type: String, default: '' },
-        // Server-rendered icon markup per option: {all, unseen, seen}.
-        icons: { type: Object, default: () => ({}) },
     },
     emits: ['change'],
     computed: {
         seenOptions() {
             return [
-                { value: '', label: i18n.t('NotificationModule.base', 'All'), icon: this.icons.all },
-                { value: 'unseen', label: i18n.t('NotificationModule.base', 'Unseen'), icon: this.icons.unseen },
-                { value: 'seen', label: i18n.t('NotificationModule.base', 'Seen'), icon: this.icons.seen },
+                { value: '', label: i18n.t('NotificationModule.base', 'All'), icon: 'ti-menu-2' },
+                { value: 'unseen', label: i18n.t('NotificationModule.base', 'Unseen'), icon: 'ti-eye-off' },
+                { value: 'seen', label: i18n.t('NotificationModule.base', 'Seen'), icon: 'ti-eye' },
             ];
         },
         seenFilterLabel() {
             return i18n.t('NotificationModule.base', 'Filter');
+        },
+        categoriesLabel() {
+            return i18n.t('NotificationModule.base', 'Categories');
         },
         allLabel() {
             return i18n.t('NotificationModule.base', 'All');

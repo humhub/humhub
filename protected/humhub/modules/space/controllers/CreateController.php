@@ -8,9 +8,9 @@
 
 namespace humhub\modules\space\controllers;
 
-use Colors\RandomColor;
 use humhub\components\Controller;
 use humhub\components\behaviors\AccessControl;
+use humhub\helpers\ScssHelper;
 use humhub\modules\space\models\forms\InviteForm;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\Module;
@@ -121,14 +121,14 @@ class CreateController extends Controller
      */
     protected function createSpaceModel()
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('space');
 
         $model = new Space();
         $model->scenario = Space::SCENARIO_CREATE;
         $model->visibility = $module->settings->get('defaultVisibility', Space::VISIBILITY_REGISTERED_ONLY);
         $model->join_policy = $module->settings->get('defaultJoinPolicy', Space::JOIN_POLICY_APPLICATION);
-        $model->color = RandomColor::one(['luminosity' => 'dark']);
+        $model->color = ScssHelper::getRandomColor();
 
         return $model;
     }
@@ -136,18 +136,26 @@ class CreateController extends Controller
     /**
      * Activate / deactivate modules
      * @throws Exception
+     * @throws HttpException
      */
     public function actionModules($space_id)
     {
         $space = Space::find()->where(['id' => (int)$space_id])->one();
 
+        if (!$space) {
+            throw new HttpException(404);
+        }
+
+        if (!$space->isAdmin()) {
+            throw new HttpException(403);
+        }
+
         $installableModules = $space->moduleManager->getInstallable();
 
         if (count($installableModules) === 0) {
             return $this->actionInvite($space);
-        } else {
-            return $this->renderAjax('modules', ['space' => $space, 'availableModules' => $installableModules]);
         }
+        return $this->renderAjax('modules', ['space' => $space, 'availableModules' => $installableModules]);
     }
 
     /**

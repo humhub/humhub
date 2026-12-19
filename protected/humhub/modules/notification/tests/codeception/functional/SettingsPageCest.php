@@ -17,7 +17,7 @@ use Yii;
  */
 class SettingsPageCest
 {
-    public function testUserPageRendersTheIsland(FunctionalTester $I)
+    public function testUserPageRendersTheIsland(FunctionalTester $I): void
     {
         $I->wantTo('see the notification settings island on my account page');
         $I->amUser2();
@@ -42,7 +42,7 @@ class SettingsPageCest
         Assert::assertNull($props['initial']['privacy'], 'the privacy mode is on the administration page only');
     }
 
-    public function testAdminPageRendersTheIslandInTheGlobalScope(FunctionalTester $I)
+    public function testAdminPageRendersTheIslandInTheGlobalScope(FunctionalTester $I): void
     {
         $I->wantTo('see the notification defaults island on the administration page');
         $I->amAdmin();
@@ -61,7 +61,7 @@ class SettingsPageCest
         Assert::assertSame(['mode' => 'full', 'fixed' => false], $props['initial']['privacy']);
     }
 
-    public function testAdminPageShowsAPrivacyModeOfTheConfigurationAsFixed(FunctionalTester $I)
+    public function testAdminPageShowsAPrivacyModeOfTheConfigurationAsFixed(FunctionalTester $I): void
     {
         $I->wantTo('see the privacy mode of the configuration file as read-only');
         Yii::$app->getModule('notification')->privacyMode = 'redacted';
@@ -77,12 +77,23 @@ class SettingsPageCest
         }
     }
 
-    public function testAdminPageIsForbiddenForUsers(FunctionalTester $I)
+    public function testAdminPageIsForbiddenForUsers(FunctionalTester $I): void
     {
         $I->wantTo('be refused the notification defaults as a normal user');
         $I->amUser2();
         $I->amOnRoute('/notification/admin/defaults');
 
         $I->seeResponseCodeIs(403);
+    }
+
+    public function testUserPageHasTheNotificationTabs(FunctionalTester $I): void
+    {
+        $I->amUser2();
+        $I->amOnRoute('/notification/user');
+
+        $I->see('Notifications & E-Mails', '.page-header-title');
+        $I->see('Notifications', '.page-header .nav-pills .nav-link.active');
+        $I->see('E-Mail Summaries', '.page-header .nav-pills');
+        $I->seeElement('.section-menu [data-menu-id="account-settings-notifications"].active');
     }
 }

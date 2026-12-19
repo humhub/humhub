@@ -16,6 +16,7 @@
             v-if="hasOnlineIndicator"
             class="tt user-online-status"
             :class="online ? 'user-is-online' : 'user-is-offline'"
+            role="img"
             :aria-label="onlineLabel"
             :title="onlineLabel"
         ></span>
@@ -43,8 +44,8 @@ import { i18n } from '@humhub/vue';
  * ## Parity with `user\widgets\Image::run()` / `BaseImage`
  *
  * - `rounded` class + inline `width`/`height` (from `size`, default 25 -
- *   `Image::run()`'s own default, `width: $this->width . 'px'; height:
- *   $this->height . 'px'`, `$height` defaulting to `$width` -
+ *   `Image::run()`'s own default, `BaseImage::getSizeStyle()`: the CSS
+ *   variables `--hh-content-container-image-width`/`--hh-content-container-image-height` override it -
  *   `BaseImage::init()`).
  * - `data-contentcontainer-id` (from `contentContainerId`) on the `<img>` -
  *   same attribute `Image::run()` sets on `$this->imageOptions`, drives the
@@ -105,14 +106,6 @@ import { i18n } from '@humhub/vue';
  *   `<img>` when either option is set; this component never renders those attributes and has
  *   no equivalent props. Not reproduced because no core call site (the comment island) uses
  *   either option today.
- * - **`UserModule.base` i18n category.** `onlineLabel` calls `i18n.t('UserModule.base', ...)`
- *   without preloading that category itself (unlike, e.g., a component with an
- *   `i18nCategories` island-level declaration - see `docs/develop/ui-js-vuejs.md`) - this now
- *   reads naturally (the component ships with the module that owns the category), but the gap
- *   is unchanged in practice: nothing here preloads it either, so a consumer outside the
- *   comment section (where the category is already preloaded page-wide for other reasons)
- *   must still ensure `UserModule.base` is preloaded itself or accept the English fallback
- *   `i18n.t()` returns for an unloaded category.
  */
 export default {
     props: {
@@ -138,7 +131,8 @@ export default {
             return this.imageAlt || i18n.t('base', 'Profile picture of {displayName}', { displayName: this.displayName });
         },
         imageStyle() {
-            return `width: ${this.size}px; height: ${this.size}px`;
+            // As `BaseImage::getSizeStyle()`: the CSS variables override the size
+            return `width: var(--hh-content-container-image-width, ${this.size}px); height: var(--hh-content-container-image-height, ${this.size}px)`;
         },
         hasOnlineIndicator() {
             return this.online !== null;

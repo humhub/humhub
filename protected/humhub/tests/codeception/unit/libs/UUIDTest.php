@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2018 HumHub GmbH & Co. KG
@@ -33,9 +35,6 @@ class UUIDTest extends HumHubDbTestCase
      */
     private static Stringable $stringable;
 
-    /**
-     * @var object
-     */
     private static object $toString;
 
     /**
@@ -49,7 +48,7 @@ class UUIDTest extends HumHubDbTestCase
         static::$toString = new class {
             public string $uuid = '';
 
-            public function __toString()
+            public function __toString(): string
             {
                 return $this->uuid;
             }
@@ -61,7 +60,7 @@ class UUIDTest extends HumHubDbTestCase
         };
     }
 
-    public function testValidation()
+    public function testValidation(): void
     {
         static::assertNull(UUID::validate(null));
         static::assertNull(UUID::validate(1));
@@ -79,7 +78,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertNull(UUID::validate(str_repeat('1', 3)));
         static::assertNull(UUID::validate(str_repeat('1', 50)));
 
-        static::assertEquals(self::UUID, UUID::validate(self::UUID, null, null, null));
+        static::assertSame(self::UUID, UUID::validate(self::UUID, null, null, null));
         $variant = str_replace('-', '', self::UUID);
         static::assertEquals($variant, UUID::validate($variant, null, null, null));
 
@@ -121,7 +120,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertNull(UUID::validate('12345678-AAAA-bbbb-cDeF-0123456789AX'));
     }
 
-    public function testFixtures()
+    public function testFixtures(): void
     {
         $toCheck = [
             '@content/tests/codeception/fixtures/data/contentcontainer.php' => 'guid',
@@ -150,7 +149,7 @@ class UUIDTest extends HumHubDbTestCase
         }
     }
 
-    public function testGenerator()
+    public function testGenerator(): void
     {
         // test a few random versions
         static::assertNotNull(UUID::validate(UUID::v4()));
@@ -158,7 +157,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertNotNull(UUID::validate(UUID::v4()));
     }
 
-    public function testUUIDValidatorConfig1()
+    public function testUUIDValidatorConfig1(): void
     {
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator());
 
@@ -166,7 +165,7 @@ class UUIDTest extends HumHubDbTestCase
         static::assertInstanceOf(UUIDValidator::class, Yii::createObject(UUIDValidator::class));
     }
 
-    public function testUUIDValidatorConfigAutofill()
+    public function testUUIDValidatorConfigAutofill(): void
     {
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => true]));
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => false]));
@@ -195,7 +194,7 @@ class UUIDTest extends HumHubDbTestCase
         self::assertEquals('{' . self::UUID . '}', $validator->setFormatWithDash(null)->setFormatWithCurlyBrackets(true)->getAutofillWith());
     }
 
-    public function testUUIDValidatorConfigAutofillNull()
+    public function testUUIDValidatorConfigAutofillNull(): void
     {
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => null]));
         static::assertInstanceOf(UUIDValidator::class, new UUIDValidator(['autofillWith' => null, 'allowNull' => true]));
@@ -206,7 +205,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => null, 'allowNull' => false]);
     }
 
-    public function testUUIDValidatorConfigAutofillEmptyString()
+    public function testUUIDValidatorConfigAutofillEmptyString(): void
     {
         $this->expectException(InvalidArgumentValueException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be a valid UUID - empty string given.');
@@ -214,7 +213,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => '']);
     }
 
-    public function testUUIDValidatorConfigAutofillInvalidString()
+    public function testUUIDValidatorConfigAutofillInvalidString(): void
     {
         $this->expectException(InvalidArgumentValueException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be a valid UUID - xxx given.');
@@ -222,7 +221,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => 'xxx']);
     }
 
-    public function testUUIDValidatorConfigAutofillNumber()
+    public function testUUIDValidatorConfigAutofillNumber(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be one of the following types: NULL, bool, string, callable - int given.');
@@ -230,7 +229,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => 2]);
     }
 
-    public function testUUIDValidatorConfigAutofillArray()
+    public function testUUIDValidatorConfigAutofillArray(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be one of the following types: NULL, bool, string, callable - array given.');
@@ -238,7 +237,7 @@ class UUIDTest extends HumHubDbTestCase
         new UUIDValidator(['autofillWith' => []]);
     }
 
-    public function testUUIDValidatorConfigAutofillObject()
+    public function testUUIDValidatorConfigAutofillObject(): void
     {
         $this->expectException(InvalidArgumentTypeException::class);
         $this->expectExceptionMessage('Argument $autofillWith passed to humhub\libs\UUIDValidator::setAutofillWith must be one of the following types: NULL, bool, string, callable - yii\base\BaseObject given.');
@@ -262,7 +261,7 @@ class UUIDTest extends HumHubDbTestCase
     }
 
     /** @noinspection PhpUnhandledExceptionInspection */
-    public function testUUIDValidatorValidation()
+    public function testUUIDValidatorValidation(): void
     {
         $closureUUID = [static::class, 'closureUUID'];
         $closureNull = [static::class, 'closureNull'];
@@ -491,14 +490,12 @@ class UUIDTest extends HumHubDbTestCase
         $validator->setAutofillWith(true)
             ->validateAttribute($model, 'test');
         static::assertEmpty($model->getErrors());
-        static::assertEquals(strtolower(self::UUID), $model->test);
+        static::assertSame(strtolower(self::UUID), $model->test);
     }
 
     /**
-     * @param string $normalized
      * @param mixed $input
      *
-     * @return void
      * @noinspection PhpRedundantOptionalArgumentInspection
      */
     public function runValidationTest(string $normalized, $input): void
@@ -506,7 +503,7 @@ class UUIDTest extends HumHubDbTestCase
         // remove curly brackets
         $expected1 = ltrim(rtrim($normalized, '}'), '{');
 
-        static::assertEquals($expected1, UUID::validate($input, null, null, false));
+        static::assertSame($expected1, UUID::validate($input, null, null, false));
         static::assertEquals(strtolower($expected1), UUID::validate($input, null, true, false));
         static::assertEquals(strtoupper($expected1), UUID::validate($input, null, false, false));
 
@@ -518,18 +515,18 @@ class UUIDTest extends HumHubDbTestCase
         static::assertEquals(strtoupper($expected2), UUID::validate($input, false, false, false));
 
         // add curly brackets
-        $expected1 = sprintf("{%s}", $expected1);
+        $expected1 = sprintf('{%s}', $expected1);
 
-        static::assertEquals($expected1, UUID::validate($input, null, null, true));
-        static::assertEquals(strtolower($expected1), UUID::validate($input, null, true, true));
-        static::assertEquals(strtoupper($expected1), UUID::validate($input, null, false, true));
+        static::assertSame($expected1, UUID::validate($input, null, null, true));
+        static::assertSame(strtolower($expected1), UUID::validate($input, null, true, true));
+        static::assertSame(strtoupper($expected1), UUID::validate($input, null, false, true));
 
         // add curly brackets
-        $expected2 = sprintf("{%s}", $expected2);
+        $expected2 = sprintf('{%s}', $expected2);
 
-        static::assertEquals($expected2, UUID::validate($input, false, null, true));
-        static::assertEquals(strtolower($expected2), UUID::validate($input, false, true, true));
-        static::assertEquals(strtoupper($expected2), UUID::validate($input, false, false, true));
+        static::assertSame($expected2, UUID::validate($input, false, null, true));
+        static::assertSame(strtolower($expected2), UUID::validate($input, false, true, true));
+        static::assertSame(strtoupper($expected2), UUID::validate($input, false, false, true));
     }
 
     public function debugConfigCase(int $case, UUIDValidator $validator): void
@@ -558,12 +555,6 @@ class UUIDTest extends HumHubDbTestCase
         Debug::debug(sprintf('Test Configuration Case %d: allowNull=%d; strict=%d; autofillWith=%s', $case, (int)$validator->getAllowNull(), (int)$validator->strict, $autofillWith));
     }
 
-    /**
-     * @param Model $model
-     * @param $attribute
-     *
-     * @return void
-     */
     public static function assertError(Model $model, string $attribute, ?string $error = null): void
     {
         $errors = $model->getErrors($attribute);

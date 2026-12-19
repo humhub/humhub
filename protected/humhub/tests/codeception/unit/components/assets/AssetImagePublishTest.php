@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -31,7 +33,7 @@ class AssetImagePublishTest extends HumHubDbTestCase
     private const FILE = '/tests/asset-image/test-image.jpg';
     private const OPTIONS = ['width' => 40, 'height' => 40];
 
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 
@@ -40,7 +42,7 @@ class AssetImagePublishTest extends HumHubDbTestCase
         $this->createAssetImage()->delete();
     }
 
-    public function testPublishStateIsSharedAndInvalidatedAcrossProcesses()
+    public function testPublishStateIsSharedAndInvalidatedAcrossProcesses(): void
     {
         $scaledFileName = $this->getScaledFileName();
 
@@ -70,7 +72,7 @@ class AssetImagePublishTest extends HumHubDbTestCase
         $this->assertTrue(Yii::$app->fs->getAssetsMount()->fileExists($republished[0]));
     }
 
-    public function testClearInvalidatesPublishState()
+    public function testClearInvalidatesPublishState(): void
     {
         $scaledFileName = $this->getScaledFileName();
 
@@ -96,7 +98,7 @@ class AssetImagePublishTest extends HumHubDbTestCase
         $this->assertTrue(Yii::$app->fs->getAssetsMount()->fileExists($republished[0]));
     }
 
-    public function testLocalMountsSelfHealWithoutCache()
+    public function testLocalMountsSelfHealWithoutCache(): void
     {
         // Local mounts in the test environment: the publish-state cache is off by default (auto-detected)
         $autoConfigured = new AssetManager(['basePath' => Yii::$app->assetManager->basePath]);
@@ -129,7 +131,7 @@ class AssetImagePublishTest extends HumHubDbTestCase
         $this->assertTrue(Yii::$app->fs->getAssetsMount()->fileExists($published[0]));
     }
 
-    public function testUrlWithoutImageFallsBackToDefaultFileOrEmptyString()
+    public function testUrlWithoutImageFallsBackToDefaultFileOrEmptyString(): void
     {
         $withDefault = new AssetImage([
             'file' => self::FILE,
@@ -142,7 +144,7 @@ class AssetImagePublishTest extends HumHubDbTestCase
         $this->assertSame('', $withoutDefault->getUrl());
     }
 
-    public function testUrlForSourceFileWithoutExtension()
+    public function testUrlForSourceFileWithoutExtension(): void
     {
         // e.g. a HumHub `File` record's stored file, saved without an extension as `file`
         $image = new AssetImage([

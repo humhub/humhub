@@ -120,10 +120,7 @@ class SpreadsheetExport extends Component
      */
     private $formatter;
 
-    /**
-     * @var int
-     */
-    private $row = 1;
+    private int $row = 1;
 
     /**
      * Initializes the grid.
@@ -349,6 +346,10 @@ class SpreadsheetExport extends Component
         foreach ($this->columns as $columnIndex => $column) {
             $coordinate = $this->getColumnLetter($columnIndex + 1) . $row;
             $value = $column->renderDataCellContent($model, $key, $index);
+            if (is_string($value)) {
+                // Also for columns configured as array, whose values are not sanitized by their format
+                $value = $this->sanitizeValue($value);
+            }
 
             if ($column->dataType !== null) {
                 $worksheet->getCell($coordinate)->setValueExplicit($value, $column->dataType);

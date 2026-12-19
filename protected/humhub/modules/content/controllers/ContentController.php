@@ -23,6 +23,7 @@ use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii\db\IntegrityException;
+use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 use yii\web\NotFoundHttpException;
@@ -58,13 +59,14 @@ class ContentController extends Controller
     {
         $this->forcePostRequest();
 
-        $model = Yii::$app->request->get('model');
+        // The content is addressed by its id; the former `model` parameter took the class and the id of the record
+        if (Yii::$app->request->get('model') !== null) {
+            throw new BadRequestHttpException('The model parameter is no longer supported, send the content id.');
+        }
 
-        // Due to backward compatibility we use the old delete mechanism in case a model parameter is provided
-        $id = $model ? Yii::$app->request->get('id') : Yii::$app->request->post('id');
+        $id = Yii::$app->request->post('id');
 
-        /* @var $contentObj Content */
-        $contentObj = $model ? Content::Get($model, $id) : Content::findOne(['id' => $id]);
+        $contentObj = Content::findOne(['id' => $id]);
 
         if (!$contentObj) {
             throw new NotFoundHttpException();
@@ -84,7 +86,6 @@ class ContentController extends Controller
         return $this->asJson([
             'success' => true,
             'uniqueId' => $contentObj->getUniqueId(),
-            'model' => $model,
             'pk' => $id,
         ]);
     }
@@ -243,7 +244,6 @@ class ContentController extends Controller
      *
      * @param int $id Content id
      * @param bool $lockComments True to lock comments, False to unlock
-     * @return Response
      * @throws Exception
      * @throws InvalidConfigException
      * @throws Throwable
@@ -256,7 +256,8 @@ class ContentController extends Controller
 
         if (!$content) {
             throw new NotFoundHttpException(Yii::t('ContentModule.base', 'Invalid content id given!'));
-        } elseif (!$content->canLockComments()) {
+        }
+        if (!$content->canLockComments()) {
             throw new ForbiddenHttpException();
         }
 
@@ -332,7 +333,7 @@ class ContentController extends Controller
             $json['success'] = true;
             $json['contentId'] = $content->id;
         } else {
-            $json['info'] = Yii::t('ContentModule.base', "Maximum number of pinned items reached!<br>You can only pin up to {count} items at once.", ['count' => $maxPinnedContent]);
+            $json['info'] = Yii::t('ContentModule.base', 'Maximum number of pinned items reached! You can only pin up to {count} items at once.', ['count' => $maxPinnedContent]);
         }
 
         return $this->asJson($json);
@@ -389,7 +390,7 @@ class ContentController extends Controller
 
         $content = Content::findOne(['id' => Yii::$app->request->get('id', '')]);
         if ($content !== null && $content->canView()) {
-            $switch = (Yii::$app->request->get('switch', true) == 1) ? true : false;
+            $switch = (Yii::$app->request->get('switch', true) == 1);
             $obj = $content->getPolymorphicRelation();
             $obj->follow(Yii::$app->user->id, $switch);
             $json['success'] = true;
@@ -429,7 +430,7 @@ class ContentController extends Controller
     public function actionRedirectToContentContainer($contentId)
     {
         $content = Content::findOne(['id' => $contentId]);
-        if ($content === null) {
+        if ($content === null || !$content->canView()) {
             throw new HttpException(404, 'Content not found!');
         }
         return $this->redirect($content->container->getUrl());

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -18,7 +20,7 @@ use yii\helpers\Json;
 
 class VueComponentTest extends HumHubDbTestCase
 {
-    public function testRendersKebabCaseTagWithScalarProps()
+    public function testRendersKebabCaseTagWithScalarProps(): void
     {
         $html = VueComponent::widget([
             'name' => 'LikeButton',
@@ -35,7 +37,7 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertStringContainsString('</like-button>', $html);
     }
 
-    public function testFalseBooleanIsRenderedAsStringFalse()
+    public function testFalseBooleanIsRenderedAsStringFalse(): void
     {
         $html = VueComponent::widget([
             'name' => 'LikeButton',
@@ -45,7 +47,7 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertStringContainsString('current-user-liked="false"', $html);
     }
 
-    public function testConsecutiveCapitalsDeriveTheSameTagAsTheJsRuntime()
+    public function testConsecutiveCapitalsDeriveTheSameTagAsTheJsRuntime(): void
     {
         $html = VueComponent::widget(['name' => 'PDFViewer']);
         $this->assertStringContainsString('<pdf-viewer', $html);
@@ -54,7 +56,20 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertStringContainsString('<h-button', $html);
     }
 
-    public function testComplexPropsAreJsonEncodedIntoPropsAttribute()
+    /**
+     * The list the JS runtime, the build and the richtext bridge are tested against (vueTagNames.test.js).
+     */
+    public function testDerivesTheTagsOfTheSharedList(): void
+    {
+        $tagNames = Json::decode(file_get_contents(Yii::getAlias('@humhub/tests/js/support/vueTagNames.json')));
+
+        $this->assertNotEmpty($tagNames);
+        foreach ($tagNames as $name => $tag) {
+            $this->assertSame($tag, VueComponent::toAttributeName($name), $name);
+        }
+    }
+
+    public function testComplexPropsAreJsonEncodedIntoPropsAttribute(): void
     {
         $html = VueComponent::widget([
             'name' => 'TestList',
@@ -65,7 +80,7 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertStringContainsString($expected, $html);
     }
 
-    public function testContentAndOptionsAreRendered()
+    public function testContentAndOptionsAreRendered(): void
     {
         $html = VueComponent::widget([
             'name' => 'LikeButton',
@@ -78,7 +93,7 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertStringContainsString('class="test-class"', $html);
     }
 
-    public function testRegistersTheAssetBundle()
+    public function testRegistersTheAssetBundle(): void
     {
         VueComponent::widget([
             'name' => 'LikeButton',
@@ -88,19 +103,26 @@ class VueComponentTest extends HumHubDbTestCase
         $this->assertArrayHasKey(LikeVueAsset::class, Yii::$app->view->assetBundles);
     }
 
-    public function testSingleWordNameThrows()
+    public function testPreloadsTheBundleOfTheComponent(): void
+    {
+        VueComponent::widget(['name' => 'LikeButton']);
+
+        $this->assertMatchesRegularExpression('#href="[^"]+/js/humhub\.like\.vue\.js\?v=\w+" rel="modulepreload"#', implode("\n", Yii::$app->view->linkTags));
+    }
+
+    public function testSingleWordNameThrows(): void
     {
         $this->expectException(InvalidConfigException::class);
         VueComponent::widget(['name' => 'Badge']);
     }
 
-    public function testNonPascalCaseNameThrows()
+    public function testNonPascalCaseNameThrows(): void
     {
         $this->expectException(InvalidConfigException::class);
         VueComponent::widget(['name' => 'like-button']);
     }
 
-    public function testPropMappingToReservedClassAttributeThrows()
+    public function testPropMappingToReservedClassAttributeThrows(): void
     {
         $this->expectException(InvalidConfigException::class);
         VueComponent::widget([
@@ -109,7 +131,7 @@ class VueComponentTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testPropMappingToDataAttributeThrows()
+    public function testPropMappingToDataAttributeThrows(): void
     {
         $this->expectException(InvalidConfigException::class);
         VueComponent::widget([
@@ -118,7 +140,7 @@ class VueComponentTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testScalarPropCollidingWithOptionsThrows()
+    public function testScalarPropCollidingWithOptionsThrows(): void
     {
         $this->expectException(InvalidConfigException::class);
         VueComponent::widget([
@@ -128,7 +150,7 @@ class VueComponentTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testPropNamedPropsThrows()
+    public function testPropNamedPropsThrows(): void
     {
         $this->expectException(InvalidConfigException::class);
         VueComponent::widget([
@@ -137,7 +159,7 @@ class VueComponentTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testComplexPropsCollidingWithOptionsPropsThrows()
+    public function testComplexPropsCollidingWithOptionsPropsThrows(): void
     {
         $this->expectException(InvalidConfigException::class);
         VueComponent::widget([

@@ -90,7 +90,7 @@ class BasePermission extends BaseObject
      * @since 1.2
      * @var \humhub\modules\content\components\ContentContainerActiveRecord
      */
-    public $contentContainer = null;
+    public $contentContainer;
 
     /**
      * @inheritdoc
@@ -224,7 +224,7 @@ class BasePermission extends BaseObject
      */
     public function canChangeState($groupId)
     {
-        return (!in_array($groupId, $this->fixedGroups));
+        return !in_array($groupId, $this->fixedGroups);
     }
 
     /**
@@ -234,7 +234,7 @@ class BasePermission extends BaseObject
      */
     public function hasId($id)
     {
-        return ($this->getId() == $id);
+        return $this->getId() == $id;
     }
 
     /**
@@ -247,9 +247,11 @@ class BasePermission extends BaseObject
     {
         if ($state === self::STATE_ALLOW) {
             return Yii::t('base', 'Allow');
-        } elseif ($state === self::STATE_DENY) {
+        }
+        if ($state === self::STATE_DENY) {
             return Yii::t('base', 'Deny');
-        } elseif ($state == '') {
+        }
+        if ($state == '') {
             return Yii::t('base', 'Default');
         }
 
@@ -261,7 +263,7 @@ class BasePermission extends BaseObject
      */
     public function addFixedGroups($groupIds)
     {
-        if (is_array($groupIds) && !empty($groupIds)) {
+        if (is_array($groupIds) && $groupIds !== []) {
             $this->fixedGroups = array_merge($this->fixedGroups, $groupIds);
         }
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -30,7 +32,7 @@ class GrantCreatedNotificationTest extends HumHubDbTestCase
         Notification::deleteAll(['class' => GrantCreatedNotification::class]);
     }
 
-    public function testCreatingATokenNotifiesTheOwner()
+    public function testCreatingATokenNotifiesTheOwner(): void
     {
         (new PersonalAccessTokenService())->create(User::findOne(['id' => 2]), 'CI script', ['content:read'], 30);
 
@@ -44,7 +46,7 @@ class GrantCreatedNotificationTest extends HumHubDbTestCase
         $this->assertSame(Url::to(['/user/security/sessions']), $notification->getUrl());
     }
 
-    public function testNotificationSurvivesTheRevokedGrant()
+    public function testNotificationSurvivesTheRevokedGrant(): void
     {
         [, $grant] = (new PersonalAccessTokenService())->create(User::findOne(['id' => 2]), 'x', ['content:read'], 30);
         Grant::deleteAll(['id' => $grant->id]);

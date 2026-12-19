@@ -10,6 +10,7 @@ namespace humhub\commands;
 
 use DateTime;
 use humhub\libs\SelfTest;
+use Throwable;
 use Yii;
 use yii\console\Controller;
 use yii\console\ExitCode;
@@ -25,13 +26,12 @@ class CronController extends Controller
     /**
      * @event Event an event that is triggered when the hourly cron is started.
      */
-    public const EVENT_ON_HOURLY_RUN = "hourly";
+    public const EVENT_ON_HOURLY_RUN = 'hourly';
 
     /**
      * @event Event an event that is triggered when the daily cron is started.
      */
-    public const EVENT_ON_DAILY_RUN = "daily";
-
+    public const EVENT_ON_DAILY_RUN = 'daily';
 
     /**
      * @var string mutex to acquire
@@ -41,13 +41,12 @@ class CronController extends Controller
     public function beforeAction($action)
     {
         Yii::$app->cache->set(SelfTest::PHP_INFO_CACHE_KEY, [
-            'version' => phpversion(),
+            'version' => PHP_VERSION,
             'user' => get_current_user(),
         ]);
 
         return parent::beforeAction($action);
     }
-
 
     /**
      * Runs the cron jobs
@@ -70,7 +69,6 @@ class CronController extends Controller
         return ExitCode::OK;
     }
 
-
     /**
      * Force run of the hourly cron jobs (Test Only)
      */
@@ -81,7 +79,6 @@ class CronController extends Controller
         return ExitCode::OK;
     }
 
-
     /**
      * Force run of the daily cron jobs (Test Only)
      */
@@ -91,7 +88,6 @@ class CronController extends Controller
         $this->runDaily(true);
         return ExitCode::OK;
     }
-
 
     /**
      * Runs the hourly cron jobs
@@ -109,8 +105,15 @@ class CronController extends Controller
             }
         }
 
-        $this->trigger(self::EVENT_ON_HOURLY_RUN);
+        // Store the run time first: if a handler crashes, the run must not be repeated on every cron tick
         Yii::$app->settings->set('cronLastHourlyRun', time());
+
+        try {
+            $this->trigger(self::EVENT_ON_HOURLY_RUN);
+        } catch (Throwable $e) {
+            Yii::error('Hourly cron failed: ' . $e, 'cron');
+            $this->stderr('Hourly cron failed: ' . $e->getMessage() . "\n", Console::FG_RED);
+        }
     }
 
     /**
@@ -137,7 +140,14 @@ class CronController extends Controller
             }
         }
 
-        $this->trigger(self::EVENT_ON_DAILY_RUN);
+        // Store the run time first: if a handler crashes, the run must not be repeated on every cron tick
         Yii::$app->settings->set('cronLastDailyRun', time());
+
+        try {
+            $this->trigger(self::EVENT_ON_DAILY_RUN);
+        } catch (Throwable $e) {
+            Yii::error('Daily cron failed: ' . $e, 'cron');
+            $this->stderr('Daily cron failed: ' . $e->getMessage() . "\n", Console::FG_RED);
+        }
     }
 }

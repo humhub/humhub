@@ -38,15 +38,14 @@ class DurationPicker extends JsInputWidget
         ];
 
         JqueryTimeEntryAsset::register($view);
-        $view->registerJs("$('#{$id}').timeEntry(" . Json::htmlEncode($options) . ");");
+        $view->registerJs("$('#{$id}').timeEntry(" . Json::htmlEncode($options) . ');');
 
         Html::addCssClass($this->options, 'form-control');
 
         if ($this->model !== null) {
             return Html::activeTextInput($this->model, $this->attribute, $this->getOptions());
-        } else {
-            return Html::input($this->name, $this->value, $this->getOptions());
         }
+        return Html::input($this->name, $this->value, $this->getOptions());
     }
 
     public static function getDuration(DateTime $start, DateTime $end)

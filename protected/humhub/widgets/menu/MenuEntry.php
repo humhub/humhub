@@ -39,7 +39,7 @@ abstract class MenuEntry extends BaseObject
     /**
      * @var bool|null
      */
-    protected $isVisible = null;
+    protected $isVisible;
 
     /**
      * @var bool mark this entry as active
@@ -84,16 +84,11 @@ abstract class MenuEntry extends BaseObject
         if (is_callable($this->isActive)) {
             call_user_func($this->isActive);
         }
-
-        if ($this->isActive) {
-            return true;
-        }
-
-        return false;
+        return (bool) $this->isActive;
     }
 
     /**
-     * @param $state bool
+     * @param bool $state
      * @return static
      */
     public function setIsActive($state)
@@ -103,7 +98,7 @@ abstract class MenuEntry extends BaseObject
     }
 
     /**
-     * @param $id string the id
+     * @param string $id the id
      * @return static
      */
     public function setId($id)
@@ -122,7 +117,6 @@ abstract class MenuEntry extends BaseObject
 
     /**
      * Compares this entry with the given entry
-     * @param MenuEntry $entry
      * @return bool
      */
     public function compare(MenuEntry $entry)
@@ -194,7 +188,7 @@ abstract class MenuEntry extends BaseObject
      */
     public function isVisibilitySet()
     {
-        return ($this->isVisible !== null);
+        return $this->isVisible !== null;
     }
 
     /**
@@ -229,7 +223,6 @@ abstract class MenuEntry extends BaseObject
      * {@see \humhub\modules\content\controllers\api\ControlsController}). The base
      * implementation returns null, so an entry type is only describable once it says so.
      *
-     * @return array|null
      * @since 1.20
      */
     public function describe(): ?array

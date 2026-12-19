@@ -14,11 +14,10 @@ use tour\AcceptanceTester;
 class TourCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      * @skip This test fails in travis environment, needs to be fixed!
      */
-    public function testTour(AcceptanceTester $I)
+    public function testTour(AcceptanceTester $I): void
     {
         $I->amAdmin();
         $I->amOnDashboard();
@@ -51,11 +50,11 @@ class TourCest
 
         $I->waitForText('Space Menu', 10, '.popover.tour');
         $I->wait(1);
-        $I->click('Start space guide', '.popover.tour');
+        $I->click('Start Space guide', '.popover.tour');
 
         $I->wait(2);
 
-        $I->waitForText('Once you have joined or created a new space', 10, '.popover.tour');
+        $I->waitForText('Once you have joined or created a new Space', 10, '.popover.tour');
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 

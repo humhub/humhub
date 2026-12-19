@@ -17,7 +17,7 @@ use humhub\compat\HForm;
 
 class HFormTest extends Unit
 {
-    public function testFieldsetLegendIsEncoded()
+    public function testFieldsetLegendIsEncoded(): void
     {
         $form = new HForm();
 
@@ -27,7 +27,7 @@ class HFormTest extends Unit
         $this->assertStringNotContainsString('<script>', $output);
     }
 
-    public function testFieldsetClassIsEncoded()
+    public function testFieldsetClassIsEncoded(): void
     {
         $form = new HForm();
 
@@ -37,7 +37,7 @@ class HFormTest extends Unit
         $this->assertStringNotContainsString('onmouseover="alert(1)"', $output);
     }
 
-    public function testFieldsetWithoutTitle()
+    public function testFieldsetWithoutTitle(): void
     {
         $form = new HForm();
 

@@ -28,7 +28,7 @@ final class MailSummaryProcessor
      *
      * @param int $interval
      */
-    public static function process($interval)
+    public static function process($interval): void
     {
         $users = User::find()->distinct()->joinWith(['httpSessions', 'profile'])->active();
 
@@ -91,7 +91,7 @@ final class MailSummaryProcessor
             return false;
         }
 
-        /* @var $activityModule Module */
+        /** @var Module $activityModule */
         $activityModule = Yii::$app->getModule('activity');
         $defaultInterval = (int)$activityModule->settings->get('mailSummaryInterval', MailSummary::INTERVAL_DAILY);
         $wantedInterval = (int)$activityModule->settings->user($user)->get('mailSummaryInterval', $defaultInterval);

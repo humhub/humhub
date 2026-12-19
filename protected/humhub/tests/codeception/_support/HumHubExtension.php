@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -14,9 +16,9 @@ class HumHubExtension extends \Codeception\Extension
 {
     public static $events = [
         Events::MODULE_INIT  => 'moduleInit',
-        #Events::STEP_BEFORE => 'beforeStep',
-        #Events::TEST_FAIL => 'testFailed',
-        #Events::RESULT_PRINT_AFTER => 'print',
+        # Events::STEP_BEFORE => 'beforeStep',
+        # Events::TEST_FAIL => 'testFailed',
+        # Events::RESULT_PRINT_AFTER => 'print',
     ];
 
     public function moduleInit($test)

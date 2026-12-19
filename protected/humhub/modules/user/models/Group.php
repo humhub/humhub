@@ -10,11 +10,15 @@ namespace humhub\modules\user\models;
 
 use humhub\components\ActiveRecord;
 use humhub\libs\ParameterEvent;
+use humhub\libs\SafeBaseUrl;
 use humhub\helpers\Html;
+use humhub\modules\admin\components\BaseAdminPermission;
 use humhub\modules\admin\notifications\ExcludeGroupNotification;
 use humhub\modules\admin\notifications\IncludeGroupNotification;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\space\models\Space;
+use humhub\modules\space\permissions\CreatePrivateSpace;
+use humhub\modules\space\permissions\CreatePublicSpace;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\Module;
@@ -24,7 +28,6 @@ use yii\base\InvalidConfigException;
 use yii\db\ActiveQuery;
 use yii\db\Expression;
 use yii\db\StaleObjectException;
-use yii\helpers\Url;
 
 /**
  * This is the model class for table "group".
@@ -45,6 +48,7 @@ use yii\helpers\Url;
  * @property int $is_default_group
  * @property int $is_protected
  * @property int $notify_users
+ * @property int $file_quota the file storage of each member in MB, 0 = unlimited (since 1.20, see {@see \humhub\modules\file\libs\FileQuota})
  *
  * @property User[] $manager
  * @property Space|null $defaultSpace
@@ -71,9 +75,12 @@ class Group extends ActiveRecord
     public function rules()
     {
         return [
-            [['sort_order', 'notify_users', 'is_default_group', 'is_protected'], 'integer'],
+            // is_protected is set by code only (e.g. by modules), never from a request
+            [['sort_order', 'notify_users', 'is_default_group', '!is_protected'], 'integer'],
             [['description'], 'string'],
             [['name'], 'string', 'max' => 120],
+            [['file_quota'], 'default', 'value' => 0],
+            [['file_quota'], 'integer', 'min' => 0],
             ['show_at_registration', 'validateShowAtRegistration'],
             ['is_default_group', 'validateIsDefaultGroup'],
         ];
@@ -153,6 +160,7 @@ class Group extends ActiveRecord
             'sort_order' => Yii::t('UserModule.base', 'Sort order'),
             'notify_users' => Yii::t('UserModule.base', 'Enable Notifications'),
             'is_default_group' => Yii::t('UserModule.base', 'Default Group'),
+            'file_quota' => Yii::t('UserModule.base', 'File storage quota (MB)'),
         ];
     }
 
@@ -167,6 +175,7 @@ class Group extends ActiveRecord
             'show_at_registration' => Yii::t('AdminModule.user', 'Make the group selectable at registration.'),
             'show_at_directory' => Yii::t('AdminModule.user', 'Will be used as a filter in \'People\'.'),
             'is_default_group' => Yii::t('AdminModule.user', 'Applied to new or existing users without any other group membership.'),
+            'file_quota' => Yii::t('AdminModule.user', 'Storage space each member may use for uploaded files, including versions and previews. Members get the highest quota of their groups. 0 = unlimited.'),
         ];
     }
 
@@ -218,7 +227,6 @@ class Group extends ActiveRecord
 
         parent::afterSave($insert, $changedAttributes);
 
-
     }
 
     /**
@@ -226,7 +234,7 @@ class Group extends ActiveRecord
      */
     public function afterDelete()
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         if ($defaultGroup = $module->getDefaultGroup()) {
             $defaultGroup->assignDefaultGroup();
@@ -276,7 +284,6 @@ class Group extends ActiveRecord
 
     /**
      * Returns all user which are defined as manager in this group as ActiveQuery.
-     * @return ActiveQuery
      */
     public function getManager(): ActiveQuery
     {
@@ -288,7 +295,6 @@ class Group extends ActiveRecord
 
     /**
      * Get query of all active managers of this group and parent group(if it is allowed by the module setting $groupManagerInheritance)
-     * @return ActiveQuery
      * @since 1.18
      */
     public function getAllManagers(): ActiveQuery
@@ -308,7 +314,6 @@ class Group extends ActiveRecord
 
     /**
      * Checks if this group has at least one Manager(even from parent group) assigned.
-     * @return bool
      */
     public function hasManager(): bool
     {
@@ -338,7 +343,6 @@ class Group extends ActiveRecord
 
     /**
      * Get Active Query of all GroupUser relations of this group including its subgroups
-     * @return ActiveQuery
      * @since 1.18.3
      */
     public function getAllGroupUsers(): ActiveQuery
@@ -399,10 +403,6 @@ class Group extends ActiveRecord
         return $this->getUsers()->count() > 0;
     }
 
-    /**
-     * @param $user
-     * @return bool
-     */
     public function isManager($user): bool
     {
         $userId = ($user instanceof User) ? $user->id : $user;
@@ -410,7 +410,6 @@ class Group extends ActiveRecord
     }
 
     /**
-     * @param $user
      * @return bool
      */
     public function isMember($user)
@@ -493,7 +492,7 @@ class Group extends ActiveRecord
      * This should be done after a new user is created and approval is required.
      *
      * @param User $user
-     * @return true|void
+     * @return true|null
      * @todo Create message template, move message into translation
      */
     public static function notifyAdminsForUserApproval($user)
@@ -501,15 +500,15 @@ class Group extends ActiveRecord
         // No admin approval required
         if ($user->status != User::STATUS_NEED_APPROVAL
             || !Yii::$app->getModule('user')->settings->get('auth.needApproval', 'user')) {
-            return;
+            return null;
         }
 
         if ($user->registrationGroupId == null) {
-            return;
+            return null;
         }
 
         $group = self::findOne($user->registrationGroupId);
-        $approvalUrl = Url::to(['/admin/approval'], true);
+        $approvalUrl = SafeBaseUrl::to(['/admin/approval'], true);
 
         foreach ($group->getAllManagers()->each() as $manager) {
             Yii::$app->i18n->setUserLocale($manager);
@@ -517,12 +516,12 @@ class Group extends ActiveRecord
             $html = Yii::t(
                 'UserModule.auth',
                 'Hello {displayName},',
-                ['displayName' => $manager->displayName],
+                ['displayName' => Html::encode($manager->displayName)],
             ) . "<br><br>\n\n"
                 . Yii::t(
                     'UserModule.auth',
                     'a new user {displayName} needs approval.',
-                    ['displayName' => $user->displayName],
+                    ['displayName' => Html::encode($user->displayName)],
                 ) . "<br><br>\n\n"
                 . Yii::t('UserModule.auth', 'Please click on the link below to view request:')
                 . "<br>\n\n"
@@ -533,7 +532,7 @@ class Group extends ActiveRecord
             ]);
 
             $mail->setTo($manager->email);
-            $mail->setSubject(Yii::t('UserModule.auth', "New user needs approval"));
+            $mail->setSubject(Yii::t('UserModule.auth', 'New user needs approval'));
             $mail->send();
         }
 
@@ -545,7 +544,6 @@ class Group extends ActiveRecord
     /**
      * Returns groups which are available in user registration
      *
-     * @param User|null $user
      * @return Group[] the groups which can be selected in registration
      */
     public static function getRegistrationGroups(?User $user = null)
@@ -586,7 +584,6 @@ class Group extends ActiveRecord
 
     /**
      * Returns all GroupSpace relations for this group as ActiveQuery.
-     * @return ActiveQuery
      * @since 1.8
      */
     public function getGroupSpaces(): ActiveQuery
@@ -596,7 +593,6 @@ class Group extends ActiveRecord
 
     /**
      * Get query of all GroupSpace relations of this group and parent group
-     * @return ActiveQuery
      * @since 1.18
      */
     public function getAllGroupSpaces(): ActiveQuery
@@ -628,7 +624,6 @@ class Group extends ActiveRecord
     /**
      * Check if this Group can be managed by current User
      *
-     * @return bool
      * @since 1.18
      */
     public function canManage(): bool
@@ -641,8 +636,41 @@ class Group extends ActiveRecord
             return false;
         }
 
-        return Yii::$app->user->can(ManageGroups::class)
-            || $this->getAllManagers()->andWhere([User::tableName() . '.id' => Yii::$app->user->id])->exists();
+        return (Yii::$app->user->can(ManageGroups::class)
+            || $this->getAllManagers()->andWhere([User::tableName() . '.id' => Yii::$app->user->id])->exists())
+            && $this->canCurrentUserGrantAdminPermissions();
+    }
+
+    /**
+     * Checks if the current User holds every admin permission this Group grants to its members,
+     * directly or through its parent group. Managing a group (e.g. adding members, managers or
+     * subgroups) hands these permissions out, so the rule of PermissionManager::currentUserCanGrant()
+     * applies, otherwise e.g. a ManageGroups holder could add himself to a group with ManageSettings.
+     * The permissions to create spaces are admin permissions too, but are not counted here: they are
+     * given to ordinary users, and holding them grants no administration rights.
+     *
+     * @return bool
+     */
+    private function canCurrentUserGrantAdminPermissions(): bool
+    {
+        if ($this->isNewRecord || Yii::$app->user->isAdmin()) {
+            return true;
+        }
+
+        $permissionManager = Yii::$app->user->getPermissionManager();
+        $groupIds = array_filter([$this->id, $this->parent_group_id]);
+
+        foreach ($permissionManager->getPermissions() as $permission) {
+            if ($permission instanceof BaseAdminPermission
+                && !$permission instanceof CreatePublicSpace
+                && !$permission instanceof CreatePrivateSpace
+                && $permissionManager->getGroupState($groupIds, $permission) == BaseAdminPermission::STATE_ALLOW
+                && !$permissionManager->currentUserCanGrant($permission)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function getTypeTitle(): string

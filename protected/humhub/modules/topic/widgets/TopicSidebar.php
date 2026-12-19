@@ -10,6 +10,7 @@ namespace humhub\modules\topic\widgets;
 
 use humhub\components\Widget;
 use humhub\modules\content\components\ContentContainerActiveRecord;
+use humhub\modules\content\models\Content;
 use humhub\modules\space\models\Space;
 use humhub\modules\topic\models\Topic;
 use Yii;
@@ -45,7 +46,7 @@ class TopicSidebar extends Widget
 
     protected function isGlobal(): bool
     {
-        return $this->contentContainer === null;
+        return !$this->contentContainer instanceof ContentContainerActiveRecord;
     }
 
     public function isVisible(): bool
@@ -72,7 +73,8 @@ class TopicSidebar extends Widget
     public function getTopics(): array
     {
         if ($this->_topics === null) {
-            $query = Topic::findByContainer($this->contentContainer, true);
+            // Only topics the current user may see, as the topic picker does
+            $query = Topic::findByContainer($this->contentContainer, true)->readable();
 
             // Sort topics by usage count in the container or globally
             $query->innerJoin('content_tag_relation', 'content_tag_relation.tag_id = content_tag.id')
@@ -81,19 +83,37 @@ class TopicSidebar extends Widget
                     'usages_count' => SORT_DESC,
                     'name' => SORT_ASC,
                 ]);
-            if ($this->isGlobal()) {
-                $query->addSelect(['usages_count' => new Expression('COUNT(content_tag_relation.id)')]);
-            } else {
-                // Use an inner join here (instead of left join) so that topics without any
-                // content in this specific container (e.g. global topics only used elsewhere)
-                // are excluded instead of showing up with a usage count of zero.
-                $query->addSelect(['usages_count' => new Expression('COUNT(content.id)')])
-                    ->innerJoin('content', [
-                        'and',
-                        'content.id = content_tag_relation.content_id',
-                        ['content.contentcontainer_id' => $this->contentContainer->contentcontainer_id],
-                    ]);
+
+            // Count only content the stream shows when filtered by a topic: published and not archived
+            $contentCondition = [
+                'and',
+                'content.id = content_tag_relation.content_id',
+                ['content.state' => Content::STATE_PUBLISHED],
+                ['content.archived' => 0],
+            ];
+
+            // Topics without any content in this specific container (e.g. global topics only used elsewhere)
+            // are excluded instead of showing up with a usage count of zero.
+            if (!$this->isGlobal()) {
+                $contentCondition[] = ['content.contentcontainer_id' => $this->contentContainer->contentcontainer_id];
+
+                // Count only content the current user may read in the stream of the container,
+                // see ContentContainerStreamFilter
+                if (!$this->contentContainer->canAccessPrivateContent()) {
+                    if (Yii::$app->user->isGuest) {
+                        $contentCondition[] = ['content.visibility' => Content::VISIBILITY_PUBLIC];
+                    } elseif (!Yii::$app->user->getIdentity()?->canManageAllContent()) {
+                        $contentCondition[] = [
+                            'or',
+                            ['content.visibility' => Content::VISIBILITY_PUBLIC],
+                            ['content.created_by' => Yii::$app->user->id],
+                        ];
+                    }
+                }
             }
+
+            $query->addSelect(['usages_count' => new Expression('COUNT(content.id)')]);
+            $query->innerJoin('content', $contentCondition);
 
             $this->_topics = $query->limit($this->limit)->all();
         }

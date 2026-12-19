@@ -104,9 +104,6 @@ class Module extends \humhub\components\Module
      */
     public $topicSidebarSortOrder = 25;
 
-    /**
-     * @var SpaceSettingsForm|null
-     */
     private ?SpaceSettingsForm $defaultSettings = null;
 
     /**
@@ -118,7 +115,8 @@ class Module extends \humhub\components\Module
             return [
                 new permissions\InviteUsers(),
             ];
-        } elseif ($contentContainer instanceof User) {
+        }
+        if ($contentContainer instanceof User) {
             return [];
         }
 
@@ -134,12 +132,9 @@ class Module extends \humhub\components\Module
         return Yii::t('SpaceModule.base', 'Space');
     }
 
-    /**
-     * @return SpaceSettingsForm
-     */
     public function getDefaultSettings(): SpaceSettingsForm
     {
-        if ($this->defaultSettings === null) {
+        if (!$this->defaultSettings instanceof SpaceSettingsForm) {
             $this->defaultSettings = new SpaceSettingsForm(['settingsManager' => $this->settings]);
             $this->defaultSettings->loadBySettings();
         }

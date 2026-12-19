@@ -707,6 +707,13 @@ class Icon extends Widget implements \Stringable
     public $tooltip;
 
     /**
+     * @var bool whether keyboard users reach the tooltip: the icon is a tab stop of its own, named by its
+     * tooltip (WCAG 1.4.13). For an icon with a tooltip that says something and is not inside a link or button.
+     * @since 1.20
+     */
+    public $focusable = false;
+
+    /**
      * @var string explicitly define a icon library, if not defined the default icon provider is used
      */
     public $lib;
@@ -723,15 +730,12 @@ class Icon extends Widget implements \Stringable
      * // Will overwrite the instance configuration and return the given $instane
      * Icon::get($instance, $someOptions);
      *
-     *
      * // Will create an instance with the given icon name and options
      * Icon::get('tasks', $someOptoins);
-     *
      *
      * // Will create an instance from the given options array
      * Icon::get(['name' => 'tasks', color => 'success']);
      * ```
-     * @param $icon
      * @param array $options
      * @return Icon|null|object
      */
@@ -756,7 +760,6 @@ class Icon extends Widget implements \Stringable
     /**
      * Returns all supported icon names of a provider-
      *
-     * @param null $providerId
      * @return string[]
      * @throws InvalidConfigException
      * @see IconFactory::getNames()
@@ -776,7 +779,6 @@ class Icon extends Widget implements \Stringable
      * ])
      * ```
      *
-     * @param $listDefinition
      * @return mixed
      * @throws InvalidConfigException
      * @deprecated since 1.20, not supported by the Tabler provider. Will be removed in 1.21.
@@ -859,7 +861,7 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $size string
+     * @param string $size
      * @return $this
      */
     public function size($size)
@@ -869,7 +871,7 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $size string
+     * @param string $size
      * @return $this
      * @since 1.7
      */
@@ -893,6 +895,17 @@ class Icon extends Widget implements \Stringable
         } elseif (!$this->ariaLabel) {
             $this->ariaLabel = $tooltip;
         }
+        return $this;
+    }
+
+    /**
+     * @param bool $focusable whether keyboard users reach the tooltip, see [[focusable]]
+     * @return $this
+     * @since 1.20
+     */
+    public function focusable(bool $focusable = true)
+    {
+        $this->focusable = $focusable;
         return $this;
     }
 
@@ -967,7 +980,6 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param string $class
      * @return $this
      * @since 1.16
      */
@@ -988,7 +1000,6 @@ class Icon extends Widget implements \Stringable
     }
 
     /**
-     * @param $lib
      * @return $this
      */
     public function lib($lib)
@@ -1011,6 +1022,7 @@ class Icon extends Widget implements \Stringable
             'right' => $this->right,
             'left' => $this->left,
             'tooltip' => $this->tooltip,
+            'focusable' => $this->focusable,
             'ariaLabel' => $this->ariaLabel,
             'border' => $this->border,
             'htmlOptions' => $this->htmlOptions,
@@ -1033,9 +1045,6 @@ class Icon extends Widget implements \Stringable
         return '';
     }
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
         try {

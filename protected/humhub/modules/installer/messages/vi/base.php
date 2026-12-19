@@ -76,6 +76,7 @@ return [
     'The <strong>.htaccess</strong> file is missing from the <strong>public</strong> directory. It is part of HumHub - restore it from the release package.' => '',
     'The <strong>mod_rewrite</strong> module is active.' => '',
     'The <strong>mod_rewrite</strong> module is not enabled.' => '',
+    'The database password is set in the configuration, so the hostname must be set there as well.' => '',
     'The installation completed successfully! Have fun with your new social network.' => '',
     'The name of the database you want to run HumHub in.' => '',
     'This overview shows all system requirements of HumHub.' => '',
@@ -93,5 +94,5 @@ return [
     'You\'re almost done. In this step you have to fill out the form to create an admin account. With this account you can manage the whole network.' => '',
     'Your MySQL password.' => '',
     'Your MySQL username' => '',
-    'Your first sample space to discover the platform.' => '',
+    'Your first sample Space to discover the platform.' => '',
 ];

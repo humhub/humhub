@@ -35,6 +35,12 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      */
     public $preventRendering = false;
 
+    /**
+     * @var array|false|null the arguments of the last `hint()` call (`[content, options]`), `false` for no hint, `null`
+     * when it was not called: the hint is rendered again with its id once the input is known, see `render()`
+     */
+    private array|false|null $hintArguments = null;
+
     public function isPreventRendering(): bool
     {
         return $this->preventRendering
@@ -50,7 +56,7 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      */
     public function widget($class, $config = [])
     {
-        /* @var $class Widget */
+        /** @var Widget $class */
         $config['model'] = $this->model;
         $config['attribute'] = $this->attribute;
         $config['view'] = $this->form->getView();
@@ -81,7 +87,28 @@ class ActiveField extends \yii\bootstrap5\ActiveField
      */
     public function render($content = null): string
     {
-        return $this->isPreventRendering() ? '' : parent::render($content);
+        if ($this->isPreventRendering()) {
+            return '';
+        }
+
+        if ($content === null) {
+            if (!isset($this->parts['{input}'])) {
+                $this->textInput();
+            }
+            $this->addHintDescription();
+        }
+
+        return parent::render($content);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function hint($content, $options = [])
+    {
+        $this->hintArguments = $content === false ? false : [$content, $options];
+
+        return parent::hint($content, $options);
     }
 
     /**
@@ -93,7 +120,7 @@ class ActiveField extends \yii\bootstrap5\ActiveField
     }
 
     /**
-     * Override drop-down list to enable plugin Select2 with
+     * Override drop-down list to enable the picker (`ui.picker`) with
      *     searchable feature if items >= $options['minimumResultsForSearch'],
      *     -1 - to never display the search box,
      *      0 - always display the search box.
@@ -102,6 +129,40 @@ class ActiveField extends \yii\bootstrap5\ActiveField
     public function dropDownList($items, $options = []): self
     {
         return parent::dropDownList($items, Html::getDropDownListOptions($options));
+    }
+
+    /**
+     * A `label` option labels the box: Yii renders it as plain text next to it (WCAG 1.3.1)
+     * @inheritdoc
+     */
+    public function checkbox($options = [], $enclosedByLabel = false): self
+    {
+        $label = $this->getLabelOption($options, $enclosedByLabel);
+        parent::checkbox($options, $enclosedByLabel);
+
+        return $label === null ? $this : $this->label($label);
+    }
+
+    /**
+     * A `label` option labels the radio: Yii renders it as plain text next to it (WCAG 1.3.1)
+     * @inheritdoc
+     */
+    public function radio($options = [], $enclosedByLabel = false): self
+    {
+        $label = $this->getLabelOption($options, $enclosedByLabel);
+        parent::radio($options, $enclosedByLabel);
+
+        return $label === null ? $this : $this->label($label);
+    }
+
+    /**
+     * The text of a `label` option that Yii would render as plain text, not as a `<label>`
+     */
+    private function getLabelOption(array $options, bool $enclosedByLabel): ?string
+    {
+        return !$enclosedByLabel && !isset($this->parts['{label}']) && is_string($options['label'] ?? null)
+            ? $options['label']
+            : null;
     }
 
     /**
@@ -134,7 +195,7 @@ class ActiveField extends \yii\bootstrap5\ActiveField
                 $activeIcon = 'check-circle';
             }
 
-            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon) {
+            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode, $activeIcon): string {
                 if (!$checked && empty($value) && empty($this->model->{$this->attribute})) {
                     $checked = true;
                 }
@@ -158,7 +219,33 @@ class ActiveField extends \yii\bootstrap5\ActiveField
             };
         }
 
-        return parent::radioList($items, $options);
+        return parent::radioList($items, $this->labelGroup($options));
+    }
+
+    /**
+     * The container is a `role="group"` named by the label of the field, without `aria-required`
+     * @inheritdoc
+     */
+    public function checkboxList($items, $options = []): self
+    {
+        $options['role'] ??= 'group';
+        $options['aria-required'] ??= false; // not allowed on role="group"
+
+        return parent::checkboxList($items, $this->labelGroup($options));
+    }
+
+    /**
+     * A `<label>` cannot point to the container of a list, so the container points to the label (WCAG 1.3.1, ARIA17)
+     */
+    private function labelGroup(array $options): array
+    {
+        // A label disabled or rendered before the list has no id to point to
+        if (!isset($options['aria-label']) && $this->enableLabel && !isset($this->parts['{label}'])) {
+            $this->labelOptions['id'] ??= ($options['id'] ?? $this->getInputId()) . '-label';
+            $options['aria-labelledby'] ??= $this->labelOptions['id'];
+        }
+
+        return $options;
     }
 
     /**
@@ -168,15 +255,81 @@ class ActiveField extends \yii\bootstrap5\ActiveField
     {
         $this->setReadOnlyFromOptions($options);
         parent::addAriaAttributes($options);
+        $this->addErrorDescription($options);
+    }
+
+    /**
+     * The error message describes the input (WCAG 3.3.1). Its container is rendered without a message too, so one the
+     * client validation adds later is read as well.
+     *
+     * @param array $options the input options
+     * @since 1.20
+     */
+    protected function addErrorDescription(array &$options): void
+    {
+        if (!$this->addAriaAttributes || $this->enableError === false || !is_array($this->errorOptions)
+            || ($this->errorOptions['tag'] ?? 'div') === false || !str_contains($this->template, '{error}')) {
+            return;
+        }
+
+        $inputId = $options['id'] ?? $this->getInputId();
+        if (empty($inputId)) {
+            return;
+        }
+
+        $this->errorOptions['id'] ??= $inputId . '-error';
+        $describedBy = preg_split('/\s+/', trim(($options['aria-describedby'] ?? '') . ' ' . $this->errorOptions['id']));
+        $options['aria-describedby'] = implode(' ', array_unique($describedBy));
+    }
+
+    /**
+     * The hint describes the input, before its error message (WCAG 1.3.1, 3.3.2), as in the Vue form fields. A hint is
+     * often set after the input (`->textInput()->hint()`), so the input is rendered already: the hint gets its id
+     * `{input id}-hint` here, and the rendered input the reference.
+     *
+     * @since 1.20
+     */
+    protected function addHintDescription(): void
+    {
+        if (!$this->addAriaAttributes || $this->hintArguments === false || !str_contains($this->template, '{hint}')) {
+            return;
+        }
+
+        $inputId = $this->getInputId();
+        if (empty($inputId)) {
+            return;
+        }
+
+        [$content, $options] = $this->hintArguments ?? [null, []];
+        $options['id'] ??= $this->hintOptions['id'] ?? $inputId . '-hint';
+        parent::hint($content, $options);
+        if ($this->parts['{hint}'] === '') {
+            return;
+        }
+
+        // The opening tag of the input: the element of the rendered input that carries its id
+        $input = $this->parts['{input}'];
+        $idAttribute = 'id="' . Html::encode($inputId) . '"';
+        if (!preg_match('/<[a-z][^>]*\s' . preg_quote($idAttribute, '/') . '[^>]*>/i', $input, $match, PREG_OFFSET_CAPTURE)) {
+            return;
+        }
+
+        [$tag, $offset] = $match[0];
+        $hintId = Html::encode($options['id']);
+        if (preg_match('/\saria-describedby="([^"]*)"/', $tag, $describedBy)) {
+            $ids = array_unique(array_merge([$hintId], preg_split('/\s+/', trim($describedBy[1]))));
+            $newTag = str_replace($describedBy[0], ' aria-describedby="' . implode(' ', $ids) . '"', $tag);
+        } else {
+            $newTag = preg_replace('/\s*(\/?)>$/', ' aria-describedby="' . $hintId . '"$1>', $tag, 1);
+        }
+
+        $this->parts['{input}'] = substr_replace($input, $newTag, $offset, strlen($tag));
     }
 
     /**
      * Set this active field as read only when this flag is set after the field has been already initialized.
      * Directly calling, e.g., `textInput($inputOptions)` does not merge the options into `ActiveField::$inputOptions`.
      * Since the `readonly` option is needed later for `$preventRendering`, the option is intercepted here.
-     *
-     * @param array $options
-     * @return void
      */
     private function setReadOnlyFromOptions(array $options): void
     {

@@ -62,7 +62,7 @@ Handler methods are always in `Events.php`. This is a fixed pattern across all m
 `docs/develop/module-migrate-<version>.md` is the authoritative record of all breaking API changes. Always read the file of the relevant release line first when assessing module impact.
 
 Structure:
-- One file per release line: `module-migrate-1.20.md` (`next`), `module-migrate-1.19.md` (`develop`), `module-migrate-1.18.md`, etc.
+- One file per release line: `module-migrate-1.20.md` (`develop`), `module-migrate-1.19.md` (`master`), `module-migrate-1.18.md`, etc.
 - `docs/develop/module-migrate.md` is **only an index** linking those files — never add entries there. Entries go into the file of the release line the PR targets, which keeps `develop` → `next` merges conflict-free.
 - Pre-1.15: `docs/develop/module-migrate-legacy.md`
 - Sections within each version: Replaced classes · Removed classes · Replaced methods · Deprecated · Refactored
@@ -87,11 +87,15 @@ External modules follow the same convention. A module's `develop` branch targets
 
 ### `@since` annotations
 
-New features belong to the release line of the branch they are developed on, not to the previous version: `@since 1.20` on `next`, `@since 1.19` on `develop`. Use it in docblocks even when surrounding code still shows older `@since` values from past PRs. `protected/humhub/config/common.php` `.version` tells you the current cycle of the checked-out branch.
+New features belong to the release line of the branch they are developed on, not to the previous version, e.g. `@since 1.20` on `develop`. Use it in docblocks even when surrounding code still shows older `@since` values from past PRs. `protected/humhub/config/common.php` `.version` tells you the current cycle of the checked-out branch.
 
 ## Changelog
 
-Every PR must include a changelog entry. In this core repo the changelog is `CHANGELOG.md` at the repository **root** (external modules use `docs/CHANGELOG.md`). Add a bullet under the `X.Y.Z (Unreleased)` section of the branch's own release line (open one at the top if the branch has no section of its own yet — `next` must not add entries to the `develop` section) in the form `- <Tag> #<PR>: <description>`, where `<Tag>` is `Enh`, `Fix`, etc. — match the existing entries. Do not bump the version for unreleased changes; the version is only bumped when a release is cut.
+Every PR must include a changelog entry. In this core repo the changelog is `CHANGELOG.md` at the repository **root** (external modules use `docs/CHANGELOG.md`). Add a bullet under the `X.Y.Z (Unreleased)` section of the branch's own release line (open one at the top if the branch has no section of its own yet — `next` must not add entries to the `develop` section) in the form `- <Tag> #<PR>: <description>`, where `<Tag>` is `Enh`, `Fix`, etc. — match the existing entries. Do not bump the core version for unreleased changes; it is only bumped when a release is cut (modules: `docs/develop/module-git.md`).
+
+## Release packages
+
+Release packages are built by `.github/workflows/release-package.yml`. When a change adds, moves or removes files or directories outside `protected/humhub`, check whether `.github/release/exclude.txt` and the updater module's package rules (`config/package-rules.php` in humhub/updater) need to be adjusted — see `docs/develop/internals-release-package.md`.
 
 ## Running Tests
 
@@ -194,3 +198,30 @@ When adding new shared CI behaviour (e.g. Claude workflows), add the reusable wo
 - No inline event handler logic — always delegate to `Events.php`
 - Module settings: `$module->settings->get('key')` / `$module->settings->set('key', $value)`
 - Resources (JS, CSS, images): `resources/` directory, served via Yii2 AssetBundles
+
+## UI and styles
+
+Before changing views, SCSS or Vue components, read the UI documentation in `docs/ui/` and keep it in sync with the
+code:
+
+- `docs/ui/README.md` — the index of components (page header, content card, sidebar card, tabs, data table, …).
+- `docs/ui/bootstrap.md` — Bootstrap 5 first: class names, spacing and radius steps, and the table of the few
+  Bootstrap variables core overrides (and why). A new override is added there.
+- `docs/ui/typography.md` — the text styles (`@include hh-text-style(...)`, `$hh-text-styles` in `_mixins.scss`) and
+  their CSS variables for modules; `docs/ui/colours.md` for colours.
+- `docs/ui/accessibility.md`, `docs/ui/principles.md` and `docs/ui/keyboard.md` — accessibility rules;
+  `docs/develop/accessibility.md` for building and checking.
+
+Accessibility is part of every new feature, not a later pass: WCAG 2.2 AA is required in the core (the target in
+modules), and no Level A gap may ship (the rule for contributors: `docs/develop/accessibility.md#part-of-every-change`).
+Before a UI change counts as done, check it against the *Accessibility* section of its component page
+(`docs/ui/<component>.md`) and the rules in `docs/ui/accessibility.md`: every control and field named, groups named,
+errors shown at the field, linked with `aria-describedby` and announced when the focus does not move, keyboard and focus
+return, contrast in light, dark and high contrast, reflow at 320px. Cover the accessible behaviour in tests and run the
+axe suite (`docs/develop/accessibility.md#checking`).
+
+Rules: change looks through Bootstrap's variables (`protected/humhub/resources/scss/variables.scss`) and the
+component's own variables, not with new special-case classes. Sizes in rem, never px font sizes or line heights
+(Stylelint: `npm run lint:scss`). The theme CSS is compiled at runtime: after an SCSS change, delete the compiled
+`theme.css` under `public/assets/` so the next request rebuilds it. Check a change of the look with the visual suite
+(`docs/develop/intro-testing.md`, section on the visual comparison).

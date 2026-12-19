@@ -19,16 +19,16 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Password recovery');
     <?= SiteLogo::widget(['place' => SiteLogo::PLACE_LOGIN]) ?>
     <br>
 
-    <div id="password-recovery-form" class="panel panel-default mb-4 animated bounceIn">
-        <div class="panel-heading">
-            <strong class="fw-bolder"><?= Yii::t('UserModule.auth', 'Password recovery') ?></strong>
+    <div id="password-recovery-form" class="card content-card mb-4">
+        <div class="card-header">
+            <h1 class="card-title"><strong><?= Yii::t('UserModule.auth', 'Password recovery') ?></strong></h1>
         </div>
-        <div class="panel-body">
+        <div class="card-body">
             <?php $form = ActiveForm::begin(['enableClientValidation' => false]); ?>
 
             <p><?= Yii::t('UserModule.auth', 'Just enter your e-mail address. We\'ll send you recovery instructions!'); ?></p>
 
-            <?= $form->field($model, 'email')->textInput(['class' => 'form-control', 'id' => 'email_txt', 'placeholder' => Yii::t('UserModule.auth', 'Your email')])->label(false) ?>
+            <?= $form->field($model, 'email')->input('email', ['id' => 'email_txt', 'placeholder' => Yii::t('UserModule.auth', 'Your email'), 'autocomplete' => 'email'])->label(null, ['class' => 'form-label fw-normal']) ?>
 
             <div class="mb-3">
                 <?= $form->field($model, 'captcha')
@@ -62,11 +62,4 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Password recovery');
         // set cursor to email field
         $('#email_txt').focus();
     });
-
-    // Shake panel after wrong validation
-    <?php if ($model->hasErrors()) : ?>
-    $('#password-recovery-form').removeClass('bounceIn');
-    $('#password-recovery-form').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php endif; ?>
 </script>

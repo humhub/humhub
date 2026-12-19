@@ -72,7 +72,7 @@ class ContentSearchProvider implements MetaSearchProviderInterface
      */
     public function getResults(int $maxResults): array
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
 
         $resultSet = $module->getSearchDriver()->search(new SearchRequest([
@@ -83,7 +83,10 @@ class ContentSearchProvider implements MetaSearchProviderInterface
 
         $results = [];
         foreach ($resultSet->results as $content) {
-            $results[] = Yii::createObject(SearchRecord::class, [$content, $this->getKeyword()]);
+            // A search index may contain outdated entries of content the user can no longer access
+            if ($content->canView()) {
+                $results[] = Yii::createObject(SearchRecord::class, [$content, $this->getKeyword()]);
+            }
         }
 
         return [
@@ -97,7 +100,7 @@ class ContentSearchProvider implements MetaSearchProviderInterface
      */
     public function getService(): MetaSearchService
     {
-        if ($this->service === null) {
+        if (!$this->service instanceof MetaSearchService) {
             $this->service = new MetaSearchService($this);
         }
 

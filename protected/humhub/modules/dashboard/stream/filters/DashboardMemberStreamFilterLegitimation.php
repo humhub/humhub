@@ -58,7 +58,7 @@ class DashboardMemberStreamFilterLegitimation extends StreamQueryFilter
         $this->excludeNotEnabledUsers();
     }
 
-    private function excludeArchivedSpaceContent()
+    private function excludeArchivedSpaceContent(): void
     {
         $this->query->leftJoin(
             'space as spaceContainer',
@@ -68,7 +68,7 @@ class DashboardMemberStreamFilterLegitimation extends StreamQueryFilter
         $this->query->andWhere(['OR', 'spaceContainer.id IS NULL', ['spaceContainer.status' => Space::STATUS_ENABLED]]);
     }
 
-    private function excludeNotShowInDashboardSpaces()
+    private function excludeNotShowInDashboardSpaces(): void
     {
         $this->query->leftJoin(
             'space_membership',
@@ -78,7 +78,7 @@ class DashboardMemberStreamFilterLegitimation extends StreamQueryFilter
         $this->query->andWhere(['OR', 'space_membership.id IS NULL', ['space_membership.show_at_dashboard' => 1]]);
     }
 
-    private function excludeNotEnabledUsers()
+    private function excludeNotEnabledUsers(): void
     {
         $this->query->leftJoin(
             'user AS userContainer',
@@ -94,7 +94,7 @@ class DashboardMemberStreamFilterLegitimation extends StreamQueryFilter
      */
     private function isFollowAllProfilesActive()
     {
-        /* @var $dashboardModule Module */
+        /** @var Module $dashboardModule */
         $dashboardModule = Yii::$app->getModule('dashboard');
         return $dashboardModule->autoIncludeProfilePosts === Module::STREAM_AUTO_INCLUDE_PROFILE_POSTS_ALWAYS
             || ($dashboardModule->autoIncludeProfilePosts === Module::STREAM_AUTO_INCLUDE_PROFILE_POSTS_ADMIN_ONLY && $this->user->isSystemAdmin());

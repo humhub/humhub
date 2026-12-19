@@ -16,7 +16,7 @@ class m190309_201944_rename_settings extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
 
         $renameSettings = [
@@ -39,7 +39,6 @@ class m190309_201944_rename_settings extends Migration
             $this->update('setting', ['name' => $to, 'module_id' => 'ldap'], ['name' => $from, 'module_id' => 'user']);
         }
     }
-
 
     /**
      * {@inheritdoc}

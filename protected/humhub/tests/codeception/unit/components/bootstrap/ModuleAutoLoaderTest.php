@@ -24,6 +24,7 @@ class ModuleAutoLoaderTest extends Unit
         'humhub\modules\comment\Module' => 'comment',
         'humhub\modules\content\Module' => 'content',
         'humhub\modules\dashboard\Module' => 'dashboard',
+        'humhub\modules\dav\Module' => 'dav',
         'humhub\modules\file\Module' => 'file',
         'humhub\modules\friendship\Module' => 'friendship',
         'humhub\modules\installer\Module' => 'installer',
@@ -49,7 +50,7 @@ class ModuleAutoLoaderTest extends Unit
     /**
      * Assert that locateModules find all core modules
      */
-    public function testCoreModuleLoading()
+    public function testCoreModuleLoading(): void
     {
         $modules = array_column(
             ModuleDiscoveryService::locateModuleConfigs(),
@@ -63,7 +64,7 @@ class ModuleAutoLoaderTest extends Unit
     /**
      * Test that an invalid path for module loading is silently skipped
      */
-    public function testInvalidModulePath()
+    public function testInvalidModulePath(): void
     {
         array_push(Yii::$app->params['moduleAutoloadPaths'], '/dev/null');
 
@@ -73,12 +74,11 @@ class ModuleAutoLoaderTest extends Unit
         array_pop(Yii::$app->params['moduleAutoloadPaths']);
     }
 
-
     /**
      * Return test cases for module loading by path
      * @return array
      */
-    public function dataModuleLoadingByPath()
+    public function dataModuleLoadingByPath(): array
     {
         return [
             ['@humhub/modules', count(self::EXPECTED_CORE_MODULES)],

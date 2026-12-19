@@ -86,7 +86,7 @@ class DatabaseHelper
             $additionalInfo = 'N/A';
         }
 
-        while ($ex->getPrevious()) {
+        while ($ex->getPrevious() instanceof \Throwable) {
             $ex = $ex->getPrevious();
         }
 
@@ -99,11 +99,11 @@ class DatabaseHelper
 <h2>Technical information</h2>
 <p><code>%s</code></p>
 <p><pre>%s</pre></p>
-', $error, $dsn, $additionalInfo, $ex)
+', Html::encode($error), Html::encode($dsn), Html::encode($additionalInfo), Html::encode((string) $ex))
             : sprintf('
 <h1>Invalid database configuration</h1>
 <p><strong>%s</strong></p>
-', $error);
+', Html::encode($error));
 
         $txtMessage = defined('YII_DEBUG') && YII_DEBUG
             ? sprintf('
@@ -145,7 +145,7 @@ Technical information
             } elseif (Yii::$app instanceof \yii\console\Application && Yii::$app->controller instanceof \yii\console\Controller) {
                 Yii::$app->controller->stderr($txtMessage);
             } else {
-                header("HTTP/1.1 500 Internal Server Error");
+                header('HTTP/1.1 500 Internal Server Error');
                 echo $htmlMessage;
             }
         }

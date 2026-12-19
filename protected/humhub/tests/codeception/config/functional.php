@@ -7,7 +7,7 @@ $_SERVER['SCRIPT_NAME'] = YII_TEST_ENTRY_URL;
  * Application configuration for functional tests
  */
 $testConfig = [
-    'class' => 'humhub\components\Application',
+    'class' => \humhub\components\Application::class,
     'components' => [
         'request' => [
             // it's not recommended to run functional tests with CSRF validation enabled
@@ -31,7 +31,7 @@ $testConfig = [
     ],
 ];
 
-defined('YII_APP_BASE_PATH') or define('YII_APP_BASE_PATH', dirname(__DIR__, 4));
+defined('YII_APP_BASE_PATH') || define('YII_APP_BASE_PATH', dirname(__DIR__, 4));
 
 return yii\helpers\ArrayHelper::merge(
     // Common Config

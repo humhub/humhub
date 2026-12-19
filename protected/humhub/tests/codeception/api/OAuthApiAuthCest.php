@@ -21,7 +21,7 @@ use Yii;
  */
 class OAuthApiAuthCest
 {
-    public function _before(ApiTester $I)
+    public function _before(ApiTester $I): void
     {
         Module::instance()->getKeyStore()->generateIfMissing();
     }
@@ -41,7 +41,7 @@ class OAuthApiAuthCest
         return $client;
     }
 
-    public function testAppTokenReachesTheApiAsItsUser(ApiTester $I)
+    public function testAppTokenReachesTheApiAsItsUser(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(2);
 
@@ -51,7 +51,7 @@ class OAuthApiAuthCest
         $I->seeResponseContainsJson(['id' => 2]);
     }
 
-    public function testTokenWritesNeedNoCsrf(ApiTester $I)
+    public function testTokenWritesNeedNoCsrf(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(1);
 
@@ -60,7 +60,7 @@ class OAuthApiAuthCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testScopesLimitAnAdminClient(ApiTester $I)
+    public function testScopesLimitAnAdminClient(ApiTester $I): void
     {
         $client = $this->adminClient(['content:read']);
         try {
@@ -84,7 +84,7 @@ class OAuthApiAuthCest
         }
     }
 
-    public function testRevokedGrantAndDisabledUserFail(ApiTester $I)
+    public function testRevokedGrantAndDisabledUserFail(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(2);
         TokenResolver::resolveGrant($tokens['refresh_token'])->delete();
@@ -106,7 +106,7 @@ class OAuthApiAuthCest
         }
     }
 
-    public function testInvalidTokenDoesNotFallBackToGuestAccess(ApiTester $I)
+    public function testInvalidTokenDoesNotFallBackToGuestAccess(ApiTester $I): void
     {
         $tokens = OAuthTestHelper::issueTokens(2);
         TokenResolver::resolveGrant($tokens['refresh_token'])->delete();
@@ -123,7 +123,7 @@ class OAuthApiAuthCest
         }
     }
 
-    public function testForeignAndForgedTokens(ApiTester $I)
+    public function testForeignAndForgedTokens(ApiTester $I): void
     {
         // not ours (no hh- kid): falls through to the next method; core-only installation → 401
         $I->haveHttpHeader('Authorization', 'Bearer some-other-token');

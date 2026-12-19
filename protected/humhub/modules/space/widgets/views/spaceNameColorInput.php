@@ -12,15 +12,15 @@ use humhub\widgets\form\ActiveForm;
  * @var $focus bool
  */
 
-if ($model->color === null) {
-    $model->color = '#d1d1d1';
-}
+$model->color ??= '#d1d1d1';
 ?>
 
 <?= Html::activeLabel($model, 'name') ?>
 <div class="input-group input-color-group">
     <?= $form->field($model, 'color')->colorInput() ?>
+    <?php /* The label above the group names this field */ ?>
     <?= $form->field($model, 'name')
+        ->label(false)
         ->textInput(array_merge(
             [
                 'placeholder' => Yii::t('SpaceModule.manage', 'Space name'),

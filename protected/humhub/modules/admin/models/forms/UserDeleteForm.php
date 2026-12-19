@@ -42,7 +42,7 @@ class UserDeleteForm extends Model
     /**
      * @var Space[]
      */
-    protected $_spaces = null;
+    protected $_spaces;
 
     /**
      * @inheritdoc
@@ -76,7 +76,7 @@ class UserDeleteForm extends Model
     {
         return [
             'deleteContributions' => Yii::t('AdminModule.user', 'Delete all contributions of this user'),
-            'deleteSpaces' => Yii::t('AdminModule.user', 'Delete spaces which are owned by this user'),
+            'deleteSpaces' => Yii::t('AdminModule.user', 'Delete Spaces which are owned by this user'),
         ];
     }
 
@@ -87,10 +87,9 @@ class UserDeleteForm extends Model
     {
         return [
             'deleteContributions' => Yii::t('AdminModule.user', 'Using this option any contributions (e.g. contents, comments or likes) of this user will be irrevocably deleted.'),
-            'deleteSpaces' => Yii::t('AdminModule.user', 'If this option is not selected, the ownership of the spaces will be transferred to your account.'),
+            'deleteSpaces' => Yii::t('AdminModule.user', 'If this option is not selected, the ownership of the Spaces will be transferred to your account.'),
         ];
     }
-
 
     /**
      * @inheritDoc

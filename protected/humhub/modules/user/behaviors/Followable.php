@@ -34,15 +34,13 @@ class Followable extends Behavior
      */
     public $owner;
 
-    private $_followerCache = [];
+    private array $_followerCache = [];
 
     /**
      * Returns the `object_model` value used in `user_follow` for the owner record.
      *
      * Must match what {@see PolymorphicRelation} stores on insert, i.e. `ActiveRecord::getObjectModel()`,
      * which subclasses may override (e.g. a form model extending a content record).
-     *
-     * @return string
      */
     private function getOwnerObjectModel(): string
     {
@@ -70,7 +68,6 @@ class Followable extends Behavior
      * Builds the runtime cache key used by {@see getFollowRecord()}.
      *
      * @param int $userId
-     * @return string
      */
     private function getFollowRecordCacheKey($userId): string
     {
@@ -101,14 +98,15 @@ class Followable extends Behavior
     {
         if ($userId instanceof User) {
             $userId = $userId->id;
-        } elseif (!$userId || $userId == "") {
+        } elseif (!$userId || $userId == '') {
             $userId = Yii::$app->user->id;
         }
 
         // User cannot follow himself
         if ($this->owner instanceof User && $this->owner->id == $userId) {
             return false;
-        } elseif ($this->owner instanceof Space && $this->owner->isMember($userId)) {
+        }
+        if ($this->owner instanceof Space && $this->owner->isMember($userId)) {
             return false;
         }
 
@@ -155,7 +153,7 @@ class Followable extends Behavior
     {
         if ($userId instanceof User) {
             $userId = $userId->id;
-        } elseif (!$userId || $userId == "") {
+        } elseif (!$userId || $userId == '') {
             $userId = Yii::$app->user->id;
         }
 
@@ -186,20 +184,19 @@ class Followable extends Behavior
     {
         if ($userId instanceof User) {
             $userId = $userId->id;
-        } elseif (!$userId || $userId == "") {
+        } elseif (!$userId || $userId == '') {
             $userId = Yii::$app->user->id;
         }
 
-        if (!isset($this->_followerCache[$userId])) {
-            $this->_followerCache[$userId] = $this->getFollowRecord($userId);
-        }
+        $this->_followerCache[$userId] ??= $this->getFollowRecord($userId);
 
         $record = $this->_followerCache[$userId];
 
         if ($record) {
             if ($withNotifications && $record->send_notifications == 1) {
                 return true;
-            } elseif (!$withNotifications) {
+            }
+            if (!$withNotifications) {
                 return true;
             }
         }
@@ -210,17 +207,15 @@ class Followable extends Behavior
     /**
      * Get a query of users which are followers of this object.
      *
+     * Only the followers visible to the current user are returned, use {@see getFollowersWithNotificationQuery()}
+     * to select the recipients of a notification.
+     *
      * @return ActiveQueryUser
      * @since 1.10
      */
     public function getFollowersQuery()
     {
-        return User::find()
-            ->leftJoin('user_follow', 'user.id = user_follow.user_id AND user_follow.object_id=:object_id AND user_follow.object_model = :object_model', [
-                ':object_model' => $this->getOwnerObjectModel(),
-                ':object_id' => $this->owner->getPrimaryKey(),
-            ])
-            ->where('user_follow.user_id IS NOT null')
+        return $this->findFollowersQuery()
             ->active()
             ->visible();
     }
@@ -228,18 +223,34 @@ class Followable extends Behavior
     /**
      * Get a query of users which are followers with enabled notifications of this object.
      *
+     * The profile visibility of the followers is not applied: it is relative to the current user (e.g. the
+     * author of a new comment), but a follower must be notified whoever triggers the notification,
+     * even if the follower's profile is hidden.
+     *
      * @return ActiveQueryUser
      * @since 1.10
      */
     public function getFollowersWithNotificationQuery()
     {
-        return $this->getFollowersQuery()
-            ->andWhere('user_follow.send_notifications=1');
+        return $this->findFollowersQuery()
+            ->andWhere('user_follow.send_notifications=1')
+            ->active();
     }
 
+    private function findFollowersQuery(): ActiveQueryUser
+    {
+        return User::find()
+            ->leftJoin('user_follow', 'user.id = user_follow.user_id AND user_follow.object_id=:object_id AND user_follow.object_model = :object_model', [
+                ':object_model' => $this->getOwnerObjectModel(),
+                ':object_id' => $this->owner->getPrimaryKey(),
+            ])
+            ->where('user_follow.user_id IS NOT null');
+    }
 
     /**
      * Get a query of objects which the owner object follows
+     *
+     * Only the users visible to the current user are returned.
      *
      * @param $query ActiveQuery e.g. `$user->getFollowingQuery(Content::find())`
      * @return ActiveQuery
@@ -254,6 +265,7 @@ class Followable extends Behavior
                 ['object_model' => $this->getOwnerObjectModel()],
             )
             ->andWhere(['user_follow.user_id' => $this->owner->id])
-            ->active();
+            ->active()
+            ->visible();
     }
 }

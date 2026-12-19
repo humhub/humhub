@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -22,6 +24,7 @@ use humhub\modules\oauth\models\Scope;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\repositories\AccessTokenRepository;
 use humhub\modules\oauth\repositories\AuthCodeRepository;
+use humhub\modules\oauth\components\SignInContext;
 use humhub\modules\oauth\repositories\ClientRepository;
 use humhub\modules\oauth\repositories\RefreshTokenRepository;
 use humhub\modules\oauth\repositories\ScopeRepository;
@@ -35,7 +38,7 @@ use yii\base\Event;
 
 class RepositoriesTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
 
@@ -58,7 +61,7 @@ class RepositoriesTest extends HumHubDbTestCase
         return $token->getIdentifier();
     }
 
-    public function testClientRepositoryValidatesPublicAndConfidentialClients()
+    public function testClientRepositoryValidatesPublicAndConfidentialClients(): void
     {
         $repository = new ClientRepository();
 
@@ -89,7 +92,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull($repository->authenticateClient(Client::SYSTEM_CLIENT_ID, 'secret'));
     }
 
-    public function testScopeRepositoryAcceptsEveryWellFormedScope()
+    public function testScopeRepositoryAcceptsEveryWellFormedScope(): void
     {
         $repository = new ScopeRepository();
 
@@ -100,7 +103,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull($repository->getScopeEntityByIdentifier(str_repeat('a', 81)));
     }
 
-    public function testAccessTokenRevocationFollowsTheGrant()
+    public function testAccessTokenRevocationFollowsTheGrant(): void
     {
         $grant = $this->systemGrant();
         $repository = new AccessTokenRepository();
@@ -118,7 +121,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull(AccessToken::findOne(['id' => $other]));
     }
 
-    public function testReusingARevokedRefreshTokenRevokesTheGrant()
+    public function testReusingARevokedRefreshTokenRevokesTheGrant(): void
     {
         $grant = $this->systemGrant();
         $jti = $this->persistAccessToken($grant);
@@ -133,7 +136,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull(Grant::findOne(['id' => $grant->id]), 'a reused refresh token revokes its grant');
     }
 
-    public function testFinalizeScopesRejectsUnusableGrants()
+    public function testFinalizeScopesRejectsUnusableGrants(): void
     {
         $grant = $this->systemGrant();
         $repository = new ScopeRepository();
@@ -146,7 +149,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $repository->finalizeScopes([new ScopeEntity('full')], 'authorization_code', $clientEntity, 'no-such-grant');
     }
 
-    public function testAccessTokenCarriesIssuerAndKeyId()
+    public function testAccessTokenCarriesIssuerAndKeyId(): void
     {
         $module = Module::instance();
         $grant = $this->systemGrant();
@@ -156,7 +159,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $token->setPrivateKey(new CryptKey($module->getKeyStore()->getPrivateKey(), null, false));
 
         [$header, $payload] = array_map(
-            fn($part) => json_decode(base64_decode(strtr($part, '-_', '+/')), true),
+            fn($part): mixed => json_decode(base64_decode(strtr($part, '-_', '+/')), true),
             array_slice(explode('.', $token->toString()), 0, 2),
         );
 
@@ -166,7 +169,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame($grant->guid, $payload['sub']);
     }
 
-    public function testReusingAnAuthCodeRevokesTheGrant()
+    public function testReusingAnAuthCodeRevokesTheGrant(): void
     {
         $grant = $this->systemGrant();
         (new AuthCode(['id' => 'ac-1', 'grant_id' => $grant->id, 'expires_at' => time() + 60, 'is_revoked' => 0]))->save(false);
@@ -177,7 +180,68 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testFinalizeScopesNarrowsToTheEffectiveScopes()
+    public function testCodesKeepTheOpenidConnectRequestForTheIdToken(): void
+    {
+        $grant = $this->systemGrant();
+        $repository = new AuthCodeRepository(new SignInContext('n-0S6_WzA2Mj', 1700000000));
+        $code = $repository->getNewAuthCode();
+        $code->setIdentifier('ac-oidc');
+        $code->setUserIdentifier($grant->guid);
+        $code->setClient(new ClientEntity($grant->client));
+        $code->setExpiryDateTime(new DateTimeImmutable('+1 minute'));
+        $code->addScope(new ScopeEntity('openid'));
+        $repository->persistNewAuthCode($code);
+
+        $signIn = new SignInContext();
+        $this->assertFalse((new AuthCodeRepository($signIn))->isAuthCodeRevoked('ac-oidc'));
+
+        $this->assertTrue($signIn->openid);
+        $this->assertSame('n-0S6_WzA2Mj', $signIn->nonce);
+        $this->assertSame(1700000000, $signIn->authTime);
+    }
+
+    public function testRefreshTokensCarryTheSignInOn(): void
+    {
+        $grant = $this->systemGrant();
+        $accessToken = (new AccessTokenRepository())->getNewToken(new ClientEntity($grant->client), [new ScopeEntity('openid')], $grant->guid);
+        $accessToken->setIdentifier(bin2hex(random_bytes(20)));
+        $accessToken->setExpiryDateTime(new DateTimeImmutable('+1 hour'));
+        (new AccessTokenRepository())->persistNewAccessToken($accessToken);
+
+        $repository = new RefreshTokenRepository(new SignInContext('n-0S6_WzA2Mj', 1700000000, true));
+        $refreshToken = $repository->getNewRefreshToken();
+        $refreshToken->setIdentifier('rt-oidc');
+        $refreshToken->setExpiryDateTime(new DateTimeImmutable('+1 hour'));
+        $refreshToken->setAccessToken($accessToken);
+        $repository->persistNewRefreshToken($refreshToken);
+
+        $signIn = new SignInContext();
+        $this->assertFalse((new RefreshTokenRepository($signIn))->isRefreshTokenRevoked('rt-oidc'));
+
+        $this->assertTrue($signIn->openid);
+        $this->assertSame(1700000000, $signIn->authTime);
+        $this->assertNull($signIn->nonce, 'the nonce belongs to the first ID token only');
+    }
+
+    public function testCodesWithoutTheOpenidScopeAreNoOpenidConnectRequest(): void
+    {
+        $grant = $this->systemGrant();
+        $repository = new AuthCodeRepository();
+        $code = $repository->getNewAuthCode();
+        $code->setIdentifier('ac-plain');
+        $code->setUserIdentifier($grant->guid);
+        $code->setClient(new ClientEntity($grant->client));
+        $code->setExpiryDateTime(new DateTimeImmutable('+1 minute'));
+        $code->addScope(new ScopeEntity('full'));
+        $repository->persistNewAuthCode($code);
+
+        $row = AuthCode::findOne(['id' => 'ac-plain']);
+        $this->assertFalse((bool)$row->openid);
+        $this->assertNull($row->nonce);
+        $this->assertNull($row->auth_time);
+    }
+
+    public function testFinalizeScopesNarrowsToTheEffectiveScopes(): void
     {
         $client = new Client([
             'client_id' => 'narrow-test',
@@ -205,10 +269,10 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame([], $repository->finalizeScopes([new ScopeEntity('content:read')], 'refresh_token', $entity, $grant->guid));
     }
 
-    public function testRefreshSurvivesADisabledScopeModule()
+    public function testRefreshSurvivesADisabledScopeModule(): void
     {
         $client = $this->adminClient(['content:read', 'gone:read']);
-        $handler = static function (ScopesEvent $event) {
+        $handler = static function (ScopesEvent $event): void {
             $event->scopes[] = new Scope('gone:read', 'Read something');
         };
         Event::on(ScopeRegistry::class, ScopeRegistry::EVENT_COLLECT_SCOPES, $handler);
@@ -229,7 +293,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame(1, (int)Grant::find()->where(['client_id' => $client->id])->count());
     }
 
-    public function testRefreshSurvivesClientScopesNarrowedToNone()
+    public function testRefreshSurvivesClientScopesNarrowedToNone(): void
     {
         $client = $this->adminClient(['content:read']);
         $tokens = OAuthTestHelper::issueTokens(1, $client->client_id, ['content:read']);
@@ -265,7 +329,7 @@ class RepositoriesTest extends HumHubDbTestCase
         return $payload['scopes'];
     }
 
-    public function testExpiredAccessTokenIsRevoked()
+    public function testExpiredAccessTokenIsRevoked(): void
     {
         $jti = $this->persistAccessToken($this->systemGrant());
         AccessToken::updateAll(['expires_at' => time() - 10], ['id' => $jti]);
@@ -273,7 +337,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertTrue((new AccessTokenRepository())->isAccessTokenRevoked($jti));
     }
 
-    public function testClientEntityRejectsUnsupportedGrantTypes()
+    public function testClientEntityRejectsUnsupportedGrantTypes(): void
     {
         $entity = new ClientEntity(Client::findByClientId(Client::SYSTEM_CLIENT_ID));
 

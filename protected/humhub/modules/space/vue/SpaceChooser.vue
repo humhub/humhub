@@ -11,25 +11,29 @@
                     autocomplete="off"
                     :placeholder="searchLabel"
                     :title="searchTitle"
+                    :aria-label="searchTitle"
                     @keydown.down.prevent="move(1)"
                     @keydown.up.prevent="move(-1)"
                     @keydown.enter.prevent="open"
                     @keydown.esc.prevent="reset"
                 >
 
-                <span v-if="directoryUrl" id="space-directory-link" class="input-group-text">
-                    <!-- eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock -->
-                    <a :href="directoryUrl" v-html="directoryIconHtml"></a>
-                </span>
-
-                <!-- eslint-disable-next-line vue/no-v-html -- server-rendered icon, see docblock -->
-                <div
+                <!-- Before the directory link, where it is seen. `.stop`: Bootstrap closes the menu on a click inside it,
+                     the search goes on instead -->
+                <button
                     v-show="keyword"
                     id="space-search-reset"
+                    type="button"
                     class="search-reset"
-                    @click="reset"
-                    v-html="resetIconHtml"
-                ></div>
+                    data-bs-toggle="tooltip"
+                    :data-bs-title="resetLabel"
+                    :aria-label="resetLabel"
+                    @click.stop="clear"
+                ><i class="ti ti-circle-x-filled" aria-hidden="true"></i></button>
+
+                <span v-if="directoryUrl" id="space-directory-link" class="input-group-text">
+                    <a :href="directoryUrl" :aria-label="directoryLabel" data-bs-toggle="tooltip" :data-bs-title="directoryLabel"><i class="ti ti-book" aria-hidden="true"></i></a>
+                </span>
             </div>
         </form>
 
@@ -118,7 +122,6 @@ const MIN_KEYWORD_LENGTH = 2;
 
 export default {
     components: { SpaceChooserItem },
-    i18nCategories: ['SpaceModule.chooser', 'base'],
     props: {
         // Entries per page.
         pageSize: { type: Number, default: 25 },
@@ -126,9 +129,8 @@ export default {
         createSpaceUrl: { type: String, default: '' },
         // Where the directory link points, empty when the caller may not access it.
         directoryUrl: { type: String, default: '' },
-        // Rendered icons - the icon provider is pluggable, so a client cannot build them.
-        directoryIconHtml: { type: String, default: '' },
-        resetIconHtml: { type: String, default: '' },
+        // The name of the directory link, the directory's own title.
+        directoryLabel: { type: String, default: '' },
     },
     data() {
         return {
@@ -152,7 +154,10 @@ export default {
             return i18n.t('SpaceModule.chooser', 'Search');
         },
         searchTitle() {
-            return i18n.t('SpaceModule.chooser', 'Search for spaces');
+            return i18n.t('SpaceModule.chooser', 'Search for Spaces');
+        },
+        resetLabel() {
+            return i18n.t('SpaceModule.chooser', 'Clear search');
         },
         createLabel() {
             return i18n.t('SpaceModule.chooser', 'Create Space');
@@ -409,6 +414,11 @@ export default {
         reset() {
             this.keyword = '';
             this.selected = -1;
+        },
+        // The reset button: the field is empty again and has the focus, as the legacy chooser had it
+        clear() {
+            this.reset();
+            this.$refs.search.focus({ preventScroll: true });
         },
     },
 };

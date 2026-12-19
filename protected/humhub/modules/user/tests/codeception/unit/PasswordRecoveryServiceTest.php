@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\user\tests\codeception\unit;
 
 use humhub\modules\user\models\Password;
@@ -9,7 +11,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class PasswordRecoveryServiceTest extends HumHubDbTestCase
 {
-    public function testSendPasswordRecoveryEmail()
+    public function testSendPasswordRecoveryEmail(): void
     {
         $service = $this->getServiceByUserEmail('user1@example.com');
 
@@ -23,7 +25,7 @@ class PasswordRecoveryServiceTest extends HumHubDbTestCase
         $this->assertFalse($serviceUser2->isLimited());
     }
 
-    public function testResetPassword()
+    public function testResetPassword(): void
     {
         $service = $this->getServiceByUserEmail('user1@example.com');
 
@@ -50,7 +52,7 @@ class PasswordRecoveryServiceTest extends HumHubDbTestCase
     private function getServiceByUserEmail(string $email): PasswordRecoveryService
     {
         $user = User::findOne(['email' => $email]);
-        $this->assertNotNull($user);
+        $this->assertInstanceOf(User::class, $user);
 
         $service = $user->getPasswordRecoveryService();
         $this->assertInstanceOf(PasswordRecoveryService::class, $service);

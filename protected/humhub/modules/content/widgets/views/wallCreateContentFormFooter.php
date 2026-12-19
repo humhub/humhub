@@ -12,7 +12,6 @@ use humhub\modules\file\handler\BaseFileHandler;
 use humhub\modules\file\widgets\FileHandlerButtonDropdown;
 use humhub\modules\file\widgets\FilePreview;
 use humhub\modules\file\widgets\UploadButton;
-use humhub\modules\file\widgets\UploadProgress;
 use humhub\modules\topic\widgets\TopicPicker;
 use humhub\widgets\Icon;
 use humhub\modules\user\widgets\UserPickerField;
@@ -24,6 +23,7 @@ use humhub\widgets\bootstrap\Link;
 /* @var $submitButtonText string */
 /* @var $fileHandlers BaseFileHandler[] */
 /* @var $canSwitchVisibility bool */
+/* @var $isPublicByDefault bool */
 /* @var $contentContainer ContentContainerActiveRecord */
 /* @var $fileList array */
 /* @var $isModal bool */
@@ -40,6 +40,7 @@ use humhub\widgets\bootstrap\Link;
         'maxSelection' => 10,
         'disabledItems' => [Yii::$app->user->guid],
         'placeholder' => Yii::t('ContentModule.base', 'Add a member to notify'),
+        'options' => ['aria-label' => Yii::t('ContentModule.base', 'Notify members')],
     ]) ?>
 </div>
 
@@ -48,6 +49,7 @@ use humhub\widgets\bootstrap\Link;
         'id' => 'postTopicInput' . ($isModal ? 'Modal' : ''),
         'name' => 'postTopicInput',
         'contentContainer' => $contentContainer,
+        'options' => ['aria-label' => Yii::t('ContentModule.base', 'Topics')],
     ]) ?>
     <div class="invalid-feedback"></div>
 </div>
@@ -63,7 +65,6 @@ use humhub\widgets\bootstrap\Link;
         <?php $uploadButton = UploadButton::widget([
             'id' => 'contentFormFiles' . ($isModal ? 'Modal' : ''),
             'tooltip' => Yii::t('ContentModule.base', 'Attach Files'),
-            'progress' => '#contentFormFiles_progress' . ($isModal ? 'Modal' : ''),
             'preview' => '#contentFormFiles_preview' . ($isModal ? 'Modal' : ''),
             'dropZone' => '#contentFormBody' . ($isModal ? 'Modal' : ''),
             'max' => Yii::$app->getModule('content')->maxAttachedFiles,
@@ -72,7 +73,7 @@ use humhub\widgets\bootstrap\Link;
         <?= FileHandlerButtonDropdown::widget(['primaryButton' => $uploadButton, 'handlers' => $fileHandlers, 'cssButtonClass' => 'btn-light']); ?>
 
         <!-- public checkbox -->
-        <?= Html::checkbox('visibility', '', ['class' => 'contentForm_visibility contentForm d-none', 'aria-hidden' => 'true']); ?>
+        <?= Html::checkbox('visibility', $isPublicByDefault ?? false, ['class' => 'contentForm_visibility contentForm d-none', 'aria-hidden' => 'true', 'aria-label' => Yii::t('ContentModule.base', 'Public')]); ?>
 
         <!-- state data -->
         <?= Html::hiddenInput('state', Content::STATE_PUBLISHED) ?>
@@ -129,9 +130,6 @@ use humhub\widgets\bootstrap\Link;
         </div>
     </div>
 
-    <?= UploadProgress::widget([
-        'id' => 'contentFormFiles_progress' . ($isModal ? 'Modal' : ''),
-    ]) ?>
     <?= FilePreview::widget([
         'id' => 'contentFormFiles_preview' . ($isModal ? 'Modal' : ''),
         'edit' => true,

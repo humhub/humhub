@@ -32,7 +32,7 @@
         href="#"
         :class="[pendingClass, { disabled: busy }]"
         @click.prevent="withdraw"
-    ><span v-html="clockIconHtml"></span>{{ pendingLabel }}</a>
+    ><i class="ti ti-clock" aria-hidden="true"></i>{{ pendingLabel }}</a>
 
     <template v-else-if="isMember && showMemberState">
         <a
@@ -40,12 +40,12 @@
             href="#"
             :class="[memberClass, { disabled: busy }]"
             @click.prevent="leave"
-        ><span v-html="checkIconHtml"></span>{{ memberLabel }}</a>
+        ><i class="ti ti-check" aria-hidden="true"></i>{{ memberLabel }}</a>
         <a
             v-else
             :href="spaceUrl"
             :class="memberClass"
-        ><span v-html="isOwner ? userIconHtml : checkIconHtml"></span>{{ isOwner ? ownerLabel : memberLabel }}</a>
+        ><i class="ti" :class="isOwner ? 'ti-user' : 'ti-check'" aria-hidden="true"></i>{{ isOwner ? ownerLabel : memberLabel }}</a>
     </template>
 
     <UiModal v-model:show="showRequest" @opened="focusMessage">
@@ -131,12 +131,9 @@
  *
  * `buttonClass`/`pendingClass`/`memberClass`/`togglerClass`/`groupClass` carry the classes of
  * each state's button, and `showMemberState` whether the member state is rendered at all (the
- * space header hides it — leaving happens through its controls menu — the space directory shows
+ * space header hides it — leaving happens through its controls menu — the spaces browser shows
  * it). They are properties of the widget, which is where a call site or a theme
  * (`MembershipButton::EVENT_INIT`) sets them.
- *
- * Icons come as rendered markup (`checkIconHtml`, `clockIconHtml`, `userIconHtml`) because the
- * icon provider is pluggable — a client cannot build them.
  *
  * ## `reloadOnJoin`
  *
@@ -166,8 +163,6 @@ const STATE_MEMBER = 'member';
 const MEMBERSHIP_CHANGED = 'space:membership-changed';
 
 export default {
-    // `base` covers the modal's own Cancel/Close labels, `SpaceModule.base` everything else.
-    i18nCategories: ['SpaceModule.base', 'base'],
     props: {
         spaceId: { type: Number, required: true },
         // Used in the confirmation dialogs ("... membership in Space <name>?"), as trusted
@@ -185,10 +180,6 @@ export default {
         groupClass: { type: String, default: 'btn-group' },
         showMemberState: { type: Boolean, default: false },
         reloadOnJoin: { type: Boolean, default: false },
-        // Server-rendered icon markup (the icon provider is pluggable, see `Icon`).
-        checkIconHtml: { type: String, default: '' },
-        clockIconHtml: { type: String, default: '' },
-        userIconHtml: { type: String, default: '' },
     },
     data() {
         return {
@@ -245,7 +236,7 @@ export default {
             return i18n.t('SpaceModule.base', 'Owner');
         },
         toggleDropdownLabel() {
-            return i18n.t('base', 'Toggle Dropdown');
+            return i18n.t('base', 'More actions');
         },
         requestTitle() {
             return i18n.t('SpaceModule.base', '<strong>Request</strong> Membership');
@@ -257,7 +248,7 @@ export default {
             );
         },
         requestSentLabel() {
-            return i18n.t('SpaceModule.base', 'Your request was successfully submitted to the space administrators.');
+            return i18n.t('SpaceModule.base', 'Your request was successfully submitted to the Space administrators.');
         },
         messageLabel() {
             return i18n.t('SpaceModule.base', 'Your Message');

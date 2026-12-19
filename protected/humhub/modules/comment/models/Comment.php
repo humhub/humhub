@@ -11,9 +11,11 @@ use humhub\modules\comment\services\CommentPayloadCache;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\interfaces\ContentOwner;
 use humhub\modules\content\services\ContentSearchService;
+use humhub\modules\content\widgets\richtext\extensions\file\FileExtension;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\notification\components\NotificationSet;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\helpers\UserHelper;
 use humhub\modules\user\models\Mentioning;
 use humhub\modules\user\models\User;
 use humhub\modules\user\notifications\MentionedNotification;
@@ -115,7 +117,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
             if ($this->content->container) {
                 $event = new NewCommentLive([
-                    'contentContainerId' => $this->content->container->id,
+                    'contentContainerId' => $this->content->contentcontainer_id,
                     'visibility' => $this->content->visibility,
                     'contentId' => $this->content->id,
                     'commentId' => $this->id,
@@ -125,6 +127,10 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         } else {
             // a mention added by an edit is notified as such
             RichText::postProcess($this->message, $this, 'message');
+
+            if (array_key_exists('message', $changedAttributes)) {
+                $this->deleteRemovedFiles($changedAttributes['message']);
+            }
         }
 
         $this->updateContentSearch();
@@ -132,6 +138,22 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         $this->fileManager->attach($this->fileList);
 
         parent::afterSave($insert, $changedAttributes);
+    }
+
+    /**
+     * Deletes the files hidden in the stream (uploaded by the rich text editor) which an edit removed from the
+     * message, they are not shown anywhere anymore.
+     */
+    private function deleteRemovedFiles(?string $oldMessage): void
+    {
+        $removedGuids = array_diff(FileExtension::getFileGuids($oldMessage), FileExtension::getFileGuids($this->message));
+        if ($removedGuids === []) {
+            return;
+        }
+
+        foreach ($this->fileManager->find()->andWhere(['guid' => $removedGuids, 'show_in_stream' => 0])->all() as $file) {
+            $file->delete();
+        }
     }
 
     /**
@@ -160,7 +182,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
      * Force search update of underlying content object.
      * (This has also indexed the comments.)
      */
-    private function updateContentSearch()
+    private function updateContentSearch(): void
     {
         if ($this->content) {
             (new ContentSearchService($this->content))->update();
@@ -169,12 +191,24 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
     public function getContentName()
     {
-        return Yii::t('CommentModule.base', 'comment');
+        return Yii::t('CommentModule.base', 'Comment');
     }
 
     public function getContentDescription()
     {
         return $this->message;
+    }
+
+    public function canEdit($user = null): bool
+    {
+        if (!parent::canEdit($user)) {
+            return false;
+        }
+
+        // Users on the block list of the Space or Profile may not edit their comments on its content
+        $container = $this->content->container;
+
+        return !$container || !$container->isBlockedForUser(UserHelper::getUserByParam($user));
     }
 
     public function canDelete($userId = ''): bool
@@ -186,17 +220,12 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         if ($this->created_by === $userId || Yii::$app->user->isAdmin()) {
             return true;
         }
-
-        if ($this->content->container instanceof Space && $this->content->container->isAdmin($userId)) {
-            return true;
-        }
-
-        return false;
+        return $this->content->container instanceof Space && $this->content->container->isAdmin($userId);
     }
 
     /**
      * TODO: Unify with Content::isUpdated() see https://github.com/humhub/humhub/pull/4380
-     * @returns bool true if this comment has been updated, otherwise false
+     * @return bool true if this comment has been updated, otherwise false
      * @since 1.7
      */
     public function isUpdated()
@@ -229,9 +258,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
 
     public function getChildCount(): int
     {
-        if ($this->child_count === null) {
-            $this->child_count = Comment::find()->andWhere(['parent_comment_id' => $this->id])->count();
-        }
+        $this->child_count ??= Comment::find()->andWhere(['parent_comment_id' => $this->id])->count();
         return $this->child_count;
     }
 }

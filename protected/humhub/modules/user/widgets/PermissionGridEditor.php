@@ -43,12 +43,7 @@ class PermissionGridEditor extends GridView
     /**
      * @var string Group Id
      */
-    public $groupId = "";
-
-    /**
-     * @var string used to group row headers
-     */
-    private $lastModuleId = '';
+    public $groupId = '';
 
     /**
      * @inheritdoc
@@ -67,11 +62,13 @@ class PermissionGridEditor extends GridView
                 [
                     'label' => Yii::t('UserModule.base', 'Permission'),
                     'attribute' => 'title',
-                    'content' => function ($data) {
+                    'content' => function (array $data): string {
                         $module = Yii::$app->getModule($data['moduleId']);
+                        // A space, not `&nbsp;`: the title's last word and the badge would be one piece that keeps
+                        // the column from getting narrower (WCAG 1.4.10)
                         return Html::tag('strong', $data['title'])
-                            . '&nbsp;&nbsp;'
-                            . Html::tag('span', $module->getName(), ['class' => 'badge', 'data-module-id' => $data['moduleId']])
+                            . ' '
+                            . Html::tag('span', $module->getName(), ['class' => 'badge ms-1', 'data-module-id' => $data['moduleId']])
                             . Html::tag('br')
                             . $data['description'];
                     },
@@ -80,9 +77,10 @@ class PermissionGridEditor extends GridView
                     'label' => '',
                     'class' => DropDownGridColumn::class,
                     'attribute' => 'state',
-                    'readonly' => fn($data) => !($data['changeable']),
+                    'readonly' => fn($data): bool => !($data['changeable']),
                     'submitAttributes' => ['permissionId', 'moduleId'],
                     'dropDownOptions' => 'states',
+                    'ariaLabel' => fn($data) => $data['title'],
                 ],
             ],
         ]);

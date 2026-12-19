@@ -10,19 +10,6 @@ humhub.module('content.container.Header', function (module, require, $) {
     var Header = Widget.extend();
 
     Header.prototype.init = function () {
-        // The upload trigger is a <span class="btn"> (its real file input is hidden),
-        // so unlike the edit/delete <button> elements it doesn't get Enter/Space
-        // activation for free once made focusable via tabindex="0" (see
-        // containerProfileImageMenu.php). Wire it up the same way a native button
-        // would behave: re-dispatch as a click, which the existing
-        // data-action-click="file.upload" handler picks up.
-        this.$.find('.image-upload-buttons .fileinput-button').on('keydown', function (evt) {
-            if (evt.key === 'Enter' || evt.key === ' ' || evt.keyCode === 13 || evt.keyCode === 32) {
-                evt.preventDefault();
-                $(this).trigger('click');
-            }
-        });
-
         this.$.find('.fileinput-button').each(function () {
             var $this = $(this);
             var upload = Widget.instance($this.find('input[type="file"]'));
@@ -60,15 +47,10 @@ humhub.module('content.container.Header', function (module, require, $) {
         this.getAcronym().addClass('d-none-space-image'); //only for spaces
 
         var $image = this.getImage();
-
-        // required for retriggering the animation
-        $image.removeClass('animated bounceIn')[0].offsetWidth;
-
         var random = Math.random();
 
         $image.attr('src', file.url + '&c=' + random)
-            .addClass('animated bounceIn')
-            .removeClass('d-none-space-image');
+            .removeClass('d-none-space-image img-profile-header-default');
 
         this.getEditButtons().removeClass('d-none');
 
@@ -86,12 +68,13 @@ humhub.module('content.container.Header', function (module, require, $) {
         var containerId = this.getContainerId();
 
         $image.addClass('d-none-space-image').attr('src', defaultUrl);
+        if (type === 'banner') {
+            $image.addClass('img-profile-header-default');
+        }
 
 
         if ($acronym.length) { // Space only
-            // required for retriggering the animation
-            $acronym.removeClass('animated bounceIn')[0].offsetWidth;
-            $acronym.addClass('animated bounceIn').removeClass('d-none-space-image');
+            $acronym.removeClass('d-none-space-image');
             $('div[data-contentcontainer-id="' + containerId + '"].space-acronym').removeClass('d-none-space-image');
             $('img[data-contentcontainer-id="' + containerId + '"]').attr('src', defaultUrl).addClass('d-none-space-image');
         } else {

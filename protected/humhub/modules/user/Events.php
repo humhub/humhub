@@ -6,9 +6,13 @@ use Exception;
 use humhub\components\behaviors\PolymorphicRelation;
 use humhub\components\Event;
 use humhub\components\gates\GateInitEvent;
+use humhub\components\VueExtensions;
+use humhub\events\VueExtensionsEvent;
 use humhub\helpers\ControllerHelper;
+use humhub\modules\user\assets\UserVueAsset;
 use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\components\MustChangePasswordGate;
+use humhub\modules\user\components\SudoMode;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\models\ContentContainer;
 use humhub\widgets\menu\MenuLink;
@@ -45,9 +49,30 @@ class Events extends BaseObject
      *
      * @param \yii\base\Event $event
      */
+    /**
+     * Any login starts without a sudo mode; only the login controller records one ({@see onAuthAfterLogin()}), so a
+     * login by cookie never inherits it.
+     *
+     * @param \yii\web\UserEvent $event
+     */
+    public static function onUserAfterLogin($event): void
+    {
+        SudoMode::forget();
+    }
+
+    /**
+     * An interactive login (password, LDAP, SSO) starts the sudo mode.
+     *
+     * @param \humhub\modules\user\events\UserEvent $event
+     */
+    public static function onAuthAfterLogin($event): void
+    {
+        SudoMode::forCurrentUser()?->recordConfirmation();
+    }
+
     public static function onContentDelete($event)
     {
-        /* @var ContentActiveRecord $content */
+        /** @var ContentActiveRecord $content */
         $content = $event->sender;
 
         Mentioning::deleteAll(['object_model' => PolymorphicRelation::getObjectModel($content), 'object_id' => $content->getPrimaryKey()]);
@@ -191,4 +216,19 @@ class Events extends BaseObject
         ]));
     }
 
+    /**
+     * User cards on the page: the user module's bundle (`UserCard`, its follow action) and
+     * the cards' `user.card` config ({@see Module::getCardConfig()}).
+     *
+     * @since 1.20
+     */
+    public static function onVueExtensionsRegister(VueExtensionsEvent $event): void
+    {
+        if ($event->is(VueExtensions::USER_CARD)) {
+            /** @var Module $module */
+            $module = Yii::$app->getModule('user');
+            UserVueAsset::register($event->view);
+            $event->view->registerJsConfig('user.card', $module->getCardConfig());
+        }
+    }
 }

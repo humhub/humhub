@@ -50,6 +50,8 @@ class TourController extends Controller
 
     public function actionHidePanel()
     {
+        $this->forcePostRequest();
+
         // set tour status to seen for current user
         Yii::$app->getModule('tour')->settings->user()->set('hideTourPanel', true);
     }
@@ -59,7 +61,7 @@ class TourController extends Controller
      */
     public function actionWelcome()
     {
-        /* @var User $user */
+        /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
         if (

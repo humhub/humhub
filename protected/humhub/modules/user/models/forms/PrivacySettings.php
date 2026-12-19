@@ -62,7 +62,7 @@ class PrivacySettings extends Model
             [['blockedUsers', 'allowedExternalSources'], 'safe'],
             [['hideOnlineStatus'], 'boolean'],
             ['visibility', 'in', 'range' => array_keys($this->getVisibilityOptions()),
-                'when' => fn(self $model) => $model->isVisibilityViewable() && $model->isVisibilityEditable()],
+                'when' => fn(self $model): bool => $model->isVisibilityViewable() && $model->isVisibilityEditable()],
         ];
     }
 
@@ -135,7 +135,7 @@ class PrivacySettings extends Model
 
     public function isOnlineStatusEnabled(): bool
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
         return !$module->settings->get('auth.hideOnlineStatus');
@@ -143,7 +143,7 @@ class PrivacySettings extends Model
 
     public function isBlockUsersEnabled(): bool
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
         return $module->allowBlockUsers();

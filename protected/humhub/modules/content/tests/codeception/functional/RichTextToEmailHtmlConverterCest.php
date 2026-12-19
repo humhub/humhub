@@ -9,7 +9,6 @@
 namespace content\functional;
 
 use content\FunctionalTester;
-use humhub\components\behaviors\PolymorphicRelation;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
@@ -17,7 +16,7 @@ use yii\symfonymailer\Message;
 
 class RichTextToEmailHtmlConverterCest
 {
-    public function testSendEmailWithImageAndLink(FunctionalTester $I)
+    public function testSendEmailWithImageAndLink(FunctionalTester $I): void
     {
         $I->wantTo('see image and link in email message');
         $I->amUser1();
@@ -74,7 +73,7 @@ class RichTextToEmailHtmlConverterCest
         return $file;
     }
 
-    protected function createComment(File $file, array $link)
+    protected function createComment(File $file, array $link): void
     {
         $post = Post::findOne(['id' => 2]);
         $commentForm = new Comment();

@@ -13,8 +13,6 @@ use humhub\components\access\DelegateAccessValidator;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\jobs\ReassignGroupDefaultSpaces;
 use humhub\modules\admin\models\forms\AddGroupMemberForm;
-use humhub\modules\admin\models\GroupSearch;
-use humhub\modules\admin\models\UserSearch;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\queue\helpers\QueueHelper;
 use humhub\modules\user\models\forms\EditGroupForm;
@@ -55,7 +53,7 @@ class GroupController extends Controller
         return [
             [ControllerAccess::RULE_LOGGED_IN_ONLY],
             ['checkCanManageGroups'],
-            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions', 'edit-manager-role']],
+            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions', 'delete']],
         ];
     }
 
@@ -64,7 +62,6 @@ class GroupController extends Controller
      *
      * @param array $rule
      * @param DelegateAccessValidator $access
-     * @return bool
      */
     public function checkCanManageGroups($rule, $access): bool
     {
@@ -88,17 +85,11 @@ class GroupController extends Controller
     }
 
     /**
-     * List all available user groups
+     * The group table (`admin\widgets\GroupTable`, its rows from `GET /api/v2/admin/group`)
      */
     public function actionIndex()
     {
-        $searchModel = new GroupSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index', [
-            'dataProvider' => $dataProvider,
-            'searchModel' => $searchModel,
-        ]);
+        return $this->render('index');
     }
 
     /**
@@ -124,29 +115,30 @@ class GroupController extends Controller
                     '/admin/group/manage-group-users',
                     'id' => $group->id,
                 ]);
-            } else {
-                if (!empty($group->updateSpaceMemberships)) {
-                    $job = new ReassignGroupDefaultSpaces(['groupId' => $group->id]);
-                    if (!QueueHelper::isQueued($job)) {
-                        Yii::$app->queue->push($job);
-                    }
-
-                    $this->view->info(Yii::t(
-                        'AdminModule.user',
-                        'The Space memberships of all group members will be updated. This may take up to several minutes.',
-                    ));
+            }
+            if (!empty($group->updateSpaceMemberships)) {
+                $job = new ReassignGroupDefaultSpaces([
+                    'groupId' => $group->id,
+                    'spaceIds' => $this->getManageableDefaultSpaceIds($group),
+                ]);
+                if (!QueueHelper::isQueued($job)) {
+                    Yii::$app->queue->push($job);
                 }
+
+                $this->view->info(Yii::t(
+                    'AdminModule.user',
+                    'The Space memberships of all group members will be updated. This may take up to several minutes.',
+                ));
             }
         }
 
         $canManage = Yii::$app->user->can(ManageGroups::class);
         $defaultSpaces = $group->getDefaultSpaces();
 
-        // Group managers (users without the global ManageGroups permission who can only manage
-        // this group because they are one of its managers) are allowed to remove default-space
-        // associations only for spaces they themselves administer/own. Lock the pre-selected
-        // spaces they may not remove so the UI doesn't offer a removal control the backend
-        // would silently ignore anyway. EditGroupForm::canManageDefaultSpace() is the shared
+        // Group managers and users with the ManageGroups permission are allowed to remove
+        // default-space associations only for spaces they themselves administer/own (or all with
+        // the ManageSpaces permission). Lock the pre-selected spaces they may not remove so the UI
+        // doesn't offer a removal control the backend would silently ignore anyway. EditGroupForm::canManageDefaultSpace() is the shared
         // predicate enforced on save, so the lock can't drift apart from the actual rule.
         // SpacePickerField (BasePicker) itself takes care of rendering locked items first.
         $lockedDefaultSpaceGuids = [];
@@ -179,65 +171,16 @@ class GroupController extends Controller
         return $return ?? $this->render('permissions', ['group' => $group]);
     }
 
+    /**
+     * The members of a group (`admin\widgets\GroupMemberTable`, its rows from
+     * `GET /api/v2/admin/group/<id>/member`)
+     */
     public function actionManageGroupUsers()
     {
         $group = Group::findOne(['id' => Yii::$app->request->get('id')]);
         $this->checkGroupAccess($group);
 
-        $searchModel = Yii::createObject(UserSearch::class);
-        $searchModel->query = $group->getUsers();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        return $this->render('members', [
-            'dataProvider' => $dataProvider,
-            'searchModel' => $searchModel,
-            'group' => $group,
-            'addGroupMemberForm' => new AddGroupMemberForm(),
-            'canManage' => Yii::$app->user->can(ManageGroups::class),
-            'canModifyMembers' => $this->canModifyMembers(),
-        ]);
-    }
-
-    public function actionRemoveGroupUser()
-    {
-        $this->forcePostRequest();
-
-        if (!$this->canModifyMembers()) {
-            throw new ForbiddenHttpException('Cannot delete members from the group!');
-        }
-
-        $request = Yii::$app->request;
-        $group = Group::findOne(['id' => $request->get('id')]);
-        $this->checkGroupAccess($group);
-
-        $userGroupsCount = GroupUser::find()
-            ->where(['user_id' => $request->get('userId')])
-            ->count();
-
-        $error = '';
-        if ($userGroupsCount > 1) {
-            if (!$group->removeUser($request->get('userId'))) {
-                $error = Yii::t('AdminModule.user', 'The user cannot be removed from this Group!');
-            }
-        } else {
-            $error = Yii::t('AdminModule.user', 'The user cannot be removed from this Group, as users are required to be assigned to at least one Group.');
-        }
-
-        if ($request->isAjax) {
-            Yii::$app->response->format = 'json';
-            return [
-                'success' => $error === '',
-                'error' => $error,
-            ];
-        }
-
-        if ($error) {
-            $this->view->error($error);
-        }
-
-        return $this->redirect([
-            '/admin/group/manage-group-users',
-            'id' => $group->id,
-        ]);
+        return $this->render('members', ['group' => $group]);
     }
 
     /**
@@ -263,61 +206,37 @@ class GroupController extends Controller
         return $this->redirect(['/admin/group']);
     }
 
-    public function actionEditManagerRole()
-    {
-        $this->forcePostRequest();
-
-        $group = Group::findOne(Yii::$app->request->post('id'));
-        $this->checkGroupAccess($group);
-
-        if ($group->is_admin_group) {
-            throw new HttpException(400, 'Cannot edit manager role for admin group');
-        }
-
-        $value = Yii::$app->request->post('value');
-
-        if ($value === null) {
-            throw new HttpException(
-                400,
-                Yii::t('AdminModule.user', 'No value found!'),
-            );
-        }
-
-        $groupUser = $group->getGroupUser(User::findOne(Yii::$app->request->post('userId')));
-        if ($groupUser === null) {
-            throw new HttpException(
-                404,
-                Yii::t('AdminModule.user', 'Group user not found!'),
-            );
-        }
-
-        $groupUser->is_group_manager = (bool)$value;
-
-        return $this->asJson(['success' => $groupUser->save()]);
-    }
-
+    /**
+     * The "Add members" dialog of a group's member table (GET), and adding the chosen users (POST).
+     */
     public function actionAddMembers()
     {
-        $this->forcePostRequest();
-
         if (!$this->canModifyMembers()) {
             throw new ForbiddenHttpException('Cannot add members to the group!');
         }
 
         $form = new AddGroupMemberForm();
+
+        if (!Yii::$app->request->isPost) {
+            $form->groupId = (int)Yii::$app->request->get('id');
+            $this->checkGroupAccess($form->getGroup());
+
+            return $this->renderAjax('add-members', ['model' => $form]);
+        }
+
         $form->load(Yii::$app->request->post());
 
         // Ensure the current user is allowed to manage the group the members are added to
         $this->checkGroupAccess($form->getGroup());
 
-        if ($form->validate()) {
-            $form->save();
+        $url = ['/admin/group/manage-group-users', 'id' => $form->groupId];
+        if (!$form->validate() || !$form->save()) {
+            return Yii::$app->request->isAjax
+                ? $this->renderAjax('add-members', ['model' => $form])
+                : $this->redirect($url);
         }
 
-        return $this->redirect([
-            '/admin/group/manage-group-users',
-            'id' => $form->groupId,
-        ]);
+        return Yii::$app->request->isAjax ? $this->htmlRedirect($url) : $this->redirect($url);
     }
 
     public function actionNewMemberSearch()
@@ -326,7 +245,7 @@ class GroupController extends Controller
 
         $keyword = Yii::$app->request->get('keyword');
         $group = Group::findOne(Yii::$app->request->get('id'));
-
+        $this->checkGroupAccess($group);
 
         $subQuery = (new Query())->select('*')->from(GroupUser::tableName() . ' g')->where([
             'and',
@@ -334,9 +253,9 @@ class GroupController extends Controller
             ['g.group_id' => $group->id],
         ]);
 
-        $query = User::find()->where(['not exists', $subQuery]);
+        $query = User::find()->visible()->andWhere(['not exists', $subQuery]);
 
-        $result = UserPicker::filter([
+        return UserPicker::filter([
             'keyword' => $keyword,
             'query' => $query,
             'fillUser' => true,
@@ -346,22 +265,17 @@ class GroupController extends Controller
                 'User is already a member of this group.',
             ),
         ]);
-
-        return $result;
     }
 
     public function actionAdminUserSearch($keyword, $id)
     {
         $group = Group::findOne(['id' => $id]);
-
-        if (!$group) {
-            throw new HttpException(404, Yii::t('AdminModule.user', 'Group not found!'));
-        }
+        $this->checkGroupAccess($group);
 
         return $this->asJson(UserPicker::filter([
             'query' => $group->getUsers(),
             'keyword' => $keyword,
-            'fillQuery' => User::find(),
+            'fillQuery' => User::find()->visible(),
             'disableFillUser' => false,
         ]));
     }
@@ -378,6 +292,27 @@ class GroupController extends Controller
         if (!$group->canManage()) {
             throw new HttpException(403, 'No permission to manage this group.');
         }
+    }
+
+    /**
+     * Returns the ids of the default spaces of the group the current user may manage,
+     * see EditGroupForm::canManageDefaultSpace(), or null if he may manage all of them.
+     *
+     * @param EditGroupForm $group
+     * @return int[]|null
+     */
+    private function getManageableDefaultSpaceIds(EditGroupForm $group): ?array
+    {
+        $defaultSpaces = $group->getDefaultSpaces();
+
+        $spaceIds = [];
+        foreach ($defaultSpaces as $defaultSpace) {
+            if ($group->canManageDefaultSpace($defaultSpace)) {
+                $spaceIds[] = $defaultSpace->id;
+            }
+        }
+
+        return count($spaceIds) === count($defaultSpaces) ? null : $spaceIds;
     }
 
     /**

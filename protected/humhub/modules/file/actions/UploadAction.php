@@ -8,17 +8,16 @@
 
 namespace humhub\modules\file\actions;
 
-use humhub\helpers\DataTypeHelper;
 use humhub\helpers\Html;
-use humhub\modules\content\components\ContentActiveRecord;
-use humhub\modules\content\components\ContentAddonActiveRecord;
+use humhub\models\RecordMap;
+use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\libs\ImageHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\file\models\FileUpload;
 use Yii;
 use yii\base\Action;
-use yii\db\ActiveRecord;
+use yii\web\MethodNotAllowedHttpException;
 use yii\web\UploadedFile;
 
 /**
@@ -35,17 +34,17 @@ class UploadAction extends Action
      *
      * @var \humhub\components\ActiveRecord the records
      */
-    public $record = null;
+    public $record;
 
     /**
      * @var string the file model (you may want to overwrite this for own validations)
      */
-    protected $fileClass = 'humhub\modules\file\models\FileUpload';
+    protected $fileClass = FileUpload::class;
 
     /**
      * @var string scenario for file upload validation
      */
-    protected $scenario = null;
+    protected $scenario;
 
     /**
      * @var string
@@ -58,7 +57,6 @@ class UploadAction extends Action
     public function init()
     {
         Yii::$app->response->format = 'json';
-        $this->loadRecord();
     }
 
     /**
@@ -66,6 +64,13 @@ class UploadAction extends Action
      */
     public function run()
     {
+        // The record is resolved only here, after the access rules and the CSRF check of the controller
+        if (!Yii::$app->request->isPost) {
+            throw new MethodNotAllowedHttpException();
+        }
+
+        $this->loadRecord();
+
         $files = [];
         $hideInStream = $this->isHideInStreamRequest();
         foreach (UploadedFile::getInstancesByName($this->uploadName) as $cFile) {
@@ -80,7 +85,7 @@ class UploadAction extends Action
      */
     protected function handleFileUpload(UploadedFile $uploadedFile, $hideInStream = false)
     {
-        /* @var $file FileUpload */
+        /** @var FileUpload $file */
         $file = Yii::createObject($this->fileClass);
 
         if ($this->scenario !== null) {
@@ -99,9 +104,8 @@ class UploadAction extends Action
             }
             $this->afterFileUpload($file);
             return array_merge(['error' => false], FileHelper::getFileInfos($file));
-        } else {
-            return $this->getErrorResponse($file);
         }
+        return $this->getErrorResponse($file);
     }
 
     protected function isHideInStreamRequest()
@@ -109,11 +113,9 @@ class UploadAction extends Action
         return (Yii::$app->request->post('hideInStream') == 1) || (Yii::$app->request->get('hideInStream') == 1);
     }
 
-
     /**
      * Is called after a file has been successfully uploaded and saved.
      *
-     * @param File $file
      * @since 1.7
      */
     protected function afterFileUpload(File $file)
@@ -122,35 +124,30 @@ class UploadAction extends Action
     }
 
     /**
-     * Loads the target record by request parameter if defined.
-     * The default implementation only supports uploads to ContentActiveRecord or ContentAddonActiveRecords.
+     * Loads the target record by request parameter if defined: an existing content or content addon (comment) the
+     * user may edit, addressed by its platform-wide `recordId` (see {@see RecordMap}). The files are attached to it
+     * right after the upload; any other record attaches them itself when it is saved.
+     *
+     * @since 1.20 `recordId` instead of `objectModel`/`objectId`
      */
     protected function loadRecord()
     {
-        if (Yii::$app->request->get('objectModel')) {
-            $model = Yii::$app->request->get('objectModel');
-            $pk = Yii::$app->request->get('objectId');
-        } else {
-            $model = Yii::$app->request->post('objectModel');
-            $pk = Yii::$app->request->post('objectId');
+        $recordId = Yii::$app->request->post('recordId', Yii::$app->request->get('recordId'));
+
+        if (!is_scalar($recordId) || (int)$recordId <= 0) {
+            return;
         }
 
+        $record = RecordMap::getById((int)$recordId, ContentProvider::class, false);
 
-        /** @var ActiveRecord|string $model */
-        if ($model != '' && $pk != '' && $model = DataTypeHelper::matchClassType($model, ActiveRecord::class, true)) {
-            $record = $model::findOne(['id' => $pk]);
-            if ($record !== null && ($record instanceof ContentActiveRecord || $record instanceof ContentAddonActiveRecord)) {
-                if ($record->content->canEdit()) {
-                    $this->record = $record;
-                }
-            }
+        if ($record !== null && $record->content->canEdit()) {
+            $this->record = $record;
         }
     }
 
     /**
      * Returns the error response for a file upload as array
      *
-     * @param File $file
      * @return array the upload error information
      */
     protected function getErrorResponse(File $file)
@@ -158,7 +155,8 @@ class UploadAction extends Action
         $errorMessage = Yii::t('FileModule.base', 'File {fileName} could not be uploaded!', ['fileName' => Html::encode($file->file_name)]);
 
         if ($file->getErrors()) {
-            $errorMessage = $file->getErrors('uploadedFile');
+            // The reasons of the uploaded file, else those of the other attributes (e.g. the name), as the file API
+            $errorMessage = $file->getErrors('uploadedFile') ?: array_merge(...array_values($file->getErrors()));
         }
 
         return [

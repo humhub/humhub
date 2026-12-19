@@ -14,18 +14,18 @@ class ProfileCest
     /**
      * @skip
      */
-    public function testSaveProfile(AcceptanceTester $I)
+    public function testSaveProfile(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that saving the account works');
 
         $I->amGoingTo('save access my account settings');
         $I->amUser();
         $I->clickAccountDropDown();
-        $I->click('Settings');
+        $I->click('My Settings');
         $I->expectTo('see the profile edit form');
 
-        $I->waitForElementVisible('#profile-tabs', 20);
-        //$I->seeElement();
+        $I->waitForElementVisible('#profile-firstname', 20);
+        // $I->seeElement();
 
         $I->amGoingTo('fill only my firstname');
         $I->fillField('#profile-firstname', 'MyFirstName');
@@ -70,7 +70,7 @@ class ProfileCest
         $I->seeLink('Communication');
     }
 
-    public function testViewAboutPage(AcceptanceTester $I)
+    public function testViewAboutPage(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that my profile works as expected.');
 
@@ -96,7 +96,7 @@ class ProfileCest
         $I->dontSee('About');
     }
 
-    public function testHomePageUrl(AcceptanceTester $I)
+    public function testHomePageUrl(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that my profile home page URL alias routed as expected.');
 
@@ -113,7 +113,7 @@ class ProfileCest
         $I->seeCurrentUrlEquals('/u/user2/home');
     }
 
-    public function testAboutPageUrl(AcceptanceTester $I)
+    public function testAboutPageUrl(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that my profile about page URL alias routed as expected.');
 
@@ -130,7 +130,7 @@ class ProfileCest
         $I->seeCurrentUrlEquals('/u/user2/about');
     }
 
-    public function testProfileSettings(AcceptanceTester $I)
+    public function testProfileSettings(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that profile settings are displayed correctly.');
 
@@ -181,9 +181,11 @@ class ProfileCest
 
         $I->amGoingTo('test profile fields visibility in administration');
         $I->amAdmin(true);
-        $I->amOnRoute(['/admin/user/edit', 'id' => 2]);
+        $I->amOnRoute(['/admin/user/edit', 'id' => 2, 'tab' => 'profile']);
         $I->waitForText($category);
-        $I->click($category);
+        $I->click(['xpath' => "//label[normalize-space(.)='" . $category . "']"]);
+        // Until the group has opened: while it slides open (`.collapsing`), its last fields are still cut off
+        $I->waitForElementVisible('fieldset.collapse.show #profile-test_checkboxlist_field', 10);
         $I->waitForText('Test text field');
         $I->seeElement('#profile-test_text_field:not(:disabled)');
         $I->see('Test checkbox field');
@@ -196,7 +198,7 @@ class ProfileCest
         $I->amGoingTo('remove the test profile fields');
         $I->amOnPage('/admin/user-profile');
         for ($i = 0; $i < 4; $i++) {
-            $I->waitForText('Manage profile attributes');
+            $I->waitForText('Profiles', 10, '.content-card .card-title');
             $I->click($category);
             $I->wait(1);
             $I->jsClick('.tab-pane.active tr[data-key=0] td:last-child a');

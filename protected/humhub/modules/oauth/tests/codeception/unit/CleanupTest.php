@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -24,7 +26,7 @@ class CleanupTest extends HumHubDbTestCase
         return (new GrantService())->createOAuthGrant(User::findOne(['id' => 1]), Client::findByClientId(Client::SYSTEM_CLIENT_ID), ['full']);
     }
 
-    public function testExpiredAndAbandonedRecordsAreRemoved()
+    public function testExpiredAndAbandonedRecordsAreRemoved(): void
     {
         $used = $this->grant();
         $used->updateAttributes(['last_used_at' => time()]);
@@ -42,10 +44,10 @@ class CleanupTest extends HumHubDbTestCase
         Events::onCronDailyRun(new Event());
 
         $this->assertNull(AccessToken::findOne(['id' => 'expired']));
-        $this->assertNotNull(AccessToken::findOne(['id' => 'valid']));
-        $this->assertNotNull(Grant::findOne(['id' => $used->id]));
+        $this->assertInstanceOf(AccessToken::class, AccessToken::findOne(['id' => 'valid']));
+        $this->assertInstanceOf(Grant::class, Grant::findOne(['id' => $used->id]));
         $this->assertNull(Grant::findOne(['id' => $expired->id]));
         $this->assertNull(Grant::findOne(['id' => $abandoned->id]));
-        $this->assertNotNull(Grant::findOne(['id' => $fresh->id]), 'a code may still be exchanged within the hour');
+        $this->assertInstanceOf(Grant::class, Grant::findOne(['id' => $fresh->id]), 'a code may still be exchanged within the hour');
     }
 }

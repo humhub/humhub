@@ -12,7 +12,7 @@ class m171027_220519_exclusive_jobs extends Migration
 {
     public $tableName = '{{queue_exclusive}}';
 
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->createTable($this->tableName, [
             'id' => $this->string(50)->notNull(),

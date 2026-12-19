@@ -1,12 +1,11 @@
 <?php
 
-
 use yii\db\Migration;
 use humhub\modules\content\permissions\CreatePublicContent;
 
 class m160221_222312_public_permission_change extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->update('contentcontainer_permission', [
             'permission_id' => CreatePublicContent::class,

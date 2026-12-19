@@ -27,14 +27,15 @@ $space = $context->contentContainer;
         </div>
     </div>
     <div class="row space-content">
-        <aside class="col-lg-2 layout-nav-container" aria-label="<?= Html::encode(Yii::t('base', 'Sidebar')) ?>">
+        <?php /* No landmark of its own: the menu in it is the `<nav>` (one "Sidebar" per page, the column on the right) */ ?>
+        <div class="col-lg-2 layout-nav-container">
             <?= Menu::widget(['space' => $space]); ?>
-        </aside>
-        <div class="col-lg-<?= ($this->hasSidebar()) ? '7' : '10' ?> layout-content-container">
+        </div>
+        <div id="layout-content-column" class="col-lg-<?= ($this->hasSidebar()) ? '7' : '10' ?> layout-content-container">
             <?= SpaceContent::widget(['contentContainer' => $space, 'content' => $content]) ?>
         </div>
         <?php if ($this->hasSidebar()): ?>
-            <aside class="col-lg-3 layout-sidebar-container" aria-label="<?= Html::encode(Yii::t('base', 'Sidebar')) ?>">
+            <aside id="layout-sidebar" class="col-lg-3 layout-sidebar-container" aria-label="<?= Html::encode(Yii::t('base', 'Sidebar')) ?>">
                 <?= $this->getSidebar() ?>
                 <?= FooterMenu::widget(['location' => FooterMenu::LOCATION_SIDEBAR]); ?>
             </aside>

@@ -36,7 +36,7 @@ class Collection extends Component
     /**
      * @var array list of Auth clients with their configuration in format: 'clientId' => [...]
      */
-    private $_clients = [];
+    private array $_clients = [];
 
     /**
      * @param array $clients list of auth clients

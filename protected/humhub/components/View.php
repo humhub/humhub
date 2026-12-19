@@ -48,7 +48,7 @@ class View extends \yii\web\View
      * @var array Contains javascript configurations, which will be appended to the view.
      * @see View::endBody
      */
-    private $jsConfig = [];
+    private array $jsConfig = [];
 
     /**
      * @var array contains static core style and script assets which should be pre-loaded as `<link rel="preload">` element.
@@ -60,7 +60,7 @@ class View extends \yii\web\View
     /**
      * @var array contains already pre-loaded asset urls.
      */
-    private static $preloaded = [];
+    private static array $preloaded = [];
 
     /**
      * A viewContext is a simple string value which usually is set by a controller to define the context of a resulting view.
@@ -89,22 +89,17 @@ class View extends \yii\web\View
      */
     private static $viewContext;
 
-
-    private $_viewMeta;
-
+    private ?ViewMeta $_viewMeta = null;
 
     /**
      * @return ViewMeta
      */
     public function getMeta()
     {
-        if ($this->_viewMeta === null) {
-            $this->_viewMeta = new ViewMeta(['view' => $this]);
-        }
+        $this->_viewMeta ??= new ViewMeta(['view' => $this]);
 
         return $this->_viewMeta;
     }
-
 
     /**
      * Sets current page title
@@ -127,7 +122,6 @@ class View extends \yii\web\View
         return ($this->_pageTitle ? $this->_pageTitle . ' - ' : '') . Yii::$app->name;
     }
 
-
     /**
      * Registers the javascript module configuration for one or multiple modules.
      *
@@ -147,8 +141,6 @@ class View extends \yii\web\View
      *      ]
      * ]);
      * ```
-     * @param $module
-     * @param null $params
      */
     public function registerJsConfig($module, $params = null)
     {
@@ -190,7 +182,6 @@ class View extends \yii\web\View
     /**
      * Renders a string as Ajax including assets without end page so it can be called several times.
      *
-     * @param string $content
      * @return string Rendered content
      */
     public function renderAjaxPartial(string $content): string
@@ -212,7 +203,7 @@ class View extends \yii\web\View
      * Render of ending page with all attached assets.
      * This method doesn't mark a page is ended in order to allow to call it several times.
      */
-    private function renderEndPage()
+    private function renderEndPage(): void
     {
         $this->trigger(self::EVENT_END_PAGE);
 
@@ -252,10 +243,18 @@ class View extends \yii\web\View
      */
     public function registerAssetBundle($name, $position = null)
     {
+        $isNew = !isset($this->assetBundles[$name]);
+
         $bundle = parent::registerAssetBundle($name, $position);
 
-        if ($bundle instanceof AssetBundle && !empty($bundle->preload)) {
-            static::$preload = ArrayHelper::merge(static::$preload, $bundle->preload);
+        if ($bundle instanceof AssetBundle) {
+            if (!empty($bundle->preload)) {
+                static::$preload = ArrayHelper::merge(static::$preload, $bundle->preload);
+            }
+
+            if ($isNew) {
+                $bundle->afterRegister($this);
+            }
         }
 
         return $bundle;
@@ -267,7 +266,7 @@ class View extends \yii\web\View
             && (in_array($name, AppAsset::STATIC_DEPENDS)
                 || in_array($name, CoreBundleAsset::STATIC_DEPENDS)
                 || in_array($name, [AppAsset::BUNDLE_NAME, CoreBundleAsset::BUNDLE_NAME]))) {
-            return;
+            return null;
         }
 
         return parent::registerAssetFiles($name);
@@ -281,12 +280,25 @@ class View extends \yii\web\View
         $lines = [];
 
         if (!Yii::$app->request->isAjax) {
-            $lines[] = Button::primary(Yii::t('base', 'Skip to main content'))
-                ->link('#main-content')
-                ->cssClass('visually-hidden-focusable position-absolute start-50 translate-middle-x')
-                ->style('z-index:100000')
-                ->sm()
-                ->loader(false);
+            // The skip links (docs/ui/keyboard.md, "Reaching everything"); `_base.scss` hides one whose target the
+            // page lacks, `ui.focus` takes its `href` then. The content is the column beside the page's own menu
+            // (space, profile, account, admin) when there is one, else the main area, so only one of the first
+            // two shows
+            $skipLinks = [
+                '#layout-content-column' => Yii::t('base', 'Skip to main content'),
+                '#main-content' => Yii::t('base', 'Skip to main content'),
+                '#topbar-second' => Yii::t('base', 'Skip to navigation'),
+                '#layout-sidebar' => Yii::t('base', 'Skip to sidebar'),
+            ];
+            foreach ($skipLinks as $target => $label) {
+                $lines[] = Button::primary($label)
+                    ->link($target)
+                    ->options(['data-skip-target' => $target])
+                    ->cssClass('skip-link visually-hidden-focusable position-absolute start-50 translate-middle-x')
+                    ->style('z-index:100000')
+                    ->sm()
+                    ->loader(false);
+            }
         }
 
         if (!empty($this->js[self::POS_BEGIN])) {
@@ -295,7 +307,7 @@ class View extends \yii\web\View
 
         $this->js[self::POS_BEGIN] = null;
 
-        return parent::renderBodyBeginHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        return parent::renderBodyBeginHtml() . ($lines === [] ? '' : implode("\n", $lines));
     }
 
     /**
@@ -337,7 +349,7 @@ class View extends \yii\web\View
             }
         }
 
-        return empty($lines) ? '' : implode("\n", $lines);
+        return $lines === [] ? '' : implode("\n", $lines);
     }
 
     /**
@@ -396,7 +408,10 @@ class View extends \yii\web\View
 
         $this->js[self::POS_HEAD] = null;
 
-        return parent::renderHeadHtml() . (empty($lines) ? '' : implode("\n", $lines));
+        // Before any module script of the page
+        $importMap = Yii::$app->request->isAjax ? '' : VueRuntime::renderImportMap() . "\n" . VueRuntime::renderBrowserCheck() . "\n";
+
+        return $importMap . parent::renderHeadHtml() . ($lines === [] ? '' : implode("\n", $lines));
     }
 
     /**
@@ -404,7 +419,8 @@ class View extends \yii\web\View
      */
     public function registerJsFile($url, $options = [], $key = null)
     {
-        $cacheBustedUrl = $this->addCacheBustQuery($url);
+        // An ES module is one module per URL: the modules importing it name it without a query
+        $cacheBustedUrl = ($options['type'] ?? null) === 'module' ? $url : $this->addCacheBustQuery($url);
         foreach (static::$preload as $fileName) {
             if (strpos($url, (string)$fileName)) {
                 $this->registerPreload($cacheBustedUrl, 'script');
@@ -412,7 +428,7 @@ class View extends \yii\web\View
         }
 
         Html::setNonce($options);
-        parent::registerJsFile($this->addCacheBustQuery($url), $options, $key);
+        parent::registerJsFile($cacheBustedUrl, $options, $key);
     }
 
     /**
@@ -508,6 +524,11 @@ class View extends \yii\web\View
         }
 
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
+            // Here, not in renderHeadHtml(): the CSS files of asset bundles registered there are no longer rendered
+            if (!Yii::$app->request->isAjax) {
+                Yii::$app->appearance->registerHead($this);
+            }
+
             if (Yii::$app->getSession()->hasFlash('view-status')) {
                 $viewStatus = Yii::$app->getSession()->getFlash('view-status');
                 $type = strtolower((string)key($viewStatus));
@@ -559,7 +580,7 @@ class View extends \yii\web\View
     /**
      * Registers the client viewContext.
      */
-    private function registerViewContext()
+    private function registerViewContext(): void
     {
         if (!empty(static::$viewContext)) {
             $this->registerJs(
@@ -578,7 +599,7 @@ class View extends \yii\web\View
      */
     protected function flushJsConfig($key = null)
     {
-        if (!empty($this->jsConfig)) {
+        if ($this->jsConfig !== []) {
             $jsConfig = 'humhub.config.set(' . json_encode($this->jsConfig) . ')';
             if (Yii::$app->request->isAjax) {
                 // This fix is required only on AJAX request!
@@ -597,9 +618,8 @@ class View extends \yii\web\View
      */
     public function hasSidebar()
     {
-        return (isset($this->blocks[static::BLOCK_SIDEBAR]) && !ctype_space($this->blocks[static::BLOCK_SIDEBAR]));
+        return isset($this->blocks[static::BLOCK_SIDEBAR]) && !ctype_space($this->blocks[static::BLOCK_SIDEBAR]);
     }
-
 
     /**
      * Returns the sidebar which is stored in the block called 'sidebar'
@@ -617,7 +637,6 @@ class View extends \yii\web\View
 
     /**
      * Sets the currently active viewContext.
-     * @param $vctx
      * @since 1.7
      */
     public function setViewContext($vctx)

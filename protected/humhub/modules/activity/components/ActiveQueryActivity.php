@@ -10,7 +10,6 @@ use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use Yii;
 use yii\db\ActiveQuery;
-use yii\db\Expression;
 
 class ActiveQueryActivity extends ActiveQuery
 {
@@ -48,8 +47,9 @@ class ActiveQueryActivity extends ActiveQuery
 
     public function defaultScopes(?User $user): static
     {
-        if ($user !== null) {
+        if ($user instanceof User) {
             $this->excludeUser($user);
+            $this->excludeBlockedUsers($user);
         }
         $this->visible();
         $this->orderBy(['activity.grouping_key' => SORT_DESC]);
@@ -65,10 +65,27 @@ class ActiveQueryActivity extends ActiveQuery
         return $this;
     }
 
+    /**
+     * Excludes the activities of the users blocked by the given user
+     *
+     * @since 1.20
+     */
+    public function excludeBlockedUsers(User $user): static
+    {
+        $blockedUserIds = $user->getBlockedUserIds();
+        if (!empty($blockedUserIds)) {
+            $this->andWhere(['NOT IN', 'activity.created_by', $blockedUserIds]);
+        }
+
+        return $this;
+    }
+
     public function contentContainer(ContentContainer $contentContainer, ?User $user): static
     {
+        $this->andWhere(['activity.contentcontainer_id' => $contentContainer->id]);
+
         // Handle Guests
-        if ($user === null) {
+        if (!$user instanceof User) {
             $ccRecord = $contentContainer->polymorphicRelation;
             if ($ccRecord instanceof Space && $ccRecord->visibility === Space::VISIBILITY_ALL) {
                 $this->andWhere(['content.visibility' => Content::VISIBILITY_PUBLIC]);
@@ -80,8 +97,6 @@ class ActiveQueryActivity extends ActiveQuery
         }
 
         $legitimation = $this->getContainerLegitimation($user);
-
-        $this->andWhere(['activity.contentcontainer_id' => $contentContainer->id]);
 
         if (in_array($contentContainer->id, $legitimation[Content::VISIBILITY_PRIVATE]) || in_array(
             $contentContainer->id,
@@ -96,11 +111,29 @@ class ActiveQueryActivity extends ActiveQuery
         return $this;
     }
 
+    /**
+     * The activities about one content (its creation, comments, likes, …). Says nothing about
+     * who may see them: a caller checks that the user may view the content.
+     */
+    public function content(Content $content): static
+    {
+        $this->andWhere(['activity.content_id' => $content->id]);
+
+        return $this;
+    }
+
     public function subscribedContentContainers(?User $user): static
     {
+        // Handle Guests: public content of the Spaces which are visible for guests
         if ($user === null) {
-            $spaceIdSubQuery = Space::find()->select('space.id')->where(['space.visibility' => Space::VISIBILITY_ALL])->createCommand()->getRawSql();
-            $this->andWhere(['IN', 'activity.contentcontainer_id', new Expression($spaceIdSubQuery)]);
+            $guestSpaceQuery = Space::find()
+                ->select('space.contentcontainer_id')
+                ->where(['space.visibility' => Space::VISIBILITY_ALL])
+                ->andWhere(['space.status' => Space::STATUS_ENABLED]);
+            $this->andWhere(['IN', 'activity.contentcontainer_id', $guestSpaceQuery]);
+            $this->andWhere(['content.visibility' => Content::VISIBILITY_PUBLIC]);
+
+            return $this;
         }
 
         $legitimation = $this->getContainerLegitimation($user);
@@ -129,27 +162,24 @@ class ActiveQueryActivity extends ActiveQuery
         return $this;
     }
 
-
     private function getContainerLegitimation(User $user)
     {
         /** @var Module $liveModule */
         $liveModule = Yii::$app->getModule('live');
-        $containerIds = $liveModule->getLegitimateContentContainerIds($user);
 
-        return $containerIds;
+        return $liveModule->getLegitimateContentContainerIds($user);
     }
 
     public function mailLimitContentContainer(User $user): static
     {
         // Handle defined content container mode
         $limitContainer = $this->getLimitContentContainers($user);
-        if (!empty($limitContainer)) {
+        if ($limitContainer !== []) {
             $mode = ($this->getLimitContentContainerMode(
                 $user,
-            ) == MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
+            ) === MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
             $this->andWhere([$mode, 'activity.contentcontainer_id', $limitContainer]);
         }
-
 
         return $this;
     }
@@ -165,7 +195,7 @@ class ActiveQueryActivity extends ActiveQuery
         /** @var \humhub\modules\activity\Module $activityModule */
         $activityModule = Yii::$app->getModule('activity');
         $default = $activityModule->settings->get('mailSummaryLimitSpacesMode', '');
-        return $activityModule->settings->user($user)->get('mailSummaryLimitSpacesMode', $default);
+        return (int)$activityModule->settings->user($user)->get('mailSummaryLimitSpacesMode', $default);
     }
 
     /**
@@ -191,12 +221,11 @@ class ActiveQueryActivity extends ActiveQuery
         return $spaces;
     }
 
-
     public function mailLimitTypes(User $user): static
     {
         // Handle suppressed activities
         $suppressedActivities = $this->getSuppressedActivities($user);
-        if (!empty($suppressedActivities)) {
+        if ($suppressedActivities !== []) {
             $this->andWhere(['NOT IN', 'activity.class', $suppressedActivities]);
         }
 

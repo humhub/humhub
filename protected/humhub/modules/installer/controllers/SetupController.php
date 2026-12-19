@@ -65,7 +65,7 @@ class SetupController extends Controller
      */
     public function actionDatabase()
     {
-        $errorMessage = "";
+        $errorMessage = '';
 
         $dynamicConfig = new DynamicConfig();
         $model = new DatabaseForm();
@@ -109,16 +109,14 @@ class SetupController extends Controller
             }
         }
 
-        if (!$model->isFixed('password')) {
-            $model->password = '';
-        }
+        // Never send a password to the browser, one fixed by the configuration is only shown as a placeholder
+        $model->password = $model->isFixed('password') ? self::PASSWORD_PLACEHOLDER : '';
 
         return $this->render('database', [
             'model' => $model,
             'errorMessage' => $errorMessage,
         ]);
     }
-
 
     public function actionMigrate()
     {
@@ -220,7 +218,7 @@ class SetupController extends Controller
         return $this->redirect(['/installer/config']);
     }
 
-    private function initDatabase()
+    private function initDatabase(): void
     {
         // Flush Caches
         Yii::$app->cache->flush();

@@ -10,6 +10,7 @@ namespace humhub\modules\space\models;
 
 use humhub\components\ActiveRecord;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\services\ContentSearchService;
 use humhub\modules\live\Module;
 use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\models\User;
@@ -70,7 +71,6 @@ class Membership extends ActiveRecord
     public const USER_SPACES_CACHE_KEY = 'userSpaces_';
     public const USER_SPACEIDS_CACHE_KEY = 'userSpaceIds_';
 
-
     /**
      * @inheritdoc
      */
@@ -108,6 +108,8 @@ class Membership extends ActiveRecord
             [['space_id', 'user_id', 'originator_user_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['request_message'], 'string'],
             [['last_visit', 'created_at', 'group_id', 'updated_at'], 'safe'],
+            // The "in" rule skips an empty role
+            [['group_id'], 'required', 'on' => self::SCENARIO_EDIT_ROLE],
             [['group_id'], 'in', 'range' => static::getAssignableUserGroups(), 'on' => self::SCENARIO_EDIT_ROLE],
         ];
     }
@@ -157,17 +159,16 @@ class Membership extends ActiveRecord
     }
 
     /**
-     * @return bool
      * @since 1.13
      */
     public function isPrivileged(): bool
     {
-        return ($this->isMember()
+        return $this->isMember()
             && in_array($this->group_id, [
                 Space::USERGROUP_OWNER,
                 Space::USERGROUP_ADMIN,
                 Space::USERGROUP_MODERATOR,
-            ]));
+            ]);
     }
 
     public function getUser()
@@ -209,6 +210,7 @@ class Membership extends ActiveRecord
     public function afterDelete()
     {
         static::unsetCache($this->space_id, $this->user_id);
+        ContentSearchService::flushCache();
 
         parent::afterDelete();
     }
@@ -303,7 +305,6 @@ class Membership extends ActiveRecord
     /**
      * Returns Space for user space membership
      *
-     * @param User $user
      * @param bool $memberOnly include only member status - no pending/invite states
      * @param bool|null $withNotifications include only memberships with sendNotification setting
      * @return ActiveQuery for space model
@@ -352,7 +353,7 @@ class Membership extends ActiveRecord
         $membershipStatus = self::STATUS_MEMBER,
         $spaceStatus = Space::STATUS_ENABLED,
     ) {
-        if (!$user) {
+        if (!$user instanceof User) {
             $user = Yii::$app->user->getIdentity();
         }
 
@@ -381,7 +382,6 @@ class Membership extends ActiveRecord
     /**
      * Returns a user query for space memberships
      *
-     * @param Space $space
      * @param bool $membersOnly Only return approved members
      * @param bool|null $withNotifications include only memberships with sendNotification setting
      * @return ActiveQueryUser
@@ -410,14 +410,13 @@ class Membership extends ActiveRecord
     /**
      * Selects the container id of spaces the given users is a member of.
      *
-     * @param User $user
      * @return Query
      * @since 1.8
      */
     public static function getMemberSpaceContainerIdQuery(User $user)
     {
         return (new Query())
-            ->select("space.contentcontainer_id AS id")
+            ->select('space.contentcontainer_id AS id')
             ->from('space')
             ->innerJoin('space_membership sm', 'space.id = sm.space_id')
             ->where('sm.user_id = :userId', [':userId' => $user->id])
@@ -429,7 +428,6 @@ class Membership extends ActiveRecord
     /**
      * Checks if the current logged in user is the related user of this membership record.
      *
-     * @return bool
      * @since 1.3.9
      */
     public function isCurrentUser(): bool
@@ -441,16 +439,14 @@ class Membership extends ActiveRecord
      * Find and cache Membership by space and user
      *
      * @param Space|int $space
-     * @param User|int|string|null $user
-     *
-     * @return self|null
+     * @param User|int $user
      */
     public static function findMembership($space, $user): ?self
     {
         if ($space instanceof Space) {
             $spaceId = $space->id;
         } elseif ($space === null || null === $spaceId = filter_var($space, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE)) {
-            throw new InvalidArgumentException("Argument #2 (\$space) must be a Space object or space ID.");
+            throw new InvalidArgumentException('Argument #2 ($space) must be a Space object or space ID.');
         }
 
         if ($user instanceof User) {
@@ -458,7 +454,7 @@ class Membership extends ActiveRecord
         } elseif ($user !== 0 && empty($user)) {
             $userId = Yii::$app->user->id;
         } elseif (null === $userId = filter_var($user, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE)) {
-            throw new InvalidArgumentException("Argument #1 (\$user) must be a User object or user ID.");
+            throw new InvalidArgumentException('Argument #1 ($user) must be a User object or user ID.');
         }
 
         return Yii::$app->runtimeCache->getOrSet(self::class . "_$spaceId-$userId", fn() => Membership::findOne(['user_id' => $userId, 'space_id' => $spaceId]));

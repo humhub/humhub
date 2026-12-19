@@ -17,7 +17,7 @@ use space\AcceptanceTester;
  */
 class TopMenuActiveCest
 {
-    public function testMovingIntoASpaceTakesTheHighlightOffTheDashboard(AcceptanceTester $I)
+    public function testMovingIntoASpaceTakesTheHighlightOffTheDashboard(AcceptanceTester $I): void
     {
         $I->wantTo('ensure the top menu highlight follows a navigation out of the dashboard');
 

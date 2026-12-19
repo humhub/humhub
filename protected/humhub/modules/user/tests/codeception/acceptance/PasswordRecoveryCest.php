@@ -7,7 +7,7 @@ use tests\codeception\_pages\LoginPage;
 
 class PasswordRecoveryCest
 {
-    public function testPasswordRecovery(AcceptanceTester $I)
+    public function testPasswordRecovery(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that password recovery works');
 

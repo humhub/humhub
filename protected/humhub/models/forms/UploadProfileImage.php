@@ -23,14 +23,14 @@ use yii\web\UploadedFile;
 class UploadProfileImage extends Model
 {
     /**
-     * @var UploadedFile|null uploaded image
+     * @var string uploaded image
      */
     public $image;
 
     /**
      * Declares the validation rules.
      *
-     * @return Array Validation Rules
+     * @return array Validation Rules
      */
     public function rules()
     {

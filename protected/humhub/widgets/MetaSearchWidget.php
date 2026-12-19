@@ -69,6 +69,30 @@ class MetaSearchWidget extends JsWidget
     }
 
     /**
+     * Returns the class of the offered search provider with the given class name, compared as plain text, so a
+     * class name from a request is never loaded unless it is one of the offered providers
+     *
+     * @param mixed $class the class name of a search provider, e.g. from a request
+     * @return string|null the class name, or null if this widget offers no provider of this class
+     * @since 1.19.6
+     */
+    public function getProviderClass($class): ?string
+    {
+        if (!is_string($class) || $class === '') {
+            return null;
+        }
+
+        foreach ($this->providers as $provider) {
+            $providerClass = ltrim(is_string($provider) ? $provider : $provider::class, '\\');
+            if ($providerClass === ltrim($class, '\\')) {
+                return $providerClass;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return MetaSearchProviderInterface[]
      */
     private function getSortedProviders(): array
@@ -81,14 +105,14 @@ class MetaSearchWidget extends JsWidget
             }
         }
 
-        usort($providers, function (MetaSearchProviderInterface $a, MetaSearchProviderInterface $b) {
-            if ($a->getSortOrder() == $b->getSortOrder()) {
+        usort($providers, function (MetaSearchProviderInterface $a, MetaSearchProviderInterface $b): int {
+            if ($a->getSortOrder() === $b->getSortOrder()) {
                 return 0;
-            } elseif ($a->getSortOrder() < $b->getSortOrder()) {
-                return -1;
-            } else {
-                return 1;
             }
+            if ($a->getSortOrder() < $b->getSortOrder()) {
+                return -1;
+            }
+            return 1;
         });
 
         return $providers;

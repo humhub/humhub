@@ -1,10 +1,12 @@
 <template>
-    <component :is="link ? 'a' : 'span'" :href="link ? url : undefined">
+    <component :is="link ? 'a' : 'span'" :href="link ? url : undefined" :aria-label="link ? name : undefined">
+        <!-- The initials are decoration: the link is named by the space, as in `Image` -->
         <div
             class="space-acronym d-inline-flex justify-content-center align-items-center"
             :class="[acronymIdClass, { 'd-none-space-image': hasImage }]"
             :style="acronymStyle"
             :data-contentcontainer-id="contentContainerId"
+            aria-hidden="true"
         ><span>{{ acronym }}</span></div>
         <img
             v-if="hasImage"
@@ -19,6 +21,8 @@
 </template>
 
 <script>
+import { colorContrast } from '@humhub/vue';
+
 /**
  * Renders a space's profile image — `<space-image>`, provided by the space module
  * (`humhub\modules\space\assets\SpaceVueAsset`) and, like every registered Vue component,
@@ -73,13 +77,19 @@ export default {
             return this.height === null ? this.width : this.height;
         },
         sizeStyle() {
-            return { width: this.width + 'px', height: this.resolvedHeight + 'px' };
+            // As `BaseImage::getSizeStyle()`: the CSS variables override the size
+            return {
+                width: `var(--hh-content-container-image-width, ${this.width}px)`,
+                height: `var(--hh-content-container-image-height, ${this.resolvedHeight}px)`,
+            };
         },
         acronymStyle() {
             return {
                 ...this.sizeStyle,
                 // Same fallback the widget uses when a space has no colour of its own.
-                backgroundColor: this.color || 'var(--background3)',
+                backgroundColor: this.color || 'var(--hh-space-acronym-bg, var(--bs-border-color))',
+                // White or black, whichever is readable on the colour, as the widget (WCAG 1.4.3)
+                color: this.color ? (colorContrast(this.color) || 'var(--bs-white)') : 'var(--bs-body-color)',
                 borderRadius: this.borderRadius + 'px',
             };
         },

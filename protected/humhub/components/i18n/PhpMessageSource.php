@@ -21,6 +21,12 @@ class PhpMessageSource extends PhpMessageSourceYii
      */
     protected function getMessageFilePath($category, $language)
     {
+        if (!static::isPathSafe($language) || (!isset($this->fileMap[$category]) && !static::isPathSafe($category))) {
+            // No message file outside the message folder, e.g. for a category from a database record
+            Yii::warning("Invalid translation category or language: $category, $language", __METHOD__);
+            return '';
+        }
+
         $messageFile = Yii::getAlias($this->basePath) . '/' . $language . '/';
 
         // Try old language code syntax (e.g. pt_br instead pt-BR)
@@ -38,6 +44,18 @@ class PhpMessageSource extends PhpMessageSourceYii
         }
 
         return $messageFile;
+    }
+
+    /**
+     * Checks a translation category or language before it becomes part of the path of a message file
+     *
+     * @param mixed $name the category or language
+     * @return bool whether the name can neither leave the message folder nor name a subfolder
+     * @since 1.19.6
+     */
+    public static function isPathSafe($name): bool
+    {
+        return is_string($name) && $name !== '' && !preg_match('#\.\.|[/\\\\\0]#', $name);
     }
 
     /**
@@ -98,6 +116,5 @@ class PhpMessageSource extends PhpMessageSourceYii
 
         return (array)$messages;
     }
-
 
 }

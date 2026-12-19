@@ -11,13 +11,13 @@ namespace humhub\modules\admin\widgets;
 use humhub\helpers\ControllerHelper;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\widgets\menu\MenuLink;
-use humhub\widgets\menu\TabMenu;
+use humhub\widgets\menu\PillTabs;
 use Yii;
 
 /**
  * Group Administration Menu
  */
-class SettingsMenu extends TabMenu
+class SettingsMenu extends PillTabs
 {
     /**
      * @inheritdoc
@@ -31,14 +31,6 @@ class SettingsMenu extends TabMenu
             'url' => ['/admin/setting/index'],
             'sortOrder' => 100,
             'isActive' => ControllerHelper::isActivePath('admin', 'setting', 'basic'),
-            'isVisible' => $canEditSettings,
-        ]));
-
-        $this->addEntry(new MenuLink([
-            'label' => Yii::t('AdminModule.base', 'Appearance'),
-            'url' => ['/admin/setting/design'],
-            'sortOrder' => 200,
-            'isActive' => ControllerHelper::isActivePath('admin', 'setting', 'design'),
             'isVisible' => $canEditSettings,
         ]));
 

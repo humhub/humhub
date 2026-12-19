@@ -13,6 +13,7 @@ use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\Module;
 use humhub\modules\comment\serializers\CommentSerializer;
 use humhub\modules\comment\services\CommentDeleteService;
+use humhub\modules\comment\services\CommentFileViewUrls;
 use humhub\modules\comment\services\CommentListService;
 use humhub\modules\comment\services\CommentPayloadCache;
 use humhub\modules\content\models\Content;
@@ -91,11 +92,17 @@ class CommentController extends BaseController
     }
 
     /**
-     * The root comments of a content, as a window (`GET content/<id>/comments`).
+     * The root comments of a content, as a window (`GET content/<id>/comments`), and whether
+     * the caller may comment on it (`canComment`) - set beside the window, which is cached
+     * caller-neutral.
      */
     public function actionContentComments($id)
     {
-        return $this->window($this->findContent((int)$id), null);
+        $content = $this->findContent((int)$id);
+
+        return $this->window($content, null) + [
+            'canComment' => !Yii::$app->user->isGuest && (bool)$this->getCommentModule()->canComment($content),
+        ];
     }
 
     /**
@@ -123,7 +130,7 @@ class CommentController extends BaseController
 
         // Cached: a live update has every client with this thread open fetch the same comment.
         // Authorization happened above, on this request — see CommentPayloadCache.
-        return CommentPayloadCache::comment($comment);
+        return CommentFileViewUrls::forComment(CommentPayloadCache::comment($comment));
     }
 
     /**
@@ -188,7 +195,7 @@ class CommentController extends BaseController
 
         Yii::$app->response->setStatusCode(201);
 
-        return CommentSerializer::comment($comment);
+        return CommentFileViewUrls::forComment(CommentSerializer::comment($comment));
     }
 
     /**
@@ -209,7 +216,7 @@ class CommentController extends BaseController
             return $this->validationErrors($comment);
         }
 
-        return CommentSerializer::comment($comment);
+        return CommentFileViewUrls::forComment(CommentSerializer::comment($comment));
     }
 
     /**
@@ -269,14 +276,14 @@ class CommentController extends BaseController
         $limit = $request->get('limit');
         $limit = $limit !== null ? max(1, min((int)$limit, $this->getCommentModule()->commentsBlockLoadSize)) : null;
 
-        return CommentPayloadCache::window(
+        return CommentFileViewUrls::forWindow(CommentPayloadCache::window(
             $content,
             $parentComment,
             $anchor !== null ? (int)$anchor : null,
             $isPaging ? $direction : null,
             $limit,
             $limit,
-        );
+        ));
     }
 
     protected function findComment(int $id): Comment
@@ -306,7 +313,7 @@ class CommentController extends BaseController
      */
     protected function assertViewable(?Content $content): Content
     {
-        if ($content === null) {
+        if (!$content instanceof Content) {
             throw new NotFoundHttpException();
         }
 

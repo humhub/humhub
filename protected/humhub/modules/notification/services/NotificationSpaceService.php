@@ -50,7 +50,7 @@ final class NotificationSpaceService
     public function isFollowingSpace(User $user, Space $space): bool
     {
         $membership = $space->getMembership($user);
-        if ($membership) {
+        if ($membership instanceof Membership) {
             return (bool)$membership->send_notifications;
         }
 
@@ -96,7 +96,7 @@ final class NotificationSpaceService
 
             $query = User::find()->where(['id' => $container->id]);
             if ($public) {
-                $query->union(Follow::getFollowersQuery($container, true));
+                $query->union(Follow::getFollowersQuery($container, true, false));
             }
         }
 
@@ -112,7 +112,7 @@ final class NotificationSpaceService
     private function findFollowers(Space $container, bool $isDefault = false)
     {
         // Find all followers with send_notifications = 1
-        $query = Follow::getFollowersQuery($container, true);
+        $query = Follow::getFollowersQuery($container, true, false);
 
         if ($isDefault) {
             // Add all user with no notification setting
@@ -143,7 +143,7 @@ final class NotificationSpaceService
         $spaces = Space::find()
             ->where(['guid' => Yii::$app->getModule('notification')->settings->getSerialized('sendNotificationSpaces')]);
 
-        if ($user) {
+        if ($user instanceof User) {
             $spaces->visible($user)
                 ->filterBlockedSpaces($user);
         }
@@ -189,7 +189,7 @@ final class NotificationSpaceService
      */
     public function getNonNotificationSpaces(?User $user = null, int $limit = 25): array
     {
-        if ($user) {
+        if ($user instanceof User) {
             $memberSpaces = Membership::getUserSpaceQuery($user, true, false)->limit($limit)->all();
             $limit -= count($memberSpaces);
             $followSpaces = Follow::getFollowedSpacesQuery($user, false)->limit($limit)->all();
@@ -210,11 +210,16 @@ final class NotificationSpaceService
      */
     public function setSpaces(array $spaceGuids, ?User $user = null)
     {
-        if (!$user) { // Note: global notification space settings are currently not active!
+        if (!$user instanceof User) { // Note: global notification space settings are currently not active!
             return Yii::$app->getModule('notification')->settings->setSerialized('sendNotificationSpaces', $spaceGuids);
         }
 
-        $spaces = Space::findAll(['guid' => $spaceGuids]);
+        // Only spaces the user can see and is not blocked from, the selected spaces get followed below
+        $spaces = Space::find()
+            ->visible($user)
+            ->filterBlockedSpaces($user)
+            ->andWhere(['space.guid' => $spaceGuids])
+            ->all();
 
         // Save actual selection.
         foreach ($spaces as $space) {
@@ -268,7 +273,7 @@ final class NotificationSpaceService
             // and mark the user's notification settings as touched.
             // It is required after a new installation or when the notification settings
             // have been reset for all users by admin or for the user himself.
-            /* @var Module $module */
+            /** @var Module $module */
             $module = Yii::$app->getModule('notification');
             $module->settings->user($user)?->set(self::IS_TOUCHED_SETTINGS, true);
 
@@ -280,7 +285,7 @@ final class NotificationSpaceService
         }
 
         $membership = $space->getMembership($user->id);
-        if ($membership) {
+        if ($membership instanceof Membership) {
             $membership->send_notifications = $follow;
             $membership->save();
             return;
@@ -294,7 +299,7 @@ final class NotificationSpaceService
      */
     public function hasSpace(Space $space, ?User $user = null): bool
     {
-        if ($user === null) {
+        if (!$user instanceof User) {
             if (Yii::$app->user->isGuest) {
                 return false;
             }

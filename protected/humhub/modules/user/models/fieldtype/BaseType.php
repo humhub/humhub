@@ -15,6 +15,7 @@ use humhub\modules\user\models\ProfileField;
 use humhub\modules\user\models\User;
 use Yii;
 use yii\base\Exception;
+use yii\base\InvalidArgumentException;
 use yii\base\Model;
 use yii\helpers\Json;
 
@@ -44,7 +45,12 @@ class BaseType extends Model
      *
      * @since 1.12
      */
-    public const EVENT_INIT = "fieldTypesInit";
+    public const EVENT_INIT = 'fieldTypesInit';
+
+    /**
+     * Maximum length in bytes of the JSON encoded settings, the size of the TEXT column "field_type_config"
+     */
+    private const MAX_FIELD_CONFIG_LENGTH = 65535;
 
     /**
      * @var string
@@ -67,7 +73,7 @@ class BaseType extends Model
      *
      * @var ProfileField
      */
-    public $profileField = null;
+    public $profileField;
 
     /**
      * @var bool is a virtual field (readonly)
@@ -110,7 +116,7 @@ class BaseType extends Model
      */
     public function getFieldTypes()
     {
-        $fieldTypes = array_merge([
+        return array_merge([
             Number::class => Yii::t('UserModule.profile', 'Number'),
             Text::class => Yii::t('UserModule.profile', 'Text'),
             TextArea::class => Yii::t('UserModule.profile', 'Text Area'),
@@ -129,12 +135,39 @@ class BaseType extends Model
             UserGroupMemberships::class => Yii::t('UserModule.profile', 'Group memberships'),
             Template::class => Yii::t('UserModule.profile', 'Template'),
         ], $this->fieldTypes);
-
-        return $fieldTypes;
     }
 
     /**
-     * Returns additional form field item options for all field types.
+     * The id of a field type, as forms send it instead of its class name: its position in {@see getFieldTypes()}.
+     *
+     * @return int|null `null` for a class that is no field type
+     * @since 1.20
+     */
+    public function getFieldTypeId(?string $className): ?int
+    {
+        $id = array_search($className, array_keys($this->getFieldTypes()), true);
+
+        return $id === false ? null : $id;
+    }
+
+    /**
+     * The class of a field type id ({@see getFieldTypeId()}).
+     *
+     * @return string|null `null` for an unknown id
+     * @since 1.20
+     */
+    public function getFieldTypeClass($id): ?string
+    {
+        if (!is_scalar($id) || !ctype_digit((string)$id)) {
+            return null;
+        }
+
+        return array_keys($this->getFieldTypes())[(int)$id] ?? null;
+    }
+
+    /**
+     * Returns additional form field item options for all field types, by field type id ({@see getFieldTypeId()}):
+     * the form fields the type hides and the CSS class of its settings ({@see getFormDefinition()}).
      *
      * @return array
      * @internal
@@ -142,8 +175,11 @@ class BaseType extends Model
     final public function getFieldTypeItemOptions()
     {
         $result = [];
-        foreach ($this->getFieldTypes() as $field_class => $label) {
-            $result[$field_class] = ['data-hidden-fields' => call_user_func($field_class . '::getHiddenFormFields')];
+        foreach (array_keys($this->getFieldTypes()) as $id => $field_class) {
+            $result[$id] = [
+                'data-hidden-fields' => call_user_func($field_class . '::getHiddenFormFields'),
+                'data-settings-class' => str_replace('\\', '_', $field_class),
+            ];
         }
         return $result;
     }
@@ -197,7 +233,6 @@ class BaseType extends Model
      *
      * @param User|null $user If a context exists, the user is passed through here. May be null e.g. when filtering multiple users.
      * @param array $options Additional options
-     * @return array
      */
     public function getFieldFormDefinition(?User $user = null, array $options = []): array
     {
@@ -243,7 +278,7 @@ class BaseType extends Model
         if ($this->profileField != null) {
             // Current Profile Field matches the selected profile field
             if ($this->profileField->field_type_class == static::class) {
-                return parent::validate($attributes, $clearErrors);
+                return parent::validate($attributes, $clearErrors) && $this->validateFieldConfigLength();
             }
         }
 
@@ -262,6 +297,41 @@ class BaseType extends Model
     public function save()
     {
 
+        $this->profileField->field_type_config = Json::encode($this->getFieldConfig());
+
+        if (!$this->profileField->save()) {
+            throw new Exception('Could not save profile field!');
+        }
+        // Clear Database Schema
+        Yii::$app->getDb()->getSchema()->refreshTableSchema(Profile::tableName());
+
+        return true;
+    }
+
+    /**
+     * Validates that the settings fit into the attribute "field_type_config" of the profile field,
+     * the database would truncate a longer value, which could not be loaded anymore.
+     */
+    private function validateFieldConfigLength(): bool
+    {
+        $config = $this->getFieldConfig();
+        if (strlen(Json::encode($config)) <= self::MAX_FIELD_CONFIG_LENGTH) {
+            return true;
+        }
+
+        // Show the error at the longest setting
+        $lengths = array_map(fn($value) => strlen(Json::encode($value)), $config);
+        arsort($lengths);
+        $this->addError(array_key_first($lengths), Yii::t('UserModule.profile', 'The field type settings are too long!'));
+
+        return false;
+    }
+
+    /**
+     * Returns the settings which are saved in the attribute "field_type_config" of the profile field
+     */
+    private function getFieldConfig(): array
+    {
         $data = [];
 
         foreach ($this->attributes as $attributeName => $value) {
@@ -272,15 +342,8 @@ class BaseType extends Model
 
             $data[$attributeName] = $this->$attributeName;
         }
-        $this->profileField->field_type_config = Json::encode($data);
 
-        if (!$this->profileField->save()) {
-            throw new Exception('Could not save profile field!');
-        }
-        // Clear Database Schema
-        Yii::$app->getDb()->getSchema()->refreshTableSchema(Profile::tableName());
-
-        return true;
+        return $data;
     }
 
     /**
@@ -294,7 +357,14 @@ class BaseType extends Model
             return;
         }
 
-        $config = Json::decode($this->profileField->field_type_config);
+        try {
+            $config = Json::decode($this->profileField->field_type_config);
+        } catch (InvalidArgumentException $e) {
+            // Keep the default settings, so the profile field can still be used, saved again or deleted
+            Yii::error('Could not load the settings of the profile field "' . $this->profileField->internal_name . '": ' . $e->getMessage(), 'user');
+            return;
+        }
+
         if (is_array($config)) {
             foreach ($config as $key => $value) {
                 if (property_exists($this, $key)) {
@@ -350,11 +420,6 @@ class BaseType extends Model
 
     /**
      * Returns the value of a given user of this field
-     *
-     * @param User $user
-     * @param bool $raw
-     * @param bool $encode
-     * @return string|null
      */
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
     {
@@ -404,8 +469,6 @@ class BaseType extends Model
 
     /**
      * Load field type default settings to the profile
-     *
-     * @param Profile $profile
      */
     public function loadDefaults(Profile $profile)
     {
@@ -413,9 +476,6 @@ class BaseType extends Model
 
     /**
      * Validate options which must be as associative array with format Key=>Value
-     *
-     * @param string $attribute
-     * @return void
      */
     public function validateListOptions(string $attribute): void
     {
@@ -433,8 +493,6 @@ class BaseType extends Model
 
     /**
      * Returns a list of possible options
-     *
-     * @return array
      */
     public function getSelectItems(): array
     {

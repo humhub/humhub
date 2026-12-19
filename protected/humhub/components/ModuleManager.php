@@ -13,6 +13,7 @@ namespace humhub\components;
 use ArrayAccess;
 use humhub\services\ActiveThemeService;
 use humhub\services\ModuleDiscoveryService;
+use humhub\helpers\ThemeHelper;
 use humhub\components\console\Application as ConsoleApplication;
 use humhub\exceptions\InvalidArgumentTypeException;
 use humhub\models\ModuleEnabled;
@@ -90,8 +91,6 @@ class ModuleManager extends Component
 
     /**
      * Create a backup on module folder deletion
-     *
-     * @var bool
      */
     public bool $createBackup = true;
 
@@ -114,8 +113,6 @@ class ModuleManager extends Component
 
     /**
      * List of all enabled module ids
-     *
-     * @var array
      */
     protected array $enabledModules = [];
 
@@ -134,8 +131,6 @@ class ModuleManager extends Component
     /**
      * List of module paths that should be overwritten
      * Key - module id, Value - absolute path to module folder
-     *
-     * @var array
      */
     public array $overwriteModuleBasePath = [];
 
@@ -156,8 +151,6 @@ class ModuleManager extends Component
     /**
      * Registers a module to the manager
      * This is usually done by config.php in modules root folder.
-     *
-     * @param array $configs
      *
      * @throws InvalidConfigException Module configuration does not have both an id and class attribute
      * @see ModuleAutoLoader::bootstrap
@@ -203,9 +196,8 @@ class ModuleManager extends Component
 
             if (Yii::$app instanceof \yii\console\Application) {
                 throw new InvalidConfigException($errorMessage);
-            } else {
-                Yii::$app->view?->error($errorMessage);
             }
+            Yii::$app->view?->error($errorMessage);
 
             return null;
         }
@@ -216,7 +208,7 @@ class ModuleManager extends Component
         // registers their autoloading alias below), otherwise the namespace of the module class.
         $namespace = isset($config['namespace'])
             ? (string)$config['namespace']
-            : (string)substr($config['class'], 0, (int)strrpos($config['class'], '\\'));
+            : substr($config['class'], 0, (int)strrpos($config['class'], '\\'));
         $this->moduleNamespaces[trim($namespace, '\\') . '\\'] = $config['id'];
 
         if (isset($config['namespace'])) {
@@ -244,9 +236,7 @@ class ModuleManager extends Component
         }
 
         // Handle Submodules
-        if (!isset($config['modules'])) {
-            $config['modules'] = [];
-        }
+        $config['modules'] ??= [];
 
         if ($isCoreModule) {
             $this->coreModules[] = $config['class'];
@@ -294,7 +284,7 @@ class ModuleManager extends Component
         }
 
         $error = static function (string $message, bool $throw = false) use (&$config, $basePath): void {
-            $message = sprintf("Configuration at %s has an invalid event configuration: %s", $basePath, $message);
+            $message = sprintf('Configuration at %s has an invalid event configuration: %s', $basePath, $message);
 
             if ($throw) {
                 throw new InvalidConfigException($message);
@@ -375,8 +365,6 @@ class ModuleManager extends Component
                 $eventAppend,
             );
         }
-
-        $events = null;
     }
 
     /**
@@ -540,16 +528,14 @@ class ModuleManager extends Component
     {
         $modules ??= $this->getModules();
 
-        if ($keyword === null) {
-            $keyword = Yii::$app->request->get('keyword', '');
-        }
+        $keyword ??= Yii::$app->request->get('keyword', '');
 
         if (!is_scalar($keyword) || $keyword === '') {
             return $modules;
         }
 
         foreach ($modules as $id => $module) {
-            /* @var Module $module */
+            /** @var Module $module */
             $searchFields = [$id];
             if ($searchField = $module->getName()) {
                 $searchFields[] = $searchField;
@@ -621,11 +607,14 @@ class ModuleManager extends Component
             return false;
         }
 
-        return (in_array($this->getModule($id)::class, $this->coreModules));
+        return in_array($this->getModule($id)::class, $this->coreModules);
     }
 
     /**
      * Returns a module instance by id
+     *
+     * Only ids made of letters, digits, `_` and `-` are looked up; any other value (e.g. a path) is treated as a
+     * missing module. A module in a directory must be registered with [[register()]] first.
      *
      * @param string $id Module Id
      * @param bool $throwOnMissingModule true - to throw exception, false - to return null
@@ -640,8 +629,18 @@ class ModuleManager extends Component
             return $id;
         }
 
-        // Enabled Module
-        if (Yii::$app->hasModule($id)) {
+        // A module id never contains a path (e.g. `phar://…`): only registered modules are looked up
+        if ((!is_string($id) && !is_int($id)) || !preg_match('/^[a-zA-Z0-9_-]+$/D', (string) $id)) {
+            if ($throwOnMissingModule) {
+                throw new Exception('Could not find/load requested module: invalid module id');
+            }
+
+            return null;
+        }
+
+        // Enabled Module (a configuration file entry has no class until the module is registered)
+        $config = Yii::$app->modules[$id] ?? null;
+        if (Yii::$app->hasModule($id) && (!is_array($config) || isset($config['class']) || isset($config['__class']))) {
             return Yii::$app->getModule($id, true);
         }
 
@@ -659,10 +658,6 @@ class ModuleManager extends Component
             return Yii::createObject($class, [$id, Yii::$app]);
         }
 
-        if (is_dir($id) && is_file($id . '/config.php')) {
-            return $this->getModule($this->register($id));
-        }
-
         if ($throwOnMissingModule) {
             throw new Exception('Could not find/load requested module: ' . $id);
         }
@@ -678,7 +673,8 @@ class ModuleManager extends Component
         Yii::$app->cache->delete(ModuleDiscoveryService::CACHE_ID);
         Yii::$app->runtimeCache->delete(Module::CACHE_KEY_IS_ENABLED);
 
-        // Parent themes may be provided by modules, so resolve the active theme again
+        // Themes, parent themes too, may be provided by modules: list them and resolve the active theme again
+        ThemeHelper::flushThemes();
         ActiveThemeService::flush();
     }
 

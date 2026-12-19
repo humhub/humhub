@@ -29,7 +29,7 @@ trait ApplicationTrait
     /**
      * @var string|array the homepage url
      */
-    protected $_homeUrl = null;
+    protected $_homeUrl;
 
     /**
      * @var string Minimum PHP version that recommended to work without issues
@@ -66,7 +66,6 @@ trait ApplicationTrait
     {
         return InstallationState::instance();
     }
-
 
     private function initLocales(): void
     {

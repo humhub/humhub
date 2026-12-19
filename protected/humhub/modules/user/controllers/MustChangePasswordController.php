@@ -23,7 +23,7 @@ class MustChangePasswordController extends Controller
     /**
      * @inheritdoc
      */
-    public $layout = "@humhub/modules/user/views/layouts/main";
+    public $layout = '@humhub/modules/user/views/layouts/main';
 
     /**
      * Must Change Password Form Action
@@ -41,12 +41,12 @@ class MustChangePasswordController extends Controller
             $model = new Password();
             $model->user_id = Yii::$app->user->id;
         }
-        $model->scenario = 'changePassword';
+        $model->scenario = Password::SCENARIO_MUST_CHANGE_PASSWORD;
 
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $model->setPassword($model->newPassword);
             if ($model->save()) {
-                /* @var User $user */
+                /** @var User $user */
                 if ($user = Yii::$app->user->getIdentity()) {
                     $user->setMustChangePassword(false);
                 }

@@ -10,7 +10,7 @@ class m201115_083832_add_notify_users_to_group extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->addColumn('group', 'notify_users', $this->integer()->notNull()->defaultValue(0));
     }
@@ -23,6 +23,5 @@ class m201115_083832_add_notify_users_to_group extends Migration
         $this->dropColumn('group', 'notify_users');
         return true;
     }
-
 
 }

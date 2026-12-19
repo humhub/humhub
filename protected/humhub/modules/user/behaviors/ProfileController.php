@@ -31,7 +31,7 @@ class ProfileController extends Behavior
     /**
      * @var User the user
      */
-    public $user = null;
+    public $user;
 
     /**
      * @inheritdoc
@@ -67,7 +67,6 @@ class ProfileController extends Behavior
     }
 
     /**
-     * @param $action
      * @throws HttpException
      */
     public function beforeAction($action)
@@ -91,7 +90,7 @@ class ProfileController extends Behavior
         $this->owner->prependPageTitle($this->user->displayName);
 
         if (empty($this->owner->subLayout)) {
-            $this->owner->subLayout = "@humhub/modules/user/views/profile/_layout";
+            $this->owner->subLayout = '@humhub/modules/user/views/profile/_layout';
         }
     }
 

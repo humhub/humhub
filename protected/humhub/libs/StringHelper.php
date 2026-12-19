@@ -29,7 +29,7 @@ class StringHelper extends \yii\helpers\StringHelper
     {
         $hex_guid = bin2hex($object_guid);
 
-        if ($hex_guid == '') {
+        if ($hex_guid === '') {
             return '';
         }
 
@@ -51,13 +51,11 @@ class StringHelper extends \yii\helpers\StringHelper
         return strtolower($hex_guid_to_guid_str);
     }
 
-
     /**
      * @param mixed $string String to test, and if $convert is true, to turn into string
      * @param string|null $type returns the input type. If the input is an object, it returns its class. For diagnostic
      *        output you can use `echo static::toString($input, $type) ?? $type;`
      *
-     * @return string|null
      * @since 1.15
      */
     public static function toString(&$string, ?string &$type = null): ?string
@@ -65,23 +63,23 @@ class StringHelper extends \yii\helpers\StringHelper
         $type = getType($string);
 
         switch ($type) {
-            case "string":
+            case 'string':
                 return $string;
 
-            case "bool":
-            case "boolean":
+            case 'bool':
+            case 'boolean':
                 return (string)(int)$string;
 
-            case "int":
-            case "integer":
-            case "null":
+            case 'int':
+            case 'integer':
+            case 'null':
                 return (string)$string;
 
-            case "double":
-            case "float":
+            case 'double':
+            case 'float':
                 return \yii\helpers\StringHelper::floatToString($string);
 
-            case "object":
+            case 'object':
                 $type = $string::class;
 
                 if ($string instanceof Stringable || (is_object($string) && is_callable([$string, '__toString']))) {
@@ -96,12 +94,9 @@ class StringHelper extends \yii\helpers\StringHelper
         }
     }
 
-
     /**
      * @param mixed $string String to test, and if $convert is true, to turn into string
-     * @param bool $convert
      *
-     * @return bool
      * @since 1.15
      */
     public static function isStringable(&$string, bool $convert = true): bool

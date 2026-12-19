@@ -26,7 +26,6 @@ class Birthday extends BaseType
      * The public property $defaultHideAge is configured by loadFieldConfig in BaseType and looks like an integer
      * but is stored as string. The value for $hideAge (the user input) looks like an integer and is stored as integer.
      */
-
     public const DEFAULT_HIDE_AGE_YES = '1';
     public const DEFAULT_HIDE_AGE_NO = '0';
 
@@ -239,11 +238,9 @@ class Birthday extends BaseType
      */
     public function loadDefaults(Profile $profile)
     {
-        //you may configure the default for hideAge as administrator. currently the global default is 0.
+        // you may configure the default for hideAge as administrator. currently the global default is 0.
         $internalNameHideAge = $this->profileField->internal_name . '_hide_year';
-        if ($profile->$internalNameHideAge === null) {
-            $profile->$internalNameHideAge = $this->defaultHideAge;
-        }
+        $profile->$internalNameHideAge ??= $this->defaultHideAge;
     }
 
 }

@@ -31,7 +31,7 @@ class InviteButton extends Widget
     public function run()
     {
         if (!$this->space->getPermissionManager()->can(new InviteUsers())) {
-            return;
+            return null;
         }
 
         return $this->render('inviteButton', ['space' => $this->space]);

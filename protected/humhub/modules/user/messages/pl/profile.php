@@ -122,4 +122,5 @@ return [
     'Zip' => 'Kod pocztowy',
     '{attribute} is required!' => '{attribute} jest wymagany!',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
 ];

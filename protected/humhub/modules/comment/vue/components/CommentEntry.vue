@@ -3,6 +3,9 @@
         v-if="comment.blocked && !revealed"
         :id="'comment_' + comment.id"
         class="d-flex comment-blocked-user"
+        role="article"
+        tabindex="0"
+        :aria-label="blockedLabel"
     >
         <div class="flex-shrink-0 me-2"></div>
         <div class="flex-grow-1 overflow-hidden">
@@ -16,6 +19,9 @@
         :id="'comment_' + comment.id"
         class="single-comment d-flex p-2"
         :class="{ 'comment-current': highlighted }"
+        role="article"
+        tabindex="0"
+        :aria-labelledby="headingId"
         v-additions
     >
         <CommentControls
@@ -32,11 +38,13 @@
         />
 
         <div class="flex-shrink-0 comment-header-image">
-            <UserImage v-bind="comment.author" :size="25" />
+            <!-- The name next to it is the same link: one tab stop per author -->
+            <UserImage v-bind="comment.author" :size="25" tabindex="-1" />
         </div>
 
         <div class="flex-grow-1">
-            <h4 class="comment-heading">
+            <!-- Below the entry's h2 -->
+            <h3 class="h4 comment-heading" :id="headingId">
                 <a :href="comment.author.url" :data-contentcontainer-id="comment.author.contentContainerId" :data-guid="comment.author.guid">{{ comment.author.displayName }}</a>
                 <small>
                     &middot;
@@ -45,22 +53,21 @@
                         &middot; <i class="tt ti ti-clock text-body-secondary" :title="updatedAtTitle" aria-hidden="true"></i>
                     </template>
                 </small>
-            </h4>
+            </h3>
 
             <!-- class comment_edit_content required since v1.2 -->
             <div class="content comment_edit_content" :id="'comment_editarea_' + comment.id">
-                <template v-if="editing && formShellHtml">
+                <template v-if="editing">
                     <CommentForm
                         ref="editForm"
-                        :shell-html="formShellHtml"
                         :content-id="comment.contentId"
                         :edit-comment-id="comment.id"
                         :initial-message="editMessage"
-                        :submit-icon-html="submitIconHtml"
-                        :upload-options="uploadOptions"
+                        :initial-files="editFiles"
                         @updated="onEditSaved"
+                        :file-deleted="onEditFileDeleted"
                     />
-                    <a href="#" class="comment-cancel-edit-link" @click.prevent="cancelEdit">{{ cancelEditLabel }}</a>
+                    <button type="button" class="btn btn-light btn-sm mt-2 comment-cancel-edit-link" @click="cancelEdit">{{ cancelEditLabel }}</button>
                 </template>
                 <template v-else>
                     <RichTextOutput
@@ -69,6 +76,7 @@
                         data-ui-show-more
                         :data-read-more-text="readMoreLabel"
                         :message="comment.message"
+                        context-id="comment"
                     />
                     <AttachedFiles
                         v-if="comment.files.length"
@@ -76,19 +84,13 @@
                         :gallery-id="'gallery-comment-' + comment.id"
                         :exclude-media="excludeMediaFiles"
                     />
+                    <ExtensionSlot name="comment.addons" :context="{ comment }" />
                 </template>
             </div>
 
             <div class="wall-entry-controls">
                 <template v-if="showReplyToggle">
-                    <a href="#" @click.prevent="toggleReply">{{ replyLabel }}<span
-                        class="comment-count"
-                        :data-count="childTotal"
-                        :style="childTotal > 0 ? null : 'display:none'"
-                    > ({{ childTotal }})</span></a>
-                </template>
-                <template v-if="showReplyToggle && likeState && likeState.canLike">
-                    &middot;
+                    <a href="#" @click.prevent="toggleReply"><i class="ti ti-message-circle" aria-hidden="true"></i>{{ replyLabel }}</a>
                 </template>
                 <LikeButton
                     v-if="likeState && likeState.canLike"
@@ -101,20 +103,31 @@
 
             <div v-if="comment.replies" class="nested-comments-root">
                 <div class="bg-light p-2 mt-3 comment-container" :class="{ 'd-none': !childItems.length && !replyOpen }">
-                    <div class="comment">
-                        <div v-if="childHasMore" class="showMore">
-                            <a href="#" :class="{ disabled: busyReplies }" @click.prevent="loadMoreReplies">{{ moreRepliesLabel }}</a>
-                        </div>
+                    <div v-if="childHidden > 0 || canShowLessReplies" class="showMore">
+                        <button
+                            ref="moreRepliesButton"
+                            type="button"
+                            class="btn btn-more"
+                            :class="{ disabled: busyReplies }"
+                            :aria-disabled="busyReplies ? 'true' : null"
+                            @click="onMoreRepliesClick()"
+                        ><template v-if="canShowLessReplies">{{ showLessLabel }}</template><template v-else>{{ moreRepliesLabel }} <span class="visually-hidden">{{ moreRepliesHint }}</span></template></button>
+                    </div>
 
-                        <template v-for="child in childItems" :key="revisionKey(child)">
-                            <hr class="comment-separator">
+                    <div
+                        ref="replyFeed"
+                        class="comment"
+                        :role="childShown.length ? 'feed' : null"
+                        :aria-label="repliesLabel"
+                        :aria-busy="busyReplies ? 'true' : null"
+                        @humhub:feed:more.self="onFeedMore"
+                    >
+                        <template v-for="child in childShown" :key="revisionKey(child)">
+                            <hr class="comment-separator" aria-hidden="true">
                             <CommentEntry
                                 :comment="child"
                                 :is-nested="true"
                                 :can-comment="canComment"
-                                :form-shell-html="formShellHtml"
-                                :submit-icon-html="submitIconHtml"
-                                :upload-options="uploadOptions"
                                 :page-size="pageSize"
                                 @entry-removed="onChildRemoved"
                                 @entry-updated="onChildUpdated"
@@ -123,13 +136,10 @@
                     </div>
 
                     <CommentForm
-                        v-if="replyOpen && formShellHtml"
+                        v-if="replyOpen"
                         ref="replyForm"
-                        :shell-html="formShellHtml"
                         :content-id="comment.contentId"
                         :parent-comment-id="comment.id"
-                        :submit-icon-html="submitIconHtml"
-                        :upload-options="uploadOptions"
                         @created="onReplyCreated"
                     />
                 </div>
@@ -159,17 +169,20 @@
  * `<ExtensionSlot name="comment.links">` at the end of `.wall-entry-controls` lets a
  * module add its own entry link (e.g. a reaction/report action) alongside the core
  * Reply/Like links above, without forking this template - see docs/develop/ui-js-vuejs.md,
- * "Extension slots". `CommentControls` (the `⋮` dropdown) exposes its items as a
+ * "Extension slots". `<ExtensionSlot name="comment.addons">` below the text and the attached
+ * files (not while editing) is the counterpart of a wall entry's `WallEntryAddons`: a module
+ * shows its own output for the comment there, read from its own endpoint, as the payload stays
+ * the serializer's and caller-neutral (`CommentPayloadCache` shares it with every reader).
+ * `CommentControls` (the `⋮` dropdown) exposes its items as a
  * `comment.controls` menu (`registerMenuEntry()`/`removeMenuEntry()`, see
  * docs/develop/ui-js-vuejs-extensions.md, "Menu entries") rather than a slot - see its own
  * docblock.
  *
  * ## Visual parity fixes (browser-verified against the legacy UI)
  *
- * - Entry links render Reply before Like (`CommentEntryLinks`' sort order:
- *   `CommentLink` 100, `LikeLink` 200 - see `widgets\BaseStack::run()`), with
- *   the `&middot;` separator only between the two when BOTH are rendered,
- *   mirroring `BaseStack`'s own "join non-empty widgets only" behavior.
+ * - Entry links render Reply before Like (the sort order of the former PHP
+ *   `CommentEntryLinks`: `CommentLink` 100, `LikeLink` 200), without glue text: the flex
+ *   gap of `.wall-entry-controls` separates them.
  * - The avatar is a `<UserImage v-bind="comment.author" :size="25" />` (see
  *   `protected/humhub/modules/user/vue/UserImage.vue` - provided by the user module,
  *   resolved through the global registry the same way `RichTextOutput` is, not
@@ -292,19 +305,19 @@
  * childItems.length`) introduced for the childRemaining/gate desync this same click used to
  * also cause - see `childRemaining`'s own comment below.
  */
-import { getConfig, i18n, log } from '@humhub/vue';
+import { announce, getConfig, i18n, log } from '@humhub/vue';
 import CommentControls from './CommentControls.vue';
 import CommentDeleteModal from './CommentDeleteModal.vue';
 import CommentForm from './CommentForm.vue';
-import { deleteComment, fetchComment, fetchCommentPermissions, fetchWindow, isAdminDelete } from './commentApi.js';
+import {
+    deleteComment, fetchComment, fetchCommentPermissions, fetchRecordFiles, fetchWindow, isAdminDelete,
+} from './commentApi.js';
+import { isFocusLost } from '../../../../vue/focus/handOver.js';
+import { handOverFocus } from '../focusHandOver.js';
+import { growIn, shrinkOut } from '../listMotion.js';
 
-// RichTextOutput/UserImage are NOT imported here — RichTextOutput lives at
-// protected/humhub/vue/ (core component set) and UserImage at
-// protected/humhub/modules/user/vue/ (see docs/develop/ui-js-vuejs.md) — both resolve
-// through the global Vue component registry (every registered component is available in
-// every island, see humhub.vue.js's register()). CoreVueAsset/UserVueAsset must each
-// register before this island's own script runs — enforced via CommentVueAsset::$depends,
-// not by import order here.
+// RichTextOutput (core) and UserImage (user module) are not imported: they resolve by name through the
+// component registry, and the runtime loads them before the island mounts.
 export default {
     name: 'CommentEntry',
     components: { CommentControls, CommentDeleteModal, CommentForm },
@@ -329,10 +342,6 @@ export default {
     props: {
         comment: { type: Object, required: true },
         canComment: { type: Boolean, default: false },
-        formShellHtml: { type: String, default: null },
-        submitIconHtml: { type: String, default: null },
-        // Upload field settings, handed down to the reply/edit forms this entry can open.
-        uploadOptions: { type: Object, default: null },
         pageSize: { type: Number, default: 10 },
         // A reply (one level deep) never gets its own reply toggle or further
         // nesting - the server enforces at most one level (see
@@ -352,6 +361,8 @@ export default {
             replyOpen: false,
             editing: false,
             editMessage: null,
+            // The files attached beside the text, which the edit form lists (see onEdit())
+            editFiles: [],
             // Blocked-author masking is purely client-side (see commentApi.js's
             // `blocked` derivation): revealing is a local display toggle, no refetch —
             // the payload always carries the full comment.
@@ -368,6 +379,13 @@ export default {
             childFirstCursorId: this.comment.replies && this.comment.replies.items.length
                 ? this.comment.replies.items[0].id
                 : null,
+            // The first reply shown at first: "Show less" folds away the older ones "Show more" added,
+            // as in CommentList
+            childFirstShownId: this.comment.replies && this.comment.replies.items.length
+                ? this.comment.replies.items[0].id
+                : null,
+            childFolded: false,
+            foldingReplies: false,
             busyReplies: false,
             busyEdit: false,
             // Drives the native <CommentDeleteModal> (see its own docblock) — one modal
@@ -394,19 +412,30 @@ export default {
         blockedLabel() {
             return i18n.t('CommentModule.base', 'Comment of blocked user.');
         },
+        // The entry is an article named by its heading, its replies a feed of their own (docs/ui/keyboard.md, "Feeds")
+        headingId() {
+            return 'comment_heading_' + this.comment.id;
+        },
+        repliesLabel() {
+            return i18n.t('CommentModule.base', 'Replies');
+        },
         showLabel() {
             return i18n.t('CommentModule.base', 'Show');
         },
         readMoreLabel() {
             return i18n.t('CommentModule.base', 'Read full comment...');
         },
+        // The counter is part of the translated text, so every language places it as it needs; without replies
+        // the label is the text without it (the brackets may be the full-width ones of the Chinese translations).
         replyLabel() {
-            return i18n.t('CommentModule.base', 'Reply');
+            const label = i18n.t('CommentModule.base', 'Reply ({count})', { count: this.childTotal });
+
+            return this.childTotal > 0 ? label : label.replace(/\s*[(（]\s*0\s*[)）]/u, '').trim();
         },
         cancelEditLabel() {
             return i18n.t('CommentModule.base', 'Cancel Edit');
         },
-        // Single derived count driving BOTH the `v-if="childHasMore"` gate and this label's
+        // Single derived count driving BOTH the show-more gate (with "Show less") and this label's
         // `{count}` (previously two independently-mutated fields that could desync) -
         // `childTotal` is kept correct by every mutation (onReplyCreated/onChildRemoved),
         // so this can never show a nonzero gate with a stale/zero label or vice versa.
@@ -416,14 +445,30 @@ export default {
         childHasMore() {
             return this.childRemaining > 0;
         },
-        // Same wording/category/key as CommentList's own "show previous" link
-        // (`prevLabel`), not "show next": the hidden replies are always the OLDER ones (the
-        // preview shows the NEWEST N, see "Previous-direction pagination fix" above), so this
-        // is symmetric with the root list's own loadPrev()/prevLabel, not loadNext()/
-        // nextLabel. The legacy nested Comments::widget() reused these exact same ShowMore
-        // strings for children too - there never was a distinct "replies" message key.
+        // "Show less" of the replies, as CommentList's foldable/shownItems/prevHidden/canShowLess
+        childFoldable() {
+            return this.childFirstShownId === null ? [] : this.childItems.filter((child) => child.id < this.childFirstShownId);
+        },
+        childShown() {
+            return this.childFolded ? this.childItems.filter((child) => child.id >= this.childFirstShownId) : this.childItems;
+        },
+        childHidden() {
+            return this.childRemaining + (this.childFolded ? this.childFoldable.length : 0);
+        },
+        canShowLessReplies() {
+            return !this.childFolded && this.childRemaining === 0 && this.childFoldable.length > 0;
+        },
+        showLessLabel() {
+            return i18n.t('base', 'Show less');
+        },
+        // Same label as CommentList's: the hidden replies are always the OLDER ones (the preview shows
+        // the NEWEST N, see "Previous-direction pagination fix" above), above the list
         moreRepliesLabel() {
-            return i18n.t('CommentModule.base', 'Show previous {count} comments', { count: this.childRemaining });
+            return i18n.t('CommentModule.base', 'Show more ({count})', { count: this.childHidden });
+        },
+        // Hidden words after it, as CommentList's (WCAG 2.4.6)
+        moreRepliesHint() {
+            return i18n.t('CommentModule.base', 'older replies');
         },
         // The adapted comment shape carries real `Date`s (DB-format wire timestamps
         // parsed with the announced server timezone, see commentApi.js/
@@ -468,11 +513,27 @@ export default {
             }
             this.busyEdit = true;
             // The API shape already carries the raw markdown `message` —
-            // a fresh single fetch just guards against editing a stale copy.
-            fetchComment(this.comment.id)
-                .then((comment) => {
+            // a fresh single fetch just guards against editing a stale copy. The
+            // attached files come from the file API, as they are now and not as
+            // the cached payload has them. Without them the editor still opens,
+            // with an empty list: the text can be edited and files added.
+            const files = fetchRecordFiles(this.comment.recordId).catch((e) => {
+                log.error(e);
+
+                return [];
+            });
+            Promise.all([fetchComment(this.comment.id), files])
+                .then(([comment, files]) => {
                     this.editMessage = comment.message;
+                    this.editFiles = files;
                     this.editing = true;
+                    // Into the editor at the end of the text (docs/ui/keyboard.md), unless the user moved on
+                    // while it was loading
+                    this.$nextTick(() => {
+                        if (isFocusLost(this.$el)) {
+                            this.$refs.editForm?.focus(true);
+                        }
+                    });
                 })
                 .catch((e) => {
                     log.error(e, true);
@@ -482,20 +543,42 @@ export default {
                 });
         },
         cancelEdit() {
-            // Discard before unmounting - see CommentForm.vue's/LegacyFormWrapper.vue's
-            // "Unsaved-changes guard" docblock section (P2-7 fix): a form the user walks
-            // away from without submitting must not leave a stale acknowledgeForm/backup
-            // baseline armed for a later, unrelated pjax navigation to trip over.
+            // Discard before unmounting: a form the user walks away from without
+            // submitting must not leave its draft backup behind (see RichTextField).
             if (this.$refs.editForm) {
                 this.$refs.editForm.clear();
             }
             this.editing = false;
             this.editMessage = null;
+            this.editFiles = [];
+            // The button goes with the form: the comment keeps the focus (docs/ui/keyboard.md, "Moving the focus")
+            this.$nextTick(() => this.$el.focus());
+        },
+        /**
+         * The edit form deleted an attached file: it leaves the comment shown here as well, also after Cancel (the
+         * form calls this even when it is closed by then). In
+         * place, as the comment is the list's own: handing a new one up (`entry-updated`) would remount this
+         * entry, and close the edit form with it.
+         */
+        onEditFileDeleted(file) {
+            const index = this.comment.files.findIndex((attached) => attached.guid === file.guid);
+            if (index !== -1) {
+                this.comment.files.splice(index, 1);
+            }
         },
         onEditSaved(comment) {
             this.editing = false;
             this.editMessage = null;
-            this.$emit('entry-updated', { id: this.comment.id, comment });
+            this.editFiles = [];
+            const id = this.comment.id;
+            this.$emit('entry-updated', { id, comment });
+            // The form goes and the entry is rendered anew: the saved comment keeps the focus (docs/ui/keyboard.md),
+            // unless the user moved on while it was saving
+            this.$nextTick(() => {
+                if (isFocusLost()) {
+                    document.getElementById('comment_' + id)?.focus();
+                }
+            });
         },
         onReplyCreated(comment) {
             // Guards the same own-create-vs-live race CommentSection's own
@@ -512,9 +595,17 @@ export default {
             this.ensureLikeStates([comment]);
         },
         onChildRemoved(id) {
+            const shown = this.childShown;
+            const index = shown.findIndex((child) => child.id === id);
+            const neighbour = index === -1 ? null : (shown[index + 1] || shown[index - 1] || null);
+            const removed = document.getElementById('comment_' + id);
+
             this.childItems = this.childItems.filter((child) => child.id !== id);
             this.childTotal = Math.max(0, this.childTotal - 1);
             this.pruneCommentRevision(id);
+
+            // A removed reply hands the focus to its sibling, else to this comment's author link
+            this.$nextTick(() => handOverFocus(removed, neighbour ? neighbour.id : null, this.$el.querySelector('.comment-heading a')));
         },
         onChildUpdated({ id, comment }) {
             const index = this.childItems.findIndex((child) => child.id === id);
@@ -582,7 +673,46 @@ export default {
         // from `childFirstCursorId` (the HEAD of the last SERVER-PAGINATED window), mirroring
         // CommentList's own loadPrev() exactly - a straight prepend, no dedup, no total
         // resync (see the docblock for why none of those are needed here).
-        loadMoreReplies() {
+        // PageUp before the first shown reply (ui.feed): the hidden replies are the older ones, above.
+        // Without the grow, as CommentList's onFeedMore().
+        onFeedMore(evt) {
+            if (!evt.detail || evt.detail.direction !== 'prev') {
+                return;
+            }
+            if (this.childFolded && this.childFoldable.length > 0) {
+                this.unfoldReplies(false);
+            } else if (this.childHasMore) {
+                this.loadMoreReplies(false);
+            }
+        },
+        onMoreRepliesClick() {
+            if (this.busyReplies || this.foldingReplies) {
+                return;
+            }
+            if (this.canShowLessReplies) {
+                this.foldReplies();
+            } else if (this.childFolded && this.childFoldable.length > 0) {
+                this.unfoldReplies();
+            } else {
+                this.loadMoreReplies();
+            }
+        },
+        foldReplies() {
+            this.foldingReplies = true;
+            shrinkOut(this.$refs.replyFeed, this.childFoldable.map((child) => child.id)).then(() => {
+                this.childFolded = true;
+                this.foldingReplies = false;
+                announce(i18n.t('CommentModule.base', 'Older replies hidden'));
+            });
+        },
+        unfoldReplies(animate = true) {
+            const grow = animate ? growIn(this.$refs.replyFeed) : () => {};
+            const ids = this.childFoldable.map((child) => child.id);
+            this.childFolded = false;
+            this.$nextTick(() => grow(ids, 'start'));
+        },
+        // The loaded replies grow in as CommentList's presentLoaded()
+        loadMoreReplies(animate = true) {
             if (this.busyReplies || this.childItems.length === 0 || this.childFirstCursorId === null) {
                 return;
             }
@@ -596,7 +726,16 @@ export default {
                 direction: 'previous',
                 limit: this.pageSize,
             }).then((response) => {
+                const grow = animate ? growIn(this.$refs.replyFeed) : () => {};
+                const hadFocus = !!this.$refs.moreRepliesButton && document.activeElement === this.$refs.moreRepliesButton;
                 this.childItems = [...response.results, ...this.childItems];
+                this.$nextTick(() => {
+                    const ids = response.results.map((child) => child.id);
+                    grow(ids, 'start');
+                    if (hadFocus && ids.length) {
+                        handOverFocus(null, ids[0], this.$refs.replyFeed);
+                    }
+                });
                 this.ensureLikeStates(response.results);
                 if (response.results.length > 0) {
                     this.childFirstCursorId = response.results[0].id;

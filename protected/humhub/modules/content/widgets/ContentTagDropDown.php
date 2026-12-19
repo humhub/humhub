@@ -28,7 +28,7 @@ class ContentTagDropDown extends JsInputWidget
     public $promptValue = 0;
 
     public $items;
-    private $itemOptions = [];
+    private array $itemOptions = [];
 
     public function int()
     {
@@ -60,11 +60,11 @@ class ContentTagDropDown extends JsInputWidget
 
         if ($this->form && $this->hasModel()) {
             return $this->form->field($this->model, $this->attribute)->dropDownList($items, $options);
-        } elseif ($this->hasModel()) {
-            return Html::activeDropDownList($this->model, $this->attribute, $items, $options);
-        } else {
-            return Html::dropDownList($this->name, $this->value, $items, $options);
         }
+        if ($this->hasModel()) {
+            return Html::activeDropDownList($this->model, $this->attribute, $items, $options);
+        }
+        return Html::dropDownList($this->name, $this->value, $items, $options);
     }
 
     public function getAttributes()
@@ -98,7 +98,7 @@ class ContentTagDropDown extends JsInputWidget
             }
         }
 
-        /* @var ContentTag[] $tags */
+        /** @var ContentTag[] $tags */
         $tags = $this->items = $this->query->all();
 
         $result = [];

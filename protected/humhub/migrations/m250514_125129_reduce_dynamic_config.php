@@ -5,7 +5,7 @@ use yii\helpers\ArrayHelper;
 
 class m250514_125129_reduce_dynamic_config extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         if (ArrayHelper::getValue(Yii::$app->params, 'installed')) {
             Yii::$app->installationState->setInstalled();
@@ -18,7 +18,6 @@ class m250514_125129_reduce_dynamic_config extends Migration
 
                 if (!file_exists($configFile)) {
                     Yii::error('Could not migrate DynamicConfig. File does not exists: ' . $configFile);
-                    ;
                 }
 
                 if (!is_writable($configFile)) {

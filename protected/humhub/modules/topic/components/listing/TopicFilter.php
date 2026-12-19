@@ -11,6 +11,8 @@ namespace humhub\modules\topic\components\listing;
 use humhub\components\listing\FilterDefinition;
 use humhub\components\listing\filters\ConfigurableFilter;
 use humhub\components\listing\filters\IdsFilter;
+use humhub\components\listing\filters\HasSuggestions;
+use humhub\components\listing\filters\SuggestingFilter;
 use humhub\components\listing\FilterValue;
 use humhub\components\listing\ListBuilder;
 use humhub\components\listing\ListContext;
@@ -18,7 +20,10 @@ use humhub\components\listing\ListValidationException;
 use humhub\components\listing\QueryListBuilder;
 use humhub\modules\content\models\ContentTagRelation;
 use humhub\modules\topic\components\TopicList;
+use humhub\modules\topic\serializers\TopicSerializer;
 use Yii;
+use humhub\modules\user\models\User;
+use humhub\modules\content\components\ContentContainerActiveRecord;
 
 /**
  * One or several topics (default parameter `topicId`) — a content list's "Topic" filter: the
@@ -60,8 +65,10 @@ use Yii;
  *
  * @since 1.20
  */
-class TopicFilter extends ConfigurableFilter
+class TopicFilter extends ConfigurableFilter implements HasSuggestions
 {
+    use SuggestingFilter;
+
     public const TYPE = 'topic';
 
     /**
@@ -75,8 +82,10 @@ class TopicFilter extends ConfigurableFilter
         ?callable $apply = null,
         ?array $definition = null,
         protected readonly ?int $containerId = null,
+        ?callable $suggest = null,
     ) {
         parent::__construct($key, $apply, $definition);
+        $this->setSuggest($suggest);
     }
 
     /**
@@ -87,7 +96,7 @@ class TopicFilter extends ConfigurableFilter
      */
     public function isAvailable(ListContext $context): bool
     {
-        return $context->user !== null;
+        return $context->user instanceof User;
     }
 
     /**
@@ -154,6 +163,32 @@ class TopicFilter extends ConfigurableFilter
     /**
      * @inheritdoc
      */
+    protected function suggestionItems(array $ids, ListContext $context): array
+    {
+        $params = ['ids' => $ids];
+        $containerId = $this->containerIdOf($context);
+        if ($containerId !== null) {
+            $params['containerId'] = $containerId;
+        }
+
+        try {
+            $topics = (new TopicList())->build($params, new ListContext($context->user))->query()->all();
+        } catch (ListValidationException) {
+            return [];
+        }
+
+        // The shape of `GET /api/v2/topic/picker`
+        $items = [];
+        foreach (TopicSerializer::batch($topics) as $item) {
+            $items[(int)$item['id']] = $item;
+        }
+
+        return $items;
+    }
+
+    /**
+     * @inheritdoc
+     */
     protected function defaultDefinition(ListContext $context): array
     {
         return ['type' => self::TYPE, 'label' => Yii::t('TopicModule.base', 'Topic'), 'multiple' => true];
@@ -170,7 +205,7 @@ class TopicFilter extends ConfigurableFilter
             return $this->containerId;
         }
 
-        return $context->container !== null ? (int)$context->container->contentcontainer_id : null;
+        return $context->container instanceof ContentContainerActiveRecord ? (int)$context->container->contentcontainer_id : null;
     }
 
     /**

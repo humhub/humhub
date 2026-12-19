@@ -70,7 +70,7 @@ humhub.require('tour').start({
 
     private static function getSettings(): SettingsManager
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('tour');
         return $module->settings;
     }

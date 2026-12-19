@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import UserFollowButton from '../../vue/UserFollowButton.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const FOLLOW_CHANGED = 'user:follow-changed';
 const FRIENDSHIP_CHANGED = 'user:friendship-changed';
@@ -62,8 +61,7 @@ describe('UserFollowButton', () => {
     it('shows the "Follow" icon while not following, the check while following', async () => {
         const wrapper = mountButton({
             initial: followState(),
-            followIconHtml: '<i class="ti ti-send"></i>',
-            checkIconHtml: '<i class="ti ti-check"></i>',
+            followIcon: 'send',
         });
 
         expect(wrapper.find('button .ti-send').exists()).toBe(true);
@@ -73,6 +71,24 @@ describe('UserFollowButton', () => {
         await flushPromises();
         expect(wrapper.find('button .ti-send').exists()).toBe(false);
         expect(wrapper.find('button .ti-check').exists()).toBe(true);
+        expect(wrapper.find('button').text()).toBe('Following');
+    });
+
+    it('puts the icon of both states first in a menu entry, where the icon column takes it', async () => {
+        const wrapper = mountButton({
+            initial: followState(),
+            followClass: 'dropdown-item',
+            followingClass: 'dropdown-item',
+            followIcon: 'send',
+        });
+
+        expect(wrapper.find('button.dropdown-item > i.ti-send:first-child').exists()).toBe(true);
+        expect(wrapper.find('button').attributes('aria-pressed')).toBe('false');
+
+        await wrapper.find('button').trigger('click');
+        await flushPromises();
+        expect(wrapper.find('button.dropdown-item > i.ti-check:first-child').exists()).toBe(true);
+        expect(wrapper.find('button').attributes('aria-pressed')).toBe('true');
         expect(wrapper.find('button').text()).toBe('Following');
     });
 
@@ -103,7 +119,6 @@ describe('UserFollowButton', () => {
         const wrapper = mountButton({
             initial: followState(),
             followingClass: 'btn btn-light',
-            checkIconHtml: '<i class="ti ti-check"></i>',
         });
 
         await wrapper.find('button').trigger('click');

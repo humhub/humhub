@@ -8,32 +8,39 @@
         v-bind="relationAttribute"
     >
         <div class="flex-shrink-0 me-2">
-            <SpaceImage v-bind="space" :width="24" :link="false" />
+            <SpaceImage v-bind="space" :width="32" :link="false" />
         </div>
 
         <div class="flex-grow-1">
             <strong class="space-name">{{ space.name }}</strong>
 
+            <!-- The star, the clock and the bare count say something only by their tooltip: a screen reader
+                 reads the words instead, as part of the entry's name (WCAG 1.1.1, 1.3.1) -->
             <i
                 v-if="badge"
-                class="fa badge-space float-end type tt"
+                class="fa badge-space float-end type"
                 :class="badge.icon"
-                :title="badge.title"
+                data-bs-toggle="tooltip"
+                :data-bs-title="badge.title"
                 aria-hidden="true"
             ></i>
+            <span v-if="badge" class="visually-hidden">{{ badge.title }}</span>
 
             <div
                 v-if="newItems > 0"
                 :data-message-count="newItems"
-                class="badge badge-space messageCount float-end tt"
-                :title="newItemsTitle"
+                class="badge badge-space messageCount float-end"
+                data-bs-toggle="tooltip"
+                :data-bs-title="newItemsTitle"
+                aria-hidden="true"
             >{{ newItems }}</div>
+            <span v-if="newItems > 0" class="visually-hidden">{{ newItemsTitle }}</span>
 
             <br>
             <p class="space-description">{{ shortDescription }}</p>
 
             <div v-if="space.tags && space.tags.length" class="space-tags d-none">
-                <span v-for="tag in space.tags" :key="tag" class="badge badge-light">{{ tag }}</span>
+                <span v-for="tag in space.tags" :key="tag" class="badge">{{ tag }}</span>
             </div>
         </div>
     </a>
@@ -48,7 +55,7 @@
  * `a.dropdown-item.d-flex` carrying `data-space-chooser-item` and `data-space-guid`, one of the
  * four mutually exclusive relation attributes (`data-space-member`, `data-space-following`,
  * `data-space-archived`, `data-space-none` — `_space.scss` and the legacy remote-search
- * selectors address them), the 24px image, the name, the star/history badge, the unread count
+ * selectors address them), the 32px image, the name, the star/history badge, the unread count
  * and the truncated description.
  *
  * The relation is the caller's business, not the payload's: `/api/v2/space` answers the same
@@ -82,14 +89,14 @@ export default {
                 return {
                     // The solid star Font Awesome drew: Tabler's plain `star` is an outline.
                     icon: 'ti ti-star-filled',
-                    title: i18n.t('SpaceModule.chooser', 'You are following this space'),
+                    title: i18n.t('SpaceModule.chooser', 'You are following this Space'),
                 };
             }
 
             if (this.space.archived) {
                 return {
                     icon: 'ti ti-history',
-                    title: i18n.t('SpaceModule.chooser', 'This space is archived'),
+                    title: i18n.t('SpaceModule.chooser', 'This Space is archived'),
                 };
             }
 

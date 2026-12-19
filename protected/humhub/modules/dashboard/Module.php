@@ -38,8 +38,7 @@ class Module extends \humhub\components\Module
      * @since 1.2.4
      * @var string profile
      */
-    public $autoIncludeProfilePosts = null;
-
+    public $autoIncludeProfilePosts;
 
     /**
      * @since 1.3.14
@@ -66,7 +65,7 @@ class Module extends \humhub\components\Module
      */
     public static function getModuleInstance()
     {
-        /* @var $module static */
+        /** @var static $module */
         $module = Yii::$app->getModule('dashboard');
         return $module;
     }

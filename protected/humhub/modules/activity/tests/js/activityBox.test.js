@@ -5,7 +5,10 @@ import UserImage from '../../../../modules/user/vue/UserImage.vue';
 import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
+
+// jsdom has no layout and leaves out the geometry of a Range: no rects, as for an entry that is not shown (an entry
+// measures its sentence, see ActivityEntry.vue)
+Range.prototype.getClientRects ??= () => [];
 
 // `v-additions` is registered by the island runtime on the real app; here it stands in for
 // that registration, so the entries hand themselves to the legacy enhancer pipeline the same
@@ -43,7 +46,6 @@ const windowPayload = (results = [activity()], nextCursor = null) => ({ results,
 const boxProps = (overrides = {}) => ({
     initial: windowPayload(),
     pageSize: 10,
-    panelMenuHtml: '<div class="panel-menu">menu</div>',
     ...overrides,
 });
 
@@ -94,6 +96,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     wrapper?.unmount();
     wrapper = undefined;
     delete globalThis.IntersectionObserver;
@@ -106,13 +109,12 @@ const triggerLive = async (containerGuid = null) => {
 };
 
 describe('ActivityBox', () => {
-    it('renders the panel from the inlined first page without a request', () => {
+    it('renders the list from the inlined first page without a request', () => {
         wrapper = mount(ActivityBox, { ...mountOptions(), props: boxProps() });
 
-        // The panel element itself is the widget's mount point (see `ActivityBox::run()`),
-        // so the component renders its contents rather than the panel.
-        expect(wrapper.find('.panel-menu').text()).toBe('menu');
-        expect(wrapper.find('.panel-heading').text()).toContain('activities');
+        // The card with title and menu is the server's `SidebarCard` (see `ActivityBox::run()`),
+        // the component renders its body's list only.
+        expect(wrapper.find('.card-header').exists()).toBe(false);
         expect(wrapper.find('#activity-box-content.activities').exists()).toBe(true);
         expect(getCalls).toHaveLength(0);
 
@@ -122,21 +124,6 @@ describe('ActivityBox', () => {
         expect(entry.find('.activity-box-entry').html()).toContain('<strong>Jane</strong> created a new post');
         expect(entry.find('time[data-ui-addition="timeago"]').attributes('datetime'))
             .toBe('2026-08-20T10:00:00+00:00');
-    });
-
-    it('marks the panel body as the collapse target of the panel menu', () => {
-        wrapper = mount(ActivityBox, { ...mountOptions(), props: boxProps() });
-
-        // `ui.panel.PanelMenu` collapses the first `.collapse` inside the panel and only walks
-        // the siblings of its own <ul> when there is none - a walk that cannot work here,
-        // because the menu is mounted inside the element carrying `v-html`. Without this class
-        // the widget throws on init and the panel menu stays dead (the throw is swallowed by
-        // `Component.instance()`).
-        const body = wrapper.find('.panel-body');
-        expect(body.classes()).toContain('collapse');
-        // `show` keeps the body visible until the widget applies the remembered state.
-        expect(body.classes()).toContain('show');
-        expect(body.find('#activity-box-content').exists()).toBe(true);
     });
 
     it('renders the space badge on the dashboard and hides it inside a container', () => {
@@ -151,6 +138,30 @@ describe('ActivityBox', () => {
 
         expect(wrapper.findComponent(SpaceImage).exists()).toBe(false);
         expect(wrapper.findComponent(UserImage).exists()).toBe(true);
+    });
+
+    it('puts the time below a sentence that fits on one line', async () => {
+        // The rects of the sentence's text, the browser's layout: a short sentence on one line, a long one on two
+        // lines so close that the text of the second starts within the height of the first (a small line height)
+        vi.spyOn(Range.prototype, 'getClientRects').mockImplementation(function () {
+            return this.startContainer.textContent.includes('short')
+                ? [{ top: 0, height: 17 }, { top: 0, height: 17 }]
+                : [{ top: 0, height: 17 }, { top: 14, height: 17 }];
+        });
+        wrapper = mount(ActivityBox, {
+            ...mountOptions(),
+            props: boxProps({
+                initial: windowPayload([
+                    activity({ id: 1, key: 'k1', message: '<strong>Jane</strong> created a short post' }),
+                    activity({ id: 2, key: 'k2', message: '<strong>Jane</strong> created a long post' }),
+                ]),
+            }),
+        });
+        await flushPromises();
+
+        const texts = wrapper.findAll('.activity-box-entry .flex-grow-1');
+        expect(texts[0].classes()).toContain('is-one-line');
+        expect(texts[1].classes()).not.toContain('is-one-line');
     });
 
     it('shows the empty state without entries', () => {

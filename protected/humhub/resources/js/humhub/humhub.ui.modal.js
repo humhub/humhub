@@ -23,6 +23,7 @@ humhub.module('ui.modal', function (module, require, $) {
     var client = require('client', true);
     var Widget = require('ui.widget').Widget;
     var i18n = require('i18n');
+    var focus = require('ui.focus');
 
     //Keeps track of all initialized modals
     var modals = {};
@@ -226,6 +227,13 @@ humhub.module('ui.modal', function (module, require, $) {
         additions.applyTo(this.getContent());
     };
 
+    // A request of a dialog failed (e.g. its URL answers 404): the error is shown and the dialog closed, also for a
+    // caller that leaves the rejection unhandled (no dialog left loading)
+    var requestFailed = function (modal, err) {
+        module.log.error(err, true);
+        modal.close();
+    };
+
     Modal.prototype.load = function (url, cfg, originalEvent) {
         var that = this;
         cfg = setDefaultRequestData(cfg);
@@ -238,7 +246,10 @@ humhub.module('ui.modal', function (module, require, $) {
                 that.setDialog(response);
                 resolve(response);
                 that.focus();
-            }).catch(reject);
+            }).catch(function (err) {
+                requestFailed(that, err);
+                reject(err);
+            });
         });
     };
 
@@ -253,7 +264,10 @@ humhub.module('ui.modal', function (module, require, $) {
             client.post(url, cfg, originalEvent).then(function (response) {
                 that.setDialog(response);
                 resolve(response);
-            }).catch(reject);
+            }).catch(function (err) {
+                requestFailed(that, err);
+                reject(err);
+            });
         });
     };
 
@@ -504,16 +518,14 @@ humhub.module('ui.modal', function (module, require, $) {
     Modal.prototype.focus = function () {
         const that = this;
         setTimeout(function () {
-            const $input = that.$.find('select[autofocus]:visible:not(:disabled), '
+            // A form answered with errors: its first invalid field, not the one marked autofocus
+            if (focus.focusFirstError(that.$)) {
+                return;
+            }
+            that.$.find('select[autofocus]:visible:not(:disabled), '
                 + 'input[autofocus]:visible:not(:disabled), '
                 + 'textarea[autofocus]:visible:not(:disabled), '
-                + '[contenteditable="true"][autofocus]:visible:not(:disabled)').first();
-
-            if ($input.data('select2')) {
-                $input.select2('focus');
-            } else {
-                $input.focus();
-            }
+                + '[contenteditable="true"][autofocus]:visible:not(:disabled)').first().focus();
         }, 100);
     };
 
@@ -557,6 +569,10 @@ humhub.module('ui.modal', function (module, require, $) {
             that.setHeader(cfg['header']);
             that.setBody(cfg['body']);
             that.initButtons(cfg);
+            // The safe choice takes the focus (WCAG 2.4.3), not the dialog around it
+            that.$.one('shown.bs.modal', function () {
+                focus.focus(that.$.find('[data-modal-cancel]:visible').first()) || focus.focus(focus.controls(that.$)[0]);
+            });
             that.show();
         });
     };
@@ -598,12 +614,18 @@ humhub.module('ui.modal', function (module, require, $) {
 
         module.globalConfirm = ConfirmModal.instance('#globalModalConfirm');
 
-        _setModalEnforceFocus();
+        _setModalFocusTrap();
         _setGlobalModalTargetHandler();
 
         $(document).on('show.bs.modal', '.modal', function (event) {
             $(this).appendTo($('body'));
             $(this).attr('aria-hidden', 'false');
+            // The element to give the focus back to once the dialog closes (docs/ui/keyboard.md)
+            if (!this.contains(document.activeElement)) {
+                // Opened from another dialog (a confirm): keep that dialog's trigger, its button is about to vanish
+                var $from = $(document.activeElement).closest('.modal');
+                $(this).data(focus.TRIGGER_KEY, ($from.length && $from.data(focus.TRIGGER_KEY)) || document.activeElement);
+            }
         });
 
         $(document).on('shown.bs.modal', '.modal.show', function (event) {
@@ -617,6 +639,13 @@ humhub.module('ui.modal', function (module, require, $) {
         $(document).on('hidden.bs.modal', '.modal', function (event) {
             _setModalsAndBackdropsOrder();
             $(this).attr('aria-hidden', 'true');
+
+            var trigger = $(this).data(focus.TRIGGER_KEY);
+            $(this).removeData(focus.TRIGGER_KEY);
+            // A stacked dialog that is still open keeps the focus (see _setModalsAndBackdropsOrder)
+            if (!$('.modal.show').length) {
+                focus.restore(trigger, this);
+            }
         });
     };
 
@@ -626,42 +655,26 @@ humhub.module('ui.modal', function (module, require, $) {
             $(this).css('zIndex', ++modalZIndex);
         });
         $('.modal-backdrop.show').css('zIndex', modalZIndex - 1);
-        $('.modal.show:visible:last').focus();
+        // The topmost dialog takes the focus, unless a control in it already has it
+        var $top = $('.modal.show:visible:last');
+        if ($top.length && !$top[0].contains(document.activeElement)) {
+            $top.focus();
+        }
     };
 
     /**
-     * To allow other frameworks to overlay focusable nodes over an active modal we have
-     * to explicitly allow it within this overwritten function.
-     *
+     * Tab and Shift+Tab go round the controls of the topmost open dialog (WCAG 2.4.3), the Vue ones
+     * (`UiModal`) included. Bootstrap's own trap is off (`data-bs-focus="false"`, see Modal.php): it pulls
+     * the focus back from what a dialog opens outside of itself, such as the editor's dialog or the emoji
+     * picker. Those are `role="dialog"`s and keep their own focus.
      */
-    var _setModalEnforceFocus = function () {
-        $.fn.modal.Constructor.prototype.enforceFocus = function () {
-            var that = this;
-            $(document).on('focusin.modal', function (e) {
-                var $target = $(e.target);
-                if ($target.hasClass('select2-input') || $target.hasClass('select2-search__field') || $target.hasClass('hexInput')) {
-                    return true;
-                }
-
-                var $parent = $(e.target.parentNode);
-                if ($parent.hasClass('cke_dialog_ui_input_select') || $parent.hasClass('cke_dialog_ui_input_text')) {
-                    return true;
-                }
-
-                if ($target.closest('.ProseMirror-prompt').length) {
-                    return true;
-                }
-
-                // Allow stacking of modals
-                if ($target.closest('.modal.in').length) {
-                    return true;
-                }
-
-                if (that.$element[0] !== e.target && !that.$element.has(e.target).length) {
-                    that.$element.focus();
-                }
-            });
-        };
+    var _setModalFocusTrap = function () {
+        $(document).on('keydown.humhub:modal:trap', function (evt) {
+            var $modal = $('.modal.show').last();
+            if ($modal.length) {
+                focus.trap(evt, $modal);
+            }
+        });
     };
 
     var _setGlobalModalTargetHandler = function () {
@@ -742,9 +755,8 @@ humhub.module('ui.modal', function (module, require, $) {
 
         var modal = (id) ? module.get(id) : module.global;
         return modal.load(evt, setDefaultRequestData(options))
-            .catch(function (err) {
-                module.log.error(err, true);
-                modal.close();
+            .catch(function () {
+                // Shown and closed by Modal.load()
             });
     };
 
@@ -768,9 +780,8 @@ humhub.module('ui.modal', function (module, require, $) {
         }
 
         var modal = (id) ? module.get(id) : module.global;
-        return modal.post(evt, setDefaultRequestData(options)).catch(function (err) {
-            module.log.error(err, true);
-            modal.close();
+        return modal.post(evt, setDefaultRequestData(options)).catch(function () {
+            // Shown and closed by Modal.post()
         });
     };
 

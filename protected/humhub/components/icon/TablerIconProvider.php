@@ -68,13 +68,21 @@ class TablerIconProvider implements IconProvider
             Html::addCssClass($options, 'icon-pull-left');
         }
 
-        $options['aria-hidden'] = 'true';
-
         $ariaElement = '';
-        if ($icon->tooltip) {
+        if ($icon->tooltip && $icon->focusable) {
+            // A tab stop of its own, so keyboard users get the tooltip too (WCAG 1.4.13)
+            $options['role'] = 'img';
+            $options['tabindex'] = 0;
+            $options['aria-label'] = $icon->ariaLabel ?? $icon->tooltip;
+            Html::addTooltip($options, $icon->tooltip);
+        } elseif ($icon->tooltip) {
+            $options['aria-hidden'] = 'true';
             $options['role'] = 'img';
             Html::addTooltip($options, $icon->tooltip);
             $ariaElement = Html::tag('span', $icon->ariaLabel ?? $icon->tooltip, ['class' => 'visually-hidden']);
+        } elseif (!isset($options['aria-label'])) {
+            // Decorative. An icon its caller names (`aria-label`: an icon that is a control itself) stays perceivable
+            $options['aria-hidden'] = 'true';
         }
 
         if ($icon->color) {
@@ -135,7 +143,7 @@ class TablerIconProvider implements IconProvider
 
         return array_merge(
             array_keys($codepoints['outline']),
-            array_map(fn(string $name) => $name . self::FILLED_SUFFIX, array_keys($codepoints['filled'])),
+            array_map(fn(string $name): string => $name . self::FILLED_SUFFIX, array_keys($codepoints['filled'])),
         );
     }
 

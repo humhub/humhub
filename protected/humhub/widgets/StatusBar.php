@@ -8,6 +8,9 @@
 
 namespace humhub\widgets;
 
+use humhub\components\Appearance;
+use Yii;
+
 /**
  * StatusBar for user feedback (error/warning/info) — the `StatusBar` island of the core
  * component set, mounted once per page by {@see LayoutAddons}.
@@ -27,8 +30,21 @@ class StatusBar extends VueWidget
     /**
      * @inheritdoc
      */
+    protected function getProps(): array
+    {
+        return [
+            'closeLabel' => Yii::t('base', 'Close'),
+            'detailsLabel' => Yii::t('base', 'Show more'),
+            // The user's choice (Account → Appearance & Accessibility), WCAG 2.2.1
+            'keepOpen' => Yii::$app->appearance->get(Appearance::MESSAGES) === Appearance::ON,
+        ];
+    }
+
+    /**
+     * @inheritdoc
+     */
     protected function getOptions(): array
     {
-        return ['id' => 'status-bar', 'class' => 'clearfix'];
+        return ['id' => 'status-bar'];
     }
 }

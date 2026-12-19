@@ -1,41 +1,46 @@
 <template>
     <div
         ref="root"
-        class="c-select"
-        :class="{ 'is-open': open, 'has-selection': hasSelection, 'is-disabled': isDisabled, 'is-loading': loading }"
+        class="select-menu"
+        :class="{ 'is-open': open, 'has-selection': hasSelection, 'is-disabled': isDisabled, 'is-loading': loading, 'is-required': !clearable, 'is-drop-up': dropUp }"
     >
         <button
             :id="buttonId"
             ref="button"
             type="button"
-            class="c-select__button"
+            class="form-control select-menu-button"
             aria-haspopup="listbox"
             :aria-expanded="open ? 'true' : 'false'"
             :aria-controls="listboxId"
-            :aria-label="accessibleName"
+            :aria-label="nameIds ? null : accessibleName"
+            :aria-labelledby="nameIds"
             :aria-busy="loading ? 'true' : null"
-            :disabled="isDisabled"
+            :aria-disabled="isDisabled ? 'true' : null"
             @click="toggle"
             @keydown="onButtonKeydown"
         >
-            <span class="c-select__value">{{ displayLabel }}</span>
+            <span :id="valueId" class="select-menu-value">{{ displayLabel }}</span>
         </button>
-        <span v-if="loading" class="spinner-border spinner-border-sm c-select__spinner" role="status" :aria-label="loadingLabel"></span>
-        <i v-else class="ti ti-chevron-up c-select__chevron" aria-hidden="true"></i>
+        <span v-if="nameIds" :id="nameId" hidden>{{ accessibleName }}</span>
+        <span v-if="loading" class="spinner-border spinner-border-sm select-menu-spinner" role="status" :aria-label="loadingLabel"></span>
+        <i v-else class="ti ti-chevron-down select-menu-chevron" aria-hidden="true"></i>
         <button
+            v-if="clearable"
             type="button"
-            class="c-select__clear"
+            class="select-menu-clear"
             :disabled="!hasSelection || isDisabled"
             :aria-hidden="hasSelection ? null : 'true'"
             :aria-label="clearLabel"
-            :title="clearLabel"
+            data-bs-toggle="tooltip"
+            :data-bs-title="clearLabel"
             @click="clear"
         ><i class="ti ti-x" aria-hidden="true"></i></button>
         <ul
             :id="listboxId"
             ref="listbox"
-            class="c-select__drawer"
-            :class="{ 'is-open': open }"
+            class="dropdown-menu select-menu-drawer"
+            :class="{ show: open }"
+            data-bs-popper="static"
             role="listbox"
             tabindex="-1"
             :aria-label="accessibleName"
@@ -46,26 +51,27 @@
                 v-for="(option, index) in choices"
                 :id="optionId(index)"
                 :key="option.value"
-                class="c-select__option"
-                :class="{ 'is-selected': option.value === modelValue, 'is-active': index === activeIndex }"
+                class="dropdown-item select-menu-option"
+                :class="{ active: option.value === modelValue, 'is-focused': index === activeIndex }"
                 role="option"
                 :aria-selected="option.value === modelValue ? 'true' : 'false'"
                 @click="select(option)"
                 @mousemove="activeIndex = index"
             >{{ option.label }}</li>
-            <li v-if="!choices.length" class="c-select__feedback" role="presentation">{{ emptyLabel }}</li>
+            <li v-if="!choices.length" class="dropdown-item-text select-menu-feedback" role="presentation">{{ emptyLabel }}</li>
         </ul>
     </div>
 </template>
 
 <script>
 import { i18n } from '@humhub/vue';
+import { pageStep } from './picker/comboboxMixin.js';
 
 let uid = 0;
 
 /**
  * A single-choice dropdown for filter toolbars (`<filter-select>`), after the design system's
- * `c-select`: the placeholder is the "nothing chosen" (all) state; choosing an option shows its
+ * `select-menu`: the placeholder is the "nothing chosen" (all) state; choosing an option shows its
  * label and swaps the chevron for a clear X, which resets the value to `''`.
  *
  * - `v-model` (`modelValue`): the chosen option's `value`, `''` for none. A value that is not
@@ -75,15 +81,20 @@ let uid = 0;
  *   `placeholder` (else the empty option's label, else `label` — the field's name in the
  *   placeholder colour reads as "no choice"), `label` (accessible name, defaults to the
  *   placeholder), `disabled`, `loading` (disabled, with a spinner in place of the chevron),
- *   `id` (of the toggle button, for an external `<label for>`).
+ *   `id` (of the toggle button, for an external `<label for>`), `clearable` (default on: a chosen
+ *   value can be cleared with the X; off for a value that is always set, e.g. the rows per page),
+ *   `dropUp` (opens above the field, e.g. at the bottom of a card).
  * - Emits `update:modelValue` with the chosen value, or `''` when cleared.
- * - Keyboard and ARIA: the toggle is a button with `aria-haspopup="listbox"`/`aria-expanded`;
+ * - Keyboard and ARIA: the toggle is a button with `aria-haspopup="listbox"`/`aria-expanded`,
+ *   named by `label`, followed by the shown option where that is another text (WCAG 2.5.3);
  *   Enter, Space, ArrowDown and ArrowUp open it and move focus into the listbox, where the arrow
  *   keys, Home/End and the first letter of a label move the active option
  *   (`aria-activedescendant`), Enter/Space choose it, Escape closes it — focus returns to the
  *   toggle either way — and Tab closes it and moves on. A click outside closes it too.
- * - Styling: `.c-select` in `resources/scss/_page-toolbar.scss` (states `is-open`,
+ * - Styling: `.select-menu` in `resources/scss/_filter-bar.scss` (states `is-open`,
  *   `has-selection`, `is-disabled`).
+ * - Disabled (or loading), the toggle is `aria-disabled`, not `disabled`: it stays in the Tab
+ *   order and keeps the focus (`docs/ui/form-fields.md`), opens nothing and changes nothing.
  *
  * @since 1.20
  */
@@ -97,6 +108,8 @@ export default {
         disabled: { type: Boolean, default: false },
         loading: { type: Boolean, default: false },
         id: { type: String, default: null },
+        clearable: { type: Boolean, default: true },
+        dropUp: { type: Boolean, default: false },
     },
     emits: ['update:modelValue'],
     data() {
@@ -105,6 +118,8 @@ export default {
             open: false,
             activeIndex: -1,
             listboxId: `filter-select-${key}-listbox`,
+            nameId: `filter-select-${key}-name`,
+            valueId: `filter-select-${key}-value`,
             fallbackId: `filter-select-${key}`,
         };
     },
@@ -142,6 +157,15 @@ export default {
         },
         accessibleName() {
             return this.label || this.placeholderText || null;
+        },
+        // The toggle's name is the field's name and the text it shows, where that text does not contain the name as
+        // words (a chosen option, the rows per page, "All"): what can be read on it is part of its name (WCAG 2.5.3)
+        nameIds() {
+            const words = (text) => ` ${String(text || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ')} `;
+            const shown = words(this.displayLabel);
+            return this.accessibleName && shown.trim() && !shown.includes(words(this.accessibleName))
+                ? `${this.nameId} ${this.valueId}`
+                : null;
         },
         isDisabled() {
             return this.disabled || this.loading;
@@ -204,12 +228,18 @@ export default {
             }
         },
         select(option) {
+            if (this.isDisabled) {
+                return;
+            }
             this.close(true);
             if (option.value !== this.modelValue) {
                 this.$emit('update:modelValue', option.value);
             }
         },
         clear() {
+            if (this.isDisabled) {
+                return;
+            }
             this.close(false);
             this.$refs.button?.focus();
             if (this.hasSelection) {
@@ -233,6 +263,11 @@ export default {
                 case 'ArrowUp':
                     event.preventDefault();
                     this.moveTo(Math.max(this.activeIndex - 1, 0));
+                    break;
+                case 'PageDown':
+                case 'PageUp':
+                    event.preventDefault();
+                    this.moveTo(Math.min(Math.max(Math.max(this.activeIndex, 0) + (event.key === 'PageDown' ? 1 : -1) * pageStep(this.$refs.listbox), 0), last));
                     break;
                 case 'Home':
                     event.preventDefault();

@@ -80,7 +80,8 @@ class AbstractRichTextEditor extends JsInputWidget
     protected $mentioningRoute = '/user/mentioning';
 
     /**
-     * Back up content each X seconds, 0 - to don't back up
+     * Back up an unsent text each X seconds, 0 - to don't back up. The draft is restored after a reload or a click away,
+     * onto the same text only, see "Draft backup" in docs/develop/concept-richtext.md.
      * NOTE: If id is not specified for this editor
      *       then interval will be forced to 0,
      *       so back up will be disabled,
@@ -111,6 +112,13 @@ class AbstractRichTextEditor extends JsInputWidget
      * @var array
      */
     public $pluginOptions = [];
+
+    /**
+     * @var string|null id naming where the text lives, e.g. `post`, `comment` or `<module-id>.<field>`.
+     * Plugins registered with the `contexts` option are only active in the listed contexts.
+     * @since 1.20
+     */
+    public $contextId;
 
     /**
      * Options for field of active form
@@ -219,7 +227,11 @@ class AbstractRichTextEditor extends JsInputWidget
         return [
             'id' => $this->getId(true) . '_input',
             'style' => 'display:none;',
-            'title' => $this->placeholder,
+            // Hidden behind the editor, named for checkers that also look at hidden fields (WAVE): the field's label
+            // is for the editor
+            'aria-label' => $this->placeholder ?: ($this->model !== null && $this->attribute !== null
+                ? $this->model->getAttributeLabel(Html::getAttributeName($this->attribute))
+                : null),
         ];
     }
 
@@ -229,7 +241,7 @@ class AbstractRichTextEditor extends JsInputWidget
     public function getLabel()
     {
         if (!$this->label) {
-            return "";
+            return '';
         }
 
         if ($this->label === true && $this->model != null) {
@@ -244,7 +256,6 @@ class AbstractRichTextEditor extends JsInputWidget
      *
      * This function will call [[RichText::output()]] with given richtext settings and `edit = true`.
      *
-     * @param $content
      * @return string
      * @internal param array $params
      */
@@ -256,6 +267,7 @@ class AbstractRichTextEditor extends JsInputWidget
             'include' => $this->include,
             'pluginOptions' => $this->pluginOptions,
             'preset' => $this->preset,
+            'contextId' => $this->contextId,
         ];
 
         $config = ArrayHelper::merge(static::$renderer, $params);
@@ -280,6 +292,10 @@ class AbstractRichTextEditor extends JsInputWidget
 
         if (!empty($this->preset)) {
             $result['preset'] = $this->preset;
+        }
+
+        if (!empty($this->contextId)) {
+            $result['context-id'] = $this->contextId;
         }
 
         if (!empty($this->placeholder)) {

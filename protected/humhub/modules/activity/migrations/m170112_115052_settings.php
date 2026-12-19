@@ -4,7 +4,7 @@ use yii\db\Migration;
 
 class m170112_115052_settings extends Migration
 {
-    public function up()
+    public function up(): void
     {
         /**
          * Update old interval setting key names

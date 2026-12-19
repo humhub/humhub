@@ -3,10 +3,12 @@ import {
     defaultValues,
     fixedSignature,
     isDefault,
+    parseDateRange,
     readValues,
     requestParams,
     sanitizeValue,
     sanitizeValues,
+    serializeDateRange,
     writeQuery,
 } from '../../vue/filter/filterQuery.js';
 
@@ -130,5 +132,22 @@ describe('filterQuery', () => {
         expect(isDefault(filters[2], [])).toBe(true);
         expect(isDefault(filters[2], ['update'])).toBe(false);
         expect(isDefault(filters[3], 'name')).toBe(true);
+    });
+
+    it('treats a date range as one string from..to, open ends included, and drops a malformed one', () => {
+        const period = { key: 'period', type: 'daterange', multiple: true };
+
+        expect(defaultValues([period])).toEqual({ period: '' });
+        expect(readValues([period], '?period=2026-01-01..2026-01-31')).toEqual({ period: '2026-01-01..2026-01-31' });
+        expect(readValues([period], '?period=..2026-01-31')).toEqual({ period: '..2026-01-31' });
+        expect(readValues([period], '?period=2026-01-01')).toEqual({ period: '' });
+        expect(readValues([period], '?period=..')).toEqual({ period: '' });
+        expect(writeQuery([period], { period: '2026-01-01..' }, '')).toBe('?period=2026-01-01..');
+        expect(requestParams([period], { period: '' })).toEqual({});
+
+        expect(parseDateRange('2026-01-01..')).toEqual({ from: '2026-01-01', to: '' });
+        expect(parseDateRange('garbage')).toEqual({ from: '', to: '' });
+        expect(serializeDateRange({ from: '', to: '2026-01-31' })).toBe('..2026-01-31');
+        expect(serializeDateRange({ from: '', to: '' })).toBe('');
     });
 });

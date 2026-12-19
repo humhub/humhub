@@ -46,12 +46,12 @@ class WebSessionCest
         $I->deleteHeader(WebSessionService::SECRET_HEADER);
     }
 
-    public function _after()
+    public function _after(): void
     {
         Grant::deleteAll();
     }
 
-    public function testCodeLogsInAndBindsTheSession(FunctionalTester $I)
+    public function testCodeLogsInAndBindsTheSession(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant, ['returnUrl' => Url::to(['/user/account/edit'])]);
@@ -62,7 +62,7 @@ class WebSessionCest
         $I->seeInCurrentUrl('account');
     }
 
-    public function testCodeIsSingleUse(FunctionalTester $I)
+    public function testCodeIsSingleUse(FunctionalTester $I): void
     {
         $credentials = $this->redeem($I, $this->appGrant(2));
 
@@ -70,7 +70,7 @@ class WebSessionCest
         $I->seeResponseCodeIs(400);
     }
 
-    public function testCodeWithoutSecretHeaderIsRejected(FunctionalTester $I)
+    public function testCodeWithoutSecretHeaderIsRejected(FunctionalTester $I): void
     {
         $credentials = (new WebSessionService())->createCode($this->appGrant(2));
 
@@ -79,7 +79,7 @@ class WebSessionCest
         Assert::assertTrue(Yii::$app->user->isGuest);
     }
 
-    public function testWrongSecretIsRejectedAndDoesNotConsumeTheCode(FunctionalTester $I)
+    public function testWrongSecretIsRejectedAndDoesNotConsumeTheCode(FunctionalTester $I): void
     {
         $credentials = (new WebSessionService())->createCode($this->appGrant(2));
 
@@ -92,13 +92,13 @@ class WebSessionCest
         Assert::assertSame(2, (int)Yii::$app->user->id);
     }
 
-    public function testAbsoluteReturnUrlsAreIgnored(FunctionalTester $I)
+    public function testAbsoluteReturnUrlsAreIgnored(FunctionalTester $I): void
     {
         $this->redeem($I, $this->appGrant(2), ['returnUrl' => 'https://evil.example/']);
         $I->dontSeeInCurrentUrl('evil');
     }
 
-    public function testUnsafeReturnUrlsLandOnTheHomePage(FunctionalTester $I)
+    public function testUnsafeReturnUrlsLandOnTheHomePage(FunctionalTester $I): void
     {
         $I->stopFollowingRedirects();
         foreach (['//evil.example', '/\\evil', "/\t/evil", 'https://evil.example/'] as $returnUrl) {
@@ -109,7 +109,7 @@ class WebSessionCest
         }
     }
 
-    public function testRedirectIsNotCached(FunctionalTester $I)
+    public function testRedirectIsNotCached(FunctionalTester $I): void
     {
         $I->stopFollowingRedirects();
         $this->redeem($I, $this->appGrant(2));
@@ -119,7 +119,7 @@ class WebSessionCest
         Assert::assertSame('no-referrer', $I->grabHttpHeader('Referrer-Policy'));
     }
 
-    public function testSameLoggedInUserGetsAFreshSession(FunctionalTester $I)
+    public function testSameLoggedInUserGetsAFreshSession(FunctionalTester $I): void
     {
         $I->amUser1();
         Assert::assertSame(2, (int)Yii::$app->user->id);
@@ -134,7 +134,7 @@ class WebSessionCest
         Assert::assertSame($grant->id, (int)Yii::$app->session->get(WebSessionService::SESSION_KEY_GRANT));
     }
 
-    public function testRedemptionIssuesNoAutoLoginCookie(FunctionalTester $I)
+    public function testRedemptionIssuesNoAutoLoginCookie(FunctionalTester $I): void
     {
         // An auto-login cookie of an earlier login in this WebView
         $admin = User::findOne(['id' => 1]);
@@ -149,7 +149,7 @@ class WebSessionCest
         $I->dontSeeCookie('_identity');
     }
 
-    public function testRehandoffForTheSameGrantKeepsTheGrant(FunctionalTester $I)
+    public function testRehandoffForTheSameGrantKeepsTheGrant(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -160,14 +160,14 @@ class WebSessionCest
         Assert::assertSame($grant->id, (int)Yii::$app->session->get(WebSessionService::SESSION_KEY_GRANT));
     }
 
-    public function testADifferentLoggedInUserIsReplaced(FunctionalTester $I)
+    public function testADifferentLoggedInUserIsReplaced(FunctionalTester $I): void
     {
         $I->amAdmin();
         $this->redeem($I, $this->appGrant(2));
         Assert::assertSame(2, (int)Yii::$app->user->id);
     }
 
-    public function testRevokingTheGrantEndsTheSession(FunctionalTester $I)
+    public function testRevokingTheGrantEndsTheSession(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -178,7 +178,7 @@ class WebSessionCest
         $I->seeInCurrentUrl('login');
     }
 
-    public function testAnUnusableGrantEndsTheSession(FunctionalTester $I)
+    public function testAnUnusableGrantEndsTheSession(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -190,7 +190,7 @@ class WebSessionCest
         Assert::assertTrue(Yii::$app->user->isGuest);
     }
 
-    public function testANewCodeIsRedeemedDespiteARevokedBinding(FunctionalTester $I)
+    public function testANewCodeIsRedeemedDespiteARevokedBinding(FunctionalTester $I): void
     {
         $old = $this->appGrant(2);
         $this->redeem($I, $old);
@@ -203,7 +203,7 @@ class WebSessionCest
         Assert::assertSame($new->id, (int)Yii::$app->session->get(WebSessionService::SESSION_KEY_GRANT));
     }
 
-    public function testAStaleBindingOfAGuestSessionIsDroppedSilently(FunctionalTester $I)
+    public function testAStaleBindingOfAGuestSessionIsDroppedSilently(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -216,7 +216,7 @@ class WebSessionCest
         Assert::assertNotNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testABindingOfAnotherUserIsDroppedSilently(FunctionalTester $I)
+    public function testABindingOfAnotherUserIsDroppedSilently(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -229,7 +229,7 @@ class WebSessionCest
         Assert::assertNotNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testALaterLoginOfAnotherUserClearsTheBinding(FunctionalTester $I)
+    public function testALaterLoginOfAnotherUserClearsTheBinding(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -244,7 +244,7 @@ class WebSessionCest
         Assert::assertSame(1, (int)Yii::$app->user->id);
     }
 
-    public function testImpersonationKeepsTheBindingUntilTheGrantEnds(FunctionalTester $I)
+    public function testImpersonationKeepsTheBindingUntilTheGrantEnds(FunctionalTester $I): void
     {
         $grant = $this->appGrant(1);
         $this->redeem($I, $grant);
@@ -261,7 +261,7 @@ class WebSessionCest
         Assert::assertTrue(Yii::$app->user->isGuest);
     }
 
-    public function testAJsonRequestOfARevokedSessionGetsLoginRequired(FunctionalTester $I)
+    public function testAJsonRequestOfARevokedSessionGetsLoginRequired(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -273,7 +273,7 @@ class WebSessionCest
         Assert::assertTrue(Yii::$app->user->isGuest);
     }
 
-    public function testSessionLessLoginsLeaveTheBindingAlone(FunctionalTester $I)
+    public function testSessionLessLoginsLeaveTheBindingAlone(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -287,7 +287,7 @@ class WebSessionCest
         Assert::assertNotNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testOtherLogoutsOnlyUnbind(FunctionalTester $I)
+    public function testOtherLogoutsOnlyUnbind(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -298,7 +298,7 @@ class WebSessionCest
         Assert::assertNotNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testLogoutInTheWebViewRevokesTheGrant(FunctionalTester $I)
+    public function testLogoutInTheWebViewRevokesTheGrant(FunctionalTester $I): void
     {
         $grant = $this->appGrant(2);
         $this->redeem($I, $grant);
@@ -308,7 +308,7 @@ class WebSessionCest
         Assert::assertNull(Grant::findOne(['id' => $grant->id]));
     }
 
-    public function testRegularLogoutLeavesGrantsAlone(FunctionalTester $I)
+    public function testRegularLogoutLeavesGrantsAlone(FunctionalTester $I): void
     {
         $grant = $this->appGrant(1);
         $I->amAdmin();

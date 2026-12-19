@@ -98,7 +98,8 @@ class Modal extends \yii\bootstrap5\Modal
     {
         $this->options['data-bs-backdrop'] = ($this->closable && $this->backdrop) ? 'true' : 'static';
         $this->options['data-bs-keyboard'] = ($this->closable && $this->keyboard) ? 'true' : 'false';
-        // Disable autofocus on click outside the modal to avoid issue with Select2 rendered outside
+        // Bootstrap's focus trap pulls the focus back from what a dialog opens outside of itself (the editor's
+        // dialog, the emoji picker); `humhub.ui.modal` keeps Tab inside the dialog instead
         $this->options['data-bs-focus'] = 'false';
 
         // If `clientOptions` property is false, `registerJs()` will not be called on the view to initialize the module.
@@ -126,7 +127,9 @@ class Modal extends \yii\bootstrap5\Modal
     public function run(): string
     {
         if ($this->isHumHubDialog === true) {
-            $this->registerPlugin('modal');
+            // No `registerPlugin('modal')` here: only the dialog (`.modal-dialog`) is rendered, without the modal
+            // element `$this->options['id']` the Bootstrap plugin would be created for. The modal the dialog is
+            // loaded into is driven by `humhub.ui.modal`
             return $this->renderDialogBegin() . "\n"
                 . $this->renderHeader() . "\n"
                 . $this->renderBodyBegin() . "\n"
@@ -134,9 +137,8 @@ class Modal extends \yii\bootstrap5\Modal
                 . $this->renderBodyEnd() . "\n"
                 . $this->renderFooter() . "\n"
                 . $this->renderDialogEnd();
-        } else {
-            return parent::run();
         }
+        return parent::run();
     }
 
     public static function widget($config = [])
@@ -152,10 +154,8 @@ class Modal extends \yii\bootstrap5\Modal
     {
         if ($this->isHumHubDialog) {
             $this->trigger(self::EVENT_INIT);
-            if (!isset($this->options['id'])) {
-                // The ID is required by \yii\bootstrap5\Modal but overwritten later, e.g. by humhub\widgets\modal\GlobalModal
-                $this->options['id'] = Yii::$app->security->generateRandomString(8);
-            }
+            // The ID is required by \yii\bootstrap5\Modal but overwritten later, e.g. by humhub\widgets\modal\GlobalModal
+            $this->options['id'] ??= Yii::$app->security->generateRandomString(8);
             // Set the ID for the dialog container (.modal-dialog)
             $this->dialogOptions['id'] = $this->getId();
             $this->initOptions();

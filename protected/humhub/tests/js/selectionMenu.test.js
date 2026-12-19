@@ -3,10 +3,9 @@ import { config, mount } from '@vue/test-utils';
 import SelectionMenu from '../../vue/SelectionMenu.vue';
 
 // SelectionMenu reads `i18n` from `@humhub/vue` for the toggle's accessible name - needs the
-// real humhub.vue.js module registered so the @humhub/vue shim (see
+// runtime registered (support/setup.mjs) so the @humhub/vue shim (see
 // support/humhubVueShim.mjs) has something to delegate to, mirroring userImage.test.js's own
 // setup for the same reason.
-await import('../../resources/js/humhub/humhub.vue.js');
 
 // `v-additions` is registered by the island runtime on the real app; SelectionMenu always
 // renders a DropdownMenu (once selected), whose compiled render function resolves the
@@ -34,12 +33,12 @@ describe('SelectionMenu', () => {
     it('renders nothing without a selection', () => {
         const wrapper = mount(SelectionMenu, { props: { count: 0, menuId: 'test.selection', entries: entries() } });
 
-        expect(wrapper.find('.c-selection-menu').exists()).toBe(false);
+        expect(wrapper.find('.selection-menu').exists()).toBe(false);
     });
 
     it('renders a labelled menu toggle for a selection', () => {
         const wrapper = mount(SelectionMenu, { props: { count: 3, menuId: 'test.selection', entries: entries() } });
-        const toggle = wrapper.find('.c-selection-menu [data-bs-toggle="dropdown"]');
+        const toggle = wrapper.find('.selection-menu [data-bs-toggle="dropdown"]');
 
         expect(toggle.exists()).toBe(true);
         expect(toggle.attributes('aria-label')).toBe('Actions for 3 selected');

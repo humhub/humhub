@@ -305,6 +305,13 @@
                 return;
             }
 
+            /** HUMHUB PATCH only insert html, other responses (e.g. json) may contain unencoded user input **/
+            var contentType = xhr.getResponseHeader('Content-Type');
+            if (!contentType || !/^\s*text\/html\s*(;|$)/i.test(contentType)) {
+                options.error(xhr, 'Invalid content type');
+                return;
+            }
+
 
             // If $.pjax.defaults.version is a function, invoke it first.
             // Otherwise it can be a static string.

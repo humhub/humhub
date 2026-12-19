@@ -11,6 +11,7 @@ namespace humhub\tests\codeception\api;
 use ApiTester;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\notifications\CommentDeletedNotification;
+use humhub\modules\file\models\File;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\post\models\Post;
 use humhub\modules\user\models\User;
@@ -92,7 +93,31 @@ class CommentApiCest
         return $post->content->id;
     }
 
-    public function testCommentShape(ApiTester $I)
+    /**
+     * An image of `$userId`, attached to the comment `$commentId` when given
+     */
+    private function seedFile(int $userId, string $fileName, ?int $commentId = null): File
+    {
+        $file = new File();
+        $file->file_name = $fileName;
+        $file->mime_type = 'image/png';
+        $file->size = 6;
+        $file->created_by = $userId;
+        $file->updated_by = $userId;
+        $file->save(false);
+
+        if ($commentId !== null) {
+            $file->updateAttributes([
+                'object_model' => Comment::class,
+                'object_id' => $commentId,
+                'content_id' => Comment::findOne(['id' => $commentId])->content_id,
+            ]);
+        }
+
+        return $file;
+    }
+
+    public function testCommentShape(ApiTester $I): void
     {
         $I->wantTo('read a single comment in the v2 shape');
         $I->amLoggedInAs(1);
@@ -130,7 +155,7 @@ class CommentApiCest
         }
     }
 
-    public function testWindowPaginationAndCounts(ApiTester $I)
+    public function testWindowPaginationAndCounts(ApiTester $I): void
     {
         $I->wantTo('page through a comment window');
         $I->amLoggedInAs(1);
@@ -152,6 +177,7 @@ class CommentApiCest
             'rootTotal' => 4,    // root comments only
             'prevCount' => 2,
             'nextCount' => 0,
+            'canComment' => true, // the caller's, beside the caller-neutral window
         ]);
         Assert::assertEquals([$roots[3], $roots[4]], $I->grabDataFromResponseByJsonPath('$.results[*].id'));
 
@@ -189,7 +215,7 @@ class CommentApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testReplyPreviewIsEmbedded(ApiTester $I)
+    public function testReplyPreviewIsEmbedded(ApiTester $I): void
     {
         $I->wantTo('see a root comment carry a preview of its newest replies');
         $I->amLoggedInAs(1);
@@ -212,7 +238,7 @@ class CommentApiCest
         Assert::assertNull($I->grabDataFromResponseByJsonPath('$.replies.items[0].replies')[0]);
     }
 
-    public function testCreateUpdateValidationContract(ApiTester $I)
+    public function testCreateUpdateValidationContract(ApiTester $I): void
     {
         $I->wantTo('see the 422 validation contract');
         $I->amLoggedInAs(1);
@@ -264,7 +290,7 @@ class CommentApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testPermissionsAsModerator(ApiTester $I)
+    public function testPermissionsAsModerator(ApiTester $I): void
     {
         $I->wantTo('read what I may do with someone else\'s comment');
 
@@ -279,7 +305,7 @@ class CommentApiCest
         $I->seeResponseContainsJson(['canEdit' => false, 'canDelete' => true]);
     }
 
-    public function testPermissionsAsAuthor(ApiTester $I)
+    public function testPermissionsAsAuthor(ApiTester $I): void
     {
         $I->wantTo('read what I may do with my own comment');
 
@@ -299,7 +325,7 @@ class CommentApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testPermissionsRejectGuests(ApiTester $I)
+    public function testPermissionsRejectGuests(ApiTester $I): void
     {
         $I->wantTo('see the permissions endpoint refuse guests');
 
@@ -320,7 +346,7 @@ class CommentApiCest
         }
     }
 
-    public function testDeleteOwnComment(ApiTester $I)
+    public function testDeleteOwnComment(ApiTester $I): void
     {
         $I->wantTo('delete my own comment');
         $I->amLoggedInAs(2);
@@ -335,7 +361,7 @@ class CommentApiCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function testModeratedDeleteNotifiesTheAuthor(ApiTester $I)
+    public function testModeratedDeleteNotifiesTheAuthor(ApiTester $I): void
     {
         $I->wantTo('remove a foreign comment as moderator, notifying its author');
 
@@ -351,7 +377,7 @@ class CommentApiCest
         Assert::assertNull(Comment::findOne(['id' => $commentId]));
     }
 
-    public function testDeleteWithoutPermission(ApiTester $I)
+    public function testDeleteWithoutPermission(ApiTester $I): void
     {
         $I->wantTo('be refused when deleting a comment I may not delete');
 
@@ -365,7 +391,7 @@ class CommentApiCest
         Assert::assertNotNull(Comment::findOne(['id' => $commentId]));
     }
 
-    public function testGuestAccess(ApiTester $I)
+    public function testGuestAccess(ApiTester $I): void
     {
         $I->wantTo('see guest access follow the platform settings');
 
@@ -374,7 +400,7 @@ class CommentApiCest
 
         $I->sendGet('content/10/comments');
         $I->seeResponseCodeIs(200);
-        $I->seeResponseContainsJson(['results' => [['message' => 'Public comment']]]);
+        $I->seeResponseContainsJson(['results' => [['message' => 'Public comment']], 'canComment' => false]);
 
         // A guest reads the very same payload a member does - there is nothing
         // caller-specific left in it
@@ -391,7 +417,7 @@ class CommentApiCest
         $I->seeResponseCodeIs(401);
     }
 
-    public function testGuestHideCommentsGate(ApiTester $I)
+    public function testGuestHideCommentsGate(ApiTester $I): void
     {
         $I->wantTo('see the guestHideComments setting hide comments from guests');
 
@@ -404,5 +430,80 @@ class CommentApiCest
 
         $I->sendGet('comment/' . $commentId);
         $I->seeResponseCodeIs(403);
+    }
+
+    /**
+     * The edit form lists the attached files through the file API, deletes one the user removes at once and stores
+     * the description of an image, all without saving the comment: its payload, which is cached, follows.
+     */
+    public function testEditFormChangesTheAttachedFilesThroughTheFileApi(ApiTester $I): void
+    {
+        $I->wantTo('remove and describe the attached files of my comment, and read the comment as it is then');
+        Yii::$app->getModule('comment')->payloadCacheTtl = 3600;
+
+        $kept = $this->seedFile(2, 'kept.png');
+        $removed = $this->seedFile(2, 'removed.png');
+
+        $I->amLoggedInAs(2);
+        $this->withCsrf($I);
+
+        $I->sendPost('comment', ['contentId' => 10, 'message' => 'With files', 'fileList' => [$kept->guid, $removed->guid]]);
+        $I->seeResponseCodeIs(201);
+        $commentId = (int)$I->grabDataFromResponseByJsonPath('$.id')[0];
+        // The edit form lists the files by the comment's record id
+        $recordId = (int)$I->grabDataFromResponseByJsonPath('$.recordId')[0];
+
+        $I->sendGet("comment/$commentId");
+        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.files[*]'));
+
+        $I->sendGet('file', ['recordId' => $recordId]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.results[*]'));
+
+        $I->sendDelete('file/' . $removed->id);
+        $I->seeResponseCodeIs(204);
+        $I->sendPatch('file/' . $kept->id, ['altText' => 'What is kept']);
+        $I->seeResponseCodeIs(200);
+
+        $I->sendGet("comment/$commentId");
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([$kept->guid], $I->grabDataFromResponseByJsonPath('$.files[*].guid'));
+        $I->seeResponseContainsJson(['files' => [['guid' => $kept->guid, 'altText' => 'What is kept']]]);
+
+        $I->sendGet('content/10/comments', ['commentId' => $commentId]);
+        $I->dontSeeResponseContainsJson(['files' => [['guid' => $removed->guid]]]);
+
+        // An update attaches the files it names; those attached already stay
+        $added = $this->seedFile(2, 'added.png');
+        $I->sendPatch("comment/$commentId", ['message' => 'With other files', 'fileList' => [$added->guid]]);
+        $I->seeResponseCodeIs(200);
+        $guids = $I->grabDataFromResponseByJsonPath('$.files[*].guid');
+        sort($guids);
+        $expected = [$kept->guid, $added->guid];
+        sort($expected);
+        Assert::assertSame($expected, $guids);
+    }
+
+    public function testAttachedFilesWithoutEditPermission(ApiTester $I): void
+    {
+        $I->wantTo('see the files of a comment I may not edit, but neither delete nor describe them');
+
+        // User1's comment: Admin may moderate it, not edit it (see testPermissionsAsModerator())
+        $commentId = $this->seedComment(10, 2, 'By User1');
+        $attached = $this->seedFile(2, 'attached.png', $commentId);
+
+        $I->amLoggedInAs(1);
+        $this->withCsrf($I);
+
+        $I->sendGet("comment/$commentId");
+        $I->sendGet('file', ['recordId' => (int)$I->grabDataFromResponseByJsonPath('$.recordId')[0]]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([$attached->guid], $I->grabDataFromResponseByJsonPath('$.results[*].guid'));
+
+        $I->sendDelete('file/' . $attached->id);
+        $I->seeResponseCodeIs(403);
+        $I->sendPatch('file/' . $attached->id, ['altText' => 'Taken over']);
+        $I->seeResponseCodeIs(403);
+        Assert::assertNotNull(File::findOne(['id' => $attached->id]));
     }
 }

@@ -13,7 +13,10 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use humhub\components\fs\LocalMountConfig;
 use humhub\components\fs\MountConfigInterface;
+use humhub\modules\file\converter\DisplayImage;
+use humhub\modules\file\converter\PreviewImage;
 use humhub\modules\file\libs\FileHelper;
+use humhub\modules\file\libs\FileVariants;
 use humhub\modules\file\models\File;
 use humhub\modules\file\Module;
 use humhub\modules\user\models\User;
@@ -21,6 +24,7 @@ use Yii;
 use yii\base\Action;
 use yii\base\Exception;
 use yii\filters\HttpCache;
+use yii\web\BadRequestHttpException;
 use yii\web\HttpException;
 
 /**
@@ -61,9 +65,15 @@ class DownloadAction extends Action
      */
     public function init()
     {
-        $this->loadFile(Yii::$app->request->get('guid'), Yii::$app->request->get('token'));
+        $guid = Yii::$app->request->get('guid');
+        $token = Yii::$app->request->get('token');
+        if (!is_string($guid) || ($token !== null && !is_string($token))) {
+            throw new BadRequestHttpException('Invalid request parameter!');
+        }
+
+        $this->loadFile($guid, $token);
         $this->download = (bool)Yii::$app->request->get('download', false);
-        $this->loadVariant(Yii::$app->request->get('variant'));
+        $this->loadVariant($this->prepareVariant(Yii::$app->request->get('variant')));
 
         if (!$this->file->store->has($this->variant)) {
             throw new HttpException(404, Yii::t('FileModule.base', 'Could not find requested file!'));
@@ -89,13 +99,12 @@ class DownloadAction extends Action
         }
 
         $httpCache = new HttpCache();
+        // The response depends on the access check for the current user and carries its session cookies,
+        // so by default only the user's browser may store it, never a shared cache (Yii's default is `public`)
+        $httpCache->cacheControlHeader = $this->getModule()->downloadCacheControl;
         $httpCache->lastModified = (fn() => Yii::$app->formatter->asTimestamp($this->file->updated_at));
         $httpCache->etagSeed = (fn() => $this->file->store->checksum($this->variant, 'md5'));
-        if (!$httpCache->beforeAction($this)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $httpCache->beforeAction($this);
     }
 
     /**
@@ -106,9 +115,14 @@ class DownloadAction extends Action
         $fileName = $this->getFileName();
         $mimeType = $this->file->store->mimeType($this->variant);
 
+        // The subtitles of a `<track>`: shown inline and streamed from here, a redirect to a storage URL would need CORS
+        $variantContentType = $this->variant !== null ? FileVariants::getContentType($this->variant) : null;
+
         $options = [
-            'inline' => (!$this->download && in_array($mimeType, $this->getModule()->inlineMimeTypes, true)),
-            'mimeType' => $mimeType,
+            'inline' => $variantContentType !== null
+                ? !$this->download
+                : (!$this->download && in_array($mimeType, $this->getModule()->inlineMimeTypes, true)),
+            'mimeType' => $variantContentType ?? $mimeType,
         ];
 
         $dataMountConfig = Yii::$app->fs->getDataMountConfig();
@@ -118,7 +132,7 @@ class DownloadAction extends Action
                 $fileName,
                 $options,
             );
-        } elseif ($dataMountConfig->useTemporaryUrls()) {
+        } elseif ($variantContentType === null && $dataMountConfig->useTemporaryUrls()) {
             // The object key ends in `file`, so the backend has to be told the real file name and
             // mime type - otherwise the browser derives both from the redirect target's path.
             $url = Yii::$app->fs->getDataMount()->temporaryUrl(
@@ -147,7 +161,6 @@ class DownloadAction extends Action
      * Loads the file by given guid
      *
      * @param string $guid
-     * @param string|null $token
      *
      * @throws HttpException
      */
@@ -183,6 +196,28 @@ class DownloadAction extends Action
         return $file->canView($user);
     }
 
+    /**
+     * Creates a variant made on its first request: the display version of an image ([[DisplayImage]]) or its
+     * preview ([[PreviewImage]]), or its original where it gets none
+     *
+     * @param string|null $variant the requested variant
+     * @return string|null the variant to serve
+     * @since 1.20
+     */
+    protected function prepareVariant(?string $variant): ?string
+    {
+        if ($variant === PreviewImage::VARIANT) {
+            $preview = new PreviewImage();
+
+            return $preview->applyFile($this->file) ? $preview->getFilename() : null;
+        }
+
+        if ($variant !== DisplayImage::VARIANT) {
+            return $variant;
+        }
+
+        return (new DisplayImage(['file' => $this->file]))->prepare() ? $variant : null;
+    }
 
     /**
      * Loads a variant and verifies
@@ -194,9 +229,7 @@ class DownloadAction extends Action
     protected function loadVariant($variant)
     {
         // For compatibility reasons (prior 1.1) check the old 'suffix' parameter
-        if ($variant === null) {
-            $variant = Yii::$app->request->get('suffix');
-        }
+        $variant ??= Yii::$app->request->get('suffix');
 
         // Check if variant is available by file
         if (($variant !== null) && !in_array($variant, $this->file->store->getVariants(), true)) {
@@ -208,8 +241,6 @@ class DownloadAction extends Action
 
     /**
      * Returns the file module
-     *
-     * @return Module
      */
     protected function getModule(): Module
     {
@@ -233,7 +264,8 @@ class DownloadAction extends Action
             $variantParts = pathinfo($this->variant);
             $orgParts = pathinfo($this->file->file_name);
             return $orgParts['filename'] . '_' . $variantParts['filename'] . '.' . $variantParts['extension'];
-        } elseif (FileHelper::hasExtension($this->file->file_name)) {
+        }
+        if (FileHelper::hasExtension($this->file->file_name)) {
             // Use extension of original file
             $parts = pathinfo($this->file->file_name);
             return $parts['filename'] . '_' . $this->variant . '.' . $parts['extension'];
@@ -245,8 +277,8 @@ class DownloadAction extends Action
     /**
      * Returns the User model by given JWT token
      *
-     * @param string $token
-     * @param File $file
+     * Only enabled users are returned, since the tokens do not expire.
+     *
      * @return User|null
      */
     public static function getUserByDownloadToken(string $token, File $file)
@@ -257,7 +289,7 @@ class DownloadAction extends Action
             Yii::warning('Could not decode provided JWT token. ' . $ex->getMessage());
         }
         if (!empty($decoded->sub) && !empty($decoded->aud) && $decoded->aud == $file->id) {
-            return User::findOne(['id' => $decoded->sub]);
+            return User::findOne(['id' => $decoded->sub, 'status' => User::STATUS_ENABLED]);
         }
 
         return null;
@@ -266,8 +298,6 @@ class DownloadAction extends Action
     /**
      * Returns a token to access this file by JWT token
      *
-     * @param File $file
-     * @param User $user
      * @return string
      */
     public static function generateDownloadToken(File $file, User $user)
@@ -279,7 +309,6 @@ class DownloadAction extends Action
         ];
         return JWT::encode($token, static::getDownloadTokenKey(), 'HS256');
     }
-
 
     /**
      * @return string the secret key for file download tokens

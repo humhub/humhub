@@ -14,12 +14,13 @@
     @include media-breakpoint-down(md) {
 
         :root {
-            --hh-fixed-header-height: 105px;
+            --hh-fixed-header-height: calc(var(--hh-topbar-height) * 2 + #{$spacer * .25});
         }
 
+        // Cards nearly from edge to edge
         #layout-content > .container {
             &, & > .row {
-                --bs-gutter-x: 2px;
+                --bs-gutter-x: #{$spacer * .25};
             }
         }
 
@@ -42,23 +43,26 @@
                 }
 
                 &::-webkit-scrollbar-thumb {
-                    background-color: rgba(0, 0, 0, .5);
-                    border-radius: 10px;
-                    border: 2px solid var(--hh-background-color-main);
+                    background-color: color-mix(in srgb, var(--bs-emphasis-color) 50%, transparent);
+                    border-radius: $border-radius-lg;
+                    border: 2px solid var(--bs-body-bg);
                 }
 
                 &::-webkit-scrollbar-track {
-                    border-radius: 10px;
-                    background-color: var(--hh-background-color-main);
+                    border-radius: $border-radius-lg;
+                    background-color: var(--bs-body-bg);
                 }
             }
 
+            // Cards (and the panels of modules) nearly without gap between them; the cards of a page's stack keep the
+            // stack's gap and their distance to the footer (`_card.scss`)
+            .content-card:not(:where(.flex-column.gap-3, .vstack.gap-3) > *),
             .panel {
-                margin-bottom: 5px;
+                margin-bottom: $spacer * .25;
 
                 .statistics {
                     .entry {
-                        margin-left: 10px;
+                        margin-left: $spacer * .5;
                     }
                 }
             }
@@ -67,35 +71,35 @@
                 padding-left: 0;
                 padding-right: 0;
 
+                .card-header,
                 .panel-heading {
                     display: none;
                 }
             }
 
             .panel-profile-header {
+                // The inline sizes (`BaseImage::getSizeStyle()`) read these variables
                 #profilefileupload, .profile-user-photo-container, .space-acronym {
-                    height: 100px !important;
-                    width: 100px !important;
+                    --hh-content-container-image-width: 100px;
+                    --hh-content-container-image-height: 100px;
+                    height: 100px;
+                    width: 100px;
                 }
 
                 .profile-user-photo {
-                    height: 95px !important;
-                    width: 95px !important;
+                    --hh-content-container-image-width: 95px;
+                    --hh-content-container-image-height: 95px;
                 }
             }
 
-            .image-upload-container .image-upload-buttons {
-                right: 2px !important;
-            }
-
-
             // Space
             .panel-profile .panel-profile-header .img-profile-header-background {
-                min-height: 80px !important;
+                min-height: 80px;
             }
 
+            // Beside the 100px picture
             .panel-profile .panel-profile-header .img-profile-data {
-                padding-top: 50px !important;
+                min-height: 80px;
                 padding-left: 125px;
             }
         }
@@ -110,24 +114,16 @@
             }
         }
 
+        // Room for the arrow (`_form.scss`)
         select.form-control:not([multiple]) {
-            padding-right: 23px;
+            padding-right: $spacer * 1.5;
             width: auto;
         }
 
-        .modal.in {
-            padding-right: 0 !important;
-        }
-
-        // STREAM
+        // STREAM: over the smaller gap between the entries (`.content-card` above), as on larger screens
         .load-suppressed {
-            margin-top: -8px;
-            margin-bottom: 5px;
-        }
-
-        // Richtext
-        .ProsemirrorEditor .ProseMirror-menuitem {
-            font-size: 1.2em !important;
+            margin-top: -$spacer * .25;
+            margin-bottom: $spacer * .25;
         }
     }
 }

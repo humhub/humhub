@@ -122,4 +122,5 @@ return [
     'Zip' => 'PSČ',
     '{attribute} is required!' => '{attribute} je povinný údaj!',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
 ];

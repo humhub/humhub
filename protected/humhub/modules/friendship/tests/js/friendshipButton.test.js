@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import FriendshipButton from '../../vue/FriendshipButton.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // PUT (set) and DELETE (remove) both go through the vue bridge's put()/del() → client.ajax();
 // `put`/`del` answer each verb separately.
@@ -42,7 +41,7 @@ describe('FriendshipButton', () => {
     });
 
     it('renders the add button from the inlined state without fetching', () => {
-        const wrapper = mountButton({ initial: state(), plusIconHtml: '<i class="ti ti-plus"></i>' });
+        const wrapper = mountButton({ initial: state() });
 
         const button = wrapper.find('a');
         expect(button.text()).toBe('Friends');
@@ -121,13 +120,13 @@ describe('FriendshipButton', () => {
         const received = () => state({ state: 'requestReceived' });
 
         it('renders the accept button with a deny entry', () => {
-            const wrapper = mountButton({ initial: received(), timesIconHtml: '<i class="ti ti-x"></i>' });
+            const wrapper = mountButton({ initial: received() });
 
             expect(wrapper.find('.btn-group').exists()).toBe(true);
             expect(wrapper.find('.dropdown-toggle').exists()).toBe(true);
             expect(wrapper.find('.btn-group > a').text()).toBe('Accept Friend Request');
             expect(wrapper.find('.dropdown-menu a').text()).toBe('Deny friend request');
-            expect(wrapper.find('.dropdown-menu i.ti-x').exists()).toBe(true);
+            expect(wrapper.find('.dropdown-menu .dropdown-item > i.ti-x:first-child').exists()).toBe(true);
         });
 
         it('accepts through the same PUT that sends a request', async () => {
@@ -155,10 +154,7 @@ describe('FriendshipButton', () => {
     });
 
     it('ends a friendship after confirming', async () => {
-        const wrapper = mountButton({
-            initial: state({ state: 'friends', isFollowing: true }),
-            checkIconHtml: '<i class="ti ti-check"></i>',
-        });
+        const wrapper = mountButton({ initial: state({ state: 'friends', isFollowing: true }) });
 
         expect(wrapper.find('i.ti-check').exists()).toBe(true);
         await wrapper.find('a').trigger('click');

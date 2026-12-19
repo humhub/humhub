@@ -2,6 +2,7 @@
 
 namespace humhub\modules\space\widgets;
 
+use humhub\components\icon\TablerIconProvider;
 use humhub\components\Widget;
 use humhub\helpers\Html;
 use humhub\modules\content\components\ContentContainerController;
@@ -40,6 +41,19 @@ class Chooser extends Widget
     public int $pageSize = 25;
 
     /**
+     * @var string|null label of the menu's button: its accessible name, and the text shown outside a
+     * space; `null` for the translated "My Spaces"
+     * @since 1.20
+     */
+    public ?string $label = null;
+
+    /**
+     * @var string name of the icon shown on the button outside a space
+     * @since 1.20
+     */
+    public string $icon = 'circle-dot';
+
+    /**
      * @inheritdoc
      */
     public function run()
@@ -58,39 +72,43 @@ class Chooser extends Widget
     }
 
     /**
-     * The button: the current space's image, or the "My spaces" placeholder. The island keeps
+     * The button: the current space's image, or the "My Spaces" placeholder. The island keeps
      * it in step with pjax navigations; what is rendered here is what a visitor sees before it
      * mounts, so the top menu never jumps.
      */
     private function renderToggle(): string
     {
         $currentSpace = $this->getCurrentSpace();
-        $imageHtml = $currentSpace === null
-            ? ''
-            : Image::widget([
+        $imageHtml = $currentSpace instanceof Space
+            ? Image::widget([
                 'space' => $currentSpace,
-                'width' => 32,
+                'width' => 40,
                 'htmlOptions' => ['class' => 'current-space-image'],
-            ]);
+            ])
+            : '';
 
-        $noSpaceIconHtml = Icon::get('circle-dot')->asString();
+        $noSpaceIconHtml = Icon::get($this->icon)->asString();
+        $label = $this->label ?? Yii::t('SpaceModule.chooser', 'My Spaces');
 
         return Html::a(
             VueComponent::widget([
                 'name' => 'SpaceChooserToggle',
                 'props' => [
                     'initialImageHtml' => $imageHtml,
-                    'noSpaceIconHtml' => $noSpaceIconHtml,
+                    'noSpaceIcon' => TablerIconProvider::resolveName($this->icon),
+                    'noSpaceLabel' => $label,
                 ],
                 'content' => $imageHtml !== ''
                     ? $imageHtml
-                    : Html::tag('div', $noSpaceIconHtml . '<br>' . Yii::t('SpaceModule.chooser', 'My spaces'), ['class' => 'no-space']),
+                    : Html::tag('div', $noSpaceIconHtml . '<br>' . Html::encode($label), ['class' => 'no-space']),
             ]),
             '#',
             [
                 'id' => 'space-menu',
                 'class' => 'nav-link dropdown-toggle',
                 'data-bs-toggle' => 'dropdown',
+                // The button's name on every page: inside a space its content is an image or decorative initials
+                'aria-label' => $label,
             ],
         );
     }
@@ -115,8 +133,7 @@ class Chooser extends Widget
                 'directoryUrl' => Yii::$app->user->can(SpaceDirectoryAccess::class)
                     ? Url::to(['/space/spaces'])
                     : '',
-                'directoryIconHtml' => Icon::get('directory')->asString(),
-                'resetIconHtml' => Icon::get('times-circle')->asString(),
+                'directoryLabel' => Yii::t('SpaceModule.base', 'Spaces'),
             ],
         ]);
     }
@@ -145,8 +162,15 @@ class Chooser extends Widget
         $spaceInfo = [
             'guid' => $space->guid,
             'title' => $space->name,
+            'text' => $space->name,
             'tags' => Html::encode(implode(', ', $space->getTags())),
-            'image' => Image::widget(['space' => $space, 'width' => 24]),
+            'image' => [
+                'type' => 'space',
+                'id' => $space->id,
+                'name' => $space->name,
+                'color' => $space->color,
+                'imageUrl' => $space->image->exists() ? $space->image->getUrl() : null,
+            ],
             'link' => $space->getUrl(),
         ];
 

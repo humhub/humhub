@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -54,7 +56,7 @@ class ModuleIsEnabledTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testResultIsCachedPerRequest()
+    public function testResultIsCachedPerRequest(): void
     {
         $module = Yii::$app->getModule(self::MODULE_ID);
         $this->assertTrue($module->getIsEnabled());
@@ -67,7 +69,7 @@ class ModuleIsEnabledTest extends HumHubDbTestCase
         $this->assertFalse($module->getIsEnabled(), 'ModuleManager::flushCache() must invalidate the cached result');
     }
 
-    public function testCacheIsInvalidatedOnQueuedDisableJob()
+    public function testCacheIsInvalidatedOnQueuedDisableJob(): void
     {
         $module = Yii::$app->getModule(self::MODULE_ID);
         $this->assertTrue($module->getIsEnabled());
@@ -76,7 +78,7 @@ class ModuleIsEnabledTest extends HumHubDbTestCase
         $this->assertFalse($module->getIsEnabled());
     }
 
-    public function testCacheIsInvalidatedOnQueuedRemoveJob()
+    public function testCacheIsInvalidatedOnQueuedRemoveJob(): void
     {
         $module = Yii::$app->getModule(self::MODULE_ID);
         $this->assertTrue($module->getIsEnabled());

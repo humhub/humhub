@@ -10,7 +10,7 @@ class m240622_082606_fix_captcha_in_registration extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->delete('setting', ['name' => 'auth.showCaptureInRegisterForm']);
     }

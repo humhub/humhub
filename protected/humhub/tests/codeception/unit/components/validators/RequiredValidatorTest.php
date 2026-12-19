@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\validators;
 
 use tests\codeception\_support\HumHubDbTestCase;
@@ -8,19 +10,18 @@ use yii\web\UploadedFile;
 
 class RequiredValidatorTest extends HumHubDbTestCase
 {
-    public function testWhitespaceOnlyIsEmpty()
+    public function testWhitespaceOnlyIsEmpty(): void
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
 
-
         $model->setAttributes([
-            'attr' => "  ",
+            'attr' => '  ',
         ]);
         $this->assertFalse($model->validate());
 
         $model->setAttributes([
-            'attr' => "   ",
+            'attr' => '   ',
         ]);
         $this->assertFalse($model->validate());
 
@@ -35,39 +36,37 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $this->assertFalse($model->validate());
     }
 
-    public function testNonWhitespaceIsNotEmpty()
+    public function testNonWhitespaceIsNotEmpty(): void
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
 
-
         $model->setAttributes([
-            'attr' => "a",
+            'attr' => 'a',
         ]);
         $this->assertTrue($model->validate());
 
         $model->setAttributes([
-            'attr' => "  x  ",
+            'attr' => '  x  ',
         ]);
         $this->assertTrue($model->validate());
 
         $model->setAttributes([
-            'attr' => "абв",
+            'attr' => 'абв',
         ]);
         $this->assertTrue($model->validate());
 
         $model->setAttributes([
-            'attr' => "🙂",
+            'attr' => '🙂',
         ]);
         $this->assertTrue($model->validate());
     }
 
-    public function testBooleanValues()
+    public function testBooleanValues(): void
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
         $model->addRule('attr', 'boolean');
-
 
         $model->setAttributes([
             'attr' => true,
@@ -95,12 +94,11 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $this->assertTrue($model->validate());
     }
 
-    public function testNumberValues()
+    public function testNumberValues(): void
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
         $model->addRule('attr', 'number');
-
 
         $model->setAttributes([
             'attr' => 0,
@@ -113,12 +111,11 @@ class RequiredValidatorTest extends HumHubDbTestCase
         $this->assertTrue($model->validate());
     }
 
-    public function testFileValues()
+    public function testFileValues(): void
     {
         $model = new DynamicModel();
         $model->addRule('attr', 'required');
         $model->addRule('attr', 'file');
-
 
         $model->setAttributes([
             'attr' => new UploadedFile(),

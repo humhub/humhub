@@ -10,7 +10,12 @@ namespace humhub\modules\file;
 
 use humhub\components\ActiveRecord;
 use humhub\components\behaviors\PolymorphicRelation;
+use humhub\modules\file\handler\FileHandlerCollection;
+use humhub\modules\file\handler\SubtitlesFileHandler;
+use humhub\modules\file\libs\ImageHelper;
+use humhub\modules\file\libs\MediaHelper;
 use humhub\modules\file\models\File;
+use Yii;
 use yii\base\BaseObject;
 use yii\base\Event;
 use yii\helpers\Console;
@@ -43,10 +48,10 @@ class Events extends BaseObject
     {
 
         $controller = $event->sender;
-        $controller->stdout("Deleting old unassigned files... ");
+        $controller->stdout('Deleting old unassigned files... ');
 
         // Delete unused files
-        $deleteTime = time() - (60 * 60 * 24 * 1); // Older than 1 day
+        $deleteTime = time() - (60 * 60 * 24); // Older than 1 day
         foreach (File::find()->andWhere(['<', 'created_at', date('Y-m-d', $deleteTime)])->andWhere('(object_model IS NULL or object_model = "")')->andWhere(['standalone' => 0])->all() as $file) {
             $file->delete();
         }
@@ -62,11 +67,11 @@ class Events extends BaseObject
     public static function onIntegrityCheck($event)
     {
         $integrityController = $event->sender;
-        $integrityController->showTestHeadline("File Module (" . File::find()->count() . " entries)");
+        $integrityController->showTestHeadline('File Module (' . File::find()->count() . ' entries)');
 
         foreach (File::find()->each() as $file) {
-            if ($file->object_model != "" && $file->object_id != "" && $file->getPolymorphicRelation() === null) {
-                if ($integrityController->showFix("Deleting file id " . $file->id . " without existing target!")) {
+            if ($file->object_model != '' && $file->object_id != '' && $file->getPolymorphicRelation() === null) {
+                if ($integrityController->showFix('Deleting file id ' . $file->id . ' without existing target!')) {
                     $file->delete();
                 }
             }
@@ -80,7 +85,7 @@ class Events extends BaseObject
      */
     public static function onBeforeActiveRecordDelete($event)
     {
-        /* @var ActiveRecord $record */
+        /** @var ActiveRecord $record */
         $record = $event->sender;
         $pk = $record->getPrimaryKey();
 
@@ -98,5 +103,39 @@ class Events extends BaseObject
             $file->delete();
         }
         return true;
+    }
+
+    /**
+     * Collects the metadata of a file that got new content: the dimensions of an image,
+     * the size and duration of a video, the duration of an audio file
+     *
+     * @since 1.20
+     */
+    public static function onAfterNewStoredFile(Event $event): void
+    {
+        ImageHelper::collectDimensions($event->sender);
+        MediaHelper::collectMediaInfo($event->sender);
+    }
+
+    /**
+     * Registers the file module's own handlers (the subtitles editor of audio and video files)
+     *
+     * @since 1.20
+     */
+    public static function onFileHandlerCollectionInit(Event $event): void
+    {
+        /** @var FileHandlerCollection $collection */
+        $collection = $event->sender;
+        $file = $collection->file;
+
+        if ($collection->type !== FileHandlerCollection::TYPE_EDIT
+            || !$file instanceof File
+            || Yii::$app->user->isGuest
+            || !str_starts_with((string)$file->mime_type, 'video/') && !str_starts_with((string)$file->mime_type, 'audio/')
+            || !$file->canDelete()) {
+            return;
+        }
+
+        $collection->register(new SubtitlesFileHandler());
     }
 }

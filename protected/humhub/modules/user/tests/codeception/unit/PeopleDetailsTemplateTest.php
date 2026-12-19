@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit;
 
 use humhub\modules\user\components\PeopleDetailsTemplate;
@@ -11,20 +13,20 @@ use Yii;
 
 class PeopleDetailsTemplateTest extends HumHubDbTestCase
 {
-    protected function _before()
+    protected function _before(): void
     {
         parent::_before();
         Yii::$app->runtimeCache->flush();
     }
 
-    protected function _after()
+    protected function _after(): void
     {
         Yii::$app->getModule('user')->peopleCardDetailsTemplate = null;
         Yii::$app->settings->delete('people.detail1');
         parent::_after();
     }
 
-    public function testInactiveWithoutTemplate()
+    public function testInactiveWithoutTemplate(): void
     {
         $this->setTemplate("  \n ");
 
@@ -32,7 +34,7 @@ class PeopleDetailsTemplateTest extends HumHubDbTestCase
         $this->assertSame('', PeopleDetailsTemplate::render(User::findOne(['id' => 1])));
     }
 
-    public function testRenderHtmlBlock()
+    public function testRenderHtmlBlock(): void
     {
         $this->setTemplate("\n{{ firstname }} {{ lastname }}<br>\n{% if mobile %}{{ mobile }}<br>{% endif %}\n<small>{{ unknown }}Room</small>\n");
 
@@ -42,7 +44,7 @@ class PeopleDetailsTemplateTest extends HumHubDbTestCase
         );
     }
 
-    public function testValuesAreEncodedAndRawValuesAvailable()
+    public function testValuesAreEncodedAndRawValuesAvailable(): void
     {
         $user = User::findOne(['id' => 1]);
         $user->profile->firstname = '<b>A&B</b>';
@@ -56,7 +58,7 @@ class PeopleDetailsTemplateTest extends HumHubDbTestCase
         );
     }
 
-    public function testHiddenFieldsAreNotAvailable()
+    public function testHiddenFieldsAreNotAvailable(): void
     {
         ProfileField::updateAll(['visible' => 0], ['internal_name' => 'lastname']);
         $this->setTemplate('{{ firstname }}|{{ lastname }}|{{ raw.lastname }}');
@@ -64,7 +66,7 @@ class PeopleDetailsTemplateTest extends HumHubDbTestCase
         $this->assertSame('Admin||', PeopleDetailsTemplate::render(User::findOne(['id' => 1])));
     }
 
-    public function testSerializerAddsTemplateToSelectedFields()
+    public function testSerializerAddsTemplateToSelectedFields(): void
     {
         Yii::$app->settings->set('people.detail1', 'firstname');
         $user = User::findOne(['id' => 1]);

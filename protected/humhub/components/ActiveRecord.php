@@ -27,10 +27,7 @@ use yii\validators\Validator;
  */
 class ActiveRecord extends \yii\db\ActiveRecord
 {
-    /**
-     * @var \humhub\modules\file\components\FileManager
-     */
-    private $_fileManager;
+    private ?FileManager $_fileManager = null;
 
     /**
      * @var bool enable file history for attached files
@@ -49,11 +46,11 @@ class ActiveRecord extends \yii\db\ActiveRecord
     public function beforeSave($insert)
     {
         if ($insert) {
-            if ($this->hasAttribute('created_at') && $this->created_at == "") {
+            if ($this->hasAttribute('created_at') && $this->created_at == '') {
                 $this->created_at = date('Y-m-d H:i:s');
             }
 
-            if (isset(Yii::$app->user) && $this->hasAttribute('created_by') && $this->created_by == "") {
+            if (isset(Yii::$app->user) && $this->hasAttribute('created_by') && $this->created_by == '') {
                 $this->created_by = Yii::$app->user->id;
             }
         }
@@ -87,11 +84,11 @@ class ActiveRecord extends \yii\db\ActiveRecord
     /**
      * Returns a unique id for this record/model
      *
-     * @return String Unique Id of this record
+     * @return string Unique Id of this record
      */
     public function getUniqueId()
     {
-        return str_replace('\\', '', static::class) . "_" . $this->primaryKey;
+        return str_replace('\\', '', static::class) . '_' . $this->primaryKey;
     }
 
     /**
@@ -121,11 +118,9 @@ class ActiveRecord extends \yii\db\ActiveRecord
      */
     public function getFileManager()
     {
-        if ($this->_fileManager === null) {
-            $this->_fileManager = new FileManager([
-                'record' => $this,
-            ]);
-        }
+        $this->_fileManager ??= new FileManager([
+            'record' => $this,
+        ]);
 
         return $this->_fileManager;
     }
@@ -155,7 +150,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
      *
      * @link http://php.net/manual/en/function.serialize.php
      * @since 1.2
-     * @return array
      */
     public function __serialize(): array
     {
@@ -238,13 +232,11 @@ class ActiveRecord extends \yii\db\ActiveRecord
      * Check when the column value can be normalized to correct format,
      * e.g. string formatted value '123' should be converted to integer value 123
      *
-     * @param ColumnSchema|null $column
      * @param mixed $value
-     * @return bool
      */
     private function columnValueCanBeNormalized(?ColumnSchema $column, $value): bool
     {
-        if ($column === null) {
+        if (!$column instanceof ColumnSchema) {
             return false;
         }
 
@@ -270,8 +262,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
      *
      * This will force the usage of the `BaseType` class when creating, deleting or querying the content relation.
      * This is used in cases in which a subclass extends the a base record class without implementing a custom content type.
-     *
-     * @return string
      */
     public static function getObjectModel(): string
     {
@@ -281,8 +271,6 @@ class ActiveRecord extends \yii\db\ActiveRecord
     /**
      * Remove attributes from all scenarios
      *
-     * @param array $scenarios
-     * @param string|array $attributes
      * @since 1.18
      */
     public function removeScenarioAttributes(array &$scenarios, string|array $attributes): void

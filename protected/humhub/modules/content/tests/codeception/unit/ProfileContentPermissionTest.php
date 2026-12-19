@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
@@ -15,9 +17,7 @@ use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Codeception\Specify;
 use humhub\modules\post\models\Post;
-use humhub\modules\space\models\Space;
 use humhub\modules\content\models\Content;
-use humhub\modules\content\actions\ContentContainerStream;
 
 class ProfileContentPermissionTest extends HumHubDbTestCase
 {
@@ -40,13 +40,13 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->admin = User::findOne(['id' => 1]);
 
         $this->privatePost = new Post();
-        $this->privatePost->message = "Private Space1 Post";
+        $this->privatePost->message = 'Private Space1 Post';
         $this->privatePost->content->setContainer($this->admin);
         $this->privatePost->content->visibility = Content::VISIBILITY_PRIVATE;
         $this->privatePost->save();
 
         $this->publicPost = new Post();
-        $this->publicPost->message = "Public Space1 Post";
+        $this->publicPost->message = 'Public Space1 Post';
         $this->publicPost->content->setContainer($this->admin);
         $this->publicPost->content->visibility = Content::VISIBILITY_PUBLIC;
         $this->publicPost->save();
@@ -62,7 +62,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
 
     public function testOtherUserPermissions()
     {
-        $user3 = User::findOne(['id' => 4]);
+        User::findOne(['id' => 4]);
         $this->becomeUser('User3');
 
         $this->reloadPosts();

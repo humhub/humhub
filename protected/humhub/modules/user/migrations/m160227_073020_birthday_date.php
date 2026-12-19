@@ -5,7 +5,7 @@ use yii\db\Schema;
 
 class m160227_073020_birthday_date extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $table = Yii::$app->db->schema->getTableSchema('profile');
         if (isset($table->columns['birthday'])) {
@@ -13,7 +13,7 @@ class m160227_073020_birthday_date extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m160227_073020_birthday_date cannot be reverted.\n";
 

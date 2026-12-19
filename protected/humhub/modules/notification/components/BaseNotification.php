@@ -27,6 +27,7 @@ use yii\db\ActiveRecord;
 use yii\db\IntegrityException;
 use yii\helpers\Json;
 use yii\helpers\Url;
+use yii\mail\MessageInterface;
 
 /**
  * A notification bound to its {@see Notification} record.
@@ -276,6 +277,25 @@ abstract class BaseNotification extends BaseObject
     }
 
     /**
+     * The channels the core leaves out for this class, because the module serves them itself -
+     * none by default.
+     *
+     * A module that sends its own mails returns `[MailTarget::ID]`, so the user does not get the
+     * same notification twice; the other channels, also those added by modules, still deliver it.
+     * The category keeps its switch for a left-out channel on the settings page: the module reads
+     * it with {@see \humhub\modules\notification\targets\BaseTarget::isEnabled()}. The web list is
+     * not one of these channels: {@see listed()} keeps a class out of it.
+     *
+     * @return string[] the ids of the targets, e.g. `MailTarget::ID`
+     * @since 1.20
+     * @api
+     */
+    public static function excludedChannels(): array
+    {
+        return [];
+    }
+
+    /**
      * Whether the notification always goes out as a message of its own - a mail or push about it
      * alone, never collected with other notifications into one message - e.g. a news article
      * whose full text is the point of the mail. The delay, the priority and the skipping rules
@@ -410,7 +430,8 @@ abstract class BaseNotification extends BaseObject
     /**
      * The HTML sentence without content, see {@see getRedactedMessage()}.
      *
-     * @internal for the channels, which render the {@see NotificationPrivacy} through {@see \humhub\modules\notification\targets\DeliveryBatch}
+     * @internal for the channels, which render the {@see NotificationPrivacy} through {@see \humhub\modules\notification\targets\DeliveryBatch},
+     * and for lists showing an entry without {@see isViewableByRecipient()}
      */
     final public function asRedactedHtml(): string
     {
@@ -478,7 +499,7 @@ abstract class BaseNotification extends BaseObject
     public function getBlocks(NotificationContext $context): array
     {
         $record = $this->getSubjectRecord();
-        $blocks = $record !== null ? [NotificationBlock::contentPreview($record)] : [];
+        $blocks = $record instanceof ContentOwner ? [NotificationBlock::contentPreview($record)] : [];
         if ($this->getUrl() !== null) {
             $blocks[] = $this->getViewOnlineButton();
         }
@@ -552,6 +573,40 @@ abstract class BaseNotification extends BaseObject
     }
 
     /**
+     * Whether the {@see $recipient} may currently view the content of the notification, e.g. not
+     * anymore after being removed from a private space. `true` for a notification about no
+     * (existing) content.
+     *
+     * Without access, show {@see asRedactedHtml()} instead of {@see asWeb()} and leave the space out.
+     *
+     * @api
+     */
+    final public function isViewableByRecipient(): bool
+    {
+        return !$this->content instanceof Content || self::isContentViewableBy($this->content, $this->recipient);
+    }
+
+    /**
+     * Whether the user may view the content of a notification: {@see Content::canView()} and, for
+     * an invisible space, its membership.
+     *
+     * @internal for {@see isViewableByRecipient()} and the recipients check of {@see \humhub\modules\notification\jobs\DispatchJob}
+     */
+    final public static function isContentViewableBy(Content $content, User $user): bool
+    {
+        $container = $content->container;
+
+        // Content::canView() alone lets non-members see their own and public content of an invisible space
+        if ($container instanceof Space
+            && $container->visibility === Space::VISIBILITY_NONE
+            && !$container->isMember($user->id)) {
+            return false;
+        }
+
+        return $content->canView($user);
+    }
+
+    /**
      * Whether the given user may receive this notification - checked for every recipient right
      * after the notification was written for them.
      *
@@ -560,6 +615,23 @@ abstract class BaseNotification extends BaseObject
     public function canReceive(User $user): bool
     {
         return true;
+    }
+
+    /**
+     * Adjusts the mail of this notification before it is sent, e.g. a sender of the module's own
+     * and Reply-To, or an attachment. Called only for a {@see standalone()} class, whose every mail
+     * is about it alone.
+     *
+     * Headers may always be set; the content (subject, body, attachments) only when
+     * `$context->privacy` is {@see NotificationPrivacy::Full}, as the other privacy modes hide it.
+     * Absolute URLs built here start with the Base URL, as in the mail views
+     * ({@see \humhub\components\mail\Mailer::runWithBaseUrl()}).
+     *
+     * @api
+     * @since 1.20
+     */
+    public function beforeMailSend(MessageInterface $message, NotificationContext $context): void
+    {
     }
 
     /**
@@ -574,7 +646,7 @@ abstract class BaseNotification extends BaseObject
      * The built-in parameters and those of {@see getMessageParams()}, rendered for a channel.
      *
      * @param int $previewLength max length of the content preview
-     * @param bool $strongContent whether the `content` parameter is wrapped in `<strong>` (HTML mails)
+     * @param bool $strongContent whether the type of the `content` parameter is wrapped in `<strong>` (HTML mails)
      */
     private function renderParams(MessageFormat $format, int $previewLength, bool $strongContent = false): array
     {
@@ -628,7 +700,7 @@ abstract class BaseNotification extends BaseObject
         $params = $this->getNameParams();
 
         $record = $this->getSubjectRecord();
-        if ($record !== null) {
+        if ($record instanceof ContentOwner) {
             $params['contentType'] = MessageParam::text((string)$record->getContentName());
         } elseif ($this->record->content_id !== null) {
             // the content's record is gone
@@ -659,7 +731,7 @@ abstract class BaseNotification extends BaseObject
         );
 
         return [
-            'displayName' => $this->originator !== null ? MessageParam::user($this->originator) : '',
+            'displayName' => $this->originator instanceof User ? MessageParam::user($this->originator) : '',
             'displayNames' => MessageParam::html($namesHtml, $namesText, redactable: true),
             'namedCount' => $namedCount,
             'groupCount' => $this->groupCount,
@@ -675,7 +747,7 @@ abstract class BaseNotification extends BaseObject
     private function getContentParams(): array
     {
         $owner = $this->getSubjectRecord();
-        if ($owner === null) {
+        if (!$owner instanceof ContentOwner) {
             if ($this->record->content_id === null) {
                 return [];
             }
@@ -702,7 +774,7 @@ abstract class BaseNotification extends BaseObject
     {
         $space = $this->getSpace();
 
-        return $space !== null ? ['spaceName' => MessageParam::emphasis($space->displayName)] : [];
+        return $space instanceof Space ? ['spaceName' => MessageParam::emphasis($space->displayName)] : [];
     }
 
     /**
@@ -721,7 +793,7 @@ abstract class BaseNotification extends BaseObject
         $grouping = $this->getGroupingService();
         $names = [];
         $total = $grouping->countOtherGroupedUsers();
-        if ($this->originator !== null) {
+        if ($this->originator instanceof User) {
             $names[] = $formatter($this->originator);
             $total++;
         }

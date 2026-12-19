@@ -10,7 +10,7 @@ class m221111_100450_rename_profile_url extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->update('profile_field', ['title' => 'Website URL'], [
             'internal_name' => 'url',

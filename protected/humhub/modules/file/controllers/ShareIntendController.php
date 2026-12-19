@@ -38,7 +38,7 @@ final class ShareIntendController extends Controller
 {
     public $shareTargets = [];
 
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             'acl' => [
@@ -47,7 +47,7 @@ final class ShareIntendController extends Controller
         ];
     }
 
-    public function init()
+    public function init(): void
     {
         $this->shareTargets[] = [
             'title' => Yii::t('FileModule.base', 'Share as Post'),

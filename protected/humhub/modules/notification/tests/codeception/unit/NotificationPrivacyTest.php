@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -53,7 +55,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testFullDetailsByDefault()
+    public function testFullDetailsByDefault(): void
     {
         $this->assertSame(NotificationPrivacy::Full, NotificationPrivacy::current());
         $this->assertFalse($this->module()->isPrivacyFixed());
@@ -62,7 +64,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertTrue(NotificationPrivacy::Minimal->isProtected());
     }
 
-    public function testTheSettingIsStored()
+    public function testTheSettingIsStored(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Minimal);
 
@@ -70,7 +72,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertSame(NotificationPrivacy::Minimal, NotificationPrivacy::current());
     }
 
-    public function testTheConfigurationWinsOverTheSetting()
+    public function testTheConfigurationWinsOverTheSetting(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Minimal);
         $this->module()->privacyMode = 'redacted';
@@ -83,7 +85,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertSame('minimal', $this->module()->settings->get(Module::SETTING_PRIVACY_MODE));
     }
 
-    public function testAFixedSettingIsReadOnly()
+    public function testAFixedSettingIsReadOnly(): void
     {
         Yii::$app->params['fixed-settings']['notification'][Module::SETTING_PRIVACY_MODE] = 'minimal';
 
@@ -91,7 +93,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertTrue($this->module()->isPrivacyFixed());
     }
 
-    public function testAnInvalidConfigurationFails()
+    public function testAnInvalidConfigurationFails(): void
     {
         $this->module()->privacyMode = 'none';
 
@@ -99,7 +101,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         NotificationPrivacy::current();
     }
 
-    public function testTheBatchAndItsContextCarryTheLevel()
+    public function testTheBatchAndItsContextCarryTheLevel(): void
     {
         $this->stopMailing();
         $this->dispatch(TestNotification::class);
@@ -114,23 +116,23 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertSame(NotificationPrivacy::Minimal, $explicit->getContext()->privacy);
     }
 
-    public function testRedactedSingleMailShowsTheSentenceWithTheContentType()
+    public function testRedactedSingleMailShowsTheSentenceWithTheContentType(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Redacted);
         $this->dispatch(TestContentNotification::class);
 
         [$mail] = $this->mails(1);
         $notification = $this->notification(TestContentNotification::class);
-        $this->assertSame('Peter Tester created post', $mail->getSubject());
+        $this->assertSame('Peter Tester created Post', $mail->getSubject());
 
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = $mail->getSymfonyEmail()->getTextBody();
-        $this->assertStringContainsString('<strong>Peter Tester</strong> created post', $html);
-        $this->assertStringContainsString("Peter Tester created post\n\nView online: " . $notification->getEntryUrl(), $text);
+        $this->assertStringContainsString('<strong>Peter Tester</strong> created Post', $html);
+        $this->assertStringContainsString("Peter Tester created Post\n\nView online: " . $notification->getEntryUrl(), $text);
         $this->assertNoContent($html, $text);
     }
 
-    public function testRedactedSingleMailFallsBackToTheCategory()
+    public function testRedactedSingleMailFallsBackToTheCategory(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Redacted);
         $this->dispatch(TestContentTitleNotification::class);
@@ -147,13 +149,13 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertNoContent($html, $text);
     }
 
-    public function testRedactedMessageGetsNoContentParams()
+    public function testRedactedMessageGetsNoContentParams(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Redacted);
         $this->dispatch(TestRedactedNotification::class);
 
         [$mail] = $this->mails(1);
-        $this->assertSame('Peter Tester shared a post with Sara Tester', $mail->getSubject());
+        $this->assertSame('Peter Tester shared a Post with Sara Tester', $mail->getSubject());
         $this->assertSame(
             ['displayName', 'displayNames', 'namedCount', 'groupCount', 'contentType', 'other'],
             array_keys(TestRedactedNotification::$redactedParams),
@@ -161,15 +163,15 @@ class NotificationPrivacyTest extends HumHubDbTestCase
 
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = $mail->getSymfonyEmail()->getTextBody();
-        $this->assertStringContainsString('<strong>Peter Tester</strong> shared a post with <strong>Sara Tester</strong>', $html);
-        $this->assertStringContainsString('Peter Tester shared a post with Sara Tester', $text);
+        $this->assertStringContainsString('<strong>Peter Tester</strong> shared a Post with <strong>Sara Tester</strong>', $html);
+        $this->assertStringContainsString('Peter Tester shared a Post with Sara Tester', $text);
         $this->assertNoContent($html, $text, $mail->getSubject());
 
         $batch = new DeliveryBatch($this->recipient(), [$this->notification(TestRedactedNotification::class)], 'mobile');
-        $this->assertSame('Peter Tester shared a post with Sara Tester', $batch->getPushBody());
+        $this->assertSame('Peter Tester shared a Post with Sara Tester', $batch->getPushBody());
     }
 
-    public function testRedactedMailShowsNoBlocks()
+    public function testRedactedMailShowsNoBlocks(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Redacted);
         TestBlocksNotification::$testBlocks = static fn(): array => [
@@ -191,7 +193,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertSame([], TestBlocksNotification::$contexts);
     }
 
-    public function testRedactedMailWithoutUrlHasNoButton()
+    public function testRedactedMailWithoutUrlHasNoButton(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Redacted);
         TestBlocksNotification::send([1], originator: User::findOne(['id' => 2]));
@@ -201,7 +203,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('View online', $mail->getSymfonyEmail()->getTextBody());
     }
 
-    public function testRedactedBatchMailHasNoSpaceHeadings()
+    public function testRedactedBatchMailHasNoSpaceHeadings(): void
     {
         $notifications = $this->batchNotifications();
         $this->module()->setPrivacy(NotificationPrivacy::Redacted);
@@ -219,14 +221,14 @@ class NotificationPrivacyTest extends HumHubDbTestCase
             $this->assertStringContainsString(Html::encode($notification->getEntryUrl()), $html);
             $this->assertStringContainsString($notification->asRedactedText() . "\n" . $notification->getEntryUrl(), $text);
         }
-        $this->assertStringContainsString("Peter Tester created post\n", $text);
+        $this->assertStringContainsString("Peter Tester created Post\n", $text);
         $this->assertStringContainsString("Peter Tester did a thing\n", $text);
         $this->assertNoContent($html, $text);
         $this->assertStringNotContainsString('Space 1', $html);
         $this->assertStringNotContainsString('Space 1', $text);
     }
 
-    public function testMinimalSingleMailNamesTheCategoryOnly()
+    public function testMinimalSingleMailNamesTheCategoryOnly(): void
     {
         $this->module()->setPrivacy(NotificationPrivacy::Minimal);
         $this->dispatch(TestRedactedNotification::class);
@@ -251,7 +253,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertSame('mobile:1:' . (int)$notification->record->grouping_key, $batch->getCollapseKey());
     }
 
-    public function testMinimalBatchMailCountsPerCategory()
+    public function testMinimalBatchMailCountsPerCategory(): void
     {
         $notifications = $this->batchNotifications();
         $this->module()->setPrivacy(NotificationPrivacy::Minimal);
@@ -282,7 +284,7 @@ class NotificationPrivacyTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('Space 1', $html);
     }
 
-    public function testFullDetailsAreUnchanged()
+    public function testFullDetailsAreUnchanged(): void
     {
         $this->dispatch(TestRedactedNotification::class);
 

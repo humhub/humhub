@@ -89,12 +89,12 @@ Marketplace metadata.
 | Field         | Required | Description                                                                |
 |---------------|----------|----------------------------------------------------------------------------|
 | `id`          | yes      | Module ID                                                                  |
-| `version`     | yes      | `X.Y.Z` semver — only bumped on release                                    |
+| `version`     | yes      | `X.Y.Z` semver — the topmost version of `docs/CHANGELOG.md`                |
 | `name`        | yes      | Display name                                                               |
 | `description` | yes      | One-line description                                                       |
-| `humhub`      | no       | `minVersion` and `maxVersion` core compatibility                           |
+| `humhub`      | no       | `minVersion` and `maxVersion` core compatibility, `modules` [dependencies](#module-dependencies) |
 | `keywords`    | no       | Array of keywords for marketplace search                                   |
-| `screenshots` | no       | Screenshot file names, relative to [`Module::$resourcesPath`](module-base-class.md#resourcespath) |
+| `screenshots` | no       | Screenshot file paths, relative to the module root (e.g. `resources/screen_1.jpg`) |
 | `homepage`    | no       | Module homepage URL                                                        |
 | `authors`     | no       | `[{name, email, homepage, role}]`                                          |
 | `licence`     | no       | [SPDX](https://spdx.org/licenses/) identifier, or `proprietary`            |
@@ -111,7 +111,7 @@ Example:
         "minVersion": "1.16"
     },
     "keywords": ["my", "cool", "module"],
-    "screenshots": ["assets/screen_1.jpg"],
+    "screenshots": ["resources/screen_1.jpg"],
     "homepage": "https://www.example.com",
     "authors": [
         {
@@ -125,6 +125,24 @@ Example:
 ```
 
 Bump `minVersion` whenever you start relying on a feature that arrived in a newer core version, and test against the supported range. When unsure, use the version you're developing against.
+
+#### Module dependencies
+
+A module that needs other modules declares them under `humhub.modules`, optionally with a minimum version:
+
+```json
+"humhub": {
+    "minVersion": "1.19.1",
+    "modules": {
+        "calendar": {},
+        "clean-theme": { "minVersion": "2.5.1" }
+    }
+}
+```
+
+Each dependency must be installed and enabled — and installed in at least `minVersion` — before the module can be installed, updated or enabled. The check only reads metadata (the `module_enabled` table and the dependencies' `module.json`), so it works the same in the web application and in the `module/*` console commands, which do not load third-party modules. `php yii module/update-all` checks the dependencies against the versions installed once all updates are applied and updates dependencies first.
+
+Declare dependencies here instead of checking them in `requirements.php` via `Yii::$app->getModule()`. Keep `requirements.php` for anything else, e.g. a required PHP extension.
 
 ### `Module.php`
 
@@ -168,7 +186,7 @@ Common directories beyond the minimal three files:
 
 ## Module icon
 
-Each module should ship a `module_image.png` — square, at least 128×128 px — in the [`resourcesPath`](module-base-class.md#resourcespath) (defaults to `assets/`). Override `Module::getImage()` to point elsewhere.
+Each module should ship a `module_image.png` — square, at least 128×128 px — in the [`resourcesPath`](module-base-class.md#resourcespath) (defaults to `resources/`). Override `Module::getImage()` to point elsewhere.
 
 ## Lifecycle
 

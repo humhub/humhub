@@ -16,7 +16,7 @@ class m240916_150536_extend_language extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAlterColumn('user', 'language', 'varchar(20) DEFAULT NULL');
         $this->safeAlterColumn('user_invite', 'language', 'varchar(20) DEFAULT NULL');

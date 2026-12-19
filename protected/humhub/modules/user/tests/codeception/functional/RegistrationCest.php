@@ -15,19 +15,13 @@ use Yii;
 
 class RegistrationCest
 {
-    /**
-     * @param \FunctionalTester $I
-     */
-    public function _before(\FunctionalTester $I)
+    public function _before(\FunctionalTester $I): void
     {
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', 1);
         Yii::$app->getModule('user')->settings->set('auth.needApproval', false);
     }
 
-    /**
-     * @param FunctionalTester $I
-     */
-    public function testRegisterInvalidEmail(FunctionalTester $I)
+    public function testRegisterInvalidEmail(FunctionalTester $I): void
     {
         $I->amOnRoute('user/auth/register');
 
@@ -37,10 +31,7 @@ class RegistrationCest
         $I->see('Email is not a valid email address.');
     }
 
-    /**
-     * @param FunctionalTester $I
-     */
-    public function testRegister(FunctionalTester $I)
+    public function testRegister(FunctionalTester $I): void
     {
         $I->amOnRoute('user/auth/register');
 
@@ -57,6 +48,9 @@ class RegistrationCest
 
         $I->amOnPage(trim($matches[0]));
         $I->see('Account registration');
+        // The profile fields say their purpose (WCAG 1.3.5)
+        $I->seeElement('#profile-firstname', ['autocomplete' => 'given-name']);
+        $I->seeElement('#profile-lastname', ['autocomplete' => 'family-name']);
 
         $I->fillField('#user-username', 'RegistrationUser');
         $I->fillField('#password-newpassword', 'MyPassword');
@@ -80,10 +74,8 @@ class RegistrationCest
      * Regression test for https://github.com/humhub/humhub/pull/8283:
      * disabling anonymousRegistration used to also hide the form on an
      * otherwise valid invite-by-e-mail link.
-     *
-     * @param FunctionalTester $I
      */
-    public function testRegisterWithInviteTokenWhenSelfRegistrationDisabled(FunctionalTester $I)
+    public function testRegisterWithInviteTokenWhenSelfRegistrationDisabled(FunctionalTester $I): void
     {
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', 0);
 
@@ -110,5 +102,25 @@ class RegistrationCest
             'email' => 'invited-user@test.de',
             'username' => 'InvitedUser',
         ]);
+    }
+
+    public function testAReservedUsernameIsRefused(FunctionalTester $I): void
+    {
+        $invite = new Invite([
+            'email' => 'reserved-user@test.de',
+            'source' => Invite::SOURCE_SELF,
+        ]);
+        $invite->save(false);
+
+        $I->amOnRoute('/user/registration', ['token' => $invite->token]);
+        $I->fillField('#user-username', 'Deleted-1');
+        $I->fillField('#password-newpassword', 'MyPassword');
+        $I->fillField('#password-newpasswordconfirm', 'MyPassword');
+        $I->fillField('#profile-firstname', 'Reserved');
+        $I->fillField('#profile-lastname', 'User');
+        $I->click('.btn-primary', '#create-account-form');
+
+        $I->see('Usernames starting with "deleted-" are reserved.', '.field-user-username');
+        $I->dontSeeRecord(User::class, ['email' => 'reserved-user@test.de']);
     }
 }

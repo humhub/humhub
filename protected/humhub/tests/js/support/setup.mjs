@@ -1,12 +1,15 @@
 /**
- * Vitest global setup: emulates the browser environment humhub.vue.js runs in —
- * the humhub.module() registration API, the modules it require()s, and the
- * jQuery/Vue globals normally provided by asset bundles.
+ * Vitest global setup: emulates the browser environment the Vue runtime (protected/humhub/vue/runtime/) runs in —
+ * the humhub.module() registration API, the legacy modules it requires, and the jQuery/Vue globals — and loads the
+ * runtime, which registers `humhub.modules.vue`.
  */
+import { afterAll } from 'vitest';
 import jQuery from 'jquery';
 import * as Vue from 'vue';
 import { config } from '@vue/test-utils';
 import PickerFilterControl from '../../../vue/PickerFilterControl.vue';
+import EntityCard from '../../../vue/EntityCard.vue';
+import EntityCardSkeleton from '../../../vue/EntityCardSkeleton.vue';
 
 globalThis.Vue = Vue;
 globalThis.jQuery = jQuery;
@@ -15,7 +18,7 @@ globalThis.$ = jQuery;
 // The core components that module components render by name (resolved through the global registry
 // in production, where CoreVueAsset registers them) - `global.components` stands in for that
 // registry in every test, so a module's component mounts on its own as it does on a page.
-config.global.components = { ...config.global.components, PickerFilterControl };
+config.global.components = { ...config.global.components, PickerFilterControl, EntityCard, EntityCardSkeleton };
 
 const logCalls = { error: [], warn: [], info: [], debug: [] };
 const makeLog = () => ({
@@ -38,7 +41,7 @@ const additions = {
     // Simplification vs. core: `extend`'s `applyOnInit` re-apply is mirrored
     // unconditionally (real core gates the *first* registration on
     // `humhub.initialized` but not `extend`'s applyOnInit — see
-    // humhub.ui.additions.js `extend()`); humhub.vue.js itself never passes
+    // humhub.ui.additions.js `extend()`); the runtime itself never passes
     // `applyOnInit` (see its registerMountPoint() doc comment for why: the
     // real implementation has a bug on that path).
     register(id, selector, handler, options) {
@@ -117,7 +120,7 @@ const event = {
     },
 };
 
-// Mirrors the real ui.modal API surface the `modal` bridge in humhub.vue.js
+// Mirrors the real ui.modal API surface the `modal` bridge in runtime/bridges.js
 // delegates to: ConfirmModal.prototype.open() already resolves a boolean
 // (true = confirmed, false = cancelled/closed — it never rejects) when given
 // a plain options object, and module.global is the singleton Modal bound to
@@ -137,7 +140,7 @@ const oembed = {
 };
 
 // Minimal `ui.view` stand-in: the bridge's pageTitle() reads the platform's per-page title
-// state from it (see humhub.vue.js).
+// state from it (see runtime/bridges.js).
 const view = {
     title: 'HumHub',
     getTitle() {
@@ -145,11 +148,40 @@ const view = {
     },
 };
 
+// As humhub.ui.status.js: keeps the messages until a handler (the status bar) takes them
+const status = {
+    queue: [],
+    handler: null,
+    show(level, message, details, closeAfter) {
+        const entry = { level, message, details, closeAfter };
+        if (this.handler) {
+            this.handler(entry);
+        } else {
+            this.queue.push(entry);
+        }
+    },
+    setHandler(handler) {
+        this.handler = handler || null;
+        if (this.handler) {
+            const queued = this.queue;
+            this.queue = [];
+            queued.forEach((entry) => this.handler(entry));
+        }
+    },
+    announce() {},
+};
+
 const stubs = {
     additions,
+    status,
     view,
     i18n: {
         preload: () => Promise.resolve(),
+        // Every category counts as loaded unless a test says otherwise (`notLoaded`)
+        notLoaded: new Set(),
+        isLoaded(category) {
+            return !this.notLoaded.has(category);
+        },
         // Mirrors humhub.i18n.t(category, message, params): untranslated source text
         // with the ICU placeholders substituted, so a component building a phrase
         // client-side is testable (see UserImage's alt text).
@@ -174,7 +206,7 @@ const stubs = {
         post: () => Promise.resolve({}),
         get: () => Promise.resolve({}),
         // The vue bridge's put()/del() delegate to the core client's ajax()
-        // (see humhub.vue.js's restClient) — this is the seam tests mock for
+        // (see runtime/http.js) — this is the seam tests mock for
         // PUT/DELETE expectations (cfg.method carries the verb).
         ajax: () => Promise.resolve({}),
     },
@@ -188,8 +220,25 @@ globalThis.humhubStubs = stubs;
 
 const moduleConfigs = {}; // id -> shared config object, so tests can mutate e.g. humhub.modules.vue.config
 
+const legacyStubs = {
+    'ui.additions': stubs.additions,
+    'ui.modal': stubs.modal,
+    'ui.view': stubs.view,
+    oembed: stubs.oembed,
+    i18n: stubs.i18n,
+    client: stubs.client,
+    event: stubs.event,
+};
+
+// Used unless a test registers the real module
+const fallbackStubs = {
+    'ui.status': stubs.status,
+    log: { module: () => makeLog() },
+};
+
 globalThis.humhub = {
     modules: {},
+    require: (name) => legacyStubs[name] || globalThis.humhub.modules[name] || fallbackStubs[name] || {},
     initialized: true,
     config: {
         module: (id) => (moduleConfigs[id] = moduleConfigs[id] || {}),
@@ -200,21 +249,15 @@ globalThis.humhub = {
         const instance = {
             id,
             config: globalThis.humhub.config.module(id),
+            // As humhub.core.js: the module's translated texts from its config
+            text(key) {
+                return (instance.config.text || {})[key];
+            },
             export(exports) {
                 Object.assign(instance, exports);
             },
         };
-        const req = (name) => ({
-            'ui.additions': stubs.additions,
-            'ui.modal': stubs.modal,
-            'ui.view': stubs.view,
-            oembed: stubs.oembed,
-            i18n: stubs.i18n,
-            client: stubs.client,
-            event: stubs.event,
-        })[name] || globalThis.humhub.modules[name] || {};
-
-        moduleFunction(instance, req, jQuery);
+        moduleFunction(instance, globalThis.humhub.require, jQuery);
         instance.log = makeLog();
         globalThis.humhub.modules[id] = instance;
         if (typeof instance.init === 'function') {
@@ -222,3 +265,15 @@ globalThis.humhub = {
         }
     },
 };
+
+// The runtime: registers `humhub.modules.vue`
+await import('../../../vue/runtime/index.js');
+
+// The islands a test file leaves in the document unmount while it is still there: on its teardown they would unmount
+// once `window` is gone
+afterAll(async () => {
+    document.body.replaceChildren();
+    await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+    });
+});

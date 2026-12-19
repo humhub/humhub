@@ -61,7 +61,8 @@ class ImageController extends ContainerImageController
     public function validateAccess($rule, $access)
     {
         if (!static::canEditProfileImage($this->contentContainer)) {
-            $access->code = 401;
+            // Code 401 logs the current user out (see AccessControl), so it is for guests only
+            $access->code = Yii::$app->user->isGuest ? 401 : 403;
             $access->reason = 'Not authorized!';
             return false;
         }
@@ -81,11 +82,6 @@ class ImageController extends ContainerImageController
         if ($userProfile->is($user)) {
             return true;
         }
-
-        if (Yii::$app->getModule('user')->adminCanChangeUserProfileImages && Yii::$app->user->can(ManageUsers::class)) {
-            return true;
-        }
-
-        return false;
+        return Yii::$app->getModule('user')->adminCanChangeUserProfileImages && Yii::$app->user->can(ManageUsers::class);
     }
 }

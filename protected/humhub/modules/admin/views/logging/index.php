@@ -1,7 +1,6 @@
 <?php
 
 use humhub\components\View;
-use humhub\helpers\Html;
 use humhub\libs\DateHelper;
 use humhub\modules\admin\assets\LogAsset;
 use humhub\modules\admin\models\forms\LogFilterForm;
@@ -28,16 +27,16 @@ if ($filter->day) {
 ?>
 
 <style>
-    #admin-log-root .select2-selection__choice[title="<?= Html::encode(LogFilterForm::getLevelLabel(Logger::LEVEL_ERROR)) ?>"] {
-        background-color: var(--danger);
+    #admin-log-root .picker-chip[data-value="<?= Logger::LEVEL_ERROR ?>"] {
+        background-color: var(--bs-danger);
     }
 
-    #admin-log-root .select2-selection__choice[title="<?= Html::encode(LogFilterForm::getLevelLabel(Logger::LEVEL_WARNING)) ?>"] {
-        background-color: var(--warning);
+    #admin-log-root .picker-chip[data-value="<?= Logger::LEVEL_WARNING ?>"] {
+        background-color: var(--bs-warning);
     }
 
-    #admin-log-root .select2-selection__choice[title="<?= Html::encode(LogFilterForm::getLevelLabel(Logger::LEVEL_INFO)) ?>"] {
-        background-color: var(--info);
+    #admin-log-root .picker-chip[data-value="<?= Logger::LEVEL_INFO ?>"] {
+        background-color: var(--bs-info);
     }
 </style>
 
@@ -55,22 +54,22 @@ if ($filter->day) {
                         'placeholder' => Yii::t('AdminModule.information', 'Search term...'),
                         'maxlength' => 200,
                     ]
-                )->label(false) ?>
+                )->label(null, ['class' => 'visually-hidden']) ?>
             </div>
             <div class="col-lg-2" style="padding-right:0">
                 <?= $form->field($filter, 'day')->widget(DatePicker::class, [
                     'dateFormat' => Yii::$app->formatter->dateInputFormat,
                     'options' => ['placeholder' => Yii::t('AdminModule.information', 'Select day')],
-                ])->label(false) ?>
+                ])->label(null, ['class' => 'visually-hidden']) ?>
             </div>
             <div class="col-lg-4" style="padding-right:0">
                 <?= $form->field($filter, 'levels')->widget(MultiSelect::class, [
                     'items' => $filter->getLevelSelection(),
                     'placeholderMore' => Yii::t('AdminModule.information', 'Select level...')
-                ])->label(false) ?>
+                ])->label(null, ['class' => 'visually-hidden']) ?>
             </div>
             <div class="col-lg-3">
-                <?= $form->field($filter, 'category')->dropDownList($filter->getCategorySelection())->label(false) ?>
+                <?= $form->field($filter, 'category')->dropDownList($filter->getCategorySelection())->label(null, ['class' => 'visually-hidden']) ?>
             </div>
 
             <?php ActiveForm::end() ?>

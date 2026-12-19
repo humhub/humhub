@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * @link      https://www.humhub.org/
  * @copyright Copyright (c) 2023 HumHub GmbH & Co. KG
@@ -20,7 +22,6 @@ interface EditableInterface
      * Checks if the given user can edit/create this element.
      *
      * @param User|int|string|null $user user instance or user id
-     * @return bool
      */
     public function canEdit($user = null): bool;
 

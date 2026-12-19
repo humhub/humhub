@@ -55,7 +55,7 @@ final class GroupingService
     {
         $grouping = self::overridesGroupingQuery($activity) ? null : $activity::grouping();
 
-        if ($grouping !== null) {
+        if ($grouping instanceof Grouping) {
             $this->threshold = $grouping->getThreshold();
             $this->groupQuery = $activity->isGroupable() ? $this->buildGroupQuery($grouping) : null;
             return;
@@ -159,7 +159,7 @@ final class GroupingService
 
     public function getOtherGroupedUsers(?User $currentUser = null): array
     {
-        if (!$this->groupQuery) {
+        if (!$this->groupQuery instanceof ActiveQueryActivity) {
             return [];
         }
 
@@ -173,6 +173,9 @@ final class GroupingService
                 // second activity of theirs in the same group.
                 ->andWhere(['!=', 'activity.created_by', $this->activity->user->id])
                 ->andWhere(['!=', 'activity.created_by', $currentUser->id ?? 0])
+                // Users blocked by the reader are not named, as their activities are excluded
+                // (`ActiveQueryActivity::excludeBlockedUsers()`).
+                ->andFilterWhere(['NOT IN', 'user.id', $currentUser?->getBlockedUserIds()])
                 // One row per person, however many activities they contributed: the sentence
                 // counts people ("and 3 more"), not activities.
                 ->groupBy('user.id')
@@ -231,7 +234,7 @@ final class GroupingService
      */
     public function afterUpdate(): void
     {
-        if (!$this->groupQuery) {
+        if (!$this->groupQuery instanceof ActiveQueryActivity) {
             return;
         }
 
@@ -259,8 +262,6 @@ final class GroupingService
     /**
      * Checks if the current activity is still in the current group.
      * Query another group member and check if we're still a sibiling.
-     *
-     * @return bool
      */
     private function checkStillInCurrentGroup(): bool
     {
@@ -282,15 +283,13 @@ final class GroupingService
 
     private function needsGrouping(): bool
     {
-        return (
-            $this->groupQuery
-            && $this->groupQuery->count() >= $this->threshold
-        );
+        return $this->groupQuery instanceof ActiveQueryActivity
+            && $this->groupQuery->count() >= $this->threshold;
     }
 
     private function getSiblingActivity(): ?BaseActivity
     {
-        if (!$this->_sibling) {
+        if (!$this->_sibling instanceof BaseActivity) {
             // Returns the first next activity in the current Activity group
             $record = Activity::find()
                 ->andWhere(['grouping_key' => $this->activity->record->grouping_key])

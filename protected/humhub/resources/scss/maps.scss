@@ -38,6 +38,22 @@ $theme-colors-border-subtle: map-merge($theme-colors-border-subtle, (
     ));
 }
 
+// The text of a theme color on its subtle fill (an alert, a pale badge) reads there and on the darkest (in the dark mode
+// the lightest) surface it is drawn on as text (`.text-{color}-emphasis`), also a theme's own (see "Inks" in
+// variables.scss)
+@each $color, $value in $theme-colors-text {
+    $theme-colors-text: map-merge($theme-colors-text, (
+        $color: hh-readable($value, (map-get($theme-colors-bg-subtle, $color), $body-secondary-bg), $hh-fg-contrast-ratio),
+    ));
+}
+@if $enable-dark-mode {
+    @each $color, $value in $theme-colors-text-dark {
+        $theme-colors-text-dark: map-merge($theme-colors-text-dark, (
+            $color: hh-readable($value, (map-get($theme-colors-bg-subtle-dark, $color), $body-secondary-bg-dark), $hh-fg-contrast-ratio),
+        ));
+    }
+}
+
 // Merge accent into utilities maps (no !default since we're overriding existing maps)
 $utilities-text-emphasis-colors: map-merge($utilities-text-emphasis-colors, (
     "accent-emphasis": var(--#{$prefix}accent-text-emphasis),
@@ -50,3 +66,11 @@ $utilities-bg-subtle: map-merge($utilities-bg-subtle, (
 $utilities-border-subtle: map-merge($utilities-border-subtle, (
     "accent-subtle": var(--#{$prefix}accent-border-subtle),
 ));
+
+// A theme color as text is its `--hh-{color}-fg` (see _root.scss): `.text-{color}` reads it instead of the raw color.
+// The links are in _link.scss: Bootstrap's `.link-*` are in the `core` layer and have no map
+$hh-utilities-fg: ();
+@each $color in $hh-fg-colors {
+    $hh-utilities-fg: map-merge($hh-utilities-fg, ($color: var(--hh-#{$color}-fg)));
+}
+$utilities-text-colors: map-merge($utilities-text-colors, $hh-utilities-fg);

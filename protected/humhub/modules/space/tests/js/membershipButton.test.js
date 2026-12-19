@@ -6,7 +6,6 @@ import TextareaField from '../../../../vue/TextareaField.vue';
 import UiModal from '../../../../vue/UiModal.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 // PUT (set) and DELETE (remove) both go through the vue bridge's put()/del() → client.ajax();
 // `put`/`del` answer each verb separately.
@@ -210,7 +209,6 @@ describe('MembershipButton', () => {
             const wrapper = mountButton({
                 initial: state({ state: 'member', canJoin: false, canLeave: false, isOwner: true }),
                 showMemberState: true,
-                userIconHtml: '<i class="ti ti-user"></i>',
             });
 
             const link = wrapper.find('a');

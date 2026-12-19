@@ -1,45 +1,55 @@
 <?php
 
 use humhub\components\View;
+use humhub\components\VueExtensions;
 use humhub\helpers\Html;
-use humhub\modules\comment\models\Comment;
+use humhub\modules\comment\assets\CommentVueAsset;
 use humhub\modules\comment\Module;
 use humhub\modules\comment\widgets\CommentLink;
 use humhub\widgets\bootstrap\Link;
-use yii\helpers\Url;
+use humhub\widgets\Icon;
 
 /* @var $this View */
 /* @var $content \humhub\modules\content\models\Content */
-/* @var $parentComment Comment */
 /* @var $id string unique object id */
 /* @var $commentCount int */
 /* @var $mode string */
-/* @var $isNestedComment bool */
 /* @var $module Module */
 
-$hasComments = ($commentCount > 0);
-$commentCountSpan = Html::tag('span', ' (' . $commentCount . ')', [
-    'class' => 'comment-count',
+// The counter is part of the translated label. Both texts are on the element, `comment.js` only picks one
+// when the number changes.
+$labelText = Html::tag('span', Html::encode(CommentLink::getLabel($commentCount)), [
+    'class' => 'comment-label',
+    'data-label' => CommentLink::getLabelTemplate(),
+    'data-label-zero' => CommentLink::getLabelWithoutCount(),
     'data-count' => $commentCount,
-    'style' => ($hasComments) ? null : 'display:none',
 ]);
 
-$label = ($isNestedComment) ? Yii::t('CommentModule.base', "Reply") : Yii::t('CommentModule.base', "Comment");
+$label = Icon::get('message-circle')->asString() . $labelText;
 
 ?>
 <?php if ($mode == CommentLink::MODE_POPUP): ?>
-    <?php $url = Url::to(['/comment/comment/show', 'contentId' => $content->id, 'parentCommentId' => $parentComment?->id, 'mode' => 'popup']); ?>
-    <a href="#" data-action-click="ui.modal.load" data-action-url="<?= $url ?>">
-        <?= $label . ' (' . $commentCount . ')' ?>
-    </a>
+    <?php // The popup's island (see `comment.showComments`) mounts on this page, not in a response ?>
+    <?php CommentVueAsset::register($this) ?>
+    <?php VueExtensions::register($this, VueExtensions::COMMENT) ?>
+    <?php // The same text as the other variants (without the counter when there are no comments); not updated by the script ?>
+    <?= Html::a(
+        Icon::get('message-circle')->asString() . Html::encode(CommentLink::getLabel($commentCount)),
+        '#',
+        [
+            'data-action-click' => 'comment.showComments',
+            'data-content-id' => $content->id,
+            'data-modal-title' => Yii::t('CommentModule.base', 'Comments'),
+        ],
+    ) ?>
 <?php elseif (Yii::$app->user->isGuest): ?>
     <?= Html::a(
-        $label . $commentCountSpan,
+        $label,
         Yii::$app->user->loginUrl,
         ['data-bs-target' => '#globalModal']
     ) ?>
 <?php else : ?>
-    <?= Link::to($label . $commentCountSpan)
+    <?= Link::to($label)
         ->encodeLabel(false)
         ->action('comment.toggleComment', null, '#comment_' . $id) ?>
 <?php endif; ?>

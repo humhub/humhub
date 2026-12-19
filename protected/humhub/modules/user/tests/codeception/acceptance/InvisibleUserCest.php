@@ -7,7 +7,7 @@ use user\AcceptanceTester;
 
 class InvisibleUserCest
 {
-    public function testUserInvisible(AcceptanceTester $I)
+    public function testUserInvisible(AcceptanceTester $I): void
     {
         $userName = 'Sara Tester';
         $I->wantTo('ensure that user invisibility works');
@@ -26,6 +26,8 @@ class InvisibleUserCest
         $I->amGoingTo('make Sara Tester invisible');
         $I->amOnRoute(['/admin/user/edit', 'id' => 3]);
         $I->waitForText($userName);
+        $I->click(['xpath' => "//label[normalize-space(.)='Access & Visibility']"]);
+        $I->waitForElementVisible('select#usereditform-visibility');
         $I->selectOption('select#usereditform-visibility', 'Invisible');
         $I->click('Save');
         $I->seeSuccess();
@@ -49,7 +51,7 @@ class InvisibleUserCest
         $I->amUser1(true);
         // People
         $I->amOnRoute(['/people']);
-        $I->waitForElementVisible('.c-people-card');
+        $I->waitForElementVisible('.user-card');
         $I->dontSee($userName);
         // Space members
         $I->amOnSpace1();
@@ -59,7 +61,7 @@ class InvisibleUserCest
         $I->dontSee($userName, '#globalModal');
     }
 
-    public function testUserVisibilityOnGuestMode(AcceptanceTester $I)
+    public function testUserVisibilityOnGuestMode(AcceptanceTester $I): void
     {
         $I->wantTo('test profile visibilities on guest mode');
         $I->amOnUser1Profile();
@@ -100,7 +102,9 @@ class InvisibleUserCest
         $I->amGoingTo('make user visible only for registered users');
         $I->amAdmin();
         $I->amOnRoute(['/admin/user/edit', 'id' => 2]);
-        $I->waitForText('Visibility');
+        $I->waitForText('Access & Visibility');
+        $I->click(['xpath' => "//label[normalize-space(.)='Access & Visibility']"]);
+        $I->waitForElementVisible('#usereditform-visibility');
         $I->selectOption('#usereditform-visibility', User::VISIBILITY_HIDDEN);
         $I->click('Save');
         $I->seeSuccess();

@@ -43,7 +43,7 @@ class BootstrapServiceTest extends Unit
         parent::tearDown();
     }
 
-    public function testTheEnvironmentRelocatesTheConfigurationDirectory()
+    public function testTheEnvironmentRelocatesTheConfigurationDirectory(): void
     {
         $_ENV['HUMHUB_ALIASES__CONFIG'] = $this->configPath;
 
@@ -53,7 +53,7 @@ class BootstrapServiceTest extends Unit
         $this->assertSame($this->configPath, $config['aliases']['@config']);
     }
 
-    public function testSetPathsRelocatesTheConfigurationDirectory()
+    public function testSetPathsRelocatesTheConfigurationDirectory(): void
     {
         $bootstrap = new BootstrapService();
         $bootstrap->setPaths(config: $this->configPath);
@@ -64,7 +64,7 @@ class BootstrapServiceTest extends Unit
         $this->assertSame($this->configPath, $config['aliases']['@config']);
     }
 
-    public function testTheConfigurationDirectoryDefaultsToTheInstallationRoot()
+    public function testTheConfigurationDirectoryDefaultsToTheInstallationRoot(): void
     {
         $config = (new BootstrapService())->getConfig('console');
 

@@ -15,7 +15,7 @@ class m210211_051243_container_tag extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeCreateTable('contentcontainer_tag', [
             'id' => 'pk',
@@ -60,23 +60,22 @@ class m210211_051243_container_tag extends Migration
      *
      * @param string $contentContainerClass
      */
-    protected function moveContainerTags($contentContainerClass)
+    protected function moveContainerTags($contentContainerClass): void
     {
         $tags = [];
 
-        /* @var $contentContainerClass Space|User */
+        /** @var Space|User $contentContainerClass */
         $contentContainers = $contentContainerClass::find()
             ->where(['!=', 'tags', ''])
             ->andWhere(['IS NOT', 'tags', new Expression('NULL')])
             ->all();
 
-        /* @var $contentContainer Space|User */
+        /** @var Space|User $contentContainer */
         foreach ($contentContainers as $contentContainer) {
             $containerTags = $contentContainerClass::find()
                 ->select('tags')
                 ->where(['id' => $contentContainer->id])
                 ->scalar();
-
 
             $containerTags = preg_split('/[;,#]\s?+/', (string) $containerTags);
             foreach ($containerTags as $tagName) {

@@ -47,8 +47,8 @@ class UserPermissionsController extends Controller
     protected function getAccessRules()
     {
         return [
-            ['permissions' => [ManageUsers::class]],
-            ['permissions' => [ManageSettings::class], 'actions' => ['index']],
+            ['permissions' => [ManageSettings::class]],
+            ['permissions' => [ManageUsers::class], 'actions' => ['index']],
         ];
     }
 
@@ -90,10 +90,10 @@ class UserPermissionsController extends Controller
             $newState = true;
         }
 
-        if ($oldState === true && $newState === false) {
+        if ($oldState && $newState === false) {
             ContentContainerPermission::deleteAll('contentcontainer_id IN (SELECT contentcontainer_id FROM user)');
             $userModule->settings->set('enableProfilePermissions', false);
-        } elseif ($oldState === false && $newState === true) {
+        } elseif ($oldState === false && $newState) {
             $userModule->settings->set('enableProfilePermissions', true);
         }
 

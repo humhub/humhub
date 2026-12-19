@@ -58,7 +58,7 @@ class ModuleService
 
     public function getOnlineModuleManager(): OnlineModuleManager
     {
-        /* @var MarketplaceModule $marketplaceModule */
+        /** @var MarketplaceModule $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         return $marketplaceModule->onlineModuleManager;
@@ -86,7 +86,7 @@ class ModuleService
 
     public function update(): array
     {
-        if ($this->module === null) {
+        if (!$this->module instanceof CoreModule) {
             throw new NotFoundHttpException(Yii::t('MarketplaceModule.base', 'Could not find requested module!'));
         }
 

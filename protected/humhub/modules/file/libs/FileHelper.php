@@ -22,6 +22,7 @@ use humhub\modules\file\models\File;
 use humhub\modules\file\Module;
 use humhub\modules\file\widgets\FileDownload;
 use Yii;
+use yii\db\ActiveQuery;
 use yii\helpers\Inflector;
 use yii\helpers\Url;
 
@@ -51,7 +52,7 @@ class FileHelper extends \yii\helpers\FileHelper
          * `
          * @see \humhub\tests\codeception\unit\libs\FileHelperTest::testHasExtensionFalsePositives()
          */
-        return (str_contains($fileName, '.'));
+        return str_contains($fileName, '.');
     }
 
     /**
@@ -109,7 +110,6 @@ class FileHelper extends \yii\helpers\FileHelper
     /**
      * Creates a file with options
      *
-     * @param File $file
      * @return string the rendered HTML link
      * @since 1.2
      */
@@ -186,7 +186,6 @@ class FileHelper extends \yii\helpers\FileHelper
     /**
      * Determines the content container of a File record
      *
-     * @param File $file
      * @return ContentContainerActiveRecord the content container or null
      * @since 1.2
      */
@@ -216,7 +215,8 @@ class FileHelper extends \yii\helpers\FileHelper
         $thumbnailUrl = '';
         $previewImage = new PreviewImage();
         if ($previewImage->applyFile($file)) {
-            $thumbnailUrl = $previewImage->getUrl();
+            // Lazy: the download action creates the preview on its first request, not in the upload request
+            $thumbnailUrl = $previewImage->getLazyUrl();
         }
 
         return [
@@ -230,6 +230,12 @@ class FileHelper extends \yii\helpers\FileHelper
             'relUrl' => $file->getUrl(null, false),
             'openLink' => FileHelper::createLink($file),
             'thumbnailUrl' => $thumbnailUrl,
+            // As the API's file shape has them (`FileSerializer::file()`), for the file rows of a form. @since 1.20
+            'icon' => MimeHelper::getIconNameByExtension(self::getExtension($file->file_name)),
+            'downloadUrl' => $file->getUrl(['download' => true], true),
+            // For the description of an image in the file rows of a form (`PATCH /api/v2/file/<id>`). @since 1.20
+            'id' => $file->id,
+            'altText' => $file->getAltText(),
         ];
     }
 
@@ -240,7 +246,7 @@ class FileHelper extends \yii\helpers\FileHelper
     {
         $extensionsByMimeType = parent::getExtensionsByMimeType($mimeType, $magicFile);
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('file');
         if (isset($module->additionalMimeTypes) && is_array($module->additionalMimeTypes)) {
             foreach ($module->additionalMimeTypes as $additionalExtension => $additionalMimeType) {
@@ -259,6 +265,61 @@ class FileHelper extends \yii\helpers\FileHelper
         FileHelper::createDirectory($tempDir);
 
         return tempnam($tempDir, 'tmf');
+    }
+
+    /**
+     * Checks in the database if the given file GUIDs contain at least one file shown in the stream
+     * which was created by the given user. This does not check the file system.
+     *
+     * Files uploaded by the rich text editor are hidden in the stream: they are attached to a record only when
+     * they are referenced in the text. So they must not allow to save a record with an empty message.
+     *
+     * @param array|string|null $fileGuids GUIDs as array or comma separated string, as submitted with `fileList`
+     * @param int|null $userId ID of the user who created the files, default is the current user
+     * @since 1.19.5
+     */
+    public static function existsStreamFile(array|string|null $fileGuids, ?int $userId = null): bool
+    {
+        return static::findStreamFiles($fileGuids, $userId)?->exists() ?? false;
+    }
+
+    /**
+     * Returns the GUIDs of the given files, which are shown in the stream, and drops the ones hidden there.
+     *
+     * Files uploaded by the rich text editor are hidden: they are attached to a record only while the text
+     * references them, so they must not be attached just because they are submitted with `fileList`.
+     *
+     * @param array|string|null $fileGuids GUIDs as array or comma separated string, as submitted with `fileList`
+     * @param int|null $userId ID of the user who created the files, default is the current user
+     * @return string[]
+     * @since 1.20
+     */
+    public static function filterStreamFiles(array|string|null $fileGuids, ?int $userId = null): array
+    {
+        return static::findStreamFiles($fileGuids, $userId)?->select('guid')->column() ?? [];
+    }
+
+    private static function findStreamFiles(array|string|null $fileGuids, ?int $userId): ?ActiveQuery
+    {
+        if (empty($fileGuids)) {
+            return null;
+        }
+
+        if (is_string($fileGuids)) {
+            $fileGuids = explode(',', $fileGuids);
+        }
+
+        $fileGuids = array_filter(array_map('trim', array_filter($fileGuids, 'is_string')));
+        $userId ??= Yii::$app->user->id;
+        if ($fileGuids === [] || $userId === null) {
+            return null;
+        }
+
+        return File::find()->where([
+            'guid' => $fileGuids,
+            'show_in_stream' => 1,
+            'created_by' => $userId,
+        ]);
     }
 
 }

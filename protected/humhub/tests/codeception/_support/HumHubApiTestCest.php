@@ -30,7 +30,7 @@ class HumHubApiTestCest
 
         Yii::$app->moduleManager->getModule('rest')->enable();
 
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->moduleManager->getModule('rest');
         $module->settings->set('enabledForAllUsers', true);
         $module->settings->set('enableBasicAuth', true);
@@ -44,13 +44,11 @@ class HumHubApiTestCest
 
     protected function getRecordDefinition(int $id, ?string $recordModelClass = null): array
     {
-        if ($recordModelClass === null) {
-            $recordModelClass = $this->recordModelClass;
-        }
+        $recordModelClass ??= $this->recordModelClass;
 
         $record = $recordModelClass::findOne([$recordModelClass::tableName() . '.id' => $id]);
 
-        return ($record ? static::normalizeDefinition(call_user_func($this->recordDefinitionFunction, $record)) : []);
+        return $record ? static::normalizeDefinition(call_user_func($this->recordDefinitionFunction, $record)) : [];
     }
 
     /**
@@ -66,13 +64,9 @@ class HumHubApiTestCest
 
     protected function getRecordDefinitions(array $ids, ?string $recordModelClass = null, ?array $recordDefinitionFunction = null): array
     {
-        if ($recordModelClass === null) {
-            $recordModelClass = $this->recordModelClass;
-        }
+        $recordModelClass ??= $this->recordModelClass;
 
-        if ($recordDefinitionFunction === null) {
-            $recordDefinitionFunction = $this->recordDefinitionFunction;
-        }
+        $recordDefinitionFunction ??= $this->recordDefinitionFunction;
 
         $recordsQuery = $recordModelClass::find()->where(['IN', $recordModelClass::tableName() . '.id', $ids]);
 

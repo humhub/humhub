@@ -11,7 +11,7 @@ class m201130_073907_default_permissions extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $table = 'contentcontainer_default_permission';
         $primaryKey = $table . '_pk';
@@ -45,7 +45,7 @@ class m201130_073907_default_permissions extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->dropTable('contentcontainer_default_permission');
     }
@@ -54,9 +54,8 @@ class m201130_073907_default_permissions extends Migration
      * Check if the table already exists
      *
      * @param string $table Table name
-     * @return bool
      */
-    protected function tableExists($table)
+    protected function tableExists($table): bool
     {
         return Yii::$app->getDb()->getSchema()->getTableSchema($table) !== null;
     }
@@ -65,9 +64,8 @@ class m201130_073907_default_permissions extends Migration
      * Check if the table has a primary key
      *
      * @param string $table Table name
-     * @return bool
      */
-    protected function primaryKeyExists($table)
+    protected function primaryKeyExists($table): bool
     {
         return !empty(Yii::$app->getDb()->getSchema()->getTableSchema($table)->primaryKey);
     }

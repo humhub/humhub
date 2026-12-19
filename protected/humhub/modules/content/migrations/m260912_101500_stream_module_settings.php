@@ -9,7 +9,7 @@ use yii\db\Migration;
  */
 class m260912_101500_stream_module_settings extends Migration
 {
-    public function safeUp()
+    public function safeUp(): void
     {
         Setting::updateAll(
             ['module_id' => 'content', 'name' => 'defaultStreamSort'],
@@ -17,7 +17,7 @@ class m260912_101500_stream_module_settings extends Migration
         );
     }
 
-    public function safeDown()
+    public function safeDown(): void
     {
         Setting::updateAll(
             ['module_id' => 'stream', 'name' => 'defaultSort'],

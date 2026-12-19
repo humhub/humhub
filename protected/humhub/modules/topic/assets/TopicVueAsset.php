@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) HumHub GmbH & Co. KG
@@ -13,7 +15,7 @@ use humhub\components\assets\VueAssetBundle;
 /**
  * Compiled Vue components of the topic module (`vue/`, built via
  * `grunt build-vue --module=topic`): the `topic` filter type of `FilterBar`
- * (`TopicFilterControl`) — a page whose filter bar has a
+ * (`TopicFilterControl`) and the `topic` picker source (registered by `TopicPicker`) — a page whose filter bar has a
  * {@see \humhub\modules\topic\components\listing\TopicFilter} lists this bundle in its
  * asset bundle's `$depends`.
  *

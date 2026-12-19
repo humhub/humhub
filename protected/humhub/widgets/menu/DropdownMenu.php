@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2018 HumHub GmbH & Co. KG
@@ -33,7 +35,6 @@ abstract class DropdownMenu extends Menu
      * @inheritdoc
      */
     public $template = '@humhub/widgets/menu/views/dropdown-menu.php';
-
 
     /**
      * @inheritdoc

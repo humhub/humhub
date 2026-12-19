@@ -5,10 +5,9 @@ import UserImage from '../../vue/UserImage.vue';
 // UserImage reads `i18n` from `@humhub/vue` for the online-status
 // aria-label/title (the same 'UserModule.base' strings CommentEntry.vue used
 // to build inline before this component existed) - needs the real
-// humhub.vue.js module registered so the @humhub/vue shim (see
+// runtime registered (support/setup.mjs) so the @humhub/vue shim (see
 // protected/humhub/tests/js/support/humhubVueShim.mjs) has something to delegate to, mirroring
 // likeButton.test.js's own setup for the same reason.
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
 const author = (overrides = {}) => ({
     guid: 'user-guid-1',
@@ -65,16 +64,16 @@ describe('UserImage', () => {
             const img = wrapper.find('img');
             expect(img.attributes('src')).toBe('/uploads/alice.jpg');
             expect(img.classes()).toContain('rounded');
-            expect(img.attributes('style')).toContain('width: 25px');
-            expect(img.attributes('style')).toContain('height: 25px');
+            expect(img.attributes('style')).toContain('width: var(--hh-content-container-image-width, 25px)');
+            expect(img.attributes('style')).toContain('height: var(--hh-content-container-image-height, 25px)');
         });
 
         it('drives width/height style from a custom size prop', () => {
             const wrapper = mount(UserImage, { props: author({ size: 60 }) });
 
             const img = wrapper.find('img');
-            expect(img.attributes('style')).toContain('width: 60px');
-            expect(img.attributes('style')).toContain('height: 60px');
+            expect(img.attributes('style')).toContain('width: var(--hh-content-container-image-width, 60px)');
+            expect(img.attributes('style')).toContain('height: var(--hh-content-container-image-height, 60px)');
         });
 
         it('uses the provided imageAlt verbatim', () => {
@@ -120,6 +119,7 @@ describe('UserImage', () => {
             const overlay = wrapper.find('.user-online-status');
             expect(overlay.exists()).toBe(true);
             expect(overlay.classes()).toEqual(expect.arrayContaining(['tt', 'user-online-status', 'user-is-online']));
+            expect(overlay.attributes('role')).toBe('img');
             expect(overlay.attributes('aria-label')).toBe('Online');
             expect(overlay.attributes('title')).toBe('Online');
             expect(wrapper.find('a').classes()).toContain('has-online-status');

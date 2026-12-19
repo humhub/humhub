@@ -15,9 +15,11 @@ use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\content\models\Content;
 use humhub\modules\user\models\User;
+use Throwable;
 use Yii;
 use yii\base\Component;
 use yii\base\InvalidArgumentException;
+use yii\base\InvalidValueException;
 
 /**
  * Writes, loads and maintains activities, see `docs/develop/concept-activities.md`.
@@ -75,14 +77,23 @@ class ActivityManager extends Component
             $model->content_addon_record_id = RecordMap::getId($target);
         }
 
-        if ($user === null && Yii::$app->user->isGuest) {
+        if (!$user instanceof User && Yii::$app->user->isGuest) {
             throw new InvalidArgumentException('Could not automatically determine if the user is guest.');
         }
 
-        $model->created_by = $user ? $user->id : Yii::$app->user->identity->id;
+        $model->created_by = $user instanceof User ? $user->id : Yii::$app->user->identity->id;
         $model->save();
 
-        $activity = static::load($model);
+        try {
+            $activity = static::load($model);
+        } catch (InvalidValueException $e) {
+            // The target was deleted while the activity was written, e.g. a comment deleted by a
+            // concurrent request: such an activity can never be rendered, so don't keep it
+            Yii::warning('Discarded Activity #' . $model->id . ' without target: ' . $e->getMessage(), 'activity');
+            $model->delete();
+            return null;
+        }
+
         (new GroupingService($activity))->afterInsert();
 
         static::sendLiveEvent($model);
@@ -142,7 +153,12 @@ class ActivityManager extends Component
     {
         Activity::updateAll(['contentcontainer_id' => $content->contentcontainer_id], ['content_id' => $content->id]);
         foreach (Activity::find()->andWhere(['content_id' => $content->id])->all() as $activity) {
-            (new GroupingService(static::load($activity)))->afterUpdate();
+            // An activity whose target is gone must not block the change of the content
+            try {
+                (new GroupingService(static::load($activity)))->afterUpdate();
+            } catch (Throwable $e) {
+                Yii::warning('Could not load Activity #' . $activity->id . ' for grouping after content change: ' . $e->getMessage(), 'activity');
+            }
         }
     }
 }

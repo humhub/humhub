@@ -9,20 +9,37 @@
 namespace humhub\widgets\bootstrap;
 
 use humhub\helpers\Html;
+use humhub\widgets\Icon;
 use yii\base\InvalidConfigException;
 use yii\bootstrap5\Widget;
 
 /**
  * Badge renders a bootstrap badge component.
  *
- * Usage example: `Badge::danger('New')->icon('user')->right()`.
+ * Usage example: `Badge::danger('Failed')->icon('alert-triangle')->right()`.
+ *
+ * A badge says what it means (docs/ui/badges.md): `neutral()` a fact or a state that was chosen, `success()`, `info()`,
+ * `warning()` or `danger()` a status. A tone is the pale badge `.badge-<tone>`, the neutral one the plain `.badge`.
+ * `none()` is a badge without a colour whose look the caller sets, e.g. a topic.
  *
  * @since 1.18
  * @see https://getbootstrap.com/docs/5.3/components/badge/
  */
 class Badge extends Widget
 {
-    use BootstrapVariationsTrait;
+    use BootstrapVariationsTrait, DeprecatedBadgeColorsTrait {
+        DeprecatedBadgeColorsTrait::primary insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::secondary insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::accent insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::light insteadof BootstrapVariationsTrait;
+        DeprecatedBadgeColorsTrait::dark insteadof BootstrapVariationsTrait;
+    }
+
+    /**
+     * The tones of a badge (`.badge-<tone>`); `neutral` and any other colour are the plain `.badge`
+     * @since 1.20
+     */
+    public const TONES = ['success', 'info', 'warning', 'danger'];
 
     /**
      * @var string|null the label of the badge.
@@ -55,12 +72,12 @@ class Badge extends Widget
     public function run(): string
     {
         $text
-            = ($this->icon ? $this->icon . ' ' : '')
+            = ($this->icon instanceof Icon ? $this->icon . ' ' : '')
             . ($this->encodeLabel ? Html::encode($this->label) : $this->label);
 
         $result = Html::tag('span', $text, $this->options);
 
-        if ($this->link) {
+        if ($this->link instanceof Button) {
             // The link wraps the rendered badge, so its label is always HTML.
             // $this->encodeLabel only applies to the label inside the badge, above.
             $result = (string) $this->link->encodeLabel(false)->setLabel($result);
@@ -86,10 +103,30 @@ class Badge extends Widget
      */
     public static function instance(?string $text = null, ?string $color = null): static
     {
+        $toneClass = static::toneClass($color);
+
         return new static([
             'label' => $text,
-            'options' => $color ? ['class' => ['text-bg-' . $color]] : [],
+            'options' => $toneClass ? ['class' => [$toneClass]] : [],
         ]);
+    }
+
+    /**
+     * The neutral badge: a fact, or a state that was chosen (Disabled, Sales, Core)
+     * @since 1.20
+     */
+    public static function neutral(?string $label = null): static
+    {
+        return static::instance($label, 'neutral');
+    }
+
+    /**
+     * @return string|null the class of the colour's tone, `null` for the neutral badge
+     * @since 1.20
+     */
+    public static function toneClass(?string $color): ?string
+    {
+        return in_array($color, self::TONES, true) ? 'badge-' . $color : null;
     }
 
     public function sortOrder($sortOrder): static
@@ -100,7 +137,7 @@ class Badge extends Widget
 
     public static function sort(&$labels)
     {
-        usort($labels, function ($a, $b) {
+        usort($labels, function ($a, $b): int {
             if ($a->sortOrder == $b->sortOrder) {
                 return 0;
             }
@@ -117,9 +154,6 @@ class Badge extends Widget
 
     /**
      * Wraps the badge in a link with a data-action-click handler.
-     * @param $handler
-     * @param null $url
-     * @param null $target
      * @return static
      */
     public function action($handler, $url = null, $target = null)

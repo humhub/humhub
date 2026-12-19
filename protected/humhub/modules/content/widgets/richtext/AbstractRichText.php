@@ -34,7 +34,9 @@ use yii\base\InvalidConfigException;
  *
  * After saving the related record of a rich text the [[postProcess()]] function should be called manually in order to
  * parse the rich text e.g. for _Mentionings_ or other features etc.
- * This usually happens in the [[ContentActiveRecord::afterSave()]] function of the record.
+ * This should happen in the [[ContentActiveRecord::afterSave()]] function of the record: the notifications about the
+ * mentions of a new content are then sent together with the ones of the content itself (a mentioned user gets the
+ * mention only). A mention created after the record was saved is notified on its own.
  *
  * Furthermore the [[output()]] function can be used as convenience function to render a given text.
  *
@@ -120,7 +122,7 @@ abstract class AbstractRichText extends JsWidget
     /**
      * @var string text to display
      */
-    public $text = "";
+    public $text = '';
 
     /**
      * @var bool
@@ -146,6 +148,14 @@ abstract class AbstractRichText extends JsWidget
      * @var array rich text plugin settings. Note that changes of those settings may require an additional preset.
      */
     public $pluginOptions = [];
+
+    /**
+     * @var string|null id naming where the text lives, e.g. `post`, `comment` or `<module-id>.<field>`.
+     * Plugins registered with the `contexts` option are only active in the listed contexts.
+     * @see ProsemirrorRichText
+     * @since 1.20
+     */
+    public $contextId;
 
     /**
      * @var string [[AbstractRichTextEditor]] subclass, used for rendering the editor widget.
@@ -201,6 +211,10 @@ abstract class AbstractRichText extends JsWidget
             $result['preset'] = $this->preset;
         }
 
+        if (!empty($this->contextId)) {
+            $result['context-id'] = $this->contextId;
+        }
+
         return $result;
     }
 
@@ -208,7 +222,7 @@ abstract class AbstractRichText extends JsWidget
      * Used for the post-processing of the rich text, normally called within [[ContentActiveRecord::afterSave()]]
      * of the related [[ContentActiveRecord]].
      *
-     * @param $text string RichText content
+     * @param string $text RichText content
      * @param ActiveRecord $record
      * @return array
      * @throws InvalidConfigException
@@ -238,8 +252,6 @@ abstract class AbstractRichText extends JsWidget
     }
 
     /**
-     * @param $extensionKey
-     * @param $extensionClass
      * @return mixed
      * @since 1.8
      */
@@ -281,7 +293,6 @@ abstract class AbstractRichText extends JsWidget
     }
 
     /**
-     * @return string
      * @since 1.8
      */
     public static function getConverterClass(): string
@@ -289,9 +300,6 @@ abstract class AbstractRichText extends JsWidget
         return static::$converterClass;
     }
 
-    /**
-     * @return string
-     */
     public static function getEditorClass(): string
     {
         return static::$editorClass;
@@ -302,7 +310,7 @@ abstract class AbstractRichText extends JsWidget
      *
      * This acts as convenience method for [[widget()]].
      *
-     * @param $text string rich text content to be rendered
+     * @param string $text rich text content to be rendered
      * @param array $config rich text widget options
      * @return string render result
      * @throws Exception
@@ -318,7 +326,7 @@ abstract class AbstractRichText extends JsWidget
      * it in - what an API payload ships so a client can render the text itself (see
      * `docs/develop/ui-js-vuejs-interop.md`, "RichTextOutput").
      *
-     * @param $text string rich text content
+     * @param string $text rich text content
      * @param array $config rich text widget options
      * @return string|null
      * @throws Exception
@@ -358,10 +366,8 @@ abstract class AbstractRichText extends JsWidget
      * In case of 'html' you can switch from only supporting basic HTML (e.g. used for mails) to extended HTML support by
      * setting the 'minimal' option to true. The result may differ between different RichText implementations.
      *
-     * @param string|null $content
      * @param string $format
      * @param array $options
-     * @return string
      * @throws InvalidConfigException
      * @since 1.8
      * @see AbstractRichTextConverter
@@ -370,9 +376,7 @@ abstract class AbstractRichText extends JsWidget
     {
         $converter = static::getConverter();
 
-        if ($content === null) {
-            $content = '';
-        }
+        $content ??= '';
 
         return match ($format) {
             static::FORMAT_HTML => $converter->convertToHtml($content, $options),
@@ -389,8 +393,8 @@ abstract class AbstractRichText extends JsWidget
      *
      * This acts as convenience method for [[widget()]].
      *
-     * @param $text string rich text content to be rendered
-     * @param $maxLength int max length of the preview
+     * @param string $text rich text content to be rendered
+     * @param int $maxLength max length of the preview
      * @param array $config rich text widget options
      * @return string render result
      * @throws Exception

@@ -3,9 +3,10 @@
 namespace humhub\modules\content\widgets\richtext\extensions;
 
 use humhub\components\ActiveRecord;
-use humhub\helpers\Html;
+use humhub\libs\UUID;
 use humhub\models\UrlOembed;
 use humhub\modules\content\Module;
+use humhub\modules\content\widgets\richtext\extensions\mentioning\MentioningExtension;
 use humhub\modules\content\widgets\richtext\ProsemirrorRichText;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
@@ -45,21 +46,20 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      *
      * @param string $text Contains the complete message
      * @param string $show show smilies or remove it (for activities and notifications)
-     * @return string
      */
     public static function translateEmojis(string $text): string
     {
         $emojis = [
-            "Relaxed", "Yum", "Relieved", "Hearteyes", "Cool", "Smirk",
-            "KissingClosedEyes", "StuckOutTongue", "StuckOutTongueWinkingEye", "StuckOutTongueClosedEyes", "Disappointed", "Frown",
-            "ColdSweat", "TiredFace", "Grin", "Sob", "Gasp", "Gasp2",
-            "Laughing", "Joy", "Sweet", "Satisfied", "Innocent", "Wink",
-            "Ambivalent", "Expressionless", "Sad", "Slant", "Worried", "Kissing",
-            "KissingHeart", "Angry", "Naughty", "Furious", "Cry", "OpenMouth",
-            "Fearful", "Confused", "Weary", "Scream", "Astonished", "Flushed",
-            "Sleeping", "NoMouth", "Mask", "Worried", "Smile", "Muscle",
-            "Facepunch", "ThumbsUp", "ThumbsDown", "Beers", "Cocktail", "Burger",
-            "PoultryLeg", "Party", "Cake", "Sun", "Fire", "Heart",
+            'Relaxed', 'Yum', 'Relieved', 'Hearteyes', 'Cool', 'Smirk',
+            'KissingClosedEyes', 'StuckOutTongue', 'StuckOutTongueWinkingEye', 'StuckOutTongueClosedEyes', 'Disappointed', 'Frown',
+            'ColdSweat', 'TiredFace', 'Grin', 'Sob', 'Gasp', 'Gasp2',
+            'Laughing', 'Joy', 'Sweet', 'Satisfied', 'Innocent', 'Wink',
+            'Ambivalent', 'Expressionless', 'Sad', 'Slant', 'Worried', 'Kissing',
+            'KissingHeart', 'Angry', 'Naughty', 'Furious', 'Cry', 'OpenMouth',
+            'Fearful', 'Confused', 'Weary', 'Scream', 'Astonished', 'Flushed',
+            'Sleeping', 'NoMouth', 'Mask', 'Worried', 'Smile', 'Muscle',
+            'Facepunch', 'ThumbsUp', 'ThumbsDown', 'Beers', 'Cocktail', 'Burger',
+            'PoultryLeg', 'Party', 'Cake', 'Sun', 'Fire', 'Heart',
         ];
 
         $emojiMapping = [
@@ -91,10 +91,11 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
             'sun' => 'sun_with_face',
         ];
 
-        return preg_replace_callback('@;(\w*?);@', function ($hit) use (&$emojis, &$emojiMapping) {
+        return preg_replace_callback('@;(\w*?);@', function ($hit) use (&$emojis, &$emojiMapping): string {
             if (array_key_exists($hit[1], $emojiMapping)) {
                 return ':' . $emojiMapping[$hit[1]] . ':';
-            } elseif (in_array($hit[1], $emojis)) {
+            }
+            if (in_array($hit[1], $emojis)) {
                 return ':' . strtolower($hit[1]) . ':';
             }
             return $hit[0];
@@ -103,13 +104,10 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates links to either default markdown links or oembeds.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateLinks(string $text): string
     {
-        return preg_replace_callback('/(?<=^|\s)(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s\]\)\\"\'\<]{2,})(?=$|\s)/', function ($hit) {
+        return preg_replace_callback('/(?<=^|\s)(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s\]\)\\"\'\<]{2,})(?=$|\s)/', function ($hit): string {
             $url = $hit[0];
             return UrlOembed::getOEmbed($url) ? '[' . $url . '](oembed:' . $url . ')' : $url;
         }, $text);
@@ -117,27 +115,51 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
 
     /**
      * Translates old mentionings to new markdown based mentionings.
-     *
-     * @param $text
-     * @return mixed
      */
     private static function translateMentionings(string $text): string
     {
-        return preg_replace_callback('@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@', function ($hit) {
-            if ($hit[1] == 'u') {
-                $container = User::findOne(['guid' => $hit[2]]);
-                $name = ($container) ? $container->getDisplayName() : 'unknown';
-            } else {
-                $container = Space::findOne(['guid' => $hit[2]]);
-                $name = ($container) ? $container->name : 'unknown';
-            }
+        $pattern = '@\@\-([us])([\w\-]*?)($|[\.,:;\'"!\?\s])@';
+        $containers = self::findMentionedContainers(preg_match_all($pattern, $text, $hits) ? $hits : [[], [], []]);
+
+        return preg_replace_callback($pattern, function ($hit) use ($containers): string {
+            $container = $containers[$hit[1]][strtolower($hit[2])] ?? null;
 
             if ($container === null) {
                 return '';
             }
 
-            return '[' . Html::encode($name) . '](mention:' . $hit[2] . ' "' . $container->getUrl() . '")';
+            return MentioningExtension::buildMentioning($container);
         }, $text);
+    }
+
+    /**
+     * Finds the users and spaces of old mentionings together, with one query each, as a text can contain thousands
+     * of mentionings, and a value which is no GUID not at all. A space only if the current user can see it, as in
+     * MentioningExtension.
+     *
+     * @param array $hits the type ('u' or 's') of each mentioning in $hits[1], its GUID in $hits[2]
+     * @return array<string, array<string, User|Space>> by type and lower case GUID
+     */
+    private static function findMentionedContainers(array $hits): array
+    {
+        $guids = ['u' => [], 's' => []];
+        foreach ($hits[1] as $i => $type) {
+            if (UUID::validate($hits[2][$i]) !== null) {
+                $guids[$type][] = strtolower($hits[2][$i]);
+            }
+        }
+
+        $containers = ['u' => [], 's' => []];
+        if ($guids['u'] !== []) {
+            foreach (User::find()->andWhere(['user.guid' => array_unique($guids['u'])])->all() as $user) {
+                $containers['u'][strtolower((string) $user->guid)] = $user;
+            }
+        }
+        if ($guids['s'] !== []) {
+            $containers['s'] = MentioningExtension::findVisibleSpaces(array_values(array_unique($guids['s'])));
+        }
+
+        return $containers;
     }
 
     /**
@@ -148,7 +170,7 @@ class RichTextCompatibilityExtension extends Model implements RichTextExtension
      */
     private function isCompatibilityMode()
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('content');
         return $module->richtextCompatMode && $module->settings->get(static::DB_SETTING_KEY, 1);
     }

@@ -10,10 +10,9 @@ class ProfileImageCest
     /**
      * Create Private Spaces
      *
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testBannerUploadAndDelete(AcceptanceTester $I)
+    public function testBannerUploadAndDelete(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user banner');
@@ -25,7 +24,7 @@ class ProfileImageCest
         $this->deleteImage($I, '.profile-banner-image-container');
 
         $I->waitForElementVisible('.profile-banner-image-container .img-profile-header-background[src*="default_banner"]');
-        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-banner-image-container .image-upload-buttons .profile-image-upload');
         $I->dontSeeElement('.profile-banner-image-container .image-upload-buttons .profile-image-delete');
         $I->dontSeeElement('.profile-banner-image-container .image-upload-buttons .profile-image-crop');
@@ -33,7 +32,7 @@ class ProfileImageCest
         $I->attachFile('.profile-banner-image-container .profile-upload-input', 'test.jpg');
         $I->wait(2);
         $I->dontSeeElement('.profile-banner-image-container .img-profile-header-background[src*="default_banner"]');
-        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-banner-image-container .image-upload-buttons .profile-image-delete');
         $I->seeElement('.profile-banner-image-container .image-upload-buttons .profile-image-upload');
         $I->seeElement('.profile-banner-image-container .image-upload-buttons .profile-image-crop');
@@ -44,17 +43,34 @@ class ProfileImageCest
         $I->waitForText('Confirm image deletion', 10, '#globalModalConfirm');
         $I->click('Delete', '#globalModalConfirm');
         $I->waitForElementVisible('.profile-banner-image-container .img-profile-header-background[src*="default_banner"]');
-        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-banner-image-container .image-upload-buttons .profile-image-upload');
         $I->dontSeeElement('.profile-banner-image-container .image-upload-buttons .profile-image-delete');
         $I->dontSeeElement('.profile-banner-image-container .image-upload-buttons .profile-image-crop');
     }
 
     /**
-     * @param AcceptanceTester $I
+     * The buttons on an image are hidden by their opacity until the image is hovered: they stay in the Tab order
+     * and show as soon as one of them has the focus
+     */
+    public function testButtonsShowOnKeyboardFocus(AcceptanceTester $I): void
+    {
+        $I->amUser1();
+        $I->amOnProfile();
+
+        foreach (['.profile-banner-image-container', '.profile-user-photo-container'] as $container) {
+            $upload = $container . ' .image-upload-buttons .profile-image-upload';
+            $I->waitForElement($upload);
+            $I->executeJS('document.querySelector(' . json_encode($upload) . ').focus();');
+            $I->waitForElementVisible($upload);
+            $I->waitForJS('return document.activeElement.matches(' . json_encode($upload) . ');');
+        }
+    }
+
+    /**
      * @throws Exception
      */
-    public function testProfileImageUploadAndDelete(AcceptanceTester $I)
+    public function testProfileImageUploadAndDelete(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user profile image');
@@ -66,7 +82,7 @@ class ProfileImageCest
         $this->deleteImage($I, '.profile-user-photo-container');
 
         $I->waitForElementVisible('.profile-user-photo-container .img-profile-header-background[src*="default_user"]');
-        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-user-photo-container .image-upload-buttons .profile-image-upload');
         $I->dontSeeElement('.profile-user-photo-container .image-upload-buttons .profile-image-delete');
         $I->dontSeeElement('.profile-user-photo-container .image-upload-buttons .profile-image-crop');
@@ -74,7 +90,7 @@ class ProfileImageCest
         $I->attachFile('.profile-user-photo-container .profile-upload-input', 'test.jpg');
         $I->wait(2);
         $I->dontSeeElement('.profile-user-photo-container .img-profile-header-background[src*="default_user"]');
-        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-user-photo-container .image-upload-buttons .profile-image-delete');
         $I->seeElement('.profile-user-photo-container .image-upload-buttons .profile-image-upload');
         $I->seeElement('.profile-user-photo-container .image-upload-buttons .profile-image-crop');
@@ -85,13 +101,13 @@ class ProfileImageCest
         $I->waitForText('Confirm image deletion', 10, '#globalModalConfirm');
         $I->click('Delete', '#globalModalConfirm');
         $I->waitForElementVisible('.profile-user-photo-container .img-profile-header-background[src*="default_user"]');
-        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-user-photo-container .image-upload-buttons .profile-image-upload');
         $I->dontSeeElement('.profile-user-photo-container .image-upload-buttons .profile-image-delete');
         $I->dontSeeElement('.profile-user-photo-container .image-upload-buttons .profile-image-crop');
     }
 
-    public function testBannerCrop(AcceptanceTester $I)
+    public function testBannerCrop(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user banner');
@@ -105,7 +121,7 @@ class ProfileImageCest
         $I->waitForElementVisible('.profile-banner-image-container .img-profile-header-background[src*="default_banner"]');
         $I->attachFile('.profile-banner-image-container .profile-upload-input', 'test.jpg');
         $I->wait(2);
-        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-banner-image-container .profile-image-crop');
         $I->click('.profile-banner-image-container .profile-image-crop');
 
@@ -114,7 +130,7 @@ class ProfileImageCest
         $I->seeSuccess();
     }
 
-    public function testProfileImageCrop(AcceptanceTester $I)
+    public function testProfileImageCrop(AcceptanceTester $I): void
     {
         $I->wantToTest('the space banner upload');
         $I->amGoingTo('upload a new space banner');
@@ -128,7 +144,7 @@ class ProfileImageCest
         $I->waitForElementVisible('.profile-user-photo-container .img-profile-header-background[src*="default_user"]');
         $I->attachFile('.profile-user-photo-container .profile-upload-input', 'test.jpg');
         $I->wait(2);
-        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('display', 'block');");
+        $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-user-photo-container .profile-image-crop');
         $I->click('.profile-user-photo-container .profile-image-crop');
 
@@ -137,7 +153,7 @@ class ProfileImageCest
         $I->seeSuccess();
     }
 
-    public function testUploadInvalidFile(AcceptanceTester $I)
+    public function testUploadInvalidFile(AcceptanceTester $I): void
     {
         $I->wantToTest('the user banner upload');
         $I->amGoingTo('upload a new user banner');
@@ -150,7 +166,7 @@ class ProfileImageCest
         $I->seeError();
     }
 
-    private function deleteImage(AcceptanceTester $I, $containerClass)
+    private function deleteImage(AcceptanceTester $I, string $containerClass): void
     {
         $I->jsClick($containerClass . ' .image-upload-buttons .btn-danger');
         $I->wait(1);

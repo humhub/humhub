@@ -24,6 +24,7 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
     var additions = require('ui.additions');
     var streamModule = require('stream');
     var i18n = require('i18n');
+    var focus = require('ui.focus');
 
     /**
      * Represents a single stream entry within a stream.
@@ -74,6 +75,7 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
 
         promise.then(function ($confirm) {
             if ($confirm) {
+                that.handOverFocus();
                 that.$.remove(); // Make sure to remove the wallentry node.
             }
         }).catch(function (err) {
@@ -122,7 +124,17 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
         this.replaceContent(content);
         this.$.find('.stream-entry-addons > .hideOnEdit').remove();
         this.apply();
+        this.initEditUpload();
         this.$.find('input[type="text"]:visible, textarea:visible, [contenteditable="true"]:visible').first().focus();
+    };
+
+    /**
+     * The edit form is not sent while its files are still uploading: its submit button waits for the uploads of its
+     * upload widgets (`file.Upload`).
+     */
+    StreamEntry.prototype.initEditUpload = function () {
+        var $form = this.getContent();
+        require('file').lockFormWhileUploading($form, $form.find('[data-action-click="editSubmit"]'));
     };
 
     /**
@@ -163,6 +175,7 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
      */
     StreamEntry.prototype.cancelEdit = function () {
         var that = this;
+        this.discardEditBackup();
         this.loader();
         this.reload().then(function () {
             that.$.find('.stream-entry-edit-link').show();
@@ -172,6 +185,14 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
         }).finally(function () {
             that.loader(false);
         });
+    };
+
+    /**
+     * The edit form is saved or cancelled: the draft backup of its text is not needed anymore. Only the edit form's,
+     * the comments of the entry keep theirs.
+     */
+    StreamEntry.prototype.discardEditBackup = function () {
+        this.$.find('.content_edit .humhub-ui-richtext').trigger('discardBackup');
     };
 
     /**
@@ -188,12 +209,19 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
      * @returns {undefined}
      */
     StreamEntry.prototype.editSubmit = function (evt) {
+        // An image without the description the administration requires: its file list says which
+        if (!require('file').checkAltTexts(this.$)) {
+            evt.finish();
+            return;
+        }
+
         var that = this;
         client.submit(evt, {
             url: evt.url,
             dataType: 'html',
         }).status({
             200: function (response) {
+                that.discardEditBackup();
                 const updatedEntry = $(response.html)
                 that.$.replaceWith(updatedEntry);
                 that.$ = updatedEntry;
@@ -203,6 +231,7 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
             400: function (response) {
                 that.replaceContent(response.html);
                 that.apply();
+                that.initEditUpload();
             }
         }).catch(function (e) {
             module.log.error(e, true);
@@ -229,8 +258,15 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
             return;
         }
 
+        // A focused menu item hides with the menu: the entry holds the focus meanwhile, and replace() hands it to
+        // the reloaded entry (docs/ui/keyboard.md, "Moving the focus")
+        var $preferences = this.$.find('.preferences');
+        if ($preferences.length && $preferences[0].contains(document.activeElement)) {
+            focus.focus(this.$);
+        }
+
         this.$.find('.wallentry-badges').hide();
-        this.$.find('.preferences').hide();
+        $preferences.hide();
         loader.set($loader, {
             'position': 'left',
             'size': '8px',
@@ -248,13 +284,14 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
     var updateContentByActionUrl = function (evt) {
         this.loader();
         var that = this;
-        client.post(evt).then(function (response) {
+        return client.post(evt).then(function (response) {
             if (response.success) {
                 that.reload();
             } else {
                 module.log.error(response, true);
                 that.loader(false);
             }
+            return response;
         }).catch(function (e) {
             that.loader(false);
             module.log.error(e, true);
@@ -262,10 +299,19 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
     };
 
     /**
-     * Changes the visibility (private/public) of this entry
+     * Changes the visibility (private/public) of this entry. The badge changes away from the focus, so a
+     * screen reader is told (WCAG 4.1.3).
      * @param evt
      */
-    StreamEntry.prototype.toggleVisibility = updateContentByActionUrl;
+    StreamEntry.prototype.toggleVisibility = function (evt) {
+        updateContentByActionUrl.call(this, evt).then(function (response) {
+            if (response && response.success) {
+                require('ui.status').announce(response.state
+                    ? i18n.t('ContentModule.base', 'The content is public now.')
+                    : i18n.t('ContentModule.base', 'The content is private now.'));
+            }
+        });
+    };
 
     /**
      * Lock comments for the content
@@ -352,6 +398,9 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
      */
     StreamEntry.prototype.replace = function (newEntry) {
         var that = this;
+        // The edited entry keeps the focus (docs/ui/keyboard.md, "Moving the focus")
+        var hadFocus = that.$[0].contains(document.activeElement);
+
         return new Promise(function (resolve, reject) {
             var $newEntry = $(newEntry);
 
@@ -364,6 +413,9 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
                 that.apply();
 
                 that.$.hide().css('opacity', 1).fadeIn('fast', function () {
+                    if (hadFocus && (document.activeElement === document.body || !document.activeElement.isConnected)) {
+                        focus.focus(that.$);
+                    }
                     resolve();
                 });
             });
@@ -438,10 +490,20 @@ humhub.module('stream.StreamEntry', function (module, require, $) {
     };
 
     /**
+     * Hands the keyboard focus to the next entry, else the previous one, else the stream, before this
+     * entry leaves the DOM (docs/ui/keyboard.md, "Moving the focus")
+     */
+    StreamEntry.prototype.handOverFocus = function () {
+        var stream = this.stream();
+        focus.handOver(this.$, StreamEntry.SELECTOR, stream ? stream.$ : null);
+    };
+
+    /**
      * Removes this entry from the stream, but does not delete it.
      */
     StreamEntry.prototype.remove = function () {
         var stream = this.stream();
+        this.handOverFocus();
         return Content.prototype.remove.call(this).then($.proxy(stream.onChange, stream));
     };
 

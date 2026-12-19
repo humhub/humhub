@@ -9,9 +9,11 @@
 namespace humhub\modules\notification\targets;
 
 use humhub\components\InstallationState;
+use humhub\components\mail\Mailer;
+use humhub\libs\SafeBaseUrl;
 use humhub\modules\user\models\User;
+use RuntimeException;
 use Yii;
-use yii\helpers\Url;
 
 /**
  * Sends notifications by e-mail: one mail per {@see DeliveryBatch}, rendered by
@@ -53,21 +55,23 @@ final class MailTarget extends BaseTarget
     }
 
     /**
-     * Composes the mail in the recipient's language; a recipient without an e-mail address gets nothing.
+     * Composes the mail in the recipient's language.
      *
      * @inheritdoc
+     * @throws RuntimeException when the recipient has no e-mail address or the mailer did not send the mail,
+     * so the delivery is marked as failed instead of sent
      */
     public function deliver(DeliveryBatch $batch): void
     {
         $user = $batch->recipient;
         if (empty($user->email)) {
-            return;
+            throw new RuntimeException('User ' . $user->id . ' has no e-mail address');
         }
 
         Yii::$app->i18n->setUserLocale($user);
         try {
             Yii::$app->view->params['showUnsubscribe'] = true;
-            Yii::$app->view->params['unsubscribeUrl'] = Url::to(['/notification/user'], true);
+            Yii::$app->view->params['unsubscribeUrl'] = SafeBaseUrl::to(['/notification/user'], true);
 
             $mail = Yii::$app->mailer->compose(
                 [
@@ -83,8 +87,13 @@ final class MailTarget extends BaseTarget
                 $mail->setReplyTo($replyTo);
             }
 
+            $notification = $batch->first();
+            if ($notification::standalone()) {
+                Mailer::runWithBaseUrl(fn() => $notification->beforeMailSend($mail, $batch->getContext()));
+            }
+
             if (!$mail->send()) {
-                Yii::warning('Notification mail to ' . $user->email . ' (' . $batch->getSubject() . ') was not sent', 'notification');
+                throw new RuntimeException('Notification mail to ' . $user->email . ' (' . $batch->getSubject() . ') was not sent');
             }
         } finally {
             unset(Yii::$app->view->params['showUnsubscribe'], Yii::$app->view->params['unsubscribeUrl']);
@@ -93,12 +102,16 @@ final class MailTarget extends BaseTarget
     }
 
     /**
-     * No mails before the installation is finished, e.g. for the example content.
+     * No mails before the installation is finished, e.g. for the example content, and none for a
+     * user without an e-mail address: the channel is not offered to them, schedules nothing and
+     * skips what is pending. Without a user, the global defaults, the channel is available.
      *
      * @inheritdoc
      */
     public function isActive(?User $user = null): bool
     {
-        return parent::isActive($user) && Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED);
+        return parent::isActive($user)
+            && Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)
+            && (!$user instanceof User || !empty($user->email));
     }
 }

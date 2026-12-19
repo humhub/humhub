@@ -14,10 +14,9 @@ use user\AcceptanceTester;
 class InviteLinkCest
 {
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testLinkInvite(AcceptanceTester $I)
+    public function testLinkInvite(AcceptanceTester $I): void
     {
         $I->wantTo('Ensure that link invite is working.');
 
@@ -29,7 +28,6 @@ class InviteLinkCest
         $I->scrollToBottom();
         $I->wait(1);
         $I->click('Save');
-
 
         // See Invite On People Page
         $I->amUser2(true);
@@ -47,7 +45,6 @@ class InviteLinkCest
         $I->amOnUrl($link);
         $I->waitForText('registration');
 
-
         // See Invite on Space Page
         // Dont See on Spaces
         $I->amUser1();
@@ -56,12 +53,10 @@ class InviteLinkCest
         $I->waitForText('Invite by link');
     }
 
-
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testDisable(AcceptanceTester $I)
+    public function testDisable(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that link invite is not shown when disabled.');
 
@@ -73,7 +68,6 @@ class InviteLinkCest
         $I->scrollToBottom();
         $I->wait(1);
         $I->click('Save');
-
 
         $I->amUser2(true);
         $I->amOnPage('/people');

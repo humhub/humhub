@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\libs\BasePermission;
 use humhub\modules\admin\models\forms\UserEditForm;
 use humhub\modules\admin\notifications\ExcludeGroupNotification;
 use humhub\modules\admin\notifications\IncludeGroupNotification;
+use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\forms\EditGroupForm;
@@ -18,7 +21,7 @@ use Yii;
 
 class GroupsChangesTest extends HumHubDbTestCase
 {
-    public function testUserManagerTryToAssignAdminGroupOnHimself()
+    public function testUserManagerTryToAssignAdminGroupOnHimself(): void
     {
         $this->becomeUser('Admin');
 
@@ -27,6 +30,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertTrue($group->save());
 
         Yii::$app->user->permissionManager->setGroupState($group->id, ManageUsers::class, BasePermission::STATE_ALLOW);
+        Yii::$app->user->permissionManager->setGroupState($group->id, ManageGroups::class, BasePermission::STATE_ALLOW);
 
         $group2 = new EditGroupForm(['name' => 'SomeOtherGroup', 'managerGuids' => [User::findOne(['id' => 2])->guid]]);
         $this->assertTrue($group2->save());
@@ -53,7 +57,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertCount(1, $user1->getGroups()->all());
     }
 
-    public function testUserManagerTryToRemoveAdminGroupOnAdmin()
+    public function testUserManagerTryToRemoveAdminGroupOnAdmin(): void
     {
         $this->becomeUser('Admin');
 
@@ -62,6 +66,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertTrue($group->save());
 
         Yii::$app->user->permissionManager->setGroupState($group->id, ManageUsers::class, BasePermission::STATE_ALLOW);
+        Yii::$app->user->permissionManager->setGroupState($group->id, ManageGroups::class, BasePermission::STATE_ALLOW);
 
         $group2 = new EditGroupForm(['name' => 'SomeOtherGroup', 'managerGuids' => [User::findOne(['id' => 2])->guid]]);
         $this->assertTrue($group2->save());
@@ -88,7 +93,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertCount(2, $admin->getGroups()->all());
     }
 
-    public function testAdminAssignsAdminGroupToOtherUser()
+    public function testAdminAssignsAdminGroupToOtherUser(): void
     {
         $this->becomeUser('Admin');
 
@@ -109,7 +114,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertCount(1, $user1->getGroups()->all());
     }
 
-    public function testAddUserToGroupNotify()
+    public function testAddUserToGroupNotify(): void
     {
         $group = Group::findOne(['id' => 1]);
 
@@ -119,7 +124,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject(User::findOne(['id' => 1])->displayName . ' added you to group “' . $group->name . '”');
     }
 
-    public function testRemoveUserToGroupNotify()
+    public function testRemoveUserToGroupNotify(): void
     {
         $group = Group::findOne(['id' => 1]);
 
@@ -131,9 +136,7 @@ class GroupsChangesTest extends HumHubDbTestCase
 
     /**
      * Builds a group managed by User1 with the given default spaces, without going through
-     * EditGroupForm - the form is the code under test here, and creating the fixture through
-     * it would require switching users, which the shared test setup doesn't support: the
-     * permission manager stays bound to the identity it was first created for.
+     * EditGroupForm - the form is the code under test here.
      */
     private function createManagedGroup(array $defaultSpaceIds = []): EditGroupForm
     {
@@ -158,7 +161,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         return $managedGroup;
     }
 
-    public function testGroupManagerCanOnlyRemoveDefaultSpacesHeAdministers()
+    public function testGroupManagerCanOnlyRemoveDefaultSpacesHeAdministers(): void
     {
         $this->becomeUser('User1');
 
@@ -185,7 +188,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $this->assertEquals([$foreignSpace->id], array_map('intval', $remainingSpaceIds));
     }
 
-    public function testGroupManagerCanOnlyAddDefaultSpacesHeAdministers()
+    public function testGroupManagerCanOnlyAddDefaultSpacesHeAdministers(): void
     {
         $this->becomeUser('User1');
 
@@ -202,5 +205,35 @@ class GroupsChangesTest extends HumHubDbTestCase
             ->where(['group_id' => $managedGroup->id])
             ->column();
         $this->assertEquals([$ownSpace->id], array_map('intval', $addedSpaceIds));
+    }
+
+    public function testManageGroupsCanOnlyAddDefaultSpacesHeAdministers(): void
+    {
+        // User1 holds Manage Groups (but not Manage Spaces) and is admin of Space 2 only
+        Yii::$app->user->permissionManager->setGroupState(2, ManageGroups::class, BasePermission::STATE_ALLOW);
+        $this->becomeUser('User1');
+
+        $foreignSpace = Space::findOne(['id' => 1]);
+        $ownSpace = Space::findOne(['id' => 2]);
+
+        $group = new EditGroupForm([
+            'name' => 'DefaultSpaceGroup',
+            'defaultSpaceGuid' => [$foreignSpace->guid, $ownSpace->guid],
+        ]);
+        $this->assertTrue($group->save());
+
+        $addedSpaceIds = GroupSpace::find()
+            ->select('space_id')
+            ->where(['group_id' => $group->id])
+            ->column();
+        $this->assertEquals([$ownSpace->id], array_map('intval', $addedSpaceIds));
+
+        // A system administrator may add any space
+        $this->becomeUser('Admin');
+        $group = EditGroupForm::findOne(['id' => $group->id]);
+        $group->defaultSpaceGuid = [$foreignSpace->guid, $ownSpace->guid];
+        $this->assertTrue($group->save());
+
+        $this->assertEquals(2, GroupSpace::find()->where(['group_id' => $group->id])->count());
     }
 }

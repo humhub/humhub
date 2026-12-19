@@ -57,17 +57,11 @@ class TimeAgo extends Widget
     {
         parent::init();
 
-        if ($this->hideTimeAfter === null) {
-            $this->hideTimeAfter = Yii::$app->params['formatter']['timeAgoHideTimeAfter'];
-        }
+        $this->hideTimeAfter ??= Yii::$app->params['formatter']['timeAgoHideTimeAfter'];
 
-        if ($this->timeAgoBefore === null) {
-            $this->timeAgoBefore = Yii::$app->params['formatter']['timeAgoBefore'];
-        }
+        $this->timeAgoBefore ??= Yii::$app->params['formatter']['timeAgoBefore'];
 
-        if ($this->staticTimeAgo === null) {
-            $this->staticTimeAgo = Yii::$app->params['formatter']['timeAgoStatic'];
-        }
+        $this->staticTimeAgo ??= Yii::$app->params['formatter']['timeAgoStatic'];
 
         // Make sure we get a timestamp in server tz
         if (is_numeric($this->timestamp)) {
@@ -107,12 +101,11 @@ class TimeAgo extends Widget
      */
     private function renderStatic()
     {
-        $isoDate = date("c", $this->timestamp);
+        $isoDate = date('c', $this->timestamp);
         return '<time class="tt time timeago" datetime="' . $isoDate . '" title="' . $this->titlePrefixInfo . $this->getFullDateTime() . '">' . Yii::$app->formatter->asRelativeTime($this->timestamp) . '</time>';
     }
 
     /**
-     * @param $elapsed
      * @return bool
      */
     private function isTimeAgoElapsed($elapsed)
@@ -123,7 +116,6 @@ class TimeAgo extends Widget
     /**
      * Show full date
      *
-     * @param $elapsed
      * @return string output of full date and time
      * @throws InvalidConfigException
      */
@@ -136,19 +128,17 @@ class TimeAgo extends Widget
             $date = $this->getFullDateTime();
         }
 
-        $isoDate = date("c", $this->timestamp);
+        $isoDate = date('c', $this->timestamp);
         return '<time class="tt time timeago" datetime="' . $isoDate . '" title="' . $this->titlePrefixInfo . $this->getFullDateTime() . '">' . $date . '</time>';
     }
 
     /**
-     * @param $elapsed
      * @return bool
      */
     private function isHideTimeAfter($elapsed)
     {
         return $this->hideTimeAfter !== false && $elapsed >= $this->hideTimeAfter;
     }
-
 
     /**
      * Render TimeAgo Javascript
@@ -159,10 +149,9 @@ class TimeAgo extends Widget
     public function renderTimeAgo()
     {
         // Convert timestamp to ISO 8601
-        $date = date("c", $this->timestamp);
+        $date = date('c', $this->timestamp);
         return '<time class="tt time timeago" data-ui-addition="timeago" datetime="' . $date . '" title="' . $this->titlePrefixInfo . $this->getFullDateTime() . '">' . $this->getFullDateTime() . '</time>';
     }
-
 
     /**
      * Returns full date as text

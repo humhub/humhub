@@ -28,8 +28,10 @@ class Instant extends Queue
      */
     protected function pushMessage($message, $ttr, $delay, $priority)
     {
-        $this->handleMessage($this->messageId, $message, $ttr, 1);
-        $this->messageId++;
+        $id = (string)$this->messageId++;
+        $this->handleMessage($id, $message, $ttr, 1);
+
+        return $id;
     }
 
     /**

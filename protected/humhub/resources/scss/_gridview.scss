@@ -13,46 +13,38 @@
     .grid-view .filters input,
     .grid-view .filters select {
         @extend %form-control-base;
-        border-radius: 4px;
-        font-size: 12px;
-        padding: 4px;
+        // A small field (`.form-control-sm`)
+        border-radius: $input-border-radius-sm;
+        font-size: $input-font-size-sm;
+        padding: $input-padding-y-sm $input-padding-x-sm;
     }
 
     .grid-view {
-        padding: 15px 0 0;
+        padding: $spacer 0 0;
 
         img {
-            border-radius: 3px;
+            border-radius: $border-radius-sm;
         }
 
         table {
-            th {
-                font-size: 13px !important;
-                font-weight: bold !important;
-            }
-
             td {
-                vertical-align: middle !important;
-            }
-
-            tr {
-                font-size: 13px !important;
+                vertical-align: middle;
             }
 
             thead {
                 tr {
                     th:first-of-type {
-                        padding-left: 5px;
+                        padding-left: $spacer * .25;
                     }
                 }
             }
 
             tbody {
                 tr {
-                    height: 50px;
+                    height: 3.125rem; // A minimum: rows with room around their text
 
                     td:first-of-type {
-                        padding-left: 5px;
+                        padding-left: $spacer * .25;
                     }
 
                     &:last-of-type td {
@@ -63,8 +55,7 @@
         }
 
         .summary {
-            font-size: 12px;
-            color: var(--hh-text-color-soft3);
+            @include hh-text-style(meta);
         }
     }
 
@@ -72,13 +63,37 @@
         padding-top: 0px;
     }
 
+    // On a narrow screen the state goes below its permission, at full width: beside it the field would get
+    // too narrow to show the state (WCAG 1.4.10)
+    @include media-breakpoint-down(sm) {
+        .permission-grid-editor {
+            table,
+            tbody,
+            tr,
+            td {
+                display: block;
+            }
+
+            // The row's height of a table row (`.grid-view`) is a minimum there, here it would cut the row off
+            table tbody tr {
+                height: auto;
+            }
+
+            td:not(:last-child) {
+                border-bottom-width: 0;
+                padding-bottom: 0;
+            }
+
+            // In line with the permission's text
+            td:last-child {
+                padding-left: $spacer * .25;
+            }
+        }
+    }
+
 
     // Detail View
     .detail-view td, .detail-view th {
-        padding: 8px !important;
-    }
-
-    .detail-view th {
-        font-size: 13px;
+        padding: $table-cell-padding-y $table-cell-padding-x;
     }
 }

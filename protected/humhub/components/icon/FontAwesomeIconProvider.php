@@ -58,27 +58,34 @@ class FontAwesomeIconProvider implements IconProvider
             Html::addCssClass($options, 'fa-border');
         }
 
-        $options['aria-hidden'] = 'true';
-
         $ariaElement = '';
 
-        if ($icon->tooltip) {
+        if ($icon->tooltip && $icon->focusable) {
+            // A tab stop of its own, so keyboard users get the tooltip too (WCAG 1.4.13)
+            $options['role'] = 'img';
+            $options['tabindex'] = 0;
+            $options['aria-label'] = $icon->ariaLabel ?? $icon->tooltip;
+            Html::addTooltip($options, $icon->tooltip);
+        } elseif ($icon->tooltip) {
+            $options['aria-hidden'] = 'true';
             $options['role'] = 'img';
             Html::addTooltip($options, $icon->tooltip);
             $ariaLabel = $icon->ariaLabel ?? $icon->tooltip;
             $ariaElement = Html::tag('span', $ariaLabel, ['class' => 'visually-hidden']);
+        } elseif (!isset($options['aria-label'])) {
+            // Decorative. An icon its caller names (`aria-label`: an icon that is a control itself) stays perceivable
+            $options['aria-hidden'] = 'true';
         }
 
         if ($icon->color) {
             Html::addCssStyle($options, ['color' => $icon->color]);
         }
 
-
         return Html::beginTag('i', $options) . Html::endTag('i') . $ariaElement;
     }
 
     /**
-     * @param $listDefinition []
+     * @param array $listDefinition
      * @return $
      */
     public function renderList($listDefinition)

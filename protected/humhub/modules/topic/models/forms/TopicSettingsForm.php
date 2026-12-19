@@ -89,6 +89,6 @@ class TopicSettingsForm extends Model
 
     public function isGlobal(): bool
     {
-        return $this->contentContainer === null;
+        return !$this->contentContainer instanceof ContentContainerActiveRecord;
     }
 }

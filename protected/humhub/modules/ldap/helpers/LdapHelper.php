@@ -20,11 +20,7 @@ class LdapHelper
      */
     public static function isLdapAvailable()
     {
-        if (!function_exists('ldap_bind')) {
-            return false;
-        }
-
-        return true;
+        return function_exists('ldap_bind');
     }
 
     /**
@@ -43,12 +39,27 @@ class LdapHelper
         return false;
     }
 
+    /**
+     * Wraps an LDAP filter in parentheses if they are missing, e.g. `objectClass=person`
+     * becomes `(objectClass=person)`. Required when the filter is combined with other filters,
+     * otherwise the resulting query is invalid ("Bad search filter").
+     *
+     * @since 1.19.4
+     */
+    public static function normalizeFilter(string $filter): string
+    {
+        $filter = trim($filter);
+
+        if ($filter === '' || str_starts_with($filter, '(')) {
+            return $filter;
+        }
+
+        return '(' . $filter . ')';
+    }
+
     public static function isBinary(string $value): bool
     {
-        if (!mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")) {
-            return true;
-        }
-        return false;
+        return !mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0");
     }
 
     public static function dropMultiValues(array $attributes, array $keepMultiValueKeys = []): array
@@ -68,13 +79,9 @@ class LdapHelper
         return $normalized;
     }
 
-
     /**
      * Sanitizes a raw LDAP result array by removing numerical indices and 'count' keys, and unwrapping
      * single-value arrays.
-     *
-     * @param array $rawEntry
-     * @return array
      */
     public static function cleanLdapResponse(array $rawEntry): array
     {
@@ -117,6 +124,5 @@ class LdapHelper
 
         return $cleanAttributes;
     }
-
 
 }

@@ -21,7 +21,6 @@ use Yii;
 class ScssHelper
 {
     /**
-     * @param Theme $theme
      * @return string
      */
     public static function getVariableFile(Theme $theme)
@@ -29,12 +28,9 @@ class ScssHelper
         return $theme->getBasePath() . '/scss/variables.scss';
     }
 
-
     /**
      * Returns all SCSS variables of a given file
-     * @param string $scssFilePath
      * @param bool $removeFlag Removes !default, !global, !optional and !important
-     * @return array
      * @throws RuntimeException
      */
     public static function getVariables(string $scssFilePath, bool $removeFlag = true): array
@@ -51,9 +47,7 @@ class ScssHelper
 
     /**
      * Returns all SCSS variables of a given SCSS content
-     * @param string $scss
      * @param bool $removeFlag Removes !default, !global, !optional and !important
-     * @return array
      * @throws RuntimeException
      */
     public static function parseVariables(string $scss, bool $removeFlag = true): array
@@ -86,7 +80,7 @@ class ScssHelper
 
             return $resolvedVariables;
         } catch (Exception $e) {
-            throw new RuntimeException("Error resolving SCSS variables: " . $e->getMessage());
+            throw new RuntimeException('Error resolving SCSS variables: ' . $e->getMessage());
         }
     }
 
@@ -295,7 +289,6 @@ class ScssHelper
         return $variables[$variableName] ?? null;
     }
 
-
     /**
      * Update values of SCSS variables if they use value from another SCSS variables, for example:
      * @firstColor: #fff;
@@ -325,20 +318,16 @@ class ScssHelper
         return $variables;
     }
 
-
     /**
      * Returns black or white text color based on color contrast.
      * Similar to Bootstrap's color-contrast() Sass function.
      *
      * @param string|null $color Hex, RGBA/RGB, or Sass variable
-     * @param float|null $minContrast
      * @return string|null Hex color ('#FFFFFF' or '#000000')
      */
     public static function getColorContrast(?string $color, ?float $minContrast = null): ?string
     {
-        if ($minContrast === null) {
-            $minContrast = (float) Yii::$app->view->theme->variable('min-contrast-ratio', 3);
-        }
+        $minContrast ??= (float) Yii::$app->view->theme->variable('min-contrast-ratio', 4.5);
 
         $color = trim((string) $color);
 
@@ -349,7 +338,7 @@ class ScssHelper
                 $color = '#' . $color[1] . $color[1] . $color[2] . $color[2] . $color[3] . $color[3];
             } elseif (preg_match('/rgba?\((\d+),\s*(\d+),\s*(\d+)/', $color, $m)) {
                 // RGBA/RGB
-                $color = sprintf("#%02x%02x%02x", $m[1], $m[2], $m[3]);
+                $color = sprintf('#%02x%02x%02x', $m[1], $m[2], $m[3]);
             } elseif ($color) {
                 // Sass variable
                 $color = Yii::$app->view->theme->variable($color);
@@ -360,20 +349,100 @@ class ScssHelper
             return null;
         }
 
-        $hex = ltrim((string) $color, '#');
-        $r = hexdec(substr($hex, 0, 2)) / 255;
-        $g = hexdec(substr($hex, 2, 2)) / 255;
-        $b = hexdec(substr($hex, 4, 2)) / 255;
+        return static::getContrastRatio((string) $color, '#ffffff') >= $minContrast ? '#FFFFFF' : '#000000';
+    }
 
-        // Calculate relative luminance
-        $r = $r <= 0.03928 ? $r / 12.92 : (($r + 0.055) / 1.055) ** 2.4;
-        $g = $g <= 0.03928 ? $g / 12.92 : (($g + 0.055) / 1.055) ** 2.4;
-        $b = $b <= 0.03928 ? $b / 12.92 : (($b + 0.055) / 1.055) ** 2.4;
-        $lum = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+    /**
+     * WCAG 2.2 contrast ratio of two colors, from 1 to 21
+     *
+     * @param string $color1 `#rrggbb` or `#rgb`
+     * @param string $color2 `#rrggbb` or `#rgb`
+     * @since 1.20
+     */
+    public static function getContrastRatio(string $color1, string $color2): float
+    {
+        $luminance1 = static::getRelativeLuminance($color1);
+        $luminance2 = static::getRelativeLuminance($color2);
 
-        // Calculate contrast with white and black
-        $contrastWhite = (max($lum, 1) + 0.05) / (min($lum, 1) + 0.05);
+        return (max($luminance1, $luminance2) + 0.05) / (min($luminance1, $luminance2) + 0.05);
+    }
 
-        return $contrastWhite >= $minContrast ? '#FFFFFF' : '#000000';
+    /**
+     * A random colour that white text is readable on, e.g. the colour of a new space (its initials are white):
+     * a random hue, darkened until it reaches the contrast
+     *
+     * @param float|null $minContrast the contrast to white, by default the theme's `min-contrast-ratio`
+     * @return string `#rrggbb`
+     * @since 1.20
+     */
+    public static function getRandomColor(?float $minContrast = null): string
+    {
+        $minContrast ??= (float) Yii::$app->view->theme->variable('min-contrast-ratio', 4.5);
+
+        $hue = random_int(0, 359);
+        for ($lightness = 45; $lightness > 0; $lightness--) {
+            $color = static::hslToHex($hue, 60, $lightness);
+            if (static::getContrastRatio($color, '#ffffff') >= $minContrast) {
+                return $color;
+            }
+        }
+
+        return '#000000';
+    }
+
+    /**
+     * @param int $hue 0 to 359
+     * @param int $saturation 0 to 100
+     * @param int $lightness 0 to 100
+     * @return string `#rrggbb`
+     */
+    private static function hslToHex(int $hue, int $saturation, int $lightness): string
+    {
+        $s = $saturation / 100;
+        $l = $lightness / 100;
+        $channel = function (int $n) use ($hue, $s, $l): int {
+            $k = fmod($n + $hue / 30, 12);
+            return (int) round(255 * ($l - $s * min($l, 1 - $l) * max(-1, min($k - 3, 9 - $k, 1))));
+        };
+
+        return sprintf('#%02x%02x%02x', $channel(0), $channel(8), $channel(4));
+    }
+
+    /**
+     * WCAG 2.2 relative luminance of a color, from 0 (black) to 1 (white)
+     *
+     * @param string $color `#rrggbb` or `#rgb`
+     * @since 1.20
+     */
+    public static function getRelativeLuminance(string $color): float
+    {
+        $hex = ltrim(trim($color), '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+
+        $luminance = 0.0;
+        foreach ([0.2126, 0.7152, 0.0722] as $index => $weight) {
+            $channel = hexdec(substr($hex, $index * 2, 2)) / 255;
+            $luminance += $weight * ($channel <= 0.04045 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4);
+        }
+
+        return $luminance;
+    }
+
+    /**
+     * A hex colour as `#rrggbb`, lowercase: `#ABC` becomes `#aabbcc`. `null` for anything else
+     *
+     * @since 1.20
+     */
+    public static function normalizeHexColor(string $color): ?string
+    {
+        if (!preg_match('/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', trim($color), $match)) {
+            return null;
+        }
+
+        $hex = strtolower($match[1]);
+
+        return '#' . (strlen($hex) === 3 ? $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2] : $hex);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -18,7 +20,7 @@ use yii\log\Logger;
 
 class PersonalAccessTokenLimitTest extends HumHubDbTestCase
 {
-    protected function _after()
+    protected function _after(): void
     {
         Module::instance()->maxPersonalAccessTokensPerUser = null;
         Module::instance()->settings->delete('maxPersonalAccessTokensPerUser');
@@ -26,10 +28,10 @@ class PersonalAccessTokenLimitTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testPrecedence()
+    public function testPrecedence(): void
     {
         $module = Module::instance();
-        $this->assertSame(3, $module->getMaxPersonalAccessTokensPerUser());
+        $this->assertSame(10, $module->getMaxPersonalAccessTokensPerUser());
 
         $module->settings->set('maxPersonalAccessTokensPerUser', 5);
         $this->assertSame(5, $module->getMaxPersonalAccessTokensPerUser());
@@ -43,27 +45,27 @@ class PersonalAccessTokenLimitTest extends HumHubDbTestCase
         $this->assertSame(0, $module->getMaxPersonalAccessTokensPerUser());
     }
 
-    public function testANegativeValueIsInvalidAndUsesTheDefault()
+    public function testANegativeValueIsInvalidAndUsesTheDefault(): void
     {
         static::logInitialize();
         $module = Module::instance();
         $module->settings->set('maxPersonalAccessTokensPerUser', 7);
         $module->maxPersonalAccessTokensPerUser = -1;
-        $this->assertSame(3, $module->getMaxPersonalAccessTokensPerUser());
+        $this->assertSame(10, $module->getMaxPersonalAccessTokensPerUser());
         static::assertLog('Invalid maxPersonalAccessTokensPerUser -1, using the default.', Logger::LEVEL_WARNING, ['oauth']);
 
         $module->maxPersonalAccessTokensPerUser = null;
         $module->settings->set('maxPersonalAccessTokensPerUser', -5);
-        $this->assertSame(3, $module->getMaxPersonalAccessTokensPerUser());
+        $this->assertSame(10, $module->getMaxPersonalAccessTokensPerUser());
     }
 
-    public function testTheEnvironmentVariableSetsTheProperty()
+    public function testTheEnvironmentVariableSetsTheProperty(): void
     {
         $config = EnvHelper::toConfig(['HUMHUB_CONFIG__MODULES__OAUTH__MAX_PERSONAL_ACCESS_TOKENS_PER_USER' => '5']);
         $this->assertEquals(5, $config['modules']['oauth']['maxPersonalAccessTokensPerUser']);
     }
 
-    public function testOnlyUnexpiredTokensCount()
+    public function testOnlyUnexpiredTokensCount(): void
     {
         $user = User::findOne(['id' => 2]);
         $service = new PersonalAccessTokenService();

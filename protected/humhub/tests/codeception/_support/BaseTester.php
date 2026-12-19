@@ -32,9 +32,7 @@ class BaseTester extends \Codeception\Actor
         } elseif (!isset($this->spaces)) {
             // Acceptance tests have no the methods above, try to get spaces from DB instead:
             $this->spaces = Space::find()->orderBy('id')->all();
-            if (!isset($this->spaces[$index])) {
-                $this->spaces[$index] = null;
-            }
+            $this->spaces[$index] ??= null;
         }
 
         return $this->spaces[$index];
@@ -43,7 +41,7 @@ class BaseTester extends \Codeception\Actor
     public function getFixtureSpaceGuid(int $index): string
     {
         $space = $this->getFixtureSpace($index);
-        return ($space instanceof Space ? $space->guid : '');
+        return $space instanceof Space ? $space->guid : '';
     }
 
     public function enableModule($indexOrGuid, $moduleId)

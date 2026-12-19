@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2026 HumHub GmbH & Co. KG
@@ -26,20 +28,21 @@ class CoreMessagesTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
-    public function testNewLike()
+    public function testNewLike(): void
     {
-        $this->assertStringStartsWith($this->name(2) . ' likes ', $this->load(NewLikeNotification::class, [2])->asMailText());
+        $this->assertStringStartsWith($this->name(2) . ' likes your ', $this->load(NewLikeNotification::class, [2])->asMailText());
         $grouped = $this->load(NewLikeNotification::class, [3, 2]);
-        $this->assertStringStartsWith($this->name(2) . ' and ' . $this->name(3) . ' like ', $grouped->asMailText());
+        $this->assertStringStartsWith($this->name(2) . ' and ' . $this->name(3) . ' like your ', $grouped->asMailText());
         $this->assertStringStartsWith($this->name(2) . ' and ' . $this->name(3) . ' like your ', $grouped->asMailSubject());
         $this->assertStringStartsWith('<strong>', $grouped->asWeb());
+        $this->assertStringContainsString(' like your ', $grouped->asWeb());
 
         // the sentences without content
-        $this->assertSame($this->name(2) . ' likes your post.', $this->load(NewLikeNotification::class, [2])->asRedactedText());
-        $this->assertSame($this->name(2) . ' and ' . $this->name(3) . ' like your post.', $grouped->asRedactedText());
+        $this->assertSame($this->name(2) . ' likes your Post.', $this->load(NewLikeNotification::class, [2])->asRedactedText());
+        $this->assertSame($this->name(2) . ' and ' . $this->name(3) . ' like your Post.', $grouped->asRedactedText());
     }
 
-    public function testNewComment()
+    public function testNewComment(): void
     {
         $this->assertStringStartsWith($this->name(2) . ' commented ', $this->load(NewCommentNotification::class, [2])->asMailText());
         $this->assertStringStartsWith(
@@ -48,14 +51,14 @@ class CoreMessagesTest extends HumHubDbTestCase
         );
 
         // the sentences without content; user 1 is the author of post 1
-        $this->assertSame($this->name(2) . ' commented on your post.', $this->load(NewCommentNotification::class, [2])->asRedactedText());
+        $this->assertSame($this->name(2) . ' commented on your Post.', $this->load(NewCommentNotification::class, [2])->asRedactedText());
         $this->assertSame(
-            '<strong>' . $this->name(2) . '</strong> and <strong>' . $this->name(3) . '</strong> commented on your post.',
+            '<strong>' . $this->name(2) . '</strong> and <strong>' . $this->name(3) . '</strong> commented on your Post.',
             $this->load(NewCommentNotification::class, [3, 2])->asRedactedHtml(),
         );
     }
 
-    public function testFollowed()
+    public function testFollowed(): void
     {
         $this->assertSame($this->name(2) . ' is now following you.', $this->load(FollowedNotification::class, [2], false)->asMailText());
         $this->assertSame(
@@ -68,23 +71,23 @@ class CoreMessagesTest extends HumHubDbTestCase
         );
     }
 
-    public function testContentCreated()
+    public function testContentCreated(): void
     {
         $this->assertStringStartsWith($this->name(2) . ' created ', $this->load(ContentCreatedNotification::class, [2])->asMailText());
         $this->assertSame($this->name(2) . ' created 2 new entries.', $this->load(ContentCreatedNotification::class, [2, 2])->asMailText());
 
-        $this->assertSame($this->name(2) . ' created a new post.', $this->load(ContentCreatedNotification::class, [2])->asRedactedText());
+        $this->assertSame($this->name(2) . ' created a new Post.', $this->load(ContentCreatedNotification::class, [2])->asRedactedText());
         $this->assertSame($this->name(2) . ' created 2 new entries.', $this->load(ContentCreatedNotification::class, [2, 2])->asRedactedText());
     }
 
-    public function testContentCreatedOnAProfileOrInASpace()
+    public function testContentCreatedOnAProfileOrInASpace(): void
     {
         // post 1 is on the recipient's profile
         $this->assertSame($this->name(2) . ' posted on your profile.', $this->loadInContainer(Post::findOne(['id' => 1]))->asRedactedText());
 
         $spacePost = Post::find()->joinWith('content')->andWhere(['content.contentcontainer_id' => 4])->one();
         $notification = $this->loadInContainer($spacePost);
-        $this->assertSame($this->name(2) . ' created a new post.', $notification->asRedactedText());
+        $this->assertSame($this->name(2) . ' created a new Post.', $notification->asRedactedText());
         $this->assertStringContainsString('Space 1', $notification->asMailSubject());
     }
 

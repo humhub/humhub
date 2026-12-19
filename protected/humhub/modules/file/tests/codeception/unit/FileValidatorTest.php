@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @link https://www.humhub.org/
  * @copyright Copyright (c) 2019 HumHub GmbH & Co. KG
@@ -16,24 +18,24 @@ use yii\web\UploadedFile;
 
 class FileValidatorTest extends HumHubDbTestCase
 {
-    public function testFilenameValidation()
+    public function testFilenameValidation(): void
     {
         $this->assertTrue($this->createFile('shouldwork.jpg')->validate());
         $this->assertTrue($this->createFile('should¡work.jpg')->validate());
         $this->assertTrue($this->createFile('shouldÿwork.jpg')->validate());
-        $this->assertTrue($this->createFile("lästig.jpg")->validate());
-        $this->assertTrue($this->createFile("lä123stig.jpg")->validate());
-        $this->assertTrue($this->createFile("test-this.jpg")->validate());
-        $this->assertTrue($this->createFile("test_this.jpg")->validate());
-        $this->assertTrue($this->createFile("test this.jpg")->validate());
-        $this->assertTrue($this->createFile("test@this.jpg")->validate());
-        $this->assertTrue($this->createFile("test€this.jpg")->validate());
-        $this->assertTrue($this->createFile("hârt.jpg")->validate());
-        $this->assertTrue($this->createFile("我.jpg")->validate());
-        $this->assertTrue($this->createFile("昨夜の.jpg")->validate());
-        $this->assertTrue($this->createFile("ْعَرَبِيَّة.jpg")->validate());
-        $this->assertTrue($this->createFile("test.this.jpg")->validate());
-        $this->assertTrue($this->createFile("çore.jpg")->validate());
+        $this->assertTrue($this->createFile('lästig.jpg')->validate());
+        $this->assertTrue($this->createFile('lä123stig.jpg')->validate());
+        $this->assertTrue($this->createFile('test-this.jpg')->validate());
+        $this->assertTrue($this->createFile('test_this.jpg')->validate());
+        $this->assertTrue($this->createFile('test this.jpg')->validate());
+        $this->assertTrue($this->createFile('test@this.jpg')->validate());
+        $this->assertTrue($this->createFile('test€this.jpg')->validate());
+        $this->assertTrue($this->createFile('hârt.jpg')->validate());
+        $this->assertTrue($this->createFile('我.jpg')->validate());
+        $this->assertTrue($this->createFile('昨夜の.jpg')->validate());
+        $this->assertTrue($this->createFile('ْعَرَبِيَّة.jpg')->validate());
+        $this->assertTrue($this->createFile('test.this.jpg')->validate());
+        $this->assertTrue($this->createFile('çore.jpg')->validate());
 
         $this->assertValidatedFileName("testChar\x00.jpg", 'testChar_.jpg');
         $this->assertValidatedFileName("testChar\x1f.jpg", 'testChar_.jpg');
@@ -51,53 +53,53 @@ class FileValidatorTest extends HumHubDbTestCase
         $this->assertValidatedFileName("testChar\4st.jpg", 'testChar_st.jpg');
         $this->assertValidatedFileName("testChar\5st.jpg", 'testChar_st.jpg');
         $this->assertValidatedFileName("testChar\6st.jpg", 'testChar_st.jpg');
-        $this->assertValidatedFileName("testChar" . chr(7) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(8) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(9) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(10) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(11) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(12) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(13) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(14) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(15) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(16) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(17) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(18) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(19) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(20) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(21) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(22) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(23) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(24) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(25) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(26) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(27) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(28) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(29) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(30) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("testChar" . chr(31) . "bst.jpg", 'testChar_bst.jpg');
-        $this->assertValidatedFileName("tes|st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes]st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes[st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes{st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes}st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes?st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes:st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes*st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes<st.jpg", 'tes_st.jpg');
-        $this->assertValidatedFileName("tes>st.jpg", 'tes_st.jpg');
+        $this->assertValidatedFileName('testChar' . chr(7) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(8) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(9) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(10) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(11) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(12) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(13) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(14) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(15) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(16) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(17) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(18) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(19) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(20) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(21) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(22) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(23) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(24) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(25) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(26) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(27) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(28) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(29) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(30) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('testChar' . chr(31) . 'bst.jpg', 'testChar_bst.jpg');
+        $this->assertValidatedFileName('tes|st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes]st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes[st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes{st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes}st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes?st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes:st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes*st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes<st.jpg', 'tes_st.jpg');
+        $this->assertValidatedFileName('tes>st.jpg', 'tes_st.jpg');
 
-        $this->assertValidatedFileName("<svgonload=alert(1)>.jpg", '_svgonload=alert(1)_.jpg');
+        $this->assertValidatedFileName('<svgonload=alert(1)>.jpg', '_svgonload=alert(1)_.jpg');
 
-        $this->assertTrue($this->createFile("test.jpg.exe")->validate());
+        $this->assertTrue($this->createFile('test.jpg.exe')->validate());
         /** @var Module $module */
         $module = Yii::$app->getModule('file');
         $module->denyDoubleFileExtensions = true;
-        $this->assertFalse($this->createFile("test.jpg.exe")->validate());
+        $this->assertFalse($this->createFile('test.jpg.exe')->validate());
 
     }
 
-    private function createFile($name)
+    private function createFile($name): FileUpload
     {
         $file = new FileUpload();
         $file->setUploadedFile(new UploadedFile(['name' => $name]));
@@ -108,7 +110,7 @@ class FileValidatorTest extends HumHubDbTestCase
      * @param string $sourceFileName
      * @param string $expectedFileName
      */
-    protected function assertValidatedFileName($sourceFileName, $expectedFileName)
+    protected function assertValidatedFileName($sourceFileName, $expectedFileName): void
     {
         $file = $this->createFile($sourceFileName);
         $file->validate();

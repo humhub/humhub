@@ -22,6 +22,7 @@ use humhub\modules\content\models\ContentContainerTagRelation;
 use humhub\modules\friendship\models\Friendship;
 use humhub\modules\user\components\listing\ProfileFieldFilter;
 use humhub\modules\user\components\listing\SpaceMembersFilter;
+use humhub\modules\user\models\fieldtype\BaseType;
 use humhub\modules\user\models\fieldtype\CheckboxList;
 use humhub\modules\user\models\fieldtype\CountrySelect;
 use humhub\modules\user\models\fieldtype\Select;
@@ -38,7 +39,7 @@ use yii\db\Query;
 /**
  * The user search of the platform: which users a list shows a user, filtered and in which
  * order. `GET /api/v2/user` is built with it, and so is anything else that lists users (the
- * People directory — whose filter definitions are {@see self::definitions()} —, the meta
+ * People browser — whose filter definitions are {@see self::definitions()} —, the meta
  * search, user pickers and mentioning):
  *
  * ```php
@@ -50,7 +51,7 @@ use yii\db\Query;
  * the friendship scopes while the friendship system is on; without a user every scope but `all`
  * is empty), `groupId` (members of a group shown in the directory and of its sub groups),
  * `tag` (repeated or comma-separated user tags, the users having all of them — as a card's tags
- * narrow the People directory step by step), `spaceId` (members of a space the caller may see the
+ * narrow the People browser step by step), `spaceId` (members of a space the caller may see the
  * members of, {@see SpaceMembersFilter}),
  * `fields[<internal name>]` (one filter per profile field marked as directory filter,
  * {@see ProfileFieldFilter}), `sort` (one of {@see self::SORTS}; `default` — and no sort — is
@@ -117,7 +118,7 @@ class UserList extends FilterableList
     public const SCOPES = [self::SCOPE_ALL, self::SCOPE_FOLLOWING, self::SCOPE_FOLLOWERS, self::SCOPE_FRIENDS, self::SCOPE_PENDING_FRIENDS];
 
     /**
-     * The administrator's order of the People directory (`people.defaultSorting`, see
+     * The administrator's order of the People browser (`people.defaultSorting`, see
      * {@see PeopleSettingsForm}); its "Default" puts the `people.defaultSortingGroup` first.
      */
     public const SORT_DEFAULT = 'default';
@@ -158,7 +159,7 @@ class UserList extends FilterableList
 
     /**
      * The profile field types a list can be filtered by, by their form input type: text fields,
-     * dropdowns (also a country field) and checkbox lists, as the People directory's before 1.20.
+     * dropdowns (also a country field) and checkbox lists, as the People browser's before 1.20.
      */
     public const FILTER_FIELD_INPUT_TYPES = ['text', 'dropdownlist', 'checkboxlist'];
 
@@ -312,7 +313,7 @@ class UserList extends FilterableList
     {
         $notHidden = ['!=', 'user.visibility', User::VISIBILITY_HIDDEN];
 
-        return $user === null ? $notHidden : ['OR', $notHidden, ['user.id' => $user->id]];
+        return $user instanceof User ? ['OR', $notHidden, ['user.id' => $user->id]] : $notHidden;
     }
 
     /**
@@ -326,7 +327,7 @@ class UserList extends FilterableList
         $query->with(['profile', 'contentContainerRecord']);
         $query->available($context->user)->andWhere(self::notHidden($context->user));
 
-        if ($context->purpose === self::PURPOSE_DIRECTORY && $context->user !== null) {
+        if ($context->purpose === self::PURPOSE_DIRECTORY && $context->user instanceof User) {
             // The directory is about the others.
             $query->andWhere(['!=', 'user.id', $context->user->id]);
         }
@@ -364,7 +365,7 @@ class UserList extends FilterableList
         $module = Yii::$app->getModule('user');
         $friendship = (bool)Yii::$app->getModule('friendship')->settings->get('enable');
 
-        return array_values(array_filter(self::SCOPES, static fn(string $scope) => match ($scope) {
+        return array_values(array_filter(self::SCOPES, static fn(string $scope): bool => match ($scope) {
             self::SCOPE_FOLLOWING, self::SCOPE_FOLLOWERS => !$module->disableFollow,
             self::SCOPE_FRIENDS, self::SCOPE_PENDING_FRIENDS => $friendship,
             default => true,
@@ -386,9 +387,9 @@ class UserList extends FilterableList
             ->indexBy('internal_name')
             ->all();
 
-        return array_filter($fields, static function (ProfileField $field) {
+        return array_filter($fields, static function (ProfileField $field): bool {
             $fieldType = $field->getFieldType();
-            $inputType = $fieldType ? ($fieldType->getFieldFormDefinition()[$field->internal_name]['type'] ?? null) : null;
+            $inputType = $fieldType instanceof BaseType ? ($fieldType->getFieldFormDefinition()[$field->internal_name]['type'] ?? null) : null;
 
             return in_array($inputType, self::FILTER_FIELD_INPUT_TYPES, true);
         });
@@ -418,7 +419,7 @@ class UserList extends FilterableList
         $fieldType = $field->getFieldType();
         $name = $field->internal_name;
         $search = $search !== null && trim($search) !== '' ? trim($search) : null;
-        $matches = static fn(string $label) => $search === null || mb_stripos($label, $search) !== false;
+        $matches = static fn(string $label): bool => $search === null || mb_stripos($label, $search) !== false;
 
         if ($fieldType instanceof CountrySelect) {
             // Stored are the country codes: searched by name, over every country users picked.
@@ -434,7 +435,7 @@ class UserList extends FilterableList
             return array_slice($results, 0, self::MAX_FILTER_VALUES);
         }
 
-        if (!($fieldType instanceof Select || $fieldType instanceof CheckboxList)) {
+        if (!$fieldType instanceof Select && !$fieldType instanceof CheckboxList) {
             $results = [];
             foreach ($this->storedValues($name, $context, $search) as $stored) {
                 $results[] = ['id' => $stored['value'], 'name' => $stored['value'], 'count' => $stored['count']];
@@ -491,7 +492,7 @@ class UserList extends FilterableList
             ->limit(self::MAX_FILTER_VALUES)
             ->all();
 
-        return array_map(static fn(array $row) => [
+        return array_map(static fn(array $row): array => [
             'id' => (string)$row['name'],
             'name' => (string)$row['name'],
             'count' => (int)$row['count'],
@@ -570,7 +571,7 @@ class UserList extends FilterableList
             ->createCommand()
             ->queryAll();
 
-        return array_map(static fn(array $row) => ['value' => (string)$row['value'], 'count' => (int)$row['count']], $rows);
+        return array_map(static fn(array $row): array => ['value' => (string)$row['value'], 'count' => (int)$row['count']], $rows);
     }
 
     /**
@@ -597,7 +598,7 @@ class UserList extends FilterableList
 
         $query = $list->query();
 
-        if ($context->user === null) {
+        if (!$context->user instanceof User) {
             $query->andWhere('0=1');
 
             return;
@@ -606,7 +607,7 @@ class UserList extends FilterableList
         $me = (int)$context->user->id;
 
         // `$follower` follows `$followed`, both SQL expressions (`user.id` or the user's id).
-        $follow = static fn(string $follower, string $followed) => [
+        $follow = static fn(string $follower, string $followed): array => [
             'exists',
             Follow::find()
                 ->where(['user_follow.object_model' => User::class])
@@ -615,7 +616,7 @@ class UserList extends FilterableList
         ];
 
         // `$from` asked `$to` - a friendship is a row in each direction, a request one row.
-        $request = static fn(string $from, string $to) => [
+        $request = static fn(string $from, string $to): array => [
             'exists',
             Friendship::find()
                 ->where('user_friendship.user_id = ' . $from)

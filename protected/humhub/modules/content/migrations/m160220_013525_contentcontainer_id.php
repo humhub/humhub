@@ -12,7 +12,7 @@ use yii\db\Expression;
  */
 class m160220_013525_contentcontainer_id extends Migration
 {
-    public function up()
+    public function up(): void
     {
         // Add contentcontainer_id to content table
         $this->addColumn('content', 'contentcontainer_id', $this->integer());
@@ -49,7 +49,6 @@ class m160220_013525_contentcontainer_id extends Migration
         $this->addForeignKey('fk-contentcontainer', 'content', 'contentcontainer_id', 'contentcontainer', 'id', 'SET NULL');
         $this->addForeignKey('fk-create-user', 'content', 'created_by', 'user', 'id', 'SET NULL');
         $this->addForeignKey('fk-update-user', 'content', 'updated_by', 'user', 'id', 'SET NULL');
-
 
         $this->dropColumn('content', 'space_id');
 

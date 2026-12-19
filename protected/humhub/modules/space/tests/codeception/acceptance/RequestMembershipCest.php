@@ -27,10 +27,9 @@ class RequestMembershipCest
     private const REQUEST_MODAL = '.modal.show';
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testRequestMembershipAccept(AcceptanceTester $I)
+    public function testRequestMembershipAccept(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that accepting an users space membership works.');
 
@@ -42,31 +41,29 @@ class RequestMembershipCest
         $I->waitForText('Request Membership', 10, self::REQUEST_MODAL);
         $I->fillField('#requestmembershipform-message', 'Hi, I want to join this space.');
         $I->click('Send', self::REQUEST_MODAL);
-        $I->waitForText('Your request was successfully submitted to the space administrators.');
+        $I->waitForText('Your request was successfully submitted to the Space administrators.');
         $I->click('Close', self::REQUEST_MODAL);
 
         $I->waitForText('Pending');
 
         $I->amAdmin(true);
-        $I->seeInNotifications('Peter Tester requests membership for the space Space 1', true);
+        $I->seeInNotifications('Peter Tester requests membership for the Space Space 1', true);
 
-        $I->waitForText('Pending Approvals', 10, '.tab-menu .active');
-        $I->see('Hi, I want to join this space.', '.grid-view');
-        $I->click('Accept', '.grid-view');
-
-        $I->wait(1);
+        $I->waitForText('Pending Approvals', 10, '.nav-pills .active');
+        $I->waitForText('Hi, I want to join this space.', 10, '.data-table');
+        $I->runTableRowAction('Peter Tester', 'Accept');
+        $I->waitForTableRowRemoved('Peter Tester');
 
         $I->amUser1(true);
 
-        $I->seeInNotifications('Admin Tester approved your membership for the space Space 1', true);
+        $I->seeInNotifications('Admin Tester approved your membership for the Space Space 1', true);
         $I->waitForText('User 1 Space 1 Post Private', 10, '#wallStream');
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testRequestMembershipDecline(AcceptanceTester $I)
+    public function testRequestMembershipDecline(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that declining an users space membership works.');
 
@@ -78,15 +75,15 @@ class RequestMembershipCest
         $I->waitForText('Request Membership', 10, self::REQUEST_MODAL);
         $I->fillField('#requestmembershipform-message', 'Hi, I want to join this space.');
         $I->click('Send', self::REQUEST_MODAL);
-        $I->waitForText('Your request was successfully submitted to the space administrators.');
+        $I->waitForText('Your request was successfully submitted to the Space administrators.');
         $I->click('Close', self::REQUEST_MODAL);
 
         $I->waitForText('Pending');
 
         $I->amAdmin(true);
-        $I->seeInNotifications('Peter Tester requests membership for the space Space 1', true);
+        $I->seeInNotifications('Peter Tester requests membership for the Space Space 1', true);
 
-        $I->waitForText('Pending Approvals', 10, '.tab-menu .active');
+        $I->waitForText('Pending Approvals', 10, '.nav-pills .active');
 
         $I->click('.dropdown', '.controls-header');
         $I->waitForText('Members', 10, '.controls-header');
@@ -96,23 +93,20 @@ class RequestMembershipCest
         $I->see('Pending Approvals');
         $I->click('Pending Approvals');
 
-        $I->waitForText('Decline');
-        $I->click('Decline');
-
-        $I->waitForElementVisible('#wallStream');
-        $I->dontSeeInNotifications('Peter Tester requests membership for the space Space 1');
+        $I->runTableRowAction('Peter Tester', 'Decline', true);
+        $I->waitForTableRowRemoved('Peter Tester');
+        $I->dontSeeInNotifications('Peter Tester requests membership for the Space Space 1');
 
         $I->amUser1(true);
 
-        $I->seeInNotifications('Admin Tester declined your membership request for the space Space 1', true);
+        $I->seeInNotifications('Admin Tester declined your membership request for the Space Space 1', true);
         $I->waitForElementVisible(self::JOIN_BUTTON);
     }
 
     /**
-     * @param AcceptanceTester $I
      * @throws Exception
      */
-    public function testRequestMembershipRevoke(AcceptanceTester $I)
+    public function testRequestMembershipRevoke(AcceptanceTester $I): void
     {
         $I->wantTo('ensure that revoking an users space membership works.');
 
@@ -124,7 +118,7 @@ class RequestMembershipCest
         $I->waitForText('Request Membership', 10, self::REQUEST_MODAL);
         $I->fillField('#requestmembershipform-message', 'Hi, I want to join this space.');
         $I->click('Send', self::REQUEST_MODAL);
-        $I->waitForText('Your request was successfully submitted to the space administrators.');
+        $I->waitForText('Your request was successfully submitted to the Space administrators.');
         $I->click('Close', self::REQUEST_MODAL);
 
         $I->waitForText('Pending');
@@ -136,15 +130,15 @@ class RequestMembershipCest
         $I->waitForText('Join', 10, self::JOIN_BUTTON);
 
         $I->amAdmin(true);
-        $I->dontSeeInNotifications('Peter Tester requests membership for the space Space 1');
+        $I->dontSeeInNotifications('Peter Tester requests membership for the Space Space 1');
         $I->amOnSpace1();
-        $I->dontSeeElement('.panel-danger');
+        $I->dontSeeElement('.content-card-danger');
 
         $I->click('.dropdown', '.controls-header');
         $I->waitForText('Members', 10, '.controls-header');
         $I->click('Members', '.controls-header');
 
-        $I->waitForText('Manage members');
+        $I->waitForText('Members', 10, '.page-header-title');
         $I->dontSee('Pending Approvals');
     }
 }

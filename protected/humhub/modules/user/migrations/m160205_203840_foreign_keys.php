@@ -4,7 +4,7 @@ use humhub\components\Migration;
 
 class m160205_203840_foreign_keys extends Migration
 {
-    public function up()
+    public function up(): void
     {
         // Cleanup orphaned records
         $this->db->createCommand('DELETE user_module FROM user_module LEFT JOIN user u ON u.id=user_module.user_id WHERE u.id IS NULL AND user_module.user_id != 0')->execute();
@@ -66,7 +66,7 @@ class m160205_203840_foreign_keys extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         $this->dropForeignKey('fk_follow-user_id', 'user_follow');
         $this->dropForeignKey('fk_group-space_id', 'group');

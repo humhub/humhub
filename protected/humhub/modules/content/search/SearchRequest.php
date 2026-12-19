@@ -49,7 +49,7 @@ class SearchRequest extends Model
 
     public function init()
     {
-        if ($this->user === null) {
+        if (!$this->user instanceof User) {
             $this->user = Yii::$app->user->getIdentity();
         }
 
@@ -64,7 +64,7 @@ class SearchRequest extends Model
             [['contentType'], 'in', 'range' => array_keys(static::getContentTypes())],
             [['dateFrom', 'dateTo'], 'date', 'format' => 'php:' . FormatConverter::convertDateIcuToPhp(self::DATE_FORMAT)],
             [['page'], 'integer'],
-            //[['pageSize'], 'numeric'],
+            // [['pageSize'], 'numeric'],
             [['orderBy'], 'in', 'range' => [static::ORDER_BY_SCORE, static::ORDER_BY_CREATION_DATE]],
         ];
     }
@@ -108,7 +108,7 @@ class SearchRequest extends Model
 
     public function getSearchQuery(): SearchQuery
     {
-        if ($this->searchQuery === null) {
+        if (!$this->searchQuery instanceof SearchQuery) {
             $this->searchQuery = new SearchQuery($this->keyword);
         }
 

@@ -66,7 +66,7 @@ abstract class ContainerImageController extends ContentContainerController
     }
 
     /**
-     * @param $uploadName string
+     * @param string $uploadName
      * @param string $type
      * @return Response
      */
@@ -147,7 +147,6 @@ abstract class ContainerImageController extends ContentContainerController
         $result = ['type' => $type];
         $result['defaultUrl'] = $image->getUrl();
         $result['space_id'] = $this->contentContainer->id; // deprecated since 1.4 only used in legacy profile image logic
-
 
         return $this->asJson($result);
     }

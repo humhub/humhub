@@ -28,22 +28,18 @@ class Events extends BaseObject
 {
     /**
      * Cron call back
-     *
-     * @param Event $event
      */
     public static function onCronRun(Event $event)
     {
-        //Yii::$app->queue->push(new CleanupExclusiveJobs());
+        // Yii::$app->queue->push(new CleanupExclusiveJobs());
     }
 
     /**
      * Callback for errors while queue execution
-     *
-     * @param ExecEvent $event
      */
     public static function onQueueError(ExecEvent $event)
     {
-        /* @var $exception Exception */
+        /** @var Exception $exception */
         $exception = $event->error;
         Yii::error(
             'Could not execute queued job! Message: ' . $exception->getMessage(
@@ -55,8 +51,6 @@ class Events extends BaseObject
     /**
      * Callback before new jobs in the queue.
      * Handles exclusive jobs.
-     *
-     * @param PushEvent $event
      */
     public static function onQueueBeforePush(PushEvent $event)
     {
@@ -75,8 +69,6 @@ class Events extends BaseObject
     /**
      * Callback after new jobs in the queue.
      * Handles exclusive jobs.
-     *
-     * @param PushEvent $event
      */
     public static function onQueueAfterPush(PushEvent $event)
     {

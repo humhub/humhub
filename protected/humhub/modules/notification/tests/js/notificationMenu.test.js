@@ -5,11 +5,11 @@ import NotificationOverview from '../../vue/NotificationOverview.vue';
 import { markAsSeen } from '../../vue/components/notificationApi.js';
 import UserImage from '../../../../modules/user/vue/UserImage.vue';
 import SpaceImage from '../../../../modules/space/vue/SpaceImage.vue';
+import PageHeader from '../../../../vue/PageHeader.vue';
 
 await import('../../../../resources/js/humhub/humhub.url.js');
-await import('../../../../resources/js/humhub/humhub.vue.js');
 
-const mountOptions = () => ({ global: { components: { UserImage, SpaceImage } } });
+const mountOptions = () => ({ global: { components: { UserImage, SpaceImage, PageHeader } } });
 
 // The opaque group key the server sends (`NotificationListService::encodeCursor()`) - the
 // value the live event carries as `notificationGroup`.
@@ -40,9 +40,6 @@ const menuProps = (overrides = {}) => ({
     initial: windowPayload(),
     overviewUrl: '/notification/overview',
     settingsUrl: '/notification/user',
-    bellIconHtml: '<i class="ti ti-bell"></i>',
-    checkIconHtml: '<i class="ti ti-check"></i>',
-    cogIconHtml: '<i class="ti ti-settings"></i>',
     ...overrides,
 });
 
@@ -88,7 +85,16 @@ describe('NotificationMenu', () => {
         expect(wrapper.find('#mark-seen-link').exists()).toBe(true);
         // The inlined page means no request for the first paint.
         expect(getCalls).toHaveLength(0);
-        expect(wrapper.findAll('.hh-list > a')).toHaveLength(1);
+        expect(wrapper.findAll('.hh-list li > a')).toHaveLength(1);
+    });
+
+    it('names the bell with the unread count, which the badge only shows', () => {
+        wrapper = mount(NotificationMenu, { ...mountOptions(), props: menuProps() });
+
+        const bell = wrapper.find('#icon-notifications');
+        expect(bell.attributes('aria-expanded')).toBe('false');
+        expect(bell.find('.visually-hidden').text()).toBe('Open the notification dropdown menu, 2 Unseen');
+        expect(wrapper.find('#badge-notifications').attributes('aria-hidden')).toBe('true');
     });
 
     it('hides the badge and the mark-as-seen action without unread notifications', () => {
@@ -253,17 +259,25 @@ const overviewProps = (overrides = {}) => ({
         { id: 'social', title: 'Reactions on my content' },
         { id: 'content', title: 'New content in my Spaces' },
     ],
-    icons: { check: '<i class="ti ti-check"></i>', cog: '<i class="ti ti-settings"></i>' },
     settingsUrl: '/notification/user',
     ...overrides,
 });
 
 describe('NotificationOverview', () => {
+    it('names the group of the category filters', () => {
+        wrapper = mount(NotificationOverview, { ...mountOptions(), props: overviewProps() });
+
+        const group = wrapper.find('#notification-filter-all').element.closest('[role="group"]');
+        expect(group.getAttribute('aria-label')).toBe('Categories');
+    });
+
     it('renders the page panels with the inlined first page and the filter', () => {
         wrapper = mount(NotificationOverview, { ...mountOptions(), props: overviewProps() });
 
         expect(wrapper.find('#notification_overview_list').exists()).toBe(true);
         expect(wrapper.find('#notification_overview_markseen').exists()).toBe(true);
+        expect(wrapper.find('.page-header-title').text()).toBe('Notifications');
+        expect(wrapper.find('.page-header-actions a[data-action-id="settings"]').attributes('href')).toBe('/notification/user');
         expect(wrapper.findAll('.form-check')).toHaveLength(3); // "all" + two categories
         expect(getCalls).toHaveLength(0);
     });

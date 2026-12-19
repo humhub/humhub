@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace humhub\modules\user\tests\codeception\unit;
 
 use humhub\modules\user\models\User;
@@ -17,7 +19,7 @@ class UserSourceServiceTest extends HumHubDbTestCase
     public function testLocalUserCanChangePassword(): void
     {
         $user = User::findOne(['email' => 'user1@example.com']);
-        $this->assertNotNull($user);
+        $this->assertInstanceOf(User::class, $user);
 
         $this->assertTrue(UserSourceService::getForUser($user)->canChangePassword());
     }
@@ -114,7 +116,7 @@ class UserSourceServiceTest extends HumHubDbTestCase
     public function testLocalUserCanDeleteAccount(): void
     {
         $user = User::findOne(['email' => 'user1@example.com']);
-        $this->assertNotNull($user);
+        $this->assertInstanceOf(User::class, $user);
 
         $this->assertTrue(UserSourceService::getForUser($user)->canDeleteAccount());
     }

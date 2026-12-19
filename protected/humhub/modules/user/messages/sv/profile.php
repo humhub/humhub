@@ -122,4 +122,5 @@ return [
     'Zip' => 'Postnr',
     '{attribute} is required!' => '{attribute} krävs!',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
 ];

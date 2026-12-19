@@ -1,6 +1,5 @@
 <?php
 
-use humhub\helpers\Html;
 use humhub\modules\user\models\forms\AccountRecoverPassword;
 use humhub\widgets\form\CaptchaField;
 use humhub\widgets\modal\Modal;
@@ -15,12 +14,13 @@ use humhub\widgets\modal\ModalButton;
 ]) ?>
     <p><?= Yii::t('UserModule.auth', 'Just enter your e-mail address. We\'ll send you recovery instructions!') ?></p>
     <?= $form->field($model, 'email')
-        ->textInput([
+        ->input('email', [
             'id' => 'email_txt',
             'placeholder' => Yii::t('UserModule.auth', 'Your email'),
+            'autocomplete' => 'email',
             'autofocus' => true,
         ])
-        ->label(false) ?>
+        ->label(null, ['class' => 'form-label fw-normal']) ?>
     <?= $form->field($model, 'captcha')
         ->widget(CaptchaField::class, ['showOnFocusElement' => '#email_txt'])
         ->label(false) ?>
@@ -38,12 +38,3 @@ use humhub\widgets\modal\ModalButton;
         </div>
     </div>
 <?php Modal::endFormDialog() ?>
-
-
-<script <?= Html::nonce() ?>>
-    <?php if ($model->hasErrors()): ?>
-    $('#password-recovery-form').removeClass('bounceIn');
-    $('#password-recovery-form').addClass('shake');
-    $('#app-title').removeClass('fadeIn');
-    <?php endif; ?>
-</script>

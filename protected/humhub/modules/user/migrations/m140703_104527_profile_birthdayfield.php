@@ -1,23 +1,22 @@
 <?php
 
-
 use humhub\components\Migration;
 use yii\db\Query;
 
 class m140703_104527_profile_birthdayfield extends Migration
 {
-    public function up()
+    public function up(): void
     {
         if (!$this->isInitialInstallation()) {
 
             $row = (new Query())
-                ->select("*")
+                ->select('*')
                 ->from('profile_field_category')
                 ->where(['title' => 'General'])
                 ->one();
 
             $categoryId = $row['id'];
-            if ($categoryId == "") {
+            if ($categoryId == '') {
                 throw new yii\base\Exception("Could not find 'General' profile field category!");
             }
 
@@ -41,7 +40,7 @@ class m140703_104527_profile_birthdayfield extends Migration
         }
     }
 
-    public function down()
+    public function down(): bool
     {
         echo "m140703_104527_profile_birthdayfield does not support migration down.\n";
         return false;

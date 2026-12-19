@@ -1,11 +1,10 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m151226_164234_authclient extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('user_auth', [
             'id' => $this->primaryKey(),

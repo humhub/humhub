@@ -18,8 +18,6 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\modal\Modal;
 
-$modalAnimationClass = ($model->hasErrors()) ? 'shake' : 'fadeIn';
-
 if ($canInviteByEmail && $model->hasErrors('inviteEmails')) {
     $isInviteByEmailTabActiveClass = ' active';
     $isInviteTabActiveClass = '';
@@ -28,9 +26,10 @@ if ($canInviteByEmail && $model->hasErrors('inviteEmails')) {
     $isInviteTabActiveClass = ' active';
 }
 
-$footer =
-    '<a id="space-invite-submit-btn" href="#" data-action-click="ui.modal.submit" data-action-submit class="btn btn-primary" data-ui-loader>' . $submitText . '</a>' .
-    Button::primary(Yii::t('SpaceModule.base', 'Send the link via email'))
+$footer = '<a id="space-invite-submit-btn" href="#" data-action-click="ui.modal.submit" data-action-submit class="btn btn-primary" data-ui-loader>' . $submitText . '</a>';
+
+if ($canInviteByLink) {
+    $footer .= Button::primary(Yii::t('SpaceModule.base', 'Send the link via email'))
         ->link('mailto:' .
             '?subject=' . rawurlencode(Yii::t('UserModule.base', 'You\'ve been invited to join {space} on {appName}', ['space' => $model->space->name, 'appName' => Yii::$app->name])) .
             '&body=' . rawurlencode((string) $this->renderFile($this->findViewFile('@humhub/modules/user/views/mails/plaintext/UserInviteSpace'), [
@@ -42,6 +41,7 @@ $footer =
         ->id('space-invite-send-link-by-email-btn')
         ->icon('paper-plane')
         ->loader(false);
+}
 
 $form = Modal::beginFormDialog([
     'title' => Yii::t('SpaceModule.base', '<strong>Invite</strong> members'),
@@ -86,7 +86,7 @@ $form = Modal::beginFormDialog([
 
             <?= Yii::t(
                 'SpaceModule.base',
-                'To invite users to this space, please type their names below to find and pick them.',
+                'To invite users to this Space, please type their names below to find and pick them.',
             ); ?>
 
             <br><br>
@@ -155,14 +155,13 @@ $form = Modal::beginFormDialog([
 
 <script <?= Html::nonce() ?>>
     $('#inviteform-allregisteredusers').on('change', function () {
-        var userPicker = humhub.modules.action.Component.instance('#space-invite-user-picker');
+        var $userPicker = $('#space-invite-user-picker');
 
         if ($(this).is(':checked')) {
-            userPicker.clear();
-            userPicker.disable();
-        } else {
-            userPicker.disable(false);
+            humhub.modules.ui.picker.setItems($userPicker, []);
         }
+        // The picker follows the select's `disabled`.
+        $userPicker.prop('disabled', $(this).is(':checked'));
     });
 
     $('.tab-user-picker a').on('shown.bs.tab', function (e) {

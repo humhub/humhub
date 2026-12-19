@@ -61,7 +61,6 @@ class SpaceController extends Behavior
     }
 
     /**
-     * @param $action
      * @throws HttpException
      */
     public function beforeAction($action)
@@ -69,7 +68,7 @@ class SpaceController extends Behavior
         $this->updateLastVisit();
 
         if (AuthHelper::isGuestAccessEnabled() && Yii::$app->user->isGuest && $this->space->visibility != Space::VISIBILITY_ALL) {
-            throw new HttpException(401, Yii::t('SpaceModule.base', 'You need to login to view contents of this space!'));
+            throw new HttpException(401, Yii::t('SpaceModule.base', 'You need to login to view contents of this Space!'));
         }
 
         if ($this->space->visibility == Space::VISIBILITY_NONE && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
@@ -81,7 +80,7 @@ class SpaceController extends Behavior
         }
 
         if (empty($this->owner->subLayout)) {
-            $this->owner->subLayout = "@humhub/modules/space/views/space/_layout";
+            $this->owner->subLayout = '@humhub/modules/space/views/space/_layout';
         }
 
         $this->owner->prependPageTitle($this->space->name);
@@ -93,7 +92,7 @@ class SpaceController extends Behavior
                 'archived' => $this->space->isArchived(),
                 'image' => Image::widget([
                     'space' => $this->owner->contentContainer,
-                    'width' => 32,
+                    'width' => 40,
                     'htmlOptions' => [
                         'class' => 'current-space-image',
                     ],

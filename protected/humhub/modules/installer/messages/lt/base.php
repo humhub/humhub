@@ -83,6 +83,7 @@ return [
     'The <strong>.htaccess</strong> file is missing from the <strong>public</strong> directory. It is part of HumHub - restore it from the release package.' => '',
     'The <strong>mod_rewrite</strong> module is active.' => '',
     'The <strong>mod_rewrite</strong> module is not enabled.' => '',
+    'The database password is set in the configuration, so the hostname must be set there as well.' => '',
     'This topic is covered in more detail in our <a href="{link}" target="_blank">documentation</a>. If you have trouble setting up the job scheduling described in the documentation, please contact your server administrator for support.' => '',
     'To avoid a blank dashboard after your initial login, HumHub can install example contents for you. Those will give you a nice general view of how HumHub works. You can always delete the individual contents.' => '',
     'To simplify the configuration, we have predefined setups for the most common use cases with different options for modules and settings. You can adjust them during the next step.' => '',
@@ -93,5 +94,5 @@ return [
     'Yay! I\'ve just installed HumHub :sunglasses:' => '',
     'You entered a test recipient but haven’t sent a test email yet. Send the test email now instead of continuing?' => '',
     'You\'re almost done. In this step you have to fill out the form to create an admin account. With this account you can manage the whole network.' => '',
-    'Your first sample space to discover the platform.' => '',
+    'Your first sample Space to discover the platform.' => '',
 ];

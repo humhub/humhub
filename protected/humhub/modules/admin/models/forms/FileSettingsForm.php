@@ -34,7 +34,7 @@ class FileSettingsForm extends Model
         $settingsManager = Yii::$app->getModule('file')->settings;
 
         $this->maxFileSize = ($settingsManager->get('maxFileSize') / 1024 / 1024) ?: $defaultValue;
-        $this->excludeMediaFilesPreview = $settingsManager->get('excludeMediaFilesPreview');
+        $this->excludeMediaFilesPreview = (int)Yii::$app->getModule('file')->getExcludeMediaFilesPreview();
         $this->useXSendfile = $settingsManager->get('useXSendfile');
         $this->allowedExtensions = $settingsManager->get('allowedExtensions');
     }
@@ -73,7 +73,7 @@ class FileSettingsForm extends Model
 
         return [
             'maxFileSize' => Yii::t('AdminModule.settings', 'PHP reported a maximum of {maxUploadSize} MB', [
-                '{maxUploadSize}' => "(" . $fileSizeKey . "): " . $maxUploadSize,
+                '{maxUploadSize}' => '(' . $fileSizeKey . '): ' . $maxUploadSize,
             ]),
             'allowedExtensions' => Yii::t('AdminModule.settings', 'Comma separated list. Leave empty to allow all.'),
         ];
@@ -97,11 +97,8 @@ class FileSettingsForm extends Model
         ];
     }
 
-
     /**
      * Saves the form
-     *
-     * @return bool
      */
     public function save(): bool
     {

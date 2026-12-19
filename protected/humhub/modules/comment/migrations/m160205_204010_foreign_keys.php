@@ -1,11 +1,10 @@
 <?php
 
-use yii\db\Schema;
 use yii\db\Migration;
 
 class m160205_204010_foreign_keys extends Migration
 {
-    public function up()
+    public function up(): void
     {
         $this->addForeignKey('fk_comment-created_by', 'comment', 'created_by', 'user', 'id', 'CASCADE', 'CASCADE');
     }

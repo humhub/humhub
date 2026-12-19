@@ -2,6 +2,10 @@
 // Modal
 // --------------------------------------------------
 
+// The header of a full screen modal (`Modal::SIZE_FULL_SCREEN`): its body takes the rest of the screen. Its title is a
+// line of the Title text style
+$modal-hh-fullscreen-header-height: $modal-header-padding-y * 2 + $headings-line-height * $h5-font-size !default;
+
 @if not $prev-modal {
     .modal {
         --hh-modal-content-padding: calc(var(--bs-modal-padding) * 0.8);
@@ -9,32 +13,17 @@
         backdrop-filter: blur(2px);
         overflow-y: visible;
 
-        //
-        // Animate.css modifications
-        // --------------------------------------------------
-        .modal-dialog.fadeIn,
-        .modal-dialog.pulse {
-            animation-duration: 200ms;
-        }
-
         .modal-top {
             z-index: 999999 !important;
         }
 
-        @include media-breakpoint-down(lg) {
-            .modal-dialog-large {
-                width: auto !important;
-                padding-top: 30px;
-                padding-bottom: 30px;
-            }
-        }
-
+        // A title's size comes from its component, so that its tag (h1–h6) is free to say the outline
         .modal-title {
-            font-size: 20px;
-            color: var(--hh-text-color-highlight);
+            @include hh-text-style(title);
 
-            &, & strong {
-                font-weight: 600;
+            // One tone: translations still bold a title's first word ("<strong>Delete</strong> content?")
+            strong {
+                font-weight: inherit;
             }
         }
 
@@ -49,16 +38,12 @@
         .modal-content {
             box-shadow: 0 2px 26px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.1);
             border: none;
-            background-color: var(--hh-background-color-main);
+            background-color: var(--bs-body-bg);
             padding: var(--hh-modal-content-padding);
 
             .modal-header {
                 border-bottom: none;
                 text-align: center;
-            }
-
-            .modal-body {
-                font-size: 13px;
             }
 
             .modal-footer, .modal-body-footer {
@@ -92,7 +77,7 @@
             display: flex;
             align-items: center;
             max-width: 100%;
-            margin: 0 30px;
+            margin: 0 $spacer * 1.5;
             height: 100vh;
 
             .modal-content {
@@ -101,7 +86,7 @@
             }
 
             .modal-body {
-                height: calc(100vh - 110px);
+                height: calc(100vh - #{$modal-hh-fullscreen-header-height + $spacer * 3});
                 padding: 0;
 
                 > div, > iframe, > div > iframe {
@@ -111,15 +96,15 @@
             }
 
             @include media-breakpoint-down(md) {
-                width: 100% !important;
-                height: 100% !important;
-                margin: 0 !important;
+                width: 100%;
+                height: 100%;
+                margin: 0;
                 .modal-content {
-                    height: 100% !important;
+                    height: 100%;
                     border-radius: 0;
                 }
                 .modal-body {
-                    height: calc(100vh - 57px);
+                    height: calc(100vh - #{$modal-hh-fullscreen-header-height});
                 }
             }
         }

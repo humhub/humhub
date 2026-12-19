@@ -2,13 +2,15 @@
 
 namespace humhub\modules\user\models\fieldtype;
 
-use humhub\helpers\ArrayHelper;
 use humhub\modules\user\models\ProfileField;
+use humhub\modules\user\Module;
 use Twig\Environment;
+use Twig\Error\Error;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityPolicy;
 use Yii;
+use yii\helpers\HtmlPurifier;
 
 /**
  * Template is a virtual profile field that combines other profile fields using a Twig template.
@@ -33,16 +35,62 @@ class Template extends BaseType
 
     public function getUserValue($user, bool $raw = true, bool $encode = true): ?string
     {
-        $variables = ArrayHelper::map(
-            $user->profile->getProfileFields(null, [static::class]),
-            'internal_name',
-            fn(ProfileField $profileField) => $profileField->getUserValue($user, $raw, $encode),
-        );
+        // Source fields are intentionally not limited to visible ones, so that fields hidden
+        // on the profile (e.g. numeric inputs of a calculation) can still be used in the template.
+        $variables = [];
+        $profileFields = ProfileField::find()
+            ->where(['NOT IN', 'field_type_class', [static::class]])
+            ->all();
+
+        foreach ($profileFields as $profileField) {
+            $value = $profileField->getUserValue($user, $raw, $encode);
+            if ($value !== null && $value !== '') {
+                $variables[$profileField->internal_name] = $value;
+            }
+        }
 
         $twig = new Environment(new ArrayLoader([]));
-        $twig->addExtension(new SandboxExtension(new SecurityPolicy(['if'], ['escape']), true));
+        $twig->addExtension(new SandboxExtension(static::getSecurityPolicy(), true));
 
-        return $twig->createTemplate($this->template)->render($variables);
+        try {
+            $value = $twig->createTemplate($this->template)->render($variables);
+        } catch (Error $e) {
+            // An invalid template, or one using a Twig feature the sandbox does not allow, must not break the pages
+            // that show the profile
+            Yii::error(
+                'Could not render the template of the profile field "' . $this->profileField?->internal_name . '": '
+                . $e->getMessage(),
+                'user',
+            );
+
+            return '';
+        }
+
+        // The values are encoded, but the text of the template itself is not
+        return $encode ? HtmlPurifier::process($value) : $value;
+    }
+
+    /**
+     * @return SecurityPolicy the sandbox policy with the Twig features allowed in templates
+     * @see Module::$profileFieldTemplateAllowedTags
+     * @since 1.19.1
+     */
+    protected static function getSecurityPolicy(): SecurityPolicy
+    {
+        /** @var Module $module */
+        $module = Yii::$app->getModule('user');
+
+        $policy = new SecurityPolicy(
+            $module->profileFieldTemplateAllowedTags,
+            $module->profileFieldTemplateAllowedFilters,
+            [],
+            [],
+            $module->profileFieldTemplateAllowedFunctions,
+        );
+        // Strict, so only the tests Twig always allows in a sandbox can be used, e.g. not "constant"
+        $policy->setStrict(true);
+
+        return $policy;
     }
 
     public function getFormDefinition($definition = [])

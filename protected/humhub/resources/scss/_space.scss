@@ -2,46 +2,54 @@
 // Space
 // --------------------------------------------------
 
-@if not $prev-space {
-    .space-owner {
-        text-align: center;
-        margin: 14px 0;
-        font-size: 13px;
-        color: var(--hh-text-color-secondary);
-    }
+// The smallest initials of a space without image (`.space-acronym`), on a small one (20px on an avatar, 18px in a
+// chip): WAVE takes 10px and below as very small text
+$space-acronym-min-font-size: .6875rem !default; // 11px
 
-    // Member sign for directory list
-    .space-member-sign {
-        color: var(--bs-success);
-        position: absolute;
-        top: 42px;
-        left: 42px;
-        font-size: 16px;
-        background: var(--hh-background-color-main);
-        width: 24px;
-        height: 24px;
-        padding: 2px 3px 1px 4px;
-        border-radius: 50px;
-        border: 2px solid var(--bs-success);
+@if not $prev-space {
+    // The pictures of the "New spaces" card, a row apart when they wrap
+    #new-spaces-panel .card-body a img {
+        margin-bottom: $spacer * .25;
     }
 
     #space-menu-dropdown i.type {
-        font-size: 16px;
-        color: #BFBFBF;
+        color: var(--bs-secondary-color);
     }
 
+    // Rows with the menu's inset on both sides (less the accent border on the left) and a picture of two lines
     #space-menu-spaces [data-space-chooser-item] {
         cursor: pointer;
+        align-items: center; // A name without description beside the middle of its picture
+        padding: $spacer * .5 $spacer $spacer * .5 calc(#{$spacer} - 3px);
     }
 
-    #space-menu-dropdown .input-group-text {
-        border-radius: 0 4px 4px 0;
+    #space-menu-dropdown .dropdown-footer {
+        margin: $spacer;
     }
 
-    #space-menu-dropdown .input-group-text.focus {
-        border-radius: 0 4px 4px 0;
-        border: 2px solid var(--bs-accent);
-        border-left: 0;
+    // The field and the directory link read as one control: while the field has the focus, the
+    // link takes its border, and the glow (from the keyboard: the ring) goes around both
+    #space-menu-dropdown .input-group:has(> #space-menu-search:focus) {
+        border-radius: $input-border-radius;
+        box-shadow: $input-focus-box-shadow;
+
+        > .form-control {
+            box-shadow: none;
+        }
+
+        > .input-group-text {
+            border: var(--bs-border-width) solid $input-focus-border-color;
+            border-left: 0;
+        }
+    }
+
+    :root:not([data-hh-input-modality="pointer"]) #space-menu-dropdown .input-group:has(> #space-menu-search:focus-visible) {
+        @include hh-focus-ring;
+        box-shadow: none;
+
+        > .form-control {
+            outline: 0;
+        }
     }
 
     .input-group #space-menu-search {
@@ -49,9 +57,9 @@
 
     }
 
-    #space-menu-dropdown div:not(.input-group) > .search-reset {
-        top: 10px !important;
-        right: 15px !important;
+    // Above the position of `_topbar.scss`
+    #topbar-second #space-menu-dropdown div:not(.input-group) > .search-reset {
+        right: $spacer * .25;
     }
 
     #space-directory-link i {
@@ -59,13 +67,25 @@
     }
 
     .space-acronym {
-        color: #fff; // TODO auto-contrast via PHP from the background color
+        color: var(--bs-white); // `Image` and `SpaceImage.vue` set white or black, whichever is readable on the colour
         container-type: size; // allow dynamic font size to adjust the container
         overflow: hidden;
 
         span {
-            font-size: 50cqw; // 50% of container's width
+            font-size: max(50cqw, #{$space-acronym-min-font-size}); // 50% of container's width
             white-space: nowrap;
+        }
+    }
+
+    // High contrast darkens the border colour to 4.5:1 on the surface, the text colour would not read on it: the initials
+    // of a space without a colour of its own on the fill of a hovered item instead (WCAG 1.4.3). The edge of a surface
+    // in high contrast around every tile, which keeps it apart from a hovered row or a light space colour
+    :root {
+        @include hh-high-contrast {
+            .space-acronym {
+                --hh-space-acronym-bg: var(--bs-secondary-bg);
+                box-shadow: inset 0 0 0 1px var(--bs-border-color);
+            }
         }
     }
 
@@ -73,52 +93,14 @@
         display: none !important;
     }
 
-    .card-space {
-        .card-header {
-            .card-space-link {
-                position: absolute;
-                display: block;
-                width: 100%;
-                top: 0;
-                left: 0;
-                padding: 16px;
-            }
-
-            .card-icons {
-                position: absolute;
-                right: 16px;
-                top: 85px;
-
-                a:focus-visible {
-                    outline: 0;
-                    box-shadow: 0 0 0 2px var(--accent);
-                    border-radius: 3px;
-                }
-            }
-        }
-
-        .card-body {
-            .card-space-link {
-                display: block;
-                margin: -16px;
-                padding: 16px;
-
-                &:focus-visible {
-                    outline: 0;
-                    box-shadow: inset 0 0 0 2px var(--accent);
-                    border-radius: 4px;
-                }
-            }
-        }
-    }
-
     @include media-breakpoint-down(md) {
         #space-menu > .title {
             display: none;
         }
 
-        #space-menu-dropdown {
-            width: 300px !important;
+        // Above the width of `_topbar.scss`
+        #topbar-second #space-menu-dropdown {
+            width: 300px;
         }
     }
 }

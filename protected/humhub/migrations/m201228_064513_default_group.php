@@ -12,7 +12,7 @@ class m201228_064513_default_group extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $this->safeAddColumn(
             'group',
@@ -56,7 +56,7 @@ class m201228_064513_default_group extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeDown()
+    public function safeDown(): void
     {
         $this->safeDropColumn('group', 'is_default_group');
     }

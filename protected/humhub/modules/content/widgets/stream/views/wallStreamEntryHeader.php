@@ -4,13 +4,10 @@ use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\widgets\ArchivedIcon;
-use humhub\modules\content\widgets\HiddenIcon;
-use humhub\modules\content\widgets\LockCommentsIcon;
 use humhub\modules\content\widgets\StateBadge;
 use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
-use humhub\modules\content\widgets\UpdatedIcon;
-use humhub\modules\content\widgets\VisibilityIcon;
 use humhub\modules\content\widgets\WallEntryControls;
+use humhub\modules\content\widgets\WallEntryIcons;
 use humhub\modules\space\models\Space;
 use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
@@ -29,7 +26,7 @@ $container = $model->content->container;
     <?php if ($model->content->isArchived()) : ?>
         <?= ArchivedIcon::getByModel($model) ?>
     <?php elseif ($renderOptions->isPinned($model)) : ?>
-        <?= Icon::get('map-pin', ['htmlOptions' => ['class' => 'icon-pin tt', 'title' => Yii::t('ContentModule.base', 'Pinned')]]) ?>
+        <?= Icon::get('map-pin', ['htmlOptions' => ['class' => 'icon-pin']])->tooltip(Yii::t('ContentModule.base', 'Pinned'))->focusable() ?>
     <?php endif; ?>
     <?= StateBadge::widget(['model' => $model]); ?>
 </div>
@@ -50,7 +47,8 @@ $container = $model->content->container;
 
 <div class="wall-entry-header-info flex-grow-1">
 
-    <h4 class="mt-0">
+    <?php // The entry's heading below the page's h1; the line below it is no heading (WCAG 1.3.1) ?>
+    <h2 class="h4 mt-0 wall-entry-title" id="<?= Html::encode($this->context->getTitleId()) ?>">
         <?= $title ?>
 
         <?php if ($renderOptions->isShowContainerInformationInTitle($model)) : ?>
@@ -59,40 +57,38 @@ $container = $model->content->container;
                 <?= Html::containerLink($model->content->container) ?>
             </span>
         <?php endif; ?>
-    </h4>
+    </h2>
 
-    <h5>
-        <?php $containerLinkOptions = ['class' => 'wall-entry-container-link link-accent']; ?>
-        <?php if ($renderOptions->isShowAuthorInformationInSubHeadLine($model)) : ?>
-            <?= Html::containerLink($model->content->createdBy, $containerLinkOptions) ?>
-        <?php endif ?>
-        <?php if ($renderOptions->isShowContainerInformationInSubTitle($model)) : ?>
-            <?php if ($renderOptions->isShowAuthorInformationInSubHeadLine($model)) : ?>
-                <?= Icon::get('caret-right') ?>
-                <?= Html::containerLink($model->content->container, $containerLinkOptions) ?>
-            <?php elseif ($model->content->container instanceof Space) : ?>
-                <?= Html::containerLink($model->content->container, $containerLinkOptions) ?>
-            <?php endif; ?>
-        <?php endif; ?>
+<?php
+// The parts of the line, joined by a separator: a part with nothing to show is left out with its separator
+$metaParts = [];
 
-        <?php if ($renderOptions->isShowAuthorInformationInSubHeadLine($model) || $renderOptions->isShowContainerInformationInSubTitle($model)) : ?>
-            &middot;
-        <?php endif; ?>
+$containerLinkOptions = ['class' => 'wall-entry-container-link link-accent'];
+$showAuthor = $renderOptions->isShowAuthorInformationInSubHeadLine($model);
+$origin = [];
+if ($showAuthor) {
+    $origin[] = Html::containerLink($model->content->createdBy, $containerLinkOptions);
+}
+// Without the author, only a Space is named here
+if ($renderOptions->isShowContainerInformationInSubTitle($model) && ($showAuthor || $container instanceof Space)) {
+    $origin[] = Html::containerLink($container, $containerLinkOptions);
+}
+if ($origin !== []) {
+    $metaParts[] = implode(' ' . Icon::get('caret-right') . ' ', $origin);
+}
 
-        <a href="<?= $permaLink ?>">
-            <?= TimeAgo::widget(['timestamp' => $model->content->created_at, 'titlePrefixInfo' => Yii::t('ContentModule.base', 'Created at:') . ' ']) ?>
-        </a>
+$metaParts[] = '<a href="' . $permaLink . '">'
+    . TimeAgo::widget(['timestamp' => $model->content->created_at, 'titlePrefixInfo' => Yii::t('ContentModule.base', 'Created at:') . ' '])
+    . '</a>';
 
-        &middot;
+// A module may remove all the icons
+$icons = WallEntryIcons::widget(['object' => $model, 'renderOptions' => $renderOptions]);
+if ($icons !== '') {
+    $metaParts[] = $icons;
+}
+?>
 
-        <div class="wall-entry-icons">
-            <?php if ($model->content->isUpdated()) : ?>
-                <?= UpdatedIcon::getByDated($model->content->updated_at) ?>
-            <?php endif; ?>
-
-            <?= VisibilityIcon::getByModel($model) ?>
-            <?= HiddenIcon::getByModel($model) ?>
-            <?= LockCommentsIcon::getByModel($model) ?>
-        </div>
-    </h5>
+    <div class="h5 wall-entry-meta">
+        <?= implode(' <span aria-hidden="true">&middot;</span> ', $metaParts) ?>
+    </div>
 </div>
