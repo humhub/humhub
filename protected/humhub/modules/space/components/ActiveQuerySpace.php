@@ -22,6 +22,8 @@ use yii\db\ActiveQuery;
 /**
  * ActiveQuerySpace is used to query Space records.
  *
+ * @extends AbstractActiveQueryContentContainer<Space>
+ *
  * @since 1.4
  */
 class ActiveQuerySpace extends AbstractActiveQueryContentContainer
@@ -35,7 +37,7 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
      * Only returns spaces which are visible for this user
      *
      * @inheritdoc
-     * @return self
+     * @return static
      */
     public function visible(?User $user = null): ActiveQuery
     {

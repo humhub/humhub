@@ -50,16 +50,17 @@ use yii\db\IntegrityException;
  * An instance of this class will automatically be created by calling `$tag->addition`
  *
  * @property int $id
- * @property string name
- * @property string module_id
- * @property int contentcontainer_id
- * @property string type
- * @property int parent_id
- * @property string color
- * @property int sort_order
+ * @property string $name
+ * @property string $module_id
+ * @property int|null $contentcontainer_id
+ * @property string|null $type
+ * @property int|null $parent_id
+ * @property string|null $color
+ * @property int|null $sort_order
  *
  * @property ContentContainerActiveRecord $container
  * @property ContentContainer $contentContainer
+ * @property ContentTagAddition|null $addition
  *
  * @package humhub\modules\content\models
  * @since 1.2.2
