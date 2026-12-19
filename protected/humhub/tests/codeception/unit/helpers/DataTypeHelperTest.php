@@ -315,7 +315,7 @@ class DataTypeHelperTest extends Unit
         static::assertFalse(DataTypeHelper::filterBool([], null));
         static::assertFalse(DataTypeHelper::filterBool(null, null));
 
-        static::assertNull(DataTypeHelper::filterBool(new static(), null));
+        static::assertNull(DataTypeHelper::filterBool($this, null));
     }
 
     /**
