@@ -28,7 +28,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         // The editor must get the mention back as it is stored, so that saving the text does not break it
         $this->assertSame(
             'Hello ' . self::UNKNOWN_MENTION,
-            $this->output('Hello ' . self::UNKNOWN_MENTION, true),
+            $this->renderOutput('Hello ' . self::UNKNOWN_MENTION, true),
         );
     }
 
@@ -36,7 +36,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
     {
         $this->assertSame(
             'Hello [Deleted User](mention:a0b1c2d3-0000-4000-8000-000000000000)',
-            $this->output('Hello ' . self::UNKNOWN_MENTION, false),
+            $this->renderOutput('Hello ' . self::UNKNOWN_MENTION, false),
         );
     }
 
@@ -46,7 +46,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
 
         $this->assertSame(
             'Hello ' . MentioningExtension::buildMentioning($user),
-            $this->output('Hello [Old Name](mention:' . $user->guid . ' "https://example.com/old")', true),
+            $this->renderOutput('Hello [Old Name](mention:' . $user->guid . ' "https://example.com/old")', true),
         );
     }
 
@@ -57,7 +57,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
 
         $this->assertSame(
             'Hello [User 2](mention:' . $user->guid . ')',
-            $this->output('Hello [User 2](mention:' . $user->guid . ' "https://example.com/u/user2")', true),
+            $this->renderOutput('Hello [User 2](mention:' . $user->guid . ' "https://example.com/u/user2")', true),
         );
     }
 
@@ -73,7 +73,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         foreach ([false, true] as $edit) {
             $this->assertSame(
                 'Hello [x(http://evil.test) !(http://evil.test/p.png) yz](mention:' . $user->guid . ' "' . $user->getUrl() . '") bye',
-                $this->output('Hello [Sara Tester](mention:' . $user->guid . ' "https://example.com/u/user2") bye', $edit),
+                $this->renderOutput('Hello [Sara Tester](mention:' . $user->guid . ' "https://example.com/u/user2") bye', $edit),
             );
         }
     }
@@ -87,7 +87,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
 
         $this->assertSame(
             'Hello [x(http://evil.test)  y](mention:' . $space->guid . ' "' . $space->getUrl() . '") bye',
-            $this->output('Hello [Space 1](mention:' . $space->guid . ' "https://example.com/s/space-1") bye', false),
+            $this->renderOutput('Hello [Space 1](mention:' . $space->guid . ' "https://example.com/s/space-1") bye', false),
         );
     }
 
@@ -115,11 +115,11 @@ class MentioningExtensionTest extends HumHubDbTestCase
             $this->becomeUser(explode(' ', $userName)[0]);
 
             if ($isMember) {
-                $this->assertSame('Hello ' . MentioningExtension::buildMentioning($space), $this->output($text, false));
+                $this->assertSame('Hello ' . MentioningExtension::buildMentioning($space), $this->renderOutput($text, false));
                 $this->assertSame('Hello @Space 5(' . $space->createUrl(null, [], true) . ')', RichText::convert($text));
             } else {
-                $this->assertSame('Hello [Stored name](mention:' . $space->guid . ')', $this->output($text, false));
-                $this->assertSame($text, $this->output($text, true));
+                $this->assertSame('Hello [Stored name](mention:' . $space->guid . ')', $this->renderOutput($text, false));
+                $this->assertSame($text, $this->renderOutput($text, true));
                 $this->assertSame('Hello @Stored name', RichText::convert($text));
             }
         }
@@ -152,7 +152,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         };
 
         $this->assertQueriesDoNotGrow($text, [
-            'output' => fn(string $text) => $this->output($text, false),
+            'output' => fn(string $text) => $this->renderOutput($text, false),
             'convert' => fn(string $text) => RichText::convert($text),
         ]);
     }
@@ -219,7 +219,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         return $queries() - $before - 1;
     }
 
-    private function output(string $text, bool $edit): string
+    private function renderOutput(string $text, bool $edit): string
     {
         return MentioningExtension::instance()->onBeforeOutput(new ProsemirrorRichText(['edit' => $edit]), $text);
     }

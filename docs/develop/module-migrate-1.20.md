@@ -3685,4 +3685,5 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `use Codeception\Specify;` and the `use Specify;` trait from the test classes; a `$this->specify()` block becomes a
     test method of its own.
   - Data providers are `public static` methods.
+  - A test class can't have methods of its own named like the final ones of `TestCase`, e.g. `name()` and `output()`.
   - `$this->getName(false)` is now `$this->name()`, and `$this->markTestSkipped()` replaces throwing `SkippedTestError`.
