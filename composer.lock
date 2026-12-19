@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e7f08454617470922114eaff38ff55e8",
+    "content-hash": "1c6e740ba83dc00c58ef6498e38eac6e",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -14502,16 +14502,16 @@
         },
         {
             "name": "mspirkov/yii2-phpstan",
-            "version": "0.22.0",
+            "version": "0.23.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mspirkov/yii2-phpstan.git",
-                "reference": "091b17222e2bab689e7754eb617497069fb9910f"
+                "reference": "c444a0b6aa38cd639e24c98f7c57778ab682cad5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/091b17222e2bab689e7754eb617497069fb9910f",
-                "reference": "091b17222e2bab689e7754eb617497069fb9910f",
+                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/c444a0b6aa38cd639e24c98f7c57778ab682cad5",
+                "reference": "c444a0b6aa38cd639e24c98f7c57778ab682cad5",
                 "shasum": ""
             },
             "require": {
@@ -14527,10 +14527,12 @@
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "kubawerlos/php-cs-fixer-custom-fixers": "^3.37",
                 "mspirkov/yii2-db": "^0.3",
+                "nikic/php-parser": "^5.10",
                 "phpstan/phpstan-phpunit": "^2.1",
                 "phpstan/phpstan-strict-rules": "^2.1",
                 "phpunit/phpunit": "^9.6",
                 "rector/rector": "^2.9",
+                "shipmonk/composer-dependency-analyser": "^1.8",
                 "shipmonk/phpstan-rules": "^4.2",
                 "spaze/phpstan-disallowed-calls": "^4.15",
                 "yiisoft/yii2-mongodb": "^3.0",
@@ -14573,10 +14575,10 @@
             ],
             "support": {
                 "issues": "https://github.com/mspirkov/yii2-phpstan/issues",
-                "source": "https://github.com/mspirkov/yii2-phpstan/tree/0.22.0"
+                "source": "https://github.com/mspirkov/yii2-phpstan/tree/0.23.0"
             },
-            "time": "2026-12-12T09:58:37+00:00",
-            "published-time": "2026-12-12T10:00:43+00:00"
+            "time": "2026-12-19T10:10:36+00:00",
+            "published-time": "2026-12-19T10:22:15+00:00"
         },
         {
             "name": "php-webdriver/webdriver",
