@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
+- Chng #8991: Tests: updated PHPUnit to 11 and the Codeception modules, removed unused `codeception/specify`
 - Enh #8977: Code: valid types and order in docblocks
 - Enh #8976: Code: removed needless parentheses and unused imports, `=== null` instead of `is_null()`
 - Enh #8970: Dev: PHPStan on level 0 in CI, run locally with `composer phpstan`

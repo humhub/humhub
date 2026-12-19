@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace activity\unit;
 
-use Codeception\Specify;
 use humhub\modules\activity\components\MailSummary;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\services\ActivityListService;
@@ -19,8 +18,6 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ActivityQueryTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testActivitiesOfBlockedUsersAreExcluded()
     {
         $space = Space::findOne(['id' => 3]); // Admin, User1 and User2 are members

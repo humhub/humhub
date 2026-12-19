@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\content;
 
-use Codeception\Specify;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\tests\codeception\unit\TestContent;
 use humhub\modules\user\models\User;
@@ -31,7 +30,6 @@ class GlobalContentPermissionTest extends HumHubDbTestCase
      *  - The user is granted the managePermission set by the model record class
      *  - The user meets the additional condition implemented by the model records class own `canEdit()` function.
      */
-    use Specify;
 
     public $privateTestContent;
     public $publicTestContent;
