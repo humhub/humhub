@@ -29,16 +29,24 @@ parameters:
     mspirkovYii2:
         enableAllRules: false
         enableValidationRules: true
+        # The web controllers run only in the web application and the console commands only in the console one,
+        # the rest of the code (models, widgets, jobs, ...) in both. Keep the paths in sync with `yiiAppTypes`.
         applicationConfigs:
             -
                 paths:
                     - protected/humhub
+                    - protected/humhub/controllers
+                    - protected/humhub/modules/*/controllers
+                    - protected/humhub/modules/*/modules/*/controllers
                 files:
                     - protected/humhub/config/common.php
                     - protected/humhub/config/web.php
             -
                 paths:
                     - protected/humhub
+                    - protected/humhub/commands
+                    - protected/humhub/components/console
+                    - protected/humhub/modules/*/commands
                 files:
                     - protected/humhub/config/common.php
                     - protected/humhub/config/console.php
@@ -76,6 +84,20 @@ parameters:
                 paths:
                     - protected/humhub
                 type: humhub\components\Application|humhub\components\console\Application
+                nullable: false
+            -
+                paths:
+                    - protected/humhub/controllers
+                    - protected/humhub/modules/*/controllers
+                    - protected/humhub/modules/*/modules/*/controllers
+                type: humhub\components\Application
+                nullable: false
+            -
+                paths:
+                    - protected/humhub/commands
+                    - protected/humhub/components/console
+                    - protected/humhub/modules/*/commands
+                type: humhub\components\console\Application
                 nullable: false
         aliases:
             '@vendor': protected/vendor
