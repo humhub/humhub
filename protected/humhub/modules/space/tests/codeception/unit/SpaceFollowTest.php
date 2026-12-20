@@ -6,14 +6,11 @@ namespace tests\codeception\unit\modules\space;
 
 use Yii;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Follow;
 
 class SpaceFollowTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testSpaceFollow()
     {
         $this->becomeUser('User1');

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace humhub\modules\activity\tests\codeception\unit;
 
-use Codeception\Specify;
 use humhub\components\Event;
 use humhub\models\RecordMap;
 use humhub\modules\activity\components\BaseContentActivity;
@@ -33,8 +32,6 @@ use yii\base\InvalidCallException;
 
 class ActivityTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testCreateActivity()
     {
         $this->becomeUser('User2');

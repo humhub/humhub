@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit;
 
-use Codeception\Specify;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\content\activities\ContentCreatedActivity;
 use humhub\modules\content\helpers\StreamHelper;
@@ -29,8 +28,6 @@ use Yii;
 
 class ContentCreatedTest extends HumHubDbTestCase
 {
-    use Specify;
-
     /**
      * Test CreateContent notification for a space follower with send_notification setting (see user_follow fixture)
      */

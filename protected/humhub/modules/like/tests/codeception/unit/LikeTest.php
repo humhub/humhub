@@ -16,14 +16,11 @@ use humhub\modules\space\models\Space;
 use yii\base\Event;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\like\models\Like;
 use Yii;
 
 class LikeTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testLikePost()
     {
         $this->becomeUser('User2');
