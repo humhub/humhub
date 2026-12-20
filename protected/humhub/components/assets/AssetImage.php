@@ -250,6 +250,7 @@ class AssetImage extends Component implements \Stringable
         ImageHelper::checkMaxDimensions($tempFileName);
         $image = Image::getImagine()->open($tempFileName);
         ImageHelper::fixJpegOrientation($image, $tempFileName);
+        ImageHelper::fixIccProfile($image);
         // Reduced before the only write: a request that dies while reducing (e.g. memory limit) stores nothing,
         // instead of leaving the full-size upload, which every later request would decode again
         $image = $this->applyOptions($image, $this->masterOptions);
