@@ -3552,6 +3552,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - `HForm` renders a sub form (`'type' => 'form'`) with `'collapsible' => true` as a group of an accordion
     (`ActiveForm::beginCollapsibleFields()`), closed unless `'open' => true`. A hidden field has no field container
     any more (`.mb-3.field-<id>`).
+  - `HForm` no longer writes the selection of a `checkboxlist` field back to the model when it renders it: the
+    model keeps its stored string (values joined with the field's `delimiter`), and the selection goes to the
+    input only. Code that reads the model after the form was rendered and expects an array now gets that string
+    (e.g. `explode(CheckboxList::MULTI_VALUE_DELIMITER, $profile->$field)`). Submitted values are still an array
+    until the model is saved.
 
 - **`AdminMenu` and `AccountMenu` are section menus** (`humhub\widgets\menu\SectionMenu`: a card with
   the area's title and a vertical `.nav`), no longer `LeftNavigation` panels. Their entries are
