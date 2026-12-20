@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: A retryable queue job left in the queue after an aborted attempt runs again only while its `canRetry()` allows it, as yii2-queue 2.3.9 no longer checks this
 - Fix #8999: The list of preloaded assets no longer grows with every registered asset bundle, which slowed down processes rendering many pages
 - Fix #8988: Rendering a checkbox list of a form (`HForm`) no longer replaces the model value with an array
 - Chng #8984: Updated Composer dev packages: Codeception, PHP CS Fixer, Yii debug, faker and gii
