@@ -188,6 +188,7 @@ humhub.module('live.poll', function (module, require, $) {
     PollClient.prototype.getCallOptions = function () {
         return {
             url: this.options.url,
+            headers: {'X-HumHub-Background': '1'},
             data: {
                 last: this.lastTs
             }

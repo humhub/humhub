@@ -1,9 +1,9 @@
 /**
  * Warns before the session ends for lack of activity, so it can be extended with one button (WCAG 2.2.1).
  *
- * The server ends a session `timeout` seconds after its last request (`yii\web\User::$authTimeout`); every request
- * renews it. So the time runs from the last successful request of any tab (shared through `localStorage`). Two
- * minutes before the end:
+ * The server ends a session `timeout` seconds after its last request that renewed it
+ * (`yii\web\User::$authTimeout`). Tabs share the last contact through `localStorage`.
+ * Two minutes before the end:
  *
  * - if the user typed, clicked or scrolled since that request (a long post being written), the session is renewed
  *   silently
@@ -51,8 +51,10 @@ humhub.module('user.session', function (module, require, $) {
 
         contact(Date.now());
 
-        $(document).on('ajaxSuccess.humhubUserSession', function () {
-            contact(Date.now());
+        $(document).on('ajaxSuccess.humhubUserSession', function (event, xhr, settings) {
+            if (settings?.headers?.['X-HumHub-Background'] !== '1') {
+                contact(Date.now());
+            }
         });
         ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach(function (type) {
             document.addEventListener(type, onActivity, {capture: true, passive: true});
