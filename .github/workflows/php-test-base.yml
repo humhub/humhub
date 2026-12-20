@@ -57,7 +57,9 @@ jobs:
                     MYSQL_ROOT_PASSWORD: root
                 ports:
                     - 3306:3306
+                # The data directory is kept in memory, as the tests reset their tables before every test
                 options: >-
+                    --tmpfs /var/lib/mysql
                     --health-cmd="${{ matrix.db.engine == 'mariadb' && 'healthcheck.sh --connect --innodb_initialized' || 'mysqladmin ping' }}"
                     --health-interval=10s --health-timeout=5s --health-retries=3
 
