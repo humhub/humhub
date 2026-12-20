@@ -4,8 +4,13 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8996: Delegated admins administrate and impersonate only users whose admin permissions they hold; Access Admin Information is read only
+- Fix: A retryable queue job left in the queue after an aborted attempt runs again only while its `canRetry()` allows it, as yii2-queue 2.3.9 no longer checks this
+- Fix #8999: The list of preloaded assets no longer grows with every registered asset bundle, which slowed down processes rendering many pages
 - Fix #8988: Rendering a checkbox list of a form (`HForm`) no longer replaces the model value with an array
+- Chng #8984: Updated Composer dev packages: Codeception, PHP CS Fixer, Yii debug, faker and gii
+- Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
+- Enh #8998: Dev: Codeception tests in CI keep their database in memory
 - Enh #8993: Dev: Codeception tests in CI run without Xdebug, a new push to a pull request cancels its outdated run
 - Enh #8977: Code: valid types and order in docblocks
 - Enh #8976: Code: removed needless parentheses and unused imports, `=== null` instead of `is_null()`
