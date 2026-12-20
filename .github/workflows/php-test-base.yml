@@ -87,7 +87,9 @@ jobs:
               with:
                   php-version: ${{ matrix.php }}
                   extensions: ${{ env.extensions }}
-                  ini-values: date.timezone='UTC'
+                  # Without Xdebug, setup-php turns on JIT, which crashes the test server on PHP 8.2
+                  ini-values: date.timezone='UTC', opcache.jit=disable
+                  coverage: none
 
             - name: Determine composer cache directory
               if: matrix.os == 'ubuntu-latest'
