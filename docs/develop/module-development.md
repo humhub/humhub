@@ -56,6 +56,7 @@ Defines the module ID, class, event handlers and URL rules. The file is *loaded 
 | `namespace`            | yes      | Module namespace                                                                                           |
 | `events`               | no       | Event handlers — see [module event handler](module-event-handler.md)                                       |
 | `urlManagerRules`      | no       | [URL Manager rules](https://www.yiiframework.com/doc/guide/2.0/en/runtime-routing#creating-rules)          |
+| `backgroundRequestRoutes` | no    | Routes for background GET requests that may skip renewing an idle session. |
 | `modules`              | no       | Submodules                                                                                                 |
 | `consoleControllerMap` | no       | Console controllers — see Yii's [`controllerMap`](https://www.yiiframework.com/doc/api/2.0/yii-base-module#$controllerMap-detail) |
 

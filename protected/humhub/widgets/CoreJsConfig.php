@@ -258,7 +258,7 @@ class CoreJsConfig extends Widget
     {
         $user = Yii::$app->user;
         if ($user->isGuest || !$user->enableSession || !$user->authTimeout
-            || ($user->enableAutoLogin && Yii::$app->request->cookies->has($user->identityCookie['name'] ?? '_identity'))) {
+            || $user->getHasRememberedLogin()) {
             return ['timeout' => 0];
         }
 

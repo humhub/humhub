@@ -3,8 +3,10 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #8999: The list of preloaded assets no longer grows with every registered asset bundle, which slowed down processes rendering many pages
 - Fix #8988: Rendering a checkbox list of a form (`HForm`) no longer replaces the model value with an array
 - Chng #8984: Updated Composer dev packages: Codeception, PHP CS Fixer, Yii debug, faker and gii
+- Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
 - Enh #8993: Dev: Codeception tests in CI run without Xdebug, a new push to a pull request cancels its outdated run
 - Enh #8977: Code: valid types and order in docblocks
@@ -348,6 +350,7 @@ HumHub Changelog
 - Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
 - Enh #8933: Let modules prioritize role notifications when content is first published
 - Enh #8936: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
+- Fix #8971: Prevent background live requests from extending idle sessions for non-remembered logins
 
 1.19.7 (Unreleased)
 -------------------

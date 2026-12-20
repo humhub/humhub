@@ -249,7 +249,7 @@ class View extends \yii\web\View
 
         if ($bundle instanceof AssetBundle) {
             if (!empty($bundle->preload)) {
-                static::$preload = ArrayHelper::merge(static::$preload, $bundle->preload);
+                static::$preload = array_unique(ArrayHelper::merge(static::$preload, $bundle->preload));
             }
 
             if ($isNew) {
