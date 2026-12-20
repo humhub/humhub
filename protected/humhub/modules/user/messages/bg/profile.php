@@ -116,7 +116,7 @@ return [
     'Each line must be formatted as Key=>Value!' => '',
     'Group memberships' => '',
     'Instagram URL' => '',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => '',
+    'Link Prefix (e.g. {schemes})' => '',
     'Mastodon URL' => '',
     'The field type settings are too long!' => '',
     'This profile is disabled!' => '',

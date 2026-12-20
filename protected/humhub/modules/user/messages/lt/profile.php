@@ -54,7 +54,7 @@ return [
     'LDAP Attribute' => 'LDAP',
     'Last login date of the user' => 'Paskutinė vartotojo prisijungimo data',
     'Last name' => 'Pavardė',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Nuorodos prefiksas (pvz., https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Nuorodos prefiksas (pvz., {schemes})',
     'LinkedIn URL' => 'LinkedIn adresas',
     'Male' => 'Vyras',
     'Markdown' => 'Žymėjimas',

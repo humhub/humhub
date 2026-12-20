@@ -16,6 +16,7 @@ use humhub\modules\user\models\User;
 use humhub\tests\codeception\_support\AutoloadProbe;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\DynamicModel;
 use yii\db\ActiveQuery;
 use yii\helpers\Json;
 
@@ -191,6 +192,49 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $model = ProfileField::findOne(['internal_name' => 'firstname']);
         $user = User::findOne(['username' => 'Admin']);
         $this->assertEquals('Admin', $model->getUserValue($user));
+    }
+
+    public function testTextFieldLinkPrefix(): void
+    {
+        $field = ProfileField::findOne(['internal_name' => 'url']);
+        $user = User::findOne(['username' => 'Admin']);
+
+        $cases = [
+            ['tel:', '', '+49 89 123456', '+49 89 123456', 'tel:+4989123456'],
+            ['tel://', '', '+49 89 123456', '+49 89 123456', 'tel:+4989123456'],
+            ['tel:', '', 'tel:+49 89 123456', 'tel:+49 89 123456', 'tel:+4989123456'],
+            ['tel:', '', 'tel://+49 89 123456', 'tel://+49 89 123456', 'tel:+4989123456'],
+            ['tel://', '', 'tel:+49 89 123456', 'tel:+49 89 123456', 'tel:+4989123456'],
+            ['https://', '', 'www.example.com', 'www.example.com', 'https://www.example.com'],
+            ['https://', '', 'https://www.example.com', 'https://www.example.com', 'https://www.example.com'],
+            ['https://', Text::VALIDATOR_URL, 'www.example.com', 'https://www.example.com', 'https://www.example.com'],
+            ['', Text::VALIDATOR_URL, 'https://www.example.com', 'https://www.example.com', 'https://www.example.com'],
+            ['', Text::VALIDATOR_EMAIL, 'user@example.com', 'user@example.com', 'mailto:user@example.com'],
+            ['mailto:', '', 'user@example.com', 'user@example.com', 'mailto:user@example.com'],
+            ['mailto:', Text::VALIDATOR_EMAIL, 'user@example.com', 'user@example.com', 'mailto:user@example.com'],
+        ];
+
+        foreach ($cases as [$prefix, $validator, $input, $storedValue, $href]) {
+            $field->fieldType->linkPrefix = $prefix;
+            $field->fieldType->validator = $validator;
+
+            $model = DynamicModel::validateData(['url' => $input], $field->fieldType->getFieldRules());
+            $this->assertFalse($model->hasErrors(), $prefix . ' ' . $input);
+            $this->assertSame($storedValue, $model->url);
+
+            $user->profile->url = $model->url;
+            $this->assertSame($storedValue, $field->getUserValue($user));
+            $this->assertSame('<a href="' . $href . '">' . $storedValue . '</a>', $field->getUserValue($user, false));
+        }
+
+        $field->fieldType->linkPrefix = 'tel:';
+        $field->fieldType->validator = '';
+        $user->profile->url = '';
+        $this->assertSame('', $field->getUserValue($user, false));
+
+        $field->fieldType->validator = Text::VALIDATOR_URL;
+        $model = DynamicModel::validateData(['url' => '+49 89 123456'], $field->fieldType->getFieldRules());
+        $this->assertTrue($model->hasErrors('url'));
     }
 
     public function testCheckboxListUserValueOfSubmittedValues(): void

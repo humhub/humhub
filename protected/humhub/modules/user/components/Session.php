@@ -32,6 +32,16 @@ class Session extends DbSession
     public $sessionTable = self::TABLE;
 
     /**
+     * @var string|null ID of the session this request read last
+     */
+    private ?string $readId = null;
+
+    /**
+     * @var string|null data of the session this request read last
+     */
+    private ?string $readData = null;
+
+    /**
      * Returns all current logged in users.
      *
      * @return ActiveQueryUser
@@ -69,6 +79,19 @@ class Session extends DbSession
     /**
      * @inheritdoc
      */
+    public function readSession($id)
+    {
+        $data = parent::readSession($id);
+
+        $this->readId = $id;
+        $this->readData = $data;
+
+        return $data;
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function writeSession($id, $data)
     {
         // exception must be caught in session write handler
@@ -97,6 +120,17 @@ class Session extends DbSession
                 // Sessions started before the columns existed: a session belongs to one browser, so
                 // its current user agent is the right one; the login time stays unknown
                 $fields['user_agent'] = $this->getUserAgent();
+            }
+
+            // Sessions are not locked, so what this request read may be outdated by now. If it changed nothing, writing
+            // the data back would remove what a parallel request stored in the meantime: only renew the expiry.
+            if ($data !== '' && $id === $this->readId && $data === $this->readData) {
+                unset($fields['data']);
+                $this->db->createCommand()
+                    ->update($this->sessionTable, $fields, ['id' => $id])
+                    ->execute();
+
+                return true;
             }
 
             // Atomic INSERT ... ON DUPLICATE KEY UPDATE: concurrent requests with the same (new or expired)
