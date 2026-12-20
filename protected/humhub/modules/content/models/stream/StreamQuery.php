@@ -444,16 +444,18 @@ class StreamQuery extends Model
         $this->checkFrom();
         $this->checkTo();
         $this->setupCriteria();
-        $this->setupFilters();
 
-        $this->_query->andWhere($this->stateFilterCondition);
-
+        // Before the filters, which may clone the query for their own entries (e.g. pinned, drafts)
         if ($this->user !== null && $this->user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
             $this->_query->andWhere(['OR',
                 ['content.visibility' => Content::VISIBILITY_PUBLIC],
                 ['content.contentcontainer_id' => null],
             ]);
         }
+
+        $this->setupFilters();
+
+        $this->_query->andWhere($this->stateFilterCondition);
 
         if (!empty($this->channel)) {
             $this->channel($this->channel);

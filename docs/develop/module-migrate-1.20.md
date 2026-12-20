@@ -480,11 +480,33 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   driver keeps each term one word or phrase of its `MATCH … AGAINST` expression: quotes inside a term become spaces,
   and a term with a `*` before its end is searched as a phrase.
 
-- **Delegated group and user management:**
-  - `humhub\modules\user\components\ActiveQueryUser::administrableBy($user)` no longer returns members of the
-    Administrators group unless `$user` is a system administrator, the rule the user administration already applies.
-    The approval page and its API use it; a module listing users with it for an admin action no longer offers system
-    administrators to delegated admins.
+- **Delegated group and user management** (see [Administration permissions](../admin/administration-permissions.md)):
+  - A delegated admin administrates only users whose administration permissions they hold: new
+    `humhub\modules\user\models\User::holdsAdminPermissionsOf(User $user)`, built on the new
+    `Group::grantsAdminPermissionsBeyond(User $user)` (the rule `Group::canManage()` already applied to groups;
+    *Create Public/Private Spaces* do not count). Editing, enabling, disabling, deleting and impersonating a user in
+    the admin user administration check it, as do the profile images (`ImageController::canEditProfileImage()`)
+    and the *Edit* entry of the profile's `HeaderControlsMenu`. A module with its own admin actions on users checks
+    it too:
+    `Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($user)`.
+  - `humhub\modules\user\components\ActiveQueryUser::administrableBy($user)` leaves out the users whose
+    administration permissions `$user` does not hold, members of the Administrators group included, unless `$user`
+    is a system administrator. The approval page and its API use it; a module listing users with it for an admin
+    action no longer offers these users to delegated admins.
+  - An impersonation lasts only as long as the impersonator may start it: new
+    `humhub\modules\user\components\Impersonation::check()`, called by `User::renewAuthStatus()` whenever the
+    identity is restored from the session, switches back to the impersonator or, when the impersonator's login was
+    revoked (disabled, new password, new auth key), logs out. The session marker holds a hash of the
+    impersonator's auth key, `getImpersonator()` returns `null` once it no longer matches; an impersonation
+    started before the update ends with a logout. While private content is hidden (`allowPrivateContentAccess = false`),
+    `live\Module::getLegitimateContentContainerIds()` returns all containers of the impersonated current user in the
+    public list, so activities and live events of private content are left out, the owner-only events of the
+    user's own container (new notifications) included.
+  - The actions of *Administration → Information* that change the system (run migrations, rebuild the search index,
+    clear the queue, flush the log) require *Manage Settings*; *Access Admin Information* alone is read only.
+  - A Space administrator can no longer block users who can manage all Spaces (*Manage Spaces*, system
+    administrators) from a Space (`ContentContainerBlockedUsers::validateUser()`), and
+    `ContentContainerActiveRecord::isBlockedForUser()` ignores a block stored before for them.
   - `humhub\modules\user\models\forms\EditGroupForm::canManageDefaultSpace()` now applies to every editor below
     system administrator: users with the *Manage Groups* permission, like group managers, may add or remove only
     default spaces they administer (`Space::isAdmin()`, which includes *Manage Spaces*).
