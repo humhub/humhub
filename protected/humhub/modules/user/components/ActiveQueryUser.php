@@ -193,10 +193,18 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
         }
 
         if (!$user->isSystemAdmin()) {
-            // Only system administrators may administrate system administrators, as in admin UserController::checkUserAccess()
+            // Only users holding all admin permissions of a user may administrate them, e.g. only system
+            // administrators administrate system administrators, see User::holdsAdminPermissionsOf()
+            $groupIds = [Group::getAdminGroupId()];
+            foreach (Group::find()->all() as $group) {
+                if ($group->grantsAdminPermissionsBeyond($user)) {
+                    $groupIds[] = $group->id;
+                }
+            }
+
             $this->andWhere(['NOT IN', User::tableName() . '.id', GroupUser::find()
                 ->select('user_id')
-                ->where(['group_id' => Group::getAdminGroupId()])]);
+                ->where(['group_id' => $groupIds])]);
         }
 
         return $this;

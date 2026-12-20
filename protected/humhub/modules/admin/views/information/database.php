@@ -17,21 +17,24 @@ use humhub\widgets\bootstrap\Button;
  * @var $migrationStatus int
  * @var $migrationOutput string
  * @var $rebuildSearchRunning bool
+ * @var $canManageSettings bool
  */
 
 ?>
 <div class="clearfix">
     <?php if ($rebuildSearchRunning): ?>
         <div class="alert alert-info"><?= Yii::t('AdminModule.information', 'Search index rebuild in progress.') ?></div>
-    <?php else: ?>
+    <?php elseif ($canManageSettings): ?>
         <?= Button::primary(Yii::t('AdminModule.information', 'Rebuild search index'))
         ->link(['/admin/information/database', 'rebuildSearch' => 1])
         ->options(['data-method' => 'post'])
         ->right() ?>
     <?php endif; ?>
 
-    <?= Yii::t('AdminModule.information', 'The current main HumHub database name is ') ?>
-    <i><b><?= Html::encode($databaseName) ?></b></i>
+    <p>
+        <?= Yii::t('AdminModule.information', 'The current main HumHub database name is ') ?>
+        <i><b><?= Html::encode($databaseName) ?></b></i>
+    </p>
 </div>
 
 <div>
@@ -42,13 +45,15 @@ use humhub\widgets\bootstrap\Button;
         <?= $migrationOutput ?>
     </pre>
         </div>
-        <br>
-        <p class="clearfix">
-            <?= Button::primary(Yii::t('AdminModule.information', 'Update Database'))
-                ->link(['/admin/information/database', 'migrate' => 1])
-                ->options(['data-method' => 'post'])
-                ->right() ?>
-        </p>
+        <?php if ($canManageSettings): ?>
+            <br>
+            <p class="clearfix">
+                <?= Button::primary(Yii::t('AdminModule.information', 'Update Database'))
+                    ->link(['/admin/information/database', 'migrate' => 1])
+                    ->options(['data-method' => 'post'])
+                    ->right() ?>
+            </p>
+        <?php endif; ?>
     <?php elseif ($migrationStatus === MigrationService::DB_ACTION_RUN): ?>
         <p><?= Yii::t('AdminModule.information', 'Database migration results:'); ?></p>
         <div class="bg-light p-3">

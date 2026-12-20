@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\models;
 
+use humhub\libs\BasePermission;
 use humhub\modules\admin\permissions\ManageAllContent;
+use humhub\modules\admin\permissions\ManageSettings;
+use humhub\modules\admin\permissions\ManageUsers;
+use humhub\modules\space\permissions\CreatePublicSpace;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\models\Group;
 use humhub\modules\user\models\Invite;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
@@ -64,6 +69,63 @@ class UserModelTest extends HumHubDbTestCase
         self::setGroupPermission(3, new ManageAllContent());
 
         $this->assertTrue($user->canManageAllContent());
+    }
+
+    public function testHoldsAdminPermissionsOf(): void
+    {
+        $admin = User::findOne(['username' => 'Admin']);
+        $user1 = User::findOne(['username' => 'User1']);
+        $userManager = User::findOne(['username' => 'User2']);
+        $settingsManager = $this->createSettingsManager();
+
+        self::setGroupPermission(3, new ManageUsers());
+
+        $this->assertTrue($admin->holdsAdminPermissionsOf($settingsManager));
+        $this->assertFalse($userManager->holdsAdminPermissionsOf($admin), 'Only System Administrators hold the permissions of a System Administrator');
+        $this->assertTrue($userManager->holdsAdminPermissionsOf($user1), 'A user without admin permissions');
+        $this->assertFalse(
+            $userManager->holdsAdminPermissionsOf($settingsManager),
+            'The user manager does not hold the permission to manage the settings',
+        );
+        $this->assertFalse($settingsManager->holdsAdminPermissionsOf($userManager));
+
+        // The permissions to create Spaces grant no administration rights
+        self::setGroupPermission($settingsManager->groups[0]->id, new CreatePublicSpace());
+        self::setGroupPermission(3, new CreatePublicSpace(), BasePermission::STATE_DENY);
+        self::setGroupPermission(3, new ManageSettings());
+        $this->assertTrue($userManager->holdsAdminPermissionsOf($settingsManager));
+    }
+
+    public function testAdministrableByLeavesOutUsersWithMoreAdminPermissions(): void
+    {
+        $userManager = User::findOne(['username' => 'User2']);
+        $settingsManager = $this->createSettingsManager();
+
+        self::setGroupPermission(3, new ManageUsers());
+
+        $ids = User::find()->administrableBy($userManager)->select('user.id')->column();
+        $this->assertContains(User::findOne(['username' => 'User1'])->id, $ids);
+        $this->assertNotContains($settingsManager->id, $ids);
+        $this->assertNotContains(User::findOne(['username' => 'Admin'])->id, $ids);
+
+        self::setGroupPermission(3, new ManageSettings());
+
+        $ids = User::find()->administrableBy($userManager)->select('user.id')->column();
+        $this->assertContains($settingsManager->id, $ids);
+        $this->assertNotContains(User::findOne(['username' => 'Admin'])->id, $ids);
+    }
+
+    /**
+     * User3 in a new group which holds the permission to manage the settings
+     */
+    private function createSettingsManager(): User
+    {
+        $group = new Group(['name' => 'Settings managers']);
+        $this->assertTrue($group->save(false));
+        $group->addUser(User::findOne(['username' => 'User3']));
+        self::setGroupPermission($group->id, new ManageSettings());
+
+        return User::findOne(['username' => 'User3']);
     }
 
     public function testGetProfileInfo(): void

@@ -481,7 +481,7 @@ class UserController extends Controller
             throw new HttpException(404, Yii::t('AdminModule.user', 'User not found!'));
         }
 
-        if ($user->isSystemAdmin() && !Yii::$app->user->isAdmin()) {
+        if (!Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($user)) {
             throw new HttpException(403);
         }
     }

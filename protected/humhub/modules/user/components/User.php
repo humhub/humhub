@@ -212,6 +212,18 @@ class User extends \yii\web\User
         parent::afterLogout($identity);
     }
 
+    /**
+     * @inheritdoc
+     */
+    protected function renewAuthStatus()
+    {
+        parent::renewAuthStatus();
+
+        if (!$this->getIsGuest()) {
+            $this->getImpersonation()->check();
+        }
+    }
+
     private function removeImpersonationMarker(): void
     {
         if ($this->enableSession && Yii::$app->has('session')) {
