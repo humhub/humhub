@@ -261,6 +261,18 @@ class User extends \yii\web\User
     }
 
     /**
+     * Whether this request carries a remembered login cookie. Yii still validates the cookie
+     * when authenticating the user.
+     * @since 1.20
+     */
+    public function getHasRememberedLogin(): bool
+    {
+        $request = Yii::$app->getRequest();
+        return $this->enableAutoLogin && $request instanceof \yii\web\Request
+            && $request->getCookies()->has($this->identityCookie['name'] ?? '_identity');
+    }
+
+    /**
      * Invalidates all auto-login (remember me) cookies of the identity, except the one of the current request
      *
      * @since 1.20
