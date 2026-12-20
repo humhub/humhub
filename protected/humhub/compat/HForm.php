@@ -306,8 +306,8 @@ class HForm extends \yii\base\Component
                         $value = $model->$name;
 
                         if (is_string($value)) {
-                            $delimiter = $definition['delimiter'] ?? ',';
-                            $model->$name = explode($delimiter, (string) $model->$name);
+                            // Rendering must not change the model
+                            $options['value'] = explode($definition['delimiter'] ?? ',', $value);
                         }
 
                         $field = $this->form->field($model, $name)->checkboxList($definition['items'], $options);
