@@ -20,6 +20,7 @@ use humhub\modules\space\models\Space;
 use humhub\modules\space\permissions\CreatePrivateSpace;
 use humhub\modules\space\permissions\CreatePublicSpace;
 use humhub\modules\user\components\ActiveQueryUser;
+use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\Module;
 use Throwable;
@@ -653,24 +654,42 @@ class Group extends ActiveRecord
      */
     private function canCurrentUserGrantAdminPermissions(): bool
     {
-        if ($this->isNewRecord || Yii::$app->user->isAdmin()) {
-            return true;
+        return $this->isNewRecord || !$this->grantsAdminPermissionsBeyond(Yii::$app->user->getIdentity());
+    }
+
+    /**
+     * Checks if this group grants its members, itself or through its parent group, an admin permission
+     * the given user does not hold. The permissions to create spaces do not count, see [[canManage()]].
+     *
+     * @since 1.20
+     */
+    public function grantsAdminPermissionsBeyond(User $user): bool
+    {
+        if ($user->isSystemAdmin()) {
+            return false;
         }
 
-        $permissionManager = Yii::$app->user->getPermissionManager();
         $groupIds = array_filter([$this->id, $this->parent_group_id]);
 
-        foreach ($permissionManager->getPermissions() as $permission) {
-            if ($permission instanceof BaseAdminPermission
-                && !$permission instanceof CreatePublicSpace
-                && !$permission instanceof CreatePrivateSpace
-                && $permissionManager->getGroupState($groupIds, $permission) == BaseAdminPermission::STATE_ALLOW
-                && !$permissionManager->currentUserCanGrant($permission)) {
-                return false;
-            }
-        }
+        // Once per request, e.g. for every row of the user list; PermissionManager::clear() flushes it.
+        // Stored as int, a cached `false` would count as a miss.
+        return (bool)Yii::$app->runtimeCache->getOrSet([__METHOD__, $user->id, $groupIds], static function () use ($user, $groupIds): int {
+            $permissionManager = $user->isCurrentUser()
+                ? Yii::$app->user->getPermissionManager()
+                : new PermissionManager(['subject' => $user]);
 
-        return true;
+            foreach ($permissionManager->getPermissions() as $permission) {
+                if ($permission instanceof BaseAdminPermission
+                    && !$permission instanceof CreatePublicSpace
+                    && !$permission instanceof CreatePrivateSpace
+                    && $permissionManager->getGroupState($groupIds, $permission) == BaseAdminPermission::STATE_ALLOW
+                    && !$permissionManager->can($permission)) {
+                    return 1;
+                }
+            }
+
+            return 0;
+        });
     }
 
     public function getTypeTitle(): string

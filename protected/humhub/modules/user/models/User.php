@@ -898,6 +898,29 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
     }
 
     /**
+     * Checks if this user holds every admin permission of the given user, so that administrating the given
+     * account (editing it, setting its password, impersonating it) gives this user no admin permission they
+     * lack. Only System Administrators hold the permissions of a System Administrator.
+     *
+     * @since 1.20
+     * @see Group::grantsAdminPermissionsBeyond()
+     */
+    public function holdsAdminPermissionsOf(User $user): bool
+    {
+        if ($this->isSystemAdmin()) {
+            return true;
+        }
+
+        foreach ($user->groups as $group) {
+            if ($group->is_admin_group || $group->grantsAdminPermissionsBeyond($this)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * @return ActiveQuery
      */
     public function getAuths()
