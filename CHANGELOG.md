@@ -11,6 +11,7 @@ HumHub Changelog
 - Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
 - Enh #8998: Dev: Codeception tests in CI keep their database in memory
+- Enh #8995: Tests: faster logins of test users
 - Enh #8993: Dev: Codeception tests in CI run without Xdebug, a new push to a pull request cancels its outdated run
 - Chng #8991: Tests: updated PHPUnit to 11 and the Codeception modules, removed unused `codeception/specify`
 - Enh #8977: Code: valid types and order in docblocks
