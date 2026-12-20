@@ -32,33 +32,6 @@ class Session extends DbSession
      */
     public $sessionTable = self::TABLE;
 
-    private ?string $backgroundSessionData = null;
-
-    public function readSession($id)
-    {
-        $data = parent::readSession($id);
-        $this->backgroundSessionData = $this->isBackgroundRequest() && is_string($data) ? $data : null;
-
-        return $data;
-    }
-
-    public function set($key, $value)
-    {
-        if ($this->isBackgroundRequest() && $key === Yii::$app->user->authTimeoutParam) {
-            return;
-        }
-
-        parent::set($key, $value);
-    }
-
-    private function isBackgroundRequest(): bool
-    {
-        $request = Yii::$app->getRequest();
-
-        return $request instanceof HumHubRequest && $request->getIsBackgroundRequest()
-            && !Yii::$app->user->getHasRememberedLogin();
-    }
-
     /**
      * @var string|null ID of the session this request read last
      */
@@ -68,6 +41,11 @@ class Session extends DbSession
      * @var string|null data of the session this request read last
      */
     private ?string $readData = null;
+
+    /**
+     * @var string|null data of the session a background request read, see writeSession()
+     */
+    private ?string $backgroundSessionData = null;
 
     /**
      * Returns all current logged in users.
@@ -113,8 +91,21 @@ class Session extends DbSession
 
         $this->readId = $id;
         $this->readData = $data;
+        $this->backgroundSessionData = $this->isBackgroundRequest() && is_string($data) ? $data : null;
 
         return $data;
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function set($key, $value)
+    {
+        if ($this->isBackgroundRequest() && $key === Yii::$app->user->authTimeoutParam) {
+            return;
+        }
+
+        parent::set($key, $value);
     }
 
     /**
@@ -189,6 +180,14 @@ class Session extends DbSession
         }
 
         return true;
+    }
+
+    private function isBackgroundRequest(): bool
+    {
+        $request = Yii::$app->getRequest();
+
+        return $request instanceof HumHubRequest && $request->getIsBackgroundRequest()
+            && !Yii::$app->user->getHasRememberedLogin();
     }
 
     /**
