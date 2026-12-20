@@ -10,6 +10,7 @@ namespace humhub\models\forms;
 
 use Yii;
 use yii\base\Model;
+use yii\web\UploadedFile;
 
 /**
  * UploadProfileImageForm allows uploads of profile images.

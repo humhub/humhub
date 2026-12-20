@@ -36,7 +36,7 @@ use yii\db\StaleObjectException;
  * @property int $space_id
  * @property string $name
  * @property string $description
- * @property int $parent_group_id
+ * @property int|null $parent_group_id
  * @property string $created_at
  * @property int $created_by
  * @property int $sort_order

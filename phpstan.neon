@@ -1,24 +1,135 @@
+includes:
+    - phpstan-baseline.neon
+    - protected/vendor/mspirkov/yii2-phpstan/extension.neon
+
 parameters:
-    level: 0
-
-    # lowest supported version, same result on any local PHP version
-    phpVersion: 80200
-
+    level: 1
     paths:
         - protected/humhub
-
     excludePaths:
-        analyse:
-            # IDE helper, only read for the types of Yii::$app
+        analyseAndScan:
             - protected/humhub/config/__autocomplete.php
-            # tentative return type errors, that cannot be ignored
-            - protected/humhub/compat/ArrayObject.php
-            - protected/humhub/messages/*
-            - protected/humhub/*/messages/*
-            - protected/humhub/tests/*
-            - protected/humhub/*/tests/*
+            - protected/humhub/*/c3.php
+        analyse:
+            - protected/humhub/*/_generated/*
+            - protected/humhub/*/_support/*Tester.php
+            # TODO: First, correct the `@var` annotations in the views: add the missing ones
+            # and fix the existing ones, such as changing `/** @var $model Model */`
+            # to `/** @var Model $model */` and `/* @var Model $model */`
+            # to `/** @var Model $model */`, then remove these two paths.
             - protected/humhub/views/*
             - protected/humhub/*/views/*
+            # TODO: Fix the non-ignorable errors of these files, then remove them
+            - protected/humhub/compat/ArrayObject.php
+            - protected/humhub/libs/StdClass.php
+            - protected/humhub/tests/codeception/unit/libs/UUIDTest.php
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+
+    mspirkovYii2:
+        enableAllRules: false
+        enableValidationRules: true
+        # The web controllers run only in the web application and the console commands only in the console one,
+        # the rest of the code (models, widgets, jobs, ...) in both. Keep the paths in sync with `yiiAppTypes`.
+        applicationConfigs:
+            -
+                paths:
+                    - protected/humhub
+                    - protected/humhub/controllers
+                    - protected/humhub/modules/*/controllers
+                    - protected/humhub/modules/*/modules/*/controllers
+                files:
+                    - protected/humhub/config/common.php
+                    - protected/humhub/config/web.php
+            -
+                paths:
+                    - protected/humhub
+                    - protected/humhub/commands
+                    - protected/humhub/components/console
+                    - protected/humhub/modules/*/commands
+                files:
+                    - protected/humhub/config/common.php
+                    - protected/humhub/config/console.php
+        applicationParams:
+            dynamicElements:
+                # Set through the local config or the environment variables `HUMHUB_FIXED_SETTINGS__*`
+                -
+                    key: fixed-settings
+                    type: 'array<string, array<string, mixed>>'
+                    optional: true
+                # Set by the official Docker image through the environment variables `HUMHUB_CONFIG__PARAMS__DOCKER__*`
+                -
+                    key: docker
+                    type: 'array<string, mixed>'
+                    optional: true
+                # Set by the HumHub hosting
+                -
+                    key: hosting
+                    type: mixed
+                    optional: true
+                -
+                    key: hidePoweredBy
+                    type: bool
+                    optional: true
+                -
+                    key: moduleMarketplacePath
+                    type: string
+                    optional: true
+                # `false` disables the time limits, the full date callback is optional
+                -
+                    key: formatter
+                    type: 'array{defaultDateFormat: string, timeAgoBefore: int|false, timeAgoStatic: bool, timeAgoHideTimeAfter: int|false, timeAgoFullDateCallBack?: callable(int): string}'
+        yiiAppTypes:
+            -
+                paths:
+                    - protected/humhub
+                type: humhub\components\Application|humhub\components\console\Application
+                nullable: false
+            -
+                paths:
+                    - protected/humhub/controllers
+                    - protected/humhub/modules/*/controllers
+                    - protected/humhub/modules/*/modules/*/controllers
+                type: humhub\components\Application
+                nullable: false
+            -
+                paths:
+                    - protected/humhub/commands
+                    - protected/humhub/components/console
+                    - protected/humhub/modules/*/commands
+                type: humhub\components\console\Application
+                nullable: false
+        aliases:
+            '@vendor': protected/vendor
+            '@bower': protected/vendor/bower-asset
+            '@npm': protected/vendor/npm-asset
+            '@humhub': protected/humhub
+            '@activity': protected/humhub/modules/activity
+            '@admin': protected/humhub/modules/admin
+            '@comment': protected/humhub/modules/comment
+            '@content': protected/humhub/modules/content
+            '@dashboard': protected/humhub/modules/dashboard
+            '@file': protected/humhub/modules/file
+            '@friendship': protected/humhub/modules/friendship
+            '@installer': protected/humhub/modules/installer
+            '@ldap': protected/humhub/modules/ldap
+            '@like': protected/humhub/modules/like
+            '@live': protected/humhub/modules/live
+            '@marketplace': protected/humhub/modules/marketplace
+            '@notification': protected/humhub/modules/notification
+            '@post': protected/humhub/modules/post
+            '@queue': protected/humhub/modules/queue
+            '@space': protected/humhub/modules/space
+            '@stream': protected/humhub/modules/stream
+            '@topic': protected/humhub/modules/topic
+            '@tour': protected/humhub/modules/tour
+            '@ui': protected/humhub/modules/ui
+            '@user': protected/humhub/modules/user
+            '@web': protected/humhub/modules/web
+
+    dynamicConstantNames!:
+        - YII_TEST_ENTRY_URL
+        - YII_TEST_ENTRY_FILE
 
     ignoreErrors:
         # Yii components are created this way
@@ -29,3 +140,10 @@ parameters:
             identifier: class.notFound
             message: '#humhub\\modules\\fcmPush\\Module#'
             path: protected/humhub/libs/SelfTest.php
+        # TODO: remove after updating Yii2 to 2.0.56.
+        -
+            message: '#^Object option "(?:pagination|sort)" for yii\\data\\ActiveDataProvider must be #'
+            identifier: mspirkovYii2.baseObjectInstantiationValidation
+        -
+            message: '#^Object option "sort" for yii\\data\\ArrayDataProvider must be #'
+            identifier: mspirkovYii2.baseObjectInstantiationValidation

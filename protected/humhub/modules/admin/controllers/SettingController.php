@@ -332,7 +332,7 @@ class SettingController extends Controller
         $topicSettings = new TopicSettingsForm();
         if ($topicSettings->load(Yii::$app->request->post()) && $topicSettings->save()) {
             $this->view->saved();
-            $this->redirect('topics');
+            return $this->redirect('topics');
         }
 
         return $this->render('topics', [
