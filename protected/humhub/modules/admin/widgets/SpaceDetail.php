@@ -15,7 +15,6 @@ use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\GroupSpace;
 use humhub\modules\user\models\User;
-use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\DataTableRecordDetail;
 use Yii;
 use yii\db\ActiveQuery;
@@ -57,10 +56,11 @@ class SpaceDetail extends DataTableRecordDetail
             'hidden' => ['label' => Yii::t('AdminModule.space', 'Hidden'), 'value' => $this->hiddenParts()],
             // The table's optional columns: left out while it shows them
             'owner' => ['label' => Yii::t('AdminModule.space', 'Owner'), 'value' => (string)$this->space->ownerUser?->displayName],
-            'visibility' => ['label' => Yii::t('AdminModule.space', 'Visibility'), 'html' => (string)Badge::neutral($this->space->visibility == Space::VISIBILITY_NONE
-                ? Yii::t('SpaceModule.base', 'Private')
-                : Yii::t('SpaceModule.base', 'Public'))],
-            'status' => ['label' => Yii::t('AdminModule.space', 'Status'), 'html' => $this->statusBadge()],
+            // Badges as the columns', setting their filters
+            'visibility' => ['label' => Yii::t('AdminModule.space', 'Visibility'), 'badge' => SpaceTable::visibilityCell($this->space) + ['filter' => 'visibility']],
+            'status' => ['label' => Yii::t('AdminModule.space', 'Status'), 'badge' => ($status = SpaceTable::statusCell((int)$this->space->status)[0] ?? null)
+                ? $status + ['filter' => 'status']
+                : null],
             'createdAt' => ['label' => Yii::t('AdminModule.space', 'Created'), 'value' => $this->space->created_at ? Yii::$app->formatter->asDate($this->space->created_at) : ''],
             'tags' => ['label' => Yii::t('AdminModule.space', 'Tags'), 'value' => implode(', ', $this->space->getTags())],
             'sortOrder' => ['label' => Yii::t('AdminModule.space', 'Sort order'), 'value' => (string)$this->space->sort_order],
@@ -93,16 +93,6 @@ class SpaceDetail extends DataTableRecordDetail
         $this->recordLabel = $this->recordLabel ?: Yii::t('AdminModule.space', 'Open Space');
 
         parent::init();
-    }
-
-    /**
-     * The Space's status as the table's Status column shows it
-     */
-    private function statusBadge(): string
-    {
-        $status = SpaceTable::statusCell((int)$this->space->status)[0] ?? null;
-
-        return $status === null ? '' : (string)Badge::instance($status['text'], $status['tone'] ?? null);
     }
 
     /**

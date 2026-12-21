@@ -52,7 +52,9 @@ class DataTableRecordDetail extends Widget
      * @var array[] the facts, in order, keyed by name: `label` (empty: a plain text under the
      * section's title alone, e.g. a Space's About, cut off after five lines; without a text, the
      * section shows its title alone), and `value` (plain text) or `html`
-     * (encoded HTML, not cut off: keep it short, a badge, a link); `url` makes the value a link
+     * (encoded HTML, not cut off: keep it short, a link) or `badge` (as a badge cell of the table:
+     * `text`, `tone`, and with the `filter` of the table and its `value` a button setting that
+     * filter, "Filter by …", as in the table; the table shows the filter if its column is hidden); `url` makes the value a link
      * — a route or a URL you built, never user input; `wide` gives it the section's whole width
      * (a message, a description); `section`, the key of its section in `$sections` (without one,
      * or with an unknown one, the section of the fact before it, the first section for the first
@@ -150,7 +152,7 @@ class DataTableRecordDetail extends Widget
                 $section = $fact['section'];
             }
             // A text without a label keeps its section when empty: the section shows its title alone
-            $hasValue = trim((string)($fact['html'] ?? $fact['value'] ?? '')) !== '' || ($fact['label'] ?? '') === '';
+            $hasValue = trim((string)($fact['html'] ?? $fact['badge']['text'] ?? $fact['value'] ?? '')) !== '' || ($fact['label'] ?? '') === '';
             if ($hasValue && !$repeatsAColumn((string)$key, $fact)) {
                 $facts[$section][] = $fact;
             }

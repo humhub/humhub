@@ -61,8 +61,8 @@
                     :aria-busy="loading ? 'true' : 'false'"
                 >
                     <colgroup>
-                        <col v-if="hasDetails" class="data-table-col-details">
                         <col v-if="showSelect" class="data-table-col-select">
+                        <col v-if="hasDetails" class="data-table-col-details">
                         <col
                             v-for="column in shownColumns"
                             :key="column.key"
@@ -73,7 +73,6 @@
                     </colgroup>
                     <thead>
                         <tr>
-                            <th v-if="hasDetails" class="data-table-col-details"><span class="visually-hidden">{{ texts.details }}</span></th>
                             <th v-if="showSelect" class="data-table-col-select">
                                 <input
                                     class="form-check-input"
@@ -86,6 +85,7 @@
                                     @change="selectPage($event.target.checked)"
                                 >
                             </th>
+                            <th v-if="hasDetails" class="data-table-col-details"><span class="visually-hidden">{{ texts.details }}</span></th>
                             <th
                                 v-for="column in shownColumns"
                                 :key="column.key"
@@ -108,8 +108,8 @@
                     </thead>
                     <tbody v-if="loading && !rows.length && !error">
                         <tr v-for="index in skeletonCount" :key="index" class="data-table-skeleton placeholder-glow" aria-hidden="true">
-                            <td v-if="hasDetails" class="data-table-col-details"></td>
                             <td v-if="showSelect" class="data-table-col-select"></td>
+                            <td v-if="hasDetails" class="data-table-col-details"></td>
                             <td v-for="column in shownColumns" :key="column.key" :class="`data-table-col-${column.type}`">
                                 <div v-if="column.type === 'main'" class="data-table-main">
                                     <span class="placeholder data-table-main-image"></span>
@@ -143,6 +143,15 @@
                                 :class="{ 'is-expanded': (isExpanded(row) || collapsing[row.id]) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row) }"
                                 :data-id="row.id"
                             >
+                                <td v-if="showSelect" class="data-table-col-select" @click="onSelectCellClick($event)">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        :checked="isSelected(row)"
+                                        :aria-label="rowLabel('Select {name}', row)"
+                                        @click="onSelect(row, index, $event)"
+                                    >
+                                </td>
                                 <td v-if="hasDetails" class="data-table-col-details">
                                     <button
                                         v-if="rowHasDetails(row)"
@@ -154,15 +163,6 @@
                                         @click="toggleDetails(row)"
                                         @keydown.esc="onDetailsEscape(row, $event)"
                                     ><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
-                                </td>
-                                <td v-if="showSelect" class="data-table-col-select" @click="onSelectCellClick($event)">
-                                    <input
-                                        class="form-check-input"
-                                        type="checkbox"
-                                        :checked="isSelected(row)"
-                                        :aria-label="rowLabel('Select {name}', row)"
-                                        @click="onSelect(row, index, $event)"
-                                    >
                                 </td>
                                 <component
                                     :is="column.type === 'main' ? 'th' : 'td'"
@@ -226,7 +226,7 @@
                                             <span role="alert">{{ detailOf(row).error }}</span>
                                             <button type="button" class="btn btn-link btn-sm" @click="retryDetail(row)">{{ texts.retry }}</button>
                                         </div>
-                                        <div v-else v-additions="detailOf(row).html" class="data-table-row-detail-content" v-html="detailOf(row).html"></div>
+                                        <div v-else v-additions="detailOf(row).html" class="data-table-row-detail-content" @click="onDetailsClick" v-html="detailOf(row).html"></div>
                                     </div>
                                     </div>
                                     </div>
@@ -357,8 +357,8 @@ let uid = 0;
  *   the list's default order (`sort=<key>` / `sort=-<key>`), back on page 1.
  * - Folding: when the table gets too narrow (its own width, not the viewport's), columns fold
  *   into the row details, the highest `priority` number first; every row then gets a chevron
- *   toggling them. The main column never folds. The chevron column is the first one, before
- *   the checkboxes (chevron · checkbox · main column · … · ⋮).
+ *   toggling them. The main column never folds. The chevron column comes after the checkboxes
+ *   (checkbox · chevron · main column · … · ⋮), so the checkboxes stay below the header's.
  * - Row detail: in a table with row details (`rowDetail`, from the definitions of a table class
  *   overriding `DataTable::rowDetailUrl()`), the chevron column is there at every width, on every
  *   page; a row with a `detailUrl` has the chevron. Expanded, it shows the folded columns (if any), then the HTML fragment the URL
@@ -483,6 +483,8 @@ export default {
             details: {},
             // The rows whose details are closing (their row keeps the expanded look meanwhile)
             collapsing: {},
+            // The filters of hidden columns a badge of a row detail has set: shown in the bar (onDetailsClick())
+            detailFilterKeys: [],
             busy: {},
             foldedKeys: [],
             // The table's width, measured with the folding, for the main column's width
@@ -662,11 +664,13 @@ export default {
             return this.pageSizes.map((size) => ({ value: String(size), label: String(size) }));
         },
         // The filters of the chosen columns (a column's `filter`), and those of no column (e.g. the
-        // search): a hidden column's filter goes with it.
+        // search): a hidden column's filter goes with it, unless a row detail's badge has set it.
         shownFilters() {
             const columnFilters = this.columns.map((column) => column.filter).filter(Boolean);
             const chosenFilters = this.activeColumns.map((column) => column.filter).filter(Boolean);
-            return this.filters.filter((filter) => !columnFilters.includes(filter.key) || chosenFilters.includes(filter.key));
+            return this.filters.filter((filter) => !columnFilters.includes(filter.key)
+                || chosenFilters.includes(filter.key)
+                || this.detailFilterKeys.includes(filter.key));
         },
         actionsById() {
             return Object.fromEntries(this.actions.map((action) => [action.id, action]));
@@ -778,6 +782,21 @@ export default {
         },
         setFilter(key, value) {
             return this.$refs.filterBar ? this.$refs.filterBar.setFilter(key, value) : false;
+        },
+        // A badge of a row detail naming a filter of the table (`data-table-filter`, `data-table-filter-value`, see
+        // DataTableRecordDetail) sets it as the table's badges do; the filter of a hidden column first joins the bar
+        async onDetailsClick(event) {
+            const badge = event.target.closest('[data-table-filter]');
+            const key = badge?.getAttribute('data-table-filter');
+            if (!key || !this.filters.some((filter) => filter.key === key)) {
+                return;
+            }
+            event.preventDefault();
+            if (!this.shownFilters.some((filter) => filter.key === key)) {
+                this.detailFilterKeys = [...this.detailFilterKeys, key];
+                await this.$nextTick();
+            }
+            this.setFilter(key, badge.getAttribute('data-table-filter-value'));
         },
         clearFilters() {
             this.$refs.filterBar?.reset();

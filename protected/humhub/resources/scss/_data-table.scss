@@ -453,8 +453,9 @@ data-table {
     .data-table-record-sections {
         --hh-data-table-record-gap: #{$data-table-record-section-gap};
         display: grid;
+        // `auto-fit`: the tracks no box uses collapse, so two boxes share the width half and half, one takes it all
         grid-template-columns: repeat(
-            auto-fill,
+            auto-fit,
             minmax(max(#{$data-table-record-section-width}, calc((100% - 2 * var(--hh-data-table-record-gap)) / 3)), 1fr)
         );
         gap: var(--hh-data-table-record-gap);

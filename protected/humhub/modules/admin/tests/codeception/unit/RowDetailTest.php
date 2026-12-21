@@ -113,7 +113,8 @@ class RowDetailTest extends HumHubDbTestCase
 
         // The e-mail address is the table's subtitle: not repeated
         $this->assertSame(['profile.firstname', 'profile.mobile', 'username', 'lastLogin', 'createdAt', 'source', 'status', 'storage', 0], array_keys($widget->facts));
-        $this->assertStringContainsString('>Enabled<', $widget->facts['status']['html']);
+        // As the Status column's badge, setting its filter
+        $this->assertSame(['text' => 'Enabled', 'value' => 'enabled', 'tone' => 'success', 'filter' => 'status'], $widget->facts['status']['badge']);
         $this->assertSame(['profile' => 'Profile', 'account' => ['title' => 'Account', 'in' => 'profile']], $widget->sections);
         $this->assertSame('profile', $widget->facts['profile.firstname']['section']);
         $this->assertSame('account', $widget->facts['username']['section']);
@@ -221,7 +222,9 @@ class RowDetailTest extends HumHubDbTestCase
             array_keys($widget->facts),
         );
         $this->assertSame($space->ownerUser->displayName, $widget->facts['owner']['value']);
-        $this->assertStringContainsString('>Active<', $widget->facts['status']['html']);
+        $this->assertSame('Active', $widget->facts['status']['badge']['text']);
+        $this->assertSame('status', $widget->facts['status']['badge']['filter']);
+        $this->assertSame('visibility', $widget->facts['visibility']['badge']['filter']);
         // While the table shows them as columns, they are left out
         $widget->columns = ['name', 'members', 'visibility', 'status', 'owner', 'createdAt'];
         $this->assertDoesNotMatchRegularExpression('/<dt>(Owner|Visibility|Status|Created)<\/dt>/', $widget->run());
@@ -361,11 +364,12 @@ class RowDetailTest extends HumHubDbTestCase
     {
         $user = User::findOne(['username' => 'User2']);
         $this->becomeUser('User1');
-        $this->assertSame('', (new UserDetail(['user' => $user]))->facts['source']['html']);
+        $this->assertNull((new UserDetail(['user' => $user]))->facts['source']['badge']);
 
         $this->becomeUser('Admin');
         $html = (new UserDetail(['user' => $user]))->run();
-        $this->assertMatchesRegularExpression('/<h5>Account<\/h5>.*<dt>Source<\/dt>\s*<dd><span class="data-table-record-value is-html"><span [^>]*class="badge[^"]*">Local<\/span>/sU', $html);
+        // A button setting the table's Source filter, named and with the tooltip "Filter by Local", as the column's badge
+        $this->assertMatchesRegularExpression('/<h5>Account<\/h5>.*<dt>Source<\/dt>\s*<dd><span class="data-table-record-value is-html"><button type="button" class="badge" data-table-filter="source" data-table-filter-value="local" data-bs-toggle="tooltip" data-bs-title="Filter by Local" aria-label="Filter by Local">Local<\/button>/sU', $html);
     }
 
     public function testModulesInsertFactsByKey(): void

@@ -27,7 +27,7 @@ Don't use it for:
 | 2 | **Filter bar** | The core [Filter Bar](filter-bar.md), with search first. |
 | 3 | **Column header** | Sticky. Sortable columns show ⇕, and the sorted column shows ↑ or ↓ in black. |
 | 4 | **Select-all checkbox** | Only for tables with bulk actions. Covers the current page and has three states: none, some, all. |
-| – | **Chevron** | The first column, before the checkboxes: chevron · checkbox · main column · … · ⋮. In a table with [row details](#row-detail) always there; in the others once a column has folded ([Mobile](#mobile)). It is the only control that expands a row. |
+| – | **Chevron** | After the checkboxes: checkbox · chevron · main column · … · ⋮. In a table with [row details](#row-detail) always there; in the others once a column has folded ([Mobile](#mobile)). It is the only control that expands a row. |
 | 5 | **Main column** | Image (or, without one, the initials on the record's colour), name (link to the record) and a subtitle (e-mail, job title, description). Always visible. |
 | 6–7 | **Typed columns** | See [Column types](#column-types). |
 | 8 | **Row actions** | ⋮ when a row has an action (a single one too), nothing when it has none. |
@@ -43,8 +43,9 @@ actions (⋮); only the chevron expands and collapses a row. A click on a link, 
 field inside the row works as usual, and a click beside a checkbox, in its cell, selects the
 row. The hover fill stays as a reading aid, without a pointer cursor.
 
-The chevron column comes first, before the checkboxes. The header's "select all" checkbox sits
-in the checkbox column too, so it stays above the rows' checkboxes.
+The checkbox column comes first, then the chevron column. The header's "select all" checkbox sits
+in the checkbox column too, so it stays above the rows' checkboxes, at the card's edge in every
+table, whether the chevron column is there or not.
 
 ## Column types
 
@@ -263,7 +264,8 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
   `--hh-content-container-image-width` / `-height`.
 - **Layout:** the sections side by side, each a box (`$data-table-record-section-bg`, a border,
   the radius) with its title: as many as fit, each at least `$data-table-record-section-width`
-  (16rem) wide, but **at most three per line**; more go to the next line. In a section, the
+  (16rem) wide, but **at most three per line**; more go to the next line. Fewer share the width:
+  two boxes half and half, one the whole width. In a section, the
   facts in two columns, the label above its value, each column as wide as its content while
   both fit, so a short one leaves its room to a long value. A subclass may change `LIST_LIMIT`.
 - **One text size** (14px) for the values; the section titles in Meta's size at 600, in capitals; the labels in Meta's size and the secondary colour. **Long texts are cut off, not
@@ -321,8 +323,8 @@ Reduced motion turns all of this into instant changes.
   columns no longer fit, the column with the lowest priority (highest number) leaves first. The
   main column, the checkbox and the actions never leave. A column comes back only when there is
   clearly enough room, so columns don't flicker at the threshold.
-- **Expandable rows.** As soon as a column has folded away, every row gets a chevron (the
-  first column, before the checkbox) that toggles its details. An expanded row shows the hidden columns as **label /
+- **Expandable rows.** As soon as a column has folded away, every row gets a chevron (after
+  the checkbox) that toggles its details. An expanded row shows the hidden columns as **label /
   value pairs**, rendered the same way as in the table (badges stay badges, links stay links). A
   [row detail](#row-detail) follows them, over the whole row, so it reflows at 320px like the
   rest; a record's detail then shows only its facts and the link to the record.
@@ -654,7 +656,7 @@ migrated.
 - **Density:** no compact density, one row height.
 - **Export:** over all records for now (not the table's filters or chosen columns).
 - **Row click (1.20, #8858):** a click on a row's background does nothing, in every table. The
-  record opens by its name and the row actions; only the chevron, the first column, expands a
+  record opens by its name and the row actions; only the chevron, after the checkbox, expands a
   row. Consistent, predictable behaviour across all tables, whether a row
   holds other interactive elements or not: a row that sometimes opens a page and sometimes
   expands would be a guess.

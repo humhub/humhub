@@ -19,7 +19,6 @@ use humhub\modules\space\widgets\Image as SpaceImage;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use humhub\modules\user\serializers\UserSerializer;
-use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\DataTableRecordDetail;
 use Yii;
 
@@ -72,10 +71,13 @@ class UserDetail extends DataTableRecordDetail
                     : Yii::t('AdminModule.user', 'never')],
                 'createdAt' => ['label' => Yii::t('AdminModule.user', 'Registered'), 'value' => $this->user->created_at ? $formatter->asDate($this->user->created_at) : ''],
                 // For System Administrators only, as the column
-                'source' => ['label' => Yii::t('AdminModule.user', 'Source'), 'html' => Yii::$app->user->isAdmin()
-                    ? (string)Badge::neutral(UserTable::sourceTitle($this->user->user_source))
-                    : ''],
-                'status' => ['label' => Yii::t('AdminModule.user', 'Status'), 'html' => $this->statusBadge()],
+                // Badges as the columns', setting their filters
+                'source' => ['label' => Yii::t('AdminModule.user', 'Source'), 'badge' => Yii::$app->user->isAdmin()
+                    ? ['text' => UserTable::sourceTitle($this->user->user_source), 'filter' => 'source', 'value' => (string)$this->user->user_source]
+                    : null],
+                'status' => ['label' => Yii::t('AdminModule.user', 'Status'), 'badge' => ($status = UserTable::statusCell((int)$this->user->status)[0] ?? null)
+                    ? $status + ['filter' => 'status']
+                    : null],
                 'storage' => ['label' => Yii::t('AdminModule.user', 'Storage used'), 'value' => $formatter->asShortSize((new FileQuota($this->user))->getUsage(), 1)],
             ],
         );
@@ -98,16 +100,6 @@ class UserDetail extends DataTableRecordDetail
         }
 
         return parent::run();
-    }
-
-    /**
-     * The account's status as the table's Status column shows it
-     */
-    private function statusBadge(): string
-    {
-        $status = UserTable::statusCell((int)$this->user->status)[0] ?? null;
-
-        return $status === null ? '' : (string)Badge::instance($status['text'], $status['tone']);
     }
 
     /**

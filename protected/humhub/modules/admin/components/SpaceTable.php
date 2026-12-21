@@ -90,9 +90,7 @@ class SpaceTable extends DataTable
                 ->where(['space_id' => $model->id, 'status' => Membership::STATUS_MEMBER])
                 ->count()],
             'owner' => $owner !== null ? ['text' => $owner->displayName] : null,
-            'visibility' => [$model->visibility == Space::VISIBILITY_NONE
-                ? ['text' => Yii::t('SpaceModule.base', 'Private'), 'value' => AdminSpaceList::VISIBILITY_PRIVATE]
-                : ['text' => Yii::t('SpaceModule.base', 'Public'), 'value' => AdminSpaceList::VISIBILITY_PUBLIC]],
+            'visibility' => [self::visibilityCell($model)],
             'status' => self::statusCell((int)$model->status),
             'createdAt' => $model->created_at ? [
                 'value' => Yii::$app->formatter->asDatetime($model->created_at, 'php:c'),
@@ -121,6 +119,18 @@ class SpaceTable extends DataTable
         }
 
         return mb_substr(mb_strtoupper($initials), 0, 2);
+    }
+
+    /**
+     * The space's visibility as a badge setting the list's `visibility` filter
+     *
+     * @internal also the badge of the "Visibility" fact of {@see \humhub\modules\admin\widgets\SpaceDetail}
+     */
+    public static function visibilityCell(Space $space): array
+    {
+        return $space->visibility == Space::VISIBILITY_NONE
+            ? ['text' => Yii::t('SpaceModule.base', 'Private'), 'value' => AdminSpaceList::VISIBILITY_PRIVATE]
+            : ['text' => Yii::t('SpaceModule.base', 'Public'), 'value' => AdminSpaceList::VISIBILITY_PUBLIC];
     }
 
     /**

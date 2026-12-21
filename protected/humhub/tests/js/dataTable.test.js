@@ -1405,6 +1405,27 @@ describe('DataTable', () => {
             expect(wrapper.find('.data-table-row-detail .order-detail').exists()).toBe(true);
         });
 
+        it('sets the filter a badge of the detail names, showing the filter of a hidden column', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => Promise.resolve({
+                html: '<dl><dt>Group</dt><dd><button type="button" class="badge" data-table-filter="group" data-table-filter-value="2"'
+                    + ' aria-label="Filter by Users">Users</button></dd></dl>',
+            }));
+            // The Groups column hidden: its filter is not in the bar
+            const withHidden = columns.map((column) => (column.key === 'groups' ? { ...column, visible: false } : column));
+            wrapper = mountTable({ rowDetail: true, columns: withHidden });
+            await flushPromises();
+            expect(wrapper.vm.shownFilters.map((filter) => filter.key)).toEqual(['q']);
+
+            await toggle(1).trigger('click');
+            await flushPromises();
+            await wrapper.find('.data-table-row-detail [data-table-filter]').trigger('click');
+            await flushPromises();
+
+            // As a badge of the table: the filter set, and in the bar now, where it can be cleared
+            expect(wrapper.vm.shownFilters.map((filter) => filter.key)).toEqual(['q', 'group']);
+            expect(lastRequest().get('group')).toBe('2');
+        });
+
         it('turns one chevron, as an accordion does', async () => {
             serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
             wrapper = mountTable({ rowDetail: true });
@@ -1653,8 +1674,8 @@ describe('DataTable', () => {
             });
             await flushPromises();
 
-            // The chevron column comes first, then the checkbox column, in the columns, the head, the skeleton and the rows
-            const order = ['data-table-col-details', 'data-table-col-select'];
+            // The checkbox column comes first, then the chevron column, in the columns, the head, the skeleton and the rows
+            const order = ['data-table-col-select', 'data-table-col-details'];
             expect(wrapper.findAll('colgroup col').slice(0, 2).map((col) => col.classes()[0])).toEqual(order);
             expect(wrapper.findAll('thead th').slice(0, 2).map((th) => th.classes()[0])).toEqual(order);
             expect(wrapper.find('thead th.data-table-col-select input[type="checkbox"]').exists()).toBe(true);

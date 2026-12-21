@@ -7,6 +7,7 @@
  */
 
 use humhub\helpers\Html;
+use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\Icon;
 use humhub\widgets\modal\ModalButton;
 
@@ -58,7 +59,22 @@ use humhub\widgets\modal\ModalButton;
                                 <dd><?php
                                     // A text: one line (a `wide` one: three), cut off with an ellipsis, the full text in the
                                     // tooltip; HTML (a badge, a link) as it is
-                                    $isHtml = isset($fact['html']);
+                                    $badge = $fact['badge'] ?? null;
+                            if ($badge !== null) {
+                                // A badge; one naming a filter of the table sets it (DataTable.vue onDetailsClick()), as in the table
+                                $filterLabel = Yii::t('base', 'Filter by {value}', ['value' => $badge['text']]);
+                                $fact['html'] = isset($badge['filter'], $badge['value'])
+                                    ? Html::button(Html::encode($badge['text']), [
+                                        'class' => array_filter(['badge', Badge::toneClass($badge['tone'] ?? null)]),
+                                        'data-table-filter' => $badge['filter'],
+                                        'data-table-filter-value' => $badge['value'],
+                                        'data-bs-toggle' => 'tooltip',
+                                        'data-bs-title' => $filterLabel,
+                                        'aria-label' => $filterLabel,
+                                    ])
+                                    : Html::tag('span', Html::encode($badge['text']), ['class' => array_filter(['badge', Badge::toneClass($badge['tone'] ?? null)])]);
+                            }
+                            $isHtml = isset($fact['html']);
                             $value = $isHtml ? $fact['html'] : Html::encode($fact['value']);
                             $options = $isHtml
                                 ? ['class' => 'data-table-record-value is-html']
