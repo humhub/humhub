@@ -9,14 +9,46 @@
 namespace humhub\tests\codeception\unit\components;
 
 use Codeception\Test\Unit;
+use humhub\components\ModuleManager;
 use humhub\components\Request;
 use humhub\services\DocumentRootService;
+use Yii;
+use yii\web\UrlManager;
 
 /**
  * @since 1.20
  */
 class RequestTest extends Unit
 {
+    public function testBackgroundRequestDetectionIsCachedPerRequest(): void
+    {
+        $urlManager = $this->createMock(UrlManager::class);
+        $urlManager->expects($this->exactly(2))->method('parseRequest')
+            ->willReturnOnConsecutiveCalls(['live/poll', []], ['dashboard/dashboard/index', []]);
+        $moduleManager = $this->createMock(ModuleManager::class);
+        $moduleManager->method('getBackgroundRequestRoutes')->willReturn(['live/poll']);
+
+        $previousUrlManager = Yii::$app->getUrlManager();
+        $previousModuleManager = Yii::$app->moduleManager;
+        Yii::$app->set('urlManager', $urlManager);
+        Yii::$app->set('moduleManager', $moduleManager);
+
+        try {
+            foreach ([true, false] as $expected) {
+                $request = $this->getMockBuilder(Request::class)
+                    ->onlyMethods(['init', 'getIsGet'])->getMock();
+                $request->method('getIsGet')->willReturn(true);
+                $request->getHeaders()->set(Request::HEADER_BACKGROUND, '1');
+
+                $this->assertSame($expected, $request->getIsBackgroundRequest());
+                $this->assertSame($expected, $request->getIsBackgroundRequest());
+            }
+        } finally {
+            Yii::$app->set('urlManager', $previousUrlManager);
+            Yii::$app->set('moduleManager', $previousModuleManager);
+        }
+    }
+
     private function resolve(string $scriptUrl, string $requestUri): ?string
     {
         return Request::resolveRewrittenScriptUrl($scriptUrl, $requestUri, DocumentRootService::PUBLIC_DIR);
