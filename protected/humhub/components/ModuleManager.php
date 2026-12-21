@@ -108,15 +108,6 @@ class ModuleManager extends Component
     private array $backgroundRequestRoutes = [];
 
     /**
-     * @return string[] Routes declared by enabled modules for background GET requests.
-     * @since 1.20
-     */
-    public function getBackgroundRequestRoutes(): array
-    {
-        return $this->backgroundRequestRoutes;
-    }
-
-    /**
      * Root namespace of every registered module, with a trailing backslash, mapped to the
      * module id - what {@see getModuleIdByClass()} answers from. Filled by {@see register()}.
      *
@@ -160,6 +151,15 @@ class ModuleManager extends Component
         if (Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
             $this->enabledModules = ModuleEnabled::getEnabledIds();
         }
+    }
+
+    /**
+     * @return string[] Routes declared by enabled modules for background GET requests.
+     * @since 1.20
+     */
+    public function getBackgroundRequestRoutes(): array
+    {
+        return $this->backgroundRequestRoutes;
     }
 
     /**
