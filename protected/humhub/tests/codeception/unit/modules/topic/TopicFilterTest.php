@@ -241,7 +241,6 @@ class TopicFilterTest extends HumHubDbTestCase
             'type' => 'topic',
             'label' => 'Topic',
             'multiple' => true,
-            'placement' => 'primary',
             'props' => ['containerId' => 5],
         ], (new TopicFilterTestList(5))->definitions($this->context())[0]);
 
@@ -250,7 +249,6 @@ class TopicFilterTest extends HumHubDbTestCase
             'type' => 'topic',
             'label' => 'Topic',
             'multiple' => true,
-            'placement' => 'primary',
         ], (new TopicFilterTestList(null))->definitions($this->context())[0], 'no props without a container');
 
         $this->assertNull((new TopicFilter())->definition($this->context()), 'no definition without one');
