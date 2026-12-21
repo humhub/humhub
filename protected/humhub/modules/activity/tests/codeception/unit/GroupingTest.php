@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace activity\unit;
 
-use Codeception\Specify;
 use humhub\modules\activity\components\BaseActivity;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\services\ActivityListService;
@@ -34,8 +33,6 @@ use yii\db\Expression;
 
 class GroupingTest extends HumHubDbTestCase
 {
-    use Specify;
-
     protected function tearDown(): void
     {
         TestDeclaredGroupingActivity::$grouping = null;
@@ -265,7 +262,6 @@ class GroupingTest extends HumHubDbTestCase
 
         $this->becomeUser('User2'); // Sara Tester
         (new LikeService($comment))->like();
-
 
         $this->becomeUser('Admin');
         $this->assertSame(
@@ -520,7 +516,6 @@ class GroupingTest extends HumHubDbTestCase
         if ($activityRecord !== null) {
             return ActivityManager::load($activityRecord);
         }
-
 
         return null;
     }

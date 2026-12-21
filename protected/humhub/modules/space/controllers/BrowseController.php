@@ -80,7 +80,7 @@ class BrowseController extends Controller
     }
 
     /**
-     * @param $spaces Space[] array of spaces
+     * @param Space[] $spaces array of spaces
      * @return array
      */
     protected function prepareResult($spaces)

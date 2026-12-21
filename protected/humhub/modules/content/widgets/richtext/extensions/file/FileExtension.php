@@ -3,6 +3,7 @@
 namespace humhub\modules\content\widgets\richtext\extensions\file;
 
 use Exception;
+use humhub\libs\UUID;
 use humhub\modules\content\widgets\richtext\extensions\link\LinkParserBlock;
 use humhub\modules\content\widgets\richtext\extensions\link\RichTextLinkExtension;
 use humhub\modules\content\widgets\richtext\extensions\link\RichTextLinkExtensionMatch;
@@ -24,20 +25,28 @@ class FileExtension extends RichTextLinkExtension
     public $key = 'file-guid';
 
     /**
+     * @var array<string, File|null> the files linked in the text which is converted, see [[findFiles()]]
+     */
+    private array $files = [];
+
+    /**
      * @inheritDoc
      */
     public function onBeforeConvertLink(LinkParserBlock $linkBlock): void
     {
         $guid = $this->cutExtensionKeyFromUrl($linkBlock->getUrl());
 
-        $file = File::findOne(['guid' => $guid]);
+        $file = self::findFile($guid, $this->files);
 
         if (!$file) {
             $linkBlock->setResult($linkBlock->getParsedText());
             return;
         }
 
-        $linkBlock->setBlock($linkBlock->getParsedText(), $file->getUrl(), null, $file->id);
+        // The text of an image is its alt attribute, which is encoded when the tag is rendered
+        $text = $linkBlock->isImage() ? (string) $linkBlock->getText() : $linkBlock->getParsedText();
+
+        $linkBlock->setBlock($text, $file->getUrl(), null, $file->id);
     }
 
     /**
@@ -74,7 +83,65 @@ class FileExtension extends RichTextLinkExtension
 
     public function onBeforeConvert(string $text, string $format, array $options = []): string
     {
+        $this->files = self::findFiles($this->scanExtension($text));
+
         return $text;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function onAfterConvert(string $text, string $format, array $options = []): string
+    {
+        $this->files = [];
+
+        return parent::onAfterConvert($text, $format, $options);
+    }
+
+    /**
+     * Finds a linked file: from the ones of the text if given, a value which is no GUID not at all
+     *
+     * @param array<string, File|null> $files the ones of the text, see [[findFiles()]]
+     */
+    private static function findFile(string $guid, array $files): ?File
+    {
+        if (UUID::validate($guid) === null) {
+            return null;
+        }
+
+        $guid = strtolower($guid);
+        if (array_key_exists($guid, $files)) {
+            return $files[$guid];
+        }
+
+        return File::findOne(['guid' => $guid]);
+    }
+
+    /**
+     * Finds the files linked in a text together, with one query, as a text can contain thousands of file links
+     *
+     * @param RichTextLinkExtensionMatch[] $matches
+     * @return array<string, File|null> by lower case GUID, null if none was found
+     */
+    private static function findFiles(array $matches): array
+    {
+        $files = [];
+        foreach ($matches as $match) {
+            $guid = strtolower((string) $match->getExtensionId());
+            if (UUID::validate($guid) !== null) {
+                $files[$guid] = null;
+            }
+        }
+
+        if ($files === []) {
+            return [];
+        }
+
+        foreach (File::find()->andWhere(['guid' => array_keys($files)])->all() as $file) {
+            $files[strtolower((string) $file->guid)] = $file;
+        }
+
+        return $files;
     }
 
     public function onPostProcess(string $text, ActiveRecord $record, ?string $attribute, array &$result): string
@@ -98,7 +165,7 @@ class FileExtension extends RichTextLinkExtension
                 $file = $this->parseBase64Data($match->getExtensionId(), $record);
                 if ($file && $file->guid) {
                     $result[$this->key][] = $file->guid;
-                    //return '['.$file->file_name.'](file-guid:'.$file->guid.' "'.$file->file_name.'"'.(isset($match[4]) ? $match[4] : '').')';
+                    // return '['.$file->file_name.'](file-guid:'.$file->guid.' "'.$file->file_name.'"'.(isset($match[4]) ? $match[4] : '').')';
                     return $this->buildExtensionLink($file->file_name, $file->guid, $file->file_name, $match->getAddition());
                 }
             }

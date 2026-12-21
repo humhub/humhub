@@ -14,7 +14,6 @@ namespace tests\codeception\unit\modules\content;
 use Yii;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\content\models\Content;
@@ -27,7 +26,6 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
      *  - The user is granted the managePermission set by the model record class
      *  - The user meets the additional condition implemented by the model records class own `canEdit()` function.
      */
-    use Specify;
 
     public $privatePost;
     public $publicPost;
@@ -45,7 +43,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         if (version_compare(PHP_VERSION, '7.4', '<')) {
             $this->privatePost->silentContentCreation = true;
         }
-        $this->privatePost->message = "Private Space1 Post";
+        $this->privatePost->message = 'Private Space1 Post';
         $this->privatePost->content->setContainer($this->space);
         $this->privatePost->content->visibility = Content::VISIBILITY_PRIVATE;
         $this->privatePost->save();
@@ -54,7 +52,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         if (version_compare(PHP_VERSION, '7.4', '<')) {
             $this->publicPost->silentContentCreation = true;
         }
-        $this->publicPost->message = "Public Space1 Post";
+        $this->publicPost->message = 'Public Space1 Post';
         $this->publicPost->content->setContainer($this->space);
         $this->publicPost->content->visibility = Content::VISIBILITY_PUBLIC;
         $this->publicPost->save();

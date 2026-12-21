@@ -107,6 +107,7 @@ return [
   'User not found.' => 'Utente non trovato.',
   'Username' => 'Username',
   'Username contains invalid characters.' => 'Il nome utente contiene caratteri non validi',
+  'Usernames starting with "{prefix}" are reserved.' => 'I nomi utente che iniziano con "{prefix}" sono riservati.',
   'View profile image of {name}' => 'Visualizza l\'immagine del profilo di {name}',
   'View your about page' => 'Vedi la tua pagina di informazioni',
   'Visibility' => 'Visibilità',

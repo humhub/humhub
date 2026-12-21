@@ -56,7 +56,7 @@ class MysqlDriver extends AbstractDriver
 
         $record = new ContentFulltext();
         $record->content_id = $content->id;
-        $record->contents = $content->id;
+        $record->contents = $content->id . " \n";
 
         $record->contents .= implode(
             ', ',
@@ -177,8 +177,14 @@ class MysqlDriver extends AbstractDriver
         // Remove chars `-` to avoid mysql error
         $term = preg_replace('/-+(\*?)$/', '$1', $term);
 
-        // Wrap a keyword in quotes to avoid error with the special chars in the sql MATCH-AGAINST expression
-        return preg_match('#[^\p{L}\d\*’\'`\-\_]#u', (string) $term) ? '"' . $term . '"' : $term;
+        // A quote inside a term cannot be escaped in the sql MATCH-AGAINST expression, it would close the
+        // quotes below and the rest of the term would become separate (wildcard) operators
+        $term = str_replace('"', ' ', (string) $term);
+
+        // Wrap a keyword in quotes to avoid error with the special chars in the sql MATCH-AGAINST expression.
+        // The char `*` is allowed only at the end, as each one inside a term is a further wildcard lookup,
+        // and a term which is no valid UTF-8 (preg_match() returns false) is quoted as well
+        return preg_match('#[^\p{L}\d\*’\'`\-\_]|\*.#us', $term) !== 0 ? '"' . $term . '"' : $term;
     }
 
     protected function addQueryFilterVisibility(ActiveQuery $query): ActiveQuery

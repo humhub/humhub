@@ -11,10 +11,6 @@ declare(strict_types=1);
 namespace humhub\modules\content\tests\codeception\fixtures;
 
 use humhub\modules\content\models\ContentContainer;
-use humhub\modules\content\tests\codeception\fixtures\ContentContainerDefaultPermissionFixture;
-use humhub\modules\content\tests\codeception\fixtures\ContentContainerModuleFixture;
-use humhub\modules\content\tests\codeception\fixtures\ContentContainerPermissionFixture;
-use humhub\modules\content\tests\codeception\fixtures\ContentContainerSettingFixture;
 use yii\test\ActiveFixture;
 
 class ContentContainerFixture extends ActiveFixture

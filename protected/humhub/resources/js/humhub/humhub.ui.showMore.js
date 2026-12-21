@@ -74,14 +74,15 @@ humhub.module('ui.showMore', function (module, require, $) {
 
     CollapseContent.prototype.collapse = function () {
         this.$.css({'display': 'block', 'max-height': this.collapseAt + 'px'}).addClass('show-more-collapsed');
-        this.$collapseButton.html('<i class="ti ti-arrow-down"></i> ' + this.options.readMoreText);
+        // The texts may come from data attributes inside user content, so they are inserted as text only
+        this.$collapseButton.html('<i class="ti ti-arrow-down"></i> ').append(document.createTextNode(this.options.readMoreText));
         this.$.data('state', 'collapsed');
         this.$gradient.show();
     };
 
     CollapseContent.prototype.expand = function () {
         this.$.css('max-height', '').removeClass('show-more-collapsed');
-        this.$collapseButton.html('<i class="ti ti-arrow-up"></i> ' + this.options.readLessText);
+        this.$collapseButton.html('<i class="ti ti-arrow-up"></i> ').append(document.createTextNode(this.options.readLessText));
         this.$.data('state', 'expanded');
         this.$gradient.hide();
     };

@@ -74,6 +74,7 @@ return [
   'The <strong>.htaccess</strong> file is missing from the <strong>public</strong> directory. It is part of HumHub - restore it from the release package.' => 'Nella cartella <strong>public</strong> manca il file <strong>.htaccess</strong>. Fa parte di HumHub: ripristinalo dal pacchetto di installazione.',
   'The <strong>mod_rewrite</strong> module is active.' => 'Il modulo <strong>mod_rewrite</strong> è attivo.',
   'The <strong>mod_rewrite</strong> module is not enabled.' => 'Il modulo <strong>mod_rewrite</strong> non è attivo.',
+  'The database password is set in the configuration, so the hostname must be set there as well.' => 'La password del database è impostata nella configurazione, pertanto anche il nome host deve essere definito lì.',
   'The installation completed successfully! Have fun with your new social network.' => 'L\'installazione è completata! Buon divertimento con il tuo nuovo social network.',
   'The name of the database you want to run HumHub in.' => 'Il nome della database in cui vuoi installare HumHub.',
   'This overview shows all system requirements of HumHub.' => 'Riepilogo di tutti i requisiti di sistema per HumHub.',

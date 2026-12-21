@@ -27,7 +27,7 @@ class m260915_101543_user_follow_unique_index extends Migration
             ->having('COUNT(*) > 1');
 
         foreach ($duplicates->each() as $follow) {
-            /* @var Follow $follow */
+            /** @var Follow $follow */
             Follow::deleteAll(['AND',
                 ['object_model' => $follow->object_model],
                 ['object_id' => $follow->object_id],

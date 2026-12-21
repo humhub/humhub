@@ -1,0 +1,47 @@
+name: PHPStan
+
+on:
+    workflow_dispatch:
+    push:
+        branches:
+            - master
+            - develop
+            - next
+        paths:
+            - '**.php'
+            - 'phpstan.neon'
+            - 'composer.json'
+            - 'composer.lock'
+            - '.github/workflows/phpstan.yml'
+    pull_request:
+        branches:
+            - master
+            - develop
+            - next
+        paths:
+            - '**.php'
+            - 'phpstan.neon'
+            - 'composer.json'
+            - 'composer.lock'
+            - '.github/workflows/phpstan.yml'
+
+permissions:
+    contents: read
+
+jobs:
+    phpstan:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install PHP with extensions
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.2'
+                  extensions: curl, intl, pdo, pdo_mysql, zip, exif, fileinfo, mbstring, gd, ldap
+
+            - name: Install dependencies with composer
+              run: composer install --prefer-dist --no-interaction --no-progress --ansi
+
+            - name: Run PHPStan
+              run: composer phpstan -- --no-progress

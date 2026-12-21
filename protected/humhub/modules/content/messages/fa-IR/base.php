@@ -128,6 +128,7 @@ return [
     'Visible to you and {displayName}' => '',
     'Visible to your friends' => '',
     'You are not allowed to view this content.' => '',
+    'You cannot block a user who can manage all Spaces!' => '',
     'You cannot block the Space owner!' => '',
     'You cannot block the user of the same container!' => '',
     'You cannot block yourself!' => '',

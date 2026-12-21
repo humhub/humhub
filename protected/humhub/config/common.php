@@ -324,7 +324,7 @@ $config = [
         'ldap' => [
             // LDAP date field formats
             'dateFields' => [
-                //'birthday' => 'Y.m.d'
+                // 'birthday' => 'Y.m.d'
             ],
         ],
         'formatter' => [
@@ -340,9 +340,9 @@ $config = [
             // Set to false to always display time
             'timeAgoHideTimeAfter' => 259200,
             // Optional: Callback for TimageAgo FullDateFormat
-            //'timeAgoFullDateCallBack' => function($timestamp) {
+            // 'timeAgoFullDateCallBack' => function($timestamp) {
             //    return 'formatted';
-            //}
+            // }
         ],
         'humhub' => [
             // Marketplace / New Version Check

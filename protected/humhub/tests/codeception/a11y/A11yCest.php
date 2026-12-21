@@ -244,7 +244,7 @@ class A11yCest
             $summary .= $this->table($new, false) . "\n";
         }
         if ($old) {
-            $summary .= "<details><summary>Known (" . count($old) . ")</summary>\n\n" . $this->table($old, true)
+            $summary .= '<details><summary>Known (' . count($old) . ")</summary>\n\n" . $this->table($old, true)
                 . "\n</details>\n";
         }
         $summary .= "\nPages, modes and the list of known violations: docs/develop/intro-testing.md\n";

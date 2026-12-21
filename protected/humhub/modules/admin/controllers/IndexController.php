@@ -25,7 +25,6 @@ class IndexController extends Controller
      */
     public $adminOnly = false;
 
-
     /**
      * List all available user groups
      */
@@ -33,7 +32,7 @@ class IndexController extends Controller
     {
         $adminMenu = new AdminMenu();
 
-        /* @var $firstVisible MenuLink */
+        /** @var MenuLink $firstVisible */
         $firstVisible = $adminMenu->getFirstEntry(MenuLink::class, true);
 
         if (!$firstVisible) {

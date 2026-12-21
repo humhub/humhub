@@ -5,6 +5,7 @@ namespace humhub\modules\like\activities;
 use humhub\modules\activity\components\BaseContentActivity;
 use humhub\modules\activity\interfaces\ConfigurableActivityInterface;
 use humhub\modules\activity\models\Activity;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\like\models\Like;
@@ -59,6 +60,18 @@ class LikeActivity extends BaseContentActivity implements ConfigurableActivityIn
         return $this->like->getContentOwnerObject() instanceof ContentAddonActiveRecord
             ? Yii::t('LikeModule.base', '{groupCount, plural, =1{{displayName} likes} other{{displayNames} like}} a comment.', $params)
             : Yii::t('LikeModule.base', '{groupCount, plural, =1{{displayName} likes} other{{displayNames} like}} a {contentType}.', $params);
+    }
+
+    /**
+     * Guests don't see a liked comment while the comment module hides comments from them.
+     *
+     * @inheritdoc
+     */
+    protected function isRedactedInWeb(): bool
+    {
+        return $this->like->getContentOwnerObject() instanceof Comment
+            && Yii::$app->user->isGuest
+            && Yii::$app->getModule('comment')->guestHideComments;
     }
 
     /**

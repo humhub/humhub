@@ -128,4 +128,5 @@ return [
     '{count} Followers' => '{count} Follower',
     '{count} Friends' => '{count} Freunde',
     'Space · no notification' => '',
+    'Usernames starting with "{prefix}" are reserved.' => '',
 ];

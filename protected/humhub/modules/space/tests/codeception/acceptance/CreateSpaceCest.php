@@ -62,7 +62,7 @@ class CreateSpaceCest
         $I->amUser1(true);
         $I->seeInNotifications('invited you to the Space MySpace');
 
-        //TODO: Test private space
+        // TODO: Test private space
         // User Approval
     }
 

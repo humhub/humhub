@@ -156,6 +156,18 @@ class AccountSettingsCest
         Assert::assertSame('User1', User::findOne(['id' => 2])->username);
     }
 
+    public function testAReservedUsernameIsRefusedAtTheField(FunctionalTester $I): void
+    {
+        $I->amUser1();
+        $I->amOnRoute('/user/account/edit-settings');
+        $I->submitForm('#account-settings-form', ['AccountSettings[username]' => 'deleted-2']);
+
+        $I->see('Usernames starting with "deleted-" are reserved.', '.field-accountsettings-username');
+        $I->dontSeeInSource('Your username has been successfully changed');
+        $I->dontSeeEmailIsSent();
+        Assert::assertSame('User1', User::findOne(['id' => 2])->username);
+    }
+
     public function testChangeEmailSendsAConfirmationAndItsLinkAppliesTheChange(FunctionalTester $I): void
     {
         $I->amUser1();

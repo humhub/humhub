@@ -88,7 +88,7 @@ class UserGroupAccessValidator extends ActionAccessValidator
         }
 
         $userPermissionManager = new PermissionManager(['subject' => $this->access->user]);
-        return ($this->access->user->isSystemAdmin())
+        return $this->access->user->isSystemAdmin()
             || ($this->contentContainer instanceof Space && $userPermissionManager->can(ManageSpaces::class));
     }
 

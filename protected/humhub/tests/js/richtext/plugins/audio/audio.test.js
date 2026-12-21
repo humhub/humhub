@@ -2,9 +2,28 @@ import { describe, it, expect } from 'vitest';
 /* jshint -W024 */
 /* jshint expr:true */
 
-import {initEditor, serialize, toHtml, clickMenuItem} from '../../testEditor.js';
+import {initEditor, initView, serialize, toHtml, clickMenuItem} from '../../testEditor.js';
+
+const renderedAttributes = (selector) => Array.from(document.querySelector(selector).attributes)
+    .map((attribute) => attribute.name)
+    .sort();
 
 describe("Plugin:audio", () => {
+    it("renders only the known media options as attributes", () => {
+        initView("![My audio<](https://example.com/audio.mp3 {audio controls loop video data-ui-show-more"
+            + " data-collapse-at='1' data-read-more-text='<script/src=https://example.com/x.js></script>'"
+            + " onloadstart=alert(1) data-action-click='client.post' style='position:fixed'})");
+
+        expect(renderedAttributes('#result audio')).to.deep.equal(['class', 'controls', 'loop', 'src', 'title']);
+        expect(document.querySelector('#result audio').getAttribute('class')).to.equal('float-start');
+    });
+
+    it("renders only the known media options without braces as attributes", () => {
+        initView('![My audio](https://example.com/audio.mp3 audio onloadstart autoplay)');
+
+        expect(renderedAttributes('#result audio')).to.deep.equal(['autoplay', 'src', 'title']);
+    });
+
     it("test parse and serialize audio media flags", () => {
         initEditor('![My audio](file-guid:abcd-1234 {audio controls autoplay muted loop})');
 

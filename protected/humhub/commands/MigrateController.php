@@ -57,7 +57,6 @@ use yii\web\Application;
  * yii migrate/down
  * ~~~
  *
- *
  * @property-read string[] $newMigrations
  * @property-read string[] $migrationPaths
  */
@@ -98,7 +97,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      */
     private ?Migration $lastMigration = null;
 
-
     /**
      * @inerhitdoc
      */
@@ -120,7 +118,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
         Yii::$app->cache->flush();
         return parent::beforeAction($action);
     }
-
 
     /**
      * @inheritdoc
@@ -179,7 +176,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
      * Returns the migration path of a given migration.
      * A map containing the path=>migration will be created by getNewMigrations method.
      *
-     *
      * @throws Exception
      */
     public function getMigrationPath(string $migration): string
@@ -190,7 +186,7 @@ class MigrateController extends \yii\console\controllers\MigrateController
             }
         }
 
-        throw new Exception("Could not find path for: " . $migration);
+        throw new Exception('Could not find path for: ' . $migration);
     }
 
     /**

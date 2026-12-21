@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit;
 
+use humhub\helpers\Html;
 use humhub\modules\admin\models\forms\ApproveUserForm;
 use humhub\modules\admin\models\forms\AuthenticationSettingsForm;
 use humhub\modules\user\models\User;
@@ -63,7 +64,7 @@ class ApproveUserFormTest extends HumHubDbTestCase
 
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->setSendMessageDefaults();
-        $this->assertEquals("Hey UnApproved User, Admin Tester has a question about your account creation.", $form->message);
+        $this->assertEquals('Hey UnApproved User, Admin Tester has a question about your account creation.', $form->message);
     }
 
     public function testDefaultApproveMessage(): void
@@ -114,7 +115,7 @@ Mit freundlichen Grüßen
 
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->setApprovalDefaults();
-        $this->assertEquals("Hey UnApproved User your account was approved by Admin Tester, please click <a href=\"http://localhost/index-test.php?r=user%2Fauth%2Flogin\">http://localhost/index-test.php?r=user/auth/login</a>", $form->message);
+        $this->assertEquals('Hey UnApproved User your account was approved by Admin Tester, please click <a href="http://localhost/index-test.php?r=user%2Fauth%2Flogin">http://localhost/index-test.php?r=user/auth/login</a>', $form->message);
     }
 
     public function testApprovedMessageIsSentInUserLanguage(): void
@@ -126,7 +127,7 @@ Mit freundlichen Grüßen
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->user->setAttribute('language', 'de');
         $form->setApprovalDefaults();
-        $this->assertEquals("Hallo UnApproved User,
+        $this->assertEquals('Hallo UnApproved User,
 
 Dein Konto wurde aktiviert.
 
@@ -134,7 +135,7 @@ Klicke hier um dich einzuloggen:
 http://localhost/index-test.php?r=user%2Fauth%2Flogin
 
 Mit freundlichen Grüßen
-Admin Tester", $form->message);
+Admin Tester', $form->message);
     }
 
     public function testDeclineMessageIsSentInUserLanguage(): void
@@ -146,12 +147,12 @@ Admin Tester", $form->message);
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->user->setAttribute('language', 'de');
         $form->setDeclineDefaults();
-        $this->assertEquals("Hallo UnApproved User,
+        $this->assertEquals('Hallo UnApproved User,
 
 Deine Registrierungsanfrage wurde abgelehnt.
 
 Mit freundlichen Grüßen
-Admin Tester", $form->message);
+Admin Tester', $form->message);
     }
 
     public function testDefaultDeclineMessage(): void
@@ -176,7 +177,7 @@ Admin Tester", $form->message);
 
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $form->setDeclineDefaults();
-        $this->assertEquals("Hey UnApproved User your account was declined by Admin Tester.", $form->message);
+        $this->assertEquals('Hey UnApproved User your account was declined by Admin Tester.', $form->message);
     }
 
     public function testAdminCanSendMessageToUnapprovedUser(): void
@@ -193,6 +194,32 @@ Admin Tester", $form->message);
         $form = new ApproveUserForm($this->unapprovedUser->id);
         $this->assertTrue($form->approve());
         $this->assertApproved();
+    }
+
+    public function testApprovalMailLinksToTheBaseUrl(): void
+    {
+        $this->becomeUser('Admin');
+        // the admin approves on another host the installation answers to
+        Yii::$app->urlManager->setHostInfo('http://other-host.example');
+
+        $form = new ApproveUserForm($this->unapprovedUser->id);
+        $form->setApprovalDefaults();
+        // a mention, which the mail links to the profile
+        $form->message .= '[Admin](mention:01e50e0d-82cd-41fc-8b0c-552392f5839c "Admin")';
+        $this->assertTrue($form->approve());
+
+        $mail = $this->getYiiModule()->grabLastSentEmail();
+        $html = $mail->getSymfonyEmail()->getHtmlBody();
+        $text = (string)$mail->getSymfonyEmail()->getTextBody();
+        $this->assertStringNotContainsString('other-host.example', $form->message);
+        $this->assertStringNotContainsString('other-host.example', $html);
+        $this->assertStringNotContainsString('other-host.example', $text);
+        $this->assertSame('http://other-host.example', Yii::$app->urlManager->getHostInfo());
+
+        // the links of the Base URL "http://localhost" of the test configuration
+        Yii::$app->urlManager->setHostInfo('http://localhost');
+        $this->assertStringContainsString('http://localhost/index-test.php?r=user%2Fauth%2Flogin', $html);
+        $this->assertStringContainsString(Html::encode(User::findOne(['username' => 'Admin'])->createUrl(null, [], true)), $html);
     }
 
     public function testAdminCanDeclineUnapprovedUser(): void

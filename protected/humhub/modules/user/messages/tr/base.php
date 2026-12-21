@@ -116,6 +116,7 @@ return [
     'User actions' => '',
     'User not found.' => '',
     'Username contains invalid characters.' => '',
+    'Usernames starting with "{prefix}" are reserved.' => '',
     'View profile image of {name}' => '',
     'Whenever a user follows another user.' => '',
     'You tried registering an account with %appName%, but already have an account associated with this email address.' => '',

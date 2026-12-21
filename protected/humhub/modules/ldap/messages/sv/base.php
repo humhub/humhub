@@ -29,5 +29,7 @@ return [
     'Username Attribute' => 'Attribut för användarnamn',
     'Allowed Authentication Methods' => '',
     'Disable Certificate Checking' => '',
+    'Please enter the password again to use it with another server or encryption.' => '',
     'Select the authentication methods LDAP users may use. Unchecking "LDAP" disables direct LDAP password login and forces users through the other selected methods (e.g. SAML, OpenID Connect).' => '',
+    'The password is set in the configuration file and cannot be used with another server or encryption.' => '',
 ];

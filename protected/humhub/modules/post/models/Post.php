@@ -152,7 +152,6 @@ class Post extends ContentActiveRecord
         ];
     }
 
-
     /**
      * @inheritDoc
      */

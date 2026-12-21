@@ -101,7 +101,7 @@ class TimeAgo extends Widget
      */
     private function renderStatic()
     {
-        $isoDate = date("c", $this->timestamp);
+        $isoDate = date('c', $this->timestamp);
         return '<time class="tt time timeago" datetime="' . $isoDate . '" title="' . $this->titlePrefixInfo . $this->getFullDateTime() . '">' . Yii::$app->formatter->asRelativeTime($this->timestamp) . '</time>';
     }
 
@@ -128,7 +128,7 @@ class TimeAgo extends Widget
             $date = $this->getFullDateTime();
         }
 
-        $isoDate = date("c", $this->timestamp);
+        $isoDate = date('c', $this->timestamp);
         return '<time class="tt time timeago" datetime="' . $isoDate . '" title="' . $this->titlePrefixInfo . $this->getFullDateTime() . '">' . $date . '</time>';
     }
 
@@ -140,7 +140,6 @@ class TimeAgo extends Widget
         return $this->hideTimeAfter !== false && $elapsed >= $this->hideTimeAfter;
     }
 
-
     /**
      * Render TimeAgo Javascript
      *
@@ -150,10 +149,9 @@ class TimeAgo extends Widget
     public function renderTimeAgo()
     {
         // Convert timestamp to ISO 8601
-        $date = date("c", $this->timestamp);
+        $date = date('c', $this->timestamp);
         return '<time class="tt time timeago" data-ui-addition="timeago" datetime="' . $date . '" title="' . $this->titlePrefixInfo . $this->getFullDateTime() . '">' . $this->getFullDateTime() . '</time>';
     }
-
 
     /**
      * Returns full date as text

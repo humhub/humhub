@@ -26,7 +26,7 @@ class DashboardGuestStreamFilter extends StreamQueryFilter
          * Generally show only public content
          */
         $publicSpacesSql = (new Query())
-            ->select(["contentcontainer_id"])
+            ->select(['contentcontainer_id'])
             ->from('space')
             ->where(['space.visibility' => Space::VISIBILITY_ALL])
             ->andWhere(['space.status' => Space::STATUS_ENABLED]);

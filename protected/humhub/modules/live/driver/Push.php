@@ -78,6 +78,8 @@ class Push extends BaseDriver
     public function send(LiveEvent $liveEvent)
     {
         $this->redis->publish($this->pushChannel, Json::encode($liveEvent->getData()));
+
+        return true;
     }
 
     /**

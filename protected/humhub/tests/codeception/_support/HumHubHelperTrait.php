@@ -150,7 +150,6 @@ trait HumHubHelperTrait
      * ACTIVITIES
      * ==========
      */
-
     public static function assertHasActivity($class, ActiveRecord $source, $msg = '')
     {
         $activity = Activity::findOne([
@@ -400,7 +399,6 @@ trait HumHubHelperTrait
      * NOTIFICATIONS
      * =============
      */
-
     public static function assertHasNotification($class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = '')
     {
         if (is_string($target_id)) {
@@ -580,7 +578,6 @@ trait HumHubHelperTrait
         );
     }
 
-
     /**
      * EVENTS HELPERS
      * ==============
@@ -758,7 +755,7 @@ trait HumHubHelperTrait
     public static function &logFilterMessages($levels = null, ?array $categories = null, ?array $exceptCategories = null): array
     {
         if (!self::$logTarget instanceof ArrayTarget) {
-            throw new ErrorException("Log has not been initialized");
+            throw new ErrorException('Log has not been initialized');
         }
 
         Yii::getLogger()->flush();

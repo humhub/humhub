@@ -136,9 +136,38 @@ class LdapSettings extends Model
             [['hostname', 'port', 'baseDn', 'userFilter', 'usernameAttribute', 'emailAttribute', 'idAttribute', 'username'], 'trim'],
             [['usernameAttribute', 'username', 'passwordField', 'hostname', 'port', 'baseDn', 'userFilter', 'idAttribute'], 'required'],
             ['encryption', 'in', 'range' => ['', 'ssl', 'tls']],
+            ['passwordField', 'validateStoredPassword'],
             ['allowedAuthClientIds', 'filter', 'filter' => fn($v): array => is_array($v) && $v !== [] ? $v : ['ldap']],
             ['allowedAuthClientIds', 'each', 'rule' => ['in', 'range' => array_keys($this->getAuthClientOptions())]],
         ];
+    }
+
+    /**
+     * The stored password, which is kept when the placeholder is submitted or when it is fixed in the
+     * configuration file, must only be sent to the server it was saved for.
+     *
+     * @param string $attribute
+     */
+    public function validateStoredPassword($attribute)
+    {
+        /** @var SettingsManager $settings */
+        $settings = Yii::$app->getModule('ldap')->settings;
+
+        $isFixed = $settings->isFixed('password');
+        if ((string)$settings->get('password') === '' || (!$isFixed && $this->$attribute !== static::PASSWORD_FIELD_DUMMY)) {
+            return;
+        }
+
+        if (
+            (string)$this->hostname !== (string)$settings->get('hostname')
+            || (int)$this->port !== (int)$settings->get('port')
+            || (string)$this->encryption !== (string)$settings->get('encryption')
+            || (bool)$this->disableCertificateChecking !== (bool)$settings->get('disableCertificateChecking')
+        ) {
+            $this->addError($attribute, $isFixed
+                ? Yii::t('LdapModule.base', 'The password is set in the configuration file and cannot be used with another server or encryption.')
+                : Yii::t('LdapModule.base', 'Please enter the password again to use it with another server or encryption.'));
+        }
     }
 
     /**
@@ -182,7 +211,6 @@ class LdapSettings extends Model
             'allowedAuthClientIds' => Yii::t('LdapModule.base', 'Select the authentication methods LDAP users may use. Unchecking "LDAP" disables direct LDAP password login and forces users through the other selected methods (e.g. SAML, OpenID Connect).'),
         ];
     }
-
 
     /**
      * Loads the saved settings
@@ -228,7 +256,6 @@ class LdapSettings extends Model
         $this->allowedAuthClientIds = $decoded !== [] ? $decoded : ['ldap'];
     }
 
-
     /**
      * Saves the form
      *
@@ -261,7 +288,6 @@ class LdapSettings extends Model
 
         return true;
     }
-
 
     /**
      * Returns an LdapConnectionConfig populated from the saved settings.

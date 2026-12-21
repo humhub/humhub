@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m140304_142711_memberautoadd extends Migration

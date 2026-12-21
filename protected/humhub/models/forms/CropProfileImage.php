@@ -22,22 +22,22 @@ use yii\web\JsExpression;
 class CropProfileImage extends Model
 {
     /**
-     * @var Int X Coordinates of the area
+     * @var int X Coordinates of the area
      */
     public $cropX;
 
     /**
-     * @var Int Y Coordinates of the area
+     * @var int Y Coordinates of the area
      */
     public $cropY;
 
     /**
-     * @var Int is the width of the area
+     * @var int is the width of the area
      */
     public $cropW;
 
     /**
-     * @var Int is the height of the area
+     * @var int is the height of the area
      */
     public $cropH;
 
@@ -89,13 +89,14 @@ class CropProfileImage extends Model
     /**
      * Declares the validation rules.
      *
-     * @return Array Validation Rules
+     * @return array Validation Rules
      */
     public function rules()
     {
         return [
             [['cropX', 'cropY', 'cropW', 'cropH'], 'required'],
-            [['cropX', 'cropY', 'cropW', 'cropH'], 'number'],
+            [['cropX', 'cropY'], 'number', 'min' => 0],
+            [['cropW', 'cropH'], 'number', 'min' => 1],
         ];
     }
 

@@ -112,6 +112,7 @@ return [
     'User has been invited.' => '',
     'User not found.' => '',
     'Username contains invalid characters.' => '',
+    'Usernames starting with "{prefix}" are reserved.' => '',
     'View profile image of {name}' => '',
     'View your about page' => '',
     'Visible' => '',

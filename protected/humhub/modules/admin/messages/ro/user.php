@@ -232,6 +232,7 @@ Kind Regards
     'Visible for members only' => '',
     'Visible for members+guests' => '',
     'Will be used as a filter in \'People\'.' => '',
+    'You cannot manage the selected group!' => '',
     'never' => '',
     '{count, plural, =1{1 invitation was deleted} other{# invitations were deleted}}.' => '',
     '{count, plural, =1{1 invitation was sent again} other{# invitations were sent again}}.' => '',

@@ -19,6 +19,7 @@ return [
     'Limit access to users meeting this criteria. Example: &quot;(objectClass=posixAccount)&quot; or &quot;(&(objectClass=person)(memberOf=CN=Workers,CN=Users,DC=myDomain,DC=com))&quot;' => '',
     'Not changeable LDAP attribute to unambiguously identify the user in the directory. If empty the user will be determined automatically by e-mail address or username. Examples: objectguid (ActiveDirectory) or uidNumber (OpenLDAP)' => '',
     'One DN per line which should not be imported automatically.' => '',
+    'Please enter the password again to use it with another server or encryption.' => '',
     'Port' => '',
     'Select the authentication methods LDAP users may use. Unchecking "LDAP" disables direct LDAP password login and forces users through the other selected methods (e.g. SAML, OpenID Connect).' => '',
     'Specify your LDAP-backend used to fetch user accounts.' => '',
@@ -28,6 +29,7 @@ return [
     'The default base DN used for searching for accounts.' => '',
     'The default credentials password (used only with username above).' => '',
     'The default credentials username. Some servers require that this be in DN form. This must be given in DN form if the LDAP server requires a DN to bind and binding should be possible with simple usernames.' => '',
+    'The password is set in the configuration file and cannot be used with another server or encryption.' => '',
     'User Filter' => '',
     'Username Attribute' => '',
 ];

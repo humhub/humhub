@@ -91,7 +91,6 @@ class UserDeleteForm extends Model
         ];
     }
 
-
     /**
      * @inheritDoc
      */

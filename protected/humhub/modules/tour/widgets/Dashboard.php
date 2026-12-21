@@ -33,7 +33,7 @@ class Dashboard extends Widget
 {
     public function run()
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('tour');
 
         return $this->render('dashboard', [
@@ -44,7 +44,7 @@ class Dashboard extends Widget
 
     public static function isVisible(?User $user = null): bool
     {
-        /* @var SettingsManager $settings */
+        /** @var SettingsManager $settings */
         $settings = Yii::$app->getModule('tour')->settings;
 
         return

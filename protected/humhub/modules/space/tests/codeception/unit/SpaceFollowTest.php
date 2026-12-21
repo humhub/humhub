@@ -6,14 +6,11 @@ namespace tests\codeception\unit\modules\space;
 
 use Yii;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\Follow;
 
 class SpaceFollowTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testSpaceFollow()
     {
         $this->becomeUser('User1');
@@ -47,6 +44,19 @@ class SpaceFollowTest extends HumHubDbTestCase
         } else {
             $this->assertTrue(false, 'User not in follower list.');
         }
+    }
+
+    public function testFollowedSpacesAreOnlyVisibleSpaces(): void
+    {
+        // User2 is no member of Space 2 (visible for all) and the private Space 5
+        $user = $this->becomeUser('User2');
+        foreach ([2, 5] as $spaceId) {
+            $follow = new Follow(['object_model' => Space::class, 'object_id' => $spaceId, 'user_id' => $user->id]);
+            $this->assertTrue($follow->save());
+        }
+
+        $spaceIds = Follow::getFollowedSpacesQuery($user)->select('space.id')->column();
+        $this->assertEquals([2], array_map('intval', $spaceIds));
     }
 
 }

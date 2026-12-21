@@ -234,6 +234,7 @@ Kind Regards
     'Visible for members+guests' => '',
     'Will be used as a filter in \'People\'.' => '',
     'You cannot delete yourself!' => '',
+    'You cannot manage the selected group!' => '',
     '{count, plural, =1{1 invitation was deleted} other{# invitations were deleted}}.' => '',
     '{count, plural, =1{1 invitation was sent again} other{# invitations were sent again}}.' => '',
     '{count, plural, =1{1 member was left out} other{# members were left out}}.' => '',

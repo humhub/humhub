@@ -135,7 +135,7 @@ class PrivacySettings extends Model
 
     public function isOnlineStatusEnabled(): bool
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
         return !$module->settings->get('auth.hideOnlineStatus');
@@ -143,7 +143,7 @@ class PrivacySettings extends Model
 
     public function isBlockUsersEnabled(): bool
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
         return $module->allowBlockUsers();

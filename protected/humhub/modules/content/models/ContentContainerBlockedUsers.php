@@ -9,9 +9,11 @@
 namespace humhub\modules\content\models;
 
 use humhub\components\ActiveRecord;
+use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\friendship\models\Friendship;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\models\User;
 use humhub\modules\user\Module;
 use Yii;
@@ -65,6 +67,11 @@ class ContentContainerBlockedUsers extends ActiveRecord
         if (($contentContainer instanceof Space) && $contentContainer->isSpaceOwner($blockingUser)) {
             $this->addError('user_id', Yii::t('ContentModule.base', 'You cannot block the Space owner!'));
         }
+
+        // Users who can manage all Spaces are never blocked from one, see ContentContainerActiveRecord::isBlockedForUser()
+        if (($contentContainer instanceof Space) && (new PermissionManager(['subject' => $blockingUser]))->can(ManageSpaces::class)) {
+            $this->addError('user_id', Yii::t('ContentModule.base', 'You cannot block a user who can manage all Spaces!'));
+        }
     }
 
     /**
@@ -88,7 +95,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
      */
     public static function updateByContainer(ContentContainerActiveRecord $contentContainer, $newBlockedUserGuids = null)
     {
-        /* @var Module $moduleUser */
+        /** @var Module $moduleUser */
         $moduleUser = Yii::$app->getModule('user');
         if (!$moduleUser->allowBlockUsers()) {
             return;
@@ -104,7 +111,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
 
         $newBlockedUserIds = [];
         foreach ($newBlockedUsers as $newBlockedUser) {
-            /* @var User $newBlockedUser */
+            /** @var User $newBlockedUser */
             $newBlockedUserRelation = new ContentContainerBlockedUsers();
             $newBlockedUserRelation->contentcontainer_id = $contentContainer->contentcontainer_id;
             $newBlockedUserRelation->user_id = $newBlockedUser->id;

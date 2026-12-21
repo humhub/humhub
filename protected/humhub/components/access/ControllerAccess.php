@@ -79,7 +79,7 @@ use yii\web\Controller;
  * public function validateTestRule($rule, $access)
  * {
  *     if($rule['someParameter'] == 'valid') {
- *          $access->code = 401;
+ *          $access->code = 403;
  *          $access->reason = 'Not authorized!';
  *          return false;
  *     }
@@ -303,7 +303,7 @@ class ControllerAccess extends BaseObject
      *
      * to allow other direct settings required by the action validator e.g. direct permission settings.
      *
-     * @param $setting array validator setting array
+     * @param array $setting validator setting array
      * @throws \yii\base\InvalidConfigException
      */
     protected function registerValidator($options)

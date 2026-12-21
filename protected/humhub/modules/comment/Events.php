@@ -100,7 +100,7 @@ class Events extends Component
      */
     public static function onWallEntryAddonInit($event)
     {
-        /* @var WallEntryAddons $wallEntryAddons */
+        /** @var WallEntryAddons $wallEntryAddons */
         $wallEntryAddons = $event->sender;
 
         $wallEntryAddons->addWidget(widgets\Comments::class, [

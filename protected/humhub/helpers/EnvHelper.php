@@ -26,7 +26,7 @@ class EnvHelper
             $value = self::normalizeValue($value);
 
             // Skip null values
-            if (is_null($value)) {
+            if ($value === null) {
                 continue;
             }
 

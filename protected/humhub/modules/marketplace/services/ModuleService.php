@@ -58,7 +58,7 @@ class ModuleService
 
     public function getOnlineModuleManager(): OnlineModuleManager
     {
-        /* @var MarketplaceModule $marketplaceModule */
+        /** @var MarketplaceModule $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
 
         return $marketplaceModule->onlineModuleManager;

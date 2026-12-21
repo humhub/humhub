@@ -79,7 +79,6 @@ class Migration extends \yii\db\Migration
     /**
      * Helper function for self::up() and self::down()
      *
-     *
      * @since 1.15.0
      */
     protected function saveUpDown(array $action): ?bool
@@ -162,7 +161,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Check if the column already exists in the table
-     *
      *
      * @since 1.9.1
      */
@@ -256,7 +254,6 @@ class Migration extends \yii\db\Migration
     /**
      * Check if the index already exists in the table
      *
-     *
      * @throws Exception
      * @since 1.9.1
      */
@@ -291,7 +288,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Drop an index if it exists in the table
-     *
      *
      * @return bool indicates if the index has been dropped
      * @since 1.9.1
@@ -333,7 +329,6 @@ class Migration extends \yii\db\Migration
 
     /**
      * Drop a primary index if it exists in the table
-     *
      *
      * @return bool indicates if key has been added
      * @since 1.9.1
@@ -377,7 +372,6 @@ class Migration extends \yii\db\Migration
     /**
      * Drop a foreign key if it exists in the table
      *
-     *
      * @return bool indicates if key has been dropped
      * @since 1.9.1
      * @noinspection PhpUnused
@@ -404,12 +398,12 @@ class Migration extends \yii\db\Migration
      * @see static::$table
      * @since 1.15
      * @noinspection PhpMissingReturnTypeInspection
-     **/
+     */
     public function safeAddForeignKeyToUserTable(string $sourceField)
     {
         // add foreign key for table `user`
         return $this->safeAddForeignKey(
-            sprintf("fk-%s-%s", $this->table, $sourceField),
+            sprintf('fk-%s-%s', $this->table, $sourceField),
             $this->table,
             $sourceField,
             'user',
@@ -449,7 +443,6 @@ class Migration extends \yii\db\Migration
         return $this->safeAddForeignKeyToUserTable('created_by');
     }
 
-
     /**
      * Returns the field configuration for a FK field
      *
@@ -466,7 +459,6 @@ class Migration extends \yii\db\Migration
      * Returns the field configuration for a timestamp field that does not get automatically updated by mysql in case it
      * being the first timestamp column in the table.
      *
-     *
      * @since 1.15
      * @see https://dev.mysql.com/doc/refman/8.0/en/timestamp-initialization.html
      */
@@ -479,7 +471,6 @@ class Migration extends \yii\db\Migration
             : $this->timestamp($precision);
     }
 
-
     /**
      * Renames a class
      *
@@ -487,7 +478,6 @@ class Migration extends \yii\db\Migration
      * e.g. for polymorphic relations.
      *
      * This method is also required for 0.20 namespace migration!
-     *
      *
      * @throws Exception
      */
@@ -524,7 +514,7 @@ class Migration extends \yii\db\Migration
         $this->updateSilent('user_mentioning', ['object_model' => $newClass], ['object_model' => $oldClass]);
         $this->updateSilent('user_follow', ['object_model' => $newClass], ['object_model' => $oldClass]);
 
-        //$this->updateSilent('wall', ['object_model' => $newClass], ['object_model' => $oldClass]);
+        // $this->updateSilent('wall', ['object_model' => $newClass], ['object_model' => $oldClass]);
 
         if ($this->db->getTableSchema('like')->getColumn('object_model') !== null) {
             /**
@@ -533,12 +523,12 @@ class Migration extends \yii\db\Migration
              *
              * Use a raw query for better performance.
              */
-            $updateSql = "
+            $updateSql = '
                 UPDATE activity
                 LEFT JOIN `like` ON like.object_model=activity.object_model AND like.object_id=activity.object_id
                 SET activity.object_model=:likeModelClass, activity.object_id=like.id
                 WHERE activity.class=:likedActivityClass AND like.id IS NOT NULL and activity.object_model != :likeModelClass
-            ";
+            ';
 
             Yii::$app->db->createCommand($updateSql, [
                 ':likeModelClass' => Like::class,
@@ -721,7 +711,7 @@ class Migration extends \yii\db\Migration
     {
         return Yii::$app->runtimeCache->getOrSet(__METHOD__, function (): bool {
             Yii::$app->settings->reload();
-            return (!Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED));
+            return !Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED);
         });
     }
 
@@ -769,7 +759,6 @@ class Migration extends \yii\db\Migration
     {
         Yii::debug($this->logTranslation($message, $params), self::LOG_CATEGORY);
     }
-
 
     /**
      * Translate log messages

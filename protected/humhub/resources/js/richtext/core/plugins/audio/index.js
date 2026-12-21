@@ -52,12 +52,9 @@ const setBooleanAttr = (token, attr) => {
     }
 };
 
-const removeAttr = (token, attr) => {
-    const attrIndex = token.attrIndex(attr);
-    if (attrIndex >= 0) {
-        token.attrs.splice(attrIndex, 1);
-    }
-};
+// The attributes the audio tag is rendered with: any other attribute of the token is not rendered
+const RENDERED_ATTRIBUTES = ['src', 'title', 'width', 'height', 'class', 'controls', 'autoplay', 'muted', 'loop',
+    'data-file-guid'];
 
 const audio = {
     id: 'audio',
@@ -96,7 +93,7 @@ const audio = {
             if (token.attrGet('float')) {
                 token.attrSet('class', getClassForFloat(token.attrGet('float')));
             }
-            ['media-options', 'audio', 'alt', 'float'].forEach((attr) => removeAttr(token, attr));
+            token.attrs = (token.attrs || []).filter((attr) => RENDERED_ATTRIBUTES.includes(attr[0]));
 
             return '<audio' + self.renderAttrs(token) + '></audio>';
         };

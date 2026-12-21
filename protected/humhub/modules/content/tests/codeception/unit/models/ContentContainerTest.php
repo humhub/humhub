@@ -33,7 +33,6 @@ class ContentContainerTest extends ContentModelTest
         $contentContainer = new ContentContainer(['guid' => UUID::v4()]);
         $contentContainer->setPolymorphicRelation($user);
 
-
         $this->assertFalse($contentContainer->save());
         $this->assertNotEmpty($contentContainer->getErrors('pk'));
     }
@@ -58,8 +57,8 @@ class ContentContainerTest extends ContentModelTest
         $user->setOldAttributes(null);
         $user->id = null;
         $user->guid = null;
-        $user->username = "SomeNewUser";
-        $user->email = "SomeNewUser@example.com";
+        $user->username = 'SomeNewUser';
+        $user->email = 'SomeNewUser@example.com';
         $user->populateRelation('contentContainerRecord', null);
 
         $this->assertTrue($user->save());

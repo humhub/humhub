@@ -12,7 +12,7 @@ $editable = $model->canChangeUsername() || $model->canChangeEmail() || $model->i
 <?php $form = ActiveForm::begin(['id' => 'account-settings-form', 'acknowledge' => true, 'sudo' => true]) ?>
 
 <?= $form->field($model, 'username')->textInput([
-    'maxlength' => 45,
+    'maxlength' => Yii::$app->getModule('user')->maximumUsernameLength,
     'autocomplete' => 'username',
     'disabled' => !$model->canChangeUsername(),
     'data-sudo-field' => true,

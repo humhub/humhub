@@ -228,7 +228,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         if (!is_string($serialized)) {
             throw new InvalidArgumentTypeException(
                 '$serialized',
-                ["string"],
+                ['string'],
                 $serialized,
             );
         }
@@ -276,7 +276,6 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         // now translate that into the real structure
         return $this->__unserialize($clone);
     }
-
 
     /**
      * @return static
@@ -513,7 +512,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
-        return $this->__unset(
+        $this->__unset(
             $this->validatePropertyName($offset, __METHOD__, '$offset'),
         );
     }
@@ -564,7 +563,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         while ($int-- > 0) {
             next($this);
 
-            if (null === key($this)) {
+            if (key($this) === null) {
                 throw new OutOfBoundsException("Seek position $int is out of range");
             }
         }
@@ -726,7 +725,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             }
 
             throw new InvalidConfigTypeException(sprintf(
-                "Invalid class property type for %s: %s",
+                'Invalid class property type for %s: %s',
                 static::class,
                 get_debug_type($class),
             ), 1);
@@ -738,7 +737,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             }
 
             throw new InvalidConfigTypeException(sprintf(
-                "Invalid class name or non-existing class for %s: %s",
+                'Invalid class name or non-existing class for %s: %s',
                 static::class,
                 get_debug_type($class),
             ), 2);
@@ -752,7 +751,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             }
 
             throw new InvalidConfigTypeException(sprintf(
-                "Class %s is not a subclass of %s",
+                'Class %s is not a subclass of %s',
                 get_debug_type($class),
                 $parentClass,
             ), 3);
@@ -817,7 +816,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
 
                                 Yii::warning(
                                     sprintf(
-                                        "Reflection Exception occurred while validating metadata! %s",
+                                        'Reflection Exception occurred while validating metadata! %s',
                                         serialize($item),
                                     ),
                                     'File',
@@ -831,7 +830,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
                         }
 
                         Yii::warning(
-                            sprintf("Invalid metadata found and removed! %s", serialize($item)),
+                            sprintf('Invalid metadata found and removed! %s', serialize($item)),
                             'File',
                         );
 

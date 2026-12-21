@@ -24,7 +24,6 @@ class m240807_230603_add_permissions_to_existing_user_groups extends Migration
                 foreach ($groups as $group) {
                     foreach ([Yii::createObject(CreatePublicSpace::class), Yii::createObject(CreatePrivateSpace::class)] as $permission) {
                         /** @var BasePermission $permission */
-
                         $exist = (new Query())->from(GroupPermission::tableName())
                             ->where([
                                 'group_id' => $group['id'],

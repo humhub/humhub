@@ -61,7 +61,6 @@ class PostController extends ContentContainerController
         ]);
     }
 
-
     /**
      * @return array|mixed
      * @throws Throwable

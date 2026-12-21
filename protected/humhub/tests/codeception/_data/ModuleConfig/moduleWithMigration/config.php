@@ -10,12 +10,12 @@ declare(strict_types=1);
 
 /** @noinspection MissedFieldInspection */
 
-require_once __DIR__ . "/Module.php";
+require_once __DIR__ . '/Module.php';
 
 return [
     'id' => 'moduleWithMigration',
     'class' => \Some\Name\Space\moduleWithMigration\Module::class,
-    'namespace' => "Some\\Name\\Space\\moduleWithMigration",
+    'namespace' => 'Some\\Name\\Space\\moduleWithMigration',
     'events' => [
         [
             'class' => \humhub\tests\codeception\unit\components\ModuleManagerTest::class,

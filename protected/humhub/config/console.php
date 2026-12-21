@@ -5,7 +5,6 @@
  * @copyright Copyright (c) 2017 HumHub GmbH & Co. KG
  * @license https://www.humhub.com/licences
  */
-
 Yii::setAlias('@tests', dirname(__DIR__) . '/tests');
 
 return [

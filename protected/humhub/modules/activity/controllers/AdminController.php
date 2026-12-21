@@ -4,7 +4,6 @@ namespace humhub\modules\activity\controllers;
 
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\permissions\ManageSettings;
-use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\activity\models\MailSummaryForm;
 use humhub\modules\notification\components\NotificationPrivacy;
 use Yii;
@@ -20,7 +19,6 @@ class AdminController extends Controller
     {
         return [
             ['permissions' => ManageSettings::class],
-            ['permissions' => [ManageUsers::class], 'actions' => ['reset-all-users']],
         ];
     }
 
@@ -45,6 +43,10 @@ class AdminController extends Controller
     {
         $this->forcePostRequest();
         $model = new MailSummaryForm();
+        if (!$model->canResetAllUsers()) {
+            $this->forbidden();
+        }
+
         $model->resetAllUserSettings();
 
         $this->view->saved();

@@ -71,11 +71,10 @@ class AddGroupMemberForm extends Model
             throw new HttpException(403, 'No permission to manage this group.');
         }
 
-        foreach ($this->userGuids as $userGuid) {
-            $user = User::findIdentityByAccessToken($userGuid);
-            if ($user) {
-                $group->addUser($user);
-            }
+        // Enabled users only, e.g. a pending registration must not get into a group whose managers may approve it
+        $users = User::find()->active()->andWhere(['user.guid' => $this->userGuids])->all();
+        foreach ($users as $user) {
+            $group->addUser($user);
         }
 
         return true;

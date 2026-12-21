@@ -6,7 +6,6 @@ namespace dashboard\unit;
 
 use Yii;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\dashboard\components\actions\DashboardStreamAction;
 use humhub\modules\space\models\Space;
@@ -14,8 +13,6 @@ use humhub\modules\content\models\Content;
 
 class DashboardStreamActionTest extends HumHubDbTestCase
 {
-    use Specify;
-
     /**
      * if a user follows another user, the public posts are included
      * the private not
@@ -25,7 +22,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('User1');
 
         $post1 = new Post();
-        $post1->message = "Private Post";
+        $post1->message = 'Private Post';
         $post1->content->container = Yii::$app->user->getIdentity();
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
@@ -33,7 +30,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Public Post";
+        $post2->message = 'Public Post';
         $post2->content->container = Yii::$app->user->getIdentity();
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();
@@ -57,19 +54,18 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $space = Space::findOne(['id' => 2]);
 
         $post1 = new Post();
-        $post1->message = "Private Post";
+        $post1->message = 'Private Post';
         $post1->content->setContainer($space);
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Public Post";
+        $post2->message = 'Public Post';
         $post2->content->setContainer($space);
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();
         $w2 = $post2->content->id;
-
 
         $this->becomeUser('Admin');
         $ids = $this->getStreamActionIds(2);
@@ -88,14 +84,14 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $space = Space::findOne(['id' => 1]);
 
         $post1 = new Post();
-        $post1->message = "Private Post";
+        $post1->message = 'Private Post';
         $post1->content->setContainer($space);
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Public Post";
+        $post2->message = 'Public Post';
         $post2->content->setContainer($space);
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();
@@ -117,14 +113,14 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
 
         $post1 = new Post();
-        $post1->message = "Own Private Post";
+        $post1->message = 'Own Private Post';
         $post1->content->container = Yii::$app->user->getIdentity();
         $post1->content->visibility = Content::VISIBILITY_PRIVATE;
         $post1->save();
         $w1 = $post1->content->id;
 
         $post2 = new Post();
-        $post2->message = "Own Public Post";
+        $post2->message = 'Own Public Post';
         $post2->content->container = Yii::$app->user->getIdentity();
         $post2->content->visibility = Content::VISIBILITY_PUBLIC;
         $post2->save();

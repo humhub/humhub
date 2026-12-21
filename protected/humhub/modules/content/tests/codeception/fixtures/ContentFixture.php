@@ -11,11 +11,6 @@ declare(strict_types=1);
 namespace humhub\modules\content\tests\codeception\fixtures;
 
 use humhub\modules\content\models\Content;
-use humhub\modules\content\tests\codeception\fixtures\ContentContainerFixture;
-use humhub\modules\content\tests\codeception\fixtures\ContentContainerTagFixture;
-use humhub\modules\content\tests\codeception\fixtures\ContentContainerTagRelationFixture;
-use humhub\modules\content\tests\codeception\fixtures\ContentTagFixture;
-use humhub\modules\content\tests\codeception\fixtures\ContentTagRelationFixture;
 use yii\test\ActiveFixture;
 use humhub\modules\like\tests\codeception\fixtures\LikeFixture;
 use humhub\modules\post\tests\codeception\fixtures\PostFixture;

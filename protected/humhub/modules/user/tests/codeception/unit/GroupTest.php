@@ -44,7 +44,6 @@ class GroupTest extends HumHubDbTestCase
         $this->assertEquals('Moderators', $groups[0]->name);
         $this->assertEquals('Users', $groups[1]->name);
 
-
     }
 
     public function testRegistrationGroupsDisabled(): void
@@ -79,6 +78,31 @@ class GroupTest extends HumHubDbTestCase
             'not sent' => [[]],
             'empty string' => [['file_quota' => '']],
         ];
+    }
+
+    public function testIsProtectedIsNotMassAssignable(): void
+    {
+        $this->becomeUser('Admin');
+
+        $group = Group::findOne(['name' => 'Moderators']);
+        $this->assertTrue($group->load(['name' => 'Moderators', 'is_protected' => 1], ''));
+        $this->assertTrue($group->save());
+        $this->assertEquals(0, Group::findOne(['id' => $group->id])->is_protected);
+
+        // Set by code only, e.g. by a module
+        $group->is_protected = 1;
+        $this->assertTrue($group->save());
+        $this->assertEquals(1, Group::findOne(['id' => $group->id])->is_protected);
+
+        $this->assertTrue($group->load(['name' => 'Moderators', 'is_protected' => 0], ''));
+        $this->assertTrue($group->save());
+        $this->assertEquals(1, Group::findOne(['id' => $group->id])->is_protected);
+
+        // The group form of the administration, for Manage Groups holders and group managers
+        $form = EditGroupForm::findOne(['id' => $group->id]);
+        $this->assertNotContains('is_protected', $form->safeAttributes());
+        $form->setScenario(EditGroupForm::SCENARIO_MANAGER);
+        $this->assertNotContains('is_protected', $form->safeAttributes());
     }
 
 }

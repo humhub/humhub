@@ -19,6 +19,7 @@ use Yii;
 use yii\authclient\ClientInterface;
 use yii\base\InvalidConfigException;
 use yii\helpers\Url;
+use yii\web\Application as WebApplication;
 
 /**
  * Description of User
@@ -211,6 +212,18 @@ class User extends \yii\web\User
         parent::afterLogout($identity);
     }
 
+    /**
+     * @inheritdoc
+     */
+    protected function renewAuthStatus()
+    {
+        parent::renewAuthStatus();
+
+        if (!$this->getIsGuest()) {
+            $this->getImpersonation()->check();
+        }
+    }
+
     private function removeImpersonationMarker(): void
     {
         if ($this->enableSession && Yii::$app->has('session')) {
@@ -257,6 +270,18 @@ class User extends \yii\web\User
         $cookie = $this->getIdentityAndDurationFromCookie();
 
         return empty($cookie['duration']) ? 0 : (int)$cookie['duration'];
+    }
+
+    /**
+     * Whether this request carries a remembered login cookie. Yii still validates the cookie
+     * when authenticating the user.
+     * @since 1.20
+     */
+    public function getHasRememberedLogin(): bool
+    {
+        $request = Yii::$app->getRequest();
+        return $this->enableAutoLogin && $request instanceof \yii\web\Request
+            && $request->getCookies()->has($this->identityCookie['name'] ?? '_identity');
     }
 
     /**
@@ -330,10 +355,17 @@ class User extends \yii\web\User
      * be the gate page itself (endless redirect loop). A previously stored return URL is dropped
      * as well, so the user lands on the home page after login.
      *
+     * Nothing is stored without a session: the console application (e.g. a queue worker) has none,
+     * even if a `session` component is configured for it (e.g. Redis sessions by environment variables).
+     *
      * @since 1.19.3
      */
     public function setReturnUrl($url)
     {
+        if (!Yii::$app instanceof WebApplication || !Yii::$app->has('session')) {
+            return;
+        }
+
         if ($this->isGateUrl($url)) {
             Yii::$app->getSession()->remove($this->returnUrlParam);
             return;

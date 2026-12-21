@@ -26,6 +26,8 @@ use yii\base\Component;
  * receives an auto-login cookie, and ending an impersonation whose impersonator can no longer be
  * resolved logs the session out instead of silently continuing as the impersonated user.
  *
+ * An impersonation lasts only as long as the impersonator may start it, see [[check()]].
+ *
  * Configuration example (`config/web.php`):
  *
  * ```php
@@ -44,7 +46,7 @@ use yii\base\Component;
 class Impersonation extends Component
 {
     /**
-     * Session key holding the impersonator's user id and the remembered auto-login cookie duration.
+     * Session key holding the impersonator's user id, a hash of their auth key and the remembered auto-login cookie duration.
      */
     public const SESSION_KEY = 'impersonator';
 
@@ -108,7 +110,8 @@ class Impersonation extends Component
     }
 
     /**
-     * @return UserModel|null the impersonating admin user, if it can be resolved
+     * Returns the impersonating admin user, if it can be resolved: the user must still be enabled, and its
+     * login must not have been revoked since the impersonation started, e.g. by a password change.
      */
     public function getImpersonator(): ?UserModel
     {
@@ -118,17 +121,23 @@ class Impersonation extends Component
 
         $data = Yii::$app->session->get(self::SESSION_KEY);
         $id = is_array($data) ? ($data['id'] ?? null) : null;
+        $authKeyHash = is_array($data) ? ($data['authKeyHash'] ?? null) : null;
 
-        return $id === null
+        $impersonator = $id === null
             ? null
             : UserModel::findOne(['id' => $id, 'status' => UserModel::STATUS_ENABLED]);
+
+        return $impersonator !== null && is_string($authKeyHash) && hash_equals($authKeyHash, self::hashAuthKey($impersonator))
+            ? $impersonator
+            : null;
     }
 
     /**
      * Determines if the current user is allowed to impersonate the given user:
      * impersonation must be enabled ([[AdminModule::$allowUserImpersonate]]), the given user must not
-     * be the current user, a System Administrator can only be impersonated by another System
-     * Administrator, and the current user needs the `ManageUsers` permission.
+     * be the current user, the current user must hold every admin permission of the given user
+     * (e.g. only a System Administrator impersonates a System Administrator, see
+     * [[UserModel::holdsAdminPermissionsOf()]]), and the current user needs the `ManageUsers` permission.
      */
     public function canStart(UserModel $user): bool
     {
@@ -136,16 +145,47 @@ class Impersonation extends Component
             return false;
         }
 
-        /* @var AdminModule $adminModule */
+        return $this->isAllowed($this->user->getIdentity(), $user);
+    }
+
+    /**
+     * Ends the impersonation if the impersonator may no longer continue it. It is checked on every
+     * request, see [[User::renewAuthStatus()]].
+     *
+     * - The session is logged out if the impersonator can no longer be resolved, see [[getImpersonator()]].
+     * - The session switches back to the impersonator if the impersonator may no longer impersonate the
+     *   user, e.g. after losing the `ManageUsers` permission, see [[canStart()]].
+     *
+     * @since 1.20
+     */
+    public function check(): void
+    {
+        if (!$this->isActive()) {
+            return;
+        }
+
+        $impersonator = $this->getImpersonator();
+        if (!$impersonator instanceof UserModel || !$this->isAllowed($impersonator, $this->user->getIdentity())) {
+            $this->stop();
+        }
+    }
+
+    private static function hashAuthKey(UserModel $user): string
+    {
+        return hash('sha256', (string)$user->getAuthKey());
+    }
+
+    private function isAllowed(UserModel $impersonator, UserModel $user): bool
+    {
+        /** @var AdminModule $adminModule */
         $adminModule = Yii::$app->getModule('admin');
-        $identity = $this->user->getIdentity();
 
         return $adminModule->allowUserImpersonate
-            && $user->id != $identity->id
-            // A non System-Administrator can never impersonate a System Administrator - keep this
+            && $user->id != $impersonator->id
+            // Impersonating must not give admin permissions the impersonator lacks - keep this
             // in sync with UserController::checkUserAccess(), which enforces the same rule server-side.
-            && (!$user->isSystemAdmin() || $identity->isSystemAdmin())
-            && (new PermissionManager(['subject' => $identity]))->can(ManageUsers::class);
+            && $impersonator->holdsAdminPermissionsOf($user)
+            && (new PermissionManager(['subject' => $impersonator]))->can(ManageUsers::class);
     }
 
     /**
@@ -173,6 +213,8 @@ class Impersonation extends Component
 
         Yii::$app->session->set(self::SESSION_KEY, [
             'id' => $impersonator->id,
+            // Ties the impersonation to the impersonator's login, see getImpersonator()
+            'authKeyHash' => self::hashAuthKey($impersonator),
             // Restored in stop() — the impersonated identity itself never gets an auto-login cookie
             'duration' => $this->user->getAuthCookieDuration(),
         ]);
@@ -184,8 +226,9 @@ class Impersonation extends Component
     /**
      * Stops the impersonation and switches back to the impersonator's identity.
      *
-     * If the impersonator can no longer be resolved (deleted, disabled, or the session predates
-     * HumHub 1.19), the user is logged out instead of silently continuing the session.
+     * If the impersonator can no longer be resolved (deleted, disabled, its login revoked e.g. by a
+     * password change, or the session predates HumHub 1.20), the user is logged out instead of
+     * silently continuing the session.
      *
      * @return bool whether an impersonation was active
      */

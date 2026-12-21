@@ -61,6 +61,16 @@ final class NewCommentActivity extends BaseContentActivity implements Configurab
     }
 
     /**
+     * Guests don't see the comment while the comment module hides comments from them.
+     *
+     * @inheritdoc
+     */
+    protected function isRedactedInWeb(): bool
+    {
+        return Yii::$app->user->isGuest && Yii::$app->getModule('comment')->guestHideComments;
+    }
+
+    /**
      * @inheritdoc
      */
     protected function getMessageParams(): array

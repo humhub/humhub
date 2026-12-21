@@ -4,6 +4,7 @@ namespace admin\functional;
 
 use admin\FunctionalTester;
 use humhub\modules\user\models\Invite;
+use humhub\modules\user\models\ProfileField;
 use Yii;
 use yii\helpers\Url;
 
@@ -83,7 +84,6 @@ class ApprovalCest
         $I->amOnRoute('/admin/approval');
 
         $I->seeResponseCodeIs(403);
-
 
         $I->amOnRoute('/admin/approval/approve', ['id' => 8]);
         $I->seeResponseCodeIs(403);

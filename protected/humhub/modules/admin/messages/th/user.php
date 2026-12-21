@@ -234,6 +234,7 @@ Kind Regards
     'The registration was declined and the user was notified by email.' => '',
     'The user cannot be removed from this Group!' => '',
     'This user group includes {count} additional members from the subgroup(s). To view the subgroups, check the Settings section.' => '',
+    'You cannot manage the selected group!' => '',
     '{count, plural, =1{1 invitation was deleted} other{# invitations were deleted}}.' => '',
     '{count, plural, =1{1 invitation was sent again} other{# invitations were sent again}}.' => '',
     '{count, plural, =1{1 member was left out} other{# members were left out}}.' => '',

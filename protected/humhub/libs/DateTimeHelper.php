@@ -30,7 +30,7 @@ class DateTimeHelper
 
         $minutes = $dateTime->format('i');
 
-        $dateTime->modify("+1 hour");
+        $dateTime->modify('+1 hour');
 
         if ($minutes > 0) {
             $dateTime->modify('-' . $minutes . ' minutes');

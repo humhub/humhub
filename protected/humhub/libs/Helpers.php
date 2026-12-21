@@ -50,7 +50,6 @@ class Helpers
      * convert Objects: Helpers::arrayCompVal((array)$obj1, (array)$obj2)
      *
      * */
-
     public static function arrayCompVal($a, $b)
     {
         if (!is_array($a) || !is_array($b)) {
@@ -161,7 +160,7 @@ class Helpers
             return false;
         }
         $check = 0;
-        for ($i = 0; $i < $length; $i += 1) {
+        for ($i = 0; $i < $length; ++$i) {
             $check |= (ord($a[$i]) ^ ord($b[$i]));
         }
 
@@ -175,7 +174,6 @@ class Helpers
      * should be configured in dynamic.php like this: 'on afterOpen' => ['humhub\libs\Helpers', 'SqlMode'],
      *
      * This is mainly required for grouped notifications.
-     *
      *
      * @since 1.2.1
      */

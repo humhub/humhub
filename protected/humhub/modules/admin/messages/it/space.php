@@ -24,7 +24,7 @@ return [
   'Default Space(s)' => 'Spazio/i predefinito/i',
   'Default Visibility' => 'Visibilità predefinita',
   'Here you can define your default settings for new Spaces. These settings can be overwritten for each individual Space.' => 'Qui puoi definire le impostazioni predefinite per i nuovi spazi. Queste impostazioni possono essere sovrascritte per ogni spazio individuale.',
-  'Invalid Space' => 'Spazio non valido',
+  'Invalid space' => 'Spazio non valido',
   'Manage members' => 'Gestisci i membri',
   'Manage modules' => 'Gestisci i moduli',
   'Name, description or owner' => 'Nome, descrizione o proprietario',

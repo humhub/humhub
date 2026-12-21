@@ -28,7 +28,7 @@ use yii\imagine\Image;
  *
  * The variant is created on its first request (`DownloadAction`), not while a page renders. An image within the bounds
  * gets none: its display URL serves the original, as it does for every file the converter doesn't apply to (GIF for
- * its animation, SVG, …).
+ * its animation, SVG, …). A failed conversion is not repeated until a new content is stored.
  *
  * Browsers can't show HEIC, HEIF and TIFF: these always get a JPEG variant, of their first page, upright, in sRGB, on
  * white instead of transparency. This needs the Imagick driver with ImageMagick reading the format; otherwise they get
@@ -107,7 +107,15 @@ class DisplayImage extends BaseConverter
             return false;
         }
 
-        $this->convert(self::VARIANT);
+        // Within the bounds by the dimensions stored on upload: nothing to convert, so no marker of an attempt either
+        $dimensions = isset(self::MIME_TYPES[$this->file->mime_type]) ? ImageHelper::getDimensions($this->file) : null;
+        if ($dimensions !== null && $dimensions[0] <= $this->options['width'] && $dimensions[1] <= $this->options['height']) {
+            return false;
+        }
+
+        // Converted once per stored content (see BaseConverter::getFilename()): a conversion that failed or ended the
+        // request is not repeated by every request of the variant
+        $this->getFilename();
 
         return $this->file->store->has(self::VARIANT);
     }
@@ -135,6 +143,7 @@ class DisplayImage extends BaseConverter
                 return;
             }
 
+            ImageHelper::checkMaxDimensionsOfContent($content);
             $image = Image::getImagine()->load($content);
             ImageHelper::fixJpegOrientation($image, $this->file);
             $image = $image->thumbnail(new Box($this->options['width'], $this->options['height']), ImageInterface::THUMBNAIL_INSET);

@@ -9,7 +9,6 @@ use humhub\modules\notification\components\NotificationContext;
 use humhub\modules\notification\targets\MailTarget;
 use Yii;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\friendship\models\Friendship;
 use humhub\modules\friendship\notifications\FriendshipApprovedNotification;
 use humhub\modules\friendship\notifications\FriendshipDeclinedNotification;
@@ -21,8 +20,6 @@ use humhub\modules\user\models\User;
 
 class FriendshipTest extends HumHubDbTestCase
 {
-    use Specify;
-
     /**
      * Create a Mock Content class and assign a notify user save it and check if an email was sent and test wallout.
      */

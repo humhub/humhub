@@ -253,6 +253,7 @@ Med venlig hilsen
     'Storage space each member may use for uploaded files, including versions and previews. Members get the highest quota of their groups. 0 = unlimited.' => '',
     'Storage used' => '',
     'Take the group manager role from this user?' => '',
+    'You cannot manage the selected group!' => '',
     '{count, plural, =1{1 invitation was deleted} other{# invitations were deleted}}.' => '',
     '{count, plural, =1{1 invitation was sent again} other{# invitations were sent again}}.' => '',
     '{count, plural, =1{1 member was left out} other{# members were left out}}.' => '',

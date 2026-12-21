@@ -3,6 +3,7 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\admin\models\Log;
+use humhub\modules\admin\permissions\ManageSettings;
 use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\bootstrap\LinkPager;
@@ -65,7 +66,7 @@ use yii\log\Logger;
         <?php endforeach; ?>
     </div>
 
-    <?php if ($pagination->totalCount): ?>
+    <?php if ($pagination->totalCount && Yii::$app->user->can(ManageSettings::class)): ?>
         <div class="clearfix">
             <div class="float-end">
                 <?= Link::danger(Yii::t('AdminModule.information', 'Flush entries'))->post(['flush']) ?>

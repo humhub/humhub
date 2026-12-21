@@ -14,7 +14,7 @@ use humhub\widgets\JsWidget;
  */
 class UploadProgress extends JsWidget
 {
-    public $jsWidget = "ui.progress.Progress";
+    public $jsWidget = 'ui.progress.Progress';
 
     public $visible = false;
 

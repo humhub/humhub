@@ -47,7 +47,6 @@ class SettingsController extends Controller
 
     }
 
-
     /**
      * Lists stored settings by given module id
      *
@@ -72,7 +71,6 @@ class SettingsController extends Controller
         return ExitCode::OK;
 
     }
-
 
     /**
      * Adds or updates a stored setting

@@ -61,7 +61,7 @@ class m260502_000002_ldap_migration extends Migration
         $this->safeCreateIndex('unique_authclient_id', 'user', ['authclient_id'], true);
 
         // Restore auth_mode from user_source
-        $this->execute("UPDATE `user` SET `auth_mode` = `user_source`");
+        $this->execute('UPDATE `user` SET `auth_mode` = `user_source`');
 
         // Restore authclient_id from user_auth for LDAP users
         $this->execute("

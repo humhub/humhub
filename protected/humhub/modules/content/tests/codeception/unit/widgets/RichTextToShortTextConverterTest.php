@@ -28,8 +28,8 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     public function testSpecialCharsRemainUnencoded(): void
     {
         $this->assertConversionResult(
-            "Test special chars like & or <test>>",
-            "Test special chars like & or <test>>",
+            'Test special chars like & or <test>>',
+            'Test special chars like & or <test>>',
         );
     }
 
@@ -40,7 +40,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test [Link &< Link](https://www.humhub.com/de)',
-            "Test Link &< Link",
+            'Test Link &< Link',
         );
     }
 
@@ -51,7 +51,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             'Test **text** truncation',
-            "Test...",
+            'Test...',
             ['maxLength' => 5],
         );
     }
@@ -62,7 +62,7 @@ class RichTextToShortTextConverterTest extends HumHubDbTestCase
     public function testShortHtmlFormatStaysEncoded(): void
     {
         static::assertSame(
-            "Test Link &amp;&lt; Link",
+            'Test Link &amp;&lt; Link',
             RichText::convert('Test [Link &< Link](https://www.humhub.com/de)', RichText::FORMAT_SHORT_HTML),
         );
     }

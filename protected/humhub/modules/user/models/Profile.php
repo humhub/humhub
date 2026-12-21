@@ -59,7 +59,6 @@ class Profile extends ActiveRecord
     public const SCENARIO_REGISTRATION = 'registration';
     public const SCENARIO_EDIT_PROFILE = 'editProfile';
 
-
     /**
      * @inheritdoc
      */
@@ -326,8 +325,8 @@ class Profile extends ActiveRecord
     /**
      * Checks if the given column name already exists on the profile table.
      *
-     * @param String $name
-     * @return Boolean
+     * @param string $name
+     * @return bool
      */
     public static function columnExists($name)
     {
@@ -335,7 +334,7 @@ class Profile extends ActiveRecord
         $table = Yii::$app->getDb()->getSchema()->getTableSchema(self::tableName(), true);
         $columnNames = $table->getColumnNames();
 
-        return (in_array($name, $columnNames));
+        return in_array($name, $columnNames);
     }
 
     /**
@@ -413,7 +412,7 @@ class Profile extends ActiveRecord
             }
 
             if ($fieldType === null) {
-                $message = sprintf("Field %s has no valid type associated", $profileField->internal_name);
+                $message = sprintf('Field %s has no valid type associated', $profileField->internal_name);
 
                 if (YII_DEBUG) {
                     /** @noinspection PhpUnhandledExceptionInspection */
@@ -441,8 +440,7 @@ class Profile extends ActiveRecord
     public function softDelete()
     {
         $module = Yii::$app->getModule('user');
-        /* @var $module Module */
-
+        /** @var Module $module */
         foreach (array_keys($this->getAttributes()) as $name) {
             if (!in_array($name, $module->softDeleteKeepProfileFields) && $name !== 'user_id') {
                 $this->setAttribute($name, '');

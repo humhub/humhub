@@ -95,7 +95,6 @@ class VisibilityIcon extends Icon
             return static::getPublicVisibilityText();
         }
 
-
         if (!$container) { // private global
             return Yii::t('ContentModule.base', 'Visible to all signed in users');
         }

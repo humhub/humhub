@@ -38,7 +38,7 @@ class ManageController extends ContentContainerController
         parent::init();
 
         if ($this->contentContainer instanceof User) {
-            $this->subLayout = "@humhub/modules/user/views/account/_layout";
+            $this->subLayout = '@humhub/modules/user/views/account/_layout';
         }
     }
 

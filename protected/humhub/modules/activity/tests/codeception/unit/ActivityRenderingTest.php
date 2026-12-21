@@ -14,6 +14,7 @@ use humhub\modules\activity\tests\codeception\activities\TestSpaceNameActivity;
 use humhub\modules\comment\activities\NewCommentActivity;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\content\activities\ContentCreatedActivity;
+use humhub\modules\content\models\Content;
 use humhub\modules\like\activities\LikeActivity;
 use humhub\modules\like\services\LikeService;
 use humhub\modules\post\models\Post;
@@ -21,6 +22,7 @@ use humhub\modules\space\models\Space;
 use humhub\modules\user\activities\FollowActivity;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 
 class ActivityRenderingTest extends HumHubDbTestCase
 {
@@ -164,5 +166,50 @@ class ActivityRenderingTest extends HumHubDbTestCase
         (new LikeService($comment))->like();
         $commentLike = ActivityManager::load(Activity::find()->andWhere(['class' => LikeActivity::class, 'content_id' => $post->content->id])->orderBy(['id' => SORT_DESC])->one());
         $this->assertSame('Andreas Tester likes a comment.', $commentLike->asRedactedText());
+    }
+
+    /**
+     * While the comment module hides comments from guests, the activity box shows guests the
+     * sentence without the comment, also for a liked comment. Logged-in users and mails, which
+     * are rendered without a logged-in user, keep the comment.
+     */
+    public function testCommentsHiddenFromGuests(): void
+    {
+        $this->becomeUser('User2');
+        $post = new Post(Space::findOne(['id' => 1]), Content::VISIBILITY_PUBLIC, ['message' => 'Public post']);
+        $this->assertTrue($post->save());
+        $comment = new Comment(['message' => 'Secret comment', 'content_id' => $post->content->id]);
+        $this->assertTrue($comment->save());
+
+        $this->becomeUser('User3');
+        $this->assertTrue((new LikeService($comment))->like());
+
+        $commented = Activity::findOne(['class' => NewCommentActivity::class, 'content_id' => $post->content->id]);
+        $commentLike = Activity::findOne(['class' => LikeActivity::class, 'content_id' => $post->content->id]);
+        $this->assertNotNull($commented);
+        $this->assertNotNull($commentLike);
+
+        $module = Yii::$app->getModule('comment');
+        self::allowGuestAccess();
+        $this->logout();
+
+        try {
+            // Guests see the comments by default
+            $this->assertStringContainsString('Secret comment', ActivityManager::load($commented)->asWeb());
+            $this->assertStringContainsString('Secret comment', ActivityManager::load($commentLike)->asWeb());
+
+            $module->guestHideComments = true;
+            $this->assertSame('<strong>Sara Tester</strong> commented on a Post.', ActivityManager::load($commented)->asWeb());
+            $this->assertSame('<strong>Andreas Tester</strong> likes a comment.', ActivityManager::load($commentLike)->asWeb());
+            $this->assertStringContainsString('Secret comment', ActivityManager::load($commented)->asMailText());
+            $this->assertStringContainsString('Secret comment', ActivityManager::load($commented)->asMailHtml());
+            $this->assertStringContainsString('Secret comment', ActivityManager::load($commentLike)->asMailText());
+
+            $this->becomeUser('Admin');
+            $this->assertStringContainsString('Secret comment', ActivityManager::load($commented)->asWeb());
+            $this->assertStringContainsString('Secret comment', ActivityManager::load($commentLike)->asWeb());
+        } finally {
+            $module->guestHideComments = false;
+        }
     }
 }

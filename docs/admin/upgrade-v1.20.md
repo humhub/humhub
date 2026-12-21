@@ -171,6 +171,13 @@ be deleted; HumHub does not remove it for you.
 use. If you have a CDN or a caching proxy in front of HumHub, its rules may need the new path — one
 more reason to move the document root instead.
 
+**`.env` is read strictly.** A malformed `.env` file — for example a value with an opening quote but no
+closing one, or a variable name that is not valid UTF-8 — now stops every web and console request with an
+error that names the problem (e.g. *missing closing quote*). Before, the broken value and every line after
+it were silently ignored, so settings below it never took effect. If HumHub does not start after the
+update, check `.env` first. A UTF-8 byte order mark at the start of the file, which failed before, is now
+accepted.
+
 **`HUMHUB_PUBLIC_URL`** exists for layouts the automatic derivation cannot cover: the deprecated
 entry script in use *and* `public/` not below it. Set it in `.env` to the URL `public/` is reachable
 under. You almost certainly do not need it; Prerequisites tells you when you do.

@@ -8,8 +8,10 @@
 
 namespace humhub\modules\content\widgets;
 
+use humhub\modules\content\components\AbstractActiveQueryContentContainer;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\models\ContentContainerTag;
+use humhub\modules\content\models\ContentContainerTagRelation;
 use humhub\modules\space\models\Space;
 use humhub\widgets\form\BasePicker;
 use humhub\modules\user\models\forms\AccountSettings;
@@ -125,6 +127,8 @@ class ContainerTagPicker extends BasePicker
     /**
      * Search tags data from Space/User containers for JSON response
      *
+     * Only tags of Spaces/Users visible for the current user are returned.
+     *
      * @param string $contentContainerClass
      * @param string $keyword
      * @return array
@@ -137,12 +141,23 @@ class ContainerTagPicker extends BasePicker
             return [];
         }
 
-        $containerTags = ContentContainerTag::find()
+        $containerTagsQuery = ContentContainerTag::find()
             ->select(['name AS id', 'name AS text'])
             ->where(['LIKE', 'name', $keyword])
-            ->andWhere(['contentcontainer_class' => $contentContainerClass])
-            ->asArray()
-            ->all();
+            ->andWhere(['contentcontainer_class' => $contentContainerClass]);
+
+        $visibleContainersQuery = $contentContainerClass::find();
+        if ($visibleContainersQuery instanceof AbstractActiveQueryContentContainer) {
+            // Only tags used by a Space/User which is visible for the current user
+            $visibleContainersQuery->visible()
+                ->select($contentContainerClass::tableName() . '.contentcontainer_id');
+
+            $containerTagsQuery->andWhere(['IN', ContentContainerTag::tableName() . '.id', ContentContainerTagRelation::find()
+                ->select('tag_id')
+                ->where(['IN', 'contentcontainer_id', $visibleContainersQuery])]);
+        }
+
+        $containerTags = $containerTagsQuery->asArray()->all();
 
         if ($allowAdd) {
             $containerTags = array_merge([['id' => $keyword, 'text' => $keyword]], $containerTags);

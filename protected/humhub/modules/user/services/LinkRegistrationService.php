@@ -182,7 +182,7 @@ final class LinkRegistrationService
 
     private function getSettings(): SettingsManager
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         return $module->settings;
     }

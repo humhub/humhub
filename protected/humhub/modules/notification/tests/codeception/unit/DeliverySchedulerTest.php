@@ -344,7 +344,7 @@ class DeliverySchedulerTest extends HumHubDbTestCase
         $this->runDeliverJob();
         $this->assertCount(1, $this->mails());
 
-        $this->now += 1;
+        ++$this->now;
         $this->runDeliverJob();
         $mails = $this->mails();
         $this->assertCount(2, $mails);

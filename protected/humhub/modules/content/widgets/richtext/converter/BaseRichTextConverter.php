@@ -130,7 +130,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      */
     protected $escapeBackslashBreak = true;
 
-
     /**
      * BaseRichTextParser constructor.
      */
@@ -169,7 +168,7 @@ abstract class BaseRichTextConverter extends GithubMarkdown
     {
         if ($content instanceof ContentAddonActiveRecord) {
             // prevent cache key for comments to use the same cache key of original content
-            return static::buildCacheKeyForRecord($content);
+            return static::buildCacheKeyForRecord($content, $prefix);
         }
 
         $result = 'content_' . $content->content->id;
@@ -285,7 +284,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
         return parent::renderAbsy($blocks);
     }
 
-
     /**
      * This function is called after the parser starts parsing the given `$text`.
      * Sub classes may use this function to manipulate the parser result.
@@ -329,7 +327,7 @@ abstract class BaseRichTextConverter extends GithubMarkdown
         if ($this->escapeBackslashBreak && isset($text[1]) && $text[1] === "\n") {
             $br = $this->html5 ? "<br>\n" : "<br />\n";
             # Return the line break
-            return [["text", $br], 2];
+            return [['text', $br], 2];
         }
 
         # Otherwise parse the sequence normally
@@ -343,9 +341,9 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      */
     protected function parseLinkOrImage($markdown)
     {
-        if (str_contains((string) $markdown, ']') && preg_match('/\[((?>[^\]\[]+|(?R))*)\]/', (string) $markdown, $textMatches)) {
-            $text = $textMatches[1];
-            $offset = strlen($textMatches[0]);
+        $offset = $this->getLinkLabelLength((string) $markdown);
+        if ($offset > 0) {
+            $text = substr((string) $markdown, 1, $offset - 2);
             $markdown = substr((string) $markdown, $offset);
 
             $pattern = <<<REGEXP
@@ -383,6 +381,36 @@ REGEXP;
             }
         }
         return false;
+    }
+
+    /**
+     * Returns the length of the link label `[...]` (brackets included) the given markdown starts with.
+     *
+     * The label may contain balanced brackets up to [[maximumNestingLevel]] levels deep. It is searched in one pass
+     * and given up after that many unclosed brackets, as this is done for every `[` of a paragraph.
+     *
+     * @return int 0 if the markdown does not start with a link label
+     */
+    private function getLinkLabelLength(string $markdown): int
+    {
+        if (!str_starts_with($markdown, '[')) {
+            return 0;
+        }
+
+        $length = strlen($markdown);
+        $depth = 0;
+
+        for ($i = 0; $i < $length; $i += 1 + strcspn($markdown, '[]', $i + 1)) {
+            if ($markdown[$i] === '[') {
+                if (++$depth > $this->maximumNestingLevel) {
+                    return 0;
+                }
+            } elseif (--$depth === 0) {
+                return $i + 1;
+            }
+        }
+
+        return 0;
     }
 
     /**
@@ -449,15 +477,34 @@ REGEXP;
             $text = empty($block['text']) ? $block['url'] : $block['text'];
             $linkBlock = $block;
             $linkBlock[0] = 'link';
-            $linkBlock['text'] = [['text', $text]];
+            $linkBlock['text'] = [['text', $this->renderImageText((string) $text)]];
             return $this->renderPlainLink(new LinkParserBlock(['block' => $linkBlock]));
         }
 
-        return $this->renderLinkOrImage(new LinkParserBlock([
+        $linkBlock = new LinkParserBlock([
             'block' => $block,
             'isImage' => true,
-            'parsedText' => is_string($block['text']) ? $block['text'] : $this->renderAbsy($block['text']),
-        ]));
+        ]);
+
+        // Set after init(), which removes an alignment mark from the text
+        $text = $linkBlock->getText();
+        $linkBlock->setParsedText(is_string($text) ? $this->renderImageText($text) : $this->renderAbsy($text));
+
+        return $this->renderLinkOrImage($linkBlock);
+    }
+
+    /**
+     * Renders the text of an image for the output format, e.g. when it is printed instead of the image.
+     *
+     * The text of an image is not parsed, so it is not encoded by the parser like the text of a link.
+     *
+     * @param string $text the text of the image
+     * @return string
+     * @since 1.20
+     */
+    protected function renderImageText(string $text): string
+    {
+        return $text;
     }
 
     protected function renderLinkExtension(RichTextLinkExtension $ext, LinkParserBlock $linkBlock): string
@@ -545,8 +592,9 @@ REGEXP;
         if (is_array($lines) && count($lines) > 0 && !empty($result[0]['items'])) {
             $result[0]['origNums'] = [];
             $i = array_keys($result[0]['items'])[0];
-            foreach ($lines as $line) {
-                if (preg_match('/^(\d+)\./', (string) $line, $num)) {
+            // $lines are all lines of the text, the list consists of the lines $current to $result[1]
+            for ($l = $current; $l <= $result[1] && isset($lines[$l]); $l++) {
+                if (preg_match('/^(\d+)\./', (string) $lines[$l], $num)) {
                     $result[0]['origNums'][$i++] = $num[1];
                 }
             }

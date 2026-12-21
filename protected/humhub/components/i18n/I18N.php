@@ -17,7 +17,6 @@ use Yii;
 use yii\base\InvalidArgumentException;
 use humhub\models\forms\ChooseLanguage;
 use yii\i18n\I18N as BaseI18N;
-use humhub\components\i18n\ModuleMessageSource;
 
 /**
  * I18N provides features related with internationalization (I18N) and localization (L10N).
@@ -228,23 +227,23 @@ class I18N extends BaseI18N
             $fixedParams = [];
             // Try to fix old placeholder formats
             foreach ($params as $param => $value) {
-                if (str_starts_with((string) $param, "%") && str_ends_with((string) $param, "%") && strlen((string) $param) > 2) {
+                if (str_starts_with((string) $param, '%') && str_ends_with((string) $param, '%') && strlen((string) $param) > 2) {
                     // Fix: %param% style params
-                    $fixedParam = str_replace("%", "", $param);
+                    $fixedParam = str_replace('%', '', $param);
                     $fixedParams[$fixedParam] = $value;
                     $message = str_replace('%' . $fixedParam . '%', '{' . $fixedParam . '}', $message);
-                } elseif (str_starts_with((string) $param, "%")) {
+                } elseif (str_starts_with((string) $param, '%')) {
                     // Fix: %param style params
-                    $fixedParam = str_replace("%", "", $param);
+                    $fixedParam = str_replace('%', '', $param);
                     $fixedParams[$fixedParam] = $value;
                     $message = str_replace('%' . $fixedParam, '{' . $fixedParam . '}', $message);
-                } elseif (str_starts_with((string) $param, "{") && str_ends_with((string) $param, "}")) {
+                } elseif (str_starts_with((string) $param, '{') && str_ends_with((string) $param, '}')) {
                     // Fix: {param} style params
-                    $fixedParam = str_replace(['{', '}'], "", $param);
+                    $fixedParam = str_replace(['{', '}'], '', $param);
                     $fixedParams[$fixedParam] = $value;
-                } elseif (str_starts_with((string) $param, ":")) {
+                } elseif (str_starts_with((string) $param, ':')) {
                     // Fix: :param style params
-                    $fixedParam = str_replace(':', "", $param);
+                    $fixedParam = str_replace(':', '', $param);
                     $fixedParams[$fixedParam] = $value;
                     $message = str_replace(':' . $fixedParam, '{' . $fixedParam . '}', $message);
                 } else {

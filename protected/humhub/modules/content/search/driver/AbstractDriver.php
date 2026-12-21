@@ -49,7 +49,7 @@ abstract class AbstractDriver extends Component
         $request->page = $cachePage;
         $request->pageSize = $cachePageSize;
 
-        /* @var ResultSet $resultSet */
+        /** @var ResultSet $resultSet */
         // Load results from cache or Search & Cache
         $resultSet = Yii::$app->cache->getOrSet(
             $this->getSearchCacheKey($request),
@@ -80,7 +80,7 @@ abstract class AbstractDriver extends Component
     {
         foreach (Content::find()->each() as $content) {
             if ($showDots) {
-                print ".";
+                print '.';
             }
         }
     }

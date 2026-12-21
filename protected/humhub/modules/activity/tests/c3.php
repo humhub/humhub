@@ -24,7 +24,7 @@ if (isset($_COOKIE['CODECEPTION_CODECOVERAGE'])) {
 
     if ($cookie) {
         foreach ($cookie as $key => $value) {
-            $_SERVER["HTTP_X_CODECEPTION_" . strtoupper((string) $key)] = $value;
+            $_SERVER['HTTP_X_CODECEPTION_' . strtoupper((string) $key)] = $value;
         }
     }
 }

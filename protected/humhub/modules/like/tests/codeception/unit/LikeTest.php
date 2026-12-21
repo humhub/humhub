@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\like;
 
+use humhub\models\RecordMap;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\like\activities\LikeActivity;
 use humhub\modules\like\notifications\NewLikeNotification;
@@ -12,16 +13,14 @@ use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
+use yii\base\Event;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\like\models\Like;
 use Yii;
 
 class LikeTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testLikePost()
     {
         $this->becomeUser('User2');
@@ -146,6 +145,43 @@ class LikeTest extends HumHubDbTestCase
 
         $this->assertTrue($post->hardDelete());
         $this->assertNull(Like::findOne(['content_id' => $post->content->id]));
+    }
+
+    public function testDeleteLikesOfLikesWithoutRecursion()
+    {
+        $this->becomeUser('User1');
+
+        $comment = new Comment(['message' => 'Test comment', 'content_id' => Post::findOne(['id' => 10])->content->id]);
+        $this->assertTrue($comment->save());
+
+        // A like cannot be liked, but a chain of likes of likes may have been stored before
+        $target = $comment;
+        for ($i = 0; $i < 5; $i++) {
+            $like = new Like(['content_id' => $comment->content_id, 'content_addon_record_id' => RecordMap::getId($target)]);
+            $this->assertTrue($like->save());
+            $target = $like;
+        }
+
+        $depth = 0;
+        $maxDepth = 0;
+        $onBeforeDelete = function () use (&$depth, &$maxDepth) {
+            $maxDepth = max($maxDepth, ++$depth);
+        };
+        $onAfterDelete = function () use (&$depth) {
+            $depth--;
+        };
+        Event::on(Like::class, Like::EVENT_BEFORE_DELETE, $onBeforeDelete);
+        Event::on(Like::class, Like::EVENT_AFTER_DELETE, $onAfterDelete);
+        try {
+            $this->assertEquals(1, $comment->delete());
+        } finally {
+            Event::off(Like::class, Like::EVENT_BEFORE_DELETE, $onBeforeDelete);
+            Event::off(Like::class, Like::EVENT_AFTER_DELETE, $onAfterDelete);
+        }
+
+        $this->assertFalse(Like::find()->where(['content_id' => $comment->content_id])->exists());
+        // The likes are deleted one after the other, not one nested delete per level of the chain
+        $this->assertEquals(1, $maxDepth);
     }
 
 }
