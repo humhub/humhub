@@ -141,7 +141,8 @@ class DataTableRecordDetail extends Widget
         $parents = [];
         foreach ($this->sections ?: ['details' => Yii::t('base', 'Details')] as $key => $section) {
             $titles[$key] = is_array($section) ? $section['title'] : $section;
-            if (is_array($section) && isset($section['in'])) {
+            // Inside another section only while that one is there (a module may have removed it)
+            if (is_array($section) && isset($section['in'], $this->sections[$section['in']])) {
                 $parents[$key] = $section['in'];
             }
         }
@@ -190,7 +191,9 @@ class DataTableRecordDetail extends Widget
             'sections' => $sections,
             'recordUrl' => $this->recordUrl,
             'recordLabel' => $this->recordLabel,
-            'id' => $this->getId(),
+            // Each detail is rendered by a request of its own, where a widget id would always be `w0`: unique, so the
+            // ids of a closing detail and of an opening one never clash on the page
+            'id' => $this->getId(false) ?? 'data-table-record-' . substr(md5(uniqid('', true)), 0, 8),
         ]);
     }
 }

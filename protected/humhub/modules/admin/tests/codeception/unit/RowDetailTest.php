@@ -15,6 +15,7 @@ use humhub\modules\admin\components\GroupTable;
 use humhub\modules\admin\components\UserTable;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageUsers;
+use humhub\modules\admin\components\ApprovalTable;
 use humhub\modules\admin\widgets\ApprovalDetail;
 use humhub\modules\admin\widgets\GroupDetail;
 use humhub\modules\admin\widgets\SpaceDetail;
@@ -32,6 +33,7 @@ use humhub\widgets\DataTableRecordDetail;
 use humhub\widgets\modal\ListModal;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\base\Widget;
 use yii\base\Event;
 use yii\helpers\Url;
 
@@ -404,6 +406,21 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertSame(Url::to(['/admin/user/detail', 'id' => 4]), $table->row(User::findOne(['username' => 'User3']))['detailUrl']);
     }
 
+    public function testGroupsLinkedOnlyWhenTheViewerMayManageThem(): void
+    {
+        $admin = User::findOne(['username' => 'Admin']);
+        $adminGroup = Group::getAdminGroup();
+        $links = static fn(): array => array_column((new UserDetail(['user' => $admin]))->lists['groups']['items'], 'url', 'label');
+
+        // Manage Groups without being a System Administrator: not the administrators' group (its page answers 403)
+        self::setGroupPermission(3, ManageGroups::class);
+        $this->becomeUser('User2');
+        $this->assertNull($links()[$adminGroup->name]);
+
+        $this->becomeUser('Admin');
+        $this->assertSame(['/admin/group/edit', 'id' => $adminGroup->id], $links()[$adminGroup->name]);
+    }
+
     public function testHiddenSpacesOnlyForThoseWhoMaySeeThem(): void
     {
         $hidden = Space::findOne(['id' => 2]);
@@ -511,6 +528,41 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertNotContains('email', $keys, 'The table\'s subtitle: not repeated');
         $this->assertSame(['invitedBy', 'messagesSent'], array_slice($keys, -2));
         $this->assertSame([], array_filter($keys, static fn(string $key): bool => !str_starts_with($key, 'profile.') && !in_array($key, ['invitedBy', 'messagesSent'], true)));
+
+        // Left out while the table shows the field as a column
+        $user = User::findOne(['username' => 'User2']);
+        $user->profile->mobile = 'Sample mobile 123';
+        $html = ApprovalDetail::widget(['user' => $user, 'columns' => ['name', ApprovalTable::profileColumnKey($field)]]);
+        $this->assertStringNotContainsString('Sample mobile 123', $html);
+        $this->assertStringContainsString('Sample mobile 123', ApprovalDetail::widget(['user' => $user, 'columns' => ['name']]));
+    }
+
+    public function testAFactWithoutLabelOrValueAndAnInnerSectionWithoutItsOuterOne(): void
+    {
+        $html = DataTableRecordDetail::widget([
+            // `account` inside `profile`, which a module removed
+            'sections' => ['account' => ['title' => 'Sample account', 'in' => 'profile'], 'about' => 'Sample about'],
+            'facts' => [
+                'username' => ['label' => 'Username', 'value' => 'sara', 'section' => 'account'],
+                // No label and no `value`: no error, the section shows its title alone
+                'about' => ['label' => '', 'html' => '<b>x</b>', 'section' => 'about'],
+            ],
+        ]);
+
+        $this->assertMatchesRegularExpression('/<h4 id="[^"]+">Sample account<\/h4>\s*<dl[^>]*>.*<dt>Username<\/dt>/sU', $html);
+        $this->assertMatchesRegularExpression('/<h4 id="[^"]+">Sample about<\/h4>/', $html);
+    }
+
+    public function testTwoDetailsNeverShareTheirIds(): void
+    {
+        // Each in a request of its own: the widget counter starts again
+        $detail = ['facts' => [['label' => 'City', 'value' => 'Bern']]];
+        Widget::$counter = 0;
+        preg_match('/<h4 id="([^"]+)"/', DataTableRecordDetail::widget($detail), $first);
+        Widget::$counter = 0;
+        preg_match('/<h4 id="([^"]+)"/', DataTableRecordDetail::widget($detail), $second);
+
+        $this->assertNotSame($first[1], $second[1]);
     }
 
     public function testAnHtmlValueIsNotCutOff(): void

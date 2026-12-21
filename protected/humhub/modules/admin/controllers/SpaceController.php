@@ -52,7 +52,7 @@ class SpaceController extends Controller
     {
         return [
             ['permissions' => [ManageSettings::class]],
-            ['permissions' => [ManageSpaces::class], 'actions' => ['index', 'open']],
+            ['permissions' => [ManageSpaces::class], 'actions' => ['index', 'open', 'detail', 'members']],
         ];
     }
 

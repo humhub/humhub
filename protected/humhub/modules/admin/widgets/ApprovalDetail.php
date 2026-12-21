@@ -21,7 +21,7 @@ use Yii;
  *
  * One section, `'registration'`. Facts are keyed `profile.<internal name>` for the profile fields
  * (e.g. `'profile.firstname'`), then `'invitedBy'` and `'messagesSent'`, left out while their
- * columns are shown. The e-mail address is the table's subtitle: not repeated.
+ * columns are shown (a profile field's column: {@see ApprovalTable::profileColumnKey()}). The e-mail address is the table's subtitle: not repeated.
  *
  * @since 1.20
  */
@@ -40,6 +40,7 @@ class ApprovalDetail extends DataTableRecordDetail
             $this->facts['profile.' . $field->internal_name] = [
                 'label' => Yii::t($field->getTranslationCategory(), $field->title),
                 'value' => UserSerializer::plainValue($field, $this->user),
+                'column' => ApprovalTable::profileColumnKey($field),
             ];
         }
         $this->facts['invitedBy'] = ['label' => Yii::t('AdminModule.user', 'Invited by'), 'value' => $this->user->originator?->displayName];

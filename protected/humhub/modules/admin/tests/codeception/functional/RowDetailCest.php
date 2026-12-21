@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use admin\FunctionalTester;
+use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
@@ -103,6 +104,19 @@ class RowDetailCest
         $I->seeInSource('Owner');
         $I->sendAjaxGetRequest(Url::to(['/admin/space/detail', 'id' => 999999]));
         $I->seeResponseCodeIs(404);
+    }
+
+    public function testSpaceManagerWithoutSettingsLoadsTheSpaceDetail(FunctionalTester $I): void
+    {
+        // Manage Spaces without Manage Settings: the table's chevrons must open
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageSpaces());
+
+        foreach (['detail', 'members'] as $action) {
+            $I->sendAjaxGetRequest(Url::to(['/admin/space/' . $action, 'id' => 1]));
+            $I->seeResponseCodeIs(200);
+        }
+        $I->seeInSource('<strong>Members</strong> of');
     }
 
     public function testGroupDetailOnlyForThoseWhoManageTheGroup(FunctionalTester $I): void

@@ -8,14 +8,15 @@
 
 namespace humhub\modules\admin\widgets;
 
+use humhub\modules\admin\components\GroupTable;
 use humhub\modules\admin\components\UserTable;
-use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\file\libs\FileQuota;
 use humhub\modules\space\components\ActiveQuerySpace;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Image as SpaceImage;
+use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use humhub\modules\user\serializers\UserSerializer;
@@ -115,18 +116,34 @@ class UserDetail extends DataTableRecordDetail
     }
 
     /**
-     * A group of a user as a list item or dialog entry, with a "Manager" chip
+     * A group of a user as a list item or dialog entry, with a "Manager" chip; a link to the group
+     * for the groups the viewer may manage
      *
+     * @param int[] $manageable the ids of those groups ({@see manageableGroupIds()})
      * @internal used by the dialog of the groups (`admin/user/groups`)
      */
-    public static function groupItem(GroupUser $membership, bool $canManageGroups): array
+    public static function groupItem(GroupUser $membership, array $manageable): array
     {
         return [
             'label' => $membership->group->name,
             'icon' => 'users',
             'badge' => $membership->is_group_manager ? Yii::t('AdminModule.user', 'Manager') : null,
-            'url' => $canManageGroups ? ['/admin/group/edit', 'id' => $membership->group_id] : null,
+            'url' => in_array((int)$membership->group_id, $manageable, true) ? ['/admin/group/edit', 'id' => $membership->group_id] : null,
         ];
+    }
+
+    /**
+     * The ids of the groups of these memberships the viewer may manage, as the group table decides
+     * ({@see GroupTable::manageableIds()}: not the administrators' group for others than System
+     * Administrators, a group manager's own groups)
+     *
+     * @param GroupUser[] $memberships
+     * @return int[]
+     * @internal used by the dialog of the groups (`admin/user/groups`)
+     */
+    public static function manageableGroupIds(array $memberships): array
+    {
+        return (new GroupTable())->manageableIds(array_map(static fn(GroupUser $membership): Group => $membership->group, $memberships));
     }
 
     /**
@@ -176,11 +193,11 @@ class UserDetail extends DataTableRecordDetail
     private function groupList(): array
     {
         $memberships = self::groupMemberships($this->user);
-        $canManage = Yii::$app->user->can(ManageGroups::class);
+        $manageable = self::manageableGroupIds($memberships);
 
         return [
             'title' => Yii::t('AdminModule.user', 'Groups'),
-            'items' => array_map(static fn(GroupUser $membership): array => self::groupItem($membership, $canManage), $memberships),
+            'items' => array_map(static fn(GroupUser $membership): array => self::groupItem($membership, $manageable), $memberships),
             'showAllUrl' => ['/admin/user/groups', 'id' => $this->user->id],
             'empty' => Yii::t('AdminModule.user', 'No group'),
         ];

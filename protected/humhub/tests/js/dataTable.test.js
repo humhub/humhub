@@ -902,7 +902,6 @@ describe('DataTable', () => {
         await first.find('td.data-table-col-date').trigger('click', { metaKey: true });
         expect(assign).not.toHaveBeenCalled();
         expect(newTab).not.toHaveBeenCalled();
-        expect(first.classes()).not.toContain('data-table-row-link');
         // The record opens by its name, a real link
         expect(first.find('a.data-table-main-name').attributes('href')).toBe('/u/1');
 
@@ -913,7 +912,6 @@ describe('DataTable', () => {
         await first.find('td.data-table-col-date').trigger('click');
         await wrapper.find('tr[data-id="2"] td.data-table-col-date').trigger('click');
         expect(wrapper.find('.data-table-row-details').exists()).toBe(false);
-        expect(wrapper.find('tr[data-id="2"]').classes()).not.toContain('data-table-row-toggle');
         expect(assign).not.toHaveBeenCalled();
 
         // The chevron does
@@ -1424,6 +1422,14 @@ describe('DataTable', () => {
             // As a badge of the table: the filter set, and in the bar now, where it can be cleared
             expect(wrapper.vm.shownFilters.map((filter) => filter.key)).toEqual(['q', 'group']);
             expect(lastRequest().get('group')).toBe('2');
+            // The detail is gone with the badge: the focus is on the filter's field, not lost to the page
+            expect(wrapper.find('.data-table-row-detail').exists()).toBe(false);
+            expect(document.activeElement.id).toBe(wrapper.vm.$refs.filterBar.inputId(filters[1]));
+
+            // Cleared, the filter of the hidden column goes with it again
+            wrapper.vm.clearFilters();
+            await flushPromises();
+            expect(wrapper.vm.shownFilters.map((filter) => filter.key)).toEqual(['q']);
         });
 
         it('turns one chevron, as an accordion does', async () => {
@@ -1623,7 +1629,6 @@ describe('DataTable', () => {
             wrapper = mountTable({ rowDetail: true });
             await flushPromises();
             const first = wrapper.find('tr[data-id="1"]');
-            expect(first.classes()).not.toContain('data-table-row-toggle');
             expect(first.classes()).not.toContain('is-expanded');
             // The chevron is the keyboard control: the row is no control itself
             expect(first.attributes('tabindex')).toBeUndefined();

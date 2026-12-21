@@ -48,7 +48,7 @@ use humhub\widgets\modal\ModalButton;
                     // few lines, the full text in the tooltip
                     $texts = array_filter($part['facts'], static fn(array $fact): bool => ($fact['label'] ?? '') === '');
                     $labelled = array_diff_key($part['facts'], $texts);
-                    foreach (array_filter($texts, static fn(array $fact): bool => trim((string)$fact['value']) !== '') as $fact) : ?>
+                    foreach (array_filter($texts, static fn(array $fact): bool => trim((string)($fact['value'] ?? '')) !== '') as $fact) : ?>
                         <p class="data-table-record-value data-table-record-text" data-tooltip="overflow"><?= Html::encode($fact['value']) ?></p>
                     <?php endforeach; ?>
                     <?php if ($labelled) : ?>

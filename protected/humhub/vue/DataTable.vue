@@ -784,25 +784,34 @@ export default {
             return this.$refs.filterBar ? this.$refs.filterBar.setFilter(key, value) : false;
         },
         // A badge of a row detail naming a filter of the table (`data-table-filter`, `data-table-filter-value`, see
-        // DataTableRecordDetail) sets it as the table's badges do; the filter of a hidden column first joins the bar
+        // DataTableRecordDetail) sets it as the table's badges do; the filter of a hidden column first joins the bar.
+        // The reload closes the detail with the badge: its tooltip goes, the focus moves to the filter's field
         async onDetailsClick(event) {
             const badge = event.target.closest('[data-table-filter]');
             const key = badge?.getAttribute('data-table-filter');
-            if (!key || !this.filters.some((filter) => filter.key === key)) {
+            const filter = this.filters.find((candidate) => candidate.key === key);
+            if (!filter) {
                 return;
             }
             event.preventDefault();
-            if (!this.shownFilters.some((filter) => filter.key === key)) {
+            globalThis.bootstrap?.Tooltip?.getInstance(badge)?.hide();
+            if (!this.shownFilters.some((shown) => shown.key === key)) {
                 this.detailFilterKeys = [...this.detailFilterKeys, key];
                 await this.$nextTick();
             }
-            this.setFilter(key, badge.getAttribute('data-table-filter-value'));
+            if (this.setFilter(key, badge.getAttribute('data-table-filter-value'))) {
+                await this.$nextTick();
+                document.getElementById(this.$refs.filterBar.inputId(filter))?.focus();
+            }
         },
         clearFilters() {
             this.$refs.filterBar?.reset();
         },
         onFilterChange(values) {
             this.values = values;
+            // A hidden column's filter set by a row detail's badge leaves the bar again once cleared
+            this.detailFilterKeys = this.detailFilterKeys.filter((key) => ![undefined, null, ''].includes(values[key])
+                && !(Array.isArray(values[key]) && values[key].length === 0));
             // The FilterBar's initial emit (while it is created) only seeds the first fetch.
             if (this.started) {
                 this.page = 1;

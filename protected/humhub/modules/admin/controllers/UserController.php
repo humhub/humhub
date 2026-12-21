@@ -516,11 +516,11 @@ class UserController extends Controller
         $memberCounts = GroupUser::find()->select(['count' => 'COUNT(*)', 'group_id'])
             ->where(['group_id' => array_map(static fn(GroupUser $membership): int => $membership->group_id, $shown)])
             ->groupBy('group_id')->indexBy('group_id')->column();
-        $canManageGroups = Yii::$app->user->can(ManageGroups::class);
+        $manageable = UserDetail::manageableGroupIds($shown);
 
         return $this->renderAjaxContent(ListModal::widget([
             'title' => Yii::t('AdminModule.user', '<strong>Groups</strong> of {name}', ['name' => Html::encode($user->displayName)]),
-            'entries' => array_map(static fn(GroupUser $membership): array => UserDetail::groupItem($membership, $canManageGroups) + [
+            'entries' => array_map(static fn(GroupUser $membership): array => UserDetail::groupItem($membership, $manageable) + [
                 'meta' => Yii::t('AdminModule.user', '{count, plural, =1{1 member} other{# members}}', ['count' => (int)($memberCounts[$membership->group_id] ?? 0)]),
             ], $shown),
             'total' => count($memberships),

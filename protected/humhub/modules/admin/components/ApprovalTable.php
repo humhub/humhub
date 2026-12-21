@@ -58,7 +58,7 @@ class ApprovalTable extends DataTable
         $sortOrder = 500;
         foreach (self::registrationFields() as $field) {
             $columns[] = new ColumnDefinition(
-                'profile_' . $field->internal_name,
+                self::profileColumnKey($field),
                 ColumnDefinition::TYPE_TEXT,
                 Yii::t($field->getTranslationCategory(), $field->title),
                 priority: 3,
@@ -164,6 +164,17 @@ class ApprovalTable extends DataTable
     public function canAccess(): bool
     {
         return (bool)Yii::$app->user->getIdentity()?->canManageUsers();
+    }
+
+    /**
+     * The key of the column of a profile field asked at the registration
+     *
+     * @internal also the `column` of its fact in `admin\widgets\ApprovalDetail`
+     * @since 1.20
+     */
+    public static function profileColumnKey(ProfileField $field): string
+    {
+        return 'profile_' . $field->internal_name;
     }
 
     /**
