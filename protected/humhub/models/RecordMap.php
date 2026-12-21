@@ -7,6 +7,7 @@ use humhub\helpers\DataTypeHelper;
 use Yii;
 use yii\base\Event;
 use yii\db\Exception;
+use yii\db\IntegrityException;
 
 /**
  * This is the model class for table "record_map".
@@ -40,7 +41,31 @@ class RecordMap extends ActiveRecord
                 $record = new static();
                 $record->model = $ar::class;
                 $record->pk = (int)$ar->getPrimaryKey();
-                $record->save();
+                try {
+                    if (!$record->save()) {
+                        throw new Exception('Could not map ' . $record->model . ' #' . $record->pk);
+                    }
+                } catch (IntegrityException $e) {
+                    if (!$record->isNewRecord) {
+                        // Not from the insert, which succeeded: e.g. from an event handler after it
+                        throw $e;
+                    }
+
+                    // Mapped by another process since the lookup above. Unlike a plain read, a shared
+                    // locking read also sees its row in a transaction whose snapshot predates it. It must
+                    // be answered from the index on (model, pk) alone: in such a transaction, locking the
+                    // row itself (a lookup by id, FOR UPDATE) fails on MariaDB 11.8 and later
+                    // (innodb_snapshot_isolation) with "Record has changed since last read".
+                    $id = static::getDb()->createCommand(
+                        'SELECT [[id]] FROM {{record_map}} WHERE [[model]] = :model AND [[pk]] = :pk LOCK IN SHARE MODE',
+                        [':model' => $record->model, ':pk' => $record->pk],
+                    )->queryScalar();
+                    if ($id === false) {
+                        throw $e;
+                    }
+
+                    return (int)$id;
+                }
 
                 return $record->id;
             },
