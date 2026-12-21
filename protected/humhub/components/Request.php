@@ -28,27 +28,14 @@ class Request extends \yii\web\Request
     public const HEADER_BACKGROUND = 'X-HumHub-Background';
 
     /**
-     * Whether this GET request targets a module's registered background route.
-     * @since 1.20
-     */
-    public function getIsBackgroundRequest(): bool
-    {
-        if (!$this->getIsGet() || $this->getHeaders()->get(self::HEADER_BACKGROUND) !== '1') {
-            return false;
-        }
-
-        $route = Yii::$app->getUrlManager()->parseRequest($this)[0] ?? null;
-
-        return in_array($route, Yii::$app->moduleManager->getBackgroundRequestRoutes(), true);
-    }
-
-    /**
      * Whenever a secure connection is detected, force it.
      *
      * @var bool
      * @since 1.13
      */
     public $autoEnsureSecureConnection = true;
+
+    private ?bool $isBackgroundRequest = null;
 
     /**
      * @inheritdoc
@@ -94,6 +81,25 @@ class Request extends \yii\web\Request
         ) {
             $this->setScriptUrl('/index.php');
         }
+    }
+
+    /**
+     * Whether this GET request targets a module's registered background route.
+     * @since 1.20
+     */
+    public function getIsBackgroundRequest(): bool
+    {
+        if ($this->isBackgroundRequest !== null) {
+            return $this->isBackgroundRequest;
+        }
+
+        if (!$this->getIsGet() || $this->getHeaders()->get(self::HEADER_BACKGROUND) !== '1') {
+            return $this->isBackgroundRequest = false;
+        }
+
+        $route = Yii::$app->getUrlManager()->parseRequest($this)[0] ?? null;
+
+        return $this->isBackgroundRequest = in_array($route, Yii::$app->moduleManager->getBackgroundRequestRoutes(), true);
     }
 
     /**
