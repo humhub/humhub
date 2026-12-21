@@ -1432,6 +1432,24 @@ describe('DataTable', () => {
             expect(wrapper.vm.shownFilters.map((filter) => filter.key)).toEqual(['q']);
         });
 
+        it('gives the focus to the filter bar\'s toggle when the filter a detail badge sets is hidden in its panel', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => Promise.resolve({
+                html: '<button type="button" class="badge" data-table-filter="group" data-table-filter-value="2">Users</button>',
+            }));
+            wrapper = mountTable({ rowDetail: true, filters: [filters[0], { ...filters[1], placement: 'panel' }] });
+            await flushPromises();
+            // The closed panel's field takes no focus (no layout here: as the browser does with a hidden field)
+            document.getElementById(wrapper.vm.$refs.filterBar.inputId(filters[1])).focus = () => {};
+
+            await toggle(1).trigger('click');
+            await flushPromises();
+            await wrapper.find('.data-table-row-detail [data-table-filter]').trigger('click');
+            await flushPromises();
+
+            expect(lastRequest().get('group')).toBe('2');
+            expect(document.activeElement).toBe(wrapper.vm.$refs.filterBar.toggleElement());
+        });
+
         it('turns one chevron, as an accordion does', async () => {
             serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
             wrapper = mountTable({ rowDetail: true });

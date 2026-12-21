@@ -785,7 +785,8 @@ export default {
         },
         // A badge of a row detail naming a filter of the table (`data-table-filter`, `data-table-filter-value`, see
         // DataTableRecordDetail) sets it as the table's badges do; the filter of a hidden column first joins the bar.
-        // The reload closes the detail with the badge: its tooltip goes, the focus moves to the filter's field
+        // The reload closes the detail with the badge: its tooltip goes, the focus moves to the filter's field (or to
+        // the bar's toggle while the field is hidden)
         async onDetailsClick(event) {
             const badge = event.target.closest('[data-table-filter]');
             const key = badge?.getAttribute('data-table-filter');
@@ -801,7 +802,12 @@ export default {
             }
             if (this.setFilter(key, badge.getAttribute('data-table-filter-value'))) {
                 await this.$nextTick();
-                document.getElementById(this.$refs.filterBar.inputId(filter))?.focus();
+                // The field, or the bar's toggle while it is hidden (a folded bar, a closed panel)
+                const field = document.getElementById(this.$refs.filterBar.inputId(filter));
+                field?.focus();
+                if (!field || document.activeElement !== field) {
+                    this.$refs.filterBar.toggleElement()?.focus();
+                }
             }
         },
         clearFilters() {
