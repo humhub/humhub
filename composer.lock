@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "501509384649764d74b1dea1057798f6",
+    "content-hash": "8c53cff46180b3103b8ffbe8c8cd417c",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -14502,16 +14502,16 @@
         },
         {
             "name": "mspirkov/yii2-phpstan",
-            "version": "0.24.0",
+            "version": "1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mspirkov/yii2-phpstan.git",
-                "reference": "27fc3f6025c4d04cbfcba68a624b4e67833160d5"
+                "reference": "6352459f90b191f1c5b44c6d08500c2f7551e57b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/27fc3f6025c4d04cbfcba68a624b4e67833160d5",
-                "reference": "27fc3f6025c4d04cbfcba68a624b4e67833160d5",
+                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/6352459f90b191f1c5b44c6d08500c2f7551e57b",
+                "reference": "6352459f90b191f1c5b44c6d08500c2f7551e57b",
                 "shasum": ""
             },
             "require": {
@@ -14560,7 +14560,7 @@
             ],
             "authors": [
                 {
-                    "name": "Maksim Sprikov",
+                    "name": "Maksim Spirkov",
                     "email": "spirkov.2001@mail.ru"
                 }
             ],
@@ -14575,10 +14575,10 @@
             ],
             "support": {
                 "issues": "https://github.com/mspirkov/yii2-phpstan/issues",
-                "source": "https://github.com/mspirkov/yii2-phpstan/tree/0.24.0"
+                "source": "https://github.com/mspirkov/yii2-phpstan/tree/1.0.0"
             },
-            "time": "2026-12-19T11:31:12+00:00",
-            "published-time": "2026-12-19T11:32:55+00:00"
+            "time": "2026-12-21T12:40:27+00:00",
+            "published-time": "2026-12-21T13:03:58+00:00"
         },
         {
             "name": "php-webdriver/webdriver",

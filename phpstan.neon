@@ -50,35 +50,34 @@ parameters:
                 files:
                     - protected/humhub/config/common.php
                     - protected/humhub/config/console.php
-        applicationParams:
-            dynamicElements:
-                # Set through the local config or the environment variables `HUMHUB_FIXED_SETTINGS__*`
-                -
-                    key: fixed-settings
-                    type: 'array<string, array<string, mixed>>'
-                    optional: true
-                # Set by the official Docker image through the environment variables `HUMHUB_CONFIG__PARAMS__DOCKER__*`
-                -
-                    key: docker
-                    type: 'array<string, mixed>'
-                    optional: true
-                # Set by the HumHub hosting
-                -
-                    key: hosting
-                    type: mixed
-                    optional: true
-                -
-                    key: hidePoweredBy
-                    type: bool
-                    optional: true
-                -
-                    key: moduleMarketplacePath
-                    type: string
-                    optional: true
-                # `false` disables the time limits, the full date callback is optional
-                -
-                    key: formatter
-                    type: 'array{defaultDateFormat: string, timeAgoBefore: int|false, timeAgoStatic: bool, timeAgoHideTimeAfter: int|false, timeAgoFullDateCallBack?: callable(int): string}'
+        dynamicApplicationParams:
+            # Set through the local config or the environment variables `HUMHUB_FIXED_SETTINGS__*`
+            -
+                key: fixed-settings
+                type: 'array<string, array<string, mixed>>'
+                optional: true
+            # Set by the official Docker image through the environment variables `HUMHUB_CONFIG__PARAMS__DOCKER__*`
+            -
+                key: docker
+                type: 'array<string, mixed>'
+                optional: true
+            # Set by the HumHub hosting
+            -
+                key: hosting
+                type: mixed
+                optional: true
+            -
+                key: hidePoweredBy
+                type: bool
+                optional: true
+            -
+                key: moduleMarketplacePath
+                type: string
+                optional: true
+            # `false` disables the time limits, the full date callback is optional
+            -
+                key: formatter
+                type: 'array{defaultDateFormat: string, timeAgoBefore: int|false, timeAgoStatic: bool, timeAgoHideTimeAfter: int|false, timeAgoFullDateCallBack?: callable(int): string}'
         yiiAppTypes:
             -
                 paths:
