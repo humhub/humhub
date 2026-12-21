@@ -13,6 +13,7 @@ use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\helpers\Url;
+use yii\log\Logger;
 
 class MercurePushDriverTest extends HumHubDbTestCase
 {
@@ -121,18 +122,16 @@ class MercurePushDriverTest extends HumHubDbTestCase
             Content::VISIBILITY_OWNER => [$ownerId],
         ];
 
-        [$exact, $grouped, $legacy] = $this->getSubscriberClaims($legitimation, $ownerId);
+        [$exact, $legacy] = $this->getSubscriberClaims($legitimation, $ownerId);
         $exactTopics = array_column($exact->authorization_details[0]->topics, 'match');
         static::assertCount(100, $exactTopics);
         static::assertSame($exactTopics, $legacy->mercure->subscribe);
-        static::assertEquals($exact->authorization_details[0]->topics, $grouped->authorization_details[0]->topics);
-        static::assertSame([], array_filter($grouped->authorization_details[0]->topics, fn($topic) => isset($topic->match_type)));
+        static::assertSame([], array_filter($exact->authorization_details[0]->topics, fn($topic) => isset($topic->match_type)));
 
         $legitimation[Content::VISIBILITY_PUBLIC][] = 200002;
-        [$exact, $grouped, $legacy] = $this->getSubscriberClaims($legitimation, $ownerId);
+        [$grouped, $legacy] = $this->getSubscriberClaims($legitimation, $ownerId);
         [$fallback, $expanded, $lengths] = $this->expandTopics($grouped->authorization_details[0]->topics);
         static::assertCount(101, $legacy->mercure->subscribe);
-        static::assertSame(array_slice($legacy->mercure->subscribe, 0, 100), array_column($exact->authorization_details[0]->topics, 'match'));
         static::assertCount(2, $lengths);
         static::assertEqualsCanonicalizing($legacy->mercure->subscribe, array_merge($fallback, $expanded));
     }
@@ -140,15 +139,22 @@ class MercurePushDriverTest extends HumHubDbTestCase
     public function testGroupedSubscriberTopicsRespectPatternBudgetsAndPriorities(): void
     {
         $ownerId = 400001;
-        [$exact, $grouped, $legacy] = $this->getSubscriberClaims([
+        [$grouped, $legacy] = $this->getSubscriberClaims([
             Content::VISIBILITY_PUBLIC => range(200001, 200020),
             Content::VISIBILITY_PRIVATE => range(300001, 303000),
             Content::VISIBILITY_OWNER => [$ownerId],
         ], $ownerId);
 
-        $allTopics = $legacy->mercure->subscribe;
-        static::assertCount(6023, $allTopics);
-        static::assertSame(array_slice($allTopics, 0, 100), array_column($exact->authorization_details[0]->topics, 'match'));
+        $allTopics = ['/humhub/live/2-400001', '/humhub/live/1-400001', '/humhub/live/0-400001'];
+        foreach (range(300001, 303000) as $id) {
+            $allTopics[] = '/humhub/live/1-' . $id;
+            $allTopics[] = '/humhub/live/0-' . $id;
+        }
+        foreach (range(200001, 200020) as $id) {
+            $allTopics[] = '/humhub/live/1-' . $id;
+        }
+        static::assertCount(1000, $legacy->mercure->subscribe);
+        static::assertSame(array_slice($allTopics, 0, 1000), $legacy->mercure->subscribe);
         $matchers = $grouped->authorization_details[0]->topics;
         static::assertCount(100, $matchers);
         [$fallbackTopics, $expandedTopics, $patternLengths] = $this->expandTopics($matchers);
@@ -162,6 +168,43 @@ class MercurePushDriverTest extends HumHubDbTestCase
         static::assertLessThan(count($allTopics), count($retainedTopics));
         static::assertGreaterThan(100, count($retainedTopics));
         static::assertEqualsCanonicalizing(array_slice($allTopics, 0, count($retainedTopics)), $retainedTopics);
+    }
+
+    public function testOmittedTopicWarningsAreLimitedPerUser(): void
+    {
+        $previousLogger = Yii::getLogger();
+        Yii::setLogger(new Logger(['flushInterval' => 0]));
+        $category = MercurePushDriver::class . '::warnAboutOmittedTopics';
+        $countWarnings = static fn() => count(array_filter(
+            Yii::getLogger()->messages,
+            static fn($message) => $message[2] === $category,
+        ));
+        $initialCount = $countWarnings();
+        $ownerIds = [500001, 500002];
+
+        try {
+            foreach ($ownerIds as $index => $ownerId) {
+                Yii::$app->cache->delete([MercurePushDriver::class, 'omittedTopics', $ownerId]);
+                $legitimation = [
+                    Content::VISIBILITY_OWNER => [$ownerId],
+                    Content::VISIBILITY_PRIVATE => range(300001, 303000),
+                    Content::VISIBILITY_PUBLIC => [],
+                ];
+                $this->getSubscriberClaims($legitimation, $ownerId);
+                $this->getSubscriberClaims($legitimation, $ownerId);
+                static::assertSame($initialCount + $index + 1, $countWarnings());
+            }
+
+            // Once the cache entry expires, a new warning can be logged.
+            Yii::$app->cache->delete([MercurePushDriver::class, 'omittedTopics', $ownerId]);
+            $this->getSubscriberClaims($legitimation, $ownerId);
+            static::assertSame($initialCount + 3, $countWarnings());
+        } finally {
+            Yii::setLogger($previousLogger);
+            foreach ($ownerIds as $ownerId) {
+                Yii::$app->cache->delete([MercurePushDriver::class, 'omittedTopics', $ownerId]);
+            }
+        }
     }
 
     private function getSubscriberClaims(array $legitimation, int $ownerId): array
@@ -179,10 +222,8 @@ class MercurePushDriverTest extends HumHubDbTestCase
 
         try {
             $key = new Key(self::JWT_KEYS['jwtKeySubscriber'], 'HS256');
-            $exact = JWT::decode((new MercurePushDriver($driverConfig))->getSubscriberToken(), $key);
-            $grouped = JWT::decode((new MercurePushDriver($driverConfig + ['groupSubscriberTopics' => true]))->getSubscriberToken(), $key);
+            $grouped = JWT::decode((new MercurePushDriver($driverConfig))->getSubscriberToken(), $key);
             $legacy = JWT::decode((new MercurePushDriver($driverConfig + [
-                'groupSubscriberTopics' => true,
                 'protocolVersion' => '0.x',
             ]))->getSubscriberToken(), $key);
         } finally {
@@ -190,7 +231,7 @@ class MercurePushDriverTest extends HumHubDbTestCase
             Yii::$app->cache->delete($cacheKey);
         }
 
-        return [$exact, $grouped, $legacy];
+        return [$grouped, $legacy];
     }
 
     private function expandTopics(array $matchers): array

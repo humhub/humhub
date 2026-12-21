@@ -460,7 +460,6 @@ Mercure 1.0. Upgrade the hub and replace its legacy JWT directives with a truste
 | `internalHubUrl` | The server-side endpoint if it differs from `hubUrl`. |
 | `jwtKeyPublisher`, `jwtKeySubscriber` | The signing keys for the corresponding hub roles. |
 | `caFile` | Optional CA bundle for the publisher when the hub uses a private HTTPS CA. |
-| `groupSubscriberTopics` | Defaults to `false`. Set to `true` for a dedicated Mercure 1.0 hub to group subscriber topics when the exact matcher limit is exceeded. The bundled Docker hub enables it by default. |
 
 With a separate internal listener, configure the same resource identifier on both
 listeners or set it to the identifier expected by the publishing listener and
@@ -476,16 +475,17 @@ and [`LimitRequestFieldSize` in Apache](https://httpd.apache.org/docs/2.4/mod/co
 
 Mercure 1.1.7 limits a token to 100 matchers, including exact topics, and 64 KiB
 for the entire token. HumHub uses exact topics when they fit within the matcher
-limit. With `groupSubscriberTopics` enabled, it groups container IDs into URL
+limit. Above that limit, it automatically groups container IDs into URL
 patterns as needed, staying below 4,096 bytes per pattern and within 8 KiB
 across patterns. Any remaining exact topics also count toward the matcher limit.
 When all eligible topics cannot fit, HumHub keeps the user's own container first,
 then memberships and friends, then follows, and logs a warning about omitted
-topics. Live updates for those omitted topics are unavailable.
+topics at most once per user every 24 hours. Live updates for those omitted
+topics are unavailable. In legacy `0.x` mode, HumHub keeps up to 1,000 exact
+topics in the same priority order for compatibility with Mercure 1.1.7.
 
-Enable grouping on a dedicated external hub where HumHub controls published
-topic URLs. Leave it off on a shared hub, where other publishers may use topic
-URLs that normalize to the same path.
+On shared hubs, ensure publishers use distinct topic namespaces, since URL
+patterns normalize topic paths when matching.
 
 To keep an external 0.x hub during the transition, set `protocolVersion` to
 `'0.x'`. This setting is also required for a 1.0 hub running with

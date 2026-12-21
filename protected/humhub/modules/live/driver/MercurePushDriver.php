@@ -36,6 +36,7 @@ class MercurePushDriver extends BaseDriver
     private const MAX_TOPIC_PATTERN_BYTES = 4095;
     private const MAX_TOKEN_PATTERN_BYTES = 8192;
     private const MAX_TOKEN_MATCHERS = 100;
+    private const MAX_LEGACY_TOKEN_MATCHERS = 1000;
 
     /**
      * @var string Public hub URL the browser uses to subscribe (SSE).
@@ -57,9 +58,6 @@ class MercurePushDriver extends BaseDriver
 
     /** @since 1.20 The protocol spoken by the hub, either '1.0' or '0.x'. */
     public string $protocolVersion = '1.0';
-
-    /** @since 1.20 Group subscriber topics when the exact matcher limit is exceeded on a dedicated Mercure 1.0 hub. */
-    public bool $groupSubscriberTopics = false;
 
     /** @since 1.20 The trusted issuer ID, defaulting to the public hub URL's origin. */
     public string $issuer = '';
@@ -242,14 +240,17 @@ class MercurePushDriver extends BaseDriver
             $allTopics = array_merge($allTopics, $this->getExactTopics($containerIds, $visibilitiesToAdd));
         }
 
-        if ($this->hubProtocol !== ProtocolVersion::V1 || count($allTopics) <= self::MAX_TOKEN_MATCHERS) {
+        $matcherLimit = $this->hubProtocol === ProtocolVersion::V1
+            ? self::MAX_TOKEN_MATCHERS
+            : self::MAX_LEGACY_TOKEN_MATCHERS;
+        if (count($allTopics) <= $matcherLimit) {
             return $allTopics;
         }
 
         // Only use URL-safe path prefixes that have no URL Pattern syntax or dot segments.
-        if (!$this->groupSubscriberTopics || !preg_match('~^/(?:[A-Za-z0-9_-]+/)+$~D', $this->topicPrefix)) {
-            $this->warnAboutOmittedTopics(count($allTopics) - self::MAX_TOKEN_MATCHERS);
-            return array_slice($allTopics, 0, self::MAX_TOKEN_MATCHERS);
+        if ($this->hubProtocol !== ProtocolVersion::V1 || !preg_match('~^/(?:[A-Za-z0-9_-]+/)+$~D', $this->topicPrefix)) {
+            $this->warnAboutOmittedTopics(count($allTopics) - $matcherLimit);
+            return array_slice($allTopics, 0, $matcherLimit);
         }
 
         $topics = [];
@@ -297,7 +298,10 @@ class MercurePushDriver extends BaseDriver
 
     private function warnAboutOmittedTopics(int $count): void
     {
-        Yii::warning("Mercure subscriber token for user " . Yii::$app->user->id . " omitted $count topics due to hub limits.", __METHOD__);
+        $userId = Yii::$app->user->id;
+        if (Yii::$app->cache->add([self::class, 'omittedTopics', $userId], true, 86400)) {
+            Yii::warning("Mercure subscriber token for user $userId omitted $count topics due to hub limits.", __METHOD__);
+        }
     }
 
     private function groupContainerIds(array $containerIds, string $prefix, array &$patterns, int &$remainingBytes, int $remainingMatchers): array

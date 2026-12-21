@@ -355,7 +355,7 @@ HumHub Changelog
 - Enh #8933: Let modules prioritize role notifications when content is first published
 - Enh #8936: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
 - Fix #8971: Prevent background live requests from extending idle sessions for non-remembered logins
-- Fix #8972: Keep Mercure 1.0 subscriber grants within matcher and pattern limits, prioritizing the user's own container and memberships
+- Fix #8972: Keep Mercure subscriber tokens within the hub's topic limits
 
 1.19.7 (Unreleased)
 -------------------
