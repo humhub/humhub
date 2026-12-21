@@ -2,6 +2,33 @@
 
 Breaking changes, new APIs and deprecations of the 1.20 release cycle.
 
+- Added `humhub\libs\BaseSettingsManager::hasLoadError()` (1.20): whether the values could not be loaded, so that
+  `get()` returns the default for every setting. `InstallationState` uses it to read the installed state again instead
+  of taking an installed instance for a new one; the web installer answers 503 while the configured database is
+  unreachable, like all other routes.
+- `humhub\components\ModuleManager::getModule()` only accepts module ids made of letters, digits, `_` and `-`, and
+  only looks up registered modules (1.20). Since 1.16 an id that was no registered module was also taken as a
+  directory, and the `config.php` found there was loaded and registered; 1.19.6 refuses such ids, 1.20 also removes the
+  directory lookup. Code that loads a module from a directory (mostly tests) registers it first:
+  `$moduleManager->getModule($moduleManager->register($basePath))`.
+- JSON responses encode `<` and `>` as `\u003C` and `\u003E` (`JSON_HEX_TAG`); the decoded data is the same. A test
+  that searches the raw response body for markup decodes it first.
+- **Mails link to the Base URL.** `humhub\components\mail\Mailer` renders the views and the layout of a mail with
+  absolute URLs (`Url::to($route, true)`, `$container->createUrl($route, [], true)`, `$image->getUrl($options, true)`)
+  that start with the Base URL of the general settings (scheme, host, port and path), as in a mail sent by the queue,
+  not with the host of the request that sends it. Host, base URL and script URL of the URL manager are restored
+  afterwards. A link built before `compose()`, e.g. passed to the view as a parameter, is not covered: build it with
+  `humhub\libs\SafeBaseUrl::to($route, true)`, or wrap code that renders mail content outside the mail views in the new
+  `Mailer::runWithBaseUrl(fn() => ...)`. `BaseNotification::beforeMailSend()` runs inside it. A mailer of its own that
+  does not extend `Mailer` overrides `render()` with `Mailer::runWithBaseUrl()` as the test mailer does.
+- **Usernames starting with `deleted-` are reserved.** A deleted user is renamed to `deleted-<id>`
+  (`User::softDelete()`), so `User` now refuses a new or changed username that starts with
+  `User::DELETED_USERNAME_PREFIX` in any letter case (new `humhub\modules\user\components\ReservedUsernameValidator`,
+  also on the username of `AccountSettings`): *Usernames starting with "deleted-" are reserved.* A user who already
+  has such a name keeps it and can save everything else. A module that creates or renames users through the `User`
+  model or `Registration` gets this validation error; one that saves without validation checks
+  `ReservedUsernameValidator::isReserved()` itself. `UsernameResolver` (user sources) never returns such a name:
+  `deleted-anna` becomes `deleted_anna`, and a given one counts as a name in use for `USERNAME_AUTO_OR_ERROR`.
 - **Pill tabs that don't fit go into a "more" menu** (see [Pill Tabs](../ui/tabs.md)). With a mouse
   (`(hover: hover) and (pointer: fine)`), the tabs of a `humhub\widgets\menu\PillTabs` strip that don't fit move into
   a menu at its end; the active tab stays in the strip. On a touch screen, and without JS, the strip still scrolls
@@ -78,6 +105,14 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
       'description' => Yii::t('ExampleModule.base', 'Group · {count} members', ['count' => 8]),
   ];
   ```
+
+- **A mentioned space is resolved for the reader.** A mention shows the current name and URL of a space only to the
+  users who can see it (`Space::find()->visible()`), others get the text it was written with. So the processed markdown
+  of a rich text (`ProsemirrorRichText::getMarkdown()`, `RichText::outputMarkdown()`) depends on the reader when it
+  mentions a space not visible for all. A cache that shares such output between users compares the new
+  `humhub\modules\content\widgets\richtext\extensions\mentioning\MentioningExtension::getReaderDependentLookups()`
+  before and after rendering and does not keep a result that depends on the reader, as
+  `humhub\modules\comment\services\CommentPayloadCache` does.
 
 - **A form answered with validation errors focuses its first invalid field** ([Keyboard](../ui/keyboard.md#moving-the-focus)):
   once a page is loaded (also after pjax) and in a dialog (before its `autofocus` field), the first control of a field
@@ -200,6 +235,17 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     1.19.
   - `ViewController::redirectToModal()` moved into the trait `file\components\RedirectsToFileModal`.
 
+- File converters (`humhub\modules\file\converter\BaseConverter`): `getFilename()`, and so `getUrl()`, converts a
+  missing variant only once a day per stored file content (1.20). A conversion that fails, or ends the request, is not
+  repeated for a day, unless a new content is stored or the variants are deleted (`file/delete-variants`); until then
+  the variant `<id>-attempted`, which holds the time of the attempt, marks it. `convert()` is called only if the variant
+  doesn't exist yet. `DisplayImage::prepare()` and `AudioTrack::prepare()` convert through `getFilename()` as well;
+  `DisplayImage` skips an image within the bounds by its dimensions stored on upload, without a marker. The marker is
+  listed like any variant, e.g. by `GET /api/v2/file/{id}/variants`.
+- Added `humhub\modules\file\libs\ImageHelper::checkMaxDimensionsOfContent($content)` (1.20): the check of
+  `checkMaxDimensions()` for an image given by its content, e.g. from `$file->store->getContent()`, to call before
+  decoding it. The preview image, the display image and the downscaling of uploaded images use it.
+
 - **Upload rows** (see [File Upload](../ui/file-upload.md)): files of a form show as file rows with progress while
   they upload, each in its own request.
   - `file\widgets\FilePreview` renders an `<upload-list>` island of file rows. Gone: `ul.files > li.file-preview-item`,
@@ -319,6 +365,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   submitting the editor's form (`submit`, or a click on a `[type="submit"]`) does. A deliberate discard drops a draft: an emptied editor (`clear`) and the new `discardBackup` event on the editor's
   element, which inline edit forms (cancel and save) and a confirmed "Unsaved changes" question trigger. A module form
   with its own cancel action triggers it too: `$form.find('.humhub-ui-richtext').trigger('discardBackup')`.
+- Richtext HTML converters (`RichTextToHtmlConverter`, `RichTextToEmailHtmlConverter`): the parsed text of an image
+  (`LinkParserBlock::getParsedText()`) is now encoded like the one of a link (1.20), by the new
+  `BaseRichTextConverter::renderImageText()`. A `RichTextLinkExtension` that passes it to `LinkParserBlock::setBlock()`
+  for an image uses `getText()` instead, or the `alt` attribute is encoded twice. The `style` attribute of images is
+  validated by HTMLPurifier now, so the e-mail HTML has the form `style="max-width:100%;"`.
 - **jQuery NiceScroll is removed** (unmaintained since 2017). Lists scroll natively, with the browser's scrollbar.
   - The results of the header search and the richtext editor at its maximum height scroll natively.
   - Removed: `humhub\assets\JqueryNiceScrollAsset` (also from `CoreBundleAsset`) and
@@ -392,6 +443,26 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `FileExtension::getFileGuids()` returns the files a message references. A comment deletes a hidden file
   removed from its message on edit as well.
 
+- **Spaces, topics and tags the current user may not see are left out of more results.** A module that relies on
+  one of these gets fewer results:
+  - `ActiveQuerySpace::visible()` for guests, and without a logged-in user (console, queue), returns only spaces
+    visible for all (`Space::VISIBILITY_ALL`), no longer those visible for registered users only. The `NewSpaces`
+    widget follows the same rule.
+  - `Topic::isAllowedToCreate()` for a profile requires the profile owner or `canManageAllContent()`, as the topic
+    management of the profile does; `Topic::attach()` creates new (`_add:`) topics on another user's profile only
+    then. Without a logged-in user it is `false` for profiles.
+  - `Follow::getFollowedSpacesQuery()` and `SpacePickerField::loadItems()` return only spaces `visible()` to the
+    user. A stored space the editor cannot see is not shown in the picker and is dropped when they save the form.
+    `NotificationSpaceService::setSpaces()` follows only visible spaces the user is not blocked from.
+  - `humhub\widgets\filter\PickerFilterInput` preselects from the request only topics the user may read
+    (`ContentTagActiveQuery::readable()`, plus the topics of the viewed profile) and only visible spaces; pickers of
+    other item classes are unchanged.
+  - `ContainerTagPicker::searchTagsByContainerClass()` suggests only tags used by a space or user visible to the
+    current user, so tags no space or user uses any more are no longer suggested.
+  - The share intent of the mobile app (`content\controllers\ShareIntendController` and its subclasses) accepts only
+    the targets its target search offers: an enabled space where the user is a member, is not blocked and has the
+    create permission of the controller, or their own profile when they may post there.
+
 - **`UserSourceInterface::isAttributeSyncAllowed(ClientInterface $authClient): bool` is new.**
   It decides whether an auth client allowed to log in may also write the managed attributes of
   the source's users on login. Sources extending `BaseUserSource` need no change: it returns
@@ -402,6 +473,48 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   that passes HTML as label or encodes it itself sets `'encodeLabel' => false` on its `MenuLink`.
   Themes overriding `widgets/views/topNavigation.php` or `widgets/views/footerNavigation*.php`
   apply the same encoding.
+
+- **The content search uses at most `SearchQuery::MAX_TERMS` (10) different terms of a query**
+  (`humhub\libs\SearchQuery`, required and excluded terms together); further and repeated terms are ignored. A search
+  driver that builds its query from `SearchQuery::$terms` and `$notTerms` gets the limit without changes. The MySQL
+  driver keeps each term one word or phrase of its `MATCH … AGAINST` expression: quotes inside a term become spaces,
+  and a term with a `*` before its end is searched as a phrase.
+
+- **Delegated group and user management** (see [Administration permissions](../admin/administration-permissions.md)):
+  - A delegated admin administrates only users whose administration permissions they hold: new
+    `humhub\modules\user\models\User::holdsAdminPermissionsOf(User $user)`, built on the new
+    `Group::grantsAdminPermissionsBeyond(User $user)` (the rule `Group::canManage()` already applied to groups;
+    *Create Public/Private Spaces* do not count). Editing, enabling, disabling, deleting and impersonating a user in
+    the admin user administration check it, as do the profile images (`ImageController::canEditProfileImage()`)
+    and the *Edit* entry of the profile's `HeaderControlsMenu`. A module with its own admin actions on users checks
+    it too:
+    `Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($user)`.
+  - `humhub\modules\user\components\ActiveQueryUser::administrableBy($user)` leaves out the users whose
+    administration permissions `$user` does not hold, members of the Administrators group included, unless `$user`
+    is a system administrator. The approval page and its API use it; a module listing users with it for an admin
+    action no longer offers these users to delegated admins.
+  - An impersonation lasts only as long as the impersonator may start it: new
+    `humhub\modules\user\components\Impersonation::check()`, called by `User::renewAuthStatus()` whenever the
+    identity is restored from the session, switches back to the impersonator or, when the impersonator's login was
+    revoked (disabled, new password, new auth key), logs out. The session marker holds a hash of the
+    impersonator's auth key, `getImpersonator()` returns `null` once it no longer matches; an impersonation
+    started before the update ends with a logout. While private content is hidden (`allowPrivateContentAccess = false`),
+    `live\Module::getLegitimateContentContainerIds()` returns all containers of the impersonated current user in the
+    public list, so activities and live events of private content are left out, the owner-only events of the
+    user's own container (new notifications) included.
+  - The actions of *Administration → Information* that change the system (run migrations, rebuild the search index,
+    clear the queue, flush the log) require *Manage Settings*; *Access Admin Information* alone is read only.
+  - A Space administrator can no longer block users who can manage all Spaces (*Manage Spaces*, system
+    administrators) from a Space (`ContentContainerBlockedUsers::validateUser()`), and
+    `ContentContainerActiveRecord::isBlockedForUser()` ignores a block stored before for them.
+  - `humhub\modules\user\models\forms\EditGroupForm::canManageDefaultSpace()` now applies to every editor below
+    system administrator: users with the *Manage Groups* permission, like group managers, may add or remove only
+    default spaces they administer (`Space::isAdmin()`, which includes *Manage Spaces*).
+  - Added `humhub\modules\admin\jobs\ReassignGroupDefaultSpaces::$spaceIds`: the default spaces to update, `null`
+    (default) for all of them. "Update Space memberships" of the group form updates only the default spaces the
+    editor may manage.
+  - `humhub\modules\user\models\Group::$is_protected` is no longer mass assigned by `load()` or `setAttributes()`;
+    a module that protects its group assigns the attribute directly.
 
 - **`/api/v2` controllers are rate limited by their declared scopes.** The filter
   `humhub\components\api\ApiRateLimitFilter` is attached in `BaseController::behaviors()`;
@@ -2985,6 +3098,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     7. Open a new `<next minor> (Unreleased)` section in `docs/CHANGELOG.md`, set the same version
        in `module.json` and `humhub.minVersion` to `1.20`.
 
+- Added `humhub\modules\activity\components\ActiveQueryActivity::excludeBlockedUsers(User $user)` (1.20): excludes
+  the activities of the users the given user has blocked. `defaultScopes()` applies it, so the activity box and the
+  mail summary no longer list them. A module that builds its own activity list from `visible()` and `excludeUser()`
+  should call it as well.
+
 - **Activities declare their message parameters once.** Like a notification, an activity class
   now adds its own parameters through `BaseActivity::getMessageParams(): array` — plain strings
   or `humhub\modules\notification\components\MessageParam` (`text()`, `emphasis()`, `user()`, `content()`) —, which the
@@ -3441,6 +3559,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - `HForm` renders a sub form (`'type' => 'form'`) with `'collapsible' => true` as a group of an accordion
     (`ActiveForm::beginCollapsibleFields()`), closed unless `'open' => true`. A hidden field has no field container
     any more (`.mb-3.field-<id>`).
+  - `HForm` no longer writes the selection of a `checkboxlist` field back to the model when it renders it: the
+    model keeps its stored string (values joined with the field's `delimiter`), and the selection goes to the
+    input only. Code that reads the model after the form was rendered and expects an array now gets that string
+    (e.g. `explode(CheckboxList::MULTI_VALUE_DELIMITER, $profile->$field)`). Submitted values are still an array
+    until the model is saved.
 
 - **`AdminMenu` and `AccountMenu` are section menus** (`humhub\widgets\menu\SectionMenu`: a card with
   the area's title and a vertical `.nav`), no longer `LeftNavigation` panels. Their entries are
@@ -3579,3 +3702,17 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     the fixtures have loaded, so data it installs there (e.g. default records the fixtures delete) is set up by the
     test after `parent::setUp()`. The event handlers of its `config.php` are attached once instead of twice: a test that
     passed only because a handler ran twice fails now.
+
+- **Only POST runs these state-changing actions**: `/admin/setting/clear-cache`, `/admin/setting/mailing-server-test`,
+  `/admin/information/database?migrate=1` and `/tour/tour/hide-panel` answer a GET with 405. A link to one of them
+  posts (e.g. `data-method="post"`). After saving the mail server settings, `/admin/setting/mailing-server` redirects
+  with 307, so the browser repeats the POST request to `mailing-server-test`.
+
+- **Tests run on PHPUnit 11** (was 9.6), with `codeception/module-webdriver` 4, `codeception/verify` 3 and
+  `symfony/browser-kit` 7.4. For a module with its own tests:
+  - `codeception/specify` is no longer installed, as it does not support PHPUnit 10 and later. Remove
+    `use Codeception\Specify;` and the `use Specify;` trait from the test classes; a `$this->specify()` block becomes a
+    test method of its own.
+  - Data providers are `public static` methods.
+  - A test class can't have methods of its own named like the final ones of `TestCase`, e.g. `name()` and `output()`.
+  - `$this->getName(false)` is now `$this->name()`, and `$this->markTestSkipped()` replaces throwing `SkippedTestError`.

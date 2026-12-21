@@ -253,7 +253,10 @@ Because they are caller-neutral, one serialization serves everyone:
 `comment\services\CommentPayloadCache` wraps `CommentSerializer::window()`/`comment()` and is
 what the comment widget and the API controller call. What depends on the caller is added
 after the cache: `comment\services\CommentFileViewUrls` gives the attached files their `viewUrl`
-(the modal of the file handlers, which may differ per user) with one query per payload.
+(the modal of the file handlers, which may differ per user) with one query per payload. A
+payload whose message mentions a space that not every reader may see is not caller-neutral (the
+mention shows the space's current name only to those who can see it): it is built per request
+and not cached (`MentioningExtension::getReaderDependentLookups()`).
 
 - **Key**: content id + a per-content invalidation token + the language + what distinguishes
   the payload within its content (parent comment, cursor, direction, page size, limit).

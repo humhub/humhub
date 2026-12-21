@@ -147,7 +147,7 @@ class Follow extends ActiveRecord
     {
         try {
             $targetClass = $this->object_model;
-            if ($targetClass != "" && is_subclass_of($targetClass, ActiveRecord::class)) {
+            if ($targetClass != '' && is_subclass_of($targetClass, ActiveRecord::class)) {
                 return $targetClass::findOne(['id' => $this->object_id]);
             }
         } catch (Exception $e) {
@@ -158,7 +158,7 @@ class Follow extends ActiveRecord
     }
 
     /**
-     * Returns all followed spaces of the given user as ActiveQuery.
+     * Returns all followed spaces of the given user as ActiveQuery, only spaces which are visible for the user.
      * If $withNotifications is set only follower with the given send_notifications setting are returned.
      *
      * @param bool|null $withNotifications by notification setting (default is null without notification handling)
@@ -179,6 +179,7 @@ class Follow extends ActiveRecord
 
         return Space::find()
             ->where(['exists', $subQuery])
+            ->visible($user)
             ->defaultOrderBy();
     }
 
@@ -211,7 +212,7 @@ class Follow extends ActiveRecord
     public static function getFollowedContainerIdQuery(User $user, $containerClass = null)
     {
         return (new Query())
-            ->select("contentcontainer.id AS id")
+            ->select('contentcontainer.id AS id')
             ->from('user_follow')
             ->innerJoin('contentcontainer', 'contentcontainer.pk = user_follow.object_id AND contentcontainer.class = user_follow.object_model')
             ->where(['user_follow.user_id' => $user->id])

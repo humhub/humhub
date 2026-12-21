@@ -36,7 +36,6 @@ use humhub\modules\user\tests\codeception\fixtures\UserFullFixture;
 use humhub\services\DocumentRootService;
 use humhub\tests\codeception\fixtures\SettingFixture;
 use humhub\tests\codeception\fixtures\UrlOembedFixture;
-use PHPUnit\Framework\SkippedTestError;
 use Yii;
 use yii\base\InvalidConfigException;
 
@@ -77,10 +76,10 @@ class HumHubDbTestCase extends Unit
 
         if (Yii::$app === null) {
             $c = new \ReflectionClass($this);
-            $m = $c->getMethod($this->getName(false));
+            $m = $c->getMethod($this->name());
             $doc = $m->getDocComment();
             if (preg_match('#@skip(.*?)\r?\n#s', $doc, $annotations)) {
-                throw new SkippedTestError("Test was skipped due to @skip annotation: " . (trim($annotations[1]) ?: "[No reason indicated!]"), 0);
+                $this->markTestSkipped('Test was skipped due to @skip annotation: ' . (trim($annotations[1]) ?: '[No reason indicated!]'));
             }
             return;
         }

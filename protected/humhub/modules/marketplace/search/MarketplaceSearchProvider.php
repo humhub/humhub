@@ -72,7 +72,7 @@ class MarketplaceSearchProvider implements MetaSearchProviderInterface
      */
     public function getResults(int $maxResults): array
     {
-        /* @var Module $marketplaceModule */
+        /** @var Module $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
         $notInstalledModules = $marketplaceModule->onlineModuleManager->getNotInstalledModules();
 

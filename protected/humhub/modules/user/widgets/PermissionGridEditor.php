@@ -43,7 +43,7 @@ class PermissionGridEditor extends GridView
     /**
      * @var string Group Id
      */
-    public $groupId = "";
+    public $groupId = '';
 
     /**
      * @inheritdoc

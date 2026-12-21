@@ -212,7 +212,6 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
         // User 1 is not member of Space1
         $this->becomeUser('User1');
 
-
         $accessCheck = new ContentContainerControllerAccess([
             'contentContainer' => $space,
             'rules' => [['userGroup' => [Space::USERGROUP_MEMBER]]],
@@ -401,14 +400,14 @@ class ContentContainerAccessControllerTest extends HumHubDbTestCase
             ['permission' => [ContentTestPermission2::class], 'actions' => 'otherPermission'],
             ['permission' => ContentTestPermission1::class],
         ];
-        #$this->assertTrue($accessCheck->run());
+        # $this->assertTrue($accessCheck->run());
 
         $accessCheck->rules = [
             [ControllerAccess::RULE_ADMIN_ONLY],
             ['permission' => [ContentTestPermission2::class], 'actions' => 'otherPermission'],
             ['permission' => [ContentTestPermission1::class, ContentTestPermission2::class]],
         ];
-        #$this->assertFalse($accessCheck->run());
+        # $this->assertFalse($accessCheck->run());
 
         // Set contentcotnainer permission
         $this->setContentContainerPermission($space, Space::USERGROUP_MEMBER, ContentTestPermission2::class);

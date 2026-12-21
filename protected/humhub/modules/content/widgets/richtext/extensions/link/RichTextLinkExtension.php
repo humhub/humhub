@@ -51,7 +51,6 @@ class RichTextLinkExtension extends RichTextContentExtension
         return new RichTextLinkExtensionMatch(['match' => $match]);
     }
 
-
     public static function convertToPlainText($text, $url)
     {
         // The link of an extension that is not available (e.g. its module is disabled) leads to the url it carries
@@ -152,7 +151,9 @@ class RichTextLinkExtension extends RichTextContentExtension
         $extension ??= '[a-zA-Z-_]+';
 
         // [<text>](<extension>:<id> "<title>" <addition>   )
-        return '/(?<!\\\\)!?\[([^\]]*)\]\((' . $extension . '):{1}([^\)\s]*)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';
+        // Linear time on any text: <text> ends at an unescaped "[" (the link starts at the last one, as in the
+        // browser), and <id> does not give back characters, which <addition> would only scan again
+        return '/(?<!\\\\)!?\[((?:\\\\\[|[^\[\]])*+)\]\((' . $extension . '):{1}([^\)\s]*+)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';
     }
 
     public function onBeforeConvert(string $text, string $format, array $options = []): string

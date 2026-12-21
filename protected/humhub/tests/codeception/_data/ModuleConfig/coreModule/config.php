@@ -11,6 +11,6 @@
 return [
     'id' => basename(__DIR__),
     'class' =>  \humhub\components\Module::class,
-    'namespace' => "Some\\Name\\Space",
+    'namespace' => 'Some\\Name\\Space',
     'isCoreModule' => true,
 ];

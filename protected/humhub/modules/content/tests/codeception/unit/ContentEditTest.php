@@ -48,7 +48,6 @@ class ContentEditTest extends HumHubDbTestCase
         $post1->message = 'Updated Message';
         $this->assertTrue($post1->save());
 
-
         $this->assertTrue($post1->content->isUpdated());
 
         // Reload content

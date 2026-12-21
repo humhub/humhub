@@ -42,4 +42,23 @@ class UserPickerTest extends HumHubDbTestCase
         $this->assertCount(0, UserPicker::filter(['keyword' => 'User2', 'fillUser' => true]));
     }
 
+    public function testSuppliedFillQueryFindsOnlyActiveUsers(): void
+    {
+        $this->becomeUser('Admin');
+
+        $users = UserPicker::filter([
+            'query' => User::find()->where(['username' => 'Admin']),
+            'keyword' => 'Unapproved',
+            'fillQuery' => User::find(),
+        ]);
+        $this->assertCount(0, $users);
+
+        $users = UserPicker::filter([
+            'query' => User::find()->where(['username' => 'Admin']),
+            'keyword' => 'User3',
+            'fillQuery' => User::find(),
+        ]);
+        $this->assertEquals(['User3'], array_map(fn($user) => User::findOne(['id' => $user['id']])->username, $users));
+    }
+
 }

@@ -28,7 +28,6 @@ class Image extends BaseImage
      */
     public $acronymCount = 2;
 
-
     /**
      * @inheritdoc
      */
@@ -58,14 +57,14 @@ class Image extends BaseImage
         $acronymHtmlOptions = $this->htmlOptions;
         $imageHtmlOptions = $this->htmlOptions;
 
-        $acronymHtmlOptions['class'] .= " space-profile-acronym-" . $this->space->id . " space-acronym d-inline-flex justify-content-center align-items-center";
-        $acronymHtmlOptions['style'] .= " background-color: " . $color . "; color: " . $textColor . "; " . static::getSizeStyle($this->width, $this->height);
-        $acronymHtmlOptions['style'] .= " " . $this->getDynamicStyles($this->width);
+        $acronymHtmlOptions['class'] .= ' space-profile-acronym-' . $this->space->id . ' space-acronym d-inline-flex justify-content-center align-items-center';
+        $acronymHtmlOptions['style'] .= ' background-color: ' . $color . '; color: ' . $textColor . '; ' . static::getSizeStyle($this->width, $this->height);
+        $acronymHtmlOptions['style'] .= ' ' . $this->getDynamicStyles($this->width);
         $acronymHtmlOptions['data-contentcontainer-id'] = $this->space->contentcontainer_id;
         $acronymHtmlOptions['aria-hidden'] = 'true';
 
-        $imageHtmlOptions['class'] .= " space-profile-image-" . $this->space->id . " rounded profile-user-photo";
-        $imageHtmlOptions['style'] .= " " . static::getSizeStyle($this->width, $this->height);
+        $imageHtmlOptions['class'] .= ' space-profile-image-' . $this->space->id . ' rounded profile-user-photo';
+        $imageHtmlOptions['style'] .= ' ' . static::getSizeStyle($this->width, $this->height);
         $imageHtmlOptions['alt'] = Html::encode($this->space->name);
 
         $imageHtmlOptions['data-contentcontainer-id'] = $this->space->contentcontainer_id;
@@ -120,7 +119,7 @@ class Image extends BaseImage
             $borderRadius = 2;
         }
 
-        return "border-radius: " . $borderRadius . "px;";
+        return 'border-radius: ' . $borderRadius . 'px;';
     }
 
 }

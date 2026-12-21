@@ -34,11 +34,11 @@ class Application extends \yii\console\Application implements ApplicationInterfa
      */
     public function init()
     {
-        if (version_compare(phpversion(), $this->minSupportedPhpVersion, '<')) {
+        if (version_compare(PHP_VERSION, $this->minSupportedPhpVersion, '<')) {
             throw new Exception(sprintf(
                 'Installed PHP Version is too old! Required minimum version is PHP %s (Installed: %s)',
                 $this->minSupportedPhpVersion,
-                phpversion(),
+                PHP_VERSION,
             ));
         }
 

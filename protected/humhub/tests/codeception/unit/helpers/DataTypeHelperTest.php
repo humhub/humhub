@@ -133,7 +133,7 @@ class DataTypeHelperTest extends Unit
             DataTypeHelperMock::matchTypeHelper(Stringable::class, $value, 'object'),
         );
 
-        $value = new static();
+        $value = $this;
 
         static::assertSame(
             'object',
@@ -315,7 +315,7 @@ class DataTypeHelperTest extends Unit
         static::assertFalse(DataTypeHelper::filterBool([], null));
         static::assertFalse(DataTypeHelper::filterBool(null, null));
 
-        static::assertNull(DataTypeHelper::filterBool(new static(), null));
+        static::assertNull(DataTypeHelper::filterBool($this, null));
     }
 
     /**
@@ -463,7 +463,6 @@ class DataTypeHelperTest extends Unit
 
         DataTypeHelper::matchClassType(null, '0');
     }
-
 
     public function testClassTypeCheckCase6(): void
     {

@@ -44,7 +44,6 @@ class LicenceController extends Controller
         return $this->render('index', ['model' => $model]);
     }
 
-
     public function actionRemove()
     {
         $this->forcePostRequest();
@@ -52,6 +51,5 @@ class LicenceController extends Controller
         LicenceManager::remove();
         return $this->redirect(['/marketplace/licence']);
     }
-
 
 }

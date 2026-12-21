@@ -77,7 +77,7 @@ class Module extends \humhub\components\Module
     public $validUsernameRegexp = '/^[\p{L}\d_\-@\.]+$/iu';
 
     /**
-     * @var int maximum username length
+     * @var int maximum username length, up to 100 (the size of the `user.username` column since 1.19.6)
      * @since 1.3
      */
     public $maximumUsernameLength = 50;
@@ -156,7 +156,6 @@ class Module extends \humhub\components\Module
         6 => 20,
     ];
 
-
     /**
      * @var array Forbidden names to register
      * @since 1.11
@@ -234,7 +233,6 @@ class Module extends \humhub\components\Module
      * @var bool
      */
     public $showRegistrationForm = true;
-
 
     /**
      * Allow new user registrations from the following AuthClient IDs even if "User Registration" is deactivated.

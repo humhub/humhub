@@ -50,7 +50,7 @@ class LdapController extends Controller
         try {
             echo Table::widget(['headers' => ['ID', 'Title', 'Host', 'Port', 'Base DN'], 'rows' => $rows]);
         } catch (Exception $e) {
-            $this->stderr("Error: " . $e->getMessage() . "\n\n");
+            $this->stderr('Error: ' . $e->getMessage() . "\n\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
@@ -65,13 +65,13 @@ class LdapController extends Controller
      */
     public function actionStatus($id = 'ldap')
     {
-        $this->stdout("*** LDAP Status for connection: " . $id . "\n\n");
+        $this->stdout('*** LDAP Status for connection: ' . $id . "\n\n");
 
         try {
             $config = $this->getModule()->getConnectionRegistry()->getConfig($id);
             $service = $this->getModule()->getConnectionRegistry()->getService($id);
         } catch (Exception $ex) {
-            $this->stderr("Error: " . $ex->getMessage() . "\n\n");
+            $this->stderr('Error: ' . $ex->getMessage() . "\n\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
@@ -98,13 +98,13 @@ class LdapController extends Controller
      */
     public function actionSync($id = 'ldap')
     {
-        $this->stdout("*** LDAP Sync for connection: " . $id . "\n\n");
+        $this->stdout('*** LDAP Sync for connection: ' . $id . "\n\n");
 
         try {
             $source = $this->getUserSource($id);
             $source->syncUsers();
         } catch (Exception $ex) {
-            $this->stderr("Error: " . $ex->getMessage() . "\n\n");
+            $this->stderr('Error: ' . $ex->getMessage() . "\n\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
@@ -118,7 +118,7 @@ class LdapController extends Controller
      */
     public function actionListUsers($id = 'ldap')
     {
-        $this->stdout("*** LDAP User List for connection: " . $id . "\n\n");
+        $this->stdout('*** LDAP User List for connection: ' . $id . "\n\n");
 
         try {
             $authClient = $this->getAuthClient($id);
@@ -140,7 +140,7 @@ class LdapController extends Controller
 
             echo Table::widget(['headers' => ['ID', 'Username', 'E-Mail'], 'rows' => $users]);
         } catch (Exception $ex) {
-            $this->stderr("Error: " . $ex->getMessage() . "\n\n");
+            $this->stderr('Error: ' . $ex->getMessage() . "\n\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
@@ -152,20 +152,20 @@ class LdapController extends Controller
      */
     public function actionMappingClear($id = 'ldap', $userName = null)
     {
-        $this->stdout("*** LDAP Clear user_auth mappings for connection: " . $id . "\n\n");
+        $this->stdout('*** LDAP Clear user_auth mappings for connection: ' . $id . "\n\n");
 
         if ($userName === null) {
             $deleted = Auth::deleteAll(['source' => $id]);
         } else {
             $user = User::findOne(['username' => $userName, 'user_source' => $id]);
             if ($user === null) {
-                $this->stderr("Error: User \"" . $userName . "\" not found.\n\n");
+                $this->stderr('Error: User "' . $userName . "\" not found.\n\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
             $deleted = Auth::deleteAll(['source' => $id, 'user_id' => $user->id]);
         }
 
-        $this->stdout("Cleared " . $deleted . " mapping(s)!\n");
+        $this->stdout('Cleared ' . $deleted . " mapping(s)!\n");
         return ExitCode::OK;
     }
 
@@ -175,7 +175,7 @@ class LdapController extends Controller
      */
     public function actionMappingRebuild($id = 'ldap')
     {
-        $this->stdout("*** LDAP Rebuild user_auth mappings for connection: " . $id . "\n\n");
+        $this->stdout('*** LDAP Rebuild user_auth mappings for connection: ' . $id . "\n\n");
 
         $checked = 0;
         $created = 0;
@@ -193,7 +193,7 @@ class LdapController extends Controller
                 $attributes = $client->getUserAttributes();
 
                 if (!isset($attributes['id'])) {
-                    $this->stdout("Skipped - No ID for: " . ($attributes['dn'] ?? '?') . "\n");
+                    $this->stdout('Skipped - No ID for: ' . ($attributes['dn'] ?? '?') . "\n");
                     continue;
                 }
 
@@ -219,7 +219,7 @@ class LdapController extends Controller
                     ]);
                     if ($auth->save()) {
                         $created++;
-                        $this->stdout("Created mapping for user: " . $user->username . " → " . $ldapId . "\n");
+                        $this->stdout('Created mapping for user: ' . $user->username . ' → ' . $ldapId . "\n");
                     }
                 }
             }
@@ -227,7 +227,7 @@ class LdapController extends Controller
             $this->stdout("\nChecked:\t" . $checked . " LDAP users.\n");
             $this->stdout("Created:\t" . $created . " new mappings.\n");
         } catch (Exception $ex) {
-            $this->stderr("Error: " . $ex->getMessage() . "\n\n");
+            $this->stderr('Error: ' . $ex->getMessage() . "\n\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
@@ -239,7 +239,7 @@ class LdapController extends Controller
      */
     public function actionShowUser($user, $id = 'ldap')
     {
-        $this->stdout("*** LDAP User Details for \"" . $user . "\" - connection: " . $id . "\n\n");
+        $this->stdout('*** LDAP User Details for "' . $user . '" - connection: ' . $id . "\n\n");
 
         try {
             $service = $this->getModule()->getConnectionRegistry()->getService($id);
@@ -260,7 +260,7 @@ class LdapController extends Controller
 
             echo Table::widget(['headers' => ['LDAP Attribute Name', 'Value'], 'rows' => $rows]) . "\n\n";
         } catch (Exception $ex) {
-            $this->stderr("Error: " . $ex->getMessage() . "\n\n");
+            $this->stderr('Error: ' . $ex->getMessage() . "\n\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
@@ -279,7 +279,7 @@ class LdapController extends Controller
         /** @var LdapAuth $client */
         $client = Yii::$app->authClientCollection->getClient($id, true);
         if (!$client instanceof LdapAuth) {
-            throw new InvalidArgumentException("The specified ID does not match an LDAP AuthClient");
+            throw new InvalidArgumentException('The specified ID does not match an LDAP AuthClient');
         }
         return $client;
     }

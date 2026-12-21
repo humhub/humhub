@@ -35,7 +35,7 @@ class UserEditForm extends User
     {
         $this->currentGroups = $this->groups;
 
-        //Set the current group selection
+        // Set the current group selection
         $this->groupSelection = [];
         foreach ($this->currentGroups as $group) {
             $this->groupSelection[] = $group->id;
@@ -77,17 +77,17 @@ class UserEditForm extends User
 
     /**
      * Aligns the given group selection with the db
-     * @return bool
+     * @return void
      */
     public function afterSave($insert, $changedAttributes)
     {
         if (Yii::$app->user->can(new ManageGroups())) {
-            //Check old group selection and remove non selected groups
+            // Check old group selection and remove non selected groups
             foreach ($this->currentGroups as $userGroup) {
                 if (!$this->isInGroupSelection($userGroup)) {
-                    /* @var $groupUser GroupUser */
+                    /** @var GroupUser $groupUser */
                     $groupUser = $this->getGroupUsers()->where(['group_id' => $userGroup->id])->one();
-                    if (!$groupUser->group->is_admin_group || Yii::$app->user->isAdmin()) {
+                    if ($groupUser->group->canManage()) {
                         $groupUser->delete();
                     }
                 }
@@ -95,12 +95,13 @@ class UserEditForm extends User
 
             $this->groupSelection = ($this->groupSelection == null) ? [] : $this->groupSelection;
 
-            //Add all new selectedGroups to the given user
+            // Add all new selectedGroups to the given user
             foreach ($this->groupSelection as $groupId) {
                 if (!$this->isCurrentlyMemberOf($groupId)) {
-                    /* @var $group Group */
+                    /** @var Group $group */
                     $group = Group::findOne(['id' => $groupId]);
-                    if ($group && (!$group->is_admin_group || Yii::$app->user->isAdmin())) {
+                    // Not the admin group, nor a group granting admin permissions the current user does not hold
+                    if ($group && $group->canManage()) {
                         $group->addUser($this);
                     }
                 }
@@ -164,7 +165,7 @@ class UserEditForm extends User
 
     public function canEditAdminFields(): bool
     {
-        return Yii::$app->user->isAdmin() || !$this->isSystemAdmin();
+        return Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($this);
     }
 
     public function canEditPassword(): bool

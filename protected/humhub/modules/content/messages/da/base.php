@@ -131,5 +131,6 @@ return [
     'Upload Space image' => '',
     'Upload cover image' => '',
     'Upload profile image' => '',
+    'You cannot block a user who can manage all Spaces!' => '',
     'You need to login to view this content!' => '',
 ];

@@ -72,7 +72,7 @@ class Events extends BaseObject
 
     public static function onContentDelete($event)
     {
-        /* @var ContentActiveRecord $content */
+        /** @var ContentActiveRecord $content */
         $content = $event->sender;
 
         Mentioning::deleteAll(['object_model' => PolymorphicRelation::getObjectModel($content), 'object_id' => $content->getPrimaryKey()]);

@@ -12,12 +12,14 @@ use humhub\components\ActiveRecord;
 use humhub\components\assets\AssetImage;
 use humhub\libs\BasePermission;
 use humhub\libs\ProfileImage;
+use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\content\events\ContentContainerImageEvent;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentContainer;
 use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\content\models\ContentContainerTagRelation;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\models\User;
 use humhub\modules\user\Module as UserModule;
 use Yii;
@@ -204,7 +206,6 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
     {
         return new $this->profileImageClass($this);
     }
-
 
     /**
      * Should be overwritten by implementation
@@ -407,7 +408,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function getUserGroup(?User $user = null)
     {
-        return "";
+        return '';
     }
 
     /**
@@ -514,7 +515,12 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
             $user = Yii::$app->user->getIdentity();
         }
 
-        return in_array($user->id, $this->getBlockedUserIds());
+        if (!in_array($user->id, $this->getBlockedUserIds())) {
+            return false;
+        }
+
+        // A block set before the user could manage all Spaces does not apply
+        return !($this instanceof Space && (new PermissionManager(['subject' => $user]))->can(ManageSpaces::class));
     }
 
     /**
@@ -522,7 +528,7 @@ abstract class ContentContainerActiveRecord extends ActiveRecord
      */
     public function allowBlockUsers(): bool
     {
-        /* @var UserModule $userModule */
+        /** @var UserModule $userModule */
         $userModule = Yii::$app->getModule('user');
 
         return $userModule->allowBlockUsers();

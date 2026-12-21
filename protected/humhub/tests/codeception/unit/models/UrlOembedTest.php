@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace humhub\tests\codeception\unit\models;
 
 use humhub\models\UrlOembed;
+use m261216_100000_oembed_preview_provider_host;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
+use yii\web\View;
 
 class UrlOembedTest extends HumHubDbTestCase
 {
@@ -48,6 +51,45 @@ class UrlOembedTest extends HumHubDbTestCase
         $this->assertNotNull($result);
         $this->assertStringContainsString(UrlOembedMock::TEST_VIDEO_A_PREVIEW, $result);
         $this->assertEquals(1, $this->getOembedRecordCount());
+    }
+
+    public function testPreviewContainsOnlyProviderHost(): void
+    {
+        UrlOembedMock::setProviders([
+            'Test.de' => [
+                'pattern' => '/test\.de/',
+                'endpoint' => UrlOembedMock::TEST_PROVIDER_URL_PREFIX . '%url%&access_token=secret123',
+            ],
+        ]);
+
+        $result = UrlOembedMock::getOEmbed(UrlOembedMock::TEST_VIDEO_URL_A);
+        $this->assertStringContainsString('data-oembed-provider="www.test.de"', $result);
+        $this->assertStringNotContainsString('secret123', $result);
+        $this->assertStringNotContainsString('secret123', UrlOembed::findOne(['url' => UrlOembedMock::TEST_VIDEO_URL_A])->preview);
+    }
+
+    public function testMigrationRemovesProviderEndpointFromCachedPreviews(): void
+    {
+        $cached = [
+            // Preview cached before the provider attribute contained only the host
+            'https://www.test.de/videoB' => '<div class="oembed_snippet" data-guid="oembed-1" data-richtext-feature="1" data-oembed-provider="https://www.test.de/oembed?url=%url%&amp;amp;access_token=secret123" data-url="https://www.test.de/videoB">Test Video B</div>',
+            'https://www.test.de/videoC' => '<div class="oembed_snippet">Test Video C</div>',
+            'https://www.test.de/videoD' => '',
+        ];
+        foreach ($cached as $url => $preview) {
+            (new UrlOembed(['url' => $url, 'preview' => $preview]))->save(false);
+        }
+
+        require_once Yii::getAlias('@humhub/migrations/m261216_100000_oembed_preview_provider_host.php');
+        $migration = new m261216_100000_oembed_preview_provider_host(['compact' => true]);
+        $migration->safeUp();
+
+        $this->assertSame(
+            '<div class="oembed_snippet" data-guid="oembed-1" data-richtext-feature="1" data-oembed-provider="www.test.de" data-url="https://www.test.de/videoB">Test Video B</div>',
+            UrlOembed::findOne(['url' => 'https://www.test.de/videoB'])->preview,
+        );
+        $this->assertSame($cached['https://www.test.de/videoC'], UrlOembed::findOne(['url' => 'https://www.test.de/videoC'])->preview);
+        $this->assertSame('', UrlOembed::findOne(['url' => 'https://www.test.de/videoD'])->preview);
     }
 
     public function testFetchInvalidUrl(): void
@@ -139,6 +181,30 @@ class UrlOembedTest extends HumHubDbTestCase
     private function getOembedRecordCount()
     {
         return UrlOembedMock::find()->count();
+    }
+
+    public function testScriptAttributesOfPreviewAreKeptApart(): void
+    {
+        $url = UrlOembedMock::TEST_VIDEO_URL_A;
+        $record = new UrlOembed(['url' => $url]);
+        $record->preview = '<div>Preview</div><script src="https://www.test.de/embed.js?a=1&amp;b=2" async'
+            . ' data-title="x&quot; onload=&quot;alert(1)" onerror="alert(2)">init();</script>';
+        $this->assertTrue($record->save());
+        UrlOembedMock::flush();
+
+        Yii::$app->view->js = [];
+        $result = UrlOembedMock::getOEmbed($url, true);
+        $this->assertStringNotContainsString('<script', $result);
+
+        $js = implode("\n", Yii::$app->view->js[View::POS_READY] ?? []);
+        $this->assertSame(1, preg_match('/const attrs = (\{.*?\});/', $js, $matches), $js);
+        $attrs = json_decode($matches[1], true);
+
+        $this->assertSame('https://www.test.de/embed.js?a=1&b=2', $attrs['src']);
+        $this->assertSame('', $attrs['async']);
+        $this->assertSame('x" onload="alert(1)', $attrs['data-title']);
+        $this->assertArrayNotHasKey('onload', $attrs);
+        $this->assertArrayNotHasKey('onerror', $attrs);
     }
 
     public function testRestrictAllowedDomains(): void

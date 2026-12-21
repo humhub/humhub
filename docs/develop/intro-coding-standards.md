@@ -6,6 +6,7 @@ The configuration is checked into the repository:
 
 - [`.php-cs-fixer.php`](../../.php-cs-fixer.php) — PHP-CS-Fixer ruleset (extends `@PER-CS`)
 - [`rector.php`](../../rector.php) — Rector rules used for refactoring sweeps
+- [`phpstan.neon`](../../phpstan.neon) - PHPStan static analysis
 - [`.editorconfig`](../../.editorconfig) — indentation, line endings, trailing whitespace
 
 Run the formatter before submitting a pull request:
@@ -15,6 +16,16 @@ vendor/bin/php-cs-fixer fix
 ```
 
 CI runs the same fixer in `--dry-run` mode and rejects PRs that diverge from the ruleset.
+
+## Static analysis
+
+CI also runs PHPStan. Run it locally with:
+
+```sh
+composer phpstan
+```
+
+There is no baseline: fix reported errors instead of ignoring them.
 
 ## Strict types
 

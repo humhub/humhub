@@ -74,7 +74,16 @@ class Module extends \humhub\components\Module
             throw new HttpException(404, 'HumHub is already installed!');
         }
 
-        Yii::$app->controller->enableCsrfValidation = false;
+        // While the configured database is unreachable the installation state is unknown: an installed
+        // instance must not offer its installer (same as Application::beforeAction() for all other routes)
+        if (Yii::$app->installationState->isDatabaseUnreachable()) {
+            throw new HttpException(
+                503,
+                'The database is currently not reachable.',
+                0,
+                Yii::$app->installationState->getDatabaseConnectionError(),
+            );
+        }
 
         return parent::beforeAction($action);
     }

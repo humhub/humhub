@@ -84,7 +84,7 @@ class GroupUser extends ActiveRecord
     {
         if ($insert && $this->group instanceof Group && $this->user instanceof User) {
             foreach ($this->group->getAllGroupSpaces()->each() as $groupSpace) {
-                /* @var GroupSpace $groupSpace */
+                /** @var GroupSpace $groupSpace */
                 $groupSpace->space->addMember($this->user->id);
             }
             BaseTypeVirtual::flushCache($this->user);

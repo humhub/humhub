@@ -40,13 +40,12 @@ class CounterSetItem extends BaseObject
      */
     public $linkOptions = [];
 
-
     /**
      * @return bool
      */
     public function hasLink()
     {
-        return (!empty($this->url));
+        return !empty($this->url);
     }
 
     /**

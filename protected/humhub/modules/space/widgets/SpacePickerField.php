@@ -5,6 +5,7 @@ namespace humhub\modules\space\widgets;
 use humhub\modules\content\widgets\ContentContainerPickerField;
 use humhub\modules\space\models\Space;
 use Yii;
+use yii\db\ActiveQuery;
 
 /**
  * Mutliselect input field for selecting space guids.
@@ -43,6 +44,25 @@ class SpacePickerField extends ContentContainerPickerField
         }
 
         return $result;
+    }
+
+    /**
+     * @inheritdoc
+     *
+     * The given GUIDs may come from a request or stored settings, so only spaces visible for the current user are loaded.
+     */
+    public function loadItems($selection = null)
+    {
+        if (empty($selection) || $selection instanceof ActiveQuery) {
+            return parent::loadItems($selection);
+        }
+
+        // For older version (prior 1.2) - try to convert comma separated list to array
+        if (!is_array($selection)) {
+            $selection = explode(',', $selection);
+        }
+
+        return Space::find()->visible()->andWhere(['space.' . $this->itemKey => $selection])->all();
     }
 
     /**

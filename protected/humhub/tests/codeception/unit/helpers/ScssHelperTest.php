@@ -459,7 +459,6 @@ SCSS;
         $this->assertStringNotContainsString('@import', $customMaps);
     }
 
-
     public function testMediaQueries(): void
     {
         $scss = <<<'SCSS'

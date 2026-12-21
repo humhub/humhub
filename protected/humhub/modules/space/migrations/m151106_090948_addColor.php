@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m151106_090948_addColor extends Migration

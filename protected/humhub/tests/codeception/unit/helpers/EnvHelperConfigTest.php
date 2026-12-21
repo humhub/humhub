@@ -79,7 +79,7 @@ class EnvHelperConfigTest extends HumHubDbTestCase
     public function testArrayConfig(): void
     {
         $ENV = [
-            'HUMHUB_CONFIG__PARAMS__MODULE_AUTOLOAD_PATHS' => ["/app/modules/humhub","/app/modules/humhub-contrib"],
+            'HUMHUB_CONFIG__PARAMS__MODULE_AUTOLOAD_PATHS' => ['/app/modules/humhub','/app/modules/humhub-contrib'],
         ];
 
         $config = [

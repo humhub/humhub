@@ -68,7 +68,7 @@ class UrlRule extends ContentContainerUrlRule
      */
     protected static function isContentContainerInstance(ContentContainerActiveRecord $contentContainer): bool
     {
-        return ($contentContainer instanceof User);
+        return $contentContainer instanceof User;
     }
 
 }

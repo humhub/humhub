@@ -32,7 +32,6 @@ class ArrayTarget extends Target
         $this->messageStore = [];
     }
 
-
     /**
      * @param int|string[]|null $levels
      */

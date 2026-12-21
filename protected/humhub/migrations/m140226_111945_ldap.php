@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m140226_111945_ldap extends Migration

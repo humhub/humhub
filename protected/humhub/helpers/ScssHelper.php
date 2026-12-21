@@ -28,7 +28,6 @@ class ScssHelper
         return $theme->getBasePath() . '/scss/variables.scss';
     }
 
-
     /**
      * Returns all SCSS variables of a given file
      * @param bool $removeFlag Removes !default, !global, !optional and !important
@@ -81,7 +80,7 @@ class ScssHelper
 
             return $resolvedVariables;
         } catch (Exception $e) {
-            throw new RuntimeException("Error resolving SCSS variables: " . $e->getMessage());
+            throw new RuntimeException('Error resolving SCSS variables: ' . $e->getMessage());
         }
     }
 
@@ -290,7 +289,6 @@ class ScssHelper
         return $variables[$variableName] ?? null;
     }
 
-
     /**
      * Update values of SCSS variables if they use value from another SCSS variables, for example:
      * @firstColor: #fff;
@@ -320,7 +318,6 @@ class ScssHelper
         return $variables;
     }
 
-
     /**
      * Returns black or white text color based on color contrast.
      * Similar to Bootstrap's color-contrast() Sass function.
@@ -341,7 +338,7 @@ class ScssHelper
                 $color = '#' . $color[1] . $color[1] . $color[2] . $color[2] . $color[3] . $color[3];
             } elseif (preg_match('/rgba?\((\d+),\s*(\d+),\s*(\d+)/', $color, $m)) {
                 // RGBA/RGB
-                $color = sprintf("#%02x%02x%02x", $m[1], $m[2], $m[3]);
+                $color = sprintf('#%02x%02x%02x', $m[1], $m[2], $m[3]);
             } elseif ($color) {
                 // Sass variable
                 $color = Yii::$app->view->theme->variable($color);

@@ -2,6 +2,11 @@
 
 namespace humhub\modules\admin\models\forms;
 
+use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\Transport\Dsn;
+use Symfony\Component\Mailer\Transport\NullTransport;
+use Symfony\Component\Mailer\Transport\TransportFactoryInterface;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Yii;
 use yii\base\Model;
 
@@ -70,8 +75,69 @@ class MailingSettingsForm extends Model
             ['port', 'integer', 'min' => 1, 'max' => 65535],
             [['hostname', 'port'], 'required', 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_SMTP],
             ['dsn', 'required', 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_DSN],
+            ['dsn', 'validateDsn', 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_DSN],
             [['transportType', 'hostname', 'username', 'password', 'systemEmailAddress', 'systemEmailName', 'systemEmailReplyTo'], 'string', 'max' => 255],
+            ['password', 'validateStoredPassword', 'skipOnEmpty' => false, 'when' => fn($model): bool => $model->transportType === self::TRANSPORT_SMTP],
         ];
+    }
+
+    /**
+     * Validates the custom DSN: the option `command` of the `sendmail` transport runs a command on the server,
+     * so it can only be set in the configuration file.
+     *
+     * @param string $attribute
+     */
+    public function validateDsn($attribute)
+    {
+        $settingsManager = Yii::$app->settings;
+
+        // A DSN fixed in the configuration file is trusted, but only that one
+        if ($settingsManager->isFixed('mailerDsn') && $this->$attribute === $settingsManager->get('mailerDsn')) {
+            return;
+        }
+
+        if (static::dsnHasCommand((string)$this->$attribute)) {
+            $this->addError($attribute, Yii::t('AdminModule.settings', 'The option "command" is not allowed in the DSN. A sendmail command can only be set in the configuration file.'));
+        }
+    }
+
+    /**
+     * Checks whether a mailer DSN has the option `command`, which makes the `sendmail` transport of Symfony Mailer
+     * run the given command on the server.
+     *
+     * The DSN is parsed by Symfony Mailer itself, so nested DSNs (e.g. `failover(...)`) and encoded option names
+     * are found as well. A DSN that Symfony Mailer cannot parse cannot run a command either.
+     *
+     * @param string $dsn
+     * @return bool
+     * @since 1.19.6
+     */
+    public static function dsnHasCommand(string $dsn): bool
+    {
+        $factory = new class implements TransportFactoryInterface {
+            public bool $hasCommand = false;
+
+            public function create(Dsn $dsn): TransportInterface
+            {
+                if ($dsn->getOption('command') !== null) {
+                    $this->hasCommand = true;
+                }
+
+                return new NullTransport();
+            }
+
+            public function supports(Dsn $dsn): bool
+            {
+                return true;
+            }
+        };
+
+        try {
+            (new Transport([$factory]))->fromString($dsn);
+        } catch (\Throwable) {
+        }
+
+        return $factory->hasCommand;
     }
 
     /**
@@ -109,6 +175,33 @@ class MailingSettingsForm extends Model
     }
 
     /**
+     * The stored password, which is kept when the placeholder is submitted or when it is fixed in the
+     * configuration file, must only be sent to the server it was saved for.
+     *
+     * @param string $attribute
+     */
+    public function validateStoredPassword($attribute)
+    {
+        $settingsManager = Yii::$app->settings;
+
+        $isFixed = $settingsManager->isFixed('mailerPassword');
+        if ((string)$settingsManager->get('mailerPassword') === '' || (!$isFixed && $this->$attribute !== '---invisible---')) {
+            return;
+        }
+
+        if (
+            (string)$this->hostname !== (string)$settingsManager->get('mailerHostname')
+            || (int)$this->port !== (int)$settingsManager->get('mailerPort')
+            || (bool)$this->useSmtps !== (bool)$settingsManager->get('mailerUseSmtps')
+            || (bool)$this->allowSelfSignedCerts !== (bool)$settingsManager->get('mailerAllowSelfSignedCerts')
+        ) {
+            $this->addError($attribute, $isFixed
+                ? Yii::t('AdminModule.settings', 'The password is set in the configuration file and cannot be used with another server or encryption.')
+                : Yii::t('AdminModule.settings', 'Please enter the password again to use it with another server or encryption.'));
+        }
+    }
+
+    /**
      * Saves the form
      *
      * @return bool
@@ -143,7 +236,6 @@ class MailingSettingsForm extends Model
 
         return true;
     }
-
 
     public function getTransportTypes(): array
     {

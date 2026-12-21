@@ -60,7 +60,7 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @return string
+     * @return void
      * @since 1.4
      */
     public static function setNonce(&$options = [])
@@ -167,7 +167,7 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @return bool
+     * @return void
      * @since 1.3
      */
     public static function addPjaxPrevention(&$options)
@@ -205,7 +205,7 @@ class Html extends \yii\bootstrap5\Html
     /**
      * Starts a Bootstrap container tag.
      *
-     * @param $fluid null|boolean if null fluid will be used if supported by active theme
+     * @param null|bool $fluid if null fluid will be used if supported by active theme
      *
      * @return string
      */
@@ -215,7 +215,6 @@ class Html extends \yii\bootstrap5\Html
 
         return static::beginTag('div', array_merge(['class' => ($isFluid) ? 'container-fluid' : 'container'], $options));
     }
-
 
     /**
      * Ends the bootstrap container tag

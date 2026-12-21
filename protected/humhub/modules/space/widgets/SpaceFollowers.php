@@ -28,6 +28,10 @@ class SpaceFollowers extends Widget
 
     public function run()
     {
+        if ($this->space->getAdvancedSettings()->hideFollowers) {
+            return '';
+        }
+
         $followersQuery = $this->space->getFollowersQuery();
 
         $totalFollowerCount = $followersQuery->count();

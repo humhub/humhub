@@ -74,7 +74,9 @@ class GateFilter extends ActionFilter
         } elseif ($this->acceptsHtml($request)) {
             // Browser navigation — only a GET target is worth returning to afterwards
             if ($request->getIsGet()) {
-                Yii::$app->user->setReturnUrl($request->getUrl());
+                // Absolute, as in yii\web\User::loginRequired(): the request URI alone could be
+                // a scheme-relative URL of another host, e.g. `//example.com/`
+                Yii::$app->user->setReturnUrl($request->getAbsoluteUrl());
             }
             $response->redirect($gateUrl);
         } else {

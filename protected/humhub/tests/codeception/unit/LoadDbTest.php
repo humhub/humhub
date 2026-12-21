@@ -43,7 +43,7 @@ class LoadDbTest extends HumHubDbTestCase
 
     public function _fixtures(...$args): array
     {
-        if (false !== getenv('HUMHUB_DB_INITIALIZE') || in_array('--load', $_SERVER['argv'], true)) {
+        if (getenv('HUMHUB_DB_INITIALIZE') !== false || in_array('--load', $_SERVER['argv'], true)) {
             $this->humhubLoadDb = true;
             $this->fixtureConfig = ['default'];
 
@@ -56,7 +56,6 @@ class LoadDbTest extends HumHubDbTestCase
 
         return parent::_fixtures();
     }
-
 
     public static function setUpBeforeClass(...$args): void
     {

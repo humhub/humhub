@@ -153,10 +153,10 @@ class Mentioning extends ActiveRecord
     {
         $mentionedSource = $this->getPolymorphicRelation();
 
-        $originator = $this->getOriginatorBySource($mentionedSource);
+        $originator = self::getOriginatorBySource($mentionedSource);
 
         if (!$originator) {
-            throw new Exception("Invalid polymorphic relation for Mentioning!");
+            throw new Exception('Invalid polymorphic relation for Mentioning!');
         }
 
         if (self::$silenced === 0 && !$this->deferNotification($mentionedSource)) {
@@ -169,7 +169,7 @@ class Mentioning extends ActiveRecord
     /**
      * @return User|null
      */
-    private function getOriginatorBySource($source)
+    private static function getOriginatorBySource($source)
     {
         if ($source instanceof ContentActiveRecord) {
             /** @var ContentActiveRecord $source */
@@ -201,7 +201,7 @@ class Mentioning extends ActiveRecord
     public static function mention($guids, $record)
     {
         if (!$record instanceof ContentActiveRecord && !$record instanceof ContentAddonActiveRecord) {
-            throw new InvalidArgumentException("Mentioning can only used in ContentActiveRecord or ContentAddonActiveRecord objects!");
+            throw new InvalidArgumentException('Mentioning can only used in ContentActiveRecord or ContentAddonActiveRecord objects!');
         }
 
         // Mention only for published content
@@ -214,10 +214,16 @@ class Mentioning extends ActiveRecord
         }
 
         $result = [];
+        $originator = self::getOriginatorBySource($record);
 
         foreach ($guids as $guid) {
             $user = User::findOne(['guid' => $guid]);
             if (!$user) {
+                continue;
+            }
+
+            // Skip users who blocked the author, the mentioning pickers only hide them in the editor
+            if ($originator && $user->isBlockedForUser($originator)) {
                 continue;
             }
 

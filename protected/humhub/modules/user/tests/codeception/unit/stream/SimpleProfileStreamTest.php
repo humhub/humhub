@@ -51,7 +51,6 @@ class SimpleProfileStreamTest extends ProfileStreamTest
     {
         $post = $this->createProfilePost(Content::VISIBILITY_PUBLIC);
 
-
         $this->becomeUser('User2');
 
         $result = $this->createQuery()->all();

@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m140901_080147_indizies extends Migration

@@ -54,7 +54,7 @@ return [
     'LDAP Attribute' => 'LDAP atribut',
     'Last login date of the user' => 'Datum poslednje prijave korisnika',
     'Last name' => 'Prezime',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Link Prefix (e.g. https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Link Prefix (e.g. {schemes})',
     'LinkedIn URL' => 'LinkedIn URL',
     'Male' => 'Muško',
     'Markdown' => 'Markdown',
@@ -120,6 +120,7 @@ return [
     'Each line must be formatted as Key=>Value!' => '',
     'Group memberships' => '',
     'Mastodon URL' => '',
+    'The field type settings are too long!' => '',
     'This profile is disabled!' => '',
     'Twig template that will be used to render this field. You can use the internal names as variables, e.g. `{{ firstname }} {{ lastname }}`' => '',
 ];

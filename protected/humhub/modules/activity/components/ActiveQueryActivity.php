@@ -10,7 +10,6 @@ use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use Yii;
 use yii\db\ActiveQuery;
-use yii\db\Expression;
 
 class ActiveQueryActivity extends ActiveQuery
 {
@@ -50,6 +49,7 @@ class ActiveQueryActivity extends ActiveQuery
     {
         if ($user instanceof User) {
             $this->excludeUser($user);
+            $this->excludeBlockedUsers($user);
         }
         $this->visible();
         $this->orderBy(['activity.grouping_key' => SORT_DESC]);
@@ -65,8 +65,25 @@ class ActiveQueryActivity extends ActiveQuery
         return $this;
     }
 
+    /**
+     * Excludes the activities of the users blocked by the given user
+     *
+     * @since 1.20
+     */
+    public function excludeBlockedUsers(User $user): static
+    {
+        $blockedUserIds = $user->getBlockedUserIds();
+        if (!empty($blockedUserIds)) {
+            $this->andWhere(['NOT IN', 'activity.created_by', $blockedUserIds]);
+        }
+
+        return $this;
+    }
+
     public function contentContainer(ContentContainer $contentContainer, ?User $user): static
     {
+        $this->andWhere(['activity.contentcontainer_id' => $contentContainer->id]);
+
         // Handle Guests
         if (!$user instanceof User) {
             $ccRecord = $contentContainer->polymorphicRelation;
@@ -80,8 +97,6 @@ class ActiveQueryActivity extends ActiveQuery
         }
 
         $legitimation = $this->getContainerLegitimation($user);
-
-        $this->andWhere(['activity.contentcontainer_id' => $contentContainer->id]);
 
         if (in_array($contentContainer->id, $legitimation[Content::VISIBILITY_PRIVATE]) || in_array(
             $contentContainer->id,
@@ -109,9 +124,16 @@ class ActiveQueryActivity extends ActiveQuery
 
     public function subscribedContentContainers(?User $user): static
     {
-        if (!$user instanceof User) {
-            $spaceIdSubQuery = Space::find()->select('space.id')->where(['space.visibility' => Space::VISIBILITY_ALL])->createCommand()->getRawSql();
-            $this->andWhere(['IN', 'activity.contentcontainer_id', new Expression($spaceIdSubQuery)]);
+        // Handle Guests: public content of the Spaces which are visible for guests
+        if ($user === null) {
+            $guestSpaceQuery = Space::find()
+                ->select('space.contentcontainer_id')
+                ->where(['space.visibility' => Space::VISIBILITY_ALL])
+                ->andWhere(['space.status' => Space::STATUS_ENABLED]);
+            $this->andWhere(['IN', 'activity.contentcontainer_id', $guestSpaceQuery]);
+            $this->andWhere(['content.visibility' => Content::VISIBILITY_PUBLIC]);
+
+            return $this;
         }
 
         $legitimation = $this->getContainerLegitimation($user);
@@ -140,7 +162,6 @@ class ActiveQueryActivity extends ActiveQuery
         return $this;
     }
 
-
     private function getContainerLegitimation(User $user)
     {
         /** @var Module $liveModule */
@@ -159,7 +180,6 @@ class ActiveQueryActivity extends ActiveQuery
             ) === MailSummaryForm::LIMIT_MODE_INCLUDE) ? 'IN' : 'NOT IN';
             $this->andWhere([$mode, 'activity.contentcontainer_id', $limitContainer]);
         }
-
 
         return $this;
     }
@@ -200,7 +220,6 @@ class ActiveQueryActivity extends ActiveQuery
 
         return $spaces;
     }
-
 
     public function mailLimitTypes(User $user): static
     {

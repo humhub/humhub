@@ -100,6 +100,7 @@ class ProfileField extends ActiveRecord
             ['internal_name', 'string', 'max' => 100],
             [['ldap_attribute', 'translation_category'], 'string', 'max' => 255],
             [['translation_category'], 'validateTranslationCategory'],
+            [['translation_category'], 'match', 'not' => true, 'pattern' => '#\.\.|[/\\\\]#'],
             ['internal_name', 'checkInternalName'],
             ['internal_name', 'match', 'not' => true, 'pattern' => '/[^a-zA-Z0-9_]/', 'message' => Yii::t('UserModule.profile', 'Only alphanumeric characters allowed!')],
             ['internal_name', 'match', 'pattern' => '/[a-zA-Z]/', 'message' => Yii::t('UserModule.profile', 'Must contain at least one character.')],
@@ -177,7 +178,7 @@ class ProfileField extends ActiveRecord
     {
 
         # Cause Endless
-        #$this->fieldType->save();
+        # $this->fieldType->save();
         return parent::afterSave($insert, $changedAttributes);
     }
 
@@ -220,7 +221,7 @@ class ProfileField extends ActiveRecord
         return [
             'ProfileField' => [
                 'type' => 'form',
-                #'showErrorSummary' => true,
+                # 'showErrorSummary' => true,
                 'elements' => [
                     'internal_name' => [
                         'type' => 'text',
@@ -248,7 +249,7 @@ class ProfileField extends ActiveRecord
                         'class' => 'form-control',
                         'value' => $this->getTranslationCategory(),
                     ],
-                    //ToDo: Hide me, when Ldap Support is disabled
+                    // ToDo: Hide me, when Ldap Support is disabled
                     'ldap_attribute' => [
                         'type' => 'text',
                         'maxlength' => 255,
@@ -388,10 +389,10 @@ class ProfileField extends ActiveRecord
     public function getTranslationCategory()
     {
 
-        if ($this->translation_category != "") {
+        if ($this->translation_category != '') {
             return $this->translation_category;
         }
 
-        return "UserModule.profile";
+        return 'UserModule.profile';
     }
 }

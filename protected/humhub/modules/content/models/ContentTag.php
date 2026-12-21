@@ -261,7 +261,6 @@ class ContentTag extends ActiveRecord
         return null;
     }
 
-
     /**
      * Returns the parent tag relation.
      *
@@ -596,7 +595,7 @@ class ContentTag extends ActiveRecord
      *
      * If $includeGlobal is set to true the query will also include global content tags of this type.
      *
-     * @param $container ContentContainerActiveRecord|int|null
+     * @param ContentContainerActiveRecord|int|null $container
      * @param bool $includeGlobal if true the query will include global tags as well @since 1.2.3
      * @return ContentTagActiveQuery
      * @internal param ContentContainerActiveRecord|int $record Container instance or contentcontainer_id

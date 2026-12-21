@@ -15,7 +15,6 @@ use Yii;
 use humhub\modules\friendship\models\Friendship;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\content\models\Content;
 
@@ -27,7 +26,6 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
      *  - The user is granted the managePermission set by the model record class
      *  - The user meets the additional condition implemented by the model records class own `canEdit()` function.
      */
-    use Specify;
 
     public $privatePost;
     public $publicPost;
@@ -40,13 +38,13 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->admin = User::findOne(['id' => 1]);
 
         $this->privatePost = new Post();
-        $this->privatePost->message = "Private Space1 Post";
+        $this->privatePost->message = 'Private Space1 Post';
         $this->privatePost->content->setContainer($this->admin);
         $this->privatePost->content->visibility = Content::VISIBILITY_PRIVATE;
         $this->privatePost->save();
 
         $this->publicPost = new Post();
-        $this->publicPost->message = "Public Space1 Post";
+        $this->publicPost->message = 'Public Space1 Post';
         $this->publicPost->content->setContainer($this->admin);
         $this->publicPost->content->visibility = Content::VISIBILITY_PUBLIC;
         $this->publicPost->save();

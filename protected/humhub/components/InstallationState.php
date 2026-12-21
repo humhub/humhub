@@ -24,7 +24,6 @@ class InstallationState extends BaseObject implements StaticInstanceInterface
      */
     public const STATE_DATABASE_CONFIGURED = 1;
 
-
     /**
      * The database is created.
      * Condition: The database has been migrated (e.g. `settings` table exists)
@@ -49,11 +48,11 @@ class InstallationState extends BaseObject implements StaticInstanceInterface
 
         $this->state = Yii::$app->settings->get(self::class);
 
-        if (is_null($this->state)) {
+        if ($this->state === null) {
             $this->state = self::STATE_DATABASE_CONFIGURED;
 
             if ($this->isDatabaseInstalled()) {
-                $this->state = self::STATE_DATABASE_CREATED;
+                $this->state = $this->isInstalledAfterLoadError() ? self::STATE_INSTALLED : self::STATE_DATABASE_CREATED;
             }
         } elseif (intval($this->state) !== self::STATE_INSTALLED) {
             throw new InvalidConfigException('Invalid installation state: ' . $this->state);
@@ -140,6 +139,32 @@ class InstallationState extends BaseObject implements StaticInstanceInterface
 
             return false;
         }
+    }
+
+    /**
+     * Whether the installed state is stored, read once more now that the `setting` table is known to exist,
+     * when the settings could not be loaded before.
+     *
+     * The settings manager swallows an error while loading its values (e.g. no free database connection at
+     * that moment), so a stored state then reads as missing. Such an instance must not be taken for one that
+     * is not installed yet, which would present the installer.
+     */
+    private function isInstalledAfterLoadError(): bool
+    {
+        if (!Yii::$app->settings->hasLoadError()) {
+            return false;
+        }
+
+        try {
+            Yii::$app->settings->reload();
+        } catch (\Exception $e) {
+            // The state cannot be determined, as with an unreachable database
+            $this->databaseConnectionError = $e;
+
+            return false;
+        }
+
+        return intval(Yii::$app->settings->get(self::class)) === self::STATE_INSTALLED;
     }
 
     /**

@@ -5,10 +5,12 @@ namespace humhub\modules\user\models\fieldtype;
 use humhub\modules\user\models\ProfileField;
 use humhub\modules\user\Module;
 use Twig\Environment;
+use Twig\Error\Error;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityPolicy;
 use Yii;
+use yii\helpers\HtmlPurifier;
 
 /**
  * Template is a virtual profile field that combines other profile fields using a Twig template.
@@ -50,7 +52,22 @@ class Template extends BaseType
         $twig = new Environment(new ArrayLoader([]));
         $twig->addExtension(new SandboxExtension(static::getSecurityPolicy(), true));
 
-        return $twig->createTemplate($this->template)->render($variables);
+        try {
+            $value = $twig->createTemplate($this->template)->render($variables);
+        } catch (Error $e) {
+            // An invalid template, or one using a Twig feature the sandbox does not allow, must not break the pages
+            // that show the profile
+            Yii::error(
+                'Could not render the template of the profile field "' . $this->profileField?->internal_name . '": '
+                . $e->getMessage(),
+                'user',
+            );
+
+            return '';
+        }
+
+        // The values are encoded, but the text of the template itself is not
+        return $encode ? HtmlPurifier::process($value) : $value;
     }
 
     /**
@@ -63,13 +80,17 @@ class Template extends BaseType
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
-        return new SecurityPolicy(
+        $policy = new SecurityPolicy(
             $module->profileFieldTemplateAllowedTags,
             $module->profileFieldTemplateAllowedFilters,
             [],
             [],
             $module->profileFieldTemplateAllowedFunctions,
         );
+        // Strict, so only the tests Twig always allows in a sandbox can be used, e.g. not "constant"
+        $policy->setStrict(true);
+
+        return $policy;
     }
 
     public function getFormDefinition($definition = [])

@@ -55,7 +55,7 @@ return [
     'LDAP Attribute' => 'LDAP Attribut',
     'Last login date of the user' => 'Senaste inloggningsdatum för användaren',
     'Last name' => 'Efternamn',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Länkprefix (t.ex. https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Länkprefix (t.ex. {schemes})',
     'LinkedIn URL' => 'LinkedIn URL',
     'Male' => 'Man',
     'Markdown' => 'Markdown',
@@ -122,4 +122,5 @@ return [
     'Zip' => 'Postnr',
     '{attribute} is required!' => '{attribute} krävs!',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
 ];

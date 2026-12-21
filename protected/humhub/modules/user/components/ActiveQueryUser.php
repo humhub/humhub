@@ -94,7 +94,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
         ]);
     }
 
-
     /**
      * Adds default user order (e.g. by lastname)
      *
@@ -110,7 +109,6 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
 
         return $this;
     }
-
 
     /**
      * @inheritdoc
@@ -151,7 +149,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
             ->andWhere(['IN', 'field_type_class', [CountrySelect::class, Select::class]]);
 
         foreach ($profileFields->all() as $profileField) {
-            /* @var ProfileField $profileField */
+            /** @var ProfileField $profileField */
             $fieldType = $profileField->getFieldType();
             if ($fieldType instanceof Select) {
                 $fields['profile.' . $profileField->internal_name] = $fieldType->getSelectItems();
@@ -194,6 +192,21 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
                 ->andWhere(GroupSearch::getGroupManagerQueryCondition($user));
         }
 
+        if (!$user->isSystemAdmin()) {
+            // Only users holding all admin permissions of a user may administrate them, e.g. only system
+            // administrators administrate system administrators, see User::holdsAdminPermissionsOf()
+            $groupIds = [Group::getAdminGroupId()];
+            foreach (Group::find()->all() as $group) {
+                if ($group->grantsAdminPermissionsBeyond($user)) {
+                    $groupIds[] = $group->id;
+                }
+            }
+
+            $this->andWhere(['NOT IN', User::tableName() . '.id', GroupUser::find()
+                ->select('user_id')
+                ->where(['group_id' => $groupIds])]);
+        }
+
         return $this;
     }
 
@@ -213,7 +226,7 @@ class ActiveQueryUser extends AbstractActiveQueryContentContainer
             return $this;
         }
 
-        /* @var Module $userModule */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
         if (!$userModule->allowBlockUsers()) {
             return $this;

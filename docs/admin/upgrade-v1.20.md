@@ -171,6 +171,13 @@ be deleted; HumHub does not remove it for you.
 use. If you have a CDN or a caching proxy in front of HumHub, its rules may need the new path — one
 more reason to move the document root instead.
 
+**`.env` is read strictly.** A malformed `.env` file — for example a value with an opening quote but no
+closing one, or a variable name that is not valid UTF-8 — now stops every web and console request with an
+error that names the problem (e.g. *missing closing quote*). Before, the broken value and every line after
+it were silently ignored, so settings below it never took effect. If HumHub does not start after the
+update, check `.env` first. A UTF-8 byte order mark at the start of the file, which failed before, is now
+accepted.
+
 **`HUMHUB_PUBLIC_URL`** exists for layouts the automatic derivation cannot cover: the deprecated
 entry script in use *and* `public/` not below it. Set it in `.env` to the URL `public/` is reachable
 under. You almost certainly do not need it; Prerequisites tells you when you do.
@@ -465,6 +472,20 @@ headers, since the subscriber token grows with the number of subscribed topics.
 The relevant settings are
 [`large_client_header_buffers` in nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html#large_client_header_buffers)
 and [`LimitRequestFieldSize` in Apache](https://httpd.apache.org/docs/2.4/mod/core.html#limitrequestfieldsize).
+
+Mercure 1.1.7 limits a token to 100 matchers, including exact topics, and 64 KiB
+for the entire token. HumHub uses exact topics when they fit within the matcher
+limit. Above that limit, it automatically groups container IDs into URL
+patterns as needed, staying below 4,096 bytes per pattern and within 8 KiB
+across patterns. Any remaining exact topics also count toward the matcher limit.
+When all eligible topics cannot fit, HumHub keeps the user's own container first,
+then memberships and friends, then follows, and logs a warning about omitted
+topics at most once per user every 24 hours. Live updates for those omitted
+topics are unavailable. In legacy `0.x` mode, HumHub keeps up to 1,000 exact
+topics in the same priority order for compatibility with Mercure 1.1.7.
+
+On shared hubs, ensure publishers use distinct topic namespaces, since URL
+patterns normalize topic paths when matching.
 
 To keep an external 0.x hub during the transition, set `protocolVersion` to
 `'0.x'`. This setting is also required for a 1.0 hub running with

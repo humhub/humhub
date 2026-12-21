@@ -22,6 +22,16 @@ use yii\base\BaseObject;
 abstract class BaseConverter extends BaseObject
 {
     /**
+     * Suffix of the variant marking a conversion as attempted, see [[getFilename()]]
+     */
+    private const ATTEMPT_SUFFIX = '-attempted';
+
+    /**
+     * Seconds after which a failed conversion is attempted again, see [[getFilename()]]
+     */
+    private const ATTEMPT_RETRY_AFTER = 86400;
+
+    /**
      * @var File the file record
      */
     public $file;
@@ -62,12 +72,46 @@ abstract class BaseConverter extends BaseObject
     /**
      * Returns the filename of the converted file.
      *
+     * A missing variant is converted once per stored file content: a conversion may fail or even end the request
+     * (e.g. by the time or memory limit), and must not be repeated by every request that shows the file. A marker
+     * variant with the time of the attempt is written before converting and kept if the conversion fails; a new file
+     * content removes it together with all other variants. After a day the conversion is attempted again, so a
+     * failure for a passing reason (a restart, a limit raised later, an external tool fixed) does not last.
+     *
      * @return string the filename of converted file
      */
     public function getFilename()
     {
-        $this->convert($this->getId());
-        return $this->getId();
+        $fileName = $this->getId();
+
+        if (!$this->file->store->has($fileName)) {
+            $attemptFileName = $fileName . self::ATTEMPT_SUFFIX;
+
+            if (!$this->hasRecentAttempt($attemptFileName)) {
+                $this->file->store->setContent((string)time(), $attemptFileName);
+                $this->convert($fileName);
+
+                if ($this->file->store->has($fileName)) {
+                    $this->file->store->delete($attemptFileName);
+                }
+            }
+        }
+
+        return $fileName;
+    }
+
+    /**
+     * @param string $attemptFileName the marker variant of a conversion
+     * @return bool whether the conversion was attempted less than a day ago
+     */
+    private function hasRecentAttempt(string $attemptFileName): bool
+    {
+        if (!$this->file->store->has($attemptFileName)) {
+            return false;
+        }
+
+        // The marker holds the time of the attempt; an empty or unreadable one counts as old
+        return (int)$this->file->store->getContent($attemptFileName) > time() - self::ATTEMPT_RETRY_AFTER;
     }
 
     /**

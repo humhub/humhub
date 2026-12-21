@@ -38,7 +38,7 @@ class DeliveryServiceTest extends HumHubDbTestCase
         $this->assertSame(0, (new DeliveryService())->sweep());
         $this->assertCount(0, $this->mails());
 
-        $this->now += 1;
+        ++$this->now;
         $this->assertSame(1, (new DeliveryService())->sweep());
         $this->assertCount(1, $this->deliverJobPushes());
         // the test queue ran the job at once

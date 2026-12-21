@@ -33,7 +33,7 @@ class Events extends BaseObject
      */
     public static function onAuthenticationMenu($event)
     {
-        /* @var AuthenticationMenu $menu */
+        /** @var AuthenticationMenu $menu */
         $menu = $event->sender;
 
         $menu->addEntry(new MenuLink([

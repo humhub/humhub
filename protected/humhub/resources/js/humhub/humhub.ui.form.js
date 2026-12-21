@@ -32,7 +32,9 @@ humhub.module('ui.form', function (module, require, $) {
             }
 
             // init tab structure
-            $tabs.append('<li class="nav-item"><a class="nav-link" href="#tab-' + index + '" data-bs-toggle="tab">' + label + '</a></li>');
+            // The label is the text of the legend, set as text, so it is never parsed as HTML
+            var $tabLink = $('<a class="nav-link" data-bs-toggle="tab"></a>').attr('href', '#tab-' + index).text(label);
+            $tabs.append($('<li class="nav-item"></li>').append($tabLink));
             $tabContent.append('<div class="tab-pane" data-tab-index="' + index + '" id="tab-' + index + '"></div>');
 
             // clone inputs from fieldSet into our tab structure

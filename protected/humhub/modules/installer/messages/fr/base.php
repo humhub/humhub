@@ -94,4 +94,5 @@ return [
     'Your MySQL username' => 'Votre nom d\'utilisateur MySQL',
     'Your first sample Space to discover the platform.' => 'Votre premier espace de test pour découvrir la plateforme.',
     'The <strong>.htaccess</strong> file is missing from the <strong>public</strong> directory. It is part of HumHub - restore it from the release package.' => '',
+    'The database password is set in the configuration, so the hostname must be set there as well.' => '',
 ];

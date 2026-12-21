@@ -40,7 +40,6 @@ class Module extends \humhub\components\Module
      */
     public $autoIncludeProfilePosts;
 
-
     /**
      * @since 1.3.14
      * @var bool hides the activities sidebar widget
@@ -66,7 +65,7 @@ class Module extends \humhub\components\Module
      */
     public static function getModuleInstance()
     {
-        /* @var $module static */
+        /** @var static $module */
         $module = Yii::$app->getModule('dashboard');
         return $module;
     }

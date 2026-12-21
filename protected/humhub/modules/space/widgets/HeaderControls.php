@@ -15,7 +15,7 @@ use humhub\widgets\BaseStack;
  */
 class HeaderControls extends BaseStack
 {
-    public $seperator = "&nbsp;";
+    public $seperator = '&nbsp;';
     public $space;
 
 }

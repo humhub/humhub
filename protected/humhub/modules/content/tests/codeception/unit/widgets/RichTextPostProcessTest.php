@@ -110,7 +110,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
     {
         $post = Post::findOne(['id' => 1]);
 
-        $text = "[](mention:invalid)";
+        $text = '[](mention:invalid)';
 
         $result = RichText::postProcess($text, $post);
 
@@ -232,7 +232,6 @@ class RichTextPostProcessTest extends HumHubDbTestCase
 
         $file->refresh();
 
-
         static::assertEquals($file->object_id, $post->id);
         static::assertEquals(Post::class, $file->object_model);
 
@@ -246,7 +245,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
     {
         $post = Post::findOne(['id' => 1]);
 
-        $text = "[](file-guid:doesNotExist)";
+        $text = '[](file-guid:doesNotExist)';
 
         $result = RichText::postProcess($text, $post);
         static::assertEmpty($result['file-guid']);
@@ -256,7 +255,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
     {
         $post = Post::findOne(['id' => 1]);
 
-        $text = "[](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==)";
+        $text = '[](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==)';
 
         $result = RichText::postProcess($text, $post);
 
@@ -275,7 +274,7 @@ class RichTextPostProcessTest extends HumHubDbTestCase
     {
         $post = Post::findOne(['id' => 1]);
 
-        $text = "[](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg== x150)";
+        $text = '[](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg== x150)';
 
         $result = RichText::postProcess($text, $post);
 

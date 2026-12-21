@@ -430,7 +430,7 @@ class ContentController extends Controller
     public function actionRedirectToContentContainer($contentId)
     {
         $content = Content::findOne(['id' => $contentId]);
-        if ($content === null) {
+        if ($content === null || !$content->canView()) {
             throw new HttpException(404, 'Content not found!');
         }
         return $this->redirect($content->container->getUrl());

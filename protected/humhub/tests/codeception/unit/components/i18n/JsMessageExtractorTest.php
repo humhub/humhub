@@ -120,7 +120,7 @@ class JsMessageExtractorTest extends HumHubDbTestCase
 
         $this->assertContains("Line1\nLine2", $messages['Cat']);
         $this->assertContains("Escaped 'Quote'", $messages['Cat']);
-        $this->assertContains("Backslash \\", $messages['Cat']);
+        $this->assertContains('Backslash \\', $messages['Cat']);
 
         unlink($jsFile);
     }

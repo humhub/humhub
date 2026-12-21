@@ -103,4 +103,24 @@ class RegistrationCest
             'username' => 'InvitedUser',
         ]);
     }
+
+    public function testAReservedUsernameIsRefused(FunctionalTester $I): void
+    {
+        $invite = new Invite([
+            'email' => 'reserved-user@test.de',
+            'source' => Invite::SOURCE_SELF,
+        ]);
+        $invite->save(false);
+
+        $I->amOnRoute('/user/registration', ['token' => $invite->token]);
+        $I->fillField('#user-username', 'Deleted-1');
+        $I->fillField('#password-newpassword', 'MyPassword');
+        $I->fillField('#password-newpasswordconfirm', 'MyPassword');
+        $I->fillField('#profile-firstname', 'Reserved');
+        $I->fillField('#profile-lastname', 'User');
+        $I->click('.btn-primary', '#create-account-form');
+
+        $I->see('Usernames starting with "deleted-" are reserved.', '.field-user-username');
+        $I->dontSeeRecord(User::class, ['email' => 'reserved-user@test.de']);
+    }
 }

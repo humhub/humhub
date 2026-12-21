@@ -8,14 +8,17 @@ use humhub\modules\notification\components\NotificationContext;
 use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\notification\components\NotificationBlock;
 use humhub\modules\comment\models\Comment;
+use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\models\Mentioning;
 use humhub\modules\user\models\User;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\user\notifications\MentionedNotification;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 use yii\base\Exception;
 
 class MentionTest extends HumHubDbTestCase
@@ -41,6 +44,36 @@ class MentionTest extends HumHubDbTestCase
         $this->assertStringContainsString('mentioned you in Post', $notification->asWeb());
         $this->assertStringContainsString('just mentioned you in Post "', $notification->asMailSubject());
         $this->assertSame($post->content->getUrl(), $notification->getUrl());
+    }
+
+    public function testMentionOfUserWhoBlockedTheAuthor(): void
+    {
+        // User2 blocks User1, as on the privacy settings page: the block list is no fixture, and an earlier test
+        // (e.g. the BlockUsersCest acceptance test) may have left the same entry behind
+        $this->becomeUser('User2');
+        $blockingUser = Yii::$app->user->getIdentity();
+        $blockedUser = User::findOne(['username' => 'User1']);
+        ContentContainerBlockedUsers::updateByContainer($blockingUser, [$blockedUser->guid]);
+        $this->assertTrue($blockingUser->isBlockedForUser($blockedUser));
+
+        try {
+            // User1 mentions User2 and Admin on the own profile
+            $this->becomeUser('User1');
+            $post = new Post(Yii::$app->user->getIdentity(), [
+                'message' => 'Hi [url](mention:01e50e0d-82cd-41fc-8b0c-552392f5839e "url") and [url](mention:01e50e0d-82cd-41fc-8b0c-552392f5839c "url")',
+            ]);
+            $this->assertTrue($post->save());
+
+            // The user who blocked the author is neither mentioned nor made a follower of the post
+            $this->assertFalse(Mentioning::find()->where(['object_model' => Post::class, 'object_id' => $post->id, 'user_id' => 3])->exists());
+            $this->assertFalse($post->isFollowedByUser(3));
+
+            // Other users are still mentioned
+            $this->assertTrue(Mentioning::find()->where(['object_model' => Post::class, 'object_id' => $post->id, 'user_id' => 1])->exists());
+            $this->assertTrue($post->isFollowedByUser(1));
+        } finally {
+            $blockedUser->unblockForUser($blockingUser);
+        }
     }
 
     public function testMentionAuthor(): void

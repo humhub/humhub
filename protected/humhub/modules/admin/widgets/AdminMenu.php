@@ -54,7 +54,7 @@ class AdminMenu extends SectionMenu
     /**
      * @inheritdoc
      */
-    public $id = "admin-menu";
+    public $id = 'admin-menu';
 
     /**
      * @inheritdoc

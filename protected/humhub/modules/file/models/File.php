@@ -12,8 +12,11 @@ use humhub\components\ActiveRecord;
 use humhub\components\behaviors\GUID;
 use humhub\components\behaviors\PolymorphicRelation;
 use humhub\interfaces\ViewableInterface;
+use humhub\libs\BasePermission;
 use humhub\libs\StdClass;
 use humhub\libs\UUIDValidator;
+use humhub\modules\admin\permissions\ManageGroups;
+use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\interfaces\ContentProvider;
@@ -22,9 +25,12 @@ use humhub\modules\file\components\StorageManagerInterface;
 use humhub\modules\file\libs\FileMetadata;
 use humhub\modules\file\libs\Metadata;
 use humhub\modules\space\models\Space;
+use humhub\modules\user\components\PermissionManager;
 use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\helpers\UserHelper;
+use humhub\modules\user\models\Profile;
 use humhub\modules\user\models\User;
+use humhub\modules\user\permissions\ViewAboutPage;
 use Throwable;
 use Yii;
 use yii\base\InvalidArgumentException;
@@ -133,7 +139,7 @@ class File extends ActiveRecord implements ViewableInterface
      * @var StorageManagerInterface the storage manager
      *
      * @codingStandardsIgnoreStart PSR2.Methods.MethodDeclaration.Underscore
-     **/
+     */
     private $_store;
     /* @codingStandardsIgnoreEnd PSR2.Methods.MethodDeclaration.Underscore */
 
@@ -325,7 +331,42 @@ class File extends ActiveRecord implements ViewableInterface
             return $object->visibility != Space::VISIBILITY_NONE || $object->canAccessPrivateContent($user);
         }
 
+        // Files embedded in a Markdown field of a user profile
+        if ($object instanceof Profile) {
+            return $this->canViewProfileFile($object, UserHelper::getUserByParam($user));
+        }
+
         return true;
+    }
+
+    /**
+     * Checks if the user may view a file attached to a user profile: with the About page of the profile, where its
+     * Markdown fields are shown. The user managers, who edit the profile in the administration, may always.
+     */
+    private function canViewProfileFile(Profile $profile, ?User $user): bool
+    {
+        $owner = $profile->user;
+        if ($owner === null) {
+            return false;
+        }
+
+        if ($user !== null && ($owner->is($user)
+            || (new PermissionManager(['subject' => $user]))->can([ManageUsers::class, ManageGroups::class]))) {
+            return true;
+        }
+
+        if (!$owner->isActive()) {
+            return false;
+        }
+
+        if ($user === null) {
+            return AuthHelper::isGuestAccessEnabled()
+                && $owner->visibility == User::VISIBILITY_ALL
+                && $owner->getPermissionManager()->getGroupState(User::USERGROUP_GUEST, new ViewAboutPage())
+                    == BasePermission::STATE_ALLOW;
+        }
+
+        return !$owner->isBlockedForUser($user) && $owner->getPermissionManager($user)->can(ViewAboutPage::class);
     }
 
     /**
@@ -361,7 +402,9 @@ class File extends ActiveRecord implements ViewableInterface
 
         if ($object instanceof ContentAddonActiveRecord) {
             /** @var ContentAddonActiveRecord $object */
-            return $object->canEdit($user) || $object->content->canEdit($user);
+            // The files of a comment belong to the comment, not to the content it comments on. Moderators, who
+            // may delete the whole comment but not edit it, may not remove its files one by one either.
+            return $object->canEdit($user);
         }
 
         if ($object instanceof ContentActiveRecord) {
@@ -384,12 +427,11 @@ class File extends ActiveRecord implements ViewableInterface
      */
     public function isAssigned()
     {
-        return (!empty($this->object_model));
+        return !empty($this->object_model);
     }
 
     /**
      * Checks if this file is attached to the given record
-     *
      *
      * @return bool
      */
@@ -545,7 +587,6 @@ class File extends ActiveRecord implements ViewableInterface
 
         $this->afterNewStoredFile();
     }
-
 
     /**
      * Sets a new file content from a file on the local disk, streamed: a large file is never

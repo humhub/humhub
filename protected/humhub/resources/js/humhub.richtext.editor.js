@@ -46379,6 +46379,7 @@
       video: "video",
       audio: "audio"
     };
+    const MEDIA_ATTRIBUTE_FLAGS = ["controls", "autoplay", "muted", "loop"];
     function parseMediaOptions(src, pos, max) {
       const result = {
         ok: false,
@@ -46648,7 +46649,9 @@
             attrs2.push(["media-options", mediaOptions]);
             if (mediaTokenType) {
               parseOptionFlags(mediaOptions).forEach((flag) => {
-                pushUniqueAttr(attrs2, flag, flag);
+                if (MEDIA_ATTRIBUTE_FLAGS.includes(flag)) {
+                  pushUniqueAttr(attrs2, flag, flag);
+                }
               });
             }
           }
@@ -47305,12 +47308,19 @@
       token.attrSet(attr, attr);
     }
   };
-  const removeAttr$1 = (token, attr) => {
-    const attrIndex = token.attrIndex(attr);
-    if (attrIndex >= 0) {
-      token.attrs.splice(attrIndex, 1);
-    }
-  };
+  const RENDERED_ATTRIBUTES$1 = [
+    "src",
+    "title",
+    "width",
+    "height",
+    "class",
+    "controls",
+    "autoplay",
+    "muted",
+    "loop",
+    "playsinline",
+    "data-file-guid"
+  ];
   const video = {
     id: "video",
     // Enter on the selected video opens its dialog, as its pencil on hover does
@@ -47344,7 +47354,7 @@
         if (token.attrGet("float")) {
           token.attrSet("class", getClassForFloat(token.attrGet("float")));
         }
-        ["media-options", "video", "alt", "float"].forEach((attr) => removeAttr$1(token, attr));
+        token.attrs = (token.attrs || []).filter((attr) => RENDERED_ATTRIBUTES$1.includes(attr[0]));
         token.attrSet("playsinline", "playsinline");
         return "<video" + self.renderAttrs(token) + "></video>";
       };
@@ -47643,12 +47653,18 @@
       token.attrSet(attr, attr);
     }
   };
-  const removeAttr = (token, attr) => {
-    const attrIndex = token.attrIndex(attr);
-    if (attrIndex >= 0) {
-      token.attrs.splice(attrIndex, 1);
-    }
-  };
+  const RENDERED_ATTRIBUTES = [
+    "src",
+    "title",
+    "width",
+    "height",
+    "class",
+    "controls",
+    "autoplay",
+    "muted",
+    "loop",
+    "data-file-guid"
+  ];
   const audio = {
     id: "audio",
     // Enter on the selected audio opens its dialog, as its pencil on hover does
@@ -47682,7 +47698,7 @@
         if (token.attrGet("float")) {
           token.attrSet("class", getClassForFloat(token.attrGet("float")));
         }
-        ["media-options", "audio", "alt", "float"].forEach((attr) => removeAttr(token, attr));
+        token.attrs = (token.attrs || []).filter((attr) => RENDERED_ATTRIBUTES.includes(attr[0]));
         return "<audio" + self.renderAttrs(token) + "></audio>";
       };
     }

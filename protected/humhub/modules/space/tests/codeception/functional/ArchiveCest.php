@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: kingb
- * Date: 19.07.2018
- * Time: 21:30
- */
-
 namespace humhub\modules\space\tests\codeception\functional;
 
 use FunctionalTester;

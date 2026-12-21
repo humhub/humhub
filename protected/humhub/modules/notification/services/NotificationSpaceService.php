@@ -214,7 +214,12 @@ final class NotificationSpaceService
             return Yii::$app->getModule('notification')->settings->setSerialized('sendNotificationSpaces', $spaceGuids);
         }
 
-        $spaces = Space::findAll(['guid' => $spaceGuids]);
+        // Only spaces the user can see and is not blocked from, the selected spaces get followed below
+        $spaces = Space::find()
+            ->visible($user)
+            ->filterBlockedSpaces($user)
+            ->andWhere(['space.guid' => $spaceGuids])
+            ->all();
 
         // Save actual selection.
         foreach ($spaces as $space) {
@@ -268,7 +273,7 @@ final class NotificationSpaceService
             // and mark the user's notification settings as touched.
             // It is required after a new installation or when the notification settings
             // have been reset for all users by admin or for the user himself.
-            /* @var Module $module */
+            /** @var Module $module */
             $module = Yii::$app->getModule('notification');
             $module->settings->user($user)?->set(self::IS_TOUCHED_SETTINGS, true);
 

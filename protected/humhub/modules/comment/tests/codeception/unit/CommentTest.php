@@ -9,25 +9,27 @@ use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\notification\components\NotificationBlock;
 use humhub\models\RecordMap;
 use humhub\modules\activity\models\Activity;
+use humhub\modules\comment\live\NewComment as NewCommentLive;
+use humhub\modules\comment\Module;
 use humhub\modules\comment\notifications\CommentReplyNotification;
 use humhub\modules\comment\notifications\NewCommentNotification;
+use humhub\modules\comment\services\CommentListService;
+use humhub\modules\content\models\ContentContainerBlockedUsers;
+use humhub\modules\live\models\Live;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationCategory;
-use humhub\modules\comment\services\CommentListService;
 use humhub\modules\notification\components\NotificationManager;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\user\models\User;
 use humhub\modules\user\notifications\MentionedNotification;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\space\models\Space;
+use Yii;
 
 class CommentTest extends HumHubDbTestCase
 {
-    use Specify;
-
     public function testCreateComment()
     {
         // Post 11 is a private Post in Space 2 (id 2), followed by Admin (id 1).
@@ -53,6 +55,22 @@ class CommentTest extends HumHubDbTestCase
         $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
     }
 
+    public function testNewCommentLiveEventGoesToTheContentContainer()
+    {
+        // Post 11 is a private Post in Space 2 (space id 2, contentcontainer id 5)
+        $this->becomeUser('User2');
+
+        $comment = new Comment([
+            'message' => 'User2 comment!',
+            'content_id' => 11,
+        ]);
+        $this->assertTrue($comment->save());
+
+        $live = Live::find()->orderBy(['id' => SORT_DESC])->one();
+        $this->assertInstanceOf(NewCommentLive::class, unserialize($live->serialized_data));
+        $this->assertEquals($comment->content->contentcontainer_id, $live->contentcontainer_id);
+    }
+
     public function testHiddenFollowerIsNotifiedOfNewComment()
     {
         Space::findOne(['id' => 2])->addMember(1, 1, true);
@@ -71,6 +89,35 @@ class CommentTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
         $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
+    }
+
+    public function testBlockedUserCannotCommentOrEditComment()
+    {
+        /** @var Module $module */
+        $module = Yii::$app->getModule('comment');
+        $user1 = User::findOne(['username' => 'User1']);
+
+        // Public posts in Space 1, where User1 is not a member, and on the profile of User2
+        foreach ([Post::findOne(['id' => 7]), Post::findOne(['id' => 6])] as $post) {
+            $this->becomeUser('User1');
+            $this->assertTrue($module->canComment($post->content));
+            $comment = new Comment(['message' => 'Comment before block', 'content_id' => $post->content->id]);
+            $this->assertTrue($comment->save());
+            $this->assertTrue($comment->canEdit());
+
+            $this->becomeUser('Admin');
+            ContentContainerBlockedUsers::updateByContainer($post->content->container, [$user1->guid]);
+
+            $this->becomeUser('User1');
+            $this->assertFalse($module->canComment($post->content));
+            $this->assertFalse($comment->canEdit());
+            $this->assertFalse($comment->canEdit($user1));
+            $this->assertTrue($comment->canDelete());
+
+            // Other users are not affected
+            $this->becomeUser('User3');
+            $this->assertTrue($module->canComment($post->content));
+        }
     }
 
     public function testDeleteUser()
@@ -381,6 +428,21 @@ class CommentTest extends HumHubDbTestCase
         $this->assertEquals('Test comment3', $comments[0]->message);
         $this->assertEquals('Test comment4', $comments[1]->message);
 
+    }
+
+    public function testGetSiblingsWithNegativeLimit()
+    {
+        $this->becomeUser('User2');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->assertTrue((new Comment(['message' => 'Test comment' . $i, 'content_id' => 11]))->save());
+        }
+
+        // A negative limit must not remove the LIMIT of the query and load all comments
+        $service = CommentListService::create(Post::findOne(['id' => 11]));
+        $this->assertCount(0, $service->getSiblings(0, -3));
+        $this->assertCount(0, $service->getSiblings(0, -3, CommentListService::LIST_DIR_NEXT));
+        $this->assertCount(2, $service->getSiblings(0, 2));
     }
 
     public function testGetCommentLimitedWithHighlightedComment()

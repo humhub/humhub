@@ -49,6 +49,7 @@ class ProfileFieldCategory extends ActiveRecord
             [['description'], 'string'],
             [['sort_order', 'module_id', 'visibility', 'is_system'], 'integer'],
             [['title', 'translation_category'], 'string', 'max' => 255],
+            [['translation_category'], 'match', 'not' => true, 'pattern' => '#\.\.|[/\\\\]#'],
         ];
     }
 
@@ -94,11 +95,11 @@ class ProfileFieldCategory extends ActiveRecord
     public function getTranslationCategory()
     {
 
-        if ($this->translation_category != "") {
+        if ($this->translation_category != '') {
             return $this->translation_category;
         }
 
-        return "UserModule.profile";
+        return 'UserModule.profile';
     }
 
     /**

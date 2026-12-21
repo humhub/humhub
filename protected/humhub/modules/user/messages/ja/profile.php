@@ -55,7 +55,7 @@ return [
     'LDAP Attribute' => 'LDAP属性',
     'Last login date of the user' => 'ユーザーの最終ログイン日',
     'Last name' => '姓',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'リンクのプレフィックス (例：https:// , mailto: , tel://)',
+    'Link Prefix (e.g. {schemes})' => 'リンクのプレフィックス (例：{schemes})',
     'LinkedIn URL' => 'LinkedIn URL',
     'Male' => '男性',
     'Markdown' => 'マークダウン',
@@ -122,4 +122,5 @@ return [
     'Zip' => '郵便番号',
     '{attribute} is required!' => '{attribute}が必要です！',
     'Group memberships' => '',
+    'The field type settings are too long!' => '',
 ];

@@ -7,15 +7,20 @@ namespace humhub\modules\activity\tests\codeception\unit;
 use Codeception\Module\Yii2;
 use humhub\components\mail\Message;
 use humhub\helpers\Html;
+use humhub\models\RecordMap;
 use humhub\modules\activity\components\MailSummary;
 use humhub\modules\activity\components\MailSummaryProcessor;
 use humhub\modules\activity\jobs\SendMailSummary;
+use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\models\MailSummaryForm;
 use humhub\modules\activity\services\ActivityManager;
 use humhub\modules\comment\activities\NewCommentActivity;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\content\activities\ContentCreatedActivity;
 use humhub\modules\content\models\Content;
+use humhub\modules\like\activities\LikeActivity;
+use humhub\modules\like\models\Like;
+use humhub\modules\like\services\LikeService;
 use humhub\modules\notification\components\NotificationPrivacy;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestNotification;
@@ -47,10 +52,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var Yii2 $yiiModule */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Latest news', $mail->getSubject());
@@ -73,13 +78,42 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
+        /** @var Yii2 $yiiModule */
+        $yiiModule = $this->getModule('Yii2');
+
+        /** @var Message $mail */
+        $mail = $yiiModule->grabLastSentEmail();
+        $this->assertArrayHasKey('user1@example.com', $mail->getTo());
+        $this->assertEquals('Your daily summary', $mail->getSubject());
+    }
+
+    public function testSpaceNameIsEncodedInMail(): void
+    {
+        $this->becomeUser('Admin');
+        (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
+        (new MailSummaryForm([
+            'user' => User::findOne(['id' => 2]),
+            'interval' => MailSummary::INTERVAL_DAILY,
+            'activities' => [ContentCreatedActivity::class],
+        ]))->save();
+
+        $space = Space::findOne(['id' => 4]);
+        $space->updateAttributes(['name' => '<b>Bold</b> Space']);
+
+        $post = new Post($space, ['message' => 'Daily Summary Test']);
+        $this->assertTrue($post->save());
+
+        MailSummaryProcessor::process(MailSummary::INTERVAL_DAILY);
+
+        $this->assertMailSent(1);
+
         /* @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
         /* @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
-        $this->assertArrayHasKey('user1@example.com', $mail->getTo());
-        $this->assertEquals('Your daily summary', $mail->getSubject());
+        $this->assertStringNotContainsString('<b>Bold</b>', $mail->getHtmlBody());
+        $this->assertStringContainsString('&lt;b&gt;Bold&lt;/b&gt; Space</a>', $mail->getHtmlBody());
     }
 
     public function testWeeklyProcess(): void
@@ -99,10 +133,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var Yii2 $yiiModule */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your weekly summary', $mail->getSubject());
@@ -125,10 +159,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var Yii2 $yiiModule */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your monthly summary', $mail->getSubject());
@@ -190,10 +224,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var Yii2 $yiiModule */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertEquals('Your daily summary', $mail->getSubject());
@@ -237,15 +271,50 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
+        /** @var Yii2 $yiiModule */
+        $yiiModule = $this->getModule('Yii2');
+
+        /** @var Message $mail */
+        $mail = $yiiModule->grabLastSentEmail();
+        $this->assertArrayHasKey('user1@example.com', $mail->getTo());
+        $this->assertEquals('Your daily summary', $mail->getSubject());
+    }
+
+    /**
+     * An activity whose target is gone (e.g. a like removed by a concurrent request while its
+     * activity was written) must not keep the summary of the other activities from being sent
+     */
+    public function testSummarySkipsActivityWithoutTarget(): void
+    {
+        $this->becomeUser('Admin');
+        (new MailSummaryForm(['interval' => MailSummary::INTERVAL_NONE]))->save();
+        (new MailSummaryForm([
+            'user' => User::findOne(['id' => 2]),
+            'interval' => MailSummary::INTERVAL_HOURLY,
+            'activities' => [ContentCreatedActivity::class, LikeActivity::class],
+        ]))->save();
+
+        $post = new Post(Space::findOne(['id' => 4]), ['message' => 'Summary Test']);
+        $this->assertTrue($post->save());
+        $this->assertTrue((new LikeService($post))->like());
+
+        $activity = Activity::findOne(['class' => LikeActivity::class, 'content_id' => $post->content->id]);
+        $this->assertNotNull($activity);
+        Like::deleteAll(['id' => RecordMap::getById($activity->content_addon_record_id, Like::class)->id]);
+        Yii::$app->runtimeCache->flush();
+
+        MailSummaryProcessor::process(MailSummary::INTERVAL_HOURLY);
+
+        $this->assertMailSent(1);
+
         /* @var $yiiModule Yii2 */
         $yiiModule = $this->getModule('Yii2');
 
         /* @var $mail Message */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
-        $this->assertEquals('Your daily summary', $mail->getSubject());
+        $this->assertStringContainsString('Summary Test', $mail->getTextBody());
     }
-
 
     public function testResetUserSettings(): void
     {
@@ -277,6 +346,31 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEmpty($form->limitSpaces);
     }
 
+    public function testSaveValidatesInput()
+    {
+        $user2 = User::findOne(['id' => 3]);
+        $settings = Yii::$app->getModule('activity')->settings->user($user2);
+        $interval = $settings->get('mailSummaryInterval');
+
+        $form = new MailSummaryForm(['user' => $user2]);
+        $form->loadCurrent();
+        $this->assertTrue($form->load(['MailSummaryForm' => [
+            'interval' => "1\0" . str_repeat('x', 16),
+            'activities' => [ContentCreatedActivity::class],
+        ]]));
+        $this->assertFalse($form->save());
+        $this->assertTrue($form->hasErrors('interval'));
+        $this->assertSame($interval, $settings->get('mailSummaryInterval'));
+
+        $form = new MailSummaryForm(['user' => $user2]);
+        $form->loadCurrent();
+        $this->assertTrue($form->load(['MailSummaryForm' => [
+            'interval' => (string) MailSummary::INTERVAL_WEEKLY,
+            'activities' => [ContentCreatedActivity::class, NewCommentActivity::class],
+        ]]));
+        $this->assertTrue($form->save());
+        $this->assertEquals(MailSummary::INTERVAL_WEEKLY, $settings->get('mailSummaryInterval'));
+    }
 
     public function testSummarySpaceExcludeFilter(): void
     {
@@ -338,7 +432,6 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertCount(1, $user2Activities);
         $this->assertContainsActivity(MemberAddedActivity::class, $user2Activities, 'User2 must contain ' . MemberAddedActivity::class);
     }
-
 
     public function testSummaryUserActivityFilter(): void
     {
@@ -454,7 +547,6 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEmpty($user3Activities);
     }
 
-
     public function testSummaryExcludesContentOfPendingSpaceInvite(): void
     {
         $space5 = Space::findOne(['id' => 5]);
@@ -491,7 +583,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = (string) $mail->getSymfonyEmail()->getTextBody();
@@ -510,7 +602,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $overviewUrl = Url::to(['/notification/overview'], true);
         foreach ([$mail->getSymfonyEmail()->getHtmlBody(), $mail->getSymfonyEmail()->getTextBody()] as $body) {
@@ -527,6 +619,33 @@ class MailSummaryTest extends HumHubDbTestCase
         MailSummaryProcessor::process(MailSummary::INTERVAL_DAILY);
 
         $this->assertMailSent(0);
+    }
+
+    public function testSummaryLinksToTheBaseUrl(): void
+    {
+        $user = $this->userWithSummaryActivity();
+        $this->notify($user, ['originator_id' => 3]);
+        // a request to another host the installation answers to
+        Yii::$app->urlManager->setHostInfo('http://other-host.example');
+
+        $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
+
+        /* @var $mail Message */
+        $mail = $this->getModule('Yii2')->grabLastSentEmail();
+        $html = $mail->getSymfonyEmail()->getHtmlBody();
+        $text = (string) $mail->getSymfonyEmail()->getTextBody();
+        $this->assertStringNotContainsString('other-host.example', $html);
+        $this->assertStringNotContainsString('other-host.example', $text);
+        $this->assertSame('http://other-host.example', Yii::$app->urlManager->getHostInfo());
+
+        // the links of a summary sent by the cron: the Base URL "http://localhost" of the test configuration
+        Yii::$app->urlManager->setHostInfo('http://localhost');
+        $activity = Activity::find()->orderBy(['id' => SORT_DESC])->one();
+        $activityUrl = ActivityManager::load($activity)->getUrl(true);
+        $this->assertStringContainsString('href="' . $activityUrl . '"', $html);
+        $this->assertStringContainsString(Html::encode(Url::to(['/notification/overview'], true)), $html);
+        $this->assertStringContainsString(Html::encode(Url::to(['/activity/user'], true)), $html);
+        $this->assertStringContainsString('Unsubscribe: ' . Url::to(['/activity/user'], true), $text);
     }
 
     public function testSendRestoresTheViewParams(): void
@@ -551,7 +670,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = (string)$mail->getSymfonyEmail()->getTextBody();
@@ -575,7 +694,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = (string)$mail->getSymfonyEmail()->getTextBody();

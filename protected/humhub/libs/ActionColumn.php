@@ -84,7 +84,6 @@ class ActionColumn extends Column
         $html .= Html::endTag('ul');
         $html .= Html::endTag('div');
 
-
         return $html;
     }
 

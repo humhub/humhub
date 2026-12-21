@@ -51,7 +51,8 @@ class SpaceController extends Controller
     protected function getAccessRules()
     {
         return [
-            ['permissions' => [ManageSpaces::class, ManageSettings::class]],
+            ['permissions' => [ManageSettings::class]],
+            ['permissions' => [ManageSpaces::class], 'actions' => ['index', 'open']],
         ];
     }
 
@@ -121,6 +122,10 @@ class SpaceController extends Controller
      */
     public function actionOpen($id, $section = null)
     {
+        if (!Yii::$app->user->can(ManageSpaces::class)) {
+            $this->forbidden();
+        }
+
         $space = Space::findOne(['id' => $id]);
         if ($space === null) {
             throw new HttpException(404);
@@ -172,7 +177,6 @@ class SpaceController extends Controller
             Content::VISIBILITY_PRIVATE => Yii::t('SpaceModule.base', 'Private'),
             Content::VISIBILITY_PUBLIC => Yii::t('SpaceModule.base', 'Public'),
         ];
-
 
         $indexModuleSelection = [
             '' => Yii::t('SpaceModule.manage', 'Stream (Default)'),

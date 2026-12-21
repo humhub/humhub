@@ -146,7 +146,7 @@ class StorageManager extends Component implements StorageManagerInterface
         try {
             $this->fs->write($this->get($variant), $content, $this->filesystemOptions);
         } catch (\Exception $ex) {
-            Yii::error("Could  not write: " . $ex->getMessage());
+            Yii::error('Could  not write: ' . $ex->getMessage());
         }
 
         $this->file->refreshTotalSize();

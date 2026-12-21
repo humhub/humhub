@@ -65,7 +65,7 @@ class IsOnlineService
             return false;
         }
 
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         $settingsManager = $module->settings;
 
@@ -90,7 +90,7 @@ class IsOnlineService
             return [];
         }
 
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
         if ($module->settings->get('auth.hideOnlineStatus')) {
             return array_fill_keys(array_map(static fn(User $user): int => (int)$user->id, $users), null);

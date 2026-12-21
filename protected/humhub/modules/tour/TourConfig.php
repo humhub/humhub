@@ -69,7 +69,7 @@ class TourConfig
      */
     public static function get(): array
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('tour');
 
         $tourConfigs = [];
@@ -98,7 +98,7 @@ class TourConfig
             && !empty($config[self::KEY_DRIVER_JS]);
 
         if (!$isValid) {
-            Yii::error("Invalid Tour params: " . print_r($config, true), 'tour');
+            Yii::error('Invalid Tour params: ' . print_r($config, true), 'tour');
         }
 
         return $isValid;

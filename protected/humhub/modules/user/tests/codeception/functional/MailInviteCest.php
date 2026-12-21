@@ -32,10 +32,8 @@ class MailInviteCest
         $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'a@test.de,b@test.de']);
         $I->seeEmailIsSent(2);
 
-
-        /* @var $messages MessageInterface[] */
+        /** @var MessageInterface[] $messages */
         $messages = $I->grabSentEmails();
-
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {
             $I->see('a@test.de not in mails');
@@ -57,7 +55,6 @@ class MailInviteCest
         $I->fillField('Profile[firstname]', 'New');
         $I->fillField('Profile[lastname]', 'User');
         $I->click('#registration-form [type="submit"]');
-
 
         $I->see('Dashboard');
     }
@@ -75,9 +72,8 @@ class MailInviteCest
         $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'a@test.de,b@test.de']);
         $I->seeEmailIsSent(2);
 
-        /* @var $messages MessageInterface[] */
+        /** @var MessageInterface[] $messages */
         $messages = $I->grabSentEmails();
-
 
         if (!array_key_exists('a@test.de', $messages[0]->getTo())) {
             $I->see('a@test.de not in mails');
@@ -101,5 +97,26 @@ class MailInviteCest
         $I->click('#registration-form [type="submit"]');
 
         $I->see('Dashboard');
+    }
+
+    public function testInviteByMailDeniedWhenOnlyInviteByLinkIsAllowed(FunctionalTester $I)
+    {
+        $I->wantTo('ensure that users cannot invite by mail when only the invite by link is allowed');
+
+        Yii::$app->getModule('user')->settings->set('auth.internalUsersCanInviteByEmail', 0);
+        Yii::$app->getModule('user')->settings->set('auth.internalUsersCanInviteByLink', 1);
+
+        $I->amUser3();
+        $I->amOnRoute('/user/invite');
+        $I->seeElement('[name="secureLink"]');
+        $I->dontSeeElement('[name="Invite[emails]"]');
+
+        $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'a@test.de']);
+        $I->dontSeeEmailIsSent();
+        $I->seeResponseCodeIs(403);
+
+        // Denied before the addresses are validated
+        $I->sendAjaxPostRequest(Url::to(['/user/invite']), ['Invite[emails]' => 'invalid']);
+        $I->seeResponseCodeIs(403);
     }
 }

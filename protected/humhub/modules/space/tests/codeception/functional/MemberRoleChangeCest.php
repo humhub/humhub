@@ -75,6 +75,16 @@ class MemberRoleChangeCest
         Assert::assertSame(Space::USERGROUP_ADMIN, $this->groupIdOf(self::SPACE_ADMIN_ID));
     }
 
+    public function testEmptyRoleIsNotAssignable(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure an empty role cannot be assigned through the dropdown');
+
+        $I->amUser('User1');
+        $this->submitRoleChange($I, 3, ['group_id' => '']);
+
+        Assert::assertSame(Space::USERGROUP_MEMBER, $this->groupIdOf(3));
+    }
+
     public function testMembershipCannotBeMovedToAnotherSpace(FunctionalTester $I): void
     {
         $I->wantTo('ensure the dropdown cannot repoint a membership to another space or user');

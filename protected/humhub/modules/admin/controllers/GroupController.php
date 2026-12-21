@@ -59,7 +59,7 @@ class GroupController extends Controller
         return [
             [ControllerAccess::RULE_LOGGED_IN_ONLY],
             ['checkCanManageGroups'],
-            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions']],
+            ['permissions' => ManageGroups::class, 'actions' => ['manage-permissions', 'delete']],
         ];
     }
 
@@ -212,7 +212,10 @@ class GroupController extends Controller
                 ]);
             }
             if (!empty($group->updateSpaceMemberships)) {
-                $job = new ReassignGroupDefaultSpaces(['groupId' => $group->id]);
+                $job = new ReassignGroupDefaultSpaces([
+                    'groupId' => $group->id,
+                    'spaceIds' => $this->getManageableDefaultSpaceIds($group),
+                ]);
                 if (!QueueHelper::isQueued($job)) {
                     Yii::$app->queue->push($job);
                 }
@@ -227,11 +230,10 @@ class GroupController extends Controller
         $canManage = Yii::$app->user->can(ManageGroups::class);
         $defaultSpaces = $group->getDefaultSpaces();
 
-        // Group managers (users without the global ManageGroups permission who can only manage
-        // this group because they are one of its managers) are allowed to remove default-space
-        // associations only for spaces they themselves administer/own. Lock the pre-selected
-        // spaces they may not remove so the UI doesn't offer a removal control the backend
-        // would silently ignore anyway. EditGroupForm::canManageDefaultSpace() is the shared
+        // Group managers and users with the ManageGroups permission are allowed to remove
+        // default-space associations only for spaces they themselves administer/own (or all with
+        // the ManageSpaces permission). Lock the pre-selected spaces they may not remove so the UI
+        // doesn't offer a removal control the backend would silently ignore anyway. EditGroupForm::canManageDefaultSpace() is the shared
         // predicate enforced on save, so the lock can't drift apart from the actual rule.
         // SpacePickerField (BasePicker) itself takes care of rendering locked items first.
         $lockedDefaultSpaceGuids = [];
@@ -346,7 +348,7 @@ class GroupController extends Controller
             ['g.group_id' => $group->id],
         ]);
 
-        $query = User::find()->where(['not exists', $subQuery]);
+        $query = User::find()->visible()->andWhere(['not exists', $subQuery]);
 
         return UserPicker::filter([
             'keyword' => $keyword,
@@ -368,7 +370,7 @@ class GroupController extends Controller
         return $this->asJson(UserPicker::filter([
             'query' => $group->getUsers(),
             'keyword' => $keyword,
-            'fillQuery' => User::find(),
+            'fillQuery' => User::find()->visible(),
             'disableFillUser' => false,
         ]));
     }
@@ -385,6 +387,27 @@ class GroupController extends Controller
         if (!$group->canManage()) {
             throw new HttpException(403, 'No permission to manage this group.');
         }
+    }
+
+    /**
+     * Returns the ids of the default spaces of the group the current user may manage,
+     * see EditGroupForm::canManageDefaultSpace(), or null if he may manage all of them.
+     *
+     * @param EditGroupForm $group
+     * @return int[]|null
+     */
+    private function getManageableDefaultSpaceIds(EditGroupForm $group): ?array
+    {
+        $defaultSpaces = $group->getDefaultSpaces();
+
+        $spaceIds = [];
+        foreach ($defaultSpaces as $defaultSpace) {
+            if ($group->canManageDefaultSpace($defaultSpace)) {
+                $spaceIds[] = $defaultSpace->id;
+            }
+        }
+
+        return count($spaceIds) === count($defaultSpaces) ? null : $spaceIds;
     }
 
     /**

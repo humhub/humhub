@@ -48,10 +48,6 @@ use yii\web\View;
 <hr>
 
 <?= Button::save()->submit() ?>
-<?= ModalButton::light(Yii::t('AdminModule.settings', 'Debug'))
-    ->load(['mobile-app-debug'])
-    ->icon('bug')
-    ->right() ?>
 
 <?php ActiveForm::end() ?>
 <?php $this->endContent() ?>

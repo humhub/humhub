@@ -1,6 +1,5 @@
 <?php
 
-
 use yii\db\Migration;
 
 class m131023_164513_initial extends Migration
@@ -28,7 +27,6 @@ class m131023_164513_initial extends Migration
             'updated_at' => 'datetime NOT NULL',
             'updated_by' => 'int(11) NOT NULL',
         ], '');
-
 
         $this->createTable('profile', [
             'user_id' => 'int(11) NOT NULL',
@@ -68,7 +66,6 @@ class m131023_164513_initial extends Migration
             'updated_at' => 'datetime DEFAULT NULL',
             'updated_by' => 'int(11) DEFAULT NULL',
         ], '');
-
 
         $this->createTable('user', [
             'id' => 'pk',
@@ -116,7 +113,6 @@ class m131023_164513_initial extends Migration
 
         $this->addPrimaryKey('pk_user_follow', 'user_follow', 'user_follower_id,user_followed_id');
 
-
         try {
             // May already created
             $this->createTable('user_http_session', [
@@ -130,7 +126,6 @@ class m131023_164513_initial extends Migration
 
         }
 
-
         $this->createTable('user_invite', [
             'id' => 'pk',
             'user_originator_id' => 'int(11) DEFAULT NULL',
@@ -143,7 +138,6 @@ class m131023_164513_initial extends Migration
             'updated_at' => 'datetime DEFAULT NULL',
             'updated_by' => 'int(11) DEFAULT NULL',
         ], '');
-
 
         $this->createTable('user_space_membership', [
             'space_id' => 'int(11) NOT NULL',
@@ -160,7 +154,6 @@ class m131023_164513_initial extends Migration
             'updated_at' => 'datetime DEFAULT NULL',
             'updated_by' => 'int(11) DEFAULT NULL',
         ], '');
-
 
         $this->createTable('user_module', [
             'id' => 'pk',

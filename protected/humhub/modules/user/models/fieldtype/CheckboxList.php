@@ -133,10 +133,10 @@ class CheckboxList extends BaseType
     {
         // Try create column name
         if (Profile::columnExists($this->profileField->internal_name)) {
-            $sql = "ALTER TABLE profile DROP `" . self::getOtherColumnName($this->profileField->internal_name) . "`;";
+            $sql = 'ALTER TABLE profile DROP `' . self::getOtherColumnName($this->profileField->internal_name) . '`;';
             Yii::$app->db->createCommand($sql)->execute();
 
-            $sql = "ALTER TABLE profile DROP `" . $this->profileField->internal_name . "`;";
+            $sql = 'ALTER TABLE profile DROP `' . $this->profileField->internal_name . '`;';
             Yii::$app->db->createCommand($sql)->execute();
         }
 
@@ -196,6 +196,10 @@ class CheckboxList extends BaseType
         $internalNameOther = self::getOtherColumnName($internalName);
 
         $value = $user->profile->$internalName;
+        if ($raw && is_array($value)) {
+            // The value is an array once the profile form was rendered (HForm) or submitted, until the profile is saved
+            $value = implode(self::MULTI_VALUE_DELIMITER, $value);
+        }
         if (!$raw && $value !== null) {
             $options = $this->getSelectItems();
             $translatedValues = [];

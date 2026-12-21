@@ -227,7 +227,7 @@ class SudoMode
 
     private static function getModule(): Module
     {
-        /* @var Module $module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
         return $module;

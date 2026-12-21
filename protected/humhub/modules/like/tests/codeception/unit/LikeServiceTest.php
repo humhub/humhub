@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\like;
 
+use humhub\models\RecordMap;
+use humhub\modules\comment\models\Comment;
+use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\like\models\Like;
 use humhub\modules\like\services\LikeService;
 use humhub\modules\post\models\Post;
@@ -94,6 +97,53 @@ class LikeServiceTest extends HumHubDbTestCase
         $this->assertTrue((new LikeService($post))->like());
         $this->assertCount(1, $this->likeLocks($mutex->acquiredLocks));
         $this->assertCount(0, $this->likeLocks($mutex->releasedLocks));
+    }
+
+    public function testLikeCannotBeLiked(): void
+    {
+        $this->becomeUser('User1');
+
+        // Post 10 is a public Post in Space 2, User1 is a member there
+        $comment = new Comment(['message' => 'Test comment', 'content_id' => Post::findOne(['id' => 10])->content->id]);
+        $this->assertTrue($comment->save());
+
+        $this->assertTrue((new LikeService($comment))->canLike());
+        $this->assertTrue((new LikeService($comment))->like());
+        $like = Like::findOne(['content_addon_record_id' => RecordMap::getId($comment), 'created_by' => Yii::$app->user->id]);
+        $this->assertNotNull($like);
+
+        $likeService = new LikeService($like);
+        $this->assertFalse($likeService->canLike());
+        $this->assertFalse($likeService->like());
+        $this->assertFalse(Like::find()->where(['content_addon_record_id' => RecordMap::getId($like)])->exists());
+    }
+
+    public function testBlockedUserCannotLike(): void
+    {
+        $user1 = User::findOne(['username' => 'User1']);
+
+        // Public posts in Space 1, where User1 is not a member, and on the profile of User2
+        foreach ([Post::findOne(['id' => 7]), Post::findOne(['id' => 6])] as $post) {
+            $this->becomeUser('User3');
+            $comment = new Comment(['message' => 'Test comment', 'content_id' => $post->content->id]);
+            $this->assertTrue($comment->save());
+
+            $this->becomeUser('User1');
+            $this->assertTrue((new LikeService($post))->canLike());
+            $this->assertTrue((new LikeService($comment))->canLike());
+
+            $this->becomeUser('Admin');
+            ContentContainerBlockedUsers::updateByContainer($post->content->container, [$user1->guid]);
+
+            $this->becomeUser('User1');
+            $this->assertFalse((new LikeService($post))->canLike());
+            $this->assertFalse((new LikeService($comment))->canLike());
+            $this->becomeUser('User3');
+            $this->assertFalse((new LikeService($post, $user1))->canLike());
+
+            // Other users are not affected
+            $this->assertTrue((new LikeService($post))->canLike());
+        }
     }
 
     /**

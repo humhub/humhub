@@ -31,7 +31,7 @@ class Events extends BaseObject
      */
     public static function onCronRun(Event $event)
     {
-        //Yii::$app->queue->push(new CleanupExclusiveJobs());
+        // Yii::$app->queue->push(new CleanupExclusiveJobs());
     }
 
     /**
@@ -39,7 +39,7 @@ class Events extends BaseObject
      */
     public static function onQueueError(ExecEvent $event)
     {
-        /* @var $exception Exception */
+        /** @var Exception $exception */
         $exception = $event->error;
         Yii::error(
             'Could not execute queued job! Message: ' . $exception->getMessage(
@@ -77,15 +77,27 @@ class Events extends BaseObject
         }
     }
 
+    /**
+     * Skips a job that is still in the queue after an attempt, e.g. because its worker was killed: a job runs again
+     * only if it is retryable and its `canRetry()` allows another attempt. Otherwise a job that brings down its worker
+     * would run again after every TTR.
+     */
     public static function onQueueBeforeExec(ExecEvent $event)
     {
-        if (!($event->job instanceof RetryableJobInterface) && $event->attempt > 1) {
-            Yii::error(
-                'Job ' . ($event->job !== null ? $event->job::class : self::class) . ' (' . $event->id . ') has failed (Timeout? Max. Execution Time too low?) and is still in queue. Skipping.',
-                'queue',
-            );
-            $event->handled = true;
+        if ($event->attempt <= 1) {
+            return;
         }
+
+        // The error of the previous attempt is not stored: the event only has the one of reading the job, usually none
+        if ($event->job instanceof RetryableJobInterface && $event->job->canRetry($event->attempt - 1, $event->error)) {
+            return;
+        }
+
+        Yii::error(
+            'Job ' . ($event->job !== null ? $event->job::class : self::class) . ' (' . $event->id . ') has failed (Timeout? Max. Execution Time too low?) and is still in queue. Skipping.',
+            'queue',
+        );
+        $event->handled = true;
     }
 
 }

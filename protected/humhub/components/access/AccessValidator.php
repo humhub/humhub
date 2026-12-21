@@ -93,7 +93,6 @@ abstract class AccessValidator extends BaseObject
      * Related rules may be filtered by means of the `filterRelatedRules()` function.
      * The whole rule set can be retrieved by calling `$this->access->rules`.
      *
-     *
      * @return bool true if validation passed otherwise true
      */
     abstract public function run();

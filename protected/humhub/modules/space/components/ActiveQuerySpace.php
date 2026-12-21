@@ -66,7 +66,8 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
                 ],
             ]);
         } else {
-            $this->andWhere(['!=', 'space.visibility', Space::VISIBILITY_NONE]);
+            // Guests can view only spaces which are visible for all
+            $this->andWhere(['space.visibility' => Space::VISIBILITY_ALL]);
         }
 
         return $this;
@@ -103,7 +104,7 @@ class ActiveQuerySpace extends AbstractActiveQueryContentContainer
             return $this;
         }
 
-        /* @var Module $userModule */
+        /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
         if (!$userModule->allowBlockUsers()) {
             return $this;

@@ -18,7 +18,7 @@ class TimeAgoWidgetTest extends HumHubDbTestCase
         Yii::$app->params['formatter']['timeAgoHideTimeAfter'] = 259200;
     }
 
-    //DateTime::createFromFormat("Y-m-d H:i:s", $timestamp)
+    // DateTime::createFromFormat("Y-m-d H:i:s", $timestamp)
 
     public function testDefaultSettingsTimeAgoBeforeActiveInIntveral(): void
     {

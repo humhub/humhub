@@ -13,8 +13,11 @@ namespace tests\codeception\unit;
 use humhub\modules\comment\models\Comment;
 use humhub\modules\comment\services\CommentPayloadCache;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\widgets\richtext\extensions\mentioning\MentioningExtension;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
+use humhub\modules\space\models\Space;
+use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 
@@ -151,6 +154,36 @@ class CommentPayloadCacheTest extends HumHubDbTestCase
         $this->assertTrue($comment->save());
 
         $this->assertSame('Single, edited', CommentPayloadCache::comment($comment)['message']);
+    }
+
+    public function testAPayloadMentioningAPrivateSpaceIsNotShared(): void
+    {
+        // Space 5 is private: User1 is a member, User2 not
+        $space = Space::findOne(['id' => 5]);
+        $this->becomeUser('User1');
+        $comment = $this->createComment('Hello [Stored name](mention:' . $space->guid . ' "#")');
+
+        foreach (['User1' => 'Space 5', 'User2' => 'Stored name', 'User1 again' => 'Space 5'] as $user => $name) {
+            $this->becomeUser(explode(' ', $user)[0]);
+
+            $this->assertStringStartsWith('Hello [' . $name . ']', CommentPayloadCache::comment($comment)['message'], $user);
+            $this->assertStringStartsWith('Hello [' . $name . ']', CommentPayloadCache::window($this->content())['results'][0]['message'], $user);
+        }
+    }
+
+    public function testAPayloadMentioningAUserOrASpaceVisibleForAllIsCached(): void
+    {
+        $space = Space::findOne(['id' => 2]);
+        $this->assertEquals(Space::VISIBILITY_ALL, $space->visibility);
+        $this->becomeUser('User2');
+        $comment = $this->createComment(
+            'Hello ' . MentioningExtension::buildMentioning(User::findOne(['id' => 1])) . ' and '
+            . MentioningExtension::buildMentioning($space),
+        );
+
+        $first = CommentPayloadCache::comment($comment);
+        $this->assertStringContainsString('[' . $space->name . ']', $first['message']);
+        $this->assertSame(0, $this->countQueries(fn(): array => CommentPayloadCache::comment($comment)));
     }
 
     public function testCommentsOfAnotherContentAreUnaffected(): void

@@ -41,6 +41,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      */
     protected function initUserAttributes()
     {
+        return [];
     }
 
     /**
@@ -158,7 +159,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
             return;
         }
 
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
         $delaySeconds = 0;

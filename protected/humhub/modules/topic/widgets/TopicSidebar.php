@@ -73,7 +73,8 @@ class TopicSidebar extends Widget
     public function getTopics(): array
     {
         if ($this->_topics === null) {
-            $query = Topic::findByContainer($this->contentContainer, true);
+            // Only topics the current user may see, as the topic picker does
+            $query = Topic::findByContainer($this->contentContainer, true)->readable();
 
             // Sort topics by usage count in the container or globally
             $query->innerJoin('content_tag_relation', 'content_tag_relation.tag_id = content_tag.id')
@@ -95,6 +96,20 @@ class TopicSidebar extends Widget
             // are excluded instead of showing up with a usage count of zero.
             if (!$this->isGlobal()) {
                 $contentCondition[] = ['content.contentcontainer_id' => $this->contentContainer->contentcontainer_id];
+
+                // Count only content the current user may read in the stream of the container,
+                // see ContentContainerStreamFilter
+                if (!$this->contentContainer->canAccessPrivateContent()) {
+                    if (Yii::$app->user->isGuest) {
+                        $contentCondition[] = ['content.visibility' => Content::VISIBILITY_PUBLIC];
+                    } elseif (!Yii::$app->user->getIdentity()?->canManageAllContent()) {
+                        $contentCondition[] = [
+                            'or',
+                            ['content.visibility' => Content::VISIBILITY_PUBLIC],
+                            ['content.created_by' => Yii::$app->user->id],
+                        ];
+                    }
+                }
             }
 
             $query->addSelect(['usages_count' => new Expression('COUNT(content.id)')]);

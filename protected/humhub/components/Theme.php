@@ -88,7 +88,6 @@ class Theme extends BaseTheme
 
     private bool $pathMapInitialized = false;
 
-
     /**
      * @inheritdoc
      */
@@ -181,7 +180,6 @@ class Theme extends BaseTheme
         Yii::$app->response->refresh();
     }
 
-
     /**
      * Activate this theme
      */
@@ -205,7 +203,7 @@ class Theme extends BaseTheme
      */
     public function isActive()
     {
-        return ($this->name === Yii::$app->view->theme->name);
+        return $this->name === Yii::$app->view->theme->name;
     }
 
     /**

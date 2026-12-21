@@ -92,6 +92,11 @@ class Module extends \humhub\components\Module
         }
 
         if ($content->container) {
+            // Users on the block list of the Space or Profile may not comment its content
+            if ($content->container->isBlockedForUser()) {
+                return false;
+            }
+
             if (!$content->container->permissionManager->can(CreateComment::class)) {
                 return false;
             }

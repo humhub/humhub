@@ -2,9 +2,29 @@ import { describe, it, expect } from 'vitest';
 /* jshint -W024 */
 /* jshint expr:true */
 
-import {initEditor, serialize, toHtml, clickMenuItem} from '../../testEditor.js';
+import {initEditor, initView, serialize, toHtml, clickMenuItem} from '../../testEditor.js';
+
+const renderedAttributes = (selector) => Array.from(document.querySelector(selector).attributes)
+    .map((attribute) => attribute.name)
+    .sort();
 
 describe("Plugin:video", () => {
+    it("renders only the known media options as attributes", () => {
+        initView("![My video><](https://example.com/video.mp4 {video controls data-ui-show-more"
+            + " data-read-more-text='<script/src=https://example.com/x.js></script>' onloadstart=alert(1)"
+            + " class='fixed-top' data-action-click='client.get' style='position:fixed'} =300x200)");
+
+        expect(renderedAttributes('#result video'))
+            .to.deep.equal(['class', 'controls', 'height', 'playsinline', 'src', 'title', 'width']);
+        expect(document.querySelector('#result video').getAttribute('class')).to.equal('d-block mx-auto');
+    });
+
+    it("renders only the known media options without braces as attributes", () => {
+        initView('![My video](https://example.com/video.mp4 video onloadstart controls muted)');
+
+        expect(renderedAttributes('#result video')).to.deep.equal(['controls', 'muted', 'playsinline', 'src', 'title']);
+    });
+
     it("test parse and serialize video media flags", () => {
         initEditor('![My video](file-guid:abcd-1234 {video controls autoplay muted loop})');
 

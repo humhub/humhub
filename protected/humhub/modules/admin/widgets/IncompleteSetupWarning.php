@@ -33,7 +33,6 @@ class IncompleteSetupWarning extends Widget
     public const PROBLEM_LEGACY_ENTRY_SCRIPT = 'legacy-entry-script';
     public const PROBLEM_DOCUMENT_ROOT_EXPOSED = 'document-root-exposed';
 
-
     /**
      * {@inheritdoc}
      */
@@ -50,7 +49,6 @@ class IncompleteSetupWarning extends Widget
             return null;
         }
 
-
         $problems = $this->getProblems();
 
         if (count($problems) === 0) {
@@ -61,7 +59,6 @@ class IncompleteSetupWarning extends Widget
             'problems' => $problems,
         ]);
     }
-
 
     /**
      * Returns an array with found problem keys
@@ -136,7 +133,6 @@ class IncompleteSetupWarning extends Widget
                 ->andWhere(['channel' => $queue->channel, 'reserved_at' => null])
                 ->andWhere('[[pushed_at]] <= :time - delay', [':time' => $time])
                 ->one($queue->db);
-
 
             if (is_array($counter) && array_key_exists('jobCount', $counter) && $counter['jobCount'] > 0) {
                 return false;

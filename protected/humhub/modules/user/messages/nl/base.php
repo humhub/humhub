@@ -126,6 +126,7 @@ return [
     'Search people...' => '',
     'Space · no notification' => '',
     'User not found.' => '',
+    'Usernames starting with "{prefix}" are reserved.' => '',
     '{count} Followers' => '',
     '{count} Friends' => '',
 ];

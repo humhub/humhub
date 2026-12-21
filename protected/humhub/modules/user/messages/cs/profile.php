@@ -54,7 +54,7 @@ return [
     'LDAP Attribute' => 'LDAP vlastnost',
     'Last login date of the user' => 'Datum posledního přihlášení uživatele',
     'Last name' => 'Příjmení',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Předpona odkazu (např. https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Předpona odkazu (např. {schemes})',
     'LinkedIn URL' => 'Adresa profilu LinkedIn',
     'Male' => 'Muž',
     'Markdown' => 'Snížení',
@@ -120,6 +120,7 @@ return [
     'Group memberships' => '',
     'Mastodon URL' => '',
     'Template' => '',
+    'The field type settings are too long!' => '',
     'This profile is disabled!' => '',
     'Twig template that will be used to render this field. You can use the internal names as variables, e.g. `{{ firstname }} {{ lastname }}`' => '',
 ];

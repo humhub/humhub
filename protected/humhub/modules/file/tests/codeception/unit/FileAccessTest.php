@@ -10,14 +10,19 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\file;
 
+use humhub\libs\BasePermission;
+use humhub\modules\comment\models\Comment;
 use humhub\modules\content\models\Content;
 use humhub\modules\file\actions\DownloadAction;
+use humhub\modules\file\components\FileManager;
+use humhub\modules\file\controllers\FileController;
 use humhub\modules\file\Events;
 use humhub\modules\file\models\File;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
+use humhub\modules\user\permissions\ViewAboutPage;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\base\Event;
@@ -68,6 +73,25 @@ class FileAccessTest extends HumHubDbTestCase
 
         $this->assertFalse($file->canDelete(User::findOne(2)));
         $this->assertFalse($file->canDelete(User::findOne(1)));
+    }
+
+    public function testFileOfCommentCanBeDeletedByCommentAuthorOnly(): void
+    {
+        // Post 3 was written by User1, the comment by User2
+        self::becomeUser('User2');
+        $comment = new Comment(['message' => 'With a file', 'content_id' => Post::findOne(['id' => 3])->content->id]);
+        $this->assertTrue($comment->save());
+        $file = $this->createFile(['created_by' => 3, 'object_model' => Comment::class, 'object_id' => $comment->id]);
+
+        $this->assertTrue($file->canDelete());
+
+        // A moderator may delete the whole comment (see Comment::canDelete()), but not edit it or remove its files
+        self::becomeUser('Admin');
+        $this->assertFalse($file->canDelete());
+
+        // The author of the commented content
+        self::becomeUser('User1');
+        $this->assertFalse($file->canDelete());
     }
 
     public function testUnassignedFileCanBeDeleted(): void
@@ -221,6 +245,88 @@ class FileAccessTest extends HumHubDbTestCase
         return $file;
     }
 
+    public function testProfileFileIsOnlyViewableWithTheAboutPage(): void
+    {
+        $owner = User::findOne(2);
+        $file = $this->createProfileFile($owner);
+
+        // Without friendships the About page is open to all users
+        $this->assertTrue($this->canView($file, 2));
+        $this->assertTrue($this->canView($file, 3));
+        $this->assertFalse($this->canView($file));
+
+        // With friendships only to friends
+        self::enableFriendships();
+        $this->assertTrue($this->canView($file, 2));
+        $this->assertFalse($this->canView($file, 3));
+        // ... and to user managers, who edit the profile in the administration
+        $this->assertTrue($this->canView($file, 1));
+
+        self::enableFriendships(false);
+        $owner->getPermissionManager()->setGroupState(User::USERGROUP_USER, ViewAboutPage::class, BasePermission::STATE_DENY);
+        $this->assertFalse($this->canView($file, 3));
+        $this->assertTrue($this->canView($file, 1));
+    }
+
+    public function testProfileFileFollowsGuestAccessOfTheAboutPage(): void
+    {
+        $owner = User::findOne(2);
+        $owner->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
+        $file = $this->createProfileFile($owner);
+
+        self::allowGuestAccess();
+        // Guests are not allowed on the About page by default
+        $this->assertFalse($this->canView($file));
+
+        $owner->getPermissionManager()->setGroupState(User::USERGROUP_GUEST, ViewAboutPage::class, BasePermission::STATE_ALLOW);
+        $this->assertTrue($this->canView($file));
+
+        $owner->updateAttributes(['visibility' => User::VISIBILITY_REGISTERED_ONLY]);
+        $this->assertFalse($this->canView($file));
+
+        $owner->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
+        self::allowGuestAccess(false);
+        $this->assertFalse($this->canView($file));
+    }
+
+    public function testProfileFileIsNotViewableWhenBlockedOrTheAccountIsInactive(): void
+    {
+        $owner = User::findOne(2);
+        $file = $this->createProfileFile($owner);
+
+        // User1 blocks User2
+        $this->assertTrue(User::findOne(3)->blockForUser($owner));
+        $this->assertFalse($this->canView($file, 3));
+        $this->assertTrue($this->canView($file, 4));
+
+        foreach ([User::STATUS_DEACTIVATED, User::STATUS_NEED_APPROVAL, User::STATUS_SOFT_DELETED] as $status) {
+            $owner->updateAttributes(['status' => $status]);
+            $this->assertFalse($this->canView($file, 4));
+            $this->assertTrue($this->canView($file, 1));
+        }
+    }
+
+    /**
+     * A file uploaded into a Markdown field of the profile, see HForm::save()
+     */
+    private function createProfileFile(User $owner): File
+    {
+        $file = $this->createFile(['created_by' => $owner->id]);
+        (new FileManager(['record' => $owner->profile]))->attach($file, true);
+        $file->refresh();
+        $this->assertTrue($file->isAssignedTo($owner->profile));
+
+        return $file;
+    }
+
+    /**
+     * Checks the access with freshly loaded records, as in a new request
+     */
+    private function canView(File $file, ?int $userId = null): bool
+    {
+        return File::findOne(['id' => $file->id])->canView($userId === null ? null : User::findOne($userId));
+    }
+
     public function testDownloadTokenOnlyResolvesEnabledUsers(): void
     {
         $file = $this->createFile(['created_by' => 2]);
@@ -236,6 +342,26 @@ class FileAccessTest extends HumHubDbTestCase
 
         $user->updateAttributes(['status' => User::STATUS_ENABLED]);
         $this->assertEquals($user->id, DownloadAction::getUserByDownloadToken($token, $file)?->id);
+    }
+
+    public function testDownloadIsNotCacheableBySharedCaches()
+    {
+        self::becomeUser('User1');
+        $file = $this->createFile();
+        $file->store->setContent('Private content');
+        Yii::$app->request->setQueryParams(['guid' => $file->guid]);
+
+        $action = new DownloadAction('download', new FileController('file', Yii::$app->getModule('file')));
+        $this->assertTrue($action->beforeRun());
+
+        // The response depends on the access check of the current user
+        $this->assertSame('private, max-age=3600', Yii::$app->response->headers->get('Cache-Control'));
+
+        // Installations with a suitable shared cache can allow it
+        Yii::$app->getModule('file')->downloadCacheControl = 'public, max-age=600';
+        $action = new DownloadAction('download', new FileController('file', Yii::$app->getModule('file')));
+        $this->assertTrue($action->beforeRun());
+        $this->assertSame('public, max-age=600', Yii::$app->response->headers->get('Cache-Control'));
     }
 
     private function createFile(array $attributes = []): File

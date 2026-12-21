@@ -40,5 +40,4 @@ class SearchHelper extends BaseObject
         return false;
     }
 
-
 }

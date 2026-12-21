@@ -14,7 +14,7 @@ class CacheHelper extends Component
 
     public static function getReloadableScriptUrls()
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('admin');
         $instance = new static();
         $urls = $module->defaultReloadableScripts;
@@ -25,7 +25,7 @@ class CacheHelper extends Component
 
     public static function flushCache(): string
     {
-        $output = "Flushing cache ...";
+        $output = 'Flushing cache ...';
         Yii::$app->cache->flush();
 
         $output .= "\nFlushing asset manager ...";

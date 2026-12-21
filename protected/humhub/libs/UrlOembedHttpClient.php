@@ -24,7 +24,7 @@ class UrlOembedHttpClient implements UrlOembedClient
         $curl = curl_init($url);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_TIMEOUT, 15);
-        curl_setopt($curl, CURLOPT_USERAGENT, Yii::$app->name);
+        curl_setopt($curl, CURLOPT_USERAGENT, $this->getUserAgent());
 
         // Not available when open_basedir is set.
         if (!function_exists('ini_get') || !ini_get('open_basedir')) {
@@ -52,6 +52,19 @@ class UrlOembedHttpClient implements UrlOembedClient
     }
 
     /**
+     * Returns the application name as User-Agent header value, without control characters
+     * (e.g. line breaks), which would add further headers or requests.
+     *
+     * @return string
+     * @since 1.19.6
+     */
+    protected function getUserAgent(): string
+    {
+        return trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', (string) Yii::$app->name));
+    }
+
+    /**
+     * @param $json
      * @return string|null
      */
     protected function parseJson($json)

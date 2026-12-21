@@ -39,7 +39,7 @@ class FriendsPanel extends Widget
             return null;
         }
 
-        $querz = Friendship::getFriendsQuery($this->user);
+        $querz = Friendship::getFriendsQuery($this->user)->visible();
 
         $totalCount = $querz->count();
         $friends = $querz->limit($this->limit)->all();

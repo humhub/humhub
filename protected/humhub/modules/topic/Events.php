@@ -38,7 +38,7 @@ class Events extends BaseObject
 
     public static function onSpaceSettingMenuInit($event)
     {
-        /* @var DefaultMenu $menu */
+        /** @var DefaultMenu $menu */
         $menu = $event->sender;
 
         if ($menu->space->isAdmin() && $menu->space->can(ManageTopics::class) && Yii::$app->getModule('space')->settings->get('allowSpaceTopics', true)) {
@@ -60,7 +60,7 @@ class Events extends BaseObject
             return;
         }
 
-        /* @var AccountMenu $menu */
+        /** @var AccountMenu $menu */
         $menu = $event->sender;
 
         $menu->addEntry(new MenuLink([
@@ -77,14 +77,14 @@ class Events extends BaseObject
 
     public static function onDashboardSidebarInit($event)
     {
-        /* @var DashboardSidebar $sidebar */
+        /** @var DashboardSidebar $sidebar */
         $sidebar = $event->sender;
         $sidebar->addWidget(TopicSidebar::class, [], ['sortOrder' => 100]);
     }
 
     public static function onSpaceSidebarInit($event)
     {
-        /* @var SpaceSidebar $sidebar */
+        /** @var SpaceSidebar $sidebar */
         $sidebar = $event->sender;
         $sidebar->addWidget(
             TopicSidebar::class,

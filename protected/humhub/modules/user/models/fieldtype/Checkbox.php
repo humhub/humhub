@@ -29,7 +29,7 @@ class Checkbox extends BaseType
     /**
      * Field Default Checkbox
      *
-     * @var Integer
+     * @var int
      */
     public $default = 0;
 

@@ -77,6 +77,31 @@ class MailTargetTest extends HumHubDbTestCase
         $this->assertStringContainsString('View online: ' . $notification->getEntryUrl(), $text);
     }
 
+    public function testMailLinksToTheBaseUrl(): void
+    {
+        // a request to another host the installation answers to
+        Yii::$app->urlManager->setHostInfo('http://other-host.example');
+
+        $this->dispatch(TestContentNotification::class);
+
+        $mails = $this->mails();
+        $this->assertCount(1, $mails);
+        $html = $mails[0]->getSymfonyEmail()->getHtmlBody();
+        $text = $mails[0]->getSymfonyEmail()->getTextBody();
+        $this->assertStringNotContainsString('other-host.example', $html);
+        $this->assertStringNotContainsString('other-host.example', $text);
+        $this->assertSame('http://other-host.example', Yii::$app->urlManager->getHostInfo());
+
+        // the links of a mail sent by the queue: the Base URL "http://localhost" of the test configuration
+        Yii::$app->urlManager->setHostInfo('http://localhost');
+        $notification = $this->notification(TestContentNotification::class);
+        $this->assertStringContainsString(Html::encode($notification->getEntryUrl()), $html);
+        $this->assertStringContainsString('View online: ' . $notification->getEntryUrl(), $text);
+        $this->assertStringContainsString('href="' . User::findOne(['id' => 2])->createUrl('/user/profile', [], true) . '"', $html);
+        $this->assertStringContainsString(Html::encode(Url::to(['/notification/user'], true)), $html);
+        $this->assertStringContainsString('Unsubscribe: ' . Url::to(['/notification/user'], true), $text);
+    }
+
     public function testCategorySwitchedOffSendsNothing(): void
     {
         (new NotificationSettingsService($this->recipient()))->setCategory(new MailTarget(), NotificationCategory::content(), false);

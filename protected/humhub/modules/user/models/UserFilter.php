@@ -62,7 +62,7 @@ class UserFilter extends User
             $query->limit($maxResults);
         }
 
-        //We filter active user by default
+        // We filter active user by default
         if (($active != null && $active) || $active == null) {
             $query->active();
         }

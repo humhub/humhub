@@ -40,7 +40,6 @@ final class ContentHelper
         return ($withContentName) ? $content->getContentName() . ' "' . $info . '"' : $info;
     }
 
-
     /**
      * Returns a short preview text of the content. The max length can be defined by setting
      * $maxLength (60 by default).

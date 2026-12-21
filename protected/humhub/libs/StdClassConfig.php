@@ -82,7 +82,7 @@ class StdClassConfig extends StdClass
     {
         $this->__StdClassConfig_parent = WeakReference::create($parent);
 
-        return parent::__construct(...$initialValues);
+        parent::__construct(...$initialValues);
     }
 
     /**
@@ -255,7 +255,6 @@ class StdClassConfig extends StdClass
             || $this->__StdClassConfig_isFixed
             || parent::isModified();
     }
-
 
     public function getReflection(): ReflectionObject
     {

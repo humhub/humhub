@@ -21,48 +21,48 @@ use Yii;
  */
 class Text extends BaseType
 {
-    public const VALIDATOR_EMAIL = "email";
-    public const VALIDATOR_URL = "url";
+    public const VALIDATOR_EMAIL = 'email';
+    public const VALIDATOR_URL = 'url';
 
     /**
      * Minimum Text Length
      *
-     * @var Integer
+     * @var int
      */
     public $minLength;
 
     /**
      * Maximum Text Length
      *
-     * @var Integer
+     * @var int
      */
     public $maxLength = 255;
 
     /**
      * Validator to use (email, url, none)
      *
-     * @var String
+     * @var string
      */
     public $validator;
 
     /**
      * Field Default Text
      *
-     * @var String
+     * @var string
      */
     public $default;
 
     /**
      * Regular Expression to check the field
      *
-     * @var String
+     * @var string
      */
     public $regexp;
 
     /**
      * Error Message when regular expression fails
      *
-     * @var String
+     * @var string
      */
     public $regexpErrorMessage;
 
@@ -72,7 +72,7 @@ class Text extends BaseType
     public $canBeDirectoryFilter = true;
 
     /**
-     * LinkPrefix - tel://, sip://, xmpp:// etc
+     * Link Prefix (e.g. https://, mailto:, tel:, sip:, xmpp:)
      *
      * @since 1.11
      * @var string
@@ -118,7 +118,7 @@ class Text extends BaseType
                         ],
                     ],
                     'linkPrefix' => [
-                        'label' => Yii::t('UserModule.profile', 'Link Prefix (e.g. https://, mailto:, tel://)'),
+                        'label' => Yii::t('UserModule.profile', 'Link Prefix (e.g. {schemes})', ['schemes' => 'https://, mailto:, tel:']),
                         'type' => 'text',
                         'class' => 'form-control',
                     ],
@@ -187,20 +187,20 @@ class Text extends BaseType
             $rules[] = [$this->profileField->internal_name, 'url'];
         }
 
-        if ($this->maxLength == "" || $this->maxLength > 255) {
+        if ($this->maxLength == '' || $this->maxLength > 255) {
             $rules[] = [$this->profileField->internal_name, 'string', 'max' => 255];
         } else {
             $rules[] = [$this->profileField->internal_name, 'string', 'max' => $this->maxLength];
         }
 
-        if ($this->minLength != "") {
+        if ($this->minLength != '') {
             $rules[] = [$this->profileField->internal_name, 'string', 'min' => $this->minLength];
         }
 
-        if ($this->regexp != "") {
+        if ($this->regexp != '') {
             $errorMsg = $this->regexpErrorMessage;
             if (empty($errorMsg)) {
-                $errorMsg = Yii::t('UserModule.profile', "Invalid!");
+                $errorMsg = Yii::t('UserModule.profile', 'Invalid!');
             } else {
                 $errorMsg = Yii::t($this->profileField->getTranslationCategory(), $errorMsg);
             }
@@ -220,8 +220,25 @@ class Text extends BaseType
         $value = $user->profile->$internalName ?? '';
         $valueFormatted = $encode ? Html::encode($value) : $value;
 
-        if (!$raw && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
-            $url = ($this->validator === self::VALIDATOR_EMAIL) ? 'mailto:' . $value : $value;
+        if (!$raw && $value !== '' && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {
+            // The scheme of the link never comes from the value, unless it is http(s)
+            $linkPrefix = trim((string) $this->linkPrefix);
+            if ($this->validator === self::VALIDATOR_EMAIL) {
+                $url = 'mailto:' . $value;
+            } elseif (preg_match('#^https?://#i', (string) $value)) {
+                // e.g. saved by the URL validator, with the Link Prefix already prepended (see getFieldRules())
+                $url = $value;
+            } elseif ($linkPrefix !== '') {
+                if (in_array(strtolower($linkPrefix), ['tel:', 'tel://'], true)) {
+                    // Phone number without spaces (RFC 3966), also for the formerly suggested prefix tel://
+                    $url = 'tel:' . preg_replace(['/\s+/u', '#^tel:(//)?#i'], '', (string) $value);
+                } else {
+                    $url = str_starts_with((string) $value, $linkPrefix) ? $value : $linkPrefix . $value;
+                }
+            } else {
+                return $valueFormatted;
+            }
+
             return Html::a($valueFormatted, $url);
         }
 

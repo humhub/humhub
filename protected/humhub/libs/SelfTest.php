@@ -369,7 +369,6 @@ class SelfTest
             ];
         }
 
-
         // Checks APC(u) Extension
         $title = 'PHP - ' . Yii::t('AdminModule.information', '{phpExtension} Support', ['phpExtension' => 'APC(u)']);
         if (function_exists('apc_add') || function_exists('apcu_add')) {
@@ -480,7 +479,7 @@ class SelfTest
             if ($cronPhpVersion = ArrayHelper::getValue($cronPhpInfo, 'version')) {
                 $title = Yii::t('AdminModule.information', 'Settings') . ' - ' . Yii::t('AdminModule.information', 'Web Application and Cron uses the same PHP version');
 
-                if ($cronPhpVersion == phpversion()) {
+                if ($cronPhpVersion == PHP_VERSION) {
                     $checks[] = [
                         'title' => $title,
                         'state' => 'OK',
@@ -489,7 +488,7 @@ class SelfTest
                     $checks[] = [
                         'title' => $title,
                         'state' => 'WARNING',
-                        'hint' => Yii::t('AdminModule.information', 'Web Application PHP version: `{webPhpVersion}`, Cron PHP Version: `{cronPhpVersion}`', ['webPhpVersion' => phpversion(), 'cronPhpVersion' => $cronPhpVersion]),
+                        'hint' => Yii::t('AdminModule.information', 'Web Application PHP version: `{webPhpVersion}`, Cron PHP Version: `{cronPhpVersion}`', ['webPhpVersion' => PHP_VERSION, 'cronPhpVersion' => $cronPhpVersion]),
                     ];
                 }
             }
@@ -994,7 +993,7 @@ class SelfTest
         if (Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED)) {
 
             // Check installed modules by marketplace
-            /* @var \humhub\components\Module[] $modules */
+            /** @var \humhub\components\Module[] $modules */
             $modules = Yii::$app->moduleManager->getModules();
             $deprecatedModules = [];
             $customModules = [];
@@ -1083,7 +1082,7 @@ class SelfTest
 
     public static function isPushModuleAvailable(): bool
     {
-        /* @var \humhub\modules\fcmPush\Module|null $pushModule */
+        /** @var \humhub\modules\fcmPush\Module|null $pushModule */
         $pushModule = Yii::$app->getModule('fcm-push');
         return
             $pushModule instanceof \humhub\modules\fcmPush\Module

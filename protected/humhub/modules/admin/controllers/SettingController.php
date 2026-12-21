@@ -9,6 +9,7 @@
 namespace humhub\modules\admin\controllers;
 
 use Exception;
+use humhub\components\access\ControllerAccess;
 use humhub\models\UrlOembed;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\libs\CacheHelper;
@@ -77,6 +78,8 @@ class SettingController extends Controller
     {
         return [
             ['permissions' => ManageSettings::class],
+            // The mail transport decides where all system e-mails (e.g. password recovery links) are sent to
+            [ControllerAccess::RULE_ADMIN_ONLY => ['mailing-server', 'mailing-server-test']],
         ];
     }
 
@@ -106,6 +109,8 @@ class SettingController extends Controller
      */
     public function actionClearCache()
     {
+        $this->forcePostRequest();
+
         CacheHelper::flushCache();
         $this->view->success(Yii::t('AdminModule.settings', 'Caches flushed successfully'));
 
@@ -145,7 +150,9 @@ class SettingController extends Controller
     {
         $form = new MailingSettingsForm();
         if ($form->load(Yii::$app->request->post()) && $form->validate() && $form->save()) {
-            return $this->redirect(['/admin/setting/mailing-server-test']);
+            // The mailer is configured from the saved settings on the next request. 307 makes the browser
+            // repeat this POST request (with its CSRF token) there, the test e-mail is only sent on POST.
+            return $this->redirect(['/admin/setting/mailing-server-test'], 307);
         }
 
         return $this->render('mailing_server', [
@@ -179,16 +186,10 @@ class SettingController extends Controller
         ]);
     }
 
-    /**
-     * Mobile App Debug Page
-     */
-    public function actionMobileAppDebug()
-    {
-        return $this->renderAjax('mobile_app_debug');
-    }
-
     public function actionMailingServerTest()
     {
+        $this->forcePostRequest();
+
         /** @var User $user */
         $user = Yii::$app->user->getIdentity();
 
@@ -216,7 +217,6 @@ class SettingController extends Controller
 
         return $this->redirect(['/admin/setting/mailing-server']);
     }
-
 
     /**
      * @deprecated since 1.20, moved to Administration → Appearance
@@ -246,7 +246,6 @@ class SettingController extends Controller
     {
         $form = new ProxySettingsForm();
 
-
         if ($form->load(Yii::$app->request->post()) && $form->validate() && $form->save()) {
             $this->view->saved();
             return $this->redirect(['/admin/setting/proxy']);
@@ -262,7 +261,6 @@ class SettingController extends Controller
     {
         $providers = UrlOembed::getProviders();
         $settings = new OEmbedSettingsForm();
-
 
         if ($settings->load(Yii::$app->request->post()) && $settings->save()) {
             $this->view->saved();
@@ -287,7 +285,7 @@ class SettingController extends Controller
         if ($dating) {
             $dating = date('Y-m-d H:i:s', (int)$dating->log_time);
         } else {
-            $dating = "the begining of time";
+            $dating = 'the begining of time';
         }
 
         $form = new LogsSettingsForm();

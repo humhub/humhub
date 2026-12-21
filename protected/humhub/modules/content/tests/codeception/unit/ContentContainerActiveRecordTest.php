@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\content;
 
+use humhub\modules\admin\permissions\ManageSpaces;
+use humhub\modules\content\models\ContentContainerBlockedUsers;
 use humhub\modules\content\permissions\ManageContent;
 use humhub\modules\space\permissions\InviteUsers;
 use humhub\modules\user\models\User;
@@ -64,6 +66,32 @@ class ContentContainerActiveRecordTest extends HumHubDbTestCase
         $space = Space::findOne(['id' => 1]);
 
         $this->assertFalse($space->is(null));
+    }
+
+    public function testUsersWhoCanManageAllSpacesAreNotBlocked(): void
+    {
+        $this->becomeUser('Admin');
+        $space = Space::findOne(['id' => 2]);
+        $user2 = User::findOne(['username' => 'User2']);
+        $systemAdmin = User::findOne(['username' => 'AdminNotMember']);
+
+        ContentContainerBlockedUsers::updateByContainer($space, [$user2->guid, $systemAdmin->guid]);
+
+        try {
+            $this->assertTrue($space->isBlockedForUser($user2));
+            $this->assertFalse($space->isBlockedForUser($systemAdmin), 'A System Administrator cannot be blocked');
+            $this->assertNotContains($systemAdmin->id, array_map('intval', $space->getBlockedUserIds()));
+
+            // A block set before the user could manage all Spaces does not apply
+            self::setGroupPermission(3, new ManageSpaces());
+            $this->assertFalse($space->isBlockedForUser($user2));
+
+            $blockedUser = new ContentContainerBlockedUsers(['contentcontainer_id' => $space->contentcontainer_id, 'user_id' => $user2->id]);
+            $this->assertFalse($blockedUser->validate());
+        } finally {
+            // This suite runs without a transaction, and the blocked users have no fixture
+            ContentContainerBlockedUsers::deleteByContainer($space);
+        }
     }
 
     public function testPermissionManagerFollowsTheIdentity(): void

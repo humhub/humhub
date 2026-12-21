@@ -37,7 +37,6 @@ class TestController extends \yii\console\Controller
         Console::output('Message successfully sent!');
     }
 
-
     /**
      * Test database connection
      */

@@ -81,7 +81,6 @@ class LoginCest
         $I->waitForText('Your account is not approved yet!');
     }
 
-
     public function testChangePassword(AcceptanceTester $I): void
     {
         $user = User::findOne(['id' => 4]);
@@ -102,5 +101,5 @@ class LoginCest
         $I->seeInCurrentUrl('/must-change-password');
     }
 
-    //Login by email
+    // Login by email
 }
