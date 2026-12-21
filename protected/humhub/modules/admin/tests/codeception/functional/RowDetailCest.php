@@ -23,6 +23,8 @@ class RowDetailCest
         $I->sendAjaxGetRequest(Url::to(['/admin/user/detail', 'id' => $user->id]));
         $I->seeResponseCodeIs(200);
         $I->seeInSource('data-table-record-detail');
+        $I->seeInSource('>Groups</h4>');
+        $I->seeInSource('<h5>Account</h5>');
         $I->seeInSource('Username');
         $I->seeInSource('Open account');
 

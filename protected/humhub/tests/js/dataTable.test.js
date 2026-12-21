@@ -134,6 +134,24 @@ describe('DataTable', () => {
         expect(user.attributes('data-tooltip')).toBeUndefined();
     });
 
+    it('gives a number with a tooltip core\'s tooltip on a tab stop, its text also for assistive technology', async () => {
+        const numberColumns = [...columns, { key: 'managers', type: 'number', label: 'Managers', priority: 1 }];
+        const withManagers = (id, name, cell) => ({ ...row(id, name), cells: { ...row(id, name).cells, managers: cell } });
+        globalThis.humhubStubs.client.get = vi.fn(() => Promise.resolve(envelope([
+            withManagers(1, 'Emma', { text: '5', tooltip: 'Sara Schuster, Max Mustermann, Anna Becker and 2 more' }),
+            withManagers(2, 'Noah', { text: '0' }),
+        ])));
+        wrapper = mountTable({ columns: numberColumns });
+        await flushPromises();
+
+        const count = wrapper.find('tr[data-id="1"] .data-table-has-tooltip');
+        expect(count.attributes('tabindex')).toBe('0');
+        expect(count.attributes('data-bs-toggle')).toBe('tooltip');
+        expect(count.attributes('data-bs-title')).toBe('Sara Schuster, Max Mustermann, Anna Becker and 2 more');
+        expect(count.find('.visually-hidden').text()).toBe(': Sara Schuster, Max Mustermann, Anna Becker and 2 more');
+        expect(wrapper.find('tr[data-id="2"] .data-table-has-tooltip').exists()).toBe(false);
+    });
+
     it('shows an icon on the record\'s colour, or the initials, where the main cell has no image', async () => {
         const withName = (id, name) => {
             const r = row(id, 'x');
@@ -1213,6 +1231,8 @@ describe('DataTable', () => {
 
     describe('the row detail', () => {
         const detailUrl = (id) => `/shop/order/detail?id=${id}`;
+        // The request of a detail: its URL with the columns the row shows, which it leaves out
+        const detailRequest = (id, columns = 'name,groups,lastLogin,createdAt') => `${detailUrl(id)}&columns=${encodeURIComponent(columns)}`;
         // The rows from the table's endpoint, each detail from its own URL
         const serve = (rows, detail = (url) => Promise.resolve({ html: `<p class="order-detail">Detail of ${url}</p>` })) => {
             globalThis.humhubStubs.client.get = vi.fn((url, cfg) => (String(url).startsWith('/shop/order/detail') ? detail(url, cfg) : Promise.resolve(envelope(rows))));
@@ -1316,7 +1336,7 @@ describe('DataTable', () => {
             toggle(1).element.focus();
             await toggle(1).trigger('click');
             expect(toggle(1).attributes('aria-expanded')).toBe('true');
-            expect(detailCalls()).toEqual([[detailUrl(1), { dataType: 'html' }]]);
+            expect(detailCalls()).toEqual([[detailRequest(1), { dataType: 'html' }]]);
 
             // A group named by the row's main cell, controlled by the chevron, busy while loading
             const details = wrapper.find('.data-table-row-details');
@@ -1361,6 +1381,151 @@ describe('DataTable', () => {
             expect(detailCalls()).toHaveLength(2);
         });
 
+        it('asks the detail without what the row shows, and again after another choice of columns', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            // Registered hidden by default: the table has a columns chooser
+            const withHidden = columns.map((column) => (column.key === 'createdAt' ? { ...column, visible: false } : column));
+            wrapper = mountTable({ rowDetail: true, columns: withHidden });
+            await flushPromises();
+
+            await toggle(1).trigger('click');
+            await flushPromises();
+            expect(detailCalls().map(([url]) => url)).toEqual([detailRequest(1, 'name,groups,lastLogin')]);
+
+            // Groups goes: the open detail is asked again, without it among the row's columns
+            await wrapper.find('.data-table-columns-toggle').trigger('click');
+            await flushPromises();
+            [...document.querySelectorAll('.data-table-columns-option')]
+                .find((option) => option.textContent.trim() === 'Groups').querySelector('input').click();
+            await flushPromises();
+            document.querySelector('.data-table-columns-save').click();
+            await flushPromises();
+
+            expect(detailCalls().map(([url]) => url)).toEqual([detailRequest(1, 'name,groups,lastLogin'), detailRequest(1, 'name,lastLogin')]);
+            expect(wrapper.find('.data-table-row-detail .order-detail').exists()).toBe(true);
+        });
+
+        it('turns one chevron, as an accordion does', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+
+            expect(toggle(1).find('i').classes()).toEqual(['ti', 'ti-chevron-down']);
+            await toggle(1).trigger('click');
+            // The same icon, turned by the style of `[aria-expanded="true"]`
+            expect(toggle(1).find('i').classes()).toEqual(['ti', 'ti-chevron-down']);
+            expect(toggle(1).attributes('aria-expanded')).toBe('true');
+        });
+
+        describe('opening and closing', () => {
+            // A details row as the transition hooks get it, its body at a height of 120px
+            const detailsRow = () => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td><div class="data-table-row-details-body"></div></td>';
+                const body = tr.querySelector('.data-table-row-details-body');
+                Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 120 });
+                body.getBoundingClientRect = () => ({ height: 120 });
+                return { tr, body };
+            };
+            const withDuration = (duration) => vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({ transitionDuration: duration, transitionDelay: '0s' }));
+
+            afterEach(() => {
+                vi.restoreAllMocks();
+                vi.useRealTimers();
+            });
+
+            it('opens the body from 0 to its content with the accordion\'s transition', async () => {
+                wrapper = mountTable({ rowDetail: true });
+                await flushPromises();
+                vi.useFakeTimers();
+                withDuration('0.35s');
+                const { tr, body } = detailsRow();
+                const done = vi.fn();
+
+                wrapper.vm.onDetailsEnter(tr, done);
+                expect(body.classList.contains('collapsing')).toBe(true);
+                expect(body.style.height).toBe('120px');
+                expect(done).not.toHaveBeenCalled();
+
+                body.dispatchEvent(new Event('transitionend'));
+                expect(done).toHaveBeenCalledTimes(1);
+                expect(body.classList.contains('collapsing')).toBe(false);
+                expect(body.style.height).toBe('');
+                // The fallback after the duration does not finish twice
+                vi.advanceTimersByTime(400);
+                expect(done).toHaveBeenCalledTimes(1);
+            });
+
+            it('closes the body to 0, the row keeping its expanded look meanwhile, without waiting for an event that does not come', async () => {
+                serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
+                wrapper = mountTable({ rowDetail: true });
+                await flushPromises();
+                vi.useFakeTimers();
+                withDuration('0.35s');
+                const { tr, body } = detailsRow();
+                const done = vi.fn();
+
+                wrapper.vm.onDetailsLeave(wrapper.vm.rows[0], tr, done);
+                await wrapper.vm.$nextTick();
+                expect(body.classList.contains('collapsing')).toBe(true);
+                expect(body.style.height).toBe('');
+                expect(wrapper.find('tr[data-id="1"]').classes()).toContain('is-expanded');
+                expect(done).not.toHaveBeenCalled();
+
+                vi.advanceTimersByTime(360);
+                await wrapper.vm.$nextTick();
+                expect(done).toHaveBeenCalledTimes(1);
+                expect(wrapper.find('tr[data-id="1"]').classes()).not.toContain('is-expanded');
+            });
+
+            it('goes on to the content\'s height when the detail arrives while the row opens', async () => {
+                const pending = deferred();
+                serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => pending.promise);
+                wrapper = mountTable({ rowDetail: true });
+                await flushPromises();
+                await toggle(1).trigger('click');
+                vi.useFakeTimers();
+                withDuration('0.35s');
+
+                // The body opening on its placeholder (as onDetailsEnter() leaves it)
+                const body = wrapper.find('.data-table-row-details-body').element;
+                body.classList.add('collapsing');
+                body.style.height = '40px';
+                wrapper.vm.afterCollapseTransition(body, () => {});
+                Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 260 });
+
+                pending.resolve({ html: '<p class="order-detail">Detail</p>' });
+                await flushPromises();
+                expect(body.style.height).toBe('260px');
+                expect(body.classList.contains('collapsing')).toBe(true);
+                // The fallback counts from the new end
+                vi.advanceTimersByTime(300);
+                expect(body.classList.contains('collapsing')).toBe(true);
+                vi.advanceTimersByTime(100);
+                expect(body.classList.contains('collapsing')).toBe(false);
+                expect(body.style.height).toBe('');
+            });
+
+            it('is instant without a transition (reduced motion), and closes at once when another row opens', async () => {
+                wrapper = mountTable({ rowDetail: true });
+                await flushPromises();
+                withDuration('0s');
+                const opening = detailsRow();
+                const done = vi.fn();
+                wrapper.vm.onDetailsEnter(opening.tr, done);
+                expect(done).toHaveBeenCalledTimes(1);
+                expect(opening.body.classList.contains('collapsing')).toBe(false);
+
+                withDuration('0.35s');
+                const closing = detailsRow();
+                const closed = vi.fn();
+                wrapper.vm.closeAtOnce = true;
+                wrapper.vm.onDetailsLeave({ id: 1 }, closing.tr, closed);
+                expect(closed).toHaveBeenCalledTimes(1);
+                expect(closing.body.classList.contains('collapsing')).toBe(false);
+            });
+        });
+
         it('shows the folded columns before the detail', async () => {
             serve([row(1, 'Emma', { detailUrl: detailUrl(1) })]);
             wrapper = mountTable({ rowDetail: true });
@@ -1372,7 +1537,7 @@ describe('DataTable', () => {
             await toggle(1).trigger('click');
             await flushPromises();
 
-            const cell = wrapper.find('.data-table-row-details > td');
+            const cell = wrapper.find('.data-table-row-details-content');
             expect(cell.findAll('dt').map((dt) => dt.text())).toEqual(['Groups', 'Registered']);
             expect([...cell.element.children].map((child) => child.tagName)).toEqual(['DL', 'DIV']);
             expect(cell.find('.data-table-row-detail .order-detail').exists()).toBe(true);
@@ -1581,8 +1746,8 @@ describe('DataTable', () => {
                 expect(toggle(1).attributes('aria-expanded')).toBe('false');
                 expect(toggle(2).attributes('aria-expanded')).toBe('true');
                 expect(toggle(3).attributes('aria-expanded')).toBe('false');
-                expect(detailCalls().map(([url]) => url)).toEqual([detailUrl(1), detailUrl(2), detailUrl(2)]);
-                expect(detailButton(2).text()).toBe(`Edit ${detailUrl(2)} v2`);
+                expect(detailCalls().map(([url]) => url)).toEqual([detailRequest(1), detailRequest(2), detailRequest(2)]);
+                expect(detailButton(2).text()).toBe(`Edit ${detailRequest(2)} v2`);
             });
 
             it('forgets the expanded row when it is gone', async () => {

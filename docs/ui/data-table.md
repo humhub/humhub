@@ -64,7 +64,11 @@ in the checkbox column too, so it stays above the rows' checkboxes.
 
 The main column's name and subtitle and a text cell are cut off on one line with an ellipsis; while
 cut off, their full text shows in the [tooltip](tooltip.md) (`data-tooltip="overflow"`). A text
-cell with a `title` other than its text (e.g. a username) shows that title instead.
+cell with a `title` other than its text (e.g. a username) shows that title instead. A number or
+text cell may carry a `tooltip` of its own, e.g. the first three managers behind a group's
+manager count ("Sara Schuster, Max Mustermann, Anna Becker and 2 more"): core's tooltip, on a tab
+stop of its own so that keyboard users get it, its text also visually hidden in the cell. It only
+repeats what the record's page shows (tooltips don't exist on touch).
 
 Each column declares a **priority** (1 = most important), which is used when space runs out. It
 also declares whether it is **visible by default** or only on request via the columns chooser.
@@ -171,7 +175,14 @@ opening the record.
   empty one and the loading skeleton included: the columns do not move from page to page. A row
   with a detail has the chevron in it; a row without one has none (unless columns are folded).
 - The detail is loaded when the row is first expanded and kept: collapsing and expanding again
-  asks nothing.
+  asks nothing. The request carries the keys of the columns the row shows (`columns=name,groups,…`,
+  folded ones included), so the detail leaves out what the row already shows; another choice of
+  columns loads the open detail again.
+- **It opens and closes as an accordion** (Bootstrap's `.collapsing`, `$transition-collapse`):
+  the details' height runs from 0 to their content's, and when the detail arrives while the row
+  opens, on to its height; the chevron turns (`$accordion-icon-transform`,
+  `$accordion-icon-transition`). The row keeps its expanded look until the details have closed.
+  An open row closing because another one opens closes at once.
 - **Another list collapses the rows:** a filter, sort, page or page size change.
 - **The same list again keeps them open** and loads their details again, so the user stays
   where they were working: a refresh (`humhub:data-table:refresh`, e.g. after a dialog opened
@@ -216,22 +227,33 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
 
 - **Read-only.** Actions stay in the ⋮ menu. The only links: to the record, to the items of a
   list, and "Show all N".
-- **Nothing repeats a column** shown by default (dates, status, source…): the folded columns
-  already show what folded away. Except a value that can be cut off (a subtitle such as an
-  e-mail subject, a long text cell): the detail shows it in full.
+- **It complements the row, never repeats it.** Neither the main cell's name and subtitle (an
+  e-mail address, a description: cut off there, its tooltip shows it in full) nor any column
+  the row shows, folded ones included (they are above the detail): a fact or list whose
+  `column` (by default its key) is one of the columns the table sends (`$columns`, from the
+  request's `columns`) is left out, e.g. the groups of a user while the Groups column is shown,
+  or a list of names while a column counts them. A section left empty goes.
+- **Sections** (`$sections`, keyed by name, e.g. `['profile' => 'Profile', 'account' =>
+  'Account']`): the facts grouped under titles; without sections, one titled "Details". A
+  section inside another one (`'account' => ['title' => 'Account', 'in' => 'profile']`) goes in
+  its box, below its facts, under an `<h5>` of the same look. Each list is a section of its
+  own, after them.
 - **Facts** (`$facts`, keyed by name, e.g. `'username'`): label / value pairs, in order —
-  `label`, and `value` (plain text) or `html` (encoded HTML, e.g. a badge); `url` makes the value
-  a link (a route or a URL you built, never user input); `wide` gives it the whole width (a
-  message, a description). A fact without a value is left out. A pair is never split.
-- **Lists** (`$lists`, keyed by name, e.g. `'groups'`): beside the facts, side by side, each a
+  `label` (empty: a plain text under the section's title alone, e.g. a Space's About, cut off
+  after five lines, `.data-table-record-text`; without a text, the section shows its title
+  alone), and `value` (plain text) or `html` (encoded HTML, e.g. a badge); `url` makes the value
+  a link (a route or a URL you built, never user input); `wide` gives it the section's whole
+  width (a message); `section` (the key of its section; without one, the section of the fact
+  before it, so a fact inserted after `'username'` joins "Account"); `column` (the key of the
+  column showing the same, when it differs from the fact's). A fact without a value is left
+  out. A pair is never split.
+- **Lists** (`$lists`, keyed by name, e.g. `'groups'`): each a section of its own, a
   `<section>` with an `<h4>` title — `title`, `help` (optional: what the list means, in the
   tooltip of an info icon after the title, a tab stop of its own named by that text), `items`
   (each `label`, `url`, `image` as HTML, `badge`: a chip such as "Manager", `value`: plain text at
   the end of the line such as "2 × 19.00 €", never wrapped, the name is cut first; the item shape
   of the dialog, whose `meta` and `icon` the list ignores), `total` (by default the number of `items`),
-  `showAllUrl`, `empty` (the text of an empty list), `wide` (a column of
-  `$data-table-record-wide-list-width`, 18rem, for names followed by a chip, e.g. a Space's
-  members and their role; set `wide` for a list with values too). The widget shows at most
+  `showAllUrl`, `empty` (the text of an empty list), `column` (as a fact's). The widget shows at most
   `LIST_LIMIT` (5) items: a subclass passes
   all items, or the first ones and their `total` when it limits a query. With more,
   "Show all N" (a small light button) opens `showAllUrl` in a dialog; a list without
@@ -239,33 +261,26 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
 - **Images** are rendered at the dialog's size (32px, e.g. `Image::widget(['width' => 32])`), so
   one item serves list and dialog; the list shows them at 1.5rem through
   `--hh-content-container-image-width` / `-height`.
-- **Layout:**
-  - *Side by side* (at most `MAX_LISTS_BESIDE`, 2, lists, and the detail at least
-    `$data-table-record-beside-width`, 56rem, wide): the facts in two columns of at least
-    `$data-table-record-fact-column-width` (10rem), read top to bottom, the lists beside them.
-    Without lists, the facts take as many columns of `$data-table-record-column-width` (12rem)
-    as fit.
-  - *Grid* (more lists, `.has-many-lists`, or a narrower detail): facts and lists share one
-    grid of columns of at least `$data-table-record-column-width`, which line up and fill the
-    width; the facts read row by row, the lists follow in the cells left after the last fact,
-    a `wide` list takes two columns.
-
-  A subclass may change `LIST_LIMIT` and `MAX_LISTS_BESIDE`.
-- **One text size** (14px), labels and list titles strong. **Long texts are cut off, not
+- **Layout:** the sections side by side, each a box (`$data-table-record-section-bg`, a border,
+  the radius) with its title: as many as fit, each at least `$data-table-record-section-width`
+  (16rem) wide, but **at most three per line**; more go to the next line. In a section, the
+  facts in two columns, the label above its value, each column as wide as its content while
+  both fit, so a short one leaves its room to a long value. A subclass may change `LIST_LIMIT`.
+- **One text size** (14px) for the values; the section titles in Meta's size at 600, in capitals; the labels in Meta's size and the secondary colour. **Long texts are cut off, not
   wrapped:** a value and a list item's name stay on one line with an ellipsis, a `wide` value
   on three lines; the full text stays in the DOM and shows in the
   [tooltip](tooltip.md) while it is cut off (`data-tooltip="overflow"`). An `html` value is not
   cut off; keep it short (a badge, a link).
-- **Narrow** (the detail below `$data-table-record-narrow-width`, 30rem): only the facts, label
-  and value on one line like the folded columns, then the link to the record (`$recordUrl`,
-  `$recordLabel`, e.g. "Open account"). No lists.
+- **Narrow** (the detail below `$data-table-record-narrow-width`, 30rem): only the sections of
+  facts, one below the other, their facts in one column, then the link to the record (`$recordUrl`, `$recordLabel`, e.g.
+  "Open account"). No lists.
 - **"Show all" dialog:** the action of a list's `showAllUrl` renders a
   [List Modal](list-modal.md) (`humhub\widgets\modal\ListModal`) with `renderAjaxContent()`,
   its `entries` in the item shape of the lists.
-- **Modules change facts or lists on `EVENT_INIT`**, never a box of their own: append with
-  `[]`, insert after a key with `DataTableRecordDetail::insertAfter()` (at the end when the key
-  is missing; a key that exists already keeps its entry), replace or remove by key (each detail's class names its keys). A fact after the
-  username:
+- **Modules change sections, facts or lists on `EVENT_INIT`**: append with `[]`, insert after a
+  key with `DataTableRecordDetail::insertAfter()` (at the end when the key is missing; a key
+  that exists already keeps its entry), replace or remove by key (each detail's class names its
+  keys). A fact after the username, in the "Account" part of the user's detail:
 
   ```php
   Event::on(UserDetail::class, UserDetail::EVENT_INIT, static function ($event): void {
@@ -293,6 +308,8 @@ When search, filter or sort changes the rows, they change in place:
 - leaving rows collapse and slide 8px to the side
 - new rows drop in 4px
 - rows that stay move to their new position
+
+An expanded row opens and closes as an accordion (see [Row detail](#row-detail)).
 
 Reduced motion turns all of this into instant changes.
 
@@ -326,12 +343,12 @@ Reduced motion turns all of this into instant changes.
 - Chevron: `aria-expanded` and `aria-controls`, labelled "Details for Emma Williams". Collapsed
   details are removed from the tab order. It is the accessible cue of the expanded state, and
   the only control, for the pointer and the keyboard alike: the look of an expanded row (fill,
-  outline, the chevron pointing up) only repeats it (no `tabindex`, no role, no click on the
+  outline, the chevron turned up) only repeats it (no `tabindex`, no role, no click on the
   `<tr>`).
 - The record is opened by its name: a link in the main cell, in the Tab order after the
   chevron.
-- A record's detail (`DataTableRecordDetail`): facts in a `<dl>`, each list a `<section
-  aria-labelledby>` with an `<h4>`, chips as text. A text cut off keeps its full text in the DOM
+- A record's detail (`DataTableRecordDetail`): each section a `<section aria-labelledby>` with
+  an `<h4>`, its facts in a `<dl>`, chips as text. A text cut off keeps its full text in the DOM
   for assistive technology, and shows in its [tooltip](tooltip.md) on hover. "Show all N" is named "Show all N: Groups"; its dialog gives the focus back to it.
 - Row detail: a `group` named by the row's main cell (`aria-labelledby`; in a table without a
   main column by `aria-label`, "Details for …"), right after its row
@@ -401,9 +418,9 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 | `.data-table-sort` (`.active`) | A sortable column's header button; `aria-sort` on the `<th>` |
 | `.data-table-badges` | The badges of a badge cell (a plain `.badge`, a tone as `.badge-<tone>`); with a column filter each is a `<button>` |
 | `tr.is-expanded` | An expanded row: the hover look, one block with its `.data-table-row-details` |
-| `.data-table-details-toggle`, `.data-table-row-details` | With folded columns or a row detail: the chevron and the details row (a `<dl>` of the folded columns) |
+| `.data-table-details-toggle`, `.data-table-row-details`, `-row-details-body`, `-row-details-content` | With folded columns or a row detail: the chevron and the details row (a `<dl>` of the folded columns); the body whose height opens and closes (`.collapsing` meanwhile), its padded content |
 | `.data-table-row-detail`, `-row-detail-loading`, `-row-detail-error`, `-row-detail-content` | A row's own detail in the details row (`role="group"`): its placeholder, its error with "Retry", the server's HTML |
-| `.data-table-record-detail`, `-record-detail-body` (`.has-many-lists`: facts and lists share one grid), `-record-facts` (`.is-wide`), `-record-value` (`.is-html`: an `html` value, not cut off), `-record-lists`, `-record-list` (`.is-wide`), `-record-list-title`, `-record-item-name`, `-record-item-value`, `-record-list-more`, `-record-link` | A record's detail (`DataTableRecordDetail`): its facts (`<dl>`), a value cut off, the lists side by side (they go below the facts together), a list (`<section>`), an item's name and value, "and 3 more", the link to the record at the narrow width |
+| `.data-table-record-detail`, `-record-sections`, `-record-section` (`.is-list`), `-record-section-title`, `-record-facts` (`.is-wide`), `-record-value` (`.is-html`: an `html` value, not cut off), `-record-item-name`, `-record-item-value`, `-record-list-more`, `-record-link` | A record's detail (`DataTableRecordDetail`): the grid of sections (at most three per line), a section (`<section>`, a list's with `.is-list`), a title with its help icon, the facts (`<dl>`), a value cut off, an item's name and value, "and 3 more", the link to the record at the narrow width |
 | `.data-table-skeleton`, `.data-table-message`, `.data-table-error` | Skeleton rows (`.placeholder-glow`), the empty or error row, a failed later page (`.alert`) |
 | `.data-table-footer`, `-count`, `-page-size`, `-pager` | The footer; the pager is Bootstrap's `.pagination` |
 | `tr.is-busy` | A row whose action is running |
@@ -412,7 +429,7 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 
 - **File:** `_data-table.scss`, behind `$prev-data-table`.
 - **Sass variables:** `$data-table-gap`, `$data-table-main-image-size`, `$data-table-main-initials-bg|color|font-size`, `$data-table-main-icon-bg|color|font-size`,
-  `$data-table-hover-bg`, `$data-table-details-bg`, `$data-table-detail-gap`, `$data-table-record-column-width`, `$data-table-record-fact-column-width`, `$data-table-record-wide-list-width`, `$data-table-record-beside-width`, `$data-table-record-narrow-width`, `$data-table-details-toggle-hover-shadow`; the column headers are every table's (Meta's size at 600, [Typography](typography.md#special-cases-of-components)); the rest is Bootstrap's `.table`,
+  `$data-table-hover-bg`, `$data-table-details-bg`, `$data-table-detail-gap`, `$data-table-record-section-width`, `$data-table-record-section-gap`, `$data-table-record-section-padding`, `$data-table-record-section-bg`, `$data-table-record-section-border-color`, `$data-table-record-narrow-width`, `$data-table-details-toggle-hover-shadow`; the column headers are every table's (Meta's size at 600, [Typography](typography.md#special-cases-of-components)); the rest is Bootstrap's `.table`,
   `.pagination` and `.form-select`.
 
 ## Implementation in core
@@ -641,8 +658,12 @@ migrated.
   row. Consistent, predictable behaviour across all tables, whether a row
   holds other interactive elements or not: a row that sometimes opens a page and sometimes
   expands would be a guess.
-- **Record detail:** facts flowing in columns and short lists, no box per section (boxes of
-  equal height leave empty space); long texts cut off with the full text in the tooltip.
+- **Record detail:** titled sections, at most three per line, as in the design system (DSv2):
+  grouped facts read better than facts flowing in columns, and three columns leave each value
+  room. It complements the row: nothing the row shows is repeated, the columns the user chose
+  included (the table sends them). Long texts cut off with the full text in the tooltip.
+- **Motion of an expanded row:** the accordion's (Bootstrap's collapse and its turning chevron),
+  so an expanding row looks like every other disclosure in HumHub.
 - **Expanded look:** the hover look, kept — no new colour — with the outline around row and
   details as one block; the details stay on their neutral background.
 - **Row detail:** HTML rendered by the server, not typed cells: what a record has beyond its

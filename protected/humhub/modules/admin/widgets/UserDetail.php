@@ -8,6 +8,7 @@
 
 namespace humhub\modules\admin\widgets;
 
+use humhub\modules\admin\components\UserTable;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\file\libs\FileQuota;
@@ -18,18 +19,24 @@ use humhub\modules\space\widgets\Image as SpaceImage;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use humhub\modules\user\serializers\UserSerializer;
+use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\DataTableRecordDetail;
 use Yii;
 
 /**
  * The detail of a user in the administration's user table: the profile fields of the People
- * card, username, language, time zone and storage, then the user's groups and Spaces (hidden
- * Spaces only for a viewer who may see them).
+ * card (section "Profile"), below them the account (username, last login, registration date,
+ * source (for System Administrators), status, storage used: section "Account", inside "Profile";
+ * a box of its own in place of the groups while the table shows them as a column), then the user's groups and Spaces (hidden Spaces only for
+ * a viewer who may see them). The e-mail address is the table's subtitle: not repeated, nor what
+ * the table shows as columns.
  *
- * Facts are keyed `profile.<internal name>` for the profile fields (e.g. `'profile.mobile'`), then
- * `'email'`, `'username'`, `'language'`, `'timezone'` and `'storage'`; lists `'groups'` and `'spaces'`. Modules change them on
- * `EVENT_INIT`, e.g. a two-factor module inserting its fact after the username (the Spaces list,
- * limited by its query, holds the first `LIST_LIMIT` Spaces and their `total`):
+ * Sections are keyed `'profile'` and `'account'`; facts `profile.<internal name>` for the profile
+ * fields (e.g. `'profile.mobile'`), then `'username'`, `'lastLogin'`, `'createdAt'`, `'source'`,
+ * `'status'` and `'storage'`; lists
+ * `'groups'` and `'spaces'`. Modules change them on `EVENT_INIT`, e.g. a two-factor module
+ * inserting its fact after the username, which puts it into the "Account" section (the Spaces
+ * list, limited by its query, holds the first `LIST_LIMIT` Spaces and their `total`):
  *
  * ```php
  * Event::on(UserDetail::class, UserDetail::EVENT_INIT, static function ($event): void {
@@ -50,7 +57,28 @@ class UserDetail extends DataTableRecordDetail
      */
     public function init()
     {
-        $this->facts = array_merge(UserSerializer::cardFacts($this->user), $this->accountFacts());
+        $this->sections = [
+            'profile' => Yii::t('AdminModule.user', 'Profile'),
+            'account' => ['title' => Yii::t('AdminModule.user', 'Account'), 'in' => 'profile'],
+        ];
+        $formatter = Yii::$app->formatter;
+        $this->facts = array_merge(
+            array_map(static fn(array $fact): array => $fact + ['section' => 'profile'], UserSerializer::cardFacts($this->user)),
+            [
+                // Left out while the table shows them as columns
+                'username' => ['label' => Yii::t('AdminModule.user', 'Username'), 'value' => $this->user->username, 'section' => 'account'],
+                'lastLogin' => ['label' => Yii::t('AdminModule.user', 'Last login'), 'value' => $this->user->last_login
+                    ? $formatter->asDate($this->user->last_login)
+                    : Yii::t('AdminModule.user', 'never')],
+                'createdAt' => ['label' => Yii::t('AdminModule.user', 'Registered'), 'value' => $this->user->created_at ? $formatter->asDate($this->user->created_at) : ''],
+                // For System Administrators only, as the column
+                'source' => ['label' => Yii::t('AdminModule.user', 'Source'), 'html' => Yii::$app->user->isAdmin()
+                    ? (string)Badge::neutral(UserTable::sourceTitle($this->user->user_source))
+                    : ''],
+                'status' => ['label' => Yii::t('AdminModule.user', 'Status'), 'html' => $this->statusBadge()],
+                'storage' => ['label' => Yii::t('AdminModule.user', 'Storage used'), 'value' => $formatter->asShortSize((new FileQuota($this->user))->getUsage(), 1)],
+            ],
+        );
         $this->lists = ['groups' => $this->groupList(), 'spaces' => $this->spaceList()];
         $this->recordUrl ??= ['/admin/user/edit', 'id' => $this->user->id];
         $this->recordLabel = $this->recordLabel ?: Yii::t('AdminModule.user', 'Open account');
@@ -58,25 +86,28 @@ class UserDetail extends DataTableRecordDetail
         parent::init();
     }
 
-    private function accountFacts(): array
+    /**
+     * @inheritdoc
+     */
+    public function run()
     {
-        $languages = Yii::$app->i18n->getAllowedLanguages();
-        $quota = new FileQuota($this->user);
-        $usage = Yii::$app->formatter->asShortSize($quota->getUsage(), 1);
+        // While the table shows the groups, their box leaves the detail: the account takes its place, a box of its own
+        // after the profile
+        if (in_array('groups', $this->columns ?? [], true) && is_array($this->sections['account'] ?? null)) {
+            unset($this->sections['account']['in']);
+        }
 
-        return [
-            // The table's subtitle, cut off there when long: in full here
-            'email' => ['label' => $this->user->getAttributeLabel('email'), 'value' => (string)$this->user->email],
-            'username' => ['label' => Yii::t('AdminModule.user', 'Username'), 'value' => $this->user->username],
-            'language' => ['label' => Yii::t('AdminModule.user', 'Language'), 'value' => $languages[$this->user->language] ?? $this->user->language],
-            'timezone' => ['label' => Yii::t('AdminModule.user', 'Time zone'), 'value' => $this->user->time_zone],
-            'storage' => [
-                'label' => Yii::t('AdminModule.user', 'Storage used'),
-                'value' => $quota->getLimit() > 0
-                    ? Yii::t('AdminModule.user', '{used} of {limit}', ['used' => $usage, 'limit' => Yii::$app->formatter->asShortSize($quota->getLimit(), 0)])
-                    : $usage,
-            ],
-        ];
+        return parent::run();
+    }
+
+    /**
+     * The account's status as the table's Status column shows it
+     */
+    private function statusBadge(): string
+    {
+        $status = UserTable::statusCell((int)$this->user->status)[0] ?? null;
+
+        return $status === null ? '' : (string)Badge::instance($status['text'], $status['tone']);
     }
 
     /**
@@ -157,8 +188,6 @@ class UserDetail extends DataTableRecordDetail
 
         return [
             'title' => Yii::t('AdminModule.user', 'Groups'),
-            // The names keep room beside their "Manager" chip
-            'wide' => true,
             'items' => array_map(static fn(GroupUser $membership): array => self::groupItem($membership, $canManage), $memberships),
             'showAllUrl' => ['/admin/user/groups', 'id' => $this->user->id],
             'empty' => Yii::t('AdminModule.user', 'No group'),

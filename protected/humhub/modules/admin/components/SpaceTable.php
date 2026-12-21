@@ -125,8 +125,10 @@ class SpaceTable extends DataTable
 
     /**
      * The space's status as a badge setting the list's `status` filter.
+     *
+     * @internal also the badge of the "Status" fact of {@see \humhub\modules\admin\widgets\SpaceDetail}
      */
-    private static function statusCell(int $status): ?array
+    public static function statusCell(int $status): ?array
     {
         return match ($status) {
             Space::STATUS_ENABLED => [['text' => Yii::t('AdminModule.space', 'Active'), 'value' => AdminSpaceList::STATUS_ACTIVE, 'tone' => 'success']],

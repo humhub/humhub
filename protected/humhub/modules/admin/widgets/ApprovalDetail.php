@@ -19,8 +19,9 @@ use Yii;
  * The detail of a registration awaiting approval: every profile field asked at the
  * registration, who invited the user and the messages they sent (their groups are a column).
  *
- * Facts are keyed `'email'`, then `profile.<internal name>` for the profile fields (e.g. `'profile.firstname'`), then
- * `'invitedBy'` and `'messagesSent'`.
+ * One section, `'registration'`. Facts are keyed `profile.<internal name>` for the profile fields
+ * (e.g. `'profile.firstname'`), then `'invitedBy'` and `'messagesSent'`, left out while their
+ * columns are shown. The e-mail address is the table's subtitle: not repeated.
  *
  * @since 1.20
  */
@@ -33,8 +34,8 @@ class ApprovalDetail extends DataTableRecordDetail
      */
     public function init()
     {
-        // The table's subtitle, cut off there when long: in full here
-        $this->facts = ['email' => ['label' => $this->user->getAttributeLabel('email'), 'value' => (string)$this->user->email]];
+        $this->sections = ['registration' => Yii::t('AdminModule.user', 'Registration')];
+        $this->facts = [];
         foreach (ApprovalTable::registrationFields() as $field) {
             $this->facts['profile.' . $field->internal_name] = [
                 'label' => Yii::t($field->getTranslationCategory(), $field->title),
@@ -42,7 +43,7 @@ class ApprovalDetail extends DataTableRecordDetail
             ];
         }
         $this->facts['invitedBy'] = ['label' => Yii::t('AdminModule.user', 'Invited by'), 'value' => $this->user->originator?->displayName];
-        $this->facts['messagesSent'] = ['label' => Yii::t('AdminModule.user', 'Messages sent'), 'value' => (string)ApproveUserForm::getNumberMessageSent($this->user->id)];
+        $this->facts['messagesSent'] = ['label' => Yii::t('AdminModule.user', 'Messages sent'), 'value' => (string)ApproveUserForm::getNumberMessageSent($this->user->id), 'column' => 'messages'];
 
         parent::init();
     }

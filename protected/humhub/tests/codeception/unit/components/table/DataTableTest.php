@@ -183,6 +183,28 @@ class DataTableTest extends HumHubDbTestCase
         $this->assertSame(Url::to(['/admin/group/detail', 'id' => 2]), (new GroupTable())->row(Group::findOne(2))['detailUrl']);
     }
 
+    public function testTheManagersOfAGroupAreNamedInTheTooltipOfTheirNumber(): void
+    {
+        $this->becomeUser('Admin');
+        $group = Group::findOne(2);
+        GroupUser::updateAll(['is_group_manager' => 0], ['group_id' => $group->id]);
+        $table = new GroupTable();
+
+        $this->assertSame(['text' => '0'], $table->row($group)['cells']->managers);
+
+        $users = User::find()->orderBy('id')->limit(GroupTable::MANAGER_NAMES + 2)->all();
+        foreach ($users as $user) {
+            if (!$group->addUser($user, true)) {
+                GroupUser::updateAll(['is_group_manager' => 1], ['group_id' => $group->id, 'user_id' => $user->id]);
+            }
+        }
+        $cell = $table->row(Group::findOne($group->id))['cells']->managers;
+
+        $this->assertSame((string)count($users), $cell['text']);
+        $this->assertStringEndsWith(' and 2 more', $cell['tooltip']);
+        $this->assertCount(GroupTable::MANAGER_NAMES, explode(', ', substr($cell['tooltip'], 0, -strlen(' and 2 more'))));
+    }
+
     public function testATableDecidesWhetherItHasRowDetails(): void
     {
         $this->becomeUser('Admin');

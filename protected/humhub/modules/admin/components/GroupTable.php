@@ -13,10 +13,12 @@ use humhub\components\table\ColumnDefinition;
 use humhub\components\table\DataTable;
 use humhub\components\table\RowAction;
 use humhub\modules\admin\models\GroupSearch;
+use humhub\modules\admin\widgets\GroupDetail;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\user\models\forms\EditGroupForm;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupUser;
+use humhub\modules\user\models\User;
 use Yii;
 use yii\helpers\Url;
 
@@ -29,6 +31,11 @@ use yii\helpers\Url;
  */
 class GroupTable extends DataTable
 {
+    /**
+     * The managers named in the tooltip of their number
+     */
+    public const MANAGER_NAMES = 3;
+
     /**
      * @inheritdoc
      */
@@ -111,7 +118,7 @@ class GroupTable extends DataTable
                 'url' => $this->canManage($model) ? Url::to(['/admin/group/edit', 'id' => $model->id]) : null,
             ],
             'members' => ['text' => (string)$model->getGroupUsers()->count()],
-            'managers' => ['text' => (string)$model->getManager()->count()],
+            'managers' => $this->managersCell($model),
             'type' => array_values(array_filter([
                 [
                     'text' => $model->getTypeTitle(),
@@ -120,6 +127,30 @@ class GroupTable extends DataTable
                 $model->is_default_group ? ['text' => Yii::t('AdminModule.user', 'Default'), 'tone' => 'success'] : null,
                 $model->is_protected ? ['text' => Yii::t('AdminModule.user', 'Protected'), 'tone' => 'warning'] : null,
             ])),
+        ];
+    }
+
+    /**
+     * The number of the group's managers, the first names in its tooltip ("Sara Schuster, Max
+     * Mustermann, Anna Becker and 2 more"); the group's page lists them all
+     */
+    private function managersCell(Group $model): array
+    {
+        $count = (int)$model->getManager()->count();
+        if ($count === 0) {
+            return ['text' => '0'];
+        }
+
+        $names = implode(', ', array_map(
+            static fn(User $user): string => $user->displayName,
+            GroupDetail::managerQuery($model)->limit(self::MANAGER_NAMES)->all(),
+        ));
+
+        return [
+            'text' => (string)$count,
+            'tooltip' => $count > self::MANAGER_NAMES
+                ? Yii::t('AdminModule.user', '{names} and {count} more', ['names' => $names, 'count' => $count - self::MANAGER_NAMES])
+                : $names,
         ];
     }
 

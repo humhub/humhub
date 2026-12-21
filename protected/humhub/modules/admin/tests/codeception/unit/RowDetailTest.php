@@ -92,7 +92,7 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertSame(5, substr_count($html, 'data-table-record-item-name'));
         $this->assertStringContainsString('Show all 7', $html);
         $this->assertStringContainsString('aria-label="Show all 7: Groups"', $html);
-        $this->assertMatchesRegularExpression('/<section class="data-table-record-list" aria-labelledby="([^"]+)">\s*<h4 id="\1">Groups<\/h4>/', $html);
+        $this->assertMatchesRegularExpression('/<section class="data-table-record-section is-list" aria-labelledby="([^"]+)">\s*<h4 id="\1">Groups<\/h4>/', $html);
 
         $html = DataTableRecordDetail::widget(['lists' => [['title' => 'Groups', 'items' => array_slice($items, 0, 5), 'total' => 5, 'showAllUrl' => '/groups']]]);
         $this->assertStringNotContainsString('Show all', $html);
@@ -111,7 +111,12 @@ class RowDetailTest extends HumHubDbTestCase
         $widget = new UserDetail(['user' => $user]);
         $labels = array_column($widget->facts, 'label');
 
-        $this->assertSame(['profile.firstname', 'profile.mobile', 'email', 'username', 'language', 'timezone', 'storage', 0], array_keys($widget->facts));
+        // The e-mail address is the table's subtitle: not repeated
+        $this->assertSame(['profile.firstname', 'profile.mobile', 'username', 'lastLogin', 'createdAt', 'source', 'status', 'storage', 0], array_keys($widget->facts));
+        $this->assertStringContainsString('>Enabled<', $widget->facts['status']['html']);
+        $this->assertSame(['profile' => 'Profile', 'account' => ['title' => 'Account', 'in' => 'profile']], $widget->sections);
+        $this->assertSame('profile', $widget->facts['profile.firstname']['section']);
+        $this->assertSame('account', $widget->facts['username']['section']);
         $this->assertSame('First name', $widget->facts['profile.firstname']['label']);
         $this->assertSame('Sara', $widget->facts['profile.firstname']['value']);
         // No mobile number: the fact is there, its value empty, so the widget leaves it out
@@ -122,7 +127,7 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertSame(['/admin/user/edit', 'id' => $user->id], $widget->recordUrl);
     }
 
-    public function testApplicantDetailShowsTheSubtitleInFullOnce(): void
+    public function testApplicantDetailLeavesOutTheTableSubtitle(): void
     {
         $user = User::findOne(['username' => 'User2']);
         $facts = UserSerializer::cardFacts($user, false);
@@ -140,17 +145,19 @@ class RowDetailTest extends HumHubDbTestCase
 
         $space = Space::findOne(['id' => 1]);
         $space->requestMembership($user->id, 'Sample join request message');
-        $widget = new ApplicantDetail(['membership' => Membership::findOne(['space_id' => 1, 'user_id' => $user->id])]);
+        $membership = Membership::findOne(['space_id' => 1, 'user_id' => $user->id]);
+        $membership->request_message = 'Sample join request message';
+        $widget = new ApplicantDetail(['membership' => $membership]);
         $this->assertSame('Message', $widget->facts['message']['label']);
         $this->assertTrue($widget->facts['message']['wide']);
-        // The table's subtitle (the field under the name), in full, once
-        $this->assertSame(['message', 'profile.firstname'], array_keys($widget->facts));
-        $this->assertSame($user->profile->firstname, $widget->facts['profile.firstname']['value']);
+        $this->assertSame('request', $widget->facts['message']['section']);
+        // The table's subtitle (the field under the name, here the first name) is not repeated
+        $this->assertSame(['message'], array_keys($widget->facts));
 
-        // Without a field under the name, the subtitle is the e-mail address
-        Yii::$app->settings->set('displayNameSubFormat', '');
-        $widget = new ApplicantDetail(['membership' => Membership::findOne(['space_id' => 1, 'user_id' => $user->id])]);
-        $this->assertSame($user->email, $widget->facts['email']['value']);
+        // The message in its section while the table does not show its column, left out while it does
+        $this->assertMatchesRegularExpression('/<h4 id="[^"]+">Request<\/h4>\s*<dl class="data-table-record-facts">\s*<div class="is-wide">\s*<dt>Message<\/dt>/', $widget->run());
+        $widget = new ApplicantDetail(['membership' => $membership, 'columns' => ['name', 'message']]);
+        $this->assertStringNotContainsString('Sample join request message', $widget->run());
     }
 
     public function testUserListsGroupsWithManagerChipAndHiddenSpaces(): void
@@ -196,9 +203,43 @@ class RowDetailTest extends HumHubDbTestCase
 
         // The help: an info icon after the title, a tab stop named by its tooltip
         $html = SpaceDetail::widget(['space' => $space]);
-        // The members' names keep room beside their role chip; the groups list is a normal one
-        $this->assertSame(1, substr_count($html, 'class="data-table-record-list is-wide"'));
         $this->assertMatchesRegularExpression('/<h4 id="[^"]+">Groups<\/h4>\s*<i [^>]*tabindex="0" aria-label="Members of these groups are added to this Space automatically" data-bs-title="Members of these groups are added to this Space automatically" data-bs-toggle="tooltip">/', $html);
+    }
+
+    public function testSpaceDetailShowsItsSettingsAndItsAbout(): void
+    {
+        $this->becomeUser('Admin');
+        $space = Space::findOne(['id' => 1]);
+        $space->updateAttributes(['about' => "First line of the **About**\n\nSecond line", 'default_content_visibility' => null]);
+        $space->getSettings()->set('hideMembers', true);
+        $space->getSettings()->set('hideFollowers', true);
+
+        $widget = new SpaceDetail(['space' => $space]);
+        $this->assertSame(['settings' => 'Settings', 'about' => 'About'], $widget->sections);
+        $this->assertSame(
+            ['joinPolicy', 'contentVisibility', 'hidden', 'owner', 'visibility', 'status', 'createdAt', 'tags', 'sortOrder', 'about'],
+            array_keys($widget->facts),
+        );
+        $this->assertSame($space->ownerUser->displayName, $widget->facts['owner']['value']);
+        $this->assertStringContainsString('>Active<', $widget->facts['status']['html']);
+        // While the table shows them as columns, they are left out
+        $widget->columns = ['name', 'members', 'visibility', 'status', 'owner', 'createdAt'];
+        $this->assertDoesNotMatchRegularExpression('/<dt>(Owner|Visibility|Status|Created)<\/dt>/', $widget->run());
+        $widget->columns = null;
+        $facts = array_column($widget->facts, 'value', 'label');
+        // Without its own default content visibility, the Space has the one of all Spaces
+        $this->assertContains($facts['Default content visibility'], ['Public', 'Private']);
+        $this->assertSame('Members, Followers', $facts['Hidden']);
+
+        // The About: plain text without a label, in a section of its own, cut off after five lines
+        $html = $widget->run();
+        $this->assertMatchesRegularExpression('/>About<\/h4>\s*<p class="data-table-record-value data-table-record-text" data-tooltip="overflow">First line of the About\s+Second line<\/p>/', $html);
+
+        // No About: the section with its title alone
+        $space->updateAttributes(['about' => '']);
+        $html = SpaceDetail::widget(['space' => $space]);
+        $this->assertMatchesRegularExpression('/>About<\/h4>\s*<\/section>/', $html);
+        $this->assertStringNotContainsString('data-table-record-text', $html);
     }
 
     public function testGroupDetailShowsTheSettingsAndTheSubgroups(): void
@@ -233,11 +274,11 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertSame('Subgroups', $subgroups['title']);
         $this->assertContains('Sample subgroup', array_column($subgroups['items'], 'label'));
 
-        // Three lists: facts and lists in one grid; a subgroup (two lists) and a Space keep the
-        // facts beside the lists
-        $this->assertStringContainsString('data-table-record-detail-body has-many-lists', GroupDetail::widget(['group' => $group]));
-        $this->assertStringNotContainsString('has-many-lists', GroupDetail::widget(['group' => $subgroup]));
-        $this->assertStringNotContainsString('has-many-lists', SpaceDetail::widget(['space' => Space::findOne(1)]));
+        // The settings, then a section per list; the description is the table's subtitle
+        $html = GroupDetail::widget(['group' => $group]);
+        preg_match_all('/<h4 id="[^"]+">([^<]+)<\/h4>/', $html, $titles);
+        $this->assertSame(['Settings', 'Group managers', 'Default Spaces', 'Subgroups'], $titles[1]);
+        $this->assertArrayNotHasKey('description', $widget->facts);
 
         // A subgroup: its parent group, no list
         $widget = new GroupDetail(['group' => $subgroup]);
@@ -299,19 +340,54 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('more', $html);
     }
 
+    public function testTheAccountTakesThePlaceOfTheGroupsWhileTheyAreAColumn(): void
+    {
+        $this->becomeUser('Admin');
+        $user = User::findOne(['username' => 'User2']);
+        $titles = static fn(string $html): array => preg_match_all('/<h4 id="[^"]+">([^<]+)<\/h4>/', $html, $m) ? $m[1] : [];
+
+        // Groups hidden: the account inside the profile
+        $html = UserDetail::widget(['user' => $user, 'columns' => ['name', 'status']]);
+        $this->assertSame(['Profile', 'Groups', 'Spaces'], $titles($html));
+        $this->assertStringContainsString('<h5>Account</h5>', $html);
+
+        // Groups shown: no groups box, the account a box of its own after the profile
+        $html = UserDetail::widget(['user' => $user, 'columns' => ['name', 'groups']]);
+        $this->assertSame(['Profile', 'Account', 'Spaces'], $titles($html));
+        $this->assertStringNotContainsString('<h5>', $html);
+    }
+
+    public function testTheSourceOfAnAccountIsForSystemAdministratorsOnly(): void
+    {
+        $user = User::findOne(['username' => 'User2']);
+        $this->becomeUser('User1');
+        $this->assertSame('', (new UserDetail(['user' => $user]))->facts['source']['html']);
+
+        $this->becomeUser('Admin');
+        $html = (new UserDetail(['user' => $user]))->run();
+        $this->assertMatchesRegularExpression('/<h5>Account<\/h5>.*<dt>Source<\/dt>\s*<dd><span class="data-table-record-value is-html"><span [^>]*class="badge[^"]*">Local<\/span>/sU', $html);
+    }
+
     public function testModulesInsertFactsByKey(): void
     {
         Event::on(UserDetail::class, UserDetail::EVENT_INIT, static function (Event $event): void {
             // As the docblock of UserDetail shows
             $event->sender->facts = DataTableRecordDetail::insertAfter($event->sender->facts, 'username', ['twofa' => ['label' => '2FA', 'value' => 'On']]);
-            unset($event->sender->facts['storage']);
+            unset($event->sender->facts['createdAt']);
         });
 
         $widget = new UserDetail(['user' => User::findOne(['username' => 'User2'])]);
-        $this->assertSame(['profile.firstname', 'profile.mobile', 'email', 'username', 'twofa', 'language', 'timezone'], array_keys($widget->facts));
+        $this->assertSame(['profile.firstname', 'profile.mobile', 'username', 'twofa', 'lastLogin', 'source', 'status', 'storage'], array_keys($widget->facts));
+        $widget->columns = ['name', 'lastLogin', 'source', 'status', 'storage'];
         $html = $widget->run();
-        $this->assertMatchesRegularExpression('/<dt>Username<\/dt>.*<dt>2FA<\/dt>.*<dt>Language<\/dt>/s', $html);
+        // Without a section of its own, the fact joins the one of the fact before it: Account, inside Profile below
+        // its facts, under a smaller title; the last login is a column of the table: left out
+        $this->assertMatchesRegularExpression('/>Profile<\/h4>\s*<dl class="data-table-record-facts">.*<dt>First name<\/dt>.*<\/dl>\s*<h5>Account<\/h5>\s*<dl class="data-table-record-facts">.*<dt>Username<\/dt>.*<dt>2FA<\/dt>.*<\/dl>\s*<\/section>/sU', $html);
+        $this->assertStringNotContainsString('Last login', $html);
+        $this->assertStringNotContainsString('Registered', $html);
         $this->assertStringNotContainsString('Storage used', $html);
+        $this->assertStringNotContainsString('<dt>Status</dt>', $html);
+        $this->assertStringNotContainsString('<dt>Source</dt>', $html);
     }
 
     public function testUserManagerGetsNoDetailOfAnAdministrator(): void
@@ -428,9 +504,9 @@ class RowDetailTest extends HumHubDbTestCase
         $keys = array_keys((new ApprovalDetail(['user' => User::findOne(['username' => 'User2'])]))->facts);
 
         $this->assertContains('profile.mobile', $keys);
-        $this->assertSame('email', $keys[0], 'The table\'s subtitle, in full');
+        $this->assertNotContains('email', $keys, 'The table\'s subtitle: not repeated');
         $this->assertSame(['invitedBy', 'messagesSent'], array_slice($keys, -2));
-        $this->assertSame([], array_filter($keys, static fn(string $key): bool => !str_starts_with($key, 'profile.') && !in_array($key, ['email', 'invitedBy', 'messagesSent'], true)));
+        $this->assertSame([], array_filter($keys, static fn(string $key): bool => !str_starts_with($key, 'profile.') && !in_array($key, ['invitedBy', 'messagesSent'], true)));
     }
 
     public function testAnHtmlValueIsNotCutOff(): void
@@ -443,6 +519,66 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertStringContainsString('<dd><span class="data-table-record-value is-html"><span class="badge">On</span></span></dd>', $html);
         $this->assertStringContainsString('<span class="data-table-record-value" data-tooltip="overflow">Sara</span>', $html);
         $this->assertSame(1, substr_count($html, 'data-tooltip'));
+    }
+
+    public function testFactsGoIntoTheirSectionsAndListsFollow(): void
+    {
+        $html = DataTableRecordDetail::widget([
+            'sections' => ['profile' => 'Sample profile', 'account' => 'Sample account', 'empty' => 'Sample empty'],
+            'facts' => [
+                'username' => ['label' => 'Username', 'value' => 'sara', 'section' => 'account'],
+                // Without a section: the one of the fact before it
+                'twofa' => ['label' => '2FA', 'value' => 'On'],
+                'city' => ['label' => 'City', 'value' => 'Bern', 'section' => 'profile'],
+                // An unknown section: the one of the fact before it
+                'phone' => ['label' => 'Phone', 'value' => '123', 'section' => 'unknown'],
+            ],
+            'lists' => ['groups' => ['title' => 'Groups', 'items' => [['label' => 'Sample Group']]]],
+        ]);
+
+        // In the sections' order, a section without facts left out, then the lists
+        preg_match_all('/<h4 id="[^"]+">([^<]+)<\/h4>/', $html, $titles);
+        $this->assertSame(['Sample profile', 'Sample account', 'Groups'], $titles[1]);
+        $this->assertMatchesRegularExpression('/>Sample profile<\/h4>\s*<dl[^>]*>.*<dt>City<\/dt>.*<dt>Phone<\/dt>.*<\/dl>/sU', $html);
+        $this->assertMatchesRegularExpression('/>Sample account<\/h4>\s*<dl[^>]*>.*<dt>Username<\/dt>.*<dt>2FA<\/dt>.*<\/dl>/sU', $html);
+        $this->assertSame(2, substr_count($html, '<section class="data-table-record-section" '));
+        $this->assertSame(1, substr_count($html, '<section class="data-table-record-section is-list" '));
+
+        // Without sections, one titled "Details"
+        $html = DataTableRecordDetail::widget(['facts' => [['label' => 'City', 'value' => 'Bern']]]);
+        $this->assertMatchesRegularExpression('/<h4 id="[^"]+">Details<\/h4>/', $html);
+    }
+
+    public function testLeavesOutWhatTheTableShows(): void
+    {
+        $detail = [
+            'facts' => [
+                'username' => ['label' => 'Username', 'value' => 'sara'],
+                'messagesSent' => ['label' => 'Messages sent', 'value' => '3', 'column' => 'messages'],
+                'city' => ['label' => 'City', 'value' => 'Bern'],
+            ],
+            'lists' => ['groups' => ['title' => 'Groups', 'items' => [['label' => 'Sample Group']]]],
+        ];
+
+        // A fact or list by its key, or by its `column`
+        $html = DataTableRecordDetail::widget($detail + ['columns' => ['name', 'username', 'messages', 'groups']]);
+        $this->assertStringContainsString('<dt>City</dt>', $html);
+        $this->assertStringNotContainsString('Username', $html);
+        $this->assertStringNotContainsString('Messages sent', $html);
+        $this->assertStringNotContainsString('Groups', $html);
+
+        // From the request the table sends
+        Yii::$app->request->setQueryParams(['columns' => 'name,city']);
+        $html = DataTableRecordDetail::widget($detail);
+        $this->assertStringNotContainsString('City', $html);
+        $this->assertStringContainsString('<dt>Username</dt>', $html);
+        $this->assertStringContainsString('Groups', $html);
+
+        // No columns sent: everything
+        Yii::$app->request->setQueryParams([]);
+        $html = DataTableRecordDetail::widget($detail);
+        $this->assertSame(3, substr_count($html, '<dt>'));
+        $this->assertStringContainsString('Groups', $html);
     }
 
     public function testManageableSubgroupsAsCanManageInOneQuery(): void

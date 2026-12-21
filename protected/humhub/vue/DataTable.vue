@@ -140,7 +140,7 @@
                     <tbody v-else>
                         <template v-for="(row, index) in rows" :key="row.id">
                             <tr
-                                :class="{ 'is-expanded': isExpanded(row) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row) }"
+                                :class="{ 'is-expanded': (isExpanded(row) || collapsing[row.id]) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row) }"
                                 :data-id="row.id"
                             >
                                 <td v-if="hasDetails" class="data-table-col-details">
@@ -153,7 +153,7 @@
                                         :aria-label="rowLabel('Details for {name}', row)"
                                         @click="toggleDetails(row)"
                                         @keydown.esc="onDetailsEscape(row, $event)"
-                                    ><i class="ti" :class="isExpanded(row) ? 'ti-chevron-up' : 'ti-chevron-down'" aria-hidden="true"></i></button>
+                                    ><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
                                 </td>
                                 <td v-if="showSelect" class="data-table-col-select" @click="onSelectCellClick($event)">
                                     <input
@@ -194,8 +194,12 @@
                                     </DropdownMenu>
                                 </td>
                             </tr>
+                            <!-- Opens and closes as an accordion (Bootstrap's `.collapsing`, onDetailsEnter() / onDetailsLeave()) -->
+                            <Transition :css="false" @enter="(el, done) => onDetailsEnter(el, done)" @leave="(el, done) => onDetailsLeave(row, el, done)">
                             <tr v-if="rowHasDetails(row) && isExpanded(row)" :id="detailsId(row)" class="data-table-row-details">
                                 <td :colspan="colspan">
+                                    <div class="data-table-row-details-body">
+                                    <div class="data-table-row-details-content">
                                     <dl v-if="foldedColumns.length">
                                         <template v-for="column in foldedColumns" :key="column.key">
                                             <template v-if="row.cells[column.key] !== undefined">
@@ -224,8 +228,11 @@
                                         </div>
                                         <div v-else v-additions="detailOf(row).html" class="data-table-row-detail-content" v-html="detailOf(row).html"></div>
                                     </div>
+                                    </div>
+                                    </div>
                                 </td>
                             </tr>
+                            </Transition>
                         </template>
                     </tbody>
                 </table>
@@ -474,6 +481,8 @@ export default {
             expanded: {},
             // The row details by row id: `{loading}`, `{html}` or `{error}`
             details: {},
+            // The rows whose details are closing (their row keeps the expanded look meanwhile)
+            collapsing: {},
             busy: {},
             foldedKeys: [],
             // The table's width, measured with the folding, for the main column's width
@@ -608,6 +617,10 @@ export default {
             const keys = this.hasChooser ? this.chosenKeys : this.defaultKeys;
             return this.columns.filter((column) => column.type === 'main' || keys.includes(column.key));
         },
+        // The keys of the columns the row shows (folded ones included), sent with a detail request
+        detailColumns() {
+            return this.activeColumns.map((column) => column.key).join(',');
+        },
         atLimit() {
             return this.maxColumns > 0 && this.draftKeys.length >= this.maxColumns;
         },
@@ -708,6 +721,15 @@ export default {
             return [1, null, page, null, pages];
         },
     },
+    watch: {
+        // A detail leaves out what the row shows (its columns): another choice of columns loads
+        // the open details again
+        detailColumns() {
+            this.details = {};
+            this.detailRequests = {};
+            this.rows.filter((row) => this.isExpanded(row) && this.hasRowDetail(row)).forEach((row) => this.loadDetail(row));
+        },
+    },
     created() {
         this.requestSeq = 0;
         // The latest detail request per row id: an answer to an older one is dropped
@@ -715,6 +737,8 @@ export default {
         this.detailSeq = 0;
         // The details row the focus was last in, while it has not moved on inside the table
         this.focusedDetailsId = null;
+        // The open row closes at once (no animation) when another one opens: the one opening keeps its place
+        this.closeAtOnce = false;
         this.started = false;
         this.uid = ++uid;
         // Where the focus goes when a dialog of this table (a row's `modal` action, a bulk dialog) reloads it (rememberDialogFocus())
@@ -1118,10 +1142,14 @@ export default {
             const toggle = () => [...(this.$el.querySelectorAll?.('tbody tr[data-id]') || [])]
                 .find((tr) => tr.dataset.id === String(row.id))?.querySelector('.data-table-details-toggle');
             const before = opening && Object.keys(this.expanded).length ? toggle()?.getBoundingClientRect().top : undefined;
+            this.closeAtOnce = before !== undefined;
             this.expanded = opening ? { [row.id]: true } : {};
             if (opening && this.hasRowDetail(row) && !this.details[row.id]) {
                 this.loadDetail(row);
             }
+            this.$nextTick(() => {
+                this.closeAtOnce = false;
+            });
             if (before !== undefined) {
                 this.$nextTick(() => {
                     const after = toggle()?.getBoundingClientRect().top;
@@ -1155,13 +1183,19 @@ export default {
         loadDetail(row) {
             const seq = ++this.detailSeq;
             this.detailRequests[row.id] = seq;
+            // The first answer opens the row on to its content; a detail loaded again replaces it
+            const first = !this.details[row.id]?.html;
             this.details = { ...this.details, [row.id]: { loading: true } };
 
-            return client.get(row.detailUrl, { dataType: 'html' }).then((response) => {
+            return client.get(this.detailRequestUrl(row), { dataType: 'html' }).then((response) => {
                 if (this.detailRequests[row.id] !== seq) {
                     return;
                 }
+                const from = first ? this.detailsBody(row)?.getBoundingClientRect().height : undefined;
                 this.details = { ...this.details, [row.id]: { html: (response && response.html) || '' } };
+                if (first) {
+                    this.$nextTick(() => this.growDetails(row, from));
+                }
             }).catch((response) => {
                 if (this.detailRequests[row.id] !== seq) {
                     return;
@@ -1169,6 +1203,103 @@ export default {
                 this.details = { ...this.details, [row.id]: { error: i18n.t('base', 'The details could not be loaded.') } };
                 log.error(response);
             });
+        },
+        // The row's detail URL with the columns the row shows: the detail leaves them out
+        detailRequestUrl(row) {
+            const url = String(row.detailUrl);
+            return `${url}${url.includes('?') ? '&' : '?'}columns=${encodeURIComponent(this.detailColumns)}`;
+        },
+        // The details open and close as an accordion does: their body's height runs from 0 to its
+        // content's with Bootstrap's `.collapsing` (`$transition-collapse`); reduced motion makes
+        // it instant (_accessibility.scss), and an open row closing because another one opens
+        // closes at once, so the one opening keeps its place.
+        onDetailsEnter(el, done) {
+            const body = el.querySelector?.('.data-table-row-details-body');
+            if (!body) {
+                done();
+                return;
+            }
+            body.classList.add('collapsing');
+            body.style.height = `${body.scrollHeight}px`;
+            this.afterCollapseTransition(body, done);
+        },
+        onDetailsLeave(row, el, done) {
+            const body = el.querySelector?.('.data-table-row-details-body');
+            if (!body || this.closeAtOnce) {
+                done();
+                return;
+            }
+            this.collapsing = { ...this.collapsing, [row.id]: true };
+            body.style.height = `${body.getBoundingClientRect().height}px`;
+            // eslint-disable-next-line no-unused-expressions
+            body.offsetHeight; // the height above is the start of the transition
+            body.classList.add('collapsing');
+            body.style.height = '';
+            this.afterCollapseTransition(body, () => {
+                const { [row.id]: closed, ...others } = this.collapsing;
+                this.collapsing = others;
+                done();
+            });
+        },
+        detailsBody(row) {
+            return document.getElementById(this.detailsId(row))?.querySelector('.data-table-row-details-body') || null;
+        },
+        // The detail has arrived in a row opening, or just opened, on its placeholder: the body
+        // goes on to the content's height (a running transition takes the new height as its end)
+        growDetails(row, from) {
+            const body = this.detailsBody(row);
+            if (!body || !this.isExpanded(row)) {
+                return;
+            }
+            const to = body.scrollHeight;
+            if (body.classList.contains('collapsing')) {
+                if (body.style.height) {
+                    body.style.height = `${to}px`;
+                    body.hhCollapse?.restart();
+                }
+                return;
+            }
+            if (from === undefined || Math.abs(to - from) < 1) {
+                return;
+            }
+            body.style.height = `${from}px`;
+            // eslint-disable-next-line no-unused-expressions
+            body.offsetHeight; // the height above is the start of the transition
+            body.classList.add('collapsing');
+            body.style.height = `${to}px`;
+            this.afterCollapseTransition(body, () => {});
+        },
+        // As Bootstrap's `executeAfterTransition()`: on `transitionend`, or after the transition's
+        // duration when the event does not come (`restart()`: a new end height, a new duration)
+        afterCollapseTransition(body, done) {
+            const style = window.getComputedStyle(body);
+            const duration = (parseFloat(style.transitionDuration) || 0) + (parseFloat(style.transitionDelay) || 0);
+            let finished = false;
+            let timer = null;
+            const finish = (event) => {
+                if (finished || (event && event.target !== body)) {
+                    return;
+                }
+                finished = true;
+                clearTimeout(timer);
+                body.removeEventListener('transitionend', finish);
+                body.classList.remove('collapsing');
+                body.style.height = '';
+                delete body.hhCollapse;
+                done();
+            };
+            if (duration <= 0) {
+                finish();
+                return;
+            }
+            const restart = () => {
+                clearTimeout(timer);
+                // The computed style is in seconds
+                timer = setTimeout(finish, duration * 1000 + 5);
+            };
+            body.hhCollapse = { restart };
+            body.addEventListener('transitionend', finish);
+            restart();
         },
         detailsToggle(row) {
             const id = this.detailsId(row);

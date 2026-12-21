@@ -8,23 +8,30 @@
 
 namespace humhub\modules\admin\widgets;
 
+use humhub\modules\admin\components\SpaceTable;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\widgets\richtext\converter\RichTextToPlainTextConverter;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\GroupSpace;
 use humhub\modules\user\models\User;
+use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\DataTableRecordDetail;
 use Yii;
 use yii\db\ActiveQuery;
 use yii\db\Expression;
 
 /**
- * The detail of a Space in the administration's Space table: its description, join policy
- * and default content visibility, then its members (the owner, admins and moderators first,
- * with their role) and the groups whose members are added to it.
+ * The detail of a Space in the administration's Space table: its settings (join policy, default
+ * content visibility, what it hides, tags, sort order, then the owner, visibility, status and
+ * creation date while the table does not show them as columns), its About text (the section
+ * stays, with its title alone, when the Space has none), then its members (the owner, admins and
+ * moderators first, with their role) and the groups whose members are added to it.
  *
- * Facts are keyed `'description'`, `'joinPolicy'`, `'contentVisibility'`; lists `'members'`,
- * `'groups'`; the members limited by their query: the first `LIST_LIMIT` and their `total`.
+ * The description is the table's subtitle: not repeated. Sections `'settings'` and `'about'`.
+ * Facts are keyed `'joinPolicy'`, `'contentVisibility'`, `'hidden'`, `'owner'`, `'visibility'`,
+ * `'status'`, `'createdAt'`, `'tags'`, `'sortOrder'` and `'about'`; lists `'members'`, `'groups'`; the members limited by their query: the first
+ * `LIST_LIMIT` and their `total`.
  *
  * @since 1.20
  */
@@ -37,22 +44,39 @@ class SpaceDetail extends DataTableRecordDetail
      */
     public function init()
     {
-        $visibility = $this->space->default_content_visibility;
-        $this->facts = [
-            'description' => ['label' => Yii::t('AdminModule.space', 'Description'), 'value' => (string)$this->space->description, 'wide' => true],
-            'joinPolicy' => ['label' => Yii::t('AdminModule.space', 'Join policy'), 'value' => Space::joinPolicyOptions()[$this->space->join_policy] ?? ''],
-            'contentVisibility' => ['label' => Yii::t('AdminModule.space', 'Default content visibility'), 'value' => $visibility === null || $visibility === ''
-                ? ''
-                : ((int)$visibility === Content::VISIBILITY_PUBLIC ? Yii::t('AdminModule.space', 'Public') : Yii::t('AdminModule.space', 'Private'))],
+        $this->sections = [
+            'settings' => Yii::t('AdminModule.space', 'Settings'),
+            'about' => Yii::t('AdminModule.space', 'About'),
         ];
+        $this->facts = array_merge([
+            'joinPolicy' => ['label' => Yii::t('AdminModule.space', 'Join policy'), 'value' => Space::joinPolicyOptions()[$this->space->join_policy] ?? ''],
+            // The Space's own, otherwise the default of all Spaces
+            'contentVisibility' => ['label' => Yii::t('AdminModule.space', 'Default content visibility'), 'value' => $this->space->getDefaultContentVisibility() === Content::VISIBILITY_PUBLIC
+                ? Yii::t('AdminModule.space', 'Public')
+                : Yii::t('AdminModule.space', 'Private')],
+            'hidden' => ['label' => Yii::t('AdminModule.space', 'Hidden'), 'value' => $this->hiddenParts()],
+            // The table's optional columns: left out while it shows them
+            'owner' => ['label' => Yii::t('AdminModule.space', 'Owner'), 'value' => (string)$this->space->ownerUser?->displayName],
+            'visibility' => ['label' => Yii::t('AdminModule.space', 'Visibility'), 'html' => (string)Badge::neutral($this->space->visibility == Space::VISIBILITY_NONE
+                ? Yii::t('SpaceModule.base', 'Private')
+                : Yii::t('SpaceModule.base', 'Public'))],
+            'status' => ['label' => Yii::t('AdminModule.space', 'Status'), 'html' => $this->statusBadge()],
+            'createdAt' => ['label' => Yii::t('AdminModule.space', 'Created'), 'value' => $this->space->created_at ? Yii::$app->formatter->asDate($this->space->created_at) : ''],
+            'tags' => ['label' => Yii::t('AdminModule.space', 'Tags'), 'value' => implode(', ', $this->space->getTags())],
+            'sortOrder' => ['label' => Yii::t('AdminModule.space', 'Sort order'), 'value' => (string)$this->space->sort_order],
+        ], [
+            'about' => [
+                'label' => '',
+                'value' => trim(RichTextToPlainTextConverter::process((string)$this->space->about)),
+                'section' => 'about',
+            ],
+        ]);
 
         $groups = GroupSpace::find()->joinWith('group')->where(['space_id' => $this->space->id])->all();
 
         $this->lists = [
             'members' => [
                 'title' => Yii::t('AdminModule.space', 'Members'),
-                // The names keep room beside their role chip
-                'wide' => true,
                 // The first members only, as the widget shows no more
                 'items' => array_map(self::memberItem(...), self::members($this->space, static::LIST_LIMIT)),
                 'total' => (int)self::memberQuery($this->space)->count(),
@@ -69,6 +93,32 @@ class SpaceDetail extends DataTableRecordDetail
         $this->recordLabel = $this->recordLabel ?: Yii::t('AdminModule.space', 'Open Space');
 
         parent::init();
+    }
+
+    /**
+     * The Space's status as the table's Status column shows it
+     */
+    private function statusBadge(): string
+    {
+        $status = SpaceTable::statusCell((int)$this->space->status)[0] ?? null;
+
+        return $status === null ? '' : (string)Badge::instance($status['text'], $status['tone'] ?? null);
+    }
+
+    /**
+     * What the Space hides (its "Advanced" settings), or "None"
+     */
+    private function hiddenParts(): string
+    {
+        $settings = $this->space->getAdvancedSettings();
+        $hidden = array_keys(array_filter([
+            Yii::t('AdminModule.space', 'Members') => $settings->hideMembers,
+            Yii::t('AdminModule.space', 'About page') => $settings->hideAbout,
+            Yii::t('AdminModule.space', 'Activities') => $settings->hideActivities,
+            Yii::t('AdminModule.space', 'Followers') => $settings->hideFollowers,
+        ]));
+
+        return $hidden ? implode(', ', $hidden) : Yii::t('AdminModule.space', 'None');
     }
 
     /**

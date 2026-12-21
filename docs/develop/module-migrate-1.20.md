@@ -2419,8 +2419,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     `request` action, the table dispatches the DOM event `humhub:data-table:row-action` (`detail:
     {tableId, actionId, rowId, response}`), on which a page refreshes its other blocks.
   - **New:** row details. `DataTable::rowDetailUrl($model)` gives a row a chevron and a detail
-    loaded when it is expanded, built with `humhub\widgets\DataTableRecordDetail` (facts and lists
-    keyed by name, which a module changes on `EVENT_INIT`; core's are `admin\widgets\UserDetail`,
+    loaded when it is expanded, built with `humhub\widgets\DataTableRecordDetail` (facts in titled
+    sections and lists, keyed by name, which a module changes on `EVENT_INIT`; what the row's
+    columns show is left out; core's are `admin\widgets\UserDetail`,
     `ApprovalDetail`, `SpaceDetail`, `GroupDetail` and `space\modules\manage\widgets\ApplicantDetail`),
     whose "Show all" opens `humhub\widgets\modal\ListModal`; `DataTable::emptyText()` replaces the
     text of an empty table. See [Data table](../ui/data-table.md) and [List modal](../ui/list-modal.md) (#8858).

@@ -22,10 +22,12 @@ $data-table-hover-border-color: var(--bs-accent) !default;
 $data-table-hover-transition: box-shadow .15s ease-in-out !default;
 $data-table-details-bg: var(--bs-tertiary-bg) !default;
 $data-table-detail-gap: $spacer * .75 !default; // Between the folded columns and the row's own detail
-$data-table-record-column-width: 12rem !default; // The narrowest column of a record detail's facts, and of a list
-$data-table-record-wide-list-width: 18rem !default; // A `wide` list: names with a chip (a Space's members and their role)
-$data-table-record-fact-column-width: 10rem !default; // A column of the facts beside the lists
-$data-table-record-beside-width: 56rem !default; // Below it, facts and lists share one grid instead of side by side
+// A record detail's sections: side by side, at most three per line, each at least this wide
+$data-table-record-section-width: 16rem !default;
+$data-table-record-section-gap: $spacer * .75 !default;
+$data-table-record-section-padding: $spacer * .75 !default;
+$data-table-record-section-bg: var(--bs-body-bg) !default; // A box on the details' background
+$data-table-record-section-border-color: var(--bs-border-color) !default;
 $data-table-record-narrow-width: 30rem !default; // Below it, a record detail shows its facts and a link only
 // The chevron hovered or pressed: no fill (it sits on the row's own hover fill), a bevel (a light top edge, a dark bottom one)
 $data-table-details-toggle-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), inset 0 -1px 0 rgba(0, 0, 0, .16) !default;
@@ -51,31 +53,6 @@ $data-table-page-size-width: 5rem !default; // Three digits and the chevron
 // outside (below a page header: `.page-header ~ *`) would not apply and the card would span the whole column
 data-table {
     display: block;
-}
-
-// A record detail's grid: facts and lists in one grid of columns (see below)
-@mixin data-table-record-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(#{$data-table-record-column-width}, 1fr));
-    // The facts keep their own spacing below them
-    gap: 0 ($spacer * 2);
-
-    > .data-table-record-facts,
-    > .data-table-record-lists {
-        display: contents;
-    }
-
-    .data-table-record-facts > .is-wide {
-        grid-column: 1 / -1;
-    }
-
-    .data-table-record-list {
-        width: auto;
-
-        &.is-wide {
-            grid-column-end: span 2;
-        }
-    }
 }
 
 @if not $prev-data-table {
@@ -189,7 +166,10 @@ data-table {
             --bs-table-bg-state: var(--bs-table-hover-bg);
         }
 
+        // The cell's padding inside its body, whose height opens and closes the details
+        // (DataTable.vue onDetailsEnter())
         > tbody > tr.data-table-row-details > td {
+            padding: 0;
             border-top-left-radius: 0;
             border-top-right-radius: 0;
             box-shadow:
@@ -406,6 +386,20 @@ data-table {
         }
     }
 
+    // The padding inside the body whose height opens and closes, as Bootstrap's `.accordion-body`
+    .data-table-row-details-content {
+        padding: $data-table-cell-padding-y $data-table-cell-padding-x;
+    }
+
+    // The chevron turns as an accordion's (Bootstrap's `$accordion-icon-transform` and `-transition`)
+    .data-table-details-toggle .ti {
+        @include transition($accordion-icon-transition);
+    }
+
+    .data-table-details-toggle[aria-expanded="true"] .ti {
+        transform: $accordion-icon-transform;
+    }
+
     .data-table-row-details > td {
         background: $data-table-details-bg;
 
@@ -448,49 +442,79 @@ data-table {
         }
     }
 
-    // A record's detail (`humhub\widgets\DataTableRecordDetail`). Labels and values as the
-    // folded columns': the same size, the label strong.
-    // - Side by side (wide enough, at most `DataTableRecordDetail::MAX_LISTS_BESIDE` lists): the facts in
-    //   two columns read top to bottom (no box per section, so a short one leaves no empty
-    //   space), the lists beside them.
-    // - Grid (many lists, or below `$data-table-record-beside-width`): facts and lists share one
-    //   grid, their columns line up and fill the width; the facts read row by row, the lists
-    //   follow in the cells left after the last fact, a wide list takes two columns.
-    // - Narrow (below `$data-table-record-narrow-width`): only the facts and a link to the record.
+    // A record's detail (`humhub\widgets\DataTableRecordDetail`): titled sections, side by side,
+    // as many as fit but at most three per line; inside a section of facts, two columns of label /
+    // value pairs. Narrow (below `$data-table-record-narrow-width`): only the facts and a link to
+    // the record.
     .data-table-record-detail {
         container: data-table-record / inline-size;
     }
 
-    // In the details cell, to outrank the facts' own rule below
-    .data-table-row-details > td .data-table-record-detail-body {
-        display: flex;
-        gap: $spacer ($spacer * 2);
+    .data-table-record-sections {
+        --hh-data-table-record-gap: #{$data-table-record-section-gap};
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(max(#{$data-table-record-section-width}, calc((100% - 2 * var(--hh-data-table-record-gap)) / 3)), 1fr)
+        );
+        gap: var(--hh-data-table-record-gap);
+    }
 
-        &.has-many-lists {
-            @include data-table-record-grid;
+    .data-table-record-section {
+        min-width: 0;
+        padding: $data-table-record-section-padding;
+        background: $data-table-record-section-bg;
+        border: var(--bs-border-width) solid $data-table-record-section-border-color;
+        border-radius: var(--bs-border-radius);
+
+        // A small title in capitals above its facts, as in the design (DSv2): Meta at 600, the emphasis colour; the
+        // title of a section inside it (h5) the same, below the facts before it
+        h4,
+        h5 {
+            @include hh-text-style(meta);
+            margin: 0 0 $spacer * .5;
+            font-weight: $font-weight-semibold;
+            color: var(--bs-emphasis-color);
+            text-transform: uppercase;
+        }
+
+        dl + h5,
+        p + h5 {
+            margin-top: $spacer;
+        }
+
+        p {
+            margin: 0;
         }
     }
 
-    .data-table-row-details > td .data-table-record-facts {
-        display: block;
-        flex: 1 1 0;
-        columns: $data-table-record-fact-column-width 2;
-        min-width: 0;
-        column-gap: $spacer * 2;
-        margin: 0;
+    // A section's title with the info icon of its `help`
+    .data-table-record-section-title {
+        display: flex;
+        align-items: center;
+        gap: $spacer * .25;
+        margin: 0 0 $spacer * .5;
 
-        // Without lists, as many columns as fit
-        &:only-child {
-            columns: $data-table-record-column-width;
+        h4 {
+            margin: 0;
+        }
+    }
+
+    // In the details cell, to outrank the folded columns' own `dl` rule: two columns, the label
+    // above its value, each as wide as its content as long as both fit (a short column leaves its
+    // room to a long value instead of cutting it off)
+    .data-table-row-details > td .data-table-record-facts {
+        grid-template-columns: repeat(2, minmax(0, max-content));
+        gap: $spacer * .5 $spacer;
+
+        > .is-wide {
+            grid-column: 1 / -1;
         }
 
-        > div {
-            break-inside: avoid;
-            padding-bottom: $spacer * .5;
-
-            &.is-wide {
-                column-span: all;
-            }
+        // The label smaller than its value, as in the design (DSv2)
+        dt {
+            @include hh-text-style(meta);
+            color: var(--bs-secondary-color);
         }
 
         dd {
@@ -499,8 +523,7 @@ data-table {
     }
 
     // A value and a list item's name stay on one line, cut off with an ellipsis, the full text in
-    // the tooltip (`data-tooltip="overflow"`) and in the DOM; a wide value (a message, a
-    // description) on three lines
+    // the tooltip (`data-tooltip="overflow"`) and in the DOM; a wide value (a message) on three lines
     .data-table-record-value,
     .data-table-record-item-name {
         display: block;
@@ -524,37 +547,17 @@ data-table {
         white-space: normal;
     }
 
-    .data-table-record-lists {
-        display: flex;
-        flex: 0 0 auto;
-        gap: $spacer ($spacer * 2);
+    // A text without a label (a Space's About): five lines at most
+    .data-table-row-details > td .data-table-record-text {
+        display: -webkit-box;
+        margin: 0;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+        white-space: pre-line;
     }
 
-    // A list's title with the info icon of its `help`
-    .data-table-record-list-title {
-        display: flex;
-        align-items: center;
-        gap: $spacer * .25;
-        margin: 0 0 $spacer * .25;
-
-        h4 {
-            margin: 0;
-        }
-    }
-
-    .data-table-record-list {
-        width: $data-table-record-column-width;
-        min-width: 0;
-
-        &.is-wide {
-            width: $data-table-record-wide-list-width;
-        }
-
-        h4 {
-            @include hh-text-style(strong);
-            margin: 0 0 $spacer * .25;
-        }
-
+    .data-table-record-section.is-list {
         ul {
             margin: 0 0 $spacer * .5;
             padding: 0;
@@ -580,10 +583,6 @@ data-table {
             margin-inline-start: auto;
             white-space: nowrap;
         }
-
-        p {
-            margin: 0;
-        }
     }
 
     .data-table-record-link {
@@ -591,34 +590,14 @@ data-table {
         margin: $spacer * .5 0 0;
     }
 
-    // Too narrow for the facts' two columns beside the lists: the grid
-    @container data-table-record (max-width: #{$data-table-record-beside-width}) {
-        .data-table-row-details > td .data-table-record-detail-body {
-            @include data-table-record-grid;
-        }
-    }
-
     @container data-table-record (max-width: #{$data-table-record-narrow-width}) {
-        // Only the facts, in their own label / value grid, as the folded columns above them:
-        // label and value on one line
-        // (also with many lists, whose grid rule is stronger)
-        .data-table-row-details > td .data-table-record-detail-body,
-        .data-table-row-details > td .data-table-record-detail-body.has-many-lists {
-            display: block;
+        .data-table-record-section.is-list {
+            display: none;
+        }
 
-            > .data-table-record-facts {
-                display: grid;
-                grid-template-columns: auto minmax(0, 1fr);
-                gap: $spacer * .25 $spacer;
-
-                > div {
-                    display: contents;
-                }
-            }
-
-            > .data-table-record-lists {
-                display: none;
-            }
+        // One column: each value has the section's width
+        .data-table-row-details > td .data-table-record-facts {
+            grid-template-columns: minmax(0, 1fr);
         }
 
         .data-table-record-link {

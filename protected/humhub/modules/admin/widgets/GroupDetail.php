@@ -18,11 +18,12 @@ use yii\db\ActiveQuery;
 
 /**
  * The detail of a group in the administration's group table: the settings of its form
- * (description, parent group of a subgroup, notifications, selectable at registration, filter in
+ * (section "Settings": parent group of a subgroup, notifications, selectable at registration, filter in
  * People, file storage quota, sort order), then its managers, its default Spaces (hidden ones
  * only for a viewer who may see them) and, for a normal group, its subgroups.
  *
- * Facts are keyed `'description'`, `'parent'`, `'notifications'`, `'registration'`,
+ * The description is the table's subtitle: not repeated. One section, `'settings'`. Facts are
+ * keyed `'parent'`, `'notifications'`, `'registration'`,
  * `'directory'`, `'quota'`, `'sortOrder'`; lists `'managers'`, `'spaces'`, `'subgroups'`, each
  * limited by its query: the first `LIST_LIMIT` items and their `total`.
  *
@@ -41,9 +42,8 @@ class GroupDetail extends DataTableRecordDetail
         $yesNo = static fn($value): string => $value ? Yii::t('base', 'Yes') : Yii::t('base', 'No');
         $parent = $this->group->parent_group_id === null ? null : Group::findOne(['id' => $this->group->parent_group_id]);
 
+        $this->sections = ['settings' => Yii::t('AdminModule.user', 'Settings')];
         $this->facts = [
-            // Yii::t for the descriptions of the default groups, as the table's main cell
-            'description' => ['label' => Yii::t('AdminModule.user', 'Description'), 'value' => $this->group->description ? Yii::t('AdminModule.base', $this->group->description) : '', 'wide' => true],
             'parent' => [
                 'label' => Yii::t('AdminModule.user', 'Parent group'),
                 'value' => $parent ? Yii::t('AdminModule.base', $parent->name) : '',
