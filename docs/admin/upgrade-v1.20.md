@@ -473,6 +473,20 @@ The relevant settings are
 [`large_client_header_buffers` in nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html#large_client_header_buffers)
 and [`LimitRequestFieldSize` in Apache](https://httpd.apache.org/docs/2.4/mod/core.html#limitrequestfieldsize).
 
+Mercure 1.1.7 limits a token to 100 matchers, including exact topics, and 64 KiB
+for the entire token. HumHub uses exact topics when they fit within the matcher
+limit. Above that limit, it automatically groups container IDs into URL
+patterns as needed, staying below 4,096 bytes per pattern and within 8 KiB
+across patterns. Any remaining exact topics also count toward the matcher limit.
+When all eligible topics cannot fit, HumHub keeps the user's own container first,
+then memberships and friends, then follows, and logs a warning about omitted
+topics at most once per user every 24 hours. Live updates for those omitted
+topics are unavailable. In legacy `0.x` mode, HumHub keeps up to 1,000 exact
+topics in the same priority order for compatibility with Mercure 1.1.7.
+
+On shared hubs, ensure publishers use distinct topic namespaces, since URL
+patterns normalize topic paths when matching.
+
 To keep an external 0.x hub during the transition, set `protocolVersion` to
 `'0.x'`. This setting is also required for a 1.0 hub running with
 `protocol_version_compatibility 8` and configured with the legacy

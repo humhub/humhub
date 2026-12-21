@@ -33,6 +33,11 @@ use yii\helpers\Url;
  */
 class MercurePushDriver extends BaseDriver
 {
+    private const MAX_TOPIC_PATTERN_BYTES = 4095;
+    private const MAX_TOKEN_PATTERN_BYTES = 8192;
+    private const MAX_TOKEN_MATCHERS = 100;
+    private const MAX_LEGACY_TOKEN_MATCHERS = 1000;
+
     /**
      * @var string Public hub URL the browser uses to subscribe (SSE).
      * Defaults to the public site address (`/.well-known/mercure`).
@@ -213,8 +218,6 @@ class MercurePushDriver extends BaseDriver
         $liveModule = Yii::$app->getModule('live');
         $legitimation = $liveModule->getLegitimateContentContainerIds(Yii::$app->user->getIdentity());
 
-        $topics = [];
-
         $topicSuffixes = [
             Content::VISIBILITY_OWNER => [
                 Content::VISIBILITY_OWNER,
@@ -225,15 +228,118 @@ class MercurePushDriver extends BaseDriver
             Content::VISIBILITY_PUBLIC => [Content::VISIBILITY_PUBLIC],
         ];
 
-        foreach ($legitimation as $visibility => $containerIds) {
-            $visibilitiesToAdd = $topicSuffixes[$visibility];
-            foreach ($containerIds as $containerId) {
-                foreach ($visibilitiesToAdd as $topicVisibility) {
-                    $topics[] = $this->topicPrefix . $topicVisibility . '-' . $containerId;
-                }
-            }
+        // A container with broader access already includes every topic of the narrower visibility.
+        // Process owner, membership/friendship and follow grants in that order.
+        $seenIds = [];
+        $containerIdsByVisibility = [];
+        $allTopics = [];
+        foreach ($topicSuffixes as $visibility => $visibilitiesToAdd) {
+            $containerIds = array_values(array_diff(array_unique($legitimation[$visibility] ?? []), $seenIds));
+            $seenIds = array_merge($seenIds, $containerIds);
+            $containerIdsByVisibility[$visibility] = $containerIds;
+            $allTopics = array_merge($allTopics, $this->getExactTopics($containerIds, $visibilitiesToAdd));
         }
 
+        $matcherLimit = $this->hubProtocol === ProtocolVersion::V1
+            ? self::MAX_TOKEN_MATCHERS
+            : self::MAX_LEGACY_TOKEN_MATCHERS;
+        if (count($allTopics) <= $matcherLimit) {
+            return $allTopics;
+        }
+
+        // Only use URL-safe path prefixes that have no URL Pattern syntax or dot segments.
+        if ($this->hubProtocol !== ProtocolVersion::V1 || !preg_match('~^/(?:[A-Za-z0-9_-]+/)+$~D', $this->topicPrefix)) {
+            $this->warnAboutOmittedTopics(count($allTopics) - $matcherLimit);
+            return array_slice($allTopics, 0, $matcherLimit);
+        }
+
+        $topics = [];
+        $patterns = [];
+        $remainingPatternBytes = self::MAX_TOKEN_PATTERN_BYTES;
+        $groupedTopicCount = 0;
+        foreach ($containerIdsByVisibility as $visibility => $containerIds) {
+            $visibilitiesToAdd = $topicSuffixes[$visibility];
+            $remainingMatchers = self::MAX_TOKEN_MATCHERS - count($topics) - count($patterns);
+            if ($remainingMatchers === 0) {
+                break;
+            }
+
+            if ($visibility !== Content::VISIBILITY_OWNER) {
+                $visibilityPattern = count($visibilitiesToAdd) === 1
+                    ? (string)$visibilitiesToAdd[0]
+                    : ':visibility(' . implode('|', $visibilitiesToAdd) . ')';
+                $patternPrefix = $this->topicPrefix . $visibilityPattern . '-:id(';
+                $containerCount = count($containerIds);
+                $containerIds = $this->groupContainerIds($containerIds, $patternPrefix, $patterns, $remainingPatternBytes, $remainingMatchers);
+                $groupedTopicCount += ($containerCount - count($containerIds)) * count($visibilitiesToAdd);
+            }
+
+            $remainingMatchers = self::MAX_TOKEN_MATCHERS - count($topics) - count($patterns);
+            $topics = array_merge($topics, array_slice($this->getExactTopics($containerIds, $visibilitiesToAdd), 0, $remainingMatchers));
+        }
+
+        $omittedTopics = count($allTopics) - $groupedTopicCount - count($topics);
+        if ($omittedTopics > 0) {
+            $this->warnAboutOmittedTopics($omittedTopics);
+        }
+        return $patterns === [] ? $topics : ['exact' => $topics, 'urlpattern' => $patterns];
+    }
+
+    private function getExactTopics(array $containerIds, array $visibilities): array
+    {
+        $topics = [];
+        foreach ($containerIds as $containerId) {
+            foreach ($visibilities as $visibility) {
+                $topics[] = $this->topicPrefix . $visibility . '-' . $containerId;
+            }
+        }
         return $topics;
+    }
+
+    private function warnAboutOmittedTopics(int $count): void
+    {
+        $userId = Yii::$app->user->id;
+        if (Yii::$app->cache->add([self::class, 'omittedTopics', $userId], true, 86400)) {
+            Yii::warning("Mercure subscriber token for user $userId omitted $count topics due to hub limits.", __METHOD__);
+        }
+    }
+
+    private function groupContainerIds(array $containerIds, string $prefix, array &$patterns, int &$remainingBytes, int $remainingMatchers): array
+    {
+        $exactIds = [];
+        $pattern = $prefix;
+        $overhead = strlen($prefix) + 1; // Closing parenthesis.
+
+        foreach ($containerIds as $id) {
+            $idString = (string)$id;
+            if (!ctype_digit($idString)) {
+                $exactIds[] = $id;
+                continue;
+            }
+
+            $idBytes = strlen($idString);
+            $limit = min(self::MAX_TOPIC_PATTERN_BYTES, $remainingBytes);
+            if ($pattern !== $prefix && strlen($pattern) + $idBytes + 2 > $limit) {
+                $patterns[] = $pattern . ')';
+                $remainingBytes -= strlen($pattern) + 1;
+                --$remainingMatchers;
+                $pattern = $prefix;
+                $limit = min(self::MAX_TOPIC_PATTERN_BYTES, $remainingBytes);
+            }
+
+            if ($remainingMatchers === 0 || $overhead + $idBytes > $limit) {
+                $exactIds[] = $id;
+                continue;
+            }
+
+            $pattern .= ($pattern === $prefix ? '' : '|') . $idString;
+        }
+
+        if ($pattern !== $prefix) {
+            $patterns[] = $pattern . ')';
+            $remainingBytes -= strlen($pattern) + 1;
+        }
+
+        return $exactIds;
     }
 }
