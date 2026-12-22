@@ -21,7 +21,7 @@ use humhub\components\listing\ListFilter;
  * - `apply`: `fn(ListBuilder $list, mixed $value, ListContext $context): void`, called with the
  *   parsed value (a string, a bool, a list …) when the caller sent the filter
  * - `definition`: the named arguments of {@see FilterDefinition} (`label`, `placeholder`,
- *   `sortOrder`, `placement`, `optionsUrl`, `hidden`, …) over the filter's own defaults (its
+ *   `sortOrder`, `optionsUrl`, `hidden`, …) over the filter's own defaults (its
  *   `type`, the options of an {@see EnumFilter}); `null` = a filter without UI
  *
  * @since 1.20
