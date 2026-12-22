@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
 - Enh #8996: Delegated admins administrate and impersonate only users whose admin permissions they hold; Access Admin Information is read only
 - Fix: A retryable queue job left in the queue after an aborted attempt runs again only while its `canRetry()` allows it, as yii2-queue 2.3.9 no longer checks this
 - Fix #8999: The list of preloaded assets no longer grows with every registered asset bundle, which slowed down processes rendering many pages

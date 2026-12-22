@@ -58,7 +58,7 @@ class SidebarCardTest extends HumHubDbTestCase
 
         $this->assertStringContainsString('data-ui-widget="ui.sidebarCard.SidebarCard"', $html);
         $this->assertStringContainsString('<div id="members-body" class="card-body collapse show">', $html);
-        $this->assertMatchesRegularExpression('#<div class="card-header-actions"><div [^>]*class="[^"]*dropdown#', $html);
+        $this->assertMatchesRegularExpression('#<div class="card-header-actions"><div [^>]*class="dropdown"#', $html, 'no .btn-group, which squares the corners of the button');
         $list = strpos($html, 'Show as List');
         $collapse = strpos($html, 'sidebar-card-collapse');
         $this->assertNotFalse($list);
