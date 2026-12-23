@@ -1432,13 +1432,13 @@ describe('DataTable', () => {
             expect(wrapper.vm.shownFilters.map((filter) => filter.key)).toEqual(['q']);
         });
 
-        it('gives the focus to the filter bar\'s toggle when the filter a detail badge sets is hidden in its panel', async () => {
+        it('gives the focus to the filter bar\'s toggle when the filter a detail badge sets is folded away behind it', async () => {
             serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => Promise.resolve({
                 html: '<button type="button" class="badge" data-table-filter="group" data-table-filter-value="2">Users</button>',
             }));
-            wrapper = mountTable({ rowDetail: true, filters: [filters[0], { ...filters[1], placement: 'panel' }] });
+            wrapper = mountTable({ rowDetail: true });
             await flushPromises();
-            // The closed panel's field takes no focus (no layout here: as the browser does with a hidden field)
+            // The folded field takes no focus (no layout here: as the browser does with a field folded away)
             document.getElementById(wrapper.vm.$refs.filterBar.inputId(filters[1])).focus = () => {};
 
             await toggle(1).trigger('click');

@@ -172,6 +172,6 @@ class ModuleListTest extends HumHubDbTestCase
         $this->assertStringContainsString('api/v2/marketplace/use-case', $definitions[3]['optionsUrl']);
         $this->assertArrayNotHasKey('options', $definitions[3]);
         $this->assertStringContainsString('api/v2/marketplace/category', $definitions[4]['optionsUrl']);
-        $this->assertSame(['key' => 'id', 'type' => 'text', 'hidden' => true, 'placement' => 'primary'], $definitions[5]);
+        $this->assertSame(['key' => 'id', 'type' => 'text', 'hidden' => true], $definitions[5]);
     }
 }

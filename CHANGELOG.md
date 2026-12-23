@@ -4,6 +4,9 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Enh #8858: Data table: rows expand to a record detail (`DataTable::rowDetailUrl()`)
+- Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
+- Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
+- Fix #9006: The pager shows chevrons for the first, previous, next and last page, no longer the same icon for first and previous, and for next and last
 - Enh #8996: Delegated admins administrate and impersonate only users whose admin permissions they hold; Access Admin Information is read only
 - Fix: A retryable queue job left in the queue after an aborted attempt runs again only while its `canRetry()` allows it, as yii2-queue 2.3.9 no longer checks this
 - Fix #8999: The list of preloaded assets no longer grows with every registered asset bundle, which slowed down processes rendering many pages
@@ -12,6 +15,7 @@ HumHub Changelog
 - Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
 - Enh #8998: Dev: Codeception tests in CI keep their database in memory
+- Enh #8995: Tests: faster logins of test users
 - Enh #8993: Dev: Codeception tests in CI run without Xdebug, a new push to a pull request cancels its outdated run
 - Chng #8991: Tests: updated PHPUnit to 11 and the Codeception modules, removed unused `codeception/specify`
 - Enh #8977: Code: valid types and order in docblocks
