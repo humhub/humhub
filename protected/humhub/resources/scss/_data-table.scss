@@ -395,7 +395,8 @@ data-table {
 
     // The details open and close as an accordion: the body's one grid row runs from `0fr` to `1fr`
     // (its content's height) in the classes of Vue's `<Transition name="data-table-row-details">`
-    // (DataTable.vue). Vue takes the duration from the row itself, which fades in the same time.
+    // (table/TableRowDetail.vue). Vue takes the duration from the row itself, which fades in the same
+    // time.
     .data-table-row-details-body {
         display: grid;
         grid-template-rows: 1fr;

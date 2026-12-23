@@ -234,9 +234,10 @@ humhub.module('ui.focus', function (module, require, $) {
      * `selector`, else the previous one, else `fallback`, else the content. Only when the focus is
      * inside the element, already lost to <body>, or in a dialog, which then hands the focus over on
      * close: the dialog's trigger is replaced by the neighbour when it is gone or sits in the element.
+     * An empty or omitted `selector` takes no sibling: the focus goes straight to `fallback`.
      *
      * @param {Element|jQuery} el
-     * @param {string} selector
+     * @param {string} [selector]
      * @param {Element|jQuery} fallback
      * @returns {boolean} whether the focus was moved
      */
@@ -254,8 +255,9 @@ humhub.module('ui.focus', function (module, require, $) {
         var shown = function () {
             return isFocusable(this);
         };
-        var target = firstControl($el.nextAll(selector).filter(shown).first()[0])
-            || firstControl($el.prevAll(selector).filter(shown).first()[0])
+        // `nextAll('')` would take every sibling
+        var target = (selector && (firstControl($el.nextAll(selector).filter(shown).first()[0])
+            || firstControl($el.prevAll(selector).filter(shown).first()[0])))
             || (isFocusable(fallback) ? element(fallback) : null)
             || contentElement();
 

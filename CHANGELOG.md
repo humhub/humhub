@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh: Data table: the row detail is its own component `TableRowDetail`; `humhub.ui.focus.handOver()` takes an empty selector
 - Enh #8858: Data table: rows expand to a record detail (`DataTable::rowDetailUrl()`)
 - Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
 - Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded

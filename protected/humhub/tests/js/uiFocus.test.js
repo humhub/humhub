@@ -275,6 +275,13 @@ describe('ui.focus', () => {
             expect(jQuery('#dlg').data('hh-trigger')).toBe(byId('a1'));
         });
 
+        it('moves straight to the fallback with an empty selector', () => {
+            list();
+            byId('a2').focus();
+            expect(focus.handOver(byId('e2'), '', byId('list'))).toBe(true);
+            expect(document.activeElement.id).toBe('list');
+        });
+
         it('falls back to the entry itself when the neighbour has no control', () => {
             html('<div id="list"><div class="entry" id="e1"><a href="#" id="a1">1</a></div><div class="entry" id="e2">plain</div></div>');
             byId('a1').focus();
