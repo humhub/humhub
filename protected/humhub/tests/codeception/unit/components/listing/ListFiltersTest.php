@@ -94,7 +94,7 @@ class ListFiltersTest extends HumHubDbTestCase
         $this->assertSame('text', $definition->type);
         $this->assertSame(100, $definition->sortOrder);
         $this->assertSame(
-            ['key' => 'q', 'type' => 'text', 'label' => 'Search', 'placeholder' => 'Search…', 'placement' => 'primary'],
+            ['key' => 'q', 'type' => 'text', 'label' => 'Search', 'placeholder' => 'Search…'],
             $definition->withKey('q')->toArray(),
         );
     }
@@ -227,7 +227,7 @@ class ListFiltersTest extends HumHubDbTestCase
             ['period' => ['The start date must not be after the end date.']],
             $this->parse($filter, '2026-02-01..2026-01-31')->errors,
         );
-        $this->assertSame(['type' => 'daterange', 'label' => 'Period', 'placement' => 'primary'], (new DateRangeFilter('period', definition: ['label' => 'Period']))->definition(new ListContext())->toArray());
+        $this->assertSame(['type' => 'daterange', 'label' => 'Period'], (new DateRangeFilter('period', definition: ['label' => 'Period']))->definition(new ListContext())->toArray());
         $this->assertNull($filter->definition(new ListContext()), 'no definition without one');
     }
 

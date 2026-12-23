@@ -533,7 +533,6 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame(['Followers', 'Following', 'Friends', 'Pending Requests'], array_column($definitions['scope']['options'], 'label'));
 
         foreach ($definitions as $definition) {
-            $this->assertSame('primary', $definition['placement']);
             // The selects show their label as the "all" state.
             $this->assertArrayNotHasKey('placeholder', $definition['type'] === 'select' ? $definition : []);
             foreach ($definition['options'] ?? [] as $option) {

@@ -4,7 +4,7 @@
             :id="barId"
             ref="bar"
             class="filter-bar-body"
-            :class="{ 'is-open': open, 'is-collapsing': collapsing, 'is-animating': animating, 'has-panel': hasPanel }"
+            :class="{ 'is-open': open, 'is-collapsing': collapsing, 'is-animating': animating }"
             role="search"
             @submit.prevent
         >
@@ -12,7 +12,9 @@
                 <div
                     v-if="entry.filter && hasControl(entry.filter)"
                     :class="itemClass(entry.filter)"
+                    :data-filter-bar-key="entry.filter.key"
                     :data-filter-bar-keep="entry.keep ? '' : null"
+                    :data-filter-bar-extra="entry.extra ? '' : null"
                 >
                     <slot :name="`filter-${entry.filter.key}`" :filter="entry.filter" :value="draft[entry.filter.key]" :update="(value) => update(entry.filter.key, value)">
                         <FilterControl
@@ -27,26 +29,25 @@
                         />
                     </slot>
                 </div>
+                <span v-else-if="entry.key === 'break'" class="filter-bar-break" aria-hidden="true"></span>
                 <button
-                    v-else-if="!entry.filter"
+                    v-else-if="entry.key === 'toggle'"
                     ref="toggle"
                     type="button"
                     class="btn btn-ghost btn-icon-only filter-bar-toggle"
-                    :class="{ 'is-active': open, 'filter-bar-toggle-labeled': hasPanel }"
+                    :class="{ 'is-active': open, 'is-unused': !extraKeys.length }"
                     data-filter-bar-toggle
                     :aria-expanded="open ? 'true' : 'false'"
-                    :aria-controls="hasPanel ? panelId : barId"
-                    :aria-label="hasPanel ? null : toggleLabel"
-                    :data-bs-toggle="hasPanel ? null : 'tooltip'"
-                    :data-bs-title="hasPanel ? null : toggleLabel"
-                    @click="onToggle"
+                    :aria-controls="barId"
+                    :aria-label="compact ? funnelLabel : null"
+                    :data-bs-toggle="compact ? 'tooltip' : null"
+                    :data-bs-title="compact ? toggleTooltip : null"
+                    @click="setOpen(!open)"
                 >
                     <i class="ti ti-filter" aria-hidden="true"></i>
-                    <template v-if="hasPanel">
-                        <span class="filter-bar-toggle-label">{{ panelLabel }}</span>
-                        <span v-if="activePanelCount" class="badge badge-accent filter-bar-count" aria-hidden="true">{{ activePanelCount }}</span>
-                        <span v-if="activePanelCount" class="visually-hidden">{{ activePanelCountLabel }}</span>
-                    </template>
+                    <span ref="toggleLabel" class="filter-bar-toggle-label">{{ toggleLabel }}</span>
+                    <span class="badge badge-accent filter-bar-count" :class="{ 'is-empty': !extraCount }" aria-hidden="true">{{ extraCount }}</span>
+                    <span v-if="extraCount" class="visually-hidden">{{ extraCountLabel }}</span>
                 </button>
             </template>
             <Transition name="filter-bar-clear">
@@ -55,7 +56,6 @@
                     ref="clear"
                     type="button"
                     class="btn btn-ghost btn-icon-only filter-bar-clear"
-                    data-filter-bar-keep
                     data-filter-bar-clear
                     :aria-label="resetLabel"
                     data-bs-toggle="tooltip"
@@ -63,32 +63,6 @@
                     @click="reset"
                 ><i class="ti ti-x" aria-hidden="true"></i></button>
             </Transition>
-            <div
-                v-if="hasPanel"
-                :id="panelId"
-                ref="panel"
-                class="filter-bar-panel"
-                role="group"
-                :aria-label="panelLabel"
-                @keydown.esc="onPanelEscape"
-            >
-                <template v-for="filter in panelFilters" :key="filter.key">
-                    <div v-if="hasControl(filter)" :class="itemClass(filter)">
-                        <slot :name="`filter-${filter.key}`" :filter="filter" :value="draft[filter.key]" :update="(value) => update(filter.key, value)">
-                            <FilterControl
-                                :filter="filter"
-                                :model-value="draft[filter.key]"
-                                :input-id="inputId(filter)"
-                                :options="optionsOf(filter)"
-                                :loading="isLoading(filter)"
-                                :component="customType(filter)"
-                                :reload-key="optionsVersion"
-                                @update:model-value="update(filter.key, $event)"
-                            />
-                        </slot>
-                    </div>
-                </template>
-            </div>
         </form>
     </div>
 </template>
@@ -120,8 +94,6 @@ const reducedMotion = () => {
 const same = (keys, a, b) => keys.every((key) => JSON.stringify(a?.[key]) === JSON.stringify(b?.[key]));
 
 const keysOf = (filters, fixed) => [...new Set([...filters.map((filter) => filter.key), ...Object.keys(fixed || {})])];
-
-const isPanel = (filter) => filter.placement === 'panel';
 
 // A key as it may appear in an id or class: `fields[city]` (a bracket key, as the People
 // directory's profile field filters have) becomes `fields-city`.
@@ -174,19 +146,18 @@ const keySlug = (filter) => String(filter.key).replace(/[^A-Za-z0-9_-]+/g, '-').
  * - Slot `filter-<key>` (`{ filter, value, update }`) replaces one filter's control (inside its
  *   `.filter-bar-item` cell), whatever its type; `update(value)` goes through the same apply
  *   logic.
- * - `placement: 'panel'` puts a filter into a panel below the row, behind a "Filters" toggle
- *   after the search field that shows how many panel filters are set; the panel is open from the
- *   start when one of them is set on load. Escape inside the panel closes it and returns the
- *   focus to the toggle.
- * - A ghost "clear all filters" X slides in at the end of the row while a visible filter
- *   (in the row or the panel) differs from its default, and resets every filter to its default.
- * - Narrow widths (a container query on `.filter-bar`, so it follows the space the
- *   bar really has, not the viewport): only the first text filter, the toggle and the clear X
- *   stay; the others collapse behind the toggle (`aria-expanded`), which expands the bar with a
- *   height animation — without a panel a funnel icon, only shown then (the CSS decides when
- *   the bar collapses, and a `ResizeObserver` closes the bar again once it no longer
- *   collapses); with a panel the "Filters" toggle, which opens the panel too. Either follows
- *   the search field.
+ * - A ghost "clear all filters" X slides in at the end of the row while a visible filter differs
+ *   from its default, and resets every filter to its default.
+ * - One row: when the filters need more than one, those that don't fit (`data-filter-bar-extra`)
+ *   fold behind a toggle that ends the row ("More filters", or "Filters" beside the search field
+ *   alone; `aria-expanded`) and expands the bar with a height animation. The filters keep their
+ *   order, so a list puts its most relevant ones first; the first text filter always stays. The
+ *   toggle shows how many of the filters behind it are set. What fits is measured
+ *   (`measure()`), again with every change of the bar's size or filters.
+ * - Narrow widths (a container query on `.filter-bar`, so it follows the space the bar really has,
+ *   not the viewport): only the first text filter stays, and the toggle is a funnel icon ("Show
+ *   filters" / "Hide filters"). The SCSS owns the breakpoint and tells it with
+ *   `--hh-filter-bar-compact`.
  * - `idPrefix`: prefix of the controls' ids (`<idPrefix>-<key>`). A key may be a bracket key
  *   (`fields[city]`): it travels as is (page URL, request), while the ids and the item's
  *   `form-search-filter-<key>` class carry it as a slug (`fields-city`).
@@ -226,8 +197,10 @@ export default {
             loading: {},
             // Counted up by `reloadOptions()`: the pickers drop the suggestions they loaded.
             optionsVersion: 0,
-            // A panel filter set on load opens the panel.
-            open: own.some((filter) => isPanel(filter) && !filter.hidden && !isDefault(filter, initial[filter.key])),
+            open: false,
+            // Set by `measure()`: the filters behind the toggle, and whether the bar is narrow.
+            extraKeys: [],
+            compact: false,
             collapsing: false,
             animating: false,
             barId: `filter-bar-${++uid}`,
@@ -241,55 +214,55 @@ export default {
         visibleFilters() {
             return this.ownFilters.filter((filter) => !filter.hidden);
         },
-        primaryFilters() {
-            return this.visibleFilters.filter((filter) => !isPanel(filter));
+        // The filter that always stays: the first search field.
+        keepFilter() {
+            return this.visibleFilters.find((filter) => filter.type === 'text') || null;
         },
-        panelFilters() {
-            return this.visibleFilters.filter(isPanel);
+        rowFilters() {
+            return this.visibleFilters.filter((filter) => !this.extraKeys.includes(filter.key));
         },
-        hasPanel() {
-            return this.panelFilters.length > 0;
+        extraFilters() {
+            return this.visibleFilters.filter((filter) => this.extraKeys.includes(filter.key));
         },
-        panelId() {
-            return `${this.barId}-panel`;
-        },
-        // The item that stays visible while the bar is collapsed: the first search field.
-        keepIndex() {
-            return this.primaryFilters.findIndex((filter) => filter.type === 'text');
-        },
-        collapsible() {
-            return this.hasPanel || this.primaryFilters.length > (this.keepIndex === -1 ? 0 : 1);
-        },
-        // The row: the primary filters and the toggle, which follows the kept search field (or
-        // leads the row without one).
+        // The row, the toggle, then what it reveals: it stays in place when the bar opens.
         rowEntries() {
-            const entries = this.primaryFilters.map((filter, index) => ({ key: `filter-${filter.key}`, filter, keep: index === this.keepIndex }));
-            if (this.collapsible) {
-                entries.splice(Math.max(this.keepIndex, 0) + 1, 0, { key: 'toggle', filter: null });
-            }
-            return entries;
+            const entry = (filter, extra) => ({ key: `filter-${filter.key}`, filter, extra, keep: filter === this.keepFilter });
+            return [
+                ...this.rowFilters.map((filter) => entry(filter, false)),
+                // Unused while everything fits, but there to be measured
+                ...(this.visibleFilters.some((filter) => filter !== this.keepFilter) ? [{ key: 'toggle', filter: null }] : []),
+                // What the toggle reveals starts a line of its own, whatever room the row has left
+                { key: 'break', filter: null },
+                ...this.extraFilters.map((filter) => entry(filter, true)),
+            ];
         },
         resettable() {
             return this.visibleFilters.some((filter) => !isDefault(filter, this.draft[filter.key]));
         },
-        activePanelCount() {
-            return this.panelFilters.filter((filter) => !isDefault(filter, this.draft[filter.key])).length;
+        // The set filters behind the toggle
+        extraCount() {
+            return this.extraFilters.filter((filter) => !isDefault(filter, this.draft[filter.key])).length;
         },
         resetLabel() {
             return i18n.t('base', 'Clear all filters');
         },
-        toggleLabel() {
+        toggleTooltip() {
             return this.open ? i18n.t('base', 'Hide filters') : i18n.t('base', 'Show filters');
         },
-        panelLabel() {
-            return i18n.t('base', 'Filters');
+        // The name of the funnel icon, with the count its badge shows
+        funnelLabel() {
+            return this.extraCount ? `${this.toggleTooltip}, ${this.extraCountLabel}` : this.toggleTooltip;
         },
-        activePanelCountLabel() {
-            return i18n.t('base', '{count} active', { count: this.activePanelCount });
+        toggleLabel() {
+            return this.rowFilters.some((filter) => filter !== this.keepFilter) ? i18n.t('base', 'More filters') : i18n.t('base', 'Filters');
+        },
+        extraCountLabel() {
+            return i18n.t('base', '{count} active', { count: this.extraCount });
         },
     },
     watch: {
         draft: 'onDraftChange',
+        visibleFilters: { flush: 'post', handler: 'measure' },
         modelValue(value) {
             if (!same(keysOf(this.filters, this.fixed), { ...value, ...this.fixed }, this.applied)) {
                 clearTimeout(this.debounceTimer);
@@ -345,8 +318,9 @@ export default {
         this.reloadOptions();
     },
     mounted() {
+        this.measure();
         if (typeof ResizeObserver === 'function') {
-            this.resizeObserver = new ResizeObserver(() => this.sync());
+            this.resizeObserver = new ResizeObserver(() => this.measure());
             this.resizeObserver.observe(this.$refs.bar);
         }
     },
@@ -494,26 +468,77 @@ export default {
             const toggle = this.$refs.toggle;
             return Array.isArray(toggle) ? toggle[0] : toggle;
         },
-        // CSS owns the breakpoint (a container query), so "does the bar collapse right now?" is
-        // answered by whether it shows the funnel toggle, not by a width kept in step with the
-        // SCSS. A bar with a panel always opens and closes (the "Filters" toggle is always shown).
-        collapsesNow() {
-            if (this.hasPanel) {
-                return true;
-            }
+        // Which filters fit the row beside the toggle and the clear X; the others are the extra ones.
+        // Runs before the browser paints (mounted, a watcher, the ResizeObserver).
+        measure() {
+            const bar = this.$refs.bar;
             const toggle = this.toggleElement();
-            return Boolean(toggle) && window.getComputedStyle(toggle).display !== 'none';
-        },
-        onToggle() {
-            if (this.collapsesNow()) {
-                this.setOpen(!this.open);
+            if (!bar || !bar.clientWidth || this.animating) {
+                return;
             }
-        },
-        onPanelEscape() {
-            if (this.open) {
-                this.setOpen(false);
-                this.toggleElement()?.focus();
+
+            // On one line, unstretched, with everything shown (`.is-measuring`)
+            bar.classList.add('is-measuring');
+            const style = window.getComputedStyle(bar);
+            const compact = style.getPropertyValue('--hh-filter-bar-compact').trim() === '1';
+            const gap = parseFloat(style.columnGap) || 0;
+            const width = bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+            const widths = {};
+            bar.querySelectorAll(':scope > .filter-bar-item').forEach((item) => {
+                widths[item.dataset.filterBarKey] = item.getBoundingClientRect().width + gap;
+            });
+            let toggleWidth = 0;
+            if (toggle) {
+                // With its longer label, so the room does not depend on the outcome. The margin is
+                // the room of the clear X.
+                const text = this.$refs.toggleLabel[0].firstChild;
+                const label = text.nodeValue;
+                text.nodeValue = i18n.t('base', 'More filters');
+                toggleWidth = toggle.getBoundingClientRect().width + (parseFloat(window.getComputedStyle(toggle).marginInlineEnd) || 0);
+                text.nodeValue = label;
             }
+            bar.classList.remove('is-measuring');
+
+            this.compact = compact;
+            this.setExtraKeys(this.overflowing(widths, width, gap, toggleWidth, compact));
+        },
+        // The keys of the filters that don't fit; `widths` (by key) include one gap each.
+        overflowing(widths, width, gap, toggleWidth, compact) {
+            const filters = this.visibleFilters.filter((filter) => Object.hasOwn(widths, filter.key));
+            const others = filters.filter((filter) => filter !== this.keepFilter);
+            const sum = (list) => list.reduce((total, filter) => total + widths[filter.key], 0);
+            if (compact) {
+                return others.map((filter) => filter.key);
+            }
+            if (sum(filters) - gap <= width) {
+                return [];
+            }
+            let left = width - toggleWidth - sum(filters.filter((filter) => filter === this.keepFilter));
+            const first = others.findIndex((filter) => {
+                left -= widths[filter.key];
+                return left < 0;
+            });
+            return first === -1 ? [] : others.slice(first).map((filter) => filter.key);
+        },
+        setExtraKeys(keys) {
+            if (keys.join() === this.extraKeys.join()) {
+                return;
+            }
+            const bar = this.$refs.bar;
+            const focused = bar.contains(document.activeElement) ? document.activeElement : null;
+            this.extraKeys = keys;
+            if (!keys.length) {
+                this.open = false;
+            }
+            // A control moved past the toggle loses the focus, one folded away cannot keep it.
+            this.$nextTick(() => {
+                if (focused && bar.contains(focused)) {
+                    const target = focused.getClientRects().length ? focused : this.toggleElement();
+                    if (target && target !== document.activeElement) {
+                        target.focus();
+                    }
+                }
+            });
         },
         setOpen(open, animate = !reducedMotion()) {
             const bar = this.$refs.bar;
@@ -534,26 +559,24 @@ export default {
             const to = bar.getBoundingClientRect().height;
             const clearTo = flipping ? clear.getBoundingClientRect() : null;
 
-            // Focus inside what is being hidden (the panel, a collapsed filter) goes to the toggle.
-            if (!open && focused && bar.contains(focused) && focused.closest('.filter-bar-panel, .filter-bar-item:not([data-filter-bar-keep])')) {
+            // Focus inside a filter being hidden goes to the toggle.
+            if (!open && focused && bar.contains(focused) && focused.closest('[data-filter-bar-extra]')) {
                 this.toggleElement()?.focus();
             }
 
             clearTimeout(this.settleTimer);
             if (!animate) {
-                // An open bar must stop clipping, or a select's drawer would be cut off.
-                bar.style.maxHeight = open ? 'none' : '';
+                bar.style.maxHeight = '';
                 return;
             }
 
-            // While closing, the collapsed items and the panel stay in flow for the length of
-            // the animation, so the bar shrinks past real content instead of snapping first.
+            // While closing, the extra filters stay in flow for the length of the animation, so the bar shrinks past real content instead of snapping first.
             this.collapsing = !open;
             this.animating = true;
             bar.classList.toggle('is-collapsing', !open);
             bar.classList.add('is-animating');
             if (flipping) {
-                this.flipClear(clear, clearFrom, clearTo, open);
+                this.flipClear(clear, clearFrom, clearTo);
             }
 
             bar.style.maxHeight = `${from}px`;
@@ -561,38 +584,33 @@ export default {
             bar.style.maxHeight = `${to}px`;
 
             this.settleTimer = setTimeout(() => {
-                bar.style.maxHeight = open ? 'none' : '';
+                bar.style.maxHeight = '';
                 this.collapsing = false;
                 this.animating = false;
+                // A change of width meanwhile was not measured
+                this.$nextTick(() => this.measure());
             }, ANIMATION_MS);
         },
         // FLIP the clear X between the row it has when expanded (after the last filter) and the
-        // one beside the toggle when collapsed, instead of letting it jump there.
-        flipClear(clear, from, to, opening) {
-            const dx = from.left - to.left;
-            const dy = from.top - to.top;
-            if (!dx && !dy) {
+        // one beside the toggle when collapsed, instead of letting it jump there. Measured from
+        // where it sits while animating: still after the last filter while the bar closes,
+        // already in its new place while it opens.
+        flipClear(clear, from, to) {
+            if (from.left === to.left && from.top === to.top) {
                 return;
             }
-            clear.classList.add('is-flipping');
-            clear.style.transform = opening ? `translate(${dx}px, ${dy}px)` : '';
+            clear.style.transform = '';
+            const at = clear.getBoundingClientRect();
+            // Placed at the start without a transition, then moved with one
+            clear.style.transform = `translate(${from.left - at.left}px, ${from.top - at.top}px)`;
             void clear.offsetHeight;
-            clear.style.transform = opening ? '' : `translate(${-dx}px, ${-dy}px)`;
+            clear.classList.add('is-flipping');
+            clear.style.transform = `translate(${to.left - at.left}px, ${to.top - at.top}px)`;
             clearTimeout(this.flipTimer);
             this.flipTimer = setTimeout(() => {
                 clear.classList.remove('is-flipping');
                 clear.style.transform = '';
             }, ANIMATION_MS);
-        },
-        // A bar that stops collapsing (grown past the container breakpoint) drops its open state
-        // and any inline height, so it cannot be stranded half-open. A bar with a panel keeps
-        // it: open means "the panel is shown" at every width.
-        sync() {
-            if (this.collapsesNow() || (!this.open && !this.collapsing)) {
-                return;
-            }
-            clearTimeout(this.settleTimer);
-            this.setOpen(false, false);
         },
     },
 };
