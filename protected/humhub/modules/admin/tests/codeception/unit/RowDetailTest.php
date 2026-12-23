@@ -69,7 +69,7 @@ class RowDetailTest extends HumHubDbTestCase
                 ['label' => 'Empty', 'value' => ''],
                 ['label' => 'Message', 'value' => 'A long message', 'wide' => true],
                 ['label' => 'Site', 'value' => 'Example', 'url' => 'https://example.com'],
-                ['label' => '2FA', 'html' => '<span class="badge">On</span>'],
+                ['label' => '2FA', 'badge' => ['text' => 'On', 'tone' => 'success']],
             ],
             'recordUrl' => '/u/sara',
             'recordLabel' => 'Open account',
@@ -81,7 +81,7 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertStringContainsString('<span class="data-table-record-value" data-tooltip="overflow">Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch</span>', $html);
         $this->assertStringContainsString('<div class="is-wide">', $html);
         $this->assertStringContainsString('<a class="data-table-record-value" href="https://example.com" data-tooltip="overflow">Example</a>', $html);
-        $this->assertStringContainsString('<span class="badge">On</span>', $html);
+        $this->assertStringContainsString('<span class="badge badge-success">On</span>', $html);
         $this->assertStringContainsString('Open account', $html);
     }
 
@@ -371,7 +371,7 @@ class RowDetailTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
         $html = (new UserDetail(['user' => $user]))->run();
         // A button setting the table's Source filter, named and with the tooltip "Filter by Local", as the column's badge
-        $this->assertMatchesRegularExpression('/<h5>Account<\/h5>.*<dt>Source<\/dt>\s*<dd><span class="data-table-record-value is-html"><button type="button" class="badge" data-table-filter="source" data-table-filter-value="local" data-bs-toggle="tooltip" data-bs-title="Filter by Local" aria-label="Filter by Local">Local<\/button>/sU', $html);
+        $this->assertMatchesRegularExpression('/<h5>Account<\/h5>.*<dt>Source<\/dt>\s*<dd><span class="data-table-record-value is-badge"><button type="button" class="badge" data-table-filter="source" data-table-filter-value="local" data-bs-toggle="tooltip" data-bs-title="Filter by Local" aria-label="Filter by Local">Local<\/button>/sU', $html);
     }
 
     public function testModulesInsertFactsByKey(): void
@@ -545,7 +545,7 @@ class RowDetailTest extends HumHubDbTestCase
             'facts' => [
                 'username' => ['label' => 'Username', 'value' => 'sara', 'section' => 'account'],
                 // No label and no `value`: no error, the section shows its title alone
-                'about' => ['label' => '', 'html' => '<b>x</b>', 'section' => 'about'],
+                'about' => ['label' => '', 'section' => 'about'],
             ],
         ]);
 
@@ -565,14 +565,14 @@ class RowDetailTest extends HumHubDbTestCase
         $this->assertNotSame($first[1], $second[1]);
     }
 
-    public function testAnHtmlValueIsNotCutOff(): void
+    public function testABadgeIsNotCutOff(): void
     {
         $html = DataTableRecordDetail::widget(['facts' => [
-            'twofa' => ['label' => '2FA', 'html' => '<span class="badge">On</span>'],
+            'twofa' => ['label' => '2FA', 'badge' => ['text' => 'On', 'tone' => 'success']],
             'name' => ['label' => 'Name', 'value' => 'Sara'],
         ]]);
 
-        $this->assertStringContainsString('<dd><span class="data-table-record-value is-html"><span class="badge">On</span></span></dd>', $html);
+        $this->assertStringContainsString('<dd><span class="data-table-record-value is-badge"><span class="badge badge-success">On</span></span></dd>', $html);
         $this->assertStringContainsString('<span class="data-table-record-value" data-tooltip="overflow">Sara</span>', $html);
         $this->assertSame(1, substr_count($html, 'data-tooltip'));
     }

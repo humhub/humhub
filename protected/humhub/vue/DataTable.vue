@@ -140,7 +140,7 @@
                     <tbody v-else>
                         <template v-for="(row, index) in rows" :key="row.id">
                             <tr
-                                :class="{ 'is-expanded': (isExpanded(row) || collapsing[row.id]) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row) }"
+                                :class="{ 'is-expanded': isExpanded(row) && rowHasDetails(row), 'is-busy': busy[row.id], 'table-active': isSelected(row) }"
                                 :data-id="row.id"
                             >
                                 <td v-if="showSelect" class="data-table-col-select" @click="onSelectCellClick($event)">
@@ -194,8 +194,8 @@
                                     </DropdownMenu>
                                 </td>
                             </tr>
-                            <!-- Opens and closes as an accordion (Bootstrap's `.collapsing`, onDetailsEnter() / onDetailsLeave()) -->
-                            <Transition :css="false" @enter="(el, done) => onDetailsEnter(el, done)" @leave="(el, done) => onDetailsLeave(row, el, done)">
+                            <!-- Opens and closes as an accordion, in CSS (_data-table.scss); an open row closes at once when another one opens, so that one keeps its place -->
+                            <Transition name="data-table-row-details" :css="!closeAtOnce || isExpanded(row)">
                             <tr v-if="rowHasDetails(row) && isExpanded(row)" :id="detailsId(row)" class="data-table-row-details">
                                 <td :colspan="colspan">
                                     <div class="data-table-row-details-body">
@@ -371,7 +371,8 @@ let uid = 0;
  *   (`data-action-*`, widgets, tooltips) through the UI additions; its scripts do not run. It is
  *   a group named by the row's main cell. Escape on the chevron collapses the row. One row is
  *   expanded at a time: expanding a row collapses the one that was open, and the row keeps its
- *   place on the screen.
+ *   place on the screen. The details open and close as an accordion, in CSS (Vue's `<Transition>`
+ *   classes `.data-table-row-details-enter-*` / `-leave-*`, _data-table.scss).
  * - Only the chevron expands and collapses a row. A click on the row's background does nothing
  *   (no record opens, no details toggle): the record opens by its name, the link in the main
  *   cell, or by the row actions. A click beside a checkbox, in its cell, still selects the row.
@@ -481,8 +482,6 @@ export default {
             expanded: {},
             // The row details by row id: `{loading}`, `{html}` or `{error}`
             details: {},
-            // The rows whose details are closing (their row keeps the expanded look meanwhile)
-            collapsing: {},
             // The filters of hidden columns a badge of a row detail has set: shown in the bar (onDetailsClick())
             detailFilterKeys: [],
             busy: {},
@@ -1217,19 +1216,13 @@ export default {
         loadDetail(row) {
             const seq = ++this.detailSeq;
             this.detailRequests[row.id] = seq;
-            // The first answer opens the row on to its content; a detail loaded again replaces it
-            const first = !this.details[row.id]?.html;
             this.details = { ...this.details, [row.id]: { loading: true } };
 
             return client.get(this.detailRequestUrl(row), { dataType: 'html' }).then((response) => {
                 if (this.detailRequests[row.id] !== seq) {
                     return;
                 }
-                const from = first ? this.detailsBody(row)?.getBoundingClientRect().height : undefined;
                 this.details = { ...this.details, [row.id]: { html: (response && response.html) || '' } };
-                if (first) {
-                    this.$nextTick(() => this.growDetails(row, from));
-                }
             }).catch((response) => {
                 if (this.detailRequests[row.id] !== seq) {
                     return;
@@ -1242,98 +1235,6 @@ export default {
         detailRequestUrl(row) {
             const url = String(row.detailUrl);
             return `${url}${url.includes('?') ? '&' : '?'}columns=${encodeURIComponent(this.detailColumns)}`;
-        },
-        // The details open and close as an accordion does: their body's height runs from 0 to its
-        // content's with Bootstrap's `.collapsing` (`$transition-collapse`); reduced motion makes
-        // it instant (_accessibility.scss), and an open row closing because another one opens
-        // closes at once, so the one opening keeps its place.
-        onDetailsEnter(el, done) {
-            const body = el.querySelector?.('.data-table-row-details-body');
-            if (!body) {
-                done();
-                return;
-            }
-            body.classList.add('collapsing');
-            body.style.height = `${body.scrollHeight}px`;
-            this.afterCollapseTransition(body, done);
-        },
-        onDetailsLeave(row, el, done) {
-            const body = el.querySelector?.('.data-table-row-details-body');
-            if (!body || this.closeAtOnce) {
-                done();
-                return;
-            }
-            this.collapsing = { ...this.collapsing, [row.id]: true };
-            body.style.height = `${body.getBoundingClientRect().height}px`;
-            // eslint-disable-next-line no-unused-expressions
-            body.offsetHeight; // the height above is the start of the transition
-            body.classList.add('collapsing');
-            body.style.height = '';
-            this.afterCollapseTransition(body, () => {
-                const { [row.id]: closed, ...others } = this.collapsing;
-                this.collapsing = others;
-                done();
-            });
-        },
-        detailsBody(row) {
-            return document.getElementById(this.detailsId(row))?.querySelector('.data-table-row-details-body') || null;
-        },
-        // The detail has arrived in a row opening, or just opened, on its placeholder: the body
-        // goes on to the content's height (a running transition takes the new height as its end)
-        growDetails(row, from) {
-            const body = this.detailsBody(row);
-            if (!body || !this.isExpanded(row)) {
-                return;
-            }
-            const to = body.scrollHeight;
-            if (body.classList.contains('collapsing')) {
-                if (body.style.height) {
-                    body.style.height = `${to}px`;
-                    body.hhCollapse?.restart();
-                }
-                return;
-            }
-            if (from === undefined || Math.abs(to - from) < 1) {
-                return;
-            }
-            body.style.height = `${from}px`;
-            // eslint-disable-next-line no-unused-expressions
-            body.offsetHeight; // the height above is the start of the transition
-            body.classList.add('collapsing');
-            body.style.height = `${to}px`;
-            this.afterCollapseTransition(body, () => {});
-        },
-        // As Bootstrap's `executeAfterTransition()`: on `transitionend`, or after the transition's
-        // duration when the event does not come (`restart()`: a new end height, a new duration)
-        afterCollapseTransition(body, done) {
-            const style = window.getComputedStyle(body);
-            const duration = (parseFloat(style.transitionDuration) || 0) + (parseFloat(style.transitionDelay) || 0);
-            let finished = false;
-            let timer = null;
-            const finish = (event) => {
-                if (finished || (event && event.target !== body)) {
-                    return;
-                }
-                finished = true;
-                clearTimeout(timer);
-                body.removeEventListener('transitionend', finish);
-                body.classList.remove('collapsing');
-                body.style.height = '';
-                delete body.hhCollapse;
-                done();
-            };
-            if (duration <= 0) {
-                finish();
-                return;
-            }
-            const restart = () => {
-                clearTimeout(timer);
-                // The computed style is in seconds
-                timer = setTimeout(finish, duration * 1000 + 5);
-            };
-            body.hhCollapse = { restart };
-            body.addEventListener('transitionend', finish);
-            restart();
         },
         detailsToggle(row) {
             const id = this.detailsId(row);

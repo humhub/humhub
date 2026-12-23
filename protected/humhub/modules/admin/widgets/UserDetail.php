@@ -41,7 +41,7 @@ use Yii;
  * ```php
  * Event::on(UserDetail::class, UserDetail::EVENT_INIT, static function ($event): void {
  *     $event->sender->facts = DataTableRecordDetail::insertAfter($event->sender->facts, 'username', [
- *         'twofa' => ['label' => '2FA', 'html' => Badge::success(Yii::t('TwofaModule.base', 'On'))],
+ *         'twofa' => ['label' => '2FA', 'badge' => ['text' => Yii::t('TwofaModule.base', 'On'), 'tone' => 'success']],
  *     ]);
  * });
  * ```

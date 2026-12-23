@@ -179,11 +179,13 @@ opening the record.
   asks nothing. The request carries the keys of the columns the row shows (`columns=name,groups,…`,
   folded ones included), so the detail leaves out what the row already shows; another choice of
   columns loads the open detail again.
-- **It opens and closes as an accordion** (Bootstrap's `.collapsing`, `$transition-collapse`):
-  the details' height runs from 0 to their content's, and when the detail arrives while the row
-  opens, on to its height; the chevron turns (`$accordion-icon-transform`,
-  `$accordion-icon-transition`). The row keeps its expanded look until the details have closed.
-  An open row closing because another one opens closes at once.
+- **It opens and closes as an accordion**, in CSS alone: the body of the details is a grid whose
+  one row runs from `0fr` to `1fr` (its content's height) in the classes of Vue's
+  `<Transition name="data-table-row-details">` (`.data-table-row-details-enter-from`, `-leave-to`),
+  in the time and easing of Bootstrap's collapse (`$data-table-details-duration`, `-easing`, from
+  `$transition-collapse`), the row fading meanwhile (Vue reads the duration on the row); the
+  chevron turns (`$accordion-icon-transform`, `$accordion-icon-transition`). An open row closing
+  because another one opens closes at once.
 - **Another list collapses the rows:** a filter, sort, page or page size change.
 - **The same list again keeps them open** and loads their details again, so the user stays
   where they were working: a refresh (`humhub:data-table:refresh`, e.g. after a dialog opened
@@ -242,7 +244,8 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
 - **Facts** (`$facts`, keyed by name, e.g. `'username'`): label / value pairs, in order —
   `label` (empty: a plain text under the section's title alone, e.g. a Space's About, cut off
   after five lines, `.data-table-record-text`; without a text, the section shows its title
-  alone), and `value` (plain text) or `html` (encoded HTML, e.g. a badge); `url` makes the value
+  alone), and `value` (plain text) or `badge` (as a badge cell of the table: `text`, `tone`, and
+  with the table's `filter` and its `value` a button setting that filter, "Filter by …"); `url` makes the value
   a link (a route or a URL you built, never user input); `wide` gives it the section's whole
   width (a message); `section` (the key of its section; without one, the section of the fact
   before it, so a fact inserted after `'username'` joins "Account"); `column` (the key of the
@@ -271,8 +274,8 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
 - **One text size** (14px) for the values; the section titles in Meta's size at 600, in capitals; the labels in Meta's size and the secondary colour. **Long texts are cut off, not
   wrapped:** a value and a list item's name stay on one line with an ellipsis, a `wide` value
   on three lines; the full text stays in the DOM and shows in the
-  [tooltip](tooltip.md) while it is cut off (`data-tooltip="overflow"`). An `html` value is not
-  cut off; keep it short (a badge, a link).
+  [tooltip](tooltip.md) while it is cut off (`data-tooltip="overflow"`). A badge is not
+  cut off.
 - **Narrow** (the detail below `$data-table-record-narrow-width`, 30rem): only the sections of
   facts, one below the other, their facts in one column, then the link to the record (`$recordUrl`, `$recordLabel`, e.g.
   "Open account"). No lists.
@@ -287,7 +290,7 @@ in `init()` before calling `parent::init()`, which triggers `EVENT_INIT`, and th
   ```php
   Event::on(UserDetail::class, UserDetail::EVENT_INIT, static function ($event): void {
       $event->sender->facts = DataTableRecordDetail::insertAfter($event->sender->facts, 'username', [
-          'twofa' => ['label' => '2FA', 'html' => Badge::success(Yii::t('TwofaModule.base', 'On'))],
+          'twofa' => ['label' => '2FA', 'badge' => ['text' => Yii::t('TwofaModule.base', 'On'), 'tone' => 'success']],
       ]);
   });
   ```
@@ -420,9 +423,9 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 | `.data-table-sort` (`.active`) | A sortable column's header button; `aria-sort` on the `<th>` |
 | `.data-table-badges` | The badges of a badge cell (a plain `.badge`, a tone as `.badge-<tone>`); with a column filter each is a `<button>` |
 | `tr.is-expanded` | An expanded row: the hover look, one block with its `.data-table-row-details` |
-| `.data-table-details-toggle`, `.data-table-row-details`, `-row-details-body`, `-row-details-content` | With folded columns or a row detail: the chevron and the details row (a `<dl>` of the folded columns); the body whose height opens and closes (`.collapsing` meanwhile), its padded content |
+| `.data-table-details-toggle`, `.data-table-row-details`, `-row-details-body`, `-row-details-content` | With folded columns or a row detail: the chevron and the details row (a `<dl>` of the folded columns); the body whose height opens and closes (`.data-table-row-details-enter-*` / `-leave-*` on the row meanwhile), its padded content |
 | `.data-table-row-detail`, `-row-detail-loading`, `-row-detail-error`, `-row-detail-content` | A row's own detail in the details row (`role="group"`): its placeholder, its error with "Retry", the server's HTML |
-| `.data-table-record-detail`, `-record-sections`, `-record-section` (`.is-list`), `-record-section-title`, `-record-facts` (`.is-wide`), `-record-value` (`.is-html`: an `html` value, not cut off), `-record-item-name`, `-record-item-value`, `-record-list-more`, `-record-link` | A record's detail (`DataTableRecordDetail`): the grid of sections (at most three per line), a section (`<section>`, a list's with `.is-list`), a title with its help icon, the facts (`<dl>`), a value cut off, an item's name and value, "and 3 more", the link to the record at the narrow width |
+| `.data-table-record-detail`, `-record-sections`, `-record-section` (`.is-list`), `-record-section-title`, `-record-facts` (`.is-wide`), `-record-value` (`.is-badge`: a badge, not cut off), `-record-item-name`, `-record-item-value`, `-record-list-more`, `-record-link` | A record's detail (`DataTableRecordDetail`): the grid of sections (at most three per line), a section (`<section>`, a list's with `.is-list`), a title with its help icon, the facts (`<dl>`), a value cut off, an item's name and value, "and 3 more", the link to the record at the narrow width |
 | `.data-table-skeleton`, `.data-table-message`, `.data-table-error` | Skeleton rows (`.placeholder-glow`), the empty or error row, a failed later page (`.alert`) |
 | `.data-table-footer`, `-count`, `-page-size`, `-pager` | The footer; the pager is Bootstrap's `.pagination` |
 | `tr.is-busy` | A row whose action is running |

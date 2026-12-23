@@ -21,6 +21,9 @@ $data-table-hover-bg: var(--bs-accent-bg-subtle) !default;
 $data-table-hover-border-color: var(--bs-accent) !default;
 $data-table-hover-transition: box-shadow .15s ease-in-out !default;
 $data-table-details-bg: var(--bs-tertiary-bg) !default;
+// The details open and close in the time and easing of Bootstrap's collapse (`$transition-collapse`: `height .35s ease`)
+$data-table-details-duration: nth($transition-collapse, 2) !default;
+$data-table-details-easing: nth($transition-collapse, 3) !default;
 $data-table-detail-gap: $spacer * .75 !default; // Between the folded columns and the row's own detail
 // A record detail's sections: side by side, at most three per line, each at least this wide
 $data-table-record-section-width: 16rem !default;
@@ -167,7 +170,6 @@ data-table {
         }
 
         // The cell's padding inside its body, whose height opens and closes the details
-        // (DataTable.vue onDetailsEnter())
         > tbody > tr.data-table-row-details > td {
             padding: 0;
             border-top-left-radius: 0;
@@ -391,6 +393,43 @@ data-table {
         padding: $data-table-cell-padding-y $data-table-cell-padding-x;
     }
 
+    // The details open and close as an accordion: the body's one grid row runs from `0fr` to `1fr`
+    // (its content's height) in the classes of Vue's `<Transition name="data-table-row-details">`
+    // (DataTable.vue). Vue takes the duration from the row itself, which fades in the same time.
+    .data-table-row-details-body {
+        display: grid;
+        grid-template-rows: 1fr;
+        @include transition(grid-template-rows $data-table-details-duration $data-table-details-easing);
+
+        > .data-table-row-details-content {
+            min-height: 0;
+        }
+    }
+
+    .data-table-row-details-enter-active,
+    .data-table-row-details-leave-active {
+        @include transition(opacity $data-table-details-duration $data-table-details-easing);
+
+        .data-table-row-details-content {
+            overflow: hidden;
+            @include transition(padding-block $data-table-details-duration $data-table-details-easing);
+        }
+    }
+
+    .data-table-row-details-enter-from,
+    .data-table-row-details-leave-to {
+        opacity: 0;
+
+        .data-table-row-details-body {
+            grid-template-rows: 0fr;
+        }
+
+        // `0fr` leaves the padding: it closes too
+        .data-table-row-details-content {
+            padding-block: 0;
+        }
+    }
+
     // The chevron turns as an accordion's (Bootstrap's `$accordion-icon-transform` and `-transition`)
     .data-table-details-toggle .ti {
         @include transition($accordion-icon-transition);
@@ -534,13 +573,13 @@ data-table {
         white-space: nowrap;
     }
 
-    // An HTML value (a badge, a link) is not cut off
-    .data-table-record-value.is-html {
+    // A badge is not cut off
+    .data-table-record-value.is-badge {
         overflow: visible;
         white-space: normal;
     }
 
-    .data-table-row-details > td .is-wide .data-table-record-value:not(.is-html) {
+    .data-table-row-details > td .is-wide .data-table-record-value:not(.is-badge) {
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 3;

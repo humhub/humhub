@@ -58,12 +58,15 @@ use humhub\widgets\modal\ModalButton;
                                 <dt><?= Html::encode($fact['label']) ?></dt>
                                 <dd><?php
                                     // A text: one line (a `wide` one: three), cut off with an ellipsis, the full text in the
-                                    // tooltip; HTML (a badge, a link) as it is
+                                    // tooltip; a badge as it is
                                     $badge = $fact['badge'] ?? null;
-                            if ($badge !== null) {
-                                // A badge; one naming a filter of the table sets it (DataTable.vue onDetailsClick()), as in the table
+                            if ($badge === null) {
+                                $value = Html::encode($fact['value']);
+                                $options = ['class' => 'data-table-record-value', 'data-tooltip' => 'overflow'];
+                            } else {
+                                // One naming a filter of the table sets it (DataTable.vue onDetailsClick()), as in the table
                                 $filterLabel = Yii::t('base', 'Filter by {value}', ['value' => $badge['text']]);
-                                $fact['html'] = isset($badge['filter'], $badge['value'])
+                                $value = isset($badge['filter'], $badge['value'])
                                     ? Html::button(Html::encode($badge['text']), [
                                         'class' => array_filter(['badge', Badge::toneClass($badge['tone'] ?? null)]),
                                         'data-table-filter' => $badge['filter'],
@@ -73,12 +76,8 @@ use humhub\widgets\modal\ModalButton;
                                         'aria-label' => $filterLabel,
                                     ])
                                     : Html::tag('span', Html::encode($badge['text']), ['class' => array_filter(['badge', Badge::toneClass($badge['tone'] ?? null)])]);
+                                $options = ['class' => 'data-table-record-value is-badge'];
                             }
-                            $isHtml = isset($fact['html']);
-                            $value = $isHtml ? $fact['html'] : Html::encode($fact['value']);
-                            $options = $isHtml
-                                ? ['class' => 'data-table-record-value is-html']
-                                : ['class' => 'data-table-record-value', 'data-tooltip' => 'overflow'];
                             echo empty($fact['url']) ? Html::tag('span', $value, $options) : Html::a($value, $fact['url'], $options);
                             ?></dd>
                             </div>
