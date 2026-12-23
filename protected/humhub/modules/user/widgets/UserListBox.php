@@ -8,7 +8,6 @@
 
 namespace humhub\modules\user\widgets;
 
-use Yii;
 use yii\base\Widget;
 use yii\data\Pagination;
 use yii\db\ActiveQuery;
@@ -46,21 +45,9 @@ class UserListBox extends Widget
     /**
      * @var int displayed users per page
      */
-    public $pageSize = null;
+    public $pageSize = 10;
 
     public bool $hideOnlineStatus = false;
-
-    /**
-     * @inheritdoc
-     */
-    public function init()
-    {
-        if ($this->pageSize === null) {
-            $this->pageSize = Yii::$app->getModule('user')->userListPaginationSize;
-        }
-
-        parent::init();
-    }
 
     /**
      * @inheritdoc
@@ -68,7 +55,7 @@ class UserListBox extends Widget
     public function run()
     {
         $countQuery = clone $this->query;
-        $pagination = new Pagination(['totalCount' => $countQuery->count(), 'pageSize' => $this->pageSize]);
+        $pagination = new Pagination(['totalCount' => $countQuery->count(), 'pageSize' => $this->pageSize ?? 10]);
         $this->query->offset($pagination->offset)->limit($pagination->limit);
 
         return $this->render("userListBox", [

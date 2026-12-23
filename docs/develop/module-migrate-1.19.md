@@ -2,6 +2,9 @@
 
 Breaking changes, new APIs and deprecations of the 1.19 release cycle.
 
+- User and Space list modals now display 10 items per page by default (1.19.7).
+  The `userListPaginationSize` property of the `user` module is deprecated and no longer used by `UserListBox`.
+  Modules can set the `pageSize` property of `UserListBox` or `humhub\modules\space\widgets\ListBox` directly.
 - Added `humhub\modules\file\libs\ImageHelper::fixIccProfile($image)` (1.19.7): removes the bytes that follow the ICC
   profile of an image loaded with the Imagick driver, as in the photos of Samsung Galaxy phones. libpng 1.6.47 and later
   refuse to write such a profile into a PNG, and Imagick before 3.8.1 then returns `null` from `$image->get()`. A module
