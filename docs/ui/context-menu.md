@@ -94,6 +94,8 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
 
 - The trigger has no `.dropdown-toggle`, so no caret is drawn. Its `.show` state is the
   pressed look.
+- A lone trigger sits in a plain `.dropdown`, not in a `.btn-group`: Bootstrap squares the right corners of
+  a group's button that is followed by its menu and has no `.dropdown-toggle`.
 - **Caret:** a `.dropdown-toggle` (a button with a label, a split button's toggle) shows Tabler's
   chevron as in the design system, not Bootstrap's triangle (`$enable-caret` is off): down, or up,
   right, left in `.dropup`, `.dropend`, `.dropstart`. In a button it is as large as the button's
