@@ -64,7 +64,7 @@ use humhub\widgets\modal\ModalButton;
                                 $value = Html::encode($fact['value']);
                                 $options = ['class' => 'data-table-record-value', 'data-tooltip' => 'overflow'];
                             } else {
-                                // One naming a filter of the table sets it (DataTable.vue onDetailsClick()), as in the table
+                                // One naming a filter of the table sets it (table/TableRowDetail.vue), as in the table
                                 $filterLabel = Yii::t('base', 'Filter by {value}', ['value' => $badge['text']]);
                                 $value = isset($badge['filter'], $badge['value'])
                                     ? Html::button(Html::encode($badge['text']), [

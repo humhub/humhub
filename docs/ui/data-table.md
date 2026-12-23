@@ -442,7 +442,8 @@ The table sits in a content card: Bootstrap's **`.card`** with **`.table`** insi
 **Exists (1.20):**
 
 - **Vue:** `DataTable` (`protected/humhub/vue/DataTable.vue`, cells in the internal
-  `vue/table/TableCell.vue`). Props: `tableId`, `label`, `title`, `url`, `columns`, `actions`,
+  `vue/table/TableCell.vue`, the details row of an expanded row in `vue/table/TableRowDetail.vue`).
+  Props: `tableId`, `label`, `title`, `url`, `columns`, `actions`,
   `filters`, `headerActions`, `headerMenu`, `labels` (`{one, other, range}` count texts),
   `syncUrl` (never in a dialog: an island inside a `.modal` neither reads its filters from the
   page address nor writes them to it; a table inside a Vue `UiModal` of an island, which is

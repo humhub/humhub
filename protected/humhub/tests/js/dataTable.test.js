@@ -52,7 +52,8 @@ const row = (id, name, extra = {}) => ({
     ],
     ...extra,
 });
-const envelope = (results, extra = {}) => ({ results, total: results.length, page: 1, pageSize: 25, pages: 1, ...extra });
+// New row objects in every answer, as parsed from the server's JSON
+const envelope = (results, extra = {}) => ({ results: JSON.parse(JSON.stringify(results)), total: results.length, page: 1, pageSize: 25, pages: 1, ...extra });
 const params = (url) => new URL(url, 'http://localhost').searchParams;
 const lastRequest = () => params(globalThis.humhubStubs.client.get.mock.calls.at(-1)[0]);
 
@@ -1433,6 +1434,41 @@ describe('DataTable', () => {
             expect(wrapper.vm.shownFilters.map((filter) => filter.key)).toEqual(['q']);
         });
 
+        it('leaves a link of the detail naming no filter of the table alone', async () => {
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => Promise.resolve({
+                html: '<a href="#order" data-table-filter="unknown" data-table-filter-value="2">Order</a>',
+            }));
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            await toggle(1).trigger('click');
+            await flushPromises();
+            const requests = globalThis.humhubStubs.client.get.mock.calls.length;
+
+            const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+            wrapper.find('.data-table-row-detail a').element.dispatchEvent(click);
+            await flushPromises();
+
+            expect(click.defaultPrevented).toBe(false);
+            expect(globalThis.humhubStubs.client.get.mock.calls).toHaveLength(requests);
+        });
+
+        it('drops the answer of a detail whose table is gone', async () => {
+            const pending = deferred();
+            serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => pending.promise);
+            const error = vi.spyOn(globalThis.humhub.modules.vue.log, 'error');
+            wrapper = mountTable({ rowDetail: true });
+            await flushPromises();
+            await toggle(1).trigger('click');
+
+            wrapper.unmount();
+            wrapper = null;
+            pending.reject({ message: 'Timeout' });
+            await flushPromises();
+
+            expect(error).not.toHaveBeenCalled();
+            error.mockRestore();
+        });
+
         it('gives the focus to the filter bar\'s toggle when the filter a detail badge sets is folded away behind it', async () => {
             serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => Promise.resolve({
                 html: '<button type="button" class="badge" data-table-filter="group" data-table-filter-value="2">Users</button>',
@@ -1801,7 +1837,7 @@ describe('DataTable', () => {
                 await refresh();
 
                 // Only the detail the focus was last in: the dialog's trigger becomes its chevron
-                expect(handOver.mock.calls).toEqual([[second, ':not(*)', toggle(2).element]]);
+                expect(handOver.mock.calls).toEqual([[second, '', toggle(2).element]]);
                 expect(document.activeElement).toBe(dialog.querySelector('button'));
                 dialog.remove();
             });
@@ -1820,6 +1856,34 @@ describe('DataTable', () => {
                 expect(handOver).not.toHaveBeenCalled();
                 expect(document.activeElement).toBe(dialog.querySelector('button'));
                 dialog.remove();
+            });
+
+            it('forgets the detail the focus was in once it moved on inside the table', async () => {
+                await mountExpanded();
+                const handOver = vi.fn();
+                globalThis.humhub.modules.ui = { focus: { handOver } };
+                detailButton(2).element.focus();
+                document.activeElement.blur();
+                wrapper.find('.data-table-sort').element.focus();
+                // Then a dialog opened from the sort button's place
+                const dialog = openDialog();
+
+                await refresh();
+
+                expect(handOver).not.toHaveBeenCalled();
+                expect(document.activeElement).toBe(dialog.querySelector('button'));
+                dialog.remove();
+            });
+
+            it('leaves the focus in a detail whose row an action replaced to the row\'s menu', async () => {
+                await mountExpanded();
+                globalThis.humhubStubs.client.post = vi.fn(() => Promise.resolve({ row: row(2, 'Noah', { detailUrl: detailUrl(2) }) }));
+                detailButton(2).element.focus();
+
+                await wrapper.vm.request(wrapper.vm.rows[1], { id: 'disable', url: '/api/v2/admin/user/2/disable' });
+                await flushPromises();
+
+                expect(document.activeElement).toBe(wrapper.find('tr[data-id="2"] .data-table-actions-toggle').element);
             });
 
             it('keeps the rows open after reload(), a bulk action and a row action answering no row', async () => {
@@ -1849,7 +1913,8 @@ describe('DataTable', () => {
                 await flushPromises();
 
                 expect(wrapper.vm.expanded).toEqual({});
-                expect(wrapper.vm.details[2]).toBeUndefined();
+                expect(wrapper.findAll('.data-table-row-details')).toHaveLength(0);
+                expect(detailCalls()).toHaveLength(2);
             });
         });
 
@@ -1859,10 +1924,15 @@ describe('DataTable', () => {
             serve([row(1, 'Emma', { detailUrl: detailUrl(1) })], () => answers[call++].promise);
             wrapper = mountTable({ rowDetail: true });
             await flushPromises();
+            // As a row action does
+            const replaceRow = () => {
+                wrapper.vm.rows.splice(0, 1, row(1, 'Emma', { detailUrl: detailUrl(1) }));
+                return wrapper.vm.$nextTick();
+            };
 
             await toggle(1).trigger('click');
             // A row action replaced the row while its detail was loading: it loads again
-            wrapper.vm.resetDetail(1);
+            await replaceRow();
             expect(detailCalls()).toHaveLength(2);
 
             // The later answer first, then the outdated one
@@ -1877,8 +1947,8 @@ describe('DataTable', () => {
             const failing = [deferred(), deferred()];
             call = 0;
             globalThis.humhubStubs.client.get = vi.fn(() => failing[call++].promise);
-            wrapper.vm.resetDetail(1);
-            wrapper.vm.resetDetail(1);
+            await replaceRow();
+            await replaceRow();
             failing[1].resolve({ html: '<p class="order-detail">Third</p>' });
             failing[0].reject({ message: 'Timeout' });
             await flushPromises();
