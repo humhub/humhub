@@ -675,7 +675,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     screen readers ("Yes", "No"), instead of a disabled checkbox without a name. With `disabled = false` it
     still renders a checkbox, named by the column's label.
   - The icon-only links of `humhub\widgets\bootstrap\LinkPager` (first, previous, next, last page) carry
-    their name as visually hidden text.
+    their name as visually hidden text. Their icons are `chevron-left-pipe`, `chevron-left`, `chevron-right`
+    and `chevron-right-pipe`.
   - A CodeMirror field (`CodeMirrorInputWidget`) takes the label and the description of its textarea.
   - The profile fields on the "About" page are a description list (`<dl>`, the value a `<dd>` instead of
     a `div.field-value`).
