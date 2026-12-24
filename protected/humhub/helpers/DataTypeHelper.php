@@ -293,7 +293,7 @@ class DataTypeHelper
             return false;
         }
 
-        $input = is_array($value) ? !empty($value) : filter_var(
+        $input = is_array($value) ? $value !== [] : filter_var(
             $value,
             FILTER_VALIDATE_BOOLEAN,
             FILTER_NULL_ON_FAILURE,
@@ -572,7 +572,7 @@ class DataTypeHelper
 
         // Get traits of all parent traits
         $traits_to_search = $traits;
-        while (!empty($traits_to_search)) {
+        while ($traits_to_search !== []) {
             $new_traits = class_uses(array_pop($traits_to_search), $autoload);
             $traits = array_merge($new_traits, $traits);
             $traits_to_search = array_merge($new_traits, $traits_to_search);

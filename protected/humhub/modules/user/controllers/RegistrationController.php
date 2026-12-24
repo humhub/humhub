@@ -276,7 +276,7 @@ class RegistrationController extends Controller
         $collection = Yii::$app->authClientCollection;
         $allowedAuthClientIds = UserSourceService::getCollection()->getLocalUserSource()->getAllowedAuthClientIds();
 
-        if (!empty($allowedAuthClientIds)) {
+        if ($allowedAuthClientIds !== []) {
             $firstId = reset($allowedAuthClientIds);
             if ($collection->hasClient($firstId) && !($collection->getClient($firstId) instanceof BaseFormClient)) {
                 return $firstId;

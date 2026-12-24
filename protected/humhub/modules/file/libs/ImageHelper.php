@@ -164,7 +164,7 @@ class ImageHelper
 
         if ($module->imageMaxResolution !== null) {
             $maxResolution = explode('x', $module->imageMaxResolution, 2);
-            if (empty($maxResolution)) {
+            if ($maxResolution === []) {
                 throw new InvalidConfigException('Invalid max. image resolution configured!');
             }
 

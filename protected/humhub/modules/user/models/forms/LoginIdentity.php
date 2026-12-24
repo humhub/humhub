@@ -139,7 +139,7 @@ class LoginIdentity extends Model
         // No usable form-based auth — pick an external provider.
         // Preference 1: the first explicitly allowed client (the source's
         // declared IdP, e.g. SAML/OIDC for an SSO-only source).
-        if (!empty($allowedIds)) {
+        if ($allowedIds !== []) {
             $firstClientId = reset($allowedIds);
             if ($collection->hasClient($firstClientId)) {
                 return $this->externalRedirect($user, $firstClientId);

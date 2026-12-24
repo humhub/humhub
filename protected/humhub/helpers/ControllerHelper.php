@@ -48,7 +48,7 @@ class ControllerHelper
             return false;
         }
 
-        if (!empty($queryParams)) {
+        if ($queryParams !== []) {
             return !empty(array_intersect_assoc(Yii::$app->request->queryParams, $queryParams));
         }
 
