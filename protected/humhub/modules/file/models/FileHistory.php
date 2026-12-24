@@ -141,7 +141,7 @@ class FileHistory extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterDelete()
+    public function afterDelete(): void
     {
         $this->file->store->delete($this->getFileVariantId());
 

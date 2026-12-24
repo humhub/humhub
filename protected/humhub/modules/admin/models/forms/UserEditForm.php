@@ -31,7 +31,7 @@ class UserEditForm extends User
     /**
      * @inheritdoc
      */
-    public function initGroupSelection()
+    public function initGroupSelection(): void
     {
         $this->currentGroups = $this->groups;
 
@@ -79,7 +79,7 @@ class UserEditForm extends User
      * Aligns the given group selection with the db
      * @return void
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if (Yii::$app->user->can(new ManageGroups())) {
             // Check old group selection and remove non selected groups

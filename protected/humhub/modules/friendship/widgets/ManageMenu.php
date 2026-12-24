@@ -28,7 +28,7 @@ class ManageMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $friendCount = Friendship::getFriendsQuery($this->user)->count();
 

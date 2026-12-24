@@ -25,7 +25,7 @@ class FileController extends Controller
     /**
      * Overview of uploaded files and automatically generated variants.
      */
-    public function actionIndex()
+    public function actionIndex(): void
     {
         $this->stdout("*** File module console\n\n");
 
@@ -63,7 +63,7 @@ class FileController extends Controller
      * Deletes all automatically generated file variants (previews, converted versions); the persistent ones
      * ({@see \humhub\modules\file\Module::$persistentVariants}) stay.
      */
-    public function actionDeleteVariants()
+    public function actionDeleteVariants(): void
     {
         $this->stdout("*** File module console\n\n");
         $this->stdout('Deleting automatically created file variants:');
@@ -82,7 +82,7 @@ class FileController extends Controller
     /**
      * Scales down already uploaded images to the maximum dimensions and quality.
      */
-    public function actionDownscaleImages()
+    public function actionDownscaleImages(): void
     {
         $this->stdout("*** File module console\n\n");
         $this->stdout('Downscaling uploaded files:');
@@ -101,7 +101,7 @@ class FileController extends Controller
      *
      * @since 1.20
      */
-    public function actionCollectMetadata()
+    public function actionCollectMetadata(): void
     {
         $this->stdout("*** File module console\n\n");
         $this->stdout('Collecting metadata:');

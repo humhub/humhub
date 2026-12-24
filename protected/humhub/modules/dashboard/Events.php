@@ -27,7 +27,7 @@ class Events
      * @param Event $event
      * @see TopMenu
      */
-    public static function onTopMenuInit($event)
+    public static function onTopMenuInit($event): void
     {
         /** @var TopMenu $topMenu */
         $topMenu = $event->sender;

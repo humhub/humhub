@@ -34,7 +34,7 @@ class GroupMemberCardActions extends CardHeaderActions
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if ($this->canAdd) {
             $this->addEntry(new MenuLink([

@@ -32,7 +32,7 @@ class Application extends \yii\web\Application implements ApplicationInterface
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (version_compare(PHP_VERSION, $this->minSupportedPhpVersion, '<')) {
             throw new Exception(sprintf(
@@ -139,7 +139,7 @@ class Application extends \yii\web\Application implements ApplicationInterface
      *
      * @param string $value
      */
-    public function setLanguage($value)
+    public function setLanguage($value): void
     {
         if (!empty($value)) {
             $this->language = $value;

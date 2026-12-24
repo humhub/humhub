@@ -24,7 +24,7 @@ class AppearanceController extends BaseAccountController
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->setActionTitles([
             'index' => Yii::t('UserModule.account', 'Appearance'),

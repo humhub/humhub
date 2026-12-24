@@ -22,7 +22,7 @@ class ModuleCleanupsJob extends LongRunningActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $this->cleanupModuleBackups();
         $this->cleanupModuleDownloads();

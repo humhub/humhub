@@ -61,7 +61,7 @@ class BaseStack extends Widget
     /**
      * Initializes the sidebar widget.
      */
-    public function init()
+    public function init(): void
     {
         // Yii 2.0.11 introduced own init event
         if (version_compare(Yii::getVersion(), '2.0.11', '<')) {
@@ -114,7 +114,7 @@ class BaseStack extends Widget
      *
      * @param string $className
      */
-    public function removeWidget($className)
+    public function removeWidget($className): void
     {
         foreach ($this->widgets as $k => $widget) {
             if ($widget[0] === $className) {
@@ -154,7 +154,7 @@ class BaseStack extends Widget
      * @param array $params widget definition
      * @param array $options extra option array with e.g. "sortOrder"
      */
-    public function addWidget($className, $params = [], $options = [])
+    public function addWidget($className, $params = [], $options = []): void
     {
         $options['sortOrder'] ??= static::DEFAULT_SORT_ORDER;
 

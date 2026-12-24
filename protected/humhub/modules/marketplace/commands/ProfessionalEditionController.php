@@ -39,7 +39,7 @@ class ProfessionalEditionController extends Controller
      *
      * @throws Exception
      */
-    public function actionInfo()
+    public function actionInfo(): void
     {
         $l = LicenceManager::get();
 
@@ -63,7 +63,7 @@ class ProfessionalEditionController extends Controller
      * @param string the license key
      * @throws Exception
      */
-    public function actionRegister($licence)
+    public function actionRegister($licence): void
     {
         $model = $this->getMarketplaceModule()->getLicence();
         $model->licenceKey = $licence;
@@ -83,17 +83,17 @@ class ProfessionalEditionController extends Controller
     /**
      * Updates the license status via the license server
      */
-    public function actionUpdate()
+    public function actionUpdate(): void
     {
         LicenceManager::get(false);
         LicenceManager::fetch();
-        return $this->actionInfo();
+        $this->actionInfo();
     }
 
     /**
      * Removes the Professional Edition registration.
      */
-    public function actionUnregister()
+    public function actionUnregister(): void
     {
         LicenceManager::remove();
         $this->stdout(Yii::t('MarketplaceModule.base', "\nThe license was successfully removed!\n\n"), Console::FG_GREEN, Console::BOLD);

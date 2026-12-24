@@ -33,7 +33,7 @@ class ManageController extends ContentContainerController
         ];
     }
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

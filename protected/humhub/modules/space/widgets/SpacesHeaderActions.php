@@ -29,7 +29,7 @@ class SpacesHeaderActions extends PageHeaderActions
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (Yii::$app->user->can([CreatePublicSpace::class, CreatePrivateSpace::class])) {
             $this->addEntry(new MenuLink([

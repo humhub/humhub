@@ -18,7 +18,7 @@ class ContentTopicsForm extends Model
 
     public $topics = [];
 
-    public function init()
+    public function init(): void
     {
         $this->topics = Topic::findByContent($this->content);
     }

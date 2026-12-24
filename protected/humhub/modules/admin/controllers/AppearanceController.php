@@ -48,7 +48,7 @@ class AppearanceController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->setActionTitles([
             'index' => Yii::t('AdminModule.base', 'Appearance'),

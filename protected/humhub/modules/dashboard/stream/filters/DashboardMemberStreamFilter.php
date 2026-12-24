@@ -26,7 +26,7 @@ class DashboardMemberStreamFilter extends StreamQueryFilter
     /**
      * @inheritDoc
      */
-    public function apply()
+    public function apply(): void
     {
         $this->joinWithSubscribedContainers();
         $this->filterSubscribedContainer();

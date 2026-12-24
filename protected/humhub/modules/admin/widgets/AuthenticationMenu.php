@@ -29,7 +29,7 @@ class AuthenticationMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->addEntry(new MenuLink([
             'label' => Yii::t('AdminModule.settings', 'General'),

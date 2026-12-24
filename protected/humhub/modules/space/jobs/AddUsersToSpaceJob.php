@@ -55,7 +55,7 @@ class AddUsersToSpaceJob extends LongRunningActiveJob
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->space = Space::findOne(['id' => $this->spaceId]);
@@ -65,7 +65,7 @@ class AddUsersToSpaceJob extends LongRunningActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $addedUserIds = [];
         if ($this->allUsers) {

@@ -109,7 +109,7 @@ class ProfileField extends ActiveRecord
         ];
     }
 
-    public function validateTranslationCategory($attribute)
+    public function validateTranslationCategory($attribute): void
     {
         try {
             Yii::$app->i18n->getMessageSource($this->translation_category);
@@ -300,7 +300,7 @@ class ProfileField extends ActiveRecord
      *
      * Also ensures that internal_name could not be changed on existing records.
      */
-    public function checkInternalName()
+    public function checkInternalName(): void
     {
 
         // Little bit cleanup
@@ -326,7 +326,7 @@ class ProfileField extends ActiveRecord
      *
      * Also ensures that field_type_class could not be changed on existing records.
      */
-    public function checkType()
+    public function checkType(): void
     {
 
         if (!$this->isNewRecord) {

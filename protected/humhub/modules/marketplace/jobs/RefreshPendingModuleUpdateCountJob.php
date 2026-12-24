@@ -18,7 +18,7 @@ class RefreshPendingModuleUpdateCountJob extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         (new MarketplaceService())->refreshPendingModuleUpdateCount();
     }

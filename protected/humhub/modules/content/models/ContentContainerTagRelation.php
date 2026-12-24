@@ -57,7 +57,7 @@ class ContentContainerTagRelation extends ActiveRecord
      * @param ContentContainerActiveRecord $contentContainer
      * @param string[]|null $newTags
      */
-    public static function updateByContainer($contentContainer, $newTags = null)
+    public static function updateByContainer($contentContainer, $newTags = null): void
     {
         self::deleteByContainer($contentContainer);
 
@@ -104,7 +104,7 @@ class ContentContainerTagRelation extends ActiveRecord
      *
      * @param ContentContainerActiveRecord $contentContainer
      */
-    public static function deleteByContainer($contentContainer)
+    public static function deleteByContainer($contentContainer): void
     {
         $tagRelations = self::find()
             ->where(['contentcontainer_id' => $contentContainer->contentcontainer_id])

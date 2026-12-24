@@ -9,7 +9,7 @@ class AddTopicForm extends Topic
 {
     public $convertToGlobal;
 
-    public function init()
+    public function init(): void
     {
         $this->type = Topic::class;
 

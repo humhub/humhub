@@ -27,7 +27,7 @@ class ThemeLoader implements BootstrapInterface
     /**
      * @inheritdoc
      */
-    public function bootstrap($app)
+    public function bootstrap($app): void
     {
         // Skip dynamic theme loading during the installation
         if (Yii::getAlias('@web', false) === false) {

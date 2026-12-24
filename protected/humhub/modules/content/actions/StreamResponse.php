@@ -60,7 +60,7 @@ class StreamResponse
      * @param bool|int $injectIndex
      * @throws Exception
      */
-    public function addEntry($entry, $injectIndex = false)
+    public function addEntry($entry, $injectIndex = false): void
     {
         if ($entry instanceof StreamEntryResponse) {
             $entry = $entry->asArray();
@@ -85,7 +85,7 @@ class StreamResponse
      * @param int $code
      * @param string $msg
      */
-    public function setError($code, $msg)
+    public function setError($code, $msg): void
     {
         $this->error = $msg;
         $this->errorCode = $code;

@@ -30,7 +30,7 @@ class AccountMenu extends SectionMenu
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->title = Yii::t('UserModule.account', 'My Settings');
 

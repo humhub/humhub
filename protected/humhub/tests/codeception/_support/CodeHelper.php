@@ -17,12 +17,12 @@ class CodeHelper extends Module
      * to use in acceptance and functional tests.
      * @param array $settings
      */
-    public function _beforeSuite($settings = [])
+    public function _beforeSuite($settings = []): void
     {
         include __DIR__ . '/../unit/_bootstrap.php';
     }
 
-    public function assertContainsError($model, $message)
+    public function assertContainsError($model, $message): void
     {
         $this->assertTrue($model->hasErrors());
 
@@ -36,7 +36,7 @@ class CodeHelper extends Module
         $this->assertTrue($result);
     }
 
-    public function assertNotContainsError($model, $message)
+    public function assertNotContainsError($model, $message): void
     {
         $result = false;
         foreach ($model->errors as $errorMessages) {

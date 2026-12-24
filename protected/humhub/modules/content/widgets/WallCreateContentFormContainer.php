@@ -29,7 +29,7 @@ class WallCreateContentFormContainer extends Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (!($this->contentContainer instanceof ContentContainerActiveRecord)) {
             throw new HttpException(500, 'No Content Container given!');

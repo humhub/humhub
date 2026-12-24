@@ -45,7 +45,7 @@ class Dispatcher extends \yii\log\Dispatcher
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->maskTargets();
@@ -54,7 +54,7 @@ class Dispatcher extends \yii\log\Dispatcher
     /**
      * @inheritdoc
      */
-    public function dispatch($messages, $final)
+    public function dispatch($messages, $final): void
     {
         // Covers the targets added after the component was built
         $this->maskTargets();

@@ -78,7 +78,7 @@ class TokenAuth extends AuthMethod
     /**
      * @inheritdoc
      */
-    public function challenge($response)
+    public function challenge($response): void
     {
         $response->getHeaders()->set('WWW-Authenticate', 'Bearer realm="api"');
     }

@@ -27,7 +27,7 @@ class MessageController extends \yii\console\controllers\MessageController
      *
      * @param string $moduleId
      */
-    public function actionExtractModule($moduleId)
+    public function actionExtractModule($moduleId): void
     {
         $module = Yii::$app->moduleManager->getModule($moduleId);
 
@@ -148,7 +148,7 @@ class MessageController extends \yii\console\controllers\MessageController
     /**
      * Collects all translated strings and stores it in a archive.json file.
      */
-    public function actionBuildArchive()
+    public function actionBuildArchive(): void
     {
         // Get Message Folders
         $messageFolders = [Yii::getAlias('@humhub/messages')];

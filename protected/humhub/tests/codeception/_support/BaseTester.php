@@ -44,7 +44,7 @@ class BaseTester extends \Codeception\Actor
         return $space instanceof Space ? $space->guid : '';
     }
 
-    public function enableModule($indexOrGuid, $moduleId)
+    public function enableModule($indexOrGuid, $moduleId): void
     {
         if (is_int($indexOrGuid)) {
             $space = $this->getFixtureSpace(--$indexOrGuid);

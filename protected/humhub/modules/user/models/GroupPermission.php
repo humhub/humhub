@@ -23,7 +23,7 @@ class GroupPermission extends ActiveRecord
         return 'group_permission';
     }
 
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->class = static::class;

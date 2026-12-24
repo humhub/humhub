@@ -46,7 +46,7 @@ class AccountSettings extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -110,7 +110,7 @@ class AccountSettings extends Model
         }));
     }
 
-    public function validateForbiddenUsername($attribute)
+    public function validateForbiddenUsername($attribute): void
     {
         /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');

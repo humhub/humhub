@@ -33,7 +33,7 @@ class ProfileHeaderCounterSet extends CounterSet
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
             $this->counters[] = new CounterSetItem([

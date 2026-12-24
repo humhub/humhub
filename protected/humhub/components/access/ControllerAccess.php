@@ -222,7 +222,7 @@ class ControllerAccess extends BaseObject
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->user = Yii::$app->user->getIdentity();
 
@@ -289,7 +289,7 @@ class ControllerAccess extends BaseObject
      *
      * @param array $rules sets th
      */
-    public function setRules($rules = [])
+    public function setRules($rules = []): void
     {
         $this->rules = array_merge($this->getFixedRules(), $rules);
     }

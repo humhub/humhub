@@ -49,7 +49,7 @@ class Password extends ActiveRecord
     public $defaultAlgorithm = '';
     public $mustChangePassword;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -120,7 +120,7 @@ class Password extends ActiveRecord
      *
      * @param string $attribute
      */
-    public function unequalsCurrentPassword($attribute)
+    public function unequalsCurrentPassword($attribute): void
     {
         // With the field (forced change) its value, otherwise the stored password of the user
         $current = Yii::$app->user->getIdentity()?->currentPassword;
@@ -220,7 +220,7 @@ class Password extends ActiveRecord
      *
      * @throws Exception
      */
-    public function setPassword(string $newPassword)
+    public function setPassword(string $newPassword): void
     {
         $this->salt = UUID::v4();
         $this->algorithm = $this->defaultAlgorithm;
@@ -256,7 +256,7 @@ class Password extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         parent::afterSave($insert, $changedAttributes);
 

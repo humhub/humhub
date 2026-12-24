@@ -27,7 +27,7 @@ class CleanupLog extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         Log::deleteAll(['<', 'log_time', time() - $this->cleanupInterval]);
     }

@@ -22,7 +22,7 @@ class SecurityDataSections extends SettingsSectionStack
      */
     public bool $accordion = true;
 
-    public function init()
+    public function init(): void
     {
         $this->addWidget(DeleteAccountSection::class, [], ['sortOrder' => 900]);
 

@@ -18,7 +18,7 @@ class DraftContentStreamFilter extends StreamQueryFilter
     /**
      * @inheritDoc
      */
-    public function apply()
+    public function apply(): void
     {
         if (!$this->allowStateContent()) {
             return;

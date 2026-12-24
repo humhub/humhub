@@ -38,7 +38,7 @@ class LdapAuth extends BaseFormClient
      */
     public $clientId;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -166,7 +166,7 @@ class LdapAuth extends BaseFormClient
         return $attributes;
     }
 
-    public function setNormalizeUserAttributeMap($normalizeUserAttributeMap)
+    public function setNormalizeUserAttributeMap($normalizeUserAttributeMap): void
     {
         // Merge HumHub auto mapping with config-provided overrides
         parent::setNormalizeUserAttributeMap(

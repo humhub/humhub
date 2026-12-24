@@ -9,7 +9,7 @@ use Yii;
 
 class Sidebar extends BaseSidebar
 {
-    public function init()
+    public function init(): void
     {
         parent::init();
 

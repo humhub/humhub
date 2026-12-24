@@ -15,7 +15,7 @@ class ConvertTopicsToGlobalJob extends ActiveJob implements ExclusiveJobInterfac
         return 'module.topics.global-conversion';
     }
 
-    public function run()
+    public function run(): void
     {
         Topic::convertToGlobal($this->containerType);
     }

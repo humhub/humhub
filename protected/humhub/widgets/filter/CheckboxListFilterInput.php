@@ -34,7 +34,7 @@ class CheckboxListFilterInput extends CheckboxFilterInput
     /**
      * @inheritdoc
      */
-    public function prepareOptions()
+    public function prepareOptions(): void
     {
         parent::prepareOptions();
         $this->options['data-action-click'] = $this->clickAction;

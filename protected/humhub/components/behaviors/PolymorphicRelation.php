@@ -88,7 +88,7 @@ class PolymorphicRelation extends Behavior
     /**
      * Sets the related object
      */
-    public function setPolymorphicRelation(?object $object)
+    public function setPolymorphicRelation(?object $object): void
     {
         if ($this->cached === $object) {
             return;
@@ -122,7 +122,7 @@ class PolymorphicRelation extends Behavior
     /**
      * Resets the already loaded $_cached instance of the related object
      */
-    public function resetPolymorphicRelation()
+    public function resetPolymorphicRelation(): void
     {
         $this->cached = null;
     }

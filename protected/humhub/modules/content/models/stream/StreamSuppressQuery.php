@@ -220,7 +220,7 @@ class StreamSuppressQuery extends StreamQuery
      * @param Content $parentContent
      * @param Content $content
      */
-    public function addSuppression($parentContent, $content, $parentContentIds = [])
+    public function addSuppression($parentContent, $content, $parentContentIds = []): void
     {
         if (!isset($this->suppressions[$parentContent->id]['parentContent'])) {
             $this->suppressions[$parentContent->id]['parentContent'] = $parentContent;

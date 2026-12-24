@@ -63,7 +63,7 @@ class AccessPlugin extends ServerPlugin
     /**
      * @inheritdoc
      */
-    public function initialize(Server $server)
+    public function initialize(Server $server): void
     {
         $this->server = $server;
         // Ahead of every other plugin (default priority 100).
@@ -83,7 +83,7 @@ class AccessPlugin extends ServerPlugin
      * @throws MethodNotAllowed for `POST`
      * @throws TooManyRequests when the rate limit is exhausted
      */
-    public function beforeMethod(RequestInterface $request, ResponseInterface $response)
+    public function beforeMethod(RequestInterface $request, ResponseInterface $response): void
     {
         $method = strtoupper($request->getMethod());
         if ($method === 'POST') {

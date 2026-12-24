@@ -141,7 +141,7 @@ trait HumHubHelperTrait
      * ACTIVITIES
      * ==========
      */
-    public static function assertHasActivity($class, ActiveRecord $source, $msg = '')
+    public static function assertHasActivity($class, ActiveRecord $source, $msg = ''): void
     {
         $activity = Activity::findOne([
             'class' => $class,
@@ -217,7 +217,7 @@ trait HumHubHelperTrait
      * @see static::logFilterMessages()
      * @since 1.15
      */
-    public static function assertLog(?string $logMessage = null, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null)
+    public static function assertLog(?string $logMessage = null, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null): void
     {
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
@@ -241,7 +241,7 @@ trait HumHubHelperTrait
      * @see static::logFilterMessages()
      * @since 1.15
      */
-    public static function assertLogCount(int $expectedCount, ?string $logMessage = null, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null)
+    public static function assertLogCount(int $expectedCount, ?string $logMessage = null, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null): void
     {
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
@@ -261,7 +261,7 @@ trait HumHubHelperTrait
      * @see static::logInitialize()
      * @see static::logFilterMessages()
      */
-    public static function assertNotLog(?string $logMessage = null, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null)
+    public static function assertNotLog(?string $logMessage = null, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null): void
     {
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
@@ -284,7 +284,7 @@ trait HumHubHelperTrait
      * @see static::logInitialize()
      * @see static::logFilterMessages()
      */
-    public static function assertLogRegex(string $regex, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null)
+    public static function assertLogRegex(string $regex, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null): void
     {
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
@@ -299,7 +299,7 @@ trait HumHubHelperTrait
      * @see static::logInitialize()
      * @see static::logFilterMessages()
      */
-    public static function assertLogRegexCount(int $expectedCount, string $regex, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null)
+    public static function assertLogRegexCount(int $expectedCount, string $regex, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null): void
     {
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
@@ -324,7 +324,7 @@ trait HumHubHelperTrait
      * @see static::logInitialize()
      * @see static::logFilterMessages()
      */
-    public static function assertNotLogRegex(string $regex, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null)
+    public static function assertNotLogRegex(string $regex, $levels = null, ?array $categories = null, ?array $exceptCategories = null, $errorMessage = null): void
     {
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
@@ -344,7 +344,7 @@ trait HumHubHelperTrait
      * @see assertSentEmail
      * @since 1.3
      */
-    public function assertMailSent($count = 0)
+    public function assertMailSent($count = 0): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
         $this->getYiiModule()->seeEmailIsSent($count);
@@ -355,12 +355,12 @@ trait HumHubHelperTrait
      * @throws ModuleException
      * @since 1.3
      */
-    public function assertSentEmail(int $count = 0)
+    public function assertSentEmail(int $count = 0): void
     {
         $this->getYiiModule()->seeEmailIsSent($count);
     }
 
-    public function assertEqualsLastEmailTo($to, $strict = true)
+    public function assertEqualsLastEmailTo($to, $strict = true): void
     {
         if (is_string($to)) {
             $to = [$to];
@@ -379,7 +379,7 @@ trait HumHubHelperTrait
         }
     }
 
-    public function assertEqualsLastEmailSubject($subject)
+    public function assertEqualsLastEmailSubject($subject): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
         $message = $this->getYiiModule()->grabLastSentEmail();
@@ -390,7 +390,7 @@ trait HumHubHelperTrait
      * NOTIFICATIONS
      * =============
      */
-    public static function assertHasNotification($class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = '')
+    public static function assertHasNotification($class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = ''): void
     {
         if (is_string($target_id)) {
             $msg = $target_id;
@@ -400,12 +400,12 @@ trait HumHubHelperTrait
         Assert::assertNotEmpty(static::findNotifications($class, $source, $originator_id, $target_id)->all(), $msg);
     }
 
-    public static function assertHasNoNotification($class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = '')
+    public static function assertHasNoNotification($class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = ''): void
     {
         Assert::assertEmpty(static::findNotifications($class, $source, $originator_id, $target_id)->all(), $msg);
     }
 
-    public static function assertEqualsNotificationCount($count, $class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = '')
+    public static function assertEqualsNotificationCount($count, $class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = ''): void
     {
         Assert::assertEquals($count, static::findNotifications($class, $source, $originator_id, $target_id)->count(), $msg);
     }
@@ -522,7 +522,7 @@ trait HumHubHelperTrait
         Assert::assertEquals($expected, $value, $message);
     }
 
-    public static function assertUUID($value, bool $allowNull = false, bool $strict = false, $message = '')
+    public static function assertUUID($value, bool $allowNull = false, bool $strict = false, $message = ''): void
     {
         if ($allowNull && $value === null) {
             return;
@@ -538,7 +538,7 @@ trait HumHubHelperTrait
         }
     }
 
-    public static function assertNotUUID($value, $message = '')
+    public static function assertNotUUID($value, $message = ''): void
     {
         // validate UUID without changing the input (other than trimming)
         $uuid = UUID::validate($value, null, null, null);
@@ -575,7 +575,7 @@ trait HumHubHelperTrait
      * @since 1.15
      * @see static::assertEvents()
      */
-    public function handleEvent(Event $event, array $eventData = [])
+    public function handleEvent(Event $event, array $eventData = []): void
     {
         $eventData = ArrayHelper::merge([
             'class' => $event::class,

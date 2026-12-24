@@ -33,7 +33,7 @@ class SpaceTable extends DataTableWidget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->title = Yii::t('AdminModule.space', 'Overview');

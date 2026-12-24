@@ -30,7 +30,7 @@ class PinLink extends MenuLink
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

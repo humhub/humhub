@@ -211,7 +211,7 @@ class ActiveRecord extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
-    public function setAttributes($values, $safeOnly = true)
+    public function setAttributes($values, $safeOnly = true): void
     {
         if (is_array($values)) {
             $schema = static::getTableSchema();

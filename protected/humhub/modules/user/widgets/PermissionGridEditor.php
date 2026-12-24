@@ -53,7 +53,7 @@ class PermissionGridEditor extends GridView
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         Yii::configure($this, [
             'dataProvider' => $this->getDataProvider(),

@@ -125,7 +125,7 @@ class UrlOembed extends ActiveRecord
     /**
      * Flushes internal caches and fetch counters
      */
-    public static function flush()
+    public static function flush(): void
     {
         static::$cache = [];
         static::$urlsFetched = 0;
@@ -213,7 +213,7 @@ class UrlOembed extends ActiveRecord
      *
      * @param string $text
      */
-    public static function preload($text)
+    public static function preload($text): void
     {
         preg_replace_callback('/http(.*?)(\s|$)/i', function ($match): void {
 
@@ -466,7 +466,7 @@ class UrlOembed extends ActiveRecord
     /**
      * Sets the UrlOembedClient responsible for fetching OEmbed results.
      */
-    public static function setClient($client = null)
+    public static function setClient($client = null): void
     {
         static::$client = $client;
     }
@@ -491,7 +491,7 @@ class UrlOembed extends ActiveRecord
      *
      * @param array $providers
      */
-    public static function setProviders($providers)
+    public static function setProviders($providers): void
     {
         Yii::$app->settings->set('oembedProviders', Json::encode($providers));
     }

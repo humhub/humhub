@@ -50,7 +50,7 @@ class Response extends \yii\web\Response
 
     private ?string $nonce = null;
 
-    public function init()
+    public function init(): void
     {
         if (defined('YII_ENV_TEST') && YII_ENV_TEST && class_exists('indexTextResponseCode', false)) {
             \indexTextResponseCode::$response = $this;
@@ -66,7 +66,7 @@ class Response extends \yii\web\Response
      * response format sets the `Content-Type` in `prepare()` and because the error handler
      * calls `clear()` before rendering an error page, which drops headers set any earlier.
      */
-    public function prepare()
+    public function prepare(): void
     {
         parent::prepare();
 

@@ -41,7 +41,7 @@ class Collection extends Component
     /**
      * @param array $clients list of auth clients
      */
-    public function setClients(array $clients)
+    public function setClients(array $clients): void
     {
         $this->trigger(self::EVENT_BEFORE_CLIENTS_SET, new ParameterEvent(['clients' => $clients]));
         $this->_clients = array_merge($this->getDefaultClients(), $clients, $this->_clients);
@@ -95,7 +95,7 @@ class Collection extends Component
      * @param string $id auth client id.
      * @param array|ClientInterface $config auth client instance configuration.
      */
-    public function setClient($id, $config)
+    public function setClient($id, $config): void
     {
         $this->_clients[$id] = $config;
     }
@@ -105,7 +105,7 @@ class Collection extends Component
      *
      * @param string $id client id.
      */
-    public function removeClient($id)
+    public function removeClient($id): void
     {
         unset($this->_clients[$id]);
     }

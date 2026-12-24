@@ -21,7 +21,7 @@ class NotificationArea extends BaseStack
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->addNotificationOverview();

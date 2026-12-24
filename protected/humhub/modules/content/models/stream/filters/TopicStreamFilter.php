@@ -33,7 +33,7 @@ class TopicStreamFilter extends StreamQueryFilter
         ];
     }
 
-    public function apply()
+    public function apply(): void
     {
         if (empty($this->topics)) {
             return;

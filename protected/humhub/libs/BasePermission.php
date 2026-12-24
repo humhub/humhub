@@ -93,7 +93,7 @@ class BasePermission extends BaseObject
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         Event::trigger($this, self::EVENT_INIT);
@@ -259,7 +259,7 @@ class BasePermission extends BaseObject
     /**
      * @param array Ids of additional fixed groups
      */
-    public function addFixedGroups($groupIds)
+    public function addFixedGroups($groupIds): void
     {
         if (is_array($groupIds) && $groupIds !== []) {
             $this->fixedGroups = array_merge($this->fixedGroups, $groupIds);

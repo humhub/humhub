@@ -41,7 +41,7 @@ class DatePicker extends BaseDatePicker
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->dateFormat ??= Yii::$app->formatter->dateInputFormat;
 
@@ -71,7 +71,7 @@ class DatePicker extends BaseDatePicker
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         /**
          * HUMHUB PATCH: Language Mapping + Prevent loading language files for all english based languages, since DatePickerLanguageAsset tries

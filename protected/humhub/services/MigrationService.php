@@ -62,7 +62,7 @@ class MigrationService extends Component
         parent::__construct();
     }
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -224,7 +224,7 @@ class MigrationService extends Component
      *
      * @internal
      */
-    public function onMigrationControllerAfterAction(ActionEvent $event)
+    public function onMigrationControllerAfterAction(ActionEvent $event): void
     {
         if (!$event->sender instanceof MigrateController) {
             return;

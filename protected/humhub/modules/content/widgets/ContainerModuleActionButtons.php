@@ -33,7 +33,7 @@ class ContainerModuleActionButtons extends Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $isEnabled = $this->contentContainer->moduleManager->isEnabled($this->module->id);
 

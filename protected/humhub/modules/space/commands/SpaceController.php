@@ -34,7 +34,7 @@ use yii\helpers\Console;
  */
 class SpaceController extends Controller
 {
-    public function actionAssignAllMembers($spaceId)
+    public function actionAssignAllMembers($spaceId): void
     {
         $space = Space::findOne(['id' => $spaceId]);
         if ($space == null) {

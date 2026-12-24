@@ -17,7 +17,7 @@ class DashboardGuestStreamFilter extends StreamQueryFilter
     /**
      * @inheritDoc
      */
-    public function apply()
+    public function apply(): void
     {
         $this->query->andWhere(['content.visibility' => Content::VISIBILITY_PUBLIC]);
 

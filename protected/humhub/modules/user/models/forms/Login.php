@@ -60,7 +60,7 @@ class Login extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->rememberMe = Yii::$app->getModule('user')->loginRememberMeDefault;
         $this->hideRememberMe = DeviceDetectorHelper::isAppRequest();
@@ -86,7 +86,7 @@ class Login extends Model
      * "User or Password incorrect" error otherwise — never reveals which side
      * (username vs password) failed.
      */
-    public function afterValidate()
+    public function afterValidate(): void
     {
         $authClientDelayed = null;
         foreach (Yii::$app->authClientCollection->getClients() as $authClient) {

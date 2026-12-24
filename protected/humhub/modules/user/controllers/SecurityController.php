@@ -53,7 +53,7 @@ class SecurityController extends BaseAccountController
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->setActionTitles([
             'login' => Yii::t('UserModule.account', 'Login'),

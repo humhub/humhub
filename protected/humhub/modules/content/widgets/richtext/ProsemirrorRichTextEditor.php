@@ -33,7 +33,7 @@ class ProsemirrorRichTextEditor extends AbstractRichTextEditor
         'class' => ProsemirrorRichText::class,
     ];
 
-    public function init()
+    public function init(): void
     {
         if ($this->layout === static::LAYOUT_BLOCK) {
             $this->exclude[] = 'resizeNav';

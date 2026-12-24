@@ -91,7 +91,7 @@ class Theme extends BaseTheme
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (empty($this->getBasePath())) {
             throw new InvalidConfigException('The "basePath" property must be set.');
@@ -118,7 +118,7 @@ class Theme extends BaseTheme
     /**
      * Registers theme css and resources to the view
      */
-    public function register()
+    public function register(): void
     {
         if (Yii::$app->request->isAjax) {
             return;
@@ -183,7 +183,7 @@ class Theme extends BaseTheme
     /**
      * Activate this theme
      */
-    public function activate()
+    public function activate(): void
     {
         Yii::$app->settings->set('theme', $this->name);
 

@@ -35,7 +35,7 @@ class ReassignGroupDefaultSpaces extends ActiveJob implements ExclusiveJobInterf
     /**
      * @inheritDoc
      */
-    public function run()
+    public function run(): void
     {
         $group = Group::findOne(['id' => $this->groupId]);
         if ($group === null) {

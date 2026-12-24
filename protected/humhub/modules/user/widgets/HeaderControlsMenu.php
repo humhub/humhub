@@ -37,7 +37,7 @@ class HeaderControlsMenu extends DropdownMenu
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

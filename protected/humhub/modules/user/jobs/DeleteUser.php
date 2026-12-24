@@ -37,7 +37,7 @@ class DeleteUser extends LongRunningActiveJob implements ExclusiveJobInterface
     /**
      * @inhertidoc
      */
-    public function run()
+    public function run(): void
     {
         $user = User::findOne(['id' => $this->user_id]);
         if ($user === null) {

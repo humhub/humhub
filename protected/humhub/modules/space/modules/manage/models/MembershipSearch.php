@@ -66,7 +66,7 @@ class MembershipSearch extends Membership
         return Model::scenarios();
     }
 
-    public function joinWithOriginator(ActiveQuery $query)
+    public function joinWithOriginator(ActiveQuery $query): void
     {
         $query->from('user originator');
     }

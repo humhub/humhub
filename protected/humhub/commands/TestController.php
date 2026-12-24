@@ -25,7 +25,7 @@ class TestController extends \yii\console\Controller
      *
      * @param string $address the e-mail address
      */
-    public function actionEmail($address)
+    public function actionEmail($address): void
     {
         $message = 'Console test message<br /><br />';
 
@@ -40,7 +40,7 @@ class TestController extends \yii\console\Controller
     /**
      * Test database connection
      */
-    public function actionDbConnection()
+    public function actionDbConnection(): void
     {
         $this->stdout(PHP_EOL . 'DB Connection: ');
         if (empty(Yii::$app->db->dsn) || empty(Yii::$app->db->username)) {

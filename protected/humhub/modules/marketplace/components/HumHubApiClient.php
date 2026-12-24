@@ -26,7 +26,7 @@ class HumHubApiClient extends HttpClient
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         if (empty($this->baseUrl)) {
             $this->baseUrl = Yii::$app->params['humhub']['apiUrl'];
@@ -39,7 +39,7 @@ class HumHubApiClient extends HttpClient
     /**
      * @inheritDoc
      */
-    public function beforeSend($request)
+    public function beforeSend($request): void
     {
         $request->addData([
             'version' => Yii::$app->version,

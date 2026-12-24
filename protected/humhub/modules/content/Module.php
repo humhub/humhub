@@ -142,7 +142,7 @@ class Module extends \humhub\components\Module
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

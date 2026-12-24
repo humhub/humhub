@@ -52,7 +52,7 @@ class IconPicker extends BasePicker
      */
     public ?int $maxResults = null;
 
-    public function init()
+    public function init(): void
     {
         $this->placeholder ??= Yii::t('base', 'Select icon');
         parent::init();

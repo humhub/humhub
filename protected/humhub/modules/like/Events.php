@@ -81,7 +81,7 @@ class Events extends BaseObject
      * On hard delete of a Content record without a polymorphic content object
      * (e.g. cleaned up by the IntegrityController), delete all its likes too.
      */
-    public static function onContentHardDelete(ContentEvent $event)
+    public static function onContentHardDelete(ContentEvent $event): void
     {
         foreach (Like::findAll(['content_id' => $event->content->id]) as $like) {
             $like->delete();
@@ -93,7 +93,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         $integrityController = $event->sender;
         $integrityController->showTestHeadline('Like (' . Like::find()->count() . ' entries)');
@@ -124,7 +124,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onWallEntryLinksInit($event)
+    public static function onWallEntryLinksInit($event): void
     {
         $event->sender->addWidget(widgets\LikeLink::class, ['object' => $event->sender->object], ['sortOrder' => 20]);
     }

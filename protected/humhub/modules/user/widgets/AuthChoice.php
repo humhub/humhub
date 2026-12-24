@@ -51,7 +51,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     /**
      * @param ClientInterface[] $clients auth providers
      */
-    public function setClients(array $clients)
+    public function setClients(array $clients): void
     {
         $this->_clients = $clients;
     }
@@ -146,7 +146,7 @@ class AuthChoice extends \yii\authclient\widgets\AuthChoice
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (count($this->getClients()) > 0) {
             // Capture output content from `parent::init()` in order to don't run it directly here before call

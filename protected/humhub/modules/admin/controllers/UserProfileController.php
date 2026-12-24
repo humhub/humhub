@@ -32,7 +32,7 @@ class UserProfileController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->appendPageTitle(Yii::t('AdminModule.base', 'Userprofiles'));
         $this->subLayout = '@admin/views/layouts/user';

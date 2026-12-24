@@ -8,7 +8,7 @@ class Pjax extends \yii\widgets\Pjax
 {
     public $timeout = 30000;
 
-    public function init()
+    public function init(): void
     {
         $class = (array) ArrayHelper::getValue($this->options, 'class', []);
         $class[] = 'exclude-from-pjax-client';

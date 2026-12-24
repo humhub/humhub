@@ -37,7 +37,7 @@ class CspReportController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         // The browser posts the report without a CSRF token.
         $this->enableCsrfValidation = false;

@@ -11,7 +11,7 @@ class AboutPageSidebar extends Sidebar
      */
     public $space;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

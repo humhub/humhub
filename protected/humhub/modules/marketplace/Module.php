@@ -76,7 +76,7 @@ class Module extends BaseModule
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

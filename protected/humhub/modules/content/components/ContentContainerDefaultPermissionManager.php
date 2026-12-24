@@ -68,7 +68,7 @@ class ContentContainerDefaultPermissionManager extends PermissionManager
     /**
      * @inerhitdoc
      */
-    public function setGroupState($groupId, $permission, $state)
+    public function setGroupState($groupId, $permission, $state): void
     {
         parent::setGroupState($groupId, $permission, $state);
         // Clear default permissions cache after updating of each state:

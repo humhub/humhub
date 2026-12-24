@@ -134,7 +134,7 @@ class AdvancedSettings extends Model
         ];
     }
 
-    public function loadBySettings()
+    public function loadBySettings(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('space');

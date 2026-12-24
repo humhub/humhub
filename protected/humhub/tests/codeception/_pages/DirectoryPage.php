@@ -12,7 +12,7 @@ class DirectoryPage extends BasePage
 {
     public $route = 'user/people';
 
-    public function clickMembers()
+    public function clickMembers(): void
     {
         if ($this->actor instanceof \AcceptanceTester) {
             $this->actor->waitForText('People', 30);

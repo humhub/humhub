@@ -16,7 +16,7 @@ class ComponentLoader implements BootstrapInterface
 {
     private static array $loadedComponents = [];
 
-    public function bootstrap($app)
+    public function bootstrap($app): void
     {
         if (!$app) {
             return;

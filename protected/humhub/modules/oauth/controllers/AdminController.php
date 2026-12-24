@@ -43,7 +43,7 @@ class AdminController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->subLayout = '@admin/views/layouts/user';
         parent::init();

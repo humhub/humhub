@@ -29,7 +29,7 @@ class AdminUserCardActions extends CardHeaderActions
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         // As the user administration itself (`UserController::actionAdd()`)
         if (Yii::$app->user->can([ManageUsers::class, ManageGroups::class])) {

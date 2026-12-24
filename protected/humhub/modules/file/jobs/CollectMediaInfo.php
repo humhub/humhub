@@ -25,7 +25,7 @@ class CollectMediaInfo extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $file = File::findOne(['id' => $this->fileId]);
 

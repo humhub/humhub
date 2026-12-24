@@ -29,7 +29,7 @@ class PeopleController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->setActionTitles([
             'index' => Yii::t('UserModule.base', 'People'),

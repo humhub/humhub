@@ -47,7 +47,7 @@ class ContainerProfileHeader extends JsWidget
 
     public $imageUploadName;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -62,7 +62,7 @@ class ContainerProfileHeader extends JsWidget
         }
     }
 
-    public function initSpaceData()
+    public function initSpaceData(): void
     {
         $this->imageUploadUrl = $this->container->createUrl('/space/manage/image/upload');
         $this->coverUploadUrl = $this->container->createUrl('/space/manage/image/banner-upload');
@@ -79,7 +79,7 @@ class ContainerProfileHeader extends JsWidget
         $this->canEdit = !Yii::$app->user->isGuest && $this->container->isAdmin();
     }
 
-    public function initUserData()
+    public function initUserData(): void
     {
         $this->imageUploadUrl = $this->container->createUrl('/user/image/upload');
         $this->coverUploadUrl = $this->container->createUrl('/user/image/banner-upload');
