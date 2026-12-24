@@ -34,7 +34,7 @@ class Events extends BaseObject
     /**
      * Callback on user soft deletion
      */
-    public static function onUserSoftDelete(UserEvent $event)
+    public static function onUserSoftDelete(UserEvent $event): void
     {
         $user = $event->user;
 
@@ -61,7 +61,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         $integrityController = $event->sender;
 
@@ -109,7 +109,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onTopMenuInit($event)
+    public static function onTopMenuInit($event): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('space');
@@ -132,7 +132,7 @@ class Events extends BaseObject
         ]));
     }
 
-    public static function onSpaceHeaderControlsMenuInit($event)
+    public static function onSpaceHeaderControlsMenuInit($event): void
     {
         /** @var HeaderControlsMenu $menu */
         $menu = $event->sender;

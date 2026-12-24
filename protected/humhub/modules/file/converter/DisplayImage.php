@@ -68,7 +68,7 @@ class DisplayImage extends BaseConverter
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $module = $this->getModule();
 

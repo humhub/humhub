@@ -35,7 +35,7 @@ class ModuleController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->appendPageTitle(Yii::t('AdminModule.base', 'Modules'));
 

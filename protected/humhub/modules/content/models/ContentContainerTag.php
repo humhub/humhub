@@ -51,7 +51,7 @@ class ContentContainerTag extends ActiveRecord
      *
      * @param string $attribute
      */
-    public function validateUniqueName($attribute)
+    public function validateUniqueName($attribute): void
     {
         $query = static::find()
             ->where(['name' => $this->$attribute])

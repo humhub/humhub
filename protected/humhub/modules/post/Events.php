@@ -22,7 +22,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         $integrityController = $event->sender;
 

@@ -199,7 +199,7 @@ class RecordMap extends ActiveRecord
         return $model::findOne(['id' => $pk]);
     }
 
-    public static function onActiveRecordDelete(Event $event)
+    public static function onActiveRecordDelete(Event $event): void
     {
         /** @var ActiveRecord $activeRecord */
         $activeRecord = $event->sender;

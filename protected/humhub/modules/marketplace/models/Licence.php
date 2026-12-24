@@ -43,7 +43,7 @@ class Licence extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->type = static::LICENCE_TYPE_CE;
         parent::init();

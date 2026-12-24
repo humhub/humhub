@@ -19,7 +19,7 @@ class StatisticSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -41,7 +41,7 @@ class StatisticSettingsForm extends Model
     /**
      * Checks that the tracking code can be rendered, so it cannot break the pages
      */
-    public function validateTrackingCode($attribute)
+    public function validateTrackingCode($attribute): void
     {
         try {
             TrackingWidget::renderTrackingCode($this->$attribute);

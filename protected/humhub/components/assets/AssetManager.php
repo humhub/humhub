@@ -212,7 +212,7 @@ class AssetManager extends \yii\web\AssetManager
         $this->removePublished($fileNameWithOptions);
     }
 
-    public function clear()
+    public function clear(): void
     {
         // Only remove the contents of the assets mount, not the mount directory itself.
         // Deleting the root would call rmdir() on the mount, which requires write permission
@@ -287,7 +287,7 @@ class AssetManager extends \yii\web\AssetManager
      *
      * @throws FilesystemException if the file cannot be written
      */
-    public function fileWrite($file, $content)
+    public function fileWrite($file, $content): void
     {
         $this->fs->write($this->normalizePath($file), $content, $this->filesystemOptions);
     }

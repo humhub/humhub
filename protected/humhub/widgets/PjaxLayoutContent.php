@@ -26,7 +26,7 @@ class PjaxLayoutContent extends \humhub\components\Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->clientOptions['pushRedirect'] = true;
         $this->clientOptions['replaceRedirect'] = true;
@@ -39,7 +39,7 @@ class PjaxLayoutContent extends \humhub\components\Widget
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $view = $this->getView();
         PjaxAsset::register($view);

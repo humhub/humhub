@@ -19,7 +19,7 @@ class EnvironmentChecker
     /**
      * Performs some essential tests on Humhub installations that are not yet fully installed.
      */
-    public static function preInstallChecks()
+    public static function preInstallChecks(): void
     {
         $assetsPath = realpath(Yii::getAlias(Yii::$app->assetManager->basePath));
         if (!is_writable($assetsPath)) {

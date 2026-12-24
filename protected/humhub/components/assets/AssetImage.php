@@ -337,7 +337,7 @@ class AssetImage extends Component implements \Stringable
         $this->deleteWithOptions();
     }
 
-    public function crop($x, $y, $h, $w)
+    public function crop($x, $y, $h, $w): void
     {
         $image = Image::getImagine()->load($this->fs->read($this->file));
 

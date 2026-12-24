@@ -43,13 +43,13 @@ class WallEntryControls extends Menu
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->initRenderOptions();
         parent::init();
     }
 
-    public function initRenderOptions()
+    public function initRenderOptions(): void
     {
         if (!$this->renderOptions && $this->wallEntryWidget instanceof WallStreamEntryWidget) {
             $this->renderOptions = $this->wallEntryWidget->renderOptions;
@@ -70,7 +70,7 @@ class WallEntryControls extends Menu
         return $this->renderOptions->getViewContext();
     }
 
-    public function initControls()
+    public function initControls(): void
     {
         if ($this->renderOptions->isControlsMenuDisabled()) {
             return;
@@ -102,7 +102,7 @@ class WallEntryControls extends Menu
     /**
      * @inheritdoc
      */
-    public function addEntry(MenuEntry $entry)
+    public function addEntry(MenuEntry $entry): void
     {
         if ($this->renderOptions && $this->renderOptions->isContextMenuEntryDisabled($entry)) {
             return;
@@ -128,7 +128,7 @@ class WallEntryControls extends Menu
      * @param array $params widget options
      * @param array $options entry options
      */
-    public function addWidget($className, $params = [], $options = [])
+    public function addWidget($className, $params = [], $options = []): void
     {
         $this->addEntry($this->createEntry($className, $params, $options));
     }

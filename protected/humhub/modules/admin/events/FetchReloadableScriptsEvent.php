@@ -23,7 +23,7 @@ class FetchReloadableScriptsEvent extends Event
      */
     public $urls = [];
 
-    public function addScriptUrl($urls)
+    public function addScriptUrl($urls): void
     {
         $this->urls[] = $urls;
     }

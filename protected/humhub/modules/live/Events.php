@@ -27,7 +27,7 @@ class Events extends BaseObject
     /**
      * On hourly cron job, add database cleanup task
      */
-    public static function onHourlyCronRun()
+    public static function onHourlyCronRun(): void
     {
         Yii::$app->queue->push(new jobs\DatabaseCleanup());
     }
@@ -36,7 +36,7 @@ class Events extends BaseObject
      * MemberEvent is called when a user left or joined a space
      * Used to clear the cache legitimate cache.
      */
-    public static function onMemberEvent(MemberEvent $event)
+    public static function onMemberEvent(MemberEvent $event): void
     {
         Yii::$app->getModule('live')->refreshLegitimateContentContainerIds($event->user);
     }
@@ -45,7 +45,7 @@ class Events extends BaseObject
      * FriendshipEvent is called when a friendship was created or removed
      * Used to clear the cache legitimate cache.
      */
-    public static function onFriendshipEvent(FriendshipEvent $event)
+    public static function onFriendshipEvent(FriendshipEvent $event): void
     {
         Yii::$app->getModule('live')->refreshLegitimateContentContainerIds($event->user1);
         Yii::$app->getModule('live')->refreshLegitimateContentContainerIds($event->user2);
@@ -55,7 +55,7 @@ class Events extends BaseObject
      * FollowEvent is called when a following was created or removed
      * Used to clear the cache legitimate cache.
      */
-    public static function onFollowEvent(FollowEvent $event)
+    public static function onFollowEvent(FollowEvent $event): void
     {
         if ($event->target instanceof ContentContainerActiveRecord && $event->user instanceof User) {
             Yii::$app->getModule('live')->refreshLegitimateContentContainerIds($event->user);

@@ -53,7 +53,7 @@ class UserListBox extends Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->pageSize ??= Yii::$app->getModule('user')->userListPaginationSize;
 

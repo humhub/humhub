@@ -42,7 +42,7 @@ class ModuleAutoLoader implements BootstrapInterface
      * @throws InvalidConfigException
      * @throws ErrorException
      */
-    public function bootstrap($app)
+    public function bootstrap($app): void
     {
         if (!$app->request->isConsoleRequest
             && !$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {

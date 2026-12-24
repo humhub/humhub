@@ -74,7 +74,7 @@ class InviteForm extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->addDefaultSpace = $this->space instanceof Space ? $this->space->auto_add_new_members : false;
@@ -164,7 +164,7 @@ class InviteForm extends Model
         return false;
     }
 
-    public function forceInvite()
+    public function forceInvite(): void
     {
         Yii::$app->queue->push(new AddUsersToSpaceJob([
             'originatorId' => Yii::$app->user->identity->id,
@@ -180,7 +180,7 @@ class InviteForm extends Model
      *
      * @throws Exception
      */
-    public function inviteMembers()
+    public function inviteMembers(): void
     {
         foreach ($this->getInvites() as $user) {
             $this->space->inviteMember($user->id, Yii::$app->user->id);
@@ -190,7 +190,7 @@ class InviteForm extends Model
     /**
      * Invite external users by mail
      */
-    public function inviteExternalByEmail()
+    public function inviteExternalByEmail(): void
     {
         if ($this->canInviteByEmail()) {
             foreach ($this->getInvitesExternal() as $email) {
@@ -256,7 +256,7 @@ class InviteForm extends Model
      * @param string $attribute
      * @param array $params
      */
-    public function checkInvite($attribute, $params)
+    public function checkInvite($attribute, $params): void
     {
         // Check if email field is not empty
         if ($this->$attribute != '') {
@@ -298,7 +298,7 @@ class InviteForm extends Model
      * @param string $attribute
      * @param array $params
      */
-    public function checkInviteExternal($attribute, $params)
+    public function checkInviteExternal($attribute, $params): void
     {
 
         // Check if email field is not empty

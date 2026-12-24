@@ -46,7 +46,7 @@ class ProfileController extends Behavior
     /**
      * @inheritdoc
      */
-    public function attach($owner)
+    public function attach($owner): void
     {
         parent::attach($owner);
 
@@ -69,7 +69,7 @@ class ProfileController extends Behavior
     /**
      * @throws HttpException
      */
-    public function beforeAction($action)
+    public function beforeAction($action): void
     {
         if ($this->user->status == User::STATUS_DEACTIVATED) {
             throw new HttpException(404, Yii::t('UserModule.profile', 'This profile is disabled!'));

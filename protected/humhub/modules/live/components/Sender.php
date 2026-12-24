@@ -28,7 +28,7 @@ class Sender extends Component
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->driver = Yii::createObject($this->driver);

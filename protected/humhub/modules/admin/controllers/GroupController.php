@@ -37,7 +37,7 @@ class GroupController extends Controller
      */
     public $adminOnly = false;
 
-    public function init()
+    public function init(): void
     {
         $this->subLayout = '@admin/views/layouts/user';
         $this->appendPageTitle(Yii::t('AdminModule.base', 'Groups'));
@@ -283,7 +283,7 @@ class GroupController extends Controller
     /**
      * @param Group $group
      */
-    public function checkGroupAccess($group)
+    public function checkGroupAccess($group): void
     {
         if (!$group) {
             throw new HttpException(404, Yii::t('AdminModule.user', 'Group not found!'));

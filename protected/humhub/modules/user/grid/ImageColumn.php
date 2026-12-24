@@ -23,7 +23,7 @@ class ImageColumn extends BaseColumn
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->options['style'] = 'width:38px';

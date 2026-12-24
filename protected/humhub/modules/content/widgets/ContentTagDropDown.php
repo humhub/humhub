@@ -30,7 +30,7 @@ class ContentTagDropDown extends JsInputWidget
     public $items;
     private array $itemOptions = [];
 
-    public function int()
+    public function int(): void
     {
         parent::init();
 

@@ -30,7 +30,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onAccountMenuInit($event)
+    public static function onAccountMenuInit($event): void
     {
         if (Yii::$app->getModule('friendship')->isFriendshipEnabled()) {
             /** @var AccountMenu $menu */

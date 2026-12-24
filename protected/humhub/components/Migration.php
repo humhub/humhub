@@ -51,7 +51,7 @@ class Migration extends \yii\db\Migration
      * @noinspection ReturnTypeCanBeDeclaredInspection
      * @see static::$driverName
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -580,7 +580,7 @@ class Migration extends \yii\db\Migration
      *
      * @since 1.19
      */
-    public function createTable($table, $columns, $options = null)
+    public function createTable($table, $columns, $options = null): void
     {
         if ($options === null && $this->db->getDriverName() === 'mysql') {
             $referenceCollation = $this->getReferenceCollation();

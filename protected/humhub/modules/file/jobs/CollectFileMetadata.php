@@ -43,7 +43,7 @@ class CollectFileMetadata extends LongRunningActiveJob implements ExclusiveJobIn
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         static::collect();
     }

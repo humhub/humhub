@@ -43,7 +43,7 @@ class DbDateValidator extends DateValidator
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (!$this->format) {
             $this->format = Yii::$app->formatter->dateInputFormat;
@@ -129,7 +129,7 @@ class DbDateValidator extends DateValidator
     /**
      * @inheritdoc
      */
-    public function validateAttribute($model, $attribute)
+    public function validateAttribute($model, $attribute): void
     {
         // If the date is already in system format, we do not need any further translation or parsing
         if (DateHelper::isInDbFormat($model->$attribute, $this->isDateOnly())) {

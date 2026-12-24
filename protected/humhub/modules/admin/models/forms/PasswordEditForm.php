@@ -15,7 +15,7 @@ class PasswordEditForm extends Password
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->scenario = self::SCENARIO_EDIT_ADMIN;

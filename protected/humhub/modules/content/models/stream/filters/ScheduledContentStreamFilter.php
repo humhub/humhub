@@ -24,7 +24,7 @@ class ScheduledContentStreamFilter extends StreamQueryFilter
     /**
      * @inheritdoc
      */
-    public function apply()
+    public function apply(): void
     {
         if (!$this->allowStateContent()) {
             return;

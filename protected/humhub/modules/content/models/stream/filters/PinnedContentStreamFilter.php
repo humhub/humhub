@@ -39,7 +39,7 @@ class PinnedContentStreamFilter extends StreamQueryFilter
     /**
      * @inheritDoc
      */
-    public function apply()
+    public function apply(): void
     {
         // Currently we only support pinned entries on container streams
         if (!$this->container) {

@@ -80,7 +80,7 @@ class MercurePushDriver extends BaseDriver
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -199,7 +199,7 @@ class MercurePushDriver extends BaseDriver
     /**
      * @inheritdoc
      */
-    public function onContentContainerLegitimationChanged(User $user, $legitimation = [])
+    public function onContentContainerLegitimationChanged(User $user, $legitimation = []): void
     {
         $this->send(new LegitimationChanged([
             'contentContainerId' => $user->contentcontainer_id,

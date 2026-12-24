@@ -29,7 +29,7 @@ class FadeIn extends JsWidget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         ob_start();

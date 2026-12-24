@@ -41,7 +41,7 @@ class FileUpload extends File
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         // Store file
         if (!empty($changedAttributes) && $this->uploadedFile instanceof UploadedFile) {
@@ -54,7 +54,7 @@ class FileUpload extends File
     /**
      * Sets uploaded file to this file model
      */
-    public function setUploadedFile(UploadedFile $uploadedFile)
+    public function setUploadedFile(UploadedFile $uploadedFile): void
     {
         // Set Filename
         $filename = $uploadedFile->getBaseName();

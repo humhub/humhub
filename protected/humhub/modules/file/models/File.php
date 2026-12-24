@@ -565,7 +565,7 @@ class File extends ActiveRecord implements ViewableInterface
      * @throws StaleObjectException
      * @since 1.10
      */
-    public function setStoredFile($file, $skipHistoryEntry = false)
+    public function setStoredFile($file, $skipHistoryEntry = false): void
     {
         $this->beforeNewStoredFile($skipHistoryEntry);
 
@@ -625,7 +625,7 @@ class File extends ActiveRecord implements ViewableInterface
      * @throws \yii\base\Exception
      * @since 1.10
      */
-    public function setStoredFileContent($content, $skipHistoryEntry = false)
+    public function setStoredFileContent($content, $skipHistoryEntry = false): void
     {
         $this->beforeNewStoredFile($skipHistoryEntry);
         $this->getStore()->setContent($content);

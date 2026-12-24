@@ -47,7 +47,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
         ];
     }
 
-    public function validateUser()
+    public function validateUser(): void
     {
         $blockingUser = $this->getUser();
         $contentContainer = $this->getContentContainer();
@@ -93,7 +93,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
      *
      * @param string[]|null $newBlockedUserGuids
      */
-    public static function updateByContainer(ContentContainerActiveRecord $contentContainer, $newBlockedUserGuids = null)
+    public static function updateByContainer(ContentContainerActiveRecord $contentContainer, $newBlockedUserGuids = null): void
     {
         /** @var Module $moduleUser */
         $moduleUser = Yii::$app->getModule('user');
@@ -123,7 +123,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
         self::refreshCachedUserIds($contentContainer, $newBlockedUserIds);
     }
 
-    public static function refreshCachedUserIds(ContentContainerActiveRecord $contentContainer, ?array $newBlockedUserIds = null)
+    public static function refreshCachedUserIds(ContentContainerActiveRecord $contentContainer, ?array $newBlockedUserIds = null): void
     {
         $contentContainer->settings->set(self::BLOCKED_USERS_SETTING, empty($newBlockedUserIds) ? null : implode(',', $newBlockedUserIds));
     }
@@ -143,7 +143,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         $this->afterBlockUserForUser();
         $this->afterBlockUserForSpace();
@@ -153,7 +153,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
     /**
      * Call additional actions after save a blocked user for a User container
      */
-    public function afterBlockUserForUser()
+    public function afterBlockUserForUser(): void
     {
         $containerUser = $this->getContentContainer();
         if (!($containerUser instanceof User)) {
@@ -169,7 +169,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
     /**
      * Call additional actions after save a blocked user for a Space container
      */
-    public function afterBlockUserForSpace()
+    public function afterBlockUserForSpace(): void
     {
         $space = $this->getContentContainer();
         if (!($space instanceof Space)) {
@@ -185,7 +185,7 @@ class ContentContainerBlockedUsers extends ActiveRecord
     /**
      * Delete blocked user relations of the Content Container
      */
-    public static function deleteByContainer(ContentContainerActiveRecord $contentContainer)
+    public static function deleteByContainer(ContentContainerActiveRecord $contentContainer): void
     {
         $blockedUserRelations = self::findAll(['contentcontainer_id' => $contentContainer->contentcontainer_id]);
 

@@ -28,7 +28,7 @@ class AdminGroupCardActions extends CardHeaderActions
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (Yii::$app->user->can(ManageGroups::class)) {
             $this->addEntry(new MenuLink([

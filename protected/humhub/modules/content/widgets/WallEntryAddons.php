@@ -32,7 +32,7 @@ class WallEntryAddons extends BaseStack
     /**
      * @inheritdoc
      */
-    public function addWidget($className, $params = [], $options = [])
+    public function addWidget($className, $params = [], $options = []): void
     {
         if ($this->renderOptions) {
             if ($this->renderOptions->isAddonDisabled($className)) {

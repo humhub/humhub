@@ -272,7 +272,7 @@ class SpaceModelMembership extends Behavior
      * @param int $userId
      * @param string $message
      */
-    public function requestMembership($userId, $message = '')
+    public function requestMembership($userId, $message = ''): void
     {
         $user = ($userId instanceof User) ? $userId : User::findOne(['id' => $userId]);
 
@@ -327,7 +327,7 @@ class SpaceModelMembership extends Behavior
      * @param int $originatorId
      * @param bool $sendInviteNotification
      */
-    public function inviteMember($userId, $originatorId, $sendInviteNotification = true)
+    public function inviteMember($userId, $originatorId, $sendInviteNotification = true): void
     {
         $membership = $this->getMembership($userId);
 

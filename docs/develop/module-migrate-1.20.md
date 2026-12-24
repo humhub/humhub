@@ -59,6 +59,10 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   the side of the icon-only square. A theme or module with an icon-only button of another size sets `--hh-btn-height`
   on it instead of a `height` of its own. The links in the top bar's `.notifications .btn-group` (the bell, the
   Messenger's envelope) are `inline-flex` and square.
+- **Native `void` return type on public methods that return nothing**, e.g. `init()` of widgets, controllers, models
+  and modules, `afterSave()`, `afterDelete()` and event handlers like `onIntegrityCheck()`. A module class that extends
+  a core class and overrides such a method adds `: void` to its override, otherwise PHP stops with a fatal error:
+  `Declaration of MyWidget::init() must be compatible with humhub\components\Widget::init(): void`.
 - **The browser floor is declared** ([Browser support](browser-support.md)): Chrome and Edge 111, Firefox 121, Safari
   16.4, the `browserslist` entry of the core's `package.json`. The core builds a module's Vue code for it. A module uses
   ECMAScript up to ES2023 and newer CSS only as an enhancement the page works without.

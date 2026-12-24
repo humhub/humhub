@@ -27,7 +27,7 @@ class Events extends BaseObject
      *
      * @param Event $event the event
      */
-    public static function onDashboardSidebarInit($event)
+    public static function onDashboardSidebarInit($event): void
     {
         $event->sender->addWidget(widgets\MaintenanceModeWarning::class, [], ['sortOrder' => 0]);
 
@@ -51,7 +51,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onCronDailyRun($event)
+    public static function onCronDailyRun($event): void
     {
         Yii::$app->queue->push(new jobs\CleanupLog());
         Yii::$app->queue->push(new jobs\CleanupPendingRegistrations());
@@ -61,7 +61,7 @@ class Events extends BaseObject
     /**
      * @param $event UserEvent
      */
-    public static function onSwitchUser($event)
+    public static function onSwitchUser($event): void
     {
         if (Yii::$app instanceof Application) {
             AdminMenu::reset();

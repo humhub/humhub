@@ -31,7 +31,7 @@ class Events extends BaseObject
     /**
      * @param $event Event
      */
-    public static function onAuthenticationMenu($event)
+    public static function onAuthenticationMenu($event): void
     {
         /** @var AuthenticationMenu $menu */
         $menu = $event->sender;
@@ -57,7 +57,7 @@ class Events extends BaseObject
      *
      * @param $event Event
      */
-    public static function onAuthClientCollectionSet($event)
+    public static function onAuthClientCollectionSet($event): void
     {
         /** @var Collection $collection */
         $collection = $event->sender;
@@ -77,7 +77,7 @@ class Events extends BaseObject
      *
      * @param $event ParameterEvent
      */
-    public static function onUserSourceCollectionSet($event)
+    public static function onUserSourceCollectionSet($event): void
     {
         $settings = null;
 

@@ -13,7 +13,7 @@ use yii\db\ActiveQuery;
 
 class ActiveQueryActivity extends ActiveQuery
 {
-    public function init()
+    public function init(): void
     {
         parent::init();
 

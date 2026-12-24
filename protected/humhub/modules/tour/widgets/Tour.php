@@ -88,12 +88,12 @@ humhub.require('tour').start({
         return (bool)self::getSettings()->user($user)->get('autoStartTour.' . $tourId, false);
     }
 
-    public static function enableAutoStart(string $tourId, ?User $user = null)
+    public static function enableAutoStart(string $tourId, ?User $user = null): void
     {
         self::getSettings()->user($user)->set('autoStartTour.' . $tourId, true);
     }
 
-    public static function disableAutoStart(string $tourId, ?User $user = null)
+    public static function disableAutoStart(string $tourId, ?User $user = null): void
     {
         if (self::isEnabledAutoStart($tourId)) {
             self::getSettings()->user($user)->delete('autoStartTour.' . $tourId);

@@ -58,6 +58,7 @@ return RectorConfig::configure()
         \Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector::class,
         \Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector::class,
         \Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector::class,
+        \Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector::class,
         \Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\ClassMethod\DataProviderArrayItemsNewLinedRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector::class,

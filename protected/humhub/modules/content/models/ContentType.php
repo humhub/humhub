@@ -52,13 +52,13 @@ class ContentType extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->instance = Yii::createObject($this->typeClass);
     }
 
-    public static function flush()
+    public static function flush(): void
     {
         static::$cache = [];
     }

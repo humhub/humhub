@@ -35,7 +35,7 @@ class ContentContainerControllerAccess extends StrictAccess
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

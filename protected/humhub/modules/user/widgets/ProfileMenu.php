@@ -38,7 +38,7 @@ class ProfileMenu extends LeftNavigation
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
 
         $this->panelTitle = Yii::t('UserModule.profile', '<strong>Profile</strong> menu');

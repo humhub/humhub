@@ -37,7 +37,7 @@ class CommentLink extends Widget
      */
     public $mode;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

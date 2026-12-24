@@ -193,7 +193,7 @@ class Membership extends ActiveRecord
         return parent::beforeSave($insert);
     }
 
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         static::unsetCache($this->space_id, $this->user_id);
 
@@ -207,7 +207,7 @@ class Membership extends ActiveRecord
         return parent::beforeDelete();
     }
 
-    public function afterDelete()
+    public function afterDelete(): void
     {
         static::unsetCache($this->space_id, $this->user_id);
         ContentSearchService::flushCache();
@@ -218,7 +218,7 @@ class Membership extends ActiveRecord
     /**
      * Update last visit
      */
-    public function updateLastVisit()
+    public function updateLastVisit(): void
     {
         $this->last_visit = date('Y-m-d G:i:s');
         $this->update(false, ['last_visit']);
@@ -485,7 +485,7 @@ class Membership extends ActiveRecord
         }
     }
 
-    public static function unsetCache(int $spaceId, int $userId)
+    public static function unsetCache(int $spaceId, int $userId): void
     {
         Yii::$app->runtimeCache->delete(self::class . "_$spaceId-$userId");
         Yii::$app->cache->delete(Module::$legitimateCachePrefix . $userId);

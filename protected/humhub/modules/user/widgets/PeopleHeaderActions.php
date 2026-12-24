@@ -28,7 +28,7 @@ class PeopleHeaderActions extends PageHeaderActions
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $invite = new Invite();
         if ($invite->canInviteByLink() || $invite->canInviteByEmail()) {

@@ -30,7 +30,7 @@ class ImageSquareValidator extends \yii\validators\FileValidator
     /**
      * {@inheritdoc}
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->noSquaredImage ??= Yii::t('FileModule.base', 'The uploaded image is not a squared.');

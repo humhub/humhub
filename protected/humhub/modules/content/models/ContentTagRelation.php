@@ -72,12 +72,12 @@ class ContentTagRelation extends ActiveRecord
         return $this->hasOne(Content::class, ['id' => 'content_id']);
     }
 
-    public function setContent(Content $content)
+    public function setContent(Content $content): void
     {
         $this->content_id = $content->id;
     }
 
-    public function setTag(ContentTag $tag)
+    public function setTag(ContentTag $tag): void
     {
         $this->tag_id = $tag->id;
     }

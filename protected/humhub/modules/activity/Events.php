@@ -28,7 +28,7 @@ class Events extends BaseObject
      *
      * @param ActionEvent $event
      */
-    public static function onCronHourlyRun($event)
+    public static function onCronHourlyRun($event): void
     {
         if (static::getModule()->enableMailSummaries) {
             Yii::$app->queue->push(new SendMailSummary(['interval' => MailSummary::INTERVAL_HOURLY]));
@@ -40,7 +40,7 @@ class Events extends BaseObject
      *
      * @param ActionEvent $event
      */
-    public static function onCronDailyRun($event)
+    public static function onCronDailyRun($event): void
     {
         $module = static::getModule();
         if ($module->enableMailSummaries) {
@@ -54,7 +54,7 @@ class Events extends BaseObject
         }
     }
 
-    public static function onNotificationSettingsMenuInit($event)
+    public static function onNotificationSettingsMenuInit($event): void
     {
         if (static::getModule()->enableMailSummaries) {
             /** @var NotificationSettingsMenu $menu */
@@ -69,7 +69,7 @@ class Events extends BaseObject
         }
     }
 
-    public static function onSettingsMenuInit($event)
+    public static function onSettingsMenuInit($event): void
     {
         if (static::getModule()->enableMailSummaries) {
             /** @var SettingsMenu $menu */
@@ -92,7 +92,7 @@ class Events extends BaseObject
      * @throws Throwable
      * @throws StaleObjectException
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         $integrityController = $event->sender;
         $integrityController->showTestHeadline('Activity Module (' . Activity::find()->count() . ' entries)');

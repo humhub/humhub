@@ -91,7 +91,7 @@ class BaseType extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -103,7 +103,7 @@ class BaseType extends Model
      *
      * @param ProfileField $profileField
      */
-    public function setProfileField($profileField)
+    public function setProfileField($profileField): void
     {
         $this->profileField = $profileField;
         $this->loadFieldConfig();
@@ -351,7 +351,7 @@ class BaseType extends Model
      *
      * These settings are loaded from the underlying ProfileField.
      */
-    public function loadFieldConfig()
+    public function loadFieldConfig(): void
     {
         if ($this->profileField->field_type_config == '') {
             return;
@@ -447,7 +447,7 @@ class BaseType extends Model
      * @param string $fieldClass
      * @param string $title
      */
-    public function addFieldType($fieldClass, $title)
+    public function addFieldType($fieldClass, $title): void
     {
         $this->fieldTypes[$fieldClass] = $title;
     }

@@ -31,7 +31,7 @@ class HeaderCounterSet extends CounterSet
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
 
         $postQuery = Content::find()

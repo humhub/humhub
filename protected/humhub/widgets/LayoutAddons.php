@@ -29,7 +29,7 @@ class LayoutAddons extends BaseStack
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (!Yii::$app->request->isPjax) {
             $this->addWidget(GlobalModal::class);

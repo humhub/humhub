@@ -21,7 +21,7 @@ class InformationMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->addEntry(new MenuLink([
             'label' => Yii::t('AdminModule.information', 'About HumHub'),

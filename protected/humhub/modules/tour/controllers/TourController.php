@@ -35,7 +35,7 @@ class TourController extends Controller
     /**
      * Update user settings for completed tours
      */
-    public function actionTourCompleted()
+    public function actionTourCompleted(): void
     {
         // get Tour ID from the completed tour
         $tourId = Yii::$app->request->post('tour_id');
@@ -48,7 +48,7 @@ class TourController extends Controller
         Yii::$app->getModule('tour')->settings->user()->set($tourId, true);
     }
 
-    public function actionHidePanel()
+    public function actionHidePanel(): void
     {
         $this->forcePostRequest();
 

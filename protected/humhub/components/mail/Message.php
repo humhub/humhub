@@ -23,7 +23,7 @@ class Message extends \yii\symfonymailer\Message
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->linkService = new MailLinkService();

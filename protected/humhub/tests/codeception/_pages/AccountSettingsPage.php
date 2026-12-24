@@ -12,7 +12,7 @@ class AccountSettingsPage extends BasePage
 {
     public $route = 'user/account/edit';
 
-    public function clickPermissions()
+    public function clickPermissions(): void
     {
         $this->actor->click('Security & Privacy');
         $this->actor->waitForText('Privacy', 30, '.nav-pills');

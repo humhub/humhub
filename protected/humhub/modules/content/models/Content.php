@@ -300,7 +300,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if (array_key_exists('state', $changedAttributes)) {
             $previousState = $changedAttributes['state'] ?? null;
@@ -511,7 +511,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      * @deprecated since 1.19
      * @hint Use event ContentActiveRecord::EVENT_AFTER_SOFT_DELETE instead
      */
-    public function afterSoftDelete()
+    public function afterSoftDelete(): void
     {
         $this->trigger(self::EVENT_AFTER_SOFT_DELETE, new ContentEvent(['content' => $this]));
     }
@@ -596,7 +596,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Pins the content object
      */
-    public function pin()
+    public function pin(): void
     {
         $this->pinned = 1;
         // This prevents the call of beforeSave, and the setting of update_at
@@ -606,7 +606,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Unpins the content object
      */
-    public function unpin()
+    public function unpin(): void
     {
         $this->pinned = 0;
         $this->updateAttributes(['pinned']);
@@ -822,7 +822,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * {@inheritdoc}
      */
-    public function afterMove(?ContentContainerActiveRecord $container = null)
+    public function afterMove(?ContentContainerActiveRecord $container = null): void
     {
         // Nothing to do
     }
@@ -878,7 +878,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
      *
      * @throws Exception
      */
-    public function setContainer(ContentContainerActiveRecord $container)
+    public function setContainer(ContentContainerActiveRecord $container): void
     {
         $this->contentcontainer_id = $container->contentContainerRecord->id;
         $this->_container = $container;
@@ -1127,7 +1127,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     /**
      * Updates the wall/stream sorting time of this content for "updated at" sorting
      */
-    public function updateStreamSortTime()
+    public function updateStreamSortTime(): void
     {
         $this->updateAttributes(['stream_sort_date' => date('Y-m-d H:i:s')]);
     }

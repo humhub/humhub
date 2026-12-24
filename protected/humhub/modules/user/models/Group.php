@@ -119,7 +119,7 @@ class Group extends ActiveRecord
         return parent::beforeDelete();
     }
 
-    public function validateShowAtRegistration($attribute, $params)
+    public function validateShowAtRegistration($attribute, $params): void
     {
         if ($this->is_admin_group && $this->show_at_registration) {
             $this->addError($attribute, 'Admin group can\'t be a registration group!');
@@ -130,7 +130,7 @@ class Group extends ActiveRecord
      * Validate default group
      * @param string $attribute
      */
-    public function validateIsDefaultGroup($attribute)
+    public function validateIsDefaultGroup($attribute): void
     {
         if ($this->is_admin_group && $this->is_default_group) {
             $this->addError($attribute, 'Admin group can\'t be a default group!');
@@ -219,7 +219,7 @@ class Group extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if ($this->is_default_group) {
             // Only single group can be default:
@@ -233,7 +233,7 @@ class Group extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterDelete()
+    public function afterDelete(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
@@ -247,7 +247,7 @@ class Group extends ActiveRecord
     /**
      * Assign users to this Default Group who were not assigned to any other group before
      */
-    public function assignDefaultGroup()
+    public function assignDefaultGroup(): void
     {
         if (empty($this->id) || !$this->is_default_group || $this->is_admin_group) {
             return;

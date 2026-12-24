@@ -63,7 +63,7 @@ class Html extends \yii\bootstrap5\Html
      * @return void
      * @since 1.4
      */
-    public static function setNonce(&$options = [])
+    public static function setNonce(&$options = []): void
     {
         $nonce = static::getNonce();
 
@@ -170,7 +170,7 @@ class Html extends \yii\bootstrap5\Html
      * @return void
      * @since 1.3
      */
-    public static function addPjaxPrevention(&$options)
+    public static function addPjaxPrevention(&$options): void
     {
         $options['data-pjax-prevent'] = 1;
     }
@@ -196,7 +196,7 @@ class Html extends \yii\bootstrap5\Html
      * Adds a tooltip to the given options array.
      * Note, this will overwrite the title attribute.
      */
-    public static function addTooltip(&$options, $tooltip)
+    public static function addTooltip(&$options, $tooltip): void
     {
         $options['data-bs-title'] = $tooltip;
         $options['data-bs-toggle'] = 'tooltip';

@@ -25,7 +25,7 @@ class CleanupPendingRegistrations extends ActiveJob
      * @inheritdoc
      * @throws InvalidConfigException
      */
-    public function run()
+    public function run(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('admin');

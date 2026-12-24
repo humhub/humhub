@@ -29,7 +29,7 @@ class HumHubHelper extends Module
     protected array $config = [];
 
     /* @codingStandardsIgnoreLine PSR2.Methods.MethodDeclaration.Underscore */
-    public function _before(\Codeception\TestInterface $test)
+    public function _before(\Codeception\TestInterface $test): void
     {
         // With `transaction: true` the Yii2 module wraps the test into a transaction it never
         // commits, so work deferred until the commit has to run at once.
@@ -67,18 +67,18 @@ class HumHubHelper extends Module
         return trim($re[1]);
     }
 
-    public function inviteUserByEmail($email)
+    public function inviteUserByEmail($email): void
     {
         $this->getModule('Yii2')->_loadPage('POST', '/user/invite', ['Invite[emails]' => $email]);
     }
 
     /** @noinspection PhpUnhandledExceptionInspection */
-    public function assertMailSent($count = 0, $msg = null)
+    public function assertMailSent($count = 0, $msg = null): void
     {
         $this->getYiiModule()->seeEmailIsSent($count);
     }
 
-    public function assertEqualsLastEmailSubject($subject)
+    public function assertEqualsLastEmailSubject($subject): void
     {
         $message = $this->getYiiModule()->grabLastSentEmail();
         $this->assertEquals($subject, $message->getSubject());

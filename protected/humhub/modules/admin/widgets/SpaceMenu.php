@@ -26,7 +26,7 @@ class SpaceMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->addEntry(new MenuLink([
             'label' => Yii::t('AdminModule.space', 'Overview'),

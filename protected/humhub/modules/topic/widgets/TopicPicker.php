@@ -46,7 +46,7 @@ class TopicPicker extends ContentTagPicker
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->ownUrl = $this->url !== null;
 

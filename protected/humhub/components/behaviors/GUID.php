@@ -29,7 +29,7 @@ class GUID extends Behavior
         ];
     }
 
-    public function setGuid($event)
+    public function setGuid($event): void
     {
         if ($this->owner->isNewRecord) {
             if ($this->owner->guid == '') {

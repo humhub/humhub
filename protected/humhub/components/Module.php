@@ -61,7 +61,7 @@ class Module extends \yii\base\Module
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -346,7 +346,7 @@ class Module extends \yii\base\Module
      * This method is called after an update is performed.
      * You may extend it with your own update process.
      */
-    public function update()
+    public function update(): void
     {
         if ($this->isEnabled) {
             $this->getMigrationService()->migrateUp();

@@ -34,7 +34,7 @@ class SecuritySettingsMenu extends PillTabs
      */
     public $renderSingleTab = true;
 
-    public function init()
+    public function init(): void
     {
         $this->addEntry(new MenuLink([
             'label' => Yii::t('UserModule.account', 'Login'),

@@ -437,7 +437,7 @@ class Profile extends ActiveRecord
     /**
      * Soft delete will empty all profile fields except these defined in the module configuration.
      */
-    public function softDelete()
+    public function softDelete(): void
     {
         $module = Yii::$app->getModule('user');
         /** @var Module $module */

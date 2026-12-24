@@ -36,7 +36,7 @@ class Activity extends \humhub\components\ActiveRecord
         return 'activity';
     }
 
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if ($insert) {
             $this->updateAttributes(['grouping_key' => $this->id]);

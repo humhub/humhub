@@ -27,7 +27,7 @@ class CheckPasswordValidator extends Validator
     /**
      * @inheritdoc
      */
-    public function validateAttribute($object, $attribute)
+    public function validateAttribute($object, $attribute): void
     {
         $value = $object->$attribute;
 

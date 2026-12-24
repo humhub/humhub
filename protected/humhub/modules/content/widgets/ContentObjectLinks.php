@@ -73,7 +73,7 @@ class ContentObjectLinks extends BaseStack
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->initDefaultWidgets();
         parent::init();
@@ -82,7 +82,7 @@ class ContentObjectLinks extends BaseStack
     /**
      * Initialize default widgets for Content links
      */
-    public function initDefaultWidgets()
+    public function initDefaultWidgets(): void
     {
         if (!($this->object instanceof ContentActiveRecord)) {
             return;
@@ -94,7 +94,7 @@ class ContentObjectLinks extends BaseStack
     /**
      * @inheritdoc
      */
-    public function addWidget($className, $params = [], $options = [])
+    public function addWidget($className, $params = [], $options = []): void
     {
         if (isset($this->widgetParams[$className])) {
             $params = ArrayHelper::merge($params, $this->widgetParams[$className]);

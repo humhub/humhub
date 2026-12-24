@@ -52,7 +52,7 @@ class SettingsManager extends BaseSettingsManager
      *
      * @noinspection PhpUnused
      */
-    public function flushContentContainer(?ContentContainerActiveRecord $container = null)
+    public function flushContentContainer(?ContentContainerActiveRecord $container = null): void
     {
         if (!$container instanceof ContentContainerActiveRecord) {
             $containers = $this->contentContainers;
@@ -142,7 +142,7 @@ class SettingsManager extends BaseSettingsManager
         return $fixedValue ?? parent::get($name, $default);
     }
 
-    public function set(string $name, $value)
+    public function set(string $name, $value): void
     {
         if (!$this->isFixed($name)) {
             parent::set($name, $value);

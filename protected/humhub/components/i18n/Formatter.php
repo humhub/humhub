@@ -33,7 +33,7 @@ class Formatter extends \yii\i18n\Formatter
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
