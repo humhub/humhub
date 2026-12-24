@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace tests\codeception\unit;
 
 use humhub\modules\user\models\User;
+use humhub\modules\user\models\UserSession;
 use humhub\modules\user\services\UserSessionService;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -42,7 +43,7 @@ class UserSessionServiceTest extends HumHubDbTestCase
 
         $this->assertSame(
             [hash('sha256', 'current'), hash('sha256', 'other-a'), hash('sha256', 'other-b')],
-            array_map(fn($s) => $s->key, $sessions),
+            array_map(fn(UserSession $s) => $s->key, $sessions),
         );
         $this->assertTrue($sessions[0]->isCurrent);
         $this->assertFalse($sessions[1]->isCurrent);

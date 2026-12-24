@@ -19,6 +19,7 @@ use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
 use humhub\modules\content\widgets\WallEntryControlLink;
 use humhub\modules\content\widgets\WallEntryControls;
 use humhub\modules\post\models\Post;
+use humhub\widgets\menu\MenuEntry;
 use humhub\widgets\menu\WidgetMenuEntry;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
@@ -50,7 +51,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $controls = $this->controls(Post::findOne(['id' => 1]));
         $controls->initControls();
 
-        $classes = array_map(fn($entry) => $entry::class, $controls->getEntries());
+        $classes = array_map(fn(MenuEntry $entry) => $entry::class, $controls->getEntries());
 
         // `[DeleteLink::class, [...], [...]]` - the form modules keep passing - became the
         // entry itself, not a widget wrapper.
@@ -128,7 +129,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $controls = $this->controls(Post::findOne(['id' => 1]), $options);
         $controls->initControls();
 
-        $classes = array_map(fn($entry) => $entry::class, $controls->getEntries());
+        $classes = array_map(fn(MenuEntry $entry) => $entry::class, $controls->getEntries());
         $this->assertNotContains(PinLink::class, $classes);
     }
 
@@ -140,7 +141,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
 
         $legacy = array_values(array_filter(
             $controls->getEntries(),
-            fn($entry): bool => $entry instanceof WidgetMenuEntry,
+            fn(MenuEntry $entry): bool => $entry instanceof WidgetMenuEntry,
         ));
         $this->assertCount(1, $legacy);
         $this->assertSame(WallEntryControlLink::class, $legacy[0]->getEntryClass());

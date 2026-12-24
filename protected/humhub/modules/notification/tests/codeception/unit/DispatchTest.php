@@ -29,6 +29,7 @@ use humhub\modules\notification\events\UnreadCountChangedEvent;
 use humhub\modules\notification\jobs\DispatchJob;
 use humhub\modules\notification\models\Notification;
 use humhub\modules\notification\services\NotificationSettingsService;
+use humhub\modules\notification\targets\BaseTarget;
 use humhub\modules\notification\targets\MailTarget;
 use humhub\modules\notification\targets\WebTarget;
 use humhub\modules\notification\tests\codeception\unit\notifications\TestContentNotification;
@@ -633,7 +634,7 @@ class DispatchTest extends HumHubDbTestCase
         ]]);
 
         $targets = $manager->getTargets();
-        $this->assertSame(['web', 'email'], array_map(fn($t) => $t->id, $targets));
+        $this->assertSame(['web', 'email'], array_map(fn(BaseTarget $t) => $t->id, $targets));
         $this->assertTrue($manager->getTarget('web')->skipWhenOnline);
         $this->assertSame([0], $manager->getTarget('web')->delays);
         $this->assertSame(7200, $manager->getTarget('email')->delayWindow);
@@ -649,7 +650,7 @@ class DispatchTest extends HumHubDbTestCase
             MailTarget::class => ['renderer' => ['class' => 'app\\MailRenderer'], 'defaultSetting' => true, 'delayWindow' => 600],
         ]]);
 
-        $this->assertSame(['email'], array_map(fn($t) => $t->id, $manager->getTargets()));
+        $this->assertSame(['email'], array_map(fn(BaseTarget $t) => $t->id, $manager->getTargets()));
         $this->assertSame(600, $manager->getTarget('email')->delayWindow);
         static::assertLogRegexCount(1, '/"renderer" of the notification target "email" is ignored/', Logger::LEVEL_WARNING, ['notification']);
         static::assertLogRegexCount(1, '/"defaultSetting" of the notification target "email" is ignored/', Logger::LEVEL_WARNING, ['notification']);
