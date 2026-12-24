@@ -197,7 +197,7 @@ class SudoMode
         if (Yii::$app->has('session')) {
             Yii::$app->session->set(self::SESSION_KEY, array_filter(
                 ['userId' => (int)$this->user->id, 'time' => time(), 'confirmedAt' => $confirmedAt],
-                static fn($value): bool => $value !== null,
+                static fn(?int $value): bool => $value !== null,
             ));
         }
     }
