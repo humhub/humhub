@@ -178,7 +178,7 @@ class StorageManager extends Component implements StorageManagerInterface
         }
 
         // Without exceptions, the record is being deleted
-        if (empty($except)) {
+        if ($except === []) {
             $this->fs->deleteDirectory($this->getPath());
         } else {
             $this->file->refreshTotalSize();
