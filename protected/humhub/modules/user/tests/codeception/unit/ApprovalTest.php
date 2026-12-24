@@ -76,14 +76,14 @@ class ApprovalTest extends HumHubDbTestCase
 
         $this->becomeUser('User2');
         $this->assertApprovalSearch(1);
-        $this->assertEquals(1, UserApprovalSearch::getUserApprovalCount());
+        $this->assertSame(1, UserApprovalSearch::getUserApprovalCount());
         $this->assertApproveUserFormNotFound($unapprovedAdmin);
 
         // A user with the Manage Users permission only
         Yii::$app->user->permissionManager->setGroupState(Group::findOne(['name' => 'Users'])->id, ManageUsers::class, BasePermission::STATE_ALLOW);
         $this->becomeUser('User1');
         $this->assertApprovalSearch(2);
-        $this->assertEquals(2, UserApprovalSearch::getUserApprovalCount());
+        $this->assertSame(2, UserApprovalSearch::getUserApprovalCount());
         $this->assertApproveUserFormNotFound($unapprovedAdmin);
 
         $this->becomeUser('Admin');

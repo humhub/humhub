@@ -39,7 +39,7 @@ class SwitchToHumHubThemeMigrationTest extends HumHubDbTestCase
 
     private string $themesAlias;
 
-    private ?string $activeTheme;
+    private ?string $activeTheme = null;
 
     protected function _before()
     {

@@ -299,7 +299,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertTrue((new LikeService($post))->like());
 
         $activity = Activity::findOne(['class' => LikeActivity::class, 'content_id' => $post->content->id]);
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, $activity);
         Like::deleteAll(['id' => RecordMap::getById($activity->content_addon_record_id, Like::class)->id]);
         Yii::$app->runtimeCache->flush();
 

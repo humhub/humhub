@@ -350,7 +350,7 @@ class File extends ActiveRecord implements ViewableInterface
             return false;
         }
 
-        if ($user !== null && ($owner->is($user)
+        if ($user instanceof \humhub\modules\user\models\User && ($owner->is($user)
             || (new PermissionManager(['subject' => $user]))->can([ManageUsers::class, ManageGroups::class]))) {
             return true;
         }
@@ -359,7 +359,7 @@ class File extends ActiveRecord implements ViewableInterface
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             return AuthHelper::isGuestAccessEnabled()
                 && $owner->visibility == User::VISIBILITY_ALL
                 && $owner->getPermissionManager()->getGroupState(User::USERGROUP_GUEST, new ViewAboutPage())

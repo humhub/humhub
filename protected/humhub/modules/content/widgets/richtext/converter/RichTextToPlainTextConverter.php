@@ -99,7 +99,7 @@ class RichTextToPlainTextConverter extends RichTextToMarkdownConverter
         $maxLength = $this->getOption(static::OPTION_MAX_LENGTH, 0);
 
         // In case of a given cache key, we need to make sure to parse and cache the full text
-        if (!$maxLength || $this->getOption(static::OPTION_CACHE_KEY, null)) {
+        if (!$maxLength || $this->getOption(static::OPTION_CACHE_KEY)) {
             return $paragraph;
         }
 

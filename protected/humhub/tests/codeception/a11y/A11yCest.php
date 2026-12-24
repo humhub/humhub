@@ -38,24 +38,24 @@ class A11yCest
     // The final colours, not those of a transition; nothing else is hidden or changed
     private const FREEZE_CSS = '*, *::before, *::after { transition: none !important; animation: none !important; }';
 
-    private const RUN_JS = <<<'JS'
-        const done = arguments[arguments.length - 1];
-        axe.run(document, { runOnly: { type: 'tag', values: arguments[0] }, resultTypes: ['violations'] })
-            .then((result) => done(JSON.stringify({
-                version: axe.version,
-                violations: result.violations.map((violation) => ({
-                    rule: violation.id,
-                    impact: violation.impact,
-                    help: violation.help,
-                    helpUrl: violation.helpUrl.replace(/\?.*$/, ''),
-                    nodes: violation.nodes.map((node) => ({
-                        target: node.target.join(' '),
-                        summary: (node.failureSummary || '').split('\n').slice(1).join(' ').trim(),
-                    })),
+    private const RUN_JS = <<<'JS_WRAP'
+    const done = arguments[arguments.length - 1];
+    axe.run(document, { runOnly: { type: 'tag', values: arguments[0] }, resultTypes: ['violations'] })
+        .then((result) => done(JSON.stringify({
+            version: axe.version,
+            violations: result.violations.map((violation) => ({
+                rule: violation.id,
+                impact: violation.impact,
+                help: violation.help,
+                helpUrl: violation.helpUrl.replace(/\?.*$/, ''),
+                nodes: violation.nodes.map((node) => ({
+                    target: node.target.join(' '),
+                    summary: (node.failureSummary || '').split('\n').slice(1).join(' ').trim(),
                 })),
-            })))
-            .catch((error) => done(JSON.stringify({ error: String(error) })));
-        JS;
+            })),
+        })))
+        .catch((error) => done(JSON.stringify({ error: String(error) })));
+    JS_WRAP;
 
     private string $mode = '';
 

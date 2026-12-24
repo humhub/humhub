@@ -67,10 +67,10 @@ class ListFiltersTest extends HumHubDbTestCase
     {
         $filter = new SearchFilter(maxLength: 5);
 
-        $this->assertValue('abcde', $this->parse($filter, ' abcde  '), 'measured after trimming');
-        $this->assertValue('äöüßé', $this->parse($filter, 'äöüßé'), 'in characters, not bytes');
+        $this->assertValue('abcde', $this->parse($filter, ' abcde  '));
+        $this->assertValue('äöüßé', $this->parse($filter, 'äöüßé'));
         $this->assertSame(['q' => ['q should contain at most 5 characters.']], $this->parse($filter, 'abcdef')->errors);
-        $this->assertValue(str_repeat('x', 1000), $this->parse(new SearchFilter(), str_repeat('x', 1000)), 'no limit without one');
+        $this->assertValue(str_repeat('x', 1000), $this->parse(new SearchFilter(), str_repeat('x', 1000)));
     }
 
     public function testSearchFilterOverColumns(): void
@@ -104,8 +104,8 @@ class ListFiltersTest extends HumHubDbTestCase
         $filter = new EnumFilter('scope', values: ['all' => null, 'member' => 'Member', '1' => 'One']);
 
         $this->assertValue('member', $this->parse($filter, 'member'));
-        $this->assertValue('all', $this->parse($filter, 'all'), 'a value without a label is accepted');
-        $this->assertValue('1', $this->parse($filter, 1), 'numeric values are strings');
+        $this->assertValue('all', $this->parse($filter, 'all'));
+        $this->assertValue('1', $this->parse($filter, 1));
         $this->assertAbsent($this->parse($filter, ''));
         $this->assertSame(['scope' => ['Unknown value "friends".']], $this->parse($filter, 'friends')->errors);
         $this->assertSame(['scope' => ['Unknown value "".']], $this->parse($filter, ['member'])->errors);
@@ -131,7 +131,7 @@ class ListFiltersTest extends HumHubDbTestCase
     {
         $filter = new EnumFilter('status', values: ['a' => 'A', 'b' => 'B', 'c' => 'C'], multiple: true, max: 2);
 
-        $this->assertValue(['a', 'b'], $this->parse($filter, 'a,b,a'), 'counted once each');
+        $this->assertValue(['a', 'b'], $this->parse($filter, 'a,b,a'));
         $this->assertSame(['status' => ['At most 2 values can be named.']], $this->parse($filter, ['a', 'b', 'c'])->errors);
     }
 
@@ -212,10 +212,10 @@ class ListFiltersTest extends HumHubDbTestCase
         $filter = new DateRangeFilter('period');
 
         $this->assertValue(['from' => '2026-01-01', 'to' => '2026-01-31'], $this->parse($filter, '2026-01-01..2026-01-31'));
-        $this->assertValue(['from' => '2026-01-01', 'to' => null], $this->parse($filter, '2026-01-01..'), 'an open end');
-        $this->assertValue(['from' => null, 'to' => '2026-01-31'], $this->parse($filter, '..2026-01-31'), 'an open start');
-        $this->assertValue(['from' => '2026-01-05', 'to' => '2026-01-05'], $this->parse($filter, '2026-01-05..2026-01-05'), 'one day');
-        $this->assertValue(['from' => '2026-01-01', 'to' => null], $this->parse($filter, ['from' => '2026-01-01']), 'an array from PHP');
+        $this->assertValue(['from' => '2026-01-01', 'to' => null], $this->parse($filter, '2026-01-01..'));
+        $this->assertValue(['from' => null, 'to' => '2026-01-31'], $this->parse($filter, '..2026-01-31'));
+        $this->assertValue(['from' => '2026-01-05', 'to' => '2026-01-05'], $this->parse($filter, '2026-01-05..2026-01-05'));
+        $this->assertValue(['from' => '2026-01-01', 'to' => null], $this->parse($filter, ['from' => '2026-01-01']));
         $this->assertAbsent($this->parse($filter, null));
         $this->assertAbsent($this->parse($filter, ''));
         $this->assertAbsent($this->parse($filter, '..'));

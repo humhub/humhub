@@ -77,11 +77,6 @@ abstract class BaseNotification extends BaseObject
     /**
      * @api
      */
-    public readonly Notification $record;
-
-    /**
-     * @api
-     */
     public readonly User $recipient;
 
     /**
@@ -123,16 +118,18 @@ abstract class BaseNotification extends BaseObject
      * @throws IntegrityException when the source record is gone
      * @internal use {@see NotificationManager::load()}
      */
-    public function __construct(Notification $record, $config = [])
+    public function __construct(/**
+     * @api
+     */
+    public readonly Notification $record, $config = [])
     {
-        $this->record = $record;
-        $this->recipient = $record->user;
-        $this->originator = $record->originator;
-        $this->content = $record->content;
-        $this->contentContainer = $record->contentContainer;
-        $this->sourceRecord = self::resolveSourceRecord($record);
-        $this->payload = self::decodePayload($record);
-        $this->groupCount = $record->group_count ?? 1;
+        $this->recipient = $this->record->user;
+        $this->originator = $this->record->originator;
+        $this->content = $this->record->content;
+        $this->contentContainer = $this->record->contentContainer;
+        $this->sourceRecord = self::resolveSourceRecord($this->record);
+        $this->payload = self::decodePayload($this->record);
+        $this->groupCount = $this->record->group_count ?? 1;
 
         // last, so that init() of a subclass can read the record-bound properties
         parent::__construct($config);

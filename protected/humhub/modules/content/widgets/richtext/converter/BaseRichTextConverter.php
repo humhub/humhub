@@ -499,7 +499,6 @@ REGEXP;
      * The text of an image is not parsed, so it is not encoded by the parser like the text of a link.
      *
      * @param string $text the text of the image
-     * @return string
      * @since 1.20
      */
     protected function renderImageText(string $text): string

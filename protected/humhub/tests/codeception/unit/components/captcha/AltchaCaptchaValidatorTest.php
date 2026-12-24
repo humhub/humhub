@@ -91,7 +91,7 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         Yii::$app->set('mutex', $mutex);
 
         // While this request waits for the lock, a concurrent request accepts the same solution
-        $mutex->onAcquire = function () use ($payload, $mutex) {
+        $mutex->onAcquire = function () use ($payload, $mutex): void {
             $mutex->onAcquire = null;
             $this->assertTrue($this->createModel($payload)->validate());
         };
@@ -124,7 +124,7 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         ));
 
         $solution = $altcha->solveChallenge($challenge->challenge, $challenge->salt, Algorithm::SHA256, $challenge->maxNumber);
-        $this->assertNotNull($solution);
+        $this->assertInstanceOf(\AltchaOrg\Altcha\Solution::class, $solution);
 
         return [
             'algorithm' => $challenge->algorithm,

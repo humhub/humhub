@@ -89,8 +89,8 @@ class AuthorizeController extends Controller
         return array_merge(parent::behaviors(), [
             'sudo' => [
                 'class' => SudoFilter::class,
-                'when' => fn(): bool => $this->needsSudoMode(),
-                'confirmedSince' => fn(): ?int => $this->requiredConfirmation(),
+                'when' => $this->needsSudoMode(...),
+                'confirmedSince' => $this->requiredConfirmation(...),
             ],
         ]);
     }
@@ -492,7 +492,7 @@ class AuthorizeController extends Controller
     private function redirectUri(AuthorizationRequestInterface $authRequest): string
     {
         if ($authRequest->getRedirectUri() !== null) {
-            return (string)$authRequest->getRedirectUri();
+            return $authRequest->getRedirectUri();
         }
 
         $registered = $authRequest->getClient()->getRedirectUri();

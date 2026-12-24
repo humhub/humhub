@@ -186,8 +186,8 @@ class ActivityRenderingTest extends HumHubDbTestCase
 
         $commented = Activity::findOne(['class' => NewCommentActivity::class, 'content_id' => $post->content->id]);
         $commentLike = Activity::findOne(['class' => LikeActivity::class, 'content_id' => $post->content->id]);
-        $this->assertNotNull($commented);
-        $this->assertNotNull($commentLike);
+        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, $commented);
+        $this->assertInstanceOf(\humhub\modules\activity\models\Activity::class, $commentLike);
 
         $module = Yii::$app->getModule('comment');
         self::allowGuestAccess();

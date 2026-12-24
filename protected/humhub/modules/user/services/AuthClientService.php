@@ -56,7 +56,7 @@ class AuthClientService
 
         if (isset($attributes['id'])) {
             $auth = Auth::findBySourceId($clientId, (string)$attributes['id']);
-            if ($auth !== null) {
+            if ($auth instanceof \humhub\modules\user\models\Auth) {
                 return $auth->user;
             }
         }

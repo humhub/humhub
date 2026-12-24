@@ -441,15 +441,10 @@ class Group extends ActiveRecord
         $newGroupUser->created_by = Yii::$app->user->id;
         $newGroupUser->is_group_manager = $isManager;
         if ($newGroupUser->save()) {
-            if ($user instanceof User) {
-                // Drop stale cached group relations/flags on the passed instance
-                // so a following isSystemAdmin()/getGroups() sees this membership.
-                $user->invalidateGroupCache();
-            }
+            // Drop stale cached group relations/flags on the passed instance
+            // so a following isSystemAdmin()/getGroups() sees this membership.
+            $user->invalidateGroupCache();
             if ($this->notify_users && !Yii::$app->user->isGuest) {
-                if (!($user instanceof User)) {
-                    $user = User::findOne(['id' => $user]);
-                }
                 IncludeGroupNotification::send($user, $this, Yii::$app->user->identity, dedupe: false);
             }
             return true;
@@ -649,8 +644,6 @@ class Group extends ActiveRecord
      * applies, otherwise e.g. a ManageGroups holder could add himself to a group with ManageSettings.
      * The permissions to create spaces are admin permissions too, but are not counted here: they are
      * given to ordinary users, and holding them grants no administration rights.
-     *
-     * @return bool
      */
     private function canCurrentUserGrantAdminPermissions(): bool
     {

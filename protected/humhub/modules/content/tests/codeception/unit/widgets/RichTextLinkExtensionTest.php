@@ -164,7 +164,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertCount(1, $matches);
         static::assertEquals('[Text](my-extension:extensionId "title")', $matches[0]->getFull());
         static::assertEquals('Text', $matches[0]->getText());
-        static::assertEquals('[a ', RichTextLinkExtension::replaceLinkExtension($text, 'my-extension', fn($match) => ''));
+        static::assertEquals('[a ', RichTextLinkExtension::replaceLinkExtension($text, 'my-extension', fn($match): string => ''));
     }
 
     public function testParseUnclosedLinkExtension(): void
@@ -196,7 +196,7 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         foreach ($texts as $text) {
             $start = microtime(true);
             $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
-            $result = RichTextLinkExtension::replaceLinkExtension($text, null, fn($match) => '');
+            $result = RichTextLinkExtension::replaceLinkExtension($text, null, fn($match): string => '');
             $duration = microtime(true) - $start;
 
             static::assertSame(PREG_NO_ERROR, preg_last_error(), substr($text, 0, 20));

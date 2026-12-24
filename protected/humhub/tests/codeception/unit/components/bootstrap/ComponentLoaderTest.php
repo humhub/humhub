@@ -67,7 +67,7 @@ class ComponentLoaderTest extends Unit
     private function getMailerDefinition(string $dsn, bool $isFixed = false): array
     {
         $settings = new class ($dsn, $isFixed) {
-            public function __construct(private string $dsn, private bool $isFixed)
+            public function __construct(private readonly string $dsn, private readonly bool $isFixed)
             {
             }
 

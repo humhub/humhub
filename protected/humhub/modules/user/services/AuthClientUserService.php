@@ -54,12 +54,12 @@ class AuthClientUserService
 
         $auth = Auth::findBySourceId((string)$clientId, (string)$attributes['id']);
 
-        if ($auth !== null && $auth->user_id != $this->user->id) {
+        if ($auth instanceof \humhub\modules\user\models\Auth && $auth->user_id != $this->user->id) {
             $auth->delete();
             $auth = null;
         }
 
-        if ($auth === null) {
+        if (!$auth instanceof \humhub\modules\user\models\Auth) {
             $auth = new Auth([
                 'user_id' => $this->user->id,
                 'source' => (string)$clientId,
