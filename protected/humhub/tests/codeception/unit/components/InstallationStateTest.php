@@ -204,7 +204,7 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testDatabaseWithoutSettingTableIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 // A database that exists on every server and has no `setting` table
                 'dsn' => preg_replace('/dbname=[^;]*/', 'dbname=information_schema', $db->dsn),
@@ -227,7 +227,7 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testInstallerIsNotOfferedWhileDatabaseIsUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
                 'username' => 'humhub',
