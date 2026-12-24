@@ -101,7 +101,7 @@ class SessionTest extends HumHubDbTestCase
 
         $request = Yii::$app->getRequest();
         Yii::$app->set('request', new class (['cookieValidationKey' => $request->cookieValidationKey]) extends Request {
-            public function init()
+            public function init(): void
             {
             }
 

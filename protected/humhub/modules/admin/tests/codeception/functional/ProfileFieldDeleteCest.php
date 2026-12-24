@@ -18,7 +18,7 @@ use yii\helpers\Url;
 
 class ProfileFieldDeleteCest
 {
-    public function testDeleteField(FunctionalTester $I)
+    public function testDeleteField(FunctionalTester $I): void
     {
         $I->wantTo('delete a profile field');
 
@@ -29,7 +29,7 @@ class ProfileFieldDeleteCest
         Assert::assertFalse(Profile::columnExists('sample_field'));
     }
 
-    public function testDeleteFieldWithPostedValues(FunctionalTester $I)
+    public function testDeleteFieldWithPostedValues(FunctionalTester $I): void
     {
         $I->wantTo('ensure the delete button deletes the stored field, not posted values');
 
@@ -44,7 +44,7 @@ class ProfileFieldDeleteCest
         Assert::assertTrue(Profile::columnExists('lastname'));
     }
 
-    public function testDenyDeleteOfUnsavedField(FunctionalTester $I)
+    public function testDenyDeleteOfUnsavedField(FunctionalTester $I): void
     {
         $I->wantTo('ensure the delete button without a stored field drops no column and loads no posted class');
 
@@ -68,7 +68,7 @@ class ProfileFieldDeleteCest
         Assert::assertFalse(class_exists($class, false), 'The posted class name was loaded');
     }
 
-    public function testDenyDeleteOfSystemField(FunctionalTester $I)
+    public function testDenyDeleteOfSystemField(FunctionalTester $I): void
     {
         $I->wantTo('ensure a system profile field cannot be deleted');
 

@@ -106,7 +106,7 @@ class GateReturnUrlTest extends HumHubDbTestCase
      * The request URI of `http://host//evil.example/` is `//evil.example/`, which a browser
      * resolves to another host when it is used as redirect target after the gate is closed.
      */
-    public function testInterceptedRequestIsStoredAsAbsoluteReturnUrl()
+    public function testInterceptedRequestIsStoredAsAbsoluteReturnUrl(): void
     {
         $request = Yii::$app->request;
 

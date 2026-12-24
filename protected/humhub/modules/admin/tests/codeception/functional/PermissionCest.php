@@ -455,7 +455,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testResetAllUsersSettingsWithoutPermissions(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithoutPermissions(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a user without admin permissions cannot reset the settings of all users');
 
@@ -463,7 +463,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, false);
     }
 
-    public function testResetAllUsersSettingsWithManageSettingsOnly(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithManageSettingsOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission alone cannot reset the settings of all users');
 
@@ -472,7 +472,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, false);
     }
 
-    public function testResetAllUsersSettingsWithManageUsersOnly(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithManageUsersOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage users permission alone cannot reset the settings of all users');
 
@@ -481,7 +481,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, false);
     }
 
-    public function testResetAllUsersSettingsWithManageSettingsAndManageUsers(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithManageSettingsAndManageUsers(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings and manage users permissions together can reset the settings of all users');
 
@@ -491,7 +491,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, true);
     }
 
-    public function testResetAllUsersSettingsAsAdmin(FunctionalTester $I)
+    public function testResetAllUsersSettingsAsAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a system administrator can reset the settings of all users');
 
@@ -529,7 +529,7 @@ class PermissionCest
         }
     }
 
-    public function testSwitchIndividualProfilePermissionsWithManageUsersOnly(FunctionalTester $I)
+    public function testSwitchIndividualProfilePermissionsWithManageUsersOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage users permission alone cannot switch off individual profile permissions');
 
@@ -542,7 +542,7 @@ class PermissionCest
         $this->seeSwitchOffIndividualProfilePermissions($I, false);
     }
 
-    public function testSwitchIndividualProfilePermissionsWithManageSettings(FunctionalTester $I)
+    public function testSwitchIndividualProfilePermissionsWithManageSettings(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission can switch off individual profile permissions');
 
@@ -555,7 +555,7 @@ class PermissionCest
         $this->seeSwitchOffIndividualProfilePermissions($I, true);
     }
 
-    public function testSwitchIndividualProfilePermissionsAsAdmin(FunctionalTester $I)
+    public function testSwitchIndividualProfilePermissionsAsAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a system administrator can switch off individual profile permissions');
 
@@ -592,7 +592,7 @@ class PermissionCest
         }
     }
 
-    public function testSpaceSettingsWithManageSpacesOnly(FunctionalTester $I)
+    public function testSpaceSettingsWithManageSpacesOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage spaces permission alone cannot open the global space settings');
 
@@ -608,7 +608,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testSpaceSettingsWithManageSettings(FunctionalTester $I)
+    public function testSpaceSettingsWithManageSettings(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission can open the global space settings');
 
@@ -624,7 +624,7 @@ class PermissionCest
         $I->see('These options allow you to set the default permissions for all Spaces');
     }
 
-    public function testOpenSpaceWithManageSettingsOnly(FunctionalTester $I)
+    public function testOpenSpaceWithManageSettingsOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission alone cannot open a space from the space administration');
 
@@ -638,7 +638,7 @@ class PermissionCest
         }
     }
 
-    public function testOpenSpaceWithManageSpaces(FunctionalTester $I)
+    public function testOpenSpaceWithManageSpaces(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage spaces permission can open a space from the space administration');
 
@@ -651,7 +651,7 @@ class PermissionCest
         $I->see('Basic');
     }
 
-    public function testOpenSpaceAsAdmin(FunctionalTester $I)
+    public function testOpenSpaceAsAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a system administrator can open a space from the space administration');
 

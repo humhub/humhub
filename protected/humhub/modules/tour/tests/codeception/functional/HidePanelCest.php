@@ -9,7 +9,7 @@ use yii\helpers\Url;
 
 class HidePanelCest
 {
-    public function testHidePanelRequiresPost(FunctionalTester $I)
+    public function testHidePanelRequiresPost(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the tour panel is only hidden by a POST request');
 

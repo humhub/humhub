@@ -15,7 +15,7 @@ use PHPUnit\Framework\Assert;
 
 class ManageCest
 {
-    public function testListsAreOnlySortedByUsername(FunctionalTester $I)
+    public function testListsAreOnlySortedByUsername(FunctionalTester $I): void
     {
         $I->wantTo('ensure the friendship lists of my account can be sorted by username only');
 

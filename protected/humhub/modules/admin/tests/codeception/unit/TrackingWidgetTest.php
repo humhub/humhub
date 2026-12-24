@@ -17,7 +17,7 @@ use Yii;
 
 class TrackingWidgetTest extends HumHubDbTestCase
 {
-    public function testRenderTrackingCode()
+    public function testRenderTrackingCode(): void
     {
         Yii::$app->settings->set('trackingHtmlCode', '<script nonce="{{ nonce }}">var tracked = 1;</script>');
 
@@ -27,7 +27,7 @@ class TrackingWidgetTest extends HumHubDbTestCase
         );
     }
 
-    public function testInvalidTrackingCodeRendersNothing()
+    public function testInvalidTrackingCodeRendersNothing(): void
     {
         // The "constant" test would load the class of a class constant through the autoloader
         $class = AutoloadProbe::class;
@@ -42,7 +42,7 @@ class TrackingWidgetTest extends HumHubDbTestCase
         $this->assertFalse(class_exists($class, false), 'The class of the constant was loaded');
     }
 
-    public function testInvalidTrackingCodeIsNotSaved()
+    public function testInvalidTrackingCodeIsNotSaved(): void
     {
         $form = new StatisticSettingsForm();
         $form->trackingHtmlCode = '{% if 1 is constant(\'PHP_INT_SIZE\') %}x{% endif %}';

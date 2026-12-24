@@ -51,7 +51,7 @@ class MailingSettingsFormPasswordTest extends HumHubDbTestCase
         return $form;
     }
 
-    public function testStoredPasswordIsKeptForTheSameServer()
+    public function testStoredPasswordIsKeptForTheSameServer(): void
     {
         $form = $this->createForm(['username' => 'other-mailer', 'systemEmailName' => 'Network']);
 
@@ -74,7 +74,7 @@ class MailingSettingsFormPasswordTest extends HumHubDbTestCase
     /**
      * @dataProvider changedServerProvider
      */
-    public function testStoredPasswordIsNotUsedForAnotherServer(array $change)
+    public function testStoredPasswordIsNotUsedForAnotherServer(array $change): void
     {
         $form = $this->createForm($change);
         $this->assertFalse($form->validate());
@@ -86,7 +86,7 @@ class MailingSettingsFormPasswordTest extends HumHubDbTestCase
         $this->assertTrue($form->hasErrors('password'));
     }
 
-    public function testServerCanBeChangedWithThePasswordEnteredAgain()
+    public function testServerCanBeChangedWithThePasswordEnteredAgain(): void
     {
         $form = $this->createForm(['hostname' => 'smtp.example.org', 'port' => '465', 'useSmtps' => '1', 'password' => 'new-secret']);
 
@@ -96,7 +96,7 @@ class MailingSettingsFormPasswordTest extends HumHubDbTestCase
         $this->assertSame('new-secret', Yii::$app->settings->get('mailerPassword'));
     }
 
-    public function testOtherTransportsAreNotChecked()
+    public function testOtherTransportsAreNotChecked(): void
     {
         $form = $this->createForm(['transportType' => MailingSettingsForm::TRANSPORT_FILE, 'hostname' => 'smtp.attacker.example']);
 
@@ -108,7 +108,7 @@ class MailingSettingsFormPasswordTest extends HumHubDbTestCase
         $this->assertFalse($this->createForm(['hostname' => 'smtp.attacker.example'])->validate());
     }
 
-    public function testFixedPasswordIsNotUsedForAnotherServer()
+    public function testFixedPasswordIsNotUsedForAnotherServer(): void
     {
         Yii::$app->params['fixed-settings']['base']['mailerPassword'] = 'fixed-secret';
 
