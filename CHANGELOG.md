@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9019: Dev: Rector runs the dead code and type declaration sets in full; rules that type public and protected methods are skipped
 - Enh #9016: Dev: Rector runs in CI, run locally with `composer rector -- --dry-run`
 - Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
 - Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
