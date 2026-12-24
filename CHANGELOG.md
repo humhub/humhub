@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9016: Dev: Rector runs in CI, run locally with `composer rector -- --dry-run`
 - Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
 - Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
 - Fix #9006: The pager shows chevrons for the first, previous, next and last page, no longer the same icon for first and previous, and for next and last
