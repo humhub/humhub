@@ -33,12 +33,12 @@ class PhpMessageSourceTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testTranslatesFromMessageFolder()
+    public function testTranslatesFromMessageFolder(): void
     {
         $this->assertSame('Hallo', $this->createSource()->translate('base', 'Hello', 'de'));
     }
 
-    public function testNoMessageFileOutsideMessageFolder()
+    public function testNoMessageFileOutsideMessageFolder(): void
     {
         // false: no translation found
         foreach (['../../outside', '..\\..\\outside', 'de/../../../outside'] as $category) {
@@ -48,7 +48,7 @@ class PhpMessageSourceTest extends HumHubDbTestCase
         $this->assertFalse($this->createSource()->translate('outside', 'Hello', '../..'));
     }
 
-    public function testIsPathSafe()
+    public function testIsPathSafe(): void
     {
         foreach (['base', 'UserModule.base', 'de', 'pt-BR'] as $name) {
             $this->assertTrue(PhpMessageSource::isPathSafe($name), $name);

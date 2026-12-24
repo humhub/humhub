@@ -316,7 +316,7 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
         );
     }
 
-    public function testConvertVideoWithUnknownOptions()
+    public function testConvertVideoWithUnknownOptions(): void
     {
         // Only the known media options become attributes
         $this->assertConversionResult(

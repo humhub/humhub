@@ -29,12 +29,12 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         Yii::$app->cache->flush();
     }
 
-    public function testSolutionIsAccepted()
+    public function testSolutionIsAccepted(): void
     {
         $this->assertTrue($this->createModel($this->encode($this->createSolution()))->validate());
     }
 
-    public function testInvalidSolutionIsRejected()
+    public function testInvalidSolutionIsRejected(): void
     {
         $solution = $this->createSolution();
         $solution['number']++;
@@ -44,14 +44,14 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         $this->assertFalse($this->createModel('garbage')->validate());
     }
 
-    public function testExpiredSolutionIsRejected()
+    public function testExpiredSolutionIsRejected(): void
     {
         $solution = $this->createSolution((new DateTimeImmutable())->sub(new DateInterval('PT1S')));
 
         $this->assertFalse($this->createModel($this->encode($solution))->validate());
     }
 
-    public function testSolutionCannotBeReused()
+    public function testSolutionCannotBeReused(): void
     {
         $payload = $this->encode($this->createSolution());
 
@@ -63,7 +63,7 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         $this->assertTrue($model->hasErrors('captcha'));
     }
 
-    public function testReencodedSolutionCannotBeReused()
+    public function testReencodedSolutionCannotBeReused(): void
     {
         $solution = $this->createSolution();
 
@@ -74,7 +74,7 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         $this->assertFalse($this->createModel($this->encode($solution + ['extra' => 1]))->validate());
     }
 
-    public function testSolutionCanBeValidatedAgainOnTheSameModel()
+    public function testSolutionCanBeValidatedAgainOnTheSameModel(): void
     {
         $model = $this->createModel($this->encode($this->createSolution()));
 
@@ -83,7 +83,7 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         $this->assertTrue($model->validate());
     }
 
-    public function testSolutionIsRejectedIfStoredByConcurrentRequest()
+    public function testSolutionIsRejectedIfStoredByConcurrentRequest(): void
     {
         $payload = $this->encode($this->createSolution());
 
@@ -99,7 +99,7 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         $this->assertFalse($this->createModel($payload)->validate());
     }
 
-    public function testSolutionIsRejectedIfLockIsNotAvailable()
+    public function testSolutionIsRejectedIfLockIsNotAvailable(): void
     {
         Yii::$app->set('mutex', new MutexMock(['available' => false]));
 

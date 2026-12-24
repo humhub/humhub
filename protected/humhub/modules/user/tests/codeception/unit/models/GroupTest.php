@@ -298,7 +298,7 @@ class GroupTest extends HumHubDbTestCase
 
     }
 
-    public function testNotifyAdminsForUserApprovalUsesBaseUrl()
+    public function testNotifyAdminsForUserApprovalUsesBaseUrl(): void
     {
         // e.g. a forged Host header of the registration request
         Yii::$app->urlManager->setHostInfo('http://forged-host.example');
@@ -314,7 +314,7 @@ class GroupTest extends HumHubDbTestCase
         static::assertDoesNotMatchRegularExpression('#forged-host\.example[^"]*admin%2Fapproval#', $html);
     }
 
-    public function testNotifyAdminsForUserApprovalEncodesDisplayName()
+    public function testNotifyAdminsForUserApprovalEncodesDisplayName(): void
     {
         Yii::$app->getModule('user')->settings->set('auth.needApproval', 1);
 

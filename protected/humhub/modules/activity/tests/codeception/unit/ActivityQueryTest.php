@@ -18,7 +18,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ActivityQueryTest extends HumHubDbTestCase
 {
-    public function testActivitiesOfBlockedUsersAreExcluded()
+    public function testActivitiesOfBlockedUsersAreExcluded(): void
     {
         $space = Space::findOne(['id' => 3]); // Admin, User1 and User2 are members
         $blockedUser = User::findOne(['username' => 'User1']);
@@ -50,7 +50,7 @@ class ActivityQueryTest extends HumHubDbTestCase
         }
     }
 
-    public function testBlockedUserIsNotNamedInGroupedActivity()
+    public function testBlockedUserIsNotNamedInGroupedActivity(): void
     {
         $post = Post::findOne(['id' => 1]);
         $blockedUser = User::findOne(['username' => 'User1']);

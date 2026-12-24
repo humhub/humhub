@@ -190,7 +190,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testGetModuleDoesNotLoadModuleFromPath()
+    public function testGetModuleDoesNotLoadModuleFromPath(): void
     {
         $basePath = static::$testModuleRoot . '/module1';
         static::assertFileExists($basePath . '/config.php');
@@ -217,7 +217,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testGetModuleRefusesInvalidIds()
+    public function testGetModuleRefusesInvalidIds(): void
     {
         foreach (["module1\n", 'module.1', '../module1', 'module 1', 'phar:', ''] as $id) {
             static::assertNull($this->moduleManager->getModule($id, false), var_export($id, true));
@@ -230,7 +230,7 @@ class ModuleManagerTest extends HumHubDbTestCase
      * @throws Exception
      * @throws InvalidConfigException
      */
-    public function testGetModuleDoesNotIncludeConfigFromPharPath()
+    public function testGetModuleDoesNotIncludeConfigFromPharPath(): void
     {
         if (!class_exists(PharData::class)) {
             static::markTestSkipped('The phar extension is not available.');

@@ -50,7 +50,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->publicPost->save();
     }
 
-    public function testOwnerPermissions()
+    public function testOwnerPermissions(): void
     {
         $this->assertTrue($this->privatePost->content->canView());
         $this->assertTrue($this->publicPost->content->canView());
@@ -58,7 +58,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->assertTrue($this->privatePost->content->canEdit());
     }
 
-    public function testOtherUserPermissions()
+    public function testOtherUserPermissions(): void
     {
         User::findOne(['id' => 4]);
         $this->becomeUser('User3');
@@ -71,7 +71,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->privatePost->content->canEdit());
     }
 
-    public function testFriendPermissions()
+    public function testFriendPermissions(): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', true);
         $user3 = User::findOne(['id' => 4]);
@@ -97,7 +97,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->privatePost->content->canEdit());
     }
 
-    public function testProfileGuestPermissions()
+    public function testProfileGuestPermissions(): void
     {
         // Allow Guest Access
         Yii::$app->getModule('user')->settings->set('auth.allowGuestAccess', true);

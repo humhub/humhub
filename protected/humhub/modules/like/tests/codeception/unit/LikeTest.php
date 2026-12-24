@@ -21,7 +21,7 @@ use Yii;
 
 class LikeTest extends HumHubDbTestCase
 {
-    public function testLikePost()
+    public function testLikePost(): void
     {
         $this->becomeUser('User2');
 
@@ -36,7 +36,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertHasActivity(LikeActivity::class, Like::findOne(['content_id' => 1, 'created_by' => 3]));
     }
 
-    public function testNotificationHtmlForPostWithoutText()
+    public function testNotificationHtmlForPostWithoutText(): void
     {
         $this->becomeUser('User2');
 
@@ -62,7 +62,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertStringEndsWith('likes your Post.', $html);
     }
 
-    public function testLikesOnOnePostGroup()
+    public function testLikesOnOnePostGroup(): void
     {
         // post 2: public post of Admin on their profile
         $post = Post::findOne(['id' => 2]);
@@ -90,7 +90,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertEqualsNotificationCount(1, NewLikeNotification::class, $post, 2, 1);
     }
 
-    public function testLikeOnACommentIsAboutTheComment()
+    public function testLikeOnACommentIsAboutTheComment(): void
     {
         $post = Post::findOne(['id' => 2]);
 
@@ -111,7 +111,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertSame($comment->getUrl(true), NotificationManager::load($record)->getUrl(true));
     }
 
-    public function testNotificationMailOfCommentLike()
+    public function testNotificationMailOfCommentLike(): void
     {
         $this->becomeUser('User2');
 
@@ -133,7 +133,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject('Sara Tester likes your Comment "Test comment".');
     }
 
-    public function testDeleteLikesOnContentHardDelete()
+    public function testDeleteLikesOnContentHardDelete(): void
     {
         $this->becomeUser('User2');
 
@@ -147,7 +147,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertNull(Like::findOne(['content_id' => $post->content->id]));
     }
 
-    public function testDeleteLikesOfLikesWithoutRecursion()
+    public function testDeleteLikesOfLikesWithoutRecursion(): void
     {
         $this->becomeUser('User1');
 
