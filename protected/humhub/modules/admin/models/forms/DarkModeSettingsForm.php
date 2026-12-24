@@ -38,7 +38,7 @@ class DarkModeSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['allowDark', 'boolean'],
@@ -56,7 +56,7 @@ class DarkModeSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'allowDark' => Yii::t('AdminModule.settings', 'Allow dark mode'),
@@ -68,7 +68,7 @@ class DarkModeSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'allowDark' => Yii::t('AdminModule.settings', 'Users can choose the colour mode in their account settings.'),

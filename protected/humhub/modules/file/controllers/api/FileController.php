@@ -113,7 +113,7 @@ class FileController extends BaseController
     /**
      * Stores the uploaded files of the caller.
      */
-    public function actionCreate()
+    public function actionCreate(): array
     {
         $uploads = UploadedFile::getInstancesByName(self::UPLOAD_FIELD);
 
@@ -212,7 +212,7 @@ class FileController extends BaseController
      * Only for a file of a record that keeps a history ({@see FileHistory::isEnabled()}): any
      * other file has no versions, and the list would only name who uploaded it.
      */
-    public function actionVersions($id)
+    public function actionVersions($id): array
     {
         $file = File::findOne(['id' => (int)$id]);
 
@@ -235,7 +235,7 @@ class FileController extends BaseController
      * All variants of a file the caller may see, ordered by name (see {@see FileSerializer::variants()}).
      * Read-only: variants are written by the features that know their content.
      */
-    public function actionVariants($id)
+    public function actionVariants($id): array
     {
         return ['results' => FileSerializer::variants($this->findViewableFile($id))];
     }
@@ -247,7 +247,7 @@ class FileController extends BaseController
      *
      * @since 1.20
      */
-    public function actionHandlers($id)
+    public function actionHandlers($id): array
     {
         $file = $this->findViewableFile($id);
         $handlers = $file->canDelete() ? FileHandlerCollection::getByType(FileHandlerCollection::TYPE_EDIT, $file) : [];

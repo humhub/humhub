@@ -156,7 +156,7 @@ class ThemeHelper
      * @param array $additionalOptions options for Theme instance
      * @return Theme[]
      */
-    public static function getThemesByPath($path, $additionalOptions = [])
+    public static function getThemesByPath($path, $additionalOptions = []): array
     {
         $themes = [];
         $path = realpath($path);

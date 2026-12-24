@@ -27,7 +27,7 @@ class GroupSearch extends Group
 {
     public $type;
 
-    public function rules()
+    public function rules(): array
     {
         return [
             [['name', 'description', 'type'], 'safe'],

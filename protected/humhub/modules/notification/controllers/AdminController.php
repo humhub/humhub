@@ -26,7 +26,7 @@ class AdminController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['permissions' => ManageSettings::class],

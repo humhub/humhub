@@ -48,7 +48,7 @@ class PersonalAccessTokenForm extends Model
         $this->lifetime ??= in_array(self::DEFAULT_LIFETIME, $options, true) ? self::DEFAULT_LIFETIME : reset($options);
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             ['name', 'validateLimit', 'skipOnEmpty' => false],
@@ -59,7 +59,7 @@ class PersonalAccessTokenForm extends Model
         ];
     }
 
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'name' => Yii::t('OauthModule.base', 'Name'),

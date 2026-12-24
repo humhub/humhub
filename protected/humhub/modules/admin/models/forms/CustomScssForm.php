@@ -37,7 +37,7 @@ class CustomScssForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['themeCustomScss', 'string'],
@@ -87,7 +87,7 @@ class CustomScssForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'themeCustomScss' => Yii::t('AdminModule.settings', 'Custom SCSS'),
@@ -97,7 +97,7 @@ class CustomScssForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'themeCustomScss' => Yii::t('AdminModule.settings', 'Use Sassy CSS syntax (SCSS)'),

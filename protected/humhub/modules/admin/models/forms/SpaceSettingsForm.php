@@ -98,7 +98,7 @@ class SpaceSettingsForm extends Model
     /**
      * @inerhitdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['defaultVisibility', 'defaultJoinPolicy', 'defaultContentVisibility', 'defaultTopicSidebarSortOrder'], 'integer'],
@@ -112,7 +112,7 @@ class SpaceSettingsForm extends Model
     /**
      * @inerhitdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'defaultSpaceGuid' => Yii::t('AdminModule.space', 'Default Space'),

@@ -24,7 +24,7 @@ class TopicController extends ContentContainerController
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['json'],

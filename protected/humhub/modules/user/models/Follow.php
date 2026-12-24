@@ -63,7 +63,7 @@ class Follow extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             [
@@ -78,7 +78,7 @@ class Follow extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['object_model', 'object_id', 'user_id'], 'required'],

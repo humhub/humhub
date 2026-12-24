@@ -110,7 +110,7 @@ class FilePreview extends JsWidget
         return Html::tag('div', $island, $this->getOptions());
     }
 
-    public function getData()
+    public function getData(): array
     {
         return [
             'prevent-popover' => $this->preventPopover,
@@ -120,7 +120,7 @@ class FilePreview extends JsWidget
         ];
     }
 
-    public function getAttributes()
+    public function getAttributes(): array
     {
         return [
             'class' => 'post-file-list',

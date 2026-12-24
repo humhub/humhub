@@ -91,7 +91,7 @@ class CropProfileImage extends Model
      *
      * @return array Validation Rules
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['cropX', 'cropY', 'cropW', 'cropH'], 'required'],
@@ -104,7 +104,7 @@ class CropProfileImage extends Model
      * @return array
      * @since 1.4
      */
-    public function getPluginOptions()
+    public function getPluginOptions(): array
     {
         return  [
             'aspectRatio' => $this->aspectRatio,

@@ -63,7 +63,7 @@ class LogFilterForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['category', 'term'], 'string'],
@@ -75,7 +75,7 @@ class LogFilterForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'term' => Yii::t('AdminModule.information', 'Search term'),
@@ -223,7 +223,7 @@ class LogFilterForm extends Model
     /**
      * @return array
      */
-    public function getLevelSelection()
+    public function getLevelSelection(): array
     {
         $levelsArr = Log::find()->select('level')->distinct()->asArray()->all();
 
@@ -266,7 +266,7 @@ class LogFilterForm extends Model
     /**
      * @return array
      */
-    public function getCategorySelection()
+    public function getCategorySelection(): array
     {
         $categoryArr = Log::find()->select('category')->distinct()->asArray()->all();
 
