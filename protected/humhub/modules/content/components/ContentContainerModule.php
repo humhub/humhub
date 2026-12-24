@@ -12,6 +12,7 @@ use humhub\components\Module;
 use humhub\modules\content\models\ContentContainer;
 use humhub\modules\content\models\ContentContainerModuleState;
 use humhub\modules\content\models\ContentContainerPermission;
+use Yii;
 
 /**
  * Base Module with ContentContainer support.
@@ -33,7 +34,13 @@ class ContentContainerModule extends Module
         $contentContainerQuery = ContentContainerModuleManager::getContentContainerQueryByModule($this->id);
         foreach ($contentContainerQuery->all() as $contentContainer) {
             /* @var $contentContainer ContentContainer */
-            $this->disableContentContainer($contentContainer->getPolymorphicRelation());
+            $container = $contentContainer->getPolymorphicRelation();
+            if ($container === null) {
+                // The User or Space of this container record no longer exists
+                Yii::warning('Skipped orphaned content container ' . $contentContainer->id . ' while disabling module ' . $this->id, 'content');
+                continue;
+            }
+            $this->disableContentContainer($container);
         }
 
         foreach (ContentContainerModuleState::findAll(['module_id' => $this->id]) as $moduleState) {
