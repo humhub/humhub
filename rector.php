@@ -14,6 +14,10 @@ return RectorConfig::configure()
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector::class,
         \Rector\DeadCode\Rector\StaticCall\RemoveParentCallWithoutParentRector::class,
         \Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector::class,
+        // addUser() takes a user id too, despite its docblock
+        \Rector\DeadCode\Rector\If_\RemoveDeadInstanceOfRector::class => [
+            __DIR__ . '/protected/humhub/modules/user/models/Group.php',
+        ],
         \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class => [
             __DIR__ . '/protected/humhub/modules/space/tests/codeception/functional/MailInviteCest.php',
         ],
