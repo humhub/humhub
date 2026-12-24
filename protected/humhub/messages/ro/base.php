@@ -143,6 +143,7 @@ return [
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More filters' => '',
     'More tabs' => '',
     'My Profile' => '',
     'Next page' => '',

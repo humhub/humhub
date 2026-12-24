@@ -171,6 +171,7 @@ return [
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More filters' => '',
     'More tabs' => '',
     'Next page' => '',
     'No options' => '',
