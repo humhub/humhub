@@ -78,7 +78,7 @@ class ModuleAutoLoader implements BootstrapInterface
             fn($path): bool => $path !== ModuleDiscoveryService::CORE_MODULE_PATH,
         ));
 
-        if (!empty($thirdPartyPaths)) {
+        if ($thirdPartyPaths !== []) {
             $thirdPartyModules = ModuleDiscoveryService::loadModuleConfigs($thirdPartyPaths);
             Yii::$app->moduleManager->registerBulk($thirdPartyModules);
         }

@@ -191,7 +191,7 @@ class SetupController extends Controller
             $errors[] = Yii::t('InstallerModule.base', 'Unable to automatically detect your web server type. Please ensure URL rewriting is configured.');
         }
 
-        if ($problem = !empty($errors)) {
+        if ($problem = $errors !== []) {
             $info[] = Yii::t('InstallerModule.base', 'Pretty URLs may not work correctly.');
         } else {
             $info[] = Yii::t('InstallerModule.base', 'Pretty URLs should work correctly.');
