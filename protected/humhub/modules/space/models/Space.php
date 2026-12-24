@@ -659,7 +659,7 @@ class Space extends ContentContainerActiveRecord
         }
 
         $query = Membership::find()
-            ->joinWith(['user' => fn(ActiveQueryUser $query) => $query->visible()])
+            ->joinWith(['user' => fn(ActiveQueryUser $query): \yii\db\ActiveQuery => $query->visible()])
             ->with('user.profile')
             ->andWhere(['IN', 'group_id', [self::USERGROUP_ADMIN, self::USERGROUP_MODERATOR]])
             ->andWhere(['space_id' => $this->id])

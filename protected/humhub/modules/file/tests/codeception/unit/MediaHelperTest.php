@@ -135,7 +135,7 @@ class MediaHelperTest extends HumHubDbTestCase
 
     public function testAThrowingReaderIsLoggedNotThrown(): void
     {
-        $this->getFileModule()->mediaInfoReader = $this->reader(function () {
+        $this->getFileModule()->mediaInfoReader = $this->reader(function (): void {
             throw new \RuntimeException('ffprobe crashed');
         });
 
@@ -214,7 +214,7 @@ class MediaHelperTest extends HumHubDbTestCase
         $file = $this->createFile('clip.mp4', 'video/mp4', 'landscape.mp4');
 
         $paths = [];
-        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths) {
+        $this->getFileModule()->mediaInfoReader = $this->reader(function (string $path) use (&$paths): void {
             $paths[] = $path;
             throw new \RuntimeException('broken');
         });

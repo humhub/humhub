@@ -110,7 +110,7 @@ class LikeServiceTest extends HumHubDbTestCase
         $this->assertTrue((new LikeService($comment))->canLike());
         $this->assertTrue((new LikeService($comment))->like());
         $like = Like::findOne(['content_addon_record_id' => RecordMap::getId($comment), 'created_by' => Yii::$app->user->id]);
-        $this->assertNotNull($like);
+        $this->assertInstanceOf(\humhub\modules\like\models\Like::class, $like);
 
         $likeService = new LikeService($like);
         $this->assertFalse($likeService->canLike());

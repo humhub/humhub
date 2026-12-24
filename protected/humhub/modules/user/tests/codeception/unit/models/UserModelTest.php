@@ -261,7 +261,7 @@ class UserModelTest extends HumHubDbTestCase
         $user = $this->registerByAuthClient('lookalike', 'ivan@pärtner.example');
 
         $this->assertFalse($space->isMember($user->id));
-        $this->assertNotNull(Invite::findOne(['id' => $invite->id]));
+        $this->assertInstanceOf(\humhub\modules\user\models\Invite::class, Invite::findOne(['id' => $invite->id]));
     }
 
     private function createSpaceInvite(string $email, Space $space): Invite

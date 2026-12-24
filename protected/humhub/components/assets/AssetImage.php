@@ -265,7 +265,7 @@ class AssetImage extends Component implements \Stringable
             if (!$this->defaultFile) {
                 return '';
             }
-            $fileName = basename((string) $this->defaultFile);
+            $fileName = basename($this->defaultFile);
         }
 
         ksort($options);

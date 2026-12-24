@@ -152,8 +152,8 @@ class MentioningExtensionTest extends HumHubDbTestCase
         };
 
         $this->assertQueriesDoNotGrow($text, [
-            'output' => fn(string $text) => $this->renderOutput($text, false),
-            'convert' => fn(string $text) => RichText::convert($text),
+            'output' => fn(string $text): string => $this->renderOutput($text, false),
+            'convert' => fn(string $text): string => RichText::convert($text),
         ]);
     }
 

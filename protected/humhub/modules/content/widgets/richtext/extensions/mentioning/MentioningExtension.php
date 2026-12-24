@@ -43,7 +43,7 @@ class MentioningExtension extends RichTextLinkExtension
         return static::replace($output, function (RichTextLinkExtensionMatch $match) use ($richtext, $containers): string {
             $container = self::findContainer($match->getExtensionId(), $containers);
 
-            if (!$container) {
+            if (!$container instanceof \humhub\modules\content\components\ContentContainerActiveRecord) {
                 // If no user or visible space was found we leave out the url in the non edit mode.
                 return $richtext->edit
                     ? static::buildExtensionLink($match->getText(), $match->getExtensionId(), $match->getTitle())
@@ -153,7 +153,7 @@ class MentioningExtension extends RichTextLinkExtension
         }
 
         // Spaces for the GUIDs of no user
-        $spaceGuids = array_keys(array_filter($containers, static fn(?ContentContainerActiveRecord $container): bool => $container === null));
+        $spaceGuids = array_keys(array_filter($containers, static fn(?ContentContainerActiveRecord $container): bool => !$container instanceof \humhub\modules\content\components\ContentContainerActiveRecord));
         foreach (self::findVisibleSpaces($spaceGuids) as $guid => $space) {
             $containers[$guid] = $space;
         }

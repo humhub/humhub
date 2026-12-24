@@ -38,7 +38,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
 
     protected function _after()
     {
-        if ($this->restoreDriver !== null) {
+        if ($this->restoreDriver instanceof \Closure) {
             ($this->restoreDriver)();
             $this->restoreDriver = null;
         }
@@ -108,7 +108,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         Image::$driver = [Image::DRIVER_GD2];
         Image::setImagine(null);
 
-        $this->restoreDriver = static function () use ($driver) {
+        $this->restoreDriver = static function () use ($driver): void {
             Image::$driver = $driver;
             Image::setImagine(null);
         };

@@ -9,10 +9,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\mails\MailHeaderImage;
 
 /**
- * @var $this View
  * @var $model AppearanceImagesForm
  */
-
 AdminAsset::register($this);
 
 $img = Yii::$app->img;

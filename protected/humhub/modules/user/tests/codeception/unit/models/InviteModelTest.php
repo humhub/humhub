@@ -175,7 +175,7 @@ class InviteModelTest extends HumHubDbTestCase
 
         // The collation utf8mb4_unicode_ci treats them as equal to ivan@partner.example
         foreach (['ivan@pärtner.example', 'ｉvan@partner.example', 'ivan@partner.example '] as $email) {
-            $this->assertNotNull(Invite::findOne(['email' => $email]), $email);
+            $this->assertInstanceOf(\humhub\modules\user\models\Invite::class, Invite::findOne(['email' => $email]), $email);
             $this->assertFalse(InviteRegistrationService::createFromRequestOrEmail($email)->isValid(), $email);
         }
 
@@ -259,7 +259,7 @@ class InviteModelTest extends HumHubDbTestCase
 
         $payload = $this->createCaptchaPayload();
         $this->assertTrue($this->createSelfInvite($email, $payload)->selfInvite());
-        $this->assertNotNull(Invite::findOne(['email' => $email]));
+        $this->assertInstanceOf(\humhub\modules\user\models\Invite::class, Invite::findOne(['email' => $email]));
 
         $this->assertTrue($this->createSelfInvite('user1@example.com', $this->createCaptchaPayload())->selfInvite());
 
@@ -283,7 +283,7 @@ class InviteModelTest extends HumHubDbTestCase
         $model = $this->createSelfInvite($email);
         $model->captcha = $model->getActiveValidators('captcha')[0]->createCaptchaAction()->getVerifyCode();
         $this->assertTrue($model->selfInvite());
-        $this->assertNotNull(Invite::findOne(['email' => $email]));
+        $this->assertInstanceOf(\humhub\modules\user\models\Invite::class, Invite::findOne(['email' => $email]));
         $this->assertSentEmail(1);
     }
 
@@ -316,7 +316,7 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertFalse($this->createSelfInvite($invite->email, 'garbage')->selfInvite());
 
         $pendingInvite = Invite::findOne(['id' => $invite->id]);
-        $this->assertNotNull($pendingInvite);
+        $this->assertInstanceOf(\humhub\modules\user\models\Invite::class, $pendingInvite);
         $this->assertEquals(Invite::SOURCE_INVITE, $pendingInvite->source);
         $this->assertEquals($space->id, $pendingInvite->space_invite_id);
         $this->assertSentEmail(0);

@@ -125,7 +125,7 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
 
         foreach ($this->multiCharacterSearchVariants as $set) {
             foreach ($set as $character) {
-                if (!str_contains((string) $keyword, (string) $character)) {
+                if (!str_contains($keyword, (string) $character)) {
                     continue;
                 }
 

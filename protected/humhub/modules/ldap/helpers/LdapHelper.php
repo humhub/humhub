@@ -92,7 +92,7 @@ class LdapHelper
                 continue;
             }
 
-            $key = strtolower((string)$key);
+            $key = strtolower($key);
 
             if (is_array($values)) {
                 // Unset first value and reset array (php ldap always adds count value on each entry)

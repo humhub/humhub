@@ -381,7 +381,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $allowedFilters = $module->profileFieldTemplateAllowedFilters;
         $module->profileFieldTemplateAllowedFilters = ['raw'];
         try {
-            $this->assertEquals('Admin', ProfileField::findOne($field->id)->getUserValue($user));
+            $this->assertSame('Admin', ProfileField::findOne($field->id)->getUserValue($user));
         } finally {
             $module->profileFieldTemplateAllowedFilters = $allowedFilters;
         }
@@ -433,27 +433,27 @@ class ProfileFieldModelTest extends HumHubDbTestCase
 
         // Without the URL validator, the Link Prefix is part of the link, not of the value
         $tel = ['validator' => '', 'linkPrefix' => 'tel:'];
-        $this->assertEquals('<a href="tel:+49301234">+49301234</a>', $link($tel, '+49301234'));
-        $this->assertEquals('<a href="tel:+49301234">tel:+49301234</a>', $link($tel, 'tel:+49301234'));
-        $this->assertEquals('<a href="tel:javascript:alert(1)">javascript:alert(1)</a>', $link($tel, 'javascript:alert(1)'));
+        $this->assertSame('<a href="tel:+49301234">+49301234</a>', $link($tel, '+49301234'));
+        $this->assertSame('<a href="tel:+49301234">tel:+49301234</a>', $link($tel, 'tel:+49301234'));
+        $this->assertSame('<a href="tel:javascript:alert(1)">javascript:alert(1)</a>', $link($tel, 'javascript:alert(1)'));
 
         // The URL validator saves the value with the Link Prefix, an http(s) URL is never prefixed again
         $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => 'https://'];
-        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
-        $this->assertEquals('<a href="http://www.humhub.org">http://www.humhub.org</a>', $link($url, 'http://www.humhub.org'));
+        $this->assertSame('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertSame('<a href="http://www.humhub.org">http://www.humhub.org</a>', $link($url, 'http://www.humhub.org'));
 
         // A value that was not validated, e.g. saved before the validator was set, is only linked as http(s) URL
         $url = ['validator' => Text::VALIDATOR_URL, 'linkPrefix' => ''];
-        $this->assertEquals('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
-        $this->assertEquals('javascript:alert(1)', $link($url, 'javascript:alert(1)'));
-        $this->assertEquals(' javascript:alert(1)', $link(['validator' => '', 'linkPrefix' => ' '], ' javascript:alert(1)'));
+        $this->assertSame('<a href="https://www.humhub.org">https://www.humhub.org</a>', $link($url, 'https://www.humhub.org'));
+        $this->assertSame('javascript:alert(1)', $link($url, 'javascript:alert(1)'));
+        $this->assertSame(' javascript:alert(1)', $link(['validator' => '', 'linkPrefix' => ' '], ' javascript:alert(1)'));
     }
 
     public function testTemplateFieldSandboxDeniesConstantTest(): void
     {
         $user = User::findOne(['username' => 'Admin']);
         $field = $this->createTemplateField('{% if firstname is defined and firstname is not empty %}{{ firstname }}{% endif %}');
-        $this->assertEquals('Admin', $field->getUserValue($user));
+        $this->assertSame('Admin', $field->getUserValue($user));
 
         // The "constant" test would load the class of a class constant through the autoloader
         $class = AutoloadProbe::class;
@@ -474,8 +474,8 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $user = User::findOne(['username' => 'Admin']);
         $field = $this->createTemplateField('<script>alert(1)</script><b onclick="alert(2)">{{ firstname }}</b>');
 
-        $this->assertEquals('<b>Admin</b>', $field->getUserValue($user));
-        $this->assertEquals('<script>alert(1)</script><b onclick="alert(2)">Admin</b>', $field->getUserValue($user, true, false));
+        $this->assertSame('<b>Admin</b>', $field->getUserValue($user));
+        $this->assertSame('<script>alert(1)</script><b onclick="alert(2)">Admin</b>', $field->getUserValue($user, true, false));
     }
 
     private function createTemplateField(string $template): ProfileField

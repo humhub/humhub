@@ -38,7 +38,7 @@ class FileExtension extends RichTextLinkExtension
 
         $file = self::findFile($guid, $this->files);
 
-        if (!$file) {
+        if (!$file instanceof \humhub\modules\file\models\File) {
             $linkBlock->setResult($linkBlock->getParsedText());
             return;
         }

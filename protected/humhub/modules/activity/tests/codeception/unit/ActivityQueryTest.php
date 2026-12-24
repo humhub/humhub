@@ -75,7 +75,7 @@ class ActivityQueryTest extends HumHubDbTestCase
                 ->one();
             $entry = ActivityManager::load($record);
 
-            $this->assertEquals(2, $entry->groupCount);
+            $this->assertSame(2, $entry->groupCount);
             $this->assertNotContains($blockedUser->id, array_map(
                 static fn(User $user) => $user->id,
                 $entry->getGroupingService()->getOtherGroupedUsers($reader),

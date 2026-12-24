@@ -125,7 +125,7 @@ class ActiveQueryActivity extends ActiveQuery
     public function subscribedContentContainers(?User $user): static
     {
         // Handle Guests: public content of the Spaces which are visible for guests
-        if ($user === null) {
+        if (!$user instanceof \humhub\modules\user\models\User) {
             $guestSpaceQuery = Space::find()
                 ->select('space.contentcontainer_id')
                 ->where(['space.visibility' => Space::VISIBILITY_ALL])

@@ -277,7 +277,6 @@ class PermissionManager extends Component
         }
 
         foreach ($groups as $group) {
-            /** @var Group | string | int $groupIds */
             $id = $group instanceof Group ? $group->id : $group;
             if (isset($this->_groupPermissions[$id])) {
                 continue;

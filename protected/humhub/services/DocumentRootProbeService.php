@@ -77,7 +77,7 @@ final class DocumentRootProbeService
     ) {
         $this->documentRoot = $documentRoot ?? DocumentRootService::instance();
         $this->baseUrl = $baseUrl ?? self::detectBaseUrl();
-        $this->fetch = $fetch ?? fn(string $url): ?array => self::request($url);
+        $this->fetch = $fetch ?? self::request(...);
     }
 
     public static function instance(): self

@@ -8,7 +8,6 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\CodeMirrorInputWidget;
 
 /**
- * @var $this View
  * @var $model CustomScssForm
  */
 ?>

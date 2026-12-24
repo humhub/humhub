@@ -68,7 +68,7 @@ class RichTextToHtmlConverter extends BaseRichTextConverter
     /**
      * @var int the nesting level of [[parseBlocks()]] and [[parseInline()]], the one of the parent class is private
      */
-    private $nestingLevel = 0;
+    private int $nestingLevel = 0;
 
     /**
      * @inheritDoc
